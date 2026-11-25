@@ -1,0 +1,12 @@
+{
+ "date": "2026-11-25T11:49:35.598Z",
+ "shellCaches": [
+  "algevia-shell-d7d3b6ac09fd"
+ ],
+ "dataCachedByDefault": 0,
+ "dataEntriesAfterDownload": 22,
+ "offlineCorpusC04": "loaded 50 exercises offline",
+ "offlineCorpusC13": "You are offline and this category has not been downloaded for offline use (Settings → Offline datasets). In-browser generation still works offline.",
+ "offlineGenerationC13": "generated 50 exercises offline in a Web Worker",
+ "fontCacheEntries": 7
+}

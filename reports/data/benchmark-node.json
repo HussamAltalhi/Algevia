@@ -1,0 +1,125 @@
+{
+ "date": "2026-11-25T11:28:20.405Z",
+ "node": "v22.23.5",
+ "cpu": "Intel(R) Core(TM) i7-8700T CPU @ 2.40GHz",
+ "results": [
+  {
+   "kind": "math",
+   "category": "C04",
+   "quantity": 50,
+   "produced": 50,
+   "generationMsIncludingInlineValidation": 28,
+   "revalidationMs": 5,
+   "revalidated": 50,
+   "heapMB": 10
+  },
+  {
+   "kind": "math",
+   "category": "C04",
+   "quantity": 100,
+   "produced": 100,
+   "generationMsIncludingInlineValidation": 28,
+   "revalidationMs": 7,
+   "revalidated": 100,
+   "heapMB": 11
+  },
+  {
+   "kind": "math",
+   "category": "C04",
+   "quantity": 500,
+   "produced": 500,
+   "generationMsIncludingInlineValidation": 95,
+   "revalidationMs": 39,
+   "revalidated": 500,
+   "heapMB": 14
+  },
+  {
+   "kind": "math",
+   "category": "C04",
+   "quantity": 1000,
+   "produced": 1000,
+   "generationMsIncludingInlineValidation": 170,
+   "revalidationMs": 59,
+   "revalidated": 1000,
+   "heapMB": 20
+  },
+  {
+   "kind": "math",
+   "category": "C04",
+   "quantity": 5000,
+   "produced": 5000,
+   "generationMsIncludingInlineValidation": 802,
+   "revalidationMs": 292,
+   "revalidated": 5000,
+   "heapMB": 29
+  },
+  {
+   "kind": "math",
+   "category": "C13",
+   "quantity": 50,
+   "produced": 50,
+   "generationMsIncludingInlineValidation": 52,
+   "revalidationMs": 19,
+   "revalidated": 50,
+   "heapMB": 35
+  },
+  {
+   "kind": "math",
+   "category": "C13",
+   "quantity": 100,
+   "produced": 100,
+   "generationMsIncludingInlineValidation": 68,
+   "revalidationMs": 19,
+   "revalidated": 100,
+   "heapMB": 32
+  },
+  {
+   "kind": "math",
+   "category": "C13",
+   "quantity": 500,
+   "produced": 500,
+   "generationMsIncludingInlineValidation": 207,
+   "revalidationMs": 77,
+   "revalidated": 500,
+   "heapMB": 35
+  },
+  {
+   "kind": "math",
+   "category": "C13",
+   "quantity": 1000,
+   "produced": 1000,
+   "generationMsIncludingInlineValidation": 412,
+   "revalidationMs": 158,
+   "revalidated": 1000,
+   "heapMB": 44
+  },
+  {
+   "kind": "math",
+   "category": "C13",
+   "quantity": 5000,
+   "produced": 5000,
+   "generationMsIncludingInlineValidation": 2044,
+   "revalidationMs": 812,
+   "revalidated": 5000,
+   "heapMB": 43
+  },
+  {
+   "kind": "sudoku-9x9-L2",
+   "quantity": 50,
+   "produced": 50,
+   "generationMs": 1260
+  },
+  {
+   "kind": "sudoku-9x9-L2",
+   "quantity": 100,
+   "produced": 100,
+   "generationMs": 2722
+  },
+  {
+   "kind": "sudoku-9x9-L2",
+   "quantity": 500,
+   "produced": 500,
+   "generationMs": 12228
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+# Dependency License Report
+
+Generated: 2026-11-25T11:35:00.721Z from the installed tree (`npm ls --all`) in `app/frontend`.
+Machine-readable SBOM: `reports/sbom.cyclonedx.json` (CycloneDX, runtime dependencies, `npm sbom`).
+
+## Summary
+- Runtime packages (shipped in the browser bundle or fonts): **49** — licenses: OFL-1.1 (35), MIT (11), (MIT AND Zlib) (1), ISC (1), 0BSD (1)
+- Development-only packages (build, test, tooling — never deployed): **150** — licenses: MIT (129), ISC (10), Apache-2.0 (9), CC-BY-4.0 (1), BSD-3-Clause (1)
+- Packages needing manual review (license not in the permissive allow-list): **0**
+- No paid, proprietary or subscription runtime dependencies. No database packages in the runtime tree.
+
+## Redistribution obligations
+- MIT / ISC / BSD / Apache-2.0 packages: keep copyright + license notices (bundled JS keeps license comments where present; see THIRD_PARTY_NOTICES.md).
+- SIL OFL 1.1 fonts (Fontsource packages, KaTeX fonts): may be bundled and redistributed with the software; fonts must not be sold by themselves; Reserved Font Names must not be used for modified versions; keep the OFL text (each package ships LICENSE).
+- Python verification tooling (SymPy BSD-3-Clause, mpmath BSD-3-Clause, pytest MIT, Hypothesis MPL-2.0, pypdf BSD-3-Clause) is local development tooling and is not deployed.
+
+## Runtime packages
+| Package | Version | License | Relation | Repository |
+|---|---|---|---|---|
+| @fontsource-variable/baloo-bhaijaan-2 | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/almarai | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/amiri | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/aref-ruqaa-ink | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/aref-ruqaa | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/baloo-bhaijaan-2 | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/cairo | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/cascadia-code | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/fira-code | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/ibm-plex-mono | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/ibm-plex-sans-arabic | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/ibm-plex-sans | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/inconsolata | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/inter | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/jetbrains-mono | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/lateef | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/lato | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/lora | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/merriweather | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/noto-kufi-arabic | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/noto-naskh-arabic | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/noto-sans-arabic | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/noto-sans | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/noto-serif | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/nunito | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/open-sans | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/readex-pro | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/roboto-mono | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/roboto | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/scheherazade-new | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/source-code-pro | 5.3.1 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/source-sans-3 | 5.3.1 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/source-serif-4 | 5.3.1 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/tajawal | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @fontsource/vazirmatn | 5.3.0 | OFL-1.1 | direct | https://github.com/fontsource/font-files.git |
+| @pdf-lib/fontkit | 1.1.1 | MIT | direct | git://github.com/Hopding/fontkit.git |
+| pako | 1.0.11 | (MIT AND Zlib) | transitive | nodeca/pako |
+| katex | 0.19.1 | MIT | direct | https://github.com/KaTeX/KaTeX.git |
+| commander | 15.1.0 | MIT | transitive | https://github.com/tj/commander.js.git |
+| lucide-react | 1.80.0 | ISC | direct | https://github.com/lucide-icons/lucide.git |
+| @types/react | 19.1.8 | MIT | transitive | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| csstype | 3.2.4 | MIT | transitive | https://github.com/frenic/csstype |
+| react | 19.1.0 | MIT | transitive | https://github.com/facebook/react.git |
+| pdf-lib | 1.17.1 | MIT | direct | https://github.com/Hopding/pdf-lib.git |
+| @pdf-lib/standard-fonts | 1.0.0 | MIT | transitive | https://github.com/Hopding/standard-fonts.git |
+| @pdf-lib/upng | 1.0.1 | MIT | transitive | https://github.com/Hopding/upng |
+| tslib | 1.14.1 | 0BSD | transitive | https://github.com/Microsoft/tslib.git |
+| react-dom | 19.1.0 | MIT | direct | https://github.com/facebook/react.git |
+| scheduler | 0.26.0 | MIT | transitive | https://github.com/facebook/react.git |
+
+## Development-only packages
+| Package | Version | License | Relation | Repository |
+|---|---|---|---|---|
+| @playwright/test | 1.65.1 | Apache-2.0 | direct | https://github.com/microsoft/playwright.git |
+| playwright | 1.65.1 | Apache-2.0 | transitive | https://github.com/microsoft/playwright.git |
+| playwright-core | 1.65.1 | Apache-2.0 | transitive | https://github.com/microsoft/playwright.git |
+| @rollup/wasm-node | 4.68.8 | MIT | direct | https://github.com/rollup/rollup.git |
+| @types/estree | 1.0.11 | MIT | transitive | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| @types/node | 22.15.30 | MIT | direct | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| undici-types | 6.21.0 | MIT | transitive | https://github.com/nodejs/undici.git |
+| @types/react-dom | 19.1.6 | MIT | direct | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| @vitejs/plugin-react | 4.5.2 | MIT | direct | https://github.com/vitejs/vite-plugin-react.git |
+| @babel/core | 7.29.13 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/code-frame | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/helper-validator-identifier | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| js-tokens | 4.0.0 | MIT | transitive | lydell/js-tokens |
+| picocolors | 1.1.1 | ISC | transitive | alexeyraspopov/picocolors |
+| @babel/generator | 7.29.15 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/parser | 7.29.15 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/types | 7.29.15 | MIT | transitive | https://github.com/babel/babel.git |
+| @jridgewell/gen-mapping | 0.3.13 | MIT | transitive | https://github.com/jridgewell/sourcemaps.git |
+| @jridgewell/trace-mapping | 0.3.31 | MIT | transitive | https://github.com/jridgewell/sourcemaps.git |
+| jsesc | 3.1.0 | MIT | transitive | https://github.com/mathiasbynens/jsesc.git |
+| @babel/helper-compilation-targets | 7.29.13 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/compat-data | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/helper-validator-option | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| browserslist | 4.29.6 | MIT | transitive | browserslist/browserslist |
+| lru-cache | 5.1.1 | ISC | transitive | git://github.com/isaacs/node-lru-cache.git |
+| yallist | 3.1.1 | ISC | transitive | https://github.com/isaacs/yallist.git |
+| semver | 6.3.2 | ISC | transitive | https://github.com/npm/node-semver.git |
+| @babel/helper-module-transforms | 7.29.14 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/helper-module-imports | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/traverse | 7.29.15 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/helpers | 7.29.15 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/template | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/helper-globals | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| debug | 4.4.3 | MIT | transitive | git://github.com/debug-js/debug.git |
+| @babel/helper-string-parser | 7.29.15 | MIT | transitive | https://github.com/babel/babel.git |
+| @jridgewell/remapping | 2.3.5 | MIT | transitive | https://github.com/jridgewell/sourcemaps.git |
+| convert-source-map | 2.0.0 | MIT | transitive | git://github.com/thlorenz/convert-source-map.git |
+| ms | 2.1.3 | MIT | transitive | vercel/ms |
+| gensync | 1.0.0-beta.2 | MIT | transitive | https://github.com/loganfsmyth/gensync.git |
+| json5 | 2.2.3 | MIT | transitive | https://github.com/json5/json5.git |
+| @babel/plugin-transform-react-jsx-self | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/helper-plugin-utils | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| @babel/plugin-transform-react-jsx-source | 7.29.7 | MIT | transitive | https://github.com/babel/babel.git |
+| @rolldown/pluginutils | 1.0.0-beta.11 | MIT | transitive | https://github.com/rolldown/rolldown.git |
+| @types/babel__core | 7.20.5 | MIT | transitive | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| @types/babel__generator | 7.27.0 | MIT | transitive | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| @types/babel__template | 7.4.4 | MIT | transitive | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| @types/babel__traverse | 7.28.0 | MIT | transitive | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| react-refresh | 0.17.0 | MIT | transitive | https://github.com/facebook/react.git |
+| vite | 6.4.6 | MIT | transitive | https://github.com/vitejs/vite.git |
+| autoprefixer | 10.4.21 | MIT | direct | postcss/autoprefixer |
+| baseline-browser-mapping | 2.11.39 | Apache-2.0 | transitive | https://github.com/web-platform-dx/baseline-browser-mapping.git |
+| caniuse-lite | 1.0.30001828 | CC-BY-4.0 | transitive | browserslist/caniuse-lite |
+| electron-to-chromium | 1.5.494 | ISC | transitive | https://github.com/Kilian/electron-to-chromium.git |
+| node-releases | 2.0.65 | MIT | transitive | https://github.com/chicoxyzzy/node-releases.git |
+| update-browserslist-db | 1.4.0 | MIT | transitive | browserslist/update-db |
+| escalade | 3.2.0 | MIT | transitive | lukeed/escalade |
+| fraction.js | 4.3.7 | MIT | transitive | git://github.com/rawify/Fraction.js.git |
+| normalize-range | 0.1.2 | MIT | transitive | jamestalmage/normalize-range |
+| postcss-value-parser | 4.2.0 | MIT | transitive | https://github.com/TrySound/postcss-value-parser.git |
+| postcss | 8.5.33 | MIT | transitive | postcss/postcss |
+| esbuild-wasm | 0.25.12 | MIT | direct | https://github.com/evanw/esbuild.git |
+| fast-check | 4.1.1 | MIT | direct | https://github.com/dubzzz/fast-check.git |
+| pure-rand | 7.0.1 | MIT | transitive | https://github.com/dubzzz/pure-rand.git |
+| pdfjs-dist | 4.10.38 | Apache-2.0 | direct | https://github.com/mozilla/pdf.js.git |
+| @napi-rs/canvas | 0.1.100 | MIT | transitive | https://github.com/Brooooooklyn/canvas.git |
+| @napi-rs/canvas-win32-x64-msvc | 0.1.100 | MIT | transitive | https://github.com/Brooooooklyn/canvas.git |
+| nanoid | 3.3.20 | MIT | transitive | ai/nanoid |
+| source-map-js | 1.2.4 | BSD-3-Clause | transitive | 7rulnik/source-map-js |
+| tailwindcss | 3.4.17 | MIT | direct | https://github.com/tailwindlabs/tailwindcss.git |
+| @alloc/quick-lru | 5.3.0 | MIT | transitive | https://github.com/aleclarson/quick-lru |
+| arg | 5.0.2 | MIT | transitive | vercel/arg |
+| chokidar | 3.6.0 | MIT | transitive | https://github.com/paulmillr/chokidar.git |
+| anymatch | 3.1.3 | ISC | transitive | https://github.com/micromatch/anymatch |
+| normalize-path | 3.0.0 | MIT | transitive | jonschlinkert/normalize-path |
+| picomatch | 2.3.2 | MIT | transitive | micromatch/picomatch |
+| braces | 3.0.3 | MIT | transitive | micromatch/braces |
+| fill-range | 7.1.1 | MIT | transitive | jonschlinkert/fill-range |
+| to-regex-range | 5.0.1 | MIT | transitive | micromatch/to-regex-range |
+| is-number | 7.0.0 | MIT | transitive | jonschlinkert/is-number |
+| glob-parent | 5.1.2 | ISC | transitive | gulpjs/glob-parent |
+| is-glob | 4.0.3 | MIT | transitive | micromatch/is-glob |
+| is-binary-path | 2.1.0 | MIT | transitive | sindresorhus/is-binary-path |
+| binary-extensions | 2.3.0 | MIT | transitive | sindresorhus/binary-extensions |
+| readdirp | 3.6.0 | MIT | transitive | git://github.com/paulmillr/readdirp.git |
+| didyoumean | 1.2.2 | Apache-2.0 | transitive | https://github.com/dcporter/didyoumean.js.git |
+| dlv | 1.1.3 | MIT | transitive | developit/dlv |
+| fast-glob | 3.3.3 | MIT | transitive | mrmlnc/fast-glob |
+| @nodelib/fs.stat | 2.0.5 | MIT | transitive | https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.stat |
+| @nodelib/fs.walk | 1.2.8 | MIT | transitive | https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.walk |
+| @nodelib/fs.scandir | 2.1.5 | MIT | transitive | https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.scandir |
+| run-parallel | 1.2.0 | MIT | transitive | git://github.com/feross/run-parallel.git |
+| queue-microtask | 1.2.3 | MIT | transitive | git://github.com/feross/queue-microtask.git |
+| fastq | 1.20.3 | ISC | transitive | https://github.com/mcollina/fastq.git |
+| reusify | 1.1.0 | MIT | transitive | https://github.com/mcollina/reusify.git |
+| merge2 | 1.4.1 | MIT | transitive | git@github.com:teambition/merge2.git |
+| micromatch | 4.0.8 | MIT | transitive | micromatch/micromatch |
+| glob-parent | 6.0.2 | ISC | transitive | gulpjs/glob-parent |
+| is-extglob | 2.1.1 | MIT | transitive | jonschlinkert/is-extglob |
+| jiti | 1.21.7 | MIT | transitive | unjs/jiti |
+| lilconfig | 3.1.5 | MIT | transitive | https://github.com/antonk52/lilconfig |
+| object-hash | 3.0.0 | MIT | transitive | https://github.com/puleos/object-hash |
+| postcss-import | 15.1.0 | MIT | transitive | https://github.com/postcss/postcss-import.git |
+| read-cache | 1.0.2 | MIT | transitive | https://github.com/TrySound/read-cache.git |
+| resolve | 1.22.14 | MIT | transitive | ssh://github.com/browserify/resolve.git |
+| postcss-js | 4.1.0 | MIT | transitive | postcss/postcss-js |
+| camelcase-css | 2.0.1 | MIT | transitive | stevenvachon/camelcase-css |
+| postcss-load-config | 4.0.2 | MIT | transitive | postcss/postcss-load-config |
+| yaml | 2.9.1 | ISC | transitive | github:eemeli/yaml |
+| postcss-nested | 6.2.0 | MIT | transitive | postcss/postcss-nested |
+| postcss-selector-parser | 6.1.6 | MIT | transitive | https://github.com/postcss/postcss-selector-parser.git |
+| util-deprecate | 1.0.2 | MIT | transitive | git://github.com/TooTallNate/util-deprecate.git |
+| es-errors | 1.3.0 | MIT | transitive | https://github.com/ljharb/es-errors.git |
+| is-core-module | 2.18.0 | MIT | transitive | https://github.com/inspect-js/is-core-module.git |
+| hasown | 2.0.4 | MIT | transitive | https://github.com/inspect-js/hasOwn.git |
+| function-bind | 1.1.2 | MIT | transitive | https://github.com/Raynos/function-bind.git |
+| path-parse | 1.0.7 | MIT | transitive | https://github.com/jbgutierrez/path-parse.git |
+| supports-preserve-symlinks-flag | 1.0.0 | MIT | transitive | https://github.com/inspect-js/node-supports-preserve-symlinks-flag.git |
+| sucrase | 3.35.1 | MIT | transitive | https://github.com/alangpierce/sucrase.git |
+| @jridgewell/sourcemap-codec | 1.6.0 | MIT | transitive | https://github.com/jridgewell/sourcemaps.git |
+| commander | 4.1.1 | MIT | transitive | https://github.com/tj/commander.js.git |
+| lines-and-columns | 1.2.4 | MIT | transitive | https://github.com/eventualbuddha/lines-and-columns.git |
+| mz | 2.7.0 | MIT | transitive | normalize/mz |
+| any-promise | 1.3.0 | MIT | transitive | https://github.com/kevinbeaty/any-promise |
+| object-assign | 4.1.1 | MIT | transitive | sindresorhus/object-assign |
+| thenify-all | 1.6.0 | MIT | transitive | thenables/thenify-all |
+| thenify | 3.3.1 | MIT | transitive | thenables/thenify |
+| pirates | 4.0.7 | MIT | transitive | https://github.com/danez/pirates.git |
+| tinyglobby | 0.2.17 | MIT | transitive | https://github.com/SuperchupuDev/tinyglobby.git |
+| ts-interface-checker | 0.1.13 | Apache-2.0 | transitive | https://github.com/gristlabs/ts-interface-checker |
+| typescript | 5.8.3 | Apache-2.0 | direct | https://github.com/microsoft/TypeScript.git |
+| esbuild | 0.25.12 | MIT | transitive | https://github.com/evanw/esbuild.git |
+| picomatch | 4.0.7 | MIT | transitive | micromatch/picomatch |
+| rollup | 4.68.8 | MIT | transitive | https://github.com/rollup/rollup.git |
+| vitest | 5.1.1 | MIT | direct | https://github.com/vitest-dev/vitest.git |
+| @types/chai | 5.2.3 | MIT | transitive | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| @types/deep-eql | 4.0.2 | MIT | transitive | https://github.com/DefinitelyTyped/DefinitelyTyped.git |
+| assertion-error | 2.0.1 | MIT | transitive | git@github.com:chaijs/assertion-error.git |
+| @jridgewell/resolve-uri | 3.1.3 | MIT | transitive | https://github.com/jridgewell/resolve-uri |
+| @vitest/spy | 5.1.1 | MIT | transitive | https://github.com/vitest-dev/vitest.git |
+| estree-walker | 3.0.3 | MIT | transitive | https://github.com/Rich-Harris/estree-walker |
+| magic-string | 1.4.5 | MIT | transitive | https://github.com/Rich-Harris/magic-string.git |
+| chai | 6.3.0 | MIT | transitive | https://github.com/chaijs/chai |
+| es-module-lexer | 2.3.2 | MIT | transitive | https://github.com/guybedford/es-module-lexer.git |
+| expect-type | 1.4.0 | Apache-2.0 | transitive | https://github.com/mmkal/expect-type.git |
+| obug | 3.0.0 | MIT | transitive | https://github.com/sxzz/obug.git |
+| std-env | 4.3.0 | MIT | transitive | unjs/std-env |
+| tinybench | 6.2.5 | MIT | transitive | tinylibs/tinybench |
+| tinyexec | 1.4.0 | MIT | transitive | https://github.com/tinylibs/tinyexec.git |
+| why-is-node-running | 3.2.1 | MIT | transitive | https://github.com/mafintosh/why-is-node-running.git |

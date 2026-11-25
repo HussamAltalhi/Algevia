@@ -1,0 +1,17 @@
+# File Storage Architecture (database-free)
+
+| Data | Where | Format | Published? |
+|---|---|---|---|
+| Verified corpus | `app/frontend/public/data/mathematics/<slug>/level-<n>/part-NNN.json` | JSON, 250 records/chunk | yes |
+| Manifests | `public/data/manifest.json`, `…/<slug>/manifest.json`, `difficulty-levels.json` | JSON | yes |
+| Crossword dictionaries | `public/data/dictionaries/{ar,en}.json` + `manifest.json` | JSON | yes |
+| Dictionary sources | `data/source/dictionaries/` | JSON | repo only |
+| Legacy DB exports | `data/private/legacy-migration/` | JSONL + manifest | **no** (git-ignored) |
+| Library catalogs | `library/_catalog/`, `catalog/` | JSON + CSV | **no** |
+| Settings, favorites, recent categories | browser LocalStorage `algevia:v2:*` | JSON (versioned, sanitized) | per browser |
+| Practice batches | user-downloaded files (`Save batch (JSON)`) | JSON | user's disk |
+| Offline copies | Cache API: `algevia-shell-*`, `algevia-fonts`, `algevia-data-v2` | HTTP responses | per browser |
+| In-flight state | React memory | — | — |
+
+Rules: no IndexedDB, no SQLite (incl. WASM), no server. LocalStorage holds only small settings (favorites store IDs/seeds, max 2,000). Browser storage can be cleared by the browser — users are told to export.
+The public build is produced from `public/` + bundle only; private folders are outside `app/frontend` and git-ignored; `scripts/audit-public.ts` enforces an allowlist.

@@ -1,0 +1,169 @@
+{
+ "tool": "sympy 1.14.0",
+ "date": "2026-11-25 13:41:08",
+ "sampleEvery": 1,
+ "categories": [
+  {
+   "id": "C01-A",
+   "records": 5000,
+   "manifestCount": 5000,
+   "checked": 5000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C01-B",
+   "records": 5000,
+   "manifestCount": 5000,
+   "checked": 5000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C02",
+   "records": 5000,
+   "manifestCount": 5000,
+   "checked": 5000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C03",
+   "records": 5000,
+   "manifestCount": 5000,
+   "checked": 5000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C04",
+   "records": 5000,
+   "manifestCount": 5000,
+   "checked": 5000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C05",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C06",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C07",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C08",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C09",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C10",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C11",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C12",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C13",
+   "records": 5000,
+   "manifestCount": 5000,
+   "checked": 5000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C14",
+   "records": 5000,
+   "manifestCount": 5000,
+   "checked": 5000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  }
+ ],
+ "duplicates": {
+  "duplicateIds": [],
+  "duplicateFingerprints": 0,
+  "duplicateCrossFingerprints": 0
+ },
+ "totals": {
+  "records": 51000,
+  "checked": 51000,
+  "failed": 0,
+  "seconds": 39.9
+ },
+ "passed": true
+}

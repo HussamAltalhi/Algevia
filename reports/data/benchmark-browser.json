@@ -1,0 +1,150 @@
+{
+ "date": "2026-11-25T11:32:46.492Z",
+ "browser": "Microsoft Edge (headless, Playwright channel msedge)",
+ "results": [
+  {
+   "source": "corpus",
+   "category": "C04",
+   "quantity": 50,
+   "loadAndFirstRenderMs": 515,
+   "showAllAnswersMs": 168,
+   "expandAllSolutionsMs": 291,
+   "nextPageMs": null,
+   "scroll20FramesMs": 328,
+   "jsHeapMB": 13
+  },
+  {
+   "source": "corpus",
+   "category": "C04",
+   "quantity": 100,
+   "loadAndFirstRenderMs": 181,
+   "showAllAnswersMs": 89,
+   "expandAllSolutionsMs": 155,
+   "nextPageMs": 220,
+   "scroll20FramesMs": 349,
+   "jsHeapMB": 21
+  },
+  {
+   "source": "corpus",
+   "category": "C04",
+   "quantity": 500,
+   "loadAndFirstRenderMs": 300,
+   "showAllAnswersMs": 90,
+   "expandAllSolutionsMs": 220,
+   "nextPageMs": 377,
+   "scroll20FramesMs": 342,
+   "jsHeapMB": 18
+  },
+  {
+   "source": "corpus",
+   "category": "C04",
+   "quantity": 1000,
+   "loadAndFirstRenderMs": 302,
+   "showAllAnswersMs": 100,
+   "expandAllSolutionsMs": 126,
+   "nextPageMs": 254,
+   "scroll20FramesMs": 350,
+   "jsHeapMB": 45
+  },
+  {
+   "source": "corpus",
+   "category": "C04",
+   "quantity": 5000,
+   "loadAndFirstRenderMs": 926,
+   "showAllAnswersMs": 76,
+   "expandAllSolutionsMs": 119,
+   "nextPageMs": 148,
+   "scroll20FramesMs": 343,
+   "jsHeapMB": 43
+  },
+  {
+   "source": "corpus",
+   "category": "C13",
+   "quantity": 50,
+   "loadAndFirstRenderMs": 300,
+   "showAllAnswersMs": 223,
+   "expandAllSolutionsMs": 352,
+   "nextPageMs": null,
+   "scroll20FramesMs": 333,
+   "jsHeapMB": 50
+  },
+  {
+   "source": "corpus",
+   "category": "C13",
+   "quantity": 100,
+   "loadAndFirstRenderMs": 323,
+   "showAllAnswersMs": 164,
+   "expandAllSolutionsMs": 565,
+   "nextPageMs": 832,
+   "scroll20FramesMs": 339,
+   "jsHeapMB": 63
+  },
+  {
+   "source": "corpus",
+   "category": "C13",
+   "quantity": 500,
+   "loadAndFirstRenderMs": 411,
+   "showAllAnswersMs": 139,
+   "expandAllSolutionsMs": 477,
+   "nextPageMs": 864,
+   "scroll20FramesMs": 336,
+   "jsHeapMB": 90
+  },
+  {
+   "source": "corpus",
+   "category": "C13",
+   "quantity": 1000,
+   "loadAndFirstRenderMs": 531,
+   "showAllAnswersMs": 152,
+   "expandAllSolutionsMs": 393,
+   "nextPageMs": 766,
+   "scroll20FramesMs": 337,
+   "jsHeapMB": 87
+  },
+  {
+   "source": "corpus",
+   "category": "C13",
+   "quantity": 5000,
+   "loadAndFirstRenderMs": 1087,
+   "showAllAnswersMs": 160,
+   "expandAllSolutionsMs": 450,
+   "nextPageMs": 820,
+   "scroll20FramesMs": 337,
+   "jsHeapMB": 119
+  },
+  {
+   "source": "worker-generate",
+   "category": "C13",
+   "quantity": 50,
+   "generateValidateRenderMs": 474
+  },
+  {
+   "source": "worker-generate",
+   "category": "C13",
+   "quantity": 1000,
+   "generateValidateRenderMs": 903
+  },
+  {
+   "source": "worker-generate",
+   "category": "C13",
+   "quantity": 5000,
+   "generateValidateRenderMs": 2059
+  },
+  {
+   "fontSwitch": "aref-ruqaa",
+   "ms": 422
+  },
+  {
+   "fontSwitch": "aref-ruqaa-ink",
+   "ms": 76
+  },
+  {
+   "fontSwitch": "baloo-bhaijaan-2",
+   "ms": 80
+  },
+  {
+   "fontSwitch": "cairo",
+   "ms": 61
+  }
+ ]
+}

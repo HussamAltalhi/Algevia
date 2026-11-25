@@ -1,0 +1,12 @@
+{
+ "date": "2026-11-25T12:03:11.835Z",
+ "files": 579,
+ "totalBytes": 103567070,
+ "totalMB": 98.8,
+ "largest": {
+  "file": "dist\\assets\\workbook-DcpjSa-z.js",
+  "bytes": 1157954
+ },
+ "problems": [],
+ "passed": true
+}

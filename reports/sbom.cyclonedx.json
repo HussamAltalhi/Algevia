@@ -1,0 +1,2500 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:39455452-2b8b-44bf-b49a-c7a72112bb9c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-25T11:33:51.107Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "tools": [
+      {
+        "vendor": "npm",
+        "name": "cli",
+        "version": "10.9.9"
+      }
+    ],
+    "component": {
+      "bom-ref": "algevia@2.0.0",
+      "type": "library",
+      "name": "frontend",
+      "version": "2.0.0",
+      "scope": "required",
+      "description": "Algevia (ألجيفيا) — personal mathematics, logic and puzzle practice platform. Database-free, static, browser-first.",
+      "purl": "pkg:npm/algevia@2.0.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": ""
+        },
+        {
+          "name": "cdx:npm:package:private",
+          "value": "true"
+        }
+      ],
+      "externalReferences": []
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "@fontsource-variable/baloo-bhaijaan-2@5.3.0",
+      "type": "library",
+      "name": "@fontsource-variable/baloo-bhaijaan-2",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Baloo Bhaijaan 2 font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource-variable/baloo-bhaijaan-2@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource-variable/baloo-bhaijaan-2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource-variable/baloo-bhaijaan-2/-/baloo-bhaijaan-2-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/baloo-bhaijaan-2"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4ad26daae84f94c98ecafff050dee5013817486e7a8097c6dd84397e5b542eb83274be03aa05b9ff7bc95fd02b5b26a78cdfd5e9286818ac238e53fe7d24c839"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/almarai@5.3.0",
+      "type": "library",
+      "name": "@fontsource/almarai",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Almarai font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/almarai@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/almarai"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/almarai/-/almarai-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/almarai"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6ed2db40edcb48be85e8a2d0799a93170992df002b4832711dd5c060931a28bcb1869f02ed942a4d88cf16a10dc7e4b044ecc3c80c8544ae5f2855a1e7eb99b5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/amiri@5.3.0",
+      "type": "library",
+      "name": "@fontsource/amiri",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Amiri font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/amiri@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/amiri"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/amiri/-/amiri-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/amiri"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8b8496267548a618fce79e84755ccdac41bf42ef3693a2578d74ed494228871ded1e6a36187c352afeb44d6a3ec6393b61fd44b5bd86b2487495415c9532b253"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/aref-ruqaa@5.3.0",
+      "type": "library",
+      "name": "@fontsource/aref-ruqaa",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Aref Ruqaa font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/aref-ruqaa@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/aref-ruqaa"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/aref-ruqaa/-/aref-ruqaa-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/aref-ruqaa"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "182f9c926e2fdb39dd516b91d8988c74edf7de6359aabcf11cdffdae904984bc03c1cc185f3afe1b3091ce02ba69f18c8589d5d29c2ba9e19e2e6e193665a159"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/aref-ruqaa-ink@5.3.0",
+      "type": "library",
+      "name": "@fontsource/aref-ruqaa-ink",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Aref Ruqaa Ink font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/aref-ruqaa-ink@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/aref-ruqaa-ink"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/aref-ruqaa-ink/-/aref-ruqaa-ink-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/aref-ruqaa-ink"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b98776f5e21be465f05e84ea3b45c02bf645c84fdb70a44d74c1e903955c643671b4e450af4067df467f79a36bd39e353f8ea829fdc49e4d26dd9551537af735"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/baloo-bhaijaan-2@5.3.0",
+      "type": "library",
+      "name": "@fontsource/baloo-bhaijaan-2",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Baloo Bhaijaan 2 font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/baloo-bhaijaan-2@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/baloo-bhaijaan-2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/baloo-bhaijaan-2/-/baloo-bhaijaan-2-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/baloo-bhaijaan-2"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5d6fc1ef8a81286f20fa4eea39e89fef86f2dd86ab6c256298364e4e35ae6a6fb69318a500fe1b96b081fe970b2c5ce55aa4cec3f46a113a25cd74f51139a2af"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/cairo@5.3.0",
+      "type": "library",
+      "name": "@fontsource/cairo",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Cairo font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/cairo@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/cairo"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/cairo/-/cairo-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/cairo"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "31d63afa079ed43573e1e52fc750ddf18d5fe7459c4442d12b02816ab619037cd3f1d32192e4d66dca04d4bcdecc0cbdee1ffdae86fceecd36348e8bf0c68380"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/cascadia-code@5.3.0",
+      "type": "library",
+      "name": "@fontsource/cascadia-code",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Cascadia Code font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/cascadia-code@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/cascadia-code"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/cascadia-code/-/cascadia-code-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/cascadia-code"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5c41a791acb790238025772b66aa247b31a5c35b004eda6a38c3ab04ebaf62de818fa11a7a353606f3b5abc01d59d35f0d0e00a183ff66cdf44116399bd50467"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/fira-code@5.3.0",
+      "type": "library",
+      "name": "@fontsource/fira-code",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Fira Code font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/fira-code@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/fira-code"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/fira-code/-/fira-code-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/fira-code"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1092fdebc4494646a4b9b023fdca14f2949469e4c4e54368463b7302bea41a2499de35ae37cfc02961f0ca6fcf1546902f5abb20bfc7f845ece37e7c621ad305"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/ibm-plex-mono@5.3.0",
+      "type": "library",
+      "name": "@fontsource/ibm-plex-mono",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the IBM Plex Mono font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/ibm-plex-mono@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/ibm-plex-mono"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/ibm-plex-mono/-/ibm-plex-mono-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/ibm-plex-mono"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7938276636441a4d50b43dd9b2d17e55c968d872c09e2f18332df8fc3c6597066fcb3d6547fd5117fc53880aae3813bb32fa81c7c0f6220d9608f3157dd66eed"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/ibm-plex-sans@5.3.0",
+      "type": "library",
+      "name": "@fontsource/ibm-plex-sans",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the IBM Plex Sans font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/ibm-plex-sans@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/ibm-plex-sans"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/ibm-plex-sans/-/ibm-plex-sans-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/ibm-plex-sans"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "09b13809b6c4119257f3ad17c94891a6c92c5c8411f11a765c3bdad953b9dcd268c7db5536dbacaf2b1ddb1e58914118dc4ad0eba5b52228902fcff08a1870e7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/ibm-plex-sans-arabic@5.3.0",
+      "type": "library",
+      "name": "@fontsource/ibm-plex-sans-arabic",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the IBM Plex Sans Arabic font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/ibm-plex-sans-arabic@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/ibm-plex-sans-arabic"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/ibm-plex-sans-arabic/-/ibm-plex-sans-arabic-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/ibm-plex-sans-arabic"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "659e20f890e0418d0da92878a3430d594d6c1d09ad71e7b583ef9a280c3226f6719d3e72e75257b0dd5c2179da41a31de3475c6cae901586be6752db6a236ea8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/inconsolata@5.3.0",
+      "type": "library",
+      "name": "@fontsource/inconsolata",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Inconsolata font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/inconsolata@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/inconsolata"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/inconsolata/-/inconsolata-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/inconsolata"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d76519bd0cd1f6b72016fd566f6bf2f4dbccaa57a1e1f559f56e56c3f4b709a99a44b7947c291f5deaec6e2a9cc82907f367ad1934d1c877797096032765b6ef"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/inter@5.3.0",
+      "type": "library",
+      "name": "@fontsource/inter",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Inter font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/inter@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/inter"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/inter/-/inter-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/inter"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4687ccca56668e52447c42d778d1c558145c4acef9ac653fe9b5764b68df9efbffdeb3d73c67b42e05094e495c1d9f6533839998054585c24f9c009f6fdd40de"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/jetbrains-mono@5.3.0",
+      "type": "library",
+      "name": "@fontsource/jetbrains-mono",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the JetBrains Mono font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/jetbrains-mono@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/jetbrains-mono"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/jetbrains-mono"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7ea0df07923d7f5a754d5e3ce9a52007db7cccff383f43b516d411e4e97dbe3c0fcbe4be1081a55589b572f8f65b9b217193138369d915d54ca07e7016ef1ad4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/lateef@5.3.0",
+      "type": "library",
+      "name": "@fontsource/lateef",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Lateef font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/lateef@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/lateef"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/lateef/-/lateef-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/lateef"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "19d2d0ab294cba9147ba4c6f31da6924d61e62683f13088a36a55b7baecdf944a2c5e6e74714d4843e49c51a2522353c698a0bdd186d74e24be7c34b6904ec20"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/lato@5.3.0",
+      "type": "library",
+      "name": "@fontsource/lato",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Lato font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/lato@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/lato"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/lato/-/lato-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/lato"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d16845ff8ae1af0f84ac8ca778abe11e7d98025fb17fc183b659603a03b30e679a4a52d0b63a428576903a95a11b605c8505b4589cb6ccb575d87760d2774e33"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/lora@5.3.0",
+      "type": "library",
+      "name": "@fontsource/lora",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Lora font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/lora@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/lora"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/lora/-/lora-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/lora"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "38ad60d73d35ac754fa8ee5ac3f14e2280ea738e8a29865d80bdcd38b9312d60e4e908431e176bfe1d815757247ba813bd1d6dce90df74ac94906b02fac40b79"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/merriweather@5.3.0",
+      "type": "library",
+      "name": "@fontsource/merriweather",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Merriweather font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/merriweather@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/merriweather"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/merriweather/-/merriweather-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/merriweather"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f4ba4fb0d4d8cd100b8f8ebc523d4af54b25e5e5e4f7dd4bfe42a67297566d31759daf4d7ccc805cc81400194c45e562535318073f6427c8c4cc43ad5fda860e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/noto-kufi-arabic@5.3.0",
+      "type": "library",
+      "name": "@fontsource/noto-kufi-arabic",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Noto Kufi Arabic font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/noto-kufi-arabic@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/noto-kufi-arabic"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/noto-kufi-arabic/-/noto-kufi-arabic-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/noto-kufi-arabic"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "de24aaf22d34fa899f517157b8252b343cf5821724dc70d7ba5de9de201f63455df4d66a23535c50da0054f8945be05a1101984128beaf44777757a834adce06"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/noto-naskh-arabic@5.3.0",
+      "type": "library",
+      "name": "@fontsource/noto-naskh-arabic",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Noto Naskh Arabic font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/noto-naskh-arabic@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/noto-naskh-arabic"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/noto-naskh-arabic/-/noto-naskh-arabic-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/noto-naskh-arabic"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4bf183810ea687f3caa389b3e7e7973586c46abbe923bca1e9e09d3b3f2d4d56de33bf8e52269c204b1c6981226ebffe7a00ed19b3b6641d34b23cb56c90b591"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/noto-sans@5.3.0",
+      "type": "library",
+      "name": "@fontsource/noto-sans",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Noto Sans font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/noto-sans@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/noto-sans"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/noto-sans/-/noto-sans-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/noto-sans"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7c10a88363d8ec3895553104aad23f41d8a7c7f927a1b1d87e81a98c55dd7c15f946825a069d4faf0d86ef9a74388b1d94c660ddc2e8d1cf986c85183b19d027"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/noto-sans-arabic@5.3.0",
+      "type": "library",
+      "name": "@fontsource/noto-sans-arabic",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Noto Sans Arabic font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/noto-sans-arabic@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/noto-sans-arabic"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/noto-sans-arabic/-/noto-sans-arabic-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/noto-sans-arabic"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8b7b7a191d0b3917b2255124f987d80a7c6fe77c2e21e960ed8f4d18dbceab80e2abf10fd18b336865e44307d036280b8df3b83ceacb68f18cd2c365886624ec"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/noto-serif@5.3.0",
+      "type": "library",
+      "name": "@fontsource/noto-serif",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Noto Serif font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/noto-serif@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/noto-serif"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/noto-serif/-/noto-serif-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/noto-serif"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "66b3338ee425048730faa99ad6c95941d53760326fae32c6fbd0965356f149fdd84e4b9cc2a7771186bf29fa384ecd7dc3c20c4c6026b4e13777ac169609c1b4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/nunito@5.3.0",
+      "type": "library",
+      "name": "@fontsource/nunito",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Nunito font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/nunito@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/nunito"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/nunito/-/nunito-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/nunito"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bf0f53693409ff3a44a4aaec383b8f98ebda5635e075d6ba07ec5703862a8eb75e27ad8c2e05680deadd4571501f2067482b76c90da71ca0873cffcfbfb5eae1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/open-sans@5.3.0",
+      "type": "library",
+      "name": "@fontsource/open-sans",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Open Sans font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/open-sans@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/open-sans"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/open-sans/-/open-sans-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/open-sans"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5756dd32518dc99ac9c33addbacb2130ec36611d1aa980cbee43a8f5d9315042a5f1d16feba03d1cb72438e5e5e7bdac1bfee88610d0ac2ad31464a7f4b65c4b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/readex-pro@5.3.0",
+      "type": "library",
+      "name": "@fontsource/readex-pro",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Readex Pro font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/readex-pro@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/readex-pro"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/readex-pro/-/readex-pro-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/readex-pro"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "965bc064bf3570403b920a7d027860311515b19a9bda2e678e02cdd2e40235ad3e8c8f238ec7193ce5728aa9d4506bf3c2608586c1f0d8e050785e0ccb28025c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/roboto@5.3.0",
+      "type": "library",
+      "name": "@fontsource/roboto",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Roboto font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/roboto@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/roboto"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/roboto/-/roboto-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/roboto"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "05aa5124e5983fe2d9db5ce9fb00508dfa4f60a468c5ce0bb2927f44bb88f8748c043e6efd7e0ef84483ad2bc4a834b2d2b025ec6c0127ed3d99d735e9c550d5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/roboto-mono@5.3.0",
+      "type": "library",
+      "name": "@fontsource/roboto-mono",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Roboto Mono font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/roboto-mono@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/roboto-mono"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/roboto-mono/-/roboto-mono-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/roboto-mono"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ca1c299473075bd74293ed6966e1117dc25ef8adeba2c195644a0ad1792d931452a90f6ab22a52c308ae5b6ffc426b69f65ceedc8c5afe27b804c1f78bc0a465"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/scheherazade-new@5.3.0",
+      "type": "library",
+      "name": "@fontsource/scheherazade-new",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Scheherazade New font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/scheherazade-new@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/scheherazade-new"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/scheherazade-new/-/scheherazade-new-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/scheherazade-new"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2133d61e88f42cb7e2925e97e174b89c44293fda7a881c91a14ca9aa50323b836f80b6d8a474d5768ecad7df4095cf94866df102762d5efa9172e540cf6cc107"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/source-code-pro@5.3.1",
+      "type": "library",
+      "name": "@fontsource/source-code-pro",
+      "version": "5.3.1",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Source Code Pro font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/source-code-pro@5.3.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/source-code-pro"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/source-code-pro/-/source-code-pro-5.3.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/source-code-pro"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "aac2449302565d83fff5c966b6ddc1b08959f8baf872e46034082ed2fc9974280448c44c8519009841451c734cf3555d79446a8390f9f91af76c02c315abfbf0"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/source-sans-3@5.3.1",
+      "type": "library",
+      "name": "@fontsource/source-sans-3",
+      "version": "5.3.1",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Source Sans 3 font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/source-sans-3@5.3.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/source-sans-3"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/source-sans-3/-/source-sans-3-5.3.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/source-sans-3"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3b7631bdba2d50e818236671d1b05c10c3639f08ad45ff4fdbef69779e2c328bb1d4d1eb7579ccc19bacc363fbf2516113338f3788253844265f4012692ebcb8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/source-serif-4@5.3.1",
+      "type": "library",
+      "name": "@fontsource/source-serif-4",
+      "version": "5.3.1",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Source Serif 4 font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/source-serif-4@5.3.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/source-serif-4"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/source-serif-4/-/source-serif-4-5.3.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/source-serif-4"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7167130978d862b805f40ebb7d38558abd5549cd253c4626c10ea3038a4fb74d6cd8c4828bf99a20d51c6680b36aa9d4f1fc9445e0cef7b7867015241e039eba"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/tajawal@5.3.0",
+      "type": "library",
+      "name": "@fontsource/tajawal",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Tajawal font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/tajawal@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/tajawal"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/tajawal/-/tajawal-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/tajawal"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4761947471c079b799f82c98bee95a48409f65edc159b3631165f74d71b40ac9f1e110033bfcf2aa4e98fff358752c799fbe3344987d1d3bddeb59a95ff53365"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@fontsource/vazirmatn@5.3.0",
+      "type": "library",
+      "name": "@fontsource/vazirmatn",
+      "version": "5.3.0",
+      "scope": "required",
+      "author": "Google Inc.",
+      "description": "Self-host the Vazirmatn font in a neatly bundled NPM package.",
+      "purl": "pkg:npm/%40fontsource/vazirmatn@5.3.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/vazirmatn"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@fontsource/vazirmatn/-/vazirmatn-5.3.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/fontsource/font-files.git"
+        },
+        {
+          "type": "website",
+          "url": "https://fontsource.org/fonts/vazirmatn"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/fontsource/font-files/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5c2ff6c8ddabe60c21153de4952b966aa9dc3835f60ce7d161f3666f2ce0b566311f1302fad728697fad82082b9ba8529048294754ee48311fd4f888f751bbaa"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@pdf-lib/fontkit@1.1.1",
+      "type": "library",
+      "name": "@pdf-lib/fontkit",
+      "version": "1.1.1",
+      "scope": "required",
+      "author": "Andrew Dillon",
+      "description": "An advanced font engine for Node and the browser",
+      "purl": "pkg:npm/%40pdf-lib/fontkit@1.1.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@pdf-lib/fontkit"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@pdf-lib/fontkit/-/fontkit-1.1.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git://github.com/Hopding/fontkit.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/Hopding/fontkit"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/Hopding/fontkit/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2a331dee0acd6a92164bf0e6d20bdf1c48a54b202678bbeb10655ca8b1a2d1561e6eeaaacd36e0176f5e7c2c7bb6fc7e2046c6df341c8914969771a4512be366"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@pdf-lib/standard-fonts@1.0.0",
+      "type": "library",
+      "name": "@pdf-lib/standard-fonts",
+      "version": "1.0.0",
+      "scope": "required",
+      "author": "Andrew Dillon",
+      "description": "Metrics for the Standard 14 PDF fonts and their encodings",
+      "purl": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@pdf-lib/standard-fonts"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@pdf-lib/standard-fonts/-/standard-fonts-1.0.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/Hopding/standard-fonts.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/Hopding/standard-fonts"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/Hopding/standard-fonts/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "854df404af4850dfecbb4327f5576554ab16052e86ca155faa3c25d458d93784f13fa702c348cfdb0ed5dc77f9b97eccd00649d7abdecbdc84d27cbb49ae7d64"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@pdf-lib/upng@1.0.1",
+      "type": "library",
+      "name": "@pdf-lib/upng",
+      "version": "1.0.1",
+      "scope": "required",
+      "author": "photopea",
+      "description": "Small, fast and advanced PNG / APNG encoder and decoder",
+      "purl": "pkg:npm/%40pdf-lib/upng@1.0.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@pdf-lib/upng"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@pdf-lib/upng/-/upng-1.0.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/Hopding/upng.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/Hopding/upng#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/Hopding/upng/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7502b6154310b68c153f4d26b4892cae56617455d064f0beb5a8a1d6ae02bcf679bea77147f2ca05a160d2801fcddd469476575d23dd41fcd09edf95886bc421"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "commander@15.1.0",
+      "type": "library",
+      "name": "commander",
+      "version": "15.1.0",
+      "scope": "required",
+      "author": "TJ Holowaychuk",
+      "description": "the complete solution for node.js command-line programs",
+      "purl": "pkg:npm/commander@15.1.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/commander"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/commander/-/commander-15.1.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/tj/commander.js.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/tj/commander.js#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/tj/commander.js/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7209d0f3c4d1ad6702ee956ae3a47325544c92dbb75b645c6e7a227677c1b25d5b983081c094bfb9d7086692a80ab6c0618682aaccf5c990952206c8694ddd75"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "katex@0.19.1",
+      "type": "library",
+      "name": "katex",
+      "version": "0.19.1",
+      "scope": "required",
+      "description": "Fast math typesetting for the web.",
+      "purl": "pkg:npm/katex@0.19.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/katex"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/katex/-/katex-0.19.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/KaTeX/KaTeX.git"
+        },
+        {
+          "type": "website",
+          "url": "https://katex.org"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/KaTeX/KaTeX/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8c6f2e2a7b63484726d84a503a1d17b6eae93eeb82f6bdd2ab91cb1ddb05756653dbb13aef6485d7d4048bea1fd3f61e3b2d7994381184abebe7ad78b91ac47c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "lucide-react@1.80.0",
+      "type": "library",
+      "name": "lucide-react",
+      "version": "1.80.0",
+      "scope": "required",
+      "author": "Eric Fennis",
+      "description": "A Lucide icon library package for React applications.",
+      "purl": "pkg:npm/lucide-react@1.80.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/lucide-react"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.80.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/lucide-icons/lucide.git"
+        },
+        {
+          "type": "website",
+          "url": "https://lucide.dev"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/lucide-icons/lucide/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7fd710914305a7666b39e93d16e72946a41523aee04f4f5c957707b37c82bdd8499ec2b8456e2883faeaa02d1800777a155fc63e47a2211dd1771af6a4f4701c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pako@1.0.11",
+      "type": "library",
+      "name": "pako",
+      "version": "1.0.11",
+      "scope": "required",
+      "description": "zlib port to javascript - fast, modularized, with browser support",
+      "purl": "pkg:npm/pako@1.0.11",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/pako"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/pako/-/pako-1.0.11.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/nodeca/pako.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/nodeca/pako"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/nodeca/pako/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e212c1f0fcb8cd971ee6ce3277d5f3a29ab056fff218d855d4197c353982ab5efadc778adbe130553bfe95e19e2f5dc39e1db07dbaa8c153d70883b4cf8b5a63"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "(MIT AND Zlib)"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pdf-lib@1.17.1",
+      "type": "library",
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "scope": "required",
+      "author": "Andrew Dillon",
+      "description": "Create and modify PDF files with JavaScript",
+      "purl": "pkg:npm/pdf-lib@1.17.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/pdf-lib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/Hopding/pdf-lib.git"
+        },
+        {
+          "type": "website",
+          "url": "https://pdf-lib.js.org"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/Hopding/pdf-lib/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "57f9a9c890284ec3787273f7d6f734c1f340d7ea76d1ebeaaa76a9d0a2e8454374624fe9df0379d83384b0be2804570b75befa865a4a3edcc9220a3aee3fd72f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "react@19.1.0",
+      "type": "library",
+      "name": "react",
+      "version": "19.1.0",
+      "scope": "required",
+      "description": "React is a JavaScript library for building user interfaces.",
+      "purl": "pkg:npm/react@19.1.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/react/-/react-19.1.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/facebook/react.git"
+        },
+        {
+          "type": "website",
+          "url": "https://react.dev/"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/facebook/react/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "152f9714136f9f7193016ab6ea3a2c95081636816ed3c178925d09e0281d34a00391d4865d0c930a72ad788009cbde81afa61ba445352d2cd5e5d62d8cc90c0e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "react-dom@19.1.0",
+      "type": "library",
+      "name": "react-dom",
+      "version": "19.1.0",
+      "scope": "required",
+      "description": "React package for working with the DOM.",
+      "purl": "pkg:npm/react-dom@19.1.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-dom"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/react-dom/-/react-dom-19.1.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/facebook/react.git"
+        },
+        {
+          "type": "website",
+          "url": "https://react.dev/"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/facebook/react/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5ecd6176713e0f22a078725e2739d0998308046dd32881c9253f79439f271cb4ab1252a5190a834d1d8743d7f1e4237f1a4e9587f92ea414c32d4d75fe70e4fe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "scheduler@0.26.0",
+      "type": "library",
+      "name": "scheduler",
+      "version": "0.26.0",
+      "scope": "required",
+      "description": "Cooperative scheduler for the browser environment.",
+      "purl": "pkg:npm/scheduler@0.26.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/scheduler"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/scheduler/-/scheduler-0.26.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/facebook/react.git"
+        },
+        {
+          "type": "website",
+          "url": "https://react.dev/"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/facebook/react/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3651f0b6d088fe5e6008f4770f59cd5ed580054981c2f669110883e085d26c80eaf01ccb20affb22be604c548664352edfb2b970c369d2116dccedfcb02ee058"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "tslib@1.14.1",
+      "type": "library",
+      "name": "tslib",
+      "version": "1.14.1",
+      "scope": "required",
+      "author": "Microsoft Corp.",
+      "description": "Runtime library for TypeScript helper functions",
+      "purl": "pkg:npm/tslib@1.14.1",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/tslib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/tslib/-/tslib-1.14.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/Microsoft/tslib.git"
+        },
+        {
+          "type": "website",
+          "url": "https://www.typescriptlang.org/"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/Microsoft/TypeScript/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5e78b7e4d2b38e032bc1ebf2b074c202bb4b0e93efc9ef3357fd04e04c989f8dcfeffeeabd0c0f87d0469077b06ccba5567b5b8a099c4fbadd5f704da3dc1126"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "0BSD"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "algevia@2.0.0",
+      "dependsOn": [
+        "@fontsource-variable/baloo-bhaijaan-2@5.3.0",
+        "@fontsource/almarai@5.3.0",
+        "@fontsource/amiri@5.3.0",
+        "@fontsource/aref-ruqaa@5.3.0",
+        "@fontsource/aref-ruqaa-ink@5.3.0",
+        "@fontsource/baloo-bhaijaan-2@5.3.0",
+        "@fontsource/cairo@5.3.0",
+        "@fontsource/cascadia-code@5.3.0",
+        "@fontsource/fira-code@5.3.0",
+        "@fontsource/ibm-plex-mono@5.3.0",
+        "@fontsource/ibm-plex-sans@5.3.0",
+        "@fontsource/ibm-plex-sans-arabic@5.3.0",
+        "@fontsource/inconsolata@5.3.0",
+        "@fontsource/inter@5.3.0",
+        "@fontsource/jetbrains-mono@5.3.0",
+        "@fontsource/lateef@5.3.0",
+        "@fontsource/lato@5.3.0",
+        "@fontsource/lora@5.3.0",
+        "@fontsource/merriweather@5.3.0",
+        "@fontsource/noto-kufi-arabic@5.3.0",
+        "@fontsource/noto-naskh-arabic@5.3.0",
+        "@fontsource/noto-sans@5.3.0",
+        "@fontsource/noto-sans-arabic@5.3.0",
+        "@fontsource/noto-serif@5.3.0",
+        "@fontsource/nunito@5.3.0",
+        "@fontsource/open-sans@5.3.0",
+        "@fontsource/readex-pro@5.3.0",
+        "@fontsource/roboto@5.3.0",
+        "@fontsource/roboto-mono@5.3.0",
+        "@fontsource/scheherazade-new@5.3.0",
+        "@fontsource/source-code-pro@5.3.1",
+        "@fontsource/source-sans-3@5.3.1",
+        "@fontsource/source-serif-4@5.3.1",
+        "@fontsource/tajawal@5.3.0",
+        "@fontsource/vazirmatn@5.3.0",
+        "@pdf-lib/fontkit@1.1.1",
+        "katex@0.19.1",
+        "lucide-react@1.80.0",
+        "pdf-lib@1.17.1",
+        "react@19.1.0",
+        "react-dom@19.1.0"
+      ]
+    },
+    {
+      "ref": "@fontsource-variable/baloo-bhaijaan-2@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/almarai@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/amiri@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/aref-ruqaa@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/aref-ruqaa-ink@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/baloo-bhaijaan-2@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/cairo@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/cascadia-code@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/fira-code@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/ibm-plex-mono@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/ibm-plex-sans@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/ibm-plex-sans-arabic@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/inconsolata@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/inter@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/jetbrains-mono@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/lateef@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/lato@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/lora@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/merriweather@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/noto-kufi-arabic@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/noto-naskh-arabic@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/noto-sans@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/noto-sans-arabic@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/noto-serif@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/nunito@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/open-sans@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/readex-pro@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/roboto@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/roboto-mono@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/scheherazade-new@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/source-code-pro@5.3.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/source-sans-3@5.3.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/source-serif-4@5.3.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/tajawal@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@fontsource/vazirmatn@5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@pdf-lib/fontkit@1.1.1",
+      "dependsOn": [
+        "pako@1.0.11"
+      ]
+    },
+    {
+      "ref": "@pdf-lib/standard-fonts@1.0.0",
+      "dependsOn": [
+        "pako@1.0.11"
+      ]
+    },
+    {
+      "ref": "@pdf-lib/upng@1.0.1",
+      "dependsOn": [
+        "pako@1.0.11"
+      ]
+    },
+    {
+      "ref": "commander@15.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "katex@0.19.1",
+      "dependsOn": [
+        "commander@15.1.0"
+      ]
+    },
+    {
+      "ref": "lucide-react@1.80.0",
+      "dependsOn": [
+        "react@19.1.0"
+      ]
+    },
+    {
+      "ref": "pako@1.0.11",
+      "dependsOn": []
+    },
+    {
+      "ref": "pdf-lib@1.17.1",
+      "dependsOn": [
+        "@pdf-lib/standard-fonts@1.0.0",
+        "@pdf-lib/upng@1.0.1",
+        "pako@1.0.11",
+        "tslib@1.14.1"
+      ]
+    },
+    {
+      "ref": "react@19.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "react-dom@19.1.0",
+      "dependsOn": [
+        "react@19.1.0",
+        "scheduler@0.26.0"
+      ]
+    },
+    {
+      "ref": "scheduler@0.26.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "tslib@1.14.1",
+      "dependsOn": []
+    }
+  ]
+}

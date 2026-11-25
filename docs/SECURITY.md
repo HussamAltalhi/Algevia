@@ -1,0 +1,11 @@
+# Security and Privacy
+
+- No accounts, no telemetry, no external requests at runtime (E2E asserts zero non-local requests on the Typography page).
+- Production CSP: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' (KaTeX inline styles); font-src 'self' data:; img-src 'self' data: blob:; frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'`.
+- KaTeX with `trust:false`, `maxSize`, `maxExpand`; data never inserted as raw HTML except KaTeX output.
+- Imports: 25 MB limit, `format`/`schemaVersion` checks, per-record validation, `__proto__`/`constructor`/`prototype` keys dropped; settings sanitized field by field.
+- No `eval`/`Function`; equations are structured ASTs, not parsed user strings. Generation bounded by attempt budgets; workers cancellable.
+- Local tools: SQLite opened read-only; library catalog guards against `..` paths; Python run with `-I`.
+- Private data never in the public build: `library/`, `catalog/`, `archive/`, `backups/`, `data/private/`, `runtime/`, `temp/` are outside `app/frontend` and git-ignored; `scripts/audit-public.ts` scans the build for private paths, local Windows paths, the owner's e-mail domain, secret-like strings and CDN URLs (passed).
+- Finding: `archive/legacy-9999/18_Temporary/browser_profile` is an Edge profile from the previous phase (may contain cookies/session data). Not committed, not deployed. Recommend deletion (owner approval).
+- Answer hiding is a practice feature, not a security control.
