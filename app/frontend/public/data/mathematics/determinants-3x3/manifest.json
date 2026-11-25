@@ -1,0 +1,273 @@
+{
+ "datasetId": "algevia-math-determinants-3x3",
+ "categoryId": "C01-B",
+ "slug": "determinants-3x3",
+ "nameEn": "3×3 Determinants",
+ "nameAr": "محددات 3×3",
+ "schemaVersion": "2.0",
+ "version": "2.0.0",
+ "generatorVersion": "C01-B@2.0.0",
+ "created": "2026-11-25T10:39:05.983Z",
+ "target": 5000,
+ "exerciseCount": 5000,
+ "subcategories": [
+  "sarrus_small_nonnegative",
+  "sarrus_signed",
+  "cofactor_expansion",
+  "cofactor_signed_with_singular",
+  "equation_one_unknown_entry"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 200,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 800,
+   "attempts": 800,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 200,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 800,
+   "attempts": 800,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 200,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 800,
+   "attempts": 800,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 200,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 800,
+   "attempts": 824,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 24,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 4,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 996,
+   "attempts": 1042,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 46,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-11-25 13:41:08, sympy 1.14.0, checked 5000/5000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 303527,
+   "sha256": "2a50c9806c1f530379d3f5d52fde38a742a6101710d428f678ce38309b6e4aa1",
+   "firstId": "C01-B-L1-000001",
+   "lastId": "C01-B-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 252606,
+   "sha256": "1052d2875903f7cd2f9d254e7e9ba06783f4f487fdb0639432edbcb4b49562ee",
+   "firstId": "C01-B-L1-000251",
+   "lastId": "C01-B-L1-000500"
+  },
+  {
+   "path": "level-1/part-003.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 252658,
+   "sha256": "76e53d65717170f52f7d859986f085d5429eee06a173f528b4b1b1f3bfced4ee",
+   "firstId": "C01-B-L1-000501",
+   "lastId": "C01-B-L1-000750"
+  },
+  {
+   "path": "level-1/part-004.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 252900,
+   "sha256": "275dfcfacb2223463e21cd4810f2e048cf9b90018155376a773078a5ef9b4e1d",
+   "firstId": "C01-B-L1-000751",
+   "lastId": "C01-B-L1-001000"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 314696,
+   "sha256": "5db1daf45a152eecea7abe890a413f3d3b668e319086117d33714e256ce30445",
+   "firstId": "C01-B-L2-000001",
+   "lastId": "C01-B-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 299642,
+   "sha256": "099299ff440005810e6f49dd34d0ead187f9ec77cd16635b5cdd52779bc6d387",
+   "firstId": "C01-B-L2-000251",
+   "lastId": "C01-B-L2-000500"
+  },
+  {
+   "path": "level-2/part-003.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 301846,
+   "sha256": "f6f0ad595339466392fc459819c79af2ed94f728e02d2bbee2dbdf33ac3b3216",
+   "firstId": "C01-B-L2-000501",
+   "lastId": "C01-B-L2-000750"
+  },
+  {
+   "path": "level-2/part-004.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 297496,
+   "sha256": "eee21efa76af8d32583dd6567d952b9880216ced7ef5a6d361d725536ce8b8f7",
+   "firstId": "C01-B-L2-000751",
+   "lastId": "C01-B-L2-001000"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 365311,
+   "sha256": "127845d43156a1f8bdd545a351490344a769dce404a66d3d7e928e0a0592662d",
+   "firstId": "C01-B-L3-000001",
+   "lastId": "C01-B-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 322102,
+   "sha256": "5a7597e9621e7c5a277825507a5760e931e224748a4dbd2fd89fa37e04af1feb",
+   "firstId": "C01-B-L3-000251",
+   "lastId": "C01-B-L3-000500"
+  },
+  {
+   "path": "level-3/part-003.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 322266,
+   "sha256": "8be1ce5d8f5c4ee673505ac50eb305a87f0b67bb975f9a932ae9bcf266d24dd2",
+   "firstId": "C01-B-L3-000501",
+   "lastId": "C01-B-L3-000750"
+  },
+  {
+   "path": "level-3/part-004.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 323504,
+   "sha256": "4a4d74d9cde188ae942ce618d4b5c909cbae86f280b47152f73f63e505d84e7a",
+   "firstId": "C01-B-L3-000751",
+   "lastId": "C01-B-L3-001000"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 381710,
+   "sha256": "4d402b0b7cf08e00230a11a61626ef659fa9ec453d2ffe9b6779baf0aa2b120f",
+   "firstId": "C01-B-L4-000001",
+   "lastId": "C01-B-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 360509,
+   "sha256": "016f5414ac64988e5870aa5ba467923517cb4d0a295e37f8702f049368abd909",
+   "firstId": "C01-B-L4-000251",
+   "lastId": "C01-B-L4-000500"
+  },
+  {
+   "path": "level-4/part-003.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 359113,
+   "sha256": "1c3eb6dd8c10e047fb88ec7146c5675cac579c9eaa8124a57193a21226953b41",
+   "firstId": "C01-B-L4-000501",
+   "lastId": "C01-B-L4-000750"
+  },
+  {
+   "path": "level-4/part-004.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 359352,
+   "sha256": "b090f60c387e73b16642bc6e9fcef99d38738d1c7530654155d08168990d72b3",
+   "firstId": "C01-B-L4-000751",
+   "lastId": "C01-B-L4-001000"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 277096,
+   "sha256": "4630023478f5e64c6e8bd9a8c99974006148c6a0cba659c70011d4cf3736cc9c",
+   "firstId": "C01-B-L5-000001",
+   "lastId": "C01-B-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 276647,
+   "sha256": "f96276b29a84cb6e9100116fee7de0fdec3a4dde9a1f6743cc13eded6217fa16",
+   "firstId": "C01-B-L5-000251",
+   "lastId": "C01-B-L5-000500"
+  },
+  {
+   "path": "level-5/part-003.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 276667,
+   "sha256": "0226d429471072a4edc64d0e0eca2294d6a86dc8ac5b721da3b77423beb3eb18",
+   "firstId": "C01-B-L5-000501",
+   "lastId": "C01-B-L5-000750"
+  },
+  {
+   "path": "level-5/part-004.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 276563,
+   "sha256": "7dd1d7e7401f7676c5488c0067144849e0f4aabc94323819bf920da8245d678f",
+   "firstId": "C01-B-L5-000751",
+   "lastId": "C01-B-L5-001000"
+  }
+ ]
+}

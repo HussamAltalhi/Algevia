@@ -1,0 +1,183 @@
+{
+ "datasetId": "algevia-math-nested-parentheses",
+ "categoryId": "C06",
+ "slug": "nested-parentheses",
+ "nameEn": "Nested Parentheses Equations",
+ "nameAr": "معادلات الأقواس المتداخلة",
+ "schemaVersion": "2.0",
+ "version": "2.0.0",
+ "generatorVersion": "C06@2.0.0",
+ "created": "2026-11-25T10:39:05.983Z",
+ "target": 2000,
+ "exerciseCount": 2000,
+ "subcategories": [
+  "two_levels_one_side",
+  "two_levels_signed",
+  "two_levels_both_sides",
+  "three_levels",
+  "three_levels_both_sides_long"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 410,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 10,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 411,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 11,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 403,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 3,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 400,
+   "count": 400,
+   "imported": 190,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 210,
+   "attempts": 215,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 5,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 400,
+   "count": 400,
+   "imported": 127,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 273,
+   "attempts": 274,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-11-25 13:41:08, sympy 1.14.0, checked 2000/2000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 347780,
+   "sha256": "d7f7cc11774619ce9095473a9dcdd3ee9a91829b968d45ee317578af32329028",
+   "firstId": "C06-L1-000001",
+   "lastId": "C06-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 150,
+   "bytes": 208415,
+   "sha256": "ace684fb8288a34a0a7a718d7c56e94df3c1b8152ce285603ea06ba5957e3550",
+   "firstId": "C06-L1-000251",
+   "lastId": "C06-L1-000400"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 372622,
+   "sha256": "1db0bbdeae198207c1b9e8f502ef436c34a7a9d911d353ceabcf5bdc51ea7a1a",
+   "firstId": "C06-L2-000001",
+   "lastId": "C06-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 150,
+   "bytes": 223377,
+   "sha256": "7596431342add5e702287250efcae7f15ce6fe23bc6dee9a0620d713d443be5f",
+   "firstId": "C06-L2-000251",
+   "lastId": "C06-L2-000400"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 445708,
+   "sha256": "7f4fe6f5fdcaa02533453f365d26395e5e51fe42f531384e9fe43f90b83ff704",
+   "firstId": "C06-L3-000001",
+   "lastId": "C06-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 150,
+   "bytes": 267087,
+   "sha256": "4a42fe1469f2d8535b1c2a443c8db51d9aacd8c8a46559bd2abbdbca7d10f662",
+   "firstId": "C06-L3-000251",
+   "lastId": "C06-L3-000400"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 416418,
+   "sha256": "1cd8d79c8b115656c2b7f815545637083abdcb69feca5d5ed4b193e94abbc6ee",
+   "firstId": "C06-L4-000001",
+   "lastId": "C06-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 150,
+   "bytes": 260477,
+   "sha256": "79d1937772a676caded0c3c3e185bcc4ace0f9c7bdd9f7c152bcf8686a2a7db5",
+   "firstId": "C06-L4-000251",
+   "lastId": "C06-L4-000400"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 550023,
+   "sha256": "02849f6c5a0c4ab78d03def88c41fb411906b753a34699ca631878c0aedc7705",
+   "firstId": "C06-L5-000001",
+   "lastId": "C06-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 150,
+   "bytes": 361432,
+   "sha256": "68e9745ad7a969aaab794af6e570939fdc0c608a455b34e58a1d3673c952fdae",
+   "firstId": "C06-L5-000251",
+   "lastId": "C06-L5-000400"
+  }
+ ]
+}

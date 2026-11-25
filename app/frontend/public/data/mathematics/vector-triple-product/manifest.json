@@ -1,0 +1,183 @@
+{
+ "datasetId": "algevia-math-vector-triple-product",
+ "categoryId": "C11",
+ "slug": "vector-triple-product",
+ "nameEn": "Vector Triple Product",
+ "nameAr": "الضرب الثلاثي الاتجاهي",
+ "schemaVersion": "2.0",
+ "version": "2.0.0",
+ "generatorVersion": "C11@2.0.0",
+ "created": "2026-11-25T10:39:05.983Z",
+ "target": 2000,
+ "exerciseCount": 2000,
+ "subcategories": [
+  "a_cross_bc_small",
+  "a_cross_bc_signed",
+  "ab_cross_c_signed",
+  "triple_large",
+  "both_orders_compare"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 436,
+   "rejectedDuplicates": 1,
+   "rejectedInvalid": 35,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 411,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 11,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 408,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 8,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 401,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 401,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-11-25 13:41:08, sympy 1.14.0, checked 2000/2000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 401319,
+   "sha256": "3cc36203d4c782a7e25cfdf5d27a62e3dd20e10d330c2ff437acc4874329b803",
+   "firstId": "C11-L1-000001",
+   "lastId": "C11-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 150,
+   "bytes": 240813,
+   "sha256": "9c2138273702fa4969bf0bf980de49b4d04cef0b4381d2fc0004923b91e73526",
+   "firstId": "C11-L1-000251",
+   "lastId": "C11-L1-000400"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 412609,
+   "sha256": "a48ac4b2ef95bad74791cccf8951b7ac2d7bdc25c43a69bcb7b0155ff7cb3b57",
+   "firstId": "C11-L2-000001",
+   "lastId": "C11-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 150,
+   "bytes": 247756,
+   "sha256": "a1e0f730eccde7564b8d33e8cbacab1478d59a286896888c5aca3dbc23f46dcf",
+   "firstId": "C11-L2-000251",
+   "lastId": "C11-L2-000400"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 413653,
+   "sha256": "b54cbc982a7564f18f1709577ea7ff129a806f2187be77a0e4a2e007729b0ecc",
+   "firstId": "C11-L3-000001",
+   "lastId": "C11-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 150,
+   "bytes": 247796,
+   "sha256": "051fbf739b877dcf36918c7016badf8f88f7153189efcafb6d12c3641124b52f",
+   "firstId": "C11-L3-000251",
+   "lastId": "C11-L3-000400"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 415167,
+   "sha256": "3ef54b8bae499678398c359b7a7f7b3432df79dad684d48b63f327d47add4d60",
+   "firstId": "C11-L4-000001",
+   "lastId": "C11-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 150,
+   "bytes": 249595,
+   "sha256": "404be54653056b758d55f9dcf31c8d565fe83b174145539447c5aaa58bf66af4",
+   "firstId": "C11-L4-000251",
+   "lastId": "C11-L4-000400"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 570913,
+   "sha256": "4a44e5f4b5fff5a5e67bcb69a4e7294d570d2902b786964d58666e593c870430",
+   "firstId": "C11-L5-000001",
+   "lastId": "C11-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 150,
+   "bytes": 343207,
+   "sha256": "ace93d94955a89ba078ac728bbf8bda492daf22c827730f357a79d38e9188b22",
+   "firstId": "C11-L5-000251",
+   "lastId": "C11-L5-000400"
+  }
+ ]
+}

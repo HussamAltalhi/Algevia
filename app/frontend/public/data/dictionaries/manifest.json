@@ -1,0 +1,25 @@
+{
+ "schemaVersion": "2.0",
+ "dictionaries": [
+  {
+   "language": "ar",
+   "file": "ar.json",
+   "entries": 817,
+   "bytes": 341106,
+   "sha256": "196d03bf66bda8925666dc773be4f16d8f9fa61d793c441150c562b83e909521"
+  },
+  {
+   "language": "en",
+   "file": "en.json",
+   "entries": 175,
+   "bytes": 66256,
+   "sha256": "3c6cc5379d6294bc7a90f442273a5d88fa177c7a115f986dd0cd78997b14f0b2"
+  }
+ ],
+ "rejected": [
+  {
+   "word": "VARIABLE",
+   "reason": "invalid or duplicate"
+  }
+ ]
+}

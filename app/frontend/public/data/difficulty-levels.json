@@ -1,0 +1,27 @@
+[
+ {
+  "level": 1,
+  "en": "Beginner",
+  "ar": "مبتدئ"
+ },
+ {
+  "level": 2,
+  "en": "Easy",
+  "ar": "سهل"
+ },
+ {
+  "level": 3,
+  "en": "Intermediate",
+  "ar": "متوسط"
+ },
+ {
+  "level": 4,
+  "en": "Advanced",
+  "ar": "متقدم"
+ },
+ {
+  "level": 5,
+  "en": "Expert",
+  "ar": "خبير"
+ }
+]

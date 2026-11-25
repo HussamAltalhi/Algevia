@@ -1,0 +1,162 @@
+{
+ "schemaVersion": "2.0",
+ "datasetVersion": "2.0.0",
+ "created": "2026-11-25T10:39:05.983Z",
+ "categories": [
+  {
+   "id": "C01-A",
+   "slug": "determinants-2x2",
+   "nameEn": "2×2 Determinants",
+   "nameAr": "محددات 2×2",
+   "target": 5000,
+   "count": 5000,
+   "manifest": "mathematics/determinants-2x2/manifest.json",
+   "bytes": 5044507
+  },
+  {
+   "id": "C01-B",
+   "slug": "determinants-3x3",
+   "nameEn": "3×3 Determinants",
+   "nameAr": "محددات 3×3",
+   "target": 5000,
+   "count": 5000,
+   "manifest": "mathematics/determinants-3x3/manifest.json",
+   "bytes": 6176211
+  },
+  {
+   "id": "C02",
+   "slug": "cramers-rule",
+   "nameEn": "Cramer's Rule",
+   "nameAr": "قاعدة كرامر",
+   "target": 5000,
+   "count": 5000,
+   "manifest": "mathematics/cramers-rule/manifest.json",
+   "bytes": 9922594
+  },
+  {
+   "id": "C03",
+   "slug": "linear-systems",
+   "nameEn": "Systems of Linear Equations",
+   "nameAr": "أنظمة المعادلات الخطية",
+   "target": 5000,
+   "count": 5000,
+   "manifest": "mathematics/linear-systems/manifest.json",
+   "bytes": 11172909
+  },
+  {
+   "id": "C04",
+   "slug": "first-degree-equations",
+   "nameEn": "First-Degree Equations",
+   "nameAr": "معادلات الدرجة الأولى",
+   "target": 5000,
+   "count": 5000,
+   "manifest": "mathematics/first-degree-equations/manifest.json",
+   "bytes": 6414638
+  },
+  {
+   "id": "C05",
+   "slug": "fraction-equations",
+   "nameEn": "Linear Equations with Fractions",
+   "nameAr": "معادلات خطية بالكسور",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics/fraction-equations/manifest.json",
+   "bytes": 3366928
+  },
+  {
+   "id": "C06",
+   "slug": "nested-parentheses",
+   "nameEn": "Nested Parentheses Equations",
+   "nameAr": "معادلات الأقواس المتداخلة",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics/nested-parentheses/manifest.json",
+   "bytes": 3453339
+  },
+  {
+   "id": "C07",
+   "slug": "gauss-jordan",
+   "nameEn": "Gauss-Jordan Elimination",
+   "nameAr": "حذف غاوس-جوردان",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics/gauss-jordan/manifest.json",
+   "bytes": 5997514
+  },
+  {
+   "id": "C08",
+   "slug": "gaussian-elimination",
+   "nameEn": "Gaussian Elimination",
+   "nameAr": "حذف غاوس",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics/gaussian-elimination/manifest.json",
+   "bytes": 5412230
+  },
+  {
+   "id": "C09",
+   "slug": "matrix-polynomials",
+   "nameEn": "Matrix Polynomials",
+   "nameAr": "كثيرات حدود المصفوفات",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics/matrix-polynomials/manifest.json",
+   "bytes": 3029239
+  },
+  {
+   "id": "C10",
+   "slug": "cofactor-matrix",
+   "nameEn": "Cofactor Matrix",
+   "nameAr": "مصفوفة العوامل المرافقة",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics/cofactor-matrix/manifest.json",
+   "bytes": 4458808
+  },
+  {
+   "id": "C11",
+   "slug": "vector-triple-product",
+   "nameEn": "Vector Triple Product",
+   "nameAr": "الضرب الثلاثي الاتجاهي",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics/vector-triple-product/manifest.json",
+   "bytes": 3542828
+  },
+  {
+   "id": "C12",
+   "slug": "gauss-seidel",
+   "nameEn": "Gauss-Seidel Method",
+   "nameAr": "طريقة غاوس-سايدل",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics/gauss-seidel/manifest.json",
+   "bytes": 4929835
+  },
+  {
+   "id": "C13",
+   "slug": "matrix-equations",
+   "nameEn": "Matrix Equations",
+   "nameAr": "معادلات المصفوفات",
+   "target": 5000,
+   "count": 5000,
+   "manifest": "mathematics/matrix-equations/manifest.json",
+   "bytes": 8464665
+  },
+  {
+   "id": "C14",
+   "slug": "matrix-equality",
+   "nameEn": "Matrix Equality",
+   "nameAr": "تساوي المصفوفات",
+   "target": 5000,
+   "count": 5000,
+   "manifest": "mathematics/matrix-equality/manifest.json",
+   "bytes": 13230870
+  }
+ ],
+ "totals": {
+  "target": 51000,
+  "count": 51000,
+  "bytes": 94617115
+ }
+}

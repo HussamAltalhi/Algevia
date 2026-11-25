@@ -1,0 +1,183 @@
+{
+ "datasetId": "algevia-math-gauss-seidel",
+ "categoryId": "C12",
+ "slug": "gauss-seidel",
+ "nameEn": "Gauss-Seidel Method",
+ "nameAr": "طريقة غاوس-سايدل",
+ "schemaVersion": "2.0",
+ "version": "2.0.0",
+ "generatorVersion": "C12@2.0.0",
+ "created": "2026-11-25T10:39:05.983Z",
+ "target": 2000,
+ "exerciseCount": 2000,
+ "subcategories": [
+  "gs_2x2_three_iterations",
+  "gs_2x2_tolerance",
+  "gs_3x3_three_iterations",
+  "gs_3x3_tolerance",
+  "gs_3x3_until_tolerance"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 400,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 400,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 400,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 400,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 400,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-11-25 13:41:08, sympy 1.14.0, checked 2000/2000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 481423,
+   "sha256": "85f3c300e1de9267d55a23224ea10cd91abdeb46059d5131c7d1b15a1575c9be",
+   "firstId": "C12-L1-000001",
+   "lastId": "C12-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 150,
+   "bytes": 286313,
+   "sha256": "56777a03b05f5277a5547ca61ba43b9fc72cd437942852858ad646568c041e6c",
+   "firstId": "C12-L1-000251",
+   "lastId": "C12-L1-000400"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 547939,
+   "sha256": "57ee66a31c92d889d2e3541a067269bee3fc0d03ac0b3bd5f341c490de285a16",
+   "firstId": "C12-L2-000001",
+   "lastId": "C12-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 150,
+   "bytes": 329077,
+   "sha256": "a6e5558c19f45997d4580fb6c4e38505a7834e43f3d6ef8953b8a392cb143ba3",
+   "firstId": "C12-L2-000251",
+   "lastId": "C12-L2-000400"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 576347,
+   "sha256": "d4fab97ad17d3683c441a7424f17917e03ff2f5630d865597f2ef4c167d9d232",
+   "firstId": "C12-L3-000001",
+   "lastId": "C12-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 150,
+   "bytes": 345635,
+   "sha256": "145c7826c37050911bc40e291faa551184eff004a7640104b59d51b86d09f3d1",
+   "firstId": "C12-L3-000251",
+   "lastId": "C12-L3-000400"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 697296,
+   "sha256": "9b1ac45c8ff45c27b98146395b65acfd03f74d7c57f0487ccb3c8f9792d5b57d",
+   "firstId": "C12-L4-000001",
+   "lastId": "C12-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 150,
+   "bytes": 418097,
+   "sha256": "f195797a8b7a6a8aefcc8f905f0bbbd0620de988f7ab8023c960d3f5b68c7d1b",
+   "firstId": "C12-L4-000251",
+   "lastId": "C12-L4-000400"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 780593,
+   "sha256": "2bd3ba3c2934c3667a7c86fdd1e645a7a4744083a617b384972b9a57402c879b",
+   "firstId": "C12-L5-000001",
+   "lastId": "C12-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 150,
+   "bytes": 467115,
+   "sha256": "68f6254634d329336e04dd9bac79ca2edd5b1be2df9a4594b63aaf9bbbf36d9d",
+   "firstId": "C12-L5-000251",
+   "lastId": "C12-L5-000400"
+  }
+ ]
+}

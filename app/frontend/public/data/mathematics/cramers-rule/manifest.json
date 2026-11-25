@@ -1,0 +1,273 @@
+{
+ "datasetId": "algevia-math-cramers-rule",
+ "categoryId": "C02",
+ "slug": "cramers-rule",
+ "nameEn": "Cramer's Rule",
+ "nameAr": "قاعدة كرامر",
+ "schemaVersion": "2.0",
+ "version": "2.0.0",
+ "generatorVersion": "C02@2.0.0",
+ "created": "2026-11-25T10:39:05.983Z",
+ "target": 5000,
+ "exerciseCount": 5000,
+ "subcategories": [
+  "cramer_2x2_small",
+  "cramer_2x2_signed",
+  "cramer_3x3_small",
+  "cramer_3x3_missing_variables",
+  "cramer_3x3_large"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 1000,
+   "attempts": 1022,
+   "rejectedDuplicates": 22,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 1000,
+   "attempts": 1002,
+   "rejectedDuplicates": 2,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 200,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 800,
+   "attempts": 800,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 200,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 800,
+   "attempts": 800,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 1000,
+   "count": 1000,
+   "imported": 200,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 800,
+   "attempts": 800,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-11-25 13:41:08, sympy 1.14.0, checked 5000/5000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 400225,
+   "sha256": "92a2c7675dddbf084db22f69d150c36113462ed720e60601cddad813d118f0b3",
+   "firstId": "C02-L1-000001",
+   "lastId": "C02-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 401013,
+   "sha256": "3ea7de66c851f231e9ab2c8abd372c635cdf2315b5f27319ac809cd35b022f6b",
+   "firstId": "C02-L1-000251",
+   "lastId": "C02-L1-000500"
+  },
+  {
+   "path": "level-1/part-003.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 400485,
+   "sha256": "a26c0ca6aadf44e1ca55fc77ae99622addfc312effd0be17eafab68db249d0e1",
+   "firstId": "C02-L1-000501",
+   "lastId": "C02-L1-000750"
+  },
+  {
+   "path": "level-1/part-004.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 400096,
+   "sha256": "e79a24ccbe3f91439f2853d7f52ce04d142bcaefa2f01ce03065f58f9ec11c21",
+   "firstId": "C02-L1-000751",
+   "lastId": "C02-L1-001000"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 413214,
+   "sha256": "7957fd026b2658ea05fc889d05ac8460775b038ae01e07bc695b8dddaa37d159",
+   "firstId": "C02-L2-000001",
+   "lastId": "C02-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 412838,
+   "sha256": "cc7636b24ebb87acf92015b98e0c838603b9f22aa0302a63f1f71883821b4d11",
+   "firstId": "C02-L2-000251",
+   "lastId": "C02-L2-000500"
+  },
+  {
+   "path": "level-2/part-003.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 413319,
+   "sha256": "1e6f7becdae55830273da2b9fd3cfb1ced739c4bfb36d641bf6936c338c946a9",
+   "firstId": "C02-L2-000501",
+   "lastId": "C02-L2-000750"
+  },
+  {
+   "path": "level-2/part-004.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 413279,
+   "sha256": "08427f7a82240c15186375b5e93a209356d81c3376d77cab068576b035912ae0",
+   "firstId": "C02-L2-000751",
+   "lastId": "C02-L2-001000"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 562294,
+   "sha256": "993778b016e0a1e401d91481fefd894d656dc20b34b12384fb2a0aae2ab0b916",
+   "firstId": "C02-L3-000001",
+   "lastId": "C02-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 548495,
+   "sha256": "dae84c39ec085b211f29bc99682d384f83ee211c02af8c250a6a996980564f80",
+   "firstId": "C02-L3-000251",
+   "lastId": "C02-L3-000500"
+  },
+  {
+   "path": "level-3/part-003.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 547106,
+   "sha256": "33ebd0e87b626c65031efe2f4a08c503ad5046c89602269b1aacf05da9c1b628",
+   "firstId": "C02-L3-000501",
+   "lastId": "C02-L3-000750"
+  },
+  {
+   "path": "level-3/part-004.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 549444,
+   "sha256": "e878bb57531903055c706c50f3b670a8638a10d3fbb2b57c5c07b92d63eef97c",
+   "firstId": "C02-L3-000751",
+   "lastId": "C02-L3-001000"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 566399,
+   "sha256": "fdd8c6bd7c656fbc17355399a19bd09d09778900219a8a43822608794724c970",
+   "firstId": "C02-L4-000001",
+   "lastId": "C02-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 547263,
+   "sha256": "f7d8591dbc743856aead760273edbb302ce2140560ac55d6229a7837de5e5794",
+   "firstId": "C02-L4-000251",
+   "lastId": "C02-L4-000500"
+  },
+  {
+   "path": "level-4/part-003.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 547662,
+   "sha256": "9044827d859f8165b4e77ce1c75aea3aff4f9712b497fa632f38ef98d6628a1f",
+   "firstId": "C02-L4-000501",
+   "lastId": "C02-L4-000750"
+  },
+  {
+   "path": "level-4/part-004.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 546780,
+   "sha256": "7ee2b992b8b17e843f2e0834ee5165174899e3376c7ee6a06cce66ab591df882",
+   "firstId": "C02-L4-000751",
+   "lastId": "C02-L4-001000"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 570503,
+   "sha256": "006a6cd84ee923d454c75fd189d0a8724a7ba979438466ad44f41dfad90f3d7a",
+   "firstId": "C02-L5-000001",
+   "lastId": "C02-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 561195,
+   "sha256": "3e0214a48bc99ac8114fc7ef7a6ea871c137ace7cd207b8cd4a6edbe8b89075e",
+   "firstId": "C02-L5-000251",
+   "lastId": "C02-L5-000500"
+  },
+  {
+   "path": "level-5/part-003.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 560387,
+   "sha256": "fdc36c91a7a5dca26b4ccf5bf8ecdeb3426e0e44dba630df64079f2d157c8570",
+   "firstId": "C02-L5-000501",
+   "lastId": "C02-L5-000750"
+  },
+  {
+   "path": "level-5/part-004.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 560597,
+   "sha256": "1b6e00267823e10d17ed2a2246c2ce75a1e120390bba9a86782f9f88c01c44b3",
+   "firstId": "C02-L5-000751",
+   "lastId": "C02-L5-001000"
+  }
+ ]
+}
