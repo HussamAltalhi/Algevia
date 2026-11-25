@@ -1,0 +1,64 @@
+{
+  "language": "en",
+  "source": "algevia-original",
+  "license": "Project-original content (owner). Written for Algevia on 2026-11-25; facts are general knowledge.",
+  "note": "Clues are short definitions. Structural validity is checked by tooling; semantic uniqueness of each clue is NOT guaranteed.",
+  "categories": {
+    "math": [
+      ["MATRIX", "Rectangular array of numbers"], ["VECTOR", "Quantity with magnitude and direction"], ["SCALAR", "Single number that multiplies a vector"],
+      ["DETERMINANT", "Number computed from a square matrix"], ["PIVOT", "Leading entry used during elimination"], ["RANK", "Number of independent rows of a matrix"],
+      ["INVERSE", "Matrix that undoes another"], ["IDENTITY", "Matrix with ones on the diagonal"], ["TRANSPOSE", "Matrix with rows and columns swapped"],
+      ["DIAGONAL", "Entries from top-left to bottom-right"], ["EIGENVALUE", "Lambda in Av = lambda v"], ["COFACTOR", "Signed minor"],
+      ["MINOR", "Determinant of a smaller submatrix"], ["ALGEBRA", "Branch of mathematics using symbols"], ["EQUATION", "Statement that two expressions are equal"],
+      ["VARIABLE", "Symbol standing for an unknown"], ["CONSTANT", "Value that does not change"], ["FRACTION", "Numerator over denominator"],
+      ["NUMERATOR", "Top part of a fraction"], ["DENOMINATOR", "Bottom part of a fraction"], ["INTEGER", "Whole number, positive, negative or zero"],
+      ["PRIME", "Number with exactly two divisors"], ["FACTOR", "Number that divides another exactly"], ["MULTIPLE", "Product of a number and an integer"],
+      ["SUM", "Result of addition"], ["PRODUCT", "Result of multiplication"], ["QUOTIENT", "Result of division"], ["REMAINDER", "What is left after division"],
+      ["DIGIT", "One of the symbols 0 to 9"], ["ZERO", "Additive identity"], ["SQUARE", "Number multiplied by itself"], ["CUBE", "Third power"],
+      ["ROOT", "Solution of an equation"], ["RADIUS", "Half of a diameter"], ["DIAMETER", "Chord through the centre of a circle"], ["CIRCLE", "Set of points at equal distance from a centre"],
+      ["ANGLE", "Figure formed by two rays"], ["TRIANGLE", "Polygon with three sides"], ["POLYGON", "Closed figure made of segments"], ["AREA", "Measure of a surface"],
+      ["VOLUME", "Measure of space inside a solid"], ["AXIS", "Reference line of a graph"], ["ORIGIN", "Point (0, 0)"], ["SLOPE", "Rise over run"],
+      ["LIMIT", "Value a function approaches"], ["DERIVATIVE", "Instantaneous rate of change"], ["INTEGRAL", "Area under a curve"], ["SERIES", "Sum of a sequence"],
+      ["SEQUENCE", "Ordered list of numbers"], ["RATIO", "Comparison by division"], ["PERCENT", "Per hundred"], ["MEAN", "Average value"],
+      ["MEDIAN", "Middle value of sorted data"], ["MODE", "Most frequent value"], ["GRAPH", "Picture of a function"], ["PARABOLA", "Graph of a quadratic"],
+      ["LOGARITHM", "Inverse of exponentiation"], ["EXPONENT", "Power to which a base is raised"], ["POLYNOMIAL", "Sum of terms with whole-number powers"], ["COEFFICIENT", "Number multiplying a variable"],
+      ["SYSTEM", "Set of equations solved together"], ["SOLUTION", "Value that satisfies an equation"], ["PROOF", "Logical argument establishing truth"], ["THEOREM", "Proven statement"],
+      ["AXIOM", "Statement accepted without proof"], ["LEMMA", "Helper result in a proof"], ["SET", "Collection of distinct objects"], ["UNION", "Elements in either set"],
+      ["TANGENT", "Line touching a curve at one point"], ["SINE", "Opposite over hypotenuse"], ["COSINE", "Adjacent over hypotenuse"], ["PI", "Circle constant, about 3.14"]
+    ],
+    "programming": [
+      ["LOOP", "Repeats a block of code"], ["ARRAY", "Indexed collection of elements"], ["STRING", "Sequence of characters"], ["BOOLEAN", "True or false type"],
+      ["FUNCTION", "Named reusable block of code"], ["RECURSION", "A function calling itself"], ["COMPILER", "Translates source code to machine code"], ["SYNTAX", "Grammar rules of a language"],
+      ["DEBUG", "Find and fix errors"], ["STACK", "Last in, first out structure"], ["QUEUE", "First in, first out structure"], ["CLASS", "Blueprint for objects"],
+      ["OBJECT", "Instance of a class"], ["METHOD", "Function belonging to an object"], ["INTERFACE", "Contract a class can implement"], ["PYTHON", "Language named after a comedy group"],
+      ["JAVA", "Language that runs on the JVM"], ["SCRIPT", "Short interpreted program"], ["MODULE", "File of reusable code"], ["IMPORT", "Bring in code from another module"],
+      ["RETURN", "Send a value back from a function"], ["BREAK", "Exit a loop early"], ["WHILE", "Loop that runs while a condition holds"], ["INDEX", "Position number in an array"],
+      ["POINTER", "Variable holding an address"], ["HEAP", "Tree-based priority structure"], ["SORT", "Arrange in order"], ["SEARCH", "Look for an item"],
+      ["BINARY", "Base two"], ["BUG", "Defect in a program"], ["CODE", "Instructions written by a programmer"], ["TYPE", "Kind of value, such as int or string"],
+      ["NULL", "Value meaning no object"], ["TUPLE", "Fixed-size ordered group"], ["LAMBDA", "Anonymous function"], ["ITERATOR", "Steps through a collection"],
+      ["EXCEPTION", "Error event that interrupts flow"], ["THREAD", "Unit of concurrent execution"], ["LIBRARY", "Collection of reusable routines"], ["VARIABLE", "Named storage location"]
+    ],
+    "computing": [
+      ["KEYBOARD", "Input device with keys"], ["MOUSE", "Pointing device"], ["SCREEN", "Display surface"], ["MEMORY", "Where data is stored while working"],
+      ["PROCESSOR", "Chip that executes instructions"], ["NETWORK", "Connected computers"], ["SERVER", "Computer that provides services"], ["BROWSER", "Program for viewing web pages"],
+      ["PIXEL", "Smallest dot of an image"], ["BYTE", "Eight bits"], ["BIT", "Binary digit"], ["FILE", "Named collection of data on disk"],
+      ["FOLDER", "Container for files"], ["CACHE", "Fast temporary storage"], ["ROUTER", "Device that forwards network packets"], ["LAPTOP", "Portable computer"],
+      ["ALGORITHM", "Step-by-step procedure"], ["DATA", "Facts and figures to process"], ["LOGIC", "Study of valid reasoning"], ["GATE", "Basic logic circuit"],
+      ["CIRCUIT", "Closed electrical path"], ["SIGNAL", "Varying quantity carrying information"], ["PASSWORD", "Secret word for access"], ["UPDATE", "New version of software"]
+    ],
+    "science": [
+      ["ATOM", "Smallest unit of an element"], ["ENERGY", "Capacity to do work"], ["GRAVITY", "Force that pulls masses together"], ["OXYGEN", "Gas we breathe to live"],
+      ["CARBON", "Element with symbol C"], ["PLANET", "Body that orbits a star"], ["ORBIT", "Curved path around a body"], ["LIGHT", "What makes things visible"],
+      ["MAGNET", "Object that attracts iron"], ["CELL", "Basic unit of life"], ["FORCE", "Push or pull"], ["MASS", "Amount of matter"],
+      ["SPEED", "Distance per unit time"], ["WAVE", "Disturbance that carries energy"], ["LENS", "Curved glass that bends light"], ["FOSSIL", "Preserved remains of ancient life"]
+    ],
+    "general": [
+      ["BOOK", "Bound set of printed pages"], ["PENCIL", "Writing tool with graphite"], ["PAPER", "Thin sheet for writing"], ["ERASER", "Removes pencil marks"],
+      ["RULER", "Straight-edged measuring tool"], ["CLOCK", "Shows the time"], ["WINDOW", "Glass opening in a wall"], ["GARDEN", "Place where plants are grown"],
+      ["BRIDGE", "Structure crossing a river"], ["RIVER", "Large natural stream"], ["DESERT", "Dry sandy region"], ["OCEAN", "Very large body of salt water"],
+      ["MOUNTAIN", "Very high landform"], ["ISLAND", "Land surrounded by water"], ["FOREST", "Large area covered with trees"], ["SCHOOL", "Place of learning"],
+      ["TEACHER", "Person who instructs students"], ["PUZZLE", "Game that tests ingenuity"], ["CHESS", "Board game with kings and pawns"], ["CAMEL", "Desert animal with a hump"],
+      ["FALCON", "Fast bird of prey"], ["PALM", "Tree that bears dates"], ["COFFEE", "Drink made from roasted beans"], ["BREAD", "Baked food made from flour"]
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+# --- dependencies / build output
+node_modules/
+app/frontend/dist/
+app/frontend/test-results/
+app/frontend/playwright-report/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+# --- private / local-only (never commit, never deploy)
+archive/
+backups/
+runtime/
+temp/
+cache/
+logs/
+library/
+research/
+catalog/
+indexes/
+exports/
+imports/
+data/private/
+*.sqlite
+*.sqlite3
+*.db
+.env
+.env.*
+*.pem
+*.key
+**/browser_profile/
+
+# --- OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
