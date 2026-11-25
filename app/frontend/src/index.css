@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 248 250 249; --surface: 255 255 255; --muted: 241 245 243; --line: 222 228 225;
+  --ink: 17 24 22; --sub: 82 96 91; --accent: 4 120 87; --accent-ink: 255 255 255;
+  --font-ar: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-en: 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --size-ar: 16px; --size-en: 16px; --size-code: 14px;
+  --weight-ar: 400; --weight-en: 400; --lh-ar: 1.7; --lh-en: 1.55; --lh-code: 1.5;
+  --math-scale: 1.1; --eq-spacing: 0.5rem; --code-liga: none;
+  color-scheme: light;
+}
+.dark {
+  --bg: 13 17 16; --surface: 22 28 26; --muted: 30 38 35; --line: 46 56 52;
+  --ink: 232 238 235; --sub: 160 175 168; --accent: 52 211 153; --accent-ink: 6 30 22;
+  color-scheme: dark;
+}
+html { font-size: calc(100% * var(--ui-scale, 1)); }
+body { @apply bg-bg text-ink; margin: 0; }
+html[lang='ar'] body { font-family: var(--font-ar), var(--font-en); font-size: var(--size-ar); font-weight: var(--weight-ar); line-height: var(--lh-ar); }
+html[lang='en'] body { font-family: var(--font-en), var(--font-ar); font-size: var(--size-en); font-weight: var(--weight-en); line-height: var(--lh-en); }
+/* explicit language islands keep their own typography regardless of UI language */
+:lang(ar) { font-family: var(--font-ar), var(--font-en); }
+:lang(en) { font-family: var(--font-en), var(--font-ar); }
+code, pre, .code { font-family: var(--font-code) !important; font-size: var(--size-code); line-height: var(--lh-code); direction: ltr; unicode-bidi: isolate; font-variant-ligatures: var(--code-liga); font-feature-settings: var(--code-feat, 'liga' 0, 'calt' 0); }
+/* mathematics: always LTR, isolated, own fonts (KaTeX), independent scale */
+.math { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+.math .katex { font-size: calc(1em * var(--math-scale)); }
+.math-block { display: block; margin: var(--eq-spacing) 0; }
+.math-center .math-block { text-align: center; }
+.katex .arraycolsep { width: 0.45em !important; }
+.focus-ring { @apply outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 ring-offset-bg; }
+.density-compact .cell { padding: 0.35rem 0.5rem; }
+.density-comfortable .cell { padding: 0.6rem 0.75rem; }
+.density-expanded .cell { padding: 0.9rem 1rem; }
+.answer-hidden { @apply text-sub italic; letter-spacing: 0; }
+@media print { nav, .no-print { display: none !important; } }

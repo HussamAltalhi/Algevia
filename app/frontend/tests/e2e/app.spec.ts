@@ -1,0 +1,297 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const SHOTS = '../../reports/screenshots/';
+const PDFS = '../../reports/pdf-samples/';
+mkdirSync(SHOTS, { recursive: true });
+mkdirSync(PDFS, { recursive: true });
+
+async function setLocal(page: Page, settings: Record<string, unknown>) {
+  await page.addInitScript((s) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('algevia:v2:settings', JSON.stringify(s));
+      sessionStorage.setItem('seeded', '1');
+    }
+  }, settings);
+}
+async function loadBatch(page: Page, opts: { category?: string; quantity?: string } = {}) {
+  await page.goto('./#/math');
+  if (opts.category) await page.locator('select').first().selectOption(opts.category);
+  if (opts.quantity) await page.locator('select').nth(2).selectOption(opts.quantity);
+  await page.getByRole('button', { name: /New batch|دفعة جديدة/ }).click();
+  await expect(page.locator('[data-testid=exercise]').first()).toBeVisible();
+}
+const ids = (page: Page) => page.locator('[data-testid=exercise]').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')));
+
+test('dashboard reports actual verified counts (Arabic, light + dark)', async ({ page }) => {
+  await setLocal(page, { language: 'ar', theme: 'light' });
+  await page.goto('./#/dashboard');
+  await expect(page.getByTestId('verified-count')).toHaveText('51,000');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.screenshot({ path: SHOTS + 'dashboard-ar-light.png', fullPage: true });
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('algevia:v2:settings')!);
+    localStorage.setItem('algevia:v2:settings', JSON.stringify({ ...s, theme: 'dark' }));
+  });
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.screenshot({ path: SHOTS + 'dashboard-ar-dark.png' });
+});
+
+test('batch: side-by-side answers, individual and global visibility never regenerate', async ({ page }) => {
+  await setLocal(page, { language: 'en', theme: 'light', density: 'compact' });
+  await loadBatch(page, { category: 'C04' });
+  const rows = page.locator('[data-testid=exercise]');
+  await expect(rows).toHaveCount(50);
+  const before = await ids(page);
+  // answers hidden by default
+  await expect(page.locator('[data-testid=answer]').first()).toHaveText('Hidden');
+  await page.screenshot({ path: SHOTS + 'batch-en-hidden.png' });
+  // reveal one answer: only that one is revealed
+  await rows.nth(1).getByRole('button', { name: /^Show answer/ }).click();
+  await expect(rows.nth(1).locator('[data-testid=answer] .katex')).toBeVisible();
+  await expect(rows.nth(0).locator('[data-testid=answer]')).toHaveText('Hidden');
+  await expect(rows.nth(2).locator('[data-testid=answer]')).toHaveText('Hidden');
+  // individual solution
+  await rows.nth(0).getByRole('button', { name: /^Show solution/ }).click();
+  await expect(rows.nth(0).locator('[data-testid=solution]')).toBeVisible();
+  // global show / hide
+  await page.getByRole('button', { name: 'Show all answers' }).click();
+  await expect(page.locator('[data-testid=answer]', { hasText: 'Hidden' })).toHaveCount(0);
+  await page.screenshot({ path: SHOTS + 'batch-en-revealed.png' });
+  await page.getByRole('button', { name: 'Hide all answers' }).click();
+  await expect(page.locator('[data-testid=answer]', { hasText: 'Hidden' })).toHaveCount(50);
+  await expect(page.locator('[data-testid=solution]')).toHaveCount(0); // hiding answers also hides solutions
+  await page.getByRole('button', { name: 'Expand all solutions' }).click();
+  await expect(page.locator('[data-testid=solution]')).toHaveCount(50);
+  await page.screenshot({ path: SHOTS + 'batch-en-solutions.png' });
+  await page.getByRole('button', { name: 'Collapse all solutions' }).click();
+  await expect(page.locator('[data-testid=solution]')).toHaveCount(0);
+  // ids and order preserved through every visibility change and mode change
+  expect(await ids(page)).toEqual(before);
+  await page.getByTestId('mode').selectOption('questions');
+  await expect(page.locator('[data-testid=exercise]')).toHaveCount(50);
+  expect(await ids(page)).toEqual(before);
+  await page.getByTestId('mode').selectOption('batch');
+  expect(await ids(page)).toEqual(before);
+});
+
+test('single, questions-only and detailed-solution modes; keyboard shortcuts', async ({ page }) => {
+  await setLocal(page, { language: 'en' });
+  await loadBatch(page, { category: 'C13' });
+  const modeSel = page.getByTestId('mode');
+  await modeSel.selectOption('single');
+  await expect(page.getByRole('button', { name: 'Next exercise' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next exercise' }).click();
+  await expect(page.getByText('2 / 50')).toBeVisible();
+  await page.getByRole('button', { name: 'Generate new exercise' }).click();
+  await expect(page.getByText('3 / 51')).toBeVisible();
+  await page.screenshot({ path: SHOTS + 'single-en.png' });
+  await modeSel.selectOption('solutions');
+  await page.keyboard.press('Alt+KeyE');
+  await expect(page.locator('ol li').first()).toBeVisible();
+  await page.screenshot({ path: SHOTS + 'solutions-mode-en-matrix.png' });
+  await modeSel.selectOption('batch');
+  await page.keyboard.press('Alt+KeyA');
+  await expect(page.locator('[data-testid=answer]', { hasText: 'Hidden' })).toHaveCount(0);
+  await page.keyboard.press('Alt+KeyH');
+  await expect(page.locator('[data-testid=answer]', { hasText: 'Hidden' })).toHaveCount(50);
+  // shortcuts are disabled while typing in a text field
+  await page.getByLabel('Filter (ID or text)').fill('');
+  await page.getByLabel('Filter (ID or text)').press('Alt+KeyA');
+  await expect(page.locator('[data-testid=answer]', { hasText: 'Hidden' })).toHaveCount(50);
+});
+
+test('generate-new uses a worker and expanded density renders large matrices', async ({ page }) => {
+  await setLocal(page, { language: 'ar', density: 'expanded' });
+  await page.goto('./#/math');
+  await page.locator('select').first().selectOption('C14');
+  await page.locator('select').nth(3).selectOption('generate');
+  await page.getByRole('button', { name: 'دفعة جديدة' }).click();
+  await expect(page.locator('[data-testid=exercise]')).toHaveCount(50);
+  await page.getByRole('button', { name: 'إظهار كل الإجابات' }).click();
+  await page.screenshot({ path: SHOTS + 'batch-ar-expanded-matrix-equality.png' });
+});
+
+test('copy questions-only never includes answers', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await setLocal(page, { language: 'en' });
+  await loadBatch(page, { category: 'C01-A', quantity: '10' });
+  await page.getByRole('button', { name: 'Show all answers' }).click();
+  await page.getByRole('button', { name: /^Copy batch/ }).click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('C01-A-L3');
+  expect(text).not.toMatch(/^= /m);
+});
+
+test('typography: required Arabic fonts load, selections independent, persisted, no CDN', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://127.0.0.1:4173')) external.push(r.url());
+  });
+  await setLocal(page, { language: 'ar', theme: 'light' });
+  await page.goto('./#/typography');
+  for (const [id, family] of [
+    ['aref-ruqaa', 'Aref Ruqaa'],
+    ['aref-ruqaa-ink', 'Aref Ruqaa Ink'],
+    ['baloo-bhaijaan-2', 'Baloo Bhaijaan 2'],
+  ]) {
+    await page.getByTestId('font-arabic').selectOption(id);
+    await expect(page.getByTestId('font-status-arabic')).toContainText('تم تحميل الخط');
+    const ok = await page.evaluate((f) => document.fonts.check(`16px "${f}"`, 'ألجيفيا'), family);
+    expect(ok).toBe(true);
+    const fam = await page.getByTestId('preview-ar').evaluate((e) => getComputedStyle(e).fontFamily);
+    expect(fam).toContain(family);
+    await page.getByTestId('preview-ar').screenshot({ path: SHOTS + `font-${id}.png` });
+  }
+  // English and code selections do not change the Arabic font
+  await page.getByTestId('font-english').selectOption('merriweather');
+  await expect(page.getByTestId('font-status-english')).toContainText('تم تحميل الخط');
+  await page.getByTestId('font-code').selectOption('fira-code');
+  await expect(page.getByTestId('font-status-code')).toContainText('تم تحميل الخط');
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('algevia:v2:settings')!));
+  expect(s.arabic.family).toBe('baloo-bhaijaan-2');
+  expect(s.english.family).toBe('merriweather');
+  expect(s.code.family).toBe('fira-code');
+  expect(await page.getByTestId('preview-en').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Merriweather');
+  expect(await page.getByTestId('preview-code').evaluate((e) => getComputedStyle(e).direction)).toBe('ltr');
+  // math keeps KaTeX fonts regardless of UI font
+  const mathFont = await page.locator('[data-testid=preview-math] .katex').first().evaluate((e) => getComputedStyle(e).fontFamily);
+  expect(mathFont).toContain('KaTeX');
+  await page.screenshot({ path: SHOTS + 'typography-ar.png', fullPage: true });
+  await page.reload();
+  await expect(page.getByTestId('font-arabic')).toHaveValue('baloo-bhaijaan-2');
+  expect(external).toEqual([]);
+});
+
+test('font loading failure falls back without breaking the page', async ({ page }) => {
+  await setLocal(page, { language: 'ar' });
+  await page.route('**/*aref-ruqaa-ink*.woff*', (r) => r.abort());
+  await page.goto('./#/typography');
+  await page.getByTestId('font-arabic').selectOption('aref-ruqaa-ink');
+  await expect(page.getByTestId('font-status-arabic')).toContainText('تعذر تحميل الخط');
+  await expect(page.getByTestId('preview-ar')).toBeVisible();
+});
+
+test('sudoku 4×4/6×6/9×9 generation and solution toggle', async ({ page }) => {
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/sudoku');
+  for (const size of ['4', '6', '9']) {
+    await page.locator('select').first().selectOption(size);
+    await page.getByRole('button', { name: 'Generate' }).click();
+    await expect(page.locator('[data-testid=sudoku-grid]')).toHaveCount(4, { timeout: 60_000 });
+  }
+  await page.getByRole('button', { name: 'Show solution' }).first().click();
+  await page.screenshot({ path: SHOTS + 'sudoku-9x9-en.png', fullPage: true });
+});
+
+test('Arabic crossword renders RTL with numbering on the right', async ({ page }) => {
+  await setLocal(page, { language: 'ar' });
+  await page.goto('./#/crosswords');
+  await page.getByRole('button', { name: 'توليد' }).click();
+  const grid = page.getByTestId('crossword-grid');
+  await expect(grid).toBeVisible();
+  expect(await grid.evaluate((e) => getComputedStyle(e).direction)).toBe('rtl');
+  await page.screenshot({ path: SHOTS + 'crossword-ar.png', fullPage: true });
+  await page.getByRole('button', { name: 'إظهار الحل' }).click();
+  await page.screenshot({ path: SHOTS + 'crossword-ar-solution.png', fullPage: true });
+});
+
+async function capturePdf(page: Page, name: string) {
+  const src = await page.getByTestId('pdf-preview').getAttribute('src');
+  const b64 = await page.evaluate(async (u) => {
+    const buf = new Uint8Array(await (await fetch(u!)).arrayBuffer());
+    let s = '';
+    for (let i = 0; i < buf.length; i++) s += String.fromCharCode(buf[i]);
+    return btoa(s);
+  }, src);
+  const bytes = Buffer.from(b64, 'base64');
+  writeFileSync(PDFS + name + '.pdf', bytes);
+  return bytes;
+}
+
+async function renderPdf(page: Page, bytes: Buffer, name: string, pages: number[]) {
+  const pdfjs = join('node_modules', 'pdfjs-dist', 'legacy', 'build');
+  await page.route('http://pdf.local/**', (r) => {
+    const f = r.request().url().split('/').pop()!;
+    if (f === 'doc.pdf') return r.fulfill({ body: bytes, contentType: 'application/pdf' });
+    if (f === 'index.html') return r.fulfill({ body: '<!doctype html><body style="margin:0;background:#888"></body>', contentType: 'text/html' });
+    return r.fulfill({ body: readFileSync(join(pdfjs, f)), contentType: 'text/javascript' });
+  });
+  await page.goto('http://pdf.local/index.html');
+  const count = await page.evaluate(async (pg) => {
+    // @ts-expect-error runtime import from routed URL
+    const pdfjsLib = await import('http://pdf.local/pdf.mjs');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'http://pdf.local/pdf.worker.mjs';
+    const doc = await pdfjsLib.getDocument('http://pdf.local/doc.pdf').promise;
+    for (const n of pg) {
+      if (n > doc.numPages) continue;
+      const p = await doc.getPage(n);
+      const vp = p.getViewport({ scale: 1.4 });
+      const c = document.createElement('canvas');
+      c.width = vp.width;
+      c.height = vp.height;
+      c.style.display = 'block';
+      c.style.marginBottom = '8px';
+      document.body.appendChild(c);
+      await p.render({ canvasContext: c.getContext('2d')!, viewport: vp }).promise;
+    }
+    return doc.numPages;
+  }, pages);
+  await page.screenshot({ path: SHOTS + `pdf-${name}.png`, fullPage: true });
+  return count;
+}
+
+test('Sudoku PDF workbook with appended answer key', async ({ page }) => {
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/workbook');
+  await page.locator('select').nth(3).selectOption('5');
+  await page.getByRole('button', { name: 'Build PDF' }).click();
+  await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
+  const bytes = await capturePdf(page, 'sudoku-9x9-4pp');
+  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
+  const n = await renderPdf(page, bytes, 'sudoku', [1, 3]);
+  expect(n).toBe(3); // 5 puzzles at 4 per page (2 pages) + answer key at 6 per page (1 page)
+});
+
+for (const font of ['noto-naskh-arabic', 'aref-ruqaa']) {
+  test(`Arabic crossword PDF (${font}) renders shaped RTL clues`, async ({ page }) => {
+    await setLocal(page, { language: 'ar', pdf: { arabicFont: font, englishFont: 'noto-sans', gridFont: 'noto-sans', clueSize: 11, titleSize: 16 } });
+    await page.goto('./#/workbook');
+    await page.locator('select').first().selectOption('crossword');
+    await page.locator('select').nth(3).selectOption('1');
+    await page.getByRole('button', { name: 'إنشاء PDF' }).click();
+    await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
+    const bytes = await capturePdf(page, `crossword-ar-${font}`);
+    const n = await renderPdf(page, bytes, `crossword-ar-${font}`, [1, 2]);
+    expect(n).toBe(2);
+  });
+}
+
+test('responsive layouts (tablet and mobile)', async ({ page }) => {
+  await setLocal(page, { language: 'ar' });
+  for (const [w, h, name] of [
+    [820, 1180, 'tablet'],
+    [390, 844, 'mobile'],
+  ] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await loadBatch(page, { category: 'C02' });
+    await page.getByRole('button', { name: 'إظهار كل الإجابات' }).click();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: SHOTS + `batch-ar-${name}.png` });
+  }
+});
+
+test('direct navigation, hash routing and invalid batch import', async ({ page }) => {
+  await page.goto('./#/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.goto('./#/does-not-exist');
+  await expect(page.getByTestId('verified-count')).toBeVisible();
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/math');
+  await page.reload();
+  await page.locator('input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"algevia-batch","schemaVersion":"2.0","exercises":[{"id":"<img src=x onerror=alert(1)>"}]}') });
+  await expect(page.getByText(/not a valid Algevia batch/)).toBeVisible();
+});

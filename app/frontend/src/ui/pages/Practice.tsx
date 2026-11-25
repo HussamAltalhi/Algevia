@@ -1,0 +1,538 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, Copy, Eye, EyeOff, FileDown, FileUp, Shuffle, SortAsc, Star, ChevronLeft, ChevronRight, RefreshCw, X } from 'lucide-react';
+import type { Difficulty, Exercise } from '../../core/types.ts';
+import { CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
+import { Rng } from '../../core/rng.ts';
+import { loadFromCorpus } from '../../data/corpus.ts';
+import { download, exportBatch, formatExercises, importBatch, readFileText, type CopyContent, type CopyFormat } from '../../data/io.ts';
+import { runInWorker } from '../../workers/client.ts';
+import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
+import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
+
+type Mode = 'single' | 'batch' | 'questions' | 'solutions';
+const QUANTITIES = [10, 20, 50, 100, 500, 1000, 5000];
+const PAGE_SIZES = [25, 50, 100, 250];
+const newSeed = () => Math.random().toString(36).slice(2, 10);
+
+/** Shared state for a practice batch: the list never changes when visibility or display mode changes. */
+function useBatch(defaultAnswers: boolean, defaultSolutions: boolean) {
+  const [items, setItems] = useState<Exercise[]>([]);
+  const [answers, setAnswers] = useState<Set<string>>(new Set());
+  const [solutions, setSolutions] = useState<Set<string>>(new Set());
+  const replace = useCallback(
+    (list: Exercise[]) => {
+      setItems(list);
+      setAnswers(new Set(defaultAnswers ? list.map((e) => e.id) : []));
+      setSolutions(new Set(defaultSolutions ? list.map((e) => e.id) : []));
+    },
+    [defaultAnswers, defaultSolutions],
+  );
+  const toggle = (set: Set<string>, id: string) => {
+    const n = new Set(set);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    return n;
+  };
+  return {
+    items,
+    setItems,
+    replace,
+    answers,
+    solutions,
+    toggleAnswer: (id: string) => setAnswers((s) => toggle(s, id)),
+    toggleSolution: (id: string) => setSolutions((s) => toggle(s, id)),
+    showAllAnswers: () => setAnswers(new Set(items.map((e) => e.id))),
+    // Hiding all answers also conceals detailed solutions, which would expose them.
+    hideAllAnswers: () => {
+      setAnswers(new Set());
+      setSolutions(new Set());
+    },
+    expandAll: () => setSolutions(new Set(items.map((e) => e.id))),
+    collapseAll: () => setSolutions(new Set()),
+  };
+}
+
+export default function Practice({ mixed }: { mixed: boolean }) {
+  const t = useT();
+  const s = useSettings();
+  const favs = useFavorites();
+  const [category, setCategory] = useState(CATEGORIES[4].id);
+  const [cats, setCats] = useState<string[]>(['C01-A', 'C04', 'C13']);
+  const [level, setLevel] = useState<Difficulty | 'mixed'>(s.defaultLevel as Difficulty | 'mixed');
+  const [qtyChoice, setQtyChoice] = useState<number | 'custom'>(QUANTITIES.includes(s.defaultQuantity) ? s.defaultQuantity : 'custom');
+  const [custom, setCustom] = useState(s.defaultQuantity);
+  const [source, setSource] = useState<'corpus' | 'generate'>('corpus');
+  const [seed, setSeed] = useState(newSeed());
+  const [mode, setMode] = useState<Mode>('batch');
+  const [filter, setFilter] = useState('');
+  const [levelFilter, setLevelFilter] = useState<number | 'all'>('all');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(50);
+  const [single, setSingle] = useState(0);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState<{ n: number; cancel: () => void } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [copyContent, setCopyContent] = useState<CopyContent>('q');
+  const [copyFormat, setCopyFormat] = useState<CopyFormat>('plain');
+  const b = useBatch(s.answersVisible, s.solutionsVisible);
+  const filterRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const quantity = Math.max(1, Math.min(5000, qtyChoice === 'custom' ? custom : qtyChoice));
+
+  const visible = useMemo(() => {
+    const f = filter.trim().toLowerCase();
+    return b.items.filter((e) => (levelFilter === 'all' || e.difficulty === levelFilter) && (!f || e.id.toLowerCase().includes(f) || e.question.plainText.toLowerCase().includes(f) || e.subcategory.includes(f)));
+  }, [b.items, filter, levelFilter]);
+  const pages = Math.max(1, Math.ceil(visible.length / pageSize));
+  const pageItems = visible.slice(page * pageSize, (page + 1) * pageSize);
+
+  const newBatch = useCallback(async () => {
+    setNotice(null);
+    setSelected(new Set());
+    setPage(0);
+    setSingle(0);
+    const list = mixed ? cats : [category];
+    list.forEach(pushRecent);
+    try {
+      if (source === 'corpus') {
+        setBusy({ n: 0, cancel: () => {} });
+        const per = Math.ceil(quantity / list.length);
+        const parts = await Promise.all(list.map((c) => loadFromCorpus(c, level, per, seed)));
+        const all = new Rng(`mix|${seed}`).shuffle(parts.flat()).slice(0, quantity);
+        b.replace(mixed ? all : parts.flat().slice(0, quantity));
+        setNotice(t('practice.loaded', { n: all.length }));
+        if (all.length < quantity) setNotice(t('practice.shortfall', { n: all.length, req: quantity }));
+      } else {
+        const job = mixed
+          ? runInWorker<{ exercises: Exercise[]; produced: number; requested: number; exhausted: boolean }>({ type: 'mixed', categories: list, difficulty: level, quantity, seed }, (n) => setBusy((x) => (x ? { ...x, n } : x)))
+          : runInWorker<{ exercises: Exercise[]; produced: number; requested: number; exhausted: boolean }>({ type: 'math', categoryId: category, difficulty: level, quantity, seed }, (n) => setBusy((x) => (x ? { ...x, n } : x)));
+        setBusy({ n: 0, cancel: job.cancel });
+        const { result } = await job.promise;
+        b.replace(result.exercises);
+        if (result.exhausted || result.produced < quantity) setNotice(t('practice.shortfall', { n: result.produced, req: quantity }));
+      }
+    } catch (e) {
+      if (String(e).includes('cancelled')) setNotice(null);
+      else setNotice(!navigator.onLine ? t('practice.offlineNotCached') : String(e));
+    } finally {
+      setBusy(null);
+    }
+  }, [mixed, cats, category, source, quantity, level, seed, b, t]);
+
+  // keyboard shortcuts (disabled while typing)
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (!s.shortcuts) return;
+      const el = e.target as HTMLElement;
+      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      if (e.key === '/' && !typing) {
+        e.preventDefault();
+        filterRef.current?.focus();
+        return;
+      }
+      if (!e.altKey || e.ctrlKey || e.metaKey || typing) return;
+      const map: Record<string, () => void> = {
+        KeyA: b.showAllAnswers,
+        KeyH: b.hideAllAnswers,
+        KeyE: b.expandAll,
+        KeyC: b.collapseAll,
+        KeyN: () => void newBatch(),
+        KeyS: () => void doCopy(true),
+        ArrowRight: () => setSingle((i) => Math.min(b.items.length - 1, i + (document.dir === 'rtl' ? -1 : 1))),
+        ArrowLeft: () => setSingle((i) => Math.max(0, i + (document.dir === 'rtl' ? 1 : -1))),
+      };
+      const fn = map[e.code];
+      if (fn) {
+        e.preventDefault();
+        fn();
+      }
+    };
+    addEventListener('keydown', on);
+    return () => removeEventListener('keydown', on);
+  });
+
+  const doCopy = async (onlySelected: boolean) => {
+    const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;
+    if (!list.length) return;
+    const ok = await copyText(formatExercises(list, copyContent, copyFormat, (k, p) => t(`step.${k}`, p)));
+    setNotice(ok ? `${t('common.copied')} (${list.length})` : 'Clipboard unavailable');
+  };
+  const onImport = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const list = importBatch(await readFileText(f));
+      b.replace(list);
+      setPage(0);
+      setNotice(t('practice.generated', { n: list.length }));
+    } catch (e) {
+      setNotice(t('practice.invalidFile', { why: (e as Error).message }));
+    }
+  };
+  const isFav = (id: string) => favs.some((f) => f.id === id);
+  const fav = (e: Exercise) => toggleFavorite({ id: e.id, category: e.category, kind: 'math', ...(e.id.startsWith('G-') ? { seed: e.seed, difficulty: e.difficulty } : {}) });
+  const catName = (id: string) => {
+    const c = CATEGORIES.find((x) => x.id === id)!;
+    return t.lang === 'ar' ? c.nameAr : c.nameEn;
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-xl font-semibold">{mixed ? t('nav.mixed') : t('nav.mathematics')}</h1>
+      <Card>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {mixed ? (
+            <fieldset className="col-span-2 sm:col-span-3 lg:col-span-6">
+              <legend className="mb-1 text-sm text-sub">{t('practice.categories')}</legend>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {CATEGORIES.map((c) => (
+                  <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
+                    <input type="checkbox" checked={cats.includes(c.id)} onChange={(e) => setCats((x) => (e.target.checked ? [...x, c.id] : x.filter((y) => y !== c.id)))} />
+                    {catName(c.id)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : (
+            <Field label={t('common.category')} className="col-span-2">
+              <Select value={category} onChange={(e) => setCategory(e.target.value)}>
+                {CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>{`${c.id} · ${catName(c.id)}`}</option>
+                ))}
+              </Select>
+            </Field>
+          )}
+          <Field label={t('common.difficulty')}>
+            <Select value={String(level)} onChange={(e) => setLevel(e.target.value === 'mixed' ? 'mixed' : (Number(e.target.value) as Difficulty))}>
+              {[1, 2, 3, 4, 5].map((l) => (
+                <option key={l} value={l}>{`L${l} · ${t(`level.${l}`)}`}</option>
+              ))}
+              <option value="mixed">{t('common.mixed')}</option>
+            </Select>
+          </Field>
+          <Field label={t('common.quantity')}>
+            <div className="flex gap-1">
+              <Select value={String(qtyChoice)} onChange={(e) => setQtyChoice(e.target.value === 'custom' ? 'custom' : Number(e.target.value))}>
+                {QUANTITIES.map((q) => (
+                  <option key={q} value={q}>{q.toLocaleString(t.lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en')}</option>
+                ))}
+                <option value="custom">{t('common.custom')}</option>
+              </Select>
+              {qtyChoice === 'custom' && <input type="number" min={1} max={5000} value={custom} onChange={(e) => setCustom(Number(e.target.value))} className="focus-ring w-20 rounded-md border border-line bg-surface px-2 text-sm" aria-label={t('common.custom')} />}
+            </div>
+          </Field>
+          <Field label={t('practice.source')}>
+            <Select value={source} onChange={(e) => setSource(e.target.value as 'corpus' | 'generate')}>
+              <option value="corpus">{t('practice.source.corpus')}</option>
+              <option value="generate">{t('practice.source.generate')}</option>
+            </Select>
+          </Field>
+          <Field label={t('common.seed')}>
+            <div className="flex gap-1">
+              <input value={seed} onChange={(e) => setSeed(e.target.value.slice(0, 64))} className="focus-ring w-full min-w-0 rounded-md border border-line bg-surface px-2 py-1.5 text-sm code" dir="ltr" />
+              <IconBtn label="New seed" onClick={() => setSeed(newSeed())}>
+                <RefreshCw size={14} />
+              </IconBtn>
+            </div>
+          </Field>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Btn variant="primary" onClick={() => void newBatch()} disabled={!!busy || (mixed && cats.length === 0)}>
+            {t('practice.newBatch')}
+          </Btn>
+          {busy && (
+            <>
+              <span className="text-sm text-sub" role="status">{t('practice.generating', { n: busy.n })}</span>
+              <Btn variant="ghost" onClick={busy.cancel}>
+                <X size={14} /> {t('practice.cancel')}
+              </Btn>
+            </>
+          )}
+          <span className="ms-auto" />
+          <Field label={t('practice.mode')} className="!flex-row items-center gap-2">
+            <Select value={mode} onChange={(e) => setMode(e.target.value as Mode)} data-testid="mode">
+              <option value="batch">{t('practice.mode.batch')}</option>
+              <option value="single">{t('practice.mode.single')}</option>
+              <option value="questions">{t('practice.mode.questions')}</option>
+              <option value="solutions">{t('practice.mode.solutions')}</option>
+            </Select>
+          </Field>
+        </div>
+        {notice && <p className="mt-2 text-sm text-sub" role="status">{notice}</p>}
+      </Card>
+
+      {b.items.length > 0 && (
+        <div className="no-print flex flex-wrap items-center gap-1.5">
+          {mode !== 'questions' && (
+            <>
+              <Btn onClick={b.showAllAnswers}><Eye size={14} /> {t('practice.showAllAnswers')}</Btn>
+              <Btn onClick={b.hideAllAnswers}><EyeOff size={14} /> {t('practice.hideAllAnswers')}</Btn>
+            </>
+          )}
+          <Btn onClick={b.expandAll}><ChevronDown size={14} /> {t('practice.expandAll')}</Btn>
+          <Btn onClick={b.collapseAll}><ChevronUp size={14} /> {t('practice.collapseAll')}</Btn>
+          <Btn onClick={() => b.setItems((x) => new Rng(`shuffle|${seed}|${Date.now()}`).shuffle(x.slice()))}><Shuffle size={14} /> {t('practice.shuffle')}</Btn>
+          <Btn onClick={() => b.setItems((x) => x.slice().sort((p, q) => p.id.localeCompare(q.id)))}><SortAsc size={14} /> {t('practice.sort')}</Btn>
+          <Btn onClick={() => download(`algevia-batch-${seed}.json`, exportBatch(b.items))}><FileDown size={14} /> {t('practice.saveJson')}</Btn>
+          <Btn onClick={() => fileRef.current?.click()}><FileUp size={14} /> {t('practice.loadJson')}</Btn>
+        </div>
+      )}
+      {b.items.length === 0 && (
+        <div className="flex flex-wrap gap-2">
+          <Btn onClick={() => fileRef.current?.click()}><FileUp size={14} /> {t('practice.loadJson')}</Btn>
+        </div>
+      )}
+      <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => void onImport(e.target.files?.[0])} />
+
+      {b.items.length > 0 && (
+        <div className="no-print flex flex-wrap items-end gap-2">
+          <Field label={t('practice.filter')}>
+            <input ref={filterRef} value={filter} onChange={(e) => { setFilter(e.target.value); setPage(0); }} className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm" />
+          </Field>
+          <Field label={t('common.level')}>
+            <Select value={String(levelFilter)} onChange={(e) => { setLevelFilter(e.target.value === 'all' ? 'all' : Number(e.target.value)); setPage(0); }}>
+              <option value="all">{t('common.all')}</option>
+              {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>{`L${l}`}</option>)}
+            </Select>
+          </Field>
+          <Btn variant="ghost" onClick={() => { setFilter(''); setLevelFilter('all'); }}>{t('practice.clearFilter')}</Btn>
+          <Field label={t('practice.copyWhat')}>
+            <Select value={copyContent} onChange={(e) => setCopyContent(e.target.value as CopyContent)}>
+              <option value="q">{t('practice.copy.q')}</option>
+              <option value="qa">{t('practice.copy.qa')}</option>
+              <option value="qs">{t('practice.copy.qs')}</option>
+            </Select>
+          </Field>
+          <Field label={t('practice.format')}>
+            <Select value={copyFormat} onChange={(e) => setCopyFormat(e.target.value as CopyFormat)}>
+              <option value="plain">Plain text</option>
+              <option value="markdown">Markdown</option>
+              <option value="latex">LaTeX</option>
+              <option value="json">JSON</option>
+            </Select>
+          </Field>
+          <Btn onClick={() => void doCopy(true)} disabled={!selected.size}><Copy size={14} /> {t('practice.copySelected')} ({selected.size})</Btn>
+          <Btn onClick={() => void doCopy(false)}><Copy size={14} /> {t('practice.copyAll')}</Btn>
+        </div>
+      )}
+
+      {b.items.length === 0 ? (
+        <p className="text-sub">{t('practice.empty')}</p>
+      ) : mode === 'single' ? (
+        <SingleView
+          ex={visible[Math.min(single, visible.length - 1)]}
+          index={Math.min(single, visible.length - 1)}
+          total={visible.length}
+          onPrev={() => setSingle((i) => Math.max(0, i - 1))}
+          onNext={() => setSingle((i) => Math.min(visible.length - 1, i + 1))}
+          onNew={() => {
+            const cur = visible[Math.min(single, visible.length - 1)];
+            const r = generateBatch({ categoryId: cur.category, difficulty: cur.difficulty, quantity: 1, seed: newSeed(), idPrefix: 'G-', avoid: new Set(b.items.map((e) => e.fingerprint)) });
+            if (r.exercises[0]) {
+              b.setItems((x) => [...x.slice(0, single + 1), r.exercises[0], ...x.slice(single + 1)]);
+              setSingle((i) => i + 1);
+            }
+          }}
+          answerShown={(id) => b.answers.has(id)}
+          solutionShown={(id) => b.solutions.has(id)}
+          toggleAnswer={b.toggleAnswer}
+          toggleSolution={b.toggleSolution}
+          fav={fav}
+          isFav={isFav}
+        />
+      ) : (
+        <>
+          <BatchList
+            items={pageItems}
+            offset={page * pageSize}
+            mode={mode}
+            answers={b.answers}
+            solutions={b.solutions}
+            toggleAnswer={b.toggleAnswer}
+            toggleSolution={b.toggleSolution}
+            selected={selected}
+            toggleSelect={(id) => setSelected((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; })}
+            fav={fav}
+            isFav={isFav}
+          />
+          <div className="no-print flex flex-wrap items-center gap-2 text-sm">
+            <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>{t('common.prev')}</Btn>
+            <span>{`${t('common.page')} ${page + 1} ${t('common.of')} ${pages}`}</span>
+            <Btn onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1}>{t('common.next')}</Btn>
+            <span className="text-sub">{t('practice.generated', { n: visible.length })}</span>
+            <Field label={t('practice.pageSize')} className="!flex-row items-center gap-2">
+              <Select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}>
+                {PAGE_SIZES.map((p) => <option key={p} value={p}>{p}</option>)}
+              </Select>
+            </Field>
+          </div>
+        </>
+      )}
+      <p className="text-xs text-sub">{t('practice.noteSecurity')}</p>
+    </div>
+  );
+}
+
+interface RowProps {
+  answers: Set<string>;
+  solutions: Set<string>;
+  toggleAnswer: (id: string) => void;
+  toggleSolution: (id: string) => void;
+  fav: (e: Exercise) => void;
+  isFav: (id: string) => boolean;
+}
+
+function Instruction({ ex }: { ex: Exercise }) {
+  const t = useT();
+  return <p className="mb-1 text-xs text-sub">{t(ex.question.instructionKey)}</p>;
+}
+
+function AnswerCell({ ex, shown, toggle }: { ex: Exercise; shown: boolean; toggle: () => void }) {
+  const t = useT();
+  return (
+    <div className="flex items-start gap-1">
+      <IconBtn label={`${shown ? t('practice.hideAnswer') : t('practice.showAnswer')} ${ex.id}`} aria-pressed={shown} onClick={toggle}>
+        {shown ? <EyeOff size={16} /> : <Eye size={16} />}
+      </IconBtn>
+      <div className="min-w-0 flex-1 pt-1" data-testid="answer">
+        {shown ? <MathTex tex={ex.answer.latex} /> : <span className="answer-hidden">{t('practice.hidden')}</span>}
+      </div>
+    </div>
+  );
+}
+
+function BatchList({ items, offset, mode, selected, toggleSelect, ...r }: RowProps & { items: Exercise[]; offset: number; mode: Mode; selected: Set<string>; toggleSelect: (id: string) => void }) {
+  const t = useT();
+  if (mode === 'solutions')
+    return (
+      <div className="flex flex-col gap-3">
+        {items.map((ex, i) => {
+          const open = r.solutions.has(ex.id);
+          return (
+            <article key={ex.id} className="rounded-lg border border-line bg-surface p-3" data-testid="exercise">
+              <Header ex={ex} n={offset + i + 1} selected={selected} toggleSelect={toggleSelect} {...r} />
+              <Instruction ex={ex} />
+              <MathTex tex={ex.question.latex} display />
+              <div className="mt-1 text-sm"><span className="text-sub">{t('practice.col.answer')}: </span><MathTex tex={ex.answer.latex} /></div>
+              <Btn variant="ghost" className="mt-1" aria-expanded={open} onClick={() => r.toggleSolution(ex.id)}>
+                {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {open ? t('practice.hideSolution') : t('practice.showSolution')}
+              </Btn>
+              {open && <div className="mt-2"><Steps steps={ex.solutionSteps} /><Verification ex={ex} /></div>}
+            </article>
+          );
+        })}
+      </div>
+    );
+  return (
+    <div className="overflow-hidden rounded-lg border border-line bg-surface" role="table" aria-label={t('practice.title')}>
+      <div role="row" className="hidden grid-cols-[3rem_minmax(0,1fr)_minmax(10rem,22rem)_7rem] border-b border-line bg-muted text-sm font-medium text-sub md:grid">
+        <div role="columnheader" className="cell">{t('practice.col.no')}</div>
+        <div role="columnheader" className="cell">{t('practice.col.exercise')}</div>
+        <div role="columnheader" className="cell">{t('practice.col.answer')}</div>
+        <div role="columnheader" className="cell">{t('practice.col.solution')}</div>
+      </div>
+      {items.map((ex, i) => {
+        const open = r.solutions.has(ex.id);
+        const ansShown = r.answers.has(ex.id);
+        return (
+          <div key={ex.id} role="rowgroup" className="border-b border-line last:border-b-0" data-testid="exercise" data-id={ex.id}>
+            <div role="row" className="grid grid-cols-[2.5rem_minmax(0,1fr)] md:grid-cols-[3rem_minmax(0,1fr)_minmax(10rem,22rem)_7rem]">
+              <div role="cell" className="cell flex flex-col items-center gap-1 text-sm text-sub">
+                <span>{offset + i + 1}</span>
+                <input type="checkbox" aria-label={`${t('practice.select')} ${ex.id}`} checked={selected.has(ex.id)} onChange={() => toggleSelect(ex.id)} />
+              </div>
+              <div role="cell" className="cell min-w-0">
+                <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
+                  <code className="text-sub">{ex.id}</code>
+                  <LevelBadge level={ex.difficulty} />
+                  <span className="text-sub">{t('hw.label', { v: t(`hw.${ex.handwritingIntensity}`) })}</span>
+                  <IconBtn label={r.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} aria-pressed={r.isFav(ex.id)} onClick={() => r.fav(ex)} className="h-6 w-6">
+                    <Star size={14} fill={r.isFav(ex.id) ? 'currentColor' : 'none'} />
+                  </IconBtn>
+                </div>
+                <Instruction ex={ex} />
+                <MathTex tex={ex.question.latex} />
+              </div>
+              <div role="cell" className="cell col-span-2 min-w-0 border-t border-dashed border-line md:col-span-1 md:border-s md:border-t-0">
+                {mode === 'questions' && !ansShown ? (
+                  <Btn variant="ghost" onClick={() => r.toggleAnswer(ex.id)} aria-label={`${t('practice.showAnswer')} ${ex.id}`}><Eye size={14} /> {t('practice.showAnswer')}</Btn>
+                ) : (
+                  <AnswerCell ex={ex} shown={ansShown} toggle={() => r.toggleAnswer(ex.id)} />
+                )}
+              </div>
+              {mode !== 'questions' && (
+                <div role="cell" className="cell col-span-2 md:col-span-1">
+                  <Btn variant="ghost" aria-expanded={open} aria-label={`${open ? t('practice.hideSolution') : t('practice.showSolution')} ${ex.id}`} onClick={() => r.toggleSolution(ex.id)}>
+                    {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {t('practice.col.solution')}
+                  </Btn>
+                </div>
+              )}
+            </div>
+            {open && mode !== 'questions' && (
+              <div className="border-t border-line bg-muted/40 px-4 py-3" data-testid="solution">
+                <Steps steps={ex.solutionSteps} />
+                <Verification ex={ex} />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Verification({ ex }: { ex: Exercise }) {
+  const t = useT();
+  return (
+    <p className="mt-2 text-xs text-sub">
+      {t('practice.verification')}: {ex.verification.passed ? '✓' : '✗'} {ex.verification.checks.join(', ')}
+      {ex.provenance.source === 'legacy-import' && <> · {t('practice.provenance.legacy', { id: ex.provenance.legacyId ?? '' })}</>}
+    </p>
+  );
+}
+
+function Header({ ex, n, selected, toggleSelect, fav, isFav }: { ex: Exercise; n: number; selected: Set<string>; toggleSelect: (id: string) => void } & Pick<RowProps, 'fav' | 'isFav'>) {
+  const t = useT();
+  return (
+    <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
+      <input type="checkbox" aria-label={`${t('practice.select')} ${ex.id}`} checked={selected.has(ex.id)} onChange={() => toggleSelect(ex.id)} />
+      <span className="font-semibold">{n}.</span>
+      <code className="text-sub">{ex.id}</code>
+      <LevelBadge level={ex.difficulty} />
+      <IconBtn label={isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} onClick={() => fav(ex)} className="h-6 w-6">
+        <Star size={14} fill={isFav(ex.id) ? 'currentColor' : 'none'} />
+      </IconBtn>
+    </div>
+  );
+}
+
+function SingleView(p: Omit<RowProps, 'answers' | 'solutions'> & { ex: Exercise; index: number; total: number; onPrev: () => void; onNext: () => void; onNew: () => void; answerShown: (id: string) => boolean; solutionShown: (id: string) => boolean }) {
+  const t = useT();
+  const { ex } = p;
+  const rtl = t.lang === 'ar';
+  const shown = p.answerShown(ex.id);
+  const sol = p.solutionShown(ex.id);
+  return (
+    <Card>
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+        <code className="text-sub">{ex.id}</code>
+        <LevelBadge level={ex.difficulty} />
+        <span className="text-sub">{`${p.index + 1} / ${p.total}`}</span>
+        <IconBtn label={p.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} onClick={() => p.fav(ex)}>
+          <Star size={16} fill={p.isFav(ex.id) ? 'currentColor' : 'none'} />
+        </IconBtn>
+      </div>
+      <Instruction ex={ex} />
+      <div className="py-3"><MathTex tex={ex.question.latex} display /></div>
+      <AnswerCell ex={ex} shown={shown} toggle={() => p.toggleAnswer(ex.id)} />
+      <Btn variant="ghost" className="mt-2" aria-expanded={sol} onClick={() => p.toggleSolution(ex.id)}>
+        {sol ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {sol ? t('practice.hideSolution') : t('practice.showSolution')}
+      </Btn>
+      {sol && <div className="mt-2"><Steps steps={ex.solutionSteps} /><Verification ex={ex} /></div>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Btn onClick={p.onPrev} disabled={p.index === 0}>{rtl ? <ChevronRight size={14} /> : <ChevronLeft size={14} />} {t('practice.prevEx')}</Btn>
+        <Btn onClick={p.onNext} disabled={p.index >= p.total - 1}>{t('practice.nextEx')} {rtl ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}</Btn>
+        <Btn variant="primary" onClick={p.onNew}><RefreshCw size={14} /> {t('practice.newEx')}</Btn>
+      </div>
+    </Card>
+  );
+}

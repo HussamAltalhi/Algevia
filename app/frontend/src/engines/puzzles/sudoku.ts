@@ -76,6 +76,8 @@ export function countSolutionsA(grid: number[], N: SudokuSize, limit = 2): { cou
   const cells = grid.slice();
   let count = 0;
   let solution: number[] | null = null;
+  // contradictory givens ⇒ no solution (avoids an exponential search)
+  for (let i = 0; i < N * N; i++) if (cells[i] && g.peers[i].some((j) => cells[j] === cells[i])) return { count: 0, solution: null };
   const cand = (i: number) => {
     let m = full;
     for (const j of g.peers[i]) if (cells[j]) m &= ~(1 << (cells[j] - 1));

@@ -1,0 +1,46 @@
+import { test, expect } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+
+test('PWA: shell works offline; only explicitly downloaded datasets are available offline', async ({ page, context }) => {
+  const log: Record<string, unknown> = {};
+  await page.addInitScript(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' })));
+  await page.goto('./#/dashboard');
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
+  await page.reload(); // page now controlled by the service worker
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  log.shellCaches = await page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('algevia-shell-')));
+  // nothing downloaded by default
+  log.dataCachedByDefault = await page.evaluate(async () => (await caches.has('algevia-data-v2')) ? (await (await caches.open('algevia-data-v2')).keys()).length : 0);
+  expect(log.dataCachedByDefault).toBe(0);
+  // explicitly download one category (C04) from Settings
+  await page.goto('./#/settings');
+  const row = page.locator('li', { hasText: 'C04' });
+  await row.getByRole('button', { name: 'Make available offline' }).click();
+  await expect(row.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 120_000 });
+  log.dataEntriesAfterDownload = await page.evaluate(async () => (await (await caches.open('algevia-data-v2')).keys()).length);
+  // visit typography so the selected fonts get cached
+  await page.goto('./#/typography');
+  await expect(page.getByTestId('font-status-arabic')).toContainText('Font loaded');
+  // go offline
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.goto('./#/math');
+  await page.locator('select').first().selectOption('C04');
+  await page.getByRole('button', { name: 'New batch' }).click();
+  await expect(page.locator('[data-testid=exercise]')).toHaveCount(50);
+  log.offlineCorpusC04 = 'loaded 50 exercises offline';
+  // a non-downloaded category fails gracefully with a message
+  await page.locator('select').first().selectOption('C13');
+  await page.getByRole('button', { name: 'New batch' }).click();
+  await expect(page.getByText(/You are offline/)).toBeVisible();
+  log.offlineCorpusC13 = await page.getByText(/You are offline/).innerText();
+  // in-browser generation still works offline
+  await page.locator('select').nth(3).selectOption('generate');
+  await page.getByRole('button', { name: 'New batch' }).click();
+  await expect(page.locator('[data-testid=exercise]')).toHaveCount(50);
+  log.offlineGenerationC13 = 'generated 50 exercises offline in a Web Worker';
+  log.fontCacheEntries = await page.evaluate(async () => (await (await caches.open('algevia-fonts')).keys()).length);
+  await context.setOffline(false);
+  writeFileSync('../../reports/data/offline-validation.json', JSON.stringify({ date: new Date().toISOString(), ...log }, null, 1));
+});

@@ -1,0 +1,53 @@
+name: CI
+# Runs checks only. It never deploys. Deployment is a separate, manually triggered workflow.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/frontend/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit -p .
+      - name: Unit, property, schema, integrity tests
+        run: npx vitest run
+      - name: Production build (GitHub Pages base path)
+        run: npx vite build
+        env:
+          ALGEVIA_BASE: /${{ github.event.repository.name }}/
+      - name: Public artifact safety audit
+        run: node scripts/audit-public.ts
+      - name: License check (fails on unreviewed licenses)
+        run: node scripts/license-report.mjs
+      - name: Install browser for E2E
+        run: npx playwright install --with-deps chromium
+      - name: E2E (Arabic RTL, fonts, visibility, Sudoku/crossword PDF)
+        run: npx playwright test app.spec.ts
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install sympy pytest "hypothesis<6.140" pypdf
+      - name: Independent SymPy verification of the whole corpus
+        run: python -I scripts/verify/verify_corpus_sympy.py
+      - name: Tooling tests
+        run: python -m pytest -q tests/python

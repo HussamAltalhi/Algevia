@@ -102,7 +102,9 @@ export function generateBatch(req: BatchRequest, onProgress?: (done: number) => 
       invalid++;
       continue;
     }
-    const ex = finalize(info.engine, draft, exerciseId(info.id, L, out.length + 1, req.idPrefix ?? ''), itemSeed);
+    const ex = finalize(info.engine, draft, exerciseId(info.id, L, out.length + 1), itemSeed);
+    // On-demand exercises get content-derived stable ids (same exercise ⇒ same id, independent of batch position).
+    if (req.idPrefix) ex.id = `${req.idPrefix}${info.id}-L${L}-${ex.fingerprint.slice(0, 10).toUpperCase()}`;
     const keys = [ex.fingerprint, ...(ex.crossFingerprint ? [ex.crossFingerprint] : [])];
     if (keys.some((k) => seen.has(k))) {
       dup++;

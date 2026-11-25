@@ -1,0 +1,11 @@
+{
+  "name": "Algevia · ألجيفيا",
+  "short_name": "Algevia",
+  "description": "Generate · Solve · Practice · Master",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#047857",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

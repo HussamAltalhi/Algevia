@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState } from 'react';
+import { FileDown, FileUp } from 'lucide-react';
+import { getSettings, resetSettings, sanitizeSettings, setFavorites, setSettings, useFavorites, useSettings, type Settings } from '../../settings/store.ts';
+import { cacheCategory, isCategoryCached, loadRootManifest, uncacheCategory, type RootManifest } from '../../data/corpus.ts';
+import { download, readFileText, safeParse } from '../../data/io.ts';
+import { Btn, Card, Field, Select, Toggle, formatBytes, useT } from '../kit.tsx';
+
+export default function SettingsPage() {
+  const t = useT();
+  const s = useSettings();
+  const favs = useFavorites();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState('');
+  const [root, setRoot] = useState<RootManifest | null>(null);
+  const [cached, setCached] = useState<Record<string, boolean>>({});
+  const [progress, setProgress] = useState<Record<string, string>>({});
+  const [usage, setUsage] = useState<number | null>(null);
+  const refresh = async (r: RootManifest) => {
+    const res = await Promise.all(r.categories.map((c) => isCategoryCached(c.id)));
+    setCached(Object.fromEntries(r.categories.map((c, i) => [c.id, res[i]])));
+    try {
+      const est = await navigator.storage?.estimate?.();
+      setUsage(est?.usage ?? null);
+    } catch {
+      setUsage(null);
+    }
+  };
+  useEffect(() => {
+    void loadRootManifest().then((r) => {
+      setRoot(r);
+      void refresh(r);
+    });
+  }, []);
+  const set = (p: Partial<Settings>) => setSettings(p);
+  const exportAll = () => download('algevia-settings.json', JSON.stringify({ format: 'algevia-settings', version: 1, settings: getSettings(), favorites: favs }, null, 1));
+  const importAll = async (f?: File) => {
+    if (!f) return;
+    try {
+      const doc = safeParse(await readFileText(f)) as { format?: string; settings?: unknown; favorites?: unknown };
+      if (!doc || doc.format !== 'algevia-settings') throw new Error('not an Algevia settings file');
+      setSettings(sanitizeSettings(doc.settings));
+      if (doc.favorites) setFavorites(doc.favorites);
+      setMsg(t('set.imported'));
+    } catch (e) {
+      setMsg(String((e as Error).message));
+    }
+  };
+  const QTY = [10, 20, 50, 100, 500, 1000, 5000];
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-xl font-semibold">{t('set.title')}</h1>
+      <Card title={t('set.general')}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label={t('set.language')}>
+            <Select value={s.language} onChange={(e) => set({ language: e.target.value as 'ar' | 'en' })}>
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+            </Select>
+          </Field>
+          <Field label={t('set.theme')}>
+            <Select value={s.theme} onChange={(e) => set({ theme: e.target.value as Settings['theme'] })}>
+              <option value="system">{t('set.theme.system')}</option>
+              <option value="light">{t('set.theme.light')}</option>
+              <option value="dark">{t('set.theme.dark')}</option>
+            </Select>
+          </Field>
+          <Field label={t('set.density')}>
+            <Select value={s.density} onChange={(e) => set({ density: e.target.value as Settings['density'] })}>
+              <option value="compact">{t('set.density.compact')}</option>
+              <option value="comfortable">{t('set.density.comfortable')}</option>
+              <option value="expanded">{t('set.density.expanded')}</option>
+            </Select>
+          </Field>
+          <Field label={`${t('set.uiScale')} (${s.uiScale}%)`}>
+            <input type="range" min={75} max={150} step={5} value={s.uiScale} onChange={(e) => set({ uiScale: Number(e.target.value) })} />
+          </Field>
+        </div>
+      </Card>
+      <Card title={t('set.defaults')}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label={t('set.defaultQuantity')}>
+            <Select value={s.defaultQuantity} onChange={(e) => set({ defaultQuantity: Number(e.target.value) })}>
+              {QTY.map((q) => <option key={q} value={q}>{q}</option>)}
+            </Select>
+          </Field>
+          <Field label={t('set.defaultLevel')}>
+            <Select value={String(s.defaultLevel)} onChange={(e) => set({ defaultLevel: e.target.value === 'mixed' ? 'mixed' : Number(e.target.value) })}>
+              {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>{`L${l} · ${t(`level.${l}`)}`}</option>)}
+              <option value="mixed">{t('common.mixed')}</option>
+            </Select>
+          </Field>
+          <div className="flex flex-col justify-end gap-2">
+            <Toggle checked={s.answersVisible} onChange={(v) => set({ answersVisible: v })} label={t('set.answersVisible')} />
+            <Toggle checked={s.solutionsVisible} onChange={(v) => set({ solutionsVisible: v })} label={t('set.solutionsVisible')} />
+          </div>
+          <div className="flex flex-col justify-end gap-2">
+            <Toggle checked={s.shortcuts} onChange={(v) => set({ shortcuts: v })} label={t('set.shortcutsEnabled')} />
+          </div>
+        </div>
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-sub">{t('set.shortcuts')}</summary>
+          <ul className="mt-2 grid gap-1 sm:grid-cols-2" dir="ltr">
+            {[['Alt+A', 'shortcut.showAll'], ['Alt+H', 'shortcut.hideAll'], ['Alt+E', 'shortcut.expandAll'], ['Alt+C', 'shortcut.collapseAll'], ['Alt+N', 'shortcut.newBatch'], ['Alt+→ / Alt+←', 'shortcut.next'], ['Alt+S', 'shortcut.copySelected'], ['/', 'shortcut.search'], ['Alt+T', 'shortcut.typography']].map(([k, l]) => (
+              <li key={k} className="flex gap-2"><kbd className="code rounded border border-line px-1">{k}</kbd><span dir={t.lang === 'ar' ? 'rtl' : 'ltr'}>{t(l)}</span></li>
+            ))}
+          </ul>
+        </details>
+      </Card>
+      <Card title={t('set.data')}>
+        <div className="flex flex-wrap gap-2">
+          <Btn onClick={exportAll}><FileDown size={14} /> {t('set.export')}</Btn>
+          <Btn onClick={() => fileRef.current?.click()}><FileUp size={14} /> {t('set.import')}</Btn>
+          <Btn variant="ghost" onClick={() => resetSettings()}>{t('common.reset')}</Btn>
+          <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => void importAll(e.target.files?.[0])} />
+        </div>
+        {msg && <p className="mt-2 text-sm text-sub" role="status">{msg}</p>}
+        <h3 className="mt-4 font-semibold">{t('set.offline')}</h3>
+        <p className="text-sm text-sub">{t('set.offlineHelp')}</p>
+        {usage !== null && <p className="text-xs text-sub">{t('set.cacheSize', { size: formatBytes(usage) })}</p>}
+        <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+          {root?.categories.map((c) => (
+            <li key={c.id} className="flex items-center gap-2 text-sm">
+              <code className="w-12">{c.id}</code>
+              <span className="flex-1 truncate">{t.lang === 'ar' ? c.nameAr : c.nameEn} <span className="text-sub">({formatBytes(c.bytes)})</span></span>
+              <span className="text-xs text-sub">{progress[c.id] ?? (cached[c.id] ? t('set.cached') : t('set.notCached'))}</span>
+              {cached[c.id] ? (
+                <Btn variant="ghost" onClick={async () => { await uncacheCategory(c.id); await refresh(root); }}>{t('set.cacheRemove')}</Btn>
+              ) : (
+                <Btn variant="ghost" disabled={!('caches' in window)} onClick={async () => {
+                  try {
+                    await cacheCategory(c.id, (d, n) => setProgress((p) => ({ ...p, [c.id]: `${d}/${n}` })));
+                  } catch (e) {
+                    setMsg(String(e));
+                  }
+                  setProgress((p) => { const n = { ...p }; delete n[c.id]; return n; });
+                  await refresh(root);
+                }}>{t('set.cacheDownload')}</Btn>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <p className="text-xs text-sub">{t('dash.storageNote')}</p>
+    </div>
+  );
+}
