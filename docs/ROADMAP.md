@@ -56,6 +56,7 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | AUD-028 | Brand assets: PNG/maskable PWA icons, social preview image | algevia-ux |
 | AUD-029 | Semantic review of 992 crossword clues; grow the English dictionary | algevia-pdf |
 | AUD-030 | Denser compact batch rows | algevia-ux |
+| R-006 | C07 manifest `subcategories` omits `gauss_jordan_3x3_legacy` (360 records) and `gauss_jordan_4x4_legacy` (180) that records use; check all manifests | math-integrity |
 | AUD-015 / AUD-016 | New categories (programming, logic, SQL) and personal-library acquisition — scope decisions **[owner]** | algevia-audit |
 
 ## Recommended next task

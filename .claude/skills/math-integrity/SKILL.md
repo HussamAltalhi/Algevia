@@ -34,7 +34,11 @@ never pad counts, without explicit owner approval.
 ## Procedure
 
 1. **Locate the scope.** Name the categories (C01-A … C14) and files involved. For a reported bad exercise, get its
-   id (`C13-L4-000123`) and load the record from its chunk (the manifest `files[].firstId/lastId` ranges locate it).
+   id (`C13-L4-000123`) and load the record: the root manifest `app/frontend/public/data/manifest.json` maps each
+   category id to its folder (`categories[].manifest`, e.g. C07 → `mathematics/gauss-jordan/manifest.json`); in that
+   category manifest, `files[].firstId/lastId` locate the chunk and `files[].path` is relative to the category folder;
+   a chunk is `{ "exercises": [ … ] }`. Solution steps are `{ k: <step kind>, p?: {…}, tex: <LaTeX> }`; row operations
+   inside one step apply in sequence to already-updated rows.
 2. **Reason about the mathematics yourself first.** Recompute the answer independently (by hand or with SymPy), then
    check each solution step: every step must follow from the previous one by a valid operation, notation must match
    the category (determinant expansion, row operations, Cramer ratios, Gauss-Seidel iterations …), and the last step
@@ -48,9 +52,11 @@ never pad counts, without explicit owner approval.
    - Corpus invariants (independent, read-only, ~1 s):
      `node ${CLAUDE_SKILL_DIR}/scripts/corpus-inventory.mjs` (add `--only C02,C13` to narrow, `--json out.json` to save)
    - Unit + property tests: `cd app/frontend && npx vitest run --reporter=default`
-   - Independent SymPy check of every published record (~45 s; rewrites `reports/data/sympy-verification.json`):
-     `<python> -I -B scripts/verify/verify_corpus_sympy.py` — `<python>` is `runtime\python312\python.exe` on the
-     owner's Windows machine (git-ignored, project-local) or any Python 3.12 with `sympy==1.14.0`.
+   - Independent SymPy check of every published record (~45 s):
+     `<python> -I -B scripts/verify/verify_corpus_sympy.py [--only C07,C08] [--sample N]` — `<python>` is
+     `runtime\python312\python.exe` on the owner's Windows machine (git-ignored, project-local) or any Python 3.12 with
+     `sympy==1.14.0`. It rewrites the tracked `reports/data/sympy-verification.json`; for a read-only check run
+     `git restore -- reports` afterwards. Cross-category duplicate checks need runs without `--only`.
 5. **If generator output changes** (any engine edit that alters generated records), the corpus must be rebuilt on
    purpose — it is never rebuilt silently:
    1. bump the engine's `version` and `DATASET_VERSION` in `app/frontend/scripts/build-corpus.ts`;
@@ -78,4 +84,4 @@ vitest green; SymPy reports 51,000 checked, 0 failed. Report the actual numbers 
 
 A short report: scope, what was checked (command + numbers), failures with exercise ids and the exact wrong step,
 fixes made, and whether the corpus/manifests changed (and therefore needs owner approval before deployment).
-When the user wants results in Arabic, write the report in Arabic with English identifiers.
+Report to the owner in Arabic with English identifiers, as `CLAUDE.md` requires.

@@ -22,7 +22,21 @@ description: >-
   (`default-src 'self'`) and `app/frontend/scripts/audit-public.ts` enforce this.
 - **No mandatory paid service**; open-source dependencies only (licence check: `node scripts/license-report.mjs`).
 
-If a request needs any of the above, stop and present options to the owner instead of implementing it.
+Authoritative sources: decision O-01 in `docs/DECISION_LOG.md` and `docs/FILE_STORAGE_ARCHITECTURE.md`; only the owner
+can supersede them. If a request needs any of the above, stop and present options instead of implementing it.
+
+## Growing user data (history, progress, saved batches)
+
+LocalStorage is for small, bounded data: settings plus capped lists (favourites are capped at 2,000 by
+`sanitizeFavs` in `app/frontend/src/settings/store.ts`). Its `safeSet` silently ignores quota errors, and every project
+site of the same GitHub user shares one `<user>.github.io` origin and its ~5 MB quota — so an unbounded log there can
+vanish without warning. Options that fit the rules, in order of preference:
+1. **JSON file export/import** using `download`, `readFileText` and `safeParse` in `app/frontend/src/data/io.ts` (new
+   `format` + `schemaVersion`, validator, entry cap). The user saves/loads the file explicitly. (The File System Access
+   API cannot remember a file handle across sessions without IndexedDB, so it does not remove that step.)
+2. **Capped LocalStorage summary** (fixed-size aggregates + the most recent N entries) with visible quota errors —
+   needs owner approval because it stretches "small settings"; record it in the decision log.
+3. Anything needing IndexedDB or a server requires a new owner decision replacing O-01.
 
 ## How it works today
 
@@ -41,7 +55,7 @@ corpus, version the data cache (e.g. include `datasetVersion`) or invalidate by 
 
 ## Checklist for a change
 
-1. Grep the diff and the lockfile for forbidden technologies:
+1. From the repository root, grep the diff and the lockfile for forbidden technologies:
    `git diff | grep -iE "indexeddb|sqlite|sql\.js|dexie|localforage|firebase|supabase|fetch\(\s*['\"]https?:"` and
    `grep -iE "\"(sql\.js|dexie|idb|localforage|pouchdb|better-sqlite3|firebase)\"" app/frontend/package-lock.json`.
 2. Asset/data URLs are built from `import.meta.env.BASE_URL`/`dataUrl`, never absolute `/…` paths.
@@ -55,4 +69,9 @@ corpus, version the data cache (e.g. include `datasetVersion`) or invalidate by 
 
 ## Output
 
-State which rules were checked and how (commands + results), any violation found, and offline/sub-path test results.
+- **Code change:** which rules were checked and how (commands + results), any violation found, offline/sub-path test
+  results.
+- **Proposal that conflicts with the rules:** verdict (allowed / needs owner decision), the rule and its source, 2–3
+  options that fit, what each would change, and the questions the owner must answer.
+
+Reply to the owner in Arabic (identifiers in English), as `CLAUDE.md` requires.

@@ -10,9 +10,16 @@ description: >-
 
 # Algevia PDF workbooks (Sudoku and crosswords only)
 
-**Scope is an owner decision:** PDF export exists for Sudoku and crosswords. Mathematics exercises are shown on screen
-with answers and worked solutions. If asked to add PDF for any other category, do not implement it — explain that it
-needs a new owner requirement and offer the on-screen/copy alternatives that already exist.
+**Scope is an owner decision (O-02 in `docs/DECISION_LOG.md`, restated in `docs/PDF_GENERATION_POLICY.md`):** PDF
+export exists for Sudoku and crosswords. Mathematics exercises are shown on screen with answers and worked solutions.
+If asked to add PDF for any other category, do not implement it — explain that it needs the owner to change O-02, note
+that `workbook.ts` has no math/matrix renderer (it would be new work, not a button), and offer what already exists on
+the Mathematics page (`app/frontend/src/ui/pages/Practice.tsx`, helpers in `app/frontend/src/data/io.ts`):
+"Questions only" / "Questions and final answers" / "full solutions" copy content in plain text, Markdown, LaTeX or
+JSON (same order, so a worksheet and its answer key match), **Save batch (JSON)** to reload the same exercises, and the
+questions-only and detailed-solutions views. Pointing the owner to the browser's own print / "Save as PDF" is fine
+(a print stylesheet hides navigation and `.no-print` toolbars), but say it is untested and do not build a PDF feature
+for those categories without approval.
 
 ## Where things are
 
@@ -49,4 +56,9 @@ selectable/searchable — accepted trade-off. Keep it unless the owner decides o
 
 ## Output
 
-Scope confirmation (Sudoku/crossword only), checks run with results, sample files inspected, open issues.
+- **Change to puzzle PDFs:** scope confirmation (Sudoku/crossword only), checks run with results, sample files
+  inspected, open issues.
+- **Out-of-scope request (PDF for other categories):** a short decline citing O-02, the existing alternatives above,
+  and what the owner would need to approve to proceed — no code changes.
+
+Reply to the owner in Arabic (identifiers in English), as `CLAUDE.md` requires.
