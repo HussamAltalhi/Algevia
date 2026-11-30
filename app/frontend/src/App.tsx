@@ -3,6 +3,7 @@ import { BookOpen, Calculator, Grid3x3, LayoutDashboard, Menu, Printer, Settings
 import { useSettings, setSettings } from './settings/store.ts';
 import { familyStack, loadFont } from './typography/fonts.ts';
 import { useT } from './ui/i18n.ts';
+import { PageErrorBoundary } from './ui/PageErrorBoundary.tsx';
 
 const Dashboard = lazy(() => import('./ui/pages/Dashboard.tsx'));
 const Practice = lazy(() => import('./ui/pages/Practice.tsx'));
@@ -157,17 +158,22 @@ export default function App() {
           </ul>
         </nav>
         <main className="min-w-0 flex-1 p-3 sm:p-5">
-          <Suspense fallback={<p className="text-sub">{t('common.loading')}</p>}>
-            {route === 'dashboard' && <Dashboard />}
-            {route === 'math' && <Practice mixed={false} />}
-            {route === 'mixed' && <Practice mixed />}
-            {route === 'sudoku' && <SudokuPage />}
-            {route === 'crosswords' && <CrosswordPage />}
-            {route === 'workbook' && <Workbook />}
-            {route === 'favorites' && <Favorites />}
-            {route === 'settings' && <SettingsPage />}
-            {route === 'typography' && <Typography />}
-          </Suspense>
+          <PageErrorBoundary
+            resetKey={route}
+            labels={{ title: t('error.page.title'), body: t('error.page.body'), retry: t('error.page.retry'), home: t('error.page.home'), details: t('error.page.details') }}
+          >
+            <Suspense fallback={<p className="text-sub">{t('common.loading')}</p>}>
+              {route === 'dashboard' && <Dashboard />}
+              {route === 'math' && <Practice mixed={false} />}
+              {route === 'mixed' && <Practice mixed />}
+              {route === 'sudoku' && <SudokuPage />}
+              {route === 'crosswords' && <CrosswordPage />}
+              {route === 'workbook' && <Workbook />}
+              {route === 'favorites' && <Favorites />}
+              {route === 'settings' && <SettingsPage />}
+              {route === 'typography' && <Typography />}
+            </Suspense>
+          </PageErrorBoundary>
         </main>
       </div>
     </div>

@@ -27,22 +27,40 @@ export async function readFileText(file: File): Promise<string> {
 }
 
 const isStr = (v: unknown): v is string => typeof v === 'string';
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const CAT_IDS = new Set(CATEGORIES.map((c) => c.id));
+const HANDWRITING = new Set(['light', 'moderate', 'heavy', 'very_heavy']);
+const SOURCES = new Set(['generated', 'legacy-import']);
+const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 
-/** Structural validation of one exercise record (rendered content goes through KaTeX with trust=false). */
+const validStep = (s: unknown) =>
+  isObj(s) && isStr(s.k) && s.k.length < 80 &&
+  (s.tex === undefined || (isStr(s.tex) && s.tex.length < 20000)) &&
+  (s.p === undefined || (isObj(s.p) && Object.values(s.p).every((v) => isStr(v) || typeof v === 'number')));
+
+/** Structural validation of one exercise record (rendered content goes through KaTeX with trust=false).
+ * Every field the views read is required with its type, so a hand-edited or truncated file is rejected with a
+ * message instead of crashing a view later (AUD-008: a record without `verification` blanked the app). */
 export function validateExercise(e: unknown): e is Exercise {
-  if (typeof e !== 'object' || e === null) return false;
-  const x = e as Record<string, unknown>;
-  const q = x.question as Record<string, unknown> | undefined;
-  const a = x.answer as Record<string, unknown> | undefined;
+  if (!isObj(e)) return false;
+  const x = e;
+  const q = x.question;
+  const a = x.answer;
+  const v = x.verification;
+  const p = x.provenance;
   return (
-    isStr(x.id) && x.id.length <= 40 &&
+    isStr(x.id) && ID_RE.test(x.id) &&
     isStr(x.category) && CAT_IDS.has(x.category) &&
+    isStr(x.subcategory) && x.subcategory.length < 80 &&
     typeof x.difficulty === 'number' && [1, 2, 3, 4, 5].includes(x.difficulty) &&
-    !!q && isStr(q.latex) && isStr(q.plainText) && q.latex.length < 20000 &&
-    !!a && isStr(a.latex) && isStr(a.plainText) &&
-    Array.isArray(x.solutionSteps) && x.solutionSteps.length < 400 &&
-    x.solutionSteps.every((s) => typeof s === 'object' && s !== null && isStr((s as Record<string, unknown>).k) && (((s as Record<string, unknown>).tex === undefined) || isStr((s as Record<string, unknown>).tex)))
+    isStr(x.handwritingIntensity) && HANDWRITING.has(x.handwritingIntensity) &&
+    isObj(q) && isStr(q.latex) && isStr(q.plainText) && isStr(q.instructionKey) && q.latex.length < 20000 &&
+    isObj(a) && isStr(a.latex) && isStr(a.plainText) &&
+    Array.isArray(x.solutionSteps) && x.solutionSteps.length < 400 && x.solutionSteps.every(validStep) &&
+    isObj(v) && typeof v.passed === 'boolean' && Array.isArray(v.checks) && v.checks.length < 50 && v.checks.every(isStr) &&
+    isObj(p) && isStr(p.source) && SOURCES.has(p.source) && (p.legacyId === undefined || isStr(p.legacyId)) &&
+    isStr(x.seed) && x.seed.length < 200 &&
+    isStr(x.fingerprint) && x.fingerprint.length < 200
   );
 }
 

@@ -21,7 +21,7 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | Unambiguous notation in solutions | **Partial** | run: verify_steps notes — Sarrus factors juxtaposed (3,557 steps), `\|−1\| = −1` for 1×1 minors (754), negative denominators (1,262), `+ 0` terms (126) | R-007 | P3 |
 | Uniqueness and duplicate detection | Complete | run: 0 duplicate ids, fingerprints, structured data, question LaTeX, cross-fingerprints | — | — |
 | On-demand generation (seeded, deduplicated, Web Worker) | Complete | run: E2E "generate-new uses a worker"; code: `src/workers/gen.worker.ts` | — | — |
-| Mixed difficulty batches | **Partial** | hist: a 50-item "mixed" batch from the corpus contains one level only | AUD-007 | P1 |
+| Mixed difficulty batches | Complete | run 2026-11-30: unit (10 seeds × 3 categories: all 5 levels in every 50-item batch, quotas within ±1; allocation property test) + E2E through the interface (C04, C13, C07 ≥ 4 levels); before: one level per batch | — (AUD-007 fixed) | — |
 | Generation options (ranges, signs, dimensions, unknowns, subcategory) | Missing | hist + code: no options panel | AUD-014 | P2 |
 
 ## User interface
@@ -56,7 +56,7 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | No database (no SQLite, no IndexedDB) | Complete | code: lockfile and `src/` contain no database package or IndexedDB call; hist: `indexedDB.databases()` empty after a session | — | — |
 | JSON files and on-demand loading | Complete | run: 15 manifests, 220 chunks, all SHA-256 match | — | — |
 | LocalStorage only for small preferences | Complete | code: `src/settings/store.ts` prefix `algevia:v2:`; hist: 666 bytes | — | — |
-| JSON import/export | **Partial** | run: E2E invalid import rejected; hist: a record lacking `verification` blanks the app; imported answers not re-verified | AUD-008 (P1), AUD-012 (P2) | P1 |
+| JSON import/export | **Partial** | run 2026-11-30: round-trip of corpus and generated exercises of all 15 categories; 12 malformed-record cases rejected (incl. the audit file without `verification`); page error boundary with retry (E2E fault injection); before: blank app | AUD-012: imported answers are not re-verified (a well-formed file with an edited answer is shown as verified) | P2 |
 | Open-source dependencies, no paid services | Complete | run: licence check 49 runtime + 150 dev packages, 0 flagged | — | — |
 
 ## Copyright, security and delivery

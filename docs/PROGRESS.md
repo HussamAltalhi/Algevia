@@ -2,6 +2,21 @@
 
 Last update: 2026-11-30. Evidence links point to `reports/`.
 
+## 2026-11-30 — AUD-007 / AUD-008: mixed difficulty and error recovery (branch `feature/aud-007-008`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Levels in a 50-exercise "mixed" corpus batch (10 seeds × C04, C13, C07) | 1 (e.g. C04 seed-0: `{L2: 50}`) | 5 — C04/C07 10 per level; C13 3/8/15/17/7 (quotas 5/15/30/35/15 %) |
+| Fixed-level batches for the same seed | — | identical to before (snapshot `d7523df324e4102c`) |
+| Batch file whose records lack `verification` (the audit's file) | accepted, then the whole app went blank when a solution opened | rejected: "The file is not a valid Algevia batch: exercise #1 is invalid" |
+| Render error inside a page (fault injection) | `#root` emptied: 129,347 → 0 bytes of DOM, no navigation | Arabic/English message with retry, dashboard link and details; header and navigation intact |
+
+Tests: 19 new unit tests (allocation property test, 10 seeds × 3 categories, fixed-level snapshot, 12 malformed-record
+cases, round-trip of corpus and generated exercises of all 15 categories) and 3 new E2E tests; all fail on the old code
+and pass now. Full gate (`affected-checks.mjs --full --run`): typecheck, Vitest 151/151, inventory, SymPy 51,000/0,
+steps 395,114/0, pytest 17/17, build, audit, licences 0 flagged, E2E 25/25, skill lint 7/7 — PASS. Corpus unchanged
+(SHA-256 aggregate `a93d7fe…`). Evidence: `reports/visual/aud-007-008/`.
+
 ## 2026-11-30 — AUD-005 / AUD-006: math typography and batch layout (branch `feature/aud-005-006-math-ui`, not released)
 
 Measured with the same tool before (base `7806273`) and after; evidence in `reports/visual/aud-005-006-before/` and
