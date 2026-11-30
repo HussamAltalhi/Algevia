@@ -1,0 +1,52 @@
+---
+name: algevia-pdf
+description: >-
+  Maintains and validates Algevia's authorised PDF workbooks — Sudoku and crosswords only — built in the browser with
+  pdf-lib + fontkit: layouts (A4/Letter, 1–6 per page), pagination, answer keys, font embedding as glyph outlines,
+  correct Arabic shaping/RTL for crossword clues, and puzzle correctness (unique Sudoku solutions, valid grids). Use
+  for any change to app/frontend/src/pdf, the Workbook page or the Sudoku/crossword engines, and for any request to
+  print or export exercises — including requests to add PDF export for other categories, which need owner approval.
+---
+
+# Algevia PDF workbooks (Sudoku and crosswords only)
+
+**Scope is an owner decision:** PDF export exists for Sudoku and crosswords. Mathematics exercises are shown on screen
+with answers and worked solutions. If asked to add PDF for any other category, do not implement it — explain that it
+needs a new owner requirement and offer the on-screen/copy alternatives that already exist.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Workbook generation, layout, fonts | `app/frontend/src/pdf/workbook.ts`, `app/frontend/src/pdf/layout.ts`, `app/frontend/src/pdf/fonts.ts` |
+| UI | `app/frontend/src/ui/pages/Workbook.tsx` (lazy chunk, ~1.2 MB with pdf-lib) |
+| Puzzle engines | `app/frontend/src/engines/puzzles/sudoku.ts`, `app/frontend/src/engines/puzzles/crossword.ts`, `app/frontend/src/engines/puzzles/arabic.ts` |
+| Policies/specs | `docs/PDF_GENERATION_POLICY.md`, `docs/SUDOKU_SPECIFICATION.md`, `docs/CROSSWORD_SPECIFICATION.md` |
+| Tests | `app/frontend/tests/unit/puzzles.test.ts` (uniqueness by two solvers), PDF tests in `app/frontend/tests/e2e/app.spec.ts` |
+
+Design decision D-08 (`docs/DECISION_LOG.md`): text is drawn as **glyph outlines** with fontkit shaping + GPOS
+positions, because pdf-lib text embedding drops mark positioning and breaks Arabic dots. Consequence: PDF text is not
+selectable/searchable — accepted trade-off. Keep it unless the owner decides otherwise.
+
+## Validation checklist
+
+1. **Puzzle correctness:** every Sudoku has exactly one solution (two independent solvers agree); 4×4 offers only
+   levels 1–2 (D-12); crossword grids are connected, words intersect correctly, numbering is right-to-left for Arabic.
+2. **Answer keys** match the puzzles in the same document, in order.
+3. **Layout:** A4 and Letter; 1–6 puzzles per page; nothing clipped at margins; page numbers present (known gap
+   AUD-020: appended answer-key pages restart at "Page 1"); requested quantity produced or the shortfall reported.
+4. **Arabic:** clues shaped (joined letters, dots/diacritics in place) in every offered Arabic font, including Aref
+   Ruqaa and Noto Naskh Arabic; RTL order.
+5. **Fonts embedded** from local packages; no network access during generation (works offline).
+
+## How to verify
+
+- `cd app/frontend && npx vitest run tests/unit/puzzles.test.ts --reporter=default`
+- `cd app/frontend && npx vite build && npx playwright test app.spec.ts -g "PDF"` — renders the generated PDFs with
+  pdf.js and checks pages; samples land in `reports/pdf-samples/` and screenshots in `reports/screenshots/`
+  (tracked evidence: restore with `git restore -- reports` unless you intend to update it).
+- Open a sample PDF and look at an Arabic clue at high zoom; state explicitly if visual inspection was not done.
+
+## Output
+
+Scope confirmation (Sudoku/crossword only), checks run with results, sample files inspected, open issues.

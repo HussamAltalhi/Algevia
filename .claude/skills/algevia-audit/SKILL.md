@@ -1,0 +1,49 @@
+---
+name: algevia-audit
+description: >-
+  Read-only, evidence-based audit of the Algevia project: architecture and architectural drift, requirements
+  traceability against the approved V2.0 specification and owner decisions, technical debt, dependency health,
+  test coverage, security/privacy, offline and GitHub Pages readiness, with prioritised findings (P0–P3) and a
+  roadmap. Use when asked to audit, assess, review the project state, check "how far along" Algevia is, compare
+  implementation to requirements, or prepare a status/readiness report — not for reviewing a single diff (use
+  code review) or for fixing things.
+argument-hint: "[full | requirements | architecture | security | <area>]"
+---
+
+# Algevia audit (read-only)
+
+An audit produces findings, not changes. Do not modify source, data, dependencies, Git history or settings; do not
+"fix while auditing". If a check would rewrite tracked files (many tools write into `reports/`), run it so the output
+goes elsewhere or restore with `git restore -- reports` afterwards, and say so.
+
+## Inputs
+
+- Scope from the argument (default `full`).
+- Requirements baseline: `docs/REQUIREMENTS_TRACEABILITY.md` (current matrix) · V2.0 specification `Prompt1.md` ·
+  owner decisions in `docs/DECISION_LOG.md` · hard rules in `CLAUDE.md`.
+- Previous findings: the risk register in `docs/ROADMAP.md` (AUD-xxx ids). Re-test old findings rather than copying them.
+
+## Procedure
+
+1. **Baseline:** commit, branch, `git status` (beware: this working copy has had files corrupted with unchanged size —
+   compare `git hash-object <file>` with `git rev-parse :<file>` when a tracked file behaves oddly), tool versions.
+2. **Architecture:** confirm the facts in `docs/ARCHITECTURE.md` still hold (static React/TS/Vite app, BigInt
+   rational core, 15 engines + independent verifiers, JSON chunks + manifests, hand-written service worker,
+   pdf-lib for puzzles only, no backend). Look for drift: new dependencies, network calls, storage APIs, routes.
+3. **Requirements traceability:** for each row of the matrix, find the implementing files and the test that proves it;
+   classify Complete / Partial / Missing / Unknown with evidence. Distinguish *verified now* (you ran or read it) from
+   *historical* (a previous report) and *assumed*.
+4. **Quality checks** — run what exists and record exact numbers (see regression-gate for commands): typecheck,
+   vitest, corpus inventory (`node .claude/skills/math-integrity/scripts/corpus-inventory.mjs`), SymPy, pytest, build,
+   artifact audit, licences, E2E. Never claim a pass that did not run.
+5. **Security/privacy:** secrets and personal identifiers in tracked files *and history* (`git grep -I -E <pattern> $(git rev-list --all)`),
+   `.gitignore` coverage of private folders, workflow permissions, CSP, import validation.
+6. **Score** each dimension (correctness, maintainability, testability, dependency health, accessibility, RTL,
+   performance, security, deployment) 1–5 with the evidence that justifies the score.
+
+## Output
+
+Write the full report to `reports/local/` (git-ignored — audit evidence often contains machine details) and give the
+owner a summary in Arabic: executive summary, traceability table (Requirement | Status | Evidence | Gap | Priority),
+findings register (ID, P0–P3, component, evidence, recommended fix, acceptance criteria), scores, and the single
+recommended next task. Only move a scrubbed summary into `docs/` if the owner asks.

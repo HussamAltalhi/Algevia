@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+// Read-only integrity inventory of the published Algevia corpus. Imports no project code (independent check).
+// Usage (from the repository root):
+//   node .claude/skills/math-integrity/scripts/corpus-inventory.mjs [--data app/frontend/public/data] [--json out.json] [--only C02,C13]
+// Exit code 0 = every invariant holds; 1 = at least one invariant failed; 2 = usage/IO error.
+// Invariants (per category and overall): stored == manifest count == target; per-level count == quota;
+// chunk SHA-256 and record counts match the manifest; required fields present; id format/level/category consistent;
+// schemaVersion 2.0; verification.passed with checks; non-empty answer text/value; >= 1 solution step;
+// every numeric leaf of answer.value is an integer (except C12 "approximation", which is decimal by design);
+// no duplicate ids, fingerprints, structured data, question LaTeX or cross-fingerprints.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+
+const args = process.argv.slice(2);
+const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
+const DATA = resolve(opt('--data', 'app/frontend/public/data'));
+const OUT = opt('--json', null);
+const ONLY = opt('--only', null)?.split(',');
+const APPROVED_TOTAL = 51000;
+const REQ = ['id', 'schemaVersion', 'category', 'subcategory', 'difficulty', 'handwritingIntensity', 'question', 'data', 'answer', 'solutionSteps', 'verification', 'seed', 'generatorVersion', 'fingerprint', 'provenance'];
+const ID_RE = /^(C\d{2}(?:-[AB])?)-L([1-5])-(\d{6})$/;
+
+let root;
+try {
+  root = JSON.parse(readFileSync(join(DATA, 'manifest.json'), 'utf8'));
+} catch (e) {
+  console.error(`cannot read ${join(DATA, 'manifest.json')}: ${e.message}`);
+  process.exit(2);
+}
+
+function* numLeaves(v, path = '') {
+  if (typeof v === 'boolean' || v === null || v === undefined) return;
+  if (typeof v === 'number') yield [path, v];
+  else if (Array.isArray(v)) for (const x of v) yield* numLeaves(x, `${path}[]`);
+  else if (typeof v === 'object') for (const [k, x] of Object.entries(v)) yield* numLeaves(x, `${path}.${k}`);
+}
+const sha = (b) => createHash('sha256').update(b).digest('hex');
+const dupCount = (m) => [...m.values()].reduce((s, n) => s + (n > 1 ? n - 1 : 0), 0);
+const bump = (m, k) => m.set(k, (m.get(k) ?? 0) + 1);
+
+const t0 = Date.now();
+const allIds = new Map();
+const cross = new Map();
+const cats = [];
+const failures = [];
+for (const c of root.categories) {
+  if (ONLY && !ONLY.includes(c.id)) continue;
+  const mpath = join(DATA, c.manifest);
+  const man = JSON.parse(readFileSync(mpath, 'utf8'));
+  const dir = dirname(mpath);
+  const st = { id: c.id, slug: c.slug, target: c.target, manifestCount: man.exerciseCount, stored: 0, files: man.files.length, bytes: 0, levels: {}, quotas: {}, checksumMismatch: 0, fileCountMismatch: 0, missingFields: 0, badId: 0, idLevelMismatch: 0, wrongCategory: 0, schemaVersionNot2: 0, verificationNotPassed: 0, noAnswerText: 0, noAnswerValue: 0, noSteps: 0, answerLeaves: 0, nonIntegerAnswerLeaves: 0, nonIntegerPaths: {}, steps: { min: Infinity, max: 0 } };
+  for (const l of man.levels ?? []) st.quotas[l.level] = l.quota;
+  const fps = new Map();
+  const dataH = new Map();
+  const qTex = new Map();
+  for (const f of man.files) {
+    const raw = readFileSync(join(dir, f.path));
+    st.bytes += raw.length;
+    if (sha(raw) !== f.sha256) st.checksumMismatch++;
+    const doc = JSON.parse(raw.toString('utf8'));
+    if (doc.exercises.length !== f.count) st.fileCountMismatch++;
+    for (const ex of doc.exercises) {
+      st.stored++;
+      if (REQ.some((k) => !(k in ex))) {
+        st.missingFields++;
+        continue;
+      }
+      bump(allIds, ex.id);
+      const m = ID_RE.exec(ex.id);
+      if (!m || m[1] !== c.id) st.badId++;
+      else if (Number(m[2]) !== ex.difficulty || ex.difficulty !== f.difficulty) st.idLevelMismatch++;
+      if (ex.category !== c.id) st.wrongCategory++;
+      if (ex.schemaVersion !== '2.0') st.schemaVersionNot2++;
+      if (ex.verification?.passed !== true || !ex.verification?.checks?.length) st.verificationNotPassed++;
+      st.levels[ex.difficulty] = (st.levels[ex.difficulty] ?? 0) + 1;
+      const a = ex.answer ?? {};
+      if (!a.latex || !a.plainText) st.noAnswerText++;
+      if (a.value === null || a.value === undefined || (typeof a.value === 'object' && Object.keys(a.value).length === 0)) st.noAnswerValue++;
+      const n = ex.solutionSteps?.length ?? 0;
+      if (n === 0) st.noSteps++;
+      st.steps.min = Math.min(st.steps.min, n);
+      st.steps.max = Math.max(st.steps.max, n);
+      for (const [p, v] of numLeaves(a.value)) {
+        if (c.id === 'C12' && p.startsWith('.approximation')) continue; // Gauss-Seidel iterate is decimal by design; exact solution is under .exact
+        st.answerLeaves++;
+        if (!Number.isInteger(v)) {
+          st.nonIntegerAnswerLeaves++;
+          st.nonIntegerPaths[p] = (st.nonIntegerPaths[p] ?? 0) + 1;
+        }
+      }
+      bump(fps, ex.fingerprint);
+      if (ex.crossFingerprint) bump(cross, ex.crossFingerprint);
+      bump(dataH, sha(JSON.stringify(ex.data)));
+      bump(qTex, ex.question?.latex);
+    }
+  }
+  st.duplicateFingerprints = dupCount(fps);
+  st.duplicateStructuredData = dupCount(dataH);
+  st.duplicateQuestionLatex = dupCount(qTex);
+  st.mb = +(st.bytes / 1048576).toFixed(2);
+  const fail = (what) => failures.push(`${c.id}: ${what}`);
+  if (st.stored !== c.target || st.manifestCount !== c.target) fail(`stored ${st.stored}, manifest ${st.manifestCount}, target ${c.target}`);
+  for (const [lvl, q] of Object.entries(st.quotas)) if ((st.levels[lvl] ?? 0) !== q) fail(`level ${lvl}: ${st.levels[lvl] ?? 0} != quota ${q}`);
+  for (const k of ['checksumMismatch', 'fileCountMismatch', 'missingFields', 'badId', 'idLevelMismatch', 'wrongCategory', 'schemaVersionNot2', 'verificationNotPassed', 'noAnswerText', 'noAnswerValue', 'noSteps', 'nonIntegerAnswerLeaves', 'duplicateFingerprints', 'duplicateStructuredData', 'duplicateQuestionLatex'])
+    if (st[k] > 0) fail(`${k} = ${st[k]}`);
+  cats.push(st);
+}
+const totals = {
+  categories: cats.length,
+  target: cats.reduce((s, c) => s + c.target, 0),
+  stored: cats.reduce((s, c) => s + c.stored, 0),
+  duplicateIds: dupCount(allIds),
+  duplicateCrossFingerprints: dupCount(cross),
+  answerLeaves: cats.reduce((s, c) => s + c.answerLeaves, 0),
+  nonIntegerAnswerLeaves: cats.reduce((s, c) => s + c.nonIntegerAnswerLeaves, 0),
+  mb: +cats.reduce((s, c) => s + c.mb, 0).toFixed(1),
+};
+if (totals.duplicateIds) failures.push(`duplicate ids across corpus: ${totals.duplicateIds}`);
+if (totals.duplicateCrossFingerprints) failures.push(`duplicate cross-fingerprints: ${totals.duplicateCrossFingerprints}`);
+if (!ONLY && (totals.target !== APPROVED_TOTAL || totals.stored !== APPROVED_TOTAL)) failures.push(`corpus total ${totals.stored} / target ${totals.target} != approved ${APPROVED_TOTAL}`);
+
+const result = { dataDir: DATA, datasetVersion: root.datasetVersion, schemaVersion: root.schemaVersion, seconds: (Date.now() - t0) / 1000, passed: failures.length === 0, totals, failures, categories: cats };
+if (OUT) writeFileSync(OUT, JSON.stringify(result, null, 1));
+console.log('id      | target | stored | L1/L2/L3/L4/L5            | dupFP | dupData | dupQ | nonInt | noSteps | sha! | steps   | MB');
+for (const c of cats) {
+  const lv = [1, 2, 3, 4, 5].map((i) => c.levels[i] ?? 0).join('/');
+  console.log([c.id.padEnd(7), String(c.target).padStart(6), String(c.stored).padStart(6), lv.padEnd(25), String(c.duplicateFingerprints).padStart(5), String(c.duplicateStructuredData).padStart(7), String(c.duplicateQuestionLatex).padStart(4), String(c.nonIntegerAnswerLeaves).padStart(6), String(c.noSteps).padStart(7), String(c.checksumMismatch).padStart(4), `${c.steps.min}-${c.steps.max}`.padEnd(7), c.mb].join(' | '));
+}
+console.log(JSON.stringify({ passed: result.passed, totals, failures: failures.slice(0, 30), seconds: result.seconds }, null, 1));
+process.exit(result.passed ? 0 : 1);

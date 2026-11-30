@@ -1,0 +1,81 @@
+---
+name: math-integrity
+description: >-
+  Verifies the mathematical correctness and integrity of Algevia exercises: generators, independent verifiers,
+  worked solution steps, exact-integer final answers, uniqueness (fingerprints), category/level quotas and the
+  51,000-exercise corpus (manifests, chunks, checksums). Use whenever a change touches app/frontend/src/engines/math,
+  app/frontend/src/core (rational, matrix, rng), scripts/build-corpus.ts, scripts/verify, or
+  app/frontend/public/data; whenever an exercise, answer or solution step looks wrong; and whenever someone asks about
+  exercise counts, coverage, duplicates, difficulty distribution, quotas or adding a new category.
+---
+
+# Math integrity (generators, verifiers, corpus, catalogue)
+
+Algevia's value rests on every exercise being correct. A correct final answer is **not enough**: the worked
+solution must also be valid step by step, and the final answer must be an exact integer obtained without rounding
+(intermediate fractions are fine). This skill also covers the exercise catalogue — targets, quotas, uniqueness and
+coverage — because those invariants are checked by the same pipeline.
+
+## Ground truth (read before changing anything)
+
+| What | Where |
+|---|---|
+| Category registry: 15 targets, total 51,000, level distributions | `app/frontend/src/engines/math/registry.ts` |
+| Engine contract (`generate`, independent `verify`, `version`) | `app/frontend/src/engines/math/common.ts` |
+| Exact arithmetic (BigInt rationals — no floats), matrices, seeded RNG | `app/frontend/src/core/rational.ts`, `app/frontend/src/core/matrix.ts`, `app/frontend/src/core/rng.ts` |
+| Exercise record schema 2.0 | `docs/EXERCISE_SCHEMA.md` |
+| Validation, duplicate policy, category specs | `docs/VALIDATION_PROTOCOL.md`, `docs/DUPLICATE_POLICY.md`, `docs/MATHEMATICAL_CATEGORY_REGISTRY.md`, `docs/MATH_ENGINE_SPECIFICATION.md` |
+| Corpus builder (deterministic) / SymPy verifier | `app/frontend/scripts/build-corpus.ts` / `scripts/verify/verify_corpus_sympy.py` |
+| Property tests for all 15 engines | `app/frontend/tests/unit/math.test.ts` |
+
+Approved quotas and the 51,000 total are owner decisions. Never change a target, quota or level distribution, and
+never pad counts, without explicit owner approval.
+
+## Procedure
+
+1. **Locate the scope.** Name the categories (C01-A … C14) and files involved. For a reported bad exercise, get its
+   id (`C13-L4-000123`) and load the record from its chunk (the manifest `files[].firstId/lastId` ranges locate it).
+2. **Reason about the mathematics yourself first.** Recompute the answer independently (by hand or with SymPy), then
+   check each solution step: every step must follow from the previous one by a valid operation, notation must match
+   the category (determinant expansion, row operations, Cramer ratios, Gauss-Seidel iterations …), and the last step
+   must equal `answer.value`. Watch for: division by zero / singular matrices, sign errors in cofactor expansion,
+   row operations applied to only part of an augmented row, non-integer answers reached by rounding, and C12
+   (Gauss-Seidel) where `answer.value.approximation` is decimal by design but `answer.value.exact` must be exact.
+3. **For engine changes**, keep generator and verifier independent: the verifier must recompute from
+   `data`, not trust fields the generator wrote. Add or extend a fast-check property in
+   `app/frontend/tests/unit/math.test.ts` for any new rule or edge case you fixed.
+4. **Run the checks** (repository root unless noted):
+   - Corpus invariants (independent, read-only, ~1 s):
+     `node ${CLAUDE_SKILL_DIR}/scripts/corpus-inventory.mjs` (add `--only C02,C13` to narrow, `--json out.json` to save)
+   - Unit + property tests: `cd app/frontend && npx vitest run --reporter=default`
+   - Independent SymPy check of every published record (~45 s; rewrites `reports/data/sympy-verification.json`):
+     `<python> -I -B scripts/verify/verify_corpus_sympy.py` — `<python>` is `runtime\python312\python.exe` on the
+     owner's Windows machine (git-ignored, project-local) or any Python 3.12 with `sympy==1.14.0`.
+5. **If generator output changes** (any engine edit that alters generated records), the corpus must be rebuilt on
+   purpose — it is never rebuilt silently:
+   1. bump the engine's `version` and `DATASET_VERSION` in `app/frontend/scripts/build-corpus.ts`;
+   2. `cd app/frontend && node scripts/build-corpus.ts` (deterministic; `--only C04` to limit);
+   3. re-run the corpus inventory, then SymPy **with `--stamp`** to record the verification in the manifests;
+   4. run vitest and E2E (regression-gate skill). Expect changed ids/fingerprints for regenerated items; say so.
+   Ask the owner before regenerating published data — it changes what is deployed.
+
+## Known gap (roadmap R-001)
+
+SymPy re-derives every **final answer** from `data`, and the TypeScript verifiers check answer consistency, but the
+**intermediate worked steps** are independently checked only for linear equations (C04–C06). Steps of determinant,
+system and matrix categories are emitted by the generator and not re-derived. When you review or change those
+categories, check the steps yourself (each displayed matrix/value must follow from the previous one), and prefer
+closing R-001 over adding new categories.
+
+## What "pass" means
+
+All of: corpus inventory exits 0 (stored = manifest = target per category, per-level counts = quotas, SHA-256 and
+record counts match, schema 2.0, `verification.passed` with checks, ≥ 1 solution step, every answer leaf an integer
+except the C12 approximation, 0 duplicate ids / fingerprints / structured data / question LaTeX / cross-fingerprints);
+vitest green; SymPy reports 51,000 checked, 0 failed. Report the actual numbers — never infer a pass from a partial run.
+
+## Output
+
+A short report: scope, what was checked (command + numbers), failures with exercise ids and the exact wrong step,
+fixes made, and whether the corpus/manifests changed (and therefore needs owner approval before deployment).
+When the user wants results in Arabic, write the report in Arabic with English identifiers.

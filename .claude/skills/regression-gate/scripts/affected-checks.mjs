@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// Maps changed files to the Algevia checks they require, and optionally runs them.
+// Usage (from the repository root):
+//   node .claude/skills/regression-gate/scripts/affected-checks.mjs                 # plan for uncommitted changes vs HEAD
+//   node .claude/skills/regression-gate/scripts/affected-checks.mjs --base main     # plan for this branch vs main (+ uncommitted)
+//   node .claude/skills/regression-gate/scripts/affected-checks.mjs --files a,b     # plan for an explicit file list
+//   ... --full                                                                       # every check regardless of changes
+//   ... --run                                                                        # execute the planned checks in order
+// Exit code: 0 = plan printed / all executed checks passed; 1 = at least one executed check failed.
+import { execSync, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const args = process.argv.slice(2);
+const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+const RUN = args.includes('--run');
+const FULL = args.includes('--full');
+const ROOT = resolve('.');
+const FRONT = join(ROOT, 'app/frontend');
+const PY = existsSync(join(ROOT, 'runtime/python312/python.exe')) ? join(ROOT, 'runtime/python312/python.exe') : process.platform === 'win32' ? 'python' : 'python3';
+const git = (c) => execSync(`git ${c}`, { cwd: ROOT, encoding: 'utf8' }).split('\n').map((s) => s.trim()).filter(Boolean);
+
+// Ordered check catalogue. `writes` lists tracked evidence files the check rewrites (see AUD-018).
+const CHECKS = {
+  typecheck: { title: 'TypeScript type check', cwd: FRONT, cmd: 'npx tsc --noEmit -p .' },
+  unit: { title: 'Vitest unit/property/integrity (132+)', cwd: FRONT, cmd: 'npx vitest run --reporter=default' },
+  inventory: { title: 'Corpus inventory invariants (counts, quotas, duplicates, integer answers)', cwd: ROOT, cmd: 'node .claude/skills/math-integrity/scripts/corpus-inventory.mjs' },
+  sympy: { title: 'Independent SymPy verification of all 51,000 exercises', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_corpus_sympy.py`, writes: 'reports/data/sympy-verification.json' },
+  pytest: { title: 'Python tooling tests', cwd: ROOT, cmd: `"${PY}" -I -B -m pytest -q tests/python -p no:cacheprovider` },
+  build: { title: 'Production build (relative base, used by E2E)', cwd: FRONT, cmd: 'npx vite build', env: { ALGEVIA_BASE: './' } },
+  audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts', writes: 'reports/data/public-artifact-audit.json' },
+  licenses: { title: 'Dependency licence check', cwd: FRONT, cmd: 'node scripts/license-report.mjs', writes: 'reports/dependency-license-report.md' },
+  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts --reporter=list', writes: 'reports/screenshots/*, reports/pdf-samples/*, reports/data/*' },
+  skills: { title: 'Skill + workflow lint', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/lint-skills.mjs' },
+};
+const ORDER = Object.keys(CHECKS);
+
+// Path rules → checks. First matching rules all apply (not exclusive).
+const RULES = [
+  { re: /^app\/frontend\/src\/(engines\/math|core)\//, checks: ['typecheck', 'unit', 'inventory', 'sympy', 'build', 'e2e'], note: 'math engine/core changed: if generator output changes, the corpus must be rebuilt deliberately (bump engine version + DATASET_VERSION, then SymPy --stamp) — see math-integrity skill' },
+  { re: /^app\/frontend\/public\/data\//, checks: ['unit', 'inventory', 'sympy', 'build', 'audit', 'e2e'], note: 'published dataset changed: counts must stay at the approved 51,000 and checksums must match' },
+  { re: /^app\/frontend\/src\/engines\/puzzles\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'Sudoku/crossword engines: uniqueness and RTL numbering covered by unit + E2E' },
+  { re: /^app\/frontend\/src\/pdf\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'PDF is authorised for Sudoku and crosswords only — see algevia-pdf skill' },
+  { re: /^app\/frontend\/src\/(ui|i18n|typography|settings)\/|^app\/frontend\/src\/(App|main)\.tsx$|^app\/frontend\/src\/index\.css$/, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'UI/RTL/typography: also check the algevia-ux skill checklist (KaTeX font isolation, RTL, both languages)' },
+  { re: /^app\/frontend\/src\/(data|workers)\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'data loading/worker: confirm no server or database dependency (offline-architecture skill)' },
+  { re: /^app\/frontend\/(public\/sw\.js|public\/manifest\.webmanifest|index\.html|vite\.config\.ts)$/, checks: ['typecheck', 'build', 'audit', 'e2e'], note: 'shell/offline/base path: also run the sub-path smoke test (pages-release skill, step 3)' },
+  { re: /^app\/frontend\/(package\.json|package-lock\.json)$/, checks: ['typecheck', 'unit', 'build', 'audit', 'licenses', 'e2e'], note: 'dependencies changed: run `npm ci` first; no database, server or paid-service packages' },
+  { re: /^app\/frontend\/(tests|scripts)\/|^app\/frontend\/(vitest|playwright)\.config\.ts$|^app\/frontend\/tsconfig\.json$/, checks: ['typecheck', 'unit', 'build', 'e2e'] },
+  { re: /^scripts\/verify\/|^tests\/python\//, checks: ['pytest', 'sympy'] },
+  { re: /^\.github\/workflows\//, checks: ['skills'], note: 'workflow changed: verify permissions stay minimal and that deploy still needs the CI gate' },
+  { re: /^\.claude\/skills\//, checks: ['skills'] },
+];
+
+let files;
+if (opt('--files')) files = opt('--files').split(',');
+else {
+  const base = opt('--base');
+  files = [...new Set([...(base ? git(`diff --name-only ${base}...HEAD`) : []), ...git('diff --name-only HEAD'), ...git('ls-files --others --exclude-standard')])];
+}
+files = files.map((f) => f.replace(/\\/g, '/'));
+
+const planned = new Set(FULL ? ORDER : []);
+const reasons = {};
+const notes = new Set();
+const unmatched = [];
+for (const f of files) {
+  const hits = RULES.filter((r) => r.re.test(f));
+  if (!hits.length) unmatched.push(f);
+  for (const r of hits) {
+    for (const c of r.checks) {
+      planned.add(c);
+      (reasons[c] ??= new Set()).add(f);
+    }
+    if (r.note) notes.add(r.note);
+  }
+}
+if (planned.has('e2e')) planned.add('build'); // E2E serves the relative-base build
+const plan = ORDER.filter((c) => planned.has(c));
+
+console.log(`Changed files: ${files.length}${FULL ? ' (--full: all checks)' : ''}`);
+for (const f of files) console.log(`  ${f}`);
+console.log(`\nRequired checks (${plan.length}):`);
+for (const c of plan) console.log(`  [${c}] ${CHECKS[c].title}\n      cd ${CHECKS[c].cwd === ROOT ? '.' : 'app/frontend'} && ${CHECKS[c].cmd}${reasons[c] ? `\n      because: ${[...reasons[c]].slice(0, 3).join(', ')}${reasons[c].size > 3 ? ', …' : ''}` : ''}`);
+if (notes.size) console.log(`\nNotes:\n${[...notes].map((n) => `  - ${n}`).join('\n')}`);
+if (unmatched.length) console.log(`\nNo automated check mapped (review manually): ${unmatched.join(', ')}`);
+if (!plan.length) console.log('\nNo checks required for these paths (documentation-only or unmapped).');
+if (!RUN) process.exit(0);
+
+console.log('\nRunning…');
+const outcome = [];
+for (const c of plan) {
+  const k = CHECKS[c];
+  const t0 = Date.now();
+  const r = spawnSync(k.cmd, { cwd: k.cwd, shell: true, stdio: 'inherit', env: { ...process.env, ...(k.env ?? {}) } });
+  outcome.push({ check: c, status: r.status === 0 ? 'PASS' : 'FAIL', exit: r.status, seconds: +((Date.now() - t0) / 1000).toFixed(1) });
+}
+console.log('\nResult:');
+for (const o of outcome) console.log(`  ${o.status}  ${o.check.padEnd(10)} exit=${o.exit}  ${o.seconds}s`);
+const dirty = git('status --porcelain -- reports').filter((l) => l.startsWith(' M') || l.startsWith('M '));
+if (dirty.length) console.log(`\n${dirty.length} tracked evidence file(s) under reports/ were rewritten by the checks (AUD-018). Keep them only if you intend to update evidence; otherwise: git restore -- reports`);
+process.exit(outcome.some((o) => o.status === 'FAIL') ? 1 : 0);

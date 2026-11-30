@@ -1,0 +1,53 @@
+---
+name: regression-gate
+description: >-
+  Pre-commit regression gate for Algevia: maps the changed files to the checks they require (typecheck, unit/property
+  tests, corpus invariants, SymPy verification, build, public artifact audit, licences, E2E in Arabic/English, skill
+  and workflow lint), runs them and reports verifiable PASS/FAIL. Use before every commit or pull request, after any
+  code, data, dependency, workflow or skill change, and whenever someone asks "did I break anything?", "is this safe
+  to commit/merge?" or "run the tests".
+---
+
+# Regression gate
+
+The goal is a trustworthy yes/no before work is committed: run every check the change can affect, and report only
+what actually ran. A check that did not run is **NOT RUN**, never "passed".
+
+## Procedure
+
+1. **Plan from the diff** (repository root):
+   `node ${CLAUDE_SKILL_DIR}/scripts/affected-checks.mjs`
+   - `--base main` to include all commits on the current branch; `--files a,b` for an explicit list;
+     `--full` for every check (use before a release, after dependency changes, or when unsure).
+   - Read the "Notes" it prints — they point to the domain skill to apply (math-integrity, algevia-ux, algevia-pdf,
+     offline-architecture) and to manual review for unmapped paths.
+2. **Prerequisites.** `app/frontend/node_modules` must match the lockfile (`npm ci` after dependency changes or if a
+   tool reports "file appears to be binary"/syntax errors inside `node_modules` — this machine has had silently
+   corrupted files before). E2E uses system Microsoft Edge locally (`channel: 'msedge'`) and Chromium in CI.
+3. **Run:** same command with `--run`. It executes the planned checks in a fixed order and prints a PASS/FAIL table
+   with exit codes and durations. Fix failures at their root cause; do not weaken, skip or delete tests to get green.
+4. **Domain invariants the scripts cannot see** — confirm by reading the diff:
+   - no database, server, paid service, CDN or IndexedDB introduced (offline-architecture);
+   - PDF export still limited to Sudoku and crosswords (algevia-pdf);
+   - corpus counts/quotas unchanged unless the owner approved (math-integrity);
+   - strings added to both Arabic and English, RTL preserved, KaTeX isolated from UI fonts (algevia-ux).
+5. **Evidence hygiene (known issue AUD-018).** Several tools rewrite tracked files under `reports/` (screenshots,
+   sample PDFs, JSON results). The runner lists them at the end. Unless the task is to refresh evidence, restore them
+   with `git restore -- reports` so the commit contains only intended changes.
+6. **Skill and workflow edits:** `node ${CLAUDE_SKILL_DIR}/scripts/lint-skills.mjs` (strict YAML, known keys,
+   name = folder, description length, referenced paths exist, workflow `permissions` present).
+
+## Report format
+
+```
+Regression gate — <branch or "working tree"> @ <short sha>
+Changed: <n> files (<areas>)
+| Check | Result | Evidence |
+| typecheck | PASS | exit 0, 22 s |
+| unit | PASS | 132/132 |
+| sympy | NOT RUN | not affected |
+Domain review: <bullets>
+Verdict: SAFE TO COMMIT | NOT SAFE — <blocking items>
+```
+
+Verdict is SAFE only if every required check ran and passed and no domain invariant is violated.
