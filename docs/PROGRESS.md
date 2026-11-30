@@ -1,8 +1,25 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-11-30. Evidence links point to `reports/`.
+Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-11-30 — AUD-012: imported exercises are re-checked (branch `feature/aud-012-import-reverify`, not released)
+## 2026-12-01 — R-004: dataset downloads follow corpus updates (branch `feature/r-004-dataset-cache`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Downloaded category whose stored manifest is from an earlier dataset version, online | the stored manifest is served (`previous-dataset`), forever | the published manifest is served (`2.0.0`) |
+| Chunk whose bytes do not match the manifest (stale or corrupted) | shown | refused: "Dataset file … does not match its manifest" |
+| Chunk request URL | `level-3/part-001.json` (same in every dataset version) | `level-3/part-001.json?v=<SHA-256 prefix>` (immutable cache entry) |
+| Download from an earlier dataset version | shown as available offline, never refreshed | Settings: "Update available" + "Update" (fetches only changed files, removes old ones); Dashboard ↻ |
+| Download made before this change (unversioned keys) | — | still serves offline; offered an update |
+| New app under the previous service worker (until "Reload" is clicked), download stored the old way | — | batches load online and offline (verified with the old `sw.js` in the build) |
+
+Tests: 5 new unit tests (with a shared static-site `fetch` and in-memory Cache API helper) and 1 new E2E test; 4 of the
+5 unit tests and the E2E test fail on the old code — the E2E at the stale manifest (`previous-dataset` instead of
+`2.0.0`); the fifth guards the fallback for older downloads. Full gate (`affected-checks.mjs --full --run`):
+typecheck, Vitest 173/173, inventory, SymPy 51,000/0, steps 395,114/0, pytest 17/17, build, audit, licences,
+E2E 28/28, skill lint 7/7 — PASS. Corpus unchanged. Arabic Settings/Dashboard checked by screenshot.
+
+## 2026-11-30 — AUD-012: imported exercises are re-checked (released 2026-12-01: deploy run 46515563334, live smoke 14/14, AUD-012 E2E 2/2 against the live site)
 
 | Measure | Before | After |
 |---|---|---|

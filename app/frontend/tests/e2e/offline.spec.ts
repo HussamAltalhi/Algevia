@@ -44,3 +44,60 @@ test('PWA: shell works offline; only explicitly downloaded datasets are availabl
   await context.setOffline(false);
   writeFileSync('../../reports/data/offline-validation.json', JSON.stringify({ date: new Date().toISOString(), ...log }, null, 1));
 });
+
+test('R-004: a downloaded category follows dataset updates; an outdated download is flagged and refreshed; a download made before versioned URLs still works offline', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' })));
+  await page.goto('./#/dashboard');
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await page.goto('./#/settings');
+  const row = page.locator('li', { hasText: 'C02' });
+  await row.getByRole('button', { name: 'Make available offline' }).click();
+  await expect(row.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 120_000 });
+
+  // the browser keeps a download of an earlier dataset version: older manifest, one chunk under an old version
+  const man = await page.evaluate(async () => {
+    const cache = await caches.open('algevia-data-v2');
+    const keys = (await cache.keys()).map((k) => k.url);
+    const manUrl = keys.find((k) => k.endsWith('cramers-rule/manifest.json'))!;
+    const current = await (await cache.match(manUrl))!.json();
+    const older = { ...current, version: 'previous-dataset', files: current.files.map((f: { sha256: string }, i: number) => (i === 0 ? { ...f, sha256: '0'.repeat(64) } : f)) };
+    await cache.put(manUrl, new Response(JSON.stringify(older), { headers: { 'content-type': 'application/json' } }));
+    const chunk = keys.find((k) => k.includes('cramers-rule/') && /part-\d{3}\.json/.test(k))!;
+    const body = await cache.match(chunk);
+    await cache.delete(chunk);
+    await cache.put(chunk.replace(/\?v=.*$/, '?v=0000000000000000'), body!);
+    return { manUrl, version: current.version as string };
+  });
+  // online, the published manifest wins over the cached one (before R-004: the cached copy, forever)
+  expect(await page.evaluate(async (u) => (await (await fetch(u)).json()).version, man.manUrl)).toBe(man.version);
+  await page.reload();
+  await expect(row).toContainText('Update available');
+  await row.getByRole('button', { name: 'Update' }).click();
+  await expect(row).toContainText('Available offline', { timeout: 120_000 });
+  await expect(row.getByRole('button', { name: 'Update' })).toHaveCount(0);
+  expect(await page.evaluate(async (u) => {
+    const c = await caches.open('algevia-data-v2');
+    return { stale: (await c.keys()).some((k) => k.url.includes('?v=0000')), version: (await (await c.match(u))!.json()).version };
+  }, man.manUrl)).toEqual({ stale: false, version: man.version });
+
+  // a download made before chunk URLs were versioned (same files, unversioned keys) still serves offline
+  await page.evaluate(async () => {
+    const c = await caches.open('algevia-data-v2');
+    for (const k of await c.keys())
+      if (k.url.includes('cramers-rule/') && k.url.includes('?v=')) {
+        const body = await c.match(k);
+        await c.delete(k);
+        await c.put(k.url.replace(/\?v=.*$/, ''), body!);
+      }
+  });
+  await context.setOffline(true);
+  await page.goto('./#/math');
+  await page.reload();
+  await page.locator('select').first().selectOption('C02');
+  await page.locator('select').nth(1).selectOption('3');
+  await page.getByRole('button', { name: 'New batch' }).click();
+  await expect(page.locator('[data-testid=exercise]')).toHaveCount(50);
+  await context.setOffline(false);
+});

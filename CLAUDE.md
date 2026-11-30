@@ -22,9 +22,9 @@ Communicate progress to the owner in **Arabic**; keep code/identifiers in Englis
 ```
 npm ci                                            # after any lockfile change or odd "binary file" errors
 npx tsc --noEmit -p .                             # typecheck
-npx vitest run                                    # 168 unit/property/integrity tests
+npx vitest run                                    # 173 unit/property/integrity tests
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 27 E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 28 E2E (needs a build; Edge locally, Chromium in CI)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
 node scripts/audit-public.ts                      # public artifact allowlist audit

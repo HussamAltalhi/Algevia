@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadCategoryManifest, loadRootManifest, isCategoryCached, type RootManifest, type CategoryManifest } from '../../data/corpus.ts';
+import { categoryCacheStatus, loadCategoryManifest, loadRootManifest, type CacheStatus, type RootManifest, type CategoryManifest } from '../../data/corpus.ts';
 import { loadDictionary } from '../../data/dictionaries.ts';
 import { getRecent, useFavorites } from '../../settings/store.ts';
 import { CATEGORIES } from '../../engines/math/registry.ts';
@@ -12,7 +12,7 @@ export default function Dashboard() {
   const favs = useFavorites();
   const [root, setRoot] = useState<RootManifest | null>(null);
   const [mans, setMans] = useState<Record<string, CategoryManifest>>({});
-  const [cached, setCached] = useState<Record<string, boolean>>({});
+  const [cached, setCached] = useState<Record<string, CacheStatus>>({});
   const [dict, setDict] = useState<{ ar: number; en: number } | null>(null);
   const [err, setErr] = useState('');
   const [online, setOnline] = useState(navigator.onLine);
@@ -23,7 +23,7 @@ export default function Dashboard() {
         setRoot(r);
         const ms = await Promise.all(r.categories.map((c) => loadCategoryManifest(c.id)));
         setMans(Object.fromEntries(ms.map((m) => [m.categoryId, m])));
-        const cs = await Promise.all(r.categories.map((c) => isCategoryCached(c.id)));
+        const cs = await Promise.all(r.categories.map((c) => categoryCacheStatus(c.id)));
         setCached(Object.fromEntries(r.categories.map((c, i) => [c.id, cs[i]])));
       })
       .catch((e) => setErr(String(e)));
@@ -88,7 +88,7 @@ export default function Dashboard() {
                     <td className="p-1.5 text-end tabular-nums">{m ? fmt(m.exerciseCount) : '…'}</td>
                     <td className="p-1.5 text-end tabular-nums">{m ? fmt(validated(m)) : '…'}</td>
                     <td className="p-1.5 text-end tabular-nums">{fmt(c.count)}</td>
-                    <td className="p-1.5 text-center">{cached[c.id] ? '✓' : '—'}</td>
+                    <td className="p-1.5 text-center">{cached[c.id] === 'current' ? '✓' : cached[c.id] === 'outdated' ? <span title={t('set.cacheOutdated')} aria-label={t('set.cacheOutdated')}>↻</span> : '—'}</td>
                   </tr>
                 );
               })}
