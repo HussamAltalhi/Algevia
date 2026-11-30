@@ -1,6 +1,6 @@
 {
  "label": "../../reports/visual/aud-005-006-before/",
- "date": "2026-11-30T13:27:08.493Z",
+ "date": "2026-11-30T13:59:52.267Z",
  "layout": {
   "ar/gauss-jordan-L5/360": {
    "pageOverflow": 0,
@@ -9,6 +9,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 333,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -22,6 +27,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 303,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -35,6 +45,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 413,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -48,6 +63,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 381,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -61,6 +81,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 125,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -74,6 +99,11 @@
    "strayScrollbars": 10,
    "hiddenPxMax": 2,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -87,6 +117,11 @@
    "strayScrollbars": 10,
    "hiddenPxMax": 2,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -100,6 +135,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 36,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -113,6 +153,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 36,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -126,6 +171,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 74,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 36,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -139,6 +189,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 42,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 36,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -152,6 +207,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 36,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -165,6 +225,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 36,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -178,6 +243,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 36,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -191,6 +261,11 @@
    "strayScrollbars": 6,
    "hiddenPxMax": 2,
    "avoidable": 6,
+   "hiddenButFits": 6,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 12.6,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 6,
@@ -204,6 +279,11 @@
    "strayScrollbars": 7,
    "hiddenPxMax": 2,
    "avoidable": 6,
+   "hiddenButFits": 6,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 9.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 1,
     "answer": 6,
@@ -217,6 +297,11 @@
    "strayScrollbars": 6,
    "hiddenPxMax": 2,
    "avoidable": 6,
+   "hiddenButFits": 6,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 9.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 6,
@@ -230,6 +315,11 @@
    "strayScrollbars": 6,
    "hiddenPxMax": 2,
    "avoidable": 6,
+   "hiddenButFits": 6,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 9.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 6,
@@ -243,6 +333,11 @@
    "strayScrollbars": 8,
    "hiddenPxMax": 2,
    "avoidable": 8,
+   "hiddenButFits": 8,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 9.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 2,
     "answer": 6,
@@ -256,6 +351,11 @@
    "strayScrollbars": 12,
    "hiddenPxMax": 2,
    "avoidable": 12,
+   "hiddenButFits": 12,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 9.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 6,
     "answer": 6,
@@ -269,6 +369,11 @@
    "strayScrollbars": 12,
    "hiddenPxMax": 2,
    "avoidable": 12,
+   "hiddenButFits": 12,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 9.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 6,
     "answer": 6,
@@ -282,6 +387,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 342,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -295,6 +405,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 312,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -308,6 +423,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 422,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -321,6 +441,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 390,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -334,6 +459,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 134,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -347,6 +477,11 @@
    "strayScrollbars": 10,
    "hiddenPxMax": 2,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -360,6 +495,11 @@
    "strayScrollbars": 10,
    "hiddenPxMax": 2,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -373,6 +513,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 22,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -386,6 +531,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 22,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -399,6 +549,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 80,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 22,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -412,6 +567,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 48,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 22,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -425,6 +585,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 22,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -438,6 +603,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 22,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -451,6 +621,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 0,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 22,
+   "glyphClipMaxPx": 15.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 0,
@@ -464,6 +639,11 @@
    "strayScrollbars": 6,
    "hiddenPxMax": 2,
    "avoidable": 6,
+   "hiddenButFits": 6,
+   "verticalClipped": 20,
+   "glyphClipMaxPx": 5.6,
+   "strutOverflowOnly": 8,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 6,
@@ -477,6 +657,11 @@
    "strayScrollbars": 8,
    "hiddenPxMax": 2,
    "avoidable": 6,
+   "hiddenButFits": 7,
+   "verticalClipped": 20,
+   "glyphClipMaxPx": 2.2,
+   "strutOverflowOnly": 8,
+   "notScrollable": 0,
    "byWhere": {
     "question": 1,
     "answer": 6,
@@ -490,6 +675,11 @@
    "strayScrollbars": 6,
    "hiddenPxMax": 2,
    "avoidable": 6,
+   "hiddenButFits": 6,
+   "verticalClipped": 20,
+   "glyphClipMaxPx": 2.2,
+   "strutOverflowOnly": 11,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 6,
@@ -503,6 +693,11 @@
    "strayScrollbars": 6,
    "hiddenPxMax": 2,
    "avoidable": 6,
+   "hiddenButFits": 6,
+   "verticalClipped": 20,
+   "glyphClipMaxPx": 2.2,
+   "strutOverflowOnly": 7,
+   "notScrollable": 0,
    "byWhere": {
     "question": 0,
     "answer": 6,
@@ -516,6 +711,11 @@
    "strayScrollbars": 7,
    "hiddenPxMax": 2,
    "avoidable": 7,
+   "hiddenButFits": 7,
+   "verticalClipped": 30,
+   "glyphClipMaxPx": 2.2,
+   "strutOverflowOnly": 1,
+   "notScrollable": 0,
    "byWhere": {
     "question": 1,
     "answer": 6,
@@ -529,6 +729,11 @@
    "strayScrollbars": 12,
    "hiddenPxMax": 2,
    "avoidable": 12,
+   "hiddenButFits": 12,
+   "verticalClipped": 30,
+   "glyphClipMaxPx": 2.2,
+   "strutOverflowOnly": 1,
+   "notScrollable": 0,
    "byWhere": {
     "question": 6,
     "answer": 6,
@@ -542,11 +747,133 @@
    "strayScrollbars": 12,
    "hiddenPxMax": 2,
    "avoidable": 12,
+   "hiddenButFits": 12,
+   "verticalClipped": 30,
+   "glyphClipMaxPx": 2.2,
+   "strutOverflowOnly": 1,
+   "notScrollable": 0,
    "byWhere": {
     "question": 6,
     "answer": 6,
     "solution": 0
    }
+  }
+ },
+ "inkCut": {
+  "gauss-jordan-L5": {
+   "checked": 36,
+   "cut": [
+    "⎩⎨⎧​−4x2xxx​−+++​y4y3yy​−−++​z — ink cut at top/bottom",
+    "⎩⎨⎧​3x−4x−4x​−−+​y3y2y3y​++−−​ — ink cut at top/bottom",
+    "R3​←389​R3​ — ink cut at bottom",
+    "R1​←R1​−3825​R4​,R2​←R2​+197​R — ink cut at bottom"
+   ]
+  },
+  "cramer-L3": {
+   "checked": 20,
+   "cut": [
+    "⎩⎨⎧​5x3x−3x​+++​y4yy​++​z2z​== — ink cut at top/bottom",
+    "x=DDx​​=26156​=6,y=DDy​​=26130 — ink cut at top/bottom",
+    "⎩⎨⎧​5x3x−3x​−−+​3y4y2y​−−+​3z5 — ink cut at top/bottom",
+    "x=DDx​​=1248​=4,y=DDy​​=12−48​ — ink cut at top"
+   ]
+  },
+  "matrix-eq-L5": {
+   "checked": 16,
+   "cut": [
+    "−[−3(X+A)−B]=C,A=[34​−44​],B=[ — ink cut at top",
+    "X=[43​−1−1​] — ink cut at top",
+    "−3(X+A)−B=−1C=[−24−23​13−11​] — ink cut at top",
+    "−3(X+A)=[−21−21​15−9​] — ink cut at top",
+    "X+A=[77​−53​] — ink cut at bottom",
+    "X=[43​−1−1​] — ink cut at top",
+    "F(X)=[00​00​]✓ — ink cut at top"
+   ]
+  },
+  "fixture": {
+   "checked": 10,
+   "cut": [
+    "a=b,a=b,x≤y,x≥y — ink cut at right",
+    "±3,5−2,2×3,6÷2,a⋅b — ink cut at right",
+    "2​,3x​,∑i=1n​i,∫01​xdx — ink cut at top/bottom",
+    "21​+43​−x2+aij​+A−1+AT — ink cut at top",
+    "A=[13​−24​23​−5​] — ink cut at top",
+    "[2−6​3−5​27−61​] — ink cut at top"
+   ]
+  }
+ },
+ "views": {
+  "ar/single/360": {
+   "formulas": 18,
+   "overflowing": 1,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/solutions/360": {
+   "formulas": 36,
+   "overflowing": 10,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/single/1024": {
+   "formulas": 18,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/solutions/1024": {
+   "formulas": 36,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/single/1440": {
+   "formulas": 18,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/solutions/1440": {
+   "formulas": 36,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/single/360": {
+   "formulas": 18,
+   "overflowing": 1,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/solutions/360": {
+   "formulas": 36,
+   "overflowing": 10,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/single/1024": {
+   "formulas": 18,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/solutions/1024": {
+   "formulas": 36,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/single/1440": {
+   "formulas": 18,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/solutions/1440": {
+   "formulas": 36,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
   }
  },
  "zoom": {
@@ -559,6 +886,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 117,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -574,6 +906,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 126,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -589,6 +926,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 373,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -604,6 +946,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 382,
    "avoidable": 10,
+   "hiddenButFits": 10,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -619,6 +966,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 61,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 52,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -634,6 +986,11 @@
    "strayScrollbars": 0,
    "hiddenPxMax": 70,
    "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 32,
+   "glyphClipMaxPx": 15.2,
+   "strutOverflowOnly": 6,
+   "notScrollable": 0,
    "byWhere": {
     "question": 10,
     "answer": 0,
@@ -1316,25 +1673,26 @@
  },
  "performance": {
   "50x50": {
-   "loadMs": 324,
-   "showAndExpandAllMs": 1150,
+   "loadMs": 319,
+   "showAndExpandAllMs": 1163,
    "forcedLayoutMs": 0,
    "rows": 50,
    "formulas": 895
   },
   "1000x250": {
-   "loadMs": 525,
-   "showAndExpandAllMs": 4878,
+   "loadMs": 1755,
+   "showAndExpandAllMs": 7593,
    "forcedLayoutMs": 0,
    "rows": 250,
    "formulas": 4486
   },
   "5000x250": {
-   "loadMs": 1709,
-   "showAndExpandAllMs": 4328,
+   "loadMs": 60594,
+   "showAndExpandAllMs": 4447,
    "forcedLayoutMs": 0,
    "rows": 250,
    "formulas": 4486
   }
- }
+ },
+ "consoleErrors": []
 }

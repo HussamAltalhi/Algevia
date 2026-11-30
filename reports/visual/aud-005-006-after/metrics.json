@@ -1,0 +1,1252 @@
+{
+ "label": "../../reports/visual/aud-005-006-after/",
+ "date": "2026-11-30T14:08:24.256Z",
+ "layout": {
+  "ar/gauss-jordan-L5/360": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 10,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 343,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 10,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/gauss-jordan-L5/390": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 10,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 313,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 10,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/gauss-jordan-L5/768": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/gauss-jordan-L5/1024": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/gauss-jordan-L5/1280": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/gauss-jordan-L5/1440": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/gauss-jordan-L5/1920": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/cramer-L3/360": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/cramer-L3/390": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/cramer-L3/768": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/cramer-L3/1024": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/cramer-L3/1280": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/cramer-L3/1440": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/cramer-L3/1920": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/matrix-eq-L5/360": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/matrix-eq-L5/390": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/matrix-eq-L5/768": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/matrix-eq-L5/1024": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/matrix-eq-L5/1280": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/matrix-eq-L5/1440": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/matrix-eq-L5/1920": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/gauss-jordan-L5/360": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 10,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 343,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 10,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/gauss-jordan-L5/390": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 10,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 313,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 10,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/gauss-jordan-L5/768": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/gauss-jordan-L5/1024": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/gauss-jordan-L5/1280": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/gauss-jordan-L5/1440": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/gauss-jordan-L5/1920": {
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/cramer-L3/360": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/cramer-L3/390": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/cramer-L3/768": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/cramer-L3/1024": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/cramer-L3/1280": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/cramer-L3/1440": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/cramer-L3/1920": {
+   "pageOverflow": 0,
+   "formulas": 36,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.1,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/matrix-eq-L5/360": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/matrix-eq-L5/390": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/matrix-eq-L5/768": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/matrix-eq-L5/1024": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/matrix-eq-L5/1280": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/matrix-eq-L5/1440": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/matrix-eq-L5/1920": {
+   "pageOverflow": 0,
+   "formulas": 32,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 0,
+   "glyphClipMaxPx": 0,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  }
+ },
+ "inkCut": {
+  "gauss-jordan-L5": {
+   "checked": 36,
+   "cut": []
+  },
+  "cramer-L3": {
+   "checked": 20,
+   "cut": []
+  },
+  "matrix-eq-L5": {
+   "checked": 16,
+   "cut": []
+  },
+  "fixture": {
+   "checked": 10,
+   "cut": []
+  }
+ },
+ "views": {
+  "ar/single/360": {
+   "formulas": 18,
+   "overflowing": 1,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/solutions/360": {
+   "formulas": 36,
+   "overflowing": 10,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/single/1024": {
+   "formulas": 18,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/solutions/1024": {
+   "formulas": 36,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/single/1440": {
+   "formulas": 18,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "ar/solutions/1440": {
+   "formulas": 36,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/single/360": {
+   "formulas": 18,
+   "overflowing": 1,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/solutions/360": {
+   "formulas": 36,
+   "overflowing": 10,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/single/1024": {
+   "formulas": 18,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/solutions/1024": {
+   "formulas": 36,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/single/1440": {
+   "formulas": 18,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  },
+  "en/solutions/1440": {
+   "formulas": 36,
+   "overflowing": 0,
+   "stray": 0,
+   "pageOverflow": 0
+  }
+ },
+ "zoom": {
+  "ar/zoom100": {
+   "cssViewport": 1280,
+   "deviceScaleFactor": 1,
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/zoom100": {
+   "cssViewport": 1280,
+   "deviceScaleFactor": 1,
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/zoom125": {
+   "cssViewport": 1024,
+   "deviceScaleFactor": 1.25,
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/zoom125": {
+   "cssViewport": 1024,
+   "deviceScaleFactor": 1.25,
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 0,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 0,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 0,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "ar/zoom200": {
+   "cssViewport": 640,
+   "deviceScaleFactor": 2,
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 10,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 71,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 10,
+    "answer": 0,
+    "solution": 0
+   }
+  },
+  "en/zoom200": {
+   "cssViewport": 640,
+   "deviceScaleFactor": 2,
+   "pageOverflow": 0,
+   "formulas": 52,
+   "overflowing": 10,
+   "strayScrollbars": 0,
+   "hiddenPxMax": 71,
+   "avoidable": 0,
+   "hiddenButFits": 0,
+   "verticalClipped": 10,
+   "glyphClipMaxPx": 7.2,
+   "strutOverflowOnly": 0,
+   "notScrollable": 0,
+   "byWhere": {
+    "question": 10,
+    "answer": 0,
+    "solution": 0
+   }
+  }
+ },
+ "fonts": {
+  "ar/aref-ruqaa": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/aref-ruqaa-ink": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/baloo-bhaijaan-2": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/noto-sans-arabic": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/noto-naskh-arabic": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/ibm-plex-sans-arabic": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/cairo": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/tajawal": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/amiri": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/almarai": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/readex-pro": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/vazirmatn": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/noto-kufi-arabic": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/lateef": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/scheherazade-new": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/inter": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/noto-sans": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/roboto": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/open-sans": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/lato": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/source-sans-3": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/ibm-plex-sans": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/nunito": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/merriweather": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/noto-serif": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/source-serif-4": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "en/lora": {
+   "foreignFonts": [],
+   "katexFonts": [
+    "KaTeX_Main",
+    "KaTeX_Math",
+    "KaTeX_Size1",
+    "KaTeX_Size3"
+   ]
+  },
+  "ar/cramer-solution": {
+   "foreignFonts": []
+  }
+ },
+ "fontsSummary": {
+  "preferencesTested": 27,
+  "preferencesWithForeignFontsInMath": 0
+ },
+ "performance": {
+  "50x50": {
+   "loadMs": 341,
+   "showAndExpandAllMs": 1148,
+   "forcedLayoutMs": 0,
+   "rows": 50,
+   "formulas": 895
+  },
+  "1000x250": {
+   "loadMs": 1884,
+   "showAndExpandAllMs": 6225,
+   "forcedLayoutMs": 0,
+   "rows": 250,
+   "formulas": 4486
+  },
+  "5000x250": {
+   "loadMs": 61364,
+   "showAndExpandAllMs": 4348,
+   "forcedLayoutMs": 0,
+   "rows": 250,
+   "formulas": 4486
+  }
+ },
+ "consoleErrors": []
+}

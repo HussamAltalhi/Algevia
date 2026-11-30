@@ -2,7 +2,7 @@
 // Run the same spec before and after a change and compare reports/visual/<label>/metrics.json.
 import { test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { injectFixture, measureFormulas, platformFontsIn, registryFonts, summarize } from '../helpers/mathprobe.ts';
+import { inkOutside, injectFixture, measureFormulas, platformFontsIn, registryFonts, summarize } from '../helpers/mathprobe.ts';
 
 const OUT = (process.env.VISUAL_OUT ?? '../../reports/visual/latest').replace(/\/?$/, '/');
 mkdirSync(OUT, { recursive: true });
@@ -37,7 +37,15 @@ async function batch(page: Page, cat: string, level: string, quantity = '10', ex
   await page.evaluate(() => document.fonts.ready);
 }
 
+const consoleErrors: string[] = [];
+test.beforeEach(({ page }) => {
+  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); });
+  page.on('pageerror', (e) => consoleErrors.push(String(e).slice(0, 200)));
+});
+test.afterAll(() => { metrics.consoleErrors = consoleErrors; save(); });
+
 async function shotRows(page: Page, file: string, rows = 2) {
+  await page.addStyleTag({ content: 'header{position:static!important}' });
   const box = await page.evaluate((n) => {
     const els = [...document.querySelectorAll('[data-testid=exercise]')].slice(0, n);
     const a = els[0].getBoundingClientRect();
@@ -62,6 +70,50 @@ test('AUD-006 layout matrix: widths × languages × wide categories', async ({ p
       }
   }
   metrics.layout = res;
+  save();
+});
+
+test('AUD-006 visible ink cut off by the formula box (pixel comparison, 1440 px)', async ({ page }) => {
+  const res: Record<string, unknown> = {};
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await settings(page, { language: 'en', theme: 'light' });
+  for (const c of CASES) {
+    await batch(page, c.cat, c.level, '10', 2);
+    await page.locator('[data-testid=exercise]').nth(0).evaluate((el) => el.setAttribute('data-probe-row', ''));
+    await page.locator('[data-testid=exercise]').nth(1).evaluate((el) => el.setAttribute('data-probe-row', ''));
+    res[c.name] = await inkOutside(page, '[data-probe-row] .math');
+  }
+  await page.goto('./#/math');
+  await injectFixture(page);
+  res.fixture = await inkOutside(page, '#math-fixture .math');
+  metrics.inkCut = res;
+  save();
+});
+
+test('AUD-006 single-exercise view and detailed-solutions mode', async ({ page }) => {
+  const res: Record<string, unknown> = {};
+  for (const lang of ['ar', 'en'])
+    for (const w of [360, 1024, 1440]) {
+      await settings(page, { language: lang, theme: 'light' });
+      await page.setViewportSize({ width: w, height: 900 });
+      for (const mode of ['single', 'solutions']) {
+        await batch(page, 'C07', '5', '10', 0);
+        await page.getByTestId('mode').selectOption(mode);
+        if (mode === 'single') await page.locator('main button[aria-expanded]').last().click();
+        else await page.locator('[data-testid=exercise]').first().locator('button[aria-expanded]').first().click();
+        const m = await page.evaluate(() => {
+          const ms = [...document.querySelectorAll<HTMLElement>('main .math')];
+          const over = ms.filter((x) => x.scrollWidth - x.clientWidth > 0);
+          return { formulas: ms.length, overflowing: over.length, stray: over.filter((x) => x.scrollWidth - x.clientWidth <= 4).length, pageOverflow: document.documentElement.scrollWidth - innerWidth };
+        });
+        res[`${lang}/${mode}/${w}`] = m;
+        if (w !== 1024) {
+          await page.addStyleTag({ content: 'header{position:static!important}' });
+          await page.locator('main').screenshot({ path: OUT + `view-${mode}-${lang}-${w}.png` });
+        }
+      }
+    }
+  metrics.views = res;
   save();
 });
 
