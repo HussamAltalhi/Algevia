@@ -22,16 +22,41 @@ html { font-size: calc(100% * var(--ui-scale, 1)); }
 body { @apply bg-bg text-ink; margin: 0; }
 html[lang='ar'] body { font-family: var(--font-ar), var(--font-en); font-size: var(--size-ar); font-weight: var(--weight-ar); line-height: var(--lh-ar); }
 html[lang='en'] body { font-family: var(--font-en), var(--font-ar); font-size: var(--size-en); font-weight: var(--weight-en); line-height: var(--lh-en); }
-/* explicit language islands keep their own typography regardless of UI language */
-:lang(ar) { font-family: var(--font-ar), var(--font-en); }
-:lang(en) { font-family: var(--font-en), var(--font-ar); }
+/* Explicit language islands keep their own typography regardless of UI language.
+   Attribute selectors, not :lang(): :lang() matches every descendant that inherits the language — including
+   KaTeX's internal spans — and a direct match beats inheritance, so digits, operators and KaTeX's private-use
+   glyphs (e.g. the slash of \neq, U+E020) were drawn with the UI font instead of KaTeX_Main (AUD-005).
+   With [lang] only the island element gets the UI font; its descendants inherit it, and .katex resets to KaTeX. */
+[lang|='ar'] { font-family: var(--font-ar), var(--font-en); }
+[lang|='en'] { font-family: var(--font-en), var(--font-ar); }
 code, pre, .code { font-family: var(--font-code) !important; font-size: var(--size-code); line-height: var(--lh-code); direction: ltr; unicode-bidi: isolate; font-variant-ligatures: var(--code-liga); font-feature-settings: var(--code-feat, 'liga' 0, 'calt' 0); }
-/* mathematics: always LTR, isolated, own fonts (KaTeX), independent scale */
-.math { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+/* mathematics: always LTR, isolated, own fonts (KaTeX), independent scale.
+   A formula wider than its space scrolls on its own (never clipped, never widens the page).
+   Inline padding: KaTeX ends stacked layouts (matrices, fractions) with a 2px strut (.vlist-s) pulled back by
+   margin-right:-2px; inside a scroll box that 2px overhang produced a scrollbar under formulas that fit (AUD-006).
+   padding-block + equal negative margin-block: the ink of tall delimiters (cases braces, augmented-matrix brackets)
+   and of small fractions reaches beyond KaTeX's strut box, and overflow-y:hidden cut it off. The padding enlarges
+   the clip area while the negative margin keeps line height and layout unchanged (AUD-006). The same 2px on the
+   left keeps the antialiasing of a leading italic glyph (p, x, a) from being shaved off. Both 2px paddings are
+   cancelled by -2px margins and max-width grows by 4px, so glyph positions are unchanged and a formula only becomes
+   scrollable when its own content is wider than the space (browsers count end padding as scrollable overflow). */
+.math { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: calc(100% + 4px); overflow-x: auto; overflow-y: hidden; vertical-align: middle; padding: 0.5em 2px; margin: -0.5em -2px; }
 .math .katex { font-size: calc(1em * var(--math-scale)); }
-.math-block { display: block; margin: var(--eq-spacing) 0; }
+.math-block { display: block; margin: calc(var(--eq-spacing) - 0.5em) -2px; }
 .math-center .math-block { text-align: center; }
 .katex .arraycolsep { width: 0.45em !important; }
+/* Batch table rows (AUD-006). The number column is fixed; question, answer and solution are a wrapping flex line.
+   The question's intrinsic width is its formula only (instruction text and badges are size-contained), so the
+   answer and solution stay beside the question when the formula fits and move below it when it does not —
+   per row and per language/zoom, instead of squeezing the formula into a fixed grid column and hiding part of it. */
+.batch-no { flex: 0 0 2.5rem; }
+@media (min-width: 768px) { .batch-no { flex-basis: 3rem; } }
+@media (max-width: 767px) { .batch-row .cell { padding-inline: 0.375rem; } } /* phones: formulas get the width */
+.batch-main { display: flex; flex-wrap: wrap; flex: 1 1 0; min-width: 0; }
+.batch-q { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.batch-q > :not(.math) { contain: inline-size; }
+.batch-a { flex: 0 0 auto; min-width: min(100%, 16rem); max-width: 100%; }
+.batch-s { flex: 0 0 7rem; }
 .focus-ring { @apply outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 ring-offset-bg; }
 .density-compact .cell { padding: 0.35rem 0.5rem; }
 .density-comfortable .cell { padding: 0.6rem 0.75rem; }

@@ -43,7 +43,7 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx vitest run` | 132 unit, property (fast-check) and data-integrity tests |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts` | 15 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts` | 22 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline, math typography, batch layout) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/license-report.mjs` | dependency licence check |
 

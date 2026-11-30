@@ -2,6 +2,27 @@
 
 Last update: 2026-11-30. Evidence links point to `reports/`.
 
+## 2026-11-30 — AUD-005 / AUD-006: math typography and batch layout (branch `feature/aud-005-006-math-ui`, not released)
+
+Measured with the same tool before (base `7806273`) and after; evidence in `reports/visual/aud-005-006-before/` and
+`reports/visual/aud-005-006-after/` (screenshots + `metrics.json`).
+
+| Measure | Before | After |
+|---|---|---|
+| UI fonts drawing glyphs inside formulas (CDP, 27 Arabic + English font preferences) | 27 of 27; ≠ slash (U+E020) drawn with the UI font (missing glyph); ≤ ≥ ∞ ⋅ via system fallback | **0 of 27** |
+| Formulas partly hidden although the layout could show them (1,680 formulas, 42 width × language × category cases) | 252 (up to 422 px hidden at 768–1280 px) | **0** |
+| 1–4 px "stray" scrollbars | 154 | **0** |
+| Visible ink cut off (pixel comparison, 82 formulas incl. braces, brackets, fractions, ∑/∫ limits) | 21 | **0** |
+| Overflow that remains | — | only 4×4 Gauss-Jordan systems at 360/390 px and 200 % zoom: genuinely wider than the screen, scroll in their own box; page never scrolls horizontally |
+| Show all answers + expand all solutions on a 250-row page (4,486 formulas) | 4.4–7.6 s | 4.3–6.2 s |
+| Console errors during the evidence run | 0 | 0 |
+
+Regression gate on the branch (all checks, `affected-checks.mjs --full --run`): typecheck, Vitest 132/132, corpus
+inventory, SymPy 51,000/0, step verification 395,114/0, pytest 17/17, build, artifact audit, licences 0 flagged,
+**E2E 22/22** (incl. Sudoku/crossword PDFs, offline and the 7 new `math-layout.spec.ts` tests), skill lint 7/7 — PASS.
+The new tests fail on the old code (AUD-005: 83 violations; AUD-006: 30 violations) and pass with the fix.
+Corpus untouched: `app/frontend/public/data` Git tree `1b97484…` and SHA-256 aggregate `a93d7fe…` identical to `7806273`.
+
 ## 2026-11-30 — R-001: every worked-solution step independently verified
 
 New `scripts/verify/verify_steps.py` (+ exact LaTeX evaluator `texmath.py`, standard library only) re-derives every

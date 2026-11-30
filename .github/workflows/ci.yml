@@ -42,8 +42,8 @@ jobs:
         run: node scripts/license-report.mjs
       - name: Install Chromium for E2E
         run: npx playwright install --with-deps chromium
-      - name: E2E (Arabic RTL, fonts, visibility, routing, Sudoku/crossword PDF, offline)
-        run: npx playwright test app.spec.ts offline.spec.ts
+      - name: E2E (Arabic RTL, fonts, visibility, routing, Sudoku/crossword PDF, offline, math typography + batch layout)
+        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts
         env:
           PLAYWRIGHT_CHANNEL: chromium
       - name: Keep E2E traces on failure
