@@ -72,7 +72,12 @@ async function loadChunk(catId: string, file: FileEntry): Promise<Exercise[]> {
 export async function loadFromCorpus(catId: string, level: number | 'mixed', quantity: number, seed: string): Promise<Exercise[]> {
   const man = await loadCategoryManifest(catId);
   const rng = new Rng(`corpus-pick|${catId}|${level}|${seed}`);
-  const files = man.files.filter((f) => level === 'mixed' || f.difficulty === level);
+  if (level === 'mixed') return loadMixed(catId, man, quantity, rng);
+  return pickFromFiles(catId, man.files.filter((f) => f.difficulty === level), quantity, rng);
+}
+
+/** Take up to `quantity` exercises from `files`: chunks in seeded order, a seeded sample of each chunk. */
+async function pickFromFiles(catId: string, files: FileEntry[], quantity: number, rng: Rng): Promise<Exercise[]> {
   const order = rng.shuffle(files.slice());
   const out: Exercise[] = [];
   for (const f of order) {
@@ -81,6 +86,47 @@ export async function loadFromCorpus(catId: string, level: number | 'mixed', qua
     out.push(...rng.shuffle(ex.slice()).slice(0, quantity - out.length));
   }
   return out;
+}
+
+/** Split `quantity` over the levels in proportion to what each level publishes (largest remainders), never asking
+ * a level for more than it has; any shortfall goes to the levels that still have exercises. */
+export function mixedAllocation(available: Map<number, number>, quantity: number): Map<number, number> {
+  const levels = [...available.keys()].sort((a, b) => a - b);
+  const alloc = new Map(levels.map((l) => [l, 0]));
+  let left = Math.min(quantity, levels.reduce((s, l) => s + available.get(l)!, 0));
+  while (left > 0) {
+    const open = levels.filter((l) => alloc.get(l)! < available.get(l)!);
+    const weight = open.reduce((s, l) => s + available.get(l)!, 0);
+    const share = open.map((l) => ({ l, exact: (left * available.get(l)!) / weight }));
+    let given = 0;
+    for (const s of share) {
+      const n = Math.min(Math.floor(s.exact), available.get(s.l)! - alloc.get(s.l)!);
+      alloc.set(s.l, alloc.get(s.l)! + n);
+      given += n;
+    }
+    // remainders: one each to the largest fractional parts (ties → lower level), within capacity
+    for (const s of share.sort((a, b) => b.exact - Math.floor(b.exact) - (a.exact - Math.floor(a.exact)) || a.l - b.l)) {
+      if (given >= left) break;
+      if (alloc.get(s.l)! < available.get(s.l)!) {
+        alloc.set(s.l, alloc.get(s.l)! + 1);
+        given++;
+      }
+    }
+    left -= given;
+  }
+  return alloc;
+}
+
+/** AUD-007: a mixed batch draws from every level (chunks hold a single level, so taking whole chunks in turn gave
+ * a one-level batch up to 250 exercises), then interleaves the levels with a seeded shuffle. */
+async function loadMixed(catId: string, man: CategoryManifest, quantity: number, rng: Rng): Promise<Exercise[]> {
+  const available = new Map<number, number>();
+  for (const f of man.files) available.set(f.difficulty, (available.get(f.difficulty) ?? 0) + f.count);
+  const alloc = mixedAllocation(available, quantity);
+  const out: Exercise[] = [];
+  for (const [l, n] of alloc)
+    if (n > 0) out.push(...(await pickFromFiles(catId, man.files.filter((f) => f.difficulty === l), n, rng)));
+  return rng.shuffle(out);
 }
 
 /** Locate an exercise by its stable id (e.g. C04-L3-000123) using the manifest's id ranges. */
