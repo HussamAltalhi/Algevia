@@ -1,6 +1,6 @@
 // Regression tests for AUD-005 (math typography independent of UI fonts) and AUD-006 (batch layout).
 import { test, expect, type Page } from '@playwright/test';
-import { FIXTURE, inkOutside, injectFixture, measureFormulas, platformFontsIn, registryFonts, summarize } from '../helpers/mathprobe.ts';
+import { FIXTURE, inkOutside, injectFixture, katexFontsLoaded, measureFormulas, platformFontsIn, registryFonts, summarize } from '../helpers/mathprobe.ts';
 
 async function useSettings(page: Page, s: Record<string, unknown>) {
   await page.goto('./#/dashboard');
@@ -69,6 +69,7 @@ test.describe('AUD-005 mathematical typography', () => {
     const sol = page.locator('[data-testid=solution]').first();
     await expect(sol).toBeVisible();
     expect(await sol.locator('.katex-html').evaluateAll((els) => els.some((e) => (e.textContent ?? '').includes('')))).toBe(true);
+    await katexFontsLoaded(page);
     const foreign = (await platformFontsIn(page, '[data-testid=solution]')).filter((f) => !f.family.startsWith('KaTeX_'));
     expect(foreign).toEqual([]);
   });

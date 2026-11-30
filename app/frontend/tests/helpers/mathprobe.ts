@@ -32,7 +32,20 @@ export async function injectFixture(page: Page, display = false) {
     d.innerHTML = h;
     document.querySelector('main')!.prepend(d);
   }, html);
-  await page.evaluate(() => document.fonts.ready);
+  await katexFontsLoaded(page);
+}
+
+/** Wait until every KaTeX font face has finished loading and the page has re-laid out.
+ * `document.fonts.ready` alone is not enough over a network: it can resolve before layout has even requested the
+ * faces, and the first measurement then sees KaTeX's own CSS fallbacks (Times New Roman, Cambria Math). */
+export async function katexFontsLoaded(page: Page) {
+  await page.evaluate(async () => {
+    void document.body.offsetHeight;
+    const faces = [...document.fonts].filter((f) => f.family.replace(/["']/g, '').startsWith('KaTeX_'));
+    await Promise.all(faces.map((f) => f.load().catch(() => undefined)));
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
 }
 
 export interface FontUse {
