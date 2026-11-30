@@ -2,7 +2,10 @@
 
 Repository: `https://github.com/HussamAltalhi/Algevia` (public, default branch `main`)
 Site: `https://hussamaltalhi.github.io/Algevia/`
-Public deployment approved by the owner on 2026-11-30 (`docs/DECISION_LOG.md`, O-05).
+Public deployment approved by the owner on 2026-11-30 (`docs/DECISION_LOG.md`, O-06).
+
+Last verified deployment: run [46415468000](https://github.com/HussamAltalhi/Algevia/actions/runs/46415468000)
+(commit `c53d9be`, 2026-11-30) — all jobs green; live checks in `docs/PROGRESS.md`.
 
 ## Pipeline
 

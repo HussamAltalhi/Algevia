@@ -21,8 +21,32 @@ Repairs: 5 tracked files restored from Git (corrupted copies kept in git-ignored
 | Licence check | `node scripts/license-report.mjs` | 49 runtime + 150 dev, 0 flagged |
 | Sub-path smoke test | `verify-deployment.mjs http://127.0.0.1:4181/Algevia/ --all-chunks` | 14/14 checks, 220 chunks checksum-verified |
 
-GitHub results (CI, deployment, live-site checks) are recorded in `docs/GITHUB_PAGES_DEPLOYMENT.md` and the
-section below.
+### On GitHub (2026-11-30)
+
+Repository `HussamAltalhi/Algevia` created public; history cleaned of one organisational identifier before the first
+push (O-07); Pages source = GitHub Actions.
+
+| Run | Commit | Validate (CI gate: web + math) | Build | Deploy | Smoke (live) |
+|---|---|---|---|---|---|
+| [46414311017](https://github.com/HussamAltalhi/Algevia/actions/runs/46414311017) | `bce71eb` | success (E2E in Chromium, SymPy 51,000) | success | success | **failure** — 76 precached files 404 |
+| [46415468000](https://github.com/HussamAltalhi/Algevia/actions/runs/46415468000) | `c53d9be` | success | success | success | success |
+
+The first smoke check found a real, pre-existing defect: the precache list named 76 files that Vite had deleted, so
+`cache.addAll` failed and the service worker never installed on the live site (confirmed in the browser: no
+registration). `vite preview` had hidden it by answering missing paths with `index.html` (200). Fixed in `5f758fd`
+(`enforce: 'post'`); `audit-public.ts` now fails on any precache entry missing from `dist/`.
+
+**Live-site verification after the fix** (https://hussamaltalhi.github.io/Algevia/, built-in browser, 2026-11-30):
+`verify-deployment.mjs --all-chunks` 14/14 (124 shell files, 220 chunks checksum-verified); service worker
+*activated* and controlling, shell cache 124/124 entries, old broken cache removed; dashboard 51,000 / 51,000; Arabic
+`dir=rtl` and English `dir=ltr`; deep-link reload on `#/math`; 3×3 determinant batch with answers beside questions
+(one answer re-computed by hand: −2544), worked solution expanded, "hide all answers" keeps the same exercises,
+single-exercise mode 1/10; Sudoku PDF (5 pages, `%PDF-1.7`) and Arabic crossword PDF in Aref Ruqaa (2 pages with
+answer key) built in the browser; 375 px width without horizontal page overflow; no console errors.
+Not checked on the live site: an actual offline reload (covered by the local offline E2E test), other browsers
+(Firefox/Safari), real phones, screen readers. Visible known defects confirmed live: scrollbar under each matrix
+(AUD-006), a status message not re-translated after a language switch and "New seed" untranslated (AUD-024), the
+batch is lost when leaving the page (AUD-013).
 
 
 | Milestone | Status | Evidence |
