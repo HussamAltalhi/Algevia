@@ -7,7 +7,10 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
 - **O-02** · PDF only for Sudoku and crosswords. *Active.* Supersedes general workbook PDFs (**superseded**; historical PDFs preserved in archive).
 - **O-03** · 51,000-exercise approved corpus (C01-A…C14). *Active.*
 - **O-04** · Required Arabic fonts Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2. *Active.*
-- **O-05** · Static GitHub Pages target, zero cost; no deployment without approval. *Active.*
+- **O-05** · Static GitHub Pages target, zero cost; no deployment without approval. *Superseded by O-06.*
+- **O-06** 2026-11-30 · Public repository `HussamAltalhi/Algevia` (personal account); every push to `main` deploys to GitHub Pages through GitHub Actions after the full CI gate; pull requests are validated, never deployed. Replaces the manual confirmation-phrase workflow. *Active.*
+- **O-07** 2026-11-30 · Before the first public push, one line in `app/frontend/scripts/audit-public.ts` that contained an organisational e-mail-domain pattern was replaced in the three local commits that contained it (messages, dates and authors unchanged). The original history is kept only locally (`backups/git-history/*.bundle` and branch `local-backup/original-history`, never pushed). *Done.*
+- **O-08** · Licence for own code and content not chosen yet (options in `README.md`). *Open.*
 
 ## Engineering decisions
 - **D-01** Stack: React 19 + TypeScript 5.8 + Vite 6.4 (not 7/8: newer Vite requires esbuild/rolldown native versions blocked by the proxy). Tailwind **3.4** (v4 needs native oxide/lightningcss).
@@ -28,8 +31,13 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
 - **D-16** Dataset committed to git as a separate commit (`d9e1616`) so it can be dropped before pushing if the owner prefers regenerating in CI.
 - **D-17** Programming, digital-logic, SQL and additional puzzle categories are **not** implemented (candidate categories only; no approved quotas). Navigation shows only implemented modules.
 
+- **D-18** 2026-11-30 · `ci.yml` is reusable (`workflow_call`) and is the gate of `deploy-pages.yml` (validate → build → deploy → smoke); minimal per-job token permissions; official actions at current majors (checkout v7, setup-node v7, setup-python v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5, upload-artifact v7). Pages base path comes from `actions/configure-pages`.
+- **D-19** 2026-11-30 · Seven project skills in `.claude/skills/` (`docs/SKILLS.md`); the proposed `exercise-catalog` skill is merged into `math-integrity`; `pages-release` is owner-only (`disable-model-invocation`).
+- **D-20** 2026-11-30 · Commits use the GitHub no-reply address of the owner's account (repository-local Git config); no personal e-mail in public history.
+- **D-21** 2026-11-30 · Local audit evidence (`reports/ALGEVIA_CURRENT_STATE_AUDIT.*`, `reports/current-state-audit/`, `reports/local/`) and `scripts/library/` stay git-ignored: the former contains machine/security-software details, the latter is unreviewed and partly damaged (AUD-004).
+
 ## Open — require owner approval
-1. Public deployment to GitHub Pages (and creating/pushing a repository).
+1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.
 3. Confirming the five batch-quantity values (D-15).
 4. Whether to adopt legacy-only categories (inverse matrices, matrix add/sub/scalar/transpose, multiplication, vector operations, polynomial algebra, word search, Arabic cryptograms) — 5,000 legacy records exist for them.

@@ -7,5 +7,14 @@
 | E2E (15) | `app/frontend/tests/e2e/app.spec.ts`, `offline.spec.ts` | build, then `npx playwright test app.spec.ts offline.spec.ts` | dashboard counts (AR light/dark), batch visibility semantics and ID preservation, modes + shortcuts, worker generation, copy safety, typography (3 required fonts, independence, persistence, no CDN), font failure fallback, Sudoku sizes, Arabic crossword RTL, Sudoku + Arabic crossword PDFs rendered with pdf.js (incl. Aref Ruqaa), responsive tablet/mobile, routing + invalid import, offline PWA |
 | Benchmark | `tests/e2e/bench.spec.ts`, `scripts/benchmark.ts` | `npx playwright test bench.spec.ts`; `node scripts/benchmark.ts` | measured timings |
 | Corpus verification | `scripts/verify/verify_corpus_sympy.py` | `--stamp` | all 51,000 records |
+| Corpus invariants | `.claude/skills/math-integrity/scripts/corpus-inventory.mjs` | `node …/corpus-inventory.mjs` (repo root) | counts vs targets and quotas, checksums, schema fields, integer answers, 5 duplicate keys — independent of project code |
+| Deployment smoke | `app/frontend/scripts/verify-deployment.mjs` | `node scripts/verify-deployment.mjs <url> [--all-chunks]` | live/previewed site: shell, base path, service worker, precache files, manifests, chunk checksums, dictionaries |
+| Check selection | `.claude/skills/regression-gate/scripts/affected-checks.mjs` | `--run`, `--full`, `--base main` | runs exactly the checks a change requires and prints PASS/FAIL |
+
+CI (`.github/workflows/ci.yml`) runs type check, Vitest, build, artifact audit, licence check and E2E (Chromium) in
+one job and SymPy + pytest in another, on every pull request; the Pages workflow reuses it as its gate.
+Known gap: SymPy re-derives final answers from structured data, but intermediate worked steps are machine-checked
+only for linear equations (roadmap R-001).
+
 Screenshots: `reports/screenshots/`; sample PDFs: `reports/pdf-samples/`; JSON results: `reports/data/`.
 Never report a suite as passing unless it was run; results of the last run are in `docs/PROGRESS.md`.

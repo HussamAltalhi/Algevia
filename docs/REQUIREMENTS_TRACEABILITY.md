@@ -1,0 +1,67 @@
+# Requirements Traceability
+
+Baseline: approved requirements (V2.0 specification `Prompt1.md`, owner decisions in `docs/DECISION_LOG.md`) as
+restated by the owner on 2026-11-30. Last verified: **2026-11-30** on commit `ca5dac6` + working-tree repairs.
+
+Evidence labels: **run** = executed on 2026-11-30 · **hist** = earlier report (2026-11-25/26), not repeated ·
+**code** = concluded from reading code. Gap IDs (AUD-xxx, R-xxx) are tracked in `docs/ROADMAP.md`.
+Priorities: P0 critical · P1 essential · P2 quality · P3 optional. A more detailed 88-row matrix from the 2026-11-26
+audit is kept locally (git-ignored) because it contains machine-specific details.
+
+## Mathematics and exercise generation
+
+| Requirement | Status | Evidence | Gap | Priority |
+|---|---|---|---|---|
+| ≈51,000 unique, verified exercises | Complete | run: corpus inventory 51,000 stored = target; SymPy 51,000 checked, 0 failed | — | — |
+| 14 categories / 15 tracked targets (2×2 and 3×3 determinants separate) | Complete | code: `app/frontend/src/engines/math/registry.ts` (15 entries, `TOTAL_TARGET` 51,000) | — | — |
+| Mathematically correct exercises, independent verification | Complete | run: vitest 132/132 (93 property tests over 15 engines); SymPy re-derives every answer from `data` | — | — |
+| Exact integer final answers (no rounding) | Complete | run: 158,514 answer leaves, 0 non-integer (C12 decimal approximation excluded by design; exact solution integer) | — | — |
+| Complete worked solutions | **Partial** | run: every record has 2–23 steps; code: step-by-step validity is machine-checked only for linear equations (C04–C06, `math.test.ts` "worked steps are equivalent transformations"); SymPy checks answers, not steps | R-001: independent verification of intermediate steps for determinant, system and matrix categories | P1 |
+| Uniqueness and duplicate detection | Complete | run: 0 duplicate ids, fingerprints, structured data, question LaTeX, cross-fingerprints | — | — |
+| On-demand generation (seeded, deduplicated, Web Worker) | Complete | run: E2E "generate-new uses a worker"; code: `src/workers/gen.worker.ts` | — | — |
+| Mixed difficulty batches | **Partial** | hist: a 50-item "mixed" batch from the corpus contains one level only | AUD-007 | P1 |
+| Generation options (ranges, signs, dimensions, unknowns, subcategory) | Missing | hist + code: no options panel | AUD-014 | P2 |
+
+## User interface
+
+| Requirement | Status | Evidence | Gap | Priority |
+|---|---|---|---|---|
+| Individual exercise display | Complete (defect) | run: E2E "single, questions-only and detailed-solution modes" | AUD-019: "generate new" invisible under an active filter | P2 |
+| Multiple exercises simultaneously (batch) | **Partial** | run: E2E batch tests pass; hist: scrollbar under every matrix, wide systems hidden ≤ 1024 px | AUD-006 | P1 |
+| Final answers beside questions in bulk mode | Complete | run: E2E "batch: side-by-side answers…" | — | — |
+| Worked solution display | Complete | run: E2E detailed-solution mode | — | — |
+| Hide/show answers and solutions | **Partial** | run: E2E individual + global visibility never regenerate; hist: "Hide all answers" has no effect in solutions mode | AUD-011 (needs owner decision on intended behaviour) | P2 |
+| Arabic and English interfaces | **Partial** | run: E2E Arabic dashboard; unit AR/EN key parity | AUD-024: a few hard-coded English labels | P3 |
+| Correct RTL layout for Arabic | Complete | run: E2E Arabic crossword RTL numbering, Arabic dashboard light/dark, tablet/mobile | — | — |
+| Independent Arabic and English font preferences | Complete | run: E2E typography "selections independent, persisted" | — | — |
+| Mathematics independent of interface fonts | **Partial** | hist: `:lang()` rules in `src/index.css` reach KaTeX; `\neq` shows a missing glyph in 7,144 exercises | AUD-005 | P1 |
+| Required fonts Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2 (self-hosted) | Complete | run: E2E "required Arabic fonts load … no CDN"; unit "font CSS is self-hosted" | — | — |
+
+## Export
+
+| Requirement | Status | Evidence | Gap | Priority |
+|---|---|---|---|---|
+| Sudoku PDF | Complete | run: E2E "Sudoku PDF workbook with appended answer key" | AUD-020: answer-key page numbers restart | P3 |
+| Crossword PDF (Arabic shaping) | Complete | run: E2E Arabic crossword PDF in Noto Naskh Arabic and Aref Ruqaa | AUD-020 | P3 |
+| No PDF for other categories | Complete | code: Workbook page offers Sudoku and crosswords only | — | — |
+
+## Architecture
+
+| Requirement | Status | Evidence | Gap | Priority |
+|---|---|---|---|---|
+| Offline-first | Complete (risk) | run: E2E offline PWA (shell offline, explicit dataset download) | R-004: fixed data-cache name may serve stale datasets after a corpus update | P2 |
+| Static site, no backend | Complete | run: `/Algevia/` sub-path build + `verify-deployment.mjs` 14/14 locally; live check in `docs/GITHUB_PAGES_DEPLOYMENT.md` | — | — |
+| No database (no SQLite, no IndexedDB) | Complete | code: lockfile and `src/` contain no database package or IndexedDB call; hist: `indexedDB.databases()` empty after a session | — | — |
+| JSON files and on-demand loading | Complete | run: 15 manifests, 220 chunks, all SHA-256 match | — | — |
+| LocalStorage only for small preferences | Complete | code: `src/settings/store.ts` prefix `algevia:v2:`; hist: 666 bytes | — | — |
+| JSON import/export | **Partial** | run: E2E invalid import rejected; hist: a record lacking `verification` blanks the app; imported answers not re-verified | AUD-008 (P1), AUD-012 (P2) | P1 |
+| Open-source dependencies, no paid services | Complete | run: licence check 49 runtime + 150 dev packages, 0 flagged | — | — |
+
+## Copyright, security and delivery
+
+| Requirement | Status | Evidence | Gap | Priority |
+|---|---|---|---|---|
+| No copyrighted textbooks or question banks published | Complete | run: `library/`, `catalog/`, `research/`, `archive/` git-ignored and absent from history; corpus generated by own engines; dictionaries project-original; fonts SIL OFL 1.1 with notices | crossword clues not semantically reviewed (AUD-029) | P3 |
+| No secrets or personal data in the public repository | Complete (decision recorded) | run: regex scan of all history and tracked files: no keys, tokens, credentials or personal paths | an organisational e-mail-domain pattern in history was handled per owner decision (`docs/DECISION_LOG.md`) | — |
+| Public repository + GitHub Pages via Actions | See `docs/GITHUB_PAGES_DEPLOYMENT.md` | CI gate (`.github/workflows/ci.yml`) reused by `.github/workflows/deploy-pages.yml` | — | — |
+| Licence for own code and content | Open decision | `README.md` § Licence lists options | owner decision | P2 |
