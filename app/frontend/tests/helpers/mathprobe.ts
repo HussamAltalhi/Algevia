@@ -91,6 +91,9 @@ export interface FormulaBox {
   overflowX: string;
   cellW: number; // width available to the formula's block (its cell or solution panel)
   rowW: number; // full row width (what a stacked layout could give it)
+  avail: number; // widest space the layout can give this formula (whole question/answer line, or the solution panel)
+  vOverflow: number; // scrollHeight - clientHeight (includes KaTeX's invisible .pstrut struts — informational only)
+  glyphClipV: number; // px of visible text (glyph boxes, via Range) cut off above/below the formula box by overflow-y: hidden
 }
 
 /** Measure every rendered formula inside the batch list. */
@@ -104,7 +107,31 @@ export async function measureFormulas(page: Page): Promise<{ boxes: FormulaBox[]
         const cell = (m.closest('[role=cell]') ?? m.closest('[data-testid=solution]') ?? m.closest('article') ?? row) as HTMLElement;
         const cs = getComputedStyle(cell);
         const inner = cell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        boxes.push({ where, row: r, scrollW: m.scrollWidth, clientW: m.clientWidth, overflow: m.scrollWidth - m.clientWidth, overflowX: getComputedStyle(m).overflowX, cellW: Math.round(inner), rowW: (row as HTMLElement).clientWidth });
+        // widest possible space: the whole flex line (batch-main) minus this cell's own non-formula overhead
+        const line = (m.closest('[data-testid=solution]') ?? m.closest('.batch-main')) as HTMLElement | null;
+        const parent = m.parentElement as HTMLElement;
+        const overhead = cell.clientWidth - parent.clientWidth + (parent === cell ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0);
+        const ms = getComputedStyle(m);
+        // negative inline margins let the formula's box (padding box) extend past its parent's content edge
+        const marginGain = -(parseFloat(ms.marginLeft) + parseFloat(ms.marginRight));
+        const avail =
+          (line
+            ? (line.matches('[data-testid=solution]') ? line.clientWidth - parseFloat(getComputedStyle(line).paddingLeft) - parseFloat(getComputedStyle(line).paddingRight) : line.clientWidth - overhead)
+            : (row as HTMLElement).clientWidth - 64) + marginGain;
+        const mb = m.getBoundingClientRect();
+        let clip = 0;
+        const walker = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!(n.textContent ?? '').replace(/[​\s]/g, '')) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const rc of range.getClientRects()) if (rc.height > 0) clip = Math.max(clip, mb.top - rc.top, rc.bottom - mb.bottom);
+        }
+        boxes.push({
+          where, row: r, scrollW: m.scrollWidth, clientW: m.clientWidth, overflow: m.scrollWidth - m.clientWidth, overflowX: getComputedStyle(m).overflowX,
+          cellW: Math.round(inner), rowW: (row as HTMLElement).clientWidth, avail: Math.round(avail), vOverflow: m.scrollHeight - m.clientHeight,
+          glyphClipV: Math.round(Math.max(0, clip) * 10) / 10,
+        });
       }
     });
     return { boxes, pageOverflow: document.documentElement.scrollWidth - window.innerWidth };
@@ -119,6 +146,44 @@ export function summarize(boxes: FormulaBox[]) {
     strayScrollbars: over.filter((b) => b.overflow <= 4).length, // 1-4 px: content actually fits, scrollbar is an artefact
     hiddenPxMax: over.reduce((m, b) => Math.max(m, b.overflow), 0),
     avoidable: over.filter((b) => b.scrollW <= b.rowW - 64).length, // would fit if the row gave the formula its full width
+    hiddenButFits: over.filter((b) => b.scrollW <= b.avail).length, // overflowing although the layout could show it whole
+    verticalClipped: boxes.filter((b) => b.glyphClipV > 0.5).length, // visible glyphs cut off vertically
+    glyphClipMaxPx: boxes.reduce((m, b) => Math.max(m, b.glyphClipV), 0),
+    strutOverflowOnly: boxes.filter((b) => b.vOverflow > 0 && b.glyphClipV <= 0.5).length, // invisible struts only
+    notScrollable: boxes.filter((b) => b.overflow > 0 && b.overflowX !== 'auto' && b.overflowX !== 'scroll').length,
     byWhere: Object.fromEntries(['question', 'answer', 'solution'].map((w) => [w, over.filter((b) => b.where === w).length])),
   };
+}
+
+/** Pixel check for clipping: screenshot thin bands just outside each formula's box with the formula's normal
+ * overflow and with overflow:visible. Any difference means ink of the formula was being cut off (AUD-006). */
+export async function inkOutside(page: Page, selector: string, band = 16): Promise<{ checked: number; cut: string[] }> {
+  await page.addStyleTag({ content: 'header{position:static!important}' }); // keep the sticky header out of the bands
+  const loc = page.locator(selector);
+  const n = await loc.count();
+  const cut: string[] = [];
+  let checked = 0;
+  for (let i = 0; i < n; i++) {
+    const m = loc.nth(i);
+    await m.scrollIntoViewIfNeeded();
+    const b0 = await m.boundingBox();
+    if (!b0 || b0.width < 2 || b0.height < 2) continue;
+    const sy = await page.evaluate(() => window.scrollY);
+    const b = { ...b0, y: b0.y + sy };
+    const bands = [
+      { x: b.x, y: b.y - band, width: b.width, height: band },
+      { x: b.x, y: b.y + b.height, width: b.width, height: band },
+      { x: b.x - band, y: b.y, width: band, height: b.height },
+      { x: b.x + b.width, y: b.y, width: band, height: b.height },
+    ].filter((c) => c.x >= 0 && c.y >= 0);
+    const shoot = () => Promise.all(bands.map((clip) => page.screenshot({ clip, fullPage: true, animations: 'disabled' })));
+    const before = await shoot();
+    await m.evaluate((el) => { (el as HTMLElement).style.overflow = 'visible'; });
+    const after = await shoot();
+    await m.evaluate((el) => { (el as HTMLElement).style.overflow = ''; });
+    checked++;
+    const sides = before.map((x, k) => (x.equals(after[k]) ? '' : ['top', 'bottom', 'left', 'right'][k])).filter(Boolean);
+    if (sides.length) cut.push(`${(await m.textContent())?.slice(0, 30)} — ink cut at ${sides.join('/')}`);
+  }
+  return { checked, cut };
 }

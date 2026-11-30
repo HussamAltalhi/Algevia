@@ -424,48 +424,53 @@ function BatchList({ items, offset, mode, selected, toggleSelect, ...r }: RowPro
     );
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-surface" role="table" aria-label={t('practice.title')}>
-      <div role="row" className="hidden grid-cols-[3rem_minmax(0,1fr)_minmax(10rem,22rem)_7rem] border-b border-line bg-muted text-sm font-medium text-sub md:grid">
-        <div role="columnheader" className="cell">{t('practice.col.no')}</div>
-        <div role="columnheader" className="cell">{t('practice.col.exercise')}</div>
-        <div role="columnheader" className="cell">{t('practice.col.answer')}</div>
-        <div role="columnheader" className="cell">{t('practice.col.solution')}</div>
+      <div role="row" className="batch-row hidden border-b border-line bg-muted text-sm font-medium text-sub md:flex">
+        <div role="columnheader" className="cell batch-no">{t('practice.col.no')}</div>
+        <div role="none" className="batch-main">
+          <div role="columnheader" className="cell batch-q">{t('practice.col.exercise')}</div>
+          <div role="columnheader" className="cell batch-a">{t('practice.col.answer')}</div>
+          {mode !== 'questions' && <div role="columnheader" className="cell batch-s">{t('practice.col.solution')}</div>}
+        </div>
       </div>
       {items.map((ex, i) => {
         const open = r.solutions.has(ex.id);
         const ansShown = r.answers.has(ex.id);
         return (
           <div key={ex.id} role="rowgroup" className="border-b border-line last:border-b-0" data-testid="exercise" data-id={ex.id}>
-            <div role="row" className="grid grid-cols-[2.5rem_minmax(0,1fr)] md:grid-cols-[3rem_minmax(0,1fr)_minmax(10rem,22rem)_7rem]">
-              <div role="cell" className="cell flex flex-col items-center gap-1 text-sm text-sub">
+            <div role="row" className="batch-row flex">
+              <div role="cell" className="cell batch-no flex flex-col items-center gap-1 text-sm text-sub">
                 <span>{offset + i + 1}</span>
                 <input type="checkbox" aria-label={`${t('practice.select')} ${ex.id}`} checked={selected.has(ex.id)} onChange={() => toggleSelect(ex.id)} />
               </div>
-              <div role="cell" className="cell min-w-0">
-                <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
-                  <code className="text-sub">{ex.id}</code>
-                  <LevelBadge level={ex.difficulty} />
-                  <span className="text-sub">{t('hw.label', { v: t(`hw.${ex.handwritingIntensity}`) })}</span>
-                  <IconBtn label={r.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} aria-pressed={r.isFav(ex.id)} onClick={() => r.fav(ex)} className="h-6 w-6">
-                    <Star size={14} fill={r.isFav(ex.id) ? 'currentColor' : 'none'} />
-                  </IconBtn>
+              {/* question, answer and solution sit side by side when the formula fits, and wrap below it when it does not (AUD-006) */}
+              <div role="none" className="batch-main">
+                <div role="cell" className="cell batch-q">
+                  <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
+                    <code className="text-sub">{ex.id}</code>
+                    <LevelBadge level={ex.difficulty} />
+                    <span className="text-sub">{t('hw.label', { v: t(`hw.${ex.handwritingIntensity}`) })}</span>
+                    <IconBtn label={r.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} aria-pressed={r.isFav(ex.id)} onClick={() => r.fav(ex)} className="h-6 w-6">
+                      <Star size={14} fill={r.isFav(ex.id) ? 'currentColor' : 'none'} />
+                    </IconBtn>
+                  </div>
+                  <Instruction ex={ex} />
+                  <MathTex tex={ex.question.latex} />
                 </div>
-                <Instruction ex={ex} />
-                <MathTex tex={ex.question.latex} />
-              </div>
-              <div role="cell" className="cell col-span-2 min-w-0 border-t border-dashed border-line md:col-span-1 md:border-s md:border-t-0">
-                {mode === 'questions' && !ansShown ? (
-                  <Btn variant="ghost" onClick={() => r.toggleAnswer(ex.id)} aria-label={`${t('practice.showAnswer')} ${ex.id}`}><Eye size={14} /> {t('practice.showAnswer')}</Btn>
-                ) : (
-                  <AnswerCell ex={ex} shown={ansShown} toggle={() => r.toggleAnswer(ex.id)} />
+                <div role="cell" className="cell batch-a border-s border-dashed border-line">
+                  {mode === 'questions' && !ansShown ? (
+                    <Btn variant="ghost" onClick={() => r.toggleAnswer(ex.id)} aria-label={`${t('practice.showAnswer')} ${ex.id}`}><Eye size={14} /> {t('practice.showAnswer')}</Btn>
+                  ) : (
+                    <AnswerCell ex={ex} shown={ansShown} toggle={() => r.toggleAnswer(ex.id)} />
+                  )}
+                </div>
+                {mode !== 'questions' && (
+                  <div role="cell" className="cell batch-s">
+                    <Btn variant="ghost" aria-expanded={open} aria-label={`${open ? t('practice.hideSolution') : t('practice.showSolution')} ${ex.id}`} onClick={() => r.toggleSolution(ex.id)}>
+                      {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {t('practice.col.solution')}
+                    </Btn>
+                  </div>
                 )}
               </div>
-              {mode !== 'questions' && (
-                <div role="cell" className="cell col-span-2 md:col-span-1">
-                  <Btn variant="ghost" aria-expanded={open} aria-label={`${open ? t('practice.hideSolution') : t('practice.showSolution')} ${ex.id}`} onClick={() => r.toggleSolution(ex.id)}>
-                    {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {t('practice.col.solution')}
-                  </Btn>
-                </div>
-              )}
             </div>
             {open && mode !== 'questions' && (
               <div className="border-t border-line bg-muted/40 px-4 py-3" data-testid="solution">

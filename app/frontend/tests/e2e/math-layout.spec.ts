@@ -1,6 +1,6 @@
 // Regression tests for AUD-005 (math typography independent of UI fonts) and AUD-006 (batch layout).
 import { test, expect, type Page } from '@playwright/test';
-import { FIXTURE, injectFixture, platformFontsIn, registryFonts } from '../helpers/mathprobe.ts';
+import { FIXTURE, inkOutside, injectFixture, measureFormulas, platformFontsIn, registryFonts, summarize } from '../helpers/mathprobe.ts';
 
 async function useSettings(page: Page, s: Record<string, unknown>) {
   await page.goto('./#/dashboard');
@@ -71,5 +71,86 @@ test.describe('AUD-005 mathematical typography', () => {
     expect(await sol.locator('.katex-html').evaluateAll((els) => els.some((e) => (e.textContent ?? '').includes('')))).toBe(true);
     const foreign = (await platformFontsIn(page, '[data-testid=solution]')).filter((f) => !f.family.startsWith('KaTeX_'));
     expect(foreign).toEqual([]);
+  });
+});
+
+test.describe('AUD-006 batch presentation', () => {
+  const CASES = [
+    { cat: 'C07', level: '5' }, // 4×4 augmented matrices, fractions in the steps
+    { cat: 'C02', level: '3' }, // 3×3 determinants
+    { cat: 'C13', level: '5' }, // fractional inverses
+  ];
+
+  test('no formula is hidden when it would fit, no stray scrollbars, no page-level horizontal scroll', async ({ page }) => {
+    const problems: string[] = [];
+    for (const lang of ['en', 'ar']) {
+      await useSettings(page, { language: lang });
+      for (const width of [360, 768, 1024, 1440])
+        for (const c of CASES) {
+          await page.setViewportSize({ width, height: 900 });
+          await batch(page, c.cat, c.level);
+          await page.getByRole('button', { name: /Show all answers|إظهار كل الإجابات/ }).click();
+          await page.locator('[data-testid=exercise]').first().locator('button[aria-expanded]').first().click();
+          await page.evaluate(() => document.fonts.ready);
+          const { boxes, pageOverflow } = await measureFormulas(page);
+          const s = summarize(boxes);
+          const at = `${lang}/${c.cat}-L${c.level}/${width}px`;
+          if (pageOverflow > 0) problems.push(`${at}: page scrolls horizontally by ${pageOverflow}px`);
+          if (s.hiddenButFits) problems.push(`${at}: ${s.hiddenButFits} formula(s) partly hidden although the layout could show them whole`);
+          if (s.strayScrollbars) problems.push(`${at}: ${s.strayScrollbars} formula(s) with a 1–4px scrollbar`);
+          if (s.notScrollable) problems.push(`${at}: ${s.notScrollable} overflowing formula(s) cannot be scrolled`);
+        }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('answer and solution sit beside the question when the formula fits and below it when it does not', async ({ page }) => {
+    await useSettings(page, { language: 'en' });
+    const beside = async () =>
+      page.locator('[data-testid=exercise]').first().evaluate((row) => {
+        const q = row.querySelector('.batch-q')!.getBoundingClientRect();
+        const a = row.querySelector('.batch-a')!.getBoundingClientRect();
+        return Math.abs(a.top - q.top) < 2;
+      });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await batch(page, 'C07', '5');
+    expect(await beside()).toBe(true);
+    // the wrapping container is presentational: each row still exposes number, exercise, answer and solution cells
+    const table = page.getByRole('table');
+    await expect(table.getByRole('columnheader')).toHaveCount(4);
+    await expect(table.getByRole('row').nth(1).getByRole('cell')).toHaveCount(4);
+    await page.setViewportSize({ width: 1024, height: 900 });
+    expect(await beside()).toBe(false); // the 4×4 system needs the whole line at 1024 px
+    await batch(page, 'C04', '1');
+    expect(await beside()).toBe(true); // a one-line equation keeps the side-by-side layout
+  });
+
+  test('no visible ink of any formula is cut off (cases braces, brackets, fractions, limits)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await useSettings(page, { language: 'en' });
+    await batch(page, 'C07', '5', '10');
+    await page.locator('[data-testid=exercise]').first().locator('button[aria-expanded]').first().click();
+    await injectFixture(page);
+    await page.locator('[data-testid=exercise]').first().evaluate((el) => el.setAttribute('data-probe-row', ''));
+    const cut = await inkOutside(page, '#math-fixture .math, [data-probe-row] .math');
+    expect(cut.checked).toBeGreaterThan(20);
+    expect(cut.cut).toEqual([]);
+  });
+
+  test('a genuinely wide formula scrolls inside its own box and can be reached from the keyboard', async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await useSettings(page, { language: 'ar' });
+    await batch(page, 'C07', '5');
+    const q = page.locator('[data-testid=exercise]').first().locator('.batch-q .math');
+    const m = await q.evaluate((el) => ({ over: el.scrollWidth - el.clientWidth, ox: getComputedStyle(el).overflowX, page: document.documentElement.scrollWidth - innerWidth }));
+    expect(m.over).toBeGreaterThan(0);
+    expect(m.ox).toBe('auto');
+    expect(m.page).toBeLessThanOrEqual(0);
+    await q.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+    expect(await q.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    if (browserName === 'chromium') {
+      // Chromium/Edge make scroll containers without focusable content keyboard-focusable
+      expect(await q.evaluate((el) => { (el as HTMLElement).focus(); return document.activeElement === el; })).toBe(true);
+    }
   });
 });
