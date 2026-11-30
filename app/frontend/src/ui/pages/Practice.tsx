@@ -3,7 +3,8 @@ import { ChevronDown, ChevronUp, Copy, Eye, EyeOff, FileDown, FileUp, Shuffle, S
 import type { Difficulty, Exercise } from '../../core/types.ts';
 import { CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
 import { Rng } from '../../core/rng.ts';
-import { loadFromCorpus } from '../../data/corpus.ts';
+import { loadById, loadFromCorpus } from '../../data/corpus.ts';
+import { reverifyImported } from '../../data/importCheck.ts';
 import { download, exportBatch, formatExercises, importBatch, readFileText, type CopyContent, type CopyFormat } from '../../data/io.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
@@ -70,7 +71,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const [pageSize, setPageSize] = useState(50);
   const [single, setSingle] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [busy, setBusy] = useState<{ n: number; cancel: () => void } | null>(null);
+  const [busy, setBusy] = useState<{ n: number; cancel: () => void; label?: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [copyContent, setCopyContent] = useState<CopyContent>('q');
   const [copyFormat, setCopyFormat] = useState<CopyFormat>('plain');
@@ -157,15 +158,37 @@ export default function Practice({ mixed }: { mixed: boolean }) {
     const ok = await copyText(formatExercises(list, copyContent, copyFormat, (k, p) => t(`step.${k}`, p)));
     setNotice(ok ? `${t('common.copied')} (${list.length})` : 'Clipboard unavailable');
   };
+  // AUD-012: a well-formed file is not trusted; every record is checked against the published corpus or its own
+  // seed (offline: the independent verifier) and the whole file is refused if any record fails.
   const onImport = async (f: File | undefined) => {
     if (!f) return;
+    setNotice(null);
+    let cancelled = false;
     try {
       const list = importBatch(await readFileText(f));
-      b.replace(list);
+      setBusy({ n: 0, label: 'practice.checking', cancel: () => (cancelled = true) });
+      const { accepted, rejected } = await reverifyImported(list, loadById, (n) => {
+        if (cancelled) throw new Error('cancelled');
+        setBusy((x) => (x ? { ...x, n } : x));
+      });
+      if (cancelled) throw new Error('cancelled');
+      if (rejected.length) {
+        const [first] = rejected;
+        const why = t(`import.reject.${first.reason}`, { n: first.index + 1, id: first.id });
+        setNotice(t('practice.invalidFile', { why: rejected.length > 1 ? `${why}; ${t('import.reject.more', { n: rejected.length - 1 })}` : why }));
+        return;
+      }
+      b.replace(accepted);
       setPage(0);
-      setNotice(t('practice.generated', { n: list.length }));
+      setSingle(0);
+      setSelected(new Set());
+      const partial = accepted.filter((e) => e.provenance.importCheck === 'verifier').length;
+      setNotice(t('practice.importedN', { n: accepted.length }) + (partial ? ` ${t('practice.importedPartial', { n: partial })}` : ''));
     } catch (e) {
-      setNotice(t('practice.invalidFile', { why: (e as Error).message }));
+      if (String(e).includes('cancelled')) setNotice(null);
+      else setNotice(t('practice.invalidFile', { why: (e as Error).message }));
+    } finally {
+      setBusy(null);
     }
   };
   const isFav = (id: string) => favs.some((f) => f.id === id);
@@ -241,7 +264,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           </Btn>
           {busy && (
             <>
-              <span className="text-sm text-sub" role="status">{t('practice.generating', { n: busy.n })}</span>
+              <span className="text-sm text-sub" role="status">{t(busy.label ?? 'practice.generating', { n: busy.n })}</span>
               <Btn variant="ghost" onClick={busy.cancel}>
                 <X size={14} /> {t('practice.cancel')}
               </Btn>
@@ -448,6 +471,7 @@ function BatchList({ items, offset, mode, selected, toggleSelect, ...r }: RowPro
                   <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
                     <code className="text-sub">{ex.id}</code>
                     <LevelBadge level={ex.difficulty} />
+                    <ImportedBadge ex={ex} />
                     <span className="text-sub">{t('hw.label', { v: t(`hw.${ex.handwritingIntensity}`) })}</span>
                     <IconBtn label={r.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} aria-pressed={r.isFav(ex.id)} onClick={() => r.fav(ex)} className="h-6 w-6">
                       <Star size={14} fill={r.isFav(ex.id) ? 'currentColor' : 'none'} />
@@ -491,7 +515,26 @@ function Verification({ ex }: { ex: Exercise }) {
     <p className="mt-2 text-xs text-sub">
       {t('practice.verification')}: {ex.verification?.passed ? '✓' : '✗'} {(ex.verification?.checks ?? []).join(', ')}
       {ex.provenance?.source === 'legacy-import' && <> · {t('practice.provenance.legacy', { id: ex.provenance.legacyId ?? '' })}</>}
+      {ex.provenance?.importCheck && <> · {t(`import.check.${ex.provenance.importCheck}`)}</>}
     </p>
+  );
+}
+
+/** AUD-012: marks an exercise that came from an imported file and says how it was re-checked. */
+function ImportedBadge({ ex }: { ex: Exercise }) {
+  const t = useT();
+  const check = ex.provenance?.importCheck;
+  if (!check) return null;
+  const partial = check === 'verifier';
+  return (
+    <span
+      data-testid="imported"
+      data-check={check}
+      title={t(`import.check.${check}`)}
+      className={`rounded border px-1.5 py-0.5 text-xs ${partial ? 'border-dashed border-sub text-sub' : 'border-accent/60 text-accent'}`}
+    >
+      {t('import.badge')}{partial && <> · {t('import.badge.partial')}</>}
+    </span>
   );
 }
 
@@ -503,6 +546,7 @@ function Header({ ex, n, selected, toggleSelect, fav, isFav }: { ex: Exercise; n
       <span className="font-semibold">{n}.</span>
       <code className="text-sub">{ex.id}</code>
       <LevelBadge level={ex.difficulty} />
+      <ImportedBadge ex={ex} />
       <IconBtn label={isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} onClick={() => fav(ex)} className="h-6 w-6">
         <Star size={14} fill={isFav(ex.id) ? 'currentColor' : 'none'} />
       </IconBtn>
@@ -521,6 +565,7 @@ function SingleView(p: Omit<RowProps, 'answers' | 'solutions'> & { ex: Exercise;
       <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
         <code className="text-sub">{ex.id}</code>
         <LevelBadge level={ex.difficulty} />
+        <ImportedBadge ex={ex} />
         <span className="text-sub">{`${p.index + 1} / ${p.total}`}</span>
         <IconBtn label={p.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} onClick={() => p.fav(ex)}>
           <Star size={16} fill={p.isFav(ex.id) ? 'currentColor' : 'none'} />

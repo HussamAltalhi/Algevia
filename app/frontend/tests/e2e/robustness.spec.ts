@@ -74,3 +74,37 @@ test.describe('AUD-008 robustness', () => {
     }
   });
 });
+
+test.describe('AUD-012 imported exercises are re-checked', () => {
+  const batchFile = (exercises: unknown[]) => Buffer.from(JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises }));
+
+  test('a published exercise whose answer was edited is rejected; an untouched one is shown as "imported"', async ({ page }) => {
+    await useSettings(page, { language: 'en' });
+    const chunk = await (await page.request.get('./data/mathematics/cramers-rule/level-3/part-001.json')).json();
+    const original = chunk.exercises.slice(0, 3);
+    const tampered = structuredClone(original);
+    tampered[1].answer.latex = '987654321';
+    tampered[1].answer.plainText = '987654321';
+    await page.goto('./#/math');
+    await page.locator('input[type=file]').setInputFiles({ name: 'tampered.json', mimeType: 'application/json', buffer: batchFile(tampered) });
+    await expect(page.getByText(/not a valid Algevia batch: exercise #2 \(C02-L3-\d{6}\) differs from the published exercise/)).toBeVisible();
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);
+
+    await page.locator('input[type=file]').setInputFiles({ name: 'original.json', mimeType: 'application/json', buffer: batchFile(original) });
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(3);
+    await expect(page.locator('[data-testid=imported]')).toHaveCount(3);
+    await expect(page.locator('[data-testid=imported]').first()).toHaveAttribute('title', /identical to the published exercise/);
+  });
+
+  test('offline import falls back to the independent verifier and is visibly flagged', async ({ page, context }) => {
+    await useSettings(page, { language: 'ar' });
+    const chunk = await (await page.request.get('./data/mathematics/cramers-rule/level-3/part-001.json')).json();
+    await page.goto('./#/math');
+    await page.locator('select').first().waitFor();
+    await context.setOffline(true);
+    await page.locator('input[type=file]').setInputFiles({ name: 'offline.json', mimeType: 'application/json', buffer: batchFile(chunk.exercises.slice(0, 2)) });
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(2);
+    await expect(page.locator('[data-testid=imported]').first()).toHaveAttribute('data-check', 'verifier');
+    await context.setOffline(false);
+  });
+});
