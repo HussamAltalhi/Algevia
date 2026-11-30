@@ -1,12 +1,14 @@
 # Next Steps
 
-The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Short version (2026-11-30):
+The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Short version (2026-12-01):
 
 ## Recommended engineering work
 1. **R-001** — independent verification of worked-solution steps for determinant, system and matrix categories.
 2. **AUD-005 / AUD-006** — KaTeX fonts inside formulas; batch layout without scrollbars or hidden content.
 3. **AUD-007 / AUD-008** — mixed difficulty across levels; error boundary and strict import validation.
-4. **R-004** — version the dataset cache before the corpus is ever updated.
+4. ~~R-004~~ — done 2026-12-01: dataset downloads follow corpus updates (versioned chunk URLs, checksum on every file).
+5. **R-008** — determinant expansion in determinant-equation solutions (regenerates published data: owner approval).
+6. **AUD-018** — tests and tools stop rewriting tracked `reports/` files.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

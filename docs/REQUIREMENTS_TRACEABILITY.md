@@ -51,7 +51,7 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 
 | Requirement | Status | Evidence | Gap | Priority |
 |---|---|---|---|---|
-| Offline-first | Complete (risk) | run: E2E offline PWA; live: service worker activated with 124/124 shell files after fixing the precache list (it never installed on Pages before `5f758fd`) | R-004: fixed data-cache name may serve stale datasets after a corpus update | P2 |
+| Offline-first | Complete | run: E2E offline PWA; live: service worker activated with 124/124 shell files after fixing the precache list (it never installed on Pages before `5f758fd`). R-004 (2026-12-01): a downloaded category follows a dataset update online (before: stored manifest forever), outdated downloads flagged and updated, every chunk hashed against its manifest, downloads made before versioned URLs still serve offline; new app under the previous service worker verified online and offline | — | — |
 | Static site, no backend | Complete | run: live site https://hussamaltalhi.github.io/Algevia/ passes `verify-deployment.mjs --all-chunks` 14/14; no requests outside the origin (CSP `default-src 'self'`) | — | — |
 | No database (no SQLite, no IndexedDB) | Complete | code: lockfile and `src/` contain no database package or IndexedDB call; hist: `indexedDB.databases()` empty after a session | — | — |
 | JSON files and on-demand loading | Complete | run: 15 manifests, 220 chunks, all SHA-256 match | — | — |

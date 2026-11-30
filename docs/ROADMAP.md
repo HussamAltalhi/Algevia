@@ -36,7 +36,7 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 | ID | Task | Files / area | Acceptance criteria | Skill |
 |---|---|---|---|---|
-| R-004 | Version the dataset cache (`algevia-data-v2` is fixed and `/data/` is cache-first) so a corpus update cannot serve stale manifests/chunks | `public/sw.js`, `src/data/corpus.ts` | After a dataset version bump, a previously downloaded category serves the new manifest; offline E2E extended | offline-architecture |
+| ~~R-004~~ | **Done 2026-12-01 (branch `feature/r-004-dataset-cache`).** Manifests revalidated / network-first; chunk URLs versioned by SHA-256; every chunk hashed against its manifest before use or storage; downloads `none`/`current`/`outdated` with "Update" in Settings and ↻ on the Dashboard; downloads made before versioned URLs still serve offline | `public/sw.js`, `src/data/corpus.ts`, Settings, Dashboard | After a dataset version bump, a previously downloaded category serves the new manifest (before: the stored one); outdated download flagged and refreshed; offline E2E extended; new app under the old service worker verified | offline-architecture |
 | AUD-018 | Tools and tests write into tracked `reports/` files | `vitest.config.ts`, `playwright.config.ts`, e2e specs, scripts | A full test run leaves `git status` clean; evidence refreshed only on purpose | regression-gate |
 | AUD-017 | Add lint/format (ESLint, Prettier) and JSON-Schema validation of chunks to CI | `app/frontend`, `.github/workflows/ci.yml` | CI fails on lint errors and schema violations | regression-gate |
 | AUD-011 | Define and implement "hide all answers" in detailed-solutions mode **[owner]** | `Practice.tsx` | Agreed behaviour covered by E2E | algevia-ux |
@@ -66,6 +66,8 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 ## Recommended next task
 
-R-001 and AUD-005 … AUD-008 are released; AUD-012 is fixed on `feature/aud-012-import-reverify` (awaiting release
-approval). Next: **R-004** — version the dataset cache (`algevia-data-v2` is fixed and `/data/` is cache-first), which
-must land before any corpus rebuild for R-007/R-008; a rebuild also makes older batch exports unimportable (R-011).
+R-001, AUD-005 … AUD-008 and AUD-012 are released (AUD-012 on 2026-12-01); R-004 is fixed on
+`feature/r-004-dataset-cache` (awaiting release approval). With R-004 released, a corpus rebuild is safe for offline
+users, so next: **R-008** (show the determinant expansion in determinant equations — **[owner approval]**: it
+regenerates published data, and older batch exports of those exercises will be refused, R-011). Without that approval:
+**AUD-018** (tests rewrite tracked `reports/` files).

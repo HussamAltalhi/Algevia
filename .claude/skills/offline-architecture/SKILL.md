@@ -44,14 +44,18 @@ vanish without warning. Options that fit the rules, in order of preference:
 |---|---|---|
 | Base path | `app/frontend/vite.config.ts` (`ALGEVIA_BASE`, default `./`) | Pages build uses `/<repo>/` from `actions/configure-pages` |
 | Precache list | `algevia-precache-manifest` plugin in `vite.config.ts` → `dist/precache-manifest.json` | shell version = hash of file list |
-| Service worker | `app/frontend/public/sw.js` | shell cache `algevia-shell-<version>` (old ones deleted on activate); fonts cache-first; `/data/` cache-first **only if** downloaded; navigations network-first |
-| Data loading | `app/frontend/src/data/corpus.ts` (`dataUrl`, `loadFromCorpus`, `cacheCategory`) | chunks of 250 records, SHA-256 per file in manifests |
+| Service worker | `app/frontend/public/sw.js` | shell cache `algevia-shell-<version>` (old ones deleted on activate); fonts cache-first; `/data/` manifests network-first (stored copy only offline), chunks cache-first by versioned URL (`?v=` + SHA-256 prefix), offline fallback to an unversioned entry (downloads made before R-004); data stored **only** by an explicit download; navigations network-first |
+| Data loading | `app/frontend/src/data/corpus.ts` (`dataUrl`, `loadFromCorpus`, `cacheCategory`, `categoryCacheStatus`) | chunks of 250 records, SHA-256 per file in manifests; a chunk is used only if its SHA-256 equals the manifest's; downloads are `none` / `current` / `outdated` (Settings offers "Update") |
 | Import/export | `app/frontend/src/data/io.ts` | JSON files; size limits and prototype-pollution guard; `validateExercise` requires **every field a view reads** — when a view starts reading a new field, require it there and add a case to `app/frontend/tests/unit/import-validation.test.ts` (AUD-008). Well-formed is not trusted: `app/frontend/src/data/importCheck.ts` compares every record with the published record or its regeneration and refuses the file on any difference; offline it falls back to the verifier and flags the record (AUD-012, `app/frontend/tests/unit/import-reverify.test.ts`) |
 | Generation | `app/frontend/src/workers/gen.worker.ts` | seeded, deterministic, off the main thread |
 
-**Known staleness risk:** the dataset cache name `algevia-data-v2` is fixed and `/data/` is served cache-first, so a
-category downloaded before a dataset update would keep serving old manifests/chunks. Before publishing a changed
-corpus, version the data cache (e.g. include `datasetVersion`) or invalidate by checksum — and test it.
+**Dataset updates (R-004, fixed 2026-12-01).** Chunk paths repeat across dataset versions, so never serve `/data/`
+by path from a cache. The rules that keep a corpus update safe: manifests are revalidated (`cache: 'no-cache'`,
+network-first in the worker); chunk URLs carry their version; the app hashes every chunk against its manifest
+(`fetchVerified`) and refuses a mismatch; a download stores manifests last and deletes entries of other versions. The
+cache name `algevia-data-v2` stays (renaming would orphan users' downloads). Changing any of this needs both
+`app/frontend/tests/unit/dataset-cache.test.ts` and the R-004 test in `offline.spec.ts` — and keep the unversioned
+fallback while downloads made before R-004 may exist; an old worker still in control during an update relies on it.
 
 ## Checklist for a change
 
