@@ -489,8 +489,8 @@ function Verification({ ex }: { ex: Exercise }) {
   const t = useT();
   return (
     <p className="mt-2 text-xs text-sub">
-      {t('practice.verification')}: {ex.verification.passed ? '✓' : '✗'} {ex.verification.checks.join(', ')}
-      {ex.provenance.source === 'legacy-import' && <> · {t('practice.provenance.legacy', { id: ex.provenance.legacyId ?? '' })}</>}
+      {t('practice.verification')}: {ex.verification?.passed ? '✓' : '✗'} {(ex.verification?.checks ?? []).join(', ')}
+      {ex.provenance?.source === 'legacy-import' && <> · {t('practice.provenance.legacy', { id: ex.provenance.legacyId ?? '' })}</>}
     </p>
   );
 }
