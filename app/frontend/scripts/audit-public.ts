@@ -28,6 +28,19 @@ for (const f of files) {
       if (re.test(s)) problems.push(`${why}: ${f}`);
   }
 }
+// The service worker installs only if every precached file exists (cache.addAll fails on any 404). Static hosts return
+// 404 for missing files, while `vite preview` answers them with index.html — so check the list against dist/ directly.
+try {
+  const pre = JSON.parse(readFileSync(join(DIST, 'precache-manifest.json'), 'utf8')) as { files: string[] };
+  const seen = new Set<string>();
+  for (const f of pre.files) {
+    if (seen.has(f)) problems.push(`precache entry listed twice: ${f}`);
+    seen.add(f);
+    if (f !== './' && !files.includes(join(DIST, f))) problems.push(`precache entry missing from dist: ${f}`);
+  }
+} catch (e) {
+  problems.push(`precache-manifest.json unreadable: ${(e as Error).message}`);
+}
 const report = { date: new Date().toISOString(), files: files.length, totalBytes: total, totalMB: +(total / 1048576).toFixed(1), largest: { file: largest.f, bytes: largest.b }, problems, passed: problems.length === 0 };
 writeFileSync('../../reports/data/public-artifact-audit.json', JSON.stringify(report, null, 1));
 console.log(JSON.stringify({ ...report, problems: problems.slice(0, 20) }, null, 1));

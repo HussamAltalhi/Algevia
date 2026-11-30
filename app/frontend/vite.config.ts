@@ -5,13 +5,17 @@ import { createHash } from 'node:crypto';
 // GitHub Pages project sites are served from /<repo>/. Override with ALGEVIA_BASE (e.g. "/" for a user site).
 const base = process.env.ALGEVIA_BASE ?? './';
 
-/** Emit precache-manifest.json listing built app-shell assets (data and fonts are cached on demand). */
+/** Emit precache-manifest.json listing built app-shell assets (data and fonts are cached on demand).
+ * `enforce: 'post'` is required: Vite's CSS plugin deletes the empty JS stubs of CSS-only chunks (e.g. Fontsource
+ * `arabic-400-*.js`) in its own generateBundle hook. Listing the bundle before that deletion put 76 non-existent files
+ * in the precache list, so `cache.addAll` failed on GitHub Pages (404) and the service worker never installed. */
 function precacheManifest(): Plugin {
   return {
     name: 'algevia-precache-manifest',
     apply: 'build',
+    enforce: 'post',
     generateBundle(_opts, bundle) {
-      const files = Object.keys(bundle).filter((f) => !/\.(woff2?|ttf|map)$/.test(f));
+      const files = Object.keys(bundle).filter((f) => !/\.(woff2?|ttf|map)$/.test(f) && f !== 'index.html');
       const version = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 12);
       this.emitFile({ type: 'asset', fileName: 'precache-manifest.json', source: JSON.stringify({ version, files: ['./', 'index.html', ...files] }) });
     },
