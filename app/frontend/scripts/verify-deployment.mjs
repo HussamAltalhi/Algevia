@@ -1,0 +1,150 @@
+// Smoke-checks a deployed (or locally previewed) Algevia static site over HTTP. Read-only; writes nothing.
+// Usage: node scripts/verify-deployment.mjs <site-url> [--all-chunks]
+//   e.g. node scripts/verify-deployment.mjs https://<user>.github.io/Algevia/
+//        node scripts/verify-deployment.mjs http://127.0.0.1:4173/
+// Checks: index.html (CSP, root element, asset URLs inside the base path), every precached shell file,
+// service worker, web manifest, root + category dataset manifests (counts vs targets, total 51,000),
+// one chunk per category (or every chunk with --all-chunks) against its SHA-256 and record count,
+// crossword dictionaries. Exit code 0 = all checks passed.
+import { createHash } from 'node:crypto';
+
+const arg = process.argv[2];
+const ALL_CHUNKS = process.argv.includes('--all-chunks');
+if (!arg) {
+  console.error('usage: node scripts/verify-deployment.mjs <site-url> [--all-chunks]');
+  process.exit(2);
+}
+const base = new URL(arg.endsWith('/') ? arg : `${arg}/`);
+const EXPECTED_TOTAL = 51000;
+const failures = [];
+const checks = [];
+const ok = (name, detail = '') => checks.push({ name, ok: true, detail });
+const fail = (name, detail = '') => {
+  checks.push({ name, ok: false, detail });
+  failures.push(`${name}${detail ? `: ${detail}` : ''}`);
+};
+
+async function get(path, { attempts = 2, binary = false } = {}) {
+  const url = new URL(path, base);
+  let last;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
+      if (res.ok) {
+        const body = binary ? Buffer.from(await res.arrayBuffer()) : await res.text();
+        return { status: res.status, type: res.headers.get('content-type') ?? '', body, url: url.href };
+      }
+      last = `HTTP ${res.status}`;
+    } catch (e) {
+      last = String(e?.message ?? e);
+    }
+    if (i < attempts - 1) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+  }
+  return { status: 0, error: last, url: url.href };
+}
+
+async function pool(items, size, fn) {
+  const out = [];
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(size, items.length) }, async () => {
+      while (i < items.length) {
+        const idx = i++;
+        out[idx] = await fn(items[idx]);
+      }
+    }),
+  );
+  return out;
+}
+
+// 1. index.html — retried longer because a fresh Pages deployment can take a moment to propagate.
+const index = await get('index.html', { attempts: 8 });
+if (!index.body) {
+  fail('index.html reachable', index.error);
+  console.log(JSON.stringify({ site: base.href, passed: false, failures }, null, 1));
+  process.exit(1);
+} else {
+  ok('index.html reachable', index.url);
+  if (/<meta http-equiv="Content-Security-Policy"/.test(index.body)) ok('CSP meta present');
+  else fail('CSP meta present');
+  if (/id="root"/.test(index.body)) ok('React root element present');
+  else fail('React root element present');
+  const refs = [...index.body.matchAll(/(?:src|href)="([^"#]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:|data:|mailto:)/.test(u));
+  const external = [...index.body.matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
+  if (external.length) fail('no external script/style references', external.join(', '));
+  else ok('no external script/style references');
+  const outside = refs.filter((u) => u.startsWith('/') && !u.startsWith(base.pathname));
+  if (outside.length) fail('asset URLs inside base path', `${base.pathname} vs ${outside.join(', ')}`);
+  else ok('asset URLs inside base path', `${refs.length} references, base ${base.pathname}`);
+  const missing = (await pool(refs, 8, async (u) => ({ u, r: await get(u) }))).filter((x) => !x.r.body);
+  if (missing.length) fail('index.html references load', missing.map((x) => x.u).join(', '));
+  else ok('index.html references load');
+}
+
+// 2. Service worker and app shell precache list.
+const sw = await get('sw.js');
+if (sw.body && /javascript/.test(sw.type)) ok('service worker served as JavaScript');
+else fail('service worker served as JavaScript', sw.error ?? sw.type);
+const wm = await get('manifest.webmanifest');
+if (wm.body) ok('web app manifest reachable');
+else fail('web app manifest reachable', wm.error);
+const pre = await get('precache-manifest.json');
+if (!pre.body) fail('precache-manifest.json reachable', pre.error);
+else {
+  const { version, files } = JSON.parse(pre.body);
+  const bad = (await pool(files, 8, async (f) => ({ f, r: await get(f) }))).filter((x) => !x.r.body);
+  if (bad.length) fail('every precached shell file loads', bad.map((x) => x.f).slice(0, 10).join(', '));
+  else ok('every precached shell file loads', `${files.length} files, shell version ${version}`);
+}
+
+// 3. Datasets: manifests, counts, checksums.
+const rootManifest = await get('data/manifest.json');
+if (!rootManifest.body) fail('data/manifest.json reachable', rootManifest.error);
+else {
+  const root = JSON.parse(rootManifest.body);
+  const total = root.categories.reduce((s, c) => s + c.count, 0);
+  const targets = root.categories.reduce((s, c) => s + c.target, 0);
+  if (root.categories.length === 15) ok('15 tracked categories');
+  else fail('15 tracked categories', String(root.categories.length));
+  if (total === EXPECTED_TOTAL && targets === EXPECTED_TOTAL) ok('corpus total equals approved target', String(total));
+  else fail('corpus total equals approved target', `count ${total}, target ${targets}, expected ${EXPECTED_TOTAL}`);
+  let chunksChecked = 0;
+  for (const c of root.categories) {
+    const mr = await get(`data/${c.manifest}`);
+    if (!mr.body) {
+      fail(`${c.id} manifest reachable`, mr.error);
+      continue;
+    }
+    const m = JSON.parse(mr.body);
+    const sum = m.files.reduce((s, f) => s + f.count, 0);
+    if (m.exerciseCount !== c.target || sum !== m.exerciseCount) fail(`${c.id} counts`, `manifest ${m.exerciseCount}, chunks ${sum}, target ${c.target}`);
+    const dir = c.manifest.replace(/manifest\.json$/, '');
+    const files = ALL_CHUNKS ? m.files : m.files.slice(0, 1);
+    const results = await pool(files, 6, async (f) => ({ f, r: await get(`data/${dir}${f.path}`, { binary: true }) }));
+    for (const { f, r } of results) {
+      chunksChecked++;
+      if (!r.body) {
+        fail(`${c.id} ${f.path} reachable`, r.error);
+        continue;
+      }
+      const sha = createHash('sha256').update(r.body).digest('hex');
+      if (sha !== f.sha256) fail(`${c.id} ${f.path} sha256`, `${sha} != ${f.sha256}`);
+      else {
+        const recs = JSON.parse(r.body.toString('utf8'));
+        const n = Array.isArray(recs) ? recs.length : (recs.exercises ?? recs.items ?? []).length;
+        if (n !== f.count) fail(`${c.id} ${f.path} record count`, `${n} != ${f.count}`);
+      }
+    }
+  }
+  ok('dataset chunks verified against manifest checksums', `${chunksChecked} chunk(s)`);
+}
+for (const lang of ['ar', 'en']) {
+  const d = await get(`data/dictionaries/${lang}.json`);
+  if (d.body && JSON.parse(d.body).entries?.length > 0) ok(`crossword dictionary ${lang}`);
+  else fail(`crossword dictionary ${lang}`, d.error ?? 'no entries');
+}
+
+const summary = { site: base.href, date: new Date().toISOString(), passed: failures.length === 0, checks: checks.length, failures };
+console.log(JSON.stringify(summary, null, 1));
+for (const c of checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? ` — ${c.detail}` : ''}`);
+process.exit(failures.length ? 1 : 0);

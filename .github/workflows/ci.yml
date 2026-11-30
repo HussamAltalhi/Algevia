@@ -1,53 +1,74 @@
 name: CI
-# Runs checks only. It never deploys. Deployment is a separate, manually triggered workflow.
+# Validation only — this workflow never deploys.
+# Runs on pull requests and non-main branches, and is reused (workflow_call) by
+# deploy-pages.yml so that main is validated by exactly the same gates before deployment.
 on:
-  push:
-    branches: [main]
   pull_request:
+  push:
+    branches-ignore: [main]
   workflow_dispatch:
+  workflow_call:
+
 permissions:
   contents: read
+
 jobs:
   web:
+    name: Web — typecheck, unit/property, build, artifact audit, licences, E2E
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: app/frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: app/frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - name: Type check
         run: npx tsc --noEmit -p .
-      - name: Unit, property, schema, integrity tests
+      - name: Unit, property, schema and data-integrity tests
         run: npx vitest run
-      - name: Production build (GitHub Pages base path)
+      - name: Production build (relative base, used by the E2E preview server)
         run: npx vite build
-        env:
-          ALGEVIA_BASE: /${{ github.event.repository.name }}/
       - name: Public artifact safety audit
         run: node scripts/audit-public.ts
-      - name: License check (fails on unreviewed licenses)
+      - name: Licence check (fails on unreviewed licences)
         run: node scripts/license-report.mjs
-      - name: Install browser for E2E
+      - name: Install Chromium for E2E
         run: npx playwright install --with-deps chromium
-      - name: E2E (Arabic RTL, fonts, visibility, Sudoku/crossword PDF)
-        run: npx playwright test app.spec.ts
+      - name: E2E (Arabic RTL, fonts, visibility, routing, Sudoku/crossword PDF, offline)
+        run: npx playwright test app.spec.ts offline.spec.ts
         env:
           PLAYWRIGHT_CHANNEL: chromium
-  python:
+      - name: Keep E2E traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-test-results
+          path: app/frontend/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  math:
+    name: Mathematics — independent SymPy verification of the full corpus, tooling tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: pip install sympy pytest "hypothesis<6.140" pypdf
-      - name: Independent SymPy verification of the whole corpus
+      - name: Install pinned verification tooling
+        run: python -m pip install sympy==1.14.0 pytest==9.2.0 "hypothesis==6.139.3" pypdf==7.1.1
+      - name: SymPy verification of all published exercises (no --stamp)
         run: python -I scripts/verify/verify_corpus_sympy.py
-      - name: Tooling tests
-        run: python -m pytest -q tests/python
+      - name: Python tooling tests
+        run: python -m pytest -q tests/python -p no:cacheprovider
