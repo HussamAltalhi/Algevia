@@ -11,9 +11,10 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "corpus:build": "tsx scripts/build-corpus.ts",
-    "corpus:check": "tsx scripts/check-corpus.ts",
-    "audit:public": "tsx scripts/audit-public.ts"
+    "corpus:build": "node scripts/build-corpus.ts",
+    "audit:public": "node scripts/audit-public.ts",
+    "licenses": "node scripts/license-report.mjs",
+    "verify:deployment": "node scripts/verify-deployment.mjs"
   },
   "dependencies": {
     "@fontsource-variable/baloo-bhaijaan-2": "^5.3.0",

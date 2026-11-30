@@ -3,24 +3,36 @@ node_modules/
 app/frontend/dist/
 app/frontend/test-results/
 app/frontend/playwright-report/
+app/frontend/blob-report/
 *.tsbuildinfo
 __pycache__/
 *.pyc
+.hypothesis/
+*.log
+npm-debug.log*
 
 # --- private / local-only (never commit, never deploy)
-archive/
-backups/
-runtime/
-temp/
-cache/
-logs/
-library/
-research/
-catalog/
-indexes/
-exports/
-imports/
-data/private/
+# Root-anchored so that same-named source folders (e.g. scripts/library/) are matched explicitly below.
+/archive/
+/backups/
+/runtime/
+/temp/
+/cache/
+/logs/
+/library/
+/research/
+/catalog/
+/indexes/
+/exports/
+/imports/
+/data/private/
+# Private-library tooling: not yet reviewed for publication; build_bibliography.py is damaged (AUD-004).
+/scripts/library/
+# Local audit evidence (machine, process and security-software details) — keep off the public repository.
+/reports/ALGEVIA_CURRENT_STATE_AUDIT.json
+/reports/ALGEVIA_CURRENT_STATE_AUDIT.md
+/reports/current-state-audit/
+/reports/local/
 *.sqlite
 *.sqlite3
 *.db
@@ -30,9 +42,12 @@ data/private/
 *.key
 **/browser_profile/
 
+# --- Claude Code: project skills and shared settings are tracked; personal settings are not
+.claude/settings.local.json
+.claude/worktrees/
+
 # --- OS / editor
 Thumbs.db
 .DS_Store
 .vscode/
 .idea/
-.hypothesis/
