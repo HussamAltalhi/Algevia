@@ -1,7 +1,8 @@
 /* Algevia service worker — static, no IndexedDB. Caches:
  *  - algevia-shell-<version>: app shell listed in precache-manifest.json (installed on first visit)
  *  - algevia-fonts: font files, cached when first used (cache-first)
- *  - algevia-data-v2: datasets, ONLY when the owner explicitly downloads a category (Settings) — read cache-first
+ *  - algevia-data-v2: datasets, ONLY when the owner explicitly downloads a category (Settings). Manifests are read
+ *    network-first (the stored copy answers only offline), chunks cache-first by their versioned URL (R-004)
  * Old shell caches are deleted on activate; data and font caches are kept (user-managed). */
 const SHELL_PREFIX = 'algevia-shell-';
 const FONT_CACHE = 'algevia-fonts';
@@ -30,6 +31,36 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// R-004. Chunk paths (level-3/part-001.json) are the same in every dataset version, so reading /data/ cache-first
+// answered a corpus update with the stored old files forever.
+// Manifests say which version is current: ask the network; the stored copy (written only by an explicit download,
+// together with its chunks) answers only when the network cannot.
+async function manifestFirstFromNetwork(req) {
+  try {
+    const res = await fetch(req);
+    if (res.ok) return res;
+    return (await caches.match(req, { ignoreVary: true })) || res;
+  } catch (e) {
+    const stored = await caches.match(req, { ignoreVary: true, ignoreSearch: true });
+    if (stored) return stored;
+    throw e;
+  }
+}
+// Chunk URLs carry their content version (?v=<sha256 prefix>), so a stored entry is immutable and cache-first is safe.
+// Offline, an entry stored before URLs were versioned is offered instead; the app uses it only if its SHA-256 matches
+// the manifest.
+async function versionedFromCache(req) {
+  const hit = await caches.match(req, { ignoreVary: true });
+  if (hit) return hit;
+  try {
+    return await fetch(req);
+  } catch (e) {
+    const older = await caches.match(req, { ignoreVary: true, ignoreSearch: true });
+    if (older) return older;
+    throw e;
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -48,11 +79,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (path.includes('/data/')) {
-    event.respondWith((async () => {
-      const hit = await caches.match(req, { ignoreVary: true });
-      if (hit) return hit;
-      return fetch(req);
-    })());
+    event.respondWith(path.endsWith('manifest.json') ? manifestFirstFromNetwork(req) : versionedFromCache(req));
     return;
   }
   // app shell: network-first for navigations (fresh index), cache fallback offline

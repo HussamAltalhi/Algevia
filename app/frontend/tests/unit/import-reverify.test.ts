@@ -1,20 +1,15 @@
 // AUD-012: imported exercises are re-checked against a trusted copy (published corpus or regeneration from their
 // seed) before they are shown; tampered answers, steps or verification claims are rejected.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { servePublicData } from '../helpers/publicData.ts';
 import { loadById, loadFromCorpus } from '../../src/data/corpus.ts';
 import { exportBatch, importBatch } from '../../src/data/io.ts';
 import { reverifyImported } from '../../src/data/importCheck.ts';
 import { generateBatch } from '../../src/engines/math/registry.ts';
 import type { Exercise } from '../../src/core/types.ts';
 
-const PUBLIC = resolve(import.meta.dirname, '../../public');
 beforeAll(() => {
-  globalThis.fetch = (async (url: string) => {
-    const body = readFileSync(join(PUBLIC, String(url).replace(/^.*?data\//, 'data/')), 'utf8');
-    return { ok: true, status: 200, json: async () => JSON.parse(body) } as Response;
-  }) as typeof fetch;
+  servePublicData(); // the published dataset, served from disk as the static site serves it
 });
 const offline = async () => {
   throw new Error('offline');

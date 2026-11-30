@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileDown, FileUp } from 'lucide-react';
 import { getSettings, resetSettings, sanitizeSettings, setFavorites, setSettings, useFavorites, useSettings, type Settings } from '../../settings/store.ts';
-import { cacheCategory, isCategoryCached, loadRootManifest, uncacheCategory, type RootManifest } from '../../data/corpus.ts';
+import { cacheCategory, categoryCacheStatus, loadRootManifest, uncacheCategory, type CacheStatus, type RootManifest } from '../../data/corpus.ts';
 import { download, readFileText, safeParse } from '../../data/io.ts';
 import { Btn, Card, Field, Select, Toggle, formatBytes, useT } from '../kit.tsx';
 
@@ -12,11 +12,11 @@ export default function SettingsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
   const [root, setRoot] = useState<RootManifest | null>(null);
-  const [cached, setCached] = useState<Record<string, boolean>>({});
+  const [cached, setCached] = useState<Record<string, CacheStatus>>({});
   const [progress, setProgress] = useState<Record<string, string>>({});
   const [usage, setUsage] = useState<number | null>(null);
   const refresh = async (r: RootManifest) => {
-    const res = await Promise.all(r.categories.map((c) => isCategoryCached(c.id)));
+    const res = await Promise.all(r.categories.map((c) => categoryCacheStatus(c.id)));
     setCached(Object.fromEntries(r.categories.map((c, i) => [c.id, res[i]])));
     try {
       const est = await navigator.storage?.estimate?.();
@@ -122,11 +122,10 @@ export default function SettingsPage() {
             <li key={c.id} className="flex items-center gap-2 text-sm">
               <code className="w-12">{c.id}</code>
               <span className="flex-1 truncate">{t.lang === 'ar' ? c.nameAr : c.nameEn} <span className="text-sub">({formatBytes(c.bytes)})</span></span>
-              <span className="text-xs text-sub">{progress[c.id] ?? (cached[c.id] ? t('set.cached') : t('set.notCached'))}</span>
-              {cached[c.id] ? (
-                <Btn variant="ghost" onClick={async () => { await uncacheCategory(c.id); await refresh(root); }}>{t('set.cacheRemove')}</Btn>
-              ) : (
-                <Btn variant="ghost" disabled={!('caches' in window)} onClick={async () => {
+              <span className="text-xs text-sub">{progress[c.id] ?? t(cached[c.id] === 'current' ? 'set.cached' : cached[c.id] === 'outdated' ? 'set.cacheOutdated' : 'set.notCached')}</span>
+              {/* R-004: a download of an earlier dataset version is "outdated" and can be updated in place */}
+              {cached[c.id] !== 'current' && (
+                <Btn variant="ghost" disabled={!('caches' in window) || !!progress[c.id]} onClick={async () => {
                   try {
                     await cacheCategory(c.id, (d, n) => setProgress((p) => ({ ...p, [c.id]: `${d}/${n}` })));
                   } catch (e) {
@@ -134,7 +133,10 @@ export default function SettingsPage() {
                   }
                   setProgress((p) => { const n = { ...p }; delete n[c.id]; return n; });
                   await refresh(root);
-                }}>{t('set.cacheDownload')}</Btn>
+                }}>{t(cached[c.id] === 'outdated' ? 'set.cacheUpdate' : 'set.cacheDownload')}</Btn>
+              )}
+              {cached[c.id] && cached[c.id] !== 'none' && (
+                <Btn variant="ghost" onClick={async () => { await uncacheCategory(c.id); await refresh(root); }}>{t('set.cacheRemove')}</Btn>
               )}
             </li>
           ))}

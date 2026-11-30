@@ -34,38 +34,71 @@ export interface CategoryManifest {
   files: FileEntry[];
 }
 
-const jsonCache = new Map<string, Promise<unknown>>();
-async function getJson<T>(path: string): Promise<T> {
-  if (!jsonCache.has(path))
-    jsonCache.set(
-      path,
-      fetch(dataUrl(path)).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} for ${path}`);
-        return r.json();
-      }),
-    );
-  try {
-    return (await jsonCache.get(path)) as T;
-  } catch (e) {
-    jsonCache.delete(path);
-    throw e;
+// R-004 — dataset versioning. Chunk paths (level-3/part-001.json) are the same in every dataset version, so a cache
+// keyed by path answered a corpus update with the old file forever. Now:
+//   - manifests are revalidated (`no-cache`; the service worker serves them network-first, its copy only offline);
+//   - chunk URLs carry their content version (`?v=` + SHA-256 prefix from the manifest), so a cached chunk is
+//     immutable and a new dataset asks for new URLs;
+//   - a chunk is used only if its SHA-256 equals the manifest's, so a manifest and a chunk from different versions
+//     can never be combined, whatever any cache returns.
+const memo = new Map<string, Promise<unknown>>();
+function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
+  if (!memo.has(key)) memo.set(key, load().catch((e) => { memo.delete(key); throw e; }));
+  return memo.get(key) as Promise<T>;
+}
+const getManifest = <T>(path: string) =>
+  remember<T>(path, () =>
+    fetch(dataUrl(path), { cache: 'no-cache' }).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status} for ${path}`);
+      return r.json() as Promise<T>;
+    }),
+  );
+
+const absolute = (u: string) => new URL(u, location.href).href;
+const categoryDir = (manifestPath: string) => manifestPath.replace(/manifest\.json$/, '');
+/** Versioned URL path of a chunk (relative to data/). */
+export const chunkPath = (dir: string, f: FileEntry) => `${dir}${f.path}?v=${f.sha256.slice(0, 16)}`;
+
+async function sha256Hex(buf: ArrayBuffer): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+  return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+const mismatch = (dir: string, f: FileEntry) => new Error(`Dataset file ${dir}${f.path} is unavailable or does not match its manifest (sha256 ${f.sha256.slice(0, 12)}…)`);
+
+/** The chunk's bytes, proven to be the file the manifest describes. The unversioned URL is tried only when the
+ * versioned one fails or does not match: downloads made before R-004 are stored under it, and an older service worker
+ * still in control during an update answers it from its cache. The hash decides either way. */
+async function fetchVerified(dir: string, f: FileEntry): Promise<ArrayBuffer> {
+  for (const p of [chunkPath(dir, f), dir + f.path]) {
+    try {
+      const r = await fetch(dataUrl(p));
+      if (!r.ok) continue;
+      const buf = await r.arrayBuffer();
+      if ((await sha256Hex(buf)) === f.sha256) return buf;
+    } catch {
+      // network failure: try the next form
+    }
   }
+  throw mismatch(dir, f);
 }
 
-export const loadRootManifest = () => getJson<RootManifest>('manifest.json');
-export async function loadCategoryManifest(catId: string): Promise<CategoryManifest> {
+export const loadRootManifest = () => getManifest<RootManifest>('manifest.json');
+async function categoryEntry(catId: string) {
   const root = await loadRootManifest();
   const c = root.categories.find((x) => x.id === catId);
   if (!c) throw new Error(`Unknown category ${catId}`);
-  return getJson<CategoryManifest>(c.manifest);
+  return c;
+}
+export async function loadCategoryManifest(catId: string): Promise<CategoryManifest> {
+  return getManifest<CategoryManifest>((await categoryEntry(catId)).manifest);
 }
 async function loadChunk(catId: string, file: FileEntry): Promise<Exercise[]> {
-  const root = await loadRootManifest();
-  const c = root.categories.find((x) => x.id === catId)!;
-  const dir = c.manifest.replace(/manifest\.json$/, '');
-  const doc = await getJson<{ exercises: Exercise[] }>(dir + file.path);
-  if (!doc || !Array.isArray(doc.exercises)) throw new Error('Malformed chunk');
-  return doc.exercises;
+  const dir = categoryDir((await categoryEntry(catId)).manifest);
+  return remember(chunkPath(dir, file), async () => {
+    const doc = JSON.parse(new TextDecoder().decode(await fetchVerified(dir, file))) as { exercises?: Exercise[] } | null;
+    if (!doc || !Array.isArray(doc.exercises)) throw new Error('Malformed chunk');
+    return doc.exercises;
+  });
 }
 
 /** Load `quantity` verified exercises for a category and level (or mixed), choosing chunks by seed. */
@@ -139,40 +172,71 @@ export async function loadById(id: string): Promise<Exercise | null> {
   return (await loadChunk(m[1], f)).find((e) => e.id === id) ?? null;
 }
 
-/** Offline availability via Cache API (data cache name shared with the service worker). */
+/** Offline availability via Cache API (data cache name shared with the service worker). Entries are written only by an
+ * explicit download; chunk keys are versioned, so the cache name itself does not need to change with the dataset. */
 export const DATA_CACHE = 'algevia-data-v2';
+export type CacheStatus = 'none' | 'current' | 'outdated';
+
+const freshJson = async (path: string): Promise<{ res: Response; json: unknown }> => {
+  const res = await fetch(dataUrl(path), { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${path}`);
+  return { res, json: await res.clone().json() };
+};
+
+/** Download a category for offline use: every chunk is checked against the manifest before it is stored, the manifests
+ * are stored last (an interrupted download is never "current"), and entries of earlier dataset versions — or made
+ * before versioned URLs — are removed. Chunks already stored at their current version are not fetched again. */
 export async function cacheCategory(catId: string, onProgress?: (done: number, total: number) => void) {
-  const man = await loadCategoryManifest(catId);
-  const root = await loadRootManifest();
-  const c = root.categories.find((x) => x.id === catId)!;
-  const dir = c.manifest.replace(/manifest\.json$/, '');
+  const root = await freshJson('manifest.json');
+  const c = (root.json as RootManifest).categories.find((x) => x.id === catId);
+  if (!c) throw new Error(`Unknown category ${catId}`);
+  const manifest = await freshJson(c.manifest);
+  const man = manifest.json as CategoryManifest;
+  const dir = categoryDir(c.manifest);
   const cache = await caches.open(DATA_CACHE);
-  const urls = [dataUrl('manifest.json'), dataUrl(c.manifest), ...man.files.map((f) => dataUrl(dir + f.path))];
+  const total = man.files.length + 2;
   let done = 0;
-  for (const u of urls) {
-    await cache.add(u);
-    onProgress?.(++done, urls.length);
+  for (const f of man.files) {
+    const url = dataUrl(chunkPath(dir, f));
+    if (!(await cache.match(absolute(url)))) {
+      const buf = await fetchVerified(dir, f);
+      await cache.put(url, new Response(buf, { headers: { 'content-type': 'application/json' } }));
+    }
+    onProgress?.(++done, total);
   }
+  await cache.put(dataUrl(c.manifest), manifest.res);
+  onProgress?.(++done, total);
+  await cache.put(dataUrl('manifest.json'), root.res);
+  onProgress?.(++done, total);
+  const keep = new Set([absolute(dataUrl(c.manifest)), ...man.files.map((f) => absolute(dataUrl(chunkPath(dir, f))))]);
+  const prefix = absolute(dataUrl(dir));
+  for (const k of await cache.keys()) if (k.url.startsWith(prefix) && !keep.has(k.url)) await cache.delete(k);
 }
+
+/** Remove every stored file of a category, whatever its dataset version (the shared root manifest stays). */
 export async function uncacheCategory(catId: string) {
-  const man = await loadCategoryManifest(catId);
-  const root = await loadRootManifest();
-  const c = root.categories.find((x) => x.id === catId)!;
-  const dir = c.manifest.replace(/manifest\.json$/, '');
+  const prefix = absolute(dataUrl(categoryDir((await categoryEntry(catId)).manifest)));
   const cache = await caches.open(DATA_CACHE);
-  await Promise.all(man.files.map((f) => cache.delete(new URL(dataUrl(dir + f.path), location.href).href)));
+  for (const k of await cache.keys()) if (k.url.startsWith(prefix)) await cache.delete(k);
 }
-export async function isCategoryCached(catId: string): Promise<boolean> {
+
+/** "current": the stored manifest equals the published one and every chunk is stored at its version; "outdated":
+ * something of the category is stored, but not the published version (offline, the stored manifest is the only one
+ * available, so a complete download counts as current). */
+export async function categoryCacheStatus(catId: string): Promise<CacheStatus> {
   try {
-    if (!('caches' in window)) return false;
+    if (typeof caches === 'undefined') return 'none';
+    const c = await categoryEntry(catId);
     const man = await loadCategoryManifest(catId);
-    const root = await loadRootManifest();
-    const c = root.categories.find((x) => x.id === catId)!;
-    const dir = c.manifest.replace(/manifest\.json$/, '');
+    const dir = categoryDir(c.manifest);
     const cache = await caches.open(DATA_CACHE);
-    for (const f of man.files) if (!(await cache.match(new URL(dataUrl(dir + f.path), location.href).href))) return false;
-    return true;
+    const keys = new Set((await cache.keys()).map((k) => k.url));
+    const prefix = absolute(dataUrl(dir));
+    if (![...keys].some((k) => k.startsWith(prefix))) return 'none';
+    const stored = (await (await cache.match(absolute(dataUrl(c.manifest))))?.json().catch(() => null)) as CategoryManifest | null;
+    const sameVersion = !!stored && stored.version === man.version && stored.files.length === man.files.length && stored.files.every((f, i) => f.sha256 === man.files[i].sha256 && f.path === man.files[i].path);
+    return sameVersion && man.files.every((f) => keys.has(absolute(dataUrl(chunkPath(dir, f))))) ? 'current' : 'outdated';
   } catch {
-    return false;
+    return 'none';
   }
 }

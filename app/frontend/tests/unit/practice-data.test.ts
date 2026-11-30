@@ -1,21 +1,14 @@
 // AUD-007: mixed difficulty draws from every level of the verified corpus — unit level.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { servePublicData } from '../helpers/publicData.ts';
 import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
 import fc from 'fast-check';
 import { loadCategoryManifest, loadFromCorpus, mixedAllocation } from '../../src/data/corpus.ts';
 import type { Exercise } from '../../src/core/types.ts';
 
-const PUBLIC = resolve(import.meta.dirname, '../../public');
 
 beforeAll(() => {
-  // serve the published dataset from disk exactly as the browser would fetch it
-  globalThis.fetch = (async (url: string) => {
-    const rel = String(url).replace(/^.*?data\//, 'data/');
-    const body = readFileSync(join(PUBLIC, rel), 'utf8');
-    return { ok: true, status: 200, json: async () => JSON.parse(body) } as Response;
-  }) as typeof fetch;
+  servePublicData(); // the published dataset, served from disk as the static site serves it
 });
 
 const levelsOf = (xs: Exercise[]) => xs.reduce<Record<number, number>>((m, e) => ({ ...m, [e.difficulty]: (m[e.difficulty] ?? 0) + 1 }), {});
