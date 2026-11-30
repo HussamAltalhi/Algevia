@@ -24,10 +24,14 @@ export interface Verification {
   verifier: string;
 }
 
+/** How an exercise read from an imported batch file was re-checked (AUD-012); set in the app, never exported. */
+export type ImportCheck = 'corpus' | 'regenerated' | 'verifier';
+
 export interface Provenance {
   source: 'generated' | 'legacy-import';
   legacyId?: string;
   legacyHash?: string;
+  importCheck?: ImportCheck;
 }
 
 export interface Exercise {

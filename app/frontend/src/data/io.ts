@@ -2,6 +2,7 @@
 import type { Exercise } from '../core/types.ts';
 import { SCHEMA_VERSION } from '../core/types.ts';
 import { CATEGORIES } from '../engines/math/registry.ts';
+import { withoutImportMark } from './importCheck.ts';
 
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
 export const MAX_BATCH = 5000;
@@ -70,8 +71,9 @@ export interface BatchFile {
   exported: string;
   exercises: Exercise[];
 }
+/** The in-app import marker (AUD-012) is dropped: a re-imported file is checked again from scratch. */
 export const exportBatch = (exercises: Exercise[]): string =>
-  JSON.stringify({ format: 'algevia-batch', schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), exercises } satisfies BatchFile);
+  JSON.stringify({ format: 'algevia-batch', schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), exercises: exercises.map(withoutImportMark) } satisfies BatchFile);
 
 export function importBatch(text: string): Exercise[] {
   const doc = safeParse(text) as Partial<BatchFile> | null;
@@ -95,7 +97,7 @@ export function formatExercises(list: Exercise[], content: CopyContent, format: 
         ? { id: e.id, category: e.category, difficulty: e.difficulty, question: e.question }
         : content === 'qa'
           ? { id: e.id, category: e.category, difficulty: e.difficulty, question: e.question, answer: { latex: e.answer.latex, plainText: e.answer.plainText } }
-          : e,
+          : withoutImportMark(e),
     );
     return JSON.stringify(strip, null, 1);
   }

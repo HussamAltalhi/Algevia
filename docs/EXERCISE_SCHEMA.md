@@ -23,6 +23,11 @@ TypeScript definition: `app/frontend/src/core/types.ts`. Import validation: `src
 }
 ```
 
+In the app only, an exercise read from an imported batch file also carries `provenance.importCheck`: `"corpus"`
+(identical to the published record), `"regenerated"` (identical to the exercise regenerated from its seed) or
+`"verifier"` (offline: answer recomputed by the independent verifier, displayed text not compared). It is never stored
+in the published data and is removed on export (AUD-012, `app/frontend/src/data/importCheck.ts`).
+
 ## `data` per category
 | Category | data |
 |---|---|

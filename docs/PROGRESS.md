@@ -2,7 +2,24 @@
 
 Last update: 2026-11-30. Evidence links point to `reports/`.
 
-## 2026-11-30 — AUD-007 / AUD-008: mixed difficulty and error recovery (branch `feature/aud-007-008`, not released)
+## 2026-11-30 — AUD-012: imported exercises are re-checked (branch `feature/aud-012-import-reverify`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Published exercise in a batch file with its answer text edited to 987654321 | accepted and shown as verified (the engine verifier only recomputes `answer.value`) | file refused: "exercise #2 (C02-L3-…) differs from the published exercise" |
+| Edited answer value, solution step, question or forged `verification` claim (published and generated exercises) | value caught by the verifier only if re-run; the others accepted | all refused (published: compared with the corpus record; generated: with its regeneration from the seed) |
+| Untouched batch file | shown without any sign it came from a file | every exercise shows "Imported" (tooltip and verification line say how it was checked) |
+| Import while the published data is unreachable (offline) | — | independent verifier recomputes the answer, replaces the file's claim; badge "Imported · answer only" + notice |
+| Untouched records accepted (200 generated + 200 published × 15 categories) | — | 6,000 / 6,000; ≤ 0.9 ms per exercise |
+
+Tests: 17 new unit tests and 2 new E2E tests; the unit file and both E2E tests fail on the old code (module missing;
+tampered file accepted, no badge — run against the pre-change build) and pass now. Full gate
+(`affected-checks.mjs --full --run`): typecheck, Vitest 168/168, inventory, SymPy 51,000/0, steps 395,114/0, pytest 17/17,
+build, audit, licences, E2E 27/27 — PASS; skill lint failed once on a relative path in the offline-architecture skill,
+fixed, re-run 7/7 PASS. Corpus unchanged (`git diff -- app/frontend/public` empty). Screenshots checked in English light
+and Arabic dark at 1,366 px and Arabic at 375 px (rejection message, badge, offline flag, verification line).
+
+## 2026-11-30 — AUD-007 / AUD-008: mixed difficulty and error recovery (released 2026-11-30)
 
 | Measure | Before | After |
 |---|---|---|

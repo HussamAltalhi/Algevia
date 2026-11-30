@@ -41,7 +41,7 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | AUD-017 | Add lint/format (ESLint, Prettier) and JSON-Schema validation of chunks to CI | `app/frontend`, `.github/workflows/ci.yml` | CI fails on lint errors and schema violations | regression-gate |
 | AUD-011 | Define and implement "hide all answers" in detailed-solutions mode **[owner]** | `Practice.tsx` | Agreed behaviour covered by E2E | algevia-ux |
 | AUD-019 / AUD-010 / AUD-013 | Single mode under a filter; dark-mode toggle first click; keep the batch across navigation | `Practice.tsx`, `App.tsx` | Each defect has a passing automated test | algevia-ux |
-| AUD-012 | Re-verify imported exercises and mark provenance "imported" | `src/data/io.ts` | A tampered answer is rejected or visibly flagged | math-integrity |
+| ~~AUD-012~~ | **Done 2026-11-30 (branch `feature/aud-012-import-reverify`).** Every imported record is compared with a trusted copy — the published corpus record (C…-L…-nnnnnn) or the exercise regenerated from its seed (G-…) — and the whole file is refused if any record differs; offline, the independent verifier recomputes the answer and the record is flagged "answer only". "Imported" badge + check in the verification line; the marker is never exported | `src/data/importCheck.ts`, `src/data/io.ts`, `Practice.tsx`, strings | A tampered answer is rejected or visibly flagged — edited answer text (the audit's 987654321), answer value, step, question or verification claim: all rejected, corpus and generated | math-integrity |
 | AUD-014 | Generation options panel (ranges, signs, zero, dimensions, unknowns, subcategory) **[owner priority]** | engines, Practice UI | Each option verified by property tests | math-integrity, algevia-ux |
 | AUD-031 | Global per-test timeout and hang diagnosis for the unit suite | `vitest.config.ts` | Suite finishes within its timeout on three consecutive runs; no orphan Node processes | regression-gate |
 | R-005 | Choose a licence for code and content **[owner]** | `LICENSE`, `README.md` | Licence file committed; README updated | — |
@@ -60,12 +60,12 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | R-009 | A 5,000-exercise batch at a level with only 400 published exercises (e.g. C07 L5) generates the other 4,600 in the worker: ≈ 60 s before the first page (measured 2026-11-30, unchanged by AUD-006). Show progress or cap generation per request | algevia-ux, math-integrity |
 | R-010 | On phones (≤ 390 px) and at 200 % zoom, 4×4 Gauss-Jordan systems are wider than the screen and scroll horizontally inside their own box (genuine, not clipped). Consider a stacked/compact rendering for very narrow screens; Safari does not make scroll boxes keyboard-focusable (Chromium/Firefox do) | algevia-ux |
 | R-007 | Clearer notation flagged by verify_steps notes (all mathematically correct): Sarrus factors written side by side, e.g. `234` for 2·3·4 (3,557 steps); 1×1 minors written `\|−1\| = −1` (754); negative denominators `\dfrac{1}{-3}` in Gauss-Seidel formulas (1,262); `+ 0` constant terms (126); `0X` in matrix-equation questions (40) | step emitters; corpus rebuild **[owner approval]** | algevia-ux, math-integrity |
+| R-011 | Batch files exported before a corpus rebuild or an engine version bump no longer match the trusted copy and are refused (by design, AUD-012 / D-27). Consider offering to load the current version of those exercises instead, with a notice | `src/data/importCheck.ts`, `Practice.tsx` | algevia-ux, math-integrity |
 | R-006 | C07 manifest `subcategories` omits `gauss_jordan_3x3_legacy` (360 records) and `gauss_jordan_4x4_legacy` (180) that records use; check all manifests | math-integrity |
 | AUD-015 / AUD-016 | New categories (programming, logic, SQL) and personal-library acquisition — scope decisions **[owner]** | algevia-audit |
 
 ## Recommended next task
 
-R-001, AUD-005 and AUD-006 are released; AUD-007 and AUD-008 are fixed on `feature/aud-007-008` (awaiting release
-approval). Next: **AUD-012** — re-verify imported exercises with the category verifier and mark them "imported", which
-closes the last import gap (AUD-008 now rejects malformed files, but a well-formed file with an edited answer is still
-shown as verified). Then **R-004** (version the dataset cache) before any corpus rebuild for R-007/R-008.
+R-001 and AUD-005 … AUD-008 are released; AUD-012 is fixed on `feature/aud-012-import-reverify` (awaiting release
+approval). Next: **R-004** — version the dataset cache (`algevia-data-v2` is fixed and `/data/` is cache-first), which
+must land before any corpus rebuild for R-007/R-008; a rebuild also makes older batch exports unimportable (R-011).
