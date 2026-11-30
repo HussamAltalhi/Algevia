@@ -26,8 +26,8 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 |---|---|---|---|---|---|
 | ~~R-001~~ | **Done 2026-11-30.** Independent verification of every worked-solution step | `scripts/verify/verify_steps.py`, `scripts/verify/texmath.py`, `tests/python/test_verify_steps.py`, CI math job | — | 51,000 records / 395,114 steps re-derived, 0 failures; 67,475 single-number/sign mutations detected except 7 provably equivalent ones; runs in CI | math-integrity |
 | R-008 | Show the determinant expansion in determinant-equation exercises (C01-A/C01-B `deteq`, 2,996 records): the solution jumps straight to "det = 13x + 29" | determinant engine step emitter, corpus rebuild **[owner approval: regenerates published data]** | "Complete worked solutions" — the expansion is the main working step | Each deteq solution shows ad − bc (2×2) or the expansion (3×3) with x; verify_steps checks it | math-integrity |
-| AUD-005 | Keep KaTeX fonts inside formulas (language font rules must not reach `.katex`); render `\neq` | `app/frontend/src/index.css` | Mathematics must be independent of UI fonts; 7,144 exercises show a missing glyph | Digit/operator computed font is KaTeX under three UI fonts; `\neq` renders; new E2E assertion | algevia-ux · E2E |
-| AUD-006 | Batch layout: no scrollbar under fitting formulas, no hidden content at 820–1024 px | `.math` CSS, `src/ui/pages/Practice.tsx` | Core reading experience in batch mode | 0 overflowing cells at 1366/1920 px; nothing hidden at 820/1024 px; E2E check | algevia-ux · E2E + screenshots |
+| ~~AUD-005~~ | **Done 2026-11-30 (branch `feature/aud-005-006-math-ui`).** UI fonts no longer reach formulas: `:lang()` → `[lang|=…]` | `app/frontend/src/index.css` | — | CDP check: 0 of 27 UI fonts leak into formulas (before: 27/27 + ≠ drawn as a missing glyph); E2E `math-layout.spec.ts` | algevia-ux |
+| ~~AUD-006~~ | **Done 2026-11-30 (same branch).** Content-aware batch rows (answer/solution wrap below the question only when the formula does not fit); `.math` padding/negative margins absorb KaTeX's 2 px strut and tall delimiters | `app/frontend/src/index.css`, `src/ui/pages/Practice.tsx` | — | 1,680 formulas × 42 width/language/category cases: hidden-but-fitting 252 → 0, stray scrollbars 154 → 0, visible ink cut 21/82 → 0; overflow left only where a formula is wider than a phone screen (scrolls in its own box) | algevia-ux |
 | AUD-007 | "Mixed" difficulty from the corpus draws all levels | `app/frontend/src/data/corpus.ts` (`loadFromCorpus`) | A 50-item mixed batch currently contains one level | ≥ 4 levels in a 50-item batch for 10 seeds; determinism by seed kept | math-integrity · unit test |
 | AUD-008 | Error boundary per page; importer rejects records missing fields the views read | `src/App.tsx`, `src/data/io.ts` | One malformed import blanks the whole app | Malformed file rejected with a message; injected render error recoverable | algevia-ux · unit + E2E |
 | AUD-004 | Restore `scripts/library/build_bibliography.py` (damaged, never committed) and review `catalog.py` for publication | `scripts/library/` (git-ignored for now) | Library tooling lost; depends on **[owner]** wanting it public | Both scripts reviewed; rebuild reproduces the 709-record catalogue | algevia-audit |
@@ -57,12 +57,14 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | AUD-028 | Brand assets: PNG/maskable PWA icons, social preview image | algevia-ux |
 | AUD-029 | Semantic review of 992 crossword clues; grow the English dictionary | algevia-pdf |
 | AUD-030 | Denser compact batch rows | algevia-ux |
+| R-009 | A 5,000-exercise batch at a level with only 400 published exercises (e.g. C07 L5) generates the other 4,600 in the worker: ≈ 60 s before the first page (measured 2026-11-30, unchanged by AUD-006). Show progress or cap generation per request | algevia-ux, math-integrity |
+| R-010 | On phones (≤ 390 px) and at 200 % zoom, 4×4 Gauss-Jordan systems are wider than the screen and scroll horizontally inside their own box (genuine, not clipped). Consider a stacked/compact rendering for very narrow screens; Safari does not make scroll boxes keyboard-focusable (Chromium/Firefox do) | algevia-ux |
 | R-007 | Clearer notation flagged by verify_steps notes (all mathematically correct): Sarrus factors written side by side, e.g. `234` for 2·3·4 (3,557 steps); 1×1 minors written `\|−1\| = −1` (754); negative denominators `\dfrac{1}{-3}` in Gauss-Seidel formulas (1,262); `+ 0` constant terms (126); `0X` in matrix-equation questions (40) | step emitters; corpus rebuild **[owner approval]** | algevia-ux, math-integrity |
 | R-006 | C07 manifest `subcategories` omits `gauss_jordan_3x3_legacy` (360 records) and `gauss_jordan_4x4_legacy` (180) that records use; check all manifests | math-integrity |
 | AUD-015 / AUD-016 | New categories (programming, logic, SQL) and personal-library acquisition — scope decisions **[owner]** | algevia-audit |
 
 ## Recommended next task
 
-R-001 is done: every published step is now independently verified in CI. Next: **AUD-005 and AUD-006**, the two
-visible defects in mandatory display areas (formula fonts / missing `\neq` glyph, scrollbars and hidden content in the
-batch table). R-007 and R-008 change generated text and therefore need an owner-approved corpus rebuild; batch them.
+R-001 is done and AUD-005/AUD-006 are fixed on `feature/aud-005-006-math-ui` (awaiting release approval). Next:
+**AUD-007 and AUD-008** — "mixed" difficulty that returns a single level, and the import that blanks the app (error
+boundary + strict validation). R-007 and R-008 change generated text and need an owner-approved corpus rebuild.

@@ -29,14 +29,14 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | Requirement | Status | Evidence | Gap | Priority |
 |---|---|---|---|---|
 | Individual exercise display | Complete (defect) | run: E2E "single, questions-only and detailed-solution modes" | AUD-019: "generate new" invisible under an active filter | P2 |
-| Multiple exercises simultaneously (batch) | **Partial** | run: E2E batch tests pass; hist: scrollbar under every matrix, wide systems hidden ≤ 1024 px | AUD-006 | P1 |
+| Multiple exercises simultaneously (batch) | Complete | run 2026-11-30: E2E batch tests + `math-layout.spec.ts` (2 languages × 4 widths × 3 wide categories): no formula hidden when it would fit, no stray scrollbars, no clipped ink, no page-level horizontal scroll; evidence `reports/visual/aud-005-006-*` | — (AUD-006 fixed) | — |
 | Final answers beside questions in bulk mode | Complete | run: E2E "batch: side-by-side answers…" | — | — |
 | Worked solution display | Complete | run: E2E detailed-solution mode | — | — |
 | Hide/show answers and solutions | **Partial** | run: E2E individual + global visibility never regenerate; hist: "Hide all answers" has no effect in solutions mode | AUD-011 (needs owner decision on intended behaviour) | P2 |
 | Arabic and English interfaces | **Partial** | run: E2E Arabic dashboard; unit AR/EN key parity | AUD-024: a few hard-coded English labels | P3 |
 | Correct RTL layout for Arabic | Complete | run: E2E Arabic crossword RTL numbering, Arabic dashboard light/dark, tablet/mobile | — | — |
 | Independent Arabic and English font preferences | Complete | run: E2E typography "selections independent, persisted" | — | — |
-| Mathematics independent of interface fonts | **Partial** | hist: `:lang()` rules in `src/index.css` reach KaTeX; `\neq` shows a missing glyph in 7,144 exercises | AUD-005 | P1 |
+| Mathematics independent of interface fonts | Complete | run 2026-11-30: CDP font check under all 27 UI fonts — every glyph inside formulas drawn by KaTeX fonts; ≠ renders (before: UI fonts in all 27, ≠ a missing glyph) | — (AUD-005 fixed) | — |
 | Required fonts Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2 (self-hosted) | Complete | run: E2E "required Arabic fonts load … no CDN"; unit "font CSS is self-hosted" | — | — |
 
 ## Export

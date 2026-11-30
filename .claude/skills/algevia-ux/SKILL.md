@@ -5,7 +5,9 @@ description: >-
   font settings (Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2 required, self-hosted), KaTeX formula readability,
   batch mode with answers beside questions, single-exercise mode, show/hide of answers and worked solutions,
   responsive layout and accessibility. Use for any edit to app/frontend/src/ui, App.tsx, index.css, i18n strings,
-  typography or settings, and for bug reports about layout, fonts, RTL, translations, dark mode or visibility controls.
+  typography or settings; for bug reports about layout, fonts, RTL, translations, dark mode or visibility controls;
+  and to verify formula glyphs and fonts, clipped or hidden math, scrollbars, zoom and batch rendering speed with
+  measured before/after evidence.
 ---
 
 # Algevia UX (bilingual, RTL, typography, practice views)
@@ -27,12 +29,22 @@ in both languages. Preserve the existing interaction model; improve it, do not r
   CDN (the CSP and `app/frontend/scripts/audit-public.ts` enforce this).
 - **Static constraints:** hash routing, no server calls, works under the `/Algevia/` sub-path.
 
+## Fixed — keep them fixed
+
+- **AUD-005** (fixed 2026-11-30): UI fonts must reach formulas through nothing. Language-island rules use
+  `[lang|='ar']` / `[lang|='en']`, never `:lang()` (which matched KaTeX's inner spans and drew digits, operators and
+  the ≠ slash U+E020 with the UI font).
+- **AUD-006** (fixed 2026-11-30): batch rows wrap answer/solution below the question only when the formula does not
+  fit (`.batch-*` rules in `app/frontend/src/index.css`); `.math` padding + equal negative margins absorb KaTeX's 2 px
+  strut and tall delimiters without moving layout; genuinely wide formulas scroll inside their own box.
+- Guarded by `app/frontend/tests/e2e/math-layout.spec.ts`. How to measure fonts actually used, clipping, overflow,
+  zoom and batch performance, and how to produce before/after evidence:
+  [references/visual-verification.md](references/visual-verification.md).
+
 ## Known open defects (from the 2026-11-26 audit — check before "discovering" them again)
 
 | ID | Problem | Where |
 |---|---|---|
-| AUD-005 | `:lang(ar)` / `:lang(en)` rules in `app/frontend/src/index.css` reach KaTeX spans: digits use UI fonts and `\neq` shows a missing glyph | `index.css` language rules |
-| AUD-006 | Batch table: 2 px overflow → scrollbar under every matrix; wide systems hidden at ≤ 1024 px | `.math` rules, Practice page |
 | AUD-010 | Dark-mode toggle reads DOM during render; first click does nothing when starting dark | `app/frontend/src/App.tsx` |
 | AUD-011 / AUD-019 | "Hide all answers" no effect in solutions mode; single mode + filter "generate new" invisible | `app/frontend/src/ui/pages/Practice.tsx` |
 | AUD-022 / AUD-024 | No skip link, weak input borders; a few untranslated English labels | kit, strings |
@@ -43,11 +55,14 @@ in both languages. Preserve the existing interaction model; improve it, do not r
 2. Make the change with Tailwind tokens already in use (`app/frontend/tailwind.config.js`); keep components accessible
    (labels, focus order, keyboard shortcuts already covered by E2E).
 3. Verify in a real browser — run the app (`cd app/frontend && npx vite`, or build + `npx vite preview`) and check:
-   Arabic and English; light and dark; widths 375, 820, 1024, 1366 px; batch with a 3×3 determinant and an augmented
-   matrix (C07) visible without hidden content; a formula containing `\neq`; fonts switched in Typography do not alter
-   formula digits; show/hide per exercise and globally.
-4. Run `cd app/frontend && npx playwright test app.spec.ts` (Arabic RTL, fonts, visibility, responsive, routing) and add
-   an E2E assertion for the defect you fixed. Then use the regression-gate skill before committing.
+   Arabic and English; light and dark; widths 360, 390, 768, 1024, 1280, 1440, 1920 px; batch with a 3×3 determinant
+   and an augmented matrix (C07 L5) visible without hidden content; a formula containing `\neq`; fonts switched in
+   Typography do not alter formula digits; show/hide per exercise and globally. For any change to CSS, `MathTex` or
+   the practice views, run the evidence tool before and after the change and compare `metrics.json`
+   (references/visual-verification.md) — screenshots alone miss 2 px scrollbars and clipped ink.
+4. Run `cd app/frontend && npx playwright test app.spec.ts math-layout.spec.ts` (RTL, fonts, visibility, responsive,
+   routing, math fonts, batch layout, clipping) and add an E2E assertion for the defect you fixed — make sure it fails
+   on the old build first. Then use the regression-gate skill before committing.
 
 ## Output
 

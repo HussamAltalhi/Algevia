@@ -31,7 +31,7 @@ const CHECKS = {
   build: { title: 'Production build (relative base, used by E2E)', cwd: FRONT, cmd: 'npx vite build', env: { ALGEVIA_BASE: './' } },
   audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts', writes: 'reports/data/public-artifact-audit.json' },
   licenses: { title: 'Dependency licence check', cwd: FRONT, cmd: 'node scripts/license-report.mjs', writes: 'reports/dependency-license-report.md' },
-  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts --reporter=list', writes: 'reports/screenshots/*, reports/pdf-samples/*, reports/data/*' },
+  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts --reporter=list', writes: 'reports/screenshots/*, reports/pdf-samples/*, reports/data/*' },
   skills: { title: 'Skill + workflow lint', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/lint-skills.mjs' },
 };
 const ORDER = Object.keys(CHECKS);
@@ -42,7 +42,7 @@ const RULES = [
   { re: /^app\/frontend\/public\/data\//, checks: ['unit', 'inventory', 'sympy', 'steps', 'build', 'audit', 'e2e'], note: 'published dataset changed: counts must stay at the approved 51,000 and checksums must match' },
   { re: /^app\/frontend\/src\/engines\/puzzles\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'Sudoku/crossword engines: uniqueness and RTL numbering covered by unit + E2E' },
   { re: /^app\/frontend\/src\/pdf\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'PDF is authorised for Sudoku and crosswords only — see algevia-pdf skill' },
-  { re: /^app\/frontend\/src\/(ui|i18n|typography|settings)\/|^app\/frontend\/src\/(App|main)\.tsx$|^app\/frontend\/src\/index\.css$/, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'UI/RTL/typography: also check the algevia-ux skill checklist (KaTeX font isolation, RTL, both languages)' },
+  { re: /^app\/frontend\/src\/(ui|i18n|typography|settings)\/|^app\/frontend\/src\/(App|main)\.tsx$|^app\/frontend\/src\/index\.css$/, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'UI/RTL/typography: also follow the algevia-ux checklist (KaTeX font isolation, RTL, both languages) and compare a before/after run of the visual evidence tool (tests/visual) for CSS or practice-view changes' },
   { re: /^app\/frontend\/src\/(data|workers)\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'data loading/worker: confirm no server or database dependency (offline-architecture skill)' },
   { re: /^app\/frontend\/(public\/sw\.js|public\/manifest\.webmanifest|index\.html|vite\.config\.ts)$/, checks: ['typecheck', 'build', 'audit', 'e2e'], note: 'shell/offline/base path: also run the sub-path smoke test (pages-release skill, step 3)' },
   { re: /^app\/frontend\/(package\.json|package-lock\.json)$/, checks: ['typecheck', 'unit', 'build', 'audit', 'licenses', 'e2e'], note: 'dependencies changed: run `npm ci` first; no database, server or paid-service packages' },
