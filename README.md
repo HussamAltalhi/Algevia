@@ -41,9 +41,9 @@ From `app/frontend`:
 | Command | What it checks |
 |---|---|
 | `npx tsc --noEmit -p .` | type check |
-| `npx vitest run` | 151 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 168 unit, property (fast-check) and data-integrity tests |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 25 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline, math typography, batch layout, error recovery, mixed difficulty) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 27 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/license-report.mjs` | dependency licence check |
 

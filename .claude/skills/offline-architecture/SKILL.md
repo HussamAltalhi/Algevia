@@ -46,7 +46,7 @@ vanish without warning. Options that fit the rules, in order of preference:
 | Precache list | `algevia-precache-manifest` plugin in `vite.config.ts` → `dist/precache-manifest.json` | shell version = hash of file list |
 | Service worker | `app/frontend/public/sw.js` | shell cache `algevia-shell-<version>` (old ones deleted on activate); fonts cache-first; `/data/` cache-first **only if** downloaded; navigations network-first |
 | Data loading | `app/frontend/src/data/corpus.ts` (`dataUrl`, `loadFromCorpus`, `cacheCategory`) | chunks of 250 records, SHA-256 per file in manifests |
-| Import/export | `app/frontend/src/data/io.ts` | JSON files; size limits and prototype-pollution guard; `validateExercise` requires **every field a view reads** — when a view starts reading a new field, require it there and add a case to `app/frontend/tests/unit/import-validation.test.ts` (AUD-008) |
+| Import/export | `app/frontend/src/data/io.ts` | JSON files; size limits and prototype-pollution guard; `validateExercise` requires **every field a view reads** — when a view starts reading a new field, require it there and add a case to `app/frontend/tests/unit/import-validation.test.ts` (AUD-008). Well-formed is not trusted: `app/frontend/src/data/importCheck.ts` compares every record with the published record or its regeneration and refuses the file on any difference; offline it falls back to the verifier and flags the record (AUD-012, `app/frontend/tests/unit/import-reverify.test.ts`) |
 | Generation | `app/frontend/src/workers/gen.worker.ts` | seeded, deterministic, off the main thread |
 
 **Known staleness risk:** the dataset cache name `algevia-data-v2` is fixed and `/data/` is served cache-first, so a

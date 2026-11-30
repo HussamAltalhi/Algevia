@@ -17,3 +17,8 @@
 
 ## English
 Same flow: Mathematics → choose category/level/quantity → New batch. Answers sit beside each question (eye icon per row, global buttons). Modes: batch, single, questions only, detailed solutions; Mixed Practice combines categories. Sudoku/Crosswords pages generate puzzles; Workbook Builder makes PDFs (puzzles only). Typography page sets Arabic/English/code/math fonts independently. Settings: language, theme, density, defaults, export/import, offline datasets.
+
+"Save batch (JSON)" / "Load batch (JSON)": a loaded file is checked exercise by exercise against the published data (or,
+for generated exercises, against the exercise regenerated from its seed). If any exercise was edited the file is
+refused with the exercise number and reason; otherwise every exercise shows an "Imported" badge. Offline, a published
+exercise can only be checked by recomputing its answer, so its badge reads "Imported · answer only".

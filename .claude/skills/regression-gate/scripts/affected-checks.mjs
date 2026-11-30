@@ -31,7 +31,7 @@ const CHECKS = {
   build: { title: 'Production build (relative base, used by E2E)', cwd: FRONT, cmd: 'npx vite build', env: { ALGEVIA_BASE: './' } },
   audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts', writes: 'reports/data/public-artifact-audit.json' },
   licenses: { title: 'Dependency licence check', cwd: FRONT, cmd: 'node scripts/license-report.mjs', writes: 'reports/dependency-license-report.md' },
-  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list', writes: 'reports/screenshots/*, reports/pdf-samples/*, reports/data/*' },
+  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list', writes: 'reports/screenshots/*, reports/pdf-samples/*, reports/data/*' },
   skills: { title: 'Skill + workflow lint', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/lint-skills.mjs' },
 };
 const ORDER = Object.keys(CHECKS);
