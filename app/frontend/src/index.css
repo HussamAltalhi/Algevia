@@ -22,9 +22,13 @@ html { font-size: calc(100% * var(--ui-scale, 1)); }
 body { @apply bg-bg text-ink; margin: 0; }
 html[lang='ar'] body { font-family: var(--font-ar), var(--font-en); font-size: var(--size-ar); font-weight: var(--weight-ar); line-height: var(--lh-ar); }
 html[lang='en'] body { font-family: var(--font-en), var(--font-ar); font-size: var(--size-en); font-weight: var(--weight-en); line-height: var(--lh-en); }
-/* explicit language islands keep their own typography regardless of UI language */
-:lang(ar) { font-family: var(--font-ar), var(--font-en); }
-:lang(en) { font-family: var(--font-en), var(--font-ar); }
+/* Explicit language islands keep their own typography regardless of UI language.
+   Attribute selectors, not :lang(): :lang() matches every descendant that inherits the language — including
+   KaTeX's internal spans — and a direct match beats inheritance, so digits, operators and KaTeX's private-use
+   glyphs (e.g. the slash of \neq, U+E020) were drawn with the UI font instead of KaTeX_Main (AUD-005).
+   With [lang] only the island element gets the UI font; its descendants inherit it, and .katex resets to KaTeX. */
+[lang|='ar'] { font-family: var(--font-ar), var(--font-en); }
+[lang|='en'] { font-family: var(--font-en), var(--font-ar); }
 code, pre, .code { font-family: var(--font-code) !important; font-size: var(--size-code); line-height: var(--lh-code); direction: ltr; unicode-bidi: isolate; font-variant-ligatures: var(--code-liga); font-feature-settings: var(--code-feat, 'liga' 0, 'calt' 0); }
 /* mathematics: always LTR, isolated, own fonts (KaTeX), independent scale */
 .math { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
