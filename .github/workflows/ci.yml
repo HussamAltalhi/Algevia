@@ -70,5 +70,7 @@ jobs:
         run: python -m pip install sympy==1.14.0 pytest==9.2.0 "hypothesis==6.139.3" pypdf==7.1.1
       - name: SymPy verification of all published exercises (no --stamp)
         run: python -I scripts/verify/verify_corpus_sympy.py
+      - name: Independent verification of every worked-solution step (395k steps)
+        run: python -I scripts/verify/verify_steps.py
       - name: Python tooling tests
         run: python -m pytest -q tests/python -p no:cacheprovider

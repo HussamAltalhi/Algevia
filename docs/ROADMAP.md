@@ -24,7 +24,8 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 | ID | Task | Files / area | Reason · dependencies | Acceptance criteria | Skill · verification |
 |---|---|---|---|---|---|
-| R-001 | Independent verification of worked-solution steps for determinant, system and matrix categories (C01–C03, C07–C14) | `scripts/verify/verify_corpus_sympy.py` or a new verifier; engines' step emitters | A correct final answer is not enough; today only C04–C06 steps are machine-checked | Every intermediate matrix/value in every step of all 51,000 records is re-derived and consistent; final step equals `answer.value`; 0 failures, wired into CI | math-integrity · SymPy step report |
+| ~~R-001~~ | **Done 2026-11-30.** Independent verification of every worked-solution step | `scripts/verify/verify_steps.py`, `scripts/verify/texmath.py`, `tests/python/test_verify_steps.py`, CI math job | — | 51,000 records / 395,114 steps re-derived, 0 failures; 67,475 single-number/sign mutations detected except 7 provably equivalent ones; runs in CI | math-integrity |
+| R-008 | Show the determinant expansion in determinant-equation exercises (C01-A/C01-B `deteq`, 2,996 records): the solution jumps straight to "det = 13x + 29" | determinant engine step emitter, corpus rebuild **[owner approval: regenerates published data]** | "Complete worked solutions" — the expansion is the main working step | Each deteq solution shows ad − bc (2×2) or the expansion (3×3) with x; verify_steps checks it | math-integrity |
 | AUD-005 | Keep KaTeX fonts inside formulas (language font rules must not reach `.katex`); render `\neq` | `app/frontend/src/index.css` | Mathematics must be independent of UI fonts; 7,144 exercises show a missing glyph | Digit/operator computed font is KaTeX under three UI fonts; `\neq` renders; new E2E assertion | algevia-ux · E2E |
 | AUD-006 | Batch layout: no scrollbar under fitting formulas, no hidden content at 820–1024 px | `.math` CSS, `src/ui/pages/Practice.tsx` | Core reading experience in batch mode | 0 overflowing cells at 1366/1920 px; nothing hidden at 820/1024 px; E2E check | algevia-ux · E2E + screenshots |
 | AUD-007 | "Mixed" difficulty from the corpus draws all levels | `app/frontend/src/data/corpus.ts` (`loadFromCorpus`) | A 50-item mixed batch currently contains one level | ≥ 4 levels in a 50-item batch for 10 seeds; determinism by seed kept | math-integrity · unit test |
@@ -56,11 +57,12 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | AUD-028 | Brand assets: PNG/maskable PWA icons, social preview image | algevia-ux |
 | AUD-029 | Semantic review of 992 crossword clues; grow the English dictionary | algevia-pdf |
 | AUD-030 | Denser compact batch rows | algevia-ux |
+| R-007 | Clearer notation flagged by verify_steps notes (all mathematically correct): Sarrus factors written side by side, e.g. `234` for 2·3·4 (3,557 steps); 1×1 minors written `\|−1\| = −1` (754); negative denominators `\dfrac{1}{-3}` in Gauss-Seidel formulas (1,262); `+ 0` constant terms (126); `0X` in matrix-equation questions (40) | step emitters; corpus rebuild **[owner approval]** | algevia-ux, math-integrity |
 | R-006 | C07 manifest `subcategories` omits `gauss_jordan_3x3_legacy` (360 records) and `gauss_jordan_4x4_legacy` (180) that records use; check all manifests | math-integrity |
 | AUD-015 / AUD-016 | New categories (programming, logic, SQL) and personal-library acquisition — scope decisions **[owner]** | algevia-audit |
 
 ## Recommended next task
 
-**R-001 — independent verification of worked-solution steps.** It is the only open item that touches mathematical
-correctness of what is already published, it is fully automatable, and it extends the existing SymPy gate in CI.
-Then AUD-005 and AUD-006 (the two visible defects in mandatory display areas).
+R-001 is done: every published step is now independently verified in CI. Next: **AUD-005 and AUD-006**, the two
+visible defects in mandatory display areas (formula fonts / missing `\neq` glyph, scrollbars and hidden content in the
+batch table). R-007 and R-008 change generated text and therefore need an owner-approved corpus rebuild; batch them.

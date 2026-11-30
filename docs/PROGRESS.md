@@ -2,6 +2,22 @@
 
 Last update: 2026-11-30. Evidence links point to `reports/`.
 
+## 2026-11-30 — R-001: every worked-solution step independently verified
+
+New `scripts/verify/verify_steps.py` (+ exact LaTeX evaluator `texmath.py`, standard library only) re-derives every
+number, matrix, row operation, substitution and intermediate equation of every step from the record's `data`.
+
+| Check (executed 2026-11-30) | Result |
+|---|---|
+| All 51,000 records, 395,114 steps, 98 step kinds in 15 categories | **0 failures** (≈ 20–35 s on 11 processes) |
+| Mutation test: every single number +1, every minus dropped, every `+` → `-` in every step of 8 records per subcategory | 67,475 mutants; 67,468 detected; the 7 survivors are provably equivalent (sign of a literal 0, coefficient of an identically-zero bracket) |
+| `pytest tests/python` (adds 11 tests incl. an in-suite mutation test) | 17/17 passed |
+
+The mutation test first exposed weak spots in the checker itself, fixed before the final run: "same solution" is not
+enough for equation steps when x = 0 (now L − R must be preserved exactly); values cannot distinguish `A^{-1}` from
+`A` when A = A⁻¹ or exponents of nilpotent A (now checked structurally). No defect was found in the published
+mathematics. Notation notes (not errors): see roadmap R-007; missing expansion in determinant equations: R-008.
+
 ## 2026-11-30 — repository publication, CI/Pages pipeline, project skills
 
 Working copy moved to a new Windows computer. Baseline before any change (as found): type check **failed**

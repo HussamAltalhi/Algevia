@@ -44,6 +44,6 @@ goes elsewhere or restore with `git restore -- reports` afterwards, and say so.
 ## Output
 
 Write the full report to `reports/local/` (git-ignored — audit evidence often contains machine details) and give the
-owner a summary in Arabic: executive summary, traceability table (Requirement | Status | Evidence | Gap | Priority),
+owner a summary in the language they use: executive summary, traceability table (Requirement | Status | Evidence | Gap | Priority),
 findings register (ID, P0–P3, component, evidence, recommended fix, acceptance criteria), scores, and the single
 recommended next task. Only move a scrubbed summary into `docs/` if the owner asks.

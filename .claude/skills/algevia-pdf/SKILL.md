@@ -61,4 +61,4 @@ selectable/searchable — accepted trade-off. Keep it unless the owner decides o
 - **Out-of-scope request (PDF for other categories):** a short decline citing O-02, the existing alternatives above,
   and what the owner would need to approve to proceed — no code changes.
 
-Reply to the owner in Arabic (identifiers in English), as `CLAUDE.md` requires.
+Reply to the owner in the language they use (identifiers in English).

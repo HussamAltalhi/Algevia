@@ -32,8 +32,9 @@ node scripts/verify-deployment.mjs <site-url>     # smoke-test a deployed/previe
 node .claude/skills/regression-gate/scripts/affected-checks.mjs [--run|--full]
 node .claude/skills/math-integrity/scripts/corpus-inventory.mjs
 runtime\python312\python.exe -I scripts\verify\verify_corpus_sympy.py [--stamp]
+runtime\python312\python.exe -I scripts\verify\verify_steps.py   # every worked-solution step, exact re-derivation
 ```
-After changing any engine: rebuild corpus → SymPy verify (`--stamp`) → vitest → E2E; bump the engine `version` and `DATASET_VERSION`.
+After changing any engine: rebuild corpus → SymPy verify (`--stamp`) → `verify_steps.py` → vitest → E2E; bump the engine `version` and `DATASET_VERSION`. A new step kind needs a checker in `verify_steps.py`.
 
 ## Conventions
 - Node runs `.ts` scripts directly (type stripping): imports use `.ts` extensions; no enums/namespaces/parameter properties (`erasableSyntaxOnly`).

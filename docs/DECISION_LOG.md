@@ -35,6 +35,7 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
 - **D-19** 2026-11-30 · Seven project skills in `.claude/skills/` (`docs/SKILLS.md`); the proposed `exercise-catalog` skill is merged into `math-integrity`; `pages-release` is owner-only (`disable-model-invocation`).
 - **D-20** 2026-11-30 · Commits use the GitHub no-reply address of the owner's account (repository-local Git config); no personal e-mail in public history.
 - **D-21** 2026-11-30 · Local audit evidence (`reports/ALGEVIA_CURRENT_STATE_AUDIT.*`, `reports/current-state-audit/`, `reports/local/`) and `scripts/library/` stay git-ignored: the former contains machine/security-software details, the latter is unreviewed and partly damaged (AUD-004).
+- **D-22** 2026-11-30 · Worked-solution steps are verified by `scripts/verify/verify_steps.py`: standard library only (exact `Fraction`), so it is independent of both the TypeScript engines and SymPy and runs anywhere. Equation steps must preserve L − R exactly (not merely the solution, which is too weak when x = 0); formula shapes are checked as text where values cannot distinguish them (A = A⁻¹, nilpotent A). Every step kind needs a checker; sensitivity is guarded by a mutation test. Ambiguous-but-correct notation is reported as notes, not failures (R-007).
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

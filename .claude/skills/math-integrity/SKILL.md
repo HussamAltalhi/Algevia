@@ -57,6 +57,12 @@ never pad counts, without explicit owner approval.
      `runtime\python312\python.exe` on the owner's Windows machine (git-ignored, project-local) or any Python 3.12 with
      `sympy==1.14.0`. It rewrites the tracked `reports/data/sympy-verification.json`; for a read-only check run
      `git restore -- reports` afterwards. Cross-category duplicate checks need runs without `--only`.
+   - Independent check of **every worked-solution step** (~20–35 s, writes nothing unless `--json <file>`):
+     `<python> -I -B scripts/verify/verify_steps.py [--only C07] [--sample N] [--json out.json]` — standard
+     library only, so any Python 3.12 works. It re-derives every number, matrix, row operation and intermediate
+     equation from `data`; an unknown step kind is a failure. **A new step kind needs a checker in
+     `scripts/verify/verify_steps.py` before it can ship**, plus a case in `tests/python/test_verify_steps.py`
+     (which mutation-tests the checker so it cannot pass vacuously).
 5. **If generator output changes** (any engine edit that alters generated records), the corpus must be rebuilt on
    purpose — it is never rebuilt silently:
    1. bump the engine's `version` and `DATASET_VERSION` in `app/frontend/scripts/build-corpus.ts`;
@@ -65,23 +71,27 @@ never pad counts, without explicit owner approval.
    4. run vitest and E2E (regression-gate skill). Expect changed ids/fingerprints for regenerated items; say so.
    Ask the owner before regenerating published data — it changes what is deployed.
 
-## Known gap (roadmap R-001)
+## Step-verifier rules worth knowing
 
-SymPy re-derives every **final answer** from `data`, and the TypeScript verifiers check answer consistency, but the
-**intermediate worked steps** are independently checked only for linear equations (C04–C06). Steps of determinant,
-system and matrix categories are emitted by the generator and not re-derived. When you review or change those
-categories, check the steps yourself (each displayed matrix/value must follow from the previous one), and prefer
-closing R-001 over adding new categories.
+- Equation steps must keep L − R **exactly** (expand, collect, move terms), scale it exactly (divide by the x
+  coefficient, multiply by the LCM) or equal the matrix-entry equation exactly — "same solution" is not enough, because
+  with x = 0 a wrong coefficient keeps the solution.
+- Where values cannot tell formulas apart (A = A⁻¹ in AXB exercises, nilpotent A in polynomials, |−1| vs |1|), the
+  formula's *shape* is checked as text: `X = A^{-1}CB^{-1}`, polynomial exponents/coefficients, signed entries.
+- Notes (not failures) count ambiguous-but-correct presentation: Sarrus factors written side by side (`234` = 2·3·4),
+  1×1 minors written `|−1| = −1`, negative denominators in Gauss-Seidel formulas, `+ 0` constant terms, `0X` in
+  questions. Roadmap R-007.
 
 ## What "pass" means
 
 All of: corpus inventory exits 0 (stored = manifest = target per category, per-level counts = quotas, SHA-256 and
 record counts match, schema 2.0, `verification.passed` with checks, ≥ 1 solution step, every answer leaf an integer
 except the C12 approximation, 0 duplicate ids / fingerprints / structured data / question LaTeX / cross-fingerprints);
-vitest green; SymPy reports 51,000 checked, 0 failed. Report the actual numbers — never infer a pass from a partial run.
+vitest green; SymPy reports 51,000 checked, 0 failed; `verify_steps.py` reports 51,000 records / every step verified,
+0 failures. Report the actual numbers — never infer a pass from a partial run.
 
 ## Output
 
 A short report: scope, what was checked (command + numbers), failures with exercise ids and the exact wrong step,
 fixes made, and whether the corpus/manifests changed (and therefore needs owner approval before deployment).
-Report to the owner in Arabic with English identifiers, as `CLAUDE.md` requires.
+Report to the owner in the language they use (currently English), with English identifiers.

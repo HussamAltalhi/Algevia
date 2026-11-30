@@ -74,4 +74,4 @@ corpus, version the data cache (e.g. include `datasetVersion`) or invalidate by 
 - **Proposal that conflicts with the rules:** verdict (allowed / needs owner decision), the rule and its source, 2–3
   options that fit, what each would change, and the questions the owner must answer.
 
-Reply to the owner in Arabic (identifiers in English), as `CLAUDE.md` requires.
+Reply to the owner in the language they use (identifiers in English).

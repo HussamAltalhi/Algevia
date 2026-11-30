@@ -52,4 +52,4 @@ in both languages. Preserve the existing interaction model; improve it, do not r
 ## Output
 
 What changed, which views/languages/widths were verified (with screenshots if taken), test results, and any
-remaining visual issue. Owner-facing summaries in Arabic.
+remaining visual issue. Owner-facing summaries in the language the owner uses.

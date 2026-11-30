@@ -16,7 +16,9 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | 14 categories / 15 tracked targets (2×2 and 3×3 determinants separate) | Complete | code: `app/frontend/src/engines/math/registry.ts` (15 entries, `TOTAL_TARGET` 51,000) | — | — |
 | Mathematically correct exercises, independent verification | Complete | run: vitest 132/132 (93 property tests over 15 engines); SymPy re-derives every answer from `data` | — | — |
 | Exact integer final answers (no rounding) | Complete | run: 158,514 answer leaves, 0 non-integer (C12 decimal approximation excluded by design; exact solution integer) | — | — |
-| Complete worked solutions | **Partial** | run: every record has 2–23 steps; code: step-by-step validity is machine-checked only for linear equations (C04–C06, `math.test.ts` "worked steps are equivalent transformations"); SymPy checks answers, not steps | R-001: independent verification of intermediate steps for determinant, system and matrix categories | P1 |
+| Correct worked solutions (every step) | Complete | run: `verify_steps.py` re-derives all 395,114 steps of the 51,000 records from `data`, 0 failures; mutation-tested (67,475 single changes detected, 7 provably equivalent survivors); in CI | — | — |
+| Complete worked solutions (no missing working) | **Partial** | run: every record has 2–23 steps; determinant-equation exercises (2,996) show "det = ax + b" without the expansion that produces it | R-008 | P2 |
+| Unambiguous notation in solutions | **Partial** | run: verify_steps notes — Sarrus factors juxtaposed (3,557 steps), `\|−1\| = −1` for 1×1 minors (754), negative denominators (1,262), `+ 0` terms (126) | R-007 | P3 |
 | Uniqueness and duplicate detection | Complete | run: 0 duplicate ids, fingerprints, structured data, question LaTeX, cross-fingerprints | — | — |
 | On-demand generation (seeded, deduplicated, Web Worker) | Complete | run: E2E "generate-new uses a worker"; code: `src/workers/gen.worker.ts` | — | — |
 | Mixed difficulty batches | **Partial** | hist: a 50-item "mixed" batch from the corpus contains one level only | AUD-007 | P1 |
