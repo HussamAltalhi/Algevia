@@ -71,6 +71,13 @@ never pad counts, without explicit owner approval.
    4. run vitest and E2E (regression-gate skill). Expect changed ids/fingerprints for regenerated items; say so.
    Ask the owner before regenerating published data — it changes what is deployed.
 
+## Corpus loading (difficulty)
+
+`loadFromCorpus` in `app/frontend/src/data/corpus.ts`: a fixed level keeps its original seeded algorithm (existing
+seeds reproduce the same exercises — pinned by a snapshot test); "mixed" splits the quantity over the levels in
+proportion to what each level publishes (`mixedAllocation`, largest remainders, capped by availability) and
+interleaves them (AUD-007). Chunks hold a single level, so never fill a mixed batch chunk by chunk.
+
 ## Step-verifier rules worth knowing
 
 - Equation steps must keep L − R **exactly** (expand, collect, move terms), scale it exactly (divide by the x

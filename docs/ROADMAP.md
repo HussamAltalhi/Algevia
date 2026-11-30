@@ -28,8 +28,8 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | R-008 | Show the determinant expansion in determinant-equation exercises (C01-A/C01-B `deteq`, 2,996 records): the solution jumps straight to "det = 13x + 29" | determinant engine step emitter, corpus rebuild **[owner approval: regenerates published data]** | "Complete worked solutions" — the expansion is the main working step | Each deteq solution shows ad − bc (2×2) or the expansion (3×3) with x; verify_steps checks it | math-integrity |
 | ~~AUD-005~~ | **Done 2026-11-30 (branch `feature/aud-005-006-math-ui`).** UI fonts no longer reach formulas: `:lang()` → `[lang|=…]` | `app/frontend/src/index.css` | — | CDP check: 0 of 27 UI fonts leak into formulas (before: 27/27 + ≠ drawn as a missing glyph); E2E `math-layout.spec.ts` | algevia-ux |
 | ~~AUD-006~~ | **Done 2026-11-30 (same branch).** Content-aware batch rows (answer/solution wrap below the question only when the formula does not fit); `.math` padding/negative margins absorb KaTeX's 2 px strut and tall delimiters | `app/frontend/src/index.css`, `src/ui/pages/Practice.tsx` | — | 1,680 formulas × 42 width/language/category cases: hidden-but-fitting 252 → 0, stray scrollbars 154 → 0, visible ink cut 21/82 → 0; overflow left only where a formula is wider than a phone screen (scrolls in its own box) | algevia-ux |
-| AUD-007 | "Mixed" difficulty from the corpus draws all levels | `app/frontend/src/data/corpus.ts` (`loadFromCorpus`) | A 50-item mixed batch currently contains one level | ≥ 4 levels in a 50-item batch for 10 seeds; determinism by seed kept | math-integrity · unit test |
-| AUD-008 | Error boundary per page; importer rejects records missing fields the views read | `src/App.tsx`, `src/data/io.ts` | One malformed import blanks the whole app | Malformed file rejected with a message; injected render error recoverable | algevia-ux · unit + E2E |
+| ~~AUD-007~~ | **Done 2026-11-30 (branch `feature/aud-007-008`).** "Mixed" draws every level in proportion to what each level publishes (largest remainders, shortfalls redistributed), levels interleaved by seed; fixed-level batches unchanged | `app/frontend/src/data/corpus.ts` | — | 10 seeds × 3 categories: every 50-item mixed batch has all 5 levels (before: 1 level); property test of the allocation; fixed-level snapshot identical to pre-fix | math-integrity |
+| ~~AUD-008~~ | **Done 2026-11-30 (same branch).** Importer requires every field the views read (verification, provenance, handwriting, instruction key, subcategory, seed, fingerprint, step parameters, safe id); error boundary around every page with retry; verification line renders defensively | `src/data/io.ts`, `src/ui/PageErrorBoundary.tsx`, `src/App.tsx`, `Practice.tsx`, strings | — | The audit's file (records without `verification`) is rejected with a message; an injected render error shows a recoverable Arabic/English message instead of an empty `#root` (before: 0 bytes of DOM, no navigation) | algevia-ux |
 | AUD-004 | Restore `scripts/library/build_bibliography.py` (damaged, never committed) and review `catalog.py` for publication | `scripts/library/` (git-ignored for now) | Library tooling lost; depends on **[owner]** wanting it public | Both scripts reviewed; rebuild reproduces the 709-record catalogue | algevia-audit |
 
 ## P2 — quality, usability, performance
@@ -65,6 +65,7 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 ## Recommended next task
 
-R-001 is done and AUD-005/AUD-006 are fixed on `feature/aud-005-006-math-ui` (awaiting release approval). Next:
-**AUD-007 and AUD-008** — "mixed" difficulty that returns a single level, and the import that blanks the app (error
-boundary + strict validation). R-007 and R-008 change generated text and need an owner-approved corpus rebuild.
+R-001, AUD-005 and AUD-006 are released; AUD-007 and AUD-008 are fixed on `feature/aud-007-008` (awaiting release
+approval). Next: **AUD-012** — re-verify imported exercises with the category verifier and mark them "imported", which
+closes the last import gap (AUD-008 now rejects malformed files, but a well-formed file with an edited answer is still
+shown as verified). Then **R-004** (version the dataset cache) before any corpus rebuild for R-007/R-008.
