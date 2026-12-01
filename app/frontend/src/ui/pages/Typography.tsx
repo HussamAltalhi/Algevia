@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   FONTS,
   fontById,
@@ -41,15 +41,9 @@ const MATH_PREVIEW = [
   'x_{1}^{2} + x_{2}^{2},\\quad \\alpha + \\beta = \\lambda,\\quad \\sum_{i=1}^{n} i^{2} = \\dfrac{n(n+1)(2n+1)}{6}',
 ];
 
-function useFontStatus() {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const off = onFontStatus(() => setTick((x) => x + 1));
-    return () => {
-      off();
-    };
-  }, []);
-}
+/** AUD-023: the status of one face, re-read after subscribing — a load that finished between this page's first render
+ * and its subscription (the app shell starts loading the chosen fonts first) is not missed. */
+const useFontStatus = (id: string, weight: number) => useSyncExternalStore(onFontStatus, () => fontStatus(id, weight));
 
 function FontBlock({
   title,
@@ -65,10 +59,9 @@ function FontBlock({
   preview: React.ReactNode;
 }) {
   const t = useT();
-  useFontStatus();
+  const st = useFontStatus(block.family, block.weight);
   const [cached, setCached] = useState(false);
   const f = fontById(block.family);
-  const st = fontStatus(block.family, block.weight);
   useEffect(() => {
     void loadFont(block.family, block.weight);
     void isFontCached(block.family, block.weight).then(setCached);

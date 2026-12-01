@@ -330,41 +330,65 @@ const CSS = import.meta.glob([
 export type FontStatus = 'idle' | 'loading' | 'loaded' | 'failed';
 const status = new Map<string, FontStatus>();
 const listeners = new Set<() => void>();
+/** Subscribe to status changes (shaped for React's useSyncExternalStore, which re-reads after subscribing). */
 export const onFontStatus = (fn: () => void) => {
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  return () => {
+    listeners.delete(fn);
+  };
 };
-export const fontStatus = (id: string, weight: number) => status.get(`${id}@${weight}`) ?? 'idle';
+const setStatus = (key: string, s: FontStatus) => {
+  status.set(key, s);
+  listeners.forEach((l) => l());
+};
+/** The face actually loaded for a requested weight: the weight itself, else 400, else the font's first weight. */
+const faceKey = (id: string, weight: number) => {
+  const f = fontById(id);
+  const w = !f || f.weights.includes(weight) ? weight : f.weights.includes(400) ? 400 : f.weights[0];
+  return { w, key: `${id}@${w}` };
+};
+export const fontStatus = (id: string, weight: number): FontStatus => status.get(faceKey(id, weight).key) ?? 'idle';
 
 const SAMPLE: Record<Script, string> = { arabic: 'ألجيفيا', latin: 'Algevia', mono: '0Oo1lI{}' };
 
+// AUD-023: the app shell and the typography page both ask for the chosen font. Concurrent requests share one load:
+// a second, separate load found the face before its @font-face rule was in place and reported "failed" until the
+// first one finished.
+const pending = new Map<string, Promise<boolean>>();
+
 /** Lazily load one face. Resolves to true when the browser reports the face as usable. */
-export async function loadFont(id: string, weight: number): Promise<boolean> {
+export function loadFont(id: string, weight: number): Promise<boolean> {
   const f = fontById(id);
-  if (!f) return false;
-  const w = f.weights.includes(weight) ? weight : f.weights.includes(400) ? 400 : f.weights[0];
-  const key = `${id}@${w}`;
-  if (status.get(key) === 'loaded') return true;
-  status.set(key, 'loading');
-  listeners.forEach((l) => l());
-  try {
-    const subsets =
-      f.script === 'arabic' ? (f.id === 'baloo-bhaijaan-2' ? ['arabic', 'latin'] : ['arabic']) : ['latin'];
-    for (const s of subsets) {
-      const loader = CSS[`/node_modules/${f.pkg}/${s}-${w}.css`];
-      if (!loader) throw new Error(`no css for ${key} ${s}`);
-      await loader();
+  if (!f) return Promise.resolve(false);
+  const { w, key } = faceKey(id, weight);
+  if (status.get(key) === 'loaded') return Promise.resolve(true);
+  const running = pending.get(key);
+  if (running) return running;
+  const load = (async () => {
+    setStatus(key, 'loading');
+    try {
+      const subsets =
+        f.script === 'arabic' ? (f.id === 'baloo-bhaijaan-2' ? ['arabic', 'latin'] : ['arabic']) : ['latin'];
+      for (const s of subsets) {
+        const loader = CSS[`/node_modules/${f.pkg}/${s}-${w}.css`];
+        if (!loader) throw new Error(`no css for ${key} ${s}`);
+        await loader();
+      }
+      const faces = await document.fonts.load(`${w} 16px "${f.family}"`, SAMPLE[f.script]);
+      const ok = faces.length > 0;
+      setStatus(key, ok ? 'loaded' : 'failed');
+      return ok;
+    } catch {
+      setStatus(key, 'failed');
+      return false;
     }
-    const faces = await document.fonts.load(`${w} 16px "${f.family}"`, SAMPLE[f.script]);
-    const ok = faces.length > 0;
-    status.set(key, ok ? 'loaded' : 'failed');
-    listeners.forEach((l) => l());
-    return ok;
-  } catch {
-    status.set(key, 'failed');
-    listeners.forEach((l) => l());
-    return false;
-  }
+  })();
+  pending.set(key, load);
+  // settled: the next request starts afresh (a failed face may load later, e.g. back online)
+  void load.then(() => {
+    if (pending.get(key) === load) pending.delete(key);
+  });
+  return load;
 }
 
 export const familyStack = (id: string) => {
