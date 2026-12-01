@@ -165,13 +165,21 @@ test('typography: required Arabic fonts load, selections independent, persisted,
   expect(external).toEqual([]);
 });
 
-test('font loading failure falls back without breaking the page', async ({ page }) => {
-  await setLocal(page, { language: 'ar' });
-  await page.route('**/*aref-ruqaa-ink*.woff*', (r) => r.abort());
-  await page.goto('./#/typography');
-  await page.getByTestId('font-arabic').selectOption('aref-ruqaa-ink');
-  await expect(page.getByTestId('font-status-arabic')).toContainText('تعذر تحميل الخط');
-  await expect(page.getByTestId('preview-ar')).toBeVisible();
+// page.route() does not see requests that the service worker answers. In CI's Chromium the worker sometimes took
+// control first and downloaded the blocked font itself (it was then in the worker's font cache: "available offline"),
+// so the failure path was never exercised (deploy run 46598673436). Without a service worker every font request is
+// the page's own and the block always applies (Playwright's documented remedy for request interception).
+test.describe('font loading failure', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('falls back without breaking the page', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await page.route('**/*aref-ruqaa-ink*.woff*', (r) => r.abort());
+    await page.goto('./#/typography');
+    await page.getByTestId('font-arabic').selectOption('aref-ruqaa-ink');
+    await expect(page.getByTestId('font-status-arabic')).toContainText('تعذر تحميل الخط');
+    await expect(page.getByTestId('preview-ar')).toBeVisible();
+    expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
+  });
 });
 
 test('sudoku 4×4/6×6/9×9 generation and solution toggle', async ({ page }) => {
