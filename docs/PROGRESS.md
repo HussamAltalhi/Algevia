@@ -2,7 +2,28 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — R-006: manifests list the subcategories their records use (branch `r006-manifest-subcategories`, not released)
+## 2026-12-02 — AUD-023: font status shows "loading", then "loaded" (branch `aud-023-font-status-race`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Choosing each of the 34 fonts for the first time (status lines recorded in the browser) | "failed" on the way for most fonts, e.g. `aref-ruqaa: loading>failed`, `cairo: loading>failed>loaded` | `loading>loaded` for all 34 |
+| Opening Typography directly (the app shell has already started loading the chosen fonts) | all three status lines stay "Loading font…" although the browser reports the fonts loaded (found while writing the test) | "Font loaded" |
+| A blocked font file | "Font failed to load — showing fallback" | unchanged |
+
+Two causes in the same place. The app shell and the typography page each started a load of the chosen font; the second
+found the face before its `@font-face` rule was in place and reported "failed" until the first finished — concurrent
+requests for a face now share one load. And the page read the status during render but subscribed afterwards, so a
+load that finished in between was never shown — it now reads the status with React's `useSyncExternalStore`, which
+re-reads after subscribing. The status is also read under the face actually loaded (a weight a font lacks maps to 400,
+as the loader already did).
+Tests: one E2E test records every status line while each of the 34 fonts is chosen for the first time; on the old code
+it stops at the first status ("Loading font…" never changes), and with only the page fixed it lists the "failed"
+sequences above; passes three runs in a row. The font-failure and typography tests still pass. Full gate
+(`affected-checks.mjs --full --run`): typecheck, lint, format, Vitest 229/229, inventory, schema 240 files / 51,000
+records / 0, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit, licences, E2E 34/34, skill lint 7/7,
+clean-tree — PASS. No markup or CSS changed, so no visual-evidence run.
+
+## 2026-12-01 — R-006: manifests list the subcategories their records use (released 2026-12-01: merge `43a9a24`, deploy run 46742004227, live smoke 14/14, live C07 manifest lists both legacy subcategories; app shell → d6d3db60ff65 — one update prompt)
 
 | Measure | Before | After |
 |---|---|---|
