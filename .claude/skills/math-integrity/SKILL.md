@@ -67,7 +67,9 @@ never pad counts, without explicit owner approval.
      `scripts/verify/verify_steps.py` before it can ship**, plus a case in `tests/python/test_verify_steps.py`
      (which mutation-tests the checker so it cannot pass vacuously), a label in both languages and its name in
      `app/frontend/schemas/exercise.schema.json` (`app/frontend/tests/unit/data-schema.test.ts` compares the two lists).
-   - Structure of every published file (JSON Schema, AUD-017): `cd app/frontend && node scripts/validate-data.ts`.
+   - Structure of every published file (JSON Schema, AUD-017): `cd app/frontend && node scripts/validate-data.ts`;
+     it also requires each manifest's `subcategories` to be exactly those its records use (R-006). An engine's own
+     `subcategories` must name everything it generates (unit test per category).
 5. **If generator output changes** (any engine edit that alters generated records), the corpus must be rebuilt on
    purpose — it is never rebuilt silently:
    1. bump the engine's `version` and `DATASET_VERSION` in `app/frontend/scripts/build-corpus.ts`;

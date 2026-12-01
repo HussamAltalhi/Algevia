@@ -12,6 +12,7 @@
  "exerciseCount": 5000,
  "subcategories": [
   "two_equations_two_unknowns",
+  "three_unknowns_legacy",
   "three_unknowns_missing_terms",
   "three_unknowns_signed",
   "three_unknowns_large",

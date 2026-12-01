@@ -11,10 +11,19 @@
  "target": 2000,
  "exerciseCount": 2000,
  "subcategories": [
+  "legacy_v06_A",
   "one_fraction",
+  "legacy_v06_B",
+  "legacy_v07_B",
   "fraction_each_side",
+  "legacy_v06_C",
+  "legacy_v07_C",
   "different_denominators",
+  "legacy_v06_D",
+  "legacy_v07_D",
   "three_fractions_and_terms",
+  "legacy_v06_E",
+  "legacy_v07_E",
   "fractions_with_parentheses"
  ],
  "levels": [

@@ -83,11 +83,14 @@ export function validateData(dataDir: string): DataReport {
   if (check('root-manifest', rootPath, root))
     for (const c of root!.categories!) {
       const manPath = join(dataDir, c.manifest);
-      const man = read(manPath) as { categoryId: string; files: { path: string; difficulty: number }[] } | undefined;
+      const man = read(manPath) as
+        { categoryId: string; subcategories: string[]; files: { path: string; difficulty: number }[] } | undefined;
       if (!check('category-manifest', manPath, man)) continue;
       if (man!.categoryId !== c.id)
         errors.push(`${rel(manPath)}: categoryId ${man!.categoryId} but the root manifest lists it as ${c.id}`);
       const dir = join(manPath, '..');
+      // R-006: the manifest lists exactly the subcategories its records use
+      const used = new Map<string, { n: number; first: string }>();
       for (const f of man!.files) {
         const chunkPath = join(dir, f.path);
         const chunk = read(chunkPath) as
@@ -108,8 +111,19 @@ export function validateData(dataDir: string): DataReport {
             errors.push(
               `${where}: record ${String(e.category)} L${String(e.difficulty)} in a chunk of ${header.category} L${header.difficulty}`,
             );
+          else {
+            const s = used.get(e.subcategory as string);
+            if (s) s.n++;
+            else used.set(e.subcategory as string, { n: 1, first: `${String(e.id)} in ${f.path}` });
+          }
         });
       }
+      const listed = new Set(man!.subcategories);
+      for (const [s, { n, first }] of used)
+        if (!listed.has(s))
+          errors.push(`${rel(manPath)}: subcategory ${s} is used by ${n} record(s) (first: ${first}) but not listed`);
+      for (const s of listed)
+        if (!used.has(s)) errors.push(`${rel(manPath)}: subcategory ${s} is listed but no record uses it`);
     }
 
   const dictManPath = join(dataDir, 'dictionaries', 'manifest.json');

@@ -22,6 +22,8 @@ function smallTree(): string {
   for (const c of root.categories) {
     const man = readJson(join(DATA, c.manifest));
     man.files = man.files.slice(0, 1);
+    const chunk = readJson(join(DATA, c.manifest, '..', man.files[0].path));
+    man.subcategories = [...new Set(chunk.exercises.map((e: Json) => e.subcategory))]; // those of the kept chunk
     const catDir = join(dir, c.manifest, '..');
     mkdirSync(join(catDir, 'level-1'), { recursive: true });
     writeFileSync(join(dir, c.manifest), JSON.stringify(man));
@@ -132,6 +134,19 @@ describe('AUD-017 JSON Schema validation of the published data', () => {
       C01_MANIFEST,
       (d) => delete d.validation.sympy,
       /determinants-2x2\/manifest\.json: \/validation must have required property 'sympy'/,
+    ],
+    // R-006: a manifest lists exactly the subcategories its records use
+    [
+      'a record whose subcategory its manifest does not list',
+      C01_CHUNK,
+      (d) => (d.exercises[4].subcategory = 'invented_kind'),
+      /determinants-2x2\/manifest\.json: subcategory invented_kind is used by 1 record\(s\) \(first: C01-A-L1-000005 in level-1\/part-001\.json\) but not listed/,
+    ],
+    [
+      'a manifest that lists a subcategory no record uses',
+      C01_MANIFEST,
+      (d) => d.subcategories.push('never_used'),
+      /determinants-2x2\/manifest\.json: subcategory never_used is listed but no record uses it/,
     ],
     [
       'a dictionary entry without a clue',

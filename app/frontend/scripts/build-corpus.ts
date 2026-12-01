@@ -161,6 +161,8 @@ function main() {
     const quotas = levelQuotas(info);
     const files: ChunkEntry[] = [];
     const levelStats: Record<string, unknown>[] = [];
+    // R-006: the manifest lists the subcategories its records use (legacy imports included), in order of appearance
+    const subcategories = new Set<string>();
     let total = 0;
     for (let L = 1 as Difficulty; L <= 5; L = (L + 1) as Difficulty) {
       const quota = quotas[L - 1];
@@ -234,6 +236,7 @@ function main() {
         });
       }
       total += items.length;
+      for (const e of items) subcategories.add(e.subcategory);
       levelStats.push({
         level: L,
         quota,
@@ -263,7 +266,7 @@ function main() {
       created,
       target: info.target,
       exerciseCount: total,
-      subcategories: info.engine.subcategories,
+      subcategories: [...subcategories],
       levels: levelStats,
       validation: {
         typescriptIndependent: 'passed (every record; failing records are never written)',

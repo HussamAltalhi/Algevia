@@ -11,8 +11,8 @@
  "target": 5000,
  "exerciseCount": 5000,
  "subcategories": [
-  "sarrus_small_nonnegative",
   "sarrus_signed",
+  "sarrus_small_nonnegative",
   "cofactor_expansion",
   "cofactor_signed_with_singular",
   "equation_one_unknown_entry"

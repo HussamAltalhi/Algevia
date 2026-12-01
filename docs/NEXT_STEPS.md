@@ -16,9 +16,11 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
    batch kept across navigation (in memory for the open tab), each with an E2E test.
 10. ~~R-011~~ — done and released 2026-12-01: a batch file refused because it was exported before an update offers
     the current version of those exercises (the trusted copies, never the file's text).
-11. ~~AUD-017~~ — done 2026-12-01 (awaiting release): ESLint, Prettier and JSON Schema validation of every published
-    data file, in CI and the regression gate.
-12. **R-006** — manifest `subcategories` lists that omit values the records use; check every manifest.
+11. ~~AUD-017~~ — done and released 2026-12-01: ESLint, Prettier and JSON Schema validation of every published data
+    file, in CI and the regression gate.
+12. ~~R-006~~ — done 2026-12-01 (awaiting release): every manifest lists exactly the subcategories its records use,
+    and the validator enforces it.
+13. **AUD-023** — the font status shows "failed" before "loaded".
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

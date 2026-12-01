@@ -11,11 +11,16 @@
  "target": 5000,
  "exerciseCount": 5000,
  "subcategories": [
-  "direct_entries",
-  "linear_entries",
-  "scalar_and_addition",
-  "coupled_unknowns",
-  "fractions_both_sides_coupled"
+  "direct_entries_2x2",
+  "direct_entries_3x3",
+  "linear_entries_3x3",
+  "linear_entries_2x2",
+  "scalar_and_addition_2x2",
+  "scalar_and_addition_3x3",
+  "coupled_unknowns_3x3",
+  "coupled_unknowns_2x2",
+  "fractions_both_sides_coupled_2x2",
+  "fractions_both_sides_coupled_3x3"
  ],
  "levels": [
   {

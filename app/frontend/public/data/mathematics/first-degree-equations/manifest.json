@@ -11,11 +11,20 @@
  "target": 5000,
  "exerciseCount": 5000,
  "subcategories": [
-  "one_step_add",
+  "legacy_v04_A",
+  "legacy_v05_A",
+  "legacy_v07_A",
   "one_step_multiply",
+  "one_step_add",
+  "legacy_v04_B",
+  "legacy_v05_B",
   "two_step",
+  "legacy_v04_C",
+  "legacy_v05_C",
   "variables_both_sides",
+  "legacy_v04_D",
   "parentheses_one_level",
+  "legacy_v04_E",
   "multi_step_long"
  ],
  "levels": [
