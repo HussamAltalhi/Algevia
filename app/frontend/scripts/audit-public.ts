@@ -1,6 +1,7 @@
 // Public artifact safety audit for the static build (dist/). Explicit allowlist; fails on anything else.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { outputPath, shown } from './evidence.ts';
 const DIST = 'dist';
 const ALLOW = new Set(['.html', '.js', '.css', '.json', '.woff', '.woff2', '.svg', '.webmanifest', '.txt']);
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
@@ -42,6 +43,9 @@ try {
   problems.push(`precache-manifest.json unreadable: ${(e as Error).message}`);
 }
 const report = { date: new Date().toISOString(), files: files.length, totalBytes: total, totalMB: +(total / 1048576).toFixed(1), largest: { file: largest.f, bytes: largest.b }, problems, passed: problems.length === 0 };
-writeFileSync('../../reports/data/public-artifact-audit.json', JSON.stringify(report, null, 1));
+// reports/local/latest/data/ (git-ignored); ALGEVIA_EVIDENCE=1: the tracked reports/data/ (AUD-018)
+const reportFile = outputPath('data/public-artifact-audit.json');
+writeFileSync(reportFile, JSON.stringify(report, null, 1));
 console.log(JSON.stringify({ ...report, problems: problems.slice(0, 20) }, null, 1));
+console.log(`report written to ${shown(reportFile)}`);
 process.exit(report.passed ? 0 : 1);

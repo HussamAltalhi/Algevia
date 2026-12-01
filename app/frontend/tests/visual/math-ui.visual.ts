@@ -1,12 +1,16 @@
 // Evidence tool for AUD-005 (math typography) and AUD-006 (batch layout): screenshots + metrics.json.
 // Run the same spec before and after a change and compare reports/visual/<label>/metrics.json.
+// Without VISUAL_OUT the results go to reports/local/latest/visual/ (git-ignored, AUD-018); tracked visual evidence is
+// always a named folder, chosen on purpose with VISUAL_OUT.
 import { test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { outputDir, shown } from '../../scripts/evidence.ts';
 import { inkOutside, injectFixture, measureFormulas, platformFontsIn, registryFonts, summarize } from '../helpers/mathprobe.ts';
 
-const OUT = (process.env.VISUAL_OUT ?? '../../reports/visual/latest').replace(/\/?$/, '/');
+const OUT = process.env.VISUAL_OUT ? process.env.VISUAL_OUT.replace(/\/?$/, '/') : outputDir('visual', false);
 mkdirSync(OUT, { recursive: true });
-const metrics: Record<string, unknown> = { label: OUT, date: new Date().toISOString() };
+// The label is a relative path: metrics.json may be committed as evidence, and absolute paths name this machine.
+const metrics: Record<string, unknown> = { label: process.env.VISUAL_OUT ? OUT : `${shown(OUT)}/`, date: new Date().toISOString() };
 const save = () => writeFileSync(OUT + 'metrics.json', JSON.stringify(metrics, null, 1));
 
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];

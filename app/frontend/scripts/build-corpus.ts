@@ -14,6 +14,7 @@ import { systemDraftFromLegacy } from '../src/engines/math/linsys.ts';
 import { eqDraft, classifyLegacy, type Eq } from '../src/engines/math/lineq.ts';
 import type { Difficulty, Exercise } from '../src/core/types.ts';
 import { SCHEMA_VERSION } from '../src/core/types.ts';
+import { outputPath, refreshingEvidence, shown } from './evidence.ts';
 
 const ROOT = resolve(import.meta.dirname, '..', '..', '..');
 const LEGACY = join(ROOT, 'archive', 'legacy-9999', '14_Databases', 'exercises');
@@ -174,9 +175,12 @@ function main() {
   }
   log.summary = summary;
   log.seconds = (Date.now() - t0) / 1000;
-  mkdirSync(join(ROOT, 'reports', 'data'), { recursive: true });
-  writeFileSync(join(ROOT, 'reports', 'data', only ? `corpus-build-log-${only.join('_')}.json` : 'corpus-build-log.json'), JSON.stringify(log, null, 1));
-  console.log('total', rootManifest.totals, 'seconds', log.seconds);
+  // A full build into public/data replaces the published corpus, so its log is tracked evidence written with it.
+  // Partial (--only) and out-of-tree (--out) builds log to the git-ignored reports/local/latest/ (AUD-018).
+  const publishes = !only && OUT === resolve(import.meta.dirname, '..', 'public/data');
+  const logFile = outputPath(only ? `data/corpus-build-log-${only.join('_')}.json` : 'data/corpus-build-log.json', publishes || refreshingEvidence());
+  writeFileSync(logFile, JSON.stringify(log, null, 1));
+  console.log('total', rootManifest.totals, 'seconds', log.seconds, 'log', shown(logFile));
   void byId;
 }
 main();

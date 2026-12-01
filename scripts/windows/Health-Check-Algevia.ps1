@@ -6,4 +6,4 @@ git -C $Root status --short | Select-Object -First 10
 $m = Get-Content (Join-Path $Front 'public\data\manifest.json') -Raw | ConvertFrom-Json
 "corpus: $($m.totals.count) / $($m.totals.target) records, dataset $($m.datasetVersion)"
 $v = Get-Content (Join-Path $Root 'reports\data\sympy-verification.json') -Raw | ConvertFrom-Json
-"last SymPy verification: passed=$($v.passed) checked=$($v.totals.checked) date=$($v.date)"
+"recorded SymPy verification (--stamp): passed=$($v.passed) checked=$($v.totals.checked) date=$($v.date)"

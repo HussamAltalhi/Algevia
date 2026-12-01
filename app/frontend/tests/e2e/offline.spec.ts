@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
+import { outputPath } from '../../scripts/evidence.ts';
 
 test('PWA: shell works offline; only explicitly downloaded datasets are available offline', async ({ page, context }) => {
   const log: Record<string, unknown> = {};
@@ -42,7 +43,7 @@ test('PWA: shell works offline; only explicitly downloaded datasets are availabl
   log.offlineGenerationC13 = 'generated 50 exercises offline in a Web Worker';
   log.fontCacheEntries = await page.evaluate(async () => (await (await caches.open('algevia-fonts')).keys()).length);
   await context.setOffline(false);
-  writeFileSync('../../reports/data/offline-validation.json', JSON.stringify({ date: new Date().toISOString(), ...log }, null, 1));
+  writeFileSync(outputPath('data/offline-validation.json'), JSON.stringify({ date: new Date().toISOString(), ...log }, null, 1));
 });
 
 test('R-004: a downloaded category follows dataset updates; an outdated download is flagged and refreshed; a download made before versioned URLs still works offline', async ({ page, context }) => {
