@@ -7,10 +7,11 @@
 | Rebuild corpus (after engine changes) | `scripts\windows\Generate-Exercises.ps1` (runs SymPy verification after) |
 | Verify corpus only | `scripts\windows\Validate-Exercises.ps1` |
 | Rebuild dictionaries | `runtime\python312\python.exe -I scripts\data\build_dictionaries.py` |
-| Licenses + SBOM | `scripts\windows\Check-Licenses.ps1` |
+| Licenses + SBOM | `scripts\windows\Check-Licenses.ps1` (writes to `reports\local\latest\`; to refresh the tracked report and SBOM: `$env:ALGEVIA_EVIDENCE = '1'` first, then `Remove-Item env:ALGEVIA_EVIDENCE`) |
 | Storage | `scripts\windows\Check-Storage.ps1` |
 | Backup | `scripts\windows\Backup-Algevia.ps1` |
 | Library catalog | `scripts\windows\Rebuild-Index.ps1` |
 
 Engine change checklist: bump engine `version` → rebuild corpus → SymPy `--stamp` → vitest → build → E2E → update `docs/PROGRESS.md` and `docs/DECISION_LOG.md` → commit.
+Test and tool results go to the git-ignored `reports\local\latest\`; a run never changes tracked files. The full rebuild and the `--stamp` run above are the steps that refresh the tracked corpus evidence (build log, SymPy report); anything else is refreshed only with `ALGEVIA_EVIDENCE=1` (`docs/TESTING_GUIDE.md`, AUD-018).
 Dependency updates: `npm outdated` → update within the wasm-compatible range (Vite 6 / esbuild 0.25) → `npm audit` (currently 0) → full tests.

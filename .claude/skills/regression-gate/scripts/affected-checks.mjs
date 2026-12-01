@@ -6,7 +6,8 @@
 //   node .claude/skills/regression-gate/scripts/affected-checks.mjs --files a,b     # plan for an explicit file list
 //   ... --full                                                                       # every check regardless of changes
 //   ... --run                                                                        # execute the planned checks in order
-// Exit code: 0 = plan printed / all executed checks passed; 1 = at least one executed check failed.
+// Exit code: 0 = plan printed / all executed checks passed; 1 = at least one executed check failed, or the checks
+// changed the working tree (clean-tree, AUD-018).
 import { execSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -20,20 +21,39 @@ const FRONT = join(ROOT, 'app/frontend');
 const PY = existsSync(join(ROOT, 'runtime/python312/python.exe')) ? join(ROOT, 'runtime/python312/python.exe') : process.platform === 'win32' ? 'python' : 'python3';
 const git = (c) => execSync(`git ${c}`, { cwd: ROOT, encoding: 'utf8' }).split('\n').map((s) => s.trim()).filter(Boolean);
 
-// Ordered check catalogue. `writes` lists tracked evidence files the check rewrites (see AUD-018).
+// Ordered check catalogue. Checks write their results to reports/local/latest/ (git-ignored); none may change a
+// tracked file — the runner verifies that after every run (clean-tree, AUD-018).
 const CHECKS = {
   typecheck: { title: 'TypeScript type check', cwd: FRONT, cmd: 'npx tsc --noEmit -p .' },
-  unit: { title: 'Vitest unit/property/integrity (132+)', cwd: FRONT, cmd: 'npx vitest run --reporter=default' },
+  unit: { title: 'Vitest unit/property/integrity (173+)', cwd: FRONT, cmd: 'npx vitest run --reporter=default' },
   inventory: { title: 'Corpus inventory invariants (counts, quotas, duplicates, integer answers)', cwd: ROOT, cmd: 'node .claude/skills/math-integrity/scripts/corpus-inventory.mjs' },
-  sympy: { title: 'Independent SymPy verification of all 51,000 exercises', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_corpus_sympy.py`, writes: 'reports/data/sympy-verification.json' },
+  sympy: { title: 'Independent SymPy verification of all 51,000 exercises', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_corpus_sympy.py` },
   steps: { title: 'Independent verification of every worked-solution step (395k steps)', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_steps.py` },
   pytest: { title: 'Python tooling tests', cwd: ROOT, cmd: `"${PY}" -I -B -m pytest -q tests/python -p no:cacheprovider` },
   build: { title: 'Production build (relative base, used by E2E)', cwd: FRONT, cmd: 'npx vite build', env: { ALGEVIA_BASE: './' } },
-  audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts', writes: 'reports/data/public-artifact-audit.json' },
-  licenses: { title: 'Dependency licence check', cwd: FRONT, cmd: 'node scripts/license-report.mjs', writes: 'reports/dependency-license-report.md' },
-  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list', writes: 'reports/screenshots/*, reports/pdf-samples/*, reports/data/*' },
+  audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts' },
+  licenses: { title: 'Dependency licence check', cwd: FRONT, cmd: 'node scripts/license-report.mjs' },
+  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list' },
   skills: { title: 'Skill + workflow lint', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/lint-skills.mjs' },
 };
+
+// Every modified, deleted or untracked path with its content hash. Compared before and after the checks, it shows
+// any file a check wrote into the repository — including one that was already modified before the run.
+function treeState() {
+  const big = { cwd: ROOT, maxBuffer: 1 << 28 };
+  const entries = execSync('git status --porcelain=v1 -z --untracked-files=all', big).toString().split('\0');
+  const paths = [];
+  for (let i = 0; i < entries.length; i++) {
+    if (!entries[i]) continue;
+    paths.push(entries[i].slice(3));
+    if (/^[RC]/.test(entries[i])) i++; // a rename or copy is followed by its original path
+  }
+  const present = paths.filter((p) => existsSync(join(ROOT, p)));
+  const hashes = present.length ? execSync('git hash-object --stdin-paths', { ...big, input: present.join('\n') }).toString().trim().split('\n') : [];
+  const state = new Map(paths.map((p) => [p, 'deleted']));
+  present.forEach((p, i) => state.set(p, hashes[i]));
+  return state;
+}
 const ORDER = Object.keys(CHECKS);
 
 // Path rules → checks. First matching rules all apply (not exclusive).
@@ -88,15 +108,26 @@ if (!plan.length) console.log('\nNo checks required for these paths (documentati
 if (!RUN) process.exit(0);
 
 console.log('\nRunning…');
+// A gate run verifies; it never refreshes tracked evidence (that is a deliberate, separate step).
+const env = { ...process.env };
+if (env.ALGEVIA_EVIDENCE) console.log('ALGEVIA_EVIDENCE is set in this shell; ignored for the checks (a gate run never refreshes tracked evidence).');
+delete env.ALGEVIA_EVIDENCE;
+const before = treeState();
 const outcome = [];
 for (const c of plan) {
   const k = CHECKS[c];
   const t0 = Date.now();
-  const r = spawnSync(k.cmd, { cwd: k.cwd, shell: true, stdio: 'inherit', env: { ...process.env, ...(k.env ?? {}) } });
+  const r = spawnSync(k.cmd, { cwd: k.cwd, shell: true, stdio: 'inherit', env: { ...env, ...(k.env ?? {}) } });
   outcome.push({ check: c, status: r.status === 0 ? 'PASS' : 'FAIL', exit: r.status, seconds: +((Date.now() - t0) / 1000).toFixed(1) });
 }
+const after = treeState();
+const written = [...new Set([...before.keys(), ...after.keys()])].filter((p) => before.get(p) !== after.get(p)).sort();
 console.log('\nResult:');
 for (const o of outcome) console.log(`  ${o.status}  ${o.check.padEnd(10)} exit=${o.exit}  ${o.seconds}s`);
-const dirty = git('status --porcelain -- reports').filter((l) => l.startsWith(' M') || l.startsWith('M '));
-if (dirty.length) console.log(`\n${dirty.length} tracked evidence file(s) under reports/ were rewritten by the checks (AUD-018). Keep them only if you intend to update evidence; otherwise: git restore -- reports`);
-process.exit(outcome.some((o) => o.status === 'FAIL') ? 1 : 0);
+if (plan.length) console.log(`  ${written.length ? 'FAIL' : 'PASS'}  clean-tree ${written.length ? `${written.length} path(s) changed by the checks` : 'the checks changed no file in the working tree'}`);
+if (written.length) {
+  console.log('\nChanged by the checks (AUD-018: results belong in reports/local/latest/, never in tracked files):');
+  for (const p of written.slice(0, 40)) console.log(`  ${p}`);
+  if (written.length > 40) console.log(`  … and ${written.length - 40} more`);
+}
+process.exit(outcome.some((o) => o.status === 'FAIL') || written.length ? 1 : 0);

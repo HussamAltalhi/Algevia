@@ -23,7 +23,7 @@ Workflows: `.github/workflows/deploy-pages.yml` (push to `main` or manual → re
 1. `git status` clean except intended changes; on `main`; up to date with `origin/main` (`git fetch` then compare).
 2. Full gate: `node .claude/skills/regression-gate/scripts/affected-checks.mjs --full --run`
    (typecheck, unit, corpus inventory, SymPy, pytest, build, artifact audit, licences, E2E, skill/workflow lint).
-   Then `git restore -- reports` unless evidence should be updated.
+   Its `clean-tree` row must be PASS: checks write to the git-ignored `reports/local/latest/`, never to tracked files.
 3. Sub-path build and smoke test (Git Bash needs `MSYS_NO_PATHCONV=1`):
    `cd app/frontend && ALGEVIA_BASE=/Algevia/ npx vite build && node scripts/audit-public.ts`, start
    `ALGEVIA_BASE=/Algevia/ npx vite preview --port 4181 --strictPort` in the background, run

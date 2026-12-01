@@ -2,7 +2,23 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — R-004: dataset downloads follow corpus updates (branch `feature/r-004-dataset-cache`, not released)
+## 2026-12-01 — AUD-018: test runs leave tracked evidence alone (branch `feature/aud-018-clean-reports`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Tracked files changed by one full test run as CI/CLAUDE.md run it (typecheck, Vitest, build, artifact audit, licences, E2E 28, SymPy, steps, pytest; all passed both times) | **29**: 5 JSON results, licence report, 3 sample PDFs, 20 screenshots | **0** (content hashes of the working tree identical before and after); the same results are in the git-ignored `reports/local/latest/` |
+| `verify_corpus_sympy.py --only C04` | replaced the tracked 51,000-record report with a 5,000-record one; `test_published_corpus_report_passed` then failed (`5000 == 51000`) | report in the run folder; partial runs never replace the tracked report |
+| Gate run on the old SymPy writer | evidence rewritten; a hint to `git restore -- reports` | new `clean-tree` row: FAIL listing `reports/data/sympy-verification.json`, exit 1 |
+| Refreshing tracked evidence | every run, unintentionally | only on purpose: `ALGEVIA_EVIDENCE=1` (checked: audit report and 2 screenshots rewritten, JSON report kept local), a full SymPy `--stamp` run, or a full corpus build |
+| Vitest/Playwright JSON reports (contain this machine's absolute paths) | rewritten into tracked files on every run | always stay in the run folder; new test: no home-folder path in any tracked evidence file |
+
+Tests: 4 new unit tests (`tests/unit/evidence.test.ts`) and 1 new pytest; CI now fails when a job leaves `git status`
+non-empty. A partial corpus build (`--only C04 --out <scratch>`) logged to the run folder and changed nothing tracked.
+Full gate (`affected-checks.mjs --full --run`): typecheck, Vitest 177/177, inventory 51,000/51,000, SymPy 51,000/0,
+steps 395,114/0, pytest 18/18, build, audit, licences, E2E 28/28, skill lint 7/7, clean-tree — PASS. Found on the way:
+the licence check never fails (R-012).
+
+## 2026-12-01 — R-004: dataset downloads follow corpus updates (released 2026-12-01: merge `b6719ce`, deploy run 46520895808, live smoke 14/14, both offline E2E tests pass against the live site)
 
 | Measure | Before | After |
 |---|---|---|
@@ -51,7 +67,7 @@ and pass now. Full gate (`affected-checks.mjs --full --run`): typecheck, Vitest 
 steps 395,114/0, pytest 17/17, build, audit, licences 0 flagged, E2E 25/25, skill lint 7/7 — PASS. Corpus unchanged
 (SHA-256 aggregate `a93d7fe…`). Evidence: `reports/visual/aud-007-008/`.
 
-## 2026-11-30 — AUD-005 / AUD-006: math typography and batch layout (branch `feature/aud-005-006-math-ui`, not released)
+## 2026-11-30 — AUD-005 / AUD-006: math typography and batch layout (released 2026-11-30, merge `02396ca`)
 
 Measured with the same tool before (base `7806273`) and after; evidence in `reports/visual/aud-005-006-before/` and
 `reports/visual/aud-005-006-after/` (screenshots + `metrics.json`).

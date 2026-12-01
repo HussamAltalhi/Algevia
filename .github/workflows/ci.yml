@@ -46,6 +46,10 @@ jobs:
         run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts
         env:
           PLAYWRIGHT_CHANNEL: chromium
+      - name: Checks left the working tree unchanged (results go to the ignored reports/local/latest/, AUD-018)
+        run: |
+          git status --porcelain --untracked-files=all
+          test -z "$(git status --porcelain --untracked-files=all)"
       - name: Keep E2E traces on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -74,3 +78,7 @@ jobs:
         run: python -I scripts/verify/verify_steps.py
       - name: Python tooling tests
         run: python -m pytest -q tests/python -p no:cacheprovider
+      - name: Checks left the working tree unchanged (results go to the ignored reports/local/latest/, AUD-018)
+        run: |
+          git status --porcelain --untracked-files=all
+          test -z "$(git status --porcelain --untracked-files=all)"

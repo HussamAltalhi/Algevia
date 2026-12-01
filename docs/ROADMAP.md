@@ -36,14 +36,15 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 | ID | Task | Files / area | Acceptance criteria | Skill |
 |---|---|---|---|---|
-| ~~R-004~~ | **Done 2026-12-01 (branch `feature/r-004-dataset-cache`).** Manifests revalidated / network-first; chunk URLs versioned by SHA-256; every chunk hashed against its manifest before use or storage; downloads `none`/`current`/`outdated` with "Update" in Settings and ↻ on the Dashboard; downloads made before versioned URLs still serve offline | `public/sw.js`, `src/data/corpus.ts`, Settings, Dashboard | After a dataset version bump, a previously downloaded category serves the new manifest (before: the stored one); outdated download flagged and refreshed; offline E2E extended; new app under the old service worker verified | offline-architecture |
-| AUD-018 | Tools and tests write into tracked `reports/` files | `vitest.config.ts`, `playwright.config.ts`, e2e specs, scripts | A full test run leaves `git status` clean; evidence refreshed only on purpose | regression-gate |
+| ~~R-004~~ | **Done and released 2026-12-01** (merge `b6719ce`, deploy run 46520895808, live smoke 14/14, both offline E2E tests pass against the live site). Manifests revalidated / network-first; chunk URLs versioned by SHA-256; every chunk hashed against its manifest before use or storage; downloads `none`/`current`/`outdated` with "Update" in Settings and ↻ on the Dashboard; downloads made before versioned URLs still serve offline | `public/sw.js`, `src/data/corpus.ts`, Settings, Dashboard | After a dataset version bump, a previously downloaded category serves the new manifest (before: the stored one); outdated download flagged and refreshed; offline E2E extended; new app under the old service worker verified | offline-architecture |
+| ~~AUD-018~~ | **Done 2026-12-01 (branch `feature/aud-018-clean-reports`).** Tests and tools write to the git-ignored `reports/local/latest/` (same layout as `reports/`, one helper `scripts/evidence.ts`); tracked evidence changes only with `ALGEVIA_EVIDENCE=1`, a full SymPy `--stamp` run or a full corpus build; partial runs never replace it; runner JSON reports never leave the run folder (they hold local paths); gate `clean-tree` row and a CI step fail when checks change the working tree | `scripts/evidence.ts`, test configs, e2e specs, scripts, `verify_corpus_sympy.py`, gate runner, `ci.yml`, Windows scripts | A full test run leaves `git status` clean: 29 tracked files rewritten before, 0 after; `--only` SymPy run no longer breaks `test_published_corpus_report_passed` | regression-gate |
 | AUD-017 | Add lint/format (ESLint, Prettier) and JSON-Schema validation of chunks to CI | `app/frontend`, `.github/workflows/ci.yml` | CI fails on lint errors and schema violations | regression-gate |
 | AUD-011 | Define and implement "hide all answers" in detailed-solutions mode **[owner]** | `Practice.tsx` | Agreed behaviour covered by E2E | algevia-ux |
 | AUD-019 / AUD-010 / AUD-013 | Single mode under a filter; dark-mode toggle first click; keep the batch across navigation | `Practice.tsx`, `App.tsx` | Each defect has a passing automated test | algevia-ux |
 | ~~AUD-012~~ | **Done 2026-11-30 (branch `feature/aud-012-import-reverify`).** Every imported record is compared with a trusted copy — the published corpus record (C…-L…-nnnnnn) or the exercise regenerated from its seed (G-…) — and the whole file is refused if any record differs; offline, the independent verifier recomputes the answer and the record is flagged "answer only". "Imported" badge + check in the verification line; the marker is never exported | `src/data/importCheck.ts`, `src/data/io.ts`, `Practice.tsx`, strings | A tampered answer is rejected or visibly flagged — edited answer text (the audit's 987654321), answer value, step, question or verification claim: all rejected, corpus and generated | math-integrity |
 | AUD-014 | Generation options panel (ranges, signs, zero, dimensions, unknowns, subcategory) **[owner priority]** | engines, Practice UI | Each option verified by property tests | math-integrity, algevia-ux |
 | AUD-031 | Global per-test timeout and hang diagnosis for the unit suite | `vitest.config.ts` | Suite finishes within its timeout on three consecutive runs; no orphan Node processes | regression-gate |
+| R-012 | The licence check never fails: `scripts/license-report.mjs` exits 0 even when it lists packages whose licence is not on the allow-list, although the CI step is named "fails on unreviewed licences" and the gate reports it as a check (found during AUD-018; 0 packages flagged today) | `app/frontend/scripts/license-report.mjs` | A flagged licence makes the script exit non-zero (test with a fixture tree); CI and the gate then fail | regression-gate |
 | R-005 | Choose a licence for code and content **[owner]** | `LICENSE`, `README.md` | Licence file committed; README updated | — |
 
 ## P3 — optional enhancements
@@ -66,8 +67,9 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 ## Recommended next task
 
-R-001, AUD-005 … AUD-008 and AUD-012 are released (AUD-012 on 2026-12-01); R-004 is fixed on
-`feature/r-004-dataset-cache` (awaiting release approval). With R-004 released, a corpus rebuild is safe for offline
-users, so next: **R-008** (show the determinant expansion in determinant equations — **[owner approval]**: it
-regenerates published data, and older batch exports of those exercises will be refused, R-011). Without that approval:
-**AUD-018** (tests rewrite tracked `reports/` files).
+R-001, AUD-005 … AUD-008, AUD-012 and R-004 are released (R-004 on 2026-12-01); AUD-018 is fixed on
+`feature/aud-018-clean-reports` (awaiting release approval). With R-004 released a corpus rebuild is safe for offline
+users, and with AUD-018 its evidence (build log, SymPy report) is refreshed on purpose instead of by every test run, so
+next: **R-008** (show the determinant expansion in determinant equations — **[owner approval]**: it regenerates
+published data, and older batch exports of those exercises will be refused, R-011). Without that approval: **R-012**
+(the licence check never fails) and **AUD-031** (unit-suite timeout), both regression prevention.

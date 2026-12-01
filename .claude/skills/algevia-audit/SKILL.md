@@ -13,8 +13,9 @@ argument-hint: "[full | requirements | architecture | security | <area>]"
 # Algevia audit (read-only)
 
 An audit produces findings, not changes. Do not modify source, data, dependencies, Git history or settings; do not
-"fix while auditing". If a check would rewrite tracked files (many tools write into `reports/`), run it so the output
-goes elsewhere or restore with `git restore -- reports` afterwards, and say so.
+"fix while auditing". Tests and tools write their results to the git-ignored `reports/local/latest/`; never set
+`ALGEVIA_EVIDENCE=1`, never run `verify_corpus_sympy.py --stamp` or a corpus build during an audit (they replace tracked
+evidence or data). Confirm with `git status` at the end that the audit changed nothing, and say so.
 
 ## Inputs
 

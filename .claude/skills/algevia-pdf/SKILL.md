@@ -50,8 +50,9 @@ selectable/searchable — accepted trade-off. Keep it unless the owner decides o
 
 - `cd app/frontend && npx vitest run tests/unit/puzzles.test.ts --reporter=default`
 - `cd app/frontend && npx vite build && npx playwright test app.spec.ts -g "PDF"` — renders the generated PDFs with
-  pdf.js and checks pages; samples land in `reports/pdf-samples/` and screenshots in `reports/screenshots/`
-  (tracked evidence: restore with `git restore -- reports` unless you intend to update it).
+  pdf.js and checks pages; samples land in `pdf-samples/` and screenshots in `screenshots/` under the git-ignored
+  `reports/local/latest/`. To replace the tracked samples in `reports/pdf-samples/` and `reports/screenshots/` on
+  purpose, run the same command with `ALGEVIA_EVIDENCE=1`.
 - Open a sample PDF and look at an Arabic clue at high zoom; state explicitly if visual inspection was not done.
 
 ## Output
