@@ -7,6 +7,8 @@
   --surface: 255 255 255;
   --muted: 241 245 243;
   --line: 222 228 225;
+  /* AUD-022: borders of form controls and bordered buttons, at least 3:1 against surface and bg (WCAG 1.4.11) */
+  --control: 128 140 135;
   --ink: 17 24 22;
   --sub: 82 96 91;
   --accent: 4 120 87;
@@ -32,6 +34,7 @@
   --surface: 22 28 26;
   --muted: 30 38 35;
   --line: 46 56 52;
+  --control: 106 122 116;
   --ink: 232 238 235;
   --sub: 160 175 168;
   --accent: 52 211 153;
@@ -154,6 +157,31 @@ pre,
 }
 .focus-ring {
   @apply outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 ring-offset-bg;
+}
+/* AUD-022: off screen until it receives the keyboard focus, then above the header */
+.skip-link {
+  @apply absolute z-50 rounded-md border border-control bg-surface px-3 py-2 text-sm font-medium text-ink;
+  inset-inline-start: 0.5rem;
+  top: -10rem;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+/* AUD-022: on touch screens, buttons, menus, fields and menu links are at least 44 px (WCAG 2.5.5 target size) */
+@media (pointer: coarse) {
+  button,
+  select,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  nav a {
+    min-height: 44px;
+  }
+  button {
+    min-width: 44px;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+  }
 }
 .density-compact .cell {
   padding: 0.35rem 0.5rem;

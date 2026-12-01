@@ -22,8 +22,23 @@ export function download(name: string, data: string, type = 'application/json') 
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/** AUD-024: why a batch file was refused, as a code the interface translates (`import.error.<code>` with `params`);
+ * the English message stays for logs. */
+export type ImportErrorCode = 'tooLarge' | 'format' | 'schemaVersion' | 'exercises' | 'tooMany' | 'invalidRecord';
+export class ImportError extends Error {
+  code: ImportErrorCode;
+  params: Record<string, string | number>;
+  constructor(code: ImportErrorCode, message: string, params: Record<string, string | number> = {}) {
+    super(message);
+    this.name = 'ImportError';
+    this.code = code;
+    this.params = params;
+  }
+}
+
 export async function readFileText(file: File): Promise<string> {
-  if (file.size > MAX_IMPORT_BYTES) throw new Error(`file larger than ${MAX_IMPORT_BYTES / 1024 / 1024} MB`);
+  const mb = MAX_IMPORT_BYTES / 1024 / 1024;
+  if (file.size > MAX_IMPORT_BYTES) throw new ImportError('tooLarge', `file larger than ${mb} MB`, { mb });
   return file.text();
 }
 
@@ -105,13 +120,22 @@ export const exportBatch = (exercises: Exercise[]): string =>
   } satisfies BatchFile);
 
 export function importBatch(text: string): Exercise[] {
-  const doc = safeParse(text) as Partial<BatchFile> | null;
-  if (!doc || doc.format !== 'algevia-batch') throw new Error('missing "format": "algevia-batch"');
-  if (doc.schemaVersion !== SCHEMA_VERSION) throw new Error(`unsupported schemaVersion ${String(doc.schemaVersion)}`);
-  if (!Array.isArray(doc.exercises)) throw new Error('"exercises" must be an array');
-  if (doc.exercises.length > MAX_BATCH) throw new Error(`more than ${MAX_BATCH} exercises`);
+  let doc: Partial<BatchFile> | null;
+  try {
+    doc = safeParse(text) as Partial<BatchFile> | null;
+  } catch {
+    doc = null; // not JSON at all
+  }
+  if (!doc || doc.format !== 'algevia-batch') throw new ImportError('format', 'missing "format": "algevia-batch"');
+  if (doc.schemaVersion !== SCHEMA_VERSION)
+    throw new ImportError('schemaVersion', `unsupported schemaVersion ${String(doc.schemaVersion)}`, {
+      v: String(doc.schemaVersion),
+    });
+  if (!Array.isArray(doc.exercises)) throw new ImportError('exercises', '"exercises" must be an array');
+  if (doc.exercises.length > MAX_BATCH)
+    throw new ImportError('tooMany', `more than ${MAX_BATCH} exercises`, { n: MAX_BATCH });
   const bad = doc.exercises.findIndex((e) => !validateExercise(e));
-  if (bad >= 0) throw new Error(`exercise #${bad + 1} is invalid`);
+  if (bad >= 0) throw new ImportError('invalidRecord', `exercise #${bad + 1} is invalid`, { n: bad + 1 });
   return doc.exercises;
 }
 

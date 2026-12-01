@@ -55,7 +55,7 @@ export function Btn({
       ? 'bg-accent text-accent-ink hover:opacity-90 border-transparent'
       : variant === 'ghost'
         ? 'bg-transparent hover:bg-muted border-transparent'
-        : 'bg-surface hover:bg-muted border-line';
+        : 'bg-surface hover:bg-muted border-control';
   return (
     <button
       type="button"
@@ -95,7 +95,10 @@ export function Field({ label, children, className = '' }: { label: string; chil
 
 export function Select({ className = '', ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...p} className={`focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm ${className}`} />
+    <select
+      {...p}
+      className={`focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm ${className}`}
+    />
   );
 }
 

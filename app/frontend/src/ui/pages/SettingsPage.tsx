@@ -26,7 +26,9 @@ export default function SettingsPage() {
   const s = useSettings();
   const favs = useFavorites();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [msg, setMsg] = useState('');
+  // AUD-024: a message is kept as a key and resolved when shown, so it follows a language change (an imported
+  // settings file may switch the language); `text` carries a technical detail that has no translation
+  const [msg, setMsg] = useState<{ key: string; params?: Record<string, string | number> } | null>(null);
   const [root, setRoot] = useState<RootManifest | null>(null);
   const [cached, setCached] = useState<Record<string, CacheStatus>>({});
   const [progress, setProgress] = useState<Record<string, string>>({});
@@ -57,12 +59,13 @@ export default function SettingsPage() {
     if (!f) return;
     try {
       const doc = safeParse(await readFileText(f)) as { format?: string; settings?: unknown; favorites?: unknown };
-      if (!doc || doc.format !== 'algevia-settings') throw new Error('not an Algevia settings file');
+      if (!doc || doc.format !== 'algevia-settings') throw new Error('set.importNotSettings');
       setSettings(sanitizeSettings(doc.settings));
       if (doc.favorites) setFavorites(doc.favorites);
-      setMsg(t('set.imported'));
+      setMsg({ key: 'set.imported' });
     } catch (e) {
-      setMsg(String((e as Error).message));
+      const why = (e as Error).message;
+      setMsg({ key: 'set.importFailed', params: { why: why === 'set.importNotSettings' ? t(why) : why } });
     }
   };
   const QTY = [10, 20, 50, 100, 500, 1000, 5000];
@@ -171,7 +174,15 @@ export default function SettingsPage() {
           <Btn onClick={() => fileRef.current?.click()}>
             <FileUp size={14} /> {t('set.import')}
           </Btn>
-          <Btn variant="ghost" onClick={() => resetSettings()}>
+          <Btn
+            variant="ghost"
+            onClick={() => {
+              // AUD-025: ask first; the interface language is kept
+              if (!confirm(t('set.resetConfirm'))) return;
+              resetSettings();
+              setMsg({ key: 'set.resetDone' });
+            }}
+          >
             {t('common.reset')}
           </Btn>
           <input
@@ -184,7 +195,7 @@ export default function SettingsPage() {
         </div>
         {msg && (
           <p className="mt-2 text-sm text-sub" role="status">
-            {msg}
+            {t(msg.key, msg.params)}
           </p>
         )}
         <h3 className="mt-4 font-semibold">{t('set.offline')}</h3>
@@ -216,7 +227,7 @@ export default function SettingsPage() {
                     try {
                       await cacheCategory(c.id, (d, n) => setProgress((p) => ({ ...p, [c.id]: `${d}/${n}` })));
                     } catch (e) {
-                      setMsg(String(e));
+                      setMsg({ key: 'set.cacheFailed', params: { why: String(e) } });
                     }
                     setProgress((p) => {
                       const n = { ...p };

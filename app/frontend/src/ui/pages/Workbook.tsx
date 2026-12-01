@@ -224,7 +224,7 @@ export default function Workbook() {
                 value={qty}
                 onChange={(e) => setQty(Math.max(1, Math.min(300, Number(e.target.value))))}
                 aria-label={t('common.custom')}
-                className="focus-ring w-16 rounded-md border border-line bg-surface px-2 text-sm"
+                className="focus-ring w-16 rounded-md border border-control bg-surface px-2 text-sm"
               />
             </div>
           </Field>
@@ -240,7 +240,7 @@ export default function Workbook() {
           <Field label={t('wb.pageSize')}>
             <Select value={pageSize} onChange={(e) => setPageSize(e.target.value as 'A4' | 'Letter')}>
               <option value="A4">A4</option>
-              <option value="Letter">Letter</option>
+              <option value="Letter">{t('wb.letter')}</option>
             </Select>
           </Field>
           <Field label={t('wb.margins')}>
@@ -250,7 +250,7 @@ export default function Workbook() {
               max={30}
               value={margin}
               onChange={(e) => setMargin(Math.max(5, Math.min(30, Number(e.target.value))))}
-              className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+              className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
             />
           </Field>
           <Field label={t('wb.gridLine')}>
@@ -261,7 +261,7 @@ export default function Workbook() {
               max={2}
               value={gridLine}
               onChange={(e) => setGridLine(Math.max(0.3, Math.min(2, Number(e.target.value))))}
-              className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+              className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
             />
           </Field>
           <Field label={t('wb.fontSize')}>

@@ -38,8 +38,10 @@ async function settings(page: Page, s: Record<string, unknown>) {
 }
 
 async function batch(page: Page, cat: string, level: string, quantity = '10', expand = 2) {
-  await page.goto('./#/dashboard'); // leaving the page resets the batch (hash navigation keeps settings in memory)
+  // a fresh page: the practice page keeps its batch, mode and filters when the user comes back (AUD-013), so a mode
+  // chosen in the previous round would still be selected
   await page.goto('./#/math');
+  await page.reload();
   await page.locator('select').first().selectOption(cat);
   await page.locator('select').nth(1).selectOption(level);
   await page.locator('select').nth(2).selectOption(quantity);

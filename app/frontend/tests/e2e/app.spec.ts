@@ -248,6 +248,153 @@ test.describe('font loading failure', () => {
   });
 });
 
+test.describe('interface polish (AUD-022, AUD-024, AUD-025, AUD-026)', () => {
+  /** WCAG contrast of an element's border against the first opaque background behind it. */
+  const borderContrast = (page: Page, selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => {
+        const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
+        const lum = (c: number[]) => {
+          const [r, g, b] = c.slice(0, 3).map((v) => {
+            const x = v / 255;
+            return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        let p = el.parentElement;
+        let bg = [255, 255, 255];
+        while (p) {
+          const c = rgb(getComputedStyle(p).backgroundColor);
+          if (c.length === 3 || (c.length === 4 && c[3] === 1)) {
+            bg = c;
+            break;
+          }
+          p = p.parentElement;
+        }
+        const a = lum(rgb(getComputedStyle(el).borderTopColor));
+        const b = lum(bg);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+
+  test('a skip link reaches the content first; form controls have borders of at least 3:1 (AUD-022)', async ({
+    page,
+  }) => {
+    for (const theme of ['light', 'dark']) {
+      await page.goto('./#/dashboard');
+      await page.evaluate((v) => localStorage.setItem('algevia:v2:settings', JSON.stringify(v)), {
+        language: 'ar',
+        theme,
+      });
+      await page.goto('./#/math');
+      await page.reload();
+      await page.locator('main select').first().waitFor();
+      await page.keyboard.press('Tab');
+      const skip = page.locator(':focus');
+      await expect(skip).toHaveText('تخطَّ إلى المحتوى');
+      await expect(skip).toBeInViewport();
+      await page.keyboard.press('Enter');
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe('main-content');
+      expect(await page.evaluate(() => location.hash)).toBe('#/math'); // the hash router is not disturbed
+      for (const control of ['main select', 'main input.code'])
+        expect(await borderContrast(page, control), `${theme} ${control}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test.describe('on a touch screen', () => {
+    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    test('buttons, selects and inputs are at least 44 px tall (AUD-022)', async ({ page }) => {
+      await setLocal(page, { language: 'ar' });
+      await page.goto('./#/math');
+      await page.locator('main select').first().waitFor();
+      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll('header button, main button, main select, main input')]
+          .filter((e) => !['checkbox', 'radio', 'range', 'file', 'hidden'].includes((e as HTMLInputElement).type))
+          .filter((e) => (e as HTMLElement).offsetParent !== null)
+          .map((e) => ({ e: e.outerHTML.slice(0, 60), h: e.getBoundingClientRect().height }))
+          .filter((x) => x.h < 44),
+      );
+      expect(small).toEqual([]);
+    });
+  });
+
+  test('no English label or message in the Arabic interface (AUD-024)', async ({ page }) => {
+    await setLocal(page, { language: 'ar', theme: 'light' });
+    await page.goto('./#/dashboard');
+    await expect(page.locator('main th').first()).toBeVisible();
+    expect(await page.locator('main th').allTextContents()).not.toContain('ID');
+    await page.goto('./#/math');
+    await expect(page.getByRole('button', { name: 'بذرة جديدة' })).toBeVisible();
+    await loadBatch(page, { quantity: '10' }); // the copy controls come with a batch
+    const formats = await page.locator('main select:has(option[value=plain]) option').allTextContents();
+    expect(formats).toContain('نص عادي');
+    expect(formats).not.toContain('Plain text');
+    // an import error names its reason in Arabic
+    const bad = JSON.stringify({ format: 'algevia-batch', schemaVersion: '9.9', exercises: [] });
+    await page
+      .locator('input[type=file]')
+      .first()
+      .setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(bad) });
+    await expect(page.getByText('الملف ليس دفعة صالحة لألجيفيا: إصدار المخطط 9.9 غير مدعوم')).toBeVisible();
+    // a settings file that switches the language: the confirmation is shown in the new language
+    await page.goto('./#/settings');
+    await expect(page.getByRole('button', { name: 'استعادة الافتراضي' })).toBeVisible(); // the settings page, not the last one
+    const settingsFile = { format: 'algevia-settings', version: 1, settings: { language: 'en' }, favorites: [] };
+    await page
+      .locator('input[type=file]')
+      .first()
+      .setInputFiles({
+        name: 's.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(settingsFile)),
+      });
+    await expect(page.getByText('Imported successfully')).toBeVisible();
+  });
+
+  test('"Reset to defaults" asks first and keeps the interface language (AUD-025)', async ({ page }) => {
+    await setLocal(page, { language: 'en', theme: 'dark', density: 'comfortable' });
+    await page.goto('./#/settings');
+    const dialogs: string[] = [];
+    let answer = false;
+    page.on('dialog', (d) => {
+      dialogs.push(d.message());
+      void (answer ? d.accept() : d.dismiss());
+    });
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('algevia:v2:settings')!));
+    await page.getByRole('button', { name: 'Reset to defaults' }).click();
+    await expect.poll(() => dialogs.length).toBe(1);
+    expect(dialogs[0]).toMatch(/Reset all settings/);
+    expect((await stored()).theme).toBe('dark'); // dismissed: nothing changed
+    answer = true;
+    await page.getByRole('button', { name: 'Reset to defaults' }).click();
+    await expect.poll(async () => (await stored()).theme).toBe('system');
+    expect(dialogs.length).toBe(2);
+    const s = await stored();
+    expect(s.language).toBe('en');
+    expect(s.density).toBe('compact'); // the default again
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  });
+
+  test('the offline card is accurate on the first visit and after it (AUD-026)', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    const seen: string[] = [];
+    await page.exposeFunction('reportOffline', (s: string) => seen.push(s));
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        const el = document.querySelector('[data-testid=offline-status]');
+        if (el) (window as unknown as { reportOffline: (s: string) => void }).reportOffline(el.textContent ?? '');
+      }).observe(document, { childList: true, subtree: true, characterData: true });
+    });
+    await page.goto('./#/dashboard'); // first visit: no service worker controls the page yet
+    await expect(page.getByTestId('offline-status')).toHaveText('Ready for offline use', { timeout: 20_000 });
+    expect(seen.filter((s) => /not installed|production build/.test(s))).toEqual([]);
+    // a category that is not downloaded says so instead of showing a bare dash
+    await expect(page.getByLabel('Not downloaded — Settings → Offline datasets').first()).toBeVisible();
+  });
+});
+
 test('sudoku 4×4/6×6/9×9 generation and solution toggle', async ({ page }) => {
   await setLocal(page, { language: 'en' });
   await page.goto('./#/sudoku');

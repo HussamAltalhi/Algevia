@@ -68,7 +68,7 @@ export default function CrosswordPage() {
               value={seed}
               onChange={(e) => setSeed(e.target.value.slice(0, 40))}
               dir="ltr"
-              className="focus-ring w-28 rounded-md border border-line bg-surface px-2 py-1.5 text-sm code"
+              className="focus-ring w-28 rounded-md border border-control bg-surface px-2 py-1.5 text-sm code"
             />
           </Field>
           <Btn variant="primary" onClick={() => void gen()}>

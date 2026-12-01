@@ -164,6 +164,18 @@ export default function App() {
 
   return (
     <div className={`density-${s.density} min-h-screen`}>
+      {/* AUD-022: the first stop of the keyboard skips the header and the menu. The hash router owns "#…" URLs, so
+          the link moves the focus itself instead of navigating. */}
+      <a
+        href="#main-content"
+        className="skip-link focus-ring no-print"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('main-content')?.focus();
+        }}
+      >
+        {t('a11y.skip')}
+      </a>
       <header className="no-print sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur">
         <button
           className="focus-ring rounded p-1 lg:hidden"
@@ -232,7 +244,7 @@ export default function App() {
             ))}
           </ul>
         </nav>
-        <main className="min-w-0 flex-1 p-3 sm:p-5">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-3 outline-none sm:p-5">
           <PageErrorBoundary
             resetKey={route}
             labels={{
