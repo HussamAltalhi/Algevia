@@ -2,7 +2,7 @@
 
 Re-derives every answer from the record's structured `data` using SymPy (never from solution steps or the
 TypeScript engines), checks uniqueness/rank conditions, integer answers, duplicate fingerprints, id uniqueness,
-manifest checksums and counts. Writes reports/data/sympy-verification.json and, with --stamp, records the
+manifest checksums and counts. Writes sympy-verification.json (see report_dir) and, with --stamp, records the
 result in each category manifest (validation.sympy).
 
 Usage: python -I scripts/verify/verify_corpus_sympy.py [--stamp] [--only C04,C05] [--sample N]
@@ -226,6 +226,19 @@ def verify_file(args):
     return path, hashlib.sha256(raw).hexdigest(), n, fails, meta
 
 
+def report_dir(stamp, partial, env=None):
+    """Folder for sympy-verification.json (AUD-018, same rule as app/frontend/scripts/evidence.ts).
+
+    The tracked reports/data/ copy is the evidence for the published corpus: only a full run replaces it, and only
+    when that run stamps the manifests (--stamp) or evidence is refreshed on purpose (ALGEVIA_EVIDENCE=1). Ordinary
+    checks and partial runs (--only, --sample) write to the git-ignored reports/local/latest/data/.
+    """
+    env = os.environ if env is None else env
+    if not partial and (stamp or env.get("ALGEVIA_EVIDENCE") == "1"):
+        return os.path.join(ROOT, "reports", "data")
+    return os.path.join(ROOT, "reports", "local", "latest", "data")
+
+
 def main():
     stamp = "--stamp" in sys.argv
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
@@ -276,11 +289,15 @@ def main():
     }
     report["totals"] = {"records": sum(c["records"] for c in report["categories"]), "checked": total_checked, "failed": total_fail, "seconds": round(time.time() - t0, 1)}
     report["passed"] = total_fail == 0 and all(c["passed"] for c in report["categories"]) and not report["duplicates"]["duplicateIds"] and report["duplicates"]["duplicateFingerprints"] == 0 and report["duplicates"]["duplicateCrossFingerprints"] == 0
-    os.makedirs(os.path.join(ROOT, "reports", "data"), exist_ok=True)
-    json.dump(report, open(os.path.join(ROOT, "reports", "data", "sympy-verification.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    out_dir = report_dir(stamp, partial=bool(only or sample))
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "sympy-verification.json")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=1)
     print(json.dumps({k: report[k] for k in ("totals", "duplicates", "passed")}, indent=1))
     for c in report["categories"]:
         print(c["id"], c["records"], "checked", c["checked"], "failed", c["failed"], "OK" if c["passed"] else "FAIL", c["failures"][:2])
+    print("report written to", os.path.relpath(out_path, ROOT).replace(os.sep, "/"))
     return 0 if report["passed"] else 1
 
 

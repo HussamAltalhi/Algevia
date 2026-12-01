@@ -69,3 +69,15 @@ def test_sqlite_export_roundtrip(tmp_path):
 def test_published_corpus_report_passed():
     rep = json.load(open(os.path.join(ROOT, "reports", "data", "sympy-verification.json"), encoding="utf-8"))
     assert rep["passed"] and rep["totals"]["records"] == 51000 and rep["totals"]["checked"] == 51000
+
+
+def test_only_full_stamped_or_requested_runs_replace_the_tracked_report():
+    # AUD-018: before, every run wrote the tracked report — a `--only C04` run replaced the 51,000-record report with
+    # a 5,000-record one and test_published_corpus_report_passed failed.
+    tracked = os.path.join(ROOT, "reports", "data")
+    run = os.path.join(ROOT, "reports", "local", "latest", "data")
+    assert V.report_dir(stamp=False, partial=False, env={}) == run
+    assert V.report_dir(stamp=False, partial=False, env={"ALGEVIA_EVIDENCE": "true"}) == run
+    assert V.report_dir(stamp=True, partial=False, env={}) == tracked
+    assert V.report_dir(stamp=False, partial=False, env={"ALGEVIA_EVIDENCE": "1"}) == tracked
+    assert V.report_dir(stamp=True, partial=True, env={"ALGEVIA_EVIDENCE": "1"}) == run

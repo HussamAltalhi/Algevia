@@ -2,6 +2,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { outputPath, shown } from './evidence.ts';
 const collect = (omitDev) => {
   const tree = JSON.parse(execSync(`npm ls --all --json ${omitDev ? '--omit=dev' : ''}`, { maxBuffer: 1 << 26 }).toString());
   const out = new Map();
@@ -54,6 +55,9 @@ ${runtime.map(row).join('\n')}
 |---|---|---|---|---|
 ${dev.map(row).join('\n')}
 `;
-writeFileSync('../../reports/dependency-license-report.md', md);
-writeFileSync('../../reports/data/dependency-inventory.json', JSON.stringify({ runtime, dev }, null, 1));
+// reports/local/latest/ (git-ignored); ALGEVIA_EVIDENCE=1 refreshes the tracked report in reports/ (AUD-018)
+const reportFile = outputPath('dependency-license-report.md');
+writeFileSync(reportFile, md);
+writeFileSync(outputPath('data/dependency-inventory.json'), JSON.stringify({ runtime, dev }, null, 1));
 console.log('runtime', runtime.length, 'dev', dev.length, 'flagged', flagged.map((p) => p.name + ':' + p.license));
+console.log(`report written to ${shown(reportFile)}`);

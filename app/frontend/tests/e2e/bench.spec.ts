@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
+import { outputPath, shown } from '../../scripts/evidence.ts';
 
-// Measured in the real browser (Edge, headless) against the production build. Writes reports/data/benchmark-browser.json.
+// Measured in the real browser (Edge, headless) against the production build. Writes data/benchmark-browser.json in
+// reports/local/latest/ (git-ignored); ALGEVIA_EVIDENCE=1 refreshes the tracked reports/data/ copy (AUD-018).
 test('browser performance benchmark', async ({ page }) => {
   test.setTimeout(600_000);
   await page.addInitScript(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' })));
@@ -65,5 +67,7 @@ test('browser performance benchmark', async ({ page }) => {
     await expect(page.getByTestId('font-status-arabic')).toContainText('Font loaded');
     results.push({ fontSwitch: id, ms: Date.now() - t0 });
   }
-  writeFileSync('../../reports/data/benchmark-browser.json', JSON.stringify({ date: new Date().toISOString(), browser: 'Microsoft Edge (headless, Playwright channel msedge)', results }, null, 1));
+  const file = outputPath('data/benchmark-browser.json');
+  writeFileSync(file, JSON.stringify({ date: new Date().toISOString(), browser: 'Microsoft Edge (headless, Playwright channel msedge)', results }, null, 1));
+  console.log(`benchmark written to ${shown(file)}`);
 });

@@ -55,8 +55,11 @@ never pad counts, without explicit owner approval.
    - Independent SymPy check of every published record (~45 s):
      `<python> -I -B scripts/verify/verify_corpus_sympy.py [--only C07,C08] [--sample N]` — `<python>` is
      `runtime\python312\python.exe` on the owner's Windows machine (git-ignored, project-local) or any Python 3.12 with
-     `sympy==1.14.0`. It rewrites the tracked `reports/data/sympy-verification.json`; for a read-only check run
-     `git restore -- reports` afterwards. Cross-category duplicate checks need runs without `--only`.
+     `sympy==1.14.0`. An ordinary run writes its report to the git-ignored `reports/local/latest/`; only a full
+     run with `--stamp` (or `ALGEVIA_EVIDENCE=1`) replaces the tracked `reports/data/sympy-verification.json`, together
+     with the manifest stamps. `--only`/`--sample` runs never replace it. Cross-category duplicate checks need runs
+     without `--only`. A full corpus build (`cd app/frontend && node scripts/build-corpus.ts`) likewise records its
+     log in the tracked `reports/data/corpus-build-log.json`; `--only`/`--out` builds log to the run folder.
    - Independent check of **every worked-solution step** (~20–35 s, writes nothing unless `--json <file>`):
      `<python> -I -B scripts/verify/verify_steps.py [--only C07] [--sample N] [--json out.json]` — standard
      library only, so any Python 3.12 works. It re-derives every number, matrix, row operation and intermediate

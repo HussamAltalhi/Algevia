@@ -1,11 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { outputDir } from '../../scripts/evidence.ts';
 
-const SHOTS = '../../reports/screenshots/';
-const PDFS = '../../reports/pdf-samples/';
-mkdirSync(SHOTS, { recursive: true });
-mkdirSync(PDFS, { recursive: true });
+// reports/local/latest/{screenshots,pdf-samples}/ (git-ignored); ALGEVIA_EVIDENCE=1: the tracked reports/… (AUD-018)
+const SHOTS = outputDir('screenshots');
+const PDFS = outputDir('pdf-samples');
 
 async function setLocal(page: Page, settings: Record<string, unknown>) {
   await page.addInitScript((s) => {

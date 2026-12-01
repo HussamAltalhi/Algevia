@@ -3,7 +3,8 @@ import { defineConfig } from '@playwright/test';
 // Visual evidence and layout/typography measurements (not part of the default E2E run).
 // Usage (app/frontend, after `npx vite build`):
 //   VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts
-// Writes screenshots and metrics.json into VISUAL_OUT; never touches other tracked evidence.
+// Writes screenshots and metrics.json into VISUAL_OUT (default: the git-ignored reports/local/latest/visual/);
+// never touches other tracked evidence.
 export default defineConfig({
   testDir: '.',
   testMatch: /.*\.visual\.ts$/,

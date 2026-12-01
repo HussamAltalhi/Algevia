@@ -16,7 +16,22 @@
 
 CI (`.github/workflows/ci.yml`) runs type check, Vitest, build, artifact audit, licence check and E2E (Chromium) in
 one job and SymPy + step verification + pytest in another, on every pull request; the Pages workflow reuses it as
-its gate.
+its gate. Both jobs end by failing if the checks left `git status` non-empty.
 
-Screenshots: `reports/screenshots/`; sample PDFs: `reports/pdf-samples/`; JSON results: `reports/data/`.
+## Where results go (AUD-018)
+
+Every run writes its results to the git-ignored `reports/local/latest/` — JSON results in `data/`, screenshots in
+`screenshots/`, sample PDFs in `pdf-samples/`, visual evidence in `visual/` (unless `VISUAL_OUT` names a folder),
+licence report and SBOM at the top. Running tests or tools therefore never changes a tracked file; the regression gate
+(`clean-tree` row) and CI check this.
+
+The tracked evidence in `reports/` (`data/`, `screenshots/`, `pdf-samples/`, `dependency-license-report.md`,
+`sbom.cyclonedx.json`) is refreshed only on purpose, and committed on its own:
+
+| To refresh | Command |
+|---|---|
+| Any test or tool result | the same command with `ALGEVIA_EVIDENCE=1`, e.g. `ALGEVIA_EVIDENCE=1 npx playwright test app.spec.ts` (PowerShell: `$env:ALGEVIA_EVIDENCE='1'`, then remove it) |
+| SymPy verification report | a full `verify_corpus_sympy.py --stamp` (writes the report together with the manifest stamps); `--only`/`--sample` runs never replace it |
+| Corpus build log | a full `node scripts/build-corpus.ts` into `public/data` (the published corpus and its log change together) |
+
 Never report a suite as passing unless it was run; results of the last run are in `docs/PROGRESS.md`.

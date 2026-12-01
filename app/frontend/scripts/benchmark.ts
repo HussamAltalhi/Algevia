@@ -1,5 +1,7 @@
-// Measured generation + validation benchmarks (Node, single thread). Writes reports/data/benchmark-node.json.
+// Measured generation + validation benchmarks (Node, single thread). Writes data/benchmark-node.json in
+// reports/local/latest/ (git-ignored); ALGEVIA_EVIDENCE=1 refreshes the tracked reports/data/ copy (AUD-018).
 import { writeFileSync } from 'node:fs';
+import { outputPath, shown } from './evidence.ts';
 import { generateBatch, byId } from '../src/engines/math/registry.ts';
 import { generateSudoku } from '../src/engines/puzzles/sudoku.ts';
 const out: any[] = [];
@@ -24,4 +26,6 @@ for (const n of [50, 100, 500]) {
   out.push({ kind: 'sudoku-9x9-L2', quantity: n, produced: made, generationMs: Math.round(performance.now() - t0) });
   console.log(out[out.length - 1]);
 }
-writeFileSync('../../reports/data/benchmark-node.json', JSON.stringify({ date: new Date().toISOString(), node: process.version, cpu: (await import('node:os')).cpus()[0].model, results: out }, null, 1));
+const file = outputPath('data/benchmark-node.json');
+writeFileSync(file, JSON.stringify({ date: new Date().toISOString(), node: process.version, cpu: (await import('node:os')).cpus()[0].model, results: out }, null, 1));
+console.log(`benchmark written to ${shown(file)}`);

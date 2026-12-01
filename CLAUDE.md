@@ -40,7 +40,7 @@ After changing any engine: rebuild corpus → SymPy verify (`--stamp`) → `veri
 ## Conventions
 - Node runs `.ts` scripts directly (type stripping): imports use `.ts` extensions; no enums/namespaces/parameter properties (`erasableSyntaxOnly`).
 - Every UI string in both languages (`src/i18n/strings.ts`); math stays LTR-isolated and rendered by KaTeX with its own fonts.
-- Tests/tools rewrite tracked evidence under `reports/` (AUD-018): `git restore -- reports` unless updating evidence on purpose.
+- Tests/tools write results to the git-ignored `reports/local/latest/` (AUD-018, `app/frontend/scripts/evidence.ts`); a test run must leave `git status` clean (gate `clean-tree` row, CI step). Tracked evidence under `reports/` changes only on purpose: `ALGEVIA_EVIDENCE=1 <command>`, a full `build-corpus.ts`, or a full `verify_corpus_sympy.py --stamp`.
 - Docs: update `docs/PROGRESS.md` (results actually run), `docs/DECISION_LOG.md` (decisions), `docs/ROADMAP.md` (tasks). Never report a check as passed unless it ran.
 
 ## Environment quirks (owner's Windows machine)

@@ -31,9 +31,12 @@ what actually ran. A check that did not run is **NOT RUN**, never "passed".
    - PDF export still limited to Sudoku and crosswords (algevia-pdf);
    - corpus counts/quotas unchanged unless the owner approved (math-integrity);
    - strings added to both Arabic and English, RTL preserved, KaTeX isolated from UI fonts (algevia-ux).
-5. **Evidence hygiene (known issue AUD-018).** Several tools rewrite tracked files under `reports/` (screenshots,
-   sample PDFs, JSON results). The runner lists them at the end. Unless the task is to refresh evidence, restore them
-   with `git restore -- reports` so the commit contains only intended changes.
+5. **Clean tree (AUD-018).** Checks write their results (JSON, screenshots, sample PDFs) to the git-ignored
+   `reports/local/latest/`. The runner hashes every modified and untracked path before and after the run and adds a
+   `clean-tree` row: FAIL lists each file a check wrote into the repository — a regression to fix at its source, not
+   to restore and ignore. Do not edit files while the gate runs (your edits would be listed too). The runner ignores
+   `ALGEVIA_EVIDENCE`: refreshing the tracked evidence under `reports/` is a separate, deliberate step
+   (`ALGEVIA_EVIDENCE=1 <tool or test>`), committed on its own.
 6. **Skill and workflow edits:** `node ${CLAUDE_SKILL_DIR}/scripts/lint-skills.mjs` (strict YAML, known keys,
    name = folder, description length, referenced paths exist, workflow `permissions` present).
 
