@@ -209,3 +209,23 @@ test.describe('AUD-006 batch presentation', () => {
     }
   });
 });
+
+// R-009: the layout probe used one DOM Range per text node. Ranges stay live until garbage-collected and the browser
+// updates every live one on each DOM change, so after measuring a 250-row page the next batch took about a minute —
+// measured, and reported, as the app's load time. The probe must leave no more than one Range behind.
+test('the formula probe does not leave a live Range per text node (R-009)', async ({ page }) => {
+  await useSettings(page, { language: 'en' });
+  await batch(page, 'C07', '3', '10');
+  await page.evaluate(() => {
+    const w = window as unknown as { ranges: number };
+    w.ranges = 0;
+    const create = document.createRange.bind(document);
+    document.createRange = () => {
+      w.ranges++;
+      return create();
+    };
+  });
+  const { boxes } = await measureFormulas(page);
+  expect(boxes.length).toBeGreaterThanOrEqual(10);
+  expect(await page.evaluate(() => (window as unknown as { ranges: number }).ranges)).toBeLessThanOrEqual(1);
+});

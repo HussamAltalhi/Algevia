@@ -124,6 +124,10 @@ export async function measureFormulas(page: Page): Promise<{ boxes: FormulaBox[]
   return page.evaluate(() => {
     const rows = [...document.querySelectorAll('[data-testid=exercise]')];
     const boxes = [] as FormulaBox[];
+    // R-009: one Range for every text node. A Range stays live (the browser updates it on every DOM change) until it
+    // is garbage-collected; one per text node — tens of thousands on a 250-row page — made the next DOM change of the
+    // page take about a minute, which was measured as the app's load time.
+    const range = document.createRange();
     rows.forEach((row, r) => {
       for (const m of row.querySelectorAll<HTMLElement>('.math')) {
         const where = m.closest('[data-testid=solution]')
@@ -162,7 +166,6 @@ export async function measureFormulas(page: Page): Promise<{ boxes: FormulaBox[]
         const walker = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           if (!(n.textContent ?? '').replace(/[\u200B\s]/g, '')) continue;
-          const range = document.createRange();
           range.selectNodeContents(n);
           for (const rc of range.getClientRects())
             if (rc.height > 0) clip = Math.max(clip, mb.top - rc.top, rc.bottom - mb.bottom);
@@ -182,6 +185,7 @@ export async function measureFormulas(page: Page): Promise<{ boxes: FormulaBox[]
         });
       }
     });
+    range.detach(); // a no-op in current browsers; the Range is released with this function's scope
     return { boxes, pageOverflow: document.documentElement.scrollWidth - window.innerWidth };
   });
 }
