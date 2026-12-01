@@ -2,7 +2,31 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-02 — AUD-022 / AUD-024 / AUD-025 / AUD-026: interface polish (branch `aud-022-024-025-026-polish`, not released)
+## 2026-12-02 — R-009: the "60 s large batch" was the measuring tool (branch `r009-large-batch`, not released)
+
+R-009 said a 5,000-exercise batch at a level with 400 published exercises (C07 L5) generated the missing 4,600 in
+the worker and took about 60 s to show its first page. Neither holds for the app:
+
+| Measure (C07 L5, 5,000 requested, production build, Edge) | Reported | Measured now |
+|---|---|---|
+| From the published exercises: first page | ≈ 60 s ("generates the other 4,600") | 1.1 s — the 400 published exercises and the notice "Only 400 of 5000 unique exercises could be produced …"; nothing is generated |
+| Generated in the browser (worker): first page | — | 1.5 s, 5,000 exercises (100 pages) |
+| The visual tool's "5000 × 250" step: new batch after a measured 250-row page | 60.5 s (and 61.7–66.7 s on 2026-12-02) | 1.9 s and 5.3 s (two runs) |
+
+The 60 s came from the layout probe (`tests/helpers/mathprobe.ts`, `measureFormulas`), which created one DOM
+Range per text node to find clipped glyphs — tens of thousands on a 250-row page. A Range stays live until it is
+garbage-collected and the browser updates every live one on each DOM change, so the next batch, which replaces those
+rows, waited about a minute; the tool timed it as the app's load. Timed inside the page, the click handler returned
+at once and the next frame came 62.6 s later; with one reused Range, 1.0 s. The probe now reuses one Range.
+What the replays did show is a real cost, recorded as **R-013**: "Show all answers" + "Expand all solutions" on a
+page of 250 rows takes 4.3–17.3 s (the page is unresponsive meanwhile), and the next batch after such a page about 4.6
+s to clear it.
+Tests: one E2E test (`math-layout.spec.ts`) counts the Ranges the probe creates on a 10-exercise page: 506 with the
+old probe, 1 now. No app code changed. Full gate (`affected-checks.mjs --full --run`): typecheck, lint, format, Vitest
+233/233, inventory, schema 240 files / 51,000 records / 0, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit,
+licences, E2E 40/40, skill lint 7/7, clean-tree — PASS.
+
+## 2026-12-02 — AUD-022 / AUD-024 / AUD-025 / AUD-026: interface polish (released 2026-12-02: merge `0a48fcf`, deploy run 46765676119, live smoke 14/14; app shell → 41cc707a7f6f — one update prompt)
 
 | Measure | Before | After |
 |---|---|---|
@@ -21,7 +45,7 @@ twice in a row on the new build.
 Visual evidence (`tests/visual`, before = `main` build, after = this branch): all 852 layout, clipping, overflow and
 font metrics identical (7 widths × 2 languages, zoom 125/200 %, every UI font). Rendering times vary between runs by
 more than any difference between the builds (two alternating runs each: 50 rows 487–506 ms old vs 502–634 ms new;
-5,000 rows 61.7–66.7 s old vs 65.9–66.4 s new). The visual tool's batch helper relied on leaving the page to reset the
+5,000 rows 61.7–66.7 s old vs 65.9–66.4 s new — the 5,000-row figure is the probe artefact explained under R-009). The visual tool's batch helper relied on leaving the page to reset the
 practice state, which AUD-013 deliberately keeps: its single-exercise step waited forever for batch rows; it now
 reloads the page, as the E2E helpers do since AUD-013.
 Full gate (`affected-checks.mjs --full --run`): typecheck, lint, format, Vitest 233/233, inventory, schema 240 files /
