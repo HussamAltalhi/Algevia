@@ -2,7 +2,35 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-02 — AUD-023: font status shows "loading", then "loaded" (branch `aud-023-font-status-race`, not released)
+## 2026-12-02 — AUD-022 / AUD-024 / AUD-025 / AUD-026: interface polish (branch `aud-022-024-025-026-polish`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| First Tab on any page (AUD-022) | the logo link | "Skip to content" / «تخطَّ إلى المحتوى», visible; Enter moves the focus to the page content, the route stays |
+| Border of fields and menus against their background | 1.29:1 light, 1.42:1 dark (measured on the practice form) | ≥ 3:1 in both themes (`--control`: 3.49 / 3.33 light, 3.83 / 4.21 dark against surface / background) |
+| Buttons, menus and fields on a touch screen (375 px, coarse pointer) | controls under 44 px (the audit measured 25–27 px for the smallest) | none under 44 px |
+| English in the Arabic interface (AUD-024) | "ID", "New seed", "Clipboard unavailable", "Plain text", "Letter", batch-import reasons ("unsupported schemaVersion 9.9"); the settings-import confirmation in the previous language | all from the resource file («المعرّف», «بذرة جديدة», «نص عادي», «إصدار المخطط 9.9 غير مدعوم» …); the confirmation in the language the file selects |
+| Unused translation keys | 16 | 0 (15 removed, `common.id` now used) |
+| "Reset to defaults" (AUD-025) | immediate, and the interface switched to Arabic | a confirmation first; the interface language is kept |
+| Offline card on the first visit (AUD-026) | "Offline shell not installed (only in production build)" until another page was opened | "Preparing offline use…", then "Ready for offline use" as soon as the service worker takes control; "Available offline" marks have labels ("Not downloaded — Settings → Offline datasets") |
+
+Tests: 4 unit tests (literal text in the components — a TypeScript parse of every `.tsx`; unused keys; import errors
+carry a translated code; reset keeps the language) and 5 E2E tests in `app.spec.ts`, all failing on the old code at
+the defect (no skip link; controls under 44 px; "ID" in the Arabic table; no dialog; no offline status line), passing
+twice in a row on the new build.
+Visual evidence (`tests/visual`, before = `main` build, after = this branch): all 852 layout, clipping, overflow and
+font metrics identical (7 widths × 2 languages, zoom 125/200 %, every UI font). Rendering times vary between runs by
+more than any difference between the builds (two alternating runs each: 50 rows 487–506 ms old vs 502–634 ms new;
+5,000 rows 61.7–66.7 s old vs 65.9–66.4 s new). The visual tool's batch helper relied on leaving the page to reset the
+practice state, which AUD-013 deliberately keeps: its single-exercise step waited forever for batch rows; it now
+reloads the page, as the E2E helpers do since AUD-013.
+Full gate (`affected-checks.mjs --full --run`): typecheck, lint, format, Vitest 233/233, inventory, schema 240 files /
+51,000 records / 0, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit, licences, E2E 39/39, skill lint 7/7,
+clean-tree — PASS.
+Not done: a screen-reader pass (needs a person with a screen reader). Names that read the same in both interfaces stay
+(the endonym "English", Markdown, LaTeX, JSON, PDF, px, the English typography sample).
+
+## 2026-12-02 — AUD-023: font status shows "loading", then "loaded" (released 2026-12-02: merge `aebaa17`, deploy run 46747620462, live smoke 14/14; app shell → b525e3ff5ecd — one update prompt)
 
 | Measure | Before | After |
 |---|---|---|

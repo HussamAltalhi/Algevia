@@ -21,7 +21,11 @@ in both languages. Preserve the existing interaction model; improve it, do not r
   solutions, mixed practice. Per-exercise and global show/hide for answers and solutions; toggling visibility never
   regenerates or reorders exercises.
 - **Languages:** every user-visible string exists in Arabic and English in `app/frontend/src/i18n/strings.ts`
-  (no hard-coded English in components). Arabic sets `dir="rtl"`; English `ltr`.
+  (no hard-coded English in components — `app/frontend/tests/unit/i18n-coverage.test.ts` scans every `.tsx` and fails
+  on literal text or an unused key). Keep a message that outlives a render as a key and translate it when shown.
+  Arabic sets `dir="rtl"`; English `ltr`.
+- **Accessibility:** the skip link stays the first keyboard stop; form controls and bordered buttons use
+  `border-control` (≥ 3:1), not `border-line`; touch targets ≥ 44 px under `(pointer: coarse)` (AUD-022).
 - **Typography independence:** Arabic, English, code and math settings are independent and persisted
   (`app/frontend/src/settings/store.ts`, LocalStorage prefix `algevia:v2:`). Mathematics is always LTR, isolated,
   rendered by KaTeX with KaTeX fonts — UI font choices must never change digits or operators inside formulas.
@@ -45,9 +49,10 @@ in both languages. Preserve the existing interaction model; improve it, do not r
 
 | ID | Problem | Where |
 |---|---|---|
-| AUD-010 | Dark-mode toggle reads DOM during render; first click does nothing when starting dark | `app/frontend/src/App.tsx` |
-| AUD-011 / AUD-019 | "Hide all answers" no effect in solutions mode; single mode + filter "generate new" invisible | `app/frontend/src/ui/pages/Practice.tsx` |
-| AUD-022 / AUD-024 | No skip link, weak input borders; a few untranslated English labels | kit, strings |
+| AUD-011 | "Hide all answers" has no effect in detailed-solutions mode **[owner decides the behaviour]** | `app/frontend/src/ui/pages/Practice.tsx` |
+
+Fixed since: AUD-010, AUD-013, AUD-019 (D-34), AUD-023 (D-38), AUD-022/024/025/026 (D-39). A screen-reader pass
+has not been done.
 
 ## Procedure
 
