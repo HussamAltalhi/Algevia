@@ -1,15 +1,43 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Copy, Eye, EyeOff, FileDown, FileUp, Shuffle, SortAsc, Star, ChevronLeft, ChevronRight, RefreshCw, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Eye,
+  EyeOff,
+  FileDown,
+  FileUp,
+  Shuffle,
+  SortAsc,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  X,
+} from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
 import { CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
 import { Rng } from '../../core/rng.ts';
 import { loadById, loadFromCorpus } from '../../data/corpus.ts';
 import { reverifyImported, withCurrentVersions } from '../../data/importCheck.ts';
-import { download, exportBatch, formatExercises, importBatch, readFileText, type CopyContent, type CopyFormat } from '../../data/io.ts';
+import {
+  download,
+  exportBatch,
+  formatExercises,
+  importBatch,
+  readFileText,
+  type CopyContent,
+  type CopyFormat,
+} from '../../data/io.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
 import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
-import { practiceSession, savePracticeSession, type PracticeMode as Mode, type PracticeSession } from '../practiceSession.ts';
+import {
+  practiceSession,
+  savePracticeSession,
+  type PracticeMode as Mode,
+  type PracticeSession,
+} from '../practiceSession.ts';
 const QUANTITIES = [10, 20, 50, 100, 500, 1000, 5000];
 const PAGE_SIZES = [25, 50, 100, 250];
 const newSeed = () => Math.random().toString(36).slice(2, 10);
@@ -62,7 +90,9 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const [category, setCategory] = useState(saved?.category ?? CATEGORIES[4].id);
   const [cats, setCats] = useState<string[]>(saved?.cats ?? ['C01-A', 'C04', 'C13']);
   const [level, setLevel] = useState<Difficulty | 'mixed'>(saved?.level ?? (s.defaultLevel as Difficulty | 'mixed'));
-  const [qtyChoice, setQtyChoice] = useState<number | 'custom'>(saved?.qtyChoice ?? (QUANTITIES.includes(s.defaultQuantity) ? s.defaultQuantity : 'custom'));
+  const [qtyChoice, setQtyChoice] = useState<number | 'custom'>(
+    saved?.qtyChoice ?? (QUANTITIES.includes(s.defaultQuantity) ? s.defaultQuantity : 'custom'),
+  );
   const [custom, setCustom] = useState(saved?.custom ?? s.defaultQuantity);
   const [source, setSource] = useState<'corpus' | 'generate'>(saved?.source ?? 'corpus');
   const [seed, setSeed] = useState(saved?.seed ?? newSeed());
@@ -81,7 +111,27 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const [copyFormat, setCopyFormat] = useState<CopyFormat>(saved?.copyFormat ?? 'plain');
   const b = useBatch(s.answersVisible, s.solutionsVisible, saved);
   useEffect(() => {
-    savePracticeSession(sessionKey, { category, cats, level, qtyChoice, custom, source, seed, mode, filter, levelFilter, page, pageSize, single, selected, copyContent, copyFormat, items: b.items, answers: b.answers, solutions: b.solutions });
+    savePracticeSession(sessionKey, {
+      category,
+      cats,
+      level,
+      qtyChoice,
+      custom,
+      source,
+      seed,
+      mode,
+      filter,
+      levelFilter,
+      page,
+      pageSize,
+      single,
+      selected,
+      copyContent,
+      copyFormat,
+      items: b.items,
+      answers: b.answers,
+      solutions: b.solutions,
+    });
   });
   const filterRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -90,7 +140,13 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const matches = useCallback(
     (e: Exercise) => {
       const f = filter.trim().toLowerCase();
-      return (levelFilter === 'all' || e.difficulty === levelFilter) && (!f || e.id.toLowerCase().includes(f) || e.question.plainText.toLowerCase().includes(f) || e.subcategory.includes(f));
+      return (
+        (levelFilter === 'all' || e.difficulty === levelFilter) &&
+        (!f ||
+          e.id.toLowerCase().includes(f) ||
+          e.question.plainText.toLowerCase().includes(f) ||
+          e.subcategory.includes(f))
+      );
     },
     [filter, levelFilter],
   );
@@ -117,12 +173,19 @@ export default function Practice({ mixed }: { mixed: boolean }) {
         if (all.length < quantity) setNotice(t('practice.shortfall', { n: all.length, req: quantity }));
       } else {
         const job = mixed
-          ? runInWorker<{ exercises: Exercise[]; produced: number; requested: number; exhausted: boolean }>({ type: 'mixed', categories: list, difficulty: level, quantity, seed }, (n) => setBusy((x) => (x ? { ...x, n } : x)))
-          : runInWorker<{ exercises: Exercise[]; produced: number; requested: number; exhausted: boolean }>({ type: 'math', categoryId: category, difficulty: level, quantity, seed }, (n) => setBusy((x) => (x ? { ...x, n } : x)));
+          ? runInWorker<{ exercises: Exercise[]; produced: number; requested: number; exhausted: boolean }>(
+              { type: 'mixed', categories: list, difficulty: level, quantity, seed },
+              (n) => setBusy((x) => (x ? { ...x, n } : x)),
+            )
+          : runInWorker<{ exercises: Exercise[]; produced: number; requested: number; exhausted: boolean }>(
+              { type: 'math', categoryId: category, difficulty: level, quantity, seed },
+              (n) => setBusy((x) => (x ? { ...x, n } : x)),
+            );
         setBusy({ n: 0, cancel: job.cancel });
         const { result } = await job.promise;
         b.replace(result.exercises);
-        if (result.exhausted || result.produced < quantity) setNotice(t('practice.shortfall', { n: result.produced, req: quantity }));
+        if (result.exhausted || result.produced < quantity)
+          setNotice(t('practice.shortfall', { n: result.produced, req: quantity }));
       }
     } catch (e) {
       if (String(e).includes('cancelled')) setNotice(null);
@@ -132,12 +195,20 @@ export default function Practice({ mixed }: { mixed: boolean }) {
     }
   }, [mixed, cats, category, source, quantity, level, seed, b, t]);
 
+  const doCopy = async (onlySelected: boolean) => {
+    const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;
+    if (!list.length) return;
+    const ok = await copyText(formatExercises(list, copyContent, copyFormat, (k, p) => t(`step.${k}`, p)));
+    setNotice(ok ? `${t('common.copied')} (${list.length})` : 'Clipboard unavailable');
+  };
+
   // keyboard shortcuts (disabled while typing)
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (!s.shortcuts) return;
       const el = e.target as HTMLElement;
-      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      const typing =
+        el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
       if (e.key === '/' && !typing) {
         e.preventDefault();
         filterRef.current?.focus();
@@ -164,12 +235,6 @@ export default function Practice({ mixed }: { mixed: boolean }) {
     return () => removeEventListener('keydown', on);
   });
 
-  const doCopy = async (onlySelected: boolean) => {
-    const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;
-    if (!list.length) return;
-    const ok = await copyText(formatExercises(list, copyContent, copyFormat, (k, p) => t(`step.${k}`, p)));
-    setNotice(ok ? `${t('common.copied')} (${list.length})` : 'Clipboard unavailable');
-  };
   // AUD-012: a well-formed file is not trusted; every record is checked against the published corpus or its own
   // seed (offline: the independent verifier) and the whole file is refused if any record fails.
   const onImport = async (f: File | undefined) => {
@@ -197,10 +262,17 @@ export default function Practice({ mixed }: { mixed: boolean }) {
       if (rejected.length) {
         const [first] = rejected;
         const why = t(`import.reject.${first.reason}`, { n: first.index + 1, id: first.id });
-        const refused = t('practice.invalidFile', { why: rejected.length > 1 ? `${why}; ${t('import.reject.more', { n: rejected.length - 1 })}` : why });
+        const refused = t('practice.invalidFile', {
+          why: rejected.length > 1 ? `${why}; ${t('import.reject.more', { n: rejected.length - 1 })}` : why,
+        });
         // R-011: offer the current version of the refused exercises (never the file's content) when all of them have one
         const batch = withCurrentVersions({ accepted, rejected });
-        if (batch) setOffer({ batch, text: `${refused} ${t('import.offer', { n: rejected.length, total: list.length })}`, done: done(batch) });
+        if (batch)
+          setOffer({
+            batch,
+            text: `${refused} ${t('import.offer', { n: rejected.length, total: list.length })}`,
+            done: done(batch),
+          });
         else setNotice(refused);
         return;
       }
@@ -217,7 +289,13 @@ export default function Practice({ mixed }: { mixed: boolean }) {
     }
   };
   const isFav = (id: string) => favs.some((f) => f.id === id);
-  const fav = (e: Exercise) => toggleFavorite({ id: e.id, category: e.category, kind: 'math', ...(e.id.startsWith('G-') ? { seed: e.seed, difficulty: e.difficulty } : {}) });
+  const fav = (e: Exercise) =>
+    toggleFavorite({
+      id: e.id,
+      category: e.category,
+      kind: 'math',
+      ...(e.id.startsWith('G-') ? { seed: e.seed, difficulty: e.difficulty } : {}),
+    });
   const catName = (id: string) => {
     const c = CATEGORIES.find((x) => x.id === id)!;
     return t.lang === 'ar' ? c.nameAr : c.nameEn;
@@ -234,7 +312,11 @@ export default function Practice({ mixed }: { mixed: boolean }) {
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 {CATEGORIES.map((c) => (
                   <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
-                    <input type="checkbox" checked={cats.includes(c.id)} onChange={(e) => setCats((x) => (e.target.checked ? [...x, c.id] : x.filter((y) => y !== c.id)))} />
+                    <input
+                      type="checkbox"
+                      checked={cats.includes(c.id)}
+                      onChange={(e) => setCats((x) => (e.target.checked ? [...x, c.id] : x.filter((y) => y !== c.id)))}
+                    />
                     {catName(c.id)}
                   </label>
                 ))}
@@ -250,7 +332,10 @@ export default function Practice({ mixed }: { mixed: boolean }) {
             </Field>
           )}
           <Field label={t('common.difficulty')}>
-            <Select value={String(level)} onChange={(e) => setLevel(e.target.value === 'mixed' ? 'mixed' : (Number(e.target.value) as Difficulty))}>
+            <Select
+              value={String(level)}
+              onChange={(e) => setLevel(e.target.value === 'mixed' ? 'mixed' : (Number(e.target.value) as Difficulty))}
+            >
               {[1, 2, 3, 4, 5].map((l) => (
                 <option key={l} value={l}>{`L${l} · ${t(`level.${l}`)}`}</option>
               ))}
@@ -259,13 +344,28 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           </Field>
           <Field label={t('common.quantity')}>
             <div className="flex gap-1">
-              <Select value={String(qtyChoice)} onChange={(e) => setQtyChoice(e.target.value === 'custom' ? 'custom' : Number(e.target.value))}>
+              <Select
+                value={String(qtyChoice)}
+                onChange={(e) => setQtyChoice(e.target.value === 'custom' ? 'custom' : Number(e.target.value))}
+              >
                 {QUANTITIES.map((q) => (
-                  <option key={q} value={q}>{q.toLocaleString(t.lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en')}</option>
+                  <option key={q} value={q}>
+                    {q.toLocaleString(t.lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en')}
+                  </option>
                 ))}
                 <option value="custom">{t('common.custom')}</option>
               </Select>
-              {qtyChoice === 'custom' && <input type="number" min={1} max={5000} value={custom} onChange={(e) => setCustom(Number(e.target.value))} className="focus-ring w-20 rounded-md border border-line bg-surface px-2 text-sm" aria-label={t('common.custom')} />}
+              {qtyChoice === 'custom' && (
+                <input
+                  type="number"
+                  min={1}
+                  max={5000}
+                  value={custom}
+                  onChange={(e) => setCustom(Number(e.target.value))}
+                  className="focus-ring w-20 rounded-md border border-line bg-surface px-2 text-sm"
+                  aria-label={t('common.custom')}
+                />
+              )}
             </div>
           </Field>
           <Field label={t('practice.source')}>
@@ -276,7 +376,12 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           </Field>
           <Field label={t('common.seed')}>
             <div className="flex gap-1">
-              <input value={seed} onChange={(e) => setSeed(e.target.value.slice(0, 64))} className="focus-ring w-full min-w-0 rounded-md border border-line bg-surface px-2 py-1.5 text-sm code" dir="ltr" />
+              <input
+                value={seed}
+                onChange={(e) => setSeed(e.target.value.slice(0, 64))}
+                className="focus-ring w-full min-w-0 rounded-md border border-line bg-surface px-2 py-1.5 text-sm code"
+                dir="ltr"
+              />
               <IconBtn label="New seed" onClick={() => setSeed(newSeed())}>
                 <RefreshCw size={14} />
               </IconBtn>
@@ -289,7 +394,9 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           </Btn>
           {busy && (
             <>
-              <span className="text-sm text-sub" role="status">{t(busy.label ?? 'practice.generating', { n: busy.n })}</span>
+              <span className="text-sm text-sub" role="status">
+                {t(busy.label ?? 'practice.generating', { n: busy.n })}
+              </span>
               <Btn variant="ghost" onClick={busy.cancel}>
                 <X size={14} /> {t('practice.cancel')}
               </Btn>
@@ -305,10 +412,16 @@ export default function Practice({ mixed }: { mixed: boolean }) {
             </Select>
           </Field>
         </div>
-        {notice && <p className="mt-2 text-sm text-sub" role="status">{notice}</p>}
+        {notice && (
+          <p className="mt-2 text-sm text-sub" role="status">
+            {notice}
+          </p>
+        )}
         {offer && (
           <div className="mt-2 flex flex-col gap-2" data-testid="import-offer">
-            <p className="text-sm text-sub" role="status">{offer.text}</p>
+            <p className="text-sm text-sub" role="status">
+              {offer.text}
+            </p>
             <div className="flex flex-wrap gap-2">
               <Btn
                 variant="primary"
@@ -335,37 +448,85 @@ export default function Practice({ mixed }: { mixed: boolean }) {
         <div className="no-print flex flex-wrap items-center gap-1.5">
           {mode !== 'questions' && (
             <>
-              <Btn onClick={b.showAllAnswers}><Eye size={14} /> {t('practice.showAllAnswers')}</Btn>
-              <Btn onClick={b.hideAllAnswers}><EyeOff size={14} /> {t('practice.hideAllAnswers')}</Btn>
+              <Btn onClick={b.showAllAnswers}>
+                <Eye size={14} /> {t('practice.showAllAnswers')}
+              </Btn>
+              <Btn onClick={b.hideAllAnswers}>
+                <EyeOff size={14} /> {t('practice.hideAllAnswers')}
+              </Btn>
             </>
           )}
-          <Btn onClick={b.expandAll}><ChevronDown size={14} /> {t('practice.expandAll')}</Btn>
-          <Btn onClick={b.collapseAll}><ChevronUp size={14} /> {t('practice.collapseAll')}</Btn>
-          <Btn onClick={() => b.setItems((x) => new Rng(`shuffle|${seed}|${Date.now()}`).shuffle(x.slice()))}><Shuffle size={14} /> {t('practice.shuffle')}</Btn>
-          <Btn onClick={() => b.setItems((x) => x.slice().sort((p, q) => p.id.localeCompare(q.id)))}><SortAsc size={14} /> {t('practice.sort')}</Btn>
-          <Btn onClick={() => download(`algevia-batch-${seed}.json`, exportBatch(b.items))}><FileDown size={14} /> {t('practice.saveJson')}</Btn>
-          <Btn onClick={() => fileRef.current?.click()}><FileUp size={14} /> {t('practice.loadJson')}</Btn>
+          <Btn onClick={b.expandAll}>
+            <ChevronDown size={14} /> {t('practice.expandAll')}
+          </Btn>
+          <Btn onClick={b.collapseAll}>
+            <ChevronUp size={14} /> {t('practice.collapseAll')}
+          </Btn>
+          <Btn onClick={() => b.setItems((x) => new Rng(`shuffle|${seed}|${Date.now()}`).shuffle(x.slice()))}>
+            <Shuffle size={14} /> {t('practice.shuffle')}
+          </Btn>
+          <Btn onClick={() => b.setItems((x) => x.slice().sort((p, q) => p.id.localeCompare(q.id)))}>
+            <SortAsc size={14} /> {t('practice.sort')}
+          </Btn>
+          <Btn onClick={() => download(`algevia-batch-${seed}.json`, exportBatch(b.items))}>
+            <FileDown size={14} /> {t('practice.saveJson')}
+          </Btn>
+          <Btn onClick={() => fileRef.current?.click()}>
+            <FileUp size={14} /> {t('practice.loadJson')}
+          </Btn>
         </div>
       )}
       {b.items.length === 0 && (
         <div className="flex flex-wrap gap-2">
-          <Btn onClick={() => fileRef.current?.click()}><FileUp size={14} /> {t('practice.loadJson')}</Btn>
+          <Btn onClick={() => fileRef.current?.click()}>
+            <FileUp size={14} /> {t('practice.loadJson')}
+          </Btn>
         </div>
       )}
-      <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => void onImport(e.target.files?.[0])} />
+      <input
+        ref={fileRef}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={(e) => void onImport(e.target.files?.[0])}
+      />
 
       {b.items.length > 0 && (
         <div className="no-print flex flex-wrap items-end gap-2">
           <Field label={t('practice.filter')}>
-            <input ref={filterRef} value={filter} onChange={(e) => { setFilter(e.target.value); setPage(0); }} className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm" />
+            <input
+              ref={filterRef}
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                setPage(0);
+              }}
+              className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+            />
           </Field>
           <Field label={t('common.level')}>
-            <Select value={String(levelFilter)} onChange={(e) => { setLevelFilter(e.target.value === 'all' ? 'all' : Number(e.target.value)); setPage(0); }}>
+            <Select
+              value={String(levelFilter)}
+              onChange={(e) => {
+                setLevelFilter(e.target.value === 'all' ? 'all' : Number(e.target.value));
+                setPage(0);
+              }}
+            >
               <option value="all">{t('common.all')}</option>
-              {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>{`L${l}`}</option>)}
+              {[1, 2, 3, 4, 5].map((l) => (
+                <option key={l} value={l}>{`L${l}`}</option>
+              ))}
             </Select>
           </Field>
-          <Btn variant="ghost" onClick={() => { setFilter(''); setLevelFilter('all'); }}>{t('practice.clearFilter')}</Btn>
+          <Btn
+            variant="ghost"
+            onClick={() => {
+              setFilter('');
+              setLevelFilter('all');
+            }}
+          >
+            {t('practice.clearFilter')}
+          </Btn>
           <Field label={t('practice.copyWhat')}>
             <Select value={copyContent} onChange={(e) => setCopyContent(e.target.value as CopyContent)}>
               <option value="q">{t('practice.copy.q')}</option>
@@ -381,8 +542,12 @@ export default function Practice({ mixed }: { mixed: boolean }) {
               <option value="json">JSON</option>
             </Select>
           </Field>
-          <Btn onClick={() => void doCopy(true)} disabled={!selected.size}><Copy size={14} /> {t('practice.copySelected')} ({selected.size})</Btn>
-          <Btn onClick={() => void doCopy(false)}><Copy size={14} /> {t('practice.copyAll')}</Btn>
+          <Btn onClick={() => void doCopy(true)} disabled={!selected.size}>
+            <Copy size={14} /> {t('practice.copySelected')} ({selected.size})
+          </Btn>
+          <Btn onClick={() => void doCopy(false)}>
+            <Copy size={14} /> {t('practice.copyAll')}
+          </Btn>
         </div>
       )}
 
@@ -399,7 +564,14 @@ export default function Practice({ mixed }: { mixed: boolean }) {
             // AUD-019: `single` counts in the filtered list; the new exercise goes right after the current one in
             // the batch, and if it does not match the filter the filter is cleared so that it can be shown
             const cur = visible[Math.min(single, visible.length - 1)];
-            const created = generateBatch({ categoryId: cur.category, difficulty: cur.difficulty, quantity: 1, seed: newSeed(), idPrefix: 'G-', avoid: new Set(b.items.map((e) => e.fingerprint)) }).exercises[0];
+            const created = generateBatch({
+              categoryId: cur.category,
+              difficulty: cur.difficulty,
+              quantity: 1,
+              seed: newSeed(),
+              idPrefix: 'G-',
+              avoid: new Set(b.items.map((e) => e.fingerprint)),
+            }).exercises[0];
             if (!created) return;
             const at = b.items.indexOf(cur) + 1;
             const next = [...b.items.slice(0, at), created, ...b.items.slice(at)];
@@ -429,18 +601,39 @@ export default function Practice({ mixed }: { mixed: boolean }) {
             toggleAnswer={b.toggleAnswer}
             toggleSolution={b.toggleSolution}
             selected={selected}
-            toggleSelect={(id) => setSelected((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; })}
+            toggleSelect={(id) =>
+              setSelected((x) => {
+                const n = new Set(x);
+                if (n.has(id)) n.delete(id);
+                else n.add(id);
+                return n;
+              })
+            }
             fav={fav}
             isFav={isFav}
           />
           <div className="no-print flex flex-wrap items-center gap-2 text-sm">
-            <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>{t('common.prev')}</Btn>
+            <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
+              {t('common.prev')}
+            </Btn>
             <span>{`${t('common.page')} ${page + 1} ${t('common.of')} ${pages}`}</span>
-            <Btn onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1}>{t('common.next')}</Btn>
+            <Btn onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1}>
+              {t('common.next')}
+            </Btn>
             <span className="text-sub">{t('practice.generated', { n: visible.length })}</span>
             <Field label={t('practice.pageSize')} className="!flex-row items-center gap-2">
-              <Select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}>
-                {PAGE_SIZES.map((p) => <option key={p} value={p}>{p}</option>)}
+              <Select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(0);
+                }}
+              >
+                {PAGE_SIZES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
               </Select>
             </Field>
           </div>
@@ -469,7 +662,11 @@ function AnswerCell({ ex, shown, toggle }: { ex: Exercise; shown: boolean; toggl
   const t = useT();
   return (
     <div className="flex items-start gap-1">
-      <IconBtn label={`${shown ? t('practice.hideAnswer') : t('practice.showAnswer')} ${ex.id}`} aria-pressed={shown} onClick={toggle}>
+      <IconBtn
+        label={`${shown ? t('practice.hideAnswer') : t('practice.showAnswer')} ${ex.id}`}
+        aria-pressed={shown}
+        onClick={toggle}
+      >
         {shown ? <EyeOff size={16} /> : <Eye size={16} />}
       </IconBtn>
       <div className="min-w-0 flex-1 pt-1" data-testid="answer">
@@ -479,7 +676,20 @@ function AnswerCell({ ex, shown, toggle }: { ex: Exercise; shown: boolean; toggl
   );
 }
 
-function BatchList({ items, offset, mode, selected, toggleSelect, ...r }: RowProps & { items: Exercise[]; offset: number; mode: Mode; selected: Set<string>; toggleSelect: (id: string) => void }) {
+function BatchList({
+  items,
+  offset,
+  mode,
+  selected,
+  toggleSelect,
+  ...r
+}: RowProps & {
+  items: Exercise[];
+  offset: number;
+  mode: Mode;
+  selected: Set<string>;
+  toggleSelect: (id: string) => void;
+}) {
   const t = useT();
   if (mode === 'solutions')
     return (
@@ -491,35 +701,69 @@ function BatchList({ items, offset, mode, selected, toggleSelect, ...r }: RowPro
               <Header ex={ex} n={offset + i + 1} selected={selected} toggleSelect={toggleSelect} {...r} />
               <Instruction ex={ex} />
               <MathTex tex={ex.question.latex} display />
-              <div className="mt-1 text-sm"><span className="text-sub">{t('practice.col.answer')}: </span><MathTex tex={ex.answer.latex} /></div>
+              <div className="mt-1 text-sm">
+                <span className="text-sub">{t('practice.col.answer')}: </span>
+                <MathTex tex={ex.answer.latex} />
+              </div>
               <Btn variant="ghost" className="mt-1" aria-expanded={open} onClick={() => r.toggleSolution(ex.id)}>
-                {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {open ? t('practice.hideSolution') : t('practice.showSolution')}
+                {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}{' '}
+                {open ? t('practice.hideSolution') : t('practice.showSolution')}
               </Btn>
-              {open && <div className="mt-2"><Steps steps={ex.solutionSteps} /><Verification ex={ex} /></div>}
+              {open && (
+                <div className="mt-2">
+                  <Steps steps={ex.solutionSteps} />
+                  <Verification ex={ex} />
+                </div>
+              )}
             </article>
           );
         })}
       </div>
     );
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface" role="table" aria-label={t('practice.title')}>
+    <div
+      className="overflow-hidden rounded-lg border border-line bg-surface"
+      role="table"
+      aria-label={t('practice.title')}
+    >
       <div role="row" className="batch-row hidden border-b border-line bg-muted text-sm font-medium text-sub md:flex">
-        <div role="columnheader" className="cell batch-no">{t('practice.col.no')}</div>
+        <div role="columnheader" className="cell batch-no">
+          {t('practice.col.no')}
+        </div>
         <div role="none" className="batch-main">
-          <div role="columnheader" className="cell batch-q">{t('practice.col.exercise')}</div>
-          <div role="columnheader" className="cell batch-a">{t('practice.col.answer')}</div>
-          {mode !== 'questions' && <div role="columnheader" className="cell batch-s">{t('practice.col.solution')}</div>}
+          <div role="columnheader" className="cell batch-q">
+            {t('practice.col.exercise')}
+          </div>
+          <div role="columnheader" className="cell batch-a">
+            {t('practice.col.answer')}
+          </div>
+          {mode !== 'questions' && (
+            <div role="columnheader" className="cell batch-s">
+              {t('practice.col.solution')}
+            </div>
+          )}
         </div>
       </div>
       {items.map((ex, i) => {
         const open = r.solutions.has(ex.id);
         const ansShown = r.answers.has(ex.id);
         return (
-          <div key={ex.id} role="rowgroup" className="border-b border-line last:border-b-0" data-testid="exercise" data-id={ex.id}>
+          <div
+            key={ex.id}
+            role="rowgroup"
+            className="border-b border-line last:border-b-0"
+            data-testid="exercise"
+            data-id={ex.id}
+          >
             <div role="row" className="batch-row flex">
               <div role="cell" className="cell batch-no flex flex-col items-center gap-1 text-sm text-sub">
                 <span>{offset + i + 1}</span>
-                <input type="checkbox" aria-label={`${t('practice.select')} ${ex.id}`} checked={selected.has(ex.id)} onChange={() => toggleSelect(ex.id)} />
+                <input
+                  type="checkbox"
+                  aria-label={`${t('practice.select')} ${ex.id}`}
+                  checked={selected.has(ex.id)}
+                  onChange={() => toggleSelect(ex.id)}
+                />
               </div>
               {/* question, answer and solution sit side by side when the formula fits, and wrap below it when it does not (AUD-006) */}
               <div role="none" className="batch-main">
@@ -529,7 +773,12 @@ function BatchList({ items, offset, mode, selected, toggleSelect, ...r }: RowPro
                     <LevelBadge level={ex.difficulty} />
                     <ImportedBadge ex={ex} />
                     <span className="text-sub">{t('hw.label', { v: t(`hw.${ex.handwritingIntensity}`) })}</span>
-                    <IconBtn label={r.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} aria-pressed={r.isFav(ex.id)} onClick={() => r.fav(ex)} className="h-6 w-6">
+                    <IconBtn
+                      label={r.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')}
+                      aria-pressed={r.isFav(ex.id)}
+                      onClick={() => r.fav(ex)}
+                      className="h-6 w-6"
+                    >
                       <Star size={14} fill={r.isFav(ex.id) ? 'currentColor' : 'none'} />
                     </IconBtn>
                   </div>
@@ -538,14 +787,25 @@ function BatchList({ items, offset, mode, selected, toggleSelect, ...r }: RowPro
                 </div>
                 <div role="cell" className="cell batch-a border-s border-dashed border-line">
                   {mode === 'questions' && !ansShown ? (
-                    <Btn variant="ghost" onClick={() => r.toggleAnswer(ex.id)} aria-label={`${t('practice.showAnswer')} ${ex.id}`}><Eye size={14} /> {t('practice.showAnswer')}</Btn>
+                    <Btn
+                      variant="ghost"
+                      onClick={() => r.toggleAnswer(ex.id)}
+                      aria-label={`${t('practice.showAnswer')} ${ex.id}`}
+                    >
+                      <Eye size={14} /> {t('practice.showAnswer')}
+                    </Btn>
                   ) : (
                     <AnswerCell ex={ex} shown={ansShown} toggle={() => r.toggleAnswer(ex.id)} />
                   )}
                 </div>
                 {mode !== 'questions' && (
                   <div role="cell" className="cell batch-s">
-                    <Btn variant="ghost" aria-expanded={open} aria-label={`${open ? t('practice.hideSolution') : t('practice.showSolution')} ${ex.id}`} onClick={() => r.toggleSolution(ex.id)}>
+                    <Btn
+                      variant="ghost"
+                      aria-expanded={open}
+                      aria-label={`${open ? t('practice.hideSolution') : t('practice.showSolution')} ${ex.id}`}
+                      onClick={() => r.toggleSolution(ex.id)}
+                    >
                       {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {t('practice.col.solution')}
                     </Btn>
                   </div>
@@ -570,7 +830,9 @@ function Verification({ ex }: { ex: Exercise }) {
   return (
     <p className="mt-2 text-xs text-sub">
       {t('practice.verification')}: {ex.verification?.passed ? '✓' : '✗'} {(ex.verification?.checks ?? []).join(', ')}
-      {ex.provenance?.source === 'legacy-import' && <> · {t('practice.provenance.legacy', { id: ex.provenance.legacyId ?? '' })}</>}
+      {ex.provenance?.source === 'legacy-import' && (
+        <> · {t('practice.provenance.legacy', { id: ex.provenance.legacyId ?? '' })}</>
+      )}
       {ex.provenance?.importCheck && <> · {t(`import.check.${ex.provenance.importCheck}`)}</>}
     </p>
   );
@@ -590,28 +852,60 @@ function ImportedBadge({ ex }: { ex: Exercise }) {
       title={t(`import.check.${check}`)}
       className={`rounded border px-1.5 py-0.5 text-xs ${partial ? 'border-dashed border-sub text-sub' : 'border-accent/60 text-accent'}`}
     >
-      {t('import.badge')}{partial && <> · {t('import.badge.partial')}</>}{current && <> · {t('import.badge.current')}</>}
+      {t('import.badge')}
+      {partial && <> · {t('import.badge.partial')}</>}
+      {current && <> · {t('import.badge.current')}</>}
     </span>
   );
 }
 
-function Header({ ex, n, selected, toggleSelect, fav, isFav }: { ex: Exercise; n: number; selected: Set<string>; toggleSelect: (id: string) => void } & Pick<RowProps, 'fav' | 'isFav'>) {
+function Header({
+  ex,
+  n,
+  selected,
+  toggleSelect,
+  fav,
+  isFav,
+}: { ex: Exercise; n: number; selected: Set<string>; toggleSelect: (id: string) => void } & Pick<
+  RowProps,
+  'fav' | 'isFav'
+>) {
   const t = useT();
   return (
     <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
-      <input type="checkbox" aria-label={`${t('practice.select')} ${ex.id}`} checked={selected.has(ex.id)} onChange={() => toggleSelect(ex.id)} />
+      <input
+        type="checkbox"
+        aria-label={`${t('practice.select')} ${ex.id}`}
+        checked={selected.has(ex.id)}
+        onChange={() => toggleSelect(ex.id)}
+      />
       <span className="font-semibold">{n}.</span>
       <code className="text-sub">{ex.id}</code>
       <LevelBadge level={ex.difficulty} />
       <ImportedBadge ex={ex} />
-      <IconBtn label={isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} onClick={() => fav(ex)} className="h-6 w-6">
+      <IconBtn
+        label={isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')}
+        onClick={() => fav(ex)}
+        className="h-6 w-6"
+      >
         <Star size={14} fill={isFav(ex.id) ? 'currentColor' : 'none'} />
       </IconBtn>
     </div>
   );
 }
 
-function SingleView(p: Omit<RowProps, 'answers' | 'solutions'> & { ex: Exercise; index: number; total: number; onPrev: () => void; onNext: () => void; onNew: () => void; answerShown: (id: string) => boolean; solutionShown: (id: string) => boolean }) {
+function SingleView(
+  p: Omit<RowProps, 'answers' | 'solutions'> & {
+    ex: Exercise;
+    index: number;
+    total: number;
+    onPrev: () => void;
+    onNext: () => void;
+    onNew: () => void;
+    answerShown: (id: string) => boolean;
+    solutionShown: (id: string) => boolean;
+  },
+) {
   const t = useT();
   const { ex } = p;
   const rtl = t.lang === 'ar';
@@ -629,16 +923,30 @@ function SingleView(p: Omit<RowProps, 'answers' | 'solutions'> & { ex: Exercise;
         </IconBtn>
       </div>
       <Instruction ex={ex} />
-      <div className="py-3"><MathTex tex={ex.question.latex} display /></div>
+      <div className="py-3">
+        <MathTex tex={ex.question.latex} display />
+      </div>
       <AnswerCell ex={ex} shown={shown} toggle={() => p.toggleAnswer(ex.id)} />
       <Btn variant="ghost" className="mt-2" aria-expanded={sol} onClick={() => p.toggleSolution(ex.id)}>
-        {sol ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {sol ? t('practice.hideSolution') : t('practice.showSolution')}
+        {sol ? <ChevronUp size={14} /> : <ChevronDown size={14} />}{' '}
+        {sol ? t('practice.hideSolution') : t('practice.showSolution')}
       </Btn>
-      {sol && <div className="mt-2"><Steps steps={ex.solutionSteps} /><Verification ex={ex} /></div>}
+      {sol && (
+        <div className="mt-2">
+          <Steps steps={ex.solutionSteps} />
+          <Verification ex={ex} />
+        </div>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
-        <Btn onClick={p.onPrev} disabled={p.index === 0}>{rtl ? <ChevronRight size={14} /> : <ChevronLeft size={14} />} {t('practice.prevEx')}</Btn>
-        <Btn onClick={p.onNext} disabled={p.index >= p.total - 1}>{t('practice.nextEx')} {rtl ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}</Btn>
-        <Btn variant="primary" onClick={p.onNew}><RefreshCw size={14} /> {t('practice.newEx')}</Btn>
+        <Btn onClick={p.onPrev} disabled={p.index === 0}>
+          {rtl ? <ChevronRight size={14} /> : <ChevronLeft size={14} />} {t('practice.prevEx')}
+        </Btn>
+        <Btn onClick={p.onNext} disabled={p.index >= p.total - 1}>
+          {t('practice.nextEx')} {rtl ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+        </Btn>
+        <Btn variant="primary" onClick={p.onNew}>
+          <RefreshCw size={14} /> {t('practice.newEx')}
+        </Btn>
       </div>
     </Card>
   );

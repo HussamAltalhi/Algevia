@@ -11,8 +11,8 @@
 
 export const ARABIC_LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي' + 'ءؤئةى';
 const DIACRITICS = /[ؐ-ًؚ-ٰٟۖ-ۭ]/g;
-const ALIF: Record<string, string> = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا' };
-const LOOKALIKE: Record<string, string> = { 'ی': 'ي', 'ک': 'ك', 'ە': 'ه', 'ۀ': 'ه' };
+const ALIF: Record<string, string> = { أ: 'ا', إ: 'ا', آ: 'ا', ٱ: 'ا' };
+const LOOKALIKE: Record<string, string> = { ی: 'ي', ک: 'ك', ە: 'ه', ۀ: 'ه' };
 
 export function stripDiacritics(s: string): string {
   return s.replace(DIACRITICS, '').replace(/ـ/g, '');

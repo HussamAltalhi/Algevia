@@ -1,7 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileDown, FileUp } from 'lucide-react';
-import { getSettings, resetSettings, sanitizeSettings, setFavorites, setSettings, useFavorites, useSettings, type Settings } from '../../settings/store.ts';
-import { cacheCategory, categoryCacheStatus, loadRootManifest, uncacheCategory, type CacheStatus, type RootManifest } from '../../data/corpus.ts';
+import {
+  getSettings,
+  resetSettings,
+  sanitizeSettings,
+  setFavorites,
+  setSettings,
+  useFavorites,
+  useSettings,
+  type Settings,
+} from '../../settings/store.ts';
+import {
+  cacheCategory,
+  categoryCacheStatus,
+  loadRootManifest,
+  uncacheCategory,
+  type CacheStatus,
+  type RootManifest,
+} from '../../data/corpus.ts';
 import { download, readFileText, safeParse } from '../../data/io.ts';
 import { Btn, Card, Field, Select, Toggle, formatBytes, useT } from '../kit.tsx';
 
@@ -32,7 +48,11 @@ export default function SettingsPage() {
     });
   }, []);
   const set = (p: Partial<Settings>) => setSettings(p);
-  const exportAll = () => download('algevia-settings.json', JSON.stringify({ format: 'algevia-settings', version: 1, settings: getSettings(), favorites: favs }, null, 1));
+  const exportAll = () =>
+    download(
+      'algevia-settings.json',
+      JSON.stringify({ format: 'algevia-settings', version: 1, settings: getSettings(), favorites: favs }, null, 1),
+    );
   const importAll = async (f?: File) => {
     if (!f) return;
     try {
@@ -72,7 +92,14 @@ export default function SettingsPage() {
             </Select>
           </Field>
           <Field label={`${t('set.uiScale')} (${s.uiScale}%)`}>
-            <input type="range" min={75} max={150} step={5} value={s.uiScale} onChange={(e) => set({ uiScale: Number(e.target.value) })} />
+            <input
+              type="range"
+              min={75}
+              max={150}
+              step={5}
+              value={s.uiScale}
+              onChange={(e) => set({ uiScale: Number(e.target.value) })}
+            />
           </Field>
         </div>
       </Card>
@@ -80,18 +107,35 @@ export default function SettingsPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={t('set.defaultQuantity')}>
             <Select value={s.defaultQuantity} onChange={(e) => set({ defaultQuantity: Number(e.target.value) })}>
-              {QTY.map((q) => <option key={q} value={q}>{q}</option>)}
+              {QTY.map((q) => (
+                <option key={q} value={q}>
+                  {q}
+                </option>
+              ))}
             </Select>
           </Field>
           <Field label={t('set.defaultLevel')}>
-            <Select value={String(s.defaultLevel)} onChange={(e) => set({ defaultLevel: e.target.value === 'mixed' ? 'mixed' : Number(e.target.value) })}>
-              {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>{`L${l} · ${t(`level.${l}`)}`}</option>)}
+            <Select
+              value={String(s.defaultLevel)}
+              onChange={(e) => set({ defaultLevel: e.target.value === 'mixed' ? 'mixed' : Number(e.target.value) })}
+            >
+              {[1, 2, 3, 4, 5].map((l) => (
+                <option key={l} value={l}>{`L${l} · ${t(`level.${l}`)}`}</option>
+              ))}
               <option value="mixed">{t('common.mixed')}</option>
             </Select>
           </Field>
           <div className="flex flex-col justify-end gap-2">
-            <Toggle checked={s.answersVisible} onChange={(v) => set({ answersVisible: v })} label={t('set.answersVisible')} />
-            <Toggle checked={s.solutionsVisible} onChange={(v) => set({ solutionsVisible: v })} label={t('set.solutionsVisible')} />
+            <Toggle
+              checked={s.answersVisible}
+              onChange={(v) => set({ answersVisible: v })}
+              label={t('set.answersVisible')}
+            />
+            <Toggle
+              checked={s.solutionsVisible}
+              onChange={(v) => set({ solutionsVisible: v })}
+              label={t('set.solutionsVisible')}
+            />
           </div>
           <div className="flex flex-col justify-end gap-2">
             <Toggle checked={s.shortcuts} onChange={(v) => set({ shortcuts: v })} label={t('set.shortcutsEnabled')} />
@@ -100,20 +144,49 @@ export default function SettingsPage() {
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer text-sub">{t('set.shortcuts')}</summary>
           <ul className="mt-2 grid gap-1 sm:grid-cols-2" dir="ltr">
-            {[['Alt+A', 'shortcut.showAll'], ['Alt+H', 'shortcut.hideAll'], ['Alt+E', 'shortcut.expandAll'], ['Alt+C', 'shortcut.collapseAll'], ['Alt+N', 'shortcut.newBatch'], ['Alt+→ / Alt+←', 'shortcut.next'], ['Alt+S', 'shortcut.copySelected'], ['/', 'shortcut.search'], ['Alt+T', 'shortcut.typography']].map(([k, l]) => (
-              <li key={k} className="flex gap-2"><kbd className="code rounded border border-line px-1">{k}</kbd><span dir={t.lang === 'ar' ? 'rtl' : 'ltr'}>{t(l)}</span></li>
+            {[
+              ['Alt+A', 'shortcut.showAll'],
+              ['Alt+H', 'shortcut.hideAll'],
+              ['Alt+E', 'shortcut.expandAll'],
+              ['Alt+C', 'shortcut.collapseAll'],
+              ['Alt+N', 'shortcut.newBatch'],
+              ['Alt+→ / Alt+←', 'shortcut.next'],
+              ['Alt+S', 'shortcut.copySelected'],
+              ['/', 'shortcut.search'],
+              ['Alt+T', 'shortcut.typography'],
+            ].map(([k, l]) => (
+              <li key={k} className="flex gap-2">
+                <kbd className="code rounded border border-line px-1">{k}</kbd>
+                <span dir={t.lang === 'ar' ? 'rtl' : 'ltr'}>{t(l)}</span>
+              </li>
             ))}
           </ul>
         </details>
       </Card>
       <Card title={t('set.data')}>
         <div className="flex flex-wrap gap-2">
-          <Btn onClick={exportAll}><FileDown size={14} /> {t('set.export')}</Btn>
-          <Btn onClick={() => fileRef.current?.click()}><FileUp size={14} /> {t('set.import')}</Btn>
-          <Btn variant="ghost" onClick={() => resetSettings()}>{t('common.reset')}</Btn>
-          <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => void importAll(e.target.files?.[0])} />
+          <Btn onClick={exportAll}>
+            <FileDown size={14} /> {t('set.export')}
+          </Btn>
+          <Btn onClick={() => fileRef.current?.click()}>
+            <FileUp size={14} /> {t('set.import')}
+          </Btn>
+          <Btn variant="ghost" onClick={() => resetSettings()}>
+            {t('common.reset')}
+          </Btn>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={(e) => void importAll(e.target.files?.[0])}
+          />
         </div>
-        {msg && <p className="mt-2 text-sm text-sub" role="status">{msg}</p>}
+        {msg && (
+          <p className="mt-2 text-sm text-sub" role="status">
+            {msg}
+          </p>
+        )}
         <h3 className="mt-4 font-semibold">{t('set.offline')}</h3>
         <p className="text-sm text-sub">{t('set.offlineHelp')}</p>
         {usage !== null && <p className="text-xs text-sub">{t('set.cacheSize', { size: formatBytes(usage) })}</p>}
@@ -121,22 +194,51 @@ export default function SettingsPage() {
           {root?.categories.map((c) => (
             <li key={c.id} className="flex items-center gap-2 text-sm">
               <code className="w-12">{c.id}</code>
-              <span className="flex-1 truncate">{t.lang === 'ar' ? c.nameAr : c.nameEn} <span className="text-sub">({formatBytes(c.bytes)})</span></span>
-              <span className="text-xs text-sub">{progress[c.id] ?? t(cached[c.id] === 'current' ? 'set.cached' : cached[c.id] === 'outdated' ? 'set.cacheOutdated' : 'set.notCached')}</span>
+              <span className="flex-1 truncate">
+                {t.lang === 'ar' ? c.nameAr : c.nameEn} <span className="text-sub">({formatBytes(c.bytes)})</span>
+              </span>
+              <span className="text-xs text-sub">
+                {progress[c.id] ??
+                  t(
+                    cached[c.id] === 'current'
+                      ? 'set.cached'
+                      : cached[c.id] === 'outdated'
+                        ? 'set.cacheOutdated'
+                        : 'set.notCached',
+                  )}
+              </span>
               {/* R-004: a download of an earlier dataset version is "outdated" and can be updated in place */}
               {cached[c.id] !== 'current' && (
-                <Btn variant="ghost" disabled={!('caches' in window) || !!progress[c.id]} onClick={async () => {
-                  try {
-                    await cacheCategory(c.id, (d, n) => setProgress((p) => ({ ...p, [c.id]: `${d}/${n}` })));
-                  } catch (e) {
-                    setMsg(String(e));
-                  }
-                  setProgress((p) => { const n = { ...p }; delete n[c.id]; return n; });
-                  await refresh(root);
-                }}>{t(cached[c.id] === 'outdated' ? 'set.cacheUpdate' : 'set.cacheDownload')}</Btn>
+                <Btn
+                  variant="ghost"
+                  disabled={!('caches' in window) || !!progress[c.id]}
+                  onClick={async () => {
+                    try {
+                      await cacheCategory(c.id, (d, n) => setProgress((p) => ({ ...p, [c.id]: `${d}/${n}` })));
+                    } catch (e) {
+                      setMsg(String(e));
+                    }
+                    setProgress((p) => {
+                      const n = { ...p };
+                      delete n[c.id];
+                      return n;
+                    });
+                    await refresh(root);
+                  }}
+                >
+                  {t(cached[c.id] === 'outdated' ? 'set.cacheUpdate' : 'set.cacheDownload')}
+                </Btn>
               )}
               {cached[c.id] && cached[c.id] !== 'none' && (
-                <Btn variant="ghost" onClick={async () => { await uncacheCategory(c.id); await refresh(root); }}>{t('set.cacheRemove')}</Btn>
+                <Btn
+                  variant="ghost"
+                  onClick={async () => {
+                    await uncacheCategory(c.id);
+                    await refresh(root);
+                  }}
+                >
+                  {t('set.cacheRemove')}
+                </Btn>
               )}
             </li>
           ))}

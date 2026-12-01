@@ -78,7 +78,8 @@ const en = {
   'dash.col.offline': 'Available offline',
   'dash.favorites': 'Favorite exercises',
   'dash.recent': 'Recently used categories',
-  'dash.storageNote': 'Settings and favorites are stored in this browser only and may be cleared by the browser. Export them from Settings to keep a copy.',
+  'dash.storageNote':
+    'Settings and favorites are stored in this browser only and may be cleared by the browser. Export them from Settings to keep a copy.',
   'practice.title': 'Practice',
   'practice.source': 'Source',
   'practice.source.corpus': 'Verified corpus',
@@ -121,7 +122,8 @@ const en = {
   'practice.hidden': 'Hidden',
   'practice.empty': 'No exercises yet. Choose options and press "New batch".',
   'practice.generated': '{n} exercises',
-  'practice.shortfall': 'Only {n} of {req} unique exercises could be produced under these constraints (no duplicates were added and no constraint was relaxed).',
+  'practice.shortfall':
+    'Only {n} of {req} unique exercises could be produced under these constraints (no duplicates were added and no constraint was relaxed).',
   'practice.generating': 'Generating… {n}',
   'practice.cancel': 'Cancel',
   'practice.favorite': 'Favorite',
@@ -133,30 +135,38 @@ const en = {
   'practice.prevEx': 'Previous exercise',
   'practice.nextEx': 'Next exercise',
   'practice.newEx': 'Generate new exercise',
-  'practice.noteSecurity': 'Hiding answers is a practice aid, not a security feature: published answers remain accessible in the data files.',
+  'practice.noteSecurity':
+    'Hiding answers is a practice aid, not a security feature: published answers remain accessible in the data files.',
   'practice.pageSize': 'Per page',
   'practice.loaded': 'Loaded {n} verified exercises from the corpus',
   'practice.invalidFile': 'The file is not a valid Algevia batch: {why}',
   'practice.checking': 'Checking imported exercises… {n}',
   'practice.importedN': 'Imported {n} exercises; each one was checked again before being shown.',
-  'practice.importedPartial': '{n} of them could only be checked by the independent verifier, because the published exercises are not available offline.',
+  'practice.importedPartial':
+    '{n} of them could only be checked by the independent verifier, because the published exercises are not available offline.',
   'practice.importedCurrent': '{n} of them are the current version, in place of the older or edited copy in the file.',
-  'import.offer': '{n} of its {total} exercises differ from their current version: the file was exported before the exercises were updated, or it was edited. You can load the current version of those exercises instead; the file\'s own text for them is not used.',
+  'import.offer':
+    "{n} of its {total} exercises differ from their current version: the file was exported before the exercises were updated, or it was edited. You can load the current version of those exercises instead; the file's own text for them is not used.",
   'import.offer.load': 'Load the current version',
   'import.badge.current': 'current version',
-  'import.check.current': 'Imported from a file that held a different version of this exercise (older or edited): the current version is shown instead, from the published exercises or regenerated from its seed',
+  'import.check.current':
+    'Imported from a file that held a different version of this exercise (older or edited): the current version is shown instead, from the published exercises or regenerated from its seed',
   'import.badge': 'Imported',
   'import.badge.partial': 'answer only',
   'import.check.corpus': 'Imported from a file: identical to the published exercise',
   'import.check.regenerated': 'Imported from a file: identical to the exercise regenerated from its seed',
-  'import.check.verifier': 'Imported from a file while the published exercises were unavailable: the independent verifier recomputed the answer, but the displayed text could not be compared',
-  'import.reject.modified': 'exercise #{n} ({id}) differs from the published exercise (edited, or exported from an older dataset version)',
-  'import.reject.regeneration': 'exercise #{n} ({id}) does not match the exercise regenerated from its seed (edited, or made by an older generator version)',
+  'import.check.verifier':
+    'Imported from a file while the published exercises were unavailable: the independent verifier recomputed the answer, but the displayed text could not be compared',
+  'import.reject.modified':
+    'exercise #{n} ({id}) differs from the published exercise (edited, or exported from an older dataset version)',
+  'import.reject.regeneration':
+    'exercise #{n} ({id}) does not match the exercise regenerated from its seed (edited, or made by an older generator version)',
   'import.reject.unknown': 'exercise #{n} ({id}) is not a published or generated Algevia exercise',
   'import.reject.verifier': 'exercise #{n} ({id}) fails the independent verifier',
   'import.reject.more': '{n} more exercises were also rejected',
   'practice.subcategory': 'Subcategory',
-  'practice.offlineNotCached': 'You are offline and this category has not been downloaded for offline use (Settings → Offline datasets). In-browser generation still works offline.',
+  'practice.offlineNotCached':
+    'You are offline and this category has not been downloaded for offline use (Settings → Offline datasets). In-browser generation still works offline.',
   'sudoku.title': 'Sudoku',
   'sudoku.size': 'Grid size',
   'sudoku.levelUnavailable': 'Not achievable for 4×4 (all unique 4×4 puzzles are solvable with naked singles)',
@@ -180,7 +190,8 @@ const en = {
   'cw.down': 'Down',
   'cw.words': '{n} words',
   'cw.wordsCount': '({n} words)',
-  'cw.structural': 'Structure verified (runs, intersections, numbering, connectivity). Clue wording is not semantically verified.',
+  'cw.structural':
+    'Structure verified (runs, intersections, numbering, connectivity). Clue wording is not semantically verified.',
   'cw.failed': 'Could not build a crossword with these options. Try another seed or theme.',
   'wb.title': 'Workbook Builder (Sudoku and crosswords only)',
   'wb.type': 'Puzzle type',
@@ -228,7 +239,8 @@ const en = {
   'set.import': 'Import settings and favorites (JSON)',
   'set.imported': 'Imported successfully',
   'set.offline': 'Offline datasets',
-  'set.offlineHelp': 'Download a category to use it offline. Data is stored in the browser cache (Cache API) and can be removed at any time.',
+  'set.offlineHelp':
+    'Download a category to use it offline. Data is stored in the browser cache (Cache API) and can be removed at any time.',
   'set.cacheDownload': 'Make available offline',
   'set.cacheRemove': 'Remove',
   'set.cached': 'Available offline',
@@ -286,7 +298,8 @@ const en = {
   'q.cof.matrix': 'Find the cofactor matrix of A.',
   'q.cof.adjugate': 'Find the cofactor matrix and the adjugate of A.',
   'q.vec.triple': 'Compute the vector triple product.',
-  'q.gs.iterate': 'Apply the Gauss-Seidel method from x⁽⁰⁾ = 0 (stop when max|Δ| < tolerance or at the iteration limit).',
+  'q.gs.iterate':
+    'Apply the Gauss-Seidel method from x⁽⁰⁾ = 0 (stop when max|Δ| < tolerance or at the iteration limit).',
   'q.me.solve': 'Solve for the matrix X.',
   'q.mq.solve': 'Find the unknowns that make the matrices equal.',
   'step.result': 'Result',
@@ -346,7 +359,8 @@ const en = {
   'step.gs.initial': 'Initial values',
   'step.gs.iteration': 'Iteration {k}',
   'step.gs.converged': 'Converged: max|Δ| < {tol} after {k} iterations',
-  'step.gs.notConverged': 'Stopping criterion |Δ| < {tol} not yet met after {k} iterations (the method converges for this system; more iterations are needed)',
+  'step.gs.notConverged':
+    'Stopping criterion |Δ| < {tol} not yet met after {k} iterations (the method converges for this system; more iterations are needed)',
   'step.gs.exact': 'Exact reference solution',
   'step.me.isolate': 'Isolate the unknown term',
   'step.me.divideScalar': 'Divide by the scalar coefficient',
@@ -456,7 +470,8 @@ const ar: Record<Key, string> = {
   'dash.col.offline': 'متاح دون اتصال',
   'dash.favorites': 'التمارين المفضلة',
   'dash.recent': 'التصنيفات المستخدمة مؤخرًا',
-  'dash.storageNote': 'تُحفظ الإعدادات والمفضلة في هذا المتصفح فقط وقد يمسحها المتصفح. صدّرها من الإعدادات للاحتفاظ بنسخة.',
+  'dash.storageNote':
+    'تُحفظ الإعدادات والمفضلة في هذا المتصفح فقط وقد يمسحها المتصفح. صدّرها من الإعدادات للاحتفاظ بنسخة.',
   'practice.title': 'التدريب',
   'practice.source': 'المصدر',
   'practice.source.corpus': 'المجموعة المتحقق منها',
@@ -499,7 +514,8 @@ const ar: Record<Key, string> = {
   'practice.hidden': 'مخفية',
   'practice.empty': 'لا توجد تمارين بعد. اختر الخيارات ثم اضغط «دفعة جديدة».',
   'practice.generated': '{n} تمرينًا',
-  'practice.shortfall': 'أمكن إنتاج {n} فقط من أصل {req} تمرينًا فريدًا ضمن هذه القيود (لم تُضف تمارين مكررة ولم يُخفَّف أي شرط).',
+  'practice.shortfall':
+    'أمكن إنتاج {n} فقط من أصل {req} تمرينًا فريدًا ضمن هذه القيود (لم تُضف تمارين مكررة ولم يُخفَّف أي شرط).',
   'practice.generating': 'جارٍ التوليد… {n}',
   'practice.cancel': 'إلغاء',
   'practice.favorite': 'إضافة إلى المفضلة',
@@ -517,24 +533,30 @@ const ar: Record<Key, string> = {
   'practice.invalidFile': 'الملف ليس دفعة صالحة لألجيفيا: {why}',
   'practice.checking': 'جارٍ التحقق من التمارين المستوردة… {n}',
   'practice.importedN': 'استُورد {n} تمرينًا، وأُعيد التحقق من كل تمرين قبل عرضه.',
-  'practice.importedPartial': 'تعذّر التحقق من {n} منها إلا بالمتحقق المستقل، لأن التمارين المنشورة غير متاحة دون اتصال.',
+  'practice.importedPartial':
+    'تعذّر التحقق من {n} منها إلا بالمتحقق المستقل، لأن التمارين المنشورة غير متاحة دون اتصال.',
   'practice.importedCurrent': 'منها {n} بإصدارها الحالي، بدلًا من النسخة الأقدم أو المعدَّلة الموجودة في الملف.',
-  'import.offer': 'يختلف {n} من تمارينه البالغة {total} عن إصدارها الحالي: صُدِّر الملف قبل تحديث التمارين، أو عُدِّل. يمكنك تحميل الإصدار الحالي من هذه التمارين بدلًا منها، ولن يُستخدم نصّها الموجود في الملف.',
+  'import.offer':
+    'يختلف {n} من تمارينه البالغة {total} عن إصدارها الحالي: صُدِّر الملف قبل تحديث التمارين، أو عُدِّل. يمكنك تحميل الإصدار الحالي من هذه التمارين بدلًا منها، ولن يُستخدم نصّها الموجود في الملف.',
   'import.offer.load': 'تحميل الإصدار الحالي',
   'import.badge.current': 'الإصدار الحالي',
-  'import.check.current': 'مستورد من ملف يحمل إصدارًا مختلفًا من هذا التمرين (أقدم أو معدَّلًا): يُعرض الإصدار الحالي بدلًا منه، من التمارين المنشورة أو مُعادًا توليده من بذرته',
+  'import.check.current':
+    'مستورد من ملف يحمل إصدارًا مختلفًا من هذا التمرين (أقدم أو معدَّلًا): يُعرض الإصدار الحالي بدلًا منه، من التمارين المنشورة أو مُعادًا توليده من بذرته',
   'import.badge': 'مستورد',
   'import.badge.partial': 'الإجابة فقط',
   'import.check.corpus': 'مستورد من ملف: مطابق للتمرين المنشور',
   'import.check.regenerated': 'مستورد من ملف: مطابق للتمرين المُعاد توليده من بذرته',
-  'import.check.verifier': 'مستورد من ملف أثناء تعذّر الوصول إلى التمارين المنشورة: أعاد المتحقق المستقل حساب الإجابة، لكن تعذّرت مقارنة النص المعروض',
+  'import.check.verifier':
+    'مستورد من ملف أثناء تعذّر الوصول إلى التمارين المنشورة: أعاد المتحقق المستقل حساب الإجابة، لكن تعذّرت مقارنة النص المعروض',
   'import.reject.modified': 'التمرين رقم {n} ({id}) يختلف عن التمرين المنشور (عُدِّل، أو صُدِّر من إصدار أقدم للبيانات)',
-  'import.reject.regeneration': 'التمرين رقم {n} ({id}) لا يطابق التمرين المُعاد توليده من بذرته (عُدِّل، أو أنتجه إصدار أقدم من المولِّد)',
+  'import.reject.regeneration':
+    'التمرين رقم {n} ({id}) لا يطابق التمرين المُعاد توليده من بذرته (عُدِّل، أو أنتجه إصدار أقدم من المولِّد)',
   'import.reject.unknown': 'التمرين رقم {n} ({id}) ليس تمرينًا منشورًا أو مولَّدًا من ألجيفيا',
   'import.reject.verifier': 'التمرين رقم {n} ({id}) لم يجتز المتحقق المستقل',
   'import.reject.more': 'ورُفض {n} تمرينًا آخر أيضًا',
   'practice.subcategory': 'التصنيف الفرعي',
-  'practice.offlineNotCached': 'أنت غير متصل ولم يُنزَّل هذا التصنيف للعمل دون اتصال (الإعدادات ← بيانات العمل دون اتصال). التوليد داخل المتصفح يعمل دون اتصال.',
+  'practice.offlineNotCached':
+    'أنت غير متصل ولم يُنزَّل هذا التصنيف للعمل دون اتصال (الإعدادات ← بيانات العمل دون اتصال). التوليد داخل المتصفح يعمل دون اتصال.',
   'sudoku.title': 'سودوكو',
   'sudoku.size': 'حجم الشبكة',
   'sudoku.levelUnavailable': 'غير ممكن في 4×4 (كل ألغاز 4×4 الوحيدة الحل تُحل بالمفردات الظاهرة)',
@@ -606,7 +628,8 @@ const ar: Record<Key, string> = {
   'set.import': 'استيراد الإعدادات والمفضلة (JSON)',
   'set.imported': 'تم الاستيراد بنجاح',
   'set.offline': 'بيانات العمل دون اتصال',
-  'set.offlineHelp': 'نزّل تصنيفًا لاستخدامه دون اتصال. تُخزَّن البيانات في ذاكرة المتصفح المؤقتة (Cache API) ويمكن حذفها في أي وقت.',
+  'set.offlineHelp':
+    'نزّل تصنيفًا لاستخدامه دون اتصال. تُخزَّن البيانات في ذاكرة المتصفح المؤقتة (Cache API) ويمكن حذفها في أي وقت.',
   'set.cacheDownload': 'إتاحة دون اتصال',
   'set.cacheRemove': 'حذف',
   'set.cached': 'متاح دون اتصال',
@@ -664,7 +687,8 @@ const ar: Record<Key, string> = {
   'q.cof.matrix': 'أوجد مصفوفة العوامل المرافقة للمصفوفة A.',
   'q.cof.adjugate': 'أوجد مصفوفة العوامل المرافقة والمصفوفة المرافقة للمصفوفة A.',
   'q.vec.triple': 'احسب الضرب الثلاثي الاتجاهي.',
-  'q.gs.iterate': 'طبّق طريقة غاوس-سايدل بدءًا من x⁽⁰⁾ = 0 (توقف عندما يصبح أكبر تغيّر أقل من التفاوت أو عند حد التكرارات).',
+  'q.gs.iterate':
+    'طبّق طريقة غاوس-سايدل بدءًا من x⁽⁰⁾ = 0 (توقف عندما يصبح أكبر تغيّر أقل من التفاوت أو عند حد التكرارات).',
   'q.me.solve': 'أوجد المصفوفة X.',
   'q.mq.solve': 'أوجد قيم المجاهيل التي تجعل المصفوفتين متساويتين.',
   'step.result': 'النتيجة',
@@ -724,7 +748,8 @@ const ar: Record<Key, string> = {
   'step.gs.initial': 'القيم الابتدائية',
   'step.gs.iteration': 'التكرار {k}',
   'step.gs.converged': 'تقارب: أكبر تغيّر < {tol} بعد {k} تكرارات',
-  'step.gs.notConverged': 'لم يتحقق معيار التوقف |Δ| < {tol} بعد {k} تكرارات (الطريقة متقاربة لهذا النظام لكنها تحتاج تكرارات أكثر)',
+  'step.gs.notConverged':
+    'لم يتحقق معيار التوقف |Δ| < {tol} بعد {k} تكرارات (الطريقة متقاربة لهذا النظام لكنها تحتاج تكرارات أكثر)',
   'step.gs.exact': 'الحل المرجعي الدقيق',
   'step.me.isolate': 'اعزل الحد المجهول',
   'step.me.divideScalar': 'اقسم على المعامل العددي',

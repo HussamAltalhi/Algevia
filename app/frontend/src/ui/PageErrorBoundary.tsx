@@ -46,7 +46,11 @@ export class PageErrorBoundary extends Component<Props, State> {
         <h2 className="text-lg font-semibold">{l.title}</h2>
         <p className="mt-1 text-sm text-sub">{l.body}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={this.retry} className="focus-ring rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink">
+          <button
+            type="button"
+            onClick={this.retry}
+            className="focus-ring rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink"
+          >
             {l.retry}
           </button>
           <a href="#/dashboard" className="focus-ring rounded-md border border-line px-3 py-1.5 text-sm">

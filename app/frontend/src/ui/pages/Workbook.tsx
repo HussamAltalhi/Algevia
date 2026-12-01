@@ -30,7 +30,9 @@ export default function Workbook() {
   const [pageNumbers, setPageNumbers] = useState(true);
   const [ids, setIds] = useState(true);
   const [answerKey, setAnswerKey] = useState<'none' | 'appended' | 'separate'>('appended');
-  const [arFont, setArFont] = useState(PDF_ARABIC_FONTS.includes(s.pdf.arabicFont) ? s.pdf.arabicFont : 'noto-naskh-arabic');
+  const [arFont, setArFont] = useState(
+    PDF_ARABIC_FONTS.includes(s.pdf.arabicFont) ? s.pdf.arabicFont : 'noto-naskh-arabic',
+  );
   const [enFont, setEnFont] = useState(PDF_LATIN_FONTS.includes(s.pdf.englishFont) ? s.pdf.englishFont : 'noto-sans');
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
@@ -38,13 +40,20 @@ export default function Workbook() {
   const [preview, setPreview] = useState<string | null>(null);
 
   const layouts = useMemo(
-    () => ([1, 2, 4, 6] as const).filter((n) => (type === 'crossword' ? n === 1 : sudokuLayoutFits(size, n, { pageSize, marginMm: margin }).fits)),
+    () =>
+      ([1, 2, 4, 6] as const).filter((n) =>
+        type === 'crossword' ? n === 1 : sudokuLayoutFits(size, n, { pageSize, marginMm: margin }).fits,
+      ),
     [type, size, pageSize, margin],
   );
-  useEffect(() => {
-    if (!layouts.includes(perPage)) setPerPage(layouts[layouts.length - 1] ?? 1);
-  }, [layouts, perPage]);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  // the chosen layout, or the largest one that fits when the chosen one does not fit the current size/page/margin
+  const per = layouts.includes(perPage) ? perPage : (layouts[layouts.length - 1] ?? 1);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
 
   const build = async () => {
     setErr('');
@@ -52,25 +61,71 @@ export default function Workbook() {
     const L = (level === 'mixed' ? 'mixed' : level) as Difficulty | 'mixed';
     const seed = Math.random().toString(36).slice(2, 8);
     const pdfLang = type === 'crossword' ? lang : t.lang;
-    const label = (k: string) => (pdfLang === t.lang ? t(k) : k === 'wb.title.sudoku' ? (pdfLang === 'ar' ? 'سودوكو' : 'Sudoku') : k === 'wb.title.crossword' ? (pdfLang === 'ar' ? 'كلمات متقاطعة' : 'Crossword') : k === 'wb.title.answers' ? (pdfLang === 'ar' ? 'مفتاح الحل' : 'Answer key') : k === 'cw.across' ? (pdfLang === 'ar' ? 'أفقي' : 'Across') : k === 'cw.down' ? (pdfLang === 'ar' ? 'عمودي' : 'Down') : pdfLang === 'ar' ? 'الصفحة' : 'Page');
+    const label = (k: string) =>
+      pdfLang === t.lang
+        ? t(k)
+        : k === 'wb.title.sudoku'
+          ? pdfLang === 'ar'
+            ? 'سودوكو'
+            : 'Sudoku'
+          : k === 'wb.title.crossword'
+            ? pdfLang === 'ar'
+              ? 'كلمات متقاطعة'
+              : 'Crossword'
+            : k === 'wb.title.answers'
+              ? pdfLang === 'ar'
+                ? 'مفتاح الحل'
+                : 'Answer key'
+              : k === 'cw.across'
+                ? pdfLang === 'ar'
+                  ? 'أفقي'
+                  : 'Across'
+                : k === 'cw.down'
+                  ? pdfLang === 'ar'
+                    ? 'عمودي'
+                    : 'Down'
+                  : pdfLang === 'ar'
+                    ? 'الصفحة'
+                    : 'Page';
     const o: WorkbookOptions = {
-      pageSize, marginMm: margin, perPage, gridLine, fontSize: fontScale, titleSize: s.pdf.titleSize, clueSize: s.pdf.clueSize,
-      pageNumbers, showIds: ids, answerKey, language: pdfLang, arabicFont: arFont, latinFont: enFont, gridFont: PDF_LATIN_FONTS.includes(s.pdf.gridFont) ? s.pdf.gridFont : enFont,
-      labels: { title: `Algevia — ${label(type === 'sudoku' ? 'wb.title.sudoku' : 'wb.title.crossword')}`, answers: `Algevia — ${label('wb.title.answers')}`, across: label('cw.across'), down: label('cw.down'), page: label('common.page') },
+      pageSize,
+      marginMm: margin,
+      perPage: per,
+      gridLine,
+      fontSize: fontScale,
+      titleSize: s.pdf.titleSize,
+      clueSize: s.pdf.clueSize,
+      pageNumbers,
+      showIds: ids,
+      answerKey,
+      language: pdfLang,
+      arabicFont: arFont,
+      latinFont: enFont,
+      gridFont: PDF_LATIN_FONTS.includes(s.pdf.gridFont) ? s.pdf.gridFont : enFont,
+      labels: {
+        title: `Algevia — ${label(type === 'sudoku' ? 'wb.title.sudoku' : 'wb.title.crossword')}`,
+        answers: `Algevia — ${label('wb.title.answers')}`,
+        across: label('cw.across'),
+        down: label('cw.down'),
+        page: label('common.page'),
+      },
     };
     try {
       const { buildSudokuPdf, buildCrosswordPdf } = await import('../../pdf/workbook.ts');
       let res: { main: Uint8Array; key?: Uint8Array };
       if (type === 'sudoku') {
         setBusy(t('practice.generating', { n: 0 }));
-        const job = runInWorker<{ puzzles: SudokuPuzzle[] }>({ type: 'sudoku', size, difficulty: L, quantity: qty, seed }, (n) => setBusy(t('practice.generating', { n })));
+        const job = runInWorker<{ puzzles: SudokuPuzzle[] }>(
+          { type: 'sudoku', size, difficulty: L, quantity: qty, seed },
+          (n) => setBusy(t('practice.generating', { n })),
+        );
         const { result } = await job.promise;
         res = await buildSudokuPdf(result.puzzles, o, (n) => setBusy(t('wb.building', { n })));
       } else {
         const entries = await loadDictionary(lang);
         const list: Crossword[] = [];
         for (let i = 0; list.length < qty && i < qty * 3; i++) {
-          const lv = (L === 'mixed' ? ((i % 5) + 1) : L) as Difficulty;
+          const lv = (L === 'mixed' ? (i % 5) + 1 : L) as Difficulty;
           const c = generateCrossword(entries, lang, lv, `${seed}/${i}`);
           if (c && isStructurallyValid(c.validation)) list.push(c);
           setBusy(t('practice.generating', { n: list.length }));
@@ -113,7 +168,14 @@ export default function Workbook() {
           </Field>
           {type === 'sudoku' ? (
             <Field label={t('sudoku.size')}>
-              <Select value={size} onChange={(e) => { const v = Number(e.target.value) as SudokuSize; setSize(v); if (v === 4 && level !== 'mixed' && level > 2) setLevel(2); }}>
+              <Select
+                value={size}
+                onChange={(e) => {
+                  const v = Number(e.target.value) as SudokuSize;
+                  setSize(v);
+                  if (v === 4 && level !== 'mixed' && level > 2) setLevel(2);
+                }}
+              >
                 <option value={4}>4×4</option>
                 <option value={6}>6×6</option>
                 <option value={9}>9×9</option>
@@ -128,25 +190,51 @@ export default function Workbook() {
             </Field>
           )}
           <Field label={t('common.difficulty')}>
-            <Select value={String(level)} onChange={(e) => setLevel(e.target.value === 'mixed' ? 'mixed' : (Number(e.target.value) as Difficulty))}>
+            <Select
+              value={String(level)}
+              onChange={(e) => setLevel(e.target.value === 'mixed' ? 'mixed' : (Number(e.target.value) as Difficulty))}
+            >
               {[1, 2, 3, 4, 5].map((l) => (
-                <option key={l} value={l} disabled={type === 'sudoku' && !SUDOKU_LEVELS[size].includes(l as Difficulty)}>{`L${l} · ${t(`level.${l}`)}`}</option>
+                <option
+                  key={l}
+                  value={l}
+                  disabled={type === 'sudoku' && !SUDOKU_LEVELS[size].includes(l as Difficulty)}
+                >{`L${l} · ${t(`level.${l}`)}`}</option>
               ))}
               {!(type === 'sudoku' && size === 4) && <option value="mixed">{t('common.mixed')}</option>}
             </Select>
           </Field>
           <Field label={t('common.quantity')}>
             <div className="flex gap-1">
-              <Select value={QUANTITIES.includes(qty) ? qty : 'c'} onChange={(e) => e.target.value !== 'c' && setQty(Number(e.target.value))}>
-                {QUANTITIES.map((q) => <option key={q} value={q}>{q}</option>)}
+              <Select
+                value={QUANTITIES.includes(qty) ? qty : 'c'}
+                onChange={(e) => e.target.value !== 'c' && setQty(Number(e.target.value))}
+              >
+                {QUANTITIES.map((q) => (
+                  <option key={q} value={q}>
+                    {q}
+                  </option>
+                ))}
                 <option value="c">{t('common.custom')}</option>
               </Select>
-              <input type="number" min={1} max={300} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(300, Number(e.target.value))))} aria-label={t('common.custom')} className="focus-ring w-16 rounded-md border border-line bg-surface px-2 text-sm" />
+              <input
+                type="number"
+                min={1}
+                max={300}
+                value={qty}
+                onChange={(e) => setQty(Math.max(1, Math.min(300, Number(e.target.value))))}
+                aria-label={t('common.custom')}
+                className="focus-ring w-16 rounded-md border border-line bg-surface px-2 text-sm"
+              />
             </div>
           </Field>
           <Field label={t('wb.perPage')}>
-            <Select value={perPage} onChange={(e) => setPerPage(Number(e.target.value) as 1 | 2 | 4 | 6)}>
-              {layouts.map((n) => <option key={n} value={n}>{n}</option>)}
+            <Select value={per} onChange={(e) => setPerPage(Number(e.target.value) as 1 | 2 | 4 | 6)}>
+              {layouts.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
             </Select>
           </Field>
           <Field label={t('wb.pageSize')}>
@@ -156,26 +244,59 @@ export default function Workbook() {
             </Select>
           </Field>
           <Field label={t('wb.margins')}>
-            <input type="number" min={5} max={30} value={margin} onChange={(e) => setMargin(Math.max(5, Math.min(30, Number(e.target.value))))} className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm" />
+            <input
+              type="number"
+              min={5}
+              max={30}
+              value={margin}
+              onChange={(e) => setMargin(Math.max(5, Math.min(30, Number(e.target.value))))}
+              className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+            />
           </Field>
           <Field label={t('wb.gridLine')}>
-            <input type="number" step={0.1} min={0.3} max={2} value={gridLine} onChange={(e) => setGridLine(Math.max(0.3, Math.min(2, Number(e.target.value))))} className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm" />
+            <input
+              type="number"
+              step={0.1}
+              min={0.3}
+              max={2}
+              value={gridLine}
+              onChange={(e) => setGridLine(Math.max(0.3, Math.min(2, Number(e.target.value))))}
+              className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+            />
           </Field>
           <Field label={t('wb.fontSize')}>
-            <input type="range" min={0.4} max={0.7} step={0.05} value={fontScale} onChange={(e) => setFontScale(Number(e.target.value))} />
+            <input
+              type="range"
+              min={0.4}
+              max={0.7}
+              step={0.05}
+              value={fontScale}
+              onChange={(e) => setFontScale(Number(e.target.value))}
+            />
           </Field>
           <Field label={t('typo.pdfArabic')}>
             <Select value={arFont} onChange={(e) => setArFont(e.target.value)}>
-              {PDF_ARABIC_FONTS.map((f) => <option key={f} value={f}>{fname(f)}</option>)}
+              {PDF_ARABIC_FONTS.map((f) => (
+                <option key={f} value={f}>
+                  {fname(f)}
+                </option>
+              ))}
             </Select>
           </Field>
           <Field label={t('typo.pdfEnglish')}>
             <Select value={enFont} onChange={(e) => setEnFont(e.target.value)}>
-              {PDF_LATIN_FONTS.map((f) => <option key={f} value={f}>{fname(f)}</option>)}
+              {PDF_LATIN_FONTS.map((f) => (
+                <option key={f} value={f}>
+                  {fname(f)}
+                </option>
+              ))}
             </Select>
           </Field>
           <Field label={t('wb.answerKey')}>
-            <Select value={answerKey} onChange={(e) => setAnswerKey(e.target.value as 'none' | 'appended' | 'separate')}>
+            <Select
+              value={answerKey}
+              onChange={(e) => setAnswerKey(e.target.value as 'none' | 'appended' | 'separate')}
+            >
               <option value="none">{t('common.no')}</option>
               <option value="appended">{t('wb.answerKey')}</option>
               <option value="separate">{t('wb.answerKeySeparate')}</option>
@@ -185,20 +306,46 @@ export default function Workbook() {
         <div className="mt-3 flex flex-wrap items-center gap-4">
           <Toggle checked={pageNumbers} onChange={setPageNumbers} label={t('wb.pageNumbers')} />
           <Toggle checked={ids} onChange={setIds} label={t('wb.ids')} />
-          <Btn variant="primary" onClick={() => void build()} disabled={!!busy}>{t('wb.build')}</Btn>
-          {busy && <span className="text-sm text-sub" role="status">{busy}</span>}
+          <Btn variant="primary" onClick={() => void build()} disabled={!!busy}>
+            {t('wb.build')}
+          </Btn>
+          {busy && (
+            <span className="text-sm text-sub" role="status">
+              {busy}
+            </span>
+          )}
         </div>
         <p className="mt-2 text-xs text-sub">{t('wb.layoutLimited')}</p>
-        {err && <p className="mt-2 text-sm text-red-600" role="alert">{err}</p>}
+        {err && (
+          <p className="mt-2 text-sm text-red-600" role="alert">
+            {err}
+          </p>
+        )}
       </Card>
       {out && (
-        <Card title={t('wb.ready', { size: formatBytes(out.main.size) })} actions={
-          <div className="flex gap-2">
-            <Btn onClick={() => save(out.main, `algevia-${type}-${Date.now()}.pdf`)}><Download size={14} /> PDF</Btn>
-            {out.key && <Btn onClick={() => save(out.key!, `algevia-${type}-answers-${Date.now()}.pdf`)}><Download size={14} /> {t('wb.title.answers')}</Btn>}
-          </div>
-        }>
-          {preview && <iframe title={t('wb.preview')} src={preview} className="h-[75vh] w-full rounded border border-line bg-white" data-testid="pdf-preview" />}
+        <Card
+          title={t('wb.ready', { size: formatBytes(out.main.size) })}
+          actions={
+            <div className="flex gap-2">
+              <Btn onClick={() => save(out.main, `algevia-${type}-${Date.now()}.pdf`)}>
+                <Download size={14} /> PDF
+              </Btn>
+              {out.key && (
+                <Btn onClick={() => save(out.key!, `algevia-${type}-answers-${Date.now()}.pdf`)}>
+                  <Download size={14} /> {t('wb.title.answers')}
+                </Btn>
+              )}
+            </div>
+          }
+        >
+          {preview && (
+            <iframe
+              title={t('wb.preview')}
+              src={preview}
+              className="h-[75vh] w-full rounded border border-line bg-white"
+              data-testid="pdf-preview"
+            />
+          )}
         </Card>
       )}
     </div>

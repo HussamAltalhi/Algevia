@@ -4,7 +4,8 @@ import { join, extname } from 'node:path';
 import { outputPath, shown } from './evidence.ts';
 const DIST = 'dist';
 const ALLOW = new Set(['.html', '.js', '.css', '.json', '.woff', '.woff2', '.svg', '.webmanifest', '.txt']);
-const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+const walk = (d: string): string[] =>
+  readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 const files = walk(DIST);
 const problems: string[] = [];
 let total = 0;
@@ -42,7 +43,15 @@ try {
 } catch (e) {
   problems.push(`precache-manifest.json unreadable: ${(e as Error).message}`);
 }
-const report = { date: new Date().toISOString(), files: files.length, totalBytes: total, totalMB: +(total / 1048576).toFixed(1), largest: { file: largest.f, bytes: largest.b }, problems, passed: problems.length === 0 };
+const report = {
+  date: new Date().toISOString(),
+  files: files.length,
+  totalBytes: total,
+  totalMB: +(total / 1048576).toFixed(1),
+  largest: { file: largest.f, bytes: largest.b },
+  problems,
+  passed: problems.length === 0,
+};
 // reports/local/latest/data/ (git-ignored); ALGEVIA_EVIDENCE=1: the tracked reports/data/ (AUD-018)
 const reportFile = outputPath('data/public-artifact-audit.json');
 writeFileSync(reportFile, JSON.stringify(report, null, 1));

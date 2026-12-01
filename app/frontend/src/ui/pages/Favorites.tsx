@@ -37,13 +37,27 @@ export default function Favorites() {
             <div className="mb-1 flex items-center gap-2 text-xs">
               <code className="text-sub">{ex.id}</code>
               <LevelBadge level={ex.difficulty} />
-              <IconBtn label={t('practice.unfavorite')} onClick={() => toggleFavorite({ id: ex.id, category: ex.category, kind: 'math' })} className="h-6 w-6">
+              <IconBtn
+                label={t('practice.unfavorite')}
+                onClick={() => toggleFavorite({ id: ex.id, category: ex.category, kind: 'math' })}
+                className="h-6 w-6"
+              >
                 <Star size={14} fill="currentColor" />
               </IconBtn>
             </div>
             <p className="text-xs text-sub">{t(ex.question.instructionKey)}</p>
             <MathTex tex={ex.question.latex} display />
-            <button className="text-sm text-accent underline" onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(ex.id)) n.delete(ex.id); else n.add(ex.id); return n; })}>
+            <button
+              className="text-sm text-accent underline"
+              onClick={() =>
+                setOpen((s) => {
+                  const n = new Set(s);
+                  if (n.has(ex.id)) n.delete(ex.id);
+                  else n.add(ex.id);
+                  return n;
+                })
+              }
+            >
               {open.has(ex.id) ? t('practice.hideSolution') : t('practice.showSolution')}
             </button>
             {open.has(ex.id) && (
@@ -54,7 +68,9 @@ export default function Favorites() {
             )}
           </Card>
         ) : (
-          <Card key={favs[i]?.id ?? i}><code>{favs[i]?.id}</code> — {t('common.loading')}</Card>
+          <Card key={favs[i]?.id ?? i}>
+            <code>{favs[i]?.id}</code> — {t('common.loading')}
+          </Card>
         ),
       )}
     </div>

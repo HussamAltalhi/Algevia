@@ -13,11 +13,28 @@ describe('localization', () => {
     const ar = Object.keys(STRINGS.ar).sort();
     const en = Object.keys(STRINGS.en).sort();
     expect(ar).toEqual(en);
-    for (const l of ['ar', 'en'] as const) for (const [k, v] of Object.entries(STRINGS[l])) expect(v.trim(), `${l}:${k}`).not.toBe('');
+    for (const l of ['ar', 'en'] as const)
+      for (const [k, v] of Object.entries(STRINGS[l])) expect(v.trim(), `${l}:${k}`).not.toBe('');
   });
   it('every solution step key used by the engines is translated', () => {
     const keys = new Set<string>();
-    for (const id of ['C01-A', 'C01-B', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11', 'C12', 'C13', 'C14'])
+    for (const id of [
+      'C01-A',
+      'C01-B',
+      'C02',
+      'C03',
+      'C04',
+      'C05',
+      'C06',
+      'C07',
+      'C08',
+      'C09',
+      'C10',
+      'C11',
+      'C12',
+      'C13',
+      'C14',
+    ])
       for (const L of [1, 2, 3, 4, 5] as const) {
         const r = generateBatch({ categoryId: id, difficulty: L, quantity: 6, seed: 'i18n' });
         r.exercises.forEach((e) => {
@@ -33,7 +50,13 @@ describe('settings (LocalStorage) recovery and independence', () => {
   it('corrupted or hostile input falls back to safe defaults', () => {
     expect(sanitizeSettings(null)).toEqual(DEFAULTS);
     expect(sanitizeSettings('garbage')).toEqual(DEFAULTS);
-    const s = sanitizeSettings({ language: 'fr', theme: 'neon', uiScale: 9999, arabic: { family: 'inter', size: -3 }, code: { family: 'aref-ruqaa' } });
+    const s = sanitizeSettings({
+      language: 'fr',
+      theme: 'neon',
+      uiScale: 9999,
+      arabic: { family: 'inter', size: -3 },
+      code: { family: 'aref-ruqaa' },
+    });
     expect(s.language).toBe(DEFAULTS.language);
     expect(s.uiScale).toBe(DEFAULTS.uiScale);
     expect(s.arabic.family).toBe(DEFAULTS.arabic.family); // a Latin font cannot be the Arabic font
@@ -80,8 +103,12 @@ describe('import/export safety', () => {
   it('rejects malformed JSON, wrong format, wrong schema and invalid records', () => {
     expect(() => importBatch('{oops')).toThrow();
     expect(() => importBatch(JSON.stringify({ format: 'x' }))).toThrow();
-    expect(() => importBatch(JSON.stringify({ format: 'algevia-batch', schemaVersion: '9.9', exercises: [] }))).toThrow(/schemaVersion/);
-    expect(() => importBatch(JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exercises: [{ id: 1 }] }))).toThrow(/invalid/);
+    expect(() => importBatch(JSON.stringify({ format: 'algevia-batch', schemaVersion: '9.9', exercises: [] }))).toThrow(
+      /schemaVersion/,
+    );
+    expect(() =>
+      importBatch(JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exercises: [{ id: 1 }] })),
+    ).toThrow(/invalid/);
   });
   it('drops prototype-pollution keys', () => {
     const o = safeParse('{"__proto__": {"polluted": true}, "a": 1}') as Record<string, unknown>;
@@ -120,7 +147,8 @@ describe('published data integrity (file-based architecture)', () => {
     }
   });
   it('no database files or private material inside the public directory', () => {
-    const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+    const walk = (d: string): string[] =>
+      readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
     const files = walk('public');
     expect(files.filter((f) => /\.(sqlite3?|db|pdf|pem|key|env)$/i.test(f))).toEqual([]);
     expect(files.filter((f) => /library|legacy-9999|private/i.test(f))).toEqual([]);

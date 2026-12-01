@@ -23,8 +23,17 @@ export interface SudokuPuzzle {
   fingerprint: string;
 }
 
-export type Technique = 'naked_single' | 'hidden_single' | 'locked_candidates' | 'naked_pair' | 'hidden_pair' | 'x_wing' | 'search';
-export const TECHNIQUE_RANK: Record<Technique, number> = { naked_single: 1, hidden_single: 2, locked_candidates: 3, naked_pair: 4, hidden_pair: 4, x_wing: 5, search: 6 };
+export type Technique =
+  'naked_single' | 'hidden_single' | 'locked_candidates' | 'naked_pair' | 'hidden_pair' | 'x_wing' | 'search';
+export const TECHNIQUE_RANK: Record<Technique, number> = {
+  naked_single: 1,
+  hidden_single: 2,
+  locked_candidates: 3,
+  naked_pair: 4,
+  hidden_pair: 4,
+  x_wing: 5,
+  search: 6,
+};
 export const GENERATOR_VERSION = 'sudoku@2.0.0';
 
 interface Geometry {
@@ -51,8 +60,12 @@ export function geometry(N: SudokuSize): Geometry {
       boxes.push(b);
     }
   const units = [...rows, ...cols, ...boxes];
-  const unitsOf = Array.from({ length: N * N }, (_, i) => units.map((u, k) => (u.includes(i) ? k : -1)).filter((k) => k >= 0));
-  const peers = Array.from({ length: N * N }, (_, i) => [...new Set(unitsOf[i].flatMap((k) => units[k]))].filter((j) => j !== i));
+  const unitsOf = Array.from({ length: N * N }, (_, i) =>
+    units.map((u, k) => (u.includes(i) ? k : -1)).filter((k) => k >= 0),
+  );
+  const peers = Array.from({ length: N * N }, (_, i) =>
+    [...new Set(unitsOf[i].flatMap((k) => units[k]))].filter((j) => j !== i),
+  );
   const g = { N, units, unitsOf, peers, rows, cols, boxes };
   geoCache.set(N, g);
   return g;
@@ -70,14 +83,19 @@ const bitIndex = (m: number) => 31 - Math.clz32(m); // for single-bit masks
 const digitOf = (bit: number) => bitIndex(bit) + 1;
 
 // ---------------------------------------------------------------- Solver A: bitmask backtracking
-export function countSolutionsA(grid: number[], N: SudokuSize, limit = 2): { count: number; solution: number[] | null } {
+export function countSolutionsA(
+  grid: number[],
+  N: SudokuSize,
+  limit = 2,
+): { count: number; solution: number[] | null } {
   const g = geometry(N);
   const full = (1 << N) - 1;
   const cells = grid.slice();
   let count = 0;
   let solution: number[] | null = null;
   // contradictory givens ⇒ no solution (avoids an exponential search)
-  for (let i = 0; i < N * N; i++) if (cells[i] && g.peers[i].some((j) => cells[j] === cells[i])) return { count: 0, solution: null };
+  for (let i = 0; i < N * N; i++)
+    if (cells[i] && g.peers[i].some((j) => cells[j] === cells[i])) return { count: 0, solution: null };
   const cand = (i: number) => {
     let m = full;
     for (const j of g.peers[i]) if (cells[j]) m &= ~(1 << (cells[j] - 1));
@@ -169,7 +187,11 @@ export function countSolutionsB(grid: number[], N: SudokuSize, limit = 2): numbe
     }
     let best: string | null = null;
     let bs = Infinity;
-    for (const [k, v] of X) if (v.size < bs) ((bs = v.size), (best = k));
+    for (const [k, v] of X)
+      if (v.size < bs) {
+        bs = v.size;
+        best = k;
+      }
     if (bs === 0) return;
     for (const id of [...X.get(best!)!]) {
       const rem = select(id);
@@ -184,14 +206,17 @@ export function countSolutionsB(grid: number[], N: SudokuSize, limit = 2): numbe
 }
 
 // ---------------------------------------------------------------- logical solver / grader
-export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; hardest: Technique; counts: Partial<Record<Technique, number>> } {
+export function grade(
+  puzzle: number[],
+  N: SudokuSize,
+): { solved: boolean; hardest: Technique; counts: Partial<Record<Technique, number>> } {
   const g = geometry(N);
   const full = (1 << N) - 1;
   const val = puzzle.slice();
   const cand = new Array(N * N).fill(full);
   const counts: Partial<Record<Technique, number>> = {};
   let hardest: Technique = 'naked_single';
-  const use = (t: Technique) => {
+  const record = (t: Technique) => {
     counts[t] = (counts[t] ?? 0) + 1;
     if (TECHNIQUE_RANK[t] > TECHNIQUE_RANK[hardest]) hardest = t;
   };
@@ -207,7 +232,7 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
     for (let i = 0; i < N * N; i++)
       if (!val[i] && popcount(cand[i]) === 1) {
         place(i, digitOf(cand[i]));
-        use('naked_single');
+        record('naked_single');
         return true;
       }
     return false;
@@ -219,7 +244,7 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
         const where = u.filter((i) => !val[i] && cand[i] & bit);
         if (where.length === 1 && !u.some((i) => val[i] === d + 1)) {
           place(where[0], d + 1);
-          use('hidden_single');
+          record('hidden_single');
           return true;
         }
       }
@@ -239,7 +264,7 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
             const elim = inLine.filter((i) => !inter.includes(i));
             if (elim.length) {
               elim.forEach((i) => (cand[i] &= ~bit));
-              use('locked_candidates');
+              record('locked_candidates');
               return true;
             }
           }
@@ -247,7 +272,7 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
             const elim = inBox.filter((i) => !inter.includes(i));
             if (elim.length) {
               elim.forEach((i) => (cand[i] &= ~bit));
-              use('locked_candidates');
+              record('locked_candidates');
               return true;
             }
           }
@@ -265,7 +290,7 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
           const elim = u.filter((i) => i !== pairs[a] && i !== pairs[b] && cand[i] & m);
           if (elim.length) {
             elim.forEach((i) => (cand[i] &= ~m));
-            use('naked_pair');
+            record('naked_pair');
             return true;
           }
         }
@@ -277,12 +302,13 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
       const pos = Array.from({ length: N }, (_, d) => u.filter((i) => cand[i] & (1 << d)));
       for (let a = 0; a < N; a++)
         for (let b = a + 1; b < N; b++) {
-          if (pos[a].length !== 2 || pos[b].length !== 2 || pos[a][0] !== pos[b][0] || pos[a][1] !== pos[b][1]) continue;
+          if (pos[a].length !== 2 || pos[b].length !== 2 || pos[a][0] !== pos[b][0] || pos[a][1] !== pos[b][1])
+            continue;
           const keep = (1 << a) | (1 << b);
           const cells = pos[a];
           if (cells.some((i) => cand[i] & ~keep)) {
             cells.forEach((i) => (cand[i] &= keep));
-            use('hidden_pair');
+            record('hidden_pair');
             return true;
           }
         }
@@ -299,7 +325,13 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
         const spots = lines.map((l) => l.map((i, k) => (cand[i] & bit ? k : -1)).filter((k) => k >= 0));
         for (let a = 0; a < N; a++)
           for (let b = a + 1; b < N; b++) {
-            if (spots[a].length !== 2 || spots[b].length !== 2 || spots[a][0] !== spots[b][0] || spots[a][1] !== spots[b][1]) continue;
+            if (
+              spots[a].length !== 2 ||
+              spots[b].length !== 2 ||
+              spots[a][0] !== spots[b][0] ||
+              spots[a][1] !== spots[b][1]
+            )
+              continue;
             let changed = false;
             for (const k of spots[a])
               for (const i of cross[k])
@@ -308,7 +340,7 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
                   changed = true;
                 }
             if (changed) {
-              use('x_wing');
+              record('x_wing');
               return true;
             }
           }
@@ -320,12 +352,17 @@ export function grade(puzzle: number[], N: SudokuSize): { solved: boolean; harde
     if (val.every((v) => v)) return { solved: true, hardest, counts };
     if (!techniques.some((t) => t())) break;
   }
-  use('search');
+  record('search');
   return { solved: false, hardest: 'search', counts };
 }
 
 /** Category-specific difficulty from technique rank, technique frequency and clue density. */
-export function levelFor(N: SudokuSize, hardest: Technique, clues: number, counts: Partial<Record<Technique, number>> = {}): Difficulty {
+export function levelFor(
+  N: SudokuSize,
+  hardest: Technique,
+  clues: number,
+  counts: Partial<Record<Technique, number>> = {},
+): Difficulty {
   const rank = TECHNIQUE_RANK[hardest];
   const density = clues / (N * N);
   if (N === 9) {
@@ -363,7 +400,10 @@ function fullGrid(rng: Rng, N: SudokuSize): number[] {
 
 export function isValidSolution(sol: number[], N: SudokuSize): boolean {
   const g = geometry(N);
-  return sol.length === N * N && g.units.every((u) => new Set(u.map((i) => sol[i])).size === N && u.every((i) => sol[i] >= 1 && sol[i] <= N));
+  return (
+    sol.length === N * N &&
+    g.units.every((u) => new Set(u.map((i) => sol[i])).size === N && u.every((i) => sol[i] >= 1 && sol[i] <= N))
+  );
 }
 
 /** Generate one puzzle at the target level; returns null if the target was not reached within the attempt budget. */
@@ -431,7 +471,13 @@ export function canonicalSudoku(p: number[], N: number): string {
     .concat(`|${N}`);
 }
 
-export function generateSudokuBatch(N: SudokuSize, level: Difficulty | 'mixed', quantity: number, seed: string, onProgress?: (n: number) => void) {
+export function generateSudokuBatch(
+  N: SudokuSize,
+  level: Difficulty | 'mixed',
+  quantity: number,
+  seed: string,
+  onProgress?: (n: number) => void,
+) {
   const out: SudokuPuzzle[] = [];
   const seen = new Set<string>();
   let failures = 0;

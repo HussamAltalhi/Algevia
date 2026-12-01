@@ -1,0 +1,6 @@
+# Commits that only reformat code; git blame skips them with
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub's blame view reads this file by itself).
+
+# AUD-017: Prettier applied to the frontend (layout only)
+173d946a6f997f4bba1402d871baae05bbc67b9b

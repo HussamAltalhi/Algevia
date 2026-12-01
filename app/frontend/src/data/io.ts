@@ -13,7 +13,7 @@ export function safeParse(text: string): unknown {
 }
 
 export function download(name: string, data: string, type = 'application/json') {
-  const safe = name.replace(/[^\w.\-]+/g, '_').slice(0, 80);
+  const safe = name.replace(/[^\w.-]+/g, '_').slice(0, 80);
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement('a');
   a.href = url;
@@ -35,7 +35,9 @@ const SOURCES = new Set(['generated', 'legacy-import']);
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 
 const validStep = (s: unknown) =>
-  isObj(s) && isStr(s.k) && s.k.length < 80 &&
+  isObj(s) &&
+  isStr(s.k) &&
+  s.k.length < 80 &&
   (s.tex === undefined || (isStr(s.tex) && s.tex.length < 20000)) &&
   (s.p === undefined || (isObj(s.p) && Object.values(s.p).every((v) => isStr(v) || typeof v === 'number')));
 
@@ -50,18 +52,40 @@ export function validateExercise(e: unknown): e is Exercise {
   const v = x.verification;
   const p = x.provenance;
   return (
-    isStr(x.id) && ID_RE.test(x.id) &&
-    isStr(x.category) && CAT_IDS.has(x.category) &&
-    isStr(x.subcategory) && x.subcategory.length < 80 &&
-    typeof x.difficulty === 'number' && [1, 2, 3, 4, 5].includes(x.difficulty) &&
-    isStr(x.handwritingIntensity) && HANDWRITING.has(x.handwritingIntensity) &&
-    isObj(q) && isStr(q.latex) && isStr(q.plainText) && isStr(q.instructionKey) && q.latex.length < 20000 &&
-    isObj(a) && isStr(a.latex) && isStr(a.plainText) &&
-    Array.isArray(x.solutionSteps) && x.solutionSteps.length < 400 && x.solutionSteps.every(validStep) &&
-    isObj(v) && typeof v.passed === 'boolean' && Array.isArray(v.checks) && v.checks.length < 50 && v.checks.every(isStr) &&
-    isObj(p) && isStr(p.source) && SOURCES.has(p.source) && (p.legacyId === undefined || isStr(p.legacyId)) &&
-    isStr(x.seed) && x.seed.length < 200 &&
-    isStr(x.fingerprint) && x.fingerprint.length < 200
+    isStr(x.id) &&
+    ID_RE.test(x.id) &&
+    isStr(x.category) &&
+    CAT_IDS.has(x.category) &&
+    isStr(x.subcategory) &&
+    x.subcategory.length < 80 &&
+    typeof x.difficulty === 'number' &&
+    [1, 2, 3, 4, 5].includes(x.difficulty) &&
+    isStr(x.handwritingIntensity) &&
+    HANDWRITING.has(x.handwritingIntensity) &&
+    isObj(q) &&
+    isStr(q.latex) &&
+    isStr(q.plainText) &&
+    isStr(q.instructionKey) &&
+    q.latex.length < 20000 &&
+    isObj(a) &&
+    isStr(a.latex) &&
+    isStr(a.plainText) &&
+    Array.isArray(x.solutionSteps) &&
+    x.solutionSteps.length < 400 &&
+    x.solutionSteps.every(validStep) &&
+    isObj(v) &&
+    typeof v.passed === 'boolean' &&
+    Array.isArray(v.checks) &&
+    v.checks.length < 50 &&
+    v.checks.every(isStr) &&
+    isObj(p) &&
+    isStr(p.source) &&
+    SOURCES.has(p.source) &&
+    (p.legacyId === undefined || isStr(p.legacyId)) &&
+    isStr(x.seed) &&
+    x.seed.length < 200 &&
+    isStr(x.fingerprint) &&
+    x.fingerprint.length < 200
   );
 }
 
@@ -73,7 +97,12 @@ export interface BatchFile {
 }
 /** The in-app import marker (AUD-012) is dropped: a re-imported file is checked again from scratch. */
 export const exportBatch = (exercises: Exercise[]): string =>
-  JSON.stringify({ format: 'algevia-batch', schemaVersion: SCHEMA_VERSION, exported: new Date().toISOString(), exercises: exercises.map(withoutImportMark) } satisfies BatchFile);
+  JSON.stringify({
+    format: 'algevia-batch',
+    schemaVersion: SCHEMA_VERSION,
+    exported: new Date().toISOString(),
+    exercises: exercises.map(withoutImportMark),
+  } satisfies BatchFile);
 
 export function importBatch(text: string): Exercise[] {
   const doc = safeParse(text) as Partial<BatchFile> | null;
@@ -90,13 +119,24 @@ export function importBatch(text: string): Exercise[] {
 export type CopyContent = 'q' | 'qa' | 'qs';
 export type CopyFormat = 'plain' | 'markdown' | 'latex' | 'json';
 
-export function formatExercises(list: Exercise[], content: CopyContent, format: CopyFormat, stepLabel: (k: string, p?: Record<string, string | number>) => string): string {
+export function formatExercises(
+  list: Exercise[],
+  content: CopyContent,
+  format: CopyFormat,
+  stepLabel: (k: string, p?: Record<string, string | number>) => string,
+): string {
   if (format === 'json') {
     const strip = list.map((e) =>
       content === 'q'
         ? { id: e.id, category: e.category, difficulty: e.difficulty, question: e.question }
         : content === 'qa'
-          ? { id: e.id, category: e.category, difficulty: e.difficulty, question: e.question, answer: { latex: e.answer.latex, plainText: e.answer.plainText } }
+          ? {
+              id: e.id,
+              category: e.category,
+              difficulty: e.difficulty,
+              question: e.question,
+              answer: { latex: e.answer.latex, plainText: e.answer.plainText },
+            }
           : withoutImportMark(e),
     );
     return JSON.stringify(strip, null, 1);
@@ -104,13 +144,31 @@ export function formatExercises(list: Exercise[], content: CopyContent, format: 
   return list
     .map((e, i) => {
       const n = i + 1;
-      const q = format === 'latex' ? e.question.latex : format === 'markdown' ? `$$${e.question.latex}$$` : e.question.plainText;
+      const q =
+        format === 'latex'
+          ? e.question.latex
+          : format === 'markdown'
+            ? `$$${e.question.latex}$$`
+            : e.question.plainText;
       const lines = [format === 'markdown' ? `**${n}. ${e.id}**` : `${n}. [${e.id}]`, q];
-      if (content !== 'q') lines.push(format === 'plain' ? `= ${e.answer.plainText}` : format === 'markdown' ? `Answer: $${e.answer.latex}$` : `% answer\n${e.answer.latex}`);
+      if (content !== 'q')
+        lines.push(
+          format === 'plain'
+            ? `= ${e.answer.plainText}`
+            : format === 'markdown'
+              ? `Answer: $${e.answer.latex}$`
+              : `% answer\n${e.answer.latex}`,
+        );
       if (content === 'qs')
         for (const s of e.solutionSteps) {
           const label = stepLabel(s.k, s.p);
-          lines.push(format === 'markdown' ? `- ${label}${s.tex ? `: $${s.tex}$` : ''}` : format === 'latex' ? `% ${label}${s.tex ? `\n${s.tex}` : ''}` : `  - ${label}${s.tex ? `: ${s.tex}` : ''}`);
+          lines.push(
+            format === 'markdown'
+              ? `- ${label}${s.tex ? `: $${s.tex}$` : ''}`
+              : format === 'latex'
+                ? `% ${label}${s.tex ? `\n${s.tex}` : ''}`
+                : `  - ${label}${s.tex ? `: ${s.tex}` : ''}`,
+          );
         }
       return lines.join('\n');
     })

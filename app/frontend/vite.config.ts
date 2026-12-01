@@ -17,7 +17,11 @@ function precacheManifest(): Plugin {
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !/\.(woff2?|ttf|map)$/.test(f) && f !== 'index.html');
       const version = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 12);
-      this.emitFile({ type: 'asset', fileName: 'precache-manifest.json', source: JSON.stringify({ version, files: ['./', 'index.html', ...files] }) });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'precache-manifest.json',
+        source: JSON.stringify({ version, files: ['./', 'index.html', ...files] }),
+      });
     },
   };
 }
@@ -30,8 +34,12 @@ function cspMeta(): Plugin {
   return {
     name: 'algevia-csp',
     apply: 'build',
-    transformIndexHtml: (html) => html.replace('<head>', `<head>
-    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
+    transformIndexHtml: (html) =>
+      html.replace(
+        '<head>',
+        `<head>
+    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`,
+      ),
   };
 }
 

@@ -6,13 +6,17 @@ import fc from 'fast-check';
 import { loadCategoryManifest, loadFromCorpus, mixedAllocation } from '../../src/data/corpus.ts';
 import type { Exercise } from '../../src/core/types.ts';
 
-
 beforeAll(() => {
   servePublicData(); // the published dataset, served from disk as the static site serves it
 });
 
-const levelsOf = (xs: Exercise[]) => xs.reduce<Record<number, number>>((m, e) => ({ ...m, [e.difficulty]: (m[e.difficulty] ?? 0) + 1 }), {});
-const hashIds = (xs: Exercise[]) => createHash('sha256').update(xs.map((e) => e.id).join(',')).digest('hex').slice(0, 16);
+const levelsOf = (xs: Exercise[]) =>
+  xs.reduce<Record<number, number>>((m, e) => ({ ...m, [e.difficulty]: (m[e.difficulty] ?? 0) + 1 }), {});
+const hashIds = (xs: Exercise[]) =>
+  createHash('sha256')
+    .update(xs.map((e) => e.id).join(','))
+    .digest('hex')
+    .slice(0, 16);
 
 describe('AUD-007 mixed difficulty from the verified corpus', () => {
   it('a 50-exercise mixed batch contains every level, in proportion to the level quotas (10 seeds, 3 categories)', async () => {
@@ -25,7 +29,8 @@ describe('AUD-007 mixed difficulty from the verified corpus', () => {
         expect(new Set(xs.map((e) => e.id)).size).toBe(50);
         const lv = levelsOf(xs);
         expect(Object.keys(lv).length, `${cat} seed-${k} levels ${JSON.stringify(lv)}`).toBeGreaterThanOrEqual(4);
-        for (const l of man.levels) expect(Math.abs((lv[l.level] ?? 0) - (50 * l.count) / total), `${cat} L${l.level}`).toBeLessThan(1);
+        for (const l of man.levels)
+          expect(Math.abs((lv[l.level] ?? 0) - (50 * l.count) / total), `${cat} L${l.level}`).toBeLessThan(1);
       }
     }
   });
@@ -50,16 +55,20 @@ describe('AUD-007 mixed difficulty from the verified corpus', () => {
 
   it('allocation: exact total, within capacity, proportional when nothing is capped (property)', () => {
     fc.assert(
-      fc.property(fc.array(fc.integer({ min: 0, max: 2000 }), { minLength: 1, maxLength: 5 }), fc.integer({ min: 0, max: 12000 }), (caps, q) => {
-        const avail = new Map(caps.map((c, i) => [i + 1, c]));
-        const total = caps.reduce((s, c) => s + c, 0);
-        const alloc = mixedAllocation(avail, q);
-        const sum = [...alloc.values()].reduce((s, n) => s + n, 0);
-        expect(sum).toBe(Math.min(q, total));
-        for (const [l, n] of alloc) expect(n).toBeLessThanOrEqual(avail.get(l)!);
-        if (q <= total && caps.every((c) => (q * c) / total <= c))
-          for (const [l, n] of alloc) expect(Math.abs(n - (q * avail.get(l)!) / total)).toBeLessThan(1 + 1e-9);
-      }),
+      fc.property(
+        fc.array(fc.integer({ min: 0, max: 2000 }), { minLength: 1, maxLength: 5 }),
+        fc.integer({ min: 0, max: 12000 }),
+        (caps, q) => {
+          const avail = new Map(caps.map((c, i) => [i + 1, c]));
+          const total = caps.reduce((s, c) => s + c, 0);
+          const alloc = mixedAllocation(avail, q);
+          const sum = [...alloc.values()].reduce((s, n) => s + n, 0);
+          expect(sum).toBe(Math.min(q, total));
+          for (const [l, n] of alloc) expect(n).toBeLessThanOrEqual(avail.get(l)!);
+          if (q <= total && caps.every((c) => (q * c) / total <= c))
+            for (const [l, n] of alloc) expect(Math.abs(n - (q * avail.get(l)!) / total)).toBeLessThan(1 + 1e-9);
+        },
+      ),
       { numRuns: 400 },
     );
   });

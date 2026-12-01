@@ -69,7 +69,9 @@ if (!index.body) {
   else fail('CSP meta present');
   if (/id="root"/.test(index.body)) ok('React root element present');
   else fail('React root element present');
-  const refs = [...index.body.matchAll(/(?:src|href)="([^"#]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:|data:|mailto:)/.test(u));
+  const refs = [...index.body.matchAll(/(?:src|href)="([^"#]+)"/g)]
+    .map((m) => m[1])
+    .filter((u) => !/^(https?:|data:|mailto:)/.test(u));
   const external = [...index.body.matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
   if (external.length) fail('no external script/style references', external.join(', '));
   else ok('no external script/style references');
@@ -93,7 +95,14 @@ if (!pre.body) fail('precache-manifest.json reachable', pre.error);
 else {
   const { version, files } = JSON.parse(pre.body);
   const bad = (await pool(files, 8, async (f) => ({ f, r: await get(f) }))).filter((x) => !x.r.body);
-  if (bad.length) fail('every precached shell file loads', bad.map((x) => x.f).slice(0, 10).join(', '));
+  if (bad.length)
+    fail(
+      'every precached shell file loads',
+      bad
+        .map((x) => x.f)
+        .slice(0, 10)
+        .join(', '),
+    );
   else ok('every precached shell file loads', `${files.length} files, shell version ${version}`);
 }
 
@@ -117,7 +126,8 @@ else {
     }
     const m = JSON.parse(mr.body);
     const sum = m.files.reduce((s, f) => s + f.count, 0);
-    if (m.exerciseCount !== c.target || sum !== m.exerciseCount) fail(`${c.id} counts`, `manifest ${m.exerciseCount}, chunks ${sum}, target ${c.target}`);
+    if (m.exerciseCount !== c.target || sum !== m.exerciseCount)
+      fail(`${c.id} counts`, `manifest ${m.exerciseCount}, chunks ${sum}, target ${c.target}`);
     const dir = c.manifest.replace(/manifest\.json$/, '');
     const files = ALL_CHUNKS ? m.files : m.files.slice(0, 1);
     const results = await pool(files, 6, async (f) => ({ f, r: await get(`data/${dir}${f.path}`, { binary: true }) }));
@@ -144,7 +154,13 @@ for (const lang of ['ar', 'en']) {
   else fail(`crossword dictionary ${lang}`, d.error ?? 'no entries');
 }
 
-const summary = { site: base.href, date: new Date().toISOString(), passed: failures.length === 0, checks: checks.length, failures };
+const summary = {
+  site: base.href,
+  date: new Date().toISOString(),
+  passed: failures.length === 0,
+  checks: checks.length,
+  failures,
+};
 console.log(JSON.stringify(summary, null, 1));
 for (const c of checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? ` — ${c.detail}` : ''}`);
 process.exit(failures.length ? 1 : 0);

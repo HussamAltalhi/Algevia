@@ -23,7 +23,9 @@ function isRunning(pid: number): boolean {
   }
 }
 
-type JsonResults = { testResults: { name: string; status: string; assertionResults: { title: string; status: string }[] }[] };
+type JsonResults = {
+  testResults: { name: string; status: string; assertionResults: { title: string; status: string }[] }[];
+};
 
 describe('hang guard (AUD-031)', () => {
   it('stops code that never yields, names it, finishes the run and leaves no worker behind', () => {
@@ -33,20 +35,28 @@ describe('hang guard (AUD-031)', () => {
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('VITEST')));
     try {
       const t0 = Date.now();
-      const run = spawnSync(process.execPath, [VITEST, 'run', '--root', FRONT, '--config', CONFIG, '--outputFile.json', jsonFile], {
-        cwd: FRONT,
-        encoding: 'utf8',
-        timeout: 60_000,
-        killSignal: 'SIGKILL',
-        env: { ...env, ALGEVIA_HANG_FIXTURE_DIR: dir, NO_COLOR: '1', FORCE_COLOR: '0' },
-      });
+      const run = spawnSync(
+        process.execPath,
+        [VITEST, 'run', '--root', FRONT, '--config', CONFIG, '--outputFile.json', jsonFile],
+        {
+          cwd: FRONT,
+          encoding: 'utf8',
+          timeout: 60_000,
+          killSignal: 'SIGKILL',
+          env: { ...env, ALGEVIA_HANG_FIXTURE_DIR: dir, NO_COLOR: '1', FORCE_COLOR: '0' },
+        },
+      );
       const seconds = (Date.now() - t0) / 1000;
       const out = `${run.stdout}\n${run.stderr}`;
       // null: the nested run was still going after 60 s and was killed here (the 2026-11-25 failure)
       expect(run.status, out).toBe(1);
       expect(seconds, out).toBeLessThan(45);
-      expect(out).toMatch(/\[hang-guard\] tests\/fixtures\/hang\/blocking\.fixture\.ts > spins without yielding: still running after \d+ s/);
-      expect(out).toMatch(/\[hang-guard\] loading tests\/fixtures\/hang\/loading\.fixture\.ts: still running after \d+ s/);
+      expect(out).toMatch(
+        /\[hang-guard\] tests\/fixtures\/hang\/blocking\.fixture\.ts > spins without yielding: still running after \d+ s/,
+      );
+      expect(out).toMatch(
+        /\[hang-guard\] loading tests\/fixtures\/hang\/loading\.fixture\.ts: still running after \d+ s/,
+      );
       const results = JSON.parse(readFileSync(jsonFile, 'utf8')) as JsonResults;
       const file = (name: string) => results.testResults.find((f) => f.name.endsWith(name));
       expect(file('slow.fixture.ts')?.assertionResults.map((t) => t.status)).toEqual(['passed', 'passed', 'passed']);

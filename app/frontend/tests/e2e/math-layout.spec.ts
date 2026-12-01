@@ -1,6 +1,15 @@
 // Regression tests for AUD-005 (math typography independent of UI fonts) and AUD-006 (batch layout).
 import { test, expect, type Page } from '@playwright/test';
-import { FIXTURE, inkOutside, injectFixture, katexFontsLoaded, measureFormulas, platformFontsIn, registryFonts, summarize } from '../helpers/mathprobe.ts';
+import {
+  FIXTURE,
+  inkOutside,
+  injectFixture,
+  katexFontsLoaded,
+  measureFormulas,
+  platformFontsIn,
+  registryFonts,
+  summarize,
+} from '../helpers/mathprobe.ts';
 
 async function useSettings(page: Page, s: Record<string, unknown>) {
   await page.goto('./#/dashboard');
@@ -23,7 +32,10 @@ async function batch(page: Page, cat: string, level: string, quantity = '10') {
 }
 
 test.describe('AUD-005 mathematical typography', () => {
-  test('every glyph inside a formula is drawn with a KaTeX font, under every Arabic and English UI font', async ({ page, browserName }) => {
+  test('every glyph inside a formula is drawn with a KaTeX font, under every Arabic and English UI font', async ({
+    page,
+    browserName,
+  }) => {
     test.skip(browserName !== 'chromium', 'uses the Chromium DevTools protocol to read the fonts actually used');
     const runs = [
       ...registryFonts('arabic').map((font) => ({ lang: 'ar', key: 'arabic', font })),
@@ -36,13 +48,19 @@ test.describe('AUD-005 mathematical typography', () => {
       await page.goto('./#/math');
       await injectFixture(page);
       for (const f of await platformFontsIn(page, '#math-fixture'))
-        if (!f.family.startsWith('KaTeX_')) problems.push(`${r.lang}/${r.font}: ${f.glyphs} glyph(s) in ${f.family} (${f.sample.slice(0, 20)})`);
+        if (!f.family.startsWith('KaTeX_'))
+          problems.push(`${r.lang}/${r.font}: ${f.glyphs} glyph(s) in ${f.family} (${f.sample.slice(0, 20)})`);
     }
     expect(problems).toEqual([]);
   });
 
-  test('digits and operators keep KaTeX_Main and the ≠ glyph is present (computed style, any browser)', async ({ page }) => {
-    for (const [lang, key, font] of [['ar', 'arabic', 'aref-ruqaa'], ['en', 'english', 'merriweather']] as const) {
+  test('digits and operators keep KaTeX_Main and the ≠ glyph is present (computed style, any browser)', async ({
+    page,
+  }) => {
+    for (const [lang, key, font] of [
+      ['ar', 'arabic', 'aref-ruqaa'],
+      ['en', 'english', 'merriweather'],
+    ] as const) {
       await useSettings(page, { language: lang, [key]: { family: font } });
       await page.goto('./#/math');
       await injectFixture(page);
@@ -53,7 +71,9 @@ test.describe('AUD-005 mathematical typography', () => {
         return {
           count: katex.length,
           notKatex: katex.map((e) => getComputedStyle(e).fontFamily).filter((f) => !f.startsWith('KaTeX_')),
-          neq: [...document.querySelectorAll('#math-fixture .katex-html *')].some((e) => (e.textContent ?? '').includes('')),
+          neq: [...document.querySelectorAll('#math-fixture .katex-html *')].some((e) =>
+            (e.textContent ?? '').includes(''),
+          ),
         };
       });
       expect(res.count).toBeGreaterThan(30);
@@ -63,16 +83,23 @@ test.describe('AUD-005 mathematical typography', () => {
     expect(FIXTURE.some((f) => f.tex.includes('\\neq'))).toBe(true);
   });
 
-  test('the ≠ in a real Cramer worked solution uses KaTeX fonts with a decorative Arabic UI font', async ({ page, browserName }) => {
+  test('the ≠ in a real Cramer worked solution uses KaTeX fonts with a decorative Arabic UI font', async ({
+    page,
+    browserName,
+  }) => {
     test.skip(browserName !== 'chromium', 'uses the Chromium DevTools protocol');
     await useSettings(page, { language: 'ar', arabic: { family: 'aref-ruqaa' } });
     await batch(page, 'C02', '3', '10');
     await page.locator('[data-testid=exercise]').first().locator('button[aria-expanded]').first().click();
     const sol = page.locator('[data-testid=solution]').first();
     await expect(sol).toBeVisible();
-    expect(await sol.locator('.katex-html').evaluateAll((els) => els.some((e) => (e.textContent ?? '').includes('')))).toBe(true);
+    expect(
+      await sol.locator('.katex-html').evaluateAll((els) => els.some((e) => (e.textContent ?? '').includes(''))),
+    ).toBe(true);
     await katexFontsLoaded(page);
-    const foreign = (await platformFontsIn(page, '[data-testid=solution]')).filter((f) => !f.family.startsWith('KaTeX_'));
+    const foreign = (await platformFontsIn(page, '[data-testid=solution]')).filter(
+      (f) => !f.family.startsWith('KaTeX_'),
+    );
     expect(foreign).toEqual([]);
   });
 });
@@ -84,7 +111,9 @@ test.describe('AUD-006 batch presentation', () => {
     { cat: 'C13', level: '5' }, // fractional inverses
   ];
 
-  test('no formula is hidden when it would fit, no stray scrollbars, no page-level horizontal scroll', async ({ page }) => {
+  test('no formula is hidden when it would fit, no stray scrollbars, no page-level horizontal scroll', async ({
+    page,
+  }) => {
     const problems: string[] = [];
     for (const lang of ['en', 'ar']) {
       await useSettings(page, { language: lang });
@@ -99,7 +128,10 @@ test.describe('AUD-006 batch presentation', () => {
           const s = summarize(boxes);
           const at = `${lang}/${c.cat}-L${c.level}/${width}px`;
           if (pageOverflow > 0) problems.push(`${at}: page scrolls horizontally by ${pageOverflow}px`);
-          if (s.hiddenButFits) problems.push(`${at}: ${s.hiddenButFits} formula(s) partly hidden although the layout could show them whole`);
+          if (s.hiddenButFits)
+            problems.push(
+              `${at}: ${s.hiddenButFits} formula(s) partly hidden although the layout could show them whole`,
+            );
           if (s.strayScrollbars) problems.push(`${at}: ${s.strayScrollbars} formula(s) with a 1–4px scrollbar`);
           if (s.notScrollable) problems.push(`${at}: ${s.notScrollable} overflowing formula(s) cannot be scrolled`);
         }
@@ -107,14 +139,19 @@ test.describe('AUD-006 batch presentation', () => {
     expect(problems).toEqual([]);
   });
 
-  test('answer and solution sit beside the question when the formula fits and below it when it does not', async ({ page }) => {
+  test('answer and solution sit beside the question when the formula fits and below it when it does not', async ({
+    page,
+  }) => {
     await useSettings(page, { language: 'en' });
     const beside = async () =>
-      page.locator('[data-testid=exercise]').first().evaluate((row) => {
-        const q = row.querySelector('.batch-q')!.getBoundingClientRect();
-        const a = row.querySelector('.batch-a')!.getBoundingClientRect();
-        return Math.abs(a.top - q.top) < 2;
-      });
+      page
+        .locator('[data-testid=exercise]')
+        .first()
+        .evaluate((row) => {
+          const q = row.querySelector('.batch-q')!.getBoundingClientRect();
+          const a = row.querySelector('.batch-a')!.getBoundingClientRect();
+          return Math.abs(a.top - q.top) < 2;
+        });
     await page.setViewportSize({ width: 1440, height: 900 });
     await batch(page, 'C07', '5');
     expect(await beside()).toBe(true);
@@ -134,18 +171,28 @@ test.describe('AUD-006 batch presentation', () => {
     await batch(page, 'C07', '5', '10');
     await page.locator('[data-testid=exercise]').first().locator('button[aria-expanded]').first().click();
     await injectFixture(page);
-    await page.locator('[data-testid=exercise]').first().evaluate((el) => el.setAttribute('data-probe-row', ''));
+    await page
+      .locator('[data-testid=exercise]')
+      .first()
+      .evaluate((el) => el.setAttribute('data-probe-row', ''));
     const cut = await inkOutside(page, '#math-fixture .math, [data-probe-row] .math');
     expect(cut.checked).toBeGreaterThan(20);
     expect(cut.cut).toEqual([]);
   });
 
-  test('a genuinely wide formula scrolls inside its own box and can be reached from the keyboard', async ({ page, browserName }) => {
+  test('a genuinely wide formula scrolls inside its own box and can be reached from the keyboard', async ({
+    page,
+    browserName,
+  }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await useSettings(page, { language: 'ar' });
     await batch(page, 'C07', '5');
     const q = page.locator('[data-testid=exercise]').first().locator('.batch-q .math');
-    const m = await q.evaluate((el) => ({ over: el.scrollWidth - el.clientWidth, ox: getComputedStyle(el).overflowX, page: document.documentElement.scrollWidth - innerWidth }));
+    const m = await q.evaluate((el) => ({
+      over: el.scrollWidth - el.clientWidth,
+      ox: getComputedStyle(el).overflowX,
+      page: document.documentElement.scrollWidth - innerWidth,
+    }));
     expect(m.over).toBeGreaterThan(0);
     expect(m.ox).toBe('auto');
     expect(m.page).toBeLessThanOrEqual(0);
@@ -153,7 +200,12 @@ test.describe('AUD-006 batch presentation', () => {
     expect(await q.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
     if (browserName === 'chromium') {
       // Chromium/Edge make scroll containers without focusable content keyboard-focusable
-      expect(await q.evaluate((el) => { (el as HTMLElement).focus(); return document.activeElement === el; })).toBe(true);
+      expect(
+        await q.evaluate((el) => {
+          (el as HTMLElement).focus();
+          return document.activeElement === el;
+        }),
+      ).toBe(true);
     }
   });
 });

@@ -1,8 +1,8 @@
 ---
 name: regression-gate
 description: >-
-  Pre-commit regression gate for Algevia: maps the changed files to the checks they require (typecheck, unit/property
-  tests, corpus invariants, SymPy verification, build, public artifact audit, licences, E2E in Arabic/English, skill
+  Pre-commit regression gate for Algevia: maps the changed files to the checks they require (typecheck, lint, format,
+  unit/property tests, corpus invariants, JSON Schema validation of the data, SymPy verification, build, public artifact audit, licences, E2E in Arabic/English, skill
   and workflow lint), runs them and reports verifiable PASS/FAIL. Use before every commit or pull request, after any
   code, data, dependency, workflow or skill change, and whenever someone asks "did I break anything?", "is this safe
   to commit/merge?" or "run the tests".

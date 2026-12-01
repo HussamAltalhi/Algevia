@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { countSolutionsA, countSolutionsB, generateSudoku, grade, isValidSolution, type SudokuSize } from '../../src/engines/puzzles/sudoku.ts';
-import { generateCrossword, isStructurallyValid, validateCrossword, prepareEntries, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
+import {
+  countSolutionsA,
+  countSolutionsB,
+  generateSudoku,
+  grade,
+  isValidSolution,
+  type SudokuSize,
+} from '../../src/engines/puzzles/sudoku.ts';
+import {
+  generateCrossword,
+  isStructurallyValid,
+  validateCrossword,
+  prepareEntries,
+  type DictEntry,
+} from '../../src/engines/puzzles/crossword.ts';
 import { normalizeArabic, isValidArabicAnswer, stripDiacritics } from '../../src/engines/puzzles/arabic.ts';
 import type { Difficulty } from '../../src/core/types.ts';
 
@@ -63,7 +76,8 @@ describe('Arabic normalization policy', () => {
 });
 
 describe('Crosswords', () => {
-  const load = (l: 'ar' | 'en') => JSON.parse(readFileSync(`public/data/dictionaries/${l}.json`, 'utf8')).entries as DictEntry[];
+  const load = (l: 'ar' | 'en') =>
+    JSON.parse(readFileSync(`public/data/dictionaries/${l}.json`, 'utf8')).entries as DictEntry[];
   for (const lang of ['ar', 'en'] as const)
     for (const L of [1, 3, 5] as Difficulty[])
       it(`${lang} L${L}: structurally valid with consistent clue-answer mapping`, () => {
@@ -91,8 +105,28 @@ describe('Crosswords', () => {
   it('prepareEntries normalizes and filters invalid entries', () => {
     const out = prepareEntries(
       [
-        { id: 'a', word: 'إسلام', language: 'ar', clue: 'x', category: 'c', difficulty: 1, source: 's', license: 'l', verificationStatus: 'v' },
-        { id: 'b', word: 'ab1', language: 'ar', clue: 'x', category: 'c', difficulty: 1, source: 's', license: 'l', verificationStatus: 'v' },
+        {
+          id: 'a',
+          word: 'إسلام',
+          language: 'ar',
+          clue: 'x',
+          category: 'c',
+          difficulty: 1,
+          source: 's',
+          license: 'l',
+          verificationStatus: 'v',
+        },
+        {
+          id: 'b',
+          word: 'ab1',
+          language: 'ar',
+          clue: 'x',
+          category: 'c',
+          difficulty: 1,
+          source: 's',
+          license: 'l',
+          verificationStatus: 'v',
+        },
       ],
       'ar',
     );

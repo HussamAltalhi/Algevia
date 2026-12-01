@@ -25,7 +25,8 @@ async function loadBatch(page: Page, opts: { category?: string; quantity?: strin
   await page.getByRole('button', { name: /New batch|دفعة جديدة/ }).click();
   await expect(page.locator('[data-testid=exercise]').first()).toBeVisible();
 }
-const ids = (page: Page) => page.locator('[data-testid=exercise]').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')));
+const ids = (page: Page) =>
+  page.locator('[data-testid=exercise]').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')));
 
 test('dashboard reports actual verified counts (Arabic, light + dark)', async ({ page }) => {
   await setLocal(page, { language: 'ar', theme: 'light' });
@@ -52,12 +53,18 @@ test('batch: side-by-side answers, individual and global visibility never regene
   await expect(page.locator('[data-testid=answer]').first()).toHaveText('Hidden');
   await page.screenshot({ path: SHOTS + 'batch-en-hidden.png' });
   // reveal one answer: only that one is revealed
-  await rows.nth(1).getByRole('button', { name: /^Show answer/ }).click();
+  await rows
+    .nth(1)
+    .getByRole('button', { name: /^Show answer/ })
+    .click();
   await expect(rows.nth(1).locator('[data-testid=answer] .katex')).toBeVisible();
   await expect(rows.nth(0).locator('[data-testid=answer]')).toHaveText('Hidden');
   await expect(rows.nth(2).locator('[data-testid=answer]')).toHaveText('Hidden');
   // individual solution
-  await rows.nth(0).getByRole('button', { name: /^Show solution/ }).click();
+  await rows
+    .nth(0)
+    .getByRole('button', { name: /^Show solution/ })
+    .click();
   await expect(rows.nth(0).locator('[data-testid=solution]')).toBeVisible();
   // global show / hide
   await page.getByRole('button', { name: 'Show all answers' }).click();
@@ -157,10 +164,15 @@ test('typography: required Arabic fonts load, selections independent, persisted,
   expect(s.arabic.family).toBe('baloo-bhaijaan-2');
   expect(s.english.family).toBe('merriweather');
   expect(s.code.family).toBe('fira-code');
-  expect(await page.getByTestId('preview-en').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Merriweather');
+  expect(await page.getByTestId('preview-en').evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
+    'Merriweather',
+  );
   expect(await page.getByTestId('preview-code').evaluate((e) => getComputedStyle(e).direction)).toBe('ltr');
   // math keeps KaTeX fonts regardless of UI font
-  const mathFont = await page.locator('[data-testid=preview-math] .katex').first().evaluate((e) => getComputedStyle(e).fontFamily);
+  const mathFont = await page
+    .locator('[data-testid=preview-math] .katex')
+    .first()
+    .evaluate((e) => getComputedStyle(e).fontFamily);
   expect(mathFont).toContain('KaTeX');
   await page.screenshot({ path: SHOTS + 'typography-ar.png', fullPage: true });
   await page.reload();
@@ -227,7 +239,11 @@ async function renderPdf(page: Page, bytes: Buffer, name: string, pages: number[
   await page.route('http://pdf.local/**', (r) => {
     const f = r.request().url().split('/').pop()!;
     if (f === 'doc.pdf') return r.fulfill({ body: bytes, contentType: 'application/pdf' });
-    if (f === 'index.html') return r.fulfill({ body: '<!doctype html><body style="margin:0;background:#888"></body>', contentType: 'text/html' });
+    if (f === 'index.html')
+      return r.fulfill({
+        body: '<!doctype html><body style="margin:0;background:#888"></body>',
+        contentType: 'text/html',
+      });
     return r.fulfill({ body: readFileSync(join(pdfjs, f)), contentType: 'text/javascript' });
   });
   await page.goto('http://pdf.local/index.html');
@@ -268,7 +284,10 @@ test('Sudoku PDF workbook with appended answer key', async ({ page }) => {
 
 for (const font of ['noto-naskh-arabic', 'aref-ruqaa']) {
   test(`Arabic crossword PDF (${font}) renders shaped RTL clues`, async ({ page }) => {
-    await setLocal(page, { language: 'ar', pdf: { arabicFont: font, englishFont: 'noto-sans', gridFont: 'noto-sans', clueSize: 11, titleSize: 16 } });
+    await setLocal(page, {
+      language: 'ar',
+      pdf: { arabicFont: font, englishFont: 'noto-sans', gridFont: 'noto-sans', clueSize: 11, titleSize: 16 },
+    });
     await page.goto('./#/workbook');
     await page.locator('select').first().selectOption('crossword');
     await page.locator('select').nth(3).selectOption('1');
@@ -289,7 +308,9 @@ test('responsive layouts (tablet and mobile)', async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await loadBatch(page, { category: 'C02' });
     await page.getByRole('button', { name: 'إظهار كل الإجابات' }).click();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(1);
     await page.screenshot({ path: SHOTS + `batch-ar-${name}.png` });
   }
@@ -303,7 +324,13 @@ test('direct navigation, hash routing and invalid batch import', async ({ page }
   await setLocal(page, { language: 'en' });
   await page.goto('./#/math');
   await page.reload();
-  await page.locator('input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"algevia-batch","schemaVersion":"2.0","exercises":[{"id":"<img src=x onerror=alert(1)>"}]}') });
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'bad.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      '{"format":"algevia-batch","schemaVersion":"2.0","exercises":[{"id":"<img src=x onerror=alert(1)>"}]}',
+    ),
+  });
   await expect(page.getByText(/not a valid Algevia batch/)).toBeVisible();
 });
 

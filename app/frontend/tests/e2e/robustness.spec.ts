@@ -23,7 +23,9 @@ async function batch(page: Page, cat: string, level: string, quantity = '10', se
 }
 
 test.describe('AUD-008 robustness', () => {
-  test('a batch file whose records lack "verification" is rejected with a message and the app keeps working', async ({ page }) => {
+  test('a batch file whose records lack "verification" is rejected with a message and the app keeps working', async ({
+    page,
+  }) => {
     await useSettings(page, { language: 'en' });
     const chunk = await (await page.request.get('./data/mathematics/cramers-rule/level-3/part-001.json')).json();
     const exercises = chunk.exercises.slice(0, 3).map((e: Record<string, unknown>) => {
@@ -37,7 +39,9 @@ test.describe('AUD-008 robustness', () => {
     await page.locator('input[type=file]').setInputFiles({
       name: 'no-verification.json',
       mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises })),
+      buffer: Buffer.from(
+        JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises }),
+      ),
     });
     await expect(page.getByText(/not a valid Algevia batch: exercise #1 is invalid/)).toBeVisible();
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);
@@ -48,17 +52,25 @@ test.describe('AUD-008 robustness', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a render error inside a page shows a recoverable message, not a blank app (Arabic and English)', async ({ page }) => {
-    for (const [lang, title, retry] of [['en', /Something went wrong on this page/, /Try again/], ['ar', /حدث خطأ في هذه الصفحة/, /إعادة المحاولة/]] as const) {
+  test('a render error inside a page shows a recoverable message, not a blank app (Arabic and English)', async ({
+    page,
+  }) => {
+    for (const [lang, title, retry] of [
+      ['en', /Something went wrong on this page/, /Try again/],
+      ['ar', /حدث خطأ في هذه الصفحة/, /إعادة المحاولة/],
+    ] as const) {
       await useSettings(page, { language: lang });
       await batch(page, 'C02', '3');
       // fault injection: make the verification line's list join throw while React renders it
       await page.evaluate(() => {
         const orig = Array.prototype.join;
-        (window as unknown as { __restoreJoin: () => void }).__restoreJoin = () => { Array.prototype.join = orig; };
+        (window as unknown as { __restoreJoin: () => void }).__restoreJoin = () => {
+          Array.prototype.join = orig;
+        };
         Array.prototype.join = function (this: unknown[], sep?: string) {
           // only the verification line joins check names such as "integer_solution" with ', '
-          if (sep === ', ' && this.some((x) => typeof x === 'string' && /^[a-z]+_[a-z_]+$/.test(x))) throw new Error('injected render failure');
+          if (sep === ', ' && this.some((x) => typeof x === 'string' && /^[a-z]+_[a-z_]+$/.test(x)))
+            throw new Error('injected render failure');
           return orig.call(this, sep);
         };
       });
@@ -79,9 +91,14 @@ test.describe('AUD-008 robustness', () => {
 });
 
 test.describe('AUD-012 imported exercises are re-checked', () => {
-  const batchFile = (exercises: unknown[]) => Buffer.from(JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises }));
+  const batchFile = (exercises: unknown[]) =>
+    Buffer.from(
+      JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises }),
+    );
 
-  test('a published exercise whose answer was edited is rejected; an untouched one is shown as "imported"', async ({ page }) => {
+  test('a published exercise whose answer was edited is rejected; an untouched one is shown as "imported"', async ({
+    page,
+  }) => {
     await useSettings(page, { language: 'en' });
     const chunk = await (await page.request.get('./data/mathematics/cramers-rule/level-3/part-001.json')).json();
     const original = chunk.exercises.slice(0, 3);
@@ -89,14 +106,23 @@ test.describe('AUD-012 imported exercises are re-checked', () => {
     tampered[1].answer.latex = '987654321';
     tampered[1].answer.plainText = '987654321';
     await page.goto('./#/math');
-    await page.locator('input[type=file]').setInputFiles({ name: 'tampered.json', mimeType: 'application/json', buffer: batchFile(tampered) });
-    await expect(page.getByText(/not a valid Algevia batch: exercise #2 \(C02-L3-\d{6}\) differs from the published exercise/)).toBeVisible();
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'tampered.json', mimeType: 'application/json', buffer: batchFile(tampered) });
+    await expect(
+      page.getByText(/not a valid Algevia batch: exercise #2 \(C02-L3-\d{6}\) differs from the published exercise/),
+    ).toBeVisible();
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);
 
-    await page.locator('input[type=file]').setInputFiles({ name: 'original.json', mimeType: 'application/json', buffer: batchFile(original) });
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'original.json', mimeType: 'application/json', buffer: batchFile(original) });
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(3);
     await expect(page.locator('[data-testid=imported]')).toHaveCount(3);
-    await expect(page.locator('[data-testid=imported]').first()).toHaveAttribute('title', /identical to the published exercise/);
+    await expect(page.locator('[data-testid=imported]').first()).toHaveAttribute(
+      'title',
+      /identical to the published exercise/,
+    );
   });
 
   test('offline import falls back to the independent verifier and is visibly flagged', async ({ page, context }) => {
@@ -105,7 +131,11 @@ test.describe('AUD-012 imported exercises are re-checked', () => {
     await page.goto('./#/math');
     await page.locator('select').first().waitFor();
     await context.setOffline(true);
-    await page.locator('input[type=file]').setInputFiles({ name: 'offline.json', mimeType: 'application/json', buffer: batchFile(chunk.exercises.slice(0, 2)) });
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'offline.json',
+      mimeType: 'application/json',
+      buffer: batchFile(chunk.exercises.slice(0, 2)),
+    });
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(2);
     await expect(page.locator('[data-testid=imported]').first()).toHaveAttribute('data-check', 'verifier');
     await context.setOffline(false);
@@ -115,16 +145,25 @@ test.describe('AUD-012 imported exercises are re-checked', () => {
   // exercises is offered instead (from the published data, never from the file)
   const C01 = './data/mathematics/determinants-2x2/level-1/part-001.json';
   /** As exported before R-008: the older generator version, and the worked solution without its first step. */
-  const beforeUpdate = (e: { generatorVersion: string; solutionSteps: unknown[] }) => ({ ...e, generatorVersion: '2.0.0', solutionSteps: e.solutionSteps.slice(1) });
+  const beforeUpdate = (e: { generatorVersion: string; solutionSteps: unknown[] }) => ({
+    ...e,
+    generatorVersion: '2.0.0',
+    solutionSteps: e.solutionSteps.slice(1),
+  });
 
-  test('an exercise exported before an update: the current version is offered, and loaded only when accepted (R-011)', async ({ page }) => {
+  test('an exercise exported before an update: the current version is offered, and loaded only when accepted (R-011)', async ({
+    page,
+  }) => {
     await useSettings(page, { language: 'en' });
     const published = (await (await page.request.get(C01)).json()).exercises.slice(0, 3);
     const file = structuredClone(published);
     file[1] = beforeUpdate(file[1]);
     await page.goto('./#/math');
     const offer = page.locator('[data-testid=import-offer]');
-    const importFile = () => page.locator('input[type=file]').setInputFiles({ name: 'before-update.json', mimeType: 'application/json', buffer: batchFile(file) });
+    const importFile = () =>
+      page
+        .locator('input[type=file]')
+        .setInputFiles({ name: 'before-update.json', mimeType: 'application/json', buffer: batchFile(file) });
 
     await importFile();
     await expect(offer).toContainText(`exercise #2 (${published[1].id}) differs from the published exercise`);
@@ -138,7 +177,11 @@ test.describe('AUD-012 imported exercises are re-checked', () => {
     await offer.getByRole('button', { name: 'Load the current version' }).click();
     await expect(offer).toHaveCount(0);
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(3);
-    await expect(page.getByText('Imported 3 exercises; each one was checked again before being shown. 1 of them are the current version')).toBeVisible();
+    await expect(
+      page.getByText(
+        'Imported 3 exercises; each one was checked again before being shown. 1 of them are the current version',
+      ),
+    ).toBeVisible();
     const badges = page.locator('[data-testid=imported]');
     await expect(badges.nth(0)).toHaveAttribute('data-check', 'corpus');
     await expect(badges.nth(1)).toHaveAttribute('data-check', 'current');
@@ -158,7 +201,9 @@ test.describe('AUD-012 imported exercises are re-checked', () => {
     file[0] = beforeUpdate(file[0]);
     file[2] = { ...file[2], id: 'C01-A-L1-999999' };
     await page.goto('./#/math');
-    await page.locator('input[type=file]').setInputFiles({ name: 'unknown.json', mimeType: 'application/json', buffer: batchFile(file) });
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'unknown.json', mimeType: 'application/json', buffer: batchFile(file) });
     await expect(page.getByText(/الملف ليس دفعة صالحة لألجيفيا: التمرين رقم 1 .*ورُفض 1 تمرينًا آخر أيضًا/)).toBeVisible();
     await expect(page.locator('[data-testid=import-offer]')).toHaveCount(0);
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);

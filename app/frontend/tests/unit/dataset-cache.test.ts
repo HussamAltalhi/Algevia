@@ -75,7 +75,11 @@ describe('R-004 dataset versioning', () => {
     expect(await categoryCacheStatus('C02')).toBe('outdated');
     await cacheCategory('C02');
     expect(await categoryCacheStatus('C02')).toBe('current');
-    expect(keys().filter((k) => k.startsWith(ORIGIN + C02_DIR)).every((k) => k.endsWith('manifest.json') || /\?v=[0-9a-f]{16}$/.test(k))).toBe(true);
+    expect(
+      keys()
+        .filter((k) => k.startsWith(ORIGIN + C02_DIR))
+        .every((k) => k.endsWith('manifest.json') || /\?v=[0-9a-f]{16}$/.test(k)),
+    ).toBe(true);
     expect(keys().some((k) => k.includes('?v=0000000000000000'))).toBe(false);
 
     const man = `${ORIGIN}${C02_DIR}manifest.json`;

@@ -9,7 +9,16 @@ export interface RootManifest {
   schemaVersion: string;
   datasetVersion: string;
   created: string;
-  categories: { id: string; slug: string; nameEn: string; nameAr: string; target: number; count: number; manifest: string; bytes: number }[];
+  categories: {
+    id: string;
+    slug: string;
+    nameEn: string;
+    nameAr: string;
+    target: number;
+    count: number;
+    manifest: string;
+    bytes: number;
+  }[];
   totals: { target: number; count: number; bytes: number };
 }
 export interface FileEntry {
@@ -43,7 +52,14 @@ export interface CategoryManifest {
 //     can never be combined, whatever any cache returns.
 const memo = new Map<string, Promise<unknown>>();
 function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
-  if (!memo.has(key)) memo.set(key, load().catch((e) => { memo.delete(key); throw e; }));
+  if (!memo.has(key))
+    memo.set(
+      key,
+      load().catch((e) => {
+        memo.delete(key);
+        throw e;
+      }),
+    );
   return memo.get(key) as Promise<T>;
 }
 const getManifest = <T>(path: string) =>
@@ -63,7 +79,10 @@ async function sha256Hex(buf: ArrayBuffer): Promise<string> {
   const d = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
   return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
 }
-const mismatch = (dir: string, f: FileEntry) => new Error(`Dataset file ${dir}${f.path} is unavailable or does not match its manifest (sha256 ${f.sha256.slice(0, 12)}…)`);
+const mismatch = (dir: string, f: FileEntry) =>
+  new Error(
+    `Dataset file ${dir}${f.path} is unavailable or does not match its manifest (sha256 ${f.sha256.slice(0, 12)}…)`,
+  );
 
 /** The chunk's bytes, proven to be the file the manifest describes. The unversioned URL is tried only when the
  * versioned one fails or does not match: downloads made before R-004 are stored under it, and an older service worker
@@ -95,18 +114,30 @@ export async function loadCategoryManifest(catId: string): Promise<CategoryManif
 async function loadChunk(catId: string, file: FileEntry): Promise<Exercise[]> {
   const dir = categoryDir((await categoryEntry(catId)).manifest);
   return remember(chunkPath(dir, file), async () => {
-    const doc = JSON.parse(new TextDecoder().decode(await fetchVerified(dir, file))) as { exercises?: Exercise[] } | null;
+    const doc = JSON.parse(new TextDecoder().decode(await fetchVerified(dir, file))) as {
+      exercises?: Exercise[];
+    } | null;
     if (!doc || !Array.isArray(doc.exercises)) throw new Error('Malformed chunk');
     return doc.exercises;
   });
 }
 
 /** Load `quantity` verified exercises for a category and level (or mixed), choosing chunks by seed. */
-export async function loadFromCorpus(catId: string, level: number | 'mixed', quantity: number, seed: string): Promise<Exercise[]> {
+export async function loadFromCorpus(
+  catId: string,
+  level: number | 'mixed',
+  quantity: number,
+  seed: string,
+): Promise<Exercise[]> {
   const man = await loadCategoryManifest(catId);
   const rng = new Rng(`corpus-pick|${catId}|${level}|${seed}`);
   if (level === 'mixed') return loadMixed(catId, man, quantity, rng);
-  return pickFromFiles(catId, man.files.filter((f) => f.difficulty === level), quantity, rng);
+  return pickFromFiles(
+    catId,
+    man.files.filter((f) => f.difficulty === level),
+    quantity,
+    rng,
+  );
 }
 
 /** Take up to `quantity` exercises from `files`: chunks in seeded order, a seeded sample of each chunk. */
@@ -126,7 +157,10 @@ async function pickFromFiles(catId: string, files: FileEntry[], quantity: number
 export function mixedAllocation(available: Map<number, number>, quantity: number): Map<number, number> {
   const levels = [...available.keys()].sort((a, b) => a - b);
   const alloc = new Map(levels.map((l) => [l, 0]));
-  let left = Math.min(quantity, levels.reduce((s, l) => s + available.get(l)!, 0));
+  let left = Math.min(
+    quantity,
+    levels.reduce((s, l) => s + available.get(l)!, 0),
+  );
   while (left > 0) {
     const open = levels.filter((l) => alloc.get(l)! < available.get(l)!);
     const weight = open.reduce((s, l) => s + available.get(l)!, 0);
@@ -138,7 +172,9 @@ export function mixedAllocation(available: Map<number, number>, quantity: number
       given += n;
     }
     // remainders: one each to the largest fractional parts (ties → lower level), within capacity
-    for (const s of share.sort((a, b) => b.exact - Math.floor(b.exact) - (a.exact - Math.floor(a.exact)) || a.l - b.l)) {
+    for (const s of share.sort(
+      (a, b) => b.exact - Math.floor(b.exact) - (a.exact - Math.floor(a.exact)) || a.l - b.l,
+    )) {
       if (given >= left) break;
       if (alloc.get(s.l)! < available.get(s.l)!) {
         alloc.set(s.l, alloc.get(s.l)! + 1);
@@ -158,7 +194,15 @@ async function loadMixed(catId: string, man: CategoryManifest, quantity: number,
   const alloc = mixedAllocation(available, quantity);
   const out: Exercise[] = [];
   for (const [l, n] of alloc)
-    if (n > 0) out.push(...(await pickFromFiles(catId, man.files.filter((f) => f.difficulty === l), n, rng)));
+    if (n > 0)
+      out.push(
+        ...(await pickFromFiles(
+          catId,
+          man.files.filter((f) => f.difficulty === l),
+          n,
+          rng,
+        )),
+      );
   return rng.shuffle(out);
 }
 
@@ -207,7 +251,7 @@ export async function cacheCategory(catId: string, onProgress?: (done: number, t
   await cache.put(dataUrl(c.manifest), manifest.res);
   onProgress?.(++done, total);
   await cache.put(dataUrl('manifest.json'), root.res);
-  onProgress?.(++done, total);
+  onProgress?.(done + 1, total);
   const keep = new Set([absolute(dataUrl(c.manifest)), ...man.files.map((f) => absolute(dataUrl(chunkPath(dir, f))))]);
   const prefix = absolute(dataUrl(dir));
   for (const k of await cache.keys()) if (k.url.startsWith(prefix) && !keep.has(k.url)) await cache.delete(k);
@@ -233,9 +277,19 @@ export async function categoryCacheStatus(catId: string): Promise<CacheStatus> {
     const keys = new Set((await cache.keys()).map((k) => k.url));
     const prefix = absolute(dataUrl(dir));
     if (![...keys].some((k) => k.startsWith(prefix))) return 'none';
-    const stored = (await (await cache.match(absolute(dataUrl(c.manifest))))?.json().catch(() => null)) as CategoryManifest | null;
-    const sameVersion = !!stored && stored.version === man.version && stored.files.length === man.files.length && stored.files.every((f, i) => f.sha256 === man.files[i].sha256 && f.path === man.files[i].path);
-    return sameVersion && man.files.every((f) => keys.has(absolute(dataUrl(chunkPath(dir, f))))) ? 'current' : 'outdated';
+    const stored = (await (
+      await cache.match(absolute(dataUrl(c.manifest)))
+    )
+      ?.json()
+      .catch(() => null)) as CategoryManifest | null;
+    const sameVersion =
+      !!stored &&
+      stored.version === man.version &&
+      stored.files.length === man.files.length &&
+      stored.files.every((f, i) => f.sha256 === man.files[i].sha256 && f.path === man.files[i].path);
+    return sameVersion && man.files.every((f) => keys.has(absolute(dataUrl(chunkPath(dir, f)))))
+      ? 'current'
+      : 'outdated';
   } catch {
     return 'none';
   }

@@ -19,8 +19,18 @@ const clone = <T>(x: T): T => structuredClone(x);
 let corpus: Exercise[];
 let generated: Exercise[];
 beforeAll(async () => {
-  corpus = [...(await loadFromCorpus('C02', 3, 3, 'aud012')), ...(await loadFromCorpus('C13', 5, 2, 'aud012')), ...(await loadFromCorpus('C04', 1, 2, 'aud012'))];
-  generated = generateBatch({ categoryId: 'C07', difficulty: 'mixed', quantity: 3, seed: 'aud012', idPrefix: 'G-' }).exercises;
+  corpus = [
+    ...(await loadFromCorpus('C02', 3, 3, 'aud012')),
+    ...(await loadFromCorpus('C13', 5, 2, 'aud012')),
+    ...(await loadFromCorpus('C04', 1, 2, 'aud012')),
+  ];
+  generated = generateBatch({
+    categoryId: 'C07',
+    difficulty: 'mixed',
+    quantity: 3,
+    seed: 'aud012',
+    idPrefix: 'G-',
+  }).exercises;
 });
 
 describe('AUD-012 re-verification of imported exercises', () => {
@@ -37,25 +47,55 @@ describe('AUD-012 re-verification of imported exercises', () => {
   });
 
   const tamper: [string, (e: Exercise) => void][] = [
-    ['the displayed answer text (the audit case: 987654321)', (e) => { e.answer.latex = '987654321'; e.answer.plainText = '987654321'; }],
-    ['the answer value', (e) => { (e.answer.value as Record<string, unknown>)[Object.keys(e.answer.value as object)[0]] = 987654321; }],
-    ['a solution step', (e) => { e.solutionSteps[e.solutionSteps.length - 1] = { ...e.solutionSteps.at(-1)!, tex: 'x = 987654321' }; }],
-    ['the question', (e) => { e.question.latex = e.question.latex.replace(/\d/, (d) => (d === '9' ? '8' : '9')); }],
-    ['a forged verification claim', (e) => { e.verification = { passed: true, checks: ['trust_me'], verifier: 'forged' }; }],
+    [
+      'the displayed answer text (the audit case: 987654321)',
+      (e) => {
+        e.answer.latex = '987654321';
+        e.answer.plainText = '987654321';
+      },
+    ],
+    [
+      'the answer value',
+      (e) => {
+        (e.answer.value as Record<string, unknown>)[Object.keys(e.answer.value as object)[0]] = 987654321;
+      },
+    ],
+    [
+      'a solution step',
+      (e) => {
+        e.solutionSteps[e.solutionSteps.length - 1] = { ...e.solutionSteps.at(-1)!, tex: 'x = 987654321' };
+      },
+    ],
+    [
+      'the question',
+      (e) => {
+        e.question.latex = e.question.latex.replace(/\d/, (d) => (d === '9' ? '8' : '9'));
+      },
+    ],
+    [
+      'a forged verification claim',
+      (e) => {
+        e.verification = { passed: true, checks: ['trust_me'], verifier: 'forged' };
+      },
+    ],
   ];
   for (const [what, edit] of tamper) {
     it(`rejects a published exercise whose ${what} was edited`, async () => {
       const list = clone(corpus);
       edit(list[1]);
       const r = await reverifyImported(list);
-      expect(r.rejected).toEqual([{ index: 1, id: list[1].id, reason: 'modified', current: expect.objectContaining({ id: list[1].id }) }]);
+      expect(r.rejected).toEqual([
+        { index: 1, id: list[1].id, reason: 'modified', current: expect.objectContaining({ id: list[1].id }) },
+      ]);
       expect(withoutImportMark(r.rejected[0].current!)).toEqual(corpus[1]); // R-011: offered from the published copy
     });
     it(`rejects a generated exercise whose ${what} was edited`, async () => {
       const list = clone(generated);
       edit(list[2]);
       const r = await reverifyImported(list);
-      expect(r.rejected).toEqual([{ index: 2, id: list[2].id, reason: 'regeneration', current: expect.objectContaining({ id: list[2].id }) }]);
+      expect(r.rejected).toEqual([
+        { index: 2, id: list[2].id, reason: 'regeneration', current: expect.objectContaining({ id: list[2].id }) },
+      ]);
       expect(withoutImportMark(r.rejected[0].current!)).toEqual(withoutImportMark(generated[2])); // R-011: regenerated
     });
   }
@@ -115,7 +155,11 @@ describe('R-011 current version of exercises refused on import', () => {
     c01 = await loadFromCorpus('C01-A', 2, 3, 'r011');
   });
   /** As exported before R-008: the older generator version, and the worked solution without its first step. */
-  const beforeRebuild = (e: Exercise): Exercise => ({ ...clone(e), generatorVersion: '2.0.0', solutionSteps: clone(e.solutionSteps).slice(1) });
+  const beforeRebuild = (e: Exercise): Exercise => ({
+    ...clone(e),
+    generatorVersion: '2.0.0',
+    solutionSteps: clone(e.solutionSteps).slice(1),
+  });
 
   it('offers the published record for a published exercise exported from an older dataset version', async () => {
     const list = clone(c01);
@@ -147,7 +191,14 @@ describe('R-011 current version of exercises refused on import', () => {
     expect(r.rejected.map((x) => x.index)).toEqual([0, 2]);
     const batch = withCurrentVersions(r)!;
     expect(batch.map((e) => e.id)).toEqual([...c01, ...generated].map((e) => e.id));
-    expect(batch.map((e) => e.provenance.importCheck)).toEqual(['current', 'corpus', 'current', 'regenerated', 'regenerated', 'regenerated']);
+    expect(batch.map((e) => e.provenance.importCheck)).toEqual([
+      'current',
+      'corpus',
+      'current',
+      'regenerated',
+      'regenerated',
+      'regenerated',
+    ]);
     expect(batch[2].answer.latex).toBe(c01[2].answer.latex);
   });
 
@@ -173,7 +224,8 @@ describe('R-011 current version of exercises refused on import', () => {
     expect(withCurrentVersions(r2)).toBeNull();
 
     const offlineBad = clone(c01); // offline, a record the verifier refuses has no published copy to offer
-    (offlineBad[0].answer.value as Record<string, unknown>)[Object.keys(offlineBad[0].answer.value as object)[0]] = 987654321;
+    (offlineBad[0].answer.value as Record<string, unknown>)[Object.keys(offlineBad[0].answer.value as object)[0]] =
+      987654321;
     const r3 = await reverifyImported(offlineBad, offline);
     expect(r3.rejected[0]).toMatchObject({ reason: 'verifier' });
     expect(withCurrentVersions(r3)).toBeNull();

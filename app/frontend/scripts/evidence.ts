@@ -16,7 +16,8 @@ export const EVIDENCE_DIR = join(REPO_ROOT, 'reports');
 export const RUN_DIR = join(REPO_ROOT, 'reports', 'local', 'latest');
 
 /** True when this run should refresh the tracked evidence under reports/ (ALGEVIA_EVIDENCE=1). */
-export const refreshingEvidence = (env: Record<string, string | undefined> = process.env): boolean => env.ALGEVIA_EVIDENCE === '1';
+export const refreshingEvidence = (env: Record<string, string | undefined> = process.env): boolean =>
+  env.ALGEVIA_EVIDENCE === '1';
 
 /** Absolute path of a result file, e.g. outputPath('data/e2e-results.json'). Creates its folder. */
 export function outputPath(file: string, evidence = refreshingEvidence()): string {

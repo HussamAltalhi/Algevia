@@ -5,7 +5,15 @@ import { generateSudokuBatch, type SudokuSize } from '../engines/puzzles/sudoku.
 import type { Difficulty } from '../core/types.ts';
 
 export type WorkerRequest =
-  | { type: 'math'; categoryId: string; difficulty: Difficulty | 'mixed'; quantity: number; seed: string; options?: Record<string, unknown>; idPrefix?: string }
+  | {
+      type: 'math';
+      categoryId: string;
+      difficulty: Difficulty | 'mixed';
+      quantity: number;
+      seed: string;
+      options?: Record<string, unknown>;
+      idPrefix?: string;
+    }
   | { type: 'mixed'; categories: string[]; difficulty: Difficulty | 'mixed'; quantity: number; seed: string }
   | { type: 'sudoku'; size: SudokuSize; difficulty: Difficulty | 'mixed'; quantity: number; seed: string };
 
@@ -16,19 +24,42 @@ self.onmessage = (ev: MessageEvent<WorkerRequest>) => {
   const t0 = performance.now();
   try {
     if (r.type === 'math') {
-      const res = generateBatch({ categoryId: r.categoryId, difficulty: r.difficulty, quantity: r.quantity, seed: r.seed, options: r.options, idPrefix: r.idPrefix ?? 'G-' }, (n) => post({ type: 'progress', n }));
+      const res = generateBatch(
+        {
+          categoryId: r.categoryId,
+          difficulty: r.difficulty,
+          quantity: r.quantity,
+          seed: r.seed,
+          options: r.options,
+          idPrefix: r.idPrefix ?? 'G-',
+        },
+        (n) => post({ type: 'progress', n }),
+      );
       post({ type: 'done', result: res, ms: performance.now() - t0 });
     } else if (r.type === 'mixed') {
       const per = Math.ceil(r.quantity / r.categories.length);
       const all = [];
-      let requested = 0;
       for (const c of r.categories) {
-        const res = generateBatch({ categoryId: c, difficulty: r.difficulty, quantity: per, seed: r.seed, idPrefix: 'G-' });
+        const res = generateBatch({
+          categoryId: c,
+          difficulty: r.difficulty,
+          quantity: per,
+          seed: r.seed,
+          idPrefix: 'G-',
+        });
         all.push(...res.exercises);
-        requested += per;
         post({ type: 'progress', n: all.length });
       }
-      post({ type: 'done', result: { exercises: all.slice(0, r.quantity), requested: r.quantity, produced: Math.min(all.length, r.quantity), exhausted: all.length < r.quantity }, ms: performance.now() - t0 });
+      post({
+        type: 'done',
+        result: {
+          exercises: all.slice(0, r.quantity),
+          requested: r.quantity,
+          produced: Math.min(all.length, r.quantity),
+          exhausted: all.length < r.quantity,
+        },
+        ms: performance.now() - t0,
+      });
     } else {
       const res = generateSudokuBatch(r.size, r.difficulty, r.quantity, r.seed, (n) => post({ type: 'progress', n }));
       post({ type: 'done', result: res, ms: performance.now() - t0 });

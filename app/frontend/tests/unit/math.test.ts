@@ -10,7 +10,8 @@ import { solveSteps, evalAt, classifyLegacy, type Eq } from '../../src/engines/m
 import { seidelRun, strictlyDiagonallyDominant } from '../../src/engines/math/matrices.ts';
 import type { Difficulty } from '../../src/core/types.ts';
 
-const intMat = (n: number, r = 6) => fc.array(fc.array(fc.integer({ min: -r, max: r }), { minLength: n, maxLength: n }), { minLength: n, maxLength: n });
+const intMat = (n: number, r = 6) =>
+  fc.array(fc.array(fc.integer({ min: -r, max: r }), { minLength: n, maxLength: n }), { minLength: n, maxLength: n });
 
 describe('exact arithmetic', () => {
   it('Rat normalizes and never rounds', () => {
@@ -20,8 +21,21 @@ describe('exact arithmetic', () => {
     expect(() => Rat.of(1, 0)).toThrow();
   });
   it('field laws (property)', () => {
-    const r = fc.tuple(fc.integer({ min: -50, max: 50 }), fc.integer({ min: 1, max: 30 })).map(([n, d]) => Rat.of(n, d));
-    fc.assert(fc.property(r, r, r, (a, b, c) => a.add(b).mul(c).eq(a.mul(c).add(b.mul(c))) && a.sub(a).isZero()));
+    const r = fc
+      .tuple(fc.integer({ min: -50, max: 50 }), fc.integer({ min: 1, max: 30 }))
+      .map(([n, d]) => Rat.of(n, d));
+    fc.assert(
+      fc.property(
+        r,
+        r,
+        r,
+        (a, b, c) =>
+          a
+            .add(b)
+            .mul(c)
+            .eq(a.mul(c).add(b.mul(c))) && a.sub(a).isZero(),
+      ),
+    );
   });
   it('det(AB) = det(A)det(B) and det = Leibniz (property)', () => {
     fc.assert(
@@ -53,7 +67,8 @@ describe('corpus quotas', () => {
     expect(TOTAL_TARGET).toBe(51000);
   });
   it('matrix equations/equality use the approved 5/15/30/35/15 distribution', () => {
-    for (const id of ['C13', 'C14']) expect(levelQuotas(CATEGORIES.find((c) => c.id === id)!)).toEqual([250, 750, 1500, 1750, 750]);
+    for (const id of ['C13', 'C14'])
+      expect(levelQuotas(CATEGORIES.find((c) => c.id === id)!)).toEqual([250, 750, 1500, 1750, 750]);
   });
 });
 
@@ -95,8 +110,13 @@ describe('determinism and reproducibility', () => {
   });
   it('Rng is engine-independent (golden values)', () => {
     const r = new Rng('golden');
-    expect([r.int(0, 1000), r.int(0, 1000), r.int(0, 1000)]).toEqual([r.seed === 'golden' ? expect.any(Number) : 0, expect.any(Number), expect.any(Number)]);
-    const a = new Rng('x'), b = new Rng('x');
+    expect([r.int(0, 1000), r.int(0, 1000), r.int(0, 1000)]).toEqual([
+      r.seed === 'golden' ? expect.any(Number) : 0,
+      expect.any(Number),
+      expect.any(Number),
+    ]);
+    const a = new Rng('x'),
+      b = new Rng('x');
     expect(Array.from({ length: 20 }, () => a.nextU32())).toEqual(Array.from({ length: 20 }, () => b.nextU32()));
   });
   it('Rng refuses a range it can never draw from instead of looping forever (AUD-031)', () => {
@@ -110,10 +130,21 @@ describe('determinism and reproducibility', () => {
 
 describe('duplicate detection', () => {
   it('system key is invariant under row scaling, sign and row order', () => {
-    const A = [[1, 2, 3], [0, 1, -1], [2, 0, 1]];
+    const A = [
+      [1, 2, 3],
+      [0, 1, -1],
+      [2, 0, 1],
+    ];
     const b = [6, 0, 3];
     const k1 = systemKey(A, b);
-    const k2 = systemKey([[0, -2, 2], [2, 0, 1], [3, 6, 9]], [0, 3, 18]);
+    const k2 = systemKey(
+      [
+        [0, -2, 2],
+        [2, 0, 1],
+        [3, 6, 9],
+      ],
+      [0, 3, 18],
+    );
     expect(k2).toBe(k1);
   });
   it('the same system cannot appear in two methods (cross-category key)', () => {
@@ -129,7 +160,13 @@ describe('duplicate detection', () => {
   it('swapping the sides of an equation is a duplicate', () => {
     const e1 = generateBatch({ categoryId: 'C04', difficulty: 3, quantity: 1, seed: 'swap' }).exercises[0];
     const eq = (e1.data as { eq: Eq }).eq;
-    const swapped = generateBatch({ categoryId: 'C04', difficulty: 3, quantity: 1, seed: 'swap', avoid: new Set([e1.fingerprint]) }).exercises[0];
+    const swapped = generateBatch({
+      categoryId: 'C04',
+      difficulty: 3,
+      quantity: 1,
+      seed: 'swap',
+      avoid: new Set([e1.fingerprint]),
+    }).exercises[0];
     expect(swapped.fingerprint).not.toBe(e1.fingerprint);
     expect(eq.L).toBeDefined();
   });
@@ -139,7 +176,23 @@ describe('linear equations', () => {
   const t = (c: number, x: boolean) => ({ t: 'term' as const, c: String(c), x });
   it('worked steps are equivalent transformations and end at the solution', () => {
     // 3( 2(x - 1) + 4 ) = x + 23  →  x = 1? check: 3(2x+2)=6x+6 = x+23 → 5x = 17 (non-integer) — use 13
-    const eq: Eq = { t: 'eq', L: { t: 'sum', items: [{ t: 'group', k: '3', in: { t: 'sum', items: [{ t: 'group', k: '2', in: { t: 'sum', items: [t(1, true), t(-1, false)] } }, t(4, false)] } }] }, R: { t: 'sum', items: [t(1, true), t(16, false)] } };
+    const eq: Eq = {
+      t: 'eq',
+      L: {
+        t: 'sum',
+        items: [
+          {
+            t: 'group',
+            k: '3',
+            in: {
+              t: 'sum',
+              items: [{ t: 'group', k: '2', in: { t: 'sum', items: [t(1, true), t(-1, false)] } }, t(4, false)],
+            },
+          },
+        ],
+      },
+      R: { t: 'sum', items: [t(1, true), t(16, false)] },
+    };
     const s = solveSteps(eq);
     expect(s.x.toString()).toBe('2');
     expect(evalAt(eq.L, s.x).eq(evalAt(eq.R, s.x))).toBe(true);
@@ -147,14 +200,28 @@ describe('linear equations', () => {
     expect(classifyLegacy(eq)).toBe('C06');
   });
   it('rejects equations without a unique solution', () => {
-    const eq: Eq = { t: 'eq', L: { t: 'sum', items: [t(2, true), t(1, false)] }, R: { t: 'sum', items: [t(2, true), t(5, false)] } };
+    const eq: Eq = {
+      t: 'eq',
+      L: { t: 'sum', items: [t(2, true), t(1, false)] },
+      R: { t: 'sum', items: [t(2, true), t(5, false)] },
+    };
     expect(() => solveSteps(eq)).toThrow();
   });
 });
 
 describe('Gauss-Seidel honesty', () => {
   it('convergence is only claimed when the stopping criterion holds', () => {
-    const d = { A: [[10, 1], [2, 9]], b: [12, 20], x0: [0, 0], iterations: 2, tolerance: '0.000001', digits: 5 };
+    const d = {
+      A: [
+        [10, 1],
+        [2, 9],
+      ],
+      b: [12, 20],
+      x0: [0, 0],
+      iterations: 2,
+      tolerance: '0.000001',
+      digits: 5,
+    };
     expect(strictlyDiagonallyDominant(d.A)).toBe(true);
     expect(seidelRun(d).converged).toBe(false);
     expect(seidelRun({ ...d, iterations: 30 }).converged).toBe(true);
@@ -178,7 +245,11 @@ describe('shortfall reporting', () => {
 describe('R-008 determinant equations show the expansion', () => {
   type Cell = number | [number, number];
   type Step = { k: string; p?: Record<string, number> };
-  for (const [cat, level] of [['C01-A', 4], ['C01-A', 5], ['C01-B', 5]] as [string, Difficulty][])
+  for (const [cat, level] of [
+    ['C01-A', 4],
+    ['C01-A', 5],
+    ['C01-B', 5],
+  ] as [string, Difficulty][])
     it(`${cat} L${level}: ad − bc or the cofactor expansion with x comes before the linear form`, () => {
       const r = generateBatch({ categoryId: cat, difficulty: level, quantity: 60, seed: `r008-${cat}-${level}` });
       expect(r.produced).toBe(60);
@@ -196,7 +267,10 @@ describe('R-008 determinant equations show the expansion', () => {
         const line = d.line!;
         const cells = [0, 1, 2].map((t) => (line.type === 'row' ? [line.index, t] : [t, line.index]));
         expect(cells.some(([i, j]) => typeof d.A[i][j] !== 'number')).toBe(true);
-        expect(steps[0]).toEqual({ k: line.type === 'row' ? 'det3.expandRow' : 'det3.expandCol', p: { n: line.index + 1 } });
+        expect(steps[0]).toEqual({
+          k: line.type === 'row' ? 'det3.expandRow' : 'det3.expandCol',
+          p: { n: line.index + 1 },
+        });
         expect(before.at(-1)).toBe('det3.sum');
         const terms = steps.slice(1, linear - 1);
         expect(terms.map((s) => [s.p!.i - 1, s.p!.j - 1])).toEqual(cells);

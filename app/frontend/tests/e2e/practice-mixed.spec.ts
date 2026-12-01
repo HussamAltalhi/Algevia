@@ -24,10 +24,16 @@ async function batch(page: Page, cat: string, level: string, quantity = '10', se
 test.describe('AUD-007 mixed difficulty in the interface', () => {
   test('a 50-exercise mixed batch from the verified corpus shows several levels', async ({ page }) => {
     await useSettings(page, { language: 'en' });
-    for (const [cat, seed] of [['C04', 'mixed-a'], ['C13', 'mixed-b'], ['C07', 'mixed-c']]) {
+    for (const [cat, seed] of [
+      ['C04', 'mixed-a'],
+      ['C13', 'mixed-b'],
+      ['C07', 'mixed-c'],
+    ]) {
       await batch(page, cat, 'mixed', '50', seed);
       await expect(page.locator('[data-testid=exercise]')).toHaveCount(50);
-      const levels = await page.locator('[data-testid=exercise]').evaluateAll((rows) => [...new Set(rows.map((r) => /L(\d)/.exec(r.getAttribute('data-id') ?? '')?.[1]))]);
+      const levels = await page
+        .locator('[data-testid=exercise]')
+        .evaluateAll((rows) => [...new Set(rows.map((r) => /L(\d)/.exec(r.getAttribute('data-id') ?? '')?.[1]))]);
       expect(levels.length, `${cat}: ${levels.join(',')}`).toBeGreaterThanOrEqual(4);
     }
   });

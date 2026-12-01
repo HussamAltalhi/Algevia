@@ -4,7 +4,14 @@ import { finalize, type CategoryEngine } from './common.ts';
 import { det2Engine, det3Engine } from './determinants.ts';
 import { cramerEngine, systemsEngine, gaussJordanEngine, gaussianEngine } from './linsys.ts';
 import { firstDegreeEngine, fractionsEngine, nestedEngine } from './lineq.ts';
-import { matrixPolyEngine, cofactorEngine, tripleEngine, seidelEngine, matrixEquationEngine, matrixEqualityEngine } from './matrices.ts';
+import {
+  matrixPolyEngine,
+  cofactorEngine,
+  tripleEngine,
+  seidelEngine,
+  matrixEquationEngine,
+  matrixEqualityEngine,
+} from './matrices.ts';
 
 export interface CategoryInfo {
   id: string;
@@ -22,21 +29,156 @@ const EVEN: CategoryInfo['distribution'] = [20, 20, 20, 20, 20];
 const MATRIX_EQ: CategoryInfo['distribution'] = [5, 15, 30, 35, 15];
 
 export const CATEGORIES: CategoryInfo[] = [
-  { id: 'C01-A', slug: 'determinants-2x2', group: 'determinants', nameEn: '2×2 Determinants', nameAr: 'محددات 2×2', target: 5000, distribution: EVEN, engine: det2Engine },
-  { id: 'C01-B', slug: 'determinants-3x3', group: 'determinants', nameEn: '3×3 Determinants', nameAr: 'محددات 3×3', target: 5000, distribution: EVEN, engine: det3Engine },
-  { id: 'C02', slug: 'cramers-rule', group: 'systems', nameEn: "Cramer's Rule", nameAr: 'قاعدة كرامر', target: 5000, distribution: EVEN, engine: cramerEngine },
-  { id: 'C03', slug: 'linear-systems', group: 'systems', nameEn: 'Systems of Linear Equations', nameAr: 'أنظمة المعادلات الخطية', target: 5000, distribution: EVEN, engine: systemsEngine },
-  { id: 'C04', slug: 'first-degree-equations', group: 'equations', nameEn: 'First-Degree Equations', nameAr: 'معادلات الدرجة الأولى', target: 5000, distribution: EVEN, engine: firstDegreeEngine },
-  { id: 'C05', slug: 'fraction-equations', group: 'equations', nameEn: 'Linear Equations with Fractions', nameAr: 'معادلات خطية بالكسور', target: 2000, distribution: EVEN, engine: fractionsEngine },
-  { id: 'C06', slug: 'nested-parentheses', group: 'equations', nameEn: 'Nested Parentheses Equations', nameAr: 'معادلات الأقواس المتداخلة', target: 2000, distribution: EVEN, engine: nestedEngine },
-  { id: 'C07', slug: 'gauss-jordan', group: 'systems', nameEn: 'Gauss-Jordan Elimination', nameAr: 'حذف غاوس-جوردان', target: 2000, distribution: EVEN, engine: gaussJordanEngine },
-  { id: 'C08', slug: 'gaussian-elimination', group: 'systems', nameEn: 'Gaussian Elimination', nameAr: 'حذف غاوس', target: 2000, distribution: EVEN, engine: gaussianEngine },
-  { id: 'C09', slug: 'matrix-polynomials', group: 'matrices', nameEn: 'Matrix Polynomials', nameAr: 'كثيرات حدود المصفوفات', target: 2000, distribution: EVEN, engine: matrixPolyEngine },
-  { id: 'C10', slug: 'cofactor-matrix', group: 'matrices', nameEn: 'Cofactor Matrix', nameAr: 'مصفوفة العوامل المرافقة', target: 2000, distribution: EVEN, engine: cofactorEngine },
-  { id: 'C11', slug: 'vector-triple-product', group: 'matrices', nameEn: 'Vector Triple Product', nameAr: 'الضرب الثلاثي الاتجاهي', target: 2000, distribution: EVEN, engine: tripleEngine },
-  { id: 'C12', slug: 'gauss-seidel', group: 'systems', nameEn: 'Gauss-Seidel Method', nameAr: 'طريقة غاوس-سايدل', target: 2000, distribution: EVEN, engine: seidelEngine },
-  { id: 'C13', slug: 'matrix-equations', group: 'matrices', nameEn: 'Matrix Equations', nameAr: 'معادلات المصفوفات', target: 5000, distribution: MATRIX_EQ, engine: matrixEquationEngine },
-  { id: 'C14', slug: 'matrix-equality', group: 'matrices', nameEn: 'Matrix Equality', nameAr: 'تساوي المصفوفات', target: 5000, distribution: MATRIX_EQ, engine: matrixEqualityEngine },
+  {
+    id: 'C01-A',
+    slug: 'determinants-2x2',
+    group: 'determinants',
+    nameEn: '2×2 Determinants',
+    nameAr: 'محددات 2×2',
+    target: 5000,
+    distribution: EVEN,
+    engine: det2Engine,
+  },
+  {
+    id: 'C01-B',
+    slug: 'determinants-3x3',
+    group: 'determinants',
+    nameEn: '3×3 Determinants',
+    nameAr: 'محددات 3×3',
+    target: 5000,
+    distribution: EVEN,
+    engine: det3Engine,
+  },
+  {
+    id: 'C02',
+    slug: 'cramers-rule',
+    group: 'systems',
+    nameEn: "Cramer's Rule",
+    nameAr: 'قاعدة كرامر',
+    target: 5000,
+    distribution: EVEN,
+    engine: cramerEngine,
+  },
+  {
+    id: 'C03',
+    slug: 'linear-systems',
+    group: 'systems',
+    nameEn: 'Systems of Linear Equations',
+    nameAr: 'أنظمة المعادلات الخطية',
+    target: 5000,
+    distribution: EVEN,
+    engine: systemsEngine,
+  },
+  {
+    id: 'C04',
+    slug: 'first-degree-equations',
+    group: 'equations',
+    nameEn: 'First-Degree Equations',
+    nameAr: 'معادلات الدرجة الأولى',
+    target: 5000,
+    distribution: EVEN,
+    engine: firstDegreeEngine,
+  },
+  {
+    id: 'C05',
+    slug: 'fraction-equations',
+    group: 'equations',
+    nameEn: 'Linear Equations with Fractions',
+    nameAr: 'معادلات خطية بالكسور',
+    target: 2000,
+    distribution: EVEN,
+    engine: fractionsEngine,
+  },
+  {
+    id: 'C06',
+    slug: 'nested-parentheses',
+    group: 'equations',
+    nameEn: 'Nested Parentheses Equations',
+    nameAr: 'معادلات الأقواس المتداخلة',
+    target: 2000,
+    distribution: EVEN,
+    engine: nestedEngine,
+  },
+  {
+    id: 'C07',
+    slug: 'gauss-jordan',
+    group: 'systems',
+    nameEn: 'Gauss-Jordan Elimination',
+    nameAr: 'حذف غاوس-جوردان',
+    target: 2000,
+    distribution: EVEN,
+    engine: gaussJordanEngine,
+  },
+  {
+    id: 'C08',
+    slug: 'gaussian-elimination',
+    group: 'systems',
+    nameEn: 'Gaussian Elimination',
+    nameAr: 'حذف غاوس',
+    target: 2000,
+    distribution: EVEN,
+    engine: gaussianEngine,
+  },
+  {
+    id: 'C09',
+    slug: 'matrix-polynomials',
+    group: 'matrices',
+    nameEn: 'Matrix Polynomials',
+    nameAr: 'كثيرات حدود المصفوفات',
+    target: 2000,
+    distribution: EVEN,
+    engine: matrixPolyEngine,
+  },
+  {
+    id: 'C10',
+    slug: 'cofactor-matrix',
+    group: 'matrices',
+    nameEn: 'Cofactor Matrix',
+    nameAr: 'مصفوفة العوامل المرافقة',
+    target: 2000,
+    distribution: EVEN,
+    engine: cofactorEngine,
+  },
+  {
+    id: 'C11',
+    slug: 'vector-triple-product',
+    group: 'matrices',
+    nameEn: 'Vector Triple Product',
+    nameAr: 'الضرب الثلاثي الاتجاهي',
+    target: 2000,
+    distribution: EVEN,
+    engine: tripleEngine,
+  },
+  {
+    id: 'C12',
+    slug: 'gauss-seidel',
+    group: 'systems',
+    nameEn: 'Gauss-Seidel Method',
+    nameAr: 'طريقة غاوس-سايدل',
+    target: 2000,
+    distribution: EVEN,
+    engine: seidelEngine,
+  },
+  {
+    id: 'C13',
+    slug: 'matrix-equations',
+    group: 'matrices',
+    nameEn: 'Matrix Equations',
+    nameAr: 'معادلات المصفوفات',
+    target: 5000,
+    distribution: MATRIX_EQ,
+    engine: matrixEquationEngine,
+  },
+  {
+    id: 'C14',
+    slug: 'matrix-equality',
+    group: 'matrices',
+    nameEn: 'Matrix Equality',
+    nameAr: 'تساوي المصفوفات',
+    target: 5000,
+    distribution: MATRIX_EQ,
+    engine: matrixEqualityEngine,
+  },
 ];
 
 export const TOTAL_TARGET = CATEGORIES.reduce((s, c) => s + c.target, 0); // 51,000
@@ -118,11 +260,24 @@ export function generateBatch(req: BatchRequest, onProgress?: (done: number) => 
     out.push(ex);
     if (onProgress && out.length % 25 === 0) onProgress(out.length);
   }
-  return { exercises: out, requested: req.quantity, produced: out.length, attempts, rejectedDuplicates: dup, rejectedInvalid: invalid, exhausted: out.length < req.quantity };
+  return {
+    exercises: out,
+    requested: req.quantity,
+    produced: out.length,
+    attempts,
+    rejectedDuplicates: dup,
+    rejectedInvalid: invalid,
+    exhausted: out.length < req.quantity,
+  };
 }
 
 /** Regenerate a single exercise from its stored seed (reproducibility check). */
-export function regenerate(categoryId: string, seed: string, difficulty: Difficulty, options: Partial<GenOptions> = {}) {
+export function regenerate(
+  categoryId: string,
+  seed: string,
+  difficulty: Difficulty,
+  options: Partial<GenOptions> = {},
+) {
   const info = byId(categoryId);
   const d = info.engine.generate(new Rng(seed), { difficulty, ...options });
   return d ? finalize(info.engine, d, 'regen', seed) : null;
