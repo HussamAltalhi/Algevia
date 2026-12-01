@@ -36,7 +36,9 @@ test('browser performance benchmark', async ({ page }) => {
         await expect(page.getByText(/^Page 2 of/)).toBeVisible();
         nextPage = Date.now() - t3;
       }
-      const heap = await page.evaluate(() => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null);
+      const heap = await page.evaluate(
+        () => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
+      );
       const scroll = await page.evaluate(async () => {
         const s = performance.now();
         for (let i = 0; i < 20; i++) {
@@ -45,7 +47,17 @@ test('browser performance benchmark', async ({ page }) => {
         }
         return performance.now() - s;
       });
-      results.push({ source: 'corpus', category: cat, quantity: Number(q), loadAndFirstRenderMs: loadAndFirstRender, showAllAnswersMs: toggleAll, expandAllSolutionsMs: expandAll, nextPageMs: nextPage, scroll20FramesMs: Math.round(scroll), jsHeapMB: heap ? Math.round(heap / 1048576) : null });
+      results.push({
+        source: 'corpus',
+        category: cat,
+        quantity: Number(q),
+        loadAndFirstRenderMs: loadAndFirstRender,
+        showAllAnswersMs: toggleAll,
+        expandAllSolutionsMs: expandAll,
+        nextPageMs: nextPage,
+        scroll20FramesMs: Math.round(scroll),
+        jsHeapMB: heap ? Math.round(heap / 1048576) : null,
+      });
     }
   }
   // on-demand generation in a Web Worker
@@ -58,7 +70,12 @@ test('browser performance benchmark', async ({ page }) => {
     const t0 = Date.now();
     await page.getByRole('button', { name: 'New batch' }).click();
     await expect(page.getByText(new RegExp(`^${Number(q)} exercises$`))).toBeVisible({ timeout: 300_000 });
-    results.push({ source: 'worker-generate', category: 'C13', quantity: Number(q), generateValidateRenderMs: Date.now() - t0 });
+    results.push({
+      source: 'worker-generate',
+      category: 'C13',
+      quantity: Number(q),
+      generateValidateRenderMs: Date.now() - t0,
+    });
   }
   // font switching
   await page.goto('./#/typography');
@@ -69,6 +86,13 @@ test('browser performance benchmark', async ({ page }) => {
     results.push({ fontSwitch: id, ms: Date.now() - t0 });
   }
   const file = outputPath('data/benchmark-browser.json');
-  writeFileSync(file, JSON.stringify({ date: new Date().toISOString(), browser: 'Microsoft Edge (headless, Playwright channel msedge)', results }, null, 1));
+  writeFileSync(
+    file,
+    JSON.stringify(
+      { date: new Date().toISOString(), browser: 'Microsoft Edge (headless, Playwright channel msedge)', results },
+      null,
+      1,
+    ),
+  );
   console.log(`benchmark written to ${shown(file)}`);
 });

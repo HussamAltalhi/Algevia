@@ -9,13 +9,15 @@ const FONT_CACHE = 'algevia-fonts';
 const DATA_CACHE = 'algevia-data-v2';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const res = await fetch('precache-manifest.json', { cache: 'no-store' });
-    const { version, files } = await res.json();
-    const cache = await caches.open(SHELL_PREFIX + version);
-    await cache.addAll(files);
-    await self.registration; // keep waiting state until the page asks to activate (update prompt)
-  })());
+  event.waitUntil(
+    (async () => {
+      const res = await fetch('precache-manifest.json', { cache: 'no-store' });
+      const { version, files } = await res.json();
+      const cache = await caches.open(SHELL_PREFIX + version);
+      await cache.addAll(files);
+      await self.registration; // keep waiting state until the page asks to activate (update prompt)
+    })(),
+  );
 });
 
 self.addEventListener('message', (e) => {
@@ -23,12 +25,14 @@ self.addEventListener('message', (e) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    const res = await fetch('precache-manifest.json', { cache: 'no-store' }).catch(() => null);
-    const current = res ? SHELL_PREFIX + (await res.json()).version : null;
-    for (const k of await caches.keys()) if (k.startsWith(SHELL_PREFIX) && k !== current) await caches.delete(k);
-    await self.clients.claim();
-  })());
+  event.waitUntil(
+    (async () => {
+      const res = await fetch('precache-manifest.json', { cache: 'no-store' }).catch(() => null);
+      const current = res ? SHELL_PREFIX + (await res.json()).version : null;
+      for (const k of await caches.keys()) if (k.startsWith(SHELL_PREFIX) && k !== current) await caches.delete(k);
+      await self.clients.claim();
+    })(),
+  );
 });
 
 // R-004. Chunk paths (level-3/part-001.json) are the same in every dataset version, so reading /data/ cache-first
@@ -68,14 +72,16 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
   const path = url.pathname;
   if (/\.(woff2?|ttf)$/.test(path)) {
-    event.respondWith((async () => {
-      const c = await caches.open(FONT_CACHE);
-      const hit = await c.match(req, { ignoreVary: true });
-      if (hit) return hit;
-      const res = await fetch(req);
-      if (res.ok) c.put(req, res.clone());
-      return res;
-    })());
+    event.respondWith(
+      (async () => {
+        const c = await caches.open(FONT_CACHE);
+        const hit = await c.match(req, { ignoreVary: true });
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res.ok) c.put(req, res.clone());
+        return res;
+      })(),
+    );
     return;
   }
   if (path.includes('/data/')) {
@@ -84,7 +90,12 @@ self.addEventListener('fetch', (event) => {
   }
   // app shell: network-first for navigations (fresh index), cache fallback offline
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(async () => (await caches.match('index.html', { ignoreSearch: true, ignoreVary: true })) || (await caches.match('./'))));
+    event.respondWith(
+      fetch(req).catch(
+        async () =>
+          (await caches.match('index.html', { ignoreSearch: true, ignoreVary: true })) || (await caches.match('./')),
+      ),
+    );
     return;
   }
   event.respondWith((async () => (await caches.match(req, { ignoreVary: true })) || fetch(req))());

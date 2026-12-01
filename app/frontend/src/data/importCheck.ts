@@ -32,7 +32,11 @@ const GENERATED_ID = /^G-(C\d{2}(?:-[AB])?)-L([1-5])-[0-9A-F]{10}$/;
 function canonical(v: unknown): string {
   return JSON.stringify(v, (_k, x: unknown) =>
     x && typeof x === 'object' && !Array.isArray(x)
-      ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, (x as Record<string, unknown>)[k]]))
+      ? Object.fromEntries(
+          Object.keys(x)
+            .sort()
+            .map((k) => [k, (x as Record<string, unknown>)[k]]),
+        )
       : x,
   );
 }
@@ -45,7 +49,10 @@ export function withoutImportMark(e: Exercise): Exercise {
   return { ...e, provenance };
 }
 
-const mark = (e: Exercise, check: ImportCheck): Exercise => ({ ...e, provenance: { ...e.provenance, importCheck: check } });
+const mark = (e: Exercise, check: ImportCheck): Exercise => ({
+  ...e,
+  provenance: { ...e.provenance, importCheck: check },
+});
 const same = (a: Exercise, b: Exercise) => canonical(withoutImportMark(a)) === canonical(withoutImportMark(b));
 
 /** Re-run the category's independent verifier; the result replaces whatever the file claimed. */

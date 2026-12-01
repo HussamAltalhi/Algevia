@@ -1,6 +1,15 @@
 import { Rat } from '../../core/rational.ts';
 import { Rng, fnv1a64 } from '../../core/rng.ts';
-import type { Difficulty, Exercise, GenOptions, Handwriting, Provenance, Step, TexText, Verification } from '../../core/types.ts';
+import type {
+  Difficulty,
+  Exercise,
+  GenOptions,
+  Handwriting,
+  Provenance,
+  Step,
+  TexText,
+  Verification,
+} from '../../core/types.ts';
 import { SCHEMA_VERSION, handwritingFromSteps } from '../../core/types.ts';
 
 export interface Draft {
@@ -28,7 +37,13 @@ export interface CategoryEngine {
   verify(ex: Exercise): Verification;
 }
 
-export function finalize(engine: CategoryEngine, d: Draft, id: string, seed: string, provenance: Provenance = { source: 'generated' }): Exercise {
+export function finalize(
+  engine: CategoryEngine,
+  d: Draft,
+  id: string,
+  seed: string,
+  provenance: Provenance = { source: 'generated' },
+): Exercise {
   const ex: Exercise = {
     id,
     schemaVersion: SCHEMA_VERSION,
@@ -93,7 +108,8 @@ export function unimodular(rng: Rng, n: number, ops: number, maxEntry: number): 
       m[i] = m[i].map((x) => -x);
     }
     rng.shuffle(m);
-    if (m.every((r) => r.every((x) => Math.abs(x) <= maxEntry)) && m.flat().filter((x) => x !== 0).length >= n * n - 2) return m;
+    if (m.every((r) => r.every((x) => Math.abs(x) <= maxEntry)) && m.flat().filter((x) => x !== 0).length >= n * n - 2)
+      return m;
   }
   return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
 }

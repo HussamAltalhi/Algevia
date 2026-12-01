@@ -41,25 +41,43 @@ function polyGen(rng: Rng, L: Difficulty): Draft | null {
   const [n, lo, hi, sub] = cfg[L];
   const A = randIntMatrix(rng, n, n, lo, hi);
   if (A.flat().filter((v) => v !== 0).length < n + 1) return null;
-  const coefs = L === 1 ? [rng.nonzero(-5, 5), 0, 1] : L <= 3 ? [rng.int(-6, 6), rng.nonzero(-4, 4), rng.pick([1, 1, 2, -1])] : [rng.int(-5, 5), rng.int(-3, 3), rng.nonzero(-2, 2), 1];
+  const coefs =
+    L === 1
+      ? [rng.nonzero(-5, 5), 0, 1]
+      : L <= 3
+        ? [rng.int(-6, 6), rng.nonzero(-4, 4), rng.pick([1, 1, 2, -1])]
+        : [rng.int(-5, 5), rng.int(-3, 3), rng.nonzero(-2, 2), 1];
   const Am = m(A);
   const powers: Mat[] = [I(n), Am];
   for (let k = 2; k < coefs.length; k++) powers.push(M.mul(powers[k - 1], Am));
   let P = M.zeros(n, n);
   const steps: Step[] = [{ k: 'poly.define', tex: `p(A) = ${polyTex(coefs)}` }];
-  for (let k = 2; k < coefs.length; k++) steps.push({ k: 'poly.power', p: { k }, tex: `A^{${k}} = ${k === 2 ? 'A\\cdot A' : `A^{${k - 1}}\\cdot A`} = ${texMatrix(powers[k])}` });
+  for (let k = 2; k < coefs.length; k++)
+    steps.push({
+      k: 'poly.power',
+      p: { k },
+      tex: `A^{${k}} = ${k === 2 ? 'A\\cdot A' : `A^{${k - 1}}\\cdot A`} = ${texMatrix(powers[k])}`,
+    });
   for (let k = coefs.length - 1; k >= 0; k--) {
     if (coefs[k] === 0) continue;
     const term = M.scale(coefs[k], powers[k]);
     P = M.add(P, term);
-    steps.push({ k: 'poly.term', p: { k }, tex: `${texParen(coefs[k])}${k === 0 ? 'I' : k === 1 ? 'A' : `A^{${k}}`} = ${texMatrix(term)}` });
+    steps.push({
+      k: 'poly.term',
+      p: { k },
+      tex: `${texParen(coefs[k])}${k === 0 ? 'I' : k === 1 ? 'A' : `A^{${k}}`} = ${texMatrix(term)}`,
+    });
   }
   steps.push({ k: 'poly.sum', tex: `p(A) = ${texMatrix(P)}` });
   const ans = ti(P);
   return {
     subcategory: sub,
     difficulty: L,
-    question: { latex: `A = ${texMatrix(A)},\\quad p(A) = ${polyTex(coefs)}`, plainText: `A = ${plainMatrix(A)}; p(A) = ${polyTex(coefs).replace(/\^\{(\d)\}/g, '^$1')}`, instructionKey: 'q.poly.evaluate' },
+    question: {
+      latex: `A = ${texMatrix(A)},\\quad p(A) = ${polyTex(coefs)}`,
+      plainText: `A = ${plainMatrix(A)}; p(A) = ${polyTex(coefs).replace(/\^\{(\d)\}/g, '^$1')}`,
+      instructionKey: 'q.poly.evaluate',
+    },
     data: { A, coefs } satisfies PolyData,
     answer: { latex: `p(A) = ${texMatrix(ans)}`, plainText: plainMatrix(ans), value: { P: ans } },
     solutionSteps: steps,
@@ -132,7 +150,11 @@ function cofGen(rng: Rng, L: Difficulty): Draft | null {
   return {
     subcategory: sub,
     difficulty: L,
-    question: { latex: `A = ${texMatrix(A)}`, plainText: `A = ${plainMatrix(A)}`, instructionKey: L === 5 ? 'q.cof.adjugate' : 'q.cof.matrix' },
+    question: {
+      latex: `A = ${texMatrix(A)}`,
+      plainText: `A = ${plainMatrix(A)}`,
+      instructionKey: L === 5 ? 'q.cof.adjugate' : 'q.cof.matrix',
+    },
     data: { A, withAdjugate: L === 5 },
     answer: { latex, plainText: plainMatrix(C), value },
     solutionSteps: steps,
@@ -143,7 +165,13 @@ function cofGen(rng: Rng, L: Difficulty): Draft | null {
 export const cofactorEngine: CategoryEngine = {
   id: 'C10',
   version: '2.0.0',
-  subcategories: ['cofactor_2x2', 'cofactor_3x3_nonnegative', 'cofactor_3x3_signed', 'cofactor_3x3_large', 'cofactor_and_adjugate_3x3'],
+  subcategories: [
+    'cofactor_2x2',
+    'cofactor_3x3_nonnegative',
+    'cofactor_3x3_signed',
+    'cofactor_3x3_large',
+    'cofactor_and_adjugate_3x3',
+  ],
   generate: (rng, o) => cofGen(rng, o.difficulty),
   verify: (ex) => {
     const A = m((ex.data as { A: number[][] }).A);
@@ -154,7 +182,14 @@ export const cofactorEngine: CategoryEngine = {
       ['identity_A_CT_equals_detA_I', () => M.equal(M.mul(A, M.transpose(m(v.C))), M.scale(leibnizDet(A), I(n)))],
       [
         'each_entry_signed_minor_leibniz',
-        () => v.C.every((r, i) => r.every((c, j) => leibnizDet(M.minorMatrix(A, i, j)).mul((i + j) % 2 ? -1 : 1).eq(c))),
+        () =>
+          v.C.every((r, i) =>
+            r.every((c, j) =>
+              leibnizDet(M.minorMatrix(A, i, j))
+                .mul((i + j) % 2 ? -1 : 1)
+                .eq(c),
+            ),
+          ),
       ],
       ['adjugate_is_transpose', () => !v.adj || M.equal(m(v.adj), M.transpose(m(v.C)))],
     ]);
@@ -177,7 +212,9 @@ function tripleGen(rng: Rng, L: Difficulty): Draft | null {
   };
   const [lo, hi, form, sub] = cfg[L];
   const v = (): V3 => [rng.int(lo, hi), rng.int(lo, hi), rng.int(lo, hi)];
-  const a = v(), b = v(), c = v();
+  const a = v(),
+    b = v(),
+    c = v();
   if ([a, b, c].some((x) => x.every((t) => t === 0))) return null;
   if (cross(b, c).every((t) => t === 0) || cross(a, b).every((t) => t === 0)) return null;
   const steps: Step[] = [];
@@ -187,13 +224,19 @@ function tripleGen(rng: Rng, L: Difficulty): Draft | null {
   if (form !== 'right') {
     const bc = cross(b, c);
     steps.push({ k: 'vec.inner', tex: crossTex(b, c, '\\mathbf{b}', '\\mathbf{c}') });
-    steps.push({ k: 'vec.outer', tex: `\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c}) = ${crossTex(a, bc, '', '').replace(/^\\times\s*=\s*/, '')}` });
+    steps.push({
+      k: 'vec.outer',
+      tex: `\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c}) = ${crossTex(a, bc, '', '').replace(/^\\times\s*=\s*/, '')}`,
+    });
     value.left = left;
   }
   if (form !== 'left') {
     const ab = cross(a, b);
     steps.push({ k: 'vec.inner', tex: crossTex(a, b, '\\mathbf{a}', '\\mathbf{b}') });
-    steps.push({ k: 'vec.outer', tex: `(\\mathbf{a}\\times\\mathbf{b})\\times\\mathbf{c} = ${crossTex(ab, c, '', '').replace(/^\\times\s*=\s*/, '')}` });
+    steps.push({
+      k: 'vec.outer',
+      tex: `(\\mathbf{a}\\times\\mathbf{b})\\times\\mathbf{c} = ${crossTex(ab, c, '', '').replace(/^\\times\s*=\s*/, '')}`,
+    });
     value.right = right;
   }
   if (form === 'both') steps.push({ k: 'vec.compare', p: { equal: String(left.every((t, i) => t === right[i])) } });
@@ -204,12 +247,26 @@ function tripleGen(rng: Rng, L: Difficulty): Draft | null {
         ? `(\\mathbf{a}\\cdot\\mathbf{c})\\mathbf{b} - (\\mathbf{b}\\cdot\\mathbf{c})\\mathbf{a} = ${texParen(dot(a, c))}${texVec(b)} - ${texParen(dot(b, c))}${texVec(a)} = ${texVec(right)}\\ \\checkmark`
         : `(\\mathbf{a}\\cdot\\mathbf{c})\\mathbf{b} - (\\mathbf{a}\\cdot\\mathbf{b})\\mathbf{c} = ${texParen(dot(a, c))}${texVec(b)} - ${texParen(dot(a, b))}${texVec(c)} = ${texVec(left)}\\ \\checkmark`,
   });
-  const qExpr = form === 'left' ? '\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c})' : form === 'right' ? '(\\mathbf{a}\\times\\mathbf{b})\\times\\mathbf{c}' : '\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c}),\\; (\\mathbf{a}\\times\\mathbf{b})\\times\\mathbf{c}';
-  const ansTex = [value.left && `\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c}) = ${texVec(value.left)}`, value.right && `(\\mathbf{a}\\times\\mathbf{b})\\times\\mathbf{c} = ${texVec(value.right)}`].filter(Boolean).join(',\\; ');
+  const qExpr =
+    form === 'left'
+      ? '\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c})'
+      : form === 'right'
+        ? '(\\mathbf{a}\\times\\mathbf{b})\\times\\mathbf{c}'
+        : '\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c}),\\; (\\mathbf{a}\\times\\mathbf{b})\\times\\mathbf{c}';
+  const ansTex = [
+    value.left && `\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c}) = ${texVec(value.left)}`,
+    value.right && `(\\mathbf{a}\\times\\mathbf{b})\\times\\mathbf{c} = ${texVec(value.right)}`,
+  ]
+    .filter(Boolean)
+    .join(',\\; ');
   return {
     subcategory: sub,
     difficulty: L,
-    question: { latex: `${qExpr} \\text{ for } \\mathbf{a} = ${texVec(a)},\\; \\mathbf{b} = ${texVec(b)},\\; \\mathbf{c} = ${texVec(c)}`, plainText: `${form}: a=${plainVec(a)}, b=${plainVec(b)}, c=${plainVec(c)}`, instructionKey: 'q.vec.triple' },
+    question: {
+      latex: `${qExpr} \\text{ for } \\mathbf{a} = ${texVec(a)},\\; \\mathbf{b} = ${texVec(b)},\\; \\mathbf{c} = ${texVec(c)}`,
+      plainText: `${form}: a=${plainVec(a)}, b=${plainVec(b)}, c=${plainVec(c)}`,
+      instructionKey: 'q.vec.triple',
+    },
     data: { a, b, c, form },
     answer: { latex: ansTex, plainText: Object.values(value).map(plainVec).join(' ; '), value },
     solutionSteps: steps,
@@ -229,7 +286,10 @@ export const tripleEngine: CategoryEngine = {
     const subv = (x: V3, y: V3): V3 => [x[0] - y[0], x[1] - y[1], x[2] - y[2]];
     return runChecks('triple-identity@1', [
       ['has_answer', () => !!(v.left || v.right)],
-      ['bac_cab_identity_left', () => !v.left || subv(sc(dot(a, c), b), sc(dot(a, b), c)).every((t, i) => t === v.left![i])],
+      [
+        'bac_cab_identity_left',
+        () => !v.left || subv(sc(dot(a, c), b), sc(dot(a, b), c)).every((t, i) => t === v.left![i]),
+      ],
       ['identity_right', () => !v.right || subv(sc(dot(a, c), b), sc(dot(b, c), a)).every((t, i) => t === v.right![i])],
       ['orthogonality_left', () => !v.left || dot(v.left, a) === 0],
       ['orthogonality_right', () => !v.right || dot(v.right, c) === 0],
@@ -273,7 +333,9 @@ export function seidelRun(d: SeidelData) {
       if (dlt.cmp(change) > 0) change = dlt;
       x[i] = nx;
     }
-    const res = M.matVec(A, x).map((v, i) => v.sub(d.b[i]).abs()).reduce((p, q) => (q.cmp(p) > 0 ? q : p), Rat.ZERO);
+    const res = M.matVec(A, x)
+      .map((v, i) => v.sub(d.b[i]).abs())
+      .reduce((p, q) => (q.cmp(p) > 0 ? q : p), Rat.ZERO);
     rows.push({ k, x: x.slice(), change, residual: res });
     if (change.cmp(tol) < 0) {
       converged = true;
@@ -286,7 +348,8 @@ function decToRat(s: string): string {
   const [ip, fp = ''] = s.split('.');
   return `${ip}${fp}/${10n ** BigInt(fp.length)}`;
 }
-export const strictlyDiagonallyDominant = (A: number[][]) => A.every((r, i) => Math.abs(r[i]) > r.reduce((s, v, j) => (j === i ? s : s + Math.abs(v)), 0));
+export const strictlyDiagonallyDominant = (A: number[][]) =>
+  A.every((r, i) => Math.abs(r[i]) > r.reduce((s, v, j) => (j === i ? s : s + Math.abs(v)), 0));
 function seidelGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
   const cfg: Record<Difficulty, [number, number, string, string]> = {
     1: [2, 3, '0.01', 'gs_2x2_three_iterations'],
@@ -308,10 +371,22 @@ function seidelGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
   const { rows, converged } = seidelRun(data);
   const vars = ['x', 'y', 'z'].slice(0, n);
   const steps: Step[] = [
-    { k: 'gs.dominance', tex: A.map((r, i) => `|${r[i]}| > ${r.filter((_, j) => j !== i).map((v) => `|${v}|`).join(' + ')}`).join(',\\quad ') },
+    {
+      k: 'gs.dominance',
+      tex: A.map(
+        (r, i) =>
+          `|${r[i]}| > ${r
+            .filter((_, j) => j !== i)
+            .map((v) => `|${v}|`)
+            .join(' + ')}`,
+      ).join(',\\quad '),
+    },
     {
       k: 'gs.formulas',
-      tex: A.map((r, i) => `${vars[i]}^{(k+1)} = \\dfrac{1}{${r[i]}}\\left(${b[i]} ${r.map((v, j) => (j === i || v === 0 ? '' : `${v > 0 ? '-' : '+'} ${Math.abs(v) === 1 ? '' : Math.abs(v)}${vars[j]}^{(${j < i ? 'k+1' : 'k'})}`)).join(' ')}\\right)`).join(' \\\\ '),
+      tex: A.map(
+        (r, i) =>
+          `${vars[i]}^{(k+1)} = \\dfrac{1}{${r[i]}}\\left(${b[i]} ${r.map((v, j) => (j === i || v === 0 ? '' : `${v > 0 ? '-' : '+'} ${Math.abs(v) === 1 ? '' : Math.abs(v)}${vars[j]}^{(${j < i ? 'k+1' : 'k'})}`)).join(' ')}\\right)`,
+      ).join(' \\\\ '),
     },
     { k: 'gs.initial', tex: `${vars.map((v) => `${v}^{(0)}`).join(', ')} = ${data.x0.join(', ')}` },
   ];
@@ -328,15 +403,23 @@ function seidelGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
     subcategory: sub,
     difficulty: L,
     question: {
-      latex: `${A.map((r, i) => `${texLinear(r, vars)} = ${b[i]}`).join(' \\\\ ')}`.replace(/^/, '\\begin{cases} ').concat(' \\end{cases}'),
-      plainText: A.map((r, i) => `${r.join(',')} | ${b[i]}`).join('; ') + ` (x0=0, iterations≤${iterations}, tol=${tolerance})`,
+      latex: `${A.map((r, i) => `${texLinear(r, vars)} = ${b[i]}`).join(' \\\\ ')}`
+        .replace(/^/, '\\begin{cases} ')
+        .concat(' \\end{cases}'),
+      plainText:
+        A.map((r, i) => `${r.join(',')} | ${b[i]}`).join('; ') + ` (x0=0, iterations≤${iterations}, tol=${tolerance})`,
       instructionKey: 'q.gs.iterate',
     },
     data,
     answer: {
       latex: `${vars.map((v, i) => `${v} = ${xs[i]}`).join(',\\; ')}\\quad (k=${last.k}:\\ ${vars.map((v, i) => `${v}\\approx ${decimal(last.x[i], data.digits)}`).join(',\\ ')})`,
       plainText: `${vars.map((v, i) => `${v} = ${xs[i]}`).join(', ')} | k=${last.k}: ${last.x.map((t) => decimal(t, data.digits)).join(', ')}`,
-      value: { exact: Object.fromEntries(vars.map((v, i) => [v, xs[i]])), iterationsPerformed: rows.length, converged, approximation: last.x.map((t) => decimal(t, data.digits)) },
+      value: {
+        exact: Object.fromEntries(vars.map((v, i) => [v, xs[i]])),
+        iterationsPerformed: rows.length,
+        converged,
+        approximation: last.x.map((t) => decimal(t, data.digits)),
+      },
     },
     solutionSteps: steps,
     canonical: JSON.stringify([A, b, iterations]),
@@ -346,11 +429,22 @@ function seidelGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
 export const seidelEngine: CategoryEngine = {
   id: 'C12',
   version: '2.0.0',
-  subcategories: ['gs_2x2_three_iterations', 'gs_2x2_tolerance', 'gs_3x3_three_iterations', 'gs_3x3_tolerance', 'gs_3x3_until_tolerance'],
+  subcategories: [
+    'gs_2x2_three_iterations',
+    'gs_2x2_tolerance',
+    'gs_3x3_three_iterations',
+    'gs_3x3_tolerance',
+    'gs_3x3_until_tolerance',
+  ],
   generate: (rng, o) => seidelGen(rng, o.difficulty, o),
   verify: (ex) => {
     const d = ex.data as SeidelData;
-    const v = ex.answer.value as { exact: Record<string, number>; iterationsPerformed: number; converged: boolean; approximation: string[] };
+    const v = ex.answer.value as {
+      exact: Record<string, number>;
+      iterationsPerformed: number;
+      converged: boolean;
+      approximation: string[];
+    };
     const x = Object.values(v.exact);
     return runChecks('gauss-seidel@1', [
       ['strict_diagonal_dominance', () => strictlyDiagonallyDominant(d.A)],
@@ -361,7 +455,11 @@ export const seidelEngine: CategoryEngine = {
         'iterations_rerun_and_convergence_claim_honest',
         () => {
           const run = seidelRun(d);
-          return run.rows.length === v.iterationsPerformed && run.converged === v.converged && run.rows[run.rows.length - 1].x.every((t, i) => decimal(t, d.digits) === v.approximation[i]);
+          return (
+            run.rows.length === v.iterationsPerformed &&
+            run.converged === v.converged &&
+            run.rows[run.rows.length - 1].x.every((t, i) => decimal(t, d.digits) === v.approximation[i])
+          );
         },
       ],
       [
@@ -373,7 +471,19 @@ export const seidelEngine: CategoryEngine = {
 };
 
 // =============================================================== C13 Matrix equations
-export type MEForm = 'basic' | 'scalar' | 'both_sides' | 'transpose' | 'parentheses' | 'nested' | 'fractional' | 'AX' | 'XA' | 'AXB' | 'combined' | 'multiple_known';
+export type MEForm =
+  | 'basic'
+  | 'scalar'
+  | 'both_sides'
+  | 'transpose'
+  | 'parentheses'
+  | 'nested'
+  | 'fractional'
+  | 'AX'
+  | 'XA'
+  | 'AXB'
+  | 'combined'
+  | 'multiple_known';
 export interface MEData {
   form: MEForm;
   n: 2 | 3;
@@ -480,7 +590,10 @@ function meSteps(d: MEData, X: Mat): Step[] {
     case 'both_sides': {
       const c = k[0].sub(k[1]);
       const r = M.sub(B!, A!);
-      s.push({ k: 'me.collectX', tex: `${texParen(k[0])}X - ${texParen(k[1])}X = B - A \\Rightarrow ${c.tex()}X = ${mt(r)}` });
+      s.push({
+        k: 'me.collectX',
+        tex: `${texParen(k[0])}X - ${texParen(k[1])}X = B - A \\Rightarrow ${c.tex()}X = ${mt(r)}`,
+      });
       if (!c.eq(1)) s.push({ k: 'me.divideScalar', tex: `X = ${Rat.ONE.div(c).tex()}${mt(r)}` });
       break;
     }
@@ -526,13 +639,21 @@ function meSteps(d: MEData, X: Mat): Step[] {
     case 'XA':
     case 'combined': {
       const Mx = d.form === 'combined' ? M.add(A!, M.scale(k[0], I(d.n))) : A!;
-      const lbl = d.form === 'combined' ? `(A ${k[0].sign() < 0 ? '-' : '+'} ${k[0].abs().eq(1) ? '' : k[0].abs().tex()}I)` : 'A';
-      if (d.form === 'combined') s.push({ k: 'me.factor', tex: `(A ${k[0].sign() < 0 ? '-' : '+'} ${k[0].abs().eq(1) ? '' : k[0].abs().tex()}I)X = B,\\quad A ${k[0].sign() < 0 ? '-' : '+'} ${k[0].abs().eq(1) ? '' : k[0].abs().tex()}I = ${mt(Mx)}` });
+      const lbl =
+        d.form === 'combined' ? `(A ${k[0].sign() < 0 ? '-' : '+'} ${k[0].abs().eq(1) ? '' : k[0].abs().tex()}I)` : 'A';
+      if (d.form === 'combined')
+        s.push({
+          k: 'me.factor',
+          tex: `(A ${k[0].sign() < 0 ? '-' : '+'} ${k[0].abs().eq(1) ? '' : k[0].abs().tex()}I)X = B,\\quad A ${k[0].sign() < 0 ? '-' : '+'} ${k[0].abs().eq(1) ? '' : k[0].abs().tex()}I = ${mt(Mx)}`,
+        });
       const dt = M.det(Mx);
       s.push({ k: 'me.det', tex: `\\det = ${dt.tex()} \\neq 0` });
       const inv = M.inverse(Mx)!;
       s.push({ k: 'me.inverse', tex: `${lbl}^{-1} = \\dfrac{1}{${dt.tex()}}\\operatorname{adj} = ${mt(inv)}` });
-      s.push({ k: d.form === 'XA' ? 'me.rightMultiply' : 'me.leftMultiply', tex: d.form === 'XA' ? `X = BA^{-1} = ${mt(M.mul(B!, inv))}` : `X = ${lbl}^{-1}B = ${mt(M.mul(inv, B!))}` });
+      s.push({
+        k: d.form === 'XA' ? 'me.rightMultiply' : 'me.leftMultiply',
+        tex: d.form === 'XA' ? `X = BA^{-1} = ${mt(M.mul(B!, inv))}` : `X = ${lbl}^{-1}B = ${mt(M.mul(inv, B!))}`,
+      });
       break;
     }
     case 'AXB': {
@@ -604,10 +725,13 @@ function meGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
       break;
     case 'AX':
     case 'XA':
-      d.mats.A = L <= 3 ? unimodular(rng, n, n + 2, 6) : (() => {
-        const A = R(-4, 4);
-        return A;
-      })();
+      d.mats.A =
+        L <= 3
+          ? unimodular(rng, n, n + 2, 6)
+          : (() => {
+              const A = R(-4, 4);
+              return A;
+            })();
       break;
     case 'AXB':
       d.mats.A = unimodular(rng, n, n + 1, 5);
@@ -619,7 +743,17 @@ function meGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
       break;
   }
   // Constructive: compute the remaining known matrix so that the chosen integer X is the solution.
-  const target = form === 'basic' || form === 'scalar' || form === 'both_sides' || form === 'transpose' || form === 'fractional' || form === 'AX' || form === 'XA' || form === 'combined' ? 'B' : 'C';
+  const target =
+    form === 'basic' ||
+    form === 'scalar' ||
+    form === 'both_sides' ||
+    form === 'transpose' ||
+    form === 'fractional' ||
+    form === 'AX' ||
+    form === 'XA' ||
+    form === 'combined'
+      ? 'B'
+      : 'C';
   d.mats[target] = M.toInts(M.zeros(n, n));
   const F = meResidual(d, X); // = LHS - RHS with target = 0, so target must equal LHS - (RHS without target)
   const T = F;
@@ -638,7 +772,14 @@ function meGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
   return {
     subcategory: `${form}_${n}x${n}`,
     difficulty: L,
-    question: { latex: `${meTex(d)},\\qquad ${mats}`, plainText: `${meTex(d)}; ${Object.entries(d.mats).sort().map(([k2, v]) => `${k2}=${plainMatrix(v)}`).join('; ')}`, instructionKey: 'q.me.solve' },
+    question: {
+      latex: `${meTex(d)},\\qquad ${mats}`,
+      plainText: `${meTex(d)}; ${Object.entries(d.mats)
+        .sort()
+        .map(([k2, v]) => `${k2}=${plainMatrix(v)}`)
+        .join('; ')}`,
+      instructionKey: 'q.me.solve',
+    },
     data: d,
     answer: { latex: `X = ${texMatrix(Xi)}`, plainText: plainMatrix(Xi), value: { X: Xi } },
     solutionSteps: meSteps(d, X),
@@ -649,7 +790,20 @@ function meGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
 export const matrixEquationEngine: CategoryEngine = {
   id: 'C13',
   version: '2.0.0',
-  subcategories: ['basic', 'scalar', 'both_sides', 'transpose', 'parentheses', 'nested', 'fractional', 'multiple_known', 'AX', 'XA', 'AXB', 'combined'],
+  subcategories: [
+    'basic',
+    'scalar',
+    'both_sides',
+    'transpose',
+    'parentheses',
+    'nested',
+    'fractional',
+    'multiple_known',
+    'AX',
+    'XA',
+    'AXB',
+    'combined',
+  ],
   generate: (rng, o) => meGen(rng, o.difficulty, o),
   verify: (ex) => {
     const d = ex.data as MEData;
@@ -659,13 +813,16 @@ export const matrixEquationEngine: CategoryEngine = {
       ['integer_solution', () => X.every((r) => r.every(Number.isSafeInteger))],
       ['substitution', () => M.equal(meResidual(d, m(X)), M.zeros(d.n, d.n))],
       ['operator_full_rank_unique', () => M.rank(meOperator(d)) === d.n * d.n],
-      ['linear_in_X', () => {
-        // F(X) - F(0) must be additive: F(2X) - F(0) = 2 (F(X) - F(0))
-        const F0 = meResidual(d, M.zeros(d.n, d.n));
-        const a = M.sub(meResidual(d, M.scale(2, m(X))), F0);
-        const b = M.scale(2, M.sub(meResidual(d, m(X)), F0));
-        return M.equal(a, b);
-      }],
+      [
+        'linear_in_X',
+        () => {
+          // F(X) - F(0) must be additive: F(2X) - F(0) = 2 (F(X) - F(0))
+          const F0 = meResidual(d, M.zeros(d.n, d.n));
+          const a = M.sub(meResidual(d, M.scale(2, m(X))), F0);
+          const b = M.scale(2, M.sub(meResidual(d, m(X)), F0));
+          return M.equal(a, b);
+        },
+      ],
     ]);
   },
 };
@@ -679,10 +836,20 @@ interface MQData {
   lhs: { s: string; M: Expr[][] }[]; // Σ s·M
   rhs: { s: string; M: Expr[][] }[];
 }
-const exprTex = (e: Expr, vars: string[]) => texLinear(e.c.map((t) => Rat.parse(t)), vars, Rat.parse(e.k)).replace(/^\+ /, '');
+const exprTex = (e: Expr, vars: string[]) =>
+  texLinear(
+    e.c.map((t) => Rat.parse(t)),
+    vars,
+    Rat.parse(e.k),
+  ).replace(/^\+ /, '');
 const exprPlain = (e: Expr, vars: string[]) => exprTex(e, vars).replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2');
 const sidePlain = (side: { s: string; M: Expr[][] }[], vars: string[]) =>
-  side.map((t) => `${t.s === '1' ? '' : t.s + '*'}[${t.M.map((r) => r.map((e) => exprPlain(e, vars)).join(', ')).join('; ')}]`).join(' + ');
+  side
+    .map(
+      (t) =>
+        `${t.s === '1' ? '' : t.s + '*'}[${t.M.map((r) => r.map((e) => exprPlain(e, vars)).join(', ')).join('; ')}]`,
+    )
+    .join(' + ');
 function exprMatTex(Mx: Expr[][], vars: string[]): string {
   return `\\begin{bmatrix} ${Mx.map((r) => r.map((e) => exprTex(e, vars)).join(' & ')).join(' \\\\ ')} \\end{bmatrix}`;
 }
@@ -690,7 +857,14 @@ function sideTex(side: MQData['lhs'], vars: string[]): string {
   return side
     .map((t, i) => {
       const s = Rat.parse(t.s);
-      const pre = i === 0 ? (s.eq(1) ? '' : s.eq(-1) ? '-' : s.tex()) : `${s.sign() < 0 ? '-' : '+'} ${s.abs().eq(1) ? '' : s.abs().tex()}`;
+      const pre =
+        i === 0
+          ? s.eq(1)
+            ? ''
+            : s.eq(-1)
+              ? '-'
+              : s.tex()
+          : `${s.sign() < 0 ? '-' : '+'} ${s.abs().eq(1) ? '' : s.abs().tex()}`;
       return `${pre}${exprMatTex(t.M, vars)}`;
     })
     .join(' ');
@@ -800,10 +974,14 @@ function mqGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
     if (M.rank(test) > chosen.length) chosen.push(e);
     if (chosen.length === vars.length) break;
   }
-  const sol = M.solve(chosen.map((e) => e.row), chosen.map((e) => e.rhs))!;
+  const sol = M.solve(
+    chosen.map((e) => e.row),
+    chosen.map((e) => e.rhs),
+  )!;
   if (!sol.every((s, i) => s.eq(vals[i]))) return null;
   const steps: Step[] = [{ k: 'mq.entrywise' }];
-  for (const e of nontrivial) steps.push({ k: 'mq.entry', p: { i: e.i + 1, j: e.j + 1 }, tex: `${texLinear(e.row, vars)} = ${e.rhs.tex()}` });
+  for (const e of nontrivial)
+    steps.push({ k: 'mq.entry', p: { i: e.i + 1, j: e.j + 1 }, tex: `${texLinear(e.row, vars)} = ${e.rhs.tex()}` });
   if (L >= 4) {
     // integerize chosen equations and show elimination
     const intRows = chosen.map((e) => {
@@ -820,9 +998,17 @@ function mqGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
   return {
     subcategory: `${sub}_${n}x${n}`,
     difficulty: L,
-    question: { latex: `${sideTex(d.lhs, vars)} = ${sideTex(d.rhs, vars)}`, plainText: `${sidePlain(d.lhs, vars)} = ${sidePlain(d.rhs, vars)}`, instructionKey: 'q.mq.solve' },
+    question: {
+      latex: `${sideTex(d.lhs, vars)} = ${sideTex(d.rhs, vars)}`,
+      plainText: `${sidePlain(d.lhs, vars)} = ${sidePlain(d.rhs, vars)}`,
+      instructionKey: 'q.mq.solve',
+    },
     data: d,
-    answer: { latex: ansTex, plainText: vars.map((v, i) => `${v} = ${vals[i]}`).join(', '), value: Object.fromEntries(vars.map((v, i) => [v, vals[i]])) },
+    answer: {
+      latex: ansTex,
+      plainText: vars.map((v, i) => `${v} = ${vals[i]}`).join(', '),
+      value: Object.fromEntries(vars.map((v, i) => [v, vals[i]])),
+    },
     solutionSteps: steps,
     canonical: JSON.stringify(d),
     handwritingCells: n * n * 3,
@@ -831,7 +1017,13 @@ function mqGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
 export const matrixEqualityEngine: CategoryEngine = {
   id: 'C14',
   version: '2.0.0',
-  subcategories: ['direct_entries', 'linear_entries', 'scalar_and_addition', 'coupled_unknowns', 'fractions_both_sides_coupled'],
+  subcategories: [
+    'direct_entries',
+    'linear_entries',
+    'scalar_and_addition',
+    'coupled_unknowns',
+    'fractions_both_sides_coupled',
+  ],
   generate: (rng, o) => mqGen(rng, o.difficulty, o),
   verify: (ex) => {
     const d = ex.data as MQData;
@@ -840,7 +1032,10 @@ export const matrixEqualityEngine: CategoryEngine = {
     const eqs = entryEquations(d);
     return runChecks('matrix-equality@1', [
       ['integer_unknowns', () => x.every(Number.isSafeInteger)],
-      ['every_entry_satisfied', () => eqs.every((e) => e.row.reduce((s, c, i) => s.add(c.mul(x[i])), Rat.ZERO).eq(e.rhs))],
+      [
+        'every_entry_satisfied',
+        () => eqs.every((e) => e.row.reduce((s, c, i) => s.add(c.mul(x[i])), Rat.ZERO).eq(e.rhs)),
+      ],
       ['full_rank_unique', () => M.rank(eqs.map((e) => e.row)) === d.vars.length],
       ['consistent', () => M.rank(eqs.map((e) => [...e.row, e.rhs])) === d.vars.length],
     ]);

@@ -49,11 +49,19 @@ export const DEFAULTS: Settings = {
   english: { family: 'inter', size: 16, weight: 400, lineHeight: 1.55 },
   code: { family: 'jetbrains-mono', size: 14, weight: 400, lineHeight: 1.5, ligatures: false },
   math: { scale: 1.1, matrixStretch: 1.2, spacing: 0.5, align: 'start' },
-  pdf: { arabicFont: 'noto-naskh-arabic', englishFont: 'noto-sans', gridFont: 'noto-sans', clueSize: 10, titleSize: 16 },
+  pdf: {
+    arabicFont: 'noto-naskh-arabic',
+    englishFont: 'noto-sans',
+    gridFont: 'noto-sans',
+    clueSize: 10,
+    titleSize: 16,
+  },
 };
 
-const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : d);
-const oneOf = <T extends string>(v: unknown, opts: readonly T[], d: T): T => (typeof v === 'string' && (opts as readonly string[]).includes(v) ? (v as T) : d);
+const num = (v: unknown, lo: number, hi: number, d: number) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : d;
+const oneOf = <T extends string>(v: unknown, opts: readonly T[], d: T): T =>
+  typeof v === 'string' && (opts as readonly string[]).includes(v) ? (v as T) : d;
 const font = (v: unknown, script: 'arabic' | 'latin' | 'mono', d: string) => {
   const f = typeof v === 'string' ? fontById(v) : undefined;
   return f && f.script === script ? f.id : d;
@@ -64,7 +72,12 @@ function typo(v: unknown, d: TypoBlock, script: 'arabic' | 'latin' | 'mono'): Ty
   const o = isObj(v) ? v : {};
   const family = font(o.family, script, d.family);
   const weights = fontById(family)?.weights ?? [400];
-  const weight = typeof o.weight === 'number' && weights.includes(o.weight) ? o.weight : weights.includes(d.weight) ? d.weight : weights[0];
+  const weight =
+    typeof o.weight === 'number' && weights.includes(o.weight)
+      ? o.weight
+      : weights.includes(d.weight)
+        ? d.weight
+        : weights[0];
   return { family, size: num(o.size, 10, 40, d.size), weight, lineHeight: num(o.lineHeight, 1, 3, d.lineHeight) };
 }
 
@@ -88,7 +101,10 @@ export function sanitizeSettings(raw: unknown): Settings {
     shortcuts: typeof o.shortcuts === 'boolean' ? o.shortcuts : D.shortcuts,
     arabic: typo(o.arabic, D.arabic, 'arabic'),
     english: typo(o.english, D.english, 'latin'),
-    code: { ...typo(code, D.code, 'mono'), ligatures: typeof code.ligatures === 'boolean' ? code.ligatures : D.code.ligatures },
+    code: {
+      ...typo(code, D.code, 'mono'),
+      ligatures: typeof code.ligatures === 'boolean' ? code.ligatures : D.code.ligatures,
+    },
     math: {
       scale: num(math.scale, 0.7, 2, D.math.scale),
       matrixStretch: num(math.matrixStretch, 1, 2, D.math.matrixStretch),
@@ -162,14 +178,19 @@ const favSubs = new Set<() => void>();
 function sanitizeFavs(v: unknown): FavRef[] {
   if (!Array.isArray(v)) return [];
   return v
-    .filter((x): x is FavRef => isObj(x) && typeof x.id === 'string' && /^[A-Z0-9-]{4,40}$/.test(x.id) && typeof x.category === 'string')
+    .filter(
+      (x): x is FavRef =>
+        isObj(x) && typeof x.id === 'string' && /^[A-Z0-9-]{4,40}$/.test(x.id) && typeof x.category === 'string',
+    )
     .slice(0, 2000)
     .map((x) => ({
       id: x.id,
       category: x.category,
       kind: 'math' as const,
       ...(typeof x.seed === 'string' && x.seed.length < 300 ? { seed: x.seed } : {}),
-      ...(typeof x.difficulty === 'number' && x.difficulty >= 1 && x.difficulty <= 5 ? { difficulty: x.difficulty } : {}),
+      ...(typeof x.difficulty === 'number' && x.difficulty >= 1 && x.difficulty <= 5
+        ? { difficulty: x.difficulty }
+        : {}),
     }));
 }
 export function toggleFavorite(ref: FavRef) {
@@ -195,4 +216,5 @@ export function pushRecent(cat: string) {
   const r = (safeGet(RECENT_KEY) as string[] | null)?.filter((x) => typeof x === 'string' && x !== cat) ?? [];
   safeSet(RECENT_KEY, [cat, ...r].slice(0, 6));
 }
-export const getRecent = (): string[] => ((safeGet(RECENT_KEY) as string[] | null) ?? []).filter((x) => typeof x === 'string').slice(0, 6);
+export const getRecent = (): string[] =>
+  ((safeGet(RECENT_KEY) as string[] | null) ?? []).filter((x) => typeof x === 'string').slice(0, 6);

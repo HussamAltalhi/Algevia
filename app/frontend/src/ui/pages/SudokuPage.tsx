@@ -22,13 +22,21 @@ export default function SudokuPage() {
 
   const gen = async () => {
     setNote('');
-    const job = runInWorker<{ puzzles: SudokuPuzzle[]; produced: number; requested: number }>({ type: 'sudoku', size, difficulty: level, quantity: qty, seed }, (n) => setBusy((b) => (b ? { ...b, n } : b)));
+    const job = runInWorker<{ puzzles: SudokuPuzzle[]; produced: number; requested: number }>(
+      { type: 'sudoku', size, difficulty: level, quantity: qty, seed },
+      (n) => setBusy((b) => (b ? { ...b, n } : b)),
+    );
     setBusy({ n: 0, cancel: job.cancel });
     try {
       const { result, ms } = await job.promise;
       setList(result.puzzles);
       setShown(new Set());
-      setNote(`${result.produced}/${result.requested} · ${Math.round(ms)} ms` + (result.produced < result.requested ? ` — ${t('practice.shortfall', { n: result.produced, req: result.requested })}` : ''));
+      setNote(
+        `${result.produced}/${result.requested} · ${Math.round(ms)} ms` +
+          (result.produced < result.requested
+            ? ` — ${t('practice.shortfall', { n: result.produced, req: result.requested })}`
+            : ''),
+      );
     } catch (e) {
       if (!String(e).includes('cancelled')) setNote(String(e));
     } finally {
@@ -42,16 +50,31 @@ export default function SudokuPage() {
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <Field label={t('sudoku.size')}>
-            <Select value={size} onChange={(e) => { const s = Number(e.target.value) as SudokuSize; setSize(s); if (level !== 'mixed' && !SUDOKU_LEVELS[s].includes(level)) setLevel(SUDOKU_LEVELS[s][0]); }}>
+            <Select
+              value={size}
+              onChange={(e) => {
+                const s = Number(e.target.value) as SudokuSize;
+                setSize(s);
+                if (level !== 'mixed' && !SUDOKU_LEVELS[s].includes(level)) setLevel(SUDOKU_LEVELS[s][0]);
+              }}
+            >
               <option value={4}>4×4</option>
               <option value={6}>6×6</option>
               <option value={9}>9×9</option>
             </Select>
           </Field>
           <Field label={t('common.difficulty')}>
-            <Select value={String(level)} onChange={(e) => setLevel(e.target.value === 'mixed' ? 'mixed' : (Number(e.target.value) as Difficulty))}>
+            <Select
+              value={String(level)}
+              onChange={(e) => setLevel(e.target.value === 'mixed' ? 'mixed' : (Number(e.target.value) as Difficulty))}
+            >
               {[1, 2, 3, 4, 5].map((l) => (
-                <option key={l} value={l} disabled={!levels.includes(l as Difficulty)} title={!levels.includes(l as Difficulty) ? t('sudoku.levelUnavailable') : undefined}>
+                <option
+                  key={l}
+                  value={l}
+                  disabled={!levels.includes(l as Difficulty)}
+                  title={!levels.includes(l as Difficulty) ? t('sudoku.levelUnavailable') : undefined}
+                >
                   {`L${l} · ${t(`level.${l}`)}`}
                 </option>
               ))}
@@ -59,22 +82,51 @@ export default function SudokuPage() {
             </Select>
           </Field>
           <Field label={t('common.quantity')}>
-            <input type="number" min={1} max={200} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(200, Number(e.target.value))))} className="focus-ring w-20 rounded-md border border-line bg-surface px-2 py-1.5 text-sm" />
+            <input
+              type="number"
+              min={1}
+              max={200}
+              value={qty}
+              onChange={(e) => setQty(Math.max(1, Math.min(200, Number(e.target.value))))}
+              className="focus-ring w-20 rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+            />
           </Field>
           <Field label={t('common.seed')}>
-            <input value={seed} onChange={(e) => setSeed(e.target.value.slice(0, 40))} dir="ltr" className="focus-ring w-28 rounded-md border border-line bg-surface px-2 py-1.5 text-sm code" />
+            <input
+              value={seed}
+              onChange={(e) => setSeed(e.target.value.slice(0, 40))}
+              dir="ltr"
+              className="focus-ring w-28 rounded-md border border-line bg-surface px-2 py-1.5 text-sm code"
+            />
           </Field>
-          <Btn variant="primary" onClick={() => void gen()} disabled={!!busy}>{t('common.generate')}</Btn>
-          {busy && <><span className="text-sm text-sub">{t('practice.generating', { n: busy.n })}</span><Btn variant="ghost" onClick={busy.cancel}><X size={14} /> {t('practice.cancel')}</Btn></>}
+          <Btn variant="primary" onClick={() => void gen()} disabled={!!busy}>
+            {t('common.generate')}
+          </Btn>
+          {busy && (
+            <>
+              <span className="text-sm text-sub">{t('practice.generating', { n: busy.n })}</span>
+              <Btn variant="ghost" onClick={busy.cancel}>
+                <X size={14} /> {t('practice.cancel')}
+              </Btn>
+            </>
+          )}
           {list.length > 0 && (
             <>
-              <Btn onClick={() => setShown(new Set(list.map((p) => p.id)))}><Eye size={14} /> {t('practice.showAllAnswers')}</Btn>
-              <Btn onClick={() => setShown(new Set())}><EyeOff size={14} /> {t('practice.hideAllAnswers')}</Btn>
+              <Btn onClick={() => setShown(new Set(list.map((p) => p.id)))}>
+                <Eye size={14} /> {t('practice.showAllAnswers')}
+              </Btn>
+              <Btn onClick={() => setShown(new Set())}>
+                <EyeOff size={14} /> {t('practice.hideAllAnswers')}
+              </Btn>
             </>
           )}
         </div>
         {size === 4 && <p className="mt-2 text-xs text-sub">{t('sudoku.levelUnavailable')}</p>}
-        {note && <p className="mt-2 text-sm text-sub" role="status">{note}</p>}
+        {note && (
+          <p className="mt-2 text-sm text-sub" role="status">
+            {note}
+          </p>
+        )}
       </Card>
       <div className="flex flex-wrap gap-4">
         {list.map((p, i) => {
@@ -87,9 +139,23 @@ export default function SudokuPage() {
                 <LevelBadge level={p.difficulty} />
               </div>
               <SudokuGrid p={p} showSolution={s} cell={p.size === 9 ? 1.9 : 2.4} />
-              <p className="mt-2 text-xs text-sub">{t('sudoku.clues', { n: p.clues })} · {t('sudoku.technique')}: {t(`tech.${p.hardestTechnique}`)}</p>
+              <p className="mt-2 text-xs text-sub">
+                {t('sudoku.clues', { n: p.clues })} · {t('sudoku.technique')}: {t(`tech.${p.hardestTechnique}`)}
+              </p>
               <p className="text-xs text-sub">✓ {t('sudoku.unique')}</p>
-              <Btn variant="ghost" className="mt-1" aria-pressed={s} onClick={() => setShown((x) => { const n = new Set(x); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })}>
+              <Btn
+                variant="ghost"
+                className="mt-1"
+                aria-pressed={s}
+                onClick={() =>
+                  setShown((x) => {
+                    const n = new Set(x);
+                    if (n.has(p.id)) n.delete(p.id);
+                    else n.add(p.id);
+                    return n;
+                  })
+                }
+              >
                 {s ? <EyeOff size={14} /> : <Eye size={14} />} {s ? t('sudoku.hideSolution') : t('sudoku.showSolution')}
               </Btn>
             </Card>

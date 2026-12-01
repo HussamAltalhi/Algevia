@@ -118,10 +118,19 @@ const LEVEL_CFG: Record<Difficulty, { size: number; words: [number, number]; max
   5: { size: 15, words: [16, 22], maxLen: 12 },
 };
 
-export function generateCrossword(entries: DictEntry[], lang: Lang, level: Difficulty, seed: string, theme: string | null = null, tries = 40): Crossword | null {
+export function generateCrossword(
+  entries: DictEntry[],
+  lang: Lang,
+  level: Difficulty,
+  seed: string,
+  theme: string | null = null,
+  tries = 40,
+): Crossword | null {
   const rng = new Rng(`cw|${lang}|${level}|${theme}|${seed}`);
   const cfg = LEVEL_CFG[level];
-  let pool = entries.filter((e) => e.language === lang && e.length <= cfg.maxLen && e.length >= 3 && (!theme || e.category === theme));
+  let pool = entries.filter(
+    (e) => e.language === lang && e.length <= cfg.maxLen && e.length >= 3 && (!theme || e.category === theme),
+  );
   // simpler levels prefer the easier half of the vocabulary
   if (level <= 2) {
     const easy = pool.filter((e) => e.difficulty <= 2);
@@ -131,7 +140,10 @@ export function generateCrossword(entries: DictEntry[], lang: Lang, level: Diffi
   let best: Grid | null = null;
   for (let t = 0; t < tries; t++) {
     const g = new Grid(cfg.size + 6);
-    const cands = rng.shuffle(pool.slice()).slice(0, 160).sort((a, b) => b.length - a.length + (rng.next() - 0.5) * 3);
+    const cands = rng
+      .shuffle(pool.slice())
+      .slice(0, 160)
+      .sort((a, b) => b.length - a.length + (rng.next() - 0.5) * 3);
     const usedNorm = new Set<string>();
     const first = cands[0];
     const w0 = [...first.normalized];
@@ -192,7 +204,9 @@ function finish(g: Grid, lang: Lang, level: Difficulty, seed: string, theme: str
     c0 = Math.min(...cs);
   const rows = Math.max(...rs) - r0 + 1,
     cols = Math.max(...cs) - c0 + 1;
-  const grid: (string | null)[][] = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => g.cells[r + r0][c + c0]));
+  const grid: (string | null)[][] = Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: cols }, (_, c) => g.cells[r + r0][c + c0]),
+  );
   const words = g.words.map((w) => ({ ...w, r: w.r - r0, c: w.c - c0 }));
   // numbering: scan rows top→bottom, columns from the start side (logical c = 0 first)
   const numbers: (number | null)[][] = Array.from({ length: rows }, () => new Array<number | null>(cols).fill(null));
@@ -206,9 +220,21 @@ function finish(g: Grid, lang: Lang, level: Difficulty, seed: string, theme: str
         starts.forEach((w) => (w.number = n));
       }
     }
-  const clue = (w: Placed) => ({ number: w.number!, clue: w.entry.clue, length: [...w.norm].length, answer: w.entry.word, words: wordCount(w.entry.word) });
-  const across = words.filter((w) => w.dir === 'A').sort((a, b) => a.number! - b.number!).map(clue);
-  const down = words.filter((w) => w.dir === 'D').sort((a, b) => a.number! - b.number!).map(clue);
+  const clue = (w: Placed) => ({
+    number: w.number!,
+    clue: w.entry.clue,
+    length: [...w.norm].length,
+    answer: w.entry.word,
+    words: wordCount(w.entry.word),
+  });
+  const across = words
+    .filter((w) => w.dir === 'A')
+    .sort((a, b) => a.number! - b.number!)
+    .map(clue);
+  const down = words
+    .filter((w) => w.dir === 'D')
+    .sort((a, b) => a.number! - b.number!)
+    .map(clue);
   const cw: Crossword = {
     id: '',
     language: lang,
@@ -232,7 +258,9 @@ function finish(g: Grid, lang: Lang, level: Difficulty, seed: string, theme: str
 }
 
 /** Independent structural validation (does not trust the generator's bookkeeping). */
-export function validateCrossword(cw: Pick<Crossword, 'grid' | 'words' | 'numbers' | 'rows' | 'cols'>): StructuralValidation {
+export function validateCrossword(
+  cw: Pick<Crossword, 'grid' | 'words' | 'numbers' | 'rows' | 'cols'>,
+): StructuralValidation {
   const { grid, words, numbers, rows, cols } = cw;
   const at = (r: number, c: number) => (r >= 0 && c >= 0 && r < rows && c < cols ? grid[r][c] : null);
   // 1. every maximal run of ≥2 letters is exactly one placed word
@@ -256,7 +284,9 @@ export function validateCrossword(cw: Pick<Crossword, 'grid' | 'words' | 'number
   const placed = words.map((w) => `${w.dir}${w.r},${w.c}:${w.norm}`);
   const allRunsAreWords = runs.length === placed.length && runs.every((x) => placed.includes(x));
   // 2. intersections: grid letters equal each word's letters
-  const intersectionsConsistent = words.every((w) => [...w.norm].every((ch, i) => at(w.r + (w.dir === 'D' ? i : 0), w.c + (w.dir === 'A' ? i : 0)) === ch));
+  const intersectionsConsistent = words.every((w) =>
+    [...w.norm].every((ch, i) => at(w.r + (w.dir === 'D' ? i : 0), w.c + (w.dir === 'A' ? i : 0)) === ch),
+  );
   // 3. connectivity
   const cells: [number, number][] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (grid[r][c] !== null) cells.push([r, c]);
@@ -283,7 +313,15 @@ export function validateCrossword(cw: Pick<Crossword, 'grid' | 'words' | 'number
       } else if (numbers[r][c] !== null) numberingCorrect = false;
     }
   const noDuplicateAnswers = new Set(words.map((w) => w.norm)).size === words.length;
-  return { allRunsAreWords, intersectionsConsistent, connected, numberingCorrect, noDuplicateAnswers, semanticReview: 'not_performed' };
+  return {
+    allRunsAreWords,
+    intersectionsConsistent,
+    connected,
+    numberingCorrect,
+    noDuplicateAnswers,
+    semanticReview: 'not_performed',
+  };
 }
 
-export const isStructurallyValid = (v: StructuralValidation) => v.allRunsAreWords && v.intersectionsConsistent && v.connected && v.numberingCorrect && v.noDuplicateAnswers;
+export const isStructurallyValid = (v: StructuralValidation) =>
+  v.allRunsAreWords && v.intersectionsConsistent && v.connected && v.numberingCorrect && v.noDuplicateAnswers;

@@ -2,23 +2,32 @@ import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { outputPath } from '../../scripts/evidence.ts';
 
-test('PWA: shell works offline; only explicitly downloaded datasets are available offline', async ({ page, context }) => {
+test('PWA: shell works offline; only explicitly downloaded datasets are available offline', async ({
+  page,
+  context,
+}) => {
   const log: Record<string, unknown> = {};
   await page.addInitScript(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' })));
   await page.goto('./#/dashboard');
   await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
   await page.reload(); // page now controlled by the service worker
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-  log.shellCaches = await page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('algevia-shell-')));
+  log.shellCaches = await page.evaluate(async () =>
+    (await caches.keys()).filter((k) => k.startsWith('algevia-shell-')),
+  );
   // nothing downloaded by default
-  log.dataCachedByDefault = await page.evaluate(async () => (await caches.has('algevia-data-v2')) ? (await (await caches.open('algevia-data-v2')).keys()).length : 0);
+  log.dataCachedByDefault = await page.evaluate(async () =>
+    (await caches.has('algevia-data-v2')) ? (await (await caches.open('algevia-data-v2')).keys()).length : 0,
+  );
   expect(log.dataCachedByDefault).toBe(0);
   // explicitly download one category (C04) from Settings
   await page.goto('./#/settings');
   const row = page.locator('li', { hasText: 'C04' });
   await row.getByRole('button', { name: 'Make available offline' }).click();
   await expect(row.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 120_000 });
-  log.dataEntriesAfterDownload = await page.evaluate(async () => (await (await caches.open('algevia-data-v2')).keys()).length);
+  log.dataEntriesAfterDownload = await page.evaluate(
+    async () => (await (await caches.open('algevia-data-v2')).keys()).length,
+  );
   // visit typography so the selected fonts get cached
   await page.goto('./#/typography');
   await expect(page.getByTestId('font-status-arabic')).toContainText('Font loaded');
@@ -43,10 +52,16 @@ test('PWA: shell works offline; only explicitly downloaded datasets are availabl
   log.offlineGenerationC13 = 'generated 50 exercises offline in a Web Worker';
   log.fontCacheEntries = await page.evaluate(async () => (await (await caches.open('algevia-fonts')).keys()).length);
   await context.setOffline(false);
-  writeFileSync(outputPath('data/offline-validation.json'), JSON.stringify({ date: new Date().toISOString(), ...log }, null, 1));
+  writeFileSync(
+    outputPath('data/offline-validation.json'),
+    JSON.stringify({ date: new Date().toISOString(), ...log }, null, 1),
+  );
 });
 
-test('R-004: a downloaded category follows dataset updates; an outdated download is flagged and refreshed; a download made before versioned URLs still works offline', async ({ page, context }) => {
+test('R-004: a downloaded category follows dataset updates; an outdated download is flagged and refreshed; a download made before versioned URLs still works offline', async ({
+  page,
+  context,
+}) => {
   await page.addInitScript(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' })));
   await page.goto('./#/dashboard');
   await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
@@ -63,7 +78,11 @@ test('R-004: a downloaded category follows dataset updates; an outdated download
     const keys = (await cache.keys()).map((k) => k.url);
     const manUrl = keys.find((k) => k.endsWith('cramers-rule/manifest.json'))!;
     const current = await (await cache.match(manUrl))!.json();
-    const older = { ...current, version: 'previous-dataset', files: current.files.map((f: { sha256: string }, i: number) => (i === 0 ? { ...f, sha256: '0'.repeat(64) } : f)) };
+    const older = {
+      ...current,
+      version: 'previous-dataset',
+      files: current.files.map((f: { sha256: string }, i: number) => (i === 0 ? { ...f, sha256: '0'.repeat(64) } : f)),
+    };
     await cache.put(manUrl, new Response(JSON.stringify(older), { headers: { 'content-type': 'application/json' } }));
     const chunk = keys.find((k) => k.includes('cramers-rule/') && /part-\d{3}\.json/.test(k))!;
     const body = await cache.match(chunk);
@@ -78,10 +97,15 @@ test('R-004: a downloaded category follows dataset updates; an outdated download
   await row.getByRole('button', { name: 'Update' }).click();
   await expect(row).toContainText('Available offline', { timeout: 120_000 });
   await expect(row.getByRole('button', { name: 'Update' })).toHaveCount(0);
-  expect(await page.evaluate(async (u) => {
-    const c = await caches.open('algevia-data-v2');
-    return { stale: (await c.keys()).some((k) => k.url.includes('?v=0000')), version: (await (await c.match(u))!.json()).version };
-  }, man.manUrl)).toEqual({ stale: false, version: man.version });
+  expect(
+    await page.evaluate(async (u) => {
+      const c = await caches.open('algevia-data-v2');
+      return {
+        stale: (await c.keys()).some((k) => k.url.includes('?v=0000')),
+        version: (await (await c.match(u))!.json()).version,
+      };
+    }, man.manUrl),
+  ).toEqual({ stale: false, version: man.version });
 
   // a download made before chunk URLs were versioned (same files, unversioned keys) still serves offline
   await page.evaluate(async () => {

@@ -5,12 +5,22 @@
 import { test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { outputDir, shown } from '../../scripts/evidence.ts';
-import { inkOutside, injectFixture, measureFormulas, platformFontsIn, registryFonts, summarize } from '../helpers/mathprobe.ts';
+import {
+  inkOutside,
+  injectFixture,
+  measureFormulas,
+  platformFontsIn,
+  registryFonts,
+  summarize,
+} from '../helpers/mathprobe.ts';
 
 const OUT = process.env.VISUAL_OUT ? process.env.VISUAL_OUT.replace(/\/?$/, '/') : outputDir('visual', false);
 mkdirSync(OUT, { recursive: true });
 // The label is a relative path: metrics.json may be committed as evidence, and absolute paths name this machine.
-const metrics: Record<string, unknown> = { label: process.env.VISUAL_OUT ? OUT : `${shown(OUT)}/`, date: new Date().toISOString() };
+const metrics: Record<string, unknown> = {
+  label: process.env.VISUAL_OUT ? OUT : `${shown(OUT)}/`,
+  date: new Date().toISOString(),
+};
 const save = () => writeFileSync(OUT + 'metrics.json', JSON.stringify(metrics, null, 1));
 
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];
@@ -37,16 +47,22 @@ async function batch(page: Page, cat: string, level: string, quantity = '10', ex
   await page.getByRole('button', { name: /New batch|دفعة جديدة/ }).click();
   await page.locator('[data-testid=exercise]').first().waitFor();
   await page.getByRole('button', { name: /Show all answers|إظهار كل الإجابات/ }).click();
-  for (let i = 0; i < expand; i++) await page.locator('[data-testid=exercise]').nth(i).locator('button[aria-expanded]').first().click();
+  for (let i = 0; i < expand; i++)
+    await page.locator('[data-testid=exercise]').nth(i).locator('button[aria-expanded]').first().click();
   await page.evaluate(() => document.fonts.ready);
 }
 
 const consoleErrors: string[] = [];
 test.beforeEach(({ page }) => {
-  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); });
+  page.on('console', (m) => {
+    if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200));
+  });
   page.on('pageerror', (e) => consoleErrors.push(String(e).slice(0, 200)));
 });
-test.afterAll(() => { metrics.consoleErrors = consoleErrors; save(); });
+test.afterAll(() => {
+  metrics.consoleErrors = consoleErrors;
+  save();
+});
 
 async function shotRows(page: Page, file: string, rows = 2) {
   await page.addStyleTag({ content: 'header{position:static!important}' });
@@ -55,7 +71,12 @@ async function shotRows(page: Page, file: string, rows = 2) {
     const a = els[0].getBoundingClientRect();
     const b = els[els.length - 1].getBoundingClientRect();
     const t = (document.querySelector('[role=table]') ?? els[0]).getBoundingClientRect();
-    return { x: Math.max(0, t.left), y: a.top + window.scrollY, width: Math.min(t.width, window.innerWidth), height: b.bottom - a.top };
+    return {
+      x: Math.max(0, t.left),
+      y: a.top + window.scrollY,
+      width: Math.min(t.width, window.innerWidth),
+      height: b.bottom - a.top,
+    };
   }, rows);
   await page.screenshot({ path: OUT + file, clip: { ...box, height: Math.min(box.height, 2400) }, fullPage: true });
 }
@@ -83,8 +104,14 @@ test('AUD-006 visible ink cut off by the formula box (pixel comparison, 1440 px)
   await settings(page, { language: 'en', theme: 'light' });
   for (const c of CASES) {
     await batch(page, c.cat, c.level, '10', 2);
-    await page.locator('[data-testid=exercise]').nth(0).evaluate((el) => el.setAttribute('data-probe-row', ''));
-    await page.locator('[data-testid=exercise]').nth(1).evaluate((el) => el.setAttribute('data-probe-row', ''));
+    await page
+      .locator('[data-testid=exercise]')
+      .nth(0)
+      .evaluate((el) => el.setAttribute('data-probe-row', ''));
+    await page
+      .locator('[data-testid=exercise]')
+      .nth(1)
+      .evaluate((el) => el.setAttribute('data-probe-row', ''));
     res[c.name] = await inkOutside(page, '[data-probe-row] .math');
   }
   await page.goto('./#/math');
@@ -108,7 +135,12 @@ test('AUD-006 single-exercise view and detailed-solutions mode', async ({ page }
         const m = await page.evaluate(() => {
           const ms = [...document.querySelectorAll<HTMLElement>('main .math')];
           const over = ms.filter((x) => x.scrollWidth - x.clientWidth > 0);
-          return { formulas: ms.length, overflowing: over.length, stray: over.filter((x) => x.scrollWidth - x.clientWidth <= 4).length, pageOverflow: document.documentElement.scrollWidth - innerWidth };
+          return {
+            formulas: ms.length,
+            overflowing: over.length,
+            stray: over.filter((x) => x.scrollWidth - x.clientWidth <= 4).length,
+            pageOverflow: document.documentElement.scrollWidth - innerWidth,
+          };
         });
         res[`${lang}/${mode}/${w}`] = m;
         if (w !== 1024) {
@@ -123,9 +155,16 @@ test('AUD-006 single-exercise view and detailed-solutions mode', async ({ page }
 
 test('AUD-006 zoom equivalents (1280 px window at 125 % and 200 %)', async ({ browser }) => {
   const res: Record<string, unknown> = {};
-  for (const [zoom, w, dpr] of [[100, 1280, 1], [125, 1024, 1.25], [200, 640, 2]] as const)
+  for (const [zoom, w, dpr] of [
+    [100, 1280, 1],
+    [125, 1024, 1.25],
+    [200, 640, 2],
+  ] as const)
     for (const lang of ['ar', 'en']) {
-      const ctx = await browser.newContext({ viewport: { width: w, height: Math.round(900 / (zoom / 100)) }, deviceScaleFactor: dpr });
+      const ctx = await browser.newContext({
+        viewport: { width: w, height: Math.round(900 / (zoom / 100)) },
+        deviceScaleFactor: dpr,
+      });
       const page = await ctx.newPage();
       await settings(page, { language: lang, theme: 'light' });
       await batch(page, 'C07', '5');
@@ -153,8 +192,16 @@ test('AUD-005 fonts actually used inside formulas, for every UI font preference'
     await page.evaluate(() => document.fonts.ready);
     const used = await platformFontsIn(page, '#math-fixture');
     const foreign = used.filter((u) => !u.family.startsWith('KaTeX_'));
-    res[`${r.lang}/${r.font}`] = { foreignFonts: foreign, katexFonts: used.filter((u) => u.family.startsWith('KaTeX_')).map((u) => u.family).sort() };
-    if (['aref-ruqaa', 'aref-ruqaa-ink', 'baloo-bhaijaan-2', 'noto-sans-arabic', 'inter', 'merriweather'].includes(r.font))
+    res[`${r.lang}/${r.font}`] = {
+      foreignFonts: foreign,
+      katexFonts: used
+        .filter((u) => u.family.startsWith('KaTeX_'))
+        .map((u) => u.family)
+        .sort(),
+    };
+    if (
+      ['aref-ruqaa', 'aref-ruqaa-ink', 'baloo-bhaijaan-2', 'noto-sans-arabic', 'inter', 'merriweather'].includes(r.font)
+    )
       await page.locator('#math-fixture').screenshot({ path: OUT + `fonts-${r.lang}-${r.font}.png` });
   }
   // the real ≠ in a Cramer worked solution (Arabic UI, decorative font)
@@ -168,7 +215,9 @@ test('AUD-005 fonts actually used inside formulas, for every UI font preference'
   metrics.fonts = res;
   metrics.fontsSummary = {
     preferencesTested: runs.length,
-    preferencesWithForeignFontsInMath: Object.values(res).filter((v) => (v as { foreignFonts: unknown[] }).foreignFonts.length > 0).length,
+    preferencesWithForeignFontsInMath: Object.values(res).filter(
+      (v) => (v as { foreignFonts: unknown[] }).foreignFonts.length > 0,
+    ).length,
   };
   save();
 });
@@ -177,7 +226,11 @@ test('AUD-006 rendering performance at realistic and maximum page sizes', async 
   await page.setViewportSize({ width: 1440, height: 900 });
   await settings(page, { language: 'en', theme: 'light' });
   const res: Record<string, unknown> = {};
-  for (const [quantity, perPage] of [['50', '50'], ['1000', '250'], ['5000', '250']] as const) {
+  for (const [quantity, perPage] of [
+    ['50', '50'],
+    ['1000', '250'],
+    ['5000', '250'],
+  ] as const) {
     await page.goto('./#/math');
     await page.locator('select').first().selectOption('C07');
     await page.locator('select').nth(1).selectOption('5');
@@ -189,11 +242,17 @@ test('AUD-006 rendering performance at realistic and maximum page sizes', async 
     await page.locator('[data-testid=exercise]').first().waitFor();
     const tLoad = Date.now() - t0;
     if (perPage !== '50') await pp.selectOption(perPage);
-    await page.locator('[data-testid=exercise]').nth(Number(perPage) - 1).waitFor();
+    await page
+      .locator('[data-testid=exercise]')
+      .nth(Number(perPage) - 1)
+      .waitFor();
     const t1 = Date.now();
     await page.getByRole('button', { name: /Show all answers/ }).click();
     await page.getByRole('button', { name: /Expand all solutions/ }).click();
-    await page.locator('[data-testid=solution]').nth(Number(perPage) - 1).waitFor();
+    await page
+      .locator('[data-testid=solution]')
+      .nth(Number(perPage) - 1)
+      .waitFor();
     const layout = await page.evaluate(() => {
       const s = performance.now();
       void document.body.offsetHeight;
@@ -201,7 +260,13 @@ test('AUD-006 rendering performance at realistic and maximum page sizes', async 
     });
     const tExpand = Date.now() - t1;
     const { boxes } = await measureFormulas(page);
-    res[`${quantity}x${perPage}`] = { loadMs: tLoad, showAndExpandAllMs: tExpand, forcedLayoutMs: Math.round(layout), rows: Number(perPage), formulas: boxes.length };
+    res[`${quantity}x${perPage}`] = {
+      loadMs: tLoad,
+      showAndExpandAllMs: tExpand,
+      forcedLayoutMs: Math.round(layout),
+      rows: Number(perPage),
+      formulas: boxes.length,
+    };
   }
   metrics.performance = res;
   save();

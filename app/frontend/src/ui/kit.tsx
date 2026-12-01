@@ -27,23 +27,58 @@ export function renderTex(tex: string, display = false): string {
 }
 
 /** Mathematics is always rendered LTR and direction-isolated, with KaTeX fonts (never the UI font). */
-export const MathTex = memo(function MathTex({ tex, display = false, className = '' }: { tex: string; display?: boolean; className?: string }) {
-  return <span dir="ltr" className={`math ${display ? 'math-block' : ''} ${className}`} dangerouslySetInnerHTML={{ __html: renderTex(tex, display) }} />;
+export const MathTex = memo(function MathTex({
+  tex,
+  display = false,
+  className = '',
+}: {
+  tex: string;
+  display?: boolean;
+  className?: string;
+}) {
+  return (
+    <span
+      dir="ltr"
+      className={`math ${display ? 'math-block' : ''} ${className}`}
+      dangerouslySetInnerHTML={{ __html: renderTex(tex, display) }}
+    />
+  );
 });
 
-export function Btn({ variant = 'default', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'default' | 'primary' | 'ghost' }) {
+export function Btn({
+  variant = 'default',
+  className = '',
+  ...p
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'default' | 'primary' | 'ghost' }) {
   const v =
     variant === 'primary'
       ? 'bg-accent text-accent-ink hover:opacity-90 border-transparent'
       : variant === 'ghost'
         ? 'bg-transparent hover:bg-muted border-transparent'
         : 'bg-surface hover:bg-muted border-line';
-  return <button type="button" {...p} className={`focus-ring inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium disabled:opacity-50 ${v} ${className}`} />;
+  return (
+    <button
+      type="button"
+      {...p}
+      className={`focus-ring inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium disabled:opacity-50 ${v} ${className}`}
+    />
+  );
 }
 
-export function IconBtn({ label, children, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; children: ReactNode }) {
+export function IconBtn({
+  label,
+  children,
+  className = '',
+  ...p
+}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} {...p} className={`focus-ring inline-flex h-8 w-8 items-center justify-center rounded-md text-sub hover:bg-muted hover:text-ink ${className}`}>
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      {...p}
+      className={`focus-ring inline-flex h-8 w-8 items-center justify-center rounded-md text-sub hover:bg-muted hover:text-ink ${className}`}
+    >
       {children}
     </button>
   );
@@ -59,19 +94,44 @@ export function Field({ label, children, className = '' }: { label: string; chil
 }
 
 export function Select({ className = '', ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={`focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm ${className}`} />;
+  return (
+    <select {...p} className={`focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm ${className}`} />
+  );
 }
 
-export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
   return (
     <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
-      <input type="checkbox" className="h-4 w-4 accent-[rgb(var(--accent))]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        type="checkbox"
+        className="h-4 w-4 accent-[rgb(var(--accent))]"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       {label}
     </label>
   );
 }
 
-export function Card({ title, children, actions, className = '' }: { title?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string }) {
+export function Card({
+  title,
+  children,
+  actions,
+  className = '',
+}: {
+  title?: ReactNode;
+  children: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={`rounded-lg border border-line bg-surface p-4 ${className}`}>
       {(title || actions) && (
@@ -101,7 +161,9 @@ export function Steps({ steps }: { steps: Step[] }) {
 
 export const LevelBadge = ({ level }: { level: number }) => {
   const t = useT();
-  return <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-sub">{`L${level} · ${t(`level.${level}`)}`}</span>;
+  return (
+    <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-sub">{`L${level} · ${t(`level.${level}`)}`}</span>
+  );
 };
 
 export function formatBytes(n: number) {

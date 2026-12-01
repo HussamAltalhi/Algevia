@@ -14,10 +14,16 @@ function installedTree(deps: Record<string, string | undefined>): string {
   const dir = mkdtempSync(join(tmpdir(), 'algevia-licences-'));
   made.push(dir);
   const dependencies = Object.fromEntries(Object.keys(deps).map((name) => [name, '1.0.0']));
-  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', version: '1.0.0', private: true, dependencies }));
+  writeFileSync(
+    join(dir, 'package.json'),
+    JSON.stringify({ name: 'fixture', version: '1.0.0', private: true, dependencies }),
+  );
   for (const [name, license] of Object.entries(deps)) {
     mkdirSync(join(dir, 'node_modules', name), { recursive: true });
-    writeFileSync(join(dir, 'node_modules', name, 'package.json'), JSON.stringify({ name, version: '1.0.0', ...(license ? { license } : {}) }));
+    writeFileSync(
+      join(dir, 'node_modules', name, 'package.json'),
+      JSON.stringify({ name, version: '1.0.0', ...(license ? { license } : {}) }),
+    );
   }
   return dir;
 }

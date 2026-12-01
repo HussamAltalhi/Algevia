@@ -1,5 +1,20 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BookOpen, Calculator, Grid3x3, LayoutDashboard, Menu, Printer, Settings as SettingsIcon, Shuffle, Star, Type, X, Languages, Sun, Moon } from 'lucide-react';
+import {
+  BookOpen,
+  Calculator,
+  Grid3x3,
+  LayoutDashboard,
+  Menu,
+  Printer,
+  Settings as SettingsIcon,
+  Shuffle,
+  Star,
+  Type,
+  X,
+  Languages,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import { useSettings, setSettings } from './settings/store.ts';
 import { familyStack, loadFont } from './typography/fonts.ts';
 import { useT } from './ui/i18n.ts';
@@ -14,8 +29,19 @@ const Favorites = lazy(() => import('./ui/pages/Favorites.tsx'));
 const SettingsPage = lazy(() => import('./ui/pages/SettingsPage.tsx'));
 const Typography = lazy(() => import('./ui/pages/Typography.tsx'));
 
-export type Route = 'dashboard' | 'math' | 'mixed' | 'sudoku' | 'crosswords' | 'workbook' | 'favorites' | 'settings' | 'typography';
-const ROUTES: Route[] = ['dashboard', 'math', 'mixed', 'sudoku', 'crosswords', 'workbook', 'favorites', 'settings', 'typography'];
+export type Route =
+  'dashboard' | 'math' | 'mixed' | 'sudoku' | 'crosswords' | 'workbook' | 'favorites' | 'settings' | 'typography';
+const ROUTES: Route[] = [
+  'dashboard',
+  'math',
+  'mixed',
+  'sudoku',
+  'crosswords',
+  'workbook',
+  'favorites',
+  'settings',
+  'typography',
+];
 
 function parseHash(): Route {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0] as Route;
@@ -139,7 +165,12 @@ export default function App() {
   return (
     <div className={`density-${s.density} min-h-screen`}>
       <header className="no-print sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur">
-        <button className="focus-ring rounded p-1 lg:hidden" aria-label={t('nav.menu')} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+        <button
+          className="focus-ring rounded p-1 lg:hidden"
+          aria-label={t('nav.menu')}
+          aria-expanded={menu}
+          onClick={() => setMenu((m) => !m)}
+        >
           {menu ? <X size={20} /> : <Menu size={20} />}
         </button>
         <a href="#/dashboard" className="flex items-center gap-2 font-semibold">
@@ -148,26 +179,53 @@ export default function App() {
           <span className="hidden text-xs font-normal text-sub sm:inline">{t('app.tagline')}</span>
         </a>
         <div className="ms-auto flex items-center gap-1">
-          <button className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-sm hover:bg-muted" onClick={() => setSettings({ language: s.language === 'ar' ? 'en' : 'ar' })} aria-label={t('set.language')}>
-            <Languages size={16} /> <span lang={s.language === 'ar' ? 'en' : 'ar'}>{s.language === 'ar' ? 'English' : 'العربية'}</span>
+          <button
+            className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-sm hover:bg-muted"
+            onClick={() => setSettings({ language: s.language === 'ar' ? 'en' : 'ar' })}
+            aria-label={t('set.language')}
+          >
+            <Languages size={16} />{' '}
+            <span lang={s.language === 'ar' ? 'en' : 'ar'}>{s.language === 'ar' ? 'English' : 'العربية'}</span>
           </button>
-          <button className="focus-ring rounded p-1.5 hover:bg-muted" aria-label={t('set.theme')} onClick={() => setSettings({ theme: dark ? 'light' : 'dark' })}>
+          <button
+            className="focus-ring rounded p-1.5 hover:bg-muted"
+            aria-label={t('set.theme')}
+            onClick={() => setSettings({ theme: dark ? 'light' : 'dark' })}
+          >
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
         </div>
       </header>
       {update && (
-        <div role="status" className="no-print flex items-center justify-center gap-3 bg-accent px-3 py-1.5 text-sm text-accent-ink">
+        <div
+          role="status"
+          className="no-print flex items-center justify-center gap-3 bg-accent px-3 py-1.5 text-sm text-accent-ink"
+        >
           {t('update.available')}
-          <button className="underline" onClick={() => { update.postMessage('skipWaiting'); location.reload(); }}>{t('update.reload')}</button>
+          <button
+            className="underline"
+            onClick={() => {
+              update.postMessage('skipWaiting');
+              location.reload();
+            }}
+          >
+            {t('update.reload')}
+          </button>
         </div>
       )}
       <div className="flex">
-        <nav aria-label={t('nav.menu')} className={`no-print fixed inset-y-12 start-0 z-10 w-56 shrink-0 overflow-y-auto border-e border-line bg-surface p-2 lg:sticky lg:top-12 lg:block lg:h-[calc(100vh-3rem)] ${menu ? 'block' : 'hidden'}`}>
+        <nav
+          aria-label={t('nav.menu')}
+          className={`no-print fixed inset-y-12 start-0 z-10 w-56 shrink-0 overflow-y-auto border-e border-line bg-surface p-2 lg:sticky lg:top-12 lg:block lg:h-[calc(100vh-3rem)] ${menu ? 'block' : 'hidden'}`}
+        >
           <ul className="flex flex-col gap-0.5">
             {nav.map(({ r, icon: Icon, label }) => (
               <li key={r}>
-                <a href={`#/${r}`} aria-current={route === r ? 'page' : undefined} className={`focus-ring flex items-center gap-2 rounded-md px-2.5 py-2 text-sm ${route === r ? 'bg-accent/10 font-semibold text-accent' : 'hover:bg-muted'}`}>
+                <a
+                  href={`#/${r}`}
+                  aria-current={route === r ? 'page' : undefined}
+                  className={`focus-ring flex items-center gap-2 rounded-md px-2.5 py-2 text-sm ${route === r ? 'bg-accent/10 font-semibold text-accent' : 'hover:bg-muted'}`}
+                >
                   <Icon size={16} aria-hidden /> {label}
                 </a>
               </li>
@@ -177,7 +235,13 @@ export default function App() {
         <main className="min-w-0 flex-1 p-3 sm:p-5">
           <PageErrorBoundary
             resetKey={route}
-            labels={{ title: t('error.page.title'), body: t('error.page.body'), retry: t('error.page.retry'), home: t('error.page.home'), details: t('error.page.details') }}
+            labels={{
+              title: t('error.page.title'),
+              body: t('error.page.body'),
+              retry: t('error.page.retry'),
+              home: t('error.page.home'),
+              details: t('error.page.details'),
+            }}
           >
             <Suspense fallback={<p className="text-sub">{t('common.loading')}</p>}>
               {route === 'dashboard' && <Dashboard />}

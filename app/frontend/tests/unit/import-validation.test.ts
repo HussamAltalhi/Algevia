@@ -6,7 +6,6 @@ import { exportBatch, importBatch } from '../../src/data/io.ts';
 import { CATEGORIES, generateBatch } from '../../src/engines/math/registry.ts';
 import type { Exercise } from '../../src/core/types.ts';
 
-
 beforeAll(() => {
   servePublicData(); // the published dataset, served from disk as the static site serves it
 });
@@ -16,7 +15,8 @@ describe('AUD-008 batch import validation', () => {
   beforeAll(async () => {
     good = (await loadFromCorpus('C02', 3, 3, 'import')).concat(await loadFromCorpus('C12', 5, 2, 'import'));
   });
-  const file = (exercises: unknown[]) => JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises });
+  const file = (exercises: unknown[]) =>
+    JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises });
 
   it('round-trips real exercises (export then import)', () => {
     expect(importBatch(exportBatch(good))).toEqual(good);
@@ -24,7 +24,13 @@ describe('AUD-008 batch import validation', () => {
 
   it('round-trips freshly generated exercises of every category (G- ids)', () => {
     for (const c of CATEGORIES) {
-      const { exercises } = generateBatch({ categoryId: c.id, difficulty: 'mixed', quantity: 3, seed: 'roundtrip', idPrefix: 'G-' });
+      const { exercises } = generateBatch({
+        categoryId: c.id,
+        difficulty: 'mixed',
+        quantity: 3,
+        seed: 'roundtrip',
+        idPrefix: 'G-',
+      });
       expect(exercises.length, c.id).toBeGreaterThan(0);
       expect(importBatch(exportBatch(exercises)), c.id).toEqual(exercises);
     }
@@ -57,7 +63,10 @@ describe('AUD-008 batch import validation', () => {
     ['no subcategory', drop('subcategory')],
     ['no seed', drop('seed')],
     ['no fingerprint', drop('fingerprint')],
-    ['step parameter of the wrong type', (e) => set('solutionSteps', [{ k: 'result', p: { x: { y: 1 } }, tex: 'x' }])(e)],
+    [
+      'step parameter of the wrong type',
+      (e) => set('solutionSteps', [{ k: 'result', p: { x: { y: 1 } }, tex: 'x' }])(e),
+    ],
     ['id with markup', set('id', '<img src=x onerror=alert(1)>')],
   ];
   for (const [name, mutate] of CASES)

@@ -4,7 +4,16 @@ import { Rat, gcdBig } from '../../core/rational.ts';
 import type { Rng } from '../../core/rng.ts';
 import { mat, det as detM, rref, type Mat } from '../../core/matrix.ts';
 import type { Difficulty, Exercise, GenOptions, Step } from '../../core/types.ts';
-import { texAugmented, texMatrix, texParen, texSystem, plainSystem, texAssign, plainAssign, texLinear } from '../../core/tex.ts';
+import {
+  texAugmented,
+  texMatrix,
+  texParen,
+  texSystem,
+  plainSystem,
+  texAssign,
+  plainAssign,
+  texLinear,
+} from '../../core/tex.ts';
 import { leibnizDet, runChecks, varsFor, type CategoryEngine, type Draft } from './common.ts';
 
 export interface SysData {
@@ -45,7 +54,9 @@ export function buildSystem(
     if (A.every((r) => r.every((v) => v >= 0)) && coefLo < 0) continue;
     const D = detM(mat(A));
     if (D.isZero()) continue;
-    const x = Array.from({ length: n }, () => (opts.allowZeroSolution === false ? rng.nonzero(-solRange, solRange) : rng.int(-solRange, solRange)));
+    const x = Array.from({ length: n }, () =>
+      opts.allowZeroSolution === false ? rng.nonzero(-solRange, solRange) : rng.int(-solRange, solRange),
+    );
     if (x.every((v) => v === 0)) continue;
     const b = A.map((r) => r.reduce((s, v, j) => s + v * x[j], 0));
     if (opts.maxB && b.some((v) => Math.abs(v) > opts.maxB!)) continue;
@@ -63,7 +74,9 @@ export function solutionOf(d: SysData): number[] {
 
 // ---------------------------------------------------------------- presentation helpers
 function texEq(row: number[], rhs: number | Rat, vars: string[]): string {
-  return `${texLinear(row, vars)} = ${Rat.of(0).add(typeof rhs === 'number' ? Rat.of(rhs) : rhs).tex()}`;
+  return `${texLinear(row, vars)} = ${Rat.of(0)
+    .add(typeof rhs === 'number' ? Rat.of(rhs) : rhs)
+    .tex()}`;
 }
 
 export function texSystemMoved(d: SysData): string {
@@ -91,7 +104,14 @@ export function gaussianSteps(d: SysData, equationForm = false): { steps: Step[]
   const n = d.vars.length;
   let m: Mat = mat(d.A.map((r, i) => [...r, d.b[i]]));
   const steps: Step[] = [];
-  const show = () => (equationForm ? texSystem(m.map((r) => r.slice(0, n)), m.map((r) => r[n]), d.vars) : texAugmented(m, n));
+  const show = () =>
+    equationForm
+      ? texSystem(
+          m.map((r) => r.slice(0, n)),
+          m.map((r) => r[n]),
+          d.vars,
+        )
+      : texAugmented(m, n);
   steps.push({ k: equationForm ? 'sys.start' : 'gauss.augmented', tex: show() });
   for (let c = 0; c < n - 1; c++) {
     if (m[c][c].isZero()) {
@@ -157,7 +177,11 @@ export function gaussJordanSteps(d: SysData): Step[] {
     const piv = m[c][c];
     if (!piv.eq(1)) {
       m[c] = m[c].map((v) => v.div(piv));
-      steps.push({ k: 'gj.normalize', p: { row: c + 1 }, tex: `R_{${c + 1}} \\leftarrow ${Rat.ONE.div(piv).tex()}\\,R_{${c + 1}}` });
+      steps.push({
+        k: 'gj.normalize',
+        p: { row: c + 1 },
+        tex: `R_{${c + 1}} \\leftarrow ${Rat.ONE.div(piv).tex()}\\,R_{${c + 1}}`,
+      });
     }
     const ops: string[] = [];
     for (let r = 0; r < n; r++) {
@@ -184,9 +208,15 @@ export function cramerSteps(d: SysData): { steps: Step[]; D: number; Ds: number[
     const Aj = d.A.map((r, i) => r.map((v, k) => (k === j ? d.b[i] : v)));
     const Dj = detM(mat(Aj)).toInt();
     Ds.push(Dj);
-    steps.push({ k: 'cramer.replace', p: { v: d.vars[j] }, tex: `D_{${d.vars[j]}} = ${texMatrix(Aj, 'vmatrix')} = ${Dj}` });
+    steps.push({
+      k: 'cramer.replace',
+      p: { v: d.vars[j] },
+      tex: `D_{${d.vars[j]}} = ${texMatrix(Aj, 'vmatrix')} = ${Dj}`,
+    });
   }
-  const ratios = d.vars.map((v, j) => `${v} = \\dfrac{D_{${v}}}{D} = \\dfrac{${Ds[j]}}{${D}} = ${Rat.of(Ds[j], D).tex()}`);
+  const ratios = d.vars.map(
+    (v, j) => `${v} = \\dfrac{D_{${v}}}{D} = \\dfrac{${Ds[j]}}{${D}} = ${Rat.of(Ds[j], D).tex()}`,
+  );
   steps.push({ k: 'cramer.ratios', tex: ratios.join(',\\quad ') });
   return { steps, D, Ds };
 }
@@ -206,7 +236,11 @@ function sysQuestion(d: SysData, instructionKey: string, withAug = false) {
 }
 
 function answerOf(d: SysData, x: number[]) {
-  return { latex: texAssign(d.vars, x), plainText: plainAssign(d.vars, x), value: Object.fromEntries(d.vars.map((v, i) => [v, x[i]])) };
+  return {
+    latex: texAssign(d.vars, x),
+    plainText: plainAssign(d.vars, x),
+    value: Object.fromEntries(d.vars.map((v, i) => [v, x[i]])),
+  };
 }
 
 // ---------------------------------------------------------------- independent verification
@@ -272,7 +306,10 @@ function systemsGen(rng: Rng, L: Difficulty): Draft | null {
   const [n, lo, hi, sr, sub, zeros] = cfg[L];
   const d = buildSystem(rng, n, lo, hi, sr, { zeros });
   if (!d) return null;
-  if (L === 5) d.moved = d.A.map(() => (rng.bool(0.7) ? [rng.int(0, n - 1)] : [])).map((mv, i) => mv.filter((j) => d.A[i][j] !== 0));
+  if (L === 5)
+    d.moved = d.A.map(() => (rng.bool(0.7) ? [rng.int(0, n - 1)] : [])).map((mv, i) =>
+      mv.filter((j) => d.A[i][j] !== 0),
+    );
   if (L === 5 && d.moved!.every((m) => m.length === 0)) d.moved![0] = [d.A[0].findIndex((v) => v !== 0)];
   const x = solutionOf(d);
   const steps: Step[] = [];
@@ -326,7 +363,14 @@ function gaussianGen(rng: Rng, L: Difficulty): Draft | null {
   return {
     subcategory: sub,
     difficulty: L,
-    question: { latex: `${texSystem(d.A, d.b, d.vars)} \\qquad ${texAugmented(d.A.map((r, i) => [...r, d.b[i]]), n)}`, plainText: plainSystem(d.A, d.b, d.vars), instructionKey: 'q.sys.gaussian' },
+    question: {
+      latex: `${texSystem(d.A, d.b, d.vars)} \\qquad ${texAugmented(
+        d.A.map((r, i) => [...r, d.b[i]]),
+        n,
+      )}`,
+      plainText: plainSystem(d.A, d.b, d.vars),
+      instructionKey: 'q.sys.gaussian',
+    },
     data: d,
     answer: answerOf(d, x),
     solutionSteps: steps,
@@ -352,7 +396,14 @@ function gaussJordanGen(rng: Rng, L: Difficulty): Draft | null {
   return {
     subcategory: sub,
     difficulty: L,
-    question: { latex: `${texSystem(d.A, d.b, d.vars)} \\qquad ${texAugmented(d.A.map((r, i) => [...r, d.b[i]]), n)}`, plainText: plainSystem(d.A, d.b, d.vars), instructionKey: 'q.sys.gaussJordan' },
+    question: {
+      latex: `${texSystem(d.A, d.b, d.vars)} \\qquad ${texAugmented(
+        d.A.map((r, i) => [...r, d.b[i]]),
+        n,
+      )}`,
+      plainText: plainSystem(d.A, d.b, d.vars),
+      instructionKey: 'q.sys.gaussJordan',
+    },
     data: d,
     answer: answerOf(d, x),
     solutionSteps: steps,
@@ -367,13 +418,22 @@ const wrap = (f: (rng: Rng, L: Difficulty) => Draft | null) => (rng: Rng, o: Gen
 export const cramerEngine: CategoryEngine = {
   id: 'C02',
   version: '2.0.0',
-  subcategories: ['cramer_2x2_small', 'cramer_2x2_signed', 'cramer_3x3_small', 'cramer_3x3_missing_variables', 'cramer_3x3_large'],
+  subcategories: [
+    'cramer_2x2_small',
+    'cramer_2x2_signed',
+    'cramer_3x3_small',
+    'cramer_3x3_missing_variables',
+    'cramer_3x3_large',
+  ],
   generate: wrap(cramerGen),
   verify: (ex) => {
     const d = ex.data as SysData & { D: number; Ds: number[] };
     return verifySystem(ex, 'linsys-cramer@1', [
       ['cramer_main_determinant', () => leibnizDet(mat(d.A)).eq(d.D)],
-      ['cramer_replacement_determinants', () => d.Ds.every((Dj, j) => leibnizDet(mat(d.A.map((r, i) => r.map((v, k) => (k === j ? d.b[i] : v))))).eq(Dj))],
+      [
+        'cramer_replacement_determinants',
+        () => d.Ds.every((Dj, j) => leibnizDet(mat(d.A.map((r, i) => r.map((v, k) => (k === j ? d.b[i] : v))))).eq(Dj)),
+      ],
       ['cramer_ratios_integer', () => d.Ds.every((Dj) => Dj % d.D === 0)],
     ]);
   },
@@ -381,14 +441,26 @@ export const cramerEngine: CategoryEngine = {
 export const systemsEngine: CategoryEngine = {
   id: 'C03',
   version: '2.0.0',
-  subcategories: ['two_equations_two_unknowns', 'three_unknowns_missing_terms', 'three_unknowns_signed', 'three_unknowns_large', 'three_unknowns_rearrange_first'],
+  subcategories: [
+    'two_equations_two_unknowns',
+    'three_unknowns_missing_terms',
+    'three_unknowns_signed',
+    'three_unknowns_large',
+    'three_unknowns_rearrange_first',
+  ],
   generate: wrap(systemsGen),
   verify: (ex) => verifySystem(ex, 'linsys@1'),
 };
 export const gaussianEngine: CategoryEngine = {
   id: 'C08',
   version: '2.0.0',
-  subcategories: ['gaussian_3x3_small', 'gaussian_3x3_signed', 'gaussian_3x3_zero_pivot_swap', 'gaussian_3x3_large', 'gaussian_4x4'],
+  subcategories: [
+    'gaussian_3x3_small',
+    'gaussian_3x3_signed',
+    'gaussian_3x3_zero_pivot_swap',
+    'gaussian_3x3_large',
+    'gaussian_4x4',
+  ],
   generate: wrap(gaussianGen),
   verify: (ex) =>
     verifySystem(ex, 'linsys-gauss@1', [
@@ -401,7 +473,13 @@ export const gaussianEngine: CategoryEngine = {
 export const gaussJordanEngine: CategoryEngine = {
   id: 'C07',
   version: '2.0.0',
-  subcategories: ['gauss_jordan_2x2', 'gauss_jordan_3x3_small', 'gauss_jordan_3x3_signed', 'gauss_jordan_3x3_large', 'gauss_jordan_4x4'],
+  subcategories: [
+    'gauss_jordan_2x2',
+    'gauss_jordan_3x3_small',
+    'gauss_jordan_3x3_signed',
+    'gauss_jordan_3x3_large',
+    'gauss_jordan_4x4',
+  ],
   generate: wrap(gaussJordanGen),
   verify: (ex) =>
     verifySystem(ex, 'linsys-gj@1', [
@@ -419,26 +497,77 @@ export const gaussJordanEngine: CategoryEngine = {
 };
 
 /** Legacy import helpers: build drafts from a legacy (A, b) with known-integer unique solution. */
-export function systemDraftFromLegacy(kind: 'C02' | 'C03' | 'C07' | 'C08', A: number[][], b: number[], L: Difficulty): Draft | null {
+export function systemDraftFromLegacy(
+  kind: 'C02' | 'C03' | 'C07' | 'C08',
+  A: number[][],
+  b: number[],
+  L: Difficulty,
+): Draft | null {
   const d: SysData = { A, b, vars: varsFor(A.length) };
   if (detM(mat(A)).isZero()) return null;
   const x = solutionOf(d);
   if (kind === 'C02') {
     const { steps, D, Ds } = cramerSteps(d);
     steps.push({ k: 'result', tex: texAssign(d.vars, x) }, substitutionStep(d, x));
-    return { subcategory: A.length === 3 ? 'cramer_3x3_legacy' : 'cramer_2x2_legacy', difficulty: L, question: sysQuestion(d, 'q.sys.cramer'), data: { ...d, D, Ds }, answer: answerOf(d, x), solutionSteps: steps, canonical: systemKey(A, b), crossKey: 'linsys:' + systemKey(A, b), handwritingCells: 36 };
+    return {
+      subcategory: A.length === 3 ? 'cramer_3x3_legacy' : 'cramer_2x2_legacy',
+      difficulty: L,
+      question: sysQuestion(d, 'q.sys.cramer'),
+      data: { ...d, D, Ds },
+      answer: answerOf(d, x),
+      solutionSteps: steps,
+      canonical: systemKey(A, b),
+      crossKey: 'linsys:' + systemKey(A, b),
+      handwritingCells: 36,
+    };
   }
   if (kind === 'C03') {
     const g = gaussianSteps(d, true);
-    return { subcategory: 'three_unknowns_legacy', difficulty: L, question: sysQuestion(d, 'q.sys.solve'), data: d, answer: answerOf(d, x), solutionSteps: [...g.steps, { k: 'result', tex: texAssign(d.vars, x) }, substitutionStep(d, x)], canonical: systemKey(A, b), crossKey: 'linsys:' + systemKey(A, b), handwritingCells: 24 };
+    return {
+      subcategory: 'three_unknowns_legacy',
+      difficulty: L,
+      question: sysQuestion(d, 'q.sys.solve'),
+      data: d,
+      answer: answerOf(d, x),
+      solutionSteps: [...g.steps, { k: 'result', tex: texAssign(d.vars, x) }, substitutionStep(d, x)],
+      canonical: systemKey(A, b),
+      crossKey: 'linsys:' + systemKey(A, b),
+      handwritingCells: 24,
+    };
   }
   const n = A.length;
-  const q = { latex: `${texSystem(A, b, d.vars)} \\qquad ${texAugmented(A.map((r, i) => [...r, b[i]]), n)}`, plainText: plainSystem(A, b, d.vars) };
+  const q = {
+    latex: `${texSystem(A, b, d.vars)} \\qquad ${texAugmented(
+      A.map((r, i) => [...r, b[i]]),
+      n,
+    )}`,
+    plainText: plainSystem(A, b, d.vars),
+  };
   if (kind === 'C08') {
     const g = gaussianSteps(d, false);
-    return { subcategory: `gaussian_${n}x${n}_legacy`, difficulty: L, question: { ...q, instructionKey: 'q.sys.gaussian' }, data: d, answer: answerOf(d, x), solutionSteps: [...g.steps, { k: 'result', tex: texAssign(d.vars, x) }, substitutionStep(d, x)], canonical: systemKey(A, b), crossKey: 'linsys:' + systemKey(A, b), handwritingCells: n * (n + 1) * 3 };
+    return {
+      subcategory: `gaussian_${n}x${n}_legacy`,
+      difficulty: L,
+      question: { ...q, instructionKey: 'q.sys.gaussian' },
+      data: d,
+      answer: answerOf(d, x),
+      solutionSteps: [...g.steps, { k: 'result', tex: texAssign(d.vars, x) }, substitutionStep(d, x)],
+      canonical: systemKey(A, b),
+      crossKey: 'linsys:' + systemKey(A, b),
+      handwritingCells: n * (n + 1) * 3,
+    };
   }
-  return { subcategory: `gauss_jordan_${n}x${n}_legacy`, difficulty: L, question: { ...q, instructionKey: 'q.sys.gaussJordan' }, data: d, answer: answerOf(d, x), solutionSteps: [...gaussJordanSteps(d), { k: 'result', tex: texAssign(d.vars, x) }, substitutionStep(d, x)], canonical: systemKey(A, b), crossKey: 'linsys:' + systemKey(A, b), handwritingCells: n * (n + 1) * (n + 1) };
+  return {
+    subcategory: `gauss_jordan_${n}x${n}_legacy`,
+    difficulty: L,
+    question: { ...q, instructionKey: 'q.sys.gaussJordan' },
+    data: d,
+    answer: answerOf(d, x),
+    solutionSteps: [...gaussJordanSteps(d), { k: 'result', tex: texAssign(d.vars, x) }, substitutionStep(d, x)],
+    canonical: systemKey(A, b),
+    crossKey: 'linsys:' + systemKey(A, b),
+    handwritingCells: n * (n + 1) * (n + 1),
+  };
 }
 
 export { texEq };

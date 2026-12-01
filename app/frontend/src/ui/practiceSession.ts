@@ -32,4 +32,5 @@ export interface PracticeSession {
 const sessions = new Map<'math' | 'mixed', PracticeSession>();
 
 export const practiceSession = (page: 'math' | 'mixed'): PracticeSession | undefined => sessions.get(page);
-export const savePracticeSession = (page: 'math' | 'mixed', state: PracticeSession): void => void sessions.set(page, state);
+export const savePracticeSession = (page: 'math' | 'mixed', state: PracticeSession): void =>
+  void sessions.set(page, state);

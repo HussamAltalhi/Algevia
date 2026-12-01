@@ -22,7 +22,11 @@ export const PAGE = { A4: [595.28, 841.89], Letter: [612, 792] } as const;
 export const mm = (v: number) => (v * 72) / 25.4;
 export const MIN_CELL_PT = 14;
 
-export function sudokuLayoutFits(size: number, perPage: number, o: Pick<WorkbookOptions, 'pageSize' | 'marginMm'>): { fits: boolean; cell: number } {
+export function sudokuLayoutFits(
+  size: number,
+  perPage: number,
+  o: Pick<WorkbookOptions, 'pageSize' | 'marginMm'>,
+): { fits: boolean; cell: number } {
   const [W, H] = PAGE[o.pageSize];
   const m = mm(o.marginMm);
   const [cols, rows] = perPage === 1 ? [1, 1] : perPage === 2 ? [1, 2] : perPage === 4 ? [2, 2] : [2, 3];
@@ -31,4 +35,3 @@ export function sudokuLayoutFits(size: number, perPage: number, o: Pick<Workbook
   const cell = Math.min(cw, ch) / size;
   return { fits: cell >= MIN_CELL_PT, cell };
 }
-

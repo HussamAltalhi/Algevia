@@ -12,9 +12,16 @@ import type { Crossword } from '../engines/puzzles/crossword.ts';
 // ---------------------------------------------------------------- fonts
 type FKFont = {
   unitsPerEm: number;
-  layout: (s: string) => { glyphs: { path: FKPath; advanceWidth: number }[]; positions: { xAdvance: number; xOffset: number; yOffset: number }[] };
+  layout: (s: string) => {
+    glyphs: { path: FKPath; advanceWidth: number }[];
+    positions: { xAdvance: number; xOffset: number; yOffset: number }[];
+  };
 };
-type FKPath = { translate: (x: number, y: number) => FKPath; scale: (sx: number, sy: number) => FKPath; toSVG: () => string };
+type FKPath = {
+  translate: (x: number, y: number) => FKPath;
+  scale: (sx: number, sy: number) => FKPath;
+  toSVG: () => string;
+};
 
 const FONT_FILES = import.meta.glob(
   [
@@ -77,10 +84,19 @@ class Ink {
     });
     const d = parts.join(' ');
     if (d.trim()) page.drawSvgPath(d, { x, y, color: rgb(0, 0, 0), borderWidth: 0 });
-    return (pen * k);
+    return pen * k;
   }
   /** Lay out a line of words in reading order; RTL lines place the first word at the right edge. */
-  line(page: PDFPage, words: string[], xStart: number, xEnd: number, y: number, size: number, rtl: boolean, bold = false) {
+  line(
+    page: PDFPage,
+    words: string[],
+    xStart: number,
+    xEnd: number,
+    y: number,
+    size: number,
+    rtl: boolean,
+    bold = false,
+  ) {
     const space = this.width(' ', size) || size * 0.3;
     if (rtl) {
       let x = xEnd;
@@ -130,12 +146,20 @@ import { PAGE, mm, MIN_CELL_PT, sudokuLayoutFits, type WorkbookOptions } from '.
 export { sudokuLayoutFits, MIN_CELL_PT, type WorkbookOptions };
 
 async function makeInk(o: WorkbookOptions) {
-  const [ar, en, enBold] = await Promise.all([loadFk(o.arabicFont, 'arabic'), loadFk(o.latinFont, 'latin', 400), loadFk(o.latinFont, 'latin', 700)]);
+  const [ar, en, enBold] = await Promise.all([
+    loadFk(o.arabicFont, 'arabic'),
+    loadFk(o.latinFont, 'latin', 400),
+    loadFk(o.latinFont, 'latin', 700),
+  ]);
   return new Ink(ar, en, enBold);
 }
 async function makeGridInk(o: WorkbookOptions) {
   const g = o.gridFont ?? o.latinFont;
-  const [ar, en, enBold] = await Promise.all([loadFk(o.arabicFont, 'arabic'), loadFk(g, 'latin', 400), loadFk(g, 'latin', 700)]);
+  const [ar, en, enBold] = await Promise.all([
+    loadFk(o.arabicFont, 'arabic'),
+    loadFk(g, 'latin', 400),
+    loadFk(g, 'latin', 700),
+  ]);
   return new Ink(ar, en, enBold);
 }
 
@@ -146,7 +170,16 @@ function frame(page: PDFPage, ink: Ink, o: WorkbookOptions, title: string, pageN
   if (o.pageNumbers) ink.centered(page, `${o.labels.page} ${pageNo}`, W / 2, m * 0.5, 9);
 }
 
-function drawSudoku(page: PDFPage, ink: Ink, p: SudokuPuzzle, x: number, yTop: number, cell: number, o: WorkbookOptions, solution: boolean) {
+function drawSudoku(
+  page: PDFPage,
+  ink: Ink,
+  p: SudokuPuzzle,
+  x: number,
+  yTop: number,
+  cell: number,
+  o: WorkbookOptions,
+  solution: boolean,
+) {
   const N = p.size;
   const [br, bc] = BOX[N];
   const black = rgb(0, 0, 0);
@@ -158,18 +191,39 @@ function drawSudoku(page: PDFPage, ink: Ink, p: SudokuPuzzle, x: number, yTop: n
     if (!v) continue;
     const s = String(v);
     const w = ink.width(s, size, !!p.puzzle[i]);
-    ink.draw(page, s, x + c * cell + (cell - w) / 2, yTop - (r + 1) * cell + (cell - size * 0.72) / 2, size, !!p.puzzle[i]);
+    ink.draw(
+      page,
+      s,
+      x + c * cell + (cell - w) / 2,
+      yTop - (r + 1) * cell + (cell - size * 0.72) / 2,
+      size,
+      !!p.puzzle[i],
+    );
   }
   for (let k = 0; k <= N; k++) {
     const thickV = k % bc === 0;
     const thickH = k % br === 0;
-    page.drawLine({ start: { x: x + k * cell, y: yTop }, end: { x: x + k * cell, y: yTop - N * cell }, thickness: thickV ? o.gridLine * 2.5 : o.gridLine, color: black });
-    page.drawLine({ start: { x, y: yTop - k * cell }, end: { x: x + N * cell, y: yTop - k * cell }, thickness: thickH ? o.gridLine * 2.5 : o.gridLine, color: black });
+    page.drawLine({
+      start: { x: x + k * cell, y: yTop },
+      end: { x: x + k * cell, y: yTop - N * cell },
+      thickness: thickV ? o.gridLine * 2.5 : o.gridLine,
+      color: black,
+    });
+    page.drawLine({
+      start: { x, y: yTop - k * cell },
+      end: { x: x + N * cell, y: yTop - k * cell },
+      thickness: thickH ? o.gridLine * 2.5 : o.gridLine,
+      color: black,
+    });
   }
   if (o.showIds) ink.draw(page, `${p.id} · L${p.difficulty}`, x, yTop - N * cell - 12, 8);
 }
 
-export async function buildSudokuPdf(puzzles: SudokuPuzzle[], o: WorkbookOptions, onProgress?: (n: number) => void): Promise<{ main: Uint8Array; key?: Uint8Array }> {
+export async function buildSudokuPdf(
+  puzzles: SudokuPuzzle[],
+  o: WorkbookOptions,
+  onProgress?: (n: number) => void,
+): Promise<{ main: Uint8Array; key?: Uint8Array }> {
   const ink = await makeInk(o);
   const gridInk = await makeGridInk(o);
   const make = async (solutions: boolean, perPage: number, title: string) => {
@@ -205,7 +259,13 @@ export async function buildSudokuPdf(puzzles: SudokuPuzzle[], o: WorkbookOptions
   if (o.answerKey === 'appended') {
     // append the solutions after the puzzles
     const puzzlesDoc = await PDFDocument.load(main);
-    const keyDoc = await PDFDocument.load(await make(true, Math.max(o.perPage, sudokuLayoutFits(puzzles[0].size, 6, o).fits ? 6 : 4) as 1 | 2 | 4 | 6, o.labels.answers));
+    const keyDoc = await PDFDocument.load(
+      await make(
+        true,
+        Math.max(o.perPage, sudokuLayoutFits(puzzles[0].size, 6, o).fits ? 6 : 4) as 1 | 2 | 4 | 6,
+        o.labels.answers,
+      ),
+    );
     const pages = await puzzlesDoc.copyPages(keyDoc, keyDoc.getPageIndices());
     pages.forEach((p) => puzzlesDoc.addPage(p));
     return { main: await puzzlesDoc.save() };
@@ -215,7 +275,16 @@ export async function buildSudokuPdf(puzzles: SudokuPuzzle[], o: WorkbookOptions
 }
 
 // ---------------------------------------------------------------- crosswords
-function drawCrosswordGrid(page: PDFPage, ink: Ink, cw: Crossword, x: number, yTop: number, cell: number, o: WorkbookOptions, solution: boolean) {
+function drawCrosswordGrid(
+  page: PDFPage,
+  ink: Ink,
+  cw: Crossword,
+  x: number,
+  yTop: number,
+  cell: number,
+  o: WorkbookOptions,
+  solution: boolean,
+) {
   const rtl = cw.language === 'ar';
   const black = rgb(0, 0, 0);
   for (let r = 0; r < cw.rows; r++)
@@ -242,7 +311,11 @@ function drawCrosswordGrid(page: PDFPage, ink: Ink, cw: Crossword, x: number, yT
     }
 }
 
-export async function buildCrosswordPdf(list: Crossword[], o: WorkbookOptions, onProgress?: (n: number) => void): Promise<{ main: Uint8Array; key?: Uint8Array }> {
+export async function buildCrosswordPdf(
+  list: Crossword[],
+  o: WorkbookOptions,
+  onProgress?: (n: number) => void,
+): Promise<{ main: Uint8Array; key?: Uint8Array }> {
   const ink = await makeInk(o);
   const gridInk = await makeGridInk(o);
   const [W, H] = PAGE[o.pageSize];

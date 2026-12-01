@@ -15,7 +15,16 @@ for (const cat of ['C04', 'C13']) {
     for (const e of r.exercises) if (byId(cat).engine.verify(e).passed) ok++;
     const t2 = performance.now();
     const mem = process.memoryUsage().heapUsed;
-    out.push({ kind: 'math', category: cat, quantity: n, produced: r.produced, generationMsIncludingInlineValidation: Math.round(t1 - t0), revalidationMs: Math.round(t2 - t1), revalidated: ok, heapMB: Math.round(mem / 1048576) });
+    out.push({
+      kind: 'math',
+      category: cat,
+      quantity: n,
+      produced: r.produced,
+      generationMsIncludingInlineValidation: Math.round(t1 - t0),
+      revalidationMs: Math.round(t2 - t1),
+      revalidated: ok,
+      heapMB: Math.round(mem / 1048576),
+    });
     console.log(out[out.length - 1]);
   }
 }
@@ -27,5 +36,17 @@ for (const n of [50, 100, 500]) {
   console.log(out[out.length - 1]);
 }
 const file = outputPath('data/benchmark-node.json');
-writeFileSync(file, JSON.stringify({ date: new Date().toISOString(), node: process.version, cpu: (await import('node:os')).cpus()[0].model, results: out }, null, 1));
+writeFileSync(
+  file,
+  JSON.stringify(
+    {
+      date: new Date().toISOString(),
+      node: process.version,
+      cpu: (await import('node:os')).cpus()[0].model,
+      results: out,
+    },
+    null,
+    1,
+  ),
+);
 console.log(`benchmark written to ${shown(file)}`);

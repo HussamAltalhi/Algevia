@@ -1,0 +1,9 @@
+# AUD-017: Prettier checks the app's own source, tests, scripts, configs and schemas.
+# Published data is byte-exact and checksummed; generated output and fixtures are not formatted.
+public/data/
+dist/
+test-results/
+playwright-report/
+tests/fixtures/
+package-lock.json
+tsconfig.tsbuildinfo

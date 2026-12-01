@@ -18,7 +18,11 @@ export type Sum = { t: 'sum'; items: Node[] };
 export type Eq = { t: 'eq'; L: Sum; R: Sum };
 
 const R = (s: string | number) => (typeof s === 'number' ? Rat.of(s) : Rat.parse(s));
-const term = (c: number | Rat, x: boolean): Term => ({ t: 'term', c: (typeof c === 'number' ? Rat.of(c) : c).toString(), x });
+const term = (c: number | Rat, x: boolean): Term => ({
+  t: 'term',
+  c: (typeof c === 'number' ? Rat.of(c) : c).toString(),
+  x,
+});
 const sum = (...items: Node[]): Sum => ({ t: 'sum', items });
 
 // ---------------------------------------------------------------- evaluation
@@ -28,10 +32,13 @@ export function linForm(n: Node | Sum): [Rat, Rat] {
     case 'term':
       return n.x ? [R(n.c), Rat.ZERO] : [Rat.ZERO, R(n.c)];
     case 'sum':
-      return n.items.reduce<[Rat, Rat]>((acc, it) => {
-        const [a, b] = linForm(it);
-        return [acc[0].add(a), acc[1].add(b)];
-      }, [Rat.ZERO, Rat.ZERO]);
+      return n.items.reduce<[Rat, Rat]>(
+        (acc, it) => {
+          const [a, b] = linForm(it);
+          return [acc[0].add(a), acc[1].add(b)];
+        },
+        [Rat.ZERO, Rat.ZERO],
+      );
     case 'group': {
       const [a, b] = linForm(n.in);
       return [a.mul(R(n.k)), b.mul(R(n.k))];
@@ -137,7 +144,11 @@ function multiplyBy(s: Sum, M: Rat): Sum {
       if (it.t === 'term') return term(R(it.c).mul(M), it.x);
       if (it.t === 'group') return { t: 'group', k: R(it.k).mul(M).toString(), in: it.in };
       const f = R(it.k).mul(M).div(it.den);
-      return f.isInt() ? (f.eq(1) ? ({ t: 'group', k: '1', in: it.in } as Group) : { t: 'group', k: f.toString(), in: it.in }) : { ...it, k: R(it.k).mul(M).toString() };
+      return f.isInt()
+        ? f.eq(1)
+          ? ({ t: 'group', k: '1', in: it.in } as Group)
+          : { t: 'group', k: f.toString(), in: it.in }
+        : { ...it, k: R(it.k).mul(M).toString() };
     }),
   );
 }
@@ -200,7 +211,13 @@ export function solveSteps(e0: Eq): { steps: Step[]; x: Rat; equivalenceChecked:
     e = next;
     steps.push({ k, tex: renderEq(e, true) });
   };
-  if (hasFrac(e.L) || hasFrac(e.R) || denominators(e.L).concat(denominators(e.R)).some((d) => d !== 1n)) {
+  if (
+    hasFrac(e.L) ||
+    hasFrac(e.R) ||
+    denominators(e.L)
+      .concat(denominators(e.R))
+      .some((d) => d !== 1n)
+  ) {
     const M = [...denominators(e.L), ...denominators(e.R)].reduce((a, b) => lcmBig(a, b), 1n);
     if (M !== 1n) {
       steps.push({ k: 'lin.lcm', p: { m: M.toString() } });
@@ -223,13 +240,17 @@ export function solveSteps(e0: Eq): { steps: Step[]; x: Rat; equivalenceChecked:
   const [, rb] = linForm(e.R);
   const [ra] = linForm(e.R);
   const [, lb] = linForm(e.L);
-  if (!(ra.isZero() && lb.isZero())) push('lin.moveTerms', { t: 'eq', L: sum(term(la.sub(ra), true)), R: sum(term(rb.sub(lb), false)) });
+  if (!(ra.isZero() && lb.isZero()))
+    push('lin.moveTerms', { t: 'eq', L: sum(term(la.sub(ra), true)), R: sum(term(rb.sub(lb), false)) });
   const x = b.neg().div(a);
   if (!a.eq(1)) push('lin.divide', { t: 'eq', L: sum(term(1, true)), R: sum(term(x, false)) });
   steps.push({ k: 'result', tex: `x = ${x.tex()}` });
   const lv = evalAt(e0.L, x);
   const rv = evalAt(e0.R, x);
-  steps.push({ k: 'verify.substitute', tex: `\\text{LHS} = ${lv.tex()},\\quad \\text{RHS} = ${rv.tex()}\\ \\checkmark` });
+  steps.push({
+    k: 'verify.substitute',
+    tex: `\\text{LHS} = ${lv.tex()},\\quad \\text{RHS} = ${rv.tex()}\\ \\checkmark`,
+  });
   return { steps, x, equivalenceChecked: checked };
 }
 
@@ -243,12 +264,18 @@ function inner(rng: Rng, d: number, coef: number, konst: number): Sum {
   }
   return sum(...items);
 }
-const grp = (rng: Rng, d: number, coef: number, konst: number, kmax = 5): Group => ({ t: 'group', k: String(rng.nonzero(-kmax, kmax)), in: inner(rng, d - 1, coef, konst) });
+const grp = (rng: Rng, d: number, coef: number, konst: number, kmax = 5): Group => ({
+  t: 'group',
+  k: String(rng.nonzero(-kmax, kmax)),
+  in: inner(rng, d - 1, coef, konst),
+});
 const frac = (rng: Rng, den: number, coef: number, konst: number, withGroup = false): Frac => ({
   t: 'frac',
   k: String(rng.pick([1, 1, 1, -1, 2])),
   den,
-  in: withGroup ? sum(grp(rng, 1, coef, konst, 3), term(rng.nonzero(-konst, konst), false)) : inner(rng, 0, coef, konst),
+  in: withGroup
+    ? sum(grp(rng, 1, coef, konst, 3), term(rng.nonzero(-konst, konst), false))
+    : inner(rng, 0, coef, konst),
 });
 
 type Kind = 'C04' | 'C05' | 'C06';
@@ -262,11 +289,23 @@ function template(kind: Kind, L: Difficulty, rng: Rng): { L: Sum; R: Sum; sub: s
           ? { L: sum(term(1, true), term(c(20), false)), R: sum(term(0, false)), sub: 'one_step_add' }
           : { L: sum(term(c(9), true)), R: sum(term(0, false)), sub: 'one_step_multiply' };
       case 2:
-        return { L: sum(term(rng.int(2, 9) * rng.pick([1, -1]), true), term(c(20), false)), R: sum(term(0, false)), sub: 'two_step' };
+        return {
+          L: sum(term(rng.int(2, 9) * rng.pick([1, -1]), true), term(c(20), false)),
+          R: sum(term(0, false)),
+          sub: 'two_step',
+        };
       case 3:
-        return { L: sum(term(c(9), true), term(c(20), false)), R: sum(term(c(9), true), term(0, false)), sub: 'variables_both_sides' };
+        return {
+          L: sum(term(c(9), true), term(c(20), false)),
+          R: sum(term(c(9), true), term(0, false)),
+          sub: 'variables_both_sides',
+        };
       case 4:
-        return { L: sum(grp(rng, 1, 6, 9), term(c(12), false)), R: sum(term(c(9), true), term(0, false)), sub: 'parentheses_one_level' };
+        return {
+          L: sum(grp(rng, 1, 6, 9), term(c(12), false)),
+          R: sum(term(c(9), true), term(0, false)),
+          sub: 'parentheses_one_level',
+        };
       default:
         return {
           L: sum(grp(rng, 1, 6, 9), term(c(9), true), term(c(15), false), grp(rng, 1, 5, 9)),
@@ -281,9 +320,17 @@ function template(kind: Kind, L: Difficulty, rng: Rng): { L: Sum; R: Sum; sub: s
       case 1:
         return { L: sum(frac(rng, rng.pick(dens), 9, 12)), R: sum(term(0, false)), sub: 'one_fraction' };
       case 2:
-        return { L: sum(frac(rng, rng.pick(dens), 9, 12)), R: sum(frac(rng, rng.pick(dens), 9, 12), term(0, false)), sub: 'fraction_each_side' };
+        return {
+          L: sum(frac(rng, rng.pick(dens), 9, 12)),
+          R: sum(frac(rng, rng.pick(dens), 9, 12), term(0, false)),
+          sub: 'fraction_each_side',
+        };
       case 3:
-        return { L: sum(frac(rng, rng.pick([2, 3, 4]), 7, 9), frac(rng, rng.pick([5, 6, 8]), 7, 9)), R: sum(term(0, false)), sub: 'different_denominators' };
+        return {
+          L: sum(frac(rng, rng.pick([2, 3, 4]), 7, 9), frac(rng, rng.pick([5, 6, 8]), 7, 9)),
+          R: sum(term(0, false)),
+          sub: 'different_denominators',
+        };
       case 4:
         return {
           L: sum(frac(rng, rng.pick(dens), 7, 9), term(c(6), true), frac(rng, rng.pick(dens), 7, 9)),
@@ -302,11 +349,23 @@ function template(kind: Kind, L: Difficulty, rng: Rng): { L: Sum; R: Sum; sub: s
     case 1:
       return { L: sum(grp(rng, 2, 4, 6, 4)), R: sum(term(0, false)), sub: 'two_levels_one_side' };
     case 2:
-      return { L: sum(grp(rng, 2, 5, 8, 4), term(c(9), false)), R: sum(term(c(6), true), term(0, false)), sub: 'two_levels_signed' };
+      return {
+        L: sum(grp(rng, 2, 5, 8, 4), term(c(9), false)),
+        R: sum(term(c(6), true), term(0, false)),
+        sub: 'two_levels_signed',
+      };
     case 3:
-      return { L: sum(grp(rng, 2, 5, 8, 4), term(c(9), true)), R: sum(grp(rng, 2, 5, 8, 4), term(0, false)), sub: 'two_levels_both_sides' };
+      return {
+        L: sum(grp(rng, 2, 5, 8, 4), term(c(9), true)),
+        R: sum(grp(rng, 2, 5, 8, 4), term(0, false)),
+        sub: 'two_levels_both_sides',
+      };
     case 4:
-      return { L: sum(grp(rng, 3, 4, 6, 3), term(c(9), false)), R: sum(term(c(9), true), term(0, false)), sub: 'three_levels' };
+      return {
+        L: sum(grp(rng, 3, 4, 6, 3), term(c(9), false)),
+        R: sum(term(c(9), true), term(0, false)),
+        sub: 'three_levels',
+      };
     default:
       return {
         L: sum(grp(rng, 3, 4, 6, 3), term(c(6), true), grp(rng, 2, 4, 6, 3)),
@@ -393,10 +452,22 @@ function verifyLinear(ex: Exercise) {
       'steps_rederived_and_equivalent',
       () => {
         const s = solveSteps(e);
-        return s.x.eq(v) && s.steps.length === ex.solutionSteps.length && s.steps.every((st, i) => st.tex === ex.solutionSteps[i].tex);
+        return (
+          s.x.eq(v) &&
+          s.steps.length === ex.solutionSteps.length &&
+          s.steps.every((st, i) => st.tex === ex.solutionSteps[i].tex)
+        );
       },
     ],
-    ['category_structure', () => (ex.category === 'C05' ? hasFrac(e.L) || hasFrac(e.R) : ex.category === 'C06' ? Math.max(depth(e.L), depth(e.R)) >= 2 : true)],
+    [
+      'category_structure',
+      () =>
+        ex.category === 'C05'
+          ? hasFrac(e.L) || hasFrac(e.R)
+          : ex.category === 'C06'
+            ? Math.max(depth(e.L), depth(e.R)) >= 2
+            : true,
+    ],
   ]);
 }
 
@@ -408,9 +479,28 @@ const mk = (id: Kind, subs: string[]): CategoryEngine => ({
   verify: verifyLinear,
 });
 
-export const firstDegreeEngine = mk('C04', ['one_step_add', 'one_step_multiply', 'two_step', 'variables_both_sides', 'parentheses_one_level', 'multi_step_long']);
-export const fractionsEngine = mk('C05', ['one_fraction', 'fraction_each_side', 'different_denominators', 'three_fractions_and_terms', 'fractions_with_parentheses']);
-export const nestedEngine = mk('C06', ['two_levels_one_side', 'two_levels_signed', 'two_levels_both_sides', 'three_levels', 'three_levels_both_sides_long']);
+export const firstDegreeEngine = mk('C04', [
+  'one_step_add',
+  'one_step_multiply',
+  'two_step',
+  'variables_both_sides',
+  'parentheses_one_level',
+  'multi_step_long',
+]);
+export const fractionsEngine = mk('C05', [
+  'one_fraction',
+  'fraction_each_side',
+  'different_denominators',
+  'three_fractions_and_terms',
+  'fractions_with_parentheses',
+]);
+export const nestedEngine = mk('C06', [
+  'two_levels_one_side',
+  'two_levels_signed',
+  'two_levels_both_sides',
+  'three_levels',
+  'three_levels_both_sides_long',
+]);
 
 /** Classify a legacy equation into V2 categories by structure. */
 export function classifyLegacy(e: Eq): Kind {
