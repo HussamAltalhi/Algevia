@@ -14,4 +14,5 @@
 
 Engine change checklist: bump engine `version` → rebuild corpus → SymPy `--stamp` → vitest → build → E2E → update `docs/PROGRESS.md` and `docs/DECISION_LOG.md` → commit.
 Test and tool results go to the git-ignored `reports\local\latest\`; a run never changes tracked files. The full rebuild and the `--stamp` run above are the steps that refresh the tracked corpus evidence (build log, SymPy report); anything else is refreshed only with `ALGEVIA_EVIDENCE=1` (`docs/TESTING_GUIDE.md`, AUD-018).
+A unit run that stops with `[hang-guard] <test>: still running after N s` names code that never yielded to the event loop: `testTimeout` cannot interrupt it, so the hang guard ended that test worker after 150 s and the run finished (AUD-031, `docs/TESTING_GUIDE.md`). Fix the loop or search in the named test; do not raise the limit.
 Dependency updates: `npm outdated` → update within the wasm-compatible range (Vite 6 / esbuild 0.25) → `npm audit` (currently 0) → full tests.

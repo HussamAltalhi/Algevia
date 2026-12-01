@@ -2,7 +2,7 @@
 
 | Suite | Location | Run | Covers |
 |---|---|---|---|
-| Unit / property / integrity (182) | `app/frontend/tests/unit` | `npx vitest run` | the licence check fails on a licence outside the allow-list (fixture trees, R-012), determinant equations show their expansion before the linear form (R-008), where results are written (AUD-018), dataset versioning (versioned chunk URLs, revalidated manifests, chunk refused when its SHA-256 differs from the manifest, download status none/current/outdated and update) with `tests/helpers/publicData.ts` (static-site fetch + in-memory Cache API), import re-verification (published records and regenerated exercises compared with the imported ones: edited answer text, value, step, question or verification claim rejected; offline verifier fallback flagged; export drops the marker), mixed-difficulty allocation (property + 10 seeds × 3 categories + fixed-level snapshot), strict batch import (12 malformed-record cases, round-trip of corpus and generated exercises), exact arithmetic (fast-check), every category × level (verified, unique, integer answers, steps), determinism/regeneration, duplicate keys incl. cross-category, linear-step equivalence, Gauss-Seidel honesty, shortfall reporting, Sudoku two-solver uniqueness, Arabic normalization (hamza/alif/taa marbuta/alif maqsura/diacritics), crossword structure + corrupted-grid detection, i18n parity, settings recovery & font independence, self-hosted fonts, import safety, questions-only export, dataset checksums, no DB/private files in `public/` |
+| Unit / property / integrity (184) | `app/frontend/tests/unit` | `npx vitest run` | a test or test file that never yields is stopped and named by the hang guard, and no worker process stays behind (a nested Vitest run on `tests/fixtures/hang`, AUD-031), `Rng` refuses ranges it can never draw from, the licence check fails on a licence outside the allow-list (fixture trees, R-012), determinant equations show their expansion before the linear form (R-008), where results are written (AUD-018), dataset versioning (versioned chunk URLs, revalidated manifests, chunk refused when its SHA-256 differs from the manifest, download status none/current/outdated and update) with `tests/helpers/publicData.ts` (static-site fetch + in-memory Cache API), import re-verification (published records and regenerated exercises compared with the imported ones: edited answer text, value, step, question or verification claim rejected; offline verifier fallback flagged; export drops the marker), mixed-difficulty allocation (property + 10 seeds × 3 categories + fixed-level snapshot), strict batch import (12 malformed-record cases, round-trip of corpus and generated exercises), exact arithmetic (fast-check), every category × level (verified, unique, integer answers, steps), determinism/regeneration, duplicate keys incl. cross-category, linear-step equivalence, Gauss-Seidel honesty, shortfall reporting, Sudoku two-solver uniqueness, Arabic normalization (hamza/alif/taa marbuta/alif maqsura/diacritics), crossword structure + corrupted-grid detection, i18n parity, settings recovery & font independence, self-hosted fonts, import safety, questions-only export, dataset checksums, no DB/private files in `public/` |
 | Python (20) | `tests/python` | `runtime\python312\python.exe -m pytest -q tests\python` | SymPy verifier checks (incl. Hypothesis), SQLite export round-trip, full-corpus report, step verifier (incl. mutation test; a determinant equation without its expansion, or expanded along a line without x, fails) |
 | E2E (28) | `app/frontend/tests/e2e/app.spec.ts`, `offline.spec.ts`, `math-layout.spec.ts`, `robustness.spec.ts`, `practice-mixed.spec.ts` | build, then `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | dashboard counts (AR light/dark), batch visibility semantics and ID preservation, modes + shortcuts, worker generation, copy safety, typography (3 required fonts, independence, persistence, no CDN), font failure fallback, Sudoku sizes, Arabic crossword RTL, Sudoku + Arabic crossword PDFs rendered with pdf.js, responsive tablet/mobile, routing + invalid import, offline PWA, **dataset updates** (a downloaded category follows a new manifest online, outdated download flagged and updated, pre-R-004 download still serves offline); **math typography** (fonts actually used inside formulas under all 27 UI fonts, ≠ present) and **batch layout** (no hidden-but-fitting formula, no stray scrollbar, no clipped ink, wrapping rows, keyboard-reachable wide formulas, table roles); **robustness** (malformed import rejected with a message; injected render error → recoverable Arabic/English message, shell intact), **import re-verification** (a published exercise with an edited answer refuses the file; untouched exercises show the "Imported" badge; offline import flagged "answer only") and **mixed difficulty** through the interface |
 | Benchmark | `tests/e2e/bench.spec.ts`, `scripts/benchmark.ts` | `npx playwright test bench.spec.ts`; `node scripts/benchmark.ts` | measured timings |
@@ -22,6 +22,26 @@ E2E tests that fake a failure of the app's own requests with `page.route()` must
 (`test.use({ serviceWorkers: 'block' })`): the app's worker answers font and data requests itself, out of the route's
 sight, so the fake failure would apply only when the worker had not yet taken control (D-30). Offline tests keep the
 worker and use `context.setOffline()`.
+
+## Tests that never finish (AUD-031)
+
+`testTimeout` (120 s) fails a test that waits too long, but it is a timer on the test worker's event loop: code that
+never yields — an endless loop, an exhaustive search — blocks that loop, so the timeout never fires, the run never
+ends and its Node processes stay behind. That happened on 2026-11-25: a run spent 23.6 CPU-hours in the Sudoku solver
+proving that a grid with two 5s in one row has no solution, before its early contradiction check existed.
+
+The hang guard (`tests/unit/support/hang-guard.ts`, a `setupFiles` entry) runs a watchdog thread in every test
+worker. When a test, the hooks after it or the loading of a test file has blocked the worker for longer than the hang
+limit (testTimeout + 30 s = 150 s), it prints
+
+```
+[hang-guard] tests/unit/<file>.test.ts > <suite> > <test>: still running after 150 s (hang limit 150 s).
+```
+
+and ends that worker; Vitest reports the file as failed ("Worker exited unexpectedly") and the run finishes with exit
+code 1. Fix the loop or search in the named test or the code it calls; do not raise the limit. If the run itself is
+stopped (Ctrl+C, a CI timeout), Vitest's own watchdog ends its workers. `tests/unit/hang-guard.test.ts` runs a nested
+Vitest on `tests/fixtures/hang/` (4 s limit) to check that the run ends, names what blocked and leaves no process.
 
 ## Where results go (AUD-018)
 
