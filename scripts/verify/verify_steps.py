@@ -174,6 +174,19 @@ LIN = {
 
 
 # ============================================================ C01-A / C01-B determinants
+# The 2×2 formula and 3×3 cofactor checkers work on c.L, the entries as linear forms in x, so the same checkers verify
+# a numeric determinant and the expansion of a determinant equation (R-008), whose entries may contain x.
+X = {"vars": ("x",)}
+
+
+def numeric_minor(c, i, j):
+    """Minor of A at (i, j) as Fractions; None if it still contains x."""
+    rows = [[e for jj, e in enumerate(r) if jj != j] for ii, r in enumerate(c.L) if ii != i]
+    if any(not e.is_const() for r in rows for e in r):
+        return None
+    return tuple(tuple(e.k for e in r) for r in rows)
+
+
 def det_setup(c):
     A = c.d["A"]
     c.n = len(A)
@@ -197,15 +210,18 @@ def det2_formula(c, s):
 
 
 def det2_substitute(c, s):
-    t = term_factors(s["tex"].strip().lstrip("=").strip())
-    (a, b), (cc, d) = c.M
-    ok(t == [(1, [const(a), const(d)]), (-1, [const(b), const(cc)])], f"substitution {t} != a·d - b·c with entries of A")
+    t = term_factors(s["tex"].strip().lstrip("=").strip(), X)
+    (a, b), (cc, d) = c.L
+    ok(t == [(1, [a, d]), (-1, [b, cc])], f"substitution {t} != a·d - b·c with entries of A")
+    c.state["substituted"] = True
 
 
 def det2_products(c, s):
-    t = term_factors(s["tex"].strip().lstrip("=").strip())
-    (a, b), (cc, d) = c.M
-    ok(t == [(1, [const(a * d)]), (-1, [const(b * cc)])], f"products {t} != {a * d} - {b * cc}")
+    ok(c.state.get("substituted", False), "products shown before the entries were substituted")
+    t = term_factors(s["tex"].strip().lstrip("=").strip(), X)
+    (a, b), (cc, d) = c.L
+    ok(t == [(1, [a.mul(d)]), (-1, [b.mul(cc)])], f"products {t} != {a.mul(d)} - {b.mul(cc)}")
+    c.state["expanded"] = True
 
 
 def det_result(c, s):
@@ -249,6 +265,8 @@ def det3_line(c, s, kind):
     ok(line.get("type") == kind and s["p"]["n"] == line.get("index", -1) + 1, f"expansion {kind} {s['p']['n']} != data line {line}")
     idx = line["index"]
     c.state["line"] = [(idx, j) for j in range(3)] if kind == "row" else [(i, idx) for i in range(3)]
+    if c.d["kind"] == "equation":  # only a line through x leaves every minor on it free of x
+        ok(any(not c.L[i][j].is_const() for i, j in c.state["line"]), f"expansion {kind} {idx + 1} does not contain x")
 
 
 def det3_cofactor(c, s):
@@ -256,8 +274,8 @@ def det3_cofactor(c, s):
     ok((i, j) in c.state.get("line", []), f"cofactor ({i + 1},{j + 1}) not on the expansion line")
     segs = split_top(clean(s["tex"]), r"=")
     ok(re.sub(r"\s", "", segs[0]) == f"C_{{{i + 1}{j + 1}}}", f"label {segs[0]} != C_{i + 1}{j + 1}")
-    m = minor(c.M, i, j)
-    ok(matrix_literal(segs[1]) == m, "minor matrix shown is not the minor of A")
+    m = numeric_minor(c, i, j)
+    ok(m is not None and matrix_literal(segs[1]) == m, "minor matrix shown is not the minor of A")
     sign = (-1) ** (i + j)
     ok(segs[1].lstrip()[0] == ("+" if sign > 0 else "-"), "cofactor sign wrong")
     cof = sign * det(m)
@@ -267,26 +285,29 @@ def det3_cofactor(c, s):
 
 def det3_zero(c, s):
     i, j = s["p"]["i"] - 1, s["p"]["j"] - 1
-    ok((i, j) in c.state.get("line", []) and c.M[i][j] == 0, f"zero term ({i + 1},{j + 1}) is not a zero entry on the line")
+    ok((i, j) in c.state.get("line", []) and c.L[i][j] == const(0), f"zero term ({i + 1},{j + 1}) is not a zero entry on the line")
     c.state["cofactors"].add((i, j))
 
 
 def det3_sum(c, s):
     ok(c.state["cofactors"] == set(c.state.get("line", [None])), "not every entry of the expansion line was handled")
-    segs = split_top(clean(re.sub(r"^\s*\\det\s*A\s*=", "", s["tex"])), r"=")
-    nz = [(i, j) for i, j in c.state["line"] if c.M[i][j] != 0]
+    segs = split_top(clean(re.sub(r"^\s*\\det\s*(A\s*)?=", "", s["tex"])), r"=")
+    nz = [(i, j) for i, j in c.state["line"] if c.L[i][j] != const(0)]
+    total = c.dl if c.d["kind"] == "equation" else const(c.det)
+    c.state["expanded"] = True
     if not nz:  # the whole expansion line is zero: det A = 0 with no terms
-        ok(c.det == 0 and all(evaluate(p) == const(0) for p in segs), "all-zero line must give det A = 0")
+        ok(total == const(0) and all(evaluate(p) == const(0) for p in segs), "all-zero line must give det A = 0")
         return
-    cof = cofactor_matrix(c.M)
-    ok(term_factors(segs[0]) == [(1, [const(c.M[i][j]), const(cof[i][j])]) for i, j in nz], "expansion terms a_ij·C_ij wrong")
+    cof = {(i, j): (-1) ** (i + j) * det(numeric_minor(c, i, j)) for i, j in nz}
+    ok(term_factors(segs[0], X) == [(1, [c.L[i][j], const(cof[i, j])]) for i, j in nz], "expansion terms a_ij·C_ij wrong")
     if len(segs) > 1:
-        ok(term_factors(segs[1]) == [(1, [const(c.M[i][j] * cof[i][j])]) for i, j in nz], "expansion products wrong")
+        ok(term_factors(segs[1], X) == [(1, [c.L[i][j].scale(cof[i, j])]) for i, j in nz], "expansion products wrong")
     for p in segs[2:]:
-        ok(evaluate(p) == const(c.det), "expansion total wrong")
+        ok(evaluate(p, X) == total, "expansion total wrong")
 
 
 def deteq_expand(c, s):
+    ok(c.state.get("expanded", False), "the expansion of the determinant (ad - bc, or along a line through x) is not shown before its linear form")
     segs = split_top(clean(s["tex"]), r"=")
     ok(re.sub(r"\s", "", segs[0]) == r"\det" and len(segs) == 2, "expected '\\det = ...'")
     ok(evaluate(segs[1], {"vars": ("x",)}) == c.dl, f"det expression should be {c.dl}")

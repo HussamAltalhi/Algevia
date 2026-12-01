@@ -130,6 +130,32 @@ def test_single_mutations_are_detected():
     assert not missed, missed[:10]
 
 
+def test_determinant_equation_must_show_its_expansion():
+    # R-008: before the linear form "det = ax + b", the solution writes out ad - bc with x (2×2) or the cofactor
+    # expansion along a row/column through x (3×3). Records without it failed until the corpus was rebuilt.
+    eqs = [e for e in RECORDS if e["data"].get("kind") == "equation"]
+    assert {(e["category"], e["difficulty"]) for e in eqs} == {("C01-A", 4), ("C01-A", 5), ("C01-B", 5)}
+    for ex in eqs:
+        assert not V.verify_exercise(ex)[0]
+        m = copy.deepcopy(ex)
+        k = [s["k"] for s in m["solutionSteps"]].index("deteq.expand")
+        assert k >= 3
+        m["solutionSteps"] = m["solutionSteps"][k:]
+        fails = V.verify_exercise(m)[0]
+        assert any("expansion of the determinant" in f["error"] for f in fails), fails
+
+
+def test_three_by_three_expansion_line_must_contain_x():
+    ex = next(e for e in RECORDS if e["category"] == "C01-B" and e["data"].get("kind") == "equation")
+    A = ex["data"]["A"]
+    r = next(i for i, row in enumerate(A) if all(not isinstance(v, list) for v in row))  # a row without x
+    m = copy.deepcopy(ex)
+    m["data"]["line"] = {"type": "row", "index": r}
+    m["solutionSteps"][0] = {"k": "det3.expandRow", "p": {"n": r + 1}}
+    fails = V.verify_exercise(m)[0]
+    assert any("does not contain x" in f["error"] for f in fails), fails
+
+
 def test_unknown_step_kind_fails():
     ex = copy.deepcopy(RECORDS[0])
     ex["solutionSteps"].append({"k": "made.up", "tex": "1"})
