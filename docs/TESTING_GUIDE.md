@@ -18,6 +18,11 @@ CI (`.github/workflows/ci.yml`) runs type check, Vitest, build, artifact audit, 
 one job and SymPy + step verification + pytest in another, on every pull request; the Pages workflow reuses it as
 its gate. Both jobs end by failing if the checks left `git status` non-empty.
 
+E2E tests that fake a failure of the app's own requests with `page.route()` must block service workers
+(`test.use({ serviceWorkers: 'block' })`): the app's worker answers font and data requests itself, out of the route's
+sight, so the fake failure would apply only when the worker had not yet taken control (D-30). Offline tests keep the
+worker and use `context.setOffline()`.
+
 ## Where results go (AUD-018)
 
 Every run writes its results to the git-ignored `reports/local/latest/` — JSON results in `data/`, screenshots in
