@@ -11,10 +11,12 @@
  "target": 2000,
  "exerciseCount": 2000,
  "subcategories": [
+  "gaussian_3x3_legacy",
   "gaussian_3x3_small",
   "gaussian_3x3_signed",
   "gaussian_3x3_zero_pivot_swap",
   "gaussian_3x3_large",
+  "gaussian_4x4_legacy",
   "gaussian_4x4"
  ],
  "levels": [

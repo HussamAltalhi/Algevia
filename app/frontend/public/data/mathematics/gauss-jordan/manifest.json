@@ -12,9 +12,11 @@
  "exerciseCount": 2000,
  "subcategories": [
   "gauss_jordan_2x2",
+  "gauss_jordan_3x3_legacy",
   "gauss_jordan_3x3_small",
   "gauss_jordan_3x3_signed",
   "gauss_jordan_3x3_large",
+  "gauss_jordan_4x4_legacy",
   "gauss_jordan_4x4"
  ],
  "levels": [

@@ -14,7 +14,9 @@
   "two_levels_one_side",
   "two_levels_signed",
   "two_levels_both_sides",
+  "legacy_v05_D",
   "three_levels",
+  "legacy_v05_E",
   "three_levels_both_sides_long"
  ],
  "levels": [

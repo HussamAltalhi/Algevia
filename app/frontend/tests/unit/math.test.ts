@@ -4,7 +4,14 @@ import { Rat } from '../../src/core/rational.ts';
 import * as M from '../../src/core/matrix.ts';
 import { Rng } from '../../src/core/rng.ts';
 import { leibnizDet } from '../../src/engines/math/common.ts';
-import { CATEGORIES, TOTAL_TARGET, generateBatch, levelQuotas, regenerate } from '../../src/engines/math/registry.ts';
+import {
+  CATEGORIES,
+  TOTAL_TARGET,
+  byId,
+  generateBatch,
+  levelQuotas,
+  regenerate,
+} from '../../src/engines/math/registry.ts';
 import { systemKey } from '../../src/engines/math/linsys.ts';
 import { solveSteps, evalAt, classifyLegacy, type Eq } from '../../src/engines/math/lineq.ts';
 import { seidelRun, strictlyDiagonallyDominant } from '../../src/engines/math/matrices.ts';
@@ -92,6 +99,21 @@ describe('generators: every category and level', () => {
           expect(ints.every(Number.isInteger)).toBe(true);
         }
       });
+});
+
+// R-006: an engine's subcategory list names everything it generates (the C13 and C14 lists named forms without the
+// matrix size their exercises carry, e.g. "basic" for "basic_3x3")
+describe('generators: subcategory lists', () => {
+  for (const c of CATEGORIES)
+    it(`${c.id}: every generated exercise names a subcategory its engine lists`, () => {
+      const listed = new Set(byId(c.id).engine.subcategories);
+      const unlisted = new Set<string>();
+      for (const L of [1, 2, 3, 4, 5] as Difficulty[])
+        for (const e of generateBatch({ categoryId: c.id, difficulty: L, quantity: 30, seed: `r006-${c.id}-${L}` })
+          .exercises)
+          if (!listed.has(e.subcategory)) unlisted.add(e.subcategory);
+      expect([...unlisted]).toEqual([]);
+    });
 });
 
 describe('determinism and reproducibility', () => {

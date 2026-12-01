@@ -13,6 +13,7 @@
  "subcategories": [
   "cramer_2x2_small",
   "cramer_2x2_signed",
+  "cramer_3x3_legacy",
   "cramer_3x3_small",
   "cramer_3x3_missing_variables",
   "cramer_3x3_large"

@@ -787,10 +787,12 @@ function meGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
     handwritingCells: n * n * (Object.keys(d.mats).length + 3),
   };
 }
+/** C13/C14 exercises name their subcategory with the matrix size: `<form>_2x2`, `<form>_3x3` (R-006). */
+const sized = (forms: string[]) => forms.flatMap((f) => [`${f}_2x2`, `${f}_3x3`]);
 export const matrixEquationEngine: CategoryEngine = {
   id: 'C13',
   version: '2.0.0',
-  subcategories: [
+  subcategories: sized([
     'basic',
     'scalar',
     'both_sides',
@@ -803,7 +805,7 @@ export const matrixEquationEngine: CategoryEngine = {
     'XA',
     'AXB',
     'combined',
-  ],
+  ]),
   generate: (rng, o) => meGen(rng, o.difficulty, o),
   verify: (ex) => {
     const d = ex.data as MEData;
@@ -1017,13 +1019,13 @@ function mqGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
 export const matrixEqualityEngine: CategoryEngine = {
   id: 'C14',
   version: '2.0.0',
-  subcategories: [
+  subcategories: sized([
     'direct_entries',
     'linear_entries',
     'scalar_and_addition',
     'coupled_unknowns',
     'fractions_both_sides_coupled',
-  ],
+  ]),
   generate: (rng, o) => mqGen(rng, o.difficulty, o),
   verify: (ex) => {
     const d = ex.data as MQData;
