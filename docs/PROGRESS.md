@@ -2,7 +2,24 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — AUD-031: a test that never yields can no longer hang the unit suite (branch `feature/aud-031-hang-guard`, not released)
+## 2026-12-01 — AUD-019 / AUD-010 / AUD-013: practice-view defects (branch `fix/aud-019-010-013-practice`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Single mode, filter matching one exercise, "Generate new exercise" (AUD-019) | nothing visible: counter stays "1 / 1" (the new exercise was inserted at the filtered position in the unfiltered list and did not match the filter) | the new G- exercise is shown right after the current one ("4 / 51"); the filter is cleared because the new exercise does not match it; with a matching filter the filter stays |
+| Theme button when the app starts dark — saved "dark" or "system" on a dark computer (AUD-010) | moon icon; the first click did nothing (the state was read from the page before the class was applied) | sun icon; one click switches — checked in all 4 start states, both directions |
+| "System" theme when the computer's setting changes while the app is open | not followed until a settings change | followed |
+| Batch after Dashboard → Mathematics (AUD-013) | empty page | same 100 exercises, page 2 of 2, the shown answer still shown, filter and form kept; Mixed Practice keeps its own (empty) state; held in memory for the open tab — a reload starts afresh |
+
+Tests: 3 E2E tests in `app.spec.ts`, each failing on the old code exactly at the defect (the counter after "Generate new
+exercise"; the icon in the first start state; "Page 2 of 2" after returning). Logic only: no markup or CSS changed, so
+no visual-evidence run. Full gate (`affected-checks.mjs --full --run`): typecheck, Vitest 184/184, inventory, SymPy
+51,000/0, steps 406,094/0, pytest 20/20, build, audit, licences, E2E 31/31, skill lint 7/7, clean-tree — PASS.
+First CI run (46692348865) failed in AUD-006's layout test: its helper went Dashboard → Mathematics to get an empty page, which AUD-013 deliberately no longer gives, so the C07 batch kept from the previous step satisfied the wait and was measured before the C04 batch arrived. The batch helpers of five E2E files, and the benchmark (which would have timed a kept batch as instant), now reload the page instead.
+Not done (owner decision): an in-app list of saved batches (AUD-013's second half). A generation still running when
+the user leaves the page is not kept.
+
+## 2026-12-01 — AUD-031: a test that never yields can no longer hang the unit suite (released 2026-12-01: merge `88f8868`, deploy run 46686844260, live smoke 14/14; app shell 78314826d17d → 9b31980dfa16 because the `Rng` checks are bundled — one update prompt)
 
 Diagnosis of the audit's hung run (started 2026-11-25 14:00:33; one worker on a full CPU core for 23.6 hours): the
 Sudoku test "solvers detect multiple solutions and contradictions" ran against the solver of commit `cb18ade`

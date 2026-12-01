@@ -1,0 +1,35 @@
+// AUD-013: the practice pages keep their state while the user visits other pages — the batch, which answers and
+// solutions are shown, the display mode, filters, page and position, and the form that produced the batch. Held in
+// memory for the open tab only (no storage, no database): a reload starts afresh. Mathematics and Mixed Practice keep
+// separate states. Saved batches remain the JSON export/import files.
+import type { Difficulty, Exercise } from '../core/types.ts';
+import type { CopyContent, CopyFormat } from '../data/io.ts';
+
+export type PracticeMode = 'single' | 'batch' | 'questions' | 'solutions';
+
+export interface PracticeSession {
+  category: string;
+  cats: string[];
+  level: Difficulty | 'mixed';
+  qtyChoice: number | 'custom';
+  custom: number;
+  source: 'corpus' | 'generate';
+  seed: string;
+  mode: PracticeMode;
+  filter: string;
+  levelFilter: number | 'all';
+  page: number;
+  pageSize: number;
+  single: number;
+  selected: Set<string>;
+  copyContent: CopyContent;
+  copyFormat: CopyFormat;
+  items: Exercise[];
+  answers: Set<string>;
+  solutions: Set<string>;
+}
+
+const sessions = new Map<'math' | 'mixed', PracticeSession>();
+
+export const practiceSession = (page: 'math' | 'mixed'): PracticeSession | undefined => sessions.get(page);
+export const savePracticeSession = (page: 'math' | 'mixed', state: PracticeSession): void => void sessions.set(page, state);

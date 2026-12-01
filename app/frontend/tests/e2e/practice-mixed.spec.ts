@@ -9,8 +9,10 @@ async function useSettings(page: Page, s: Record<string, unknown>) {
 }
 
 async function batch(page: Page, cat: string, level: string, quantity = '10', seed = 'robustness') {
-  await page.goto('./#/dashboard');
+  // a fresh page: the practice page now keeps its batch when the user comes back (AUD-013), and a batch still on
+  // screen would satisfy the wait below before the new one arrives
   await page.goto('./#/math');
+  await page.reload();
   await page.locator('select').first().selectOption(cat);
   await page.locator('select').nth(1).selectOption(level);
   await page.locator('select').nth(2).selectOption(quantity);

@@ -25,15 +25,29 @@ export const navigate = (r: Route) => {
   location.hash = `#/${r}`;
 };
 
+const darkQuery = () => matchMedia('(prefers-color-scheme: dark)');
+/** The computer's light/dark setting, updated when it changes while the app is open. */
+function useSystemDark() {
+  const [dark, setDark] = useState(() => darkQuery().matches);
+  useEffect(() => {
+    const q = darkQuery();
+    const on = () => setDark(q.matches);
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+  return dark;
+}
+
 /** Apply theme, language, direction, density and independent typography variables. */
-function useApplySettings() {
+function useApplySettings(dark: boolean) {
   const s = useSettings();
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+  }, [dark]);
   useEffect(() => {
     const root = document.documentElement;
     root.lang = s.language;
     root.dir = s.language === 'ar' ? 'rtl' : 'ltr';
-    const dark = s.theme === 'dark' || (s.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-    root.classList.toggle('dark', dark);
     root.style.setProperty('--ui-scale', String(s.uiScale / 100));
     root.style.setProperty('--font-ar', familyStack(s.arabic.family));
     root.style.setProperty('--font-en', familyStack(s.english.family));
@@ -78,8 +92,12 @@ function useServiceWorker() {
 }
 
 export default function App() {
-  useApplySettings();
   const s = useSettings();
+  // AUD-010: derived from the settings and the computer's setting, never read back from the page during render
+  // (on the first render the class is not applied yet: the button showed the moon and its first click did nothing)
+  const systemDark = useSystemDark();
+  const dark = s.theme === 'dark' || (s.theme === 'system' && systemDark);
+  useApplySettings(dark);
   const t = useT();
   const [route, setRoute] = useState<Route>(parseHash());
   const [menu, setMenu] = useState(false);
@@ -117,7 +135,6 @@ export default function App() {
     { r: 'typography', icon: Type, label: t('nav.typography') },
     { r: 'settings', icon: SettingsIcon, label: t('nav.settings') },
   ];
-  const dark = document.documentElement.classList.contains('dark');
 
   return (
     <div className={`density-${s.density} min-h-screen`}>

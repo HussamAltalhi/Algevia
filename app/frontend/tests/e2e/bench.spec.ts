@@ -10,8 +10,9 @@ test('browser performance benchmark', async ({ page }) => {
   const results: Record<string, unknown>[] = [];
   for (const cat of ['C04', 'C13']) {
     for (const q of ['50', '100', '500', '1000', '5000']) {
-      await page.goto('./#/dashboard');
+      // a fresh page: a batch kept from the previous round (AUD-013) would end the timing at once
       await page.goto('./#/math');
+      await page.reload();
       await page.locator('select').first().selectOption(cat);
       await page.locator('select').nth(1).selectOption('mixed');
       await page.locator('select').nth(2).selectOption(q);
@@ -49,8 +50,8 @@ test('browser performance benchmark', async ({ page }) => {
   }
   // on-demand generation in a Web Worker
   for (const q of ['50', '1000', '5000']) {
-    await page.goto('./#/dashboard');
     await page.goto('./#/math');
+    await page.reload();
     await page.locator('select').first().selectOption('C13');
     await page.locator('select').nth(2).selectOption(q);
     await page.locator('select').nth(3).selectOption('generate');

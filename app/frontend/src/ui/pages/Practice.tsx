@@ -9,17 +9,16 @@ import { download, exportBatch, formatExercises, importBatch, readFileText, type
 import { runInWorker } from '../../workers/client.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
 import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
-
-type Mode = 'single' | 'batch' | 'questions' | 'solutions';
+import { practiceSession, savePracticeSession, type PracticeMode as Mode, type PracticeSession } from '../practiceSession.ts';
 const QUANTITIES = [10, 20, 50, 100, 500, 1000, 5000];
 const PAGE_SIZES = [25, 50, 100, 250];
 const newSeed = () => Math.random().toString(36).slice(2, 10);
 
 /** Shared state for a practice batch: the list never changes when visibility or display mode changes. */
-function useBatch(defaultAnswers: boolean, defaultSolutions: boolean) {
-  const [items, setItems] = useState<Exercise[]>([]);
-  const [answers, setAnswers] = useState<Set<string>>(new Set());
-  const [solutions, setSolutions] = useState<Set<string>>(new Set());
+function useBatch(defaultAnswers: boolean, defaultSolutions: boolean, saved?: PracticeSession) {
+  const [items, setItems] = useState<Exercise[]>(saved?.items ?? []);
+  const [answers, setAnswers] = useState<Set<string>>(saved?.answers ?? new Set());
+  const [solutions, setSolutions] = useState<Set<string>>(saved?.solutions ?? new Set());
   const replace = useCallback(
     (list: Exercise[]) => {
       setItems(list);
@@ -57,33 +56,43 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const t = useT();
   const s = useSettings();
   const favs = useFavorites();
-  const [category, setCategory] = useState(CATEGORIES[4].id);
-  const [cats, setCats] = useState<string[]>(['C01-A', 'C04', 'C13']);
-  const [level, setLevel] = useState<Difficulty | 'mixed'>(s.defaultLevel as Difficulty | 'mixed');
-  const [qtyChoice, setQtyChoice] = useState<number | 'custom'>(QUANTITIES.includes(s.defaultQuantity) ? s.defaultQuantity : 'custom');
-  const [custom, setCustom] = useState(s.defaultQuantity);
-  const [source, setSource] = useState<'corpus' | 'generate'>('corpus');
-  const [seed, setSeed] = useState(newSeed());
-  const [mode, setMode] = useState<Mode>('batch');
-  const [filter, setFilter] = useState('');
-  const [levelFilter, setLevelFilter] = useState<number | 'all'>('all');
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(50);
-  const [single, setSingle] = useState(0);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  // AUD-013: start from the state this page had when the user left it (kept in memory for the open tab)
+  const sessionKey = mixed ? 'mixed' : 'math';
+  const [saved] = useState(() => practiceSession(sessionKey));
+  const [category, setCategory] = useState(saved?.category ?? CATEGORIES[4].id);
+  const [cats, setCats] = useState<string[]>(saved?.cats ?? ['C01-A', 'C04', 'C13']);
+  const [level, setLevel] = useState<Difficulty | 'mixed'>(saved?.level ?? (s.defaultLevel as Difficulty | 'mixed'));
+  const [qtyChoice, setQtyChoice] = useState<number | 'custom'>(saved?.qtyChoice ?? (QUANTITIES.includes(s.defaultQuantity) ? s.defaultQuantity : 'custom'));
+  const [custom, setCustom] = useState(saved?.custom ?? s.defaultQuantity);
+  const [source, setSource] = useState<'corpus' | 'generate'>(saved?.source ?? 'corpus');
+  const [seed, setSeed] = useState(saved?.seed ?? newSeed());
+  const [mode, setMode] = useState<Mode>(saved?.mode ?? 'batch');
+  const [filter, setFilter] = useState(saved?.filter ?? '');
+  const [levelFilter, setLevelFilter] = useState<number | 'all'>(saved?.levelFilter ?? 'all');
+  const [page, setPage] = useState(saved?.page ?? 0);
+  const [pageSize, setPageSize] = useState(saved?.pageSize ?? 50);
+  const [single, setSingle] = useState(saved?.single ?? 0);
+  const [selected, setSelected] = useState<Set<string>>(saved?.selected ?? new Set());
   const [busy, setBusy] = useState<{ n: number; cancel: () => void; label?: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [copyContent, setCopyContent] = useState<CopyContent>('q');
-  const [copyFormat, setCopyFormat] = useState<CopyFormat>('plain');
-  const b = useBatch(s.answersVisible, s.solutionsVisible);
+  const [copyContent, setCopyContent] = useState<CopyContent>(saved?.copyContent ?? 'q');
+  const [copyFormat, setCopyFormat] = useState<CopyFormat>(saved?.copyFormat ?? 'plain');
+  const b = useBatch(s.answersVisible, s.solutionsVisible, saved);
+  useEffect(() => {
+    savePracticeSession(sessionKey, { category, cats, level, qtyChoice, custom, source, seed, mode, filter, levelFilter, page, pageSize, single, selected, copyContent, copyFormat, items: b.items, answers: b.answers, solutions: b.solutions });
+  });
   const filterRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const quantity = Math.max(1, Math.min(5000, qtyChoice === 'custom' ? custom : qtyChoice));
 
-  const visible = useMemo(() => {
-    const f = filter.trim().toLowerCase();
-    return b.items.filter((e) => (levelFilter === 'all' || e.difficulty === levelFilter) && (!f || e.id.toLowerCase().includes(f) || e.question.plainText.toLowerCase().includes(f) || e.subcategory.includes(f)));
-  }, [b.items, filter, levelFilter]);
+  const matches = useCallback(
+    (e: Exercise) => {
+      const f = filter.trim().toLowerCase();
+      return (levelFilter === 'all' || e.difficulty === levelFilter) && (!f || e.id.toLowerCase().includes(f) || e.question.plainText.toLowerCase().includes(f) || e.subcategory.includes(f));
+    },
+    [filter, levelFilter],
+  );
+  const visible = useMemo(() => b.items.filter(matches), [b.items, matches]);
   const pages = Math.max(1, Math.ceil(visible.length / pageSize));
   const pageItems = visible.slice(page * pageSize, (page + 1) * pageSize);
 
@@ -139,7 +148,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
         KeyC: b.collapseAll,
         KeyN: () => void newBatch(),
         KeyS: () => void doCopy(true),
-        ArrowRight: () => setSingle((i) => Math.min(b.items.length - 1, i + (document.dir === 'rtl' ? -1 : 1))),
+        ArrowRight: () => setSingle((i) => Math.min(visible.length - 1, i + (document.dir === 'rtl' ? -1 : 1))),
         ArrowLeft: () => setSingle((i) => Math.max(0, i + (document.dir === 'rtl' ? 1 : -1))),
       };
       const fn = map[e.code];
@@ -348,12 +357,20 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           onPrev={() => setSingle((i) => Math.max(0, i - 1))}
           onNext={() => setSingle((i) => Math.min(visible.length - 1, i + 1))}
           onNew={() => {
+            // AUD-019: `single` counts in the filtered list; the new exercise goes right after the current one in
+            // the batch, and if it does not match the filter the filter is cleared so that it can be shown
             const cur = visible[Math.min(single, visible.length - 1)];
-            const r = generateBatch({ categoryId: cur.category, difficulty: cur.difficulty, quantity: 1, seed: newSeed(), idPrefix: 'G-', avoid: new Set(b.items.map((e) => e.fingerprint)) });
-            if (r.exercises[0]) {
-              b.setItems((x) => [...x.slice(0, single + 1), r.exercises[0], ...x.slice(single + 1)]);
-              setSingle((i) => i + 1);
+            const created = generateBatch({ categoryId: cur.category, difficulty: cur.difficulty, quantity: 1, seed: newSeed(), idPrefix: 'G-', avoid: new Set(b.items.map((e) => e.fingerprint)) }).exercises[0];
+            if (!created) return;
+            const at = b.items.indexOf(cur) + 1;
+            const next = [...b.items.slice(0, at), created, ...b.items.slice(at)];
+            const keepFilter = matches(created);
+            if (!keepFilter) {
+              setFilter('');
+              setLevelFilter('all');
             }
+            b.setItems(next);
+            setSingle((keepFilter ? next.filter(matches) : next).indexOf(created));
           }}
           answerShown={(id) => b.answers.has(id)}
           solutionShown={(id) => b.solutions.has(id)}
