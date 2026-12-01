@@ -2,7 +2,47 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — R-011: the current version is offered when an older batch file is refused (branch `r011-offer-current-version`, not released)
+## 2026-12-01 — AUD-017: lint, format check and JSON Schema validation in CI (branch `aud-017-lint-format-schema`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| ESLint (typescript-eslint, react-hooks) on `app/frontend` | no linter | 35 findings in the existing code, all fixed; 0 now; CI step and gate row `lint` |
+| Prettier | not used: 62 of the 82 code files differed from it | formatted in its own commit `173d946` (layout only, see below); `prettier --check .` in CI and gate row `format` |
+| JSON Schema of the published data | none (structure checked only by the inventory script and the batch importer) | 7 schemas in `app/frontend/schemas/` (records with per-category `data` and answer, chunks, category and root manifests, dictionaries and their manifest, difficulty levels); `node scripts/validate-data.ts`: 240 files, 51,000 records, 0 violations, 1.5 s; CI step and gate row `schema` |
+
+Lint findings fixed without changing behaviour: `any` in the corpus builder and benchmark typed (10); the Sudoku
+grader's helper `use`, which ESLint took for React's `use` hook, renamed `record` (8); dead assignments (3),
+`let` → `const` (2), a comma expression (1), a needless escape (1), invisible characters inside two regular
+expressions written as `\u` escapes (2), unused variables (2: `DATA_CACHE` in `sw.js`, `requested` in the worker).
+React rules (5): the Sudoku and crossword pages compute their random seed once instead of on every render; the
+crossword theme is reset when the language is changed rather than by an effect; the workbook shows the largest layout
+that fits when the chosen one does not, instead of overwriting the choice in an effect (the choice comes back when it
+fits again); `doCopy` is declared before the shortcut effect that uses it.
+Evidence that behaviour is unchanged: the corpus rebuilt from the final code into a scratch folder gives 220 chunks
+byte-identical to the published ones (the manifests differ only in `created` and the SymPy stamp); for the formatting
+commit, the production build before and after is identical once file-name hashes are normalised, except `sw.js` and
+`index.html` (identical once both are formatted) and the Typography chunk, where three JSX texts became adjacent
+strings that join to the same text. The app shell still changes (formatted `sw.js`, new bundle hashes): one update
+prompt. The first full gate found one thing the reformat did break: the E2E helper that lists the registry's fonts
+read `src/typography/fonts.ts` as one-line text and found 0 fonts instead of 27 once Prettier put each entry on
+several lines. The helper now accepts both layouts (second commit, so the formatting commit alone fails that test).
+Tests: 22 unit tests — the published data passes; a small copy passes and 13 mutations of it each fail naming the file
+and the record (import marker in a record, level 6, non-integer answer, unlabelled step kind, failed verification,
+no steps, unknown field, another category's data, non-integer Gauss-Seidel exact answer, record of another level,
+chunk header against manifest, missing SymPy stamp, dictionary entry without clue); an unlisted JSON file and a
+non-JSON file fail; the schema's step kinds equal the labelled ones; ESLint reports hook, unused-variable, `any` and
+`const` errors in a probe and covers source, tests, scripts and `sw.js` but not the data or `dist`; Prettier uses
+the project style and skips the data. On `main`, ESLint reports 35 errors and Prettier 62 files, so the new CI steps
+fail on the old code. New development dependencies (7, MIT, each at least two weeks old, none in the app bundle):
+eslint 10.15.0, @eslint/js 10.0.1, typescript-eslint 8.73.0, eslint-plugin-react-hooks 7.1.1, globals 17.14.0,
+prettier 3.10.1, ajv 8.20.0; licence check 49 runtime + 248 development packages, 0 flagged.
+Full gate (`affected-checks.mjs --full --run`): typecheck, lint, format, Vitest 212/212, inventory, schema 240 files /
+51,000 records / 0, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit, licences, E2E 33/33, skill lint 7/7,
+clean-tree — PASS.
+Not done: the Python tools and the repository-root `.mjs` scripts are outside the lint and format scope; record
+`subcategory` values are not yet checked against their manifest's list (R-006).
+
+## 2026-12-01 — R-011: the current version is offered when an older batch file is refused (released 2026-12-01: merge `9eced2f`, deploy run 46725997896, live smoke 14/14; app shell → d8b7ceaa112a — one update prompt)
 
 | Measure | Before | After |
 |---|---|---|

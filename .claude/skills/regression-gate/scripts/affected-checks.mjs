@@ -25,8 +25,11 @@ const git = (c) => execSync(`git ${c}`, { cwd: ROOT, encoding: 'utf8' }).split('
 // tracked file — the runner verifies that after every run (clean-tree, AUD-018).
 const CHECKS = {
   typecheck: { title: 'TypeScript type check', cwd: FRONT, cmd: 'npx tsc --noEmit -p .' },
+  lint: { title: 'ESLint (app, tests, scripts, service worker; AUD-017)', cwd: FRONT, cmd: 'npx eslint .' },
+  format: { title: 'Prettier format check (AUD-017)', cwd: FRONT, cmd: 'npx prettier --check .' },
   unit: { title: 'Vitest unit/property/integrity (190+; a test that never yields is stopped by the hang guard)', cwd: FRONT, cmd: 'npx vitest run --reporter=default' },
   inventory: { title: 'Corpus inventory invariants (counts, quotas, duplicates, integer answers)', cwd: ROOT, cmd: 'node .claude/skills/math-integrity/scripts/corpus-inventory.mjs' },
+  schema: { title: 'JSON Schema validation of every published data file (manifests, 220 chunks, 51,000 records, dictionaries; AUD-017)', cwd: FRONT, cmd: 'node scripts/validate-data.ts' },
   sympy: { title: 'Independent SymPy verification of all 51,000 exercises', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_corpus_sympy.py` },
   steps: { title: 'Independent verification of every worked-solution step (406k steps)', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_steps.py` },
   pytest: { title: 'Python tooling tests', cwd: ROOT, cmd: `"${PY}" -I -B -m pytest -q tests/python -p no:cacheprovider` },
@@ -58,6 +61,9 @@ const ORDER = Object.keys(CHECKS);
 
 // Path rules → checks. First matching rules all apply (not exclusive).
 const RULES = [
+  // AUD-017: the app's own code, tests, scripts, configs and schemas are linted and format-checked
+  { re: /^app\/frontend\/(src|tests|scripts|schemas)\/|^app\/frontend\/[^/]+\.(ts|js|json|html)$|^app\/frontend\/public\/sw\.js$|^app\/frontend\/\.prettier(rc\.json|ignore)$/, checks: ['lint', 'format'] },
+  { re: /^app\/frontend\/(public\/data|schemas)\/|^app\/frontend\/scripts\/validate-data\.ts$/, checks: ['schema', 'unit'], note: 'data or schema changed: a new step kind needs a label in both languages and a place in schemas/exercise.schema.json (AUD-017)' },
   { re: /^app\/frontend\/src\/(engines\/math|core)\//, checks: ['typecheck', 'unit', 'inventory', 'sympy', 'steps', 'build', 'e2e'], note: 'math engine/core changed: if generator output changes, the corpus must be rebuilt deliberately (bump engine version + DATASET_VERSION, then SymPy --stamp) — see math-integrity skill' },
   { re: /^app\/frontend\/public\/data\//, checks: ['unit', 'inventory', 'sympy', 'steps', 'build', 'audit', 'e2e'], note: 'published dataset changed: counts must stay at the approved 51,000 and checksums must match' },
   { re: /^app\/frontend\/src\/engines\/puzzles\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'Sudoku/crossword engines: uniqueness and RTL numbering covered by unit + E2E' },
@@ -65,7 +71,7 @@ const RULES = [
   { re: /^app\/frontend\/src\/(ui|i18n|typography|settings)\/|^app\/frontend\/src\/(App|main)\.tsx$|^app\/frontend\/src\/index\.css$/, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'UI/RTL/typography: also follow the algevia-ux checklist (KaTeX font isolation, RTL, both languages) and compare a before/after run of the visual evidence tool (tests/visual) for CSS or practice-view changes' },
   { re: /^app\/frontend\/src\/(data|workers)\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'data loading/worker: confirm no server or database dependency (offline-architecture skill)' },
   { re: /^app\/frontend\/(public\/sw\.js|public\/manifest\.webmanifest|index\.html|vite\.config\.ts)$/, checks: ['typecheck', 'build', 'audit', 'e2e'], note: 'shell/offline/base path: also run the sub-path smoke test (pages-release skill, step 3)' },
-  { re: /^app\/frontend\/(package\.json|package-lock\.json)$/, checks: ['typecheck', 'unit', 'build', 'audit', 'licenses', 'e2e'], note: 'dependencies changed: run `npm ci` first; no database, server or paid-service packages' },
+  { re: /^app\/frontend\/(package\.json|package-lock\.json)$/, checks: ['typecheck', 'lint', 'format', 'unit', 'schema', 'build', 'audit', 'licenses', 'e2e'], note: 'dependencies changed: run `npm ci` first; no database, server or paid-service packages' },
   { re: /^app\/frontend\/(tests|scripts)\/|^app\/frontend\/(vitest|playwright)\.config\.ts$|^app\/frontend\/tsconfig\.json$/, checks: ['typecheck', 'unit', 'build', 'e2e'] },
   // a change to a check's own script must run that check (and the output-folder helper they share)
   { re: /^app\/frontend\/scripts\/(audit-public\.ts|license-report\.mjs|evidence\.ts)$/, checks: ['audit', 'licenses'] },

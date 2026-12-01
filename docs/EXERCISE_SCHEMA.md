@@ -1,6 +1,8 @@
 # Exercise Schema 2.0
 
 TypeScript definition: `app/frontend/src/core/types.ts`. Import validation: `src/data/io.ts` (`validateExercise`).
+JSON Schema: `app/frontend/schemas/exercise.schema.json` (with per-category `data` and `answer.value`), with schemas for
+chunks, manifests and dictionaries beside it; `node scripts/validate-data.ts` checks every published file (AUD-017).
 
 ```jsonc
 {
@@ -25,7 +27,8 @@ TypeScript definition: `app/frontend/src/core/types.ts`. Import validation: `src
 
 In the app only, an exercise read from an imported batch file also carries `provenance.importCheck`: `"corpus"`
 (identical to the published record), `"regenerated"` (identical to the exercise regenerated from its seed) or
-`"verifier"` (offline: answer recomputed by the independent verifier, displayed text not compared). It is never stored
+`"verifier"` (offline: answer recomputed by the independent verifier, displayed text not compared) or `"current"` (the
+file held a different version — older or edited — and the trusted current version is shown instead, R-011). It is never stored
 in the published data and is removed on export (AUD-012, `app/frontend/src/data/importCheck.ts`).
 
 ## `data` per category

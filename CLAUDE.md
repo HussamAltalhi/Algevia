@@ -22,7 +22,10 @@ Communicate progress to the owner in **Arabic**; keep code/identifiers in Englis
 ```
 npm ci                                            # after any lockfile change or odd "binary file" errors
 npx tsc --noEmit -p .                             # typecheck
-npx vitest run                                    # 190 unit/property/integrity tests
+npx eslint .                                      # lint (CI fails on errors)
+npx prettier --check .                            # format check; `npx prettier --write .` to fix
+npx vitest run                                    # 212 unit/property/integrity tests
+node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
 npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 33 E2E (needs a build; Edge locally, Chromium in CI)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
@@ -35,10 +38,11 @@ node .claude/skills/math-integrity/scripts/corpus-inventory.mjs
 runtime\python312\python.exe -I scripts\verify\verify_corpus_sympy.py [--stamp]
 runtime\python312\python.exe -I scripts\verify\verify_steps.py   # every worked-solution step, exact re-derivation
 ```
-After changing any engine: rebuild corpus → SymPy verify (`--stamp`) → `verify_steps.py` → vitest → E2E; bump the engine `version` and `DATASET_VERSION`. A new step kind needs a checker in `verify_steps.py`.
+After changing any engine: rebuild corpus → SymPy verify (`--stamp`) → `verify_steps.py` → vitest → E2E; bump the engine `version` and `DATASET_VERSION`. A new step kind needs a checker in `verify_steps.py`, a label in both languages and an entry in `schemas/exercise.schema.json`.
 
 ## Conventions
 - Node runs `.ts` scripts directly (type stripping): imports use `.ts` extensions; no enums/namespaces/parameter properties (`erasableSyntaxOnly`).
+- Code in `app/frontend` is formatted by Prettier and linted by ESLint; CI fails otherwise (AUD-017). The 2026-12-01 reformat is in `.git-blame-ignore-revs`.
 - Every UI string in both languages (`src/i18n/strings.ts`); math stays LTR-isolated and rendered by KaTeX with its own fonts.
 - Tests/tools write results to the git-ignored `reports/local/latest/` (AUD-018, `app/frontend/scripts/evidence.ts`); a test run must leave `git status` clean (gate `clean-tree` row, CI step). Tracked evidence under `reports/` changes only on purpose: `ALGEVIA_EVIDENCE=1 <command>`, a full `build-corpus.ts`, or a full `verify_corpus_sympy.py --stamp`.
 - `[hang-guard] <test>: still running after N s` in a unit run names code that never yields (an endless loop or search; `testTimeout` cannot stop it): fix that code, never raise the limit (AUD-031, `tests/unit/support/hang-guard.ts`).

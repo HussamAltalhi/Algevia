@@ -14,9 +14,11 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
    2026-11-25 hang was the Sudoku contradiction test running against the solver before its early check.
 9. ~~AUD-019 / AUD-010 / AUD-013~~ — done and released 2026-12-01: new exercise under a filter, dark-mode first click,
    batch kept across navigation (in memory for the open tab), each with an E2E test.
-10. ~~R-011~~ — done 2026-12-01 (awaiting release): a batch file refused because it was exported before an update
-    offers the current version of those exercises (the trusted copies, never the file's text).
-11. **AUD-017** — lint/format (ESLint, Prettier) and JSON-Schema validation of the data chunks in CI.
+10. ~~R-011~~ — done and released 2026-12-01: a batch file refused because it was exported before an update offers
+    the current version of those exercises (the trusted copies, never the file's text).
+11. ~~AUD-017~~ — done 2026-12-01 (awaiting release): ESLint, Prettier and JSON Schema validation of every published
+    data file, in CI and the regression gate.
+12. **R-006** — manifest `subcategories` lists that omit values the records use; check every manifest.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).
