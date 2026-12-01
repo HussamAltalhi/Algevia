@@ -141,6 +141,75 @@ function evalDraft(n: 2 | 3, A: number[][], difficulty: Draft['difficulty'], sub
   };
 }
 
+// ---- determinant equations: the expansion with x is written out (R-008) before its linear form ----
+type LinCell = number | [number, number];
+
+/** A factor in a written product: numbers as in the evaluation steps, x bare, other entries with x in parentheses. */
+const factorTex = (c: LinCell): string => (typeof c === 'number' ? texParen(c) : c[0] === 1 && c[1] === 0 ? 'x' : `\\left(${cellTex(c)}\\right)`);
+
+/** s·x + k as a term of a sum: bare when it is a positive multiple of x, otherwise in parentheses like a negative number. */
+function linTermTex(s: number, k: number): string {
+  if (s === 0) return texParen(k);
+  const ax = s === 1 ? 'x' : s === -1 ? '-x' : `${s}x`;
+  return k === 0 && s > 0 ? ax : `\\left(${k === 0 ? ax : `${ax} ${k < 0 ? '-' : '+'} ${Math.abs(k)}`}\\right)`;
+}
+
+/** Product of two entries as [slope, intercept]; a determinant linear in x never multiplies two entries with x. */
+function cellProduct(p: LinCell, q: LinCell): [number, number] {
+  const [a, b] = typeof p === 'number' ? [0, p] : p;
+  const [c, d] = typeof q === 'number' ? [0, q] : q;
+  if (a !== 0 && c !== 0) throw new Error('product of two entries with x');
+  return [a * d + c * b, b * d];
+}
+
+/** 2×2: the formula ad − bc with the entries (some containing x) substituted, then the two products. */
+function deteq2Steps(A: LinCell[][]): Draft['solutionSteps'] {
+  const [[a, b], [c, d]] = A;
+  return [
+    { k: 'det2.formula', tex: `\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc` },
+    { k: 'det2.substitute', tex: `= ${factorTex(a)}\\cdot ${factorTex(d)} - ${factorTex(b)}\\cdot ${factorTex(c)}` },
+    { k: 'det2.products', tex: `= ${linTermTex(...cellProduct(a, d))} - ${linTermTex(...cellProduct(b, c))}` },
+  ];
+}
+
+/** 3×3 with one unknown entry: expand along its row or column (the one with more zeros), so every minor is numeric. */
+function lineThroughUnknown(A: LinCell[][]): { type: 'row' | 'col'; index: number } {
+  const i = A.findIndex((r) => r.some((c) => typeof c !== 'number'));
+  const j = A[i].findIndex((c) => typeof c !== 'number');
+  const zerosRow = A[i].filter((c) => c === 0).length;
+  const zerosCol = A.filter((r) => r[j] === 0).length;
+  return zerosCol > zerosRow ? { type: 'col', index: j } : { type: 'row', index: i };
+}
+
+function deteq3Steps(A: LinCell[][], line: { type: 'row' | 'col'; index: number }): Draft['solutionSteps'] {
+  const steps: Draft['solutionSteps'] = [{ k: line.type === 'row' ? 'det3.expandRow' : 'det3.expandCol', p: { n: line.index + 1 } }];
+  const terms: string[] = [];
+  const vals: string[] = [];
+  for (let t = 0; t < 3; t++) {
+    const i = line.type === 'row' ? line.index : t;
+    const j = line.type === 'row' ? t : line.index;
+    const a = A[i][j];
+    if (a === 0) {
+      steps.push({ k: 'det3.zeroTerm', p: { i: i + 1, j: j + 1 } });
+      continue;
+    }
+    const sub = A.filter((_, r) => r !== i).map((row) => row.filter((_, col) => col !== j));
+    if (sub.some((row) => row.some((v) => typeof v !== 'number'))) throw new Error('expansion line does not contain x');
+    const sign = (i + j) % 2 === 0 ? 1 : -1;
+    const m = detM(mat(sub as number[][])).toInt();
+    const c = sign * m;
+    steps.push({
+      k: 'det3.cofactor',
+      p: { i: i + 1, j: j + 1 },
+      tex: `C_{${i + 1}${j + 1}} = ${sign < 0 ? '-' : '+'}${texMatrix(sub as number[][], 'vmatrix')} = ${sign < 0 ? '-' : '+'}${texParen(m)} = ${c}`,
+    });
+    terms.push(`${factorTex(a)}\\cdot ${texParen(c)}`);
+    vals.push(linTermTex(...cellProduct(a, c)));
+  }
+  steps.push({ k: 'det3.sum', tex: `\\det = ${terms.join(' + ')} = ${vals.join(' + ')}` });
+  return steps;
+}
+
 function equationDraft(n: 2 | 3, A: (number | [number, number])[][], difficulty: Draft['difficulty'], subcategory: string, x: number): Draft | null {
   const lin = detLinear(A);
   if (!lin) return null;
@@ -152,7 +221,9 @@ function equationDraft(n: 2 | 3, A: (number | [number, number])[][], difficulty:
   if (!sol.eq(x)) return null;
   const tex = `${texDet(A)} = ${rhs.tex()}`;
   const plainA = A.map((r) => r.map(cellPlain));
+  const line = n === 3 ? lineThroughUnknown(A) : undefined;
   const steps: Draft['solutionSteps'] = [
+    ...(n === 2 ? deteq2Steps(A) : deteq3Steps(A, line!)),
     { k: 'deteq.expand', tex: `\\det = ${slope.eq(1) ? '' : slope.eq(-1) ? '-' : slope.tex()}x ${intercept.sign() < 0 ? '-' : '+'} ${intercept.abs().tex()}` },
     { k: 'deteq.setEqual', tex: `${slope.tex()}x ${intercept.sign() < 0 ? '-' : '+'} ${intercept.abs().tex()} = ${rhs.tex()}` },
     { k: 'deteq.isolate', tex: `${slope.tex()}x = ${rhs.sub(intercept).tex()}` },
@@ -163,7 +234,7 @@ function equationDraft(n: 2 | 3, A: (number | [number, number])[][], difficulty:
     subcategory,
     difficulty,
     question: { latex: tex, plainText: `det ${JSON.stringify(plainA)} = ${rhs}`, instructionKey: 'q.det.solveX' },
-    data: { n, A, kind: 'equation', rhs: rhs.toInt(), method: n === 2 ? 'formula' : 'cofactor' } satisfies DetData,
+    data: { n, A, kind: 'equation', rhs: rhs.toInt(), method: n === 2 ? 'formula' : 'cofactor', line } satisfies DetData,
     answer: { latex: `x = ${x}`, plainText: `x = ${x}`, value: { x } },
     solutionSteps: steps,
     canonical: JSON.stringify([A, rhs.toString()]),
@@ -271,7 +342,7 @@ function verify(ex: Exercise) {
 
 export const det2Engine: CategoryEngine = {
   id: 'C01-A',
-  version: '2.0.0',
+  version: '2.1.0', // 2.1.0: determinant equations show ad − bc with x (R-008)
   subcategories: ['direct_nonnegative', 'direct_signed', 'direct_large', 'equation_one_unknown_entry', 'equation_unknown_in_two_entries'],
   generate: (rng, opts) => gen(2, rng, opts),
   verify,
@@ -279,7 +350,7 @@ export const det2Engine: CategoryEngine = {
 
 export const det3Engine: CategoryEngine = {
   id: 'C01-B',
-  version: '2.0.0',
+  version: '2.1.0', // 2.1.0: determinant equations show the cofactor expansion along a line through x (R-008)
   subcategories: ['sarrus_small_nonnegative', 'sarrus_signed', 'cofactor_expansion', 'cofactor_signed_with_singular', 'equation_one_unknown_entry'],
   generate: (rng, opts) => gen(3, rng, opts),
   verify,

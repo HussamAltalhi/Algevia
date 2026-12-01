@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 const OUT = resolve(import.meta.dirname, '..', args.includes('--out') ? args[args.indexOf('--out') + 1] : 'public/data');
 const CHUNK = 250;
-const DATASET_VERSION = '2.0.0';
+const DATASET_VERSION = '2.1.0'; // 2.1.0: determinant equations show their expansion (R-008)
 const created = new Date().toISOString();
 
 type LegacyEx = { id: string; data: any; answer: any; section: string; level: number | null; special: boolean; hash: string; gen: string };

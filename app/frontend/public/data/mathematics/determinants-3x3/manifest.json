@@ -5,9 +5,9 @@
  "nameEn": "3×3 Determinants",
  "nameAr": "محددات 3×3",
  "schemaVersion": "2.0",
- "version": "2.0.0",
- "generatorVersion": "C01-B@2.0.0",
- "created": "2026-11-25T10:39:05.983Z",
+ "version": "2.1.0",
+ "generatorVersion": "C01-B@2.1.0",
+ "created": "2026-12-01T08:24:51.563Z",
  "target": 5000,
  "exerciseCount": 5000,
  "subcategories": [
@@ -86,7 +86,7 @@
  ],
  "validation": {
   "typescriptIndependent": "passed (every record; failing records are never written)",
-  "sympy": "passed (2026-11-25 13:41:08, sympy 1.14.0, checked 5000/5000)"
+  "sympy": "passed (2026-12-01 11:26:57, sympy 1.14.0, checked 5000/5000)"
  },
  "files": [
   {
@@ -94,7 +94,7 @@
    "difficulty": 1,
    "count": 250,
    "bytes": 303527,
-   "sha256": "2a50c9806c1f530379d3f5d52fde38a742a6101710d428f678ce38309b6e4aa1",
+   "sha256": "75acc401b43f8feac7beb549aaeaf2a241f07fdb72e8b28ee6aa21cb7a4e851f",
    "firstId": "C01-B-L1-000001",
    "lastId": "C01-B-L1-000250"
   },
@@ -103,7 +103,7 @@
    "difficulty": 1,
    "count": 250,
    "bytes": 252606,
-   "sha256": "1052d2875903f7cd2f9d254e7e9ba06783f4f487fdb0639432edbcb4b49562ee",
+   "sha256": "efafceb83adb0e42f4cb4e2cb501e5585302d1a6d6df9722e7ad34019369d583",
    "firstId": "C01-B-L1-000251",
    "lastId": "C01-B-L1-000500"
   },
@@ -112,7 +112,7 @@
    "difficulty": 1,
    "count": 250,
    "bytes": 252658,
-   "sha256": "76e53d65717170f52f7d859986f085d5429eee06a173f528b4b1b1f3bfced4ee",
+   "sha256": "20c92a5ba86bbb77c9c9bff8b91f35461fdc059d55ba5eba365b89aefc62cea4",
    "firstId": "C01-B-L1-000501",
    "lastId": "C01-B-L1-000750"
   },
@@ -121,7 +121,7 @@
    "difficulty": 1,
    "count": 250,
    "bytes": 252900,
-   "sha256": "275dfcfacb2223463e21cd4810f2e048cf9b90018155376a773078a5ef9b4e1d",
+   "sha256": "24e6ae483b01143623bf0db44e7ff7226de69e77512914be0a8be66e265ce832",
    "firstId": "C01-B-L1-000751",
    "lastId": "C01-B-L1-001000"
   },
@@ -130,7 +130,7 @@
    "difficulty": 2,
    "count": 250,
    "bytes": 314696,
-   "sha256": "5db1daf45a152eecea7abe890a413f3d3b668e319086117d33714e256ce30445",
+   "sha256": "f9f986957061e644165fc02abcfc7417d2544d6ec68c83ea752edd79b14f7b95",
    "firstId": "C01-B-L2-000001",
    "lastId": "C01-B-L2-000250"
   },
@@ -139,7 +139,7 @@
    "difficulty": 2,
    "count": 250,
    "bytes": 299642,
-   "sha256": "099299ff440005810e6f49dd34d0ead187f9ec77cd16635b5cdd52779bc6d387",
+   "sha256": "459851f2cfe0740b5b8bfd71e035bc380155a7c54bb6a11a35e97050f9fdc16e",
    "firstId": "C01-B-L2-000251",
    "lastId": "C01-B-L2-000500"
   },
@@ -148,7 +148,7 @@
    "difficulty": 2,
    "count": 250,
    "bytes": 301846,
-   "sha256": "f6f0ad595339466392fc459819c79af2ed94f728e02d2bbee2dbdf33ac3b3216",
+   "sha256": "131701260e6eb01808f1cc7de804d36f8e78d1d729755c8c80631a86cd3864e0",
    "firstId": "C01-B-L2-000501",
    "lastId": "C01-B-L2-000750"
   },
@@ -157,7 +157,7 @@
    "difficulty": 2,
    "count": 250,
    "bytes": 297496,
-   "sha256": "eee21efa76af8d32583dd6567d952b9880216ced7ef5a6d361d725536ce8b8f7",
+   "sha256": "369ce14b47e3d03f80403124ac0deba363e5141cef1d2ac45b287f41a6115ac0",
    "firstId": "C01-B-L2-000751",
    "lastId": "C01-B-L2-001000"
   },
@@ -166,7 +166,7 @@
    "difficulty": 3,
    "count": 250,
    "bytes": 365311,
-   "sha256": "127845d43156a1f8bdd545a351490344a769dce404a66d3d7e928e0a0592662d",
+   "sha256": "84862575a451ad7845fd903e3f85c64c2f042658f6f0e9f9de92626f8bfa7d63",
    "firstId": "C01-B-L3-000001",
    "lastId": "C01-B-L3-000250"
   },
@@ -175,7 +175,7 @@
    "difficulty": 3,
    "count": 250,
    "bytes": 322102,
-   "sha256": "5a7597e9621e7c5a277825507a5760e931e224748a4dbd2fd89fa37e04af1feb",
+   "sha256": "fa6ff9fb4cba53eed972eff6a60d304b7f48b964b58ee1513fe6fb0017c5c26e",
    "firstId": "C01-B-L3-000251",
    "lastId": "C01-B-L3-000500"
   },
@@ -184,7 +184,7 @@
    "difficulty": 3,
    "count": 250,
    "bytes": 322266,
-   "sha256": "8be1ce5d8f5c4ee673505ac50eb305a87f0b67bb975f9a932ae9bcf266d24dd2",
+   "sha256": "062c2f8d1eb305ea6792a5b0f392991e6fb3baf0a49cd5db5bf49ec8078ca972",
    "firstId": "C01-B-L3-000501",
    "lastId": "C01-B-L3-000750"
   },
@@ -193,7 +193,7 @@
    "difficulty": 3,
    "count": 250,
    "bytes": 323504,
-   "sha256": "4a4d74d9cde188ae942ce618d4b5c909cbae86f280b47152f73f63e505d84e7a",
+   "sha256": "2f3c9e441919a4285ef0178b811f2af637759a9a22a428cb4cce35e01a95ac5a",
    "firstId": "C01-B-L3-000751",
    "lastId": "C01-B-L3-001000"
   },
@@ -202,7 +202,7 @@
    "difficulty": 4,
    "count": 250,
    "bytes": 381710,
-   "sha256": "4d402b0b7cf08e00230a11a61626ef659fa9ec453d2ffe9b6779baf0aa2b120f",
+   "sha256": "3c52a377540956598323f4c36d34b9e4bdf486c9cfe98b7c9b845d8d558e8949",
    "firstId": "C01-B-L4-000001",
    "lastId": "C01-B-L4-000250"
   },
@@ -211,7 +211,7 @@
    "difficulty": 4,
    "count": 250,
    "bytes": 360509,
-   "sha256": "016f5414ac64988e5870aa5ba467923517cb4d0a295e37f8702f049368abd909",
+   "sha256": "00113765b6aa3f56274f01f74b087147df66c6349c9354e4095dbe0d9fd24720",
    "firstId": "C01-B-L4-000251",
    "lastId": "C01-B-L4-000500"
   },
@@ -220,7 +220,7 @@
    "difficulty": 4,
    "count": 250,
    "bytes": 359113,
-   "sha256": "1c3eb6dd8c10e047fb88ec7146c5675cac579c9eaa8124a57193a21226953b41",
+   "sha256": "cfaee4a3edb6dbfd6f3882f5ec7967abe7bbda36e1b770192961bdfcb1fad908",
    "firstId": "C01-B-L4-000501",
    "lastId": "C01-B-L4-000750"
   },
@@ -229,7 +229,7 @@
    "difficulty": 4,
    "count": 250,
    "bytes": 359352,
-   "sha256": "b090f60c387e73b16642bc6e9fcef99d38738d1c7530654155d08168990d72b3",
+   "sha256": "b55e135a9d663f6c8a20eeff45e0cacd61a9ceb80d27be9fe58d5b7b896c95a7",
    "firstId": "C01-B-L4-000751",
    "lastId": "C01-B-L4-001000"
   },
@@ -237,8 +237,8 @@
    "path": "level-5/part-001.json",
    "difficulty": 5,
    "count": 250,
-   "bytes": 277096,
-   "sha256": "4630023478f5e64c6e8bd9a8c99974006148c6a0cba659c70011d4cf3736cc9c",
+   "bytes": 413266,
+   "sha256": "76881594fbb7690b8e766dcd68a7f37bd54b6e5e9fba3e0655164e77f2102bd9",
    "firstId": "C01-B-L5-000001",
    "lastId": "C01-B-L5-000250"
   },
@@ -246,8 +246,8 @@
    "path": "level-5/part-002.json",
    "difficulty": 5,
    "count": 250,
-   "bytes": 276647,
-   "sha256": "f96276b29a84cb6e9100116fee7de0fdec3a4dde9a1f6743cc13eded6217fa16",
+   "bytes": 416338,
+   "sha256": "463fb6d3a35d5068d4f8b2332b3f13ec62d93402b0cc860c76b9a8fa9b98650c",
    "firstId": "C01-B-L5-000251",
    "lastId": "C01-B-L5-000500"
   },
@@ -255,8 +255,8 @@
    "path": "level-5/part-003.json",
    "difficulty": 5,
    "count": 250,
-   "bytes": 276667,
-   "sha256": "0226d429471072a4edc64d0e0eca2294d6a86dc8ac5b721da3b77423beb3eb18",
+   "bytes": 416474,
+   "sha256": "5713b78f5541b0a18317f4b88ae8467f2c6c3b124cfc42ba13291fc4e46bd1a4",
    "firstId": "C01-B-L5-000501",
    "lastId": "C01-B-L5-000750"
   },
@@ -264,8 +264,8 @@
    "path": "level-5/part-004.json",
    "difficulty": 5,
    "count": 250,
-   "bytes": 276563,
-   "sha256": "7dd1d7e7401f7676c5488c0067144849e0f4aabc94323819bf920da8245d678f",
+   "bytes": 416396,
+   "sha256": "5bf7cf9bd9588c7b05ef83e04bc02d64f4f1adafae3112528639aef0b389fd3d",
    "firstId": "C01-B-L5-000751",
    "lastId": "C01-B-L5-001000"
   }

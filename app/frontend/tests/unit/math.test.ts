@@ -167,3 +167,33 @@ describe('shortfall reporting', () => {
     if (r.produced < 300) expect(r.exhausted).toBe(true);
   });
 });
+
+describe('R-008 determinant equations show the expansion', () => {
+  type Cell = number | [number, number];
+  type Step = { k: string; p?: Record<string, number> };
+  for (const [cat, level] of [['C01-A', 4], ['C01-A', 5], ['C01-B', 5]] as [string, Difficulty][])
+    it(`${cat} L${level}: ad − bc or the cofactor expansion with x comes before the linear form`, () => {
+      const r = generateBatch({ categoryId: cat, difficulty: level, quantity: 60, seed: `r008-${cat}-${level}` });
+      expect(r.produced).toBe(60);
+      for (const e of r.exercises) {
+        const d = e.data as { n: 2 | 3; A: Cell[][]; kind: string; line?: { type: 'row' | 'col'; index: number } };
+        expect(d.kind).toBe('equation');
+        const steps = e.solutionSteps as Step[];
+        const linear = steps.findIndex((s) => s.k === 'deteq.expand');
+        const before = steps.slice(0, linear).map((s) => s.k);
+        if (d.n === 2) {
+          expect(before).toEqual(['det2.formula', 'det2.substitute', 'det2.products']);
+          continue;
+        }
+        // 3×3: expanded along a row or column through x, so every minor on that line is free of x
+        const line = d.line!;
+        const cells = [0, 1, 2].map((t) => (line.type === 'row' ? [line.index, t] : [t, line.index]));
+        expect(cells.some(([i, j]) => typeof d.A[i][j] !== 'number')).toBe(true);
+        expect(steps[0]).toEqual({ k: line.type === 'row' ? 'det3.expandRow' : 'det3.expandCol', p: { n: line.index + 1 } });
+        expect(before.at(-1)).toBe('det3.sum');
+        const terms = steps.slice(1, linear - 1);
+        expect(terms.map((s) => [s.p!.i - 1, s.p!.j - 1])).toEqual(cells);
+        for (const s of terms) expect(s.k).toBe(d.A[s.p!.i - 1][s.p!.j - 1] === 0 ? 'det3.zeroTerm' : 'det3.cofactor');
+      }
+    });
+});

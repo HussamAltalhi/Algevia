@@ -5,9 +5,9 @@
  "nameEn": "Matrix Polynomials",
  "nameAr": "كثيرات حدود المصفوفات",
  "schemaVersion": "2.0",
- "version": "2.0.0",
+ "version": "2.1.0",
  "generatorVersion": "C09@2.0.0",
- "created": "2026-11-25T10:39:05.983Z",
+ "created": "2026-12-01T08:24:51.563Z",
  "target": 2000,
  "exerciseCount": 2000,
  "subcategories": [
@@ -86,7 +86,7 @@
  ],
  "validation": {
   "typescriptIndependent": "passed (every record; failing records are never written)",
-  "sympy": "passed (2026-11-25 13:41:08, sympy 1.14.0, checked 2000/2000)"
+  "sympy": "passed (2026-12-01 11:26:57, sympy 1.14.0, checked 2000/2000)"
  },
  "files": [
   {

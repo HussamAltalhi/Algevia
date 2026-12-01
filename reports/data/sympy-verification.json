@@ -1,6 +1,6 @@
 {
  "tool": "sympy 1.14.0",
- "date": "2026-11-25 13:41:08",
+ "date": "2026-12-01 11:26:57",
  "sampleEvery": 1,
  "categories": [
   {
@@ -163,7 +163,7 @@
   "records": 51000,
   "checked": 51000,
   "failed": 0,
-  "seconds": 39.9
+  "seconds": 51.8
  },
  "passed": true
 }
