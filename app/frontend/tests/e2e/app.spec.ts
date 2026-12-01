@@ -303,3 +303,78 @@ test('direct navigation, hash routing and invalid batch import', async ({ page }
   await page.locator('input[type=file]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"algevia-batch","schemaVersion":"2.0","exercises":[{"id":"<img src=x onerror=alert(1)>"}]}') });
   await expect(page.getByText(/not a valid Algevia batch/)).toBeVisible();
 });
+
+test.describe('practice view defects (AUD-019, AUD-010, AUD-013)', () => {
+  test('AUD-019: "Generate new exercise" shows the new exercise while a filter is active', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C13' });
+    const [, , third] = await ids(page);
+    await page.getByTestId('mode').selectOption('single');
+    await page.getByLabel('Filter (ID or text)').fill(third!);
+    await expect(page.getByText('1 / 1')).toBeVisible();
+    await page.getByRole('button', { name: 'Generate new exercise' }).click();
+    // the generated exercise does not match the filter: the filter is cleared and the new exercise shown after it
+    await expect(page.getByText('4 / 51')).toBeVisible();
+    await expect(page.locator('code', { hasText: /^G-/ })).toBeVisible();
+    await expect(page.getByLabel('Filter (ID or text)')).toHaveValue('');
+    await page.getByRole('button', { name: 'Previous exercise' }).click();
+    await expect(page.locator('code', { hasText: third! })).toBeVisible();
+  });
+
+  test('AUD-010: one click switches the theme in all four start states, and the icon matches', async ({ browser }) => {
+    const cases = [
+      { theme: 'dark', os: 'light', dark: true },
+      { theme: 'light', os: 'dark', dark: false },
+      { theme: 'system', os: 'dark', dark: true },
+      { theme: 'system', os: 'light', dark: false },
+    ] as const;
+    for (const c of cases) {
+      const context = await browser.newContext({ colorScheme: c.os, serviceWorkers: 'block' });
+      const page = await context.newPage();
+      await setLocal(page, { language: 'en', theme: c.theme });
+      await page.goto('./#/dashboard');
+      const html = page.locator('html');
+      const toggle = page.getByRole('button', { name: 'Theme' });
+      const expectState = async (dark: boolean) => {
+        await expect(html, `${c.theme}/${c.os}`).toHaveClass(dark ? /\bdark\b/ : /^(?!.*\bdark\b)/);
+        // the button shows what a click will switch to: the sun in dark mode, the moon in light mode
+        await expect(toggle.locator(dark ? 'svg.lucide-sun' : 'svg.lucide-moon'), `${c.theme}/${c.os}`).toBeVisible();
+      };
+      await expectState(c.dark);
+      if (c.theme === 'system') {
+        // "system" follows a change of the computer's setting while the app is open
+        await page.emulateMedia({ colorScheme: c.os === 'dark' ? 'light' : 'dark' });
+        await expectState(!c.dark);
+        await page.emulateMedia({ colorScheme: c.os });
+        await expectState(c.dark);
+      }
+      await toggle.click();
+      await expectState(!c.dark);
+      await toggle.click();
+      await expectState(c.dark);
+      await context.close();
+    }
+  });
+
+  test('AUD-013: the batch, its answers, page and mode survive navigation between pages', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C04', quantity: '100' });
+    await page.getByLabel('Filter (ID or text)').fill('C04'); // matches all 100; a filter change returns to page 1
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page.getByText('Page 2 of 2')).toBeVisible();
+    const before = await ids(page);
+    await page.getByRole('button', { name: `Show answer ${before[0]}` }).click();
+    await page.getByRole('link', { name: 'Dashboard' }).click();
+    await expect(page.getByTestId('verified-count')).toBeVisible();
+    // the mixed-practice page has its own batch
+    await page.getByRole('link', { name: 'Mixed Practice' }).click();
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Mathematics' }).click();
+    await expect(page.getByText('Page 2 of 2')).toBeVisible();
+    expect(await ids(page)).toEqual(before);
+    await expect(page.locator('[data-testid=answer]').first()).not.toContainText('Hidden');
+    await expect(page.locator('[data-testid=answer]', { hasText: 'Hidden' })).toHaveCount(49);
+    await expect(page.getByLabel('Filter (ID or text)')).toHaveValue('C04');
+    await expect(page.locator('select').first()).toHaveValue('C04');
+  });
+});
