@@ -1,4 +1,6 @@
 // Dependency inventory and license report from the installed tree (runtime and dev).
+// Exit code 1 when any package's licence is not on the allow-list below, or is missing (R-012): CI and the regression
+// gate stop on it. Usage: node scripts/license-report.mjs [--no-report]   (--no-report: check only, write nothing)
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -55,9 +57,17 @@ ${runtime.map(row).join('\n')}
 |---|---|---|---|---|
 ${dev.map(row).join('\n')}
 `;
-// reports/local/latest/ (git-ignored); ALGEVIA_EVIDENCE=1 refreshes the tracked report in reports/ (AUD-018)
-const reportFile = outputPath('dependency-license-report.md');
-writeFileSync(reportFile, md);
-writeFileSync(outputPath('data/dependency-inventory.json'), JSON.stringify({ runtime, dev }, null, 1));
-console.log('runtime', runtime.length, 'dev', dev.length, 'flagged', flagged.map((p) => p.name + ':' + p.license));
-console.log(`report written to ${shown(reportFile)}`);
+if (!process.argv.includes('--no-report')) {
+  // reports/local/latest/ (git-ignored); ALGEVIA_EVIDENCE=1 refreshes the tracked report in reports/ (AUD-018)
+  const reportFile = outputPath('dependency-license-report.md');
+  writeFileSync(reportFile, md);
+  writeFileSync(outputPath('data/dependency-inventory.json'), JSON.stringify({ runtime, dev }, null, 1));
+  console.log(`report written to ${shown(reportFile)}`);
+}
+console.log('runtime', runtime.length, 'dev', dev.length, 'flagged', flagged.length);
+if (flagged.length) {
+  console.error(`${flagged.length} package(s) with a licence outside the allow-list. Review each one, then either add its licence`);
+  console.error('expression to the allow-list in scripts/license-report.mjs (and docs/OPEN_SOURCE_POLICY.md) or remove the package:');
+  for (const p of flagged) console.error(`  ${p.name}@${p.version}: ${p.license} (${p.direct ? 'direct' : 'transitive'}, ${runtimeKeys.has(`${p.name}@${p.version}`) ? 'runtime' : 'development only'})`);
+  process.exitCode = 1;
+}

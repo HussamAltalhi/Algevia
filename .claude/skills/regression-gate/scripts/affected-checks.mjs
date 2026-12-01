@@ -32,7 +32,7 @@ const CHECKS = {
   pytest: { title: 'Python tooling tests', cwd: ROOT, cmd: `"${PY}" -I -B -m pytest -q tests/python -p no:cacheprovider` },
   build: { title: 'Production build (relative base, used by E2E)', cwd: FRONT, cmd: 'npx vite build', env: { ALGEVIA_BASE: './' } },
   audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts' },
-  licenses: { title: 'Dependency licence check', cwd: FRONT, cmd: 'node scripts/license-report.mjs' },
+  licenses: { title: 'Dependency licence check (fails on a licence outside the allow-list)', cwd: FRONT, cmd: 'node scripts/license-report.mjs' },
   e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list' },
   skills: { title: 'Skill + workflow lint', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/lint-skills.mjs' },
 };
@@ -67,6 +67,8 @@ const RULES = [
   { re: /^app\/frontend\/(public\/sw\.js|public\/manifest\.webmanifest|index\.html|vite\.config\.ts)$/, checks: ['typecheck', 'build', 'audit', 'e2e'], note: 'shell/offline/base path: also run the sub-path smoke test (pages-release skill, step 3)' },
   { re: /^app\/frontend\/(package\.json|package-lock\.json)$/, checks: ['typecheck', 'unit', 'build', 'audit', 'licenses', 'e2e'], note: 'dependencies changed: run `npm ci` first; no database, server or paid-service packages' },
   { re: /^app\/frontend\/(tests|scripts)\/|^app\/frontend\/(vitest|playwright)\.config\.ts$|^app\/frontend\/tsconfig\.json$/, checks: ['typecheck', 'unit', 'build', 'e2e'] },
+  // a change to a check's own script must run that check (and the output-folder helper they share)
+  { re: /^app\/frontend\/scripts\/(audit-public\.ts|license-report\.mjs|evidence\.ts)$/, checks: ['audit', 'licenses'] },
   { re: /^scripts\/verify\/|^tests\/python\//, checks: ['pytest', 'sympy', 'steps'] },
   { re: /^\.github\/workflows\//, checks: ['skills'], note: 'workflow changed: verify permissions stay minimal and that deploy still needs the CI gate' },
   { re: /^\.claude\/skills\//, checks: ['skills'] },

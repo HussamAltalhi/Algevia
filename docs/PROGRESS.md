@@ -2,7 +2,19 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — R-008: determinant equations show their expansion (branch `feature/r-008-deteq-expansion`, not released)
+## 2026-12-01 — R-012: the licence check fails on an unreviewed licence (branch `feature/r-012-licence-check-fails`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Installed tree with a GPL-3.0-only package and one without a licence (fixture) | listed as "flagged", **exit 0** — CI step "fails on unreviewed licences" and the gate passed | exit 1; each named with its licence, relation and whether it ships at runtime |
+| Tree with only allowed licences (fixture) | exit 0 | exit 0 |
+| The project's own tree | 49 runtime + 150 dev, 0 flagged, exit 0 | unchanged |
+| `Check-Licenses.ps1` | always succeeded | fails after writing the SBOM when a licence is flagged |
+| Gate, change to a check's own script | licence/audit checks not planned | planned |
+
+Tests: 2 unit tests running the real script on fixture trees (the failing case fails on the old script: exit 0).
+
+## 2026-12-01 — R-008: determinant equations show their expansion (released 2026-12-01: merge `a01c040`, deploy run 46612303069, live smoke 14/14, live dataset 2.1.0 with the new steps)
 
 Owner-approved rebuild of published data. Dataset 2.0.0 → 2.1.0; engines C01-A and C01-B 2.0.0 → 2.1.0.
 
