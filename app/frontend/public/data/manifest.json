@@ -1,7 +1,7 @@
 {
  "schemaVersion": "2.0",
- "datasetVersion": "2.0.0",
- "created": "2026-11-25T10:39:05.983Z",
+ "datasetVersion": "2.1.0",
+ "created": "2026-12-01T08:24:51.563Z",
  "categories": [
   {
    "id": "C01-A",
@@ -11,7 +11,7 @@
    "target": 5000,
    "count": 5000,
    "manifest": "mathematics/determinants-2x2/manifest.json",
-   "bytes": 5044507
+   "bytes": 5532931
   },
   {
    "id": "C01-B",
@@ -21,7 +21,7 @@
    "target": 5000,
    "count": 5000,
    "manifest": "mathematics/determinants-3x3/manifest.json",
-   "bytes": 6176211
+   "bytes": 6731712
   },
   {
    "id": "C02",
@@ -157,6 +157,6 @@
  "totals": {
   "target": 51000,
   "count": 51000,
-  "bytes": 94617115
+  "bytes": 95661040
  }
 }
