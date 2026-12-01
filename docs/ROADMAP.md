@@ -67,8 +67,9 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 ## Recommended next task
 
-R-001, AUD-005 … AUD-008, AUD-012 and R-004 are released (R-004 on 2026-12-01); AUD-018 is fixed on
-`feature/aud-018-clean-reports` (awaiting release approval). With R-004 released a corpus rebuild is safe for offline
+R-001, AUD-005 … AUD-008, AUD-012 and R-004 are released (R-004 on 2026-12-01); AUD-018 is merged to `main`
+(`93be408`) but not yet deployed: its deploy run stopped on a flaky E2E test, fixed on `fix/e2e-font-failure-sw`
+(D-30), whose release deploys both. With R-004 released a corpus rebuild is safe for offline
 users, and with AUD-018 its evidence (build log, SymPy report) is refreshed on purpose instead of by every test run, so
 next: **R-008** (show the determinant expansion in determinant equations — **[owner approval]**: it regenerates
 published data, and older batch exports of those exercises will be refused, R-011). Without that approval: **R-012**

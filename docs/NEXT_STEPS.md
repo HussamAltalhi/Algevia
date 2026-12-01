@@ -7,7 +7,7 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 2. **AUD-005 / AUD-006** — KaTeX fonts inside formulas; batch layout without scrollbars or hidden content.
 3. **AUD-007 / AUD-008** — mixed difficulty across levels; error boundary and strict import validation.
 4. ~~R-004~~ — done and released 2026-12-01: dataset downloads follow corpus updates (versioned chunk URLs, checksum on every file).
-5. ~~AUD-018~~ — done 2026-12-01 (awaiting release): test runs write to the git-ignored `reports/local/latest/`; tracked evidence changes only on purpose.
+5. ~~AUD-018~~ — done 2026-12-01, merged to `main`, deploy pending the flaky-test fix (D-30): test runs write to the git-ignored `reports/local/latest/`; tracked evidence changes only on purpose.
 6. **R-008** — determinant expansion in determinant-equation solutions (regenerates published data: owner approval).
 7. **R-012** — make the licence check fail on unreviewed licences (today it only lists them); **AUD-031** — unit-suite timeout.
 

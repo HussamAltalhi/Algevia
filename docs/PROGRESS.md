@@ -2,7 +2,20 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — AUD-018: test runs leave tracked evidence alone (branch `feature/aud-018-clean-reports`, not released)
+## 2026-12-01 — Flaky E2E: the font-failure test and the service worker (branch `fix/e2e-font-failure-sw`, not released)
+
+The first deploy of AUD-018 (run 46598673436, merge `93be408`) stopped in its CI gate: 27/28 E2E passed; "font
+loading failure falls back without breaking the page" found "تم تحميل الخط · متاح دون اتصال" (loaded, available
+offline) instead of the failure message. The test blocks the font with `page.route()`, which does not see requests a
+service worker answers; the font was in the worker's font cache, which only the worker writes after a successful
+download — so in CI's Chromium the worker had taken control and fetched the blocked font itself. The same code had
+passed on the branch run an hour earlier (timing). Not reproducible on this machine: two probes in Edge (worker in
+control before the font request; font already in the worker's cache) still saw the block applied, and Playwright's
+bundled Chromium cannot be installed here. Fix: the test runs with service workers blocked (Playwright's documented
+remedy for request interception) and asserts that no worker controls the page; app code unchanged. Result: 20/20
+repeated runs pass locally.
+
+## 2026-12-01 — AUD-018: test runs leave tracked evidence alone (merged to `main` as `93be408`; first deploy run 46598673436 stopped by the unrelated flaky E2E test above)
 
 | Measure | Before | After |
 |---|---|---|
