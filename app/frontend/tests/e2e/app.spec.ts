@@ -180,6 +180,57 @@ test('typography: required Arabic fonts load, selections independent, persisted,
   expect(external).toEqual([]);
 });
 
+// AUD-023: choosing a font started two loads at once (the app shell applies the setting, the typography page shows its
+// status); the second found the face before its @font-face rule was in place and reported "failed" until the first
+// finished. Every status line is recorded while each of the 34 fonts is chosen for the first time in the session.
+test('typography: a newly chosen font goes from "loading" to "loaded", never "failed" on the way (AUD-023)', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await setLocal(page, { language: 'en', theme: 'light' });
+  await page.goto('./#/typography');
+  const parts = ['arabic', 'english', 'code'] as const;
+  for (const part of parts) await expect(page.getByTestId(`font-status-${part}`)).toContainText('Font loaded');
+  await page.evaluate((ids) => {
+    const w = window as unknown as { statusLog: Record<string, string[]> };
+    w.statusLog = Object.fromEntries(ids.map((p) => [p, []]));
+    const read = () => {
+      for (const part of ids) {
+        const text = document.querySelector(`[data-testid=font-status-${part}]`)?.textContent ?? '';
+        const s = /loaded/.test(text) ? 'loaded' : /failed/.test(text) ? 'failed' : 'loading';
+        const log = w.statusLog[part]; // read each time: the test starts a new log for every font
+        if (log[log.length - 1] !== s) log.push(s);
+      }
+    };
+    new MutationObserver(read).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }, parts);
+  const sequences: string[] = [];
+  for (const part of parts) {
+    const select = page.getByTestId(`font-${part}`);
+    const initial = await select.inputValue();
+    const ids = (
+      await select.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))
+    ).filter((id) => id !== initial);
+    for (const id of [...ids, initial]) {
+      await page.evaluate(
+        (p) => ((window as unknown as { statusLog: Record<string, string[]> }).statusLog[p] = []),
+        part,
+      );
+      await select.selectOption(id);
+      await expect(page.getByTestId(`font-status-${part}`)).toContainText(/Font loaded|Font failed/);
+      const log = await page.evaluate(
+        (p) => (window as unknown as { statusLog: Record<string, string[]> }).statusLog[p],
+        part,
+      );
+      // a font chosen back after it was loaded may leave the line unchanged: then its sequence is the current status
+      const shown = (await page.getByTestId(`font-status-${part}`).textContent())!;
+      sequences.push(`${id}: ${(log.length ? log : [/loaded/.test(shown) ? 'loaded' : shown]).join('>')}`);
+    }
+  }
+  expect(sequences.length).toBe(34); // every font once; each block's own font last, when it is chosen back
+  expect(sequences.filter((s) => !/: (loading>)?loaded$/.test(s))).toEqual([]);
+});
+
 // page.route() does not see requests that the service worker answers. In CI's Chromium the worker sometimes took
 // control first and downloaded the blocked font itself (it was then in the worker's font cache: "available offline"),
 // so the failure path was never exercised (deploy run 46598673436). Without a service worker every font request is

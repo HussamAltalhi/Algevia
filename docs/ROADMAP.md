@@ -53,7 +53,7 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 |---|---|---|
 | AUD-020 | PDF: continuous page numbers across answer keys; 2-per-page crosswords; report shortfalls | algevia-pdf |
 | AUD-022 / AUD-024 / AUD-025 / AUD-026 | Skip link and stronger control borders; remaining translations; confirm "reset to defaults"; first-visit offline wording | algevia-ux |
-| AUD-023 | Font status race ("failed" flashes before "loaded") | algevia-ux |
+| ~~AUD-023~~ | **Done 2026-12-02 (branch `aud-023-font-status-race`).** Concurrent loads of a face share one promise (no "failed" before "loaded"); the typography page reads the status with `useSyncExternalStore` (no status stuck on "Loading font…" when the shell finished first). E2E: `loading>loaded` for all 34 fonts (D-38) | algevia-ux |
 | AUD-027 | Remove unused `@fontsource-variable/baloo-bhaijaan-2` and empty skeleton folders **[owner approval for deletion]** | regression-gate |
 | AUD-028 | Brand assets: PNG/maskable PWA icons, social preview image | algevia-ux |
 | AUD-029 | Semantic review of 992 crossword clues; grow the English dictionary | algevia-pdf |
@@ -62,12 +62,13 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | R-010 | On phones (≤ 390 px) and at 200 % zoom, 4×4 Gauss-Jordan systems are wider than the screen and scroll horizontally inside their own box (genuine, not clipped). Consider a stacked/compact rendering for very narrow screens; Safari does not make scroll boxes keyboard-focusable (Chromium/Firefox do) | algevia-ux |
 | R-007 | Clearer notation flagged by verify_steps notes (all mathematically correct): Sarrus factors written side by side, e.g. `234` for 2·3·4 (3,557 steps); 1×1 minors written `\|−1\| = −1` (754); negative denominators `\dfrac{1}{-3}` in Gauss-Seidel formulas (1,262); `+ 0` constant terms (126); `0X` in matrix-equation questions (40) | step emitters; corpus rebuild **[owner approval]** | algevia-ux, math-integrity |
 | ~~R-011~~ | **Done and released 2026-12-01** (merge `9eced2f`, deploy run 46725997896, live smoke 14/14). A refused batch file whose refused records all have a trusted counterpart (published record by id, or regeneration from the seed) offers **Load the current version** with a notice; the loaded records are the trusted copies, marked "current version"; otherwise the file is refused as before (D-35) | `src/data/importCheck.ts`, `Practice.tsx`, strings | algevia-ux, math-integrity |
-| ~~R-006~~ | **Done 2026-12-01 (branch `r006-manifest-subcategories`).** 10 of 15 manifests missed subcategories their records use (legacy imports in C02–C08; C13/C14 listed forms without the matrix size). The builder now lists the records' subcategories, the C13/C14 engine lists name every form × size, the published manifests were corrected in place (chunks untouched) and `validate-data.ts` requires each list to match its records exactly (D-37) | math-integrity |
+| ~~R-006~~ | **Done and released 2026-12-01** (merge `43a9a24`, deploy run 46742004227, live smoke 14/14). 10 of 15 manifests missed subcategories their records use (legacy imports in C02–C08; C13/C14 listed forms without the matrix size). The builder now lists the records' subcategories, the C13/C14 engine lists name every form × size, the published manifests were corrected in place (chunks untouched) and `validate-data.ts` requires each list to match its records exactly (D-37) | math-integrity |
 | AUD-015 / AUD-016 | New categories (programming, logic, SQL) and personal-library acquisition — scope decisions **[owner]** | algevia-audit |
 
 ## Recommended next task
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and
-AUD-031, AUD-019/AUD-010/AUD-013, R-011 and AUD-017 are released (the last nine on 2026-12-01). R-006 is done on
-`r006-manifest-subcategories` (awaiting release approval). Next, without owner approval: **AUD-023** (the font status
-shows "failed" before "loaded").
+AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017 and R-006 are released (the last ten on 2026-12-01). AUD-023 is done
+on `aud-023-font-status-race` (awaiting release approval). Next, without owner approval: **AUD-022 / AUD-024 /
+AUD-025 / AUD-026** (skip link and stronger control borders, remaining translations, confirm "reset to defaults",
+first-visit offline wording).
