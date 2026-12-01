@@ -67,6 +67,8 @@ export class Rng {
     if (hi < lo) throw new RangeError(`Rng.int: empty range [${lo}, ${hi}]`);
     const span = hi - lo + 1;
     const limit = Math.floor(4294967296 / span) * span;
+    // more than 2^32 values: every 32-bit draw would be rejected, forever (AUD-031)
+    if (limit === 0) throw new RangeError(`Rng.int: [${lo}, ${hi}] has more than 2^32 values`);
     let x: number;
     do x = this.nextU32();
     while (x >= limit);
@@ -75,6 +77,8 @@ export class Rng {
 
   /** Nonzero integer in [-m, m] (or [lo,hi] without 0). */
   nonzero(lo: number, hi: number): number {
+    // only 0 to draw: retrying would never end (AUD-031)
+    if (lo === 0 && hi === 0) throw new RangeError('Rng.nonzero: [0, 0] has no nonzero integer');
     for (;;) {
       const v = this.int(lo, hi);
       if (v !== 0) return v;

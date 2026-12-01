@@ -99,6 +99,13 @@ describe('determinism and reproducibility', () => {
     const a = new Rng('x'), b = new Rng('x');
     expect(Array.from({ length: 20 }, () => a.nextU32())).toEqual(Array.from({ length: 20 }, () => b.nextU32()));
   });
+  it('Rng refuses a range it can never draw from instead of looping forever (AUD-031)', () => {
+    const r = new Rng('ranges');
+    expect(() => r.nonzero(0, 0)).toThrow(RangeError); // only 0 in range: used to retry forever
+    expect(() => r.int(0, 2 ** 32)).toThrow(RangeError); // 2^32 + 1 values: used to reject every draw forever
+    expect(r.int(0, 2 ** 32 - 1)).toBeLessThan(2 ** 32); // exactly 2^32 values still works
+    for (let i = 0; i < 50; i++) expect([-1, 1]).toContain(r.nonzero(-1, 1));
+  });
 });
 
 describe('duplicate detection', () => {
