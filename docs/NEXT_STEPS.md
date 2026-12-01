@@ -10,16 +10,17 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 5. ~~AUD-018~~ — done and released 2026-12-01 (with the font-test fix, D-30): test runs write to the git-ignored `reports/local/latest/`; tracked evidence changes only on purpose.
 6. ~~R-008~~ — done and released 2026-12-01: determinant equations show ad − bc with x or the cofactor expansion along a line through x; dataset 2.1.0.
 7. ~~R-012~~ — done and released 2026-12-01: the licence check fails on a licence outside the allow-list.
-8. ~~AUD-031~~ — done 2026-12-01 (awaiting release): the hang guard stops and names a test that never yields; the
+8. ~~AUD-031~~ — done and released 2026-12-01: the hang guard stops and names a test that never yields; the
    2026-11-25 hang was the Sudoku contradiction test running against the solver before its early check.
-9. **AUD-019 / AUD-010 / AUD-013** — practice-view defects (single mode under a filter, dark-mode first click, batch
-   kept across navigation), each with a test.
+9. ~~AUD-019 / AUD-010 / AUD-013~~ — done 2026-12-01 (awaiting release): new exercise under a filter, dark-mode
+   first click, batch kept across navigation (in memory for the open tab), each with an E2E test.
 10. **R-011** — when a batch file exported before a rebuild is refused, offer the current version of those exercises.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).
 2. Licence for code and content (R-005; options in `README.md`).
-3. Intended behaviour of "hide all answers" in detailed-solutions mode (AUD-011).
+3. Intended behaviour of "hide all answers" in detailed-solutions mode (AUD-011); whether to add an in-app list of
+   saved batches (AUD-013 — the batch is now kept across pages for the open tab).
 4. Cleanup of the legacy Edge browser profile, npm cache, venv and `temp/dl-*` in `archive/` and `temp/`.
 5. Batch quantity presets (D-15); legacy-only categories; candidate categories (programming, logic, SQL);
    crossword targets; resuming legal book acquisition (V2-P8).
