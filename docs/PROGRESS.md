@@ -2,7 +2,35 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — R-012: the licence check fails on an unreviewed licence (branch `feature/r-012-licence-check-fails`, not released)
+## 2026-12-01 — AUD-031: a test that never yields can no longer hang the unit suite (branch `feature/aud-031-hang-guard`, not released)
+
+Diagnosis of the audit's hung run (started 2026-11-25 14:00:33; one worker on a full CPU core for 23.6 hours): the
+Sudoku test "solvers detect multiple solutions and contradictions" ran against the solver of commit `cb18ade`
+(13:41), which had no early contradiction check — proving that a grid with two 5s in one row has no solution meant
+exhausting the search of an almost empty 9×9 grid. Commit `16e5202` (14:50) added the two-line check ("avoids an
+exponential search") together with the tests; the old run was never stopped. Re-measured: that grid now takes 1.9 ms;
+the `cb18ade` solver had not finished after 60 s. `testTimeout` (120 s) could not help: it is a timer on the event
+loop that the search blocked.
+
+| Measure | Before | After |
+|---|---|---|
+| Nested Vitest run on a test that never yields (fixture, testTimeout 3 s) | still running after 60 s, killed by the test | the hang guard names it after 4 s (the fixture's limit), Vitest fails the file, the run ends with exit 1 after about 5 s |
+| A test file whose top-level code never yields (fixture) | the same | named as `loading tests/fixtures/hang/loading.fixture.ts` |
+| Three 1.5 s tests in one file (4.5 s together, more than the 4 s limit) | pass | pass — the guard measures each test |
+| Worker processes after those runs | none once the run was killed (Vitest's own watchdog) | none; checked by process id in the test |
+| The 2026-11-25 solver re-created (check removed), `puzzles.test.ts` | would never finish | stopped after 151 s: `[hang-guard] tests/unit/puzzles.test.ts > Sudoku > solvers detect multiple solutions and contradictions` |
+| `Rng.nonzero(0, 0)`; `Rng.int` over more than 2³² values | loop forever (no caller did this) | `RangeError` |
+| Full unit suite, three consecutive runs | 182 tests | 184/184 each in 9.1–10.2 s; no Node process left after any run |
+
+Every other loop and recursion in the engines, `src/core` and `src/data` was reviewed: each is bounded (attempt
+counters, depth, searches with a limit). Corpus rebuilt with the new `Rng` into a scratch folder: 51,000 exercises, all
+220 chunk files byte-identical to the published ones (manifests differ only in `created` and the SymPy stamp), so the
+published data is unchanged. Tests: the hang-guard test (nested Vitest; before the guard: still running after 60 s)
+and one `Rng` test (on the old `Rng`: stopped by the guard after 151 s, 79 earlier tests of the file passed).
+Full gate (`affected-checks.mjs --full --run`): typecheck, Vitest 184/184, inventory, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit, licences, E2E 28/28, skill lint, clean-tree — PASS.
+Not verified here: the nested run on Linux (CI runs it).
+
+## 2026-12-01 — R-012: the licence check fails on an unreviewed licence (released 2026-12-01: merge `4d7265b`, deploy run 46617997057 — the CI gate's licence step now strict — live smoke 14/14, app shell unchanged)
 
 | Measure | Before | After |
 |---|---|---|

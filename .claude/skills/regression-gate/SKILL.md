@@ -26,6 +26,9 @@ what actually ran. A check that did not run is **NOT RUN**, never "passed".
    corrupted files before). E2E uses system Microsoft Edge locally (`channel: 'msedge'`) and Chromium in CI.
 3. **Run:** same command with `--run`. It executes the planned checks in a fixed order and prints a PASS/FAIL table
    with exit codes and durations. Fix failures at their root cause; do not weaken, skip or delete tests to get green.
+   A unit run that prints `[hang-guard] <test or file>: still running after N s` was stopped because that code never
+   yielded to the event loop — `testTimeout` cannot interrupt it (AUD-031). Look for an endless loop or search in the
+   named test and the code it calls; never raise the hang limit to get green.
 4. **Domain invariants the scripts cannot see** — confirm by reading the diff:
    - no database, server, paid service, CDN or IndexedDB introduced (offline-architecture);
    - PDF export still limited to Sudoku and crosswords (algevia-pdf);

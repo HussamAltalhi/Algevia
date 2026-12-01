@@ -22,7 +22,7 @@ Communicate progress to the owner in **Arabic**; keep code/identifiers in Englis
 ```
 npm ci                                            # after any lockfile change or odd "binary file" errors
 npx tsc --noEmit -p .                             # typecheck
-npx vitest run                                    # 182 unit/property/integrity tests
+npx vitest run                                    # 184 unit/property/integrity tests
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
 npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 28 E2E (needs a build; Edge locally, Chromium in CI)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
@@ -41,6 +41,7 @@ After changing any engine: rebuild corpus → SymPy verify (`--stamp`) → `veri
 - Node runs `.ts` scripts directly (type stripping): imports use `.ts` extensions; no enums/namespaces/parameter properties (`erasableSyntaxOnly`).
 - Every UI string in both languages (`src/i18n/strings.ts`); math stays LTR-isolated and rendered by KaTeX with its own fonts.
 - Tests/tools write results to the git-ignored `reports/local/latest/` (AUD-018, `app/frontend/scripts/evidence.ts`); a test run must leave `git status` clean (gate `clean-tree` row, CI step). Tracked evidence under `reports/` changes only on purpose: `ALGEVIA_EVIDENCE=1 <command>`, a full `build-corpus.ts`, or a full `verify_corpus_sympy.py --stamp`.
+- `[hang-guard] <test>: still running after N s` in a unit run names code that never yields (an endless loop or search; `testTimeout` cannot stop it): fix that code, never raise the limit (AUD-031, `tests/unit/support/hang-guard.ts`).
 - Docs: update `docs/PROGRESS.md` (results actually run), `docs/DECISION_LOG.md` (decisions), `docs/ROADMAP.md` (tasks). Never report a check as passed unless it ran.
 
 ## Environment quirks (owner's Windows machine)
