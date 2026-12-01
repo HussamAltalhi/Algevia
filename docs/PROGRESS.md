@@ -15,6 +15,7 @@ Tests: 3 E2E tests in `app.spec.ts`, each failing on the old code exactly at the
 exercise"; the icon in the first start state; "Page 2 of 2" after returning). Logic only: no markup or CSS changed, so
 no visual-evidence run. Full gate (`affected-checks.mjs --full --run`): typecheck, Vitest 184/184, inventory, SymPy
 51,000/0, steps 406,094/0, pytest 20/20, build, audit, licences, E2E 31/31, skill lint 7/7, clean-tree — PASS.
+First CI run (46692348865) failed in AUD-006's layout test: its helper went Dashboard → Mathematics to get an empty page, which AUD-013 deliberately no longer gives, so the C07 batch kept from the previous step satisfied the wait and was measured before the C04 batch arrived. The batch helpers of five E2E files, and the benchmark (which would have timed a kept batch as instant), now reload the page instead.
 Not done (owner decision): an in-app list of saved batches (AUD-013's second half). A generation still running when
 the user leaves the page is not kept.
 

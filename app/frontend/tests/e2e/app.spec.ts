@@ -16,7 +16,10 @@ async function setLocal(page: Page, settings: Record<string, unknown>) {
   }, settings);
 }
 async function loadBatch(page: Page, opts: { category?: string; quantity?: string } = {}) {
+  // a fresh page: the practice page now keeps its batch when the user comes back (AUD-013), and a batch still on
+  // screen would satisfy the wait below before the new one arrives
   await page.goto('./#/math');
+  await page.reload();
   if (opts.category) await page.locator('select').first().selectOption(opts.category);
   if (opts.quantity) await page.locator('select').nth(2).selectOption(opts.quantity);
   await page.getByRole('button', { name: /New batch|دفعة جديدة/ }).click();
