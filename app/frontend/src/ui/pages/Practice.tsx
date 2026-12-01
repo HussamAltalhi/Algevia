@@ -4,7 +4,7 @@ import type { Difficulty, Exercise } from '../../core/types.ts';
 import { CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
 import { Rng } from '../../core/rng.ts';
 import { loadById, loadFromCorpus } from '../../data/corpus.ts';
-import { reverifyImported } from '../../data/importCheck.ts';
+import { reverifyImported, withCurrentVersions } from '../../data/importCheck.ts';
 import { download, exportBatch, formatExercises, importBatch, readFileText, type CopyContent, type CopyFormat } from '../../data/io.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
@@ -75,6 +75,8 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const [selected, setSelected] = useState<Set<string>>(saved?.selected ?? new Set());
   const [busy, setBusy] = useState<{ n: number; cancel: () => void; label?: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // R-011: a refused file whose refused exercises all have a current version — the batch to load if the user accepts
+  const [offer, setOffer] = useState<{ batch: Exercise[]; text: string; done: string } | null>(null);
   const [copyContent, setCopyContent] = useState<CopyContent>(saved?.copyContent ?? 'q');
   const [copyFormat, setCopyFormat] = useState<CopyFormat>(saved?.copyFormat ?? 'plain');
   const b = useBatch(s.answersVisible, s.solutionsVisible, saved);
@@ -98,6 +100,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
 
   const newBatch = useCallback(async () => {
     setNotice(null);
+    setOffer(null);
     setSelected(new Set());
     setPage(0);
     setSingle(0);
@@ -172,6 +175,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const onImport = async (f: File | undefined) => {
     if (!f) return;
     setNotice(null);
+    setOffer(null);
     let cancelled = false;
     try {
       const list = importBatch(await readFileText(f));
@@ -181,18 +185,30 @@ export default function Practice({ mixed }: { mixed: boolean }) {
         setBusy((x) => (x ? { ...x, n } : x));
       });
       if (cancelled) throw new Error('cancelled');
+      const done = (list: Exercise[]) => {
+        const partial = list.filter((e) => e.provenance.importCheck === 'verifier').length;
+        const current = list.filter((e) => e.provenance.importCheck === 'current').length;
+        return (
+          t('practice.importedN', { n: list.length }) +
+          (current ? ` ${t('practice.importedCurrent', { n: current })}` : '') +
+          (partial ? ` ${t('practice.importedPartial', { n: partial })}` : '')
+        );
+      };
       if (rejected.length) {
         const [first] = rejected;
         const why = t(`import.reject.${first.reason}`, { n: first.index + 1, id: first.id });
-        setNotice(t('practice.invalidFile', { why: rejected.length > 1 ? `${why}; ${t('import.reject.more', { n: rejected.length - 1 })}` : why }));
+        const refused = t('practice.invalidFile', { why: rejected.length > 1 ? `${why}; ${t('import.reject.more', { n: rejected.length - 1 })}` : why });
+        // R-011: offer the current version of the refused exercises (never the file's content) when all of them have one
+        const batch = withCurrentVersions({ accepted, rejected });
+        if (batch) setOffer({ batch, text: `${refused} ${t('import.offer', { n: rejected.length, total: list.length })}`, done: done(batch) });
+        else setNotice(refused);
         return;
       }
       b.replace(accepted);
       setPage(0);
       setSingle(0);
       setSelected(new Set());
-      const partial = accepted.filter((e) => e.provenance.importCheck === 'verifier').length;
-      setNotice(t('practice.importedN', { n: accepted.length }) + (partial ? ` ${t('practice.importedPartial', { n: partial })}` : ''));
+      setNotice(done(accepted));
     } catch (e) {
       if (String(e).includes('cancelled')) setNotice(null);
       else setNotice(t('practice.invalidFile', { why: (e as Error).message }));
@@ -290,6 +306,29 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           </Field>
         </div>
         {notice && <p className="mt-2 text-sm text-sub" role="status">{notice}</p>}
+        {offer && (
+          <div className="mt-2 flex flex-col gap-2" data-testid="import-offer">
+            <p className="text-sm text-sub" role="status">{offer.text}</p>
+            <div className="flex flex-wrap gap-2">
+              <Btn
+                variant="primary"
+                onClick={() => {
+                  b.replace(offer.batch);
+                  setPage(0);
+                  setSingle(0);
+                  setSelected(new Set());
+                  setNotice(offer.done);
+                  setOffer(null);
+                }}
+              >
+                {t('import.offer.load')}
+              </Btn>
+              <Btn variant="ghost" onClick={() => setOffer(null)}>
+                <X size={14} /> {t('practice.cancel')}
+              </Btn>
+            </div>
+          </div>
+        )}
       </Card>
 
       {b.items.length > 0 && (
@@ -543,6 +582,7 @@ function ImportedBadge({ ex }: { ex: Exercise }) {
   const check = ex.provenance?.importCheck;
   if (!check) return null;
   const partial = check === 'verifier';
+  const current = check === 'current';
   return (
     <span
       data-testid="imported"
@@ -550,7 +590,7 @@ function ImportedBadge({ ex }: { ex: Exercise }) {
       title={t(`import.check.${check}`)}
       className={`rounded border px-1.5 py-0.5 text-xs ${partial ? 'border-dashed border-sub text-sub' : 'border-accent/60 text-accent'}`}
     >
-      {t('import.badge')}{partial && <> · {t('import.badge.partial')}</>}
+      {t('import.badge')}{partial && <> · {t('import.badge.partial')}</>}{current && <> · {t('import.badge.current')}</>}
     </span>
   );
 }

@@ -5,6 +5,9 @@
 //   - when the published copy cannot be loaded (offline, category not downloaded), the category's independent
 //     verifier recomputes the answer from the data and the record is flagged: its displayed text was not compared.
 // Anything else is rejected. The file's own "verification" claim is never trusted.
+// R-011: a file exported before a corpus rebuild or a generator update no longer matches and is rejected too. For each
+// rejected record with a trusted counterpart (same id published, or the same seed regenerated), that counterpart is
+// returned as `current`, so the page can offer the current version of the file's exercises — never the file's content.
 import type { Exercise, ImportCheck } from '../core/types.ts';
 import { byId, regenerate } from '../engines/math/registry.ts';
 import { loadById } from './corpus.ts';
@@ -14,6 +17,8 @@ export interface Rejected {
   index: number;
   id: string;
   reason: RejectReason;
+  /** R-011: the trusted current version of this exercise (marked `importCheck: "current"`), when one exists. */
+  current?: Exercise;
 }
 export interface ImportCheckResult {
   accepted: Exercise[];
@@ -53,12 +58,13 @@ function verifierCheck(e: Exercise): Exercise | null {
   }
 }
 
-function regenerationCheck(e: Exercise): Exercise | null {
+/** The exercise regenerated from the record's seed with the current generator (id re-derived), or null. */
+function regenerated(e: Exercise): Exercise | null {
   try {
     const r = regenerate(e.category, e.seed, e.difficulty);
     if (!r) return null;
     r.id = `G-${r.category}-L${r.difficulty}-${r.fingerprint.slice(0, 10).toUpperCase()}`;
-    return same(r, e) ? mark(r, 'regenerated') : null;
+    return r;
   } catch {
     return null;
   }
@@ -79,7 +85,8 @@ export async function reverifyImported(
   const unreachable = new Set<string>();
   for (let i = 0; i < list.length; i++) {
     const e = list[i];
-    const reject = (reason: RejectReason) => rejected.push({ index: i, id: e.id, reason });
+    const reject = (reason: RejectReason, current?: Exercise) =>
+      rejected.push({ index: i, id: e.id, reason, ...(current ? { current: mark(current, 'current') } : {}) });
     const corpus = CORPUS_ID.exec(e.id);
     const gen = GENERATED_ID.exec(e.id);
     if (corpus) {
@@ -99,12 +106,12 @@ export async function reverifyImported(
         continue;
       }
       if (!published) reject('unknown');
-      else if (!same(published, e)) reject('modified');
+      else if (!same(published, e)) reject('modified', published);
       else accepted.push(mark(published, 'corpus')); // a copy: the cached published record is never mutated
     } else if (gen) {
-      const r = gen[1] === e.category && Number(gen[2]) === e.difficulty ? regenerationCheck(e) : null;
-      if (r) accepted.push(r);
-      else reject('regeneration');
+      const r = gen[1] === e.category && Number(gen[2]) === e.difficulty ? regenerated(e) : null;
+      if (r && same(r, e)) accepted.push(mark(r, 'regenerated'));
+      else reject('regeneration', r ?? undefined);
     } else reject('unknown');
     if (onProgress && (i + 1) % 100 === 0) {
       onProgress(i + 1);
@@ -112,4 +119,21 @@ export async function reverifyImported(
     }
   }
   return { accepted, rejected };
+}
+
+/** R-011: the batch to show when the user accepts the current versions — the file's order, each rejected record
+ * replaced by its current version, an exercise held twice (before and after an update) kept once. Null when any
+ * rejected record has no current version: the file is then refused as a whole. */
+export function withCurrentVersions({ accepted, rejected }: ImportCheckResult): Exercise[] | null {
+  if (rejected.some((x) => !x.current)) return null;
+  const replaced = new Map(rejected.map((x) => [x.index, x.current!]));
+  const out: Exercise[] = [];
+  const seen = new Set<string>();
+  for (let i = 0, a = 0; i < accepted.length + rejected.length; i++) {
+    const e = replaced.get(i) ?? accepted[a++];
+    if (seen.has(e.id)) continue;
+    seen.add(e.id);
+    out.push(e);
+  }
+  return out;
 }

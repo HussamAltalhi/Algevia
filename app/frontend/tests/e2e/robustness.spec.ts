@@ -1,4 +1,5 @@
 // Regression tests for AUD-008: a bad record or a render error must never blank the whole app.
+import fs from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
 async function useSettings(page: Page, s: Record<string, unknown>) {
@@ -108,5 +109,58 @@ test.describe('AUD-012 imported exercises are re-checked', () => {
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(2);
     await expect(page.locator('[data-testid=imported]').first()).toHaveAttribute('data-check', 'verifier');
     await context.setOffline(false);
+  });
+
+  // R-011: a file exported before the exercises were updated is refused, and the current version of the refused
+  // exercises is offered instead (from the published data, never from the file)
+  const C01 = './data/mathematics/determinants-2x2/level-1/part-001.json';
+  /** As exported before R-008: the older generator version, and the worked solution without its first step. */
+  const beforeUpdate = (e: { generatorVersion: string; solutionSteps: unknown[] }) => ({ ...e, generatorVersion: '2.0.0', solutionSteps: e.solutionSteps.slice(1) });
+
+  test('an exercise exported before an update: the current version is offered, and loaded only when accepted (R-011)', async ({ page }) => {
+    await useSettings(page, { language: 'en' });
+    const published = (await (await page.request.get(C01)).json()).exercises.slice(0, 3);
+    const file = structuredClone(published);
+    file[1] = beforeUpdate(file[1]);
+    await page.goto('./#/math');
+    const offer = page.locator('[data-testid=import-offer]');
+    const importFile = () => page.locator('input[type=file]').setInputFiles({ name: 'before-update.json', mimeType: 'application/json', buffer: batchFile(file) });
+
+    await importFile();
+    await expect(offer).toContainText(`exercise #2 (${published[1].id}) differs from the published exercise`);
+    await expect(offer).toContainText('1 of its 3 exercises differ from their current version');
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(0); // nothing is loaded before the user accepts
+    await offer.getByRole('button', { name: 'Cancel' }).click();
+    await expect(offer).toHaveCount(0);
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);
+
+    await importFile();
+    await offer.getByRole('button', { name: 'Load the current version' }).click();
+    await expect(offer).toHaveCount(0);
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(3);
+    await expect(page.getByText('Imported 3 exercises; each one was checked again before being shown. 1 of them are the current version')).toBeVisible();
+    const badges = page.locator('[data-testid=imported]');
+    await expect(badges.nth(0)).toHaveAttribute('data-check', 'corpus');
+    await expect(badges.nth(1)).toHaveAttribute('data-check', 'current');
+    await expect(badges.nth(1)).toContainText('current version');
+    await expect(badges.nth(2)).toHaveAttribute('data-check', 'corpus');
+    await expect(page.locator('[data-testid=exercise]').nth(1)).toContainText(published[1].id);
+    // the exported batch holds the published record, not the file's older copy
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Save batch/ }).click();
+    const exported = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
+    expect(exported.exercises).toEqual(published);
+  });
+
+  test('a refused file with an exercise that has no current version offers nothing (R-011)', async ({ page }) => {
+    await useSettings(page, { language: 'ar' });
+    const file = (await (await page.request.get(C01)).json()).exercises.slice(0, 3);
+    file[0] = beforeUpdate(file[0]);
+    file[2] = { ...file[2], id: 'C01-A-L1-999999' };
+    await page.goto('./#/math');
+    await page.locator('input[type=file]').setInputFiles({ name: 'unknown.json', mimeType: 'application/json', buffer: batchFile(file) });
+    await expect(page.getByText(/الملف ليس دفعة صالحة لألجيفيا: التمرين رقم 1 .*ورُفض 1 تمرينًا آخر أيضًا/)).toBeVisible();
+    await expect(page.locator('[data-testid=import-offer]')).toHaveCount(0);
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);
   });
 });
