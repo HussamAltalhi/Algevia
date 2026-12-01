@@ -2,7 +2,29 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — Flaky E2E: the font-failure test and the service worker (branch `fix/e2e-font-failure-sw`, not released)
+## 2026-12-01 — R-008: determinant equations show their expansion (branch `feature/r-008-deteq-expansion`, not released)
+
+Owner-approved rebuild of published data. Dataset 2.0.0 → 2.1.0; engines C01-A and C01-B 2.0.0 → 2.1.0.
+
+| Measure | Before | After |
+|---|---|---|
+| 2×2 determinant equation (C01-A L4/L5, 2,000 records) | question, then "det = 13x + 29" | formula ad − bc → entries with x substituted, e.g. (2x + 1)·2 − 9·(−x − 3) → products (4x + 2) − (−9x − 27) → det = 13x + 29 |
+| 3×3 determinant equation (C01-B L5, 996 records) | the same jump | cofactor expansion along the row or column through x (more zeros first; stored in `data.line`), each cofactor with its numeric minor, sum a·C → linear form |
+| `verify_steps.py` | did not require the expansion | requires it before `\det = ax + b`, and a 3×3 line through x: **2,996 failures on the old corpus**, 0 on the rebuilt one (51,000 records, 406,094 steps, was 395,114) |
+| Rebuilt data | — | 40 C01 chunk files + 16 manifests; the other 13 categories' chunks byte-identical; all 10,000 C01 records keep id, fingerprint, question and answer; the 7,004 evaluation records differ only in `generatorVersion`; the 2,996 equations also in steps, `data.line` (3×3) and `handwritingIntensity` (moderate → heavy: w = steps + cells/6 rose from 6–7 to 9–12) |
+
+Checks: SymPy `--stamp` 51,000 checked / 0 failed (manifests stamped, tracked report written on purpose); corpus inventory
+51,000 = target, 0 duplicates; rendering checked in English (C01-A L5) and Arabic (C01-B L5): 0 KaTeX errors in 10
+expanded solutions each, two solutions re-derived by hand. Tests: 3 unit tests (fail on the old engine: no expansion
+before the linear form), 2 pytest cases (an equation without its expansion fails; a 3×3 line without x fails); the
+mutation test now changes every number and sign of the new steps (all detected). Full gate (`affected-checks.mjs
+--full --run`): typecheck, Vitest 180/180, inventory, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit,
+licences, E2E 28/28, skill lint 7/7, clean-tree — PASS.
+Consequences once released: batch files exported earlier that contain C01-A or C01-B exercises are refused on import
+(their `generatorVersion`, and for equations their steps, differ from the published copy — R-011); every category
+downloaded for offline use shows "Update available" (dataset 2.1.0; outside C01 the update only refreshes the manifest).
+
+## 2026-12-01 — Flaky E2E: the font-failure test and the service worker (released 2026-12-01: merge `d03deca`, deploy run 46604221309, live smoke 14/14)
 
 The first deploy of AUD-018 (run 46598673436, merge `93be408`) stopped in its CI gate: 27/28 E2E passed; "font
 loading failure falls back without breaking the page" found "تم تحميل الخط · متاح دون اتصال" (loaded, available
@@ -15,7 +37,7 @@ bundled Chromium cannot be installed here. Fix: the test runs with service worke
 remedy for request interception) and asserts that no worker controls the page; app code unchanged. Result: 20/20
 repeated runs pass locally.
 
-## 2026-12-01 — AUD-018: test runs leave tracked evidence alone (merged to `main` as `93be408`; first deploy run 46598673436 stopped by the unrelated flaky E2E test above)
+## 2026-12-01 — AUD-018: test runs leave tracked evidence alone (released 2026-12-01 with the fix above, deploy run 46604221309; the first deploy run 46598673436 had stopped on that flaky test)
 
 | Measure | Before | After |
 |---|---|---|

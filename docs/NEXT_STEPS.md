@@ -7,9 +7,10 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 2. **AUD-005 / AUD-006** — KaTeX fonts inside formulas; batch layout without scrollbars or hidden content.
 3. **AUD-007 / AUD-008** — mixed difficulty across levels; error boundary and strict import validation.
 4. ~~R-004~~ — done and released 2026-12-01: dataset downloads follow corpus updates (versioned chunk URLs, checksum on every file).
-5. ~~AUD-018~~ — done 2026-12-01, merged to `main`, deploy pending the flaky-test fix (D-30): test runs write to the git-ignored `reports/local/latest/`; tracked evidence changes only on purpose.
-6. **R-008** — determinant expansion in determinant-equation solutions (regenerates published data: owner approval).
+5. ~~AUD-018~~ — done and released 2026-12-01 (with the font-test fix, D-30): test runs write to the git-ignored `reports/local/latest/`; tracked evidence changes only on purpose.
+6. ~~R-008~~ — done 2026-12-01 (awaiting release): determinant equations show ad − bc with x or the cofactor expansion along a line through x; dataset 2.1.0.
 7. **R-012** — make the licence check fail on unreviewed licences (today it only lists them); **AUD-031** — unit-suite timeout.
+8. **R-011** — when a batch file exported before a rebuild is refused, offer the current version of those exercises.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

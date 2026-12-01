@@ -28,7 +28,7 @@ const CHECKS = {
   unit: { title: 'Vitest unit/property/integrity (173+)', cwd: FRONT, cmd: 'npx vitest run --reporter=default' },
   inventory: { title: 'Corpus inventory invariants (counts, quotas, duplicates, integer answers)', cwd: ROOT, cmd: 'node .claude/skills/math-integrity/scripts/corpus-inventory.mjs' },
   sympy: { title: 'Independent SymPy verification of all 51,000 exercises', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_corpus_sympy.py` },
-  steps: { title: 'Independent verification of every worked-solution step (395k steps)', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_steps.py` },
+  steps: { title: 'Independent verification of every worked-solution step (406k steps)', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_steps.py` },
   pytest: { title: 'Python tooling tests', cwd: ROOT, cmd: `"${PY}" -I -B -m pytest -q tests/python -p no:cacheprovider` },
   build: { title: 'Production build (relative base, used by E2E)', cwd: FRONT, cmd: 'npx vite build', env: { ALGEVIA_BASE: './' } },
   audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts' },
