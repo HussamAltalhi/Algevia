@@ -195,6 +195,13 @@ export default function Practice({ mixed }: { mixed: boolean }) {
     }
   }, [mixed, cats, category, source, quantity, level, seed, b, t]);
 
+  const doCopy = async (onlySelected: boolean) => {
+    const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;
+    if (!list.length) return;
+    const ok = await copyText(formatExercises(list, copyContent, copyFormat, (k, p) => t(`step.${k}`, p)));
+    setNotice(ok ? `${t('common.copied')} (${list.length})` : 'Clipboard unavailable');
+  };
+
   // keyboard shortcuts (disabled while typing)
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -228,12 +235,6 @@ export default function Practice({ mixed }: { mixed: boolean }) {
     return () => removeEventListener('keydown', on);
   });
 
-  const doCopy = async (onlySelected: boolean) => {
-    const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;
-    if (!list.length) return;
-    const ok = await copyText(formatExercises(list, copyContent, copyFormat, (k, p) => t(`step.${k}`, p)));
-    setNotice(ok ? `${t('common.copied')} (${list.length})` : 'Clipboard unavailable');
-  };
   // AUD-012: a well-formed file is not trusted; every record is checked against the published corpus or its own
   // seed (offline: the independent verifier) and the whole file is refused if any record fails.
   const onImport = async (f: File | undefined) => {

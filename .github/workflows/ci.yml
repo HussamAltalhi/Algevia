@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   web:
-    name: Web — typecheck, unit/property, build, artifact audit, licences, E2E
+    name: Web — lint, format, typecheck, unit/property, data schemas, build, artifact audit, licences, E2E
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -30,10 +30,16 @@ jobs:
           cache: npm
           cache-dependency-path: app/frontend/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Lint (ESLint, AUD-017)
+        run: npx eslint .
+      - name: Format check (Prettier, AUD-017)
+        run: npx prettier --check .
       - name: Type check
         run: npx tsc --noEmit -p .
       - name: Unit, property, schema and data-integrity tests
         run: npx vitest run
+      - name: JSON Schema validation of every published data file (AUD-017)
+        run: node scripts/validate-data.ts
       - name: Production build (relative base, used by the E2E preview server)
         run: npx vite build
       - name: Public artifact safety audit

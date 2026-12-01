@@ -1,0 +1,1373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:algevia:exercise",
+  "title": "Algevia published exercise (schema 2.0)",
+  "description": "One record of the published corpus (public/data/mathematics/*/level-*/part-*.json). Structure only: the mathematics is checked by the engines' verifiers, SymPy and verify_steps.py. See docs/EXERCISE_SCHEMA.md (AUD-017).",
+  "$defs": {
+    "rational": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$",
+      "description": "exact rational written as an integer or p/q"
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]+\\.[0-9]+$"
+    },
+    "intVector": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 1
+    },
+    "intMatrix": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/intVector"
+      },
+      "minItems": 1
+    },
+    "vector3": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "linear": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "description": "[a, b] meaning a·x + b"
+    },
+    "detMatrix": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 3,
+        "items": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "#/$defs/linear"
+            }
+          ]
+        }
+      }
+    },
+    "vars": {
+      "type": "array",
+      "items": {
+        "enum": ["x", "y", "z", "w"]
+      },
+      "minItems": 2,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "varValues": {
+      "type": "object",
+      "propertyNames": {
+        "enum": ["x", "y", "z", "w"]
+      },
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "minProperties": 2
+    },
+    "system": {
+      "type": "object",
+      "properties": {
+        "A": {
+          "$ref": "#/$defs/intMatrix"
+        },
+        "b": {
+          "$ref": "#/$defs/intVector"
+        },
+        "vars": {
+          "$ref": "#/$defs/vars"
+        }
+      },
+      "required": ["A", "b", "vars"],
+      "additionalProperties": false
+    },
+    "eqNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "const": "term"
+            },
+            "c": {
+              "$ref": "#/$defs/rational"
+            },
+            "x": {
+              "type": "boolean"
+            }
+          },
+          "required": ["t", "c", "x"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "const": "group"
+            },
+            "k": {
+              "$ref": "#/$defs/rational"
+            },
+            "in": {
+              "$ref": "#/$defs/eqNode"
+            }
+          },
+          "required": ["t", "k", "in"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "const": "frac"
+            },
+            "k": {
+              "$ref": "#/$defs/rational"
+            },
+            "den": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "in": {
+              "$ref": "#/$defs/eqNode"
+            }
+          },
+          "required": ["t", "k", "den", "in"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "const": "sum"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/eqNode"
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["t", "items"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "equation": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "eq"
+        },
+        "L": {
+          "$ref": "#/$defs/eqNode"
+        },
+        "R": {
+          "$ref": "#/$defs/eqNode"
+        }
+      },
+      "required": ["t", "L", "R"],
+      "additionalProperties": false
+    },
+    "meTerm": {
+      "type": "object",
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/rational"
+        },
+        "M": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "c": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/rational"
+                  },
+                  "minItems": 1
+                },
+                "k": {
+                  "$ref": "#/$defs/rational"
+                }
+              },
+              "required": ["c", "k"],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "required": ["s", "M"],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "k": {
+          "enum": [
+            "cof.adjugate",
+            "cof.check",
+            "cof.definition",
+            "cof.entry",
+            "cof.matrix",
+            "cramer.main",
+            "cramer.nonzero",
+            "cramer.ratios",
+            "cramer.replace",
+            "det.singular",
+            "det2.formula",
+            "det2.products",
+            "det2.substitute",
+            "det3.cofactor",
+            "det3.diagDown",
+            "det3.diagUp",
+            "det3.expandCol",
+            "det3.expandRow",
+            "det3.sarrus",
+            "det3.sum",
+            "det3.zeroTerm",
+            "deteq.expand",
+            "deteq.isolate",
+            "deteq.setEqual",
+            "gauss.augmented",
+            "gauss.back",
+            "gauss.eliminate",
+            "gauss.matrix",
+            "gauss.swap",
+            "gauss.upper",
+            "gj.eliminate",
+            "gj.normalize",
+            "gj.rref",
+            "gs.converged",
+            "gs.dominance",
+            "gs.exact",
+            "gs.formulas",
+            "gs.initial",
+            "gs.iteration",
+            "gs.notConverged",
+            "lin.collect",
+            "lin.divide",
+            "lin.expand",
+            "lin.expandInner",
+            "lin.lcm",
+            "lin.moveTerms",
+            "lin.multiplyLcm",
+            "me.bothSides",
+            "me.collectX",
+            "me.det",
+            "me.divideScalar",
+            "me.factor",
+            "me.inverse",
+            "me.isolate",
+            "me.leftMultiply",
+            "me.multiplyReciprocal",
+            "me.outerDivide",
+            "me.rightMultiply",
+            "me.transpose",
+            "mq.checkAll",
+            "mq.entry",
+            "mq.entrywise",
+            "mq.solveEach",
+            "poly.define",
+            "poly.power",
+            "poly.sum",
+            "poly.term",
+            "result",
+            "sys.rearrange",
+            "sys.start",
+            "vec.compare",
+            "vec.identity",
+            "vec.inner",
+            "vec.outer",
+            "verify.substitute"
+          ]
+        },
+        "p": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "integer"]
+          }
+        },
+        "tex": {
+          "type": "string"
+        }
+      },
+      "required": ["k"],
+      "additionalProperties": false
+    },
+    "determinantData": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "enum": [2, 3]
+        },
+        "A": {
+          "$ref": "#/$defs/detMatrix"
+        },
+        "kind": {
+          "enum": ["evaluate", "equation"]
+        },
+        "rhs": {
+          "type": "integer"
+        },
+        "method": {
+          "enum": ["formula", "sarrus", "cofactor"]
+        },
+        "line": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": ["row", "col"]
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": ["type", "index"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["n", "A", "kind", "method"],
+      "additionalProperties": false,
+      "if": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "equation"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": ["rhs"]
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "rhs": false
+        }
+      }
+    },
+    "determinantValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "det": {
+              "type": "integer"
+            },
+            "singular": {
+              "type": "boolean"
+            }
+          },
+          "required": ["det", "singular"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer"
+            }
+          },
+          "required": ["x"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "id",
+    "schemaVersion",
+    "category",
+    "subcategory",
+    "difficulty",
+    "handwritingIntensity",
+    "question",
+    "data",
+    "answer",
+    "solutionSteps",
+    "verification",
+    "seed",
+    "generatorVersion",
+    "fingerprint",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^C(0[1-9]|1[0-4])(-[AB])?-L[1-5]-[0-9]{6}$"
+    },
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "category": {
+      "enum": [
+        "C01-A",
+        "C01-B",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ]
+    },
+    "subcategory": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]+$"
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "handwritingIntensity": {
+      "enum": ["light", "moderate", "heavy", "very_heavy"]
+    },
+    "question": {
+      "type": "object",
+      "properties": {
+        "latex": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plainText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instructionKey": {
+          "type": "string",
+          "pattern": "^q\\.[a-z]+\\.[A-Za-z]+$"
+        }
+      },
+      "required": ["latex", "plainText", "instructionKey"],
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object"
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "latex": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plainText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "required": ["latex", "plainText", "value"],
+      "additionalProperties": false
+    },
+    "solutionSteps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      },
+      "minItems": 1
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "passed": {
+          "const": true
+        },
+        "verifier": {
+          "type": "string",
+          "pattern": "^[a-z-]+@[0-9]+$"
+        }
+      },
+      "required": ["checks", "passed", "verifier"],
+      "additionalProperties": false
+    },
+    "seed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generatorVersion": {
+      "type": "string",
+      "pattern": "^C(0[1-9]|1[0-4])(-[AB])?@[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "crossFingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "provenance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "generated"
+            }
+          },
+          "required": ["source"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "legacy-import"
+            },
+            "legacyId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "legacyHash": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": ["source", "legacyId", "legacyHash"],
+          "additionalProperties": false
+        }
+      ],
+      "description": "the in-app marker importCheck is never published"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C01-A"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/determinantData"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "n": {
+                    "const": 2
+                  },
+                  "method": {
+                    "const": "formula"
+                  },
+                  "line": false
+                }
+              }
+            ]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/determinantValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C01-A@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C01-B"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/determinantData"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "n": {
+                    "const": 3
+                  },
+                  "method": {
+                    "enum": ["sarrus", "cofactor"]
+                  }
+                }
+              }
+            ]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/determinantValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C01-B@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C02"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "A": {
+                "$ref": "#/$defs/intMatrix"
+              },
+              "b": {
+                "$ref": "#/$defs/intVector"
+              },
+              "vars": {
+                "$ref": "#/$defs/vars"
+              },
+              "D": {
+                "type": "integer",
+                "not": {
+                  "const": 0
+                }
+              },
+              "Ds": {
+                "$ref": "#/$defs/intVector"
+              }
+            },
+            "required": ["A", "b", "vars", "D", "Ds"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/varValues"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C02@"
+          }
+        },
+        "required": ["crossFingerprint"]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C03"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "A": {
+                "$ref": "#/$defs/intMatrix"
+              },
+              "b": {
+                "$ref": "#/$defs/intVector"
+              },
+              "vars": {
+                "$ref": "#/$defs/vars"
+              },
+              "moved": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "required": ["A", "b", "vars"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/varValues"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C03@"
+          }
+        },
+        "required": ["crossFingerprint"]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C04"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "eq": {
+                "$ref": "#/$defs/equation"
+              }
+            },
+            "required": ["eq"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["x"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C04@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C05"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "eq": {
+                "$ref": "#/$defs/equation"
+              }
+            },
+            "required": ["eq"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["x"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C05@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C06"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "eq": {
+                "$ref": "#/$defs/equation"
+              }
+            },
+            "required": ["eq"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["x"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C06@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C07"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/system"
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/varValues"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C07@"
+          }
+        },
+        "required": ["crossFingerprint"]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C08"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/system"
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/varValues"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C08@"
+          }
+        },
+        "required": ["crossFingerprint"]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C09"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "A": {
+                "$ref": "#/$defs/intMatrix"
+              },
+              "coefs": {
+                "$ref": "#/$defs/intVector"
+              }
+            },
+            "required": ["A", "coefs"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "P": {
+                    "$ref": "#/$defs/intMatrix"
+                  }
+                },
+                "required": ["P"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C09@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C10"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "A": {
+                "$ref": "#/$defs/intMatrix"
+              },
+              "withAdjugate": {
+                "type": "boolean"
+              }
+            },
+            "required": ["A", "withAdjugate"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "C": {
+                    "$ref": "#/$defs/intMatrix"
+                  },
+                  "adj": {
+                    "$ref": "#/$defs/intMatrix"
+                  }
+                },
+                "required": ["C"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C10@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C11"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "$ref": "#/$defs/vector3"
+              },
+              "b": {
+                "$ref": "#/$defs/vector3"
+              },
+              "c": {
+                "$ref": "#/$defs/vector3"
+              },
+              "form": {
+                "enum": ["left", "right", "both"]
+              }
+            },
+            "required": ["a", "b", "c", "form"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "$ref": "#/$defs/vector3"
+                  },
+                  "right": {
+                    "$ref": "#/$defs/vector3"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C11@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C12"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "A": {
+                "$ref": "#/$defs/intMatrix"
+              },
+              "b": {
+                "$ref": "#/$defs/intVector"
+              },
+              "x0": {
+                "$ref": "#/$defs/intVector"
+              },
+              "iterations": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tolerance": {
+                "$ref": "#/$defs/decimal"
+              },
+              "digits": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["A", "b", "x0", "iterations", "tolerance", "digits"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "exact": {
+                    "$ref": "#/$defs/varValues"
+                  },
+                  "iterationsPerformed": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "converged": {
+                    "type": "boolean"
+                  },
+                  "approximation": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/decimal"
+                    },
+                    "minItems": 2
+                  }
+                },
+                "required": ["exact", "iterationsPerformed", "converged", "approximation"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C12@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C13"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "form": {
+                "enum": [
+                  "basic",
+                  "scalar",
+                  "both_sides",
+                  "transpose",
+                  "parentheses",
+                  "nested",
+                  "fractional",
+                  "multiple_known",
+                  "AX",
+                  "XA",
+                  "AXB",
+                  "combined"
+                ]
+              },
+              "n": {
+                "enum": [2, 3]
+              },
+              "k": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/rational"
+                }
+              },
+              "mats": {
+                "type": "object",
+                "properties": {
+                  "A": {
+                    "$ref": "#/$defs/intMatrix"
+                  },
+                  "B": {
+                    "$ref": "#/$defs/intMatrix"
+                  },
+                  "C": {
+                    "$ref": "#/$defs/intMatrix"
+                  }
+                },
+                "required": ["A", "B"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["form", "n", "k", "mats"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "X": {
+                    "$ref": "#/$defs/intMatrix"
+                  }
+                },
+                "required": ["X"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C13@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C14"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "enum": [2, 3]
+              },
+              "vars": {
+                "$ref": "#/$defs/vars"
+              },
+              "lhs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/meTerm"
+                },
+                "minItems": 1
+              },
+              "rhs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/meTerm"
+                },
+                "minItems": 1
+              }
+            },
+            "required": ["n", "vars", "lhs", "rhs"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/varValues"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C14@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    }
+  ]
+}

@@ -13,7 +13,7 @@ export function safeParse(text: string): unknown {
 }
 
 export function download(name: string, data: string, type = 'application/json') {
-  const safe = name.replace(/[^\w.\-]+/g, '_').slice(0, 80);
+  const safe = name.replace(/[^\w.-]+/g, '_').slice(0, 80);
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement('a');
   a.href = url;

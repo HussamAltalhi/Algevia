@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { outputPath, shown } from './evidence.ts';
 import { generateBatch, byId } from '../src/engines/math/registry.ts';
 import { generateSudoku } from '../src/engines/puzzles/sudoku.ts';
-const out: any[] = [];
+const out: Record<string, unknown>[] = [];
 const sizes = [50, 100, 500, 1000, 5000];
 for (const cat of ['C04', 'C13']) {
   for (const n of sizes) {

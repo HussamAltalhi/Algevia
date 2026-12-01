@@ -12,13 +12,12 @@ export default function CrosswordPage() {
   const [level, setLevel] = useState<Difficulty>(2);
   const [theme, setTheme] = useState<string>('');
   const [themes, setThemes] = useState<{ id: string; label: string; n: number }[]>([]);
-  const [seed, setSeed] = useState(Math.random().toString(36).slice(2, 8));
+  const [seed, setSeed] = useState(() => Math.random().toString(36).slice(2, 8));
   const [cw, setCw] = useState<Crossword | null>(null);
   const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
   useEffect(() => {
     void dictionaryThemes(lang).then(setThemes);
-    setTheme('');
   }, [lang]);
   const gen = async () => {
     setErr('');
@@ -38,7 +37,13 @@ export default function CrosswordPage() {
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <Field label={t('cw.language')}>
-            <Select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+            <Select
+              value={lang}
+              onChange={(e) => {
+                setLang(e.target.value as Lang);
+                setTheme(''); // each language has its own themes
+              }}
+            >
               <option value="ar">العربية</option>
               <option value="en">English</option>
             </Select>

@@ -39,7 +39,6 @@ self.onmessage = (ev: MessageEvent<WorkerRequest>) => {
     } else if (r.type === 'mixed') {
       const per = Math.ceil(r.quantity / r.categories.length);
       const all = [];
-      let requested = 0;
       for (const c of r.categories) {
         const res = generateBatch({
           categoryId: c,
@@ -49,7 +48,6 @@ self.onmessage = (ev: MessageEvent<WorkerRequest>) => {
           idPrefix: 'G-',
         });
         all.push(...res.exercises);
-        requested += per;
         post({ type: 'progress', n: all.length });
       }
       post({

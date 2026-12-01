@@ -46,9 +46,8 @@ export default function Workbook() {
       ),
     [type, size, pageSize, margin],
   );
-  useEffect(() => {
-    if (!layouts.includes(perPage)) setPerPage(layouts[layouts.length - 1] ?? 1);
-  }, [layouts, perPage]);
+  // the chosen layout, or the largest one that fits when the chosen one does not fit the current size/page/margin
+  const per = layouts.includes(perPage) ? perPage : (layouts[layouts.length - 1] ?? 1);
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -91,7 +90,7 @@ export default function Workbook() {
     const o: WorkbookOptions = {
       pageSize,
       marginMm: margin,
-      perPage,
+      perPage: per,
       gridLine,
       fontSize: fontScale,
       titleSize: s.pdf.titleSize,
@@ -230,7 +229,7 @@ export default function Workbook() {
             </div>
           </Field>
           <Field label={t('wb.perPage')}>
-            <Select value={perPage} onChange={(e) => setPerPage(Number(e.target.value) as 1 | 2 | 4 | 6)}>
+            <Select value={per} onChange={(e) => setPerPage(Number(e.target.value) as 1 | 2 | 4 | 6)}>
               {layouts.map((n) => (
                 <option key={n} value={n}>
                   {n}

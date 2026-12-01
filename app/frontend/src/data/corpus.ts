@@ -251,7 +251,7 @@ export async function cacheCategory(catId: string, onProgress?: (done: number, t
   await cache.put(dataUrl(c.manifest), manifest.res);
   onProgress?.(++done, total);
   await cache.put(dataUrl('manifest.json'), root.res);
-  onProgress?.(++done, total);
+  onProgress?.(done + 1, total);
   const keep = new Set([absolute(dataUrl(c.manifest)), ...man.files.map((f) => absolute(dataUrl(chunkPath(dir, f))))]);
   const prefix = absolute(dataUrl(dir));
   for (const k of await cache.keys()) if (k.url.startsWith(prefix) && !keep.has(k.url)) await cache.delete(k);

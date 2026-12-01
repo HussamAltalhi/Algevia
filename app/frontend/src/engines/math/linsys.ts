@@ -102,7 +102,7 @@ const rowOp = (target: number, p: Rat, src: number, q: Rat): string => {
 /** Fraction-free forward elimination to upper-triangular form, then back substitution. */
 export function gaussianSteps(d: SysData, equationForm = false): { steps: Step[]; upper: Mat } {
   const n = d.vars.length;
-  let m: Mat = mat(d.A.map((r, i) => [...r, d.b[i]]));
+  const m: Mat = mat(d.A.map((r, i) => [...r, d.b[i]]));
   const steps: Step[] = [];
   const show = () =>
     equationForm
@@ -164,7 +164,7 @@ export function gaussianSteps(d: SysData, equationForm = false): { steps: Step[]
 /** Gauss-Jordan to RREF with explicit normalization and elimination steps. */
 export function gaussJordanSteps(d: SysData): Step[] {
   const n = d.vars.length;
-  let m: Mat = mat(d.A.map((r, i) => [...r, d.b[i]]));
+  const m: Mat = mat(d.A.map((r, i) => [...r, d.b[i]]));
   const steps: Step[] = [{ k: 'gauss.augmented', tex: texAugmented(m, n) }];
   for (let c = 0; c < n; c++) {
     let p = c;

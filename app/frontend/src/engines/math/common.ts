@@ -129,7 +129,7 @@ export const fail = (verifier: string, checks: string[], why: string): Verificat
 export function runChecks(verifier: string, checks: [string, () => boolean][]): Verification {
   const done: string[] = [];
   for (const [name, fn] of checks) {
-    let res = false;
+    let res: boolean;
     try {
       res = fn();
     } catch {

@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:algevia:category-manifest",
+  "title": "Algevia category manifest",
+  "type": "object",
+  "properties": {
+    "datasetId": {
+      "type": "string",
+      "pattern": "^algevia-math-[a-z0-9-]+$"
+    },
+    "categoryId": {
+      "enum": [
+        "C01-A",
+        "C01-B",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "nameEn": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nameAr": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "generatorVersion": {
+      "type": "string",
+      "pattern": "^C(0[1-9]|1[0-4])(-[AB])?@[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "target": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "exerciseCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "subcategories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_]+$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "quota": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "imported": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "legacyDuplicates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "legacyFailedVerification": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "generated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rejectedDuplicates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rejectedInvalid": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exhausted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "level",
+          "quota",
+          "count",
+          "imported",
+          "legacyDuplicates",
+          "legacyFailedVerification",
+          "generated",
+          "attempts",
+          "rejectedDuplicates",
+          "rejectedInvalid",
+          "exhausted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "typescriptIndependent": {
+          "type": "string",
+          "pattern": "^passed"
+        },
+        "sympy": {
+          "type": "string",
+          "pattern": "^passed \\(",
+          "description": "the stamp of a full verify_corpus_sympy.py --stamp run: published data is always SymPy-verified"
+        }
+      },
+      "required": ["typescriptIndependent", "sympy"],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^level-[1-5]/part-[0-9]{3}\\.json$"
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "firstId": {
+            "type": "string"
+          },
+          "lastId": {
+            "type": "string"
+          }
+        },
+        "required": ["path", "difficulty", "count", "bytes", "sha256", "firstId", "lastId"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "datasetId",
+    "categoryId",
+    "slug",
+    "nameEn",
+    "nameAr",
+    "schemaVersion",
+    "version",
+    "generatorVersion",
+    "created",
+    "target",
+    "exerciseCount",
+    "subcategories",
+    "levels",
+    "validation",
+    "files"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:algevia:difficulty-levels",
+  "title": "Algevia difficulty levels",
+  "type": "array",
+  "minItems": 5,
+  "maxItems": 5,
+  "items": {
+    "type": "object",
+    "properties": {
+      "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "en": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ar": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": ["level", "en", "ar"],
+    "additionalProperties": false
+  }
+}

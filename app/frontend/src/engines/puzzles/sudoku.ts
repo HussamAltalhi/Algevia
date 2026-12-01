@@ -187,7 +187,11 @@ export function countSolutionsB(grid: number[], N: SudokuSize, limit = 2): numbe
     }
     let best: string | null = null;
     let bs = Infinity;
-    for (const [k, v] of X) if (v.size < bs) ((bs = v.size), (best = k));
+    for (const [k, v] of X)
+      if (v.size < bs) {
+        bs = v.size;
+        best = k;
+      }
     if (bs === 0) return;
     for (const id of [...X.get(best!)!]) {
       const rem = select(id);
@@ -212,7 +216,7 @@ export function grade(
   const cand = new Array(N * N).fill(full);
   const counts: Partial<Record<Technique, number>> = {};
   let hardest: Technique = 'naked_single';
-  const use = (t: Technique) => {
+  const record = (t: Technique) => {
     counts[t] = (counts[t] ?? 0) + 1;
     if (TECHNIQUE_RANK[t] > TECHNIQUE_RANK[hardest]) hardest = t;
   };
@@ -228,7 +232,7 @@ export function grade(
     for (let i = 0; i < N * N; i++)
       if (!val[i] && popcount(cand[i]) === 1) {
         place(i, digitOf(cand[i]));
-        use('naked_single');
+        record('naked_single');
         return true;
       }
     return false;
@@ -240,7 +244,7 @@ export function grade(
         const where = u.filter((i) => !val[i] && cand[i] & bit);
         if (where.length === 1 && !u.some((i) => val[i] === d + 1)) {
           place(where[0], d + 1);
-          use('hidden_single');
+          record('hidden_single');
           return true;
         }
       }
@@ -260,7 +264,7 @@ export function grade(
             const elim = inLine.filter((i) => !inter.includes(i));
             if (elim.length) {
               elim.forEach((i) => (cand[i] &= ~bit));
-              use('locked_candidates');
+              record('locked_candidates');
               return true;
             }
           }
@@ -268,7 +272,7 @@ export function grade(
             const elim = inBox.filter((i) => !inter.includes(i));
             if (elim.length) {
               elim.forEach((i) => (cand[i] &= ~bit));
-              use('locked_candidates');
+              record('locked_candidates');
               return true;
             }
           }
@@ -286,7 +290,7 @@ export function grade(
           const elim = u.filter((i) => i !== pairs[a] && i !== pairs[b] && cand[i] & m);
           if (elim.length) {
             elim.forEach((i) => (cand[i] &= ~m));
-            use('naked_pair');
+            record('naked_pair');
             return true;
           }
         }
@@ -304,7 +308,7 @@ export function grade(
           const cells = pos[a];
           if (cells.some((i) => cand[i] & ~keep)) {
             cells.forEach((i) => (cand[i] &= keep));
-            use('hidden_pair');
+            record('hidden_pair');
             return true;
           }
         }
@@ -336,7 +340,7 @@ export function grade(
                   changed = true;
                 }
             if (changed) {
-              use('x_wing');
+              record('x_wing');
               return true;
             }
           }
@@ -348,7 +352,7 @@ export function grade(
     if (val.every((v) => v)) return { solved: true, hardest, counts };
     if (!techniques.some((t) => t())) break;
   }
-  use('search');
+  record('search');
   return { solved: false, hardest: 'search', counts };
 }
 

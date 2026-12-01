@@ -6,7 +6,6 @@
  * Old shell caches are deleted on activate; data and font caches are kept (user-managed). */
 const SHELL_PREFIX = 'algevia-shell-';
 const FONT_CACHE = 'algevia-fonts';
-const DATA_CACHE = 'algevia-data-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

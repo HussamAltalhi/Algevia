@@ -14,7 +14,7 @@ export default function SudokuPage() {
   const [size, setSize] = useState<SudokuSize>(9);
   const [level, setLevel] = useState<Difficulty | 'mixed'>(2);
   const [qty, setQty] = useState(4);
-  const [seed, setSeed] = useState(Math.random().toString(36).slice(2, 8));
+  const [seed, setSeed] = useState(() => Math.random().toString(36).slice(2, 8));
   const [list, setList] = useState<SudokuPuzzle[]>([]);
   const [shown, setShown] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<{ n: number; cancel: () => void } | null>(null);

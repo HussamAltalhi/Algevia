@@ -900,7 +900,7 @@ function mqGen(rng: Rng, L: Difficulty, o: GenOptions): Draft | null {
   const lin = (coefs: number[], k: number): Expr => ({ c: coefs.map(String), k: String(k) });
   const left: Expr[][] = Array.from({ length: n }, () => Array.from({ length: n }, () => constE(rng.int(-9, 9))));
   const right2: Expr[][] = Array.from({ length: n }, () => Array.from({ length: n }, () => constE(0)));
-  let sub = '';
+  let sub: string;
   let scal: string[] = ['1'];
   let extra: Expr[][] | null = null;
   const place = (ci: number, e: Expr) => (left[Math.floor(cells[ci] / n)][cells[ci] % n] = e);

@@ -29,16 +29,36 @@ const CHUNK = 250;
 const DATASET_VERSION = '2.1.0'; // 2.1.0: determinant equations show their expansion (R-008)
 const created = new Date().toISOString();
 
+/** A record of the legacy library (archive/legacy-9999), as far as this builder reads it. */
 type LegacyEx = {
   id: string;
-  data: any;
-  answer: any;
+  data: { A: number[][]; b: number[]; eq: unknown };
+  answer: { kind?: string; solution?: unknown[]; x?: unknown };
   section: string;
   level: number | null;
   special: boolean;
   hash: string;
   gen: string;
 };
+interface ChunkEntry {
+  path: string;
+  difficulty: Difficulty;
+  count: number;
+  bytes: number;
+  sha256: string;
+  firstId: string;
+  lastId: string;
+}
+interface CategoryEntry {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameAr: string;
+  target: number;
+  count: number;
+  manifest: string;
+  bytes: number;
+}
 const loadLegacy = (v: string): LegacyEx[] => JSON.parse(readFileSync(join(LEGACY, `V${v}.json`), 'utf8')).exercises;
 const isInt = (x: unknown) => typeof x === 'number' && Number.isInteger(x);
 
@@ -125,22 +145,22 @@ function main() {
   const t0 = Date.now();
   const legacy = legacyCandidates();
   const seen = new Set<string>();
-  const rootManifest: any = {
+  const rootManifest = {
     schemaVersion: SCHEMA_VERSION,
     datasetVersion: DATASET_VERSION,
     created,
-    categories: [],
-    totals: {},
+    categories: [] as CategoryEntry[],
+    totals: {} as Record<string, number>,
   };
-  const summary: any[] = [];
+  const summary: Record<string, unknown>[] = [];
   const mathDir = join(OUT, 'mathematics');
   for (const info of CATEGORIES) {
     if (only && !only.includes(info.id)) continue;
     const catDir = join(mathDir, info.slug);
     if (existsSync(catDir)) rmSync(catDir, { recursive: true });
     const quotas = levelQuotas(info);
-    const files: any[] = [];
-    const levelStats: any[] = [];
+    const files: ChunkEntry[] = [];
+    const levelStats: Record<string, unknown>[] = [];
     let total = 0;
     for (let L = 1 as Difficulty; L <= 5; L = (L + 1) as Difficulty) {
       const quota = quotas[L - 1];
@@ -265,9 +285,9 @@ function main() {
     summary.push({ id: info.id, target: info.target, count: total, levels: levelStats });
   }
   rootManifest.totals = {
-    target: rootManifest.categories.reduce((s: number, c: any) => s + c.target, 0),
-    count: rootManifest.categories.reduce((s: number, c: any) => s + c.count, 0),
-    bytes: rootManifest.categories.reduce((s: number, c: any) => s + c.bytes, 0),
+    target: rootManifest.categories.reduce((s, c) => s + c.target, 0),
+    count: rootManifest.categories.reduce((s, c) => s + c.count, 0),
+    bytes: rootManifest.categories.reduce((s, c) => s + c.bytes, 0),
   };
   if (!only) {
     writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(rootManifest, null, 1));

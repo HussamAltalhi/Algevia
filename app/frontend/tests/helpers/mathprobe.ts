@@ -96,10 +96,11 @@ export async function platformFontsIn(page: Page, rootSelector: string): Promise
   return [...out.values()];
 }
 
-/** Font ids from the registry (parsed as text: the module itself uses Vite-only import.meta.glob). */
+/** Font ids from the registry (parsed as text: the module itself uses Vite-only import.meta.glob). An entry may be
+ * written on one line or, as Prettier writes the longer ones, one property per line. */
 export function registryFonts(script: 'arabic' | 'latin'): string[] {
   const src = readFileSync(new URL('../../src/typography/fonts.ts', import.meta.url), 'utf8');
-  return [...src.matchAll(/\{ id: '([^']+)', family: '[^']+', script: '(\w+)'/g)]
+  return [...src.matchAll(/\{\s*id: '([^']+)',\s*family: '[^']+',\s*script: '(\w+)'/g)]
     .filter((m) => m[2] === script)
     .map((m) => m[1]);
 }
@@ -160,7 +161,7 @@ export async function measureFormulas(page: Page): Promise<{ boxes: FormulaBox[]
         let clip = 0;
         const walker = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-          if (!(n.textContent ?? '').replace(/[​\s]/g, '')) continue;
+          if (!(n.textContent ?? '').replace(/[\u200B\s]/g, '')) continue;
           const range = document.createRange();
           range.selectNodeContents(n);
           for (const rc of range.getClientRects())

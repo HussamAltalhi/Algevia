@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:algevia:dictionary-manifest",
+  "title": "Algevia crossword dictionaries manifest",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "dictionaries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "enum": ["ar", "en"]
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^[a-z]{2}\\.json$"
+          },
+          "entries": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": ["language", "file", "entries", "bytes", "sha256"],
+        "additionalProperties": false
+      }
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": ["word", "reason"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "dictionaries", "rejected"],
+  "additionalProperties": false
+}

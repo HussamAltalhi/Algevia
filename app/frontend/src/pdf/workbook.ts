@@ -50,7 +50,7 @@ async function loadFk(id: string, subset: 'arabic' | 'latin', weight = 400): Pro
   return fontCache.get(key)!;
 }
 
-const AR = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+const AR = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
 class Ink {
   ar: FKFont;
