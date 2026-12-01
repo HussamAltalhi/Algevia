@@ -22,10 +22,12 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     the validator enforces it.
 13. ~~AUD-023~~ — done and released 2026-12-02: a newly chosen font shows "loading", then "loaded" — never "failed"
     on the way, never stuck on "loading".
-14. ~~AUD-022 / AUD-024 / AUD-025 / AUD-026~~ — done 2026-12-02 (awaiting release): skip link, 3:1 control borders,
-    44 px touch targets, no English left in the Arabic interface, confirmed reset that keeps the language, accurate
-    offline card. A screen-reader pass still needs a person.
-15. **R-009** — show progress or cap generation for a 5,000-exercise batch at a level with few published exercises.
+14. ~~AUD-022 / AUD-024 / AUD-025 / AUD-026~~ — done and released 2026-12-02: skip link, 3:1 control borders, 44 px
+    touch targets, no English left in the Arabic interface, confirmed reset that keeps the language, accurate offline
+    card. A screen-reader pass still needs a person.
+15. ~~R-009~~ — closed 2026-12-02 (awaiting release): the 60 s was the measuring tool; a 5,000-exercise batch shows
+    its first page in 1.1–1.5 s.
+16. **R-013** — expanding every solution on a 250-row page blocks the page for 4–17 s.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

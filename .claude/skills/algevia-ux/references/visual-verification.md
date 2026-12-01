@@ -29,7 +29,13 @@ Writes screenshots and `metrics.json`: layout matrix (widths 360/390/768/1024/12
 C02-L3, C13-L5), ink-cut pixel check, single and detailed-solutions views, zoom equivalents, fonts for every UI
 font, performance (50-row page; 250-row pages of 1,000 and 5,000 with all answers and solutions open), console errors.
 For a before/after comparison run it once on the base commit (restore only `src/` from it, build, capture, restore)
-and once on the change, with the same tool version.
+and once on the change, with the same tool version. Timings vary between runs by more than many real differences:
+alternate two runs per build before reading anything into them.
+
+A probe must not slow the page it measures: create at most one DOM `Range` and reuse it. Ranges stay live until
+garbage-collected and the browser updates every live one on each DOM change; one per text node made the next batch
+after a 250-row page take a minute, which was reported as the app's load time (R-009, guarded by a test in
+`app/frontend/tests/e2e/math-layout.spec.ts`).
 
 **Zoom** is emulated as the CSS viewport a 1280 px window has at that zoom (125 % → 1024 px at DPR 1.25,
 200 % → 640 px at DPR 2) — equivalent for layout and media queries, not a literal browser-zoom keypress.
