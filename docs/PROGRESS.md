@@ -2,7 +2,29 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — AUD-017: lint, format check and JSON Schema validation in CI (branch `aud-017-lint-format-schema`, not released)
+## 2026-12-01 — R-006: manifests list the subcategories their records use (branch `r006-manifest-subcategories`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Category manifests whose `subcategories` miss values their records use | 10 of 15: C02–C08 omitted every legacy-import subcategory (e.g. C07 `gauss_jordan_3x3_legacy` 360 records, C04 nine `legacy_v0x_*`); C13 and C14 listed form names (`basic`, `direct_entries`) while every record carries the size (`basic_3x3`, `direct_entries_2x2`) — 76 violations in all | 0: each manifest lists exactly the subcategories its records use (C13 23, C14 10, C04 15, C05 14 …), in order of first appearance |
+| C13 / C14 engine `subcategories` | 12 and 5 form names, none of which a generated exercise carries | every form × 2x2/3x3 (24 and 10) |
+| Validation | nothing compared the lists with the records | `validate-data.ts` fails on a subcategory used but not listed (with its count and first record) and on one listed but unused |
+
+Two causes: the corpus builder copied the engine's list into the manifest, which cannot know the legacy imports, and
+the C13/C14 engines listed forms without the size their exercises append. The builder now lists the subcategories of
+the records it writes. The published manifests were corrected in place — only the `subcategories` field, every other
+byte kept (indent 1 and CRLF, as the SymPy stamping writes them; the stamps stay valid because no record changed); the
+220 chunks are untouched. A rebuild into a scratch folder with the new builder gives the same lists (manifests differ
+only in `created` and the SymPy stamp, chunks byte-identical), so a future rebuild keeps them. The app reads neither
+list, and a downloaded category stays "current" (its status compares the dataset version and chunk checksums only).
+Tests: 15 unit tests (one per category: every generated exercise names a subcategory its engine lists — C13 and C14
+fail on the old code) and 2 mutation cases in `data-schema.test.ts` (a record whose subcategory is not listed, a
+listed subcategory no record uses — both fail on the old validator); the published-data test fails on the old
+manifests (76 violations). Full gate (`affected-checks.mjs --full --run`): typecheck, lint, format, Vitest 229/229,
+inventory, schema 240 files / 51,000 records / 0, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit,
+licences, E2E 33/33, skill lint 7/7, clean-tree — PASS.
+
+## 2026-12-01 — AUD-017: lint, format check and JSON Schema validation in CI (released 2026-12-01: merge `7a9dedc`, deploy run 46736183280, live smoke 14/14; app shell → 2508107e7968 — one update prompt)
 
 | Measure | Before | After |
 |---|---|---|
@@ -40,7 +62,7 @@ Full gate (`affected-checks.mjs --full --run`): typecheck, lint, format, Vitest 
 51,000 records / 0, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit, licences, E2E 33/33, skill lint 7/7,
 clean-tree — PASS.
 Not done: the Python tools and the repository-root `.mjs` scripts are outside the lint and format scope; record
-`subcategory` values are not yet checked against their manifest's list (R-006).
+`subcategory` values were not yet checked against their manifest's list (done in R-006 above).
 
 ## 2026-12-01 — R-011: the current version is offered when an older batch file is refused (released 2026-12-01: merge `9eced2f`, deploy run 46725997896, live smoke 14/14; app shell → d8b7ceaa112a — one update prompt)
 
