@@ -25,7 +25,7 @@ const git = (c) => execSync(`git ${c}`, { cwd: ROOT, encoding: 'utf8' }).split('
 // tracked file — the runner verifies that after every run (clean-tree, AUD-018).
 const CHECKS = {
   typecheck: { title: 'TypeScript type check', cwd: FRONT, cmd: 'npx tsc --noEmit -p .' },
-  unit: { title: 'Vitest unit/property/integrity (184+; a test that never yields is stopped by the hang guard)', cwd: FRONT, cmd: 'npx vitest run --reporter=default' },
+  unit: { title: 'Vitest unit/property/integrity (190+; a test that never yields is stopped by the hang guard)', cwd: FRONT, cmd: 'npx vitest run --reporter=default' },
   inventory: { title: 'Corpus inventory invariants (counts, quotas, duplicates, integer answers)', cwd: ROOT, cmd: 'node .claude/skills/math-integrity/scripts/corpus-inventory.mjs' },
   sympy: { title: 'Independent SymPy verification of all 51,000 exercises', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_corpus_sympy.py` },
   steps: { title: 'Independent verification of every worked-solution step (406k steps)', cwd: ROOT, cmd: `"${PY}" -I -B scripts/verify/verify_steps.py` },

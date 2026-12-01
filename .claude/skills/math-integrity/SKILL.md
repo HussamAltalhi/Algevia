@@ -73,7 +73,8 @@ never pad counts, without explicit owner approval.
    3. re-run the corpus inventory, then SymPy **with `--stamp`** to record the verification in the manifests;
    4. run vitest and E2E (regression-gate skill). Expect changed ids/fingerprints for regenerated items; say so.
    Ask the owner before regenerating published data — it changes what is deployed. Also say that batch files exported
-   before the change will be refused on import (they no longer match the trusted copy — R-011).
+   before the change will be refused on import (they no longer match the trusted copy); the app then offers the current
+   version of those exercises (R-011).
 
 ## Imported exercises (AUD-012)
 
@@ -81,6 +82,8 @@ Engine verifiers recompute `answer.value` from `data`; they never read `answer.l
 so they cannot vouch for an imported record. `app/frontend/src/data/importCheck.ts` compares each imported record with
 a trusted copy instead — the published record (`loadById`) or, for `G-` ids, `regenerate(category, seed, difficulty)`
 — and only falls back to the verifier (flagged `importCheck: "verifier"`) when the published data is unreachable.
+A refused record's trusted copy is returned as `current` (R-011); when every refused record has one, the page offers
+to load those copies (flagged `importCheck: "current"`) — the file's own content is never shown.
 Generation from the UI passes no `GenOptions`; if generation options become user-settable (AUD-014) they must be
 stored in the exercise, or `G-` exercises made with them will no longer regenerate and will be refused on import.
 
