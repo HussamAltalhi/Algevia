@@ -14,6 +14,35 @@ import { Card, useT } from '../kit.tsx';
 
 const APP_VERSION = '2.0.0';
 
+// AUD-026: the offline card follows the service worker. On a first visit the page loads before the worker is
+// installed; the worker then takes control of the open page (clients.claim) and the card changes to "ready".
+type OfflineShell = 'ready' | 'preparing' | 'unsupported' | 'development';
+const offlineShell = (): OfflineShell =>
+  !import.meta.env.PROD
+    ? 'development'
+    : !('serviceWorker' in navigator)
+      ? 'unsupported'
+      : navigator.serviceWorker.controller
+        ? 'ready'
+        : 'preparing';
+function useOfflineShell(): OfflineShell {
+  const [state, setState] = useState(offlineShell);
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const on = () => setState(offlineShell());
+    navigator.serviceWorker.addEventListener('controllerchange', on);
+    on(); // the worker may have taken control between the first render and this subscription
+    return () => navigator.serviceWorker.removeEventListener('controllerchange', on);
+  }, []);
+  return state;
+}
+const SHELL_TEXT: Record<OfflineShell, string> = {
+  ready: 'dash.swActive',
+  preparing: 'dash.swPreparing',
+  unsupported: 'dash.swUnsupported',
+  development: 'dash.swDevelopment',
+};
+
 export default function Dashboard() {
   const t = useT();
   const favs = useFavorites();
@@ -23,7 +52,7 @@ export default function Dashboard() {
   const [dict, setDict] = useState<{ ar: number; en: number } | null>(null);
   const [err, setErr] = useState('');
   const [online, setOnline] = useState(navigator.onLine);
-  const sw = typeof navigator !== 'undefined' && 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
+  const shell = useOfflineShell();
   useEffect(() => {
     loadRootManifest()
       .then(async (r) => {
@@ -84,7 +113,9 @@ export default function Dashboard() {
         <Card>
           <p className="text-sm text-sub">{t('dash.offline')}</p>
           <p className="font-semibold">{online ? t('dash.online') : t('dash.offlineNow')}</p>
-          <p className="text-xs text-sub">{sw ? t('dash.swActive') : t('dash.swInactive')}</p>
+          <p className="text-xs text-sub" data-testid="offline-status">
+            {t(SHELL_TEXT[shell])}
+          </p>
         </Card>
       </div>
       <div className="grid gap-3 lg:grid-cols-3">
@@ -106,7 +137,7 @@ export default function Dashboard() {
           <table className="w-full text-sm">
             <thead className="text-sub">
               <tr className="border-b border-line text-start">
-                <th className="p-1.5 text-start">ID</th>
+                <th className="p-1.5 text-start">{t('common.id')}</th>
                 <th className="p-1.5 text-start">{t('common.category')}</th>
                 <th className="p-1.5 text-end">{t('dash.target')}</th>
                 <th className="p-1.5 text-end">{t('dash.col.generated')}</th>
@@ -130,13 +161,17 @@ export default function Dashboard() {
                     <td className="p-1.5 text-end tabular-nums">{fmt(c.count)}</td>
                     <td className="p-1.5 text-center">
                       {cached[c.id] === 'current' ? (
-                        '✓'
+                        <span title={t('dash.cell.downloaded')} aria-label={t('dash.cell.downloaded')}>
+                          ✓
+                        </span>
                       ) : cached[c.id] === 'outdated' ? (
                         <span title={t('set.cacheOutdated')} aria-label={t('set.cacheOutdated')}>
                           ↻
                         </span>
                       ) : (
-                        '—'
+                        <span title={t('dash.cell.notDownloaded')} aria-label={t('dash.cell.notDownloaded')}>
+                          —
+                        </span>
                       )}
                     </td>
                   </tr>

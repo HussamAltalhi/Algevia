@@ -24,6 +24,7 @@ import {
   download,
   exportBatch,
   formatExercises,
+  ImportError,
   importBatch,
   readFileText,
   type CopyContent,
@@ -189,7 +190,8 @@ export default function Practice({ mixed }: { mixed: boolean }) {
       }
     } catch (e) {
       if (String(e).includes('cancelled')) setNotice(null);
-      else setNotice(!navigator.onLine ? t('practice.offlineNotCached') : String(e));
+      else
+        setNotice(!navigator.onLine ? t('practice.offlineNotCached') : t('practice.batchFailed', { why: String(e) }));
     } finally {
       setBusy(null);
     }
@@ -199,7 +201,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
     const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;
     if (!list.length) return;
     const ok = await copyText(formatExercises(list, copyContent, copyFormat, (k, p) => t(`step.${k}`, p)));
-    setNotice(ok ? `${t('common.copied')} (${list.length})` : 'Clipboard unavailable');
+    setNotice(ok ? `${t('common.copied')} (${list.length})` : t('practice.clipboardUnavailable'));
   };
 
   // keyboard shortcuts (disabled while typing)
@@ -283,7 +285,12 @@ export default function Practice({ mixed }: { mixed: boolean }) {
       setNotice(done(accepted));
     } catch (e) {
       if (String(e).includes('cancelled')) setNotice(null);
-      else setNotice(t('practice.invalidFile', { why: (e as Error).message }));
+      else
+        setNotice(
+          t('practice.invalidFile', {
+            why: e instanceof ImportError ? t(`import.error.${e.code}`, e.params) : (e as Error).message,
+          }),
+        );
     } finally {
       setBusy(null);
     }
@@ -362,7 +369,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
                   max={5000}
                   value={custom}
                   onChange={(e) => setCustom(Number(e.target.value))}
-                  className="focus-ring w-20 rounded-md border border-line bg-surface px-2 text-sm"
+                  className="focus-ring w-20 rounded-md border border-control bg-surface px-2 text-sm"
                   aria-label={t('common.custom')}
                 />
               )}
@@ -379,10 +386,10 @@ export default function Practice({ mixed }: { mixed: boolean }) {
               <input
                 value={seed}
                 onChange={(e) => setSeed(e.target.value.slice(0, 64))}
-                className="focus-ring w-full min-w-0 rounded-md border border-line bg-surface px-2 py-1.5 text-sm code"
+                className="focus-ring w-full min-w-0 rounded-md border border-control bg-surface px-2 py-1.5 text-sm code"
                 dir="ltr"
               />
-              <IconBtn label="New seed" onClick={() => setSeed(newSeed())}>
+              <IconBtn label={t('practice.newSeed')} onClick={() => setSeed(newSeed())}>
                 <RefreshCw size={14} />
               </IconBtn>
             </div>
@@ -501,7 +508,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
                 setFilter(e.target.value);
                 setPage(0);
               }}
-              className="focus-ring rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+              className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
             />
           </Field>
           <Field label={t('common.level')}>
@@ -536,7 +543,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           </Field>
           <Field label={t('practice.format')}>
             <Select value={copyFormat} onChange={(e) => setCopyFormat(e.target.value as CopyFormat)}>
-              <option value="plain">Plain text</option>
+              <option value="plain">{t('practice.copyFormat.plain')}</option>
               <option value="markdown">Markdown</option>
               <option value="latex">LaTeX</option>
               <option value="json">JSON</option>

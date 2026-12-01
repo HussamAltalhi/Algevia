@@ -149,7 +149,8 @@ export function setSettings(patch: Partial<Settings> | ((s: Settings) => Partial
   emit();
 }
 export function resetSettings(part?: keyof Settings) {
-  if (!part) current = { ...DEFAULTS };
+  if (!part)
+    current = { ...DEFAULTS, language: current.language }; // AUD-025: the interface language is kept
   else current = sanitizeSettings({ ...current, [part]: DEFAULTS[part] });
   safeSet(KEY, current);
   emit();

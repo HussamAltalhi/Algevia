@@ -9,6 +9,7 @@ export default {
         surface: 'rgb(var(--surface) / <alpha-value>)',
         muted: 'rgb(var(--muted) / <alpha-value>)',
         line: 'rgb(var(--line) / <alpha-value>)',
+        control: 'rgb(var(--control) / <alpha-value>)',
         ink: 'rgb(var(--ink) / <alpha-value>)',
         sub: 'rgb(var(--sub) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',

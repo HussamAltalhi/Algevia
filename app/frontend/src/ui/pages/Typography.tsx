@@ -126,7 +126,7 @@ function FontBlock({
               max={40}
               value={block.size}
               onChange={(e) => upd({ size: Number(e.target.value) })}
-              className="focus-ring w-16 rounded-md border border-line bg-surface px-2 text-sm"
+              className="focus-ring w-16 rounded-md border border-control bg-surface px-2 text-sm"
               aria-label={t('common.custom')}
             />
           </div>

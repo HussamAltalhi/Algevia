@@ -52,8 +52,8 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | ID | Task | Skill |
 |---|---|---|
 | AUD-020 | PDF: continuous page numbers across answer keys; 2-per-page crosswords; report shortfalls | algevia-pdf |
-| AUD-022 / AUD-024 / AUD-025 / AUD-026 | Skip link and stronger control borders; remaining translations; confirm "reset to defaults"; first-visit offline wording | algevia-ux |
-| ~~AUD-023~~ | **Done 2026-12-02 (branch `aud-023-font-status-race`).** Concurrent loads of a face share one promise (no "failed" before "loaded"); the typography page reads the status with `useSyncExternalStore` (no status stuck on "Loading font…" when the shell finished first). E2E: `loading>loaded` for all 34 fonts (D-38) | algevia-ux |
+| ~~AUD-022 / AUD-024 / AUD-025 / AUD-026~~ | **Done 2026-12-02 (branch `aud-022-024-025-026-polish`).** Skip link (first keyboard stop, moves focus to the content); form-control and button borders ≥ 3:1 in both themes (`--control`); buttons, menus, fields and menu links ≥ 44 px on touch screens; every interface text from the resource file (unit test scans the components), 15 unused keys removed, import errors translated by code, messages resolved when shown; "Reset to defaults" asks first and keeps the interface language; the offline card follows the service worker ("Preparing offline use…" → "Ready for offline use") and the "Available offline" column labels its marks (D-39). Not done: a screen-reader pass (needs a person with a screen reader) | algevia-ux |
+| ~~AUD-023~~ | **Done and released 2026-12-02** (merge `aebaa17`, deploy run 46747620462, live smoke 14/14). Concurrent loads of a face share one promise (no "failed" before "loaded"); the typography page reads the status with `useSyncExternalStore` (no status stuck on "Loading font…" when the shell finished first). E2E: `loading>loaded` for all 34 fonts (D-38) | algevia-ux |
 | AUD-027 | Remove unused `@fontsource-variable/baloo-bhaijaan-2` and empty skeleton folders **[owner approval for deletion]** | regression-gate |
 | AUD-028 | Brand assets: PNG/maskable PWA icons, social preview image | algevia-ux |
 | AUD-029 | Semantic review of 992 crossword clues; grow the English dictionary | algevia-pdf |
@@ -68,7 +68,7 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 ## Recommended next task
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and
-AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017 and R-006 are released (the last ten on 2026-12-01). AUD-023 is done
-on `aud-023-font-status-race` (awaiting release approval). Next, without owner approval: **AUD-022 / AUD-024 /
-AUD-025 / AUD-026** (skip link and stronger control borders, remaining translations, confirm "reset to defaults",
-first-visit offline wording).
+AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017, R-006 and AUD-023 are released (the last eleven on 2026-12-01/02).
+AUD-022/AUD-024/AUD-025/AUD-026 are done on `aud-022-024-025-026-polish` (awaiting release approval). Next, without
+owner approval: **R-009** (a 5,000-exercise batch at a level with few published exercises waits ≈ 60 s before the
+first page: show progress or cap generation per request).

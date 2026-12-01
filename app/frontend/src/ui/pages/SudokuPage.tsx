@@ -88,7 +88,7 @@ export default function SudokuPage() {
               max={200}
               value={qty}
               onChange={(e) => setQty(Math.max(1, Math.min(200, Number(e.target.value))))}
-              className="focus-ring w-20 rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
+              className="focus-ring w-20 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
             />
           </Field>
           <Field label={t('common.seed')}>
@@ -96,7 +96,7 @@ export default function SudokuPage() {
               value={seed}
               onChange={(e) => setSeed(e.target.value.slice(0, 40))}
               dir="ltr"
-              className="focus-ring w-28 rounded-md border border-line bg-surface px-2 py-1.5 text-sm code"
+              className="focus-ring w-28 rounded-md border border-control bg-surface px-2 py-1.5 text-sm code"
             />
           </Field>
           <Btn variant="primary" onClick={() => void gen()} disabled={!!busy}>
