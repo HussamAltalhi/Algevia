@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { servePublicData } from '../helpers/publicData.ts';
 import { loadById, loadFromCorpus } from '../../src/data/corpus.ts';
 import { exportBatch, importBatch } from '../../src/data/io.ts';
-import { reverifyImported } from '../../src/data/importCheck.ts';
+import { reverifyImported, withCurrentVersions, withoutImportMark } from '../../src/data/importCheck.ts';
 import { generateBatch } from '../../src/engines/math/registry.ts';
 import type { Exercise } from '../../src/core/types.ts';
 
@@ -48,13 +48,15 @@ describe('AUD-012 re-verification of imported exercises', () => {
       const list = clone(corpus);
       edit(list[1]);
       const r = await reverifyImported(list);
-      expect(r.rejected).toEqual([{ index: 1, id: list[1].id, reason: 'modified' }]);
+      expect(r.rejected).toEqual([{ index: 1, id: list[1].id, reason: 'modified', current: expect.objectContaining({ id: list[1].id }) }]);
+      expect(withoutImportMark(r.rejected[0].current!)).toEqual(corpus[1]); // R-011: offered from the published copy
     });
     it(`rejects a generated exercise whose ${what} was edited`, async () => {
       const list = clone(generated);
       edit(list[2]);
       const r = await reverifyImported(list);
-      expect(r.rejected).toEqual([{ index: 2, id: list[2].id, reason: 'regeneration' }]);
+      expect(r.rejected).toEqual([{ index: 2, id: list[2].id, reason: 'regeneration', current: expect.objectContaining({ id: list[2].id }) }]);
+      expect(withoutImportMark(r.rejected[0].current!)).toEqual(withoutImportMark(generated[2])); // R-011: regenerated
     });
   }
 
@@ -101,5 +103,84 @@ describe('AUD-012 re-verification of imported exercises', () => {
     const again = await reverifyImported(importBatch(text));
     expect(again.rejected).toEqual([]);
     expect(await loadById(corpus[0].id)).toEqual(corpus[0]); // the published data itself is untouched
+  });
+});
+
+// R-011: a file exported before a corpus rebuild or a generator update no longer matches the trusted copy and is
+// refused (AUD-012). The current version of each refused exercise is offered instead — always the trusted copy
+// (published record, or regeneration from the seed), never the file's own content.
+describe('R-011 current version of exercises refused on import', () => {
+  let c01: Exercise[];
+  beforeAll(async () => {
+    c01 = await loadFromCorpus('C01-A', 2, 3, 'r011');
+  });
+  /** As exported before R-008: the older generator version, and the worked solution without its first step. */
+  const beforeRebuild = (e: Exercise): Exercise => ({ ...clone(e), generatorVersion: '2.0.0', solutionSteps: clone(e.solutionSteps).slice(1) });
+
+  it('offers the published record for a published exercise exported from an older dataset version', async () => {
+    const list = clone(c01);
+    list[1] = beforeRebuild(list[1]);
+    const r = await reverifyImported(list);
+    expect(r.rejected).toHaveLength(1);
+    expect(r.rejected[0]).toMatchObject({ index: 1, id: c01[1].id, reason: 'modified' });
+    const current = r.rejected[0].current!;
+    expect(current.provenance.importCheck).toBe('current');
+    expect(withoutImportMark(current)).toEqual(await loadById(c01[1].id)); // the trusted copy, not the file's
+  });
+
+  it('offers the regenerated exercise for a generated exercise made by an older generator version', async () => {
+    const list = clone(generated);
+    // an older generator gave a different exercise for the same seed, so its fingerprint (and id) differed too
+    list[0] = { ...list[0], id: list[0].id.replace(/[0-9A-F]{10}$/, '0123456789'), generatorVersion: '0.9.0' };
+    const r = await reverifyImported(list);
+    expect(r.rejected).toEqual([expect.objectContaining({ index: 0, reason: 'regeneration' })]);
+    const current = r.rejected[0].current!;
+    expect(current.provenance.importCheck).toBe('current');
+    expect(withoutImportMark(current)).toEqual(withoutImportMark(generated[0])); // id re-derived from the fingerprint
+  });
+
+  it('builds the batch in file order with the current versions in place of the refused records', async () => {
+    const list = [...clone(c01), ...clone(generated)];
+    list[0] = beforeRebuild(list[0]);
+    list[2].answer.latex = '987654321'; // an edited record is replaced by the trusted copy as well
+    const r = await reverifyImported(list);
+    expect(r.rejected.map((x) => x.index)).toEqual([0, 2]);
+    const batch = withCurrentVersions(r)!;
+    expect(batch.map((e) => e.id)).toEqual([...c01, ...generated].map((e) => e.id));
+    expect(batch.map((e) => e.provenance.importCheck)).toEqual(['current', 'corpus', 'current', 'regenerated', 'regenerated', 'regenerated']);
+    expect(batch[2].answer.latex).toBe(c01[2].answer.latex);
+  });
+
+  it('keeps one copy when the file holds an exercise both as exported before and after the update', async () => {
+    const list = [beforeRebuild(c01[0]), clone(c01[0]), clone(c01[1])];
+    const batch = withCurrentVersions(await reverifyImported(list))!;
+    expect(batch.map((e) => e.id)).toEqual([c01[0].id, c01[1].id]);
+  });
+
+  it('offers nothing when a refused record has no trusted counterpart', async () => {
+    const unknown = clone(c01);
+    unknown[0] = beforeRebuild(unknown[0]);
+    unknown[1] = { ...unknown[1], id: 'C01-A-L2-999999' };
+    const r1 = await reverifyImported(unknown);
+    expect(r1.rejected.find((x) => x.reason === 'unknown')?.current).toBeUndefined();
+    expect(withCurrentVersions(r1)).toBeNull();
+
+    const relabelled = clone(c01); // the id names another level than the record: not an older version, a forged one
+    relabelled[0] = { ...relabelled[0], difficulty: 3 };
+    const r2 = await reverifyImported(relabelled);
+    expect(r2.rejected[0]).toMatchObject({ index: 0, reason: 'modified' });
+    expect(r2.rejected[0].current).toBeUndefined();
+    expect(withCurrentVersions(r2)).toBeNull();
+
+    const offlineBad = clone(c01); // offline, a record the verifier refuses has no published copy to offer
+    (offlineBad[0].answer.value as Record<string, unknown>)[Object.keys(offlineBad[0].answer.value as object)[0]] = 987654321;
+    const r3 = await reverifyImported(offlineBad, offline);
+    expect(r3.rejected[0]).toMatchObject({ reason: 'verifier' });
+    expect(withCurrentVersions(r3)).toBeNull();
+  });
+
+  it('a file with nothing refused is returned unchanged', async () => {
+    const r = await reverifyImported(clone(c01));
+    expect(withCurrentVersions(r)).toEqual(r.accepted);
   });
 });

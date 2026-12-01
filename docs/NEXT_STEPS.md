@@ -12,9 +12,11 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 7. ~~R-012~~ — done and released 2026-12-01: the licence check fails on a licence outside the allow-list.
 8. ~~AUD-031~~ — done and released 2026-12-01: the hang guard stops and names a test that never yields; the
    2026-11-25 hang was the Sudoku contradiction test running against the solver before its early check.
-9. ~~AUD-019 / AUD-010 / AUD-013~~ — done 2026-12-01 (awaiting release): new exercise under a filter, dark-mode
-   first click, batch kept across navigation (in memory for the open tab), each with an E2E test.
-10. **R-011** — when a batch file exported before a rebuild is refused, offer the current version of those exercises.
+9. ~~AUD-019 / AUD-010 / AUD-013~~ — done and released 2026-12-01: new exercise under a filter, dark-mode first click,
+   batch kept across navigation (in memory for the open tab), each with an E2E test.
+10. ~~R-011~~ — done 2026-12-01 (awaiting release): a batch file refused because it was exported before an update
+    offers the current version of those exercises (the trusted copies, never the file's text).
+11. **AUD-017** — lint/format (ESLint, Prettier) and JSON-Schema validation of the data chunks in CI.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

@@ -2,7 +2,23 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-01 — AUD-019 / AUD-010 / AUD-013: practice-view defects (branch `fix/aud-019-010-013-practice`, not released)
+## 2026-12-01 — R-011: the current version is offered when an older batch file is refused (branch `r011-offer-current-version`, not released)
+
+| Measure | Before | After |
+|---|---|---|
+| Batch file with a C01 exercise as exported before R-008 (generator 2.0.0, no expansion step) | refused: "exercise #2 (C01-A-L1-…) differs from the published exercise"; nothing else possible | the same refusal, plus "1 of its 3 exercises differ from their current version …" with **Load the current version** / **Cancel**; nothing is loaded until the user accepts; accepted: 3 exercises, the replaced one marked "Imported · current version", and saving the batch writes the published records |
+| Generated (G-) exercise made by an older generator (other fingerprint for the same seed) | refused | the exercise regenerated from its seed is offered, with the id of its fingerprint |
+| Refused record with no trusted counterpart (id not published, id naming another level than the record, offline verifier failure) | file refused | file refused, no offer (one such record refuses the whole file, as before) |
+
+The offered exercises are always the trusted copy — the published record or the regeneration from the seed — never
+the file's own content, so the AUD-012 guarantee is unchanged; an edited record is replaced the same way (its id names
+the exercise). An exercise held twice in the file (before and after the update) is loaded once.
+Tests: 6 unit tests (all fail on the old code) and 2 E2E tests in `robustness.spec.ts` (the offer test fails on the
+old code; the "no offer" test guards the refusal that already existed); the 10 AUD-012 rejection tests now also check
+that the offered copy is the trusted one. Full gate (`affected-checks.mjs --full --run`): typecheck, Vitest 190/190, inventory, SymPy 51,000/0,
+steps 406,094/0, pytest 20/20, build, audit, licences, E2E 33/33, skill lint 7/7, clean-tree — PASS.
+
+## 2026-12-01 — AUD-019 / AUD-010 / AUD-013: practice-view defects (released 2026-12-01: merge `7a81d20`, deploy run 46700087516, live smoke 14/14; app shell → 293d69174988 — one update prompt)
 
 | Measure | Before | After |
 |---|---|---|
