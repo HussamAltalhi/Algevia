@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PDFDocument } from 'pdf-lib';
 import { outputDir } from '../../scripts/evidence.ts';
 
 // reports/local/latest/{screenshots,pdf-samples}/ (git-ignored); ALGEVIA_EVIDENCE=1: the tracked reports/… (AUD-018)
@@ -432,6 +433,8 @@ async function capturePdf(page: Page, name: string) {
   return bytes;
 }
 
+/** Renders the requested pages (screenshot evidence); returns the page count and, for every page, the pixels of its
+ * footer strip (PDF text is drawn as outlines, so page numbers are compared as images — AUD-020). */
 async function renderPdf(page: Page, bytes: Buffer, name: string, pages: number[]) {
   const pdfjs = join('node_modules', 'pdfjs-dist', 'legacy', 'build');
   await page.route('http://pdf.local/**', (r) => {
@@ -445,7 +448,7 @@ async function renderPdf(page: Page, bytes: Buffer, name: string, pages: number[
     return r.fulfill({ body: readFileSync(join(pdfjs, f)), contentType: 'text/javascript' });
   });
   await page.goto('http://pdf.local/index.html');
-  const count = await page.evaluate(async (pg) => {
+  const { count, footers } = await page.evaluate(async (pg) => {
     // @ts-expect-error runtime import from routed URL
     const pdfjsLib = await import('http://pdf.local/pdf.mjs');
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'http://pdf.local/pdf.worker.mjs';
@@ -462,10 +465,33 @@ async function renderPdf(page: Page, bytes: Buffer, name: string, pages: number[
       document.body.appendChild(c);
       await p.render({ canvasContext: c.getContext('2d')!, viewport: vp }).promise;
     }
-    return doc.numPages;
+    const footers: string[] = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const p = await doc.getPage(n);
+      const vp = p.getViewport({ scale: 1 });
+      const c = document.createElement('canvas');
+      c.width = vp.width;
+      c.height = vp.height;
+      await p.render({ canvasContext: c.getContext('2d')!, viewport: vp }).promise;
+      const strip = document.createElement('canvas');
+      strip.width = vp.width;
+      strip.height = 30; // the page number sits about 21 pt above the bottom edge with 15 mm margins
+      strip.getContext('2d')!.drawImage(c, 0, vp.height - 30, vp.width, 30, 0, 0, vp.width, 30);
+      footers.push(strip.toDataURL());
+    }
+    return { count: doc.numPages as number, footers };
   }, pages);
   await page.screenshot({ path: SHOTS + `pdf-${name}.png`, fullPage: true });
-  return count;
+  return { count, footers };
+}
+
+/** AUD-020: page numbers run 1..n across puzzles and the appended key (no two footers alike), and the combined PDF
+ * keeps Algevia's metadata (it is no longer re-saved by a merge). */
+async function expectContinuousNumbering(bytes: Buffer, footers: string[]) {
+  expect(new Set(footers).size).toBe(footers.length);
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  expect(doc.getProducer()).toBe('Algevia (pdf-lib, fontkit)');
+  expect(doc.getCreator()).toBe('Algevia');
 }
 
 test('Sudoku PDF workbook with appended answer key', async ({ page }) => {
@@ -476,8 +502,28 @@ test('Sudoku PDF workbook with appended answer key', async ({ page }) => {
   await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
   const bytes = await capturePdf(page, 'sudoku-9x9-4pp');
   expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
-  const n = await renderPdf(page, bytes, 'sudoku', [1, 3]);
-  expect(n).toBe(3); // 5 puzzles at 4 per page (2 pages) + answer key at 6 per page (1 page)
+  const { count, footers } = await renderPdf(page, bytes, 'sudoku', [1, 3]);
+  expect(count).toBe(3); // 5 puzzles at 4 per page (2 pages) + answer key at 6 per page (1 page)
+  await expectContinuousNumbering(bytes, footers); // the key page says "Page 3", not "Page 1"
+});
+
+test('crossword PDF two per page with appended key (AUD-020)', async ({ page }) => {
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/workbook');
+  await page.locator('select').first().selectOption('crossword');
+  await page.locator('select').nth(1).selectOption('en');
+  await page.locator('select').nth(2).selectOption('1');
+  await page.locator('select').nth(3).selectOption('5');
+  await page.locator('select').nth(4).selectOption('2');
+  await expect(page.getByText('Two per page:')).toBeVisible();
+  await page.getByRole('button', { name: 'Build PDF' }).click();
+  await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId('wb-shortfall')).toHaveCount(0);
+  const bytes = await capturePdf(page, 'crossword-en-2pp');
+  const { count, footers } = await renderPdf(page, bytes, 'crossword-en-2pp', [1, 4]);
+  // level-1 crosswords fit half a page: 5 puzzles on 3 pages, then 5 solutions on 3 pages
+  expect(count).toBe(6);
+  await expectContinuousNumbering(bytes, footers);
 });
 
 for (const font of ['noto-naskh-arabic', 'aref-ruqaa']) {
@@ -489,11 +535,16 @@ for (const font of ['noto-naskh-arabic', 'aref-ruqaa']) {
     await page.goto('./#/workbook');
     await page.locator('select').first().selectOption('crossword');
     await page.locator('select').nth(3).selectOption('1');
+    await page
+      .locator('select')
+      .nth(4)
+      .selectOption(font === 'aref-ruqaa' ? '2' : '1'); // both layouts (AUD-020)
     await page.getByRole('button', { name: 'إنشاء PDF' }).click();
     await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
     const bytes = await capturePdf(page, `crossword-ar-${font}`);
-    const n = await renderPdf(page, bytes, `crossword-ar-${font}`, [1, 2]);
-    expect(n).toBe(2);
+    const { count, footers } = await renderPdf(page, bytes, `crossword-ar-${font}`, [1, 2]);
+    expect(count).toBe(2);
+    await expectContinuousNumbering(bytes, footers);
   });
 }
 

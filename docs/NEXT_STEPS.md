@@ -29,7 +29,11 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     first page in 1.1–1.5 s.
 16. ~~R-013~~ — done 2026-12-02 (awaiting release): expanding every solution on a 250-row page takes 1.4 s instead of
     4.3–4.8 s; rows off screen are laid out when they come near.
-17. **AUD-020** — PDF: continuous page numbers across answer keys; 2-per-page crosswords; report shortfalls.
+17. ~~AUD-020~~ — done 2026-12-02 (awaiting release): page numbers run 1..n across an appended answer key;
+    crosswords can print two per page; a shortfall is shown on the Workbook page.
+18. **R-014** — PDF: an ASCII bracket inside an Arabic clue token (e.g. `(المحيط ...)`) is drawn with the Arabic font;
+    Aref Ruqaa's Arabic subset has no "(" glyph, so a box appears. Split neutral punctuation from Arabic runs (with
+    RTL mirroring).
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

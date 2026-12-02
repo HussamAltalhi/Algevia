@@ -40,8 +40,9 @@ selectable/searchable — accepted trade-off. Keep it unless the owner decides o
 1. **Puzzle correctness:** every Sudoku has exactly one solution (two independent solvers agree); 4×4 offers only
    levels 1–2 (D-12); crossword grids are connected, words intersect correctly, numbering is right-to-left for Arabic.
 2. **Answer keys** match the puzzles in the same document, in order.
-3. **Layout:** A4 and Letter; 1–6 puzzles per page; nothing clipped at margins; page numbers present (known gap
-   AUD-020: appended answer-key pages restart at "Page 1"); requested quantity produced or the shortfall reported.
+3. **Layout:** A4 and Letter; Sudoku 1–6 per page, crosswords 1 or 2 per page (a crossword whose clues do not fit half
+   a page gets its own page); nothing clipped at margins; page numbers run 1..n across puzzles and an appended key
+   (the key is drawn into the same document, AUD-020); requested quantity produced or the shortfall shown on the page.
 4. **Arabic:** clues shaped (joined letters, dots/diacritics in place) in every offered Arabic font, including Aref
    Ruqaa and Noto Naskh Arabic; RTL order.
 5. **Fonts embedded** from local packages; no network access during generation (works offline).

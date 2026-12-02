@@ -22,6 +22,36 @@ export const PAGE = { A4: [595.28, 841.89], Letter: [612, 792] } as const;
 export const mm = (v: number) => (v * 72) / 25.4;
 export const MIN_CELL_PT = 14;
 
+/** Same Creator/Producer in the combined and the separate-key PDFs (AUD-020). */
+export const PDF_CREATOR = 'Algevia';
+export const PDF_PRODUCER = 'Algevia (pdf-lib, fontkit)';
+
+/** Crossword layouts offered by the workbook: one per page, or two per page (top and bottom halves). */
+export const CROSSWORD_LAYOUTS = [1, 2] as const;
+
+export type CrosswordPlacement = { newPage: boolean; slot: 0 | 1 | 'full' };
+
+/**
+ * Where each crossword goes, in order (AUD-020). With two per page, a crossword that fits half a page takes the next
+ * free half; one that does not fit gets a page of its own (its clues may continue on further pages), and the crossword
+ * after it starts a new page. With one per page every crossword gets its own page.
+ */
+export function placeCrosswords(fitsHalf: readonly boolean[], perPage: number): CrosswordPlacement[] {
+  let free: 0 | 1 | null = null; // the next free half on the current page, or null when a new page is needed
+  return fitsHalf.map((fits) => {
+    if (perPage !== 2 || !fits) {
+      free = null;
+      return { newPage: true, slot: 'full' };
+    }
+    if (free === 1) {
+      free = null;
+      return { newPage: false, slot: 1 };
+    }
+    free = 1;
+    return { newPage: true, slot: 0 };
+  });
+}
+
 export function sudokuLayoutFits(
   size: number,
   perPage: number,

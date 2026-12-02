@@ -210,6 +210,10 @@ const en = {
   'wb.ids': 'Puzzle identifiers',
   'wb.answerKey': 'Include answer key',
   'wb.answerKeySeparate': 'Separate answer-key PDF',
+  'wb.cwHalf': 'Two per page: a crossword whose clues do not fit in half a page gets a page of its own.',
+  'wb.shortfall':
+    'Only {n} of {req} unique puzzles could be produced with these settings; the PDF contains {n} (no duplicates were added).',
+  'wb.none': 'No puzzle could be produced with these settings.',
   'wb.build': 'Build PDF',
   'wb.building': 'Building PDF… {n}',
   'wb.preview': 'Preview',
@@ -606,6 +610,10 @@ const ar: Record<Key, string> = {
   'wb.ids': 'معرّفات الألغاز',
   'wb.answerKey': 'تضمين مفتاح الحل',
   'wb.answerKeySeparate': 'مفتاح الحل في ملف PDF منفصل',
+  'wb.cwHalf': 'لغزان في كل صفحة: الكلمات المتقاطعة التي لا تتسع أدلتها في نصف صفحة تُطبع في صفحة مستقلة.',
+  'wb.shortfall':
+    'أمكن إنتاج {n} فقط من أصل {req} لغزًا فريدًا بهذه الإعدادات؛ يحتوي ملف PDF على {n} (لم تُضف ألغاز مكررة).',
+  'wb.none': 'تعذّر إنتاج أي لغز بهذه الإعدادات.',
   'wb.build': 'إنشاء PDF',
   'wb.building': 'جارٍ إنشاء PDF… {n}',
   'wb.preview': 'معاينة',
