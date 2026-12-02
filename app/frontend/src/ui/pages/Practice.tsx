@@ -39,6 +39,7 @@ import {
   type PracticeMode as Mode,
   type PracticeSession,
 } from '../practiceSession.ts';
+import { estimateRowPx } from '../rowEstimate.ts';
 const QUANTITIES = [10, 20, 50, 100, 500, 1000, 5000];
 const PAGE_SIZES = [25, 50, 100, 250];
 const newSeed = () => Math.random().toString(36).slice(2, 10);
@@ -698,13 +699,23 @@ function BatchList({
   toggleSelect: (id: string) => void;
 }) {
   const t = useT();
+  // R-013: the size a row not yet laid out takes (content-visibility), scaled like the interface
+  const narrow = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 767px)').matches;
+  const estimate = (ex: Exercise, answer: boolean, open: boolean) => ({
+    containIntrinsicSize: `auto calc(${estimateRowPx(ex, answer, open, narrow)}px * var(--ui-scale, 1))`,
+  });
   if (mode === 'solutions')
     return (
       <div className="flex flex-col gap-3">
         {items.map((ex, i) => {
           const open = r.solutions.has(ex.id);
           return (
-            <article key={ex.id} className="rounded-lg border border-line bg-surface p-3" data-testid="exercise">
+            <article
+              key={ex.id}
+              className="exercise-item rounded-lg border border-line bg-surface p-3"
+              style={estimate(ex, true, open)}
+              data-testid="exercise"
+            >
               <Header ex={ex} n={offset + i + 1} selected={selected} toggleSelect={toggleSelect} {...r} />
               <Instruction ex={ex} />
               <MathTex tex={ex.question.latex} display />
@@ -758,7 +769,8 @@ function BatchList({
           <div
             key={ex.id}
             role="rowgroup"
-            className="border-b border-line last:border-b-0"
+            className="exercise-item border-b border-line last:border-b-0"
+            style={estimate(ex, ansShown, open)}
             data-testid="exercise"
             data-id={ex.id}
           >

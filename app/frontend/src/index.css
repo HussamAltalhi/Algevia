@@ -196,9 +196,20 @@ pre,
   @apply text-sub italic;
   letter-spacing: 0;
 }
+/* R-013: an exercise far from the viewport is not styled, laid out or painted until it comes near it — with every
+   solution open, a 250-row page holds ~4,500 formulas and laying them all out blocked the page for seconds. The row
+   keeps its place (the browser remembers its last size; the estimate is for rows not yet shown), stays in
+   find-in-page and in the accessibility tree, and prints in full. */
+.exercise-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 9rem;
+}
 @media print {
   nav,
   .no-print {
     display: none !important;
+  }
+  .exercise-item {
+    content-visibility: visible;
   }
 }
