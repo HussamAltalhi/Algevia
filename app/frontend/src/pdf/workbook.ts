@@ -10,6 +10,7 @@ import { BOX } from '../engines/puzzles/sudoku.ts';
 import type { Crossword } from '../engines/puzzles/crossword.ts';
 import { visualRuns } from './bidi.ts';
 import { guardNullAnchors } from './fontkitFix.ts';
+import { pdfOutlineFont } from './fonts.ts';
 
 // ---------------------------------------------------------------- fonts
 type FKFont = {
@@ -27,7 +28,7 @@ type FKPath = {
 
 const FONT_FILES = import.meta.glob(
   [
-    '/node_modules/@fontsource/{aref-ruqaa,aref-ruqaa-ink,baloo-bhaijaan-2,noto-sans-arabic,noto-naskh-arabic,ibm-plex-sans-arabic,cairo,tajawal,amiri,almarai,readex-pro,vazirmatn,noto-kufi-arabic,lateef,scheherazade-new}/files/*-arabic-400-normal.woff',
+    '/node_modules/@fontsource/{aref-ruqaa,baloo-bhaijaan-2,noto-sans-arabic,noto-naskh-arabic,ibm-plex-sans-arabic,cairo,tajawal,amiri,almarai,readex-pro,vazirmatn,noto-kufi-arabic,lateef,scheherazade-new}/files/*-arabic-400-normal.woff',
     '/node_modules/@fontsource/{noto-sans,inter,roboto,source-serif-4}/files/*-latin-{400,700}-normal.woff',
   ],
   { query: '?url', import: 'default' },
@@ -175,7 +176,7 @@ export { sudokuLayoutFits, MIN_CELL_PT, type WorkbookOptions };
 
 async function makeInk(o: WorkbookOptions) {
   const [ar, en, enBold] = await Promise.all([
-    loadFk(o.arabicFont, 'arabic'),
+    loadFk(pdfOutlineFont(o.arabicFont), 'arabic'), // R-016: Aref Ruqaa Ink is drawn with Aref Ruqaa
     loadFk(o.latinFont, 'latin', 400),
     loadFk(o.latinFont, 'latin', 700),
   ]);
@@ -184,7 +185,7 @@ async function makeInk(o: WorkbookOptions) {
 async function makeGridInk(o: WorkbookOptions) {
   const g = o.gridFont ?? o.latinFont;
   const [ar, en, enBold] = await Promise.all([
-    loadFk(o.arabicFont, 'arabic'),
+    loadFk(pdfOutlineFont(o.arabicFont), 'arabic'), // R-016: Aref Ruqaa Ink is drawn with Aref Ruqaa
     loadFk(g, 'latin', 400),
     loadFk(g, 'latin', 700),
   ]);

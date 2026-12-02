@@ -9,7 +9,7 @@ import {
   type Script,
 } from '../../typography/fonts.ts';
 import { resetSettings, setSettings, useSettings, type Settings, type TypoBlock } from '../../settings/store.ts';
-import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS } from '../../pdf/fonts.ts';
+import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS, pdfFontSubstituted } from '../../pdf/fonts.ts';
 import { Btn, Card, Field, MathTex, Select, Toggle, useT } from '../kit.tsx';
 
 const SIZES = [12, 14, 16, 18, 20, 22, 24];
@@ -359,6 +359,11 @@ export default function Typography() {
             />
           </Field>
         </div>
+        {pdfFontSubstituted(s.pdf.arabicFont) && (
+          <p className="mt-2 text-xs text-sub" data-testid="pdf-ink-note">
+            {t('pdf.inkNote')}
+          </p>
+        )}
       </Card>
     </div>
   );

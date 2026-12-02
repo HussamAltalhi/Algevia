@@ -7,7 +7,7 @@ import { loadDictionary } from '../../data/dictionaries.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { useSettings } from '../../settings/store.ts';
 import { fontById } from '../../typography/fonts.ts';
-import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS } from '../../pdf/fonts.ts';
+import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS, pdfFontSubstituted } from '../../pdf/fonts.ts';
 import { CROSSWORD_LAYOUTS, sudokuLayoutFits, type WorkbookOptions } from '../../pdf/layout.ts';
 import { Btn, Card, Field, Select, Toggle, formatBytes, useT } from '../kit.tsx';
 import { SUDOKU_LEVELS } from './SudokuPage.tsx';
@@ -327,6 +327,11 @@ export default function Workbook() {
           )}
         </div>
         <p className="mt-2 text-xs text-sub">{t('wb.layoutLimited')}</p>
+        {pdfFontSubstituted(arFont) && (
+          <p className="mt-1 text-xs text-sub" data-testid="pdf-ink-note">
+            {t('pdf.inkNote')}
+          </p>
+        )}
         {type === 'crossword' && per === 2 && <p className="mt-1 text-xs text-sub">{t('wb.cwHalf')}</p>}
         {err && (
           <p className="mt-2 text-sm text-red-600" role="alert">

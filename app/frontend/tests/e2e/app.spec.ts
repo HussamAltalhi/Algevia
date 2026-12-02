@@ -526,7 +526,8 @@ test('crossword PDF two per page with appended key (AUD-020)', async ({ page }) 
   await expectContinuousNumbering(bytes, footers);
 });
 
-for (const font of ['noto-naskh-arabic', 'aref-ruqaa']) {
+// aref-ruqaa-ink: a colour font, printed with Aref Ruqaa outlines and a note on the page (R-016)
+for (const font of ['noto-naskh-arabic', 'aref-ruqaa', 'aref-ruqaa-ink']) {
   test(`Arabic crossword PDF (${font}) renders shaped RTL clues`, async ({ page }) => {
     await setLocal(page, {
       language: 'ar',
@@ -539,6 +540,7 @@ for (const font of ['noto-naskh-arabic', 'aref-ruqaa']) {
       .locator('select')
       .nth(4)
       .selectOption(font === 'aref-ruqaa' ? '2' : '1'); // both layouts (AUD-020)
+    await expect(page.getByTestId('pdf-ink-note')).toHaveCount(font === 'aref-ruqaa-ink' ? 1 : 0);
     await page.getByRole('button', { name: 'إنشاء PDF' }).click();
     await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
     const bytes = await capturePdf(page, `crossword-ar-${font}`);

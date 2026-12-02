@@ -214,6 +214,8 @@ const en = {
   'wb.shortfall':
     'Only {n} of {req} unique puzzles could be produced with these settings; the PDF contains {n} (no duplicates were added).',
   'wb.none': 'No puzzle could be produced with these settings.',
+  'pdf.inkNote':
+    'Aref Ruqaa Ink is a colour font: PDFs print it with the letterforms of Aref Ruqaa, in black. The interface keeps the colour version.',
   'wb.build': 'Build PDF',
   'wb.building': 'Building PDF… {n}',
   'wb.preview': 'Preview',
@@ -614,6 +616,8 @@ const ar: Record<Key, string> = {
   'wb.shortfall':
     'أمكن إنتاج {n} فقط من أصل {req} لغزًا فريدًا بهذه الإعدادات؛ يحتوي ملف PDF على {n} (لم تُضف ألغاز مكررة).',
   'wb.none': 'تعذّر إنتاج أي لغز بهذه الإعدادات.',
+  'pdf.inkNote':
+    'خط Aref Ruqaa Ink خط ملوَّن: تُطبع حروفه في ملفات PDF بأشكال خط Aref Ruqaa باللون الأسود، وتبقى النسخة الملوَّنة في الواجهة.',
   'wb.build': 'إنشاء PDF',
   'wb.building': 'جارٍ إنشاء PDF… {n}',
   'wb.preview': 'معاينة',
