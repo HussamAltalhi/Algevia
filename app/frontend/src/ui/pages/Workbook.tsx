@@ -8,7 +8,7 @@ import { runInWorker } from '../../workers/client.ts';
 import { useSettings } from '../../settings/store.ts';
 import { fontById } from '../../typography/fonts.ts';
 import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS } from '../../pdf/fonts.ts';
-import { sudokuLayoutFits, type WorkbookOptions } from '../../pdf/layout.ts';
+import { CROSSWORD_LAYOUTS, sudokuLayoutFits, type WorkbookOptions } from '../../pdf/layout.ts';
 import { Btn, Card, Field, Select, Toggle, formatBytes, useT } from '../kit.tsx';
 import { SUDOKU_LEVELS } from './SudokuPage.tsx';
 
@@ -37,12 +37,16 @@ export default function Workbook() {
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [out, setOut] = useState<{ main: Blob; key?: Blob } | null>(null);
+  // fewer unique puzzles than requested: reported, never padded with duplicates (AUD-020)
+  const [short, setShort] = useState<{ n: number; req: number } | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
   const layouts = useMemo(
     () =>
       ([1, 2, 4, 6] as const).filter((n) =>
-        type === 'crossword' ? n === 1 : sudokuLayoutFits(size, n, { pageSize, marginMm: margin }).fits,
+        type === 'crossword'
+          ? (CROSSWORD_LAYOUTS as readonly number[]).includes(n)
+          : sudokuLayoutFits(size, n, { pageSize, marginMm: margin }).fits,
       ),
     [type, size, pageSize, margin],
   );
@@ -58,6 +62,7 @@ export default function Workbook() {
   const build = async () => {
     setErr('');
     setOut(null);
+    setShort(null);
     const L = (level === 'mixed' ? 'mixed' : level) as Difficulty | 'mixed';
     const seed = Math.random().toString(36).slice(2, 8);
     const pdfLang = type === 'crossword' ? lang : t.lang;
@@ -113,6 +118,7 @@ export default function Workbook() {
     try {
       const { buildSudokuPdf, buildCrosswordPdf } = await import('../../pdf/workbook.ts');
       let res: { main: Uint8Array; key?: Uint8Array };
+      let produced: number;
       if (type === 'sudoku') {
         setBusy(t('practice.generating', { n: 0 }));
         const job = runInWorker<{ puzzles: SudokuPuzzle[] }>(
@@ -120,6 +126,8 @@ export default function Workbook() {
           (n) => setBusy(t('practice.generating', { n })),
         );
         const { result } = await job.promise;
+        produced = result.puzzles.length;
+        if (!produced) throw new Error(t('wb.none'));
         res = await buildSudokuPdf(result.puzzles, o, (n) => setBusy(t('wb.building', { n })));
       } else {
         const entries = await loadDictionary(lang);
@@ -131,11 +139,14 @@ export default function Workbook() {
           setBusy(t('practice.generating', { n: list.length }));
           await new Promise((r) => setTimeout(r, 0));
         }
+        produced = list.length;
+        if (!produced) throw new Error(t('wb.none'));
         res = await buildCrosswordPdf(list, o, (n) => setBusy(t('wb.building', { n })));
       }
       const main = new Blob([res.main as BlobPart], { type: 'application/pdf' });
       const key = res.key ? new Blob([res.key as BlobPart], { type: 'application/pdf' }) : undefined;
       setOut({ main, key });
+      setShort(produced < qty ? { n: produced, req: qty } : null);
       if (preview) URL.revokeObjectURL(preview);
       setPreview(URL.createObjectURL(main));
     } catch (e) {
@@ -316,6 +327,7 @@ export default function Workbook() {
           )}
         </div>
         <p className="mt-2 text-xs text-sub">{t('wb.layoutLimited')}</p>
+        {type === 'crossword' && per === 2 && <p className="mt-1 text-xs text-sub">{t('wb.cwHalf')}</p>}
         {err && (
           <p className="mt-2 text-sm text-red-600" role="alert">
             {err}
@@ -338,6 +350,11 @@ export default function Workbook() {
             </div>
           }
         >
+          {short && (
+            <p className="mb-2 text-sm text-sub" role="status" data-testid="wb-shortfall">
+              {t('wb.shortfall', short)}
+            </p>
+          )}
           {preview && (
             <iframe
               title={t('wb.preview')}

@@ -142,7 +142,16 @@ class Ink {
   }
 }
 
-import { PAGE, mm, MIN_CELL_PT, sudokuLayoutFits, type WorkbookOptions } from './layout.ts';
+import {
+  PAGE,
+  PDF_CREATOR,
+  PDF_PRODUCER,
+  mm,
+  MIN_CELL_PT,
+  placeCrosswords,
+  sudokuLayoutFits,
+  type WorkbookOptions,
+} from './layout.ts';
 export { sudokuLayoutFits, MIN_CELL_PT, type WorkbookOptions };
 
 async function makeInk(o: WorkbookOptions) {
@@ -219,22 +228,30 @@ function drawSudoku(
   if (o.showIds) ink.draw(page, `${p.id} · L${p.difficulty}`, x, yTop - N * cell - 12, 8);
 }
 
+/** A new workbook document. The answer key is drawn into the same document when appended, so page numbers run
+ * 1..n across puzzles and key, and both variants carry the same metadata (AUD-020). */
+async function newDoc(title: string, o: WorkbookOptions) {
+  const doc = await PDFDocument.create();
+  doc.setTitle(title);
+  doc.setCreator(PDF_CREATOR);
+  doc.setProducer(PDF_PRODUCER);
+  doc.setLanguage(o.language);
+  return doc;
+}
+
 export async function buildSudokuPdf(
   puzzles: SudokuPuzzle[],
   o: WorkbookOptions,
   onProgress?: (n: number) => void,
 ): Promise<{ main: Uint8Array; key?: Uint8Array }> {
+  if (!puzzles.length) throw new Error('no puzzles to print');
   const ink = await makeInk(o);
   const gridInk = await makeGridInk(o);
-  const make = async (solutions: boolean, perPage: number, title: string) => {
-    const doc = await PDFDocument.create();
-    doc.setTitle(title);
-    doc.setCreator('Algevia');
-    doc.setProducer('Algevia (pdf-lib, fontkit)');
+  const make = async (doc: PDFDocument, solutions: boolean, perPage: number, title: string) => {
     const [W, H] = PAGE[o.pageSize];
     const m = mm(o.marginMm);
     const [cols, rows] = perPage === 1 ? [1, 1] : perPage === 2 ? [1, 2] : perPage === 4 ? [2, 2] : [2, 3];
-    const fit = sudokuLayoutFits(puzzles[0]?.size ?? 9, perPage, o);
+    const fit = sudokuLayoutFits(puzzles[0].size, perPage, o);
     if (!fit.fits) throw new Error(`layout not legible (cell ${fit.cell.toFixed(1)}pt < ${MIN_CELL_PT}pt)`);
     for (let i = 0; i < puzzles.length; i += perPage) {
       const page = doc.addPage([W, H]);
@@ -253,25 +270,20 @@ export async function buildSudokuPdf(
       onProgress?.(Math.min(puzzles.length, i + perPage));
       await new Promise((r) => setTimeout(r, 0));
     }
-    return doc.save();
   };
-  const main = await make(false, o.perPage, o.labels.title);
+  const main = await newDoc(o.labels.title, o);
+  await make(main, false, o.perPage, o.labels.title);
   if (o.answerKey === 'appended') {
-    // append the solutions after the puzzles
-    const puzzlesDoc = await PDFDocument.load(main);
-    const keyDoc = await PDFDocument.load(
-      await make(
-        true,
-        Math.max(o.perPage, sudokuLayoutFits(puzzles[0].size, 6, o).fits ? 6 : 4) as 1 | 2 | 4 | 6,
-        o.labels.answers,
-      ),
-    );
-    const pages = await puzzlesDoc.copyPages(keyDoc, keyDoc.getPageIndices());
-    pages.forEach((p) => puzzlesDoc.addPage(p));
-    return { main: await puzzlesDoc.save() };
+    // the solutions follow the puzzles in the same document (page numbers continue)
+    const keyPerPage = Math.max(o.perPage, sudokuLayoutFits(puzzles[0].size, 6, o).fits ? 6 : 4);
+    await make(main, true, keyPerPage, o.labels.answers);
   }
-  if (o.answerKey === 'separate') return { main, key: await make(true, o.perPage, o.labels.answers) };
-  return { main };
+  if (o.answerKey === 'separate') {
+    const key = await newDoc(o.labels.answers, o);
+    await make(key, true, o.perPage, o.labels.answers);
+    return { main: await main.save(), key: await key.save() };
+  }
+  return { main: await main.save() };
 }
 
 // ---------------------------------------------------------------- crosswords
@@ -316,73 +328,114 @@ export async function buildCrosswordPdf(
   o: WorkbookOptions,
   onProgress?: (n: number) => void,
 ): Promise<{ main: Uint8Array; key?: Uint8Array }> {
+  if (!list.length) throw new Error('no crosswords to print');
   const ink = await makeInk(o);
   const gridInk = await makeGridInk(o);
   const [W, H] = PAGE[o.pageSize];
   const m = mm(o.marginMm);
-  const make = async (solutions: boolean, title: string) => {
-    const doc = await PDFDocument.create();
-    doc.setTitle(title);
-    doc.setCreator('Algevia');
+  const top = H - m - 50; // first content line below the title
+  const bottom = m + 20; // lowest clue baseline above the page number
+  const halfGap = 18;
+  const halfH = (top - bottom - halfGap) / 2;
+  const maxGridW = W - 2 * m;
+  const colW = (W - 2 * m - 20) / 2;
+  const sz = o.clueSize;
+  const lh = sz * 1.45;
+  const idH = o.showIds ? 16 : 0;
+
+  // clues in two columns (Across | Down), wrapped to the column width
+  const clueColumns = (cw: Crossword) =>
+    [
+      { head: o.labels.across, items: cw.across },
+      { head: o.labels.down, items: cw.down },
+    ].map((col) => ({
+      head: col.head,
+      lines: col.items.flatMap((c) =>
+        ink.wrap(`${c.number}. ${c.clue} (${c.length}${c.words > 1 ? ` - ${c.words}` : ''})`, colW, sz),
+      ),
+    }));
+  const clueHeight = (cols: ReturnType<typeof clueColumns>) =>
+    lh * 1.2 + Math.max(...cols.map((c) => c.lines.length)) * lh;
+  /** Cell size for a crossword in half a page, or null when grid and clues do not fit legibly there. */
+  const halfCell = (cw: Crossword, solutions: boolean) => {
+    const below = 14 + idH + (solutions ? 0 : clueHeight(clueColumns(cw)));
+    const cell = Math.min(maxGridW / cw.cols, (halfH - below) / cw.rows, 30);
+    return cell >= MIN_CELL_PT ? cell : null;
+  };
+
+  const make = async (doc: PDFDocument, solutions: boolean, title: string) => {
+    const newPage = () => {
+      const p = doc.addPage([W, H]);
+      frame(p, ink, o, title, doc.getPageCount());
+      return p;
+    };
+    const cells = list.map((cw) => (o.perPage === 2 ? halfCell(cw, solutions) : null));
+    const placements = placeCrosswords(
+      cells.map((c) => c !== null),
+      o.perPage,
+    );
+    let page: PDFPage | null = null;
     for (let i = 0; i < list.length; i++) {
       const cw = list[i];
       const rtl = cw.language === 'ar';
-      let page = doc.addPage([W, H]);
-      frame(page, ink, o, title, doc.getPageCount());
-      const maxGridW = W - 2 * m;
-      const maxGridH = (H - 2 * m) * (solutions ? 0.75 : 0.5);
-      const cell = Math.min(maxGridW / cw.cols, maxGridH / cw.rows, 30);
+      const { newPage: fresh, slot } = placements[i];
+      if (fresh || !page) page = newPage();
+      const full = slot === 'full';
+      const gTop = slot === 1 ? top - halfH - halfGap : top;
+      if (slot === 1) {
+        // a light rule between the two halves
+        const yRule = top - halfH - halfGap / 2;
+        page.drawLine({
+          start: { x: m, y: yRule },
+          end: { x: W - m, y: yRule },
+          thickness: 0.4,
+          color: rgb(0.7, 0.7, 0.7),
+        });
+      }
+      const cell = full
+        ? Math.min(maxGridW / cw.cols, ((H - 2 * m) * (solutions ? 0.75 : 0.5)) / cw.rows, 30)
+        : cells[i]!;
       if (cell < MIN_CELL_PT) throw new Error(`crossword grid not legible (${cell.toFixed(1)}pt)`);
-      const gx = (W - cw.cols * cell) / 2;
-      const gTop = H - m - 50;
-      drawCrosswordGrid(page, gridInk, cw, gx, gTop, cell, o, solutions);
+      drawCrosswordGrid(page, gridInk, cw, (W - cw.cols * cell) / 2, gTop, cell, o, solutions);
       let y = gTop - cw.rows * cell - 14;
       if (o.showIds) {
         ink.centered(page, `${cw.id} · L${cw.difficulty}`, W / 2, y, 8);
-        y -= 16;
+        y -= idH;
       }
       if (!solutions) {
-        // clues in two columns (Across | Down); RTL pages put "Across" on the right
-        const colW = (W - 2 * m - 20) / 2;
-        const sz = o.clueSize;
-        const lh = sz * 1.45;
-        const cols = [
-          { head: o.labels.across, items: cw.across },
-          { head: o.labels.down, items: cw.down },
-        ];
-        const yStart = y;
-        cols.forEach((col, ci) => {
+        // RTL pages put "Across" on the right; on a full page the clues may continue on further pages
+        // (both columns share the continuation pages, so "Down" never draws over continued "Across" clues)
+        const cluePages: PDFPage[] = [page];
+        clueColumns(cw).forEach((col, ci) => {
           const left = rtl ? (ci === 0 ? W - m - colW : m) : ci === 0 ? m : m + colW + 20;
-          let yy = yStart;
+          let k = 0;
+          let yy = y;
           const headW = ink.width(col.head, sz + 1, true);
-          ink.draw(page, col.head, rtl ? left + colW - headW : left, yy, sz + 1, true);
+          ink.draw(cluePages[0], col.head, rtl ? left + colW - headW : left, yy, sz + 1, true);
           yy -= lh * 1.2;
-          for (const c of col.items) {
-            const text = `${c.number}. ${c.clue} (${c.length}${c.words > 1 ? ` - ${c.words}` : ''})`;
-            const lines = ink.wrap(text, colW, sz);
-            for (const ln of lines) {
-              if (yy < m + 20) {
-                page = doc.addPage([W, H]);
-                frame(page, ink, o, title, doc.getPageCount());
-                yy = H - m - 50;
-              }
-              ink.line(page, ln, left, left + colW, yy, sz, rtl);
-              yy -= lh;
+          for (const ln of col.lines) {
+            if (full && yy < bottom) {
+              k++;
+              cluePages[k] ??= newPage();
+              yy = top;
             }
+            ink.line(cluePages[k], ln, left, left + colW, yy, sz, rtl);
+            yy -= lh;
           }
         });
+        page = cluePages[cluePages.length - 1];
       }
       onProgress?.(i + 1);
       await new Promise((r) => setTimeout(r, 0));
     }
-    return doc.save();
   };
-  const main = await make(false, o.labels.title);
-  if (o.answerKey === 'none') return { main };
-  const key = await make(true, o.labels.answers);
-  if (o.answerKey === 'separate') return { main, key };
-  const a = await PDFDocument.load(main);
-  const b = await PDFDocument.load(key);
-  (await a.copyPages(b, b.getPageIndices())).forEach((p) => a.addPage(p));
-  return { main: await a.save() };
+  const main = await newDoc(o.labels.title, o);
+  await make(main, false, o.labels.title);
+  if (o.answerKey === 'appended') await make(main, true, o.labels.answers);
+  if (o.answerKey === 'separate') {
+    const key = await newDoc(o.labels.answers, o);
+    await make(key, true, o.labels.answers);
+    return { main: await main.save(), key: await key.save() };
+  }
+  return { main: await main.save() };
 }
