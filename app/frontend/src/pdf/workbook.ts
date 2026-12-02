@@ -8,6 +8,8 @@ import fontkit from '@pdf-lib/fontkit';
 import type { SudokuPuzzle } from '../engines/puzzles/sudoku.ts';
 import { BOX } from '../engines/puzzles/sudoku.ts';
 import type { Crossword } from '../engines/puzzles/crossword.ts';
+import { visualRuns } from './bidi.ts';
+import { guardNullAnchors } from './fontkitFix.ts';
 
 // ---------------------------------------------------------------- fonts
 type FKFont = {
@@ -44,7 +46,11 @@ async function loadFk(id: string, subset: 'arabic' | 'latin', weight = 400): Pro
       loader()
         .then((url) => fetch(url))
         .then((r) => r.arrayBuffer())
-        .then((b) => fontkit.create(new Uint8Array(b)) as unknown as FKFont),
+        .then((b) => {
+          const font = fontkit.create(new Uint8Array(b));
+          guardNullAnchors(font); // R-015: Aref Ruqaa Ink's final "ج" crashed fontkit
+          return font as unknown as FKFont;
+        }),
     );
   }
   return fontCache.get(key)!;
@@ -61,30 +67,43 @@ class Ink {
     this.en = en;
     this.enBold = enBold;
   }
-  private fontFor(token: string, bold = false) {
-    return AR.test(token) ? this.ar : bold ? this.enBold : this.en;
+  private font(arabic: boolean, bold: boolean) {
+    return arabic ? this.ar : bold ? this.enBold : this.en;
   }
-  width(token: string, size: number, bold = false): number {
-    const f = this.fontFor(token, bold);
-    const run = f.layout(token);
-    return (run.positions.reduce((s, p) => s + p.xAdvance, 0) * size) / f.unitsPerEm;
+  private runWidth(text: string, f: FKFont, size: number) {
+    return (f.layout(text).positions.reduce((s, p) => s + p.xAdvance, 0) * size) / f.unitsPerEm;
   }
-  /** Draw one direction-homogeneous token with its left edge at x and baseline y. */
-  draw(page: PDFPage, token: string, x: number, y: number, size: number, bold = false) {
-    const f = this.fontFor(token, bold);
-    const run = f.layout(token);
-    const k = size / f.unitsPerEm;
-    let pen = 0;
+  /** Width of one word; `rtl` is the line's direction (a word with Arabic letters is right-to-left by default). */
+  width(token: string, size: number, bold = false, rtl = AR.test(token)): number {
+    return visualRuns(token, rtl).reduce((s, r) => s + this.runWidth(r.text, this.font(r.arabic, bold), size), 0);
+  }
+  /** Draw one word with its left edge at x and baseline y. On a right-to-left line its pieces are ordered and given
+   * fonts by `visualRuns` (R-014): Arabic letters in the Arabic font, brackets, punctuation and digits in the Latin
+   * font, mirrored where they run right to left. */
+  draw(page: PDFPage, token: string, x: number, y: number, size: number, bold = false, rtl = AR.test(token)) {
+    let pen = 0; // in points
     const parts: string[] = [];
-    run.glyphs.forEach((g, i) => {
-      const p = run.positions[i];
-      const path = g.path.translate(pen + p.xOffset, p.yOffset).scale(k, -k);
-      parts.push(path.toSVG());
-      pen += p.xAdvance;
-    });
+    for (const r of visualRuns(token, rtl)) {
+      const f = this.font(r.arabic, bold);
+      const run = f.layout(r.text);
+      const k = size / f.unitsPerEm;
+      let p0 = 0;
+      run.glyphs.forEach((g, i) => {
+        const p = run.positions[i];
+        parts.push(
+          g.path
+            .translate(p0 + p.xOffset, p.yOffset)
+            .scale(k, -k)
+            .translate(pen, 0)
+            .toSVG(),
+        );
+        p0 += p.xAdvance;
+      });
+      pen += p0 * k;
+    }
     const d = parts.join(' ');
     if (d.trim()) page.drawSvgPath(d, { x, y, color: rgb(0, 0, 0), borderWidth: 0 });
-    return pen * k;
+    return pen;
   }
   /** Lay out a line of words in reading order; RTL lines place the first word at the right edge. */
   line(
@@ -101,9 +120,9 @@ class Ink {
     if (rtl) {
       let x = xEnd;
       for (const w of words) {
-        const ww = this.width(w, size, bold);
+        const ww = this.width(w, size, bold, true);
         x -= ww;
-        this.draw(page, w, x, y, size, bold);
+        this.draw(page, w, x, y, size, bold, true);
         x -= space;
       }
     } else {
@@ -117,18 +136,18 @@ class Ink {
     const words = text.split(/\s+/).filter(Boolean);
     const rtl = AR.test(text);
     const space = this.width(' ', size) || size * 0.3;
-    const total = words.reduce((s, w) => s + this.width(w, size, bold), 0) + space * (words.length - 1);
+    const total = words.reduce((s, w) => s + this.width(w, size, bold, rtl), 0) + space * (words.length - 1);
     this.line(page, words, cx - total / 2, cx + total / 2, y, size, rtl, bold);
   }
   /** Greedy word wrap; returns lines of words. */
-  wrap(text: string, maxWidth: number, size: number): string[][] {
+  wrap(text: string, maxWidth: number, size: number, rtl = AR.test(text)): string[][] {
     const words = text.split(/\s+/).filter(Boolean);
     const space = this.width(' ', size) || size * 0.3;
     const lines: string[][] = [];
     let cur: string[] = [];
     let w = 0;
     for (const word of words) {
-      const ww = this.width(word, size);
+      const ww = this.width(word, size, false, rtl);
       if (cur.length && w + space + ww > maxWidth) {
         lines.push(cur);
         cur = [];
