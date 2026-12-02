@@ -33,8 +33,10 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     crosswords can print two per page; a shortfall is shown on the Workbook page.
 18. ~~R-014 / R-015~~ — done and released 2026-12-02: brackets, colons and digits inside Arabic clue words print
     (they were boxes in every Arabic font) and in browser order; Aref Ruqaa Ink no longer crashes on "ج".
-19. ~~R-016~~ — done 2026-12-02 (awaiting release; owner chose Aref Ruqaa outlines): PDFs print Aref Ruqaa Ink
+19. ~~R-016~~ — done and released 2026-12-02 (owner chose Aref Ruqaa outlines): PDFs print Aref Ruqaa Ink
     with the letterforms of Aref Ruqaa in black, and the Workbook and Typography pages say so.
+20. ~~R-010~~ — done 2026-12-02 (awaiting release): 4×4 systems and their augmented matrices are fully visible on
+    360/390 px phones and at 200 % zoom (the matrix wraps below the system; tighter operator columns on phones).
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).
