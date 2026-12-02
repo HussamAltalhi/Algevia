@@ -44,7 +44,7 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | Requirement | Status | Evidence | Gap | Priority |
 |---|---|---|---|---|
 | Sudoku PDF | Complete | run: E2E "Sudoku PDF workbook with appended answer key" (page numbers 1..n, AUD-020) | — | — |
-| Crossword PDF (Arabic shaping) | Complete | run: E2E Arabic crossword PDF in Noto Naskh Arabic (1 per page) and Aref Ruqaa (2 per page); E2E "crossword PDF two per page"; unit: every clue word has a glyph in all 15 Arabic fonts (R-014) | R-016: Arabic text invisible in Aref Ruqaa Ink (colour font) | P2 |
+| Crossword PDF (Arabic shaping) | Complete | run: E2E Arabic crossword PDF in Noto Naskh Arabic (1 per page) and Aref Ruqaa (2 per page); E2E "crossword PDF two per page"; unit: every clue word has a glyph in all 15 Arabic fonts (R-014) and visible outlines in the font drawn for each choice (R-016; Aref Ruqaa Ink prints as Aref Ruqaa) | — | — |
 | No PDF for other categories | Complete | code: Workbook page offers Sudoku and crosswords only | — | — |
 
 ## Architecture
