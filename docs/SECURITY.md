@@ -2,7 +2,7 @@
 
 - No accounts, no telemetry, no external requests at runtime (E2E asserts zero non-local requests on the Typography page).
 - Production CSP: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' (KaTeX inline styles); font-src 'self' data:; img-src 'self' data: blob:; frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'`.
-- KaTeX with `trust:false`, `maxSize`, `maxExpand`; data never inserted as raw HTML except KaTeX output.
+- KaTeX with `trust` refusing every trusted command except `\htmlClass{math-sys}` (marks systems of equations for CSS; D-44), `maxSize`, `maxExpand`; data never inserted as raw HTML except KaTeX output.
 - Imports: 25 MB limit, `format`/`schemaVersion` checks, per-record validation, `__proto__`/`constructor`/`prototype` keys dropped; settings sanitized field by field.
 - Imported exercises are not trusted (AUD-012): each record must be identical to the published corpus record or to its regeneration from its seed, otherwise the whole file is refused; the file's own `verification` claim is ignored. Offline, the independent verifier recomputes the answer and the record is flagged "answer only".
 - No `eval`/`Function`; equations are structured ASTs, not parsed user strings. Generation bounded by attempt budgets; workers cancellable.

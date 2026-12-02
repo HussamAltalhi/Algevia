@@ -113,6 +113,37 @@ pre,
 .math-center .math-block {
   text-align: center;
 }
+/* R-010: a formula split into side-by-side pieces (src/ui/mathSplit.ts). The pieces wrap when the line is too
+   narrow. The joining space is a real space character, so it disappears at a line break (no trailing gap, no indent);
+   it is set in KaTeX_Main at the formula's size, whose space is 0.25em wide, and word-spacing adds the rest of the
+   \qquad (2em) or \quad (1em) it replaces. Display pieces become inline blocks centred on the line, with KaTeX's own
+   display margins, so a formula that fits on one line looks as before. */
+.math-gap {
+  font-family: KaTeX_Main, serif;
+  font-size: calc(1em * var(--math-scale)); /* the size .math .katex gives the formula */
+  word-spacing: calc(var(--gap) * 1em - 0.25em);
+}
+.math-split.math-block {
+  text-align: center;
+}
+/* R-010: a system of equations (src/ui/mathSplit.ts, markSystems) is an array with one term or operator per column.
+   The column gaps (0.45em each side, below) put about 0.9em around every + and −; on narrow screens 0.15em each side
+   gives about 0.3em — close to TeX's own space around a binary operator — so a 4×4 system fits a 360 px phone.
+   Matrices keep their spacing. */
+@media (max-width: 767px) {
+  .math .math-sys .arraycolsep {
+    width: 0.15em !important;
+  }
+  /* a wrapped piece (the matrix below its system) would touch the line above: give inline pieces a little room */
+  .math-split > .katex {
+    display: inline-block;
+    margin-block: 0.3em;
+  }
+}
+.math-split > .katex-display {
+  display: inline-block;
+  vertical-align: baseline;
+}
 .katex .arraycolsep {
   width: 0.45em !important;
 }

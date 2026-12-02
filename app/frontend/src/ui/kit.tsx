@@ -2,13 +2,16 @@ import { memo, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import type { Step } from '../core/types.ts';
+import { SYSTEM_CLASS, markSystems, splitTex } from './mathSplit.ts';
 
 export { useT } from './i18n.ts';
 import { useT } from './i18n.ts';
 
 const KATEX_OPTS = {
   throwOnError: false,
-  trust: false, // never allow \href, \includegraphics, \htmlClass … (untrusted data safe)
+  // never allow \href, \includegraphics, \htmlId, \htmlData, \htmlStyle … (untrusted data safe); the one exception is
+  // \htmlClass with the single class that marks a system of equations (R-010), which only selects a CSS rule
+  trust: (c: { command: string; class?: string }) => c.command === '\\htmlClass' && c.class === SYSTEM_CLASS,
   strict: 'ignore' as const,
   maxSize: 50,
   maxExpand: 500,
@@ -36,11 +39,23 @@ export const MathTex = memo(function MathTex({
   display?: boolean;
   className?: string;
 }) {
+  const { parts: pieces, gaps } = splitTex(tex);
+  const parts = pieces.map(markSystems); // systems of equations get a class for their narrow-screen spacing (R-010)
+  // R-010: side-by-side pieces (a system and its augmented matrix, a matrix equation and its matrices) wrap on a
+  // narrow line instead of scrolling; the joining space has the width of the \qquad / \quad it replaces.
+  const html =
+    parts.length === 1
+      ? renderTex(parts[0], display)
+      : parts
+          .map(
+            (p, i) => (i ? `<span class="math-gap" style="--gap:${gaps[i - 1]}"> </span>` : '') + renderTex(p, display),
+          )
+          .join('');
   return (
     <span
       dir="ltr"
-      className={`math ${display ? 'math-block' : ''} ${className}`}
-      dangerouslySetInnerHTML={{ __html: renderTex(tex, display) }}
+      className={`math ${display ? 'math-block' : ''} ${parts.length > 1 ? 'math-split' : ''} ${className}`}
+      dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 });

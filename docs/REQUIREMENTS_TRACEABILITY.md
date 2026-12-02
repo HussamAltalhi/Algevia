@@ -29,7 +29,7 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | Requirement | Status | Evidence | Gap | Priority |
 |---|---|---|---|---|
 | Individual exercise display | Complete (defect) | run: E2E "single, questions-only and detailed-solution modes" | AUD-019: "generate new" invisible under an active filter | P2 |
-| Multiple exercises simultaneously (batch) | Complete | run 2026-11-30: E2E batch tests + `math-layout.spec.ts` (2 languages × 4 widths × 3 wide categories): no formula hidden when it would fit, no stray scrollbars, no clipped ink, no page-level horizontal scroll; evidence `reports/visual/aud-005-006-*` | — (AUD-006 fixed) | — |
+| Multiple exercises simultaneously (batch) | Complete | run 2026-11-30: E2E batch tests + `math-layout.spec.ts` (2 languages × 4 widths × 3 wide categories): no formula hidden when it would fit, no stray scrollbars, no clipped ink, no page-level horizontal scroll; evidence `reports/visual/aud-005-006-*`; R-010: E2E 4×4 systems at 360/390/640 px in both languages fit without sideways scrolling | — (AUD-006, R-010 fixed; R-017 C14 at ≤ 390 px scrolls in its own box) | P3 |
 | Final answers beside questions in bulk mode | Complete | run: E2E "batch: side-by-side answers…" | — | — |
 | Worked solution display | Complete | run: E2E detailed-solution mode | — | — |
 | Hide/show answers and solutions | **Partial** | run: E2E individual + global visibility never regenerate; hist: "Hide all answers" has no effect in solutions mode | AUD-011 (needs owner decision on intended behaviour) | P2 |

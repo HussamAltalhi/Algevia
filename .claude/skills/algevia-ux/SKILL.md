@@ -43,6 +43,9 @@ in both languages. Preserve the existing interaction model; improve it, do not r
 - **AUD-006** (fixed 2026-11-30): batch rows wrap answer/solution below the question only when the formula does not
   fit (`.batch-*` rules in `app/frontend/src/index.css`); `.math` padding + equal negative margins absorb KaTeX's 2 px
   strut and tall delimiters without moving layout; genuinely wide formulas scroll inside their own box.
+- **R-010** (fixed 2026-12-02, D-44): top-level `\qquad`/`\quad` pieces render separately and wrap
+  (`app/frontend/src/ui/mathSplit.ts`); systems of equations carry `math-sys`, the only class KaTeX is trusted to add,
+  with tighter operator columns below 768 px. Never widen `trust` beyond that class.
 - Guarded by `app/frontend/tests/e2e/math-layout.spec.ts`. How to measure fonts actually used, clipping, overflow,
   zoom and batch performance, and how to produce before/after evidence:
   [references/visual-verification.md](references/visual-verification.md).

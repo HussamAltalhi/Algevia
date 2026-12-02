@@ -2,7 +2,36 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-02 — R-016: Aref Ruqaa Ink in PDFs is printed with Aref Ruqaa outlines (branch `r016-pdf-aref-ruqaa-ink`, not released; owner decision D-43)
+## 2026-12-02 — R-010: 4×4 systems fit a phone (branch `r010-gauss-jordan-phone`, not released; D-44)
+
+- **Cause:** a Gauss-Jordan / Gaussian question is one formula: the system, `\qquad`, its augmented matrix — about
+  twice a phone's width, with no line-break opportunity between them, so 10 of 10 questions scrolled sideways by up to
+  335 px at 360 px (305 at 390, 71 at 200 % zoom = 640 px).
+- **Change:** top-level `\qquad`/`\quad` pieces render separately and wrap (`src/ui/mathSplit.ts`, D-44): the matrix goes
+  below the system on a narrow line, side by side as before on a wide one (also matrix equations, whose pieces are
+  `… = C,\qquad A = …,\quad B = …`). Systems of equations get the class `math-sys` (the only one KaTeX is trusted to
+  add) and below 768 px their operator columns are 0.15em instead of 0.45em; wrapped inline pieces get 0.3em above and
+  below. The exercise data is unchanged (9,000 questions split, 38,666 systems marked — counted by a unit test).
+- **Measured** (all 15 categories, L5, answers and solutions open, en, 360/390/640 px): before, C07 and C08 questions
+  10/10 overflowed (335/305/71 px), C02 questions 7/10 (18 px), C03 solutions 7/100 (30 px), C14 solutions 25/152
+  (71 px); after, all of these 0. Left: C14 questions at 360/390 px (95/65 px, matrices with long expressions; R-017),
+  one C06 question by 13 px and one C08 step by 6 px at 360 px — they scroll in their own box.
+- **Evidence tool** (`tests/visual`, before = `main`, `reports/local/latest/visual-r010/`, not tracked): 23 metrics
+  differ, all improvements — gauss-jordan L5 hidden width 343 → 0 px (360) and 313 → 0 (390) in both languages, 200 %
+  zoom 71 → 0, single and detailed views at 360 px 1 and 10 → 0 overflowing; every other layout, clipping and font
+  metric identical (desktop unchanged). Screenshots inspected: Arabic batch row and English single view at 360 px.
+- **Row estimate (R-013)** checked at 390 px after the change (50 rows, answers shown): page sums within −19 % to +18 %
+  of the real height, every C07/C08/C02/C03 row within ±20 %; C13 closed rows 50 % within ±20 %, as at 1440 px
+  (not affected by this change). Not refitted.
+- **Tests:** `math-split.test.ts` (9): splitting rules; every published formula keeps its text when split and every
+  system is marked (38,666); the first exercise of every file renders in KaTeX with the class; other `\htmlClass`,
+  `\href`, `\htmlStyle` stay refused. E2E (2): C07/C08 L5 questions at 360/390/640 px, ar and en, have no sideways
+  scroll (on `main`: fails — every combination shown, 10 lines, scrolled, up to 335 px); system above matrix at 360 px and side by side at 1440 px, batch and
+  single view. The "genuinely wide formula" test now uses C14.
+- **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 290/290 full run), build, E2E 45/45,
+  clean-tree — PASS. Not run (not affected): SymPy, steps, schema, audit, licences.
+
+## 2026-12-02 — R-016: Aref Ruqaa Ink in PDFs is printed with Aref Ruqaa outlines (released 2026-12-02: merge `c5ff7a7`, deploy run 46838102298, live smoke 14/14; owner decision D-43)
 
 - Before: every Arabic word, letter and label in a PDF set in Aref Ruqaa Ink had empty outlines (unit test: all
   2,409 words invisible), so titles, clues and answer letters were blank; only Latin pieces showed.
