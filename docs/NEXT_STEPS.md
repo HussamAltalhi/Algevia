@@ -31,11 +31,10 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     4.3–4.8 s; rows off screen are laid out when they come near.
 17. ~~AUD-020~~ — done and released 2026-12-02: page numbers run 1..n across an appended answer key;
     crosswords can print two per page; a shortfall is shown on the Workbook page.
-18. ~~R-014 / R-015~~ — done 2026-12-02 (awaiting release): brackets, colons and digits inside Arabic clue words print
+18. ~~R-014 / R-015~~ — done and released 2026-12-02: brackets, colons and digits inside Arabic clue words print
     (they were boxes in every Arabic font) and in browser order; Aref Ruqaa Ink no longer crashes on "ج".
-19. **R-016** (owner decision) — Aref Ruqaa Ink is a colour font (COLR): fontkit draws none of its Arabic letters, so
-    Arabic text in that PDF font is invisible. Options: draw it with Aref Ruqaa outlines (same letterforms, black),
-    remove it from the PDF font list, or implement colour-layer drawing.
+19. ~~R-016~~ — done 2026-12-02 (awaiting release; owner chose Aref Ruqaa outlines): PDFs print Aref Ruqaa Ink
+    with the letterforms of Aref Ruqaa in black, and the Workbook and Typography pages say so.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

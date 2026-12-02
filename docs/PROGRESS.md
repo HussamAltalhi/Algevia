@@ -2,7 +2,20 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-02 — R-014 / R-015: Arabic clue punctuation in PDFs; Aref Ruqaa Ink crash (branch `r014-pdf-arabic-punctuation`, not released)
+## 2026-12-02 — R-016: Aref Ruqaa Ink in PDFs is printed with Aref Ruqaa outlines (branch `r016-pdf-aref-ruqaa-ink`, not released; owner decision D-43)
+
+- Before: every Arabic word, letter and label in a PDF set in Aref Ruqaa Ink had empty outlines (unit test: all
+  2,409 words invisible), so titles, clues and answer letters were blank; only Latin pieces showed.
+- After: the PDF builder loads Aref Ruqaa for that choice (`pdfOutlineFont`); a note on the Workbook and Typography
+  pages says PDFs print it in black. The Aref Ruqaa Ink PDF font file is no longer bundled with the workbook chunk.
+- **Tests:** `pdf-fonts.test.ts` (17): Aref Ruqaa Ink's own outlines are empty for every word (the defect); the mapping;
+  for each of the 15 choices every answer, answer letter, clue word and label has outlines in the font actually drawn.
+  E2E: Arabic crossword PDF in Aref Ruqaa Ink (note shown only for that font; page numbers, metadata). Inspected the
+  rendered E2E pages: title, headings, clues, answer letters and page labels visible.
+- **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 281/281 full run), build, E2E 43/43,
+  clean-tree — PASS. Not run (not affected): SymPy, steps, schema, audit, licences.
+
+## 2026-12-02 — R-014 / R-015: Arabic clue punctuation in PDFs; Aref Ruqaa Ink crash (released 2026-12-02: merge `9c9447a`, deploy run 46829257629, live smoke 14/14)
 
 - **R-014.** A clue word with Arabic letters was drawn whole with the Arabic font. Those font files are Arabic-only
   subsets: none of the 15 has ")", ":", "." or digits, only Amiri has "(". So `(المحيط`, `العربي)`, `(البحر`, `(طريق`,
@@ -13,7 +26,7 @@ Last update: 2026-12-01. Evidence links point to `reports/`.
 - **R-015** (found by the new test). fontkit threw "Cannot read properties of null (reading 'xCoordinate')" on Aref
   Ruqaa Ink's final "ج" (NULL mark anchor): 25 words, 34 of 817 Arabic clues, and the letter "ج" alone in every answer
   key that contains it — the PDF failed to build. A run-time guard skips such a subtable as HarfBuzz does.
-- **R-016** (found while inspecting, not fixed — owner decision): Aref Ruqaa Ink is a colour font (COLR/CPAL, the only
+- **R-016** (found while inspecting; fixed afterwards, see above): Aref Ruqaa Ink is a colour font (COLR/CPAL, the only
   one of the 15); fontkit returns empty outlines, so its Arabic letters are invisible in PDFs (titles, clues, answer
   letters). Pre-existing.
 - **Tests:** `pdf-bidi.test.ts` (22): run order and mirroring; every word of every Arabic clue, heading and label has a
