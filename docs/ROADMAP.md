@@ -58,8 +58,8 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | AUD-028 | Brand assets: PNG/maskable PWA icons, social preview image | algevia-ux |
 | AUD-029 | Semantic review of 992 crossword clues; grow the English dictionary | algevia-pdf |
 | AUD-030 | Denser compact batch rows | algevia-ux |
-| ~~R-009~~ | **Done 2026-12-02 (branch `r009-large-batch`): not an app defect.** The 60 s was the visual tool's layout probe leaving one live DOM Range per text node, which slowed the next batch's DOM changes. Measured now (C07 L5, 5,000): published exercises 1.1 s (400 + shortfall notice, nothing generated), generated in the worker 1.5 s (5,000). The probe reuses one Range; an E2E test counts them (506 before, 1 after) | algevia-ux |
-| R-013 | "Show all answers" + "Expand all solutions" on a page of 250 rows: 4.3–17.3 s with the page unresponsive (measured 2026-12-02); the next batch after such a page ≈ 4.6 s to clear it. Render solutions progressively or only near the viewport | algevia-ux |
+| ~~R-009~~ | **Done and released 2026-12-02** (merge `1a97e37`, deploy run 46771519160, live smoke 14/14; app unchanged): **not an app defect.** The 60 s was the visual tool's layout probe leaving one live DOM Range per text node, which slowed the next batch's DOM changes. Measured now (C07 L5, 5,000): published exercises 1.1 s (400 + shortfall notice, nothing generated), generated in the worker 1.5 s (5,000). The probe reuses one Range; an E2E test counts them (506 before, 1 after) | algevia-ux |
+| ~~R-013~~ | **Done 2026-12-02 (branch `r013-expand-all`).** Exercises far from the viewport are not laid out until they come near it (`content-visibility: auto`), each with an estimated height fitted on 2,880 measured rows, so the page keeps its length and a jump to the end lands on the last row; printing lays out everything. 250 rows, C07 L5: expand all 4.3–4.8 → 1.4 s, collapse 0.35 → 0.07 s, next batch 0.83 → 0.08 s (D-40) | algevia-ux |
 | R-010 | On phones (≤ 390 px) and at 200 % zoom, 4×4 Gauss-Jordan systems are wider than the screen and scroll horizontally inside their own box (genuine, not clipped). Consider a stacked/compact rendering for very narrow screens; Safari does not make scroll boxes keyboard-focusable (Chromium/Firefox do) | algevia-ux |
 | R-007 | Clearer notation flagged by verify_steps notes (all mathematically correct): Sarrus factors written side by side, e.g. `234` for 2·3·4 (3,557 steps); 1×1 minors written `\|−1\| = −1` (754); negative denominators `\dfrac{1}{-3}` in Gauss-Seidel formulas (1,262); `+ 0` constant terms (126); `0X` in matrix-equation questions (40) | step emitters; corpus rebuild **[owner approval]** | algevia-ux, math-integrity |
 | ~~R-011~~ | **Done and released 2026-12-01** (merge `9eced2f`, deploy run 46725997896, live smoke 14/14). A refused batch file whose refused records all have a trusted counterpart (published record by id, or regeneration from the seed) offers **Load the current version** with a notice; the loaded records are the trusted copies, marked "current version"; otherwise the file is refused as before (D-35) | `src/data/importCheck.ts`, `Practice.tsx`, strings | algevia-ux, math-integrity |
@@ -69,7 +69,7 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 ## Recommended next task
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and
-AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017, R-006, AUD-023 and AUD-022/AUD-024/AUD-025/AUD-026 are released
-(the last twelve on 2026-12-01/02). R-009 is closed on `r009-large-batch` (a measurement artefact; awaiting release
-approval). Next, without owner approval: **R-013** (expanding every solution on a 250-row page blocks the page for
-4–17 s).
+AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017, R-006, AUD-023, AUD-022/AUD-024/AUD-025/AUD-026 and R-009 are
+released (the last thirteen on 2026-12-01/02). R-013 is done on `r013-expand-all` (awaiting release approval). Next,
+without owner approval: **AUD-020** (PDF: continuous page numbers across answer keys; 2-per-page crosswords; report
+shortfalls).
