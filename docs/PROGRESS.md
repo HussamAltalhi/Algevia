@@ -2,7 +2,31 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-02 — R-010: 4×4 systems fit a phone (branch `r010-gauss-jordan-phone`, not released; D-44)
+## 2026-12-02 — AUD-030: denser compact batch rows (branch `aud-030-dense-batch-rows`, not released; owner decision D-45)
+
+- **Options measured first** (1366 × 900, compact, C04 L1, CSS prototypes): instruction once 74 px rows; plus a one-line
+  id line 59 px; id and formula on one line — worse (the answer drops below). The controls above the list take 492 px,
+  so no row change alone gives ≥ 8 rows on first load; the owner chose "rows only".
+- **Result** (header-aware count, rows wholly visible below the sticky header):
+
+  | 1366 × 900, compact, one-line equations | Before | After |
+  |---|---|---|
+  | Row height (en / ar) | 94 / 96 px | 59 / 61 px |
+  | A screen of the list (en / ar) | 9 / 8 | 14 / 14 |
+  | First load (en / ar) | 4 / 3 | 6 / 5 |
+
+  Comfortable density unchanged (102 px rows, instruction on every row); mixed practice keeps per-row instructions.
+- **Row estimate (R-013)**: compact one-line rows estimated 66 px for 59 real, 4×4 systems 120 for 118, at 390 px 180
+  for 181 and 264 for 265 (before the correction the wide one-line estimate was 76, +29 %).
+- **Evidence tool** (before = `main`, `reports/local/latest/visual-aud030/`, not tracked): every layout, clipping and
+  font metric identical — formulas are laid out exactly as before. Screenshot of the compact batch inspected.
+- **Tests:** E2E "compact batch rows …" — shared instruction once and no per-row instruction in compact, ≥ 12 one-line
+  rows on a screen of the list in en and ar (14), comfortable keeps 50 per-row instructions, mixed practice keeps
+  different per-row instructions (on `main`: fails — no shared instruction); 1 unit test for the estimate.
+- **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 291/291 full run), build, E2E 46/46,
+  clean-tree — PASS. Not run (not affected): SymPy, steps, schema, audit, licences.
+
+## 2026-12-02 — R-010: 4×4 systems fit a phone (released 2026-12-02: merge `813e6f1`, deploy run 46845894739, live smoke 14/14; D-44)
 
 - **Cause:** a Gauss-Jordan / Gaussian question is one formula: the system, `\qquad`, its augmented matrix — about
   twice a phone's width, with no line-break opportunity between them, so 10 of 10 questions scrolled sideways by up to

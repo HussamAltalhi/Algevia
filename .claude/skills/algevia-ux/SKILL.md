@@ -46,6 +46,8 @@ in both languages. Preserve the existing interaction model; improve it, do not r
 - **R-010** (fixed 2026-12-02, D-44): top-level `\qquad`/`\quad` pieces render separately and wrap
   (`app/frontend/src/ui/mathSplit.ts`); systems of equations carry `math-sys`, the only class KaTeX is trusted to add,
   with tighter operator columns below 768 px. Never widen `trust` beyond that class.
+- **AUD-030** (fixed 2026-12-02, D-45): compact batch rows show a shared instruction once above the table and a
+  one-line id line (59 px one-line rows); a change to the row layout needs the R-013 estimate checked again.
 - Guarded by `app/frontend/tests/e2e/math-layout.spec.ts`. How to measure fonts actually used, clipping, overflow,
   zoom and batch performance, and how to produce before/after evidence:
   [references/visual-verification.md](references/visual-verification.md).
