@@ -186,7 +186,8 @@ test.describe('AUD-006 batch presentation', () => {
   }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await useSettings(page, { language: 'ar' });
-    await batch(page, 'C07', '5');
+    // matrix equality: a matrix whose cells hold long expressions (since R-010 the 4×4 systems of C07 fit a phone)
+    await batch(page, 'C14', '5');
     const q = page.locator('[data-testid=exercise]').first().locator('.batch-q .math');
     const m = await q.evaluate((el) => ({
       over: el.scrollWidth - el.clientWidth,
@@ -207,6 +208,69 @@ test.describe('AUD-006 batch presentation', () => {
         }),
       ).toBe(true);
     }
+  });
+});
+
+// R-010: a 4×4 system and its augmented matrix were one formula about twice as wide as a phone, scrolled sideways.
+// The pieces now wrap (system above matrix) and the system's operator columns are tighter on narrow screens, so the
+// whole question is visible at 360 and 390 px and at 200 % zoom (640 px); a wide screen keeps them side by side.
+test.describe('R-010 systems on phones', () => {
+  const pieceTops = (page: Page, sel: string) =>
+    page
+      .locator(sel)
+      .first()
+      .evaluate((m) => {
+        const tops = [...m.querySelectorAll(':scope > .katex, :scope > .katex-display')].map((k) =>
+          Math.round(k.getBoundingClientRect().top),
+        );
+        return { tops, overflow: m.scrollWidth - m.clientWidth, split: m.classList.contains('math-split') };
+      });
+
+  test('4×4 Gauss-Jordan and Gaussian questions fit a phone and 200 % zoom without sideways scrolling', async ({
+    page,
+  }) => {
+    const problems: string[] = [];
+    for (const lang of ['en', 'ar'])
+      for (const width of [360, 390, 640])
+        for (const cat of ['C07', 'C08']) {
+          await useSettings(page, { language: lang });
+          await page.setViewportSize({ width, height: 900 });
+          await batch(page, cat, '5');
+          const { boxes, pageOverflow } = await measureFormulas(page);
+          const q = boxes.filter((b) => b.where === 'question');
+          const over = q.filter((b) => b.overflow > 0);
+          if (q.length !== 10) problems.push(`${lang}/${cat}/${width}px: ${q.length} questions measured`);
+          if (over.length)
+            problems.push(
+              `${lang}/${cat}/${width}px: ${over.length} question(s) scroll, up to ${Math.max(...over.map((b) => b.overflow))}px`,
+            );
+          if (pageOverflow > 0) problems.push(`${lang}/${cat}/${width}px: page scrolls by ${pageOverflow}px`);
+        }
+    expect(problems).toEqual([]);
+  });
+
+  test('system and matrix stack on a phone and stay side by side on a wide screen; single view too', async ({
+    page,
+  }) => {
+    await useSettings(page, { language: 'en' });
+    await page.setViewportSize({ width: 360, height: 900 });
+    await batch(page, 'C07', '5');
+    const phone = await pieceTops(page, '[data-testid=exercise] .batch-q .math');
+    expect(phone.split).toBe(true);
+    expect(phone.tops).toHaveLength(2);
+    expect(phone.tops[1]).toBeGreaterThan(phone.tops[0] + 20); // the matrix is below the system
+    await page.getByTestId('mode').selectOption('single'); // display mode
+    const single = await pieceTops(page, 'main .math-block');
+    expect(single.overflow).toBeLessThanOrEqual(0);
+    expect(single.tops[1]).toBeGreaterThan(single.tops[0] + 20);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await batch(page, 'C07', '5');
+    const wide = await pieceTops(page, '[data-testid=exercise] .batch-q .math');
+    expect(Math.abs(wide.tops[1] - wide.tops[0])).toBeLessThan(20); // one line, as before
+    await page.getByTestId('mode').selectOption('single');
+    const wideSingle = await pieceTops(page, 'main .math-block');
+    expect(Math.abs(wideSingle.tops[1] - wideSingle.tops[0])).toBeLessThan(20);
   });
 });
 
