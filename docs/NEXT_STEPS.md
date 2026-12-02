@@ -27,13 +27,15 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     card. A screen-reader pass still needs a person.
 15. ~~R-009~~ — closed and released 2026-12-02: the 60 s was the measuring tool; a 5,000-exercise batch shows its
     first page in 1.1–1.5 s.
-16. ~~R-013~~ — done 2026-12-02 (awaiting release): expanding every solution on a 250-row page takes 1.4 s instead of
+16. ~~R-013~~ — done and released 2026-12-02: expanding every solution on a 250-row page takes 1.4 s instead of
     4.3–4.8 s; rows off screen are laid out when they come near.
-17. ~~AUD-020~~ — done 2026-12-02 (awaiting release): page numbers run 1..n across an appended answer key;
+17. ~~AUD-020~~ — done and released 2026-12-02: page numbers run 1..n across an appended answer key;
     crosswords can print two per page; a shortfall is shown on the Workbook page.
-18. **R-014** — PDF: an ASCII bracket inside an Arabic clue token (e.g. `(المحيط ...)`) is drawn with the Arabic font;
-    Aref Ruqaa's Arabic subset has no "(" glyph, so a box appears. Split neutral punctuation from Arabic runs (with
-    RTL mirroring).
+18. ~~R-014 / R-015~~ — done 2026-12-02 (awaiting release): brackets, colons and digits inside Arabic clue words print
+    (they were boxes in every Arabic font) and in browser order; Aref Ruqaa Ink no longer crashes on "ج".
+19. **R-016** (owner decision) — Aref Ruqaa Ink is a colour font (COLR): fontkit draws none of its Arabic letters, so
+    Arabic text in that PDF font is invisible. Options: draw it with Aref Ruqaa outlines (same letterforms, black),
+    remove it from the PDF font list, or implement colour-layer drawing.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

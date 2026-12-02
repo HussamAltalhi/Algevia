@@ -44,7 +44,10 @@ selectable/searchable — accepted trade-off. Keep it unless the owner decides o
    a page gets its own page); nothing clipped at margins; page numbers run 1..n across puzzles and an appended key
    (the key is drawn into the same document, AUD-020); requested quantity produced or the shortfall shown on the page.
 4. **Arabic:** clues shaped (joined letters, dots/diacritics in place) in every offered Arabic font, including Aref
-   Ruqaa and Noto Naskh Arabic; RTL order.
+   Ruqaa and Noto Naskh Arabic; RTL order. Brackets, punctuation and digits inside Arabic words are drawn with the
+   Latin font in browser order (`app/frontend/src/pdf/bidi.ts`; the Arabic font files have none of them), and
+   `app/frontend/tests/unit/pdf-bidi.test.ts` checks every clue word has a glyph in every font. Known gap R-016: Aref Ruqaa Ink is
+   a colour font and its Arabic letters are invisible in PDFs (owner decision pending).
 5. **Fonts embedded** from local packages; no network access during generation (works offline).
 
 ## How to verify

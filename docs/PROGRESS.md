@@ -2,7 +2,32 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-02 — AUD-020: PDF workbooks — continuous page numbers, two crosswords per page, shortfalls shown (branch `aud-020-pdf-workbook`, not released)
+## 2026-12-02 — R-014 / R-015: Arabic clue punctuation in PDFs; Aref Ruqaa Ink crash (branch `r014-pdf-arabic-punctuation`, not released)
+
+- **R-014.** A clue word with Arabic letters was drawn whole with the Arabic font. Those font files are Arabic-only
+  subsets: none of the 15 has ")", ":", "." or digits, only Amiri has "(". So `(المحيط`, `العربي)`, `(البحر`, `(طريق`,
+  `قال:` and `1187م` (6 words in 8 clues) printed boxes in every Arabic font. Words without Arabic letters such as
+  `...)` were drawn left to right without mirroring. Each word on a right-to-left line is now split into runs
+  (`visualRuns`, D-42): Arabic letters in the Arabic font, brackets, punctuation and digits in the Latin font, ordered and
+  mirrored as a browser shows them. Visible change: Arabic clue numbers now read "1." from the right.
+- **R-015** (found by the new test). fontkit threw "Cannot read properties of null (reading 'xCoordinate')" on Aref
+  Ruqaa Ink's final "ج" (NULL mark anchor): 25 words, 34 of 817 Arabic clues, and the letter "ج" alone in every answer
+  key that contains it — the PDF failed to build. A run-time guard skips such a subtable as HarfBuzz does.
+- **R-016** (found while inspecting, not fixed — owner decision): Aref Ruqaa Ink is a colour font (COLR/CPAL, the only
+  one of the 15); fontkit returns empty outlines, so its Arabic letters are invisible in PDFs (titles, clues, answer
+  letters). Pre-existing.
+- **Tests:** `pdf-bidi.test.ts` (22): run order and mirroring; every word of every Arabic clue, heading and label has a
+  glyph in the font that draws it in all 15 Arabic and 4 Latin fonts (regular and bold), and every English clue word in
+  the Latin fonts; the old whole-word drawing gives missing glyphs for `العربي)`, `قال:`, `1187م` in all 15.
+  `pdf-fontkit-fix.test.ts` (2): without the guard Aref Ruqaa Ink throws on "ج" and "الخليج" and no other font throws;
+  with it nothing throws and every word that shaped before shapes identically (glyphs and positions) in all 15 fonts.
+- **Inspected:** a level-2 Arabic crossword with the 11 clues that hold brackets, digits or Latin rendered with pdf.js in
+  Noto Naskh Arabic, Aref Ruqaa and Aref Ruqaa Ink — brackets, `قال:`, `1187م`, `H2O`, `Fe`, `(2 - 6)` read correctly; the
+  Aref Ruqaa Ink pages show R-016.
+- **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 264/264 full run), build, E2E 42/42,
+  clean-tree — PASS. Not run (not affected): SymPy, steps, schema, audit, licences.
+
+## 2026-12-02 — AUD-020: PDF workbooks — continuous page numbers, two crosswords per page, shortfalls shown (released 2026-12-02: merge `befdfa2`, deploy run 46825895226, live smoke 14/14)
 
 - **Page numbers:** the appended answer key restarted at "Page 1" (it was built as a second PDF and merged). It is now
   drawn into the same document: 5 Sudoku at 4 per page + key → "Page 1, 2, 3". The merge also re-saved the file with
@@ -23,7 +48,7 @@ Last update: 2026-12-01. Evidence links point to `reports/`.
 - **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit, build, E2E 42/42, clean-tree — PASS; Vitest
   240/240 (full run); skill lint 7/7. Not run (not affected): SymPy, steps, schema, audit, licences.
 
-## 2026-12-02 — R-013: a 250-row page lays out only what is near the viewport (branch `r013-expand-all`, not released)
+## 2026-12-02 — R-013: a 250-row page lays out only what is near the viewport (released 2026-12-02: merge `7ea0ac7`, deploy run 46821972456)
 
 | 250 rows of C07 L5 (production build, Edge, 1440 px; two alternating runs per build) | Before | After |
 |---|---|---|
