@@ -2,6 +2,27 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
+## 2026-12-02 — AUD-020: PDF workbooks — continuous page numbers, two crosswords per page, shortfalls shown (branch `aud-020-pdf-workbook`, not released)
+
+- **Page numbers:** the appended answer key restarted at "Page 1" (it was built as a second PDF and merged). It is now
+  drawn into the same document: 5 Sudoku at 4 per page + key → "Page 1, 2, 3". The merge also re-saved the file with
+  pdf-lib's own Producer; combined and separate PDFs now both say "Algevia (pdf-lib, fontkit)".
+- **Two crosswords per page:** 1 or 2 per page (2 is preselected when switching from a Sudoku layout of 4 or 6). A
+  crossword takes a half page when its grid (cell ≥ 14 pt) and wrapped clues fit; otherwise it gets its own page.
+  Level-1 English, 5 crosswords + key: 6 pages instead of 10. While here: on a full page whose clues overflow, the
+  "Down" column now continues on the page "Across" continued on instead of being drawn over it.
+- **Shortfalls:** the Workbook page shows "Only n of m unique puzzles …" when fewer were produced, and an error
+  instead of an empty PDF. Probe (Node, 3 seeds each): 6×6 level 5 reached 300/300 and 4×4 levels 1–2 300/300, so
+  the notice cannot be triggered from the interface with today's generators; it has no E2E test.
+- **Tests:** E2E renders every page's footer and requires all to differ, plus Producer/Creator, on the Sudoku and both
+  Arabic crossword PDFs (against the old builder 2 failed — the key page's footer equalled page 1's); new E2E
+  "crossword PDF two per page with appended key" (6 pages); the Arabic tests now cover 1 per page (Noto Naskh) and 2
+  per page (Aref Ruqaa); 4 unit tests for `placeCrosswords`. Rendered pages inspected: English 2-per-page pages 1 and
+  4, Arabic Aref Ruqaa pages 1–2 — layout clean; found R-014 (pre-existing: a "(" inside an Arabic clue is drawn as a
+  box in Aref Ruqaa).
+- **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit, build, E2E 42/42, clean-tree — PASS; Vitest
+  240/240 (full run); skill lint 7/7. Not run (not affected): SymPy, steps, schema, audit, licences.
+
 ## 2026-12-02 — R-013: a 250-row page lays out only what is near the viewport (branch `r013-expand-all`, not released)
 
 | 250 rows of C07 L5 (production build, Edge, 1440 px; two alternating runs per build) | Before | After |

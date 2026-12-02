@@ -43,8 +43,8 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 
 | Requirement | Status | Evidence | Gap | Priority |
 |---|---|---|---|---|
-| Sudoku PDF | Complete | run: E2E "Sudoku PDF workbook with appended answer key" | AUD-020: answer-key page numbers restart | P3 |
-| Crossword PDF (Arabic shaping) | Complete | run: E2E Arabic crossword PDF in Noto Naskh Arabic and Aref Ruqaa | AUD-020 | P3 |
+| Sudoku PDF | Complete | run: E2E "Sudoku PDF workbook with appended answer key" (page numbers 1..n, AUD-020) | — | — |
+| Crossword PDF (Arabic shaping) | Complete | run: E2E Arabic crossword PDF in Noto Naskh Arabic (1 per page) and Aref Ruqaa (2 per page); E2E "crossword PDF two per page" | R-014: "(" inside an Arabic clue shows a box in Aref Ruqaa | P3 |
 | No PDF for other categories | Complete | code: Workbook page offers Sudoku and crosswords only | — | — |
 
 ## Architecture

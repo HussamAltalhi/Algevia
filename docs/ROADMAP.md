@@ -51,7 +51,8 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 | ID | Task | Skill |
 |---|---|---|
-| AUD-020 | PDF: continuous page numbers across answer keys; 2-per-page crosswords; report shortfalls | algevia-pdf |
+| ~~AUD-020~~ | **Done 2026-12-02 (branch `aud-020-pdf-workbook`, awaiting release).** The appended answer key is drawn into the same document (page numbers 1..n; Producer/Creator kept — the old merge re-saved it as "pdf-lib"); crosswords 1 or 2 per page (one that does not fit half a page gets its own page); the Workbook page shows "Only n of m unique puzzles…" and refuses an empty PDF. E2E compares the rendered footer of every page (old code: key page = "Page 1") | algevia-pdf |
+| R-014 | PDF: "(" inside an Arabic clue token is drawn with the Arabic font; Aref Ruqaa's Arabic subset lacks it (box). Split neutral punctuation from Arabic runs, mirrored for RTL | algevia-pdf |
 | ~~AUD-022 / AUD-024 / AUD-025 / AUD-026~~ | **Done and released 2026-12-02** (merge `0a48fcf`, deploy run 46765676119, live smoke 14/14). Skip link (first keyboard stop, moves focus to the content); form-control and button borders ≥ 3:1 in both themes (`--control`); buttons, menus, fields and menu links ≥ 44 px on touch screens; every interface text from the resource file (unit test scans the components), 15 unused keys removed, import errors translated by code, messages resolved when shown; "Reset to defaults" asks first and keeps the interface language; the offline card follows the service worker ("Preparing offline use…" → "Ready for offline use") and the "Available offline" column labels its marks (D-39). Not done: a screen-reader pass (needs a person with a screen reader) | algevia-ux |
 | ~~AUD-023~~ | **Done and released 2026-12-02** (merge `aebaa17`, deploy run 46747620462, live smoke 14/14). Concurrent loads of a face share one promise (no "failed" before "loaded"); the typography page reads the status with `useSyncExternalStore` (no status stuck on "Loading font…" when the shell finished first). E2E: `loading>loaded` for all 34 fonts (D-38) | algevia-ux |
 | AUD-027 | Remove unused `@fontsource-variable/baloo-bhaijaan-2` and empty skeleton folders **[owner approval for deletion]** | regression-gate |
@@ -70,6 +71,6 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and
 AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017, R-006, AUD-023, AUD-022/AUD-024/AUD-025/AUD-026 and R-009 are
-released (the last thirteen on 2026-12-01/02). R-013 is done on `r013-expand-all` (awaiting release approval). Next,
-without owner approval: **AUD-020** (PDF: continuous page numbers across answer keys; 2-per-page crosswords; report
-shortfalls).
+released (the last thirteen on 2026-12-01/02). R-013 is done on `r013-expand-all` and AUD-020 on `aud-020-pdf-workbook` (both
+awaiting release approval). Next, without owner approval: **R-014** (PDF: a bracket inside an Arabic clue shows a box
+in Aref Ruqaa).
