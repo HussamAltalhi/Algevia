@@ -229,3 +229,57 @@ test('the formula probe does not leave a live Range per text node (R-009)', asyn
   expect(boxes.length).toBeGreaterThanOrEqual(10);
   expect(await page.evaluate(() => (window as unknown as { ranges: number }).ranges)).toBeLessThanOrEqual(1);
 });
+
+// R-013: with every solution open on a 250-row page, laying out ~4,500 formulas the reader cannot see blocked the page
+// for 4–17 s. Rows outside the viewport are now skipped by the browser (content-visibility) until they come near it;
+// they keep their place in the page, in find-in-page and in the accessibility tree, and print in full.
+test('a 250-row page lays out only the rows near the viewport, and prints them all (R-013)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await useSettings(page, { language: 'en' });
+  await batch(page, 'C07', '5', '1000');
+  await page.locator('select:has(option[value="250"])').last().selectOption('250');
+  await expect(page.locator('[data-testid=exercise]')).toHaveCount(250);
+  await page.getByRole('button', { name: 'Show all answers' }).click();
+  await page.getByRole('button', { name: 'Expand all solutions' }).click();
+  await expect(page.locator('[data-testid=solution]')).toHaveCount(250);
+  const rendered = () =>
+    page.locator('[data-testid=exercise]').evaluateAll((rows) =>
+      // a row's content, not the row itself: the row keeps its box, what it holds is skipped
+      rows.map((r) =>
+        (r.querySelector('.math') as Element & { checkVisibility(o: object): boolean }).checkVisibility({
+          contentVisibilityAuto: true,
+        }),
+      ),
+    );
+  const before = await rendered();
+  expect(before[0]).toBe(true); // on screen
+  expect(before.filter((v) => !v).length).toBeGreaterThan(200); // far below: skipped
+  // the rows not laid out yet take their estimated size: the page is about as long as it will be once all are shown
+  const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const estimated = await pageHeight();
+  await page.emulateMedia({ media: 'print' }); // lays out every row
+  await page.emulateMedia({ media: 'screen' }); // each row now remembers its real size
+  const real = await pageHeight();
+  expect(estimated / real).toBeGreaterThan(0.75);
+  expect(estimated / real).toBeLessThan(1.25);
+  // a skipped row is rendered as it comes into view, and its formulas measure as before
+  await batch(page, 'C07', '5', '1000'); // a fresh page (it reloads): rows not laid out yet
+  await page.locator('select:has(option[value="250"])').last().selectOption('250');
+  await page.getByRole('button', { name: 'Show all answers' }).click();
+  await page.getByRole('button', { name: 'Expand all solutions' }).click();
+  await expect(page.locator('[data-testid=solution]')).toHaveCount(250);
+  const last = page.locator('[data-testid=exercise]').last();
+  await last.scrollIntoViewIfNeeded(); // a reader jumping to the end lands on the last row
+  await expect.poll(async () => (await rendered())[249]).toBe(true);
+  expect(
+    await last
+      .locator('.math')
+      .first()
+      .evaluate((m) => m.getBoundingClientRect().width),
+  ).toBeGreaterThan(0);
+  // printing lays out every row
+  await page.emulateMedia({ media: 'print' });
+  expect((await rendered()).every(Boolean)).toBe(true);
+  await page.emulateMedia({ media: 'screen' });
+});

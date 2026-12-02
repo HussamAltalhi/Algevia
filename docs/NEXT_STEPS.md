@@ -25,9 +25,11 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 14. ~~AUD-022 / AUD-024 / AUD-025 / AUD-026~~ — done and released 2026-12-02: skip link, 3:1 control borders, 44 px
     touch targets, no English left in the Arabic interface, confirmed reset that keeps the language, accurate offline
     card. A screen-reader pass still needs a person.
-15. ~~R-009~~ — closed 2026-12-02 (awaiting release): the 60 s was the measuring tool; a 5,000-exercise batch shows
-    its first page in 1.1–1.5 s.
-16. **R-013** — expanding every solution on a 250-row page blocks the page for 4–17 s.
+15. ~~R-009~~ — closed and released 2026-12-02: the 60 s was the measuring tool; a 5,000-exercise batch shows its
+    first page in 1.1–1.5 s.
+16. ~~R-013~~ — done 2026-12-02 (awaiting release): expanding every solution on a 250-row page takes 1.4 s instead of
+    4.3–4.8 s; rows off screen are laid out when they come near.
+17. **AUD-020** — PDF: continuous page numbers across answer keys; 2-per-page crosswords; report shortfalls.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

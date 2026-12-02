@@ -24,6 +24,8 @@ in both languages. Preserve the existing interaction model; improve it, do not r
   (no hard-coded English in components — `app/frontend/tests/unit/i18n-coverage.test.ts` scans every `.tsx` and fails
   on literal text or an unused key). Keep a message that outlives a render as a key and translate it when shown.
   Arabic sets `dir="rtl"`; English `ltr`.
+- **Large pages (R-013):** every exercise row carries `exercise-item` (`content-visibility: auto`) and the estimated
+  height from `app/frontend/src/ui/rowEstimate.ts`; a new row layout needs the estimate fitted again (D-40).
 - **Accessibility:** the skip link stays the first keyboard stop; form controls and bordered buttons use
   `border-control` (≥ 3:1), not `border-line`; touch targets ≥ 44 px under `(pointer: coarse)` (AUD-022).
 - **Typography independence:** Arabic, English, code and math settings are independent and persisted

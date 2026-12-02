@@ -2,7 +2,34 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-02 — R-009: the "60 s large batch" was the measuring tool (branch `r009-large-batch`, not released)
+## 2026-12-02 — R-013: a 250-row page lays out only what is near the viewport (branch `r013-expand-all`, not released)
+
+| 250 rows of C07 L5 (production build, Edge, 1440 px; two alternating runs per build) | Before | After |
+|---|---|---|
+| "Expand all solutions" (page frozen until done) | 4.3–4.8 s | 1.4 s |
+| Expand again after collapsing | 3.3 s | 0.7 s |
+| "Collapse all" | 0.35 s | 0.07 s |
+| "Show all answers" | 0.12 s | 0.06 s |
+| "New batch" while 250 solutions are open | 0.83 s | 0.08 s |
+| Visual tool, show + expand all (1,000 × 250 / 5,000 × 250) | 4.8 / 4.4 s | 2.5 / 1.6 s |
+
+Profile of "Expand all" before (5.4 s): browser style and layout of the ~4,500 formulas 4.4 s, React 0.6 s, KaTeX
+under 0.5 s. Every exercise row now has `content-visibility: auto`: rows far from the viewport are not styled, laid
+out or painted until they come near it, keep their place, stay in find-in-page and the accessibility tree, and print
+in full (print turns it off). Each row also gets an estimated height (`src/ui/rowEstimate.ts`): with one constant
+estimate the page grew from 53,000 to 74,000 px while being scrolled and a jump to the last row landed elsewhere. The
+estimate is a least-squares fit on 2,880 measured rows — 12 categories, Arabic and English, 1440 and 390 px,
+question/answer/solution states, features: question lines, answer lines, worked steps, matrix lines of the steps — 90 %
+within ±20 % and the total height exact; separate coefficients below 768 px, scaled with the interface scale.
+Visual evidence (`tests/visual`, before = `main`): all 852 layout, clipping, overflow and font metrics identical
+(the layout probe still measures all 4,486 formulas, skipped rows included).
+Tests: one E2E test (`math-layout.spec.ts`): with every solution open more than 200 of 250 rows are skipped (0 on the
+old code), the page is within 25 % of its real length, a jump to the last row reaches it, printing lays out every
+row; 3 unit tests for the estimate. Full gate (`affected-checks.mjs --full --run`): typecheck, lint, format, Vitest
+236/236, inventory, schema 240 files / 51,000 records / 0, SymPy 51,000/0, steps 406,094/0, pytest 20/20, build, audit,
+licences, E2E 41/41, skill lint 7/7, clean-tree — PASS.
+
+## 2026-12-02 — R-009: the "60 s large batch" was the measuring tool (released 2026-12-02: merge `1a97e37`, deploy run 46771519160, live smoke 14/14; app unchanged)
 
 R-009 said a 5,000-exercise batch at a level with 400 published exercises (C07 L5) generated the missing 4,600 in
 the worker and took about 60 s to show its first page. Neither holds for the app:
