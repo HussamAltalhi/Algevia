@@ -29,4 +29,18 @@ describe('R-013 row height estimate', () => {
     expect(collapsed).toBeGreaterThan(90);
     expect(collapsed).toBeLessThan(160);
   });
+
+  it('AUD-030: a compact row, and one whose instruction is shown above the table, are estimated shorter', () => {
+    for (const narrow of [false, true]) {
+      const full = estimateRowPx(small, false, false, narrow); // default: instruction on the row, not compact
+      const compact = estimateRowPx(small, false, false, narrow, { compact: true, instruction: true });
+      const shared = estimateRowPx(small, false, false, narrow, { compact: true, instruction: false });
+      expect(compact).toBeLessThan(full);
+      expect(shared).toBeLessThan(compact);
+    }
+    // measured 2026-12-02 at 1366 px: a one-line compact row with a shared instruction is 59 px (61 in Arabic)
+    const oneLine = estimateRowPx(small, false, false, false, { compact: true, instruction: false });
+    expect(oneLine / 59).toBeGreaterThan(0.8);
+    expect(oneLine / 59).toBeLessThan(1.2);
+  });
 });
