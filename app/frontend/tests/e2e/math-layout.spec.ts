@@ -184,19 +184,31 @@ test.describe('AUD-006 batch presentation', () => {
     page,
     browserName,
   }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
+    // since R-017 every published formula fits a 360 px phone (drawn at ≥ 81 % if needed); on a 320 px phone the
+    // widest matrix-equality questions would need less than 81 %: drawn at 81 %, the rest scrolls in its own box
+    await page.setViewportSize({ width: 320, height: 800 });
     await useSettings(page, { language: 'ar' });
-    // matrix equality: a matrix whose cells hold long expressions (since R-010 the 4×4 systems of C07 fit a phone)
     await batch(page, 'C14', '5');
-    const q = page.locator('[data-testid=exercise]').first().locator('.batch-q .math');
+    await page.evaluate(() => document.fonts.ready);
+    // the list starts below the controls on a small phone: bring every row near the screen once so it is measured
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 400) {
+        scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 25));
+      }
+    });
+    const q = page.locator('[data-testid=exercise] .batch-q .math[style*="--fit: 0.81"]').first();
+    await q.scrollIntoViewIfNeeded();
+    await expect(q).toBeVisible();
     const m = await q.evaluate((el) => ({
       over: el.scrollWidth - el.clientWidth,
       ox: getComputedStyle(el).overflowX,
-      page: document.documentElement.scrollWidth - innerWidth,
+      // the formula box stays inside the screen (at 320 px a form field above the list overflows by 3 px: R-018)
+      outside: Math.max(0, -el.getBoundingClientRect().left, el.getBoundingClientRect().right - innerWidth),
     }));
     expect(m.over).toBeGreaterThan(0);
     expect(m.ox).toBe('auto');
-    expect(m.page).toBeLessThanOrEqual(0);
+    expect(m.outside).toBeLessThanOrEqual(0);
     await q.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
     expect(await q.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
     if (browserName === 'chromium') {
@@ -271,6 +283,94 @@ test.describe('R-010 systems on phones', () => {
     await page.getByTestId('mode').selectOption('single');
     const wideSingle = await pieceTops(page, 'main .math-block');
     expect(Math.abs(wideSingle.tops[1] - wideSingle.tops[0])).toBeLessThan(20);
+  });
+});
+
+// R-017: on phones the row number moves into the id line (the formula gets the row's width) and a formula still
+// slightly too wide is drawn smaller, never below 81 %; matrix-equality questions scrolled sideways before (29–33 of
+// 50 at 360 px, up to 113 px). Wide screens keep the number column and full-size formulas.
+test.describe('R-017 wide formulas on phones', () => {
+  const fitted = (page: Page) =>
+    page.evaluate(async () => {
+      // every row laid out once (content-visibility), so each formula has been measured
+      for (let y = 0; y < document.body.scrollHeight; y += 500) {
+        scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      await new Promise((r) => setTimeout(r, 200));
+      const ms = [...document.querySelectorAll<HTMLElement>('[data-testid=exercise] .batch-q .math')];
+      const fits = ms.map((m) => parseFloat(m.style.getPropertyValue('--fit') || '1'));
+      return {
+        n: ms.length,
+        over: ms.map((m) => m.scrollWidth - m.clientWidth).filter((o) => o > 0),
+        smaller: fits.filter((f) => f < 1).length,
+        min: Math.min(...fits),
+        page: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+
+  test('matrix-equality questions fit 360 and 390 px phones, drawn at 81 % or more; wide screens unchanged', async ({
+    page,
+  }) => {
+    const problems: string[] = [];
+    for (const lang of ['en', 'ar'])
+      for (const width of [360, 390, 1440])
+        for (const level of ['4', '5']) {
+          await useSettings(page, { language: lang });
+          await page.setViewportSize({ width, height: 900 });
+          await batch(page, 'C14', level, '50');
+          await page.evaluate(() => document.fonts.ready);
+          const r = await fitted(page);
+          const at = `${lang}/C14-L${level}/${width}px`;
+          if (r.n !== 50) problems.push(`${at}: ${r.n} questions measured`);
+          if (r.over.length) problems.push(`${at}: ${r.over.length} scroll (${r.over.join(', ')} px)`);
+          if (r.min < 0.81) problems.push(`${at}: drawn at ${r.min}`);
+          if (width === 1440 && r.smaller) problems.push(`${at}: ${r.smaller} drawn smaller on a wide screen`);
+          if (width < 768 && !r.smaller) problems.push(`${at}: nothing drawn smaller (the case this guards)`);
+          if (r.page > 0) problems.push(`${at}: page scrolls by ${r.page}px`);
+        }
+    expect(problems).toEqual([]);
+  });
+
+  test('crossing 768 px without reloading: fitted when narrowed, full size again when widened', async ({ page }) => {
+    await useSettings(page, { language: 'en' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await batch(page, 'C14', '5', '50');
+    await page.evaluate(() => document.fonts.ready);
+    expect((await fitted(page)).smaller).toBe(0);
+    await page.setViewportSize({ width: 360, height: 900 });
+    const phone = await fitted(page);
+    expect(phone.smaller).toBeGreaterThan(0);
+    expect(phone.over).toEqual([]);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    expect((await fitted(page)).smaller).toBe(0);
+  });
+
+  test('the row number sits in the id line on a phone and in its own column on a wide screen', async ({ page }) => {
+    await useSettings(page, { language: 'ar' });
+    const layout = () =>
+      page
+        .locator('[data-testid=exercise]')
+        .first()
+        .evaluate((row) => {
+          const no = row.querySelector('.batch-no')!.getBoundingClientRect();
+          const meta = row.querySelector('.batch-meta')!.getBoundingClientRect();
+          const q = row.querySelector('.batch-q')!.getBoundingClientRect();
+          const r = row.getBoundingClientRect();
+          return {
+            numberInMetaLine:
+              no.top < meta.bottom && no.bottom > meta.top && no.left < meta.right && no.right > meta.left,
+            questionWidthShare: q.width / r.width,
+          };
+        });
+    await page.setViewportSize({ width: 360, height: 900 });
+    await batch(page, 'C04', '1');
+    const phone = await layout();
+    expect(phone.numberInMetaLine).toBe(true);
+    expect(phone.questionWidthShare).toBeGreaterThan(0.97); // the whole row
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await batch(page, 'C04', '1');
+    expect((await layout()).numberInMetaLine).toBe(false);
   });
 });
 
