@@ -48,6 +48,9 @@ in both languages. Preserve the existing interaction model; improve it, do not r
   with tighter operator columns below 768 px. Never widen `trust` beyond that class.
 - **AUD-030** (fixed 2026-12-02, D-45): compact batch rows show a shared instruction once above the table and a
   one-line id line (59 px one-line rows); a change to the row layout needs the R-013 estimate checked again.
+- **R-017** (fixed 2026-12-04, D-46): below 768 px the row number sits in the id line and a formula slightly too wide
+  is drawn smaller (`--fit` ≥ 0.81, `app/frontend/src/ui/mathFit.ts`). Nothing is observed on wide screens; measuring
+  must stay limited to formulas near the screen (R-013 skips the rest).
 - Guarded by `app/frontend/tests/e2e/math-layout.spec.ts`. How to measure fonts actually used, clipping, overflow,
   zoom and batch performance, and how to produce before/after evidence:
   [references/visual-verification.md](references/visual-verification.md).

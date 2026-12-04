@@ -1,8 +1,16 @@
-import { memo, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import {
+  memo,
+  useLayoutEffect,
+  useRef,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import type { Step } from '../core/types.ts';
 import { SYSTEM_CLASS, markSystems, splitTex } from './mathSplit.ts';
+import { observeFit } from './mathFit.ts';
 
 export { useT } from './i18n.ts';
 import { useT } from './i18n.ts';
@@ -51,8 +59,12 @@ export const MathTex = memo(function MathTex({
             (p, i) => (i ? `<span class="math-gap" style="--gap:${gaps[i - 1]}"> </span>` : '') + renderTex(p, display),
           )
           .join('');
+  // R-017: a slightly too wide formula is drawn smaller on a narrow screen (≥ 81 %); refitted when the content changes
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => observeFit(ref.current), [html]);
   return (
     <span
+      ref={ref}
       dir="ltr"
       className={`math ${display ? 'math-block' : ''} ${parts.length > 1 ? 'math-split' : ''} ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
