@@ -90,6 +90,24 @@ else fail('service worker served as JavaScript', sw.error ?? sw.type);
 const wm = await get('manifest.webmanifest');
 if (wm.body) ok('web app manifest reachable');
 else fail('web app manifest reachable', wm.error);
+// AUD-028: every manifest icon, the Apple touch icon and the link-preview image load as images; on the live site the
+// preview image URL is absolute (social sites ignore relative ones)
+if (wm.body) {
+  const icons = (JSON.parse(wm.body).icons ?? []).map((i) => i.src);
+  const brand = [...icons, 'apple-touch-icon.png', 'og-image.png'];
+  const bad = [];
+  for (const p of brand) {
+    const r = await get(p, { binary: true });
+    const png = r.body && r.body.subarray(1, 4).toString() === 'PNG';
+    const svg = r.body && /<svg[\s>]/.test(r.body.toString('utf8', 0, 200));
+    if (!(png || svg)) bad.push(`${p} (${r.error ?? 'not an image'})`);
+  }
+  const og = /<meta property="og:image" content="([^"]+)"/.exec(index.body ?? '')?.[1] ?? '';
+  const ogAbsolute = /^https?:\/\//.test(og) || /^https?:\/\/(localhost|127\.0\.0\.1)/.test(base.href);
+  if (!bad.length && ogAbsolute) ok('brand icons and link-preview image', `${brand.length} images; og:image ${og}`);
+  else
+    fail('brand icons and link-preview image', [...bad, ogAbsolute ? '' : `og:image not absolute: ${og}`].join('; '));
+}
 const pre = await get('precache-manifest.json');
 if (!pre.body) fail('precache-manifest.json reachable', pre.error);
 else {
