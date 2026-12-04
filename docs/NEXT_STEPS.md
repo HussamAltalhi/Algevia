@@ -37,8 +37,13 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     with the letterforms of Aref Ruqaa in black, and the Workbook and Typography pages say so.
 20. ~~R-010~~ — done and released 2026-12-02: 4×4 systems and their augmented matrices are fully visible on
     360/390 px phones and at 200 % zoom (the matrix wraps below the system; tighter operator columns on phones).
-21. ~~AUD-030~~ — done 2026-12-02 (awaiting release; owner chose "rows only"): compact batch rows are 59 px instead
+21. ~~AUD-030~~ — done and released 2026-12-04 (owner chose "rows only"): compact batch rows are 59 px instead
     of 94 — 14 one-line exercises per screen of the list at 1366 × 900 (9 before), 6 on first load (4 before).
+22. ~~R-017~~ — done 2026-12-04 (awaiting release; owner chose "fold + shrink to fit"): on phones the row number sits
+    in the id line and a formula still slightly too wide is drawn smaller (≥ 81 %); every published formula fits 360
+    and 390 px.
+23. **R-018** — at 320 px a form field in the practice controls makes the page scroll sideways by 3 px (Arabic; also
+    on `main`).
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

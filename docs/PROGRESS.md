@@ -2,7 +2,40 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-02 — AUD-030: denser compact batch rows (branch `aud-030-dense-batch-rows`, not released; owner decision D-45)
+## 2026-12-04 — R-017: wide matrix-equality formulas fit a phone (branch `r017-matrix-equality-phone`, not released; owner decision D-46)
+
+- **Measured first** (C14, 50 questions per level, answers hidden): L3 fits; at 360 px L4 29/50 and L5 33/50 scrolled
+  (up to 87 / 113 px), at 390 px 19/50 and 22/50 (57 / 79 px). Options prototyped with CSS: no number column (+40 px)
+  halved them (L5 at 360: 19/50, up to 73 px); tighter matrix columns barely helped (33 → 32); both: 17/50, 62 px.
+  Full fit needed ≥ 0.81 scale; the owner chose "fold + shrink to fit".
+- **Change:** below 768 px the number and selection box sit at the start of the id line (CSS only; cell order unchanged);
+  a formula still too wide is drawn at `--fit` of its size, ≥ 0.81 (`src/ui/mathFit.ts`).
+- **Result:** C14 L4/L5 at 360 and 390 px, en and ar: 0/50 scroll (twice), 10–19 drawn smaller, smallest 0.815; formula
+  width 322 px at 360 (was 282) and 352 at 390 (was 312). All 15 categories at L5, 360 px, answers and solutions open:
+  0 formulas overflow (27 drawn smaller: 19 in C14, 4 in C06 ≥ 0.987, 4 in C08 ≥ 0.963). At 320 px the widest C14
+  questions stop at 0.81 and scroll 24 px in their own box. 1440 px and 640 px: nothing drawn smaller.
+- **Problems found and fixed on the way:** (1) formulas that already overflowed were not refitted when KaTeX fonts
+  arrived or their content changed (an overflowing box keeps its width) — refit on `loadingdone` and on each content
+  change; (2) the first attempt to skip rows the browser has not laid out used `checkVisibility`, then an
+  IntersectionObserver (kept); (3) with observers on every formula at 1440 px, the evidence tool's ink probe reported
+  3–4 "cut" formulas per run (`main`: 0 in two runs; observers disabled: 0 in two runs) although nothing changed
+  on screen — observers now run only below 768 px: 0 in two runs. Pixel ink check of the 37 scaled C14 formulas at 360
+  px: none cut.
+- **Row estimate (R-013)** at 390 px after the fold, 50 rows, answers shown: page sums −17 % … +22 % (en C07 −17 %,
+  ar C02 +22 %; before the fold −19 % … +18 %); Arabic and English rows now differ by up to 28 px and the estimate does
+  not know the language, so it was not refitted. The R-013 E2E (page within 25 %) passes.
+- **Evidence tool** (before = `main`, `reports/local/latest/visual-r017/`, not tracked): every metric identical except one
+  ink "cut" in the before run that two later runs on `main` did not repeat (matrix equality is not among its cases).
+- **Found, not fixed:** R-018 — at 320 px a form field in the practice controls overflows the page by 3 px (also on
+  `main`).
+- **Tests:** E2E (3 new): C14 L4/L5 at 360/390/1440 px, en and ar — no question scrolls, scale ≥ 0.81, something is
+  scaled on phones and nothing on 1440; crossing 768 px without reload; the number in the id line on a phone, in its
+  own column at 1440 (the fit test and the number-position test fail on `main`; the crossing test was not run there). The "genuinely wide formula" test now uses a 320 px phone (scale
+  0.81 and still scrolling). Unit (4): `fitScale`.
+- **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 295/295 full run), build, E2E 49/49,
+  clean-tree — PASS. Not run (not affected): SymPy, steps, schema, audit, licences.
+
+## 2026-12-02 — AUD-030: denser compact batch rows (released 2026-12-04: merge `ed01f00`, deploy run 47236986382, live smoke 14/14; owner decision D-45)
 
 - **Options measured first** (1366 × 900, compact, C04 L1, CSS prototypes): instruction once 74 px rows; plus a one-line
   id line 59 px; id and formula on one line — worse (the answer drops below). The controls above the list take 492 px,
