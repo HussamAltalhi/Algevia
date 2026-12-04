@@ -616,6 +616,40 @@ test('responsive layouts (tablet and mobile)', async ({ page }) => {
   }
 });
 
+// R-018: on small phones the practice controls shown with a batch were wider than the screen — the filter field
+// (Arabic: 311 px, by default 20 characters wide) and the "Display" select beside its label — so the whole page
+// scrolled sideways (Arabic +3 px at 320, +43 at 280; English +32 at 280).
+test('practice controls fit a small phone: no sideways page scroll at 280–360 px (R-018)', async ({ page }) => {
+  const problems: string[] = [];
+  for (const lang of ['ar', 'en']) {
+    await page.goto('./#/dashboard');
+    await page.evaluate((l) => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: l })), lang);
+    for (const width of [280, 300, 320, 360])
+      for (const route of ['math', 'mixed']) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`./#/${route}`);
+        await page.reload();
+        await page.getByRole('button', { name: /New batch|دفعة جديدة/ }).click();
+        await expect(page.locator('[data-testid=exercise]').first()).toBeVisible();
+        const r = await page.evaluate(() => {
+          const vw = document.documentElement.clientWidth;
+          // besides the page width: no control may reach past the screen edge (formulas scroll in their own box)
+          const outside = [...document.querySelectorAll<HTMLElement>('main *')]
+            .filter((e) => !e.closest('.math'))
+            .filter((e) => {
+              const b = e.getBoundingClientRect();
+              return b.width > 0 && (b.right > vw + 0.5 || b.left < -0.5);
+            })
+            .map((e) => `${e.tagName.toLowerCase()} ${(e.closest('label')?.textContent ?? '').slice(0, 20)}`);
+          return { over: document.documentElement.scrollWidth - innerWidth, outside: [...new Set(outside)] };
+        });
+        if (r.over > 0) problems.push(`${lang}/${width}px/#/${route}: page +${r.over}px`);
+        if (r.outside.length) problems.push(`${lang}/${width}px/#/${route}: outside ${r.outside.join(', ')}`);
+      }
+  }
+  expect(problems).toEqual([]);
+});
+
 test('direct navigation, hash routing and invalid batch import', async ({ page }) => {
   await page.goto('./#/settings');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

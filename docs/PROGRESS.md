@@ -2,7 +2,25 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-04 — R-017: wide matrix-equality formulas fit a phone (branch `r017-matrix-equality-phone`, not released; owner decision D-46)
+## 2026-12-04 — R-018: practice controls fit a 280 px phone (branch `r018-narrow-form-overflow`, not released)
+
+- **Found** with a scan of every element against the screen edge (pages math, mixed, sudoku, crosswords, workbook,
+  settings, typography, favorites, dashboard; 280–390 px; ar/en): nothing overflows until a batch is loaded; then two
+  controls do — the filter text input (no width set: 20 characters, 311 px in Arabic) and the "Display" select on the
+  same line as its label (227 px, its longest option). Page sideways scroll: Arabic +3 px at 320, +23 at 300, +43 at
+  280; English +12 at 300, +32 at 280.
+- **Change** (`Practice.tsx`): both fields and controls may shrink to the screen (`min-w-0 max-w-full`); the Display
+  label wraps above its select when the line is too narrow.
+- **Result:** 0 px sideways scroll and no control past the screen edge at 280, 300, 320 and 360 px, ar and en, #/math
+  and #/mixed. At 390, 768 and 1366 px every measured position and size (Display select and label, an input, the
+  list's top) is identical to `main`. Screenshots at 280 px inspected (ar and en). (A first look at screenshots showed
+  clipped content: they had been overwritten by the comparison run on `main`; retaken on the fix.)
+- **Test:** E2E "practice controls fit a small phone …" — page width and no control past the edge; fails on `main`
+  with the 10 overflows listed above (the page-width part; the edge check was added after).
+- **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 295/295), build, E2E 50/50, clean-tree —
+  PASS. Not run (not affected): SymPy, steps, schema, audit, licences.
+
+## 2026-12-04 — R-017: wide matrix-equality formulas fit a phone (released 2026-12-04: merge `502f6c2`, deploy run 47247862517, live smoke 14/14; owner decision D-46)
 
 - **Measured first** (C14, 50 questions per level, answers hidden): L3 fits; at 360 px L4 29/50 and L5 33/50 scrolled
   (up to 87 / 113 px), at 390 px 19/50 and 22/50 (57 / 79 px). Options prototyped with CSS: no number column (+40 px)

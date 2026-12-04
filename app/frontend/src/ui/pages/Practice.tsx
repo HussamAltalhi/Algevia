@@ -411,8 +411,14 @@ export default function Practice({ mixed }: { mixed: boolean }) {
             </>
           )}
           <span className="ms-auto" />
-          <Field label={t('practice.mode')} className="!flex-row items-center gap-2">
-            <Select value={mode} onChange={(e) => setMode(e.target.value as Mode)} data-testid="mode">
+          {/* R-018: on a small phone the label goes above the select and the select may shrink to the screen */}
+          <Field label={t('practice.mode')} className="!flex-row min-w-0 max-w-full flex-wrap items-center gap-2">
+            <Select
+              value={mode}
+              onChange={(e) => setMode(e.target.value as Mode)}
+              data-testid="mode"
+              className="min-w-0 max-w-full"
+            >
               <option value="batch">{t('practice.mode.batch')}</option>
               <option value="single">{t('practice.mode.single')}</option>
               <option value="questions">{t('practice.mode.questions')}</option>
@@ -501,7 +507,8 @@ export default function Practice({ mixed }: { mixed: boolean }) {
 
       {b.items.length > 0 && (
         <div className="no-print flex flex-wrap items-end gap-2">
-          <Field label={t('practice.filter')}>
+          {/* R-018: a text input is 20 characters wide by default (311 px in Arabic); it may shrink to the screen */}
+          <Field label={t('practice.filter')} className="min-w-0 max-w-full">
             <input
               ref={filterRef}
               value={filter}
@@ -509,7 +516,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
                 setFilter(e.target.value);
                 setPage(0);
               }}
-              className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+              className="focus-ring min-w-0 max-w-full rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
             />
           </Field>
           <Field label={t('common.level')}>
