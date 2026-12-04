@@ -2,7 +2,27 @@
 
 Last update: 2026-12-01. Evidence links point to `reports/`.
 
-## 2026-12-04 — R-018: practice controls fit a 280 px phone (branch `r018-narrow-form-overflow`, not released)
+## 2026-12-04 — AUD-028: brand assets (branch `aud-028-brand-assets`, not released; D-47)
+
+- **Before:** one 282-byte SVG icon; no PNG or maskable icon, no Apple touch icon, no link-preview image.
+- **Made** from that mark only (`scripts/build-brand-assets.ts`, rendered in Edge, fonts embedded from Fontsource):
+  `icon-192.png` 3.5 KB, `icon-512.png` 13.8 KB, `icon-maskable-192.png` 2.3 KB, `icon-maskable-512.png` 8.8 KB
+  (mark at 88 %: at full size the tip of the "+" reached 41 % of the size from the centre, past the 40 % safe circle),
+  `apple-touch-icon.png` 2.4 KB, `og-image.png` 44.5 KB. Two runs gave files of identical size. All six inspected.
+- **Wired:** manifest icons (SVG first, then 192/512 any and maskable); `apple-touch-icon`, Open Graph and Twitter tags
+  in `index.html`; absolute preview URLs on the Pages build (`ALGEVIA_SITE_URL`) — checked: Pages-style build gives
+  `og:image https://hussamaltalhi.github.io/Algevia/og-image.png`, a local build `./og-image.png`, a non-https value
+  stops the build; artifact audit allows exactly these six PNG names; deployment check: every manifest icon, the touch
+  icon and the preview image load as images, and on the live site og:image is absolute (local preview: 15/15).
+- **Installability** (Edge, DevTools protocol): manifest errors 0; installability errors 0 in a normal profile (only
+  "in-incognito" in the test browser's private session). Windows and Android browsers based on Chromium use these icons;
+  iOS uses the touch icon — not tested on a device. How a social site shows the preview is not tested either.
+- **Tests:** unit (3): every manifest PNG exists with its declared size, 192/512 for both purposes, touch icon 180 and
+  preview 1200 × 630 linked, the audit allows exactly these PNGs.
+- **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 298/298 full run), build, public audit,
+  licences, E2E (50), skill and workflow lint 7/7, clean-tree — PASS. Not run (not affected): SymPy, steps, schema.
+
+## 2026-12-04 — R-018: practice controls fit a 280 px phone (released 2026-12-04: merge `e6f034f`, deploy run 47254451932, live smoke 14/14)
 
 - **Found** with a scan of every element against the screen edge (pages math, mixed, sudoku, crosswords, workbook,
   settings, typography, favorites, dashboard; 280–390 px; ar/en): nothing overflows until a batch is loaded; then two

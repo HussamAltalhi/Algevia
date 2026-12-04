@@ -42,8 +42,10 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 22. ~~R-017~~ — done and released 2026-12-04 (owner chose "fold + shrink to fit"): on phones the row number sits
     in the id line and a formula still slightly too wide is drawn smaller (≥ 81 %); every published formula fits 360
     and 390 px.
-23. ~~R-018~~ — done 2026-12-04 (awaiting release): the practice controls fit phones down to 280 px (no sideways
+23. ~~R-018~~ — done and released 2026-12-04: the practice controls fit phones down to 280 px (no sideways
     page scroll; before: Arabic +3 px at 320, +43 at 280; English +32 at 280).
+24. ~~AUD-028~~ — done 2026-12-04 (awaiting release): PNG app icons (192/512, maskable), Apple touch icon and a link-preview
+    image, all derived from the existing mark; Edge reports the app installable with no errors.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

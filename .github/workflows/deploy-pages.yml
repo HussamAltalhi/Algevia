@@ -49,6 +49,7 @@ jobs:
         run: npx vite build
         env:
           ALGEVIA_BASE: ${{ steps.pages.outputs.base_path }}/
+          ALGEVIA_SITE_URL: ${{ steps.pages.outputs.base_url }}/ # absolute link-preview URLs (AUD-028)
       - name: Public artifact safety audit (allow-list, private paths, secrets, CDNs)
         run: node scripts/audit-public.ts
       - uses: actions/upload-pages-artifact@v5
