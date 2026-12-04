@@ -43,9 +43,18 @@ function cspMeta(): Plugin {
   };
 }
 
+/** AUD-028: link previews need absolute URLs. The Pages build passes the site URL (ALGEVIA_SITE_URL, from
+ * actions/configure-pages); elsewhere (local builds, CI) the preview tags get relative URLs. */
+function siteUrl(): Plugin {
+  const raw = process.env.ALGEVIA_SITE_URL ?? '';
+  const site = raw && !raw.endsWith('/') ? `${raw}/` : raw;
+  if (site && !/^https:\/\/[^\s"<>]+\/$/.test(site)) throw new Error(`ALGEVIA_SITE_URL is not an https URL: ${raw}`);
+  return { name: 'algevia-site-url', transformIndexHtml: (html) => html.replaceAll('%SITE%', site || './') };
+}
+
 export default defineConfig({
   base,
-  plugins: [react(), precacheManifest(), cspMeta()],
+  plugins: [react(), precacheManifest(), cspMeta(), siteUrl()],
   build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 900 },
   worker: { format: 'es' },
   server: { port: 5173, strictPort: false },

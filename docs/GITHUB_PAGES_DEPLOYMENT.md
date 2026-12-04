@@ -12,7 +12,7 @@ Last verified deployment: run [46415468000](https://github.com/HussamAltalhi/Alg
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `.github/workflows/ci.yml` | pull requests, pushes to non-`main` branches, manual, and reused by the deploy workflow | **web** job: `npm ci`, type check, Vitest, production build, public artifact audit, licence check, Playwright E2E in Chromium · **math** job: SymPy verification of all 51,000 exercises, Python tooling tests. Never deploys. |
-| `.github/workflows/deploy-pages.yml` | push to `main`, manual | `validate` (calls `ci.yml`) → `build` (`actions/configure-pages` base path → `vite build` with `ALGEVIA_BASE=/<repo>/` → artifact audit → `actions/upload-pages-artifact`) → `deploy` (`actions/deploy-pages`, environment `github-pages`) → `smoke` (`app/frontend/scripts/verify-deployment.mjs` against the live URL) |
+| `.github/workflows/deploy-pages.yml` | push to `main`, manual | `validate` (calls `ci.yml`) → `build` (`actions/configure-pages` base path → `vite build` with `ALGEVIA_BASE=/<repo>/` and `ALGEVIA_SITE_URL=<site URL>/` (absolute link-preview URLs, AUD-028) → artifact audit → `actions/upload-pages-artifact`) → `deploy` (`actions/deploy-pages`, environment `github-pages`) → `smoke` (`app/frontend/scripts/verify-deployment.mjs` against the live URL) |
 
 Permissions are minimal per job: `contents: read` everywhere; `pages: read` only for `configure-pages`;
 `pages: write` + `id-token: write` only in `deploy`. No secrets are used. Concurrency group `pages` never cancels a
