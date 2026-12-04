@@ -88,6 +88,55 @@ test('batch: side-by-side answers, individual and global visibility never regene
   expect(await ids(page)).toEqual(before);
 });
 
+// AUD-030: compact density shows a shared instruction once above the table and a one-line id line, so a screen of the
+// list holds 14 one-line exercises at 1366 × 900 (94 px rows before: 9 per screen, 8 in Arabic; 4 on first load, now 6).
+test('compact batch rows: shared instruction once, at least 12 one-line exercises per screen (AUD-030)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const use = async (v: Record<string, unknown>) => {
+    await page.goto('./#/dashboard');
+    await page.evaluate((x) => localStorage.setItem('algevia:v2:settings', JSON.stringify(x)), v);
+  };
+  const visible = () =>
+    page.evaluate(() => {
+      const rows = [...document.querySelectorAll<HTMLElement>('[data-testid=exercise]')];
+      // the first row just below the sticky header; count the rows wholly visible between header and screen bottom
+      const top = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+      window.scrollBy(0, rows[0].getBoundingClientRect().top - top);
+      return {
+        rows: rows.filter((e) => {
+          const b = e.getBoundingClientRect();
+          return b.top >= top - 1 && b.bottom <= innerHeight;
+        }).length,
+        perRow: document.querySelectorAll('[data-testid=exercise] .batch-q > p').length,
+      };
+    });
+  for (const lang of ['en', 'ar'] as const) {
+    await use({ language: lang, density: 'compact' });
+    await loadBatch(page, { category: 'C04' });
+    await expect(page.getByTestId('batch-instruction')).toHaveCount(1);
+    const v = await visible();
+    expect(v.perRow).toBe(0);
+    expect(v.rows, lang).toBeGreaterThanOrEqual(12); // 14 measured (en and ar); 9 and 8 before
+    if (lang === 'en') await page.screenshot({ path: SHOTS + 'batch-en-compact-dense.png' });
+  }
+  // other densities keep the instruction on every row
+  await use({ language: 'en', density: 'comfortable' });
+  await loadBatch(page, { category: 'C04' });
+  await expect(page.getByTestId('batch-instruction')).toHaveCount(0);
+  expect((await visible()).perRow).toBe(50);
+  // a page whose exercises have different instructions (mixed practice) keeps them on every row
+  await use({ language: 'en', density: 'compact' });
+  await page.goto('./#/mixed');
+  await page.reload();
+  await page.getByRole('button', { name: /New batch/ }).click();
+  await expect(page.locator('[data-testid=exercise]').first()).toBeVisible();
+  const texts = await page.locator('[data-testid=exercise] .batch-q > p').allTextContents();
+  expect(new Set(texts).size).toBeGreaterThan(1);
+  await expect(page.getByTestId('batch-instruction')).toHaveCount(0);
+});
+
 test('single, questions-only and detailed-solution modes; keyboard shortcuts', async ({ page }) => {
   await setLocal(page, { language: 'en' });
   await loadBatch(page, { category: 'C13' });

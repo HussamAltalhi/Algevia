@@ -35,8 +35,10 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     (they were boxes in every Arabic font) and in browser order; Aref Ruqaa Ink no longer crashes on "ج".
 19. ~~R-016~~ — done and released 2026-12-02 (owner chose Aref Ruqaa outlines): PDFs print Aref Ruqaa Ink
     with the letterforms of Aref Ruqaa in black, and the Workbook and Typography pages say so.
-20. ~~R-010~~ — done 2026-12-02 (awaiting release): 4×4 systems and their augmented matrices are fully visible on
+20. ~~R-010~~ — done and released 2026-12-02: 4×4 systems and their augmented matrices are fully visible on
     360/390 px phones and at 200 % zoom (the matrix wraps below the system; tighter operator columns on phones).
+21. ~~AUD-030~~ — done 2026-12-02 (awaiting release; owner chose "rows only"): compact batch rows are 59 px instead
+    of 94 — 14 one-line exercises per screen of the list at 1366 × 900 (9 before), 6 on first load (4 before).
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).
