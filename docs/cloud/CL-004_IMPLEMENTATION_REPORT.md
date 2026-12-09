@@ -195,7 +195,15 @@ changed.
 
 ## 11. Branches, commits and PRs
 
-See the PROGRESS entry and the draft PR description (filled after commit and push).
+| Branch | Head | PR |
+|---|---|---|
+|  (local ) |  | [#1](https://github.com/HussamAltalhi/Algevia/pull/1) →  (draft) |
+|  |  | [#2](https://github.com/HussamAltalhi/Algevia/pull/2) → CL-001 (draft) |
+|  |  (the CL-003 fix, fast-forward from ) | [#3](https://github.com/HussamAltalhi/Algevia/pull/3) → CL-002 (draft) |
+|  |  (code),  (docs) and this report update | [#5](https://github.com/HussamAltalhi/Algevia/pull/5) → CL-003 (draft) |
+
+CI (GitHub Actions, read through the public API):  green in the push and pull-request runs (Web, Worker,
+Mathematics). CL-004's result is recorded in the PR. Nothing was merged into .
 
 ## 12. Risks
 
