@@ -201,56 +201,62 @@ export default function SettingsPage() {
         <h3 className="mt-4 font-semibold">{t('set.offline')}</h3>
         <p className="text-sm text-sub">{t('set.offlineHelp')}</p>
         {usage !== null && <p className="text-xs text-sub">{t('set.cacheSize', { size: formatBytes(usage) })}</p>}
-        <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+        {/* R-019: grid-cols-1 (minmax(0, 1fr)) lets rows shrink to the screen; a row is two groups that sit side by
+            side when they fit and wrap otherwise — the status and buttons then take their own line at the row's end */}
+        <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
           {root?.categories.map((c) => (
-            <li key={c.id} className="flex items-center gap-2 text-sm">
-              <code className="w-12">{c.id}</code>
-              <span className="flex-1 truncate">
-                {t.lang === 'ar' ? c.nameAr : c.nameEn} <span className="text-sub">({formatBytes(c.bytes)})</span>
+            <li key={c.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <span className="flex min-w-0 flex-[1_1_9rem] items-center gap-2">
+                <code className="w-12 shrink-0">{c.id}</code>
+                <span className="min-w-0 flex-1 truncate">
+                  {t.lang === 'ar' ? c.nameAr : c.nameEn} <span className="text-sub">({formatBytes(c.bytes)})</span>
+                </span>
               </span>
-              <span className="text-xs text-sub">
-                {progress[c.id] ??
-                  t(
-                    cached[c.id] === 'current'
-                      ? 'set.cached'
-                      : cached[c.id] === 'outdated'
-                        ? 'set.cacheOutdated'
-                        : 'set.notCached',
-                  )}
+              <span className="ms-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                <span className="text-xs text-sub">
+                  {progress[c.id] ??
+                    t(
+                      cached[c.id] === 'current'
+                        ? 'set.cached'
+                        : cached[c.id] === 'outdated'
+                          ? 'set.cacheOutdated'
+                          : 'set.notCached',
+                    )}
+                </span>
+                {/* R-004: a download of an earlier dataset version is "outdated" and can be updated in place */}
+                {cached[c.id] !== 'current' && (
+                  <Btn
+                    variant="ghost"
+                    disabled={!('caches' in window) || !!progress[c.id]}
+                    onClick={async () => {
+                      try {
+                        await cacheCategory(c.id, (d, n) => setProgress((p) => ({ ...p, [c.id]: `${d}/${n}` })));
+                      } catch (e) {
+                        setMsg({ key: 'set.cacheFailed', params: { why: String(e) } });
+                      }
+                      setProgress((p) => {
+                        const n = { ...p };
+                        delete n[c.id];
+                        return n;
+                      });
+                      await refresh(root);
+                    }}
+                  >
+                    {t(cached[c.id] === 'outdated' ? 'set.cacheUpdate' : 'set.cacheDownload')}
+                  </Btn>
+                )}
+                {cached[c.id] && cached[c.id] !== 'none' && (
+                  <Btn
+                    variant="ghost"
+                    onClick={async () => {
+                      await uncacheCategory(c.id);
+                      await refresh(root);
+                    }}
+                  >
+                    {t('set.cacheRemove')}
+                  </Btn>
+                )}
               </span>
-              {/* R-004: a download of an earlier dataset version is "outdated" and can be updated in place */}
-              {cached[c.id] !== 'current' && (
-                <Btn
-                  variant="ghost"
-                  disabled={!('caches' in window) || !!progress[c.id]}
-                  onClick={async () => {
-                    try {
-                      await cacheCategory(c.id, (d, n) => setProgress((p) => ({ ...p, [c.id]: `${d}/${n}` })));
-                    } catch (e) {
-                      setMsg({ key: 'set.cacheFailed', params: { why: String(e) } });
-                    }
-                    setProgress((p) => {
-                      const n = { ...p };
-                      delete n[c.id];
-                      return n;
-                    });
-                    await refresh(root);
-                  }}
-                >
-                  {t(cached[c.id] === 'outdated' ? 'set.cacheUpdate' : 'set.cacheDownload')}
-                </Btn>
-              )}
-              {cached[c.id] && cached[c.id] !== 'none' && (
-                <Btn
-                  variant="ghost"
-                  onClick={async () => {
-                    await uncacheCategory(c.id);
-                    await refresh(root);
-                  }}
-                >
-                  {t('set.cacheRemove')}
-                </Btn>
-              )}
             </li>
           ))}
         </ul>

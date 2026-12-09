@@ -46,6 +46,35 @@ Last update: 2026-12-09. Evidence links point to `reports/`.
 - **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 298/298 full run), build, public audit,
   licences, E2E (50), skill and workflow lint 7/7, clean-tree — PASS. Not run (not affected): SymPy, steps, schema.
 
+## 2026-12-09 — R-019: the Settings offline-datasets list fits phones (released 2026-12-09: PR #4, merge `48b2c46`, deploy run 48337428340, live smoke 15/15)
+
+- **Found** while testing CL-003 at 360 px, then measured on this branch's `main` build (Edge, 280–1280 px, ar/en):
+  the list's single grid column took the width of its widest row, so rows never shrank. Page sideways scroll: Arabic
+  +105/+65/+25 px at 280/320/360; English +238/+198/+158/+128 px at 280/320/360/390. In the two-column layout
+  English names were squeezed to 14 px (768) and 30 px (1024).
+- **Change** (`SettingsPage.tsx` only): `grid-cols-1` (`minmax(0, 1fr)`); each row is two groups — id + name
+  (at least 9rem) and status + buttons (aligned to the row's end) — that sit side by side when they fit and wrap
+  otherwise.
+- **Result (measured, before/after in `reports/data/r019-settings-widths.json`):** 40 cases — Arabic and English,
+  light and dark, 280, 320, 360, 390, 768, 1024, 1280, 1366, 1440 and 1920 px. After: 0 px sideways scroll and no
+  row element past the screen in all 40; narrowest name 105 px (was 14). Unchanged (identical measurements): 20/40 —
+  every width from 1280 px in both languages and Arabic 768–1024 px. Changed: the 16 defective cases, English 768 and
+  1024 px (status and buttons now wrap below a readable name) and Arabic 390 px (rows spilled into the page margin —
+  the first button started 5 px from the screen edge, now 29 px; still one line, names 105 px instead of 129).
+  Theme does not change any measurement. Screenshots (ar 360, en 280, en 768) inspected; local only.
+- **Test:** E2E "offline-datasets list fits phones and keeps names readable (R-019)" — fails on `main` with the 16
+  problems above, passes on the fix.
+- **Gate** (`affected-checks.mjs --run`): typecheck, unit 298/298, build, E2E **51/51**, clean-tree — PASS. Lint and
+  format failed only on a git-ignored-elsewhere local build folder (`dist-cloud/`, left from the CL-003 branch);
+  re-run on the project files: ESLint 0 problems, Prettier all formatted. Not affected: SymPy, steps, schema, audit.
+- **Corpus unchanged:** `app/frontend/public/data` tree `9558ff9` equals `main`; inventory 51,000/51,000 stored,
+  0 checksum mismatches, 0 duplicates, 0 non-integer answers. The PR changes six files, none of them data.
+- **CI on `966d3a0`:** push 48331372256 and pull request 48331544824 — success (web: lint, format, typecheck, unit,
+  schemas, build, audit, licences, E2E incl. the new test on Chromium; mathematics: SymPy on the full corpus).
+- **Release (verified 2026-12-09 during CL-004 reconciliation):** `main` = `48b2c460` (merge of PR #4); GitHub Pages deploy
+  run 48337428340 — success on that commit; `verify-deployment.mjs` against the live site re-run: 15/15 checks
+  passed (corpus 51,000, chunk checksums verified).
+
 ## 2026-12-04 — R-018: practice controls fit a 280 px phone (released 2026-12-04: merge `e6f034f`, deploy run 47254451932, live smoke 14/14)
 
 - **Found** with a scan of every element against the screen edge (pages math, mixed, sudoku, crosswords, workbook,
