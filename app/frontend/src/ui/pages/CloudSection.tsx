@@ -1,0 +1,177 @@
+// O-09 / CL-003: the optional owner sign-in card in Settings. Rendered only by a build with an API origin
+// (SettingsPage drops it otherwise). The sign-in code (src/cloud/session.ts) is loaded only after the owner turns cloud
+// sign-in on (GitHub's redirect returns to a tab that already has it on). Nothing here gates the exercise library or practice.
+import { useEffect, useState } from 'react';
+import { Cloud, LogIn, LogOut } from 'lucide-react';
+import { cloudEnabled, setCloudEnabled, signInStartedHere } from '../../cloud/config.ts';
+import type { Status } from '../../cloud/session.ts';
+import { Btn, Card, useT } from '../kit.tsx';
+
+const loadSession = () => import('../../cloud/session.ts');
+const ERRORS = ['not_owner', 'denied', 'state', 'provider', 'code', 'server', 'network'];
+
+/** Reads and removes the sign-in result from "#/settings?login=…" or "#/settings?cloud_error=…". */
+function takeRedirectResult(): { login?: string; error?: string } {
+  const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  const login = q.get('login') ?? undefined;
+  const error = q.get('cloud_error') ?? undefined;
+  if (login !== undefined || error !== undefined) history.replaceState(null, '', `${location.pathname}#/settings`);
+  return { login, error: error && ERRORS.includes(error) ? error : error ? 'state' : undefined };
+}
+
+// Read once, when this module loads (app start; GitHub's redirect always lands on #/settings): the one-time code
+// leaves the address bar and history before anything renders, and is redeemed at most once.
+const redirect = takeRedirectResult();
+let pendingLogin = redirect.login;
+let pendingError = redirect.error;
+// A code is redeemed only by the tab that started the sign-in with cloud turned on. Anything else (a forged or
+// stale link) is refused here: it neither turns cloud on nor creates the IndexedDB database.
+if (pendingLogin && !(cloudEnabled() && signInStartedHere())) {
+  pendingLogin = undefined;
+  pendingError = 'state';
+}
+
+export default function CloudSection() {
+  const t = useT();
+  const [enabled, setEnabled] = useState(cloudEnabled);
+  const [status, setStatus] = useState<Status | 'checking'>('checking');
+  // read here, cleared only once this card is really on screen (a render React discards must not consume it)
+  const [noteKey, setNoteKey] = useState<string | null>(() => (pendingError ? `cloud.err.${pendingError}` : null));
+  useEffect(() => {
+    pendingError = undefined;
+  }, []);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const login = pendingLogin;
+    pendingLogin = undefined;
+    if (!enabled) return;
+    let live = true;
+    void (async () => {
+      const m = await loadSession();
+      try {
+        const st = login ? await m.completeSignIn(login) : await m.status();
+        if (live) setStatus(st);
+      } catch (e) {
+        if (live) {
+          setNoteKey(`cloud.err.${e instanceof m.CloudError ? e.code : 'server'}`);
+          setStatus(await m.status().catch(() => ({ state: 'signed_out' }) as Status));
+        }
+      }
+    })();
+    // going offline shows the local state; coming back online checks the session with the server again
+    const recheck = () =>
+      void loadSession().then((m) =>
+        m.status().then(
+          (st) => live && setStatus(st),
+          () => undefined,
+        ),
+      );
+    addEventListener('online', recheck);
+    addEventListener('offline', recheck);
+    return () => {
+      live = false;
+      removeEventListener('online', recheck);
+      removeEventListener('offline', recheck);
+    };
+  }, [enabled]);
+
+  const run = async (f: (m: Awaited<ReturnType<typeof loadSession>>) => Promise<void>) => {
+    setBusy(true);
+    setNoteKey(null);
+    try {
+      await f(await loadSession());
+    } catch (e) {
+      const m = await loadSession();
+      setNoteKey(`cloud.err.${e instanceof m.CloudError ? e.code : 'server'}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signIn = () => run((m) => m.startSignIn());
+  const signOut = () =>
+    run(async (m) => {
+      await m.signOut();
+      setStatus({ state: 'signed_out' });
+      setNoteKey('cloud.signedOutDone');
+    });
+
+  return (
+    <Card
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Cloud size={18} aria-hidden="true" />
+          {t('cloud.title')}
+        </span>
+      }
+    >
+      <div className="flex flex-col gap-3" data-testid="cloud-section">
+        <p className="text-sm text-sub">{t('cloud.intro')}</p>
+        {noteKey && (
+          <p role="status" className="rounded-md border border-line bg-muted px-3 py-2 text-sm" data-testid="cloud-msg">
+            {t(noteKey)}
+          </p>
+        )}
+        {!enabled ? (
+          <div className="flex flex-wrap gap-2">
+            <Btn
+              onClick={() => {
+                setCloudEnabled(true);
+                setStatus('checking');
+                setEnabled(true); // the effect above checks the status
+              }}
+            >
+              {t('cloud.enable')}
+            </Btn>
+          </div>
+        ) : (
+          <>
+            <p className="text-sm" data-testid="cloud-status" aria-live="polite">
+              {status === 'checking'
+                ? t('cloud.checking')
+                : status.state === 'signed_in'
+                  ? t('cloud.signedIn', { label: status.label, n: status.sessions })
+                  : status.state === 'offline'
+                    ? t('cloud.offline', { label: status.label })
+                    : status.state === 'unavailable'
+                      ? t('cloud.unavailable', { label: status.label })
+                      : status.state === 'expired'
+                        ? t('cloud.expired')
+                        : t('cloud.signedOut')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {status !== 'checking' && (status.state === 'signed_out' || status.state === 'expired') && (
+                <Btn variant="primary" disabled={busy || !navigator.onLine} onClick={signIn}>
+                  <LogIn size={16} aria-hidden="true" />
+                  {t('cloud.signIn')}
+                </Btn>
+              )}
+              {status !== 'checking' &&
+                (status.state === 'signed_in' || status.state === 'offline' || status.state === 'unavailable') && (
+                  <Btn disabled={busy} onClick={signOut}>
+                    <LogOut size={16} aria-hidden="true" />
+                    {t('cloud.signOut')}
+                  </Btn>
+                )}
+              <Btn
+                variant="ghost"
+                disabled={busy}
+                onClick={() =>
+                  run(async (m) => {
+                    await m.forgetDevice();
+                    setCloudEnabled(false);
+                    setEnabled(false);
+                    setStatus('checking');
+                  })
+                }
+              >
+                {t('cloud.disable')}
+              </Btn>
+            </div>
+          </>
+        )}
+      </div>
+    </Card>
+  );
+}

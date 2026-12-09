@@ -38,6 +38,9 @@ const CHECKS = {
   audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts' },
   licenses: { title: 'Dependency licence check (fails on a licence outside the allow-list)', cwd: FRONT, cmd: 'node scripts/license-report.mjs' },
   e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list' },
+  // O-09 / CL-003: a build with ALGEVIA_API_ORIGIN (dist-cloud/, git-ignored) and a strict mock of the Worker inside
+  // the browser test; then the public audit of that build (exactly one extra CSP origin, no Worker files)
+  ecloud: { title: 'Cloud sign-in E2E on a configured build (mock Worker; PKCE, keys, refresh, offline, RTL) + its artifact audit', cwd: FRONT, cmd: 'npx playwright test --config tests/cloud/cloud.config.ts --reporter=list && node scripts/audit-public.ts', env: { AUDIT_DIST: 'dist-cloud', ALGEVIA_API_ORIGIN: 'https://api.algevia.test' } },
   // O-09 / CL-002: the optional private Worker (local workerd + local D1 only; needs `npm ci` in cloud/worker once)
   wtypecheck: { title: 'Worker type check (source; tests and scripts)', cwd: WORKER, cmd: 'npm run typecheck' },
   wformat: { title: 'Worker Prettier format check', cwd: WORKER, cmd: 'npm run format' },
@@ -115,6 +118,7 @@ for (const f of files) {
   }
 }
 if (planned.has('e2e')) planned.add('build'); // E2E serves the relative-base build
+if (planned.has('e2e')) planned.add('ecloud'); // any UI, string or shell change can affect the optional cloud card
 const plan = ORDER.filter((c) => planned.has(c));
 
 console.log(`Changed files: ${files.length}${FULL ? ' (--full: all checks)' : ''}`);
