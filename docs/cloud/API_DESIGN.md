@@ -1,8 +1,9 @@
 # Worker API design (`/v1`)
 
-Status: **design (CL-001, revised after the CL-001 review on 2026-12-09). No Worker exists.** TypeScript on Cloudflare
-Workers, no framework, no ORM: a small router (`switch` on method + path), one validator module, prepared D1
-statements. Dependencies are limited to Wrangler and the test tooling in `cloud/worker/` (CL-002).
+Status: **CL-002 implemented the foundation locally (2026-12-09)**: `cloud/worker/` with routing, configuration,
+CORS, security headers, the error format, `/v1/health`, strict validation and default-deny for every private route
+(401 until CL-003). Nothing is deployed. TypeScript on Cloudflare Workers, no framework, no ORM: a small router (method
++ path patterns), one validator module, prepared D1 statements. No runtime dependency; development tools only.
 
 ## 1. Conventions
 
@@ -35,15 +36,21 @@ statements. Dependencies are limited to Wrangler and the test tooling in `cloud/
 | 413 | `payload_too_large` | Body > 256 KB or > 100 mutations |
 | 415 | `unsupported_media_type` | Body not JSON |
 | 429 | `rate_limited` | Soft per-session throttle exceeded (`Retry-After`) |
-| 503 | `unavailable` | `CLOUD_MODE=off`, D1 daily limit reached or D1 error (`Retry-After`); the app stays usable offline |
+| 500 | `internal_error` | Unexpected Worker error (logged by code only) |
+| 501 | `not_implemented` | A route whose phase has not landed; reachable only after the owner check, so not at all in CL-002 |
+| 503 | `unavailable` | `CLOUD_MODE=off` (or a write in `read-only`), invalid server configuration (fails closed), D1 daily limit reached or D1 error (`Retry-After`); the app stays usable offline |
 
 Error bodies never echo request data, tokens, SQL or stack traces.
+
+Order of checks for every request (CL-002, `cloud/worker/src/index.ts`): configuration (503) → route (404) →
+preflight (`OPTIONS`) → method (405) → cloud mode (503) → owner (401) → body/query validation (400/413/415) → handler.
+No body is read and D1 is not touched before the owner check.
 
 ## 3. Endpoints
 
 | Method and path | Auth | Purpose | Phase |
 |---|---|---|---|
-| `GET /v1/health` | — | `{ "ok": true, "api": 1, "schema": <build constant>, "mode": "on" }` — no D1 query | CL-002 |
+| `GET /v1/health` | — | `{ "ok": true, "api": 1, "schema": <build constant>, "mode": "on" }` — no D1 query | CL-002 (implemented) |
 | `GET /v1/auth/github/start?c=<challenge>` | — | Top-level navigation; sets the sign-in cookie, redirects to GitHub (`AUTHENTICATION.md` §4) | CL-003 |
 | `GET /v1/auth/github/callback?code&state` | sign-in cookie | Verifies the owner; only then writes the hand-off code; redirects to the app | CL-003 |
 | `POST /v1/auth/session` | hand-off code + verifier | `{code, verifier, label, public_key}` → `{session_id, access_token, access_expires_at, refresh_token, refresh_expires_at}` | CL-003 |
@@ -124,8 +131,10 @@ Processing:
 4. Return results, each with the row's `rev` and, for `superseded`/`conflict`, the `current` row.
 
 A `batch()` counts as one query against the Free plan's 50 per invocation (D1 limits, verified 2026-12-09); the
-documentation states no cap on statements per batch, so CL-002 measures a 100-mutation push (≈ 250 statements) for
-CPU time (10 ms Free limit) and duration.
+documentation states no cap on statements per batch. **Measured in CL-002 (local D1, synthetic data):** 40 write
+batches of 100 attempt mutations (300 statements each) all succeeded, local median 14 ms and maximum 26 ms per batch;
+parsing and validating a 41 KB, 100-mutation body took 0.38 ms median, 2.2 ms at the 99th percentile (Node V8, a
+proxy for the isolate; the Free CPU limit is 10 ms). The cap stays at 100 mutations.
 
 ## 5. `GET /v1/sync/changes`
 
@@ -160,7 +169,7 @@ CPU time (10 ms Free limit) and duration.
 - Hard ceiling: over 100,000 requests a day Cloudflare answers Error 1027 until 00:00 UTC (Workers limits, verified
   2026-12-09). An attacker can make sync unavailable for a day but cannot read or write data and cannot create a bill.
 
-## 7. Testing contract (CL-002+)
+## 7. Testing contract (CL-002+; CL-002 covers health, CORS, preflight, 404/405, modes, configuration, default deny, logs)
 
 Per route: happy path; every `4xx` above; forged `Origin`; no token; expired token; token from an old epoch; revoked
 session; reused refresh token (session revoked); refresh without or with a wrong signature; replayed hand-off code;

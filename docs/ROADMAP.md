@@ -85,7 +85,7 @@ offline and artifact gates: review their rules before implementation and make on
 | ID | Phase / task | Acceptance criteria |
 |---|---|---|
 | CL-001 | P0 — Architecture and readiness. **Done 2026-12-09 (documentation and skills; branch `cl-001-architecture-readiness`, awaiting owner review; D-48…D-52, final review 2026-12-09).** Deliverables in `docs/cloud/` (architecture, D1 design, authentication, API, offline sync, security, backup, cost and capacity, implementation plan, readiness report); skills `algevia-cloud`, `algevia-d1`, `algevia-sync` added, `offline-architecture` reconciled. No cloud code, resource or secret | Inventory existing preferences, favourites, CSP, service worker, exercise identity/versioning, tests and skills; document trust boundaries, schema/API versioning, free-tier limits from official documentation, authentication choice and migration/rollback plan; update relevant project skills before cloud code. No resource provisioning yet. |
-| CL-002 | P0 — Local Worker and D1 foundation | Separate Worker package and local D1 migrations with synthetic fixtures only; prepared SQL, bounded requests, server-side schema validation, indexes, versioned API, isolated local/test configurations; deterministic tests and no secrets in source or frontend bundle. |
+| CL-002 | P0 — Local Worker and D1 foundation. **Done 2026-12-09 (branch `cl-002-local-worker`, local only, awaiting owner review; D-53).** `cloud/worker/`: migration 0001, routing, CORS, headers, strict validation, default-deny private routes, 41 Worker tests on local D1, CI job `worker`, default-off E2E guard. | Separate Worker package and local D1 migrations with synthetic fixtures only; prepared SQL, bounded requests, server-side schema validation, indexes, versioned API, isolated local/test configurations; deterministic tests and no secrets in source or frontend bundle. |
 | CL-003 | P0 — Owner-only authentication | No signup or multi-user administration. Choose a viable single-owner sign-in with short-lived credentials, revocation and recovery; enforce verified owner identity on every private route. Exact frontend origin CORS, narrowly scoped CSP connect-src, no credentials in URLs/logs; unauthenticated and non-owner calls rejected even with spoofed Origin. Confirm auth works on GitHub Pages and the chosen Worker endpoint before production. |
 | CL-004 | P0 — Offline-first sync and migration | Preserve local settings and existing favourites; explicit opt-in migration with preview/export, no silent deletion. IndexedDB durable outbox with unique mutation IDs, retries/backoff, server revisions, deletion tombstones and deterministic conflict rules; two-device, offline/reconnect, duplicate/reordered/replayed request and quota/network failure tests. Never cache private API responses in the service worker. |
 | CL-005 | P0 — Operations and release readiness | Verify free plan and usage limits; use scoped deploy credentials, separate environments, redacted logs, no production secrets in PR CI. Provide owner-controlled private export, independently stored backup, checksum and tested restore to isolated database; rollback disables cloud sync without losing pending records or breaking practice. Owner approval before production provisioning, secrets setup or deployment. R-002 legacy backup remains open. |
@@ -97,8 +97,8 @@ offline and artifact gates: review their rules before implementation and make on
 
 Implement in dependency order with separate branches and CI gates. Cloud features must default off until the relevant
 security, recovery and offline tests pass. Keep historical acceptance evidence distinct from new test results. The next
-implementation task is CL-002 (subtasks, dependencies and gates: `docs/cloud/IMPLEMENTATION_PLAN.md`); CL-001 is
-done as documentation only and none of CL-002–CL-010 is started. All previously outstanding owner decisions
+implementation task is CL-003 (subtasks, dependencies and gates: `docs/cloud/IMPLEMENTATION_PLAN.md`); CL-001 is
+done as documentation, CL-002 as a local-only Worker foundation, and none of CL-003–CL-010 is started. All previously outstanding owner decisions
 remain open unless explicitly superseded.
 
 ## Recommended next task
@@ -111,4 +111,5 @@ R-016 and R-010 were released the same day, AUD-030, R-017 and R-018 on 2026-12-
 data; AUD-011, AUD-014, AUD-027, AUD-029, R-002, R-005, AUD-015/016).
 
 New approved development track: CL-001 (architecture and readiness) is done as documentation and skills on
-`cl-001-architecture-readiness`; next is **CL-002** (local Worker and D1 foundation), then CL-003–CL-010 as gated above.
+`cl-001-architecture-readiness`, CL-002 (local Worker and D1 foundation) on `cl-002-local-worker`; next is **CL-003**
+(owner sign-in; needs the sign-in provider decision), then CL-004–CL-010 as gated above.

@@ -1,8 +1,9 @@
 # Cost and capacity (Free plan)
 
-Status: **CL-001 analysis.** Facts are labelled **[doc]** with the source and check date; everything else is an
-**[estimate]** from the schema in `DATABASE_DESIGN.md` and must be replaced by measurements in CL-002 (synthetic
-fixtures) and CL-006 (real use). Target recurring cost: **USD 0 / SAR 0**.
+Status: **CL-001 analysis, updated with CL-002 measurements (2026-12-09).** Facts are labelled **[doc]** with the
+source and check date, **[measured]** values come from local D1 with synthetic data
+(`cloud/worker/test/design-schema.test.ts`, results in the git-ignored `reports/local/latest/data/worker-measurements.json`),
+everything else is an **[estimate]** to be replaced in CL-006 (real use). Target recurring cost: **USD 0 / SAR 0**.
 
 ## 1. Official Free-plan limits (all checked 2026-12-09)
 
@@ -28,13 +29,13 @@ fixtures) and CL-006 (real use). Target recurring cost: **USD 0 / SAR 0**.
 quota is treated as shared by all Workers of the account [to confirm in CL-005]. If another project (for example
 Siravio) uses the same account, it shares them — see §7.
 
-## 2. Model assumptions [estimate]
+## 2. Model assumptions
 
 | Item | Value | Basis |
 |---|---|---|
-| Storage per attempt | 0.33 KB in early years (0.21 KB attempt with its primary-key and `rev` indexes, plus 0.6 × 0.20 KB for a new `exercise_refs` row), falling towards 0.21 KB as corpus refs saturate (≤ 51,000 corpus refs ≈ 10 MB) | `DATABASE_DESIGN.md` §8 |
-| Rows written per attempt | ≈ 6: attempt 1 + 2 indexes (primary key, `rev`) = 3; `meta.rev` 1; new ref 2 × 0.6 ≈ 1.2; share of session/favourite/flag writes ≈ 0.8 | Cloudflare counting rule above; no mutation log (`OFFLINE_SYNC.md` §4) |
-| Rows read per attempt | ≈ 18: push read batch ≈ 5 (target row, parent, ref, `meta`); pull by the same and the other device ≈ 2 × 2 (row + ref); one pull cycle's per-table probes ≈ 9 (one statement per synced table, counted as 1 row scanned each even when empty) | `API_DESIGN.md` §4–5 |
+| Storage per attempt | **[measured]** 174 bytes with an existing reference, 309 bytes with a new one; with 60 % new references in early years ≈ 0.26 KB, falling towards 0.17 KB as corpus refs saturate (≤ 51,000 corpus refs ≈ 7 MB) | `DATABASE_DESIGN.md` §8 |
+| Rows written per attempt | **[measured]** 6 with a new reference, 4 with an existing one → ≈ 5.2 at 60 % new; **[estimate]** + 0.8 for session/favourite/flag writes ≈ 6 | local D1 `rows_written`; no mutation log (`OFFLINE_SYNC.md` §4) |
+| Rows read per attempt | ≈ 23: write batch **[measured]** 5; push read batch **[estimate]** ≈ 5 (target row, parent, ref, `meta`; CL-004); pull of the row by both devices **[measured]** ≈ 1 per row + **[estimate]** 1 for the reference join, × 2; one pull cycle's per-table probes **[measured]** 9 (1 per synced table when nothing changed) | local D1 `rows_read`; `API_DESIGN.md` §4–5 |
 | Periodic reads | 2 devices × 40 pulls × 9 probes ≈ 720 per day | Sync triggers in `OFFLINE_SYNC.md` §5 |
 | Requests per day | ≈ 2 × attempts (worst case: no debouncing, one push + one pull per attempt) + 120 (start-up, periodic pulls, 15-minute access-token refreshes, 2 devices) | `OFFLINE_SYNC.md` §5, `AUTHENTICATION.md` §5 |
 | Devices | 2 (phone + computer) | Owner's personal use |
@@ -42,18 +43,18 @@ Siravio) uses the same account, it shares them — see §7.
 The 1,000-attempts scenario is a stress bound (about 1.4 minutes per exercise around the clock), not an expected
 pattern.
 
-## 3. Scenarios [estimate]
+## 3. Scenarios [estimate built on the measured rates above]
 
 | Per day | 100 attempts | 500 attempts | 1,000 attempts |
 |---|---|---|---|
 | Attempts per year | 36,500 | 182,500 | 365,000 |
-| Database growth per year (upper bound) | ~12 MB | ~60 MB | ~120 MB |
-| Size after 1 / 5 / 10 years | 12 MB / 60 MB / 120 MB | 60 MB / 300 MB / 600 MB* | 120 MB / 600 MB* / 1.2 GB* |
+| Database growth per year (upper bound) | ~9.5 MB | ~47 MB | ~95 MB |
+| Size after 1 / 5 / 10 years | 9.5 MB / 47 MB / 95 MB | 47 MB / 235 MB / 470 MB | 95 MB / 470 MB / 950 MB* |
 | Rows written per day | ~600 (0.6 % of 100,000) | ~3,000 (3 %) | ~6,000 (6 %) |
-| Rows read per day (normal sync) | ~2,500 (0.05 % of 5 M) | ~9,700 (0.2 %) | ~19,000 (0.4 %) |
+| Rows read per day (normal sync) | ~3,000 (0.06 % of 5 M) | ~12,200 (0.24 %) | ~23,700 (0.5 %) |
 | Worker requests per day (2 devices) | ~320 (0.3 % of 100,000) | ~1,100 (1.1 %) | ~2,100 (2.1 %) |
 | Index share of storage | ~45 % | ~45 % | ~45 % |
-| Time until 500 MB per database | > 40 years | ≈ 8 years | ≈ 4 years |
+| Time until 500 MB per database | > 50 years | ≈ 10.5 years | ≈ 5.3 years |
 
 \* exceeds the 500 MB per-database limit; needs the archival step in §5 before that point.
 
@@ -62,12 +63,13 @@ long-term user reaches.** One exception to "reads are cheap": a full export or a
 1,000 attempts/day after 10 years (~3.7 million attempts) one full export would use ~75 % of a day's 5 million reads —
 exports must be split by table/range at that size (CL-005 tooling).
 
-## 4. CPU time [estimate, to measure]
+## 4. CPU time and batch size [measured locally in CL-002]
 
-A 100-mutation push parses ~50 KB of JSON, validates it, checks one HMAC and builds one write `batch()` of about
-250 statements (one D1 query against the 50-per-invocation limit; the documentation states no cap on statements per
-batch). Expected well below 10 ms of CPU; waiting for D1 is I/O. CL-002 measures the 99th percentile locally; if it
-approaches 5 ms, or a 250-statement batch is slow, the push cap drops to 50 mutations.
+Parsing and validating a 41 KB, 100-mutation push body: 0.38 ms median, 2.2 ms at the 99th percentile (Node V8, a
+proxy for the Worker isolate; Free limit 10 ms). A 100-mutation write `batch()` of 300 statements (one D1 query
+against the 50-per-invocation limit) succeeded in all 40 runs inside workerd, local median 14 ms and maximum 26 ms —
+wall time on local SQLite, not CPU and not remote latency. The push cap stays at 100 mutations; CL-005 re-checks CPU
+time on the deployed Worker.
 
 ## 5. Staying inside the Free plan
 
@@ -93,4 +95,5 @@ GitHub Pages traffic and Actions minutes (unchanged by this track); GitHub OAuth
 
 - **Shared account:** confirm whether the Cloudflare account hosts other projects (Siravio is out of scope and must not
   be changed). Recommended: a separate Free account for Algevia, so quotas and blast radius stay separate.
-- All [estimate] rows above become measured values in CL-002 (fixture sizes) and CL-006 (first month of real use).
+- CL-002 measured storage per attempt, rows written/read per attempt mutation, change-feed probes, batch size and
+  validation time (above). The remaining [estimate] rows become measured values in CL-006 (first month of real use).

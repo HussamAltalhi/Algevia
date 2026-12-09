@@ -47,8 +47,10 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 24. ~~AUD-028~~ — done and released 2026-12-04 (merge `b952ca2`, deploy run 47379274153, live smoke 15/15): PNG app icons (192/512, maskable), Apple touch icon and a link-preview
     image, all derived from the existing mark; Edge reports the app installable with no errors.
 25. ~~CL-001~~ — done 2026-12-09 (documentation and skills, awaiting owner review): cloud architecture, D1 design,
-    owner sign-in, sync, security, backup and capacity in `docs/cloud/`. Next: **CL-002** (local Worker and D1, no
-    Cloudflare account needed).
+    owner sign-in, sync, security, backup and capacity in `docs/cloud/`.
+26. ~~CL-002~~ — done 2026-12-09 (local only, awaiting owner review): Worker package `cloud/worker/` with migration
+    0001, default-deny private routes, 41 tests on local D1, CI job `worker`, default-off E2E guard. Next: **CL-003**
+    (owner sign-in; needs the sign-in provider decision).
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002; read-only assessment 2026-12-04: one
