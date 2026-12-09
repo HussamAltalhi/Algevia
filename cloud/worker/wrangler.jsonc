@@ -1,0 +1,24 @@
+// Local development configuration only (CL-002). Nothing here refers to a real Cloudflare account:
+// no account_id, no routes, workers.dev disabled, and the D1 id is an all-zero placeholder that only names the local
+// database file. Production configuration, secrets and deployment belong to CL-005 and need explicit owner approval.
+// scripts/check-hygiene.mjs fails if any of these properties change.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "algevia-personal-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "vars": {
+    "APP_ORIGIN": "https://hussamaltalhi.github.io",
+    // Cloud features are off by default; `npm run dev` turns them on for the local session only.
+    "CLOUD_MODE": "off",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "algevia-personal-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+}
