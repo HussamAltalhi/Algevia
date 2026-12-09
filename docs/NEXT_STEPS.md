@@ -46,6 +46,8 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     page scroll; before: Arabic +3 px at 320, +43 at 280; English +32 at 280).
 24. ~~AUD-028~~ — done 2026-12-04 (awaiting release): PNG app icons (192/512, maskable), Apple touch icon and a link-preview
     image, all derived from the existing mark; Edge reports the app installable with no errors.
+25. R-019 — done 2026-12-09 (awaiting release): the Settings offline-datasets list fits phones (before: up to
+    +238 px sideways scroll in English at 280 px, names squeezed to 14 px at 768 px).
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002).

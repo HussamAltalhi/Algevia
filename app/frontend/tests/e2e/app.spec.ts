@@ -650,6 +650,42 @@ test('practice controls fit a small phone: no sideways page scroll at 280–360 
   expect(problems).toEqual([]);
 });
 
+// R-019: the offline-datasets list in Settings sized its single grid column to the widest row, so on phones the page
+// scrolled sideways (Arabic +25 px at 360, +105 at 280; English +128 at 390, +238 at 280) and in the two-column
+// layout English names were squeezed to 14 px (768) or 30 px (1024). Rows now wrap: name first, status and buttons on
+// their own line when both do not fit.
+test('offline-datasets list fits phones and keeps names readable (R-019)', async ({ page }) => {
+  const problems: string[] = [];
+  for (const lang of ['ar', 'en']) {
+    await page.goto('./#/dashboard');
+    await page.evaluate((l) => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: l })), lang);
+    for (const width of [280, 320, 360, 390, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('./#/settings');
+      await page.reload();
+      await expect(page.locator('main li:has(code)')).toHaveCount(15);
+      const r = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const rows = [...document.querySelectorAll<HTMLElement>('main li:has(code)')];
+        const outside = rows.filter((row) =>
+          [row, ...row.querySelectorAll<HTMLElement>('*')]
+            .filter((e) => !e.parentElement?.closest('.truncate')) // text a truncated name hides on purpose
+            .some((e) => {
+              const b = e.getBoundingClientRect();
+              return b.width > 0 && (b.right > vw + 0.5 || b.left < -0.5);
+            }),
+        ).length;
+        const names = rows.map((row) => row.querySelector('.truncate')!.getBoundingClientRect().width);
+        return { over: document.documentElement.scrollWidth - innerWidth, outside, minName: Math.min(...names) };
+      });
+      if (r.over > 0) problems.push(`${lang}/${width}px: page +${r.over}px`);
+      if (r.outside) problems.push(`${lang}/${width}px: ${r.outside} rows reach past the screen`);
+      if (r.minName < 100) problems.push(`${lang}/${width}px: a name is only ${Math.round(r.minName)} px wide`);
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
 test('direct navigation, hash routing and invalid batch import', async ({ page }) => {
   await page.goto('./#/settings');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
