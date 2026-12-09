@@ -19,7 +19,7 @@ Keep the private database small, correct and restorable. Design of record: `docs
 ## Activation
 
 Any file under `cloud/worker/migrations`, any SQL string in `cloud/worker`, any change to the entity list, indexes,
-retention (mutation log 30 days, tombstones 180 days) or archival; questions about database size, quotas, or "can we
+retention (tombstones 180 days, recorded in `meta.horizon_rev`/`meta.horizon_time`), restore (`meta.epoch`) or archival; questions about database size, quotas, or "can we
 keep X in D1".
 
 ## Required inputs
@@ -35,8 +35,11 @@ estimated row counts.
 2. **No `users` table, no multi-tenant columns.** Single owner (see `algevia-cloud`).
 3. **Derived data stays derived** (mistake bank, schedules, exam results, dashboards) unless a measured need and an
    owner decision say otherwise.
-4. **Synced tables** carry `rev`, `changed_at`, `device_id`, `deleted_at` and an index on `rev`; `rev` comes from
-   `meta.rev` in the same `batch()`.
+4. **Synced tables** carry `rev`, `changed_at`, `device_id`, `mutation_id`, `deleted_at` and an index on `rev`; `rev`
+   comes from `meta.rev` in the same `batch()`. No mutation log and no device registry: idempotency comes from
+   insert-by-id, last-writer-wins guards and the stored `mutation_id` (`docs/cloud/OFFLINE_SYNC.md` §4). The change
+   feed reads one statement per table in a read `batch()` — D1 allows at most 5 `SELECT` terms in a compound
+   statement, so no `UNION ALL` across synced tables.
 5. **Every index pays for itself**: name the query it serves; Cloudflare counts an extra written row per index whose
    column a write touches, and rows *scanned* as reads.
 6. **Bounded columns**: length/range `CHECK`s on every text and number; JSON columns `json_valid` + size cap, validated

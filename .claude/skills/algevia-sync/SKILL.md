@@ -32,17 +32,23 @@ LocalStorage data.
 ## Mandatory constraints
 
 1. **IndexedDB only inside the cloud module**, only database `algevia-personal`, created only after the owner opts in.
-   With cloud features off, `indexedDB.databases()` stays empty (existing E2E guard).
+   With cloud features off, `indexedDB.databases()` stays empty (E2E guard added in CL-002 to `app.spec.ts`; until
+   then no tracked test checks it).
 2. **Record + outbox in one transaction** (`durability: 'strict'`); the UI says "saved" only after it commits.
 3. **Idempotent and order-independent**: new ULID per mutation; attempts immutable; last-writer-wins on
    `(changed_at, device_id)` with tombstones; notes use `base_rev` and conflict copies.
-4. **Never lose data silently**: rejected mutations and conflicts go to `needs_attention`; `401`/`403`/`410` keep the
-   outbox; full resync moves unknown records to a 30-day local trash; quota errors are surfaced (unlike `safeSet`).
+4. **Never lose data silently**: push until the outbox is empty before pulling; `superseded` and `conflict` results
+   carry the server row, which is applied locally; rejected mutations and conflicts go to `needs_attention`;
+   `401`/`410` keep the outbox; a `410` or an epoch change (server restore, `docs/cloud/OFFLINE_SYNC.md` §7) leads to a
+   `since=0` snapshot that moves unknown records to a 30-day local trash; quota errors are surfaced (unlike `safeSet`).
 5. **Existing data is migrated explicitly**: preview, export-first, LocalStorage never cleared, unresolved favourites
-   listed; synced settings only from the allow-list in `docs/cloud/OFFLINE_SYNC.md` §8.
+   listed; synced settings only from the allow-list in `docs/cloud/OFFLINE_SYNC.md` §9; a settings import that removes
+   many favourites is confirmed before it becomes deletions.
 6. **The service worker never caches API traffic** (it returns early for other origins and non-GET requests; keep it so).
 7. **One sync runner** per browser (Web Locks) and tab notification via BroadcastChannel.
-8. **No new storage library** unless justified in the decision log (the IndexedDB API is enough at this size).
+8. **No storage library** (idb, Dexie, localForage …): the plain IndexedDB API is enough at this size, and the
+   `offline-architecture` lockfile check forbids them in `app/frontend`. Changing this needs an owner decision that
+   updates both skills.
 
 ## Workflow
 
@@ -51,7 +57,8 @@ LocalStorage data.
    nothing changes for anonymous use.
 3. Tests (unit with a fake IndexedDB + fake Worker; E2E with the API unreachable): two devices offline, delete vs.
    late upsert, replay, reorder, lost response, `401` mid-sync, quota error, `persist()` denied, `410` resync,
-   migration preview with LocalStorage unchanged, cloud off → no IndexedDB.
+   epoch change, outbox of 2,000 then pull, migration preview with LocalStorage unchanged, cloud off → no IndexedDB
+   (full list: `docs/cloud/OFFLINE_SYNC.md` §12).
 4. Update docs and run `regression-gate`.
 
 ## Verification

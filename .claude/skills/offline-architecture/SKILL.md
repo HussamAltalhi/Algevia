@@ -70,8 +70,9 @@ fallback while downloads made before R-004 may exist; an old worker still in con
 1. From the repository root, grep the diff and the lockfile for forbidden technologies:
    `git diff -- . ':!app/frontend/src/cloud' ':!cloud' | grep -iE "indexeddb|sqlite|sql\.js|dexie|localforage|firebase|supabase|fetch\(\s*['\"]https?:"` and
    `grep -iE "\"(sql\.js|dexie|idb|localforage|pouchdb|better-sqlite3|firebase)\"" app/frontend/package-lock.json`.
-   Inside the cloud module IndexedDB is allowed; everything else stays forbidden. With cloud features off, the E2E
-   history check (`indexedDB.databases()` empty after a session) must still pass.
+   Inside the cloud module IndexedDB is allowed (plain API, no library — the lockfile check above applies to the cloud
+   module too); everything else stays forbidden. With cloud features off, no IndexedDB database may exist after a
+   session (the E2E assertion arrives with CL-002; until then check it by hand).
 2. Asset/data URLs are built from `import.meta.env.BASE_URL`/`dataUrl`, never absolute `/…` paths.
 3. Any change to shell files must change the precache version (automatic via the file-name hash); never cache
    `index.html` cache-first.

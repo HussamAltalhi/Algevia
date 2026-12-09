@@ -35,10 +35,13 @@ for operations, explicit owner approval in chat for each provisioning, secret or
 1. **Optional and default off.** No build without `ALGEVIA_API_ORIGIN` may reach the network beyond its own origin;
    anonymous offline practice never loads the cloud module. Existing E2E must pass with the API unreachable.
 2. **Single owner, no registration.** Owner = GitHub numeric id held in the Worker secret `OWNER_GITHUB_ID`; every
-   private route looks the bearer token up in `sessions` before any other work; no route bypasses it; no admin/debug
-   route.
+   private route verifies the 15-minute access token (HMAC, session id, epoch) before any other work; refresh needs the
+   rotating refresh token **and** a signature from the session's non-extractable key; a reused refresh token revokes
+   the session; no route bypasses this; no admin/debug route.
 3. **No cookies for API calls.** Bearer header only; the sign-in cookie exists only on the Worker's own site during
-   top-level navigation (`docs/cloud/AUTHENTICATION.md` §4). Tokens never in URLs, LocalStorage or logs.
+   top-level navigation (`docs/cloud/AUTHENTICATION.md` §4). Tokens never in URLs, LocalStorage or logs; the access
+   token only in memory. Every Pages site of the account shares the origin `hussamaltalhi.github.io`, so nothing stored
+   in the browser is assumed private to Algevia (`docs/cloud/AUTHENTICATION.md` §2).
 4. **Exact CORS origin**, `Vary: Origin`, no credentials mode; CORS is not access control.
 5. **CSP** gains exactly one origin in `connect-src`, validated as https, only when configured.
 6. **Secrets** only through `wrangler secret put` or the git-ignored `.dev.vars`; never in Git, the frontend bundle,
@@ -55,8 +58,8 @@ for operations, explicit owner approval in chat for each provisioning, secret or
    relevant `docs/cloud/*.md` first and note open owner decisions.
 3. Implement with synthetic fixtures and a fake GitHub in tests; local D1 only (`wrangler dev`, Miniflare). Never use
    `--remote` or `"remote": true` without owner approval.
-4. Add negative tests for every private route: no token, malformed token, expired, revoked device, non-owner,
-   forged `Origin`, replayed hand-off code, oversized body.
+4. Add negative tests for every private route: no token, malformed token, expired, old epoch, revoked session,
+   reused refresh token, unsigned refresh, non-owner, forged `Origin`, replayed hand-off code, oversized body.
 5. Run the checks below, then `regression-gate`, then update docs (PROGRESS, DECISION_LOG, ROADMAP, docs/cloud).
 
 ## Verification
