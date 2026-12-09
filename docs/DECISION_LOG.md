@@ -3,7 +3,7 @@
 Format: ID · date · decision · reason · status. Superseded decisions are kept and marked.
 
 ## Owner decisions (V2.0 specification)
-- **O-01** 2026-11-25 · Database-free architecture; JSON storage. *Active.* Supersedes the previous phase's SQLite research/lexicon databases (**superseded**, data exported).
+- **O-01** 2026-11-25 · Database-free architecture; JSON storage. *Partially superseded by O-09 for private learning data only; corpus remains JSON.* Supersedes the previous phase's SQLite research/lexicon databases (**superseded**, data exported).
 - **O-02** · PDF only for Sudoku and crosswords. *Active.* Supersedes general workbook PDFs (**superseded**; historical PDFs preserved in archive).
 - **O-03** · 51,000-exercise approved corpus (C01-A…C14). *Active.*
 - **O-04** · Required Arabic fonts Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2. *Active.*
@@ -11,6 +11,8 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
 - **O-06** 2026-11-30 · Public repository `HussamAltalhi/Algevia` (personal account); every push to `main` deploys to GitHub Pages through GitHub Actions after the full CI gate; pull requests are validated, never deployed. Replaces the manual confirmation-phrase workflow. *Active.*
 - **O-07** 2026-11-30 · Before the first public push, one line in `app/frontend/scripts/audit-public.ts` that contained an organisational e-mail-domain pattern was replaced in the three local commits that contained it (messages, dates and authors unchanged). The original history is kept only locally (`backups/git-history/*.bundle` and branch `local-backup/original-history`, never pushed). *Done.*
 - **O-08** · Licence for own code and content not chosen yet (options in `README.md`). *Open.*
+
+- **O-09** 2026-12-09 · Owner approved GitHub Pages + Cloudflare Workers + D1 for personal use, with optional IndexedDB for offline personal data/sync. Keep the static verified JSON corpus and offline practice; cloud stores private mutable learning records only. Free tier, one owner, no public registration, no paid runtime, no change to PDF/corpus rules, no private data committed. Approval is for the architectural direction and roadmap, not production provisioning or deployment. See CL-001–CL-010 in `docs/ROADMAP.md`. *Active; implementation pending.*
 
 ## Engineering decisions
 - **D-01** Stack: React 19 + TypeScript 5.8 + Vite 6.4 (not 7/8: newer Vite requires esbuild/rolldown native versions blocked by the proxy). Tailwind **3.4** (v4 needs native oxide/lightningcss).
