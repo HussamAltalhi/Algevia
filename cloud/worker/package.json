@@ -16,6 +16,7 @@
     "licenses": "node scripts/license-report.mjs",
     "check": "npm run typecheck && npm run format && npm run test && npm run hygiene && npm run licenses",
     "db:reset": "node scripts/db-reset.mjs",
+    "predev": "node scripts/dev-vars.mjs",
     "dev": "wrangler dev --local --var CLOUD_MODE:on",
     "deploy": "node -e \"console.error('Deployment is not approved: CL-005 needs explicit owner approval.'); process.exit(1)\""
   },

@@ -2,15 +2,30 @@
 // with an in-memory local D1 database. Synthetic data only; no network, no Cloudflare account.
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
+import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OWNER_ID, TEST_CLIENT_ID, TEST_CLIENT_SECRET } from './fake-github.ts';
 
 export const WORKER_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO_ROOT = resolve(WORKER_DIR, '..', '..');
 export const MIGRATIONS_DIR = join(WORKER_DIR, 'migrations');
 export const APP_ORIGIN = 'https://hussamaltalhi.github.io';
 export const COMPATIBILITY_DATE = '2026-12-01';
+export const APP_URL = 'https://hussamaltalhi.github.io/Algevia/';
+
+/** Synthetic sign-in settings: fresh random keys per run, a fake OAuth client and synthetic numeric ids. */
+export const TEST_STATE_KEY = randomBytes(32).toString('base64');
+export const TEST_ACCESS_KEY = randomBytes(32).toString('base64');
+export const AUTH_VARS: Record<string, string> = {
+  APP_URL,
+  GITHUB_CLIENT_ID: TEST_CLIENT_ID,
+  GITHUB_CLIENT_SECRET: TEST_CLIENT_SECRET,
+  OWNER_GITHUB_ID: String(OWNER_ID),
+  STATE_KEY: TEST_STATE_KEY,
+  ACCESS_KEY: TEST_ACCESS_KEY,
+};
 
 const bundles = new Map<string, string>();
 /** Bundles a Worker entry point (default: the deployable Worker in src/). */
@@ -39,11 +54,17 @@ export interface Harness {
   fetch: (path: string, init?: RequestInit) => Promise<Response>;
 }
 
-/** Starts the Worker with the given vars; the D1 database is in memory and has the migrations applied. */
+/**
+ * Starts the Worker with the given vars (on top of CLOUD_MODE "on" and the synthetic sign-in settings); the D1
+ * database is in memory and has the migrations applied. Outbound fetches go to `outbound` (a fake GitHub) or fail.
+ */
 export async function startWorker(
   vars: Record<string, string> = {},
   migrate = true,
   entry = 'src/index.ts',
+  outbound: (request: Request) => Promise<Response> = async () => {
+    throw new Error('no network in tests');
+  },
 ): Promise<Harness> {
   const logs: string[] = [];
   const mf = new Miniflare({
@@ -52,8 +73,9 @@ export async function startWorker(
       modules: true,
       script: await workerBundle(entry),
       compatibilityDate: COMPATIBILITY_DATE,
-      bindings: { APP_ORIGIN, CLOUD_MODE: 'on', ...vars },
+      bindings: { APP_ORIGIN, CLOUD_MODE: 'on', ...AUTH_VARS, ...vars },
       d1Databases: { DB: 'test-db' },
+      outboundService: outbound as never,
     }),
     handleStructuredLogs: (log) => logs.push(log.message),
   });

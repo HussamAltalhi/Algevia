@@ -91,6 +91,20 @@ function attemptStatements(n: number, refN: number): D1PreparedStatement[] {
 const sum = (rs: D1Result[], k: 'rows_written' | 'rows_read') => rs.reduce((a, r) => a + (r.meta[k] ?? 0), 0);
 
 describe('proposed schema (DATABASE_DESIGN.md §5) on local D1', () => {
+  it('documents the implemented migrations exactly (0001, 0002), comments and spacing aside', () => {
+    const norm = (sql: string) =>
+      splitSql(sql).map((s) => s.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')'));
+    for (const [file, marker, next] of [
+      ['0001_foundation.sql', '-- 0001_foundation.sql', '-- 0002_auth.sql'],
+      ['0002_auth.sql', '-- 0002_auth.sql', '-- 0003_personal_core.sql'],
+    ] as const) {
+      const block = DESIGN_SQL.slice(DESIGN_SQL.indexOf(marker), DESIGN_SQL.indexOf(next));
+      expect(norm(block), file).toEqual(
+        norm(readFileSync(join(REPO_ROOT, 'cloud', 'worker', 'migrations', file), 'utf8')),
+      );
+    }
+  });
+
   it('creates all 13 tables', async () => {
     const { results: t } = await w.db
       .prepare(

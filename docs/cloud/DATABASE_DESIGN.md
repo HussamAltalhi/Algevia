@@ -88,7 +88,7 @@ Confirmed in CL-002 against local D1 (Miniflare/workerd, 2026-12-09; `cloud/work
 applies this whole block): all 13 tables are created; `PRAGMA foreign_keys` is 1 and a missing parent fails with
 "FOREIGN KEY constraint failed"; `json_valid` works in `CHECK`; a 300-statement `batch()` succeeds. The statements
 avoid `STRICT`, partial indexes and `RETURNING`. Migration 0001 is implemented in
-`cloud/worker/migrations/0001_foundation.sql`; 0002–0006 are written by their phases.
+`cloud/worker/migrations/0001_foundation.sql` and 0002 (CL-003) in `0002_auth.sql`; 0003–0006 are written by their phases.
 
 ```sql
 -- 0001_foundation.sql (CL-002, implemented)
@@ -98,24 +98,25 @@ CREATE TABLE meta (
 );
 INSERT INTO meta (key, value) VALUES ('rev', 0), ('epoch', 1), ('horizon_rev', 0), ('horizon_time', 0);
 
--- 0002_auth.sql (CL-003)
+-- 0002_auth.sql (CL-003, implemented; identical to cloud/worker/migrations/0002_auth.sql apart from comments)
 CREATE TABLE sessions (                 -- one row per signed-in browser
-  id           TEXT PRIMARY KEY CHECK (length(id) = 26),          -- issued by the Worker
+  id           TEXT PRIMARY KEY CHECK (length(id) = 26),          -- ULID issued by the Worker
   label        TEXT NOT NULL CHECK (length(label) BETWEEN 1 AND 60),
   refresh_hash TEXT NOT NULL UNIQUE CHECK (length(refresh_hash) = 64),   -- hex SHA-256 of the current refresh token
-  key_jwk      TEXT NOT NULL CHECK (length(key_jwk) <= 512),      -- public ECDSA P-256 key (proof of possession)
-  created_at   INTEGER NOT NULL,
-  last_used_at INTEGER NOT NULL,
-  expires_at   INTEGER NOT NULL,                                  -- absolute limit (90 days)
-  revoked_at   INTEGER
+  key_jwk      TEXT NOT NULL CHECK (length(key_jwk) <= 512 AND json_valid(key_jwk)),  -- public ECDSA P-256 key
+  created_at   INTEGER NOT NULL CHECK (typeof(created_at) = 'integer'),
+  last_used_at INTEGER NOT NULL CHECK (typeof(last_used_at) = 'integer'),               -- idle limit: 30 days
+  expires_at   INTEGER NOT NULL CHECK (typeof(expires_at) = 'integer' AND expires_at > created_at), -- 90 days
+  revoked_at   INTEGER CHECK (revoked_at IS NULL OR typeof(revoked_at) = 'integer')
 );
 
 CREATE TABLE login_handoffs (          -- one-time code, 120 s, created only after the owner is verified
   code_hash  TEXT PRIMARY KEY CHECK (length(code_hash) = 64),
   challenge  TEXT NOT NULL CHECK (length(challenge) = 43),         -- base64url SHA-256 from the browser
-  created_at INTEGER NOT NULL,
-  expires_at INTEGER NOT NULL,
-  used_at    INTEGER
+  state_hash TEXT NOT NULL UNIQUE CHECK (length(state_hash) = 64), -- one hand-off per sign-in attempt (replay)
+  created_at INTEGER NOT NULL CHECK (typeof(created_at) = 'integer'),
+  expires_at INTEGER NOT NULL CHECK (typeof(expires_at) = 'integer' AND expires_at > created_at),
+  used_at    INTEGER CHECK (used_at IS NULL OR typeof(used_at) = 'integer')
 );
 
 -- 0003_personal_core.sql (CL-004)

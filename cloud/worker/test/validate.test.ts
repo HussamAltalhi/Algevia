@@ -49,10 +49,13 @@ describe('configuration fails closed', () => {
       expect(isExactHttpsOrigin(bad), bad).toBe(false);
   });
   it('rejects unknown modes and invalid origins', () => {
-    expect(readConfig({ CLOUD_MODE: 'on', APP_ORIGIN: 'https://example.test' })).toEqual({
-      mode: 'on',
+    expect(readConfig({ CLOUD_MODE: 'off', APP_ORIGIN: 'https://example.test' })).toEqual({
+      mode: 'off',
       appOrigin: 'https://example.test',
+      auth: null,
     });
+    // CL-003: cloud on without the sign-in settings fails closed
+    expect(readConfig({ CLOUD_MODE: 'on', APP_ORIGIN: 'https://example.test' })).toBeNull();
     expect(readConfig({ CLOUD_MODE: 'ON', APP_ORIGIN: 'https://example.test' })).toBeNull();
     expect(readConfig({ CLOUD_MODE: 'on', APP_ORIGIN: '*' })).toBeNull();
     expect(readConfig({})).toBeNull();

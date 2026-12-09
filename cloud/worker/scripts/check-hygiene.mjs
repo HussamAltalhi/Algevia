@@ -95,8 +95,14 @@ const SECRET_SHAPES = [
   [/github_pat_[A-Za-z0-9_]{40,}/, 'GitHub fine-grained token'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key'],
   [/AKIA[0-9A-Z]{16}/, 'AWS key'],
+  // a literal value given to a secret name: quoted in code/JSON, or KEY=value in a .env/.dev.vars-style line
+  // (identifiers such as `client_secret: clientSecret` and `<placeholder>` values in .dev.vars.example are not values)
   [
-    /\b(client_secret|api_token|CLOUDFLARE_API_TOKEN|GITHUB_CLIENT_SECRET|OWNER_GITHUB_ID|STATE_KEY|ACCESS_KEY)\s*[:=]\s*["']?[A-Za-z0-9_\-]{8,}/,
+    /\b(client_secret|api_token|CLOUDFLARE_API_TOKEN|GITHUB_CLIENT_SECRET|OWNER_GITHUB_ID|STATE_KEY|ACCESS_KEY)["']?\s*[:=]\s*["'][^"'\s<]{8,}/,
+    'secret assignment',
+  ],
+  [
+    /^\s*(CLOUDFLARE_API_TOKEN|GITHUB_CLIENT_SECRET|OWNER_GITHUB_ID|STATE_KEY|ACCESS_KEY)\s*=\s*(?!<)[^\s#]{8,}/m,
     'secret assignment',
   ],
   [/[A-Za-z0-9._%+-]+@(?!example\.|anthropic\.com)[A-Za-z0-9.-]+\.(com|net|org|io)\b/, 'e-mail address'],
