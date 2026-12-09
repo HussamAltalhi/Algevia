@@ -1,6 +1,6 @@
 # Security and privacy (cloud track)
 
-Status: **design (CL-001).** Proportionate to a private, single-owner learning log behind a public static frontend.
+Status: **design (CL-001, revised after the CL-001 review on 2026-12-09).** Proportionate to a private, single-owner learning log behind a public static frontend.
 The existing static-site controls (`docs/SECURITY.md`) stay in force.
 
 ## 1. Assets and threats
@@ -8,7 +8,7 @@ The existing static-site controls (`docs/SECURITY.md`) stay in force.
 | Asset | Sensitivity | Main threats |
 |---|---|---|
 | Learning records (attempts, notes, favourites, goals) | Personal, low–moderate (no payment, health or third-party data) | Disclosure via a broken auth check; loss via a bad migration or deletion |
-| Session tokens | High (they grant the records) | XSS in the app, leakage in URLs/logs, theft from a device |
+| Session credentials (15-minute access token, rotating refresh token, signing key) | High (they grant the records) | XSS in the app or in another page of the shared `hussamaltalhi.github.io` origin, leakage in URLs/logs, theft from a device |
 | GitHub client secret, state key | High | Commit to the public repo, CI logs |
 | Cloudflare API token (deploy) | High (controls the Worker and D1) | Leaked CI secret, over-broad permissions |
 | Free-tier quota | Availability only | Request floods (no bill on the Free plan) |
@@ -20,7 +20,7 @@ The existing static-site controls (`docs/SECURITY.md`) stay in force.
 |---|---|---|
 | Authentication / authorisation | GitHub OAuth (PKCE + state) → owner id check → server-side session lookup on every private route; no route skips it (`AUTHENTICATION.md`) | CL-003 |
 | SQL injection | Prepared statements with `bind()` only; table/column names never come from input; `exec()` used only in migrations (D1 docs: "Only use this method for maintenance and one-shot tasks") | CL-002 |
-| XSS (the token lives in the browser) | Existing CSP `script-src 'self'` and no third-party scripts; React escaping; KaTeX `trust` limited to `\htmlClass{math-sys}`; notes rendered as plain text (never as HTML, Markdown-to-HTML or KaTeX with user macros); token kept in IndexedDB and readable only by the cloud module | CL-003, CL-010 |
+| XSS (the token lives in the browser) | Existing CSP `script-src 'self'` and no third-party scripts; React escaping; KaTeX `trust` limited to `\htmlClass{math-sys}`; notes rendered as plain text (never as HTML, Markdown-to-HTML or KaTeX with user macros); access token in memory only; refresh token in IndexedDB, which **every page of the shared origin can read** (`AUTHENTICATION.md` §2), so refresh also needs a signature from a non-extractable WebCrypto key and a reused refresh token revokes the session; residual risk: a script on any page of the origin can act inside the owner's browser while it runs — the account's other Pages sites must carry no third-party scripts (owner condition) | CL-003, CL-010 |
 | CSRF | API calls use a bearer header, never cookies; the only cookie (sign-in, `__Host-`, `SameSite=Lax`, 10 min) is bound to `state` | CL-003 |
 | CORS | Exact `APP_ORIGIN`, no wildcard, no credentials mode, `Vary: Origin`; CORS is not relied on for security | CL-002 |
 | CSP | `connect-src 'self' blob: <API origin>` only in builds with `ALGEVIA_API_ORIGIN` (validated https origin, no path, no wildcard); otherwise unchanged. API responses carry their own `default-src 'none'` | CL-003 |
@@ -57,7 +57,7 @@ gets no CORS headers. Spoofing `Origin` gains nothing because the bearer token i
 
 ## 5. Pre-production security checklist (CL-005 gate)
 
-Unauthenticated, wrong-owner, revoked-device and expired-token requests rejected on every route (automated);
+Unauthenticated, wrong-owner, revoked-session, reused-refresh-token, unsigned-refresh and expired-token requests rejected on every route (automated);
 forged-Origin request without token rejected; no secret in `git log -p` of the branch (scan), in the build, or in CI
 logs; CSP of the Pages build lists exactly one extra origin; service worker does not cache the API (test); a restore
 drill passed (`BACKUP_AND_RESTORE.md` §5); cloud-disable drill passed; `/security-review` of the Worker diff.

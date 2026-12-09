@@ -96,14 +96,16 @@ Each item lists the source and how CL-001 resolves it; the code-level items are 
 |---|---|---|---|
 | 1 | "No database of any kind, no IndexedDB, no server, no external requests" | `.claude/skills/offline-architecture/SKILL.md`, `docs/FILE_STORAGE_ARCHITECTURE.md`, `docs/OFFLINE_OPERATION.md`, `docs/ARCHITECTURE.md`, `README.md` | Skill rewritten for O-09 (exception scoped to `src/cloud/` + `cloud/worker/`); docs point here. The corpus rule is unchanged |
 | 2 | CSP `connect-src 'self' blob:` | `app/frontend/vite.config.ts` | CL-003: append the single configured Worker origin at build time; no wildcard; unchanged when unset |
-| 3 | E2E history check "`indexedDB.databases()` empty after a session" | `docs/REQUIREMENTS_TRACEABILITY.md` | Kept as the **default-off guard**: with cloud off there must still be no IndexedDB database |
+| 3 | "No IndexedDB": the traceability matrix describes an `indexedDB.databases()` check, but no tracked test asserts it (only a one-off audit script did) | `docs/REQUIREMENTS_TRACEABILITY.md` | CL-002 adds the assertion to `app.spec.ts` as the **default-off guard**: with cloud off there must be no IndexedDB database and no cross-origin request |
 | 4 | `verify-deployment.mjs` fails on any external reference | `app/frontend/scripts/verify-deployment.mjs` | Remains true for `src`/`href`; CL-005 adds a check that `connect-src` lists at most the configured origin |
 | 5 | Favourites store `{id, category, seed?, difficulty?}` without fingerprint or generator version | `app/frontend/src/settings/store.ts` | Migration (CL-004) resolves each favourite against the published record or its regeneration before it is synced; unresolved ones stay local and are listed |
-| 6 | Settings mix device-specific values (UI scale, density, font sizes) with personal ones (language) | `app/frontend/src/settings/store.ts` | Only an allow-list of keys syncs (`OFFLINE_SYNC.md` §8) |
+| 6 | Settings mix device-specific values (UI scale, density, font sizes) with personal ones (language) | `app/frontend/src/settings/store.ts` | Only an allow-list of keys syncs (`OFFLINE_SYNC.md` §9) |
 | 7 | The app does not grade answers; the learner writes on paper | `README.md` ("designed for solving on paper"), practice views | Attempt outcomes are self-reported, and "answer revealed" is recorded separately — never counted as correct (CL-006) |
 | 8 | Licence check claims "no database packages in the runtime tree" | `app/frontend/scripts/license-report.mjs` | Stays true for `app/frontend`; the Worker gets its own licence report (CL-002) |
 | 9 | Public artifact audit knows only the static build | `app/frontend/scripts/audit-public.ts` | CL-002 adds repository checks: no `.dev.vars*`, `.env*`, `*.sql` exports, Wrangler state or tokens tracked |
 | 10 | `regression-gate` had no rule for a future `src/cloud/` path | `.claude/skills/regression-gate/scripts/affected-checks.mjs` | Rule added in CL-001 (typecheck, unit, build, audit, E2E) |
+| 11 | Browser storage is private to the app | GitHub Pages serves every project of the account from one origin, `hussamaltalhi.github.io` (two Pages sites on 2026-12-09) | Stored credentials are made useless elsewhere (15-minute in-memory access token, rotating refresh token signed with a non-extractable key, reuse revokes); residual in-browser risk accepted as an owner condition (`AUTHENTICATION.md` §5) |
+| 12 | The settings export is a backup of favourites; import merges | `app/frontend/src/ui/pages/SettingsPage.tsx` (`algevia-settings.json`, import replaces all favourites) | Used as the "export first" copy; the sync mirror treats a mass removal from an import as something to confirm (`OFFLINE_SYNC.md` §9) |
 
 ## 6. Non-goals
 

@@ -54,7 +54,7 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 1. Off-device backup destination for the git-ignored private folders (R-002; read-only assessment 2026-12-04: one
    verified 168 MB zip holds all unique content).
 2. Cloud track (O-09): which Cloudflare account to use (a separate Free account is recommended), registering the
-   GitHub OAuth App, the synced-settings allow-list — see `docs/cloud/CL-001_READINESS_REPORT.md` §6.
+   GitHub OAuth App, the synced-settings allow-list — see `docs/cloud/CL-001_READINESS_REPORT.md` §7.
 3. Licence for code and content (R-005; options in `README.md`).
 4. Intended behaviour of "hide all answers" in detailed-solutions mode (AUD-011); whether to add an in-app list of
    saved batches (AUD-013 — the batch is now kept across pages for the open tab).

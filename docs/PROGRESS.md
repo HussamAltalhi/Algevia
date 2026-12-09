@@ -19,6 +19,12 @@ Last update: 2026-12-09. Evidence links point to `reports/`.
   `regression-gate` maps `app/frontend/src/cloud/`.
 - **Gate** (`--full --run`): all 15 rows PASS — unit 298/298, inventory 51,000/0 violations, SymPy 51,000/0 failed,
   steps 406,094/0, pytest 20, E2E 50/50, skills 10/0, clean tree. No file under `app/` changed. Nothing provisioned.
+- **Final review (same day, D-52):** an independent reviewer that had not seen the design reasoning found 20 defects
+  (5 high: two sync data-loss paths, a `410` loop, restore divergence, a false claim that the token is readable only by
+  the cloud module). All 20 resolved in the documents and skills; two D1 limits re-read on the official page (a
+  `batch()` counts as one query; at most 5 `SELECT` terms per compound statement). Schema now 13 tables, ≈ 6 rows
+  written per attempt; storage per database reached after ≈ 4 years at 1,000 attempts/day (estimate). Corpus
+  (`app/frontend/public/data`) and `app/frontend/src` tree hashes identical to `main`. Validation: readiness report §6.
 
 ## 2026-12-04 — AUD-028: brand assets (branch `aud-028-brand-assets`, released 2026-12-04: merge `b952ca2`, deploy run 47379274153, live smoke 15/15; D-47)
 

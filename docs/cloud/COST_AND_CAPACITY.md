@@ -32,25 +32,28 @@ Siravio) uses the same account, it shares them — see §7.
 
 | Item | Value | Basis |
 |---|---|---|
-| Storage per attempt | 0.42 KB in early years (0.30 KB attempt + indexes, plus 0.6 × 0.20 KB for a new `exercise_refs` row), falling towards 0.30 KB as refs saturate (≤ 51,000 corpus refs ≈ 10 MB) | `DATABASE_DESIGN.md` §8 |
-| Rows written per attempt | ≈ 13: attempt 1 + 4 indexes (PK, rev, ref/time, session) = 5; `meta.rev` 1; `mutations` 3 (row, PK, time index); new ref 2 × 0.6 ≈ 1.2; later pruning of the mutation 3 | Cloudflare counting rule above |
-| Rows read per attempt | ≈ 8: session lookup share, idempotency probe, ref lookup, `meta.rev`, pull by own device, pull by a second device | API design |
-| Requests per device per day | ≈ 1.3 × attempts/day + 40 (one push per attempt when solving on paper at ~1.5 min per exercise, pulls every 5 min while active, start-up) | Sync triggers in `OFFLINE_SYNC.md` §5 |
+| Storage per attempt | 0.33 KB in early years (0.21 KB attempt with its primary-key and `rev` indexes, plus 0.6 × 0.20 KB for a new `exercise_refs` row), falling towards 0.21 KB as corpus refs saturate (≤ 51,000 corpus refs ≈ 10 MB) | `DATABASE_DESIGN.md` §8 |
+| Rows written per attempt | ≈ 6: attempt 1 + 2 indexes (primary key, `rev`) = 3; `meta.rev` 1; new ref 2 × 0.6 ≈ 1.2; share of session/favourite/flag writes ≈ 0.8 | Cloudflare counting rule above; no mutation log (`OFFLINE_SYNC.md` §4) |
+| Rows read per attempt | ≈ 18: push read batch ≈ 5 (target row, parent, ref, `meta`); pull by the same and the other device ≈ 2 × 2 (row + ref); one pull cycle's per-table probes ≈ 9 (one statement per synced table, counted as 1 row scanned each even when empty) | `API_DESIGN.md` §4–5 |
+| Periodic reads | 2 devices × 40 pulls × 9 probes ≈ 720 per day | Sync triggers in `OFFLINE_SYNC.md` §5 |
+| Requests per day | ≈ 2 × attempts (worst case: no debouncing, one push + one pull per attempt) + 120 (start-up, periodic pulls, 15-minute access-token refreshes, 2 devices) | `OFFLINE_SYNC.md` §5, `AUTHENTICATION.md` §5 |
 | Devices | 2 (phone + computer) | Owner's personal use |
+
+The 1,000-attempts scenario is a stress bound (about 1.4 minutes per exercise around the clock), not an expected
+pattern.
 
 ## 3. Scenarios [estimate]
 
 | Per day | 100 attempts | 500 attempts | 1,000 attempts |
 |---|---|---|---|
 | Attempts per year | 36,500 | 182,500 | 365,000 |
-| Database growth per year | ~15 MB | ~77 MB | ~153 MB |
-| Size after 1 / 5 / 10 years | 15 MB / 77 MB / 153 MB | 77 MB / 383 MB / 767 MB* | 153 MB / 767 MB* / 1.5 GB* |
-| Rows written per day | ~1,300 (1.3 % of 100,000) | ~6,600 (6.6 %) | ~13,200 (13 %) |
-| Rows read per day (normal sync) | ~1,500 (0.03 % of 5 M) | ~7,000 (0.14 %) | ~13,000 (0.3 %) |
-| Worker requests per day (2 devices) | ~350 (0.35 % of 100,000) | ~1,400 (1.4 %) | ~2,700 (2.7 %) |
-| Sync overhead (mutation log, 30-day window) | ~0.6 MB | ~2.4 MB | ~4.8 MB |
+| Database growth per year (upper bound) | ~12 MB | ~60 MB | ~120 MB |
+| Size after 1 / 5 / 10 years | 12 MB / 60 MB / 120 MB | 60 MB / 300 MB / 600 MB* | 120 MB / 600 MB* / 1.2 GB* |
+| Rows written per day | ~600 (0.6 % of 100,000) | ~3,000 (3 %) | ~6,000 (6 %) |
+| Rows read per day (normal sync) | ~2,500 (0.05 % of 5 M) | ~9,700 (0.2 %) | ~19,000 (0.4 %) |
+| Worker requests per day (2 devices) | ~320 (0.3 % of 100,000) | ~1,100 (1.1 %) | ~2,100 (2.1 %) |
 | Index share of storage | ~45 % | ~45 % | ~45 % |
-| Time until 500 MB per database | > 30 years | ≈ 6.5 years | ≈ 3.3 years |
+| Time until 500 MB per database | > 40 years | ≈ 8 years | ≈ 4 years |
 
 \* exceeds the 500 MB per-database limit; needs the archival step in §5 before that point.
 
@@ -61,8 +64,10 @@ exports must be split by table/range at that size (CL-005 tooling).
 
 ## 4. CPU time [estimate, to measure]
 
-A 100-mutation push parses ~50 KB of JSON, validates it and hashes one token. Expected well below 10 ms of CPU;
-waiting for D1 is I/O. CL-002 measures the 99th percentile locally; if it approaches 5 ms the batch cap drops to 50.
+A 100-mutation push parses ~50 KB of JSON, validates it, checks one HMAC and builds one write `batch()` of about
+250 statements (one D1 query against the 50-per-invocation limit; the documentation states no cap on statements per
+batch). Expected well below 10 ms of CPU; waiting for D1 is I/O. CL-002 measures the 99th percentile locally; if it
+approaches 5 ms, or a 250-statement batch is slow, the push cap drops to 50 mutations.
 
 ## 5. Staying inside the Free plan
 

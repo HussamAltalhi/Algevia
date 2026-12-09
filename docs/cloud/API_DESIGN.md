@@ -1,23 +1,22 @@
 # Worker API design (`/v1`)
 
-Status: **design (CL-001). No Worker exists.** TypeScript on Cloudflare Workers, no framework, no ORM: a small router
-(`switch` on method + path), one validator module, prepared D1 statements. Dependencies are limited to Wrangler and the
-test tooling in `cloud/worker/` (CL-002).
+Status: **design (CL-001, revised after the CL-001 review on 2026-12-09). No Worker exists.** TypeScript on Cloudflare
+Workers, no framework, no ORM: a small router (`switch` on method + path), one validator module, prepared D1
+statements. Dependencies are limited to Wrangler and the test tooling in `cloud/worker/` (CL-002).
 
 ## 1. Conventions
 
-- Base URL `https://<worker>.<account>.workers.dev/v1/`. A breaking change gets `/v2`; `/v1` keeps working until the
-  frontend no longer uses it.
+- Base URL `https://<worker>.<account>.workers.dev/v1/`. A breaking change gets `/v2`.
 - JSON only (`Content-Type: application/json` required on bodies — `415` otherwise). UTF-8. Times are integers (ms UTC).
 - Every response: `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src
   'none'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`.
 - CORS (`SECURITY_AND_PRIVACY.md` §4): `Access-Control-Allow-Origin` is the exact `APP_ORIGIN` or absent;
   `Vary: Origin`; preflight allows `GET, POST, DELETE` and headers `Authorization, Content-Type`; `Max-Age: 600`; no
-  `Allow-Credentials` (no cookies are used by API calls).
-- Auth: `Authorization: Bearer <token>` on every route marked 🔒. The token is checked against `sessions` before any
-  other database access.
-- Request body ≤ 256 KB (checked from `Content-Length` and while reading); larger → `413`.
-- Pagination: cursor = server `rev`; `limit` 1–500, default 200; responses carry `next` and `more`.
+  `Allow-Credentials`.
+- Auth: routes marked 🔒 need `Authorization: Bearer <access token>` (15 min, stateless, checked before any database
+  access — `AUTHENTICATION.md` §5).
+- Request body ≤ 256 KB (from `Content-Length` and while reading); larger → `413`.
+- Change-feed pagination: cursor = server `rev`; `limit` 1–500, default 200.
 
 ## 2. Errors
 
@@ -27,16 +26,15 @@ test tooling in `cloud/worker/` (CL-002).
 
 | Status | `code` | When |
 |---|---|---|
-| 400 | `invalid_request` | Malformed JSON, failed validation (field path in `message`, never the offending value) |
-| 401 | `unauthenticated` | Missing, unknown, expired or revoked session |
-| 403 | `forbidden` | Device revoked; sign-in by an account that is not the owner |
-| 404 | `not_found` | Unknown route or record |
+| 400 | `invalid_request` | Malformed request: JSON, shape, types, sizes (field path in `message`, never the value). Nothing is written |
+| 401 | `unauthenticated` | Missing, malformed, expired or wrongly signed access token, or one from an older epoch; refresh with a revoked/expired session or a reused refresh token |
+| 403 | `not_owner` | Sign-in callback by a GitHub account that is not the owner (redirect with this code) |
+| 404 | `not_found` | Unknown route or session |
 | 405 | `method_not_allowed` | Known route, wrong method |
-| 409 | `conflict` | Only for whole-request conflicts (e.g. a migration in progress); per-record conflicts are in the push result |
-| 410 | `checkpoint_expired` | `since` is older than the tombstone horizon: the device must do a full resync |
+| 410 | `checkpoint_expired` | `since` > 0 but below `meta.horizon_rev`: the browser must take a snapshot (`since=0`) |
 | 413 | `payload_too_large` | Body > 256 KB or > 100 mutations |
 | 415 | `unsupported_media_type` | Body not JSON |
-| 429 | `rate_limited` | Per-session throttle exceeded (`Retry-After`) |
+| 429 | `rate_limited` | Soft per-session throttle exceeded (`Retry-After`) |
 | 503 | `unavailable` | `CLOUD_MODE=off`, D1 daily limit reached or D1 error (`Retry-After`); the app stays usable offline |
 
 Error bodies never echo request data, tokens, SQL or stack traces.
@@ -45,27 +43,28 @@ Error bodies never echo request data, tokens, SQL or stack traces.
 
 | Method and path | Auth | Purpose | Phase |
 |---|---|---|---|
-| `GET /v1/health` | — | `{ "ok": true, "api": 1, "schema": 1, "mode": "on" }` — no D1 query | CL-002 |
+| `GET /v1/health` | — | `{ "ok": true, "api": 1, "schema": <build constant>, "mode": "on" }` — no D1 query | CL-002 |
 | `GET /v1/auth/github/start?c=<challenge>` | — | Top-level navigation; sets the sign-in cookie, redirects to GitHub (`AUTHENTICATION.md` §4) | CL-003 |
-| `GET /v1/auth/github/callback?code&state` | cookie | Verifies owner, creates hand-off code, redirects to the app | CL-003 |
-| `POST /v1/auth/session` | hand-off code | `{code, verifier, device:{id?, label}}` → `{token, expires_at, device_id}` | CL-003 |
+| `GET /v1/auth/github/callback?code&state` | sign-in cookie | Verifies the owner; only then writes the hand-off code; redirects to the app | CL-003 |
+| `POST /v1/auth/session` | hand-off code + verifier | `{code, verifier, label, public_key}` → `{session_id, access_token, access_expires_at, refresh_token, refresh_expires_at}` | CL-003 |
+| `POST /v1/auth/refresh` | refresh token + signature | Rotates the refresh token, returns a new access token | CL-003 |
 | `POST /v1/auth/logout` | 🔒 | Revokes the current session → `204` | CL-003 |
-| `GET /v1/devices` | 🔒 | `{devices:[{id,label,created_at,last_seen_at,revoked_at,current}]}` | CL-003 |
-| `DELETE /v1/devices/{id}` | 🔒 | Revokes the device and its sessions → `204` | CL-003 |
-| `POST /v1/sync/push` | 🔒 | Applies up to 100 mutations idempotently (§4) | CL-004 |
-| `GET /v1/sync/changes?since=<rev>&limit=<n>` | 🔒 | Change feed, also used for full export from `since=0` (§5) | CL-004 |
+| `GET /v1/sessions` | 🔒 | `{sessions:[{id,label,created_at,last_used_at,expires_at,revoked_at,current}]}` | CL-003 |
+| `DELETE /v1/sessions/{id}` | 🔒 | Revokes that session → `204` | CL-003 |
+| `POST /v1/sync/push` | 🔒 | Applies up to 100 mutations (§4) | CL-004 |
+| `GET /v1/sync/changes?since=<rev>&limit=<n>` | 🔒 | Change feed; `since=0` is a full snapshot and also the export path (§5) | CL-004 |
 
-There is deliberately no generic CRUD per table, no search endpoint and no admin route. Dashboards, mistake bank,
-schedules and exam results are computed in the browser from the synced records (CL-007–CL-009); a server endpoint is
-added only if measurement shows the browser cannot do it.
+No generic CRUD, no search, no admin route. Dashboards, mistake bank, schedules and exam results are computed in the
+browser from synced records (CL-007–CL-009); a server endpoint is added only if measurement shows the browser cannot.
 
 ## 4. `POST /v1/sync/push`
 
-Request:
+Request (one attempt and one favourite deletion):
 
 ```json
 {
   "device_id": "01JF0000000000000000000000",
+  "epoch": 1,
   "mutations": [
     {
       "id": "01JF5N7M3H8Q2R4T6V8X0Z2B4D",
@@ -88,66 +87,83 @@ Request:
 
 Entities: `attempt`, `practice_session`, `favorite`, `preference`, `review_flag`, `note`, `collection`,
 `collection_item`, `goal` (each enabled by its phase). `op` is `upsert` or `delete` (tombstone). A `note` mutation
-also carries `base_rev` (the server `rev` it was edited from) for conflict detection (`OFFLINE_SYNC.md` §4).
+also carries `base_rev` (the server `rev` it was edited from). `device_id` is the browser's own random id (tie-break and
+label only). `epoch` is the server epoch the browser last synced with; if it differs from `meta.epoch` the response is
+`{"epoch": <current>, "epoch_changed": true, "results": []}` with nothing applied, and the browser follows
+`OFFLINE_SYNC.md` §7 (server restored).
 
-Response (`200` even when some mutations conflict or are rejected):
+Response (`200` even when some mutations are superseded, in conflict or rejected):
 
 ```json
 {
+  "epoch": 1,
   "results": [
     { "id": "01JF5N7M3H8Q2R4T6V8X0Z2B4D", "status": "applied", "rev": 1042 },
-    { "id": "01JF5N7M3H8Q2R4T6V8X0Z2B4E", "status": "duplicate", "rev": 1038 }
-  ],
-  "server_time": 1765270002000
+    { "id": "01JF5N7M3H8Q2R4T6V8X0Z2B4E", "status": "superseded", "rev": 1045, "current": { "deleted": false, "changed_at": 1765270009000 } }
+  ]
 }
 ```
 
 | `status` | Meaning | Client action |
 |---|---|---|
-| `applied` | Stored; `rev` assigned | Drop from outbox |
-| `duplicate` | This mutation id was already processed; first result returned | Drop from outbox |
-| `superseded` | Valid, but a newer change already exists (last-writer-wins lost) | Drop; the newer value arrives by pull |
-| `conflict` | A content edit (note text) based on an older version; `current` holds the server row | Keep both (conflict copy), never discard |
-| `rejected` | Failed validation; `reason` given | Move to the local "needs attention" list; never silently delete |
+| `applied` | Stored; `rev` assigned | Drop from outbox; store `rev` |
+| `duplicate` | The row already carries this `mutation_id` (a replay) or the attempt id exists | Drop; store `rev` |
+| `superseded` | Valid, but the server holds a newer `(changed_at, device_id)`; `current` is the server row | Drop; **apply `current` locally** |
+| `conflict` | A note edited from an older `base_rev` while the server text differs; `current` is the server row | Keep both: local text becomes a conflict copy, `current` is applied |
+| `rejected` | Well-formed but not applicable: missing parent, `changed_at` before `meta.horizon_time`, future `changed_at`; `reason` given | Move to the local "needs attention" list; never silently delete |
 
-Processing: validate everything first (any malformed mutation → `400` for the whole request, nothing written); then
-one D1 `batch()` (one SQLite transaction, all-or-nothing) per push. Conditional SQL (`INSERT … ON CONFLICT … DO
-UPDATE … WHERE excluded.changed_at > …`) applies last-writer-wins inside the statement, and a per-statement
-`meta.changes` of 0 is reported as `superseded`. A Free-plan Worker may run 50 queries per invocation (a `batch()` counts
-as one) and has 10 ms of CPU time (Cloudflare limits, verified 2026-12-09): the 100-mutation cap and the absence of
-heavy parsing keep a push inside both; CL-002 measures it.
+Processing:
+1. Verify the access token; validate the whole request (any malformed part → `400`, nothing written).
+2. One read `batch()`: current `rev`, `changed_at`, `device_id`, `mutation_id`, `deleted_at` of every target row, the
+   existence of referenced parents, and `meta` (`epoch`, `horizon_time`). Decide each mutation's status in the Worker.
+3. One write `batch()` (one SQLite transaction, all-or-nothing) for the `applied` mutations: per mutation, `UPDATE meta
+   SET value = value + 1 WHERE key = 'rev'`, then the insert/upsert stamping `rev = (SELECT value FROM meta WHERE key =
+   'rev')` and guarded with `WHERE (excluded.changed_at, excluded.device_id) > (changed_at, device_id)` so a write that
+   raced in between still cannot overwrite a newer value. A guard that matches nothing turns that mutation into
+   `superseded` (re-read once).
+4. Return results, each with the row's `rev` and, for `superseded`/`conflict`, the `current` row.
+
+A `batch()` counts as one query against the Free plan's 50 per invocation (D1 limits, verified 2026-12-09); the
+documentation states no cap on statements per batch, so CL-002 measures a 100-mutation push (≈ 250 statements) for
+CPU time (10 ms Free limit) and duration.
 
 ## 5. `GET /v1/sync/changes`
 
 ```json
 {
+  "epoch": 1,
   "changes": [
     { "rev": 1041, "entity": "favorite", "key": "C02-L3-000017|…|…", "deleted": true, "changed_at": 1765270001000 },
     { "rev": 1042, "entity": "attempt", "key": "01JF5N7M3H8Q2R4T6V8X0Z2B4C", "deleted": false, "data": { "…": "…" } }
   ],
   "next": 1042,
-  "more": false,
-  "horizon": 0
+  "more": false
 }
 ```
 
-One SQL statement: `UNION ALL` of the synced tables, each `WHERE rev > ?1 ORDER BY rev LIMIT ?2` on its `*_rev`
-index, ordered by `rev` and limited again — rows read stay close to rows returned. Tombstones are returned as
-`deleted: true` without data. `since` below `meta.tombstone_horizon` → `410 checkpoint_expired`.
+- One read `batch()` with one statement per synced table (`SELECT … FROM <table> WHERE rev > ?1 ORDER BY rev LIMIT ?2`
+  on its `*_rev` index, joined to `exercise_refs` for the natural key). Not a `UNION ALL`: D1 allows at most 5 `SELECT`
+  terms in a compound statement (D1 limits, verified 2026-12-09) and there are up to 9 synced tables.
+- The Worker merges the per-table results by `rev`, keeps the first `limit`, and returns `next` = the last `rev`
+  returned. Correct because each table contributed its own lowest revs. Rows read are at most `limit` × tables.
+- `since=0` is a **snapshot**: it skips the horizon check and returns live rows only (no tombstones). `0 < since <
+  meta.horizon_rev` → `410 checkpoint_expired`.
+- Tombstones are returned as `deleted: true` without data while they exist (180 days).
 
 ## 6. Rate limiting and abuse
 
-- Unauthenticated routes do no database work except `POST /v1/auth/session`, which reads one row by hash.
-- Per-session throttle (e.g. 120 requests/minute) kept in Worker memory as a soft limit; Cloudflare's Rate Limiting
-  binding is "approximate" and "eventually consistent", and its Free-plan availability is not stated in its
-  documentation (verified 2026-12-09) — the design does not depend on it.
-- The hard ceiling is the Free plan itself: over 100,000 requests a day Cloudflare answers Error 1027 until 00:00 UTC
-  (Workers limits, verified 2026-12-09). An attacker can therefore make sync unavailable for a day but cannot read
-  data, cannot write data, and cannot create a bill. Offline practice is unaffected.
+- Before the owner is proven, the only database work is one read in `POST /v1/auth/session` and, in the callback,
+  one write after the GitHub id matched. `POST /v1/auth/refresh` reads one session row.
+- Soft per-session throttle (e.g. 120 requests/minute) in Worker memory; isolates are per location and short-lived, so
+  this is best effort. Cloudflare's Rate Limiting binding is "approximate" and "eventually consistent" and its Free-plan
+  availability is not stated (verified 2026-12-09) — the design does not depend on it.
+- Hard ceiling: over 100,000 requests a day Cloudflare answers Error 1027 until 00:00 UTC (Workers limits, verified
+  2026-12-09). An attacker can make sync unavailable for a day but cannot read or write data and cannot create a bill.
 
 ## 7. Testing contract (CL-002+)
 
-Each route gets: happy path, every `4xx` above, a request with a forged `Origin`, no token, an expired token, a
-revoked device, a replayed mutation, an out-of-order batch, a body at 256 KB + 1 byte, and SQL-shaped strings in every
-text field stored verbatim (no injection, prepared statements only). Tests run against local D1 (`wrangler dev`/
-Miniflare) with synthetic data only.
+Per route: happy path; every `4xx` above; forged `Origin`; no token; expired token; token from an old epoch; revoked
+session; reused refresh token (session revoked); refresh without or with a wrong signature; replayed hand-off code;
+replayed mutation (`duplicate`); out-of-order mutations; equal `changed_at` from two devices; body at 256 KB + 1 byte;
+missing parent (`rejected`); SQL-shaped strings stored verbatim (prepared statements only). Local D1 (Miniflare) with
+synthetic data only.

@@ -32,8 +32,8 @@ from the owner's machine (a local script) — not from public CI.
 
 | Situation | Path |
 |---|---|
-| Wrong data written in the last 7 days | `npx wrangler d1 time-travel info algevia-personal` → note the current bookmark (undo point) → `npx wrangler d1 time-travel restore algevia-personal --timestamp=<unix>`; devices then do a normal pull (records newer on devices are re-pushed from their outboxes) |
-| Older loss, deleted database, or account loss | Create a new database, apply migrations, `npx wrangler d1 execute <db> --remote --file=<export>.sql` (import requires removing `BEGIN TRANSACTION`/`COMMIT` lines and importing tables in foreign-key order — D1 import docs, verified 2026-12-09), then devices re-push their outboxes; or import the JSON export through the app |
+| Wrong data written in the last 7 days | `npx wrangler d1 time-travel info algevia-personal` → note the current bookmark (undo point) → `npx wrangler d1 time-travel restore algevia-personal --timestamp=<unix>`; then bump the epoch and raise `meta.rev` (`OFFLINE_SYNC.md` §7) so every device re-pushes what the server lost and takes a fresh snapshot; sign in again on each device |
+| Older loss, deleted database, or account loss | Create a new database, apply migrations, `npx wrangler d1 execute <db> --remote --file=<export>.sql` (import requires removing `BEGIN TRANSACTION`/`COMMIT` lines and importing tables in foreign-key order — D1 import docs, verified 2026-12-09), then bump the epoch and raise `meta.rev` (`OFFLINE_SYNC.md` §7) so devices re-push what they hold; or import the JSON export through the app |
 | Single record deleted by mistake | Tombstones keep it restorable for 180 days ("Recently deleted" in the app, CL-010); Time Travel for anything else |
 | One device's local data lost | Sign in again and pull; unsynced changes on that device are lost unless exported (the app warns while the outbox is non-empty and storage is not persisted) |
 
@@ -42,8 +42,8 @@ All restores to production need the owner's explicit approval at the time.
 ## 4. Verification of a restore
 
 Row counts per table and the maximum `rev` before/after; `PRAGMA integrity_check` and `PRAGMA foreign_key_check` on
-the restored database; a sample of attempts resolved against the public corpus (id + fingerprint); a device pull from
-`since=0` compared with its local store.
+the restored database; `meta.epoch` incremented and `meta.rev` above the pre-restore maximum; a sample of attempts
+resolved against the public corpus (id + fingerprint); a device snapshot (`since=0`) compared with its local store.
 
 ## 5. Drills (CL-005, local only)
 
