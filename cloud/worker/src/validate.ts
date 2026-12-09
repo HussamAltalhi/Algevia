@@ -26,8 +26,8 @@ export const ENTITIES = [
   'goal',
 ] as const;
 export type Entity = (typeof ENTITIES)[number];
-/** CL-002 creates no record table, so no entity is enabled yet (CL-004 enables `favorite` and `preference`). */
-export const ENABLED_ENTITIES: ReadonlySet<Entity> = new Set<Entity>();
+/** CL-004 enables favourites and preferences (migration 0003); the others arrive with CL-006, CL-008 and CL-010. */
+export const ENABLED_ENTITIES: ReadonlySet<Entity> = new Set<Entity>(['favorite', 'preference']);
 
 export interface ExerciseRef {
   kind: 'corpus' | 'generated';
@@ -58,6 +58,8 @@ export interface PushRequest {
 export interface ChangesQuery {
   since: number;
   limit: number;
+  /** Continue a snapshot (live rows only, no horizon check); `since=0` is always a snapshot. */
+  snapshot: boolean;
 }
 
 const bad = (path: string, rule: string): never => {
@@ -118,7 +120,8 @@ export function validateExerciseRef(v: unknown, path: string): ExerciseRef {
 export function validatePushRequest(body: unknown): PushRequest {
   const o = object(body, 'body', ['device_id', 'epoch', 'mutations']);
   const device_id = string(o.device_id, 'device_id', ULID);
-  const epoch = int(o.epoch, 'epoch', 1, Number.MAX_SAFE_INTEGER);
+  // 0 = a device that has not synced yet: the answer is always epoch_changed with the current epoch, nothing applied
+  const epoch = int(o.epoch, 'epoch', 0, Number.MAX_SAFE_INTEGER);
   if (!Array.isArray(o.mutations)) return bad('mutations', 'must be an array');
   if (o.mutations.length > MAX_MUTATIONS)
     throw new ApiError('payload_too_large', `mutations: at most ${MAX_MUTATIONS} per request`);
@@ -151,19 +154,22 @@ export function validatePushRequest(body: unknown): PushRequest {
   return { device_id, epoch, mutations };
 }
 
-/** `?since=<rev>&limit=<n>`; each parameter at most once, nothing else. */
+/** `?since=<rev>&limit=<n>[&snapshot=1]`; each parameter at most once, nothing else. */
 export function validateChangesQuery(params: URLSearchParams): ChangesQuery {
   const keys = [...params.keys()];
-  for (const k of keys) if (k !== 'since' && k !== 'limit') bad(k, 'unknown parameter');
+  for (const k of keys) if (k !== 'since' && k !== 'limit' && k !== 'snapshot') bad(k, 'unknown parameter');
   if (new Set(keys).size !== keys.length) bad('query', 'repeated parameter');
   const since = params.get('since');
   if (since === null) return bad('since', 'required');
   if (!DIGITS.test(since)) return bad('since', 'must be a non-negative integer');
+  const snap = params.get('snapshot');
+  if (snap !== null && snap !== '1') bad('snapshot', 'must be 1');
   const limitRaw = params.get('limit');
   if (limitRaw !== null && !DIGITS.test(limitRaw)) return bad('limit', 'must be an integer');
   return {
     since: int(Number(since), 'since', 0, Number.MAX_SAFE_INTEGER),
     limit: limitRaw === null ? CHANGES_DEFAULT_LIMIT : int(Number(limitRaw), 'limit', 1, CHANGES_MAX_LIMIT),
+    snapshot: snap === '1',
   };
 }
 

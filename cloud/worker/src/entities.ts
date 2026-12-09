@@ -1,0 +1,128 @@
+// Synced entities enabled by CL-004: favourites and preferences (docs/cloud/OFFLINE_SYNC.md §4, §9;
+// docs/cloud/API_DESIGN.md §4). Two kinds of checks:
+//  - shape (validateEntityData): field names, types, sizes — a malformed payload rejects the whole push with 400;
+//  - value rules (preferenceValueProblem): a well-formed preference whose value is outside the app's allowed range is
+//    a per-mutation `rejected` result (reason `invalid_value`), so one odd value never blocks the rest of the outbox.
+import { ApiError } from './http.ts';
+import { isPlainObject, validateExerciseRef, type ExerciseRef } from './validate.ts';
+
+/**
+ * Settings keys the server accepts (the top-level keys of the app's Settings object). Which of them a device
+ * actually syncs is the device's choice (docs/cloud/OFFLINE_SYNC.md §9): by default the "learning" group; the
+ * "display" group (theme, density, scale, fonts) only after the owner opts in on that device.
+ */
+export const PREFERENCE_KEYS = [
+  'language',
+  'defaultQuantity',
+  'defaultLevel',
+  'answersVisible',
+  'solutionsVisible',
+  'shortcuts',
+  'pdf',
+  'theme',
+  'density',
+  'uiScale',
+  'arabic',
+  'english',
+  'code',
+  'math',
+] as const;
+export type PreferenceKey = (typeof PREFERENCE_KEYS)[number];
+
+/** Largest stored preference value (JSON text), as in the `preferences.value` CHECK constraint. */
+export const MAX_PREFERENCE_BYTES = 4096;
+
+export interface FavoriteData {
+  exercise: ExerciseRef;
+}
+export interface PreferenceData {
+  key: PreferenceKey;
+  /** JSON text of the value; null for a deletion. */
+  value: string | null;
+}
+
+const bad = (path: string, rule: string): never => {
+  throw new ApiError('invalid_request', `${path}: ${rule}`);
+};
+
+/** Natural key of a favourite on the wire and in the change feed. */
+export const favoriteKey = (r: Pick<ExerciseRef, 'exercise_id' | 'fingerprint' | 'generator_version'>): string =>
+  `${r.exercise_id}|${r.fingerprint}|${r.generator_version}`;
+
+export function validateFavoriteData(data: Record<string, unknown>, path: string): FavoriteData {
+  for (const k of Object.keys(data)) if (k !== 'exercise') bad(`${path}.${k}`, 'unknown field');
+  if (!('exercise' in data)) bad(`${path}.exercise`, 'required');
+  return { exercise: validateExerciseRef(data.exercise, `${path}.exercise`) };
+}
+
+export function validatePreferenceData(
+  data: Record<string, unknown>,
+  op: 'upsert' | 'delete',
+  path: string,
+): PreferenceData {
+  const allowed = op === 'upsert' ? ['key', 'value'] : ['key'];
+  for (const k of Object.keys(data)) if (!allowed.includes(k)) bad(`${path}.${k}`, 'unknown field');
+  for (const k of allowed) if (!(k in data)) bad(`${path}.${k}`, 'required');
+  const key = data.key;
+  if (typeof key !== 'string' || !(PREFERENCE_KEYS as readonly string[]).includes(key))
+    return bad(`${path}.key`, 'not an allowed preference key');
+  if (op === 'delete') return { key: key as PreferenceKey, value: null };
+  const text = JSON.stringify(data.value);
+  if (text === undefined) return bad(`${path}.value`, 'must be a JSON value');
+  if (new TextEncoder().encode(text).byteLength > MAX_PREFERENCE_BYTES)
+    return bad(`${path}.value`, `larger than ${MAX_PREFERENCE_BYTES} bytes`);
+  return { key: key as PreferenceKey, value: text };
+}
+
+// ---------- value rules (mirror app/frontend/src/settings/store.ts sanitizeSettings; a value the app would replace
+// with a default is refused here so it never reaches another device)
+
+const isNum = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+const isInt = (v: unknown, lo: number, hi: number) => isNum(v, lo, hi) && Number.isInteger(v);
+const FONT_ID = /^[a-z0-9-]{2,40}$/;
+const isFont = (v: unknown) => typeof v === 'string' && FONT_ID.test(v);
+
+function exactKeys(v: unknown, keys: string[]): v is Record<string, unknown> {
+  if (!isPlainObject(v)) return false;
+  const k = Object.keys(v);
+  return k.length === keys.length && keys.every((x) => k.includes(x));
+}
+
+function typo(v: unknown, extra: string[] = []): boolean {
+  if (!exactKeys(v, ['family', 'size', 'weight', 'lineHeight', ...extra])) return false;
+  return isFont(v.family) && isNum(v.size, 10, 40) && isInt(v.weight, 100, 900) && isNum(v.lineHeight, 1, 3);
+}
+
+const RULES: Record<PreferenceKey, (v: unknown) => boolean> = {
+  language: (v) => v === 'ar' || v === 'en',
+  defaultQuantity: (v) => isInt(v, 1, 5000),
+  defaultLevel: (v) => v === 'mixed' || isInt(v, 1, 5),
+  answersVisible: (v) => typeof v === 'boolean',
+  solutionsVisible: (v) => typeof v === 'boolean',
+  shortcuts: (v) => typeof v === 'boolean',
+  pdf: (v) =>
+    exactKeys(v, ['arabicFont', 'englishFont', 'gridFont', 'clueSize', 'titleSize']) &&
+    isFont(v.arabicFont) &&
+    isFont(v.englishFont) &&
+    isFont(v.gridFont) &&
+    isNum(v.clueSize, 7, 16) &&
+    isNum(v.titleSize, 10, 28),
+  theme: (v) => v === 'light' || v === 'dark' || v === 'system',
+  density: (v) => v === 'compact' || v === 'comfortable' || v === 'expanded',
+  uiScale: (v) => isNum(v, 75, 150),
+  arabic: (v) => typo(v),
+  english: (v) => typo(v),
+  code: (v) => typo(v, ['ligatures']) && typeof (v as Record<string, unknown>).ligatures === 'boolean',
+  math: (v) =>
+    exactKeys(v, ['scale', 'matrixStretch', 'spacing', 'align']) &&
+    isNum(v.scale, 0.7, 2) &&
+    isNum(v.matrixStretch, 1, 2) &&
+    isNum(v.spacing, 0, 2) &&
+    (v.align === 'start' || v.align === 'center'),
+};
+
+/** Whether a well-formed preference value is acceptable (true) — otherwise the mutation is `rejected`. */
+export function preferenceValueAllowed(data: PreferenceData): boolean {
+  if (data.value === null) return true;
+  return RULES[data.key](JSON.parse(data.value) as unknown);
+}

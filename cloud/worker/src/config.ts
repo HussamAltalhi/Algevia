@@ -4,7 +4,7 @@ import { fromB64 } from './crypto.ts';
 /** Public API version (`/v1`); a breaking change gets `/v2` (docs/cloud/API_DESIGN.md §1). */
 export const API_VERSION = 1;
 /** Number of the newest migration this code expects; reported by /v1/health without a D1 query. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const MAX_BODY_BYTES = 256 * 1024;
 /** Sign-in request bodies are small; a tighter cap keeps unauthenticated requests cheap. */

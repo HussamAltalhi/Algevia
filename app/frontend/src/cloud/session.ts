@@ -8,9 +8,8 @@
 // challenge. Refreshes are serialised across tabs with the Web Locks API, because a refresh token is single-use and
 // the server ends the session when one is presented twice.
 import { API_ORIGIN, VERIFIER_KEY } from './config.ts';
+import { PERSONAL_STORES, deleteDatabase, hasDatabase, req, transact } from './idb.ts';
 
-const DB_NAME = 'algevia-personal';
-const STORE = 'auth';
 const LOCK = 'algevia-cloud-refresh';
 
 interface StoredSession {
@@ -38,42 +37,14 @@ export type Status =
   | { state: 'unavailable'; label: string }
   | { state: 'expired' };
 
-// ---------- IndexedDB (plain API; one database, one store)
+// ---------- IndexedDB: the "auth" store of algevia-personal (src/cloud/idb.ts; credentials live only here)
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('IndexedDB unavailable'));
-  });
-}
-
-async function tx<T>(
-  mode: IDBTransactionMode,
-  run: (s: IDBObjectStore) => IDBRequest<T> | void,
-): Promise<T | undefined> {
-  const db = await openDb();
-  try {
-    return await new Promise<T | undefined>((resolve, reject) => {
-      const t = db.transaction(STORE, mode, { durability: 'strict' });
-      const req = run(t.objectStore(STORE));
-      t.oncomplete = () => resolve(req ? req.result : undefined);
-      t.onerror = () => reject(t.error ?? new Error('IndexedDB write failed'));
-      t.onabort = () => reject(t.error ?? new Error('IndexedDB write aborted'));
-    });
-  } finally {
-    db.close();
-  }
-}
-const idbGet = <T>(key: string) => tx<T>('readonly', (s) => s.get(key) as IDBRequest<T>);
-const idbPut = (key: string, value: unknown) => tx('readwrite', (s) => void s.put(value, key));
-const idbDelete = (key: string) => tx('readwrite', (s) => void s.delete(key));
-
-async function hasDatabase(): Promise<boolean> {
-  if (!('databases' in indexedDB)) return true; // cannot tell: open it (only reached after opt-in)
-  return (await indexedDB.databases()).some((d) => d.name === DB_NAME);
-}
+const idbGet = <T>(key: string) =>
+  transact(['auth'], 'readonly', async (t) => (await req(t.objectStore('auth').get(key))) as T | undefined);
+const idbPut = (key: string, value: unknown) =>
+  transact(['auth'], 'readwrite', async (t) => void (await req(t.objectStore('auth').put(value, key))));
+const idbDelete = (key: string) =>
+  transact(['auth'], 'readwrite', async (t) => void (await req(t.objectStore('auth').delete(key))));
 
 // ---------- helpers
 
@@ -207,6 +178,14 @@ async function withLock<T>(run: () => Promise<T>): Promise<T> {
   return navigator.locks ? (navigator.locks.request(LOCK, run) as Promise<T>) : run();
 }
 
+/** Forgets the in-memory access token (after a 401), so the next call refreshes. */
+export function dropAccessToken(): void {
+  access = null;
+}
+
+/** A valid access token for the sync engine (refreshed under the lock if needed); null when the session is over. */
+export const getAccessToken = (): Promise<string | null> => accessToken();
+
 /** Returns a valid access token, refreshing if needed; null when the session ended (signed out or expired). */
 async function accessToken(): Promise<string | null> {
   if (access && access.expiresAt > Date.now() + 30_000) return access.token;
@@ -293,12 +272,36 @@ export async function signOut(): Promise<void> {
   }
 }
 
-/** Turning cloud sign-in off on this device: sign out and delete the database (no personal data stays behind). */
-export async function forgetDevice(): Promise<void> {
+/** Whether this device holds personal records, queued changes or items that need attention (CL-004). */
+export async function hasPersonalData(): Promise<boolean> {
+  if (!(await hasDatabase())) return false;
+  return transact(PERSONAL_STORES, 'readonly', async (t) => {
+    for (const s of ['records', 'outbox', 'attention'] as const)
+      if ((await req(t.objectStore(s).count())) > 0) return true;
+    return false;
+  });
+}
+
+/**
+ * Turning cloud sign-in off on this device: sign out. Without personal data the database is deleted (as in CL-003).
+ * With personal data (CL-004) it is kept: unsynchronised changes and the synced copy are never destroyed by turning
+ * the cloud off; "Delete this device's sync data" removes them explicitly. Returns whether the database was kept.
+ */
+export async function forgetDevice(): Promise<{ kept: boolean }> {
+  sessionStorage.removeItem(VERIFIER_KEY);
+  if (!(await hasDatabase())) return { kept: false };
+  await signOut();
+  if (await hasPersonalData()) {
+    await idbDelete('pending');
+    return { kept: true };
+  }
+  await deleteDatabase();
+  return { kept: false };
+}
+
+/** Explicit, confirmed removal of everything this device holds for the cloud (credentials and personal records). */
+export async function deleteDeviceData(): Promise<void> {
   if (await hasDatabase()) await signOut();
   sessionStorage.removeItem(VERIFIER_KEY);
-  await new Promise<void>((resolve) => {
-    const req = indexedDB.deleteDatabase(DB_NAME);
-    req.onsuccess = req.onerror = req.onblocked = () => resolve();
-  });
+  await deleteDatabase();
 }
