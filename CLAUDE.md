@@ -24,17 +24,17 @@ npm ci                                            # after any lockfile change or
 npx tsc --noEmit -p .                             # typecheck
 npx eslint .                                      # lint (CI fails on errors)
 npx prettier --check .                            # format check; `npx prettier --write .` to fix
-npx vitest run                                    # 310 unit/property/integrity tests
+npx vitest run                                    # 319 unit/property/integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
 npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 52 E2E (needs a build; Edge locally, Chromium in CI)
-npx playwright test --config tests/cloud/cloud.config.ts   # 12 cloud sign-in E2E on a build with ALGEVIA_API_ORIGIN (mock Worker; builds dist-cloud/)
+npx playwright test --config tests/cloud/cloud.config.ts   # 28 cloud E2E on a build with ALGEVIA_API_ORIGIN (12 sign-in with a mock Worker, 16 sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
 node scripts/build-brand-assets.ts                # regenerate the PNG icons and link-preview image from public/icon.svg — only on purpose
 node scripts/audit-public.ts                      # public artifact allowlist audit
 node scripts/verify-deployment.mjs <site-url>     # smoke-test a deployed/previewed site
-# cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, 69 tests on local D1 with a fake GitHub, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
+# cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, 88 tests on local D1 with a fake GitHub, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
 # repository root:
 node .claude/skills/regression-gate/scripts/affected-checks.mjs [--run|--full]
 node .claude/skills/math-integrity/scripts/corpus-inventory.mjs

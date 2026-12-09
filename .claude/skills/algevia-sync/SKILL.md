@@ -23,8 +23,16 @@ Implemented so far (CL-003, local only): `app/frontend/src/cloud/config.ts` (bui
 id, refresh token, expiry, label and the non-extractable ECDSA key pair; `pending`: the key pair during sign-in),
 written with `durability: 'strict'`; the PKCE verifier in `sessionStorage` until redeemed; the access token in module
 memory only; refreshes serialised across tabs with the Web Lock `algevia-cloud-refresh`, re-reading the stored token
-inside the lock. Records, outbox and sync arrive in CL-004 and extend the same database (bump its version, add stores;
-never delete the `auth` store's data in an upgrade).
+inside the lock.
+
+Implemented in CL-004 (local only, D-55; refinements of the design in `docs/cloud/OFFLINE_SYNC.md` §13):
+`idb.ts` (version 2: `records`, `outbox`, `attention`, `meta`; upgrades only add stores; `StorageError` with
+`quota`/`unavailable`/`version`/`aborted`), `local.ts` (queueing with coalescing, settling push results, applying
+pages, snapshots, epoch re-queue, attention items, trash, export), `sync.ts` (mirror of LocalStorage, preview/adopt,
+push-until-empty then pull, backoff, status), `service.ts` (start-up, triggers, tabs), `resolve.ts` (favourite →
+reference), `protocol.ts`, `ulid.ts`; UI `ui/pages/SyncPanel.tsx`. Tests: `cloud/worker/test/sync.test.ts` and
+`app/frontend/tests/cloud/sync.spec.ts` (the real Worker on local D1 via `app/frontend/tests/cloud/real-worker.ts`). Future
+entities (CL-006/008/010) reuse the `records` store (key `<entity>:<key>`) and need no IndexedDB upgrade.
 
 ## Activation
 
@@ -42,7 +50,9 @@ LocalStorage data.
 1. **IndexedDB only inside the cloud module**, only database `algevia-personal`, created only after the owner opts in.
    With cloud features off, `indexedDB.databases()` stays empty (E2E guard in `app.spec.ts`, "cloud features are off
    by default", CL-002; configured build: `app/frontend/tests/cloud/cloud-auth.spec.ts`, CL-003). Turning cloud off in Settings
-   signs out and deletes the database (`forgetDevice`).
+   signs out and deletes the database only when it holds no personal data (`forgetDevice`); otherwise it keeps it
+   (credentials removed) and says so. The database is deleted with its personal data **only** by the explicit,
+   confirmed "Delete this device's sync data" (`deleteDeviceData`).
 2. **Record + outbox in one transaction** (`durability: 'strict'`); the UI says "saved" only after it commits.
 3. **Idempotent and order-independent**: new ULID per mutation; attempts immutable; last-writer-wins on
    `(changed_at, device_id)` with tombstones; notes use `base_rev` and conflict copies.
@@ -50,9 +60,14 @@ LocalStorage data.
    carry the server row, which is applied locally; rejected mutations and conflicts go to `needs_attention`;
    `401`/`410` keep the outbox; a `410` or an epoch change (server restore, `docs/cloud/OFFLINE_SYNC.md` §7) leads to a
    `since=0` snapshot that moves unknown records to a 30-day local trash; quota errors are surfaced (unlike `safeSet`).
-5. **Existing data is migrated explicitly**: preview, export-first, LocalStorage never cleared, unresolved favourites
-   listed; synced settings only from the allow-list in `docs/cloud/OFFLINE_SYNC.md` §9; a settings import that removes
-   many favourites is confirmed before it becomes deletions.
+5. **Existing data is migrated explicitly**: preview, export-first, consent box, LocalStorage never cleared, unresolved
+   favourites listed; synced settings only from the allow-list (learning keys always, display/font keys only where the
+   owner opts in; `docs/cloud/OFFLINE_SYNC.md` §13); "keep the account's settings" sends this device's settings only
+   after the first complete pull, and only keys the account lacks; a change that removes more than 20 favourites is
+   confirmed before it becomes deletions. Nothing anonymous is queued before consent; sign-out pauses (nothing
+   queued) and resuming asks again.
+5a. **`synced` means confirmed by the server** (set only by a completed cycle); credentials never enter the personal
+   stores or an export (they stay in the CL-003 `auth` store; the owner decision on that store is open, D-55).
 6. **The service worker never caches API traffic** (it returns early for other origins and non-GET requests; keep it so).
 7. **One sync runner** per browser (Web Locks) and tab notification via BroadcastChannel. A refresh token is
    single-use and a second use ends the session on the server, so every refresh goes through the
@@ -69,18 +84,22 @@ LocalStorage data.
 3. Tests (unit with a fake IndexedDB + fake Worker; E2E with the API unreachable): two devices offline, delete vs.
    late upsert, replay, reorder, lost response, `401` mid-sync, quota error, `persist()` denied, `410` resync,
    epoch change, outbox of 2,000 then pull, migration preview with LocalStorage unchanged, cloud off → no IndexedDB
-   (full list: `docs/cloud/OFFLINE_SYNC.md` §12).
+   (full list: `docs/cloud/OFFLINE_SYNC.md` §12; what CL-004 covers: §14). Browser tests run against the real Worker on
+   an in-memory local D1 (`app/frontend/tests/cloud/real-worker.ts`) — never against a deployed Worker or the real GitHub.
 4. Update docs and run `regression-gate`.
 
 ## Verification
 
 All tests above actually run; existing E2E (including `offline.spec.ts`) pass with cloud off and with the API
-unreachable; a personal-data export round-trips (export → fresh profile → import → identical records).
+unreachable; the personal-data export contains every local record and no credential, and the settings export
+(`algevia-settings.json`) imported on a syncing device is picked up by the mirror (a personal-export import is not
+implemented yet).
 
 ## Definition of Done
 
 Rules, payloads and tests agree; no path deletes or overwrites local data without a visible copy; docs updated;
-owner told which failure cases were tested and which were not (for example a real iOS device).
+owner told which failure cases were tested and which were not (for example a real iOS device, a deployed Worker, an
+outbox of 2,000 favourites — CL-004 tested a 100-mutation push and a 250-change pull).
 
 ## Prohibited
 

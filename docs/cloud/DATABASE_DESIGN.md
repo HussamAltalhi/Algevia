@@ -1,7 +1,8 @@
 # D1 database design (documentation only)
 
-Status: **design (CL-001, revised after the CL-001 review on 2026-12-09). No database exists; no migration has been
-run.** The SQL below is the proposed starting point for `cloud/worker/migrations/`. Each table is created by the phase
+Status: **design (CL-001, revised after the CL-001 review on 2026-12-09); migrations 0001–0003 implemented and run on
+local D1 only (CL-002–CL-004); no remote database exists.** The SQL below is the starting point for
+`cloud/worker/migrations/`. Each table is created by the phase
 that first needs it (§6), not all at once.
 
 ## 1. Principles
@@ -88,7 +89,8 @@ Confirmed in CL-002 against local D1 (Miniflare/workerd, 2026-12-09; `cloud/work
 applies this whole block): all 13 tables are created; `PRAGMA foreign_keys` is 1 and a missing parent fails with
 "FOREIGN KEY constraint failed"; `json_valid` works in `CHECK`; a 300-statement `batch()` succeeds. The statements
 avoid `STRICT`, partial indexes and `RETURNING`. Migration 0001 is implemented in
-`cloud/worker/migrations/0001_foundation.sql` and 0002 (CL-003) in `0002_auth.sql`; 0003–0006 are written by their phases.
+`cloud/worker/migrations/0001_foundation.sql`, 0002 (CL-003) in `0002_auth.sql` and 0003 (CL-004) in
+`0003_personal_core.sql` (identical to the block below apart from comments); 0004–0006 are written by their phases.
 
 ```sql
 -- 0001_foundation.sql (CL-002, implemented)
@@ -119,7 +121,7 @@ CREATE TABLE login_handoffs (          -- one-time code, 120 s, created only aft
   used_at    INTEGER CHECK (used_at IS NULL OR typeof(used_at) = 'integer')
 );
 
--- 0003_personal_core.sql (CL-004)
+-- 0003_personal_core.sql (CL-004, implemented; identical to cloud/worker/migrations/0003_personal_core.sql apart from comments)
 CREATE TABLE exercise_refs (
   id                INTEGER PRIMARY KEY,
   kind              TEXT NOT NULL CHECK (kind IN ('corpus', 'generated')),

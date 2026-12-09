@@ -16,6 +16,11 @@ Keep the private database small, correct and restorable. Design of record: `docs
 `docs/cloud/COST_AND_CAPACITY.md`; sync columns and rules: `docs/cloud/OFFLINE_SYNC.md`; restore:
 `docs/cloud/BACKUP_AND_RESTORE.md`.
 
+Applied locally (CL-002–CL-004, no remote database): `0001_foundation.sql` (`meta`), `0002_auth.sql` (`sessions`,
+`login_handoffs`), `0003_personal_core.sql` (`exercise_refs`, `favorites`, `preferences`). Sync SQL lives in
+`cloud/worker/src/sync.ts`: one read batch, one write batch per push (rev allocation + guarded upsert per mutation),
+then one read batch; the change feed is one batch of per-table `rev` queries (`_LIVE` variants for snapshots).
+
 ## Activation
 
 Any file under `cloud/worker/migrations`, any SQL string in `cloud/worker`, any change to the entity list, indexes,

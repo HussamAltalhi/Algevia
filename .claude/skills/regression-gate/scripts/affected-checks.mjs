@@ -40,7 +40,7 @@ const CHECKS = {
   e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list' },
   // O-09 / CL-003: a build with ALGEVIA_API_ORIGIN (dist-cloud/, git-ignored) and a strict mock of the Worker inside
   // the browser test; then the public audit of that build (exactly one extra CSP origin, no Worker files)
-  ecloud: { title: 'Cloud sign-in E2E on a configured build (mock Worker; PKCE, keys, refresh, offline, RTL) + its artifact audit', cwd: FRONT, cmd: 'npx playwright test --config tests/cloud/cloud.config.ts --reporter=list && node scripts/audit-public.ts', env: { AUDIT_DIST: 'dist-cloud', ALGEVIA_API_ORIGIN: 'https://api.algevia.test' } },
+  ecloud: { title: 'Cloud E2E on a configured build (sign-in with a mock Worker; sync with the real Worker on local D1: migration, two devices, offline, replays, conflicts, quota, RTL) + its artifact audit', cwd: FRONT, cmd: 'npx playwright test --config tests/cloud/cloud.config.ts --reporter=list && node scripts/audit-public.ts', env: { AUDIT_DIST: 'dist-cloud', ALGEVIA_API_ORIGIN: 'https://api.algevia.test' } },
   // O-09 / CL-002: the optional private Worker (local workerd + local D1 only; needs `npm ci` in cloud/worker once)
   wtypecheck: { title: 'Worker type check (source; tests and scripts)', cwd: WORKER, cmd: 'npm run typecheck' },
   wformat: { title: 'Worker Prettier format check', cwd: WORKER, cmd: 'npm run format' },

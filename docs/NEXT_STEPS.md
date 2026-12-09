@@ -55,13 +55,21 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     0001, default-deny private routes, 41 tests on local D1, CI job `worker`, default-off E2E guard.
 28. ~~CL-003~~ — done locally 2026-12-09 (awaiting owner review; D-54): GitHub OAuth owner sign-in, sessions with
     signed refresh and immediate revocation, Settings card (only in a build with `ALGEVIA_API_ORIGIN`). Nothing
-    registered or provisioned. Next: **CL-004** (offline-first sync) — needs explicit owner authorisation.
+    registered or provisioned.
+29. ~~CL-004~~ — done locally 2026-12-09 (authorised by the owner; draft PR into `cl-003-owner-signin`, awaiting owner
+    review; D-55): offline-first sync of favourites and settings — IndexedDB outbox, `/v1/sync/push` and
+    `/v1/sync/changes` on migration 0003, explicit migration with preview, export and consent, sync card in both
+    languages; tested with the real Worker on local D1 and synthetic data. Nothing provisioned or deployed. Report:
+    `docs/cloud/CL-004_IMPLEMENTATION_REPORT.md`. Next: **CL-005** (production readiness) — needs explicit owner
+    authorisation.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002; read-only assessment 2026-12-04: one
    verified 168 MB zip holds all unique content).
 2. Cloud track (O-09): which Cloudflare account to use (a separate Free account is recommended), registering the
-   GitHub OAuth App (steps: `docs/cloud/GITHUB_OAUTH_SETUP.md`), authorising CL-004, the synced-settings allow-list — see `docs/cloud/CL-001_READINESS_REPORT.md` §7.
+   GitHub OAuth App (steps: `docs/cloud/GITHUB_OAUTH_SETUP.md`), authorising CL-005, whether the refresh token
+   and signing key may stay in IndexedDB (D-55), and confirming the synced-settings allow-list as implemented (learning
+   settings always; display and font settings only on devices that opt in) — see `docs/cloud/CL-004_IMPLEMENTATION_REPORT.md`.
 3. Licence for code and content (R-005; options in `README.md`).
 4. Intended behaviour of "hide all answers" in detailed-solutions mode (AUD-011); whether to add an in-app list of
    saved batches (AUD-013 — the batch is now kept across pages for the open tab).

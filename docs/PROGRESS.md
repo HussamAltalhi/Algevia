@@ -2,6 +2,59 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-09 — CL-004: offline-first sync of favourites and settings (branch `cl-004-offline-sync`, local only, nothing provisioned or deployed; D-55)
+
+- **Authorised by the owner 2026-12-09.** Baseline: CL-003 head `e434d47` after reconciling the stack with `main`
+  (R-019 release `48b2c46`) by plain merges — CL-001 `ea98291`, CL-002 `9c3d017`, CL-003 `e434d47`, pushed without
+  force. CI on the three heads (checked 2026-12-09 through the public API): all green except the **pull-request** run
+  of CL-003 (`48344907477`), whose Worker job failed in `auth.test.ts` "rejects … tokens" (a token accepted, 200)
+  while the push run of the same commit passed.
+- **CL-003 blocker found and fixed:** the test altered the *last* base64url character of the 32-byte HMAC; that
+  character carries two padding bits, so for one ending in A–D the "altered" signature decoded to the same bytes
+  (1 run in 16 failed). `hmacVerify` now accepts only the canonical encoding (re-encodes and compares); the test alters
+  a data character and asserts a non-canonical variant is refused — both deterministic (auth suite 12 consecutive runs
+  27/27). Committed alone as `9ebabc9`, checked on the CL-003 tree by itself (Worker check 69/69, typecheck, format,
+  hygiene, licences) and fast-forwarded onto `cl-003-owner-signin` (pushed, no force). The token-shape test also
+  allows 1 s between workerd's clock and the test process (it failed by 3 ms under load).
+- **Worker:** migration `0003_personal_core.sql` (`exercise_refs`, `favorites`, `preferences`, exactly the design SQL);
+  `src/sync.ts` (push: one read batch, decisions in memory, one write batch, one read batch for applied/superseded;
+  change feed: one batch of per-table rev queries; `snapshot=1`; `410` below the horizon; `epoch: 0` first contact),
+  `src/entities.ts` (14 setting keys with `sanitizeSettings`' value rules, 4 KB); `SCHEMA_VERSION` 3.
+- **Browser:** IndexedDB `algevia-personal` v2 (`records`, `outbox`, `attention`, `meta`; the CL-003 `auth` store
+  kept), `src/cloud/{idb,local,sync,service,resolve,protocol,ulid}.ts`, `ui/pages/SyncPanel.tsx` (81 new strings in
+  each language). Loaded only in a build with `ALGEVIA_API_ORIGIN` and only after the owner turns the cloud on.
+- **Worker tests (run, local workerd + local D1, fake GitHub): 88/88 in 7 files** — new `sync.test.ts` 19 (revs, both
+  entities, epoch 0 and old epoch, replay, last-writer-wins both orders and on equal time, delete vs late upsert,
+  unknown tombstone, two mutations of one record, future/too-old/invalid-value rejections, Arabic/English font keys
+  independent, SQL-shaped strings verbatim, 400/413, 100-mutation push, five kinds of bad token → 401, read-only mode,
+  paging, tombstones, snapshot, 410, strict query, two devices converge).
+- **Cloud E2E (run, Edge, configured build): 28/28** — CL-003 sign-in 12 (mock Worker) and **CL-004 sync 16 against
+  the real Worker on an in-memory local D1** (`tests/cloud/real-worker.ts`; fake GitHub, any request to the real GitHub
+  fails the test): migration with preview, export, consent, LocalStorage byte-identical, references only, no
+  duplicates on repeat; two browsers converge after offline edits; offline edit survives a reload; lost responses
+  replayed as duplicates; partial rejection + "Send again"; interrupted 250-change pull resumes; revoked session →
+  "Sign in to sync" with the queue kept, 401 for unauthorised calls; quota exhaustion; cloud off/on keeps the queue;
+  mass-removal confirmation; no API response in Cache Storage; server restore (epoch); v1 → v2 upgrade keeps the
+  CL-003 entry; Arabic 360/1366 px and English 390/1366 px without sideways scroll. Unit: 319/319 (new: 9 protocol).
+- **Found and fixed during testing:** (1) "keep the account's settings" sent this device's settings with
+  `changed_at = 1`, so a second device could win the tie by device id — now held back until the first complete pull
+  (D-55); (2) the card could say "synced" before the first cycle and "0 changes waiting" after a pull — `synced` is now
+  set only by a completed cycle; (3) "Sync now" was disabled while the session was held but the server unreachable;
+  (4) the CL-003 offline E2E assumed the service worker already controlled the page after the sign-in redirect — it
+  now waits for control (a timing race exposed by CL-004's start-up work, not a behaviour change).
+- **Debugging note:** in the first runs of the new spec the harness did not yet intercept GitHub's authorize redirect,
+  so the test browser loaded the public `github.com/login` page (no credentials entered; only the synthetic client id
+  in the URL). The harness now completes the fake approval inside the API route and blocks `github.com`.
+- **Full gate (`affected-checks.mjs --full --run`, final tree): PASS all 21** — typecheck, lint, format, unit
+  319/319, inventory, schema (240 files), SymPy 51,000/51,000, steps 406,094/0 failures, pytest 20/20, build, audit,
+  licences (49 runtime + 248 dev, 0 flagged), E2E 52/52, `ecloud` 28/28 + configured-build audit, Worker typecheck,
+  format, tests 88/88, hygiene, licences, skills lint, clean tree. (An earlier gate run made while the docs were being
+  edited flagged `clean-tree`, two skill paths and the 3 ms clock assertion — all fixed before this run.) Corpus inventory (run): 15 categories,
+  51,000/51,000 records, 220 chunks, 0 checksum mismatches, 0 duplicates, 0 non-integer answers;
+  `app/frontend/public/data` tree `9558ff9` equals `main`.
+- **Not tested (CL-005):** a deployed Worker, a real OAuth App, a real iOS device, an outbox of 2,000 favourites.
+  No new dependency in either package.
+
 ## 2026-12-09 — CL-003: owner sign-in with GitHub OAuth (branch `cl-003-owner-signin`, local only, nothing registered or deployed; D-54)
 
 - **Baseline:** built on the validated CL-002 head `6208e45` (draft PR #2, CI green: push 48287989138, pull request

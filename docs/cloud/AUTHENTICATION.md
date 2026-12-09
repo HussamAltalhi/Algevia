@@ -106,7 +106,8 @@ Properties:
 | Several tabs (CL-003) | Refreshes are serialised with the Web Locks API (`algevia-cloud-refresh`); inside the lock the tab re-reads the stored token, so a token is never presented twice. Two requests with one token are treated as theft by the server (one succeeds, then the session ends) |
 | Lifetime | Refresh: idle 30 days, absolute 90 days, then sign in again |
 | Revocation | Sign out, or revoke a listed session (`GET/DELETE /v1/sessions`): refresh **and** access tokens stop at once (CL-003 session check). Emergency "revoke everything now": rotate the `ACCESS_KEY` secret (`wrangler secret put` redeploys the Worker) and revoke all sessions |
-| Offline expiry | Practice and local history continue; the outbox keeps growing; sync resumes after refresh or a new sign-in (`OFFLINE_SYNC.md` §6) |
+| Offline expiry | Practice and local history continue; the outbox keeps growing; sync resumes after refresh or a new sign-in (`OFFLINE_SYNC.md` §6). **CL-004:** the sync card then says "Sign in to sync" with the number of saved changes; nothing local is deleted |
+| Sign out (CL-004) | Revokes the session on the server and deletes this device's `auth` entries; favourites, settings and the sync queue stay on the device and sync is **paused** (nothing is queued or sent). Resuming after the next sign-in shows the preview again and needs consent. Full table: `OFFLINE_SYNC.md` §13 |
 | Recovery | Lost device: revoke its session from another signed-in browser or via `wrangler d1 execute` on the owner's machine. Lost GitHub access: GitHub account recovery; as a last resort update `OWNER_GITHUB_ID` with `wrangler secret put` |
 
 **Residual risk (accepted, owner condition):** a script running on any page of `hussamaltalhi.github.io` while the owner
@@ -136,7 +137,8 @@ rotation and revocation procedures: `GITHUB_OAUTH_SETUP.md`.
 ## 7. Separation from anonymous use
 
 Anonymous practice: no cloud module, no IndexedDB, no request to the Worker. Local history without sign-in: IndexedDB
-only, no network. Signed-in sync: the only path that sends data. Every private route returns `401` without a valid
+only, no network. **CL-004:** nothing anonymous enters the account by itself: favourites and settings are queued only
+after the signed-in owner reviews the preview and ticks the consent box, and sync stays bound to the build's API origin. Signed-in sync: the only path that sends data. Every private route returns `401` without a valid
 access token (unknown, expired, wrong signature, old epoch, revoked or expired session); sign-in by another GitHub
 account redirects to the app with `cloud_error=not_owner` and writes nothing.
 There is no admin or debug route that skips the check.
