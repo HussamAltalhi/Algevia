@@ -27,16 +27,16 @@ The existing static-site controls (`docs/SECURITY.md`) stay in force.
 | CORS | Exact `APP_ORIGIN`, no wildcard, no credentials mode, `Vary: Origin`; CORS is not relied on for security | CL-002 |
 | CSP | `connect-src 'self' blob: <API origin>` only in builds with `ALGEVIA_API_ORIGIN` (validated https origin, no path, no wildcard — `app/frontend/vite.config.ts`); otherwise unchanged and the build contains no sign-in code. API responses carry their own `default-src 'none'` | CL-003 (implemented) |
 | Secrets | Worker secrets via `wrangler secret put`; local `.dev.vars` git-ignored; tests use fakes; the public artifact audit and a repository scan fail on tracked `.dev.vars*`, `.env*`, `*.sql` exports, `.wrangler/` state | CL-002 |
-| Least-privilege deploy credentials | A dedicated Cloudflare API token from the "Edit Cloudflare Workers" template scoped to the one account, plus D1 edit only if migrations run from CI (Cloudflare GitHub Actions docs, verified 2026-12-09). Stored as a GitHub **environment** secret on a protected environment that only runs on `main` after approval. **Pull-request CI never receives it** | CL-005 |
+| Least-privilege deploy credentials | A dedicated Cloudflare API token from the "Edit Cloudflare Workers" template, scoped to the one Algevia account and no zones, plus **D1 · Edit**, with a short TTL; held only in the owner's release PowerShell session (`$env:CLOUDFLARE_API_TOKEN`), never in a file or CI. **CL-005 decision: no automated Worker deploys**, so no GitHub secret holds it and pull-request CI never could (`CL-005_RELEASE_GUIDE.md` §2) | CL-005 (documented) |
 | Request size and shape | 256 KB body, 100 mutations, per-field bounds (`DATABASE_DESIGN.md` §7) | CL-002 |
-| Rate limiting / exhaustion | No unauthenticated writes; soft per-session throttle; Free-plan hard caps stop at errors, never charges (`API_DESIGN.md` §6) | CL-002/003 |
-| Sensitive logging | No request bodies, tokens, codes, `Authorization` headers or GitHub responses in logs; log lines = route, status, duration, error code. Workers Logs/observability stays off until CL-005 reviews retention | CL-002 |
+| Rate limiting / exhaustion | No unauthenticated D1 access at all (forged tokens fail the HMAC check before D1; nothing is written before GitHub proves the owner), so floods cost Worker requests only — which Cloudflare counts before any Worker code could throttle them. **CL-005 decision:** no in-Worker rate limiter (it would add state and writes without protecting the request quota); D1 quota errors answer `503` + `Retry-After` until the reset; Free-plan caps stop service, never bill | CL-002/003/005 |
+| Sensitive logging | No request bodies, tokens, codes, `Authorization` headers or GitHub responses in logs; one line per request = route name, method, status, error code, duration. **CL-005:** stored Workers Logs stay **off** (`observability.enabled: false`, enforced by the preflight); `wrangler tail` shows the redacted lines live when debugging | CL-002 / CL-005 |
 | Dependency security | Worker: Wrangler + test tools only (dev), no runtime dependencies planned; separate lockfile and licence report; `npm audit` in CI; Dependabot-style review before upgrades | CL-002 |
 | Public artifact safety | `audit-public.ts` checks that `connect-src` is exactly `'self' blob:` plus the configured API origin (none by default), that a default build contains no sign-in code, and that no Worker file is published | CL-003 (implemented) |
 | GitHub token | Exchanged server-side with the client secret and the Worker's own PKCE verifier; used once for `GET /user`, then revoked; never stored, logged or sent to the browser | CL-003 (implemented) |
-| Credentials in the browser | Access token in memory only; refresh token, session id and a **non-extractable** ECDSA P-256 key in IndexedDB `algevia-personal`; PKCE verifier in `sessionStorage` until redeemed; nothing in LocalStorage or URLs (the one-time code leaves the address bar via `history.replaceState`); refreshes serialised across tabs with Web Locks | CL-003 (implemented) |
+| Credentials in the browser (D-56) | **Nothing persisted.** Access token, refresh token and session id live in the memory of the tab that signed in; no key exists; IndexedDB, LocalStorage, sessionStorage and the Cache API hold no credential (the CL-003 `auth` store is deleted by the version-3 upgrade). The only stored value is the PKCE verifier in `sessionStorage` during the sign-in round trip, removed when redeemed. Other tabs borrow 15-minute access tokens over a same-origin `BroadcastChannel`; only the holder refreshes. Reload, restart, 4 idle hours or 12 hours in total → sign in again. Assessment and rejected alternatives: `AUTHENTICATION.md` §8 | CL-004 security closure (implemented, tested) |
 | Sync input (CL-004) | The owner comes only from the verified session (no identity field in a push); every mutation is validated (entity allow-list `favorite`/`preference`, ULID ids, `changed_at` bounds, 14 allowed setting keys with per-key value rules, 4 KB per value, references bounded per field); a malformed push is `400` with nothing written, a single bad value is a per-mutation `rejected`; one prepared write batch per push; SQL-shaped strings are stored verbatim | CL-004 (implemented) |
-| Personal data in the browser (CL-004) | Favourites and settings mirror into the `records`/`outbox`/`attention`/`meta` stores of `algevia-personal`, which hold **no credential** (the CL-003 `auth` store is separate, never exported, never sent); only exercise references travel (id, fingerprint, versions, seed, category, level — never a question, answer or worked solution); sign-out and turning the cloud off keep local data (`OFFLINE_SYNC.md` §13); "Delete this device's sync data" removes the database after confirmation | CL-004 (implemented) |
+| Personal data in the browser (CL-004) | Favourites and settings mirror into the `records`/`outbox`/`attention`/`meta` stores of `algevia-personal`, which hold **no credential** (no credential is stored on the device at all since D-56); only exercise references travel (id, fingerprint, versions, seed, category, level — never a question, answer or worked solution); sign-out and turning the cloud off keep local data (`OFFLINE_SYNC.md` §13); "Delete this device's sync data" removes the database after confirmation | CL-004 (implemented) |
 | Service worker | `public/sw.js` ignores other origins and non-GET requests; the API also sends `Cache-Control: no-store`; an E2E test asserts no API URL is ever in Cache Storage | CL-004 (tested) |
 | Privacy | No analytics, no third-party sharing; data lives in the owner's Cloudflare account (region chosen by Cloudflare); export and deletion are the owner's (`BACKUP_AND_RESTORE.md`) | all |
 
@@ -47,9 +47,9 @@ The existing static-site controls (`docs/SECURITY.md`) stay in force.
 | Non-owner account, missing/invalid/expired state, foreign key, replayed callback, cancelled sign-in, GitHub failures (500, no token, not JSON, no id, network) | `cloud/worker/test/auth.test.ts` (fake GitHub via Miniflare `outboundService`) |
 | Hand-off code reuse, wrong verifier, expiry, race, strict input, 413/415 | `cloud/worker/test/auth.test.ts` |
 | Forged, expired, malformed and old-epoch access tokens; revoked sessions; spoofed identity headers; direct unauthenticated calls | `cloud/worker/test/auth.test.ts`, `api.test.ts` |
-| Refresh reuse (revokes), race, missing/wrong signature (no effect), idle and absolute expiry | `cloud/worker/test/auth.test.ts` |
+| Refresh rotation; previous-token reuse revokes (replay, thief first, race); wrong tokens change nothing; old CL-003 fields refused; 4 h idle and 12 h absolute expiry | `cloud/worker/test/auth.test.ts` (D-56) |
 | CORS / CSRF, secrets absent from logs and error bodies, GitHub token revoked | `cloud/worker/test/auth.test.ts` |
-| PKCE and signatures from the real browser code, tokens absent from storage and URLs, non-extractable key, forged return link, expiry, offline, two tabs, sign-out, Arabic RTL at 360 px | `app/frontend/tests/cloud/cloud-auth.spec.ts` (mocked Worker) |
+| PKCE from the real browser code; nothing in IndexedDB, Web Storage or the Cache API (every store dumped, no CryptoKey); reload, restart and a copied profile need sign-in; legacy v2 credentials purged; stolen token refused after sign-out; forged return link; expiry; offline; two tabs (one refresh); other origins blocked (CORS, BroadcastChannel); Arabic RTL at 360 px | `app/frontend/tests/cloud/cloud-auth.spec.ts` (mocked Worker) |
 | Default build: no sign-in code, CSP unchanged | `app/frontend/scripts/audit-public.ts` |
 
 CL-004 adds: sync validation, replays, ordering, last-writer-wins, rejections, tokens (missing, forged, expired, old epoch,
@@ -59,12 +59,10 @@ Cache Storage and no request to the real GitHub in `app/frontend/tests/cloud/syn
 
 Not tested yet: a real GitHub OAuth App (none is registered), a deployed Worker, the installed iOS web app redirect.
 
-**Open owner decision (CL-004 brief vs. CL-003 design):** the CL-004 brief asks that no authentication token or
-sensitive credential be stored in IndexedDB. The approved CL-003 design (D-54) keeps the rotating refresh token, the
-session id and a non-extractable signing key in the `auth` store of IndexedDB — a copied token is useless without the
-key, which cannot be exported, and a reused token revokes the session. CL-004 did not change this: the personal stores
-and every export contain no credential. Removing the refresh token from IndexedDB would mean signing in on every visit
-(memory only) or a less protected store; the owner decides (`docs/DECISION_LOG.md` D-55).
+**Closed (D-56, 2026-12-09):** the open decision of D-55 (CL-004 brief: no authentication token in IndexedDB vs. the
+CL-003 design) was answered by the owner with "Move them out". Sessions are now memory-only (`AUTHENTICATION.md` §8);
+the remaining exposure is a script on the shared origin borrowing a 15-minute access token while the owner's
+signed-in tab is open.
 
 ## 3. workers.dev specifics
 

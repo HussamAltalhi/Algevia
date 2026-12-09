@@ -2,6 +2,34 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-09 — CL-004 security closure (D-56) and CL-005 local preparation (D-57) (branches `cl-004-offline-sync` and `cl-005-operations`, local only, nothing provisioned or deployed)
+
+- **Credential storage (owner: "Move them out"):** sessions are memory-only in the signing-in tab; other tabs borrow
+  access tokens over `BroadcastChannel('algevia-cloud-session')`; IndexedDB v3 deletes the CL-003 `auth` store
+  (`purgeLegacyCredentials()` on load); migration `0004_memory_sessions.sql` (no `key_jwk`, `prev_refresh_hash`); the
+  custom ECDSA refresh signature is removed; 4 h idle / 12 h absolute; `SCHEMA_VERSION` 4. Assessment:
+  `docs/cloud/AUTHENTICATION.md` §8.
+- **Found and fixed by the E2E run:** a sign-in arriving while a sync cycle ran left the queue waiting for the next
+  timer — `runSync` now schedules one more cycle; two test expectations assumed sign-in creates no database (sync
+  opens it) and one reused an unchanged setting value.
+- **CL-005 tooling:** `deploy/wrangler.deploy.example.jsonc` (staging + production, placeholders, hygiene-checked;
+  filled copy git-ignored), `scripts/preflight.mjs`, `new-key.mjs`, `verify-worker.mjs` (read-only smoke test),
+  `backup.mjs` (manifest/verify/restore-local), `jsonc.mjs`; loopback app origin for staging; D1 daily-limit errors →
+  503 with `Retry-After` to 00:00 UTC; Pages workflow passes the repository variable `ALGEVIA_API_ORIGIN` (unset).
+- **Backup drill (run, synthetic data, isolated local D1 via the real Wrangler CLI):** export → SHA-256 manifest →
+  verify → restore with identical content digests; accidental deletion recovered (25 favourites); bit flip,
+  truncation, missing and tampered manifests, newer schema refused. D1 refuses `PRAGMA integrity_check`
+  (`SQLITE_AUTH`); the tool uses `quick_check`. Evidence: `reports/local/latest/data/backup-drill.json`.
+- **Limits re-verified from Cloudflare docs (2026-12-09):** unchanged; the Workers daily request limit is per account.
+- **Full gate (`affected-checks.mjs --full --run`):** typecheck, lint, format, unit 319/319, inventory, schema (240
+  files, 51,000 records), SymPy 51,000, worked steps 406,094 (0 failures), pytest 20, build, audit, licences, E2E
+  52/52, cloud E2E **31/31** (15 sign-in + 16 sync), Worker typecheck/format/**100 tests in 9 files**/hygiene/licences
+  — all PASS. First run: `skills` failed (two skill paths not repository-relative, fixed; lint then PASSED 10
+  skills) and `clean-tree` flagged four docs edited by hand during the run (not by a check).
+- **Corpus:** `app/frontend/public/data` tree `9558ff9` identical to `main`; not regenerated.
+- **Not done (by instruction):** any Cloudflare resource, deployment, remote D1, OAuth App, real credential, merge,
+  CL-006. Owner steps: `docs/cloud/CL-005_RELEASE_GUIDE.md`.
+
 ## 2026-12-09 — CL-004: offline-first sync of favourites and settings (branch `cl-004-offline-sync`, local only, nothing provisioned or deployed; D-55)
 
 - **Authorised by the owner 2026-12-09.** Baseline: CL-003 head `e434d47` after reconciling the stack with `main`

@@ -41,10 +41,10 @@ any other entity is a `400`), schema version 3. Nothing is deployed and no OAuth
 | 410 | `checkpoint_expired` | `since` > 0 but below `meta.horizon_rev`: the browser must take a snapshot (`since=0`) |
 | 413 | `payload_too_large` | Body > 256 KB (sign-in routes: > 4 KB) or > 100 mutations |
 | 415 | `unsupported_media_type` | Body not JSON |
-| 429 | `rate_limited` | Soft per-session throttle exceeded (`Retry-After`); designed, not implemented yet |
+| 429 | `rate_limited` | Reserved; not used (CL-005 decision: no in-Worker rate limiter, `SECURITY_AND_PRIVACY.md` §2). The client still honours a 429 with `Retry-After` |
 | 500 | `internal_error` | Unexpected Worker error (logged by code only) |
 | 501 | `not_implemented` | A route whose phase has not landed; reachable only after the owner check, so not at all in CL-002 |
-| 503 | `unavailable` | `CLOUD_MODE=off` (or a write in `read-only`), invalid server configuration (fails closed), D1 daily limit reached or D1 error (`Retry-After`); the app stays usable offline |
+| 503 | `unavailable` | `CLOUD_MODE=off` (or a write in `read-only`), invalid server configuration (fails closed), D1 error (`Retry-After: 60`), or **a D1 Free-plan daily limit reached** (CL-005: message `daily database limit reached`, `Retry-After` = seconds until the next 00:00 UTC reset, at least 60; `index.ts` `unexpected()`); the app stays usable offline, keeps its queue and retries (the client caps one wait at 1 h). Over the Workers daily request limit Cloudflare itself answers (Error 1027) before the Worker runs |
 
 Error bodies never echo request data, tokens, SQL or stack traces.
 
@@ -59,8 +59,8 @@ No body is read and D1 is not touched before the owner check.
 | `GET /v1/health` | — | `{ "ok": true, "api": 1, "schema": <build constant>, "mode": "on" }` — no D1 query | CL-002 (implemented) |
 | `GET /v1/auth/github/start?c=<challenge>` | — | Top-level navigation; sets the sign-in cookie, `302` to GitHub (§3.1) | CL-003 (implemented) |
 | `GET /v1/auth/github/callback?code&state` | sign-in cookie | Verifies the owner; only then writes the hand-off code; `302` to the app (§3.1) | CL-003 (implemented) |
-| `POST /v1/auth/session` | hand-off code + verifier | `{code, verifier, label, public_key}` → `201` `{session_id, refresh_token, access_token, access_expires_at, refresh_expires_at}` | CL-003 (implemented) |
-| `POST /v1/auth/refresh` | refresh token + signature | `{session_id, refresh_token, timestamp, signature}` → `200` `{refresh_token, access_token, access_expires_at, refresh_expires_at}` (§3.1) | CL-003 (implemented) |
+| `POST /v1/auth/session` | hand-off code + verifier | `{code, verifier, label}` → `201` `{session_id, refresh_token, access_token, access_expires_at, refresh_expires_at}` | CL-003 (implemented) |
+| `POST /v1/auth/refresh` | refresh token (memory only, D-56) | `{session_id, refresh_token}` → `200` `{refresh_token, access_token, access_expires_at, refresh_expires_at}` (§3.1) | CL-003 (implemented) |
 | `POST /v1/auth/logout` | 🔒 | Revokes the current session → `204` | CL-003 (implemented) |
 | `GET /v1/sessions` | 🔒 | `{sessions:[{id,label,created_at,last_used_at,expires_at,revoked_at,current}]}`, newest first, at most 50 | CL-003 (implemented) |
 | `DELETE /v1/sessions/{id}` | 🔒 | Revokes that session → `204` (`404` if unknown) | CL-003 (implemented) |
@@ -93,18 +93,14 @@ browser from synced records (CL-007–CL-009); a server endpoint is added only i
   GitHub's token is used once for `GET /user` and then revoked (`DELETE /applications/{client_id}/token`, best
   effort); it is never stored, logged or returned.
 - **session**: strict body (unknown fields → `400`): `code` and `verifier` (43 base64url each), `label` (1–60
-  printable characters), `public_key` (EC P-256 JWK without `d`; `key_ops` only `verify`). The code is consumed by a
+  printable characters); any other field, including the CL-003 `public_key`, is refused (`400`). The code is consumed by a
   conditional `UPDATE` before the verifier is compared, so a wrong verifier also burns it and two concurrent requests
-  cannot both succeed. Refresh lifetime: 30 days idle, 90 days absolute.
-- **refresh**: `signature` is the ECDSA P-256 / SHA-256 signature in IEEE P1363 form (86 base64url characters) over
-
-  ```text
-  POST\n/v1/auth/refresh\n<session_id>\n<timestamp>\n<refresh_token>
-  ```
-
-  with `timestamp` (ms) within ±5 minutes. An invalid signature changes nothing (`401`). With a valid signature, the
-  current token is rotated by a conditional `UPDATE`; any other token (an old one replayed, or a lost race between two
-  requests with one token) **revokes the session** (`401`).
+  cannot both succeed. Refresh lifetime (D-56): 4 hours idle, 12 hours absolute.
+- **refresh** (D-56): strict body `{session_id, refresh_token}` (the CL-003 `timestamp` and `signature` are refused,
+  `400`). The presented token is compared with the stored hash. The current token is rotated by a conditional `UPDATE`
+  that also stores the previous hash; presenting that **previous** token again (a replay, a stolen copy, or a lost race
+  between two requests with one token) **revokes the session** (`401`); any other token is refused (`401`) without
+  changing anything, so guesses cannot sign the owner out. A revoked, idle (4 h) or expired (12 h) session answers `401`.
 
 ## 4. `POST /v1/sync/push`
 

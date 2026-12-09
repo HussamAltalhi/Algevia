@@ -60,15 +60,18 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     review; D-55): offline-first sync of favourites and settings — IndexedDB outbox, `/v1/sync/push` and
     `/v1/sync/changes` on migration 0003, explicit migration with preview, export and consent, sync card in both
     languages; tested with the real Worker on local D1 and synthetic data. Nothing provisioned or deployed. Report:
-    `docs/cloud/CL-004_IMPLEMENTATION_REPORT.md`. Next: **CL-005** (production readiness) — needs explicit owner
-    authorisation.
+    `docs/cloud/CL-004_IMPLEMENTATION_REPORT.md`. Security closure 2026-12-09 (D-56): no credential in browser
+    storage, memory-only sessions.
+30. ~~CL-005 local preparation~~ — done 2026-12-09 (branch `cl-005-operations`, draft PR; D-57): deployment template
+    and preflight, smoke test, backup tooling with a passing local drill, verified limits, release guide. **Remote
+    steps are the owner's:** `docs/cloud/CL-005_RELEASE_GUIDE.md`.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002; read-only assessment 2026-12-04: one
    verified 168 MB zip holds all unique content).
-2. Cloud track (O-09): which Cloudflare account to use (a separate Free account is recommended), registering the
-   GitHub OAuth App (steps: `docs/cloud/GITHUB_OAUTH_SETUP.md`), authorising CL-005, whether the refresh token
-   and signing key may stay in IndexedDB (D-55), and confirming the synced-settings allow-list as implemented (learning
+2. Cloud track (O-09): which Cloudflare account to use (a separate Free account is recommended), registering the two
+   GitHub OAuth Apps and running the staging and production checklists (`docs/cloud/CL-005_RELEASE_GUIDE.md`),
+   approving the merge of the stacked cloud PRs into `main`, and confirming the synced-settings allow-list as implemented (learning
    settings always; display and font settings only on devices that opt in) — see `docs/cloud/CL-004_IMPLEMENTATION_REPORT.md`.
 3. Licence for code and content (R-005; options in `README.md`).
 4. Intended behaviour of "hide all answers" in detailed-solutions mode (AUD-011); whether to add an in-app list of
