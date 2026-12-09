@@ -98,15 +98,48 @@ See `BACKUP_AND_RESTORE.md` §8.
 
 ## 9. Regression and CI results
 
-GATE_RESULTS
+Full gate `node .claude/skills/regression-gate/scripts/affected-checks.mjs --run --full` on the finished tree
+(Windows, Edge for E2E):
+
+| Check | Result |
+|---|---|
+| Frontend typecheck, ESLint, Prettier | PASS |
+| Unit / property / integrity (Vitest) | 319/319 |
+| Data schemas | 240 files, 51,000 records, 0 violations |
+| Corpus inventory | 15 categories, 51,000/51,000, 0 duplicates, 0 non-integer answers |
+| SymPy verification | 51,000 checked, 0 failures |
+| Worked steps (`verify_steps.py`) | 406,094 steps, 0 failures |
+| pytest | 20/20 |
+| Production build, public artifact audit, licences | PASS |
+| Default E2E (cloud off) | 52/52 |
+| Cloud E2E (configured build) | **31/31**: 15 sign-in (mock Worker), 16 sync (real Worker, local D1) |
+| Worker typecheck, format, hygiene, licences | PASS |
+| Worker tests (local workerd + D1, real Wrangler CLI for the drill) | **100/100 in 9 files**: api 12, auth 28, backup 4, db 8, design-schema 6, migrations 4, release 5, sync 19, validate 14 |
+| Skills and workflow lint | first run FAIL: two skill paths were not repository-relative. Fixed; rerun PASS (10 skills) |
+| Clean tree | first run FAIL: four docs were edited by hand while the gate ran (no check wrote a tracked file); clean after commit |
+
+The `cl-004-offline-sync` head was also checked **on its own** in a separate worktree. Results: Worker `npm run check`
+89/89 tests in 7 files with typecheck, format, hygiene and licences; frontend typecheck and ESLint; skills lint.
+Earlier in the same work, the seven cloud E2E tests that failed after the session rewrite were fixed and rerun (7/7)
+before the full gate.
+
+**CI (GitHub Actions):** all green, read through the public API on 2026-12-09. `cl-004-offline-sync` `c1f694f`: push run 48380468555 and pull-request run 48380481122. `cl-005-operations` `dc8e22b`: push run 48380478099 and pull-request run 48380675276. Each run passed the Web, Worker and Mathematics jobs. The Worker job in CI ran the backup drill with the real Wrangler CLI. This report commit (docs only) triggers one more run on `cl-005-operations`.
 
 ## 10. Corpus and checksums
 
-CORPUS_RESULTS
+`app/frontend/public/data` tree `9558ff9` on both `main` and both heads, and `git diff --name-only main --
+app/frontend/public/data` is empty. Inventory: 51,000/51,000 exercises in 220 chunks, 0 checksum mismatches, 0
+duplicate ids or fingerprints. No engine, core module or corpus script changed; the corpus was not regenerated.
 
 ## 11. Branches, hashes and draft PRs
 
-BRANCH_RESULTS
+| Branch | Commits (this work) | Draft PR |
+|---|---|---|
+| `cl-004-offline-sync` | `9fb0ed1` security closure code and tests, `c1f694f` its docs | [#5](https://github.com/HussamAltalhi/Algevia/pull/5) → `cl-003-owner-signin` |
+| `cl-005-operations` (new, stacked on `c1f694f`) | `cd51c32` tooling and tests, `dc8e22b` docs, then this report | [#6](https://github.com/HussamAltalhi/Algevia/pull/6) → `cl-004-offline-sync` |
+
+The stack is unchanged: #1 → `main`, #2 → CL-001, #3 → CL-002, #5 → CL-003, #6 → CL-004. Pushes were fast-forward
+(no force); nothing was merged.
 
 ## 12. Production readiness
 
