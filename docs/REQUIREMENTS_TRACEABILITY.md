@@ -52,12 +52,14 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | Requirement | Status | Evidence | Gap | Priority |
 |---|---|---|---|---|
 | Offline-first | Complete | run: E2E offline PWA; live: service worker activated with 124/124 shell files after fixing the precache list (it never installed on Pages before `5f758fd`). R-004 (2026-12-01): a downloaded category follows a dataset update online (before: stored manifest forever), outdated downloads flagged and updated, every chunk hashed against its manifest, downloads made before versioned URLs still serve offline; new app under the previous service worker verified online and offline | — | — |
-| Static site, no backend | Complete | run: live site https://hussamaltalhi.github.io/Algevia/ passes `verify-deployment.mjs --all-chunks` 14/14; no requests outside the origin (CSP `default-src 'self'`) | — | — |
-| No database (no SQLite, no IndexedDB) | Complete | code: lockfile and `src/` contain no database package or IndexedDB call; hist: `indexedDB.databases()` empty after a session | — | — |
+| Static site, no backend (historical baseline) | Complete for current release; optional Worker planned (O-09) | run: live site https://hussamaltalhi.github.io/Algevia/ passes `verify-deployment.mjs --all-chunks` 14/14; no requests outside the origin (CSP `default-src 'self'`) | — | — |
+| Database-free JSON corpus; optional private D1/IndexedDB learning records (O-09) | Current baseline complete; personal data cloud track pending | code: lockfile and `src/` contain no database package or IndexedDB call; hist: `indexedDB.databases()` empty after a session | — | — |
 | JSON files and on-demand loading | Complete | run: 15 manifests, 220 chunks, all SHA-256 match | — | — |
 | LocalStorage only for small preferences | Complete | code: `src/settings/store.ts` prefix `algevia:v2:`; hist: 666 bytes | — | — |
 | JSON import/export | **Implemented** | run 2026-11-30: round-trip of corpus and generated exercises of all 15 categories; 12 malformed-record cases rejected (incl. the audit file without `verification`); page error boundary with retry (E2E fault injection); before: blank app. AUD-012: every imported record compared with the published record or its regeneration — edited answer text (987654321), answer value, step, question or verification claim rejected for corpus and generated exercises (16 unit + 2 E2E tests, fail on the old code); offline fallback to the independent verifier, flagged "answer only"; 6,000 untouched records of all 15 categories accepted | Exports made before a corpus/engine update are refused; R-011 offers the current version of those exercises instead (trusted copies, 6 unit + 2 E2E tests) | — |
 | Open-source dependencies, no paid services | Complete | run: licence check 49 runtime + 150 dev packages, 0 flagged | — | — |
+
+Cloud integration requirements (approved direction, not implemented): see CL-001–CL-010 in `docs/ROADMAP.md`; existing evidence above describes the static baseline, not the future cloud features. Existing offline and free-service constraints remain active.
 
 ## Copyright, security and delivery
 
