@@ -2,6 +2,7 @@
 node_modules/
 app/frontend/dist/
 app/frontend/dist-cloud/
+app/frontend/dist-staging/
 app/frontend/test-results/
 app/frontend/playwright-report/
 app/frontend/blob-report/

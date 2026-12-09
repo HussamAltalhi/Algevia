@@ -116,7 +116,16 @@ async function main(argv) {
     mode: arg('--mode'),
     schema: arg('--schema') ? Number(arg('--schema')) : undefined,
   };
-  const results = await verifyWorker(base, expect);
+  let results;
+  try {
+    results = await verifyWorker(base, expect);
+  } catch (err) {
+    // DNS, TLS (a new workers.dev subdomain needs a few minutes for its certificate) or network failure
+    const cause = err?.cause?.code ?? err?.cause?.message ?? err?.message ?? String(err);
+    console.log(`FAIL  cannot reach ${base} (${cause})`);
+    console.log('FAILED: the Worker is not reachable; nothing was checked');
+    return 1;
+  }
   for (const r of results)
     console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.ok || !r.detail ? '' : ` (${r.detail})`}`);
   const failed = results.filter((r) => !r.ok).length;
