@@ -1,6 +1,6 @@
 # Cost and capacity (Free plan)
 
-Status: **CL-001 analysis, updated with CL-002 measurements (2026-12-09).** Facts are labelled **[doc]** with the
+Status: **CL-001 analysis, updated with CL-002 measurements and the CL-003 session check (2026-12-09).** Facts are labelled **[doc]** with the
 source and check date, **[measured]** values come from local D1 with synthetic data
 (`cloud/worker/test/design-schema.test.ts`, results in the git-ignored `reports/local/latest/data/worker-measurements.json`),
 everything else is an **[estimate]** to be replaced in CL-006 (real use). Target recurring cost: **USD 0 / SAR 0**.
@@ -38,6 +38,9 @@ Siravio) uses the same account, it shares them — see §7.
 | Rows read per attempt | ≈ 23: write batch **[measured]** 5; push read batch **[estimate]** ≈ 5 (target row, parent, ref, `meta`; CL-004); pull of the row by both devices **[measured]** ≈ 1 per row + **[estimate]** 1 for the reference join, × 2; one pull cycle's per-table probes **[measured]** 9 (1 per synced table when nothing changed) | local D1 `rows_read`; `API_DESIGN.md` §4–5 |
 | Periodic reads | 2 devices × 40 pulls × 9 probes ≈ 720 per day | Sync triggers in `OFFLINE_SYNC.md` §5 |
 | Requests per day | ≈ 2 × attempts (worst case: no debouncing, one push + one pull per attempt) + 120 (start-up, periodic pulls, 15-minute access-token refreshes, 2 devices) | `OFFLINE_SYNC.md` §5, `AUTHENTICATION.md` §5 |
+| Session check per private request (CL-003) | **[estimate from the statements]** ≈ 2 rows read: the HMAC is checked first without D1, then one read `batch()` of the session row (primary key) and `meta.epoch` (primary key); no write (D-54) | `cloud/worker/src/auth.ts` |
+| Refresh (CL-003, ≤ 96 per device per day while the app is open; usually far fewer) | **[estimate]** ≈ 5 rows read (session row + 4 `meta` rows for the new access token) and 1 conditional `UPDATE` (≈ 2 rows written: the row plus the `refresh_hash` UNIQUE index) | `cloud/worker/src/signin.ts` |
+| Sign-in (CL-003, rare) | **[estimate]** callback: 1 write batch (cleanup + 1 hand-off row); session: 1 read, 1 conditional update, cleanup + 1 session row, 4 `meta` rows read | `cloud/worker/src/signin.ts` |
 | Devices | 2 (phone + computer) | Owner's personal use |
 
 The 1,000-attempts scenario is a stress bound (about 1.4 minutes per exercise around the clock), not an expected
@@ -57,6 +60,10 @@ pattern.
 | Time until 500 MB per database | > 50 years | ≈ 10.5 years | ≈ 5.3 years |
 
 \* exceeds the 500 MB per-database limit; needs the archival step in §5 before that point.
+
+The CL-003 session check adds ≈ 2 reads per private request — about +640 / +2,200 / +4,200 rows read a day in the
+three columns, and refreshes add at most a few hundred reads and writes — so every column stays below 0.6 % of the
+read quota and 7 % of the write quota.
 
 Reading: daily quotas are not a constraint in any scenario. **Storage per database is the only limit a heavy,
 long-term user reaches.** One exception to "reads are cheap": a full export or a full resync reads every row; at

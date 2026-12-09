@@ -18,6 +18,14 @@ losing or overwriting the owner's data, and without changing how the app behaves
 of record: `docs/cloud/OFFLINE_SYNC.md`; API contracts: `docs/cloud/API_DESIGN.md`; schema:
 `docs/cloud/DATABASE_DESIGN.md`.
 
+Implemented so far (CL-003, local only): `app/frontend/src/cloud/config.ts` (build constant `API_ORIGIN`, opt-in flag
+`algevia:v2:cloud`) and `session.ts` — IndexedDB `algevia-personal`, object store `auth` (keys `session`: session
+id, refresh token, expiry, label and the non-extractable ECDSA key pair; `pending`: the key pair during sign-in),
+written with `durability: 'strict'`; the PKCE verifier in `sessionStorage` until redeemed; the access token in module
+memory only; refreshes serialised across tabs with the Web Lock `algevia-cloud-refresh`, re-reading the stored token
+inside the lock. Records, outbox and sync arrive in CL-004 and extend the same database (bump its version, add stores;
+never delete the `auth` store's data in an upgrade).
+
 ## Activation
 
 Changes under `app/frontend/src/cloud/`; changes to `app/frontend/src/settings/store.ts` (favourites, settings,
@@ -33,7 +41,8 @@ LocalStorage data.
 
 1. **IndexedDB only inside the cloud module**, only database `algevia-personal`, created only after the owner opts in.
    With cloud features off, `indexedDB.databases()` stays empty (E2E guard in `app.spec.ts`, "cloud features are off
-   by default", CL-002).
+   by default", CL-002; configured build: `app/frontend/tests/cloud/cloud-auth.spec.ts`, CL-003). Turning cloud off in Settings
+   signs out and deletes the database (`forgetDevice`).
 2. **Record + outbox in one transaction** (`durability: 'strict'`); the UI says "saved" only after it commits.
 3. **Idempotent and order-independent**: new ULID per mutation; attempts immutable; last-writer-wins on
    `(changed_at, device_id)` with tombstones; notes use `base_rev` and conflict copies.
@@ -45,7 +54,9 @@ LocalStorage data.
    listed; synced settings only from the allow-list in `docs/cloud/OFFLINE_SYNC.md` §9; a settings import that removes
    many favourites is confirmed before it becomes deletions.
 6. **The service worker never caches API traffic** (it returns early for other origins and non-GET requests; keep it so).
-7. **One sync runner** per browser (Web Locks) and tab notification via BroadcastChannel.
+7. **One sync runner** per browser (Web Locks) and tab notification via BroadcastChannel. A refresh token is
+   single-use and a second use ends the session on the server, so every refresh goes through the
+   `algevia-cloud-refresh` lock (CL-003; E2E "two tabs refreshing at the same time").
 8. **No storage library** (idb, Dexie, localForage …): the plain IndexedDB API is enough at this size, and the
    `offline-architecture` lockfile check forbids them in `app/frontend`. Changing this needs an owner decision that
    updates both skills.

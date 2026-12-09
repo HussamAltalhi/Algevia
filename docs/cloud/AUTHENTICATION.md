@@ -1,7 +1,9 @@
 # Single-owner authentication
 
-Status: **design (CL-001, revised after the CL-001 review on 2026-12-09). No identity provider has been registered and
-no sign-in code exists.** Implementation is CL-003.
+Status: **implemented locally in CL-003 (2026-12-09; owner chose GitHub OAuth, D-54).** Worker: `cloud/worker/src/signin.ts`,
+`auth.ts`, `github.ts`, migration `0002_auth.sql`; browser: `app/frontend/src/cloud/` and the Settings card. Tested
+with a fake GitHub and a mocked Worker only. **No OAuth App is registered and no real credential exists**; the owner's
+manual steps are in `GITHUB_OAUTH_SETUP.md`. Differences from the CL-001 design are marked "CL-003".
 
 ## 1. Requirements (from O-09 and the CL-001 brief)
 
@@ -60,10 +62,10 @@ sequenceDiagram
   W->>W: decrypt cookie, state == n, not expired; clear cookie
   W->>G: POST access_token (client_secret, code, code_verifier=p); GET /user → id; discard GitHub token
   alt id != OWNER_GITHUB_ID
-    W-->>A: 302 to app #/cloud?error=not_owner (nothing written)
+    W-->>A: 302 to app #/settings?cloud_error=not_owner (nothing written)
   else owner
-    W->>W: one-time code k (120 s); store SHA-256(k) + c in login_handoffs
-    W-->>A: 302 to app #/cloud?login=k (fragment: not sent to servers or in Referer)
+    W->>W: one-time code k (120 s); store SHA-256(k), c and SHA-256(n) (UNIQUE) in login_handoffs
+    W-->>A: 302 to app #/settings?login=k (fragment: not sent to servers or in Referer; the app removes it at once)
     A->>W: POST /v1/auth/session {code: k, verifier: v, label, public_key}
     W->>W: SHA-256(v) == c, unused, unexpired → session row (id, refresh hash, public key)
     W-->>A: {session_id, access_token (15 min), refresh_token, expiries}
@@ -78,21 +80,32 @@ Properties:
   browser that started sign-in (`c` vs `v`), lives 120 s and works once.
 - **The only cookie** is the short-lived `__Host-oauth` cookie during top-level navigation to `workers.dev`, a
   first-party context, so third-party-cookie blocking does not affect it.
-- **GitHub's token** is used once for `/user` and discarded (unaffected by GitHub requiring expiring user tokens for
-  apps registered from 2027-01-05).
-- **Installed iOS/iPadOS web app:** the redirect may finish in Safari instead of the installed window. CL-003 tests this
-  on a real device; if needed, the app shows the hand-off code for copy-paste (it still requires the matching verifier
-  and key). Not yet verified.
+- **GitHub's token** is used once for `/user` and then **revoked** with `DELETE /applications/{client_id}/token`
+  (CL-003; never stored, logged or sent to the browser). Unaffected by GitHub requiring expiring user tokens for apps
+  registered from 2027-01-05: a refresh token GitHub may add is discarded and needs the client secret anyway.
+- **State replay (CL-003):** the sealed cookie is cleared after one use, GitHub's code is single-use, and
+  `login_handoffs.state_hash` is UNIQUE, so even a second code for the same state cannot create a second hand-off.
+- **Errors return to the app** as `#/settings?cloud_error=<not_owner|denied|state|provider>`; the Settings card shows a
+  message in Arabic or English. A forged `#/settings?login=…` link fails without this tab's verifier and key.
+- **Installed iOS/iPadOS web app:** the redirect may finish in Safari instead of the installed window. Testing this
+  needs a registered OAuth App and a deployed Worker, so it moved from CL-003 to CL-005 (real device). If it fails, a
+  possible fallback is showing the hand-off code for copy-paste (it would still require the matching verifier and key);
+  not implemented. Not yet verified.
 
 ## 5. Tokens and sessions
 
 | Item | Rule |
 |---|---|
-| Access token | 15 minutes; stateless (HMAC-SHA-256 over session id, expiry and `meta.epoch`, key `ACCESS_KEY`); kept **in memory only** (never written to storage); sent as `Authorization: Bearer` |
+| Access token | 15 minutes; `a1.<session id>.<expiry>.<epoch>.<HMAC-SHA-256>` (key `ACCESS_KEY`); kept **in memory only** (never written to storage); sent as `Authorization: Bearer`. **CL-003:** the HMAC and expiry are checked first without D1 (a forged token never reaches the database), then one read batch confirms the session is live and the epoch current — so sign-out, revocation and a restore take effect at once (D-54; ≈ 2 rows read per private request) |
 | Refresh token | 32 random bytes; D1 stores only its SHA-256; kept in IndexedDB; **rotated on every use**; presenting an old (already rotated) token revokes the session (theft signal) |
-| Proof of possession | `POST /v1/auth/refresh` must be signed with the session's private key (ECDSA P-256, generated non-extractable by WebCrypto; the public key is stored in `sessions.key_jwk`), over method, path, session id and a timestamp within ±5 min. A copied refresh token is useless on another computer |
+| Proof of possession | `POST /v1/auth/refresh` must be signed with the session's private key (ECDSA P-256, generated non-extractable by WebCrypto; the public key is stored in `sessions.key_jwk`), over `POST
+/v1/auth/refresh
+<session id>
+<timestamp>
+<refresh token>` with the timestamp within ±5 min. A copied refresh token is useless on another computer; a request without a valid signature changes nothing (not even a revocation) |
+| Several tabs (CL-003) | Refreshes are serialised with the Web Locks API (`algevia-cloud-refresh`); inside the lock the tab re-reads the stored token, so a token is never presented twice. Two requests with one token are treated as theft by the server (one succeeds, then the session ends) |
 | Lifetime | Refresh: idle 30 days, absolute 90 days, then sign in again |
-| Revocation | Sign out, or revoke a listed session (`GET/DELETE /v1/sessions`): refresh stops at once; access tokens already issued expire within 15 minutes. Emergency "revoke everything now": rotate the `ACCESS_KEY` secret (`wrangler secret put` redeploys the Worker) and revoke all sessions |
+| Revocation | Sign out, or revoke a listed session (`GET/DELETE /v1/sessions`): refresh **and** access tokens stop at once (CL-003 session check). Emergency "revoke everything now": rotate the `ACCESS_KEY` secret (`wrangler secret put` redeploys the Worker) and revoke all sessions |
 | Offline expiry | Practice and local history continue; the outbox keeps growing; sync resumes after refresh or a new sign-in (`OFFLINE_SYNC.md` §6) |
 | Recovery | Lost device: revoke its session from another signed-in browser or via `wrangler d1 execute` on the owner's machine. Lost GitHub access: GitHub account recovery; as a last resort update `OWNER_GITHUB_ID` with `wrangler secret put` |
 
@@ -116,10 +129,14 @@ scripts. Moving Algevia to its own origin would remove this risk but changes the
 Secrets are set with `npx wrangler secret put <KEY>` (values are "hidden in Wrangler and the dashboard") and for local
 development in `cloud/worker/.dev.vars`, which "should not be committed" — `.dev.vars*` and `.env*` are added to
 `.gitignore` in CL-002 (Cloudflare "Secrets", verified 2026-12-09). Tests use a fake GitHub, never real credentials.
+With `CLOUD_MODE` `on` or `read-only`, a missing or malformed value (wrong format, keys not 32 bytes or equal,
+`APP_URL` not under `APP_ORIGIN`) makes every route answer `503` (CL-003, `cloud/worker/src/config.ts`). Setup,
+rotation and revocation procedures: `GITHUB_OAUTH_SETUP.md`.
 
 ## 7. Separation from anonymous use
 
 Anonymous practice: no cloud module, no IndexedDB, no request to the Worker. Local history without sign-in: IndexedDB
 only, no network. Signed-in sync: the only path that sends data. Every private route returns `401` without a valid
-access token (unknown, expired, wrong signature, old epoch); sign-in by another GitHub account returns `not_owner`.
+access token (unknown, expired, wrong signature, old epoch, revoked or expired session); sign-in by another GitHub
+account redirects to the app with `cloud_error=not_owner` and writes nothing.
 There is no admin or debug route that skips the check.

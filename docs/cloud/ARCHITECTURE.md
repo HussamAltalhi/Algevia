@@ -1,6 +1,7 @@
 # Cloud architecture (O-09) — system boundaries
 
-Status: **design (CL-001, 2026-12-09). Nothing in this document is implemented or provisioned.** Owner decision O-09
+Status: **design (CL-001, 2026-12-09); CL-002 (Worker foundation) and CL-003 (owner sign-in, Worker and browser) are
+implemented and tested locally. Nothing is provisioned or deployed, and no GitHub OAuth App is registered.** Owner decision O-09
 (`docs/DECISION_LOG.md`) allows a private, optional, single-owner cloud layer; everything else in Algevia keeps its
 existing rules. Companion documents: `DATABASE_DESIGN.md` (D1 schema), `AUTHENTICATION.md`, `API_DESIGN.md`,
 `OFFLINE_SYNC.md`, `SECURITY_AND_PRIVACY.md`, `BACKUP_AND_RESTORE.md`, `COST_AND_CAPACITY.md`,
@@ -51,12 +52,18 @@ flowchart LR
 
 - **Frontend module `app/frontend/src/cloud/`** (CL-003/CL-004): sign-in hand-off, IndexedDB store, outbox, sync
   loop, personal-data export. Loaded with a dynamic `import()` only when the build has an API origin *and* the owner
-  switched cloud features on in Settings. Existing pages keep working if the module never loads.
+  switched cloud features on in Settings. Existing pages keep working if the module never loads. **CL-003
+  (implemented):** `config.ts` (build constant `__ALGEVIA_API_ORIGIN__`, LocalStorage switch `algevia:v2:cloud`),
+  `session.ts` (sign-in, refresh, sign-out, status; IndexedDB `algevia-personal` store `auth`) and the Settings card
+  `src/ui/pages/CloudSection.tsx`. In a default build the constant is `""`, so the card and the module are removed
+  by the bundler (`audit-public.ts` checks this).
 - **Worker package `cloud/worker/`** at the repository root (created in CL-002, local only): its own `package.json`
   and lockfile, `wrangler.jsonc` (local-only, `CLOUD_MODE` off), `src/`, `migrations/`, `test/`, `scripts/`. Separate from `app/frontend` so the app's runtime dependency tree, licence report and
   public build stay database-free.
 - **D1 database** `algevia-personal` (one database, ≤ 500 MB on the Free plan — `COST_AND_CAPACITY.md`).
-- **GitHub OAuth App** used only to prove "this is the owner" (`AUTHENTICATION.md`).
+- **GitHub OAuth App** used only to prove "this is the owner" (`AUTHENTICATION.md`); not registered yet — the
+  owner's steps are in `GITHUB_OAUTH_SETUP.md`. CL-003 Worker code: `src/signin.ts`, `auth.ts`, `github.ts`,
+  `crypto.ts`, migration `0002_auth.sql`.
 
 ## 3. Trust boundaries
 
@@ -73,10 +80,12 @@ flowchart TB
 1. **Public frontend.** Everything on GitHub Pages is public, including the Worker URL once configured. Security never
    depends on hiding it.
 2. **Worker edge.** The Worker trusts nothing in a request: CORS is a browser courtesy, not access control. Every
-   private route verifies a session token against D1, and every payload is validated server-side.
+   private route verifies the access token's HMAC and then its session row and epoch in D1 (CL-003, D-54), and every
+   payload is validated server-side.
 3. **D1.** Reached only through the Worker binding with prepared statements. No public D1 access path.
-4. **Secrets.** The GitHub client secret, the owner's GitHub user id, and the state-signing key are Worker secrets
-   (`wrangler secret put`), never in Git, never in the frontend bundle.
+4. **Secrets.** The GitHub client secret, the owner's GitHub user id, the state key and the access-token key are
+   Worker secrets (`wrangler secret put`; locally the git-ignored `.dev.vars`), never in Git, never in the frontend
+   bundle (`GITHUB_OAUTH_SETUP.md` §2).
 5. **Anonymous vs. signed-in.** Anonymous offline practice never touches the cloud module; a signed-in session can
    read and write only private learning records, never the corpus.
 
@@ -95,7 +104,7 @@ Each item lists the source and how CL-001 resolves it; the code-level items are 
 | # | Assumption | Source | Resolution |
 |---|---|---|---|
 | 1 | "No database of any kind, no IndexedDB, no server, no external requests" | `.claude/skills/offline-architecture/SKILL.md`, `docs/FILE_STORAGE_ARCHITECTURE.md`, `docs/OFFLINE_OPERATION.md`, `docs/ARCHITECTURE.md`, `README.md` | Skill rewritten for O-09 (exception scoped to `src/cloud/` + `cloud/worker/`); docs point here. The corpus rule is unchanged |
-| 2 | CSP `connect-src 'self' blob:` | `app/frontend/vite.config.ts` | CL-003: append the single configured Worker origin at build time; no wildcard; unchanged when unset |
+| 2 | CSP `connect-src 'self' blob:` | `app/frontend/vite.config.ts` | **Done in CL-003:** `ALGEVIA_API_ORIGIN` validated as one https origin and appended to `connect-src`; no wildcard; unchanged when unset (unit test `api-origin.test.ts`, audit check) |
 | 3 | "No IndexedDB": the traceability matrix describes an `indexedDB.databases()` check, but no tracked test asserts it (only a one-off audit script did) | `docs/REQUIREMENTS_TRACEABILITY.md` | **Done in CL-002:** `app.spec.ts` "cloud features are off by default" asserts the unchanged CSP, no IndexedDB database and no cross-origin request after practising, generating, settings and a reload |
 | 4 | `verify-deployment.mjs` fails on any external reference | `app/frontend/scripts/verify-deployment.mjs` | Remains true for `src`/`href`; CL-005 adds a check that `connect-src` lists at most the configured origin |
 | 5 | Favourites store `{id, category, seed?, difficulty?}` without fingerprint or generator version | `app/frontend/src/settings/store.ts` | Migration (CL-004) resolves each favourite against the published record or its regeneration before it is synced; unresolved ones stay local and are listed |
