@@ -71,11 +71,42 @@ Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md
 | ~~R-006~~ | **Done and released 2026-12-01** (merge `43a9a24`, deploy run 46742004227, live smoke 14/14). 10 of 15 manifests missed subcategories their records use (legacy imports in C02–C08; C13/C14 listed forms without the matrix size). The builder now lists the records' subcategories, the C13/C14 engine lists name every form × size, the published manifests were corrected in place (chunks untouched) and `validate-data.ts` requires each list to match its records exactly (D-37) | math-integrity |
 | AUD-015 / AUD-016 | New categories (programming, logic, SQL) and personal-library acquisition — scope decisions **[owner]** | algevia-audit |
 
+
+## Cloud Integration & Personal Learning System (owner decision O-09, 2026-12-09)
+
+**Status: approved direction; implementation and provisioning not started.** Single-owner personal use, free-tier only.
+Keep GitHub Pages, the public 51,000-exercise JSON corpus, mathematical verification, browser generation, bilingual UI,
+puzzle-only PDF exports and offline PWA. Add a separate Cloudflare Workers API and D1 for private, mutable learning
+records; IndexedDB is permitted only for private local records and a durable sync queue. No compulsory sign-in for
+existing offline practice, no paid service, no public registration, no corpus migration, and no private data in Git.
+This track supersedes the blanket no-backend/no-database rule only within those bounds. Do not relax the existing
+offline and artifact gates: review their rules before implementation and make only narrowly scoped changes.
+
+| ID | Phase / task | Acceptance criteria |
+|---|---|---|
+| CL-001 | P0 — Architecture and readiness | Inventory existing preferences, favourites, CSP, service worker, exercise identity/versioning, tests and skills; document trust boundaries, schema/API versioning, free-tier limits from official documentation, authentication choice and migration/rollback plan; update relevant project skills before cloud code. No resource provisioning yet. |
+| CL-002 | P0 — Local Worker and D1 foundation | Separate Worker package and local D1 migrations with synthetic fixtures only; prepared SQL, bounded requests, server-side schema validation, indexes, versioned API, isolated local/test configurations; deterministic tests and no secrets in source or frontend bundle. |
+| CL-003 | P0 — Owner-only authentication | No signup or multi-user administration. Choose a viable single-owner sign-in with short-lived credentials, revocation and recovery; enforce verified owner identity on every private route. Exact frontend origin CORS, narrowly scoped CSP connect-src, no credentials in URLs/logs; unauthenticated and non-owner calls rejected even with spoofed Origin. Confirm auth works on GitHub Pages and the chosen Worker endpoint before production. |
+| CL-004 | P0 — Offline-first sync and migration | Preserve local settings and existing favourites; explicit opt-in migration with preview/export, no silent deletion. IndexedDB durable outbox with unique mutation IDs, retries/backoff, server revisions, deletion tombstones and deterministic conflict rules; two-device, offline/reconnect, duplicate/reordered/replayed request and quota/network failure tests. Never cache private API responses in the service worker. |
+| CL-005 | P0 — Operations and release readiness | Verify free plan and usage limits; use scoped deploy credentials, separate environments, redacted logs, no production secrets in PR CI. Provide owner-controlled private export, independently stored backup, checksum and tested restore to isolated database; rollback disables cloud sync without losing pending records or breaking practice. Owner approval before production provisioning, secrets setup or deployment. R-002 legacy backup remains open. |
+| CL-006 | P1 — Practice history | Track explicit attempt outcomes, duration and timestamps; viewing answers is not automatically a correct attempt. Reference published exercise ID + fingerprint/version and generated seed/engine version; retain historical interpretation across corpus changes. |
+| CL-007 | P1 — Personal progress dashboard | Show accurate attempts, completed exercises, time, mastery estimates and category/difficulty trends; distinguish missing evidence from poor performance; Arabic/English responsive accessibility and offline behavior. |
+| CL-008 | P1 — Mistake bank and review | Revisit incorrect/flagged exercises and track subsequent attempts; deterministic spaced-repetition schedule with explainable rules, no external AI runtime. |
+| CL-009 | P2 — Adaptive practice and exams | Select exercises using observed performance with user override; configurable timed practice, saved results and reproducible scoring; preserve exact mathematical validation and answer visibility rules. |
+| CL-010 | P2 — Personal knowledge and organization | Sync favourites, notes, settings, saved batches, collections and study goals; explicit conflict behavior and portable export; library metadata only, no copyrighted books uploaded or new acquisition scope implied (AUD-015/016 remains open). |
+
+Implement in dependency order with separate branches and CI gates. Cloud features must default off until the relevant
+security, recovery and offline tests pass. Keep historical acceptance evidence distinct from new test results. The next
+implementation task is CL-001; none of CL-001–CL-010 is marked complete. All previously outstanding owner decisions
+remain open unless explicitly superseded.
+
 ## Recommended next task
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and
 AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017, R-006, AUD-023, AUD-022/AUD-024/AUD-025/AUD-026 and R-009 are
 released (the last thirteen on 2026-12-01/02), R-013 and AUD-020 on 2026-12-02. R-014/R-015 were released the same day.
 R-016 and R-010 were released the same day, AUD-030, R-017 and R-018 on 2026-12-04. AUD-028 is done on
-`aud-028-brand-assets` (awaiting release approval). The tasks left need an owner decision (R-007 changes published
+`aud-028-brand-assets` (release status to be reconciled separately). The existing tasks left need an owner decision (R-007 changes published
 data; AUD-011, AUD-014, AUD-027, AUD-029, R-002, R-005, AUD-015/016).
+
+New approved development track: CL-001 (architecture and readiness), then CL-002–CL-010 as gated above.
