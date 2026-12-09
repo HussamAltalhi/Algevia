@@ -63,7 +63,9 @@ export async function hmacSign(key: CryptoKey, message: string): Promise<string>
 /** Verifies an HMAC with WebCrypto (constant time). */
 export async function hmacVerify(key: CryptoKey, message: string, signature: string): Promise<boolean> {
   const sig = fromB64(signature);
-  if (sig === null || sig.length !== 32) return false;
+  // only the canonical encoding is accepted: base64url has unused low bits in its last character, so several strings
+  // decode to the same bytes (a token's signature must not be malleable)
+  if (sig === null || sig.length !== 32 || b64url(sig) !== signature) return false;
   return crypto.subtle.verify('HMAC', key, sig, enc.encode(message));
 }
 

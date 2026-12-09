@@ -240,6 +240,13 @@ test('offline: the device stays signed in locally, no request is attempted; back
   await mock.install(context);
   await lang(page, 'en');
   await signIn(page);
+  // the offline premise needs the service worker in control: a page that loaded while it was still installing (here
+  // the return from sign-in) is controlled only from its next load
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  if (!(await page.evaluate(() => navigator.serviceWorker.controller !== null))) {
+    await page.reload();
+    await expect(page.getByTestId('cloud-status')).toHaveText(/^Signed in as the owner/);
+  }
   const before = mock.calls.length;
   const offline = /^Offline — signed in on this device \(.+\)\. Sign-in is checked again when you are back online\.$/;
   await context.setOffline(true); // the "offline" event updates the card

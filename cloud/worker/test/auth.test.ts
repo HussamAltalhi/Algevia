@@ -252,7 +252,8 @@ describe('hand-off → session', () => {
     expect(t.access_token).toMatch(/^a1\.[0-9A-Z]{26}\.\d{13}\.\d+\.[A-Za-z0-9_-]{43}$/);
     expect(t.refresh_token).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(t.access_expires_at - Date.now()).toBeGreaterThan(14 * 60_000);
-    expect(t.access_expires_at - Date.now()).toBeLessThanOrEqual(15 * 60_000);
+    // workerd keeps its own clock (it advances with I/O), so it can be a few ms ahead of this process: allow 1 s
+    expect(t.access_expires_at - Date.now()).toBeLessThanOrEqual(15 * 60_000 + 1_000);
     const row = await w.db
       .prepare('SELECT refresh_hash, key_jwk FROM sessions WHERE id = ?1')
       .bind(t.session_id)
@@ -314,6 +315,13 @@ describe('hand-off → session', () => {
   });
 });
 
+/** Changes one base64url character: by default to a different value; with `bits` only those low bits (padding bits in the
+ * last character of a 32-byte value, so the decoded bytes stay the same). */
+function flip(text: string, at: number, bits = 32): string {
+  const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  return text.slice(0, at) + ABC[ABC.indexOf(text[at]!) ^ bits] + text.slice(at + 1);
+}
+
 describe('the owner check on private routes', () => {
   it('rejects malformed, forged, re-signed, expired, far-future and old-epoch tokens', async () => {
     const { t } = await signIn();
@@ -321,7 +329,8 @@ describe('the owner check on private routes', () => {
     const otherKey = randomBytes(32).toString('base64');
     const now = Date.now();
     const bad = [
-      t.access_token.slice(0, -1) + (t.access_token.endsWith('A') ? 'B' : 'A'), // signature altered
+      `a1.${sid}.${exp}.${epoch}.${flip(sig!, 10)}`, // signature altered (a data character)
+      `a1.${sid}.${exp}.${epoch}.${flip(sig!, sig!.length - 1, 1)}`, // same bytes, non-canonical last character
       `a1.01JF5N7M3H8Q2R4T6V8X0Z2B4D.${exp}.${epoch}.${sig}`, // another session id, same signature
       `a1.${sid}.${Number(exp) + 1}.${epoch}.${sig}`, // expiry stretched
       craftAccess(sid!, now + 60_000, Number(epoch), otherKey), // signed with another key
