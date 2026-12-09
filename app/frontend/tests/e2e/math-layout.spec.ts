@@ -302,7 +302,11 @@ test.describe('R-017 wide formulas on phones', () => {
       const fits = ms.map((m) => parseFloat(m.style.getPropertyValue('--fit') || '1'));
       return {
         n: ms.length,
-        over: ms.map((m) => m.scrollWidth - m.clientWidth).filter((o) => o > 0),
+        // each overflow with the formula's --fit at that moment ("unfitted" = never measured near the screen), so an
+        // intermittent failure says whether fitting was skipped or fell short (CL-002 closure, PROGRESS 2026-12-09)
+        over: ms
+          .filter((m) => m.scrollWidth > m.clientWidth)
+          .map((m) => `${m.scrollWidth - m.clientWidth} px at ${m.style.getPropertyValue('--fit') || 'unfitted'}`),
         smaller: fits.filter((f) => f < 1).length,
         min: Math.min(...fits),
         page: document.documentElement.scrollWidth - innerWidth,
@@ -323,7 +327,7 @@ test.describe('R-017 wide formulas on phones', () => {
           const r = await fitted(page);
           const at = `${lang}/C14-L${level}/${width}px`;
           if (r.n !== 50) problems.push(`${at}: ${r.n} questions measured`);
-          if (r.over.length) problems.push(`${at}: ${r.over.length} scroll (${r.over.join(', ')} px)`);
+          if (r.over.length) problems.push(`${at}: ${r.over.length} scroll (${r.over.join(', ')})`);
           if (r.min < 0.81) problems.push(`${at}: drawn at ${r.min}`);
           if (width === 1440 && r.smaller) problems.push(`${at}: ${r.smaller} drawn smaller on a wide screen`);
           if (width < 768 && !r.smaller) problems.push(`${at}: nothing drawn smaller (the case this guards)`);

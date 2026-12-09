@@ -39,8 +39,18 @@ Last update: 2026-12-09. Evidence links point to `reports/`.
   lint, clean tree. **E2E 50/51: R-017 "matrix-equality questions fit 360 and 390 px phones" fails locally**
   (Arabic C14-L5 at 360 px and C14-L4 at 390 px scroll by 12–41 px). The app source, configuration, lockfile and that
   test are byte-identical to `main`/`fca51c6`; local Edge updated to 158.0.4370.61 on 2026-12-05, after the test last
-  passed locally. Not caused by CL-002; recorded as an open item. The first gate run also flagged the new Worker
-  README's formatting (fixed, re-run passed).
+  passed locally. The first gate run also flagged the new Worker README's formatting (fixed, re-run passed).
+- **CL-002 closure — the R-017 failure (investigated 2026-12-09):** CI passed it in both runs on `5747251` (push
+  48280522356, pull request 48280949550; Chromium). Locally on Edge 158.0.4370.61 it then passed every time: full
+  suite **51/51**; the test alone 6/6; 3/3 with all 12 CPU cores saturated; and a diagnostic sweep at 1×, 4×, 8× and
+  16× CPU throttling (Chrome DevTools Protocol) over the failing cases left 0 formulas overflowing in 12/12 sweeps.
+  Baseline: `main` (`b952ca2`) built in a separate worktree passed 3/3, and its `dist/` is **byte-identical** to this
+  branch's (584 files, SHA-256). Classification: an **intermittent test-environment failure** (two failures within
+  ~10 minutes right after the full gate, not reproducible since), not an application regression — the shipped files
+  cannot differ — and not a reproducible baseline defect. No application code changed and the test was not
+  weakened; its failure message now also reports each overflowing formula's `--fit` value ("unfitted" = never
+  measured near the screen), so a recurrence shows whether fitting was skipped or fell short. Local Chromium could not
+  be used (Playwright wants headless shell 1255; 1243 is installed and downloads are blocked by policy).
 - **Corpus untouched:** `app/frontend/public/data` tree `9558ff9` and `app/frontend/src` tree `342166b` equal `main`.
 
 ## 2026-12-09 — CL-001: cloud architecture, readiness and skills (branch `cl-001-architecture-readiness`, documentation only; D-48…D-51)
