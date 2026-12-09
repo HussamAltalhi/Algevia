@@ -10,7 +10,10 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
 | `math-integrity` | Correctness of generators, verifiers, worked steps, exact integer answers; corpus catalogue (targets, quotas, uniqueness, coverage) | automatic when math engines, core arithmetic, corpus or verifier change; `/math-integrity` | `scripts/corpus-inventory.mjs` (independent read-only invariants check) |
 | `regression-gate` | Maps changed files to required checks, runs them, PASS/FAIL report before commit; fails if the checks changed any file in the working tree (`clean-tree`, AUD-018); explains `[hang-guard]` stops in unit runs (AUD-031); lint, format and data-schema rows (AUD-017) | automatic before commits/PRs; `/regression-gate` | `scripts/affected-checks.mjs`, `scripts/lint-skills.mjs` |
 | `algevia-ux` | Arabic RTL / English LTR, independent fonts, KaTeX readability, batch/single views, visibility controls, accessibility | automatic for UI/typography/i18n changes; `/algevia-ux` | — |
-| `offline-architecture` | No database, no server, no CDN; JSON + manifests; service worker/caches; sub-path compatibility | automatic for sw/data/storage/dependency changes or database/backend proposals; `/offline-architecture` | uses `app/frontend/scripts/verify-deployment.mjs` |
+| `offline-architecture` | Static app and database-free corpus: JSON + manifests; service worker/caches; sub-path compatibility; names the narrow O-09 exception | automatic for sw/data/storage/dependency changes or database/backend proposals; `/offline-architecture` | uses `app/frontend/scripts/verify-deployment.mjs` |
+| `algevia-cloud` | O-09 cloud layer: Worker `/v1` API, owner sign-in (GitHub OAuth + bearer sessions), CORS/CSP, secrets, free-tier limits, monitoring, backups, cloud-disable | automatic for `cloud/worker`, `src/cloud`, sign-in, Cloudflare or provisioning requests; `/algevia-cloud` | — (uses `docs/cloud/*.md`) |
+| `algevia-d1` | Private D1 schema, forward-only migrations, prepared SQL, indexes vs. row budgets, exercise references, restore integrity | automatic for migrations, SQL and "store X in D1"; `/algevia-d1` | — (uses `docs/cloud/DATABASE_DESIGN.md`) |
+| `algevia-sync` | Opt-in IndexedDB store, durable outbox, idempotent sync, conflicts and tombstones, storage eviction, explicit migration of favourites/settings | automatic for `src/cloud` and favourites/settings storage changes; `/algevia-sync` | — (uses `docs/cloud/OFFLINE_SYNC.md`) |
 | `algevia-pdf` | Sudoku and crossword PDF workbooks only: layout, pagination, answer keys, Arabic shaping | automatic for PDF/puzzle changes or export requests; `/algevia-pdf` | — |
 | `pages-release` | Release gate, push, Actions monitoring, live verification, rollback | **owner only**: `/pages-release [check\|release\|verify\|rollback]` (`disable-model-invocation: true` because it publishes) | uses `app/frontend/scripts/verify-deployment.mjs` |
 
@@ -21,6 +24,11 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
 - **Not duplicated:** diff-level code review and security review use Claude Code's built-in `/code-review` and
   `/security-review`; `algevia-audit` covers project-level assessment only.
 - **Owner-only:** `pages-release` deploys publicly, so Claude never starts it on its own.
+- **Cloud track (O-09, CL-001):** the six proposed cloud skills became three. Authentication and operations are part
+  of `algevia-cloud` (one small single-owner surface, same files and reviewers); `algevia-d1` is separate because
+  schema and migration mistakes are the hardest to undo; `algevia-sync` is separate because it runs in the browser
+  next to the offline guarantees. A learning-analytics skill is deferred to CL-006, when there is code to guard;
+  until then `math-integrity` (meaning of ids, fingerprints, versions) and `algevia-ux` cover that ground.
 - **Scripts over prose:** checks that must give the same answer every time (corpus invariants, check selection,
   skill/workflow lint, live-site smoke test) are scripts; skills describe judgement and procedure.
 
@@ -28,7 +36,10 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
 
 - "I changed the cofactor generator — is everything still correct?" → `math-integrity`, then `regression-gate`.
 - "The Arabic batch view cuts off the augmented matrix on my tablet" → `algevia-ux`.
-- "Can we store practice history in IndexedDB?" → `offline-architecture` (explains the no-database rule and options).
+- "Can we store practice history in IndexedDB?" → `offline-architecture` + `algevia-sync` (O-09 allows it only in
+  the opt-in cloud module, `docs/cloud/OFFLINE_SYNC.md`).
+- "Add an endpoint that lists my weak categories" → `algevia-cloud` (prefer computing it in the browser) and
+  `algevia-d1` if a query or index is really needed.
 - "Add PDF export for determinants" → `algevia-pdf` (out of scope without a new owner requirement).
 - `/pages-release check` → readiness table; `/pages-release release` → push after the owner confirms.
 - `/algevia-audit requirements` → refreshed traceability matrix.

@@ -1,8 +1,26 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-01. Evidence links point to `reports/`.
+Last update: 2026-12-09. Evidence links point to `reports/`.
 
-## 2026-12-04 — AUD-028: brand assets (branch `aud-028-brand-assets`, not released; D-47)
+## 2026-12-09 — CL-001: cloud architecture, readiness and skills (branch `cl-001-architecture-readiness`, documentation only; D-48…D-51)
+
+- **Baseline:** `main` = `b952ca2`; draft PR #1 (O-09 and CL-001…CL-010 in the roadmap) open, mergeable, CI green on
+  `438eabb` (runs 48260461249, 48260514292). This branch builds on it.
+- **Checked against official documentation on 2026-12-09** (URLs in `docs/cloud/CL-001_READINESS_REPORT.md` §3): Workers
+  Free 100,000 requests/day (Error 1027, reset 00:00 UTC), 10 ms CPU; D1 Free 500 MB per database, 5 GB per account,
+  5 M rows read and 100 k rows written per day, Time Travel 7 days, no billing on the Free plan; Access needs a zone and
+  cookies; `github.io` and `workers.dev` are Public Suffix List entries; GitHub OAuth supports PKCE S256.
+- **Designed** (`docs/cloud/`, 10 files): default-off Worker + D1 for private records only; GitHub OAuth owner check
+  + bearer sessions (no cookies on API calls); 15-table schema rolled out by phase, corpus referenced by id +
+  fingerprint + version, never copied; IndexedDB outbox sync with idempotent mutations, tombstones, explicit migration of
+  favourites/settings; security, backup/restore/disable and capacity (storage per database is the only limit reached:
+  ≈ 3.3 years at 1,000 attempts/day — estimate).
+- **Skills:** new `algevia-cloud`, `algevia-d1`, `algevia-sync`; `offline-architecture` reconciled with O-09;
+  `regression-gate` maps `app/frontend/src/cloud/`.
+- **Gate** (`--full --run`): all 15 rows PASS — unit 298/298, inventory 51,000/0 violations, SymPy 51,000/0 failed,
+  steps 406,094/0, pytest 20, E2E 50/50, skills 10/0, clean tree. No file under `app/` changed. Nothing provisioned.
+
+## 2026-12-04 — AUD-028: brand assets (branch `aud-028-brand-assets`, released 2026-12-04: merge `b952ca2`, deploy run 47379274153, live smoke 15/15; D-47)
 
 - **Before:** one 282-byte SVG icon; no PNG or maskable icon, no Apple touch icon, no link-preview image.
 - **Made** from that mark only (`scripts/build-brand-assets.ts`, rendered in Edge, fonts embedded from Fontsource):

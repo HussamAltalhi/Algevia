@@ -1,0 +1,113 @@
+# Cloud architecture (O-09) — system boundaries
+
+Status: **design (CL-001, 2026-12-09). Nothing in this document is implemented or provisioned.** Owner decision O-09
+(`docs/DECISION_LOG.md`) allows a private, optional, single-owner cloud layer; everything else in Algevia keeps its
+existing rules. Companion documents: `DATABASE_DESIGN.md` (D1 schema), `AUTHENTICATION.md`, `API_DESIGN.md`,
+`OFFLINE_SYNC.md`, `SECURITY_AND_PRIVACY.md`, `BACKUP_AND_RESTORE.md`, `COST_AND_CAPACITY.md`,
+`IMPLEMENTATION_PLAN.md`, `CL-001_READINESS_REPORT.md`.
+
+## 1. What changes and what does not
+
+| Area | Today (stays) | Added by the cloud track (optional, default off) |
+|---|---|---|
+| Hosting | GitHub Pages, `https://hussamaltalhi.github.io/Algevia/`, static files | A separate Cloudflare Worker on `workers.dev` (API only, serves no UI) |
+| Exercise corpus | 51,000 verified exercises as JSON chunks + SHA-256 manifests in `app/frontend/public/data` | Nothing. The corpus is **never** copied into D1; learning records reference it by id + fingerprint + version |
+| Generation and verification | Deterministic seeded engines, exact BigInt rationals, independent verifiers, SymPy and step checks | Nothing |
+| Practice without an account | Works online and offline, no sign-in | Unchanged; cloud features are never required |
+| Browser storage | LocalStorage (`algevia:v2:*`, small settings + ≤ 2,000 favourites), Cache API (shell, fonts, downloaded datasets) | IndexedDB database `algevia-personal` for private learning records and a durable sync outbox — only after the owner enables personal history |
+| Server storage | None | Cloudflare D1 (one database, private learning records only) |
+| Network | CSP `connect-src 'self' blob:`; no external requests | Exactly one extra origin (the Worker) in `connect-src`, and only in builds configured with it |
+| PDF | Sudoku and crosswords only | Unchanged |
+| Import/export | `algevia-batch` JSON files, re-verified on import | Unchanged; plus a portable `algevia-personal` export of private records |
+
+## 2. Components
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser (PWA, origin hussamaltalhi.github.io)"]
+    UI["React app (unchanged pages)"]
+    ENG["Engines + verifiers (unchanged)"]
+    LS["LocalStorage: settings, favourites (unchanged)"]
+    CA["Cache API via sw.js: shell, fonts, datasets (unchanged)"]
+    IDB["IndexedDB algevia-personal: records + outbox (new, opt-in)"]
+    SYNC["src/cloud: sync client + sign-in (new, lazy, default off)"]
+  end
+  subgraph Pages["GitHub Pages (public)"]
+    STATIC["index.html, JS, CSS, fonts, JSON corpus"]
+  end
+  subgraph CF["Cloudflare (owner account, Free plan)"]
+    W["Worker algevia-api (TypeScript, /v1)"]
+    D1[("D1: private learning records")]
+  end
+  GH["GitHub OAuth (owner sign-in only)"]
+  UI --> ENG
+  UI --> LS
+  UI --> CA
+  STATIC --> CA
+  UI --> SYNC --> IDB
+  SYNC -- "HTTPS, Authorization: Bearer" --> W --> D1
+  W -- "code exchange, GET /user" --> GH
+```
+
+- **Frontend module `app/frontend/src/cloud/`** (CL-003/CL-004): sign-in hand-off, IndexedDB store, outbox, sync
+  loop, personal-data export. Loaded with a dynamic `import()` only when the build has an API origin *and* the owner
+  switched cloud features on in Settings. Existing pages keep working if the module never loads.
+- **Worker package `cloud/worker/`** at the repository root (CL-002): its own `package.json`, `wrangler.jsonc`,
+  `src/`, `migrations/`, `test/`. Separate from `app/frontend` so the app's runtime dependency tree, licence report and
+  public build stay database-free.
+- **D1 database** `algevia-personal` (one database, ≤ 500 MB on the Free plan — `COST_AND_CAPACITY.md`).
+- **GitHub OAuth App** used only to prove "this is the owner" (`AUTHENTICATION.md`).
+
+## 3. Trust boundaries
+
+```mermaid
+flowchart TB
+  P["Public, untrusted: anyone on the Internet"] -->|"static files only"| GP["GitHub Pages"]
+  P -->|"any HTTP request"| W["Worker: every /v1 route except health and sign-in requires a valid owner session"]
+  B["Owner's browser (trusted only after sign-in)"] -->|"Bearer session token"| W
+  W -->|"prepared statements"| D["D1 (private)"]
+  S["Secrets: Cloudflare secret store only"] --> W
+  R["Public GitHub repository"] -. "never contains secrets, owner id, database exports" .-> W
+```
+
+1. **Public frontend.** Everything on GitHub Pages is public, including the Worker URL once configured. Security never
+   depends on hiding it.
+2. **Worker edge.** The Worker trusts nothing in a request: CORS is a browser courtesy, not access control. Every
+   private route verifies a session token against D1, and every payload is validated server-side.
+3. **D1.** Reached only through the Worker binding with prepared statements. No public D1 access path.
+4. **Secrets.** The GitHub client secret, the owner's GitHub user id, and the state-signing key are Worker secrets
+   (`wrangler secret put`), never in Git, never in the frontend bundle.
+5. **Anonymous vs. signed-in.** Anonymous offline practice never touches the cloud module; a signed-in session can
+   read and write only private learning records, never the corpus.
+
+## 4. Configuration and "default off"
+
+| Layer | Default | How it turns on |
+|---|---|---|
+| Build | No `ALGEVIA_API_ORIGIN` → the cloud module is not reachable, CSP is unchanged, the public site behaves exactly as today | CL-005: owner sets a repository *variable* (not a secret — the URL is public) that the Pages workflow passes to `vite build`; `vite.config.ts` validates it as an `https` origin and appends it to `connect-src` |
+| Runtime | Settings → "Personal history and sync": **off** | Owner opts in; local history (IndexedDB) can be used without signing in; sync additionally needs sign-in |
+| Worker | `CLOUD_MODE=off` until CL-005 sign-off | `read-only` (pull/export only) or `on`; also the emergency switch (`BACKUP_AND_RESTORE.md` §6) |
+
+## 5. Architectural assumptions that conflict with O-09 (found in CL-001)
+
+Each item lists the source and how CL-001 resolves it; the code-level items are tasks in `IMPLEMENTATION_PLAN.md`.
+
+| # | Assumption | Source | Resolution |
+|---|---|---|---|
+| 1 | "No database of any kind, no IndexedDB, no server, no external requests" | `.claude/skills/offline-architecture/SKILL.md`, `docs/FILE_STORAGE_ARCHITECTURE.md`, `docs/OFFLINE_OPERATION.md`, `docs/ARCHITECTURE.md`, `README.md` | Skill rewritten for O-09 (exception scoped to `src/cloud/` + `cloud/worker/`); docs point here. The corpus rule is unchanged |
+| 2 | CSP `connect-src 'self' blob:` | `app/frontend/vite.config.ts` | CL-003: append the single configured Worker origin at build time; no wildcard; unchanged when unset |
+| 3 | E2E history check "`indexedDB.databases()` empty after a session" | `docs/REQUIREMENTS_TRACEABILITY.md` | Kept as the **default-off guard**: with cloud off there must still be no IndexedDB database |
+| 4 | `verify-deployment.mjs` fails on any external reference | `app/frontend/scripts/verify-deployment.mjs` | Remains true for `src`/`href`; CL-005 adds a check that `connect-src` lists at most the configured origin |
+| 5 | Favourites store `{id, category, seed?, difficulty?}` without fingerprint or generator version | `app/frontend/src/settings/store.ts` | Migration (CL-004) resolves each favourite against the published record or its regeneration before it is synced; unresolved ones stay local and are listed |
+| 6 | Settings mix device-specific values (UI scale, density, font sizes) with personal ones (language) | `app/frontend/src/settings/store.ts` | Only an allow-list of keys syncs (`OFFLINE_SYNC.md` §8) |
+| 7 | The app does not grade answers; the learner writes on paper | `README.md` ("designed for solving on paper"), practice views | Attempt outcomes are self-reported, and "answer revealed" is recorded separately — never counted as correct (CL-006) |
+| 8 | Licence check claims "no database packages in the runtime tree" | `app/frontend/scripts/license-report.mjs` | Stays true for `app/frontend`; the Worker gets its own licence report (CL-002) |
+| 9 | Public artifact audit knows only the static build | `app/frontend/scripts/audit-public.ts` | CL-002 adds repository checks: no `.dev.vars*`, `.env*`, `*.sql` exports, Wrangler state or tokens tracked |
+| 10 | `regression-gate` had no rule for a future `src/cloud/` path | `.claude/skills/regression-gate/scripts/affected-checks.mjs` | Rule added in CL-001 (typecheck, unit, build, audit, E2E) |
+
+## 6. Non-goals
+
+Multi-user accounts, public registration, roles, sharing, payments, analytics or telemetry, server-side rendering,
+moving pages off GitHub Pages, a custom domain (not purchased; Cloudflare recommends routes/custom domains for
+production — accepted for a personal API, see `SECURITY_AND_PRIVACY.md` §3), AI services, uploading books, the legacy
+archive or any private folder (R-002 remains a separate, open task).

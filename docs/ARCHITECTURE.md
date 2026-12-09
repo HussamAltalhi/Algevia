@@ -15,5 +15,5 @@ Offline developer tooling (never deployed)
  ├─ Python/SymPy: verify_corpus_sympy.py; migrate/export_sqlite.py; library catalog tools
  └─ PowerShell wrappers: scripts/windows/*.ps1
 ```
-Principles: no backend, no database, no CDN, no telemetry; deterministic seeded generation; two independent verification layers; private material outside `app/frontend` and git-ignored; allowlist audit of the build.
+Principles (current release): no backend, no database, no CDN, no telemetry — owner decision O-09 adds an optional, default-off private Worker + D1 for personal learning records, designed in `docs/cloud/ARCHITECTURE.md` (not implemented); deterministic seeded generation; two independent verification layers; private material outside `app/frontend` and git-ignored; allowlist audit of the build.
 Security: strict CSP in production (`script-src 'self'`), KaTeX `trust` limited to `\htmlClass{math-sys}` (D-44) + size/expand limits, JSON import size limit + schema validation + prototype-pollution guard, no `eval`, controlled ASTs instead of expression parsing of user text, bounded generation attempts, cancellable workers.
