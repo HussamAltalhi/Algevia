@@ -69,6 +69,9 @@ const RULES = [
   { re: /^app\/frontend\/src\/engines\/puzzles\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'Sudoku/crossword engines: uniqueness and RTL numbering covered by unit + E2E' },
   { re: /^app\/frontend\/src\/pdf\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'PDF is authorised for Sudoku and crosswords only — see algevia-pdf skill' },
   { re: /^app\/frontend\/src\/(ui|i18n|typography|settings)\/|^app\/frontend\/src\/(App|main)\.tsx$|^app\/frontend\/src\/index\.css$/, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'UI/RTL/typography: also follow the algevia-ux checklist (KaTeX font isolation, RTL, both languages) and compare a before/after run of the visual evidence tool (tests/visual) for CSS or practice-view changes' },
+  // O-09: the opt-in cloud module (sign-in, IndexedDB, sync). Worker package checks (cloud/worker) arrive with CL-002;
+  // until then such paths stay unmapped and are listed for manual review.
+  { re: /^app\/frontend\/src\/cloud\//, checks: ['typecheck', 'unit', 'build', 'audit', 'e2e'], note: 'cloud module (O-09): apply algevia-cloud and algevia-sync; cloud must stay off by default (no IndexedDB, unchanged CSP) and the app must work with the API unreachable' },
   { re: /^app\/frontend\/src\/(data|workers)\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'data loading/worker: confirm no server or database dependency (offline-architecture skill)' },
   { re: /^app\/frontend\/(public\/sw\.js|public\/manifest\.webmanifest|index\.html|vite\.config\.ts)$/, checks: ['typecheck', 'build', 'audit', 'e2e'], note: 'shell/offline/base path: also run the sub-path smoke test (pages-release skill, step 3)' },
   { re: /^app\/frontend\/(package\.json|package-lock\.json)$/, checks: ['typecheck', 'lint', 'format', 'unit', 'schema', 'build', 'audit', 'licenses', 'e2e'], note: 'dependencies changed: run `npm ci` first; no database, server or paid-service packages' },
