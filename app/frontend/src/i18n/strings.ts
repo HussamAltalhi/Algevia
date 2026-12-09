@@ -268,6 +268,8 @@ const en = {
   'cloud.unavailable':
     'The server is not available right now — still signed in on this device ({label}). Practice is not affected.',
   'cloud.expired': 'Your session has expired or was ended. Practice is not affected; sign in again to continue.',
+  'cloud.memoryNote':
+    'For security, sign-in is kept only while this tab is open (at most 12 hours) and is never saved on the device. After a reload, a browser restart or a long pause, sign in again; practice, favourites, settings and changes waiting to sync stay on this device.',
   'cloud.err.not_owner': 'This GitHub account is not allowed. Only the owner of Algevia can sign in.',
   'cloud.err.denied': 'Sign-in was cancelled on GitHub.',
   'cloud.err.state':
@@ -782,6 +784,8 @@ const ar: Record<Key, string> = {
   'cloud.offline': 'لا اتصال — تسجيل الدخول قائم على هذا الجهاز ({label}). سيُتحقَّق منه مجددًا عند عودة الاتصال.',
   'cloud.unavailable': 'الخادم غير متاح حاليًا — تسجيل الدخول قائم على هذا الجهاز ({label}). لا يتأثر التدريب.',
   'cloud.expired': 'انتهت جلستك أو أُنهيت. لا يتأثر التدريب؛ سجّل الدخول مجددًا للمتابعة.',
+  'cloud.memoryNote':
+    'لأمانك، يبقى تسجيل الدخول ما دام هذا التبويب مفتوحًا فقط (12 ساعة على الأكثر) ولا يُحفظ على الجهاز أبدًا. بعد إعادة تحميل الصفحة أو إعادة تشغيل المتصفح أو توقف طويل، سجّل الدخول مجددًا؛ يبقى التدريب والمفضلة والإعدادات والتغييرات المنتظرة للمزامنة على هذا الجهاز.',
   'cloud.err.not_owner': 'حساب GitHub هذا غير مسموح له. يمكن لمالك Algevia وحده تسجيل الدخول.',
   'cloud.err.denied': 'أُلغي تسجيل الدخول في GitHub.',
   'cloud.err.state': 'تعذّر التحقق من تسجيل الدخول: ربما انتهت مهلته أو بدأ في تبويب آخر. حاول مرة أخرى.',

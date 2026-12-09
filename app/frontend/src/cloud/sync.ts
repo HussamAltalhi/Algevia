@@ -505,11 +505,20 @@ let running: Promise<void> | null = null;
 /** One full cycle (mirror → push until empty → pull). Safe to call at any time; overlapping calls share one run. */
 /** What started the last cycle (diagnostics only: start, online, local, interval, manual, retry, adopt). */
 export let lastTrigger = '';
+/** A sign-in (or sign-out) arrived while a cycle was running: that cycle may have started without the session. */
+let rerun = false;
 export function runSync(reason: string): Promise<void> {
-  if (running) return running;
+  if (running) {
+    if (reason === 'session') rerun = true;
+    return running;
+  }
   lastTrigger = reason;
   running = cycle().finally(() => {
     running = null;
+    if (rerun) {
+      rerun = false;
+      void runSync('session');
+    }
   });
   return running;
 }

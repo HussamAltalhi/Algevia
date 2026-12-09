@@ -71,9 +71,9 @@ async function newSession(epoch = 1): Promise<string> {
   const now = Date.now();
   await w.db
     .prepare(
-      'INSERT INTO sessions (id, label, refresh_hash, key_jwk, created_at, last_used_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6)',
+      'INSERT INTO sessions (id, label, refresh_hash, created_at, last_used_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?4, ?5)',
     )
-    .bind(id, 'Test', createHash('sha256').update(randomBytes(32)).digest('hex'), '{}', now, now + 86_400_000)
+    .bind(id, 'Test', createHash('sha256').update(randomBytes(32)).digest('hex'), now, now + 86_400_000)
     .run();
   return access(id, epoch);
 }
@@ -310,9 +310,9 @@ describe('authorisation of the sync routes', () => {
       const sid = ulid();
       await ro.db
         .prepare(
-          'INSERT INTO sessions (id, label, refresh_hash, key_jwk, created_at, last_used_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6)',
+          'INSERT INTO sessions (id, label, refresh_hash, created_at, last_used_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?4, ?5)',
         )
-        .bind(sid, 'Test', 'a'.repeat(64), '{}', now, now + 86_400_000)
+        .bind(sid, 'Test', 'a'.repeat(64), now, now + 86_400_000)
         .run();
       const t = access(sid, 1);
       const h = { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' };

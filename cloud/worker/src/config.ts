@@ -4,7 +4,7 @@ import { fromB64 } from './crypto.ts';
 /** Public API version (`/v1`); a breaking change gets `/v2` (docs/cloud/API_DESIGN.md §1). */
 export const API_VERSION = 1;
 /** Number of the newest migration this code expects; reported by /v1/health without a D1 query. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const MAX_BODY_BYTES = 256 * 1024;
 /** Sign-in request bodies are small; a tighter cap keeps unauthenticated requests cheap. */
@@ -15,13 +15,15 @@ export const CHANGES_MAX_LIMIT = 500;
 /** A mutation stamped further than this ahead of the server clock is rejected (docs/cloud/OFFLINE_SYNC.md §4). */
 export const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
 
-// Sign-in and session lifetimes (docs/cloud/AUTHENTICATION.md §4–5)
+// Sign-in and session lifetimes (docs/cloud/AUTHENTICATION.md §4–5). Since D-56 the browser keeps a session only in
+// the tab's memory (never in IndexedDB, LocalStorage, sessionStorage or the Cache API), so these limits bound what a
+// stolen in-memory token could do: the refresh token rotates on every use, idles out after 4 hours and the session
+// ends after 12 hours, after which the owner signs in again.
 export const ACCESS_TTL_MS = 15 * 60 * 1000;
-export const REFRESH_IDLE_MS = 30 * 24 * 60 * 60 * 1000;
-export const SESSION_MAX_MS = 90 * 24 * 60 * 60 * 1000;
+export const REFRESH_IDLE_MS = 4 * 60 * 60 * 1000;
+export const SESSION_MAX_MS = 12 * 60 * 60 * 1000;
 export const OAUTH_COOKIE_TTL_MS = 10 * 60 * 1000;
 export const HANDOFF_TTL_MS = 120 * 1000;
-export const REFRESH_SKEW_MS = 5 * 60 * 1000;
 export const MAX_SESSIONS_LISTED = 50;
 
 export type CloudMode = 'off' | 'read-only' | 'on';

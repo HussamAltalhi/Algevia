@@ -1,17 +1,20 @@
 // O-09 / CL-004: the opt-in IndexedDB database "algevia-personal" (docs/cloud/OFFLINE_SYNC.md §2). Plain IndexedDB API,
 // no storage library. Created only after the owner turns cloud sign-in on; never touched otherwise.
 //
-// Versions (upgrades only add; nothing is ever deleted or rewritten by an upgrade):
-//   1 (CL-003)  auth        session id, refresh token, the non-extractable ECDSA key pair (out-of-line keys)
+// Versions (upgrades never delete or rewrite personal data):
+//   1 (CL-003)  auth        session id, refresh token, a non-extractable ECDSA key pair — REMOVED by version 3
 //   2 (CL-004)  records     one row per personal record: favourites and synced settings (keyPath "id")
 //               outbox      queued mutations, key = ULID "seq" (creation order); index "record" (non-unique)
 //               attention   rejected mutations, conflict and trash copies, unresolved favourites (keyPath "id")
 //               meta        device id, epoch, checkpoint, sync state, last sync, owner binding (out-of-line keys)
-// Credentials live only in "auth"; records, outbox, attention, meta and the personal-data export never hold a token.
+//   3 (D-56)    deletes "auth": the owner's credential-storage policy keeps no credential on the device (the session
+//               lives in the tab's memory, src/cloud/session.ts). The only deletion an upgrade makes; it removes
+//               credentials, never personal data.
+// No store holds a token or key; the personal-data export never holds one either.
 
 export const DB_NAME = 'algevia-personal';
-export const DB_VERSION = 2;
-export type StoreName = 'auth' | 'records' | 'outbox' | 'attention' | 'meta';
+export const DB_VERSION = 3;
+export type StoreName = 'records' | 'outbox' | 'attention' | 'meta';
 export const PERSONAL_STORES: StoreName[] = ['records', 'outbox', 'attention', 'meta'];
 
 export type StorageProblem = 'quota' | 'unavailable' | 'version' | 'aborted';
@@ -35,7 +38,6 @@ function classify(e: unknown): StorageError {
 
 /** Upgrade step for an old version → this one. Exported for the upgrade test's documentation only. */
 export function upgrade(db: IDBDatabase, oldVersion: number): void {
-  if (oldVersion < 1) db.createObjectStore('auth');
   if (oldVersion < 2) {
     db.createObjectStore('records', { keyPath: 'id' });
     const outbox = db.createObjectStore('outbox', { keyPath: 'seq' });
@@ -43,6 +45,8 @@ export function upgrade(db: IDBDatabase, oldVersion: number): void {
     db.createObjectStore('attention', { keyPath: 'id' });
     db.createObjectStore('meta');
   }
+  // version 1 and 2 databases may still hold a CL-003 refresh token and device key: delete them (D-56)
+  if (oldVersion < 3 && db.objectStoreNames.contains('auth')) db.deleteObjectStore('auth');
 }
 
 let connection: Promise<IDBDatabase> | null = null;
@@ -139,6 +143,16 @@ export async function transact<T>(
   }
   await done;
   return result;
+}
+
+/**
+ * Removes credentials a CL-003 or CL-004 build left on this device (D-56): when the database exists at an older
+ * version it is opened once, which runs the upgrade that deletes the "auth" store. Never creates a database.
+ */
+export async function purgeLegacyCredentials(): Promise<void> {
+  if (!('databases' in indexedDB)) return; // cannot tell without creating one: the next real open upgrades it
+  const found = (await indexedDB.databases()).find((d) => d.name === DB_NAME);
+  if (found && (found.version ?? DB_VERSION) < DB_VERSION) await openPersonalDb();
 }
 
 export async function hasDatabase(): Promise<boolean> {

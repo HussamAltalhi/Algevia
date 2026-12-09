@@ -1,24 +1,23 @@
-// O-09 / CL-003: owner sign-in on the device (docs/cloud/AUTHENTICATION.md §4–5). Loaded only by a build with an API
-// origin after the owner turned cloud sign-in on. Storage:
-//   - access token (15 min): this module's memory only — never LocalStorage, sessionStorage or IndexedDB;
-//   - refresh token, session id and the ECDSA P-256 key pair: IndexedDB "algevia-personal", store "auth". The private
-//     key is generated non-extractable, so its bytes can never be read, copied or sent; every refresh is signed with it;
-//   - PKCE verifier during sign-in: sessionStorage of this tab, removed as soon as the code is redeemed.
+// O-09 / CL-003, revised by D-56 (CL-004 security closure): owner sign-in on the device
+// (docs/cloud/AUTHENTICATION.md §4–5). Loaded only by a build with an API origin after the owner turned cloud sign-in on.
+//
+// Credential storage (owner policy, D-56): the session lives ONLY in this tab's memory.
+//   - access token (15 min) and refresh token (rotating, 4 h idle, 12 h absolute): module variables of the tab that
+//     signed in. Never IndexedDB, LocalStorage, sessionStorage or the Cache API; no device key exists. A reload,
+//     closing the tab, a browser restart or a long pause ends the session on this device: the owner signs in again.
+//     Practice, favourites, settings and queued sync changes are kept (they are not credentials).
+//   - other tabs of the app borrow a short-lived ACCESS token from the signed-in tab over a same-origin
+//     BroadcastChannel (memory to memory); the refresh token never leaves the tab that holds it.
+//   - PKCE verifier during sign-in: sessionStorage of this tab for the redirect to GitHub and back (at most 10 min,
+//     useless without the one-time code), removed as soon as the code is redeemed.
 // API calls send a bearer header and never cookies (credentials: 'omit'); nothing is put in a URL except the S256
-// challenge. Refreshes are serialised across tabs with the Web Locks API, because a refresh token is single-use and
-// the server ends the session when one is presented twice.
+// challenge. Refreshes in the holding tab are serialised (one at a time), because the server ends the session when
+// the previous refresh token is presented again (refresh-token reuse detection).
 import { API_ORIGIN, VERIFIER_KEY } from './config.ts';
-import { PERSONAL_STORES, deleteDatabase, hasDatabase, req, transact } from './idb.ts';
+import { PERSONAL_STORES, deleteDatabase, hasDatabase, purgeLegacyCredentials, req, transact } from './idb.ts';
 
-const LOCK = 'algevia-cloud-refresh';
-
-interface StoredSession {
-  sessionId: string;
-  refreshToken: string;
-  refreshExpiresAt: number;
-  label: string;
-  keys: CryptoKeyPair;
-}
+// a device that ran a CL-003/CL-004 build may still hold a refresh token and key in IndexedDB: delete them now
+void purgeLegacyCredentials().catch(() => undefined);
 
 export type SigninError = 'not_owner' | 'denied' | 'state' | 'provider' | 'code' | 'server' | 'network';
 
@@ -36,15 +35,6 @@ export type Status =
   | { state: 'offline'; label: string }
   | { state: 'unavailable'; label: string }
   | { state: 'expired' };
-
-// ---------- IndexedDB: the "auth" store of algevia-personal (src/cloud/idb.ts; credentials live only here)
-
-const idbGet = <T>(key: string) =>
-  transact(['auth'], 'readonly', async (t) => (await req(t.objectStore('auth').get(key))) as T | undefined);
-const idbPut = (key: string, value: unknown) =>
-  transact(['auth'], 'readwrite', async (t) => void (await req(t.objectStore('auth').put(value, key))));
-const idbDelete = (key: string) =>
-  transact(['auth'], 'readwrite', async (t) => void (await req(t.objectStore('auth').delete(key))));
 
 // ---------- helpers
 
@@ -116,159 +106,252 @@ const isTokenSet = (
   );
 };
 
-// ---------- memory-only access token
+// ---------- the session, in this tab's memory only
 
-let access: { sessionId: string; token: string; expiresAt: number } | null = null;
+interface Held {
+  sessionId: string;
+  label: string;
+  access: { token: string; expiresAt: number };
+  refresh: string;
+}
+/** This tab signed in: it holds the refresh token. */
+let held: Held | null = null;
+/** An access token borrowed from the tab that holds the session (never a refresh token). */
+let borrowed: { sessionId: string; label: string; token: string; expiresAt: number } | null = null;
+const FRESH_MS = 30_000;
 
-/** Test and diagnostics hook: whether an access token is held (never the token itself). */
-export const hasAccessToken = () => access !== null && access.expiresAt > Date.now();
+/** Test and diagnostics hook: whether an access token is held or borrowed (never the token itself). */
+export const hasAccessToken = () =>
+  (held !== null && held.access.expiresAt > Date.now()) || (borrowed !== null && borrowed.expiresAt > Date.now());
+
+// ---------- sharing between this app's tabs (same origin, memory to memory)
+
+type Msg =
+  | { type: 'ask'; id: string; stale?: string }
+  | { type: 'here'; id: string; sessionId: string; label: string }
+  | { type: 'grant'; id: string; sessionId: string; label: string; token: string; expiresAt: number }
+  | { type: 'nogrant'; id: string }
+  | { type: 'signed_in' }
+  | { type: 'ended'; sessionId: string };
+
+const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('algevia-cloud-session');
+const listeners = new Set<() => void>();
+/** Called when a session starts or ends in this tab or another one (the sync engine then runs or stops). */
+export function onSessionChange(f: () => void): () => void {
+  listeners.add(f);
+  return () => listeners.delete(f);
+}
+const changed = () => listeners.forEach((f) => f());
+
+channel?.addEventListener('message', (ev: MessageEvent) => {
+  const m = ev.data as Msg | null;
+  if (!m || typeof m !== 'object') return;
+  if (m.type === 'ask' && held) {
+    // a borrowing tab was refused with this access token (e.g. the server was restored): refresh before answering
+    if (m.stale && m.stale === held.access.token) held = { ...held, access: { token: '', expiresAt: 0 } };
+    const h = held;
+    channel.postMessage({ type: 'here', id: m.id, sessionId: h.sessionId, label: h.label } satisfies Msg);
+    void heldToken().then(
+      (token) =>
+        channel.postMessage(
+          (token && held
+            ? {
+                type: 'grant',
+                id: m.id,
+                sessionId: held.sessionId,
+                label: held.label,
+                token,
+                expiresAt: held.access.expiresAt,
+              }
+            : { type: 'nogrant', id: m.id }) satisfies Msg,
+        ),
+      () => channel.postMessage({ type: 'nogrant', id: m.id } satisfies Msg),
+    );
+  } else if (m.type === 'ended') {
+    if (borrowed?.sessionId === m.sessionId) borrowed = null;
+    if (held?.sessionId === m.sessionId) held = null; // signed out from another tab
+    changed();
+  } else if (m.type === 'signed_in') changed();
+});
+
+/** Asks the other tabs; resolves with the holder's answer: 'here' (label) and, if asked for, a 'grant'. */
+function ask(
+  wantToken: boolean,
+  stale?: string,
+): Promise<{ sessionId: string; label: string; token?: string; expiresAt?: number } | null> {
+  if (!channel) return Promise.resolve(null);
+  const ch = channel;
+  return new Promise((resolve) => {
+    const id = random43();
+    let here: { sessionId: string; label: string } | null = null;
+    const finish = (v: { sessionId: string; label: string; token?: string; expiresAt?: number } | null) => {
+      ch.removeEventListener('message', on);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      resolve(v);
+    };
+    const on = (ev: MessageEvent) => {
+      const m = ev.data as Msg | null;
+      if (!m || !('id' in m) || m.id !== id) return;
+      if (m.type === 'here') {
+        here = { sessionId: m.sessionId, label: m.label };
+        if (!wantToken) finish(here);
+      } else if (m.type === 'grant') finish(m);
+      else if (m.type === 'nogrant') finish(null);
+    };
+    ch.addEventListener('message', on);
+    ch.postMessage({ type: 'ask', id, ...(stale ? { stale } : {}) } satisfies Msg);
+    // no tab answers within 400 ms: nobody holds a session; a holder that answered may need a refresh (network)
+    const t1 = setTimeout(() => here === null && finish(null), 400);
+    const t2 = setTimeout(() => finish(null), 20_000);
+  });
+}
 
 // ---------- sign-in
 
-/** Step 1: a fresh key pair and PKCE verifier, then a top-level navigation to the Worker (which goes to GitHub). */
+/** Step 1: a PKCE verifier for this tab, then a top-level navigation to the Worker (which goes to GitHub). */
 export async function startSignIn(): Promise<void> {
   const verifier = random43();
-  const keys = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, [
-    'sign',
-    'verify',
-  ])) as CryptoKeyPair;
-  await idbPut('pending', { keys, createdAt: Date.now() });
   sessionStorage.setItem(VERIFIER_KEY, verifier);
   location.assign(`${API_ORIGIN}/v1/auth/github/start?c=${await s256(verifier)}`);
 }
 
-/** Step 3: redeem the one-time code from the URL fragment with this tab's verifier and the pending key. */
+/** Step 3: redeem the one-time code from the URL fragment with this tab's verifier; the session stays in memory. */
 export async function completeSignIn(code: string): Promise<Status> {
   const verifier = sessionStorage.getItem(VERIFIER_KEY);
   sessionStorage.removeItem(VERIFIER_KEY);
-  // a code this tab did not ask for (e.g. a forged link) is refused before any storage is touched
+  // a code this tab did not ask for (e.g. a forged link) is refused before anything is sent
   if (!verifier || !/^[A-Za-z0-9_-]{43}$/.test(code)) throw new CloudError('state');
-  const pending = await idbGet<{ keys: CryptoKeyPair }>('pending');
-  await idbDelete('pending');
-  if (!pending) throw new CloudError('state');
   const label = deviceLabel();
   const res = await api('/v1/auth/session', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      code,
-      verifier,
-      label,
-      public_key: await crypto.subtle.exportKey('jwk', pending.keys.publicKey),
-    }),
+    body: JSON.stringify({ code, verifier, label }),
   });
   if (res.status === 401) throw new CloudError('code');
   if (!res.ok) throw new CloudError('server');
   const t = (await res.json()) as unknown;
   if (!isTokenSet(t) || typeof t.session_id !== 'string') throw new CloudError('server');
-  await idbPut('session', {
+  held = {
     sessionId: t.session_id,
-    refreshToken: t.refresh_token,
-    refreshExpiresAt: t.refresh_expires_at,
     label,
-    keys: pending.keys,
-  } satisfies StoredSession);
-  access = { sessionId: t.session_id, token: t.access_token, expiresAt: t.access_expires_at };
+    access: { token: t.access_token, expiresAt: t.access_expires_at },
+    refresh: t.refresh_token,
+  };
+  borrowed = null;
+  channel?.postMessage({ type: 'signed_in' } satisfies Msg);
+  changed();
   return { state: 'signed_in', label, sessions: 1 };
 }
 
-// ---------- refresh (one tab at a time)
+// ---------- tokens
 
-async function withLock<T>(run: () => Promise<T>): Promise<T> {
-  return navigator.locks ? (navigator.locks.request(LOCK, run) as Promise<T>) : run();
-}
-
-/** Forgets the in-memory access token (after a 401), so the next call refreshes. */
+/** Forgets the access token in memory (after a 401), so the next call refreshes or borrows again. */
 export function dropAccessToken(): void {
-  access = null;
+  if (held) held = { ...held, access: { token: '', expiresAt: 0 } };
+  if (borrowed) stale = borrowed.token;
+  borrowed = null;
 }
+/** The borrowed access token the server last refused; the holder refreshes instead of handing it out again. */
+let stale: string | undefined;
 
-/** A valid access token for the sync engine (refreshed under the lock if needed); null when the session is over. */
+/** A valid access token for the sync engine; null when this device has no session (signed out, ended, reloaded). */
 export const getAccessToken = (): Promise<string | null> => accessToken();
 
-/** Returns a valid access token, refreshing if needed; null when the session ended (signed out or expired). */
-async function accessToken(): Promise<string | null> {
-  if (access && access.expiresAt > Date.now() + 30_000) return access.token;
-  return withLock(async () => {
-    const s = await idbGet<StoredSession>('session'); // read inside the lock: another tab may have rotated it
-    if (!s) return null;
-    if (access && access.sessionId === s.sessionId && access.expiresAt > Date.now() + 30_000) return access.token;
-    const timestamp = Date.now();
-    const message = `POST\n/v1/auth/refresh\n${s.sessionId}\n${timestamp}\n${s.refreshToken}`;
-    const signature = new Uint8Array(
-      await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, s.keys.privateKey, enc.encode(message)),
-    );
+function endHere(): void {
+  const id = held?.sessionId ?? borrowed?.sessionId;
+  held = null;
+  borrowed = null;
+  if (id) channel?.postMessage({ type: 'ended', sessionId: id } satisfies Msg);
+  changed();
+}
+
+let refreshing: Promise<string | null> | null = null;
+/** The holding tab's access token, refreshed (one refresh at a time) when it is about to expire. */
+function heldToken(): Promise<string | null> {
+  if (!held) return Promise.resolve(null);
+  if (held.access.expiresAt > Date.now() + FRESH_MS) return Promise.resolve(held.access.token);
+  refreshing ??= (async () => {
+    const h = held!;
     const res = await api('/v1/auth/refresh', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        session_id: s.sessionId,
-        refresh_token: s.refreshToken,
-        timestamp,
-        signature: b64url(signature),
-      }),
+      body: JSON.stringify({ session_id: h.sessionId, refresh_token: h.refresh }),
     });
     if (res.status === 401) {
-      await idbDelete('session'); // the session is over on the server: forget it here too
-      access = null;
+      if (held?.sessionId === h.sessionId) endHere(); // the session is over on the server
       return null;
     }
     if (!res.ok) throw new CloudError('server');
     const t = (await res.json()) as unknown;
     if (!isTokenSet(t)) throw new CloudError('server');
-    await idbPut('session', { ...s, refreshToken: t.refresh_token, refreshExpiresAt: t.refresh_expires_at });
-    access = { sessionId: s.sessionId, token: t.access_token, expiresAt: t.access_expires_at };
-    return access.token;
+    if (held?.sessionId !== h.sessionId) return null; // signed out meanwhile
+    held = { ...h, access: { token: t.access_token, expiresAt: t.access_expires_at }, refresh: t.refresh_token };
+    return held.access.token;
+  })().finally(() => {
+    refreshing = null;
   });
+  return refreshing;
+}
+
+/** Returns a valid access token (own or borrowed); null when this device has no session. */
+async function accessToken(): Promise<string | null> {
+  if (held) return heldToken();
+  if (borrowed && borrowed.expiresAt > Date.now() + FRESH_MS) return borrowed.token;
+  const g = await ask(true, stale);
+  stale = undefined;
+  borrowed =
+    g && g.token && g.expiresAt
+      ? { sessionId: g.sessionId, label: g.label, token: g.token, expiresAt: g.expiresAt }
+      : null;
+  return borrowed?.token ?? null;
 }
 
 // ---------- status, sign-out, turning off
 
-/** Signed in, offline, server unavailable, expired or signed out. Works offline (no network call when the browser is offline). */
+/** Signed in, offline, server unavailable, expired or signed out. Works offline (no network call when offline). */
 export async function status(): Promise<Status> {
-  if (!(await hasDatabase())) return { state: 'signed_out' };
-  const s = await idbGet<StoredSession>('session');
-  if (!s) return { state: 'signed_out' };
-  if (!navigator.onLine) return { state: 'offline', label: s.label };
+  let label = held?.label ?? borrowed?.label ?? null;
+  if (label === null) label = (await ask(false))?.label ?? null;
+  if (label === null) return { state: 'signed_out' };
+  if (!navigator.onLine) return { state: 'offline', label };
   try {
     const token = await accessToken();
     if (token === null) return { state: 'expired' };
     let res = await api('/v1/sessions', { headers: { Authorization: `Bearer ${token}` } });
     if (res.status === 401) {
-      access = null; // revoked elsewhere or a new epoch: try one refresh
+      dropAccessToken(); // revoked elsewhere or a new epoch: try one refresh
       const again = await accessToken();
       if (again === null) return { state: 'expired' };
       res = await api('/v1/sessions', { headers: { Authorization: `Bearer ${again}` } });
     }
     if (res.status === 401) {
-      await idbDelete('session');
-      access = null;
+      endHere();
       return { state: 'expired' };
     }
-    if (!res.ok) return { state: 'unavailable', label: s.label }; // e.g. 503 (cloud off) or 5xx: keep the session
+    if (!res.ok) return { state: 'unavailable', label }; // e.g. 503 (cloud off) or 5xx: keep the session
     const body = (await res.json()) as { sessions?: { revoked_at: number | null }[] };
     return {
       state: 'signed_in',
-      label: s.label,
+      label,
       sessions: (body.sessions ?? []).filter((x) => x.revoked_at === null).length,
     };
   } catch (e) {
-    if (e instanceof CloudError && e.code === 'network') return { state: 'offline', label: s.label };
-    if (e instanceof CloudError && e.code === 'server') return { state: 'unavailable', label: s.label };
+    if (e instanceof CloudError && e.code === 'network') return { state: 'offline', label };
+    if (e instanceof CloudError && e.code === 'server') return { state: 'unavailable', label };
     throw e;
   }
 }
 
-/** Ends the session on the server when reachable, and always forgets it on this device. */
+/** Ends the session on the server when reachable, and always forgets it in this tab and the app's other tabs. */
 export async function signOut(): Promise<void> {
   try {
-    const token = navigator.onLine ? await accessToken() : null;
+    const token = navigator.onLine && (held || borrowed) ? await accessToken() : null;
     if (token) await api('/v1/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
   } catch {
-    /* offline or server down: the local copy is still removed; the server session idles out after 30 days */
+    /* offline or server down: forgotten here anyway; on the server it idles out after 4 hours at most */
   } finally {
-    access = null;
-    await idbDelete('session');
+    endHere();
   }
 }
 
@@ -289,19 +372,16 @@ export async function hasPersonalData(): Promise<boolean> {
  */
 export async function forgetDevice(): Promise<{ kept: boolean }> {
   sessionStorage.removeItem(VERIFIER_KEY);
-  if (!(await hasDatabase())) return { kept: false };
   await signOut();
-  if (await hasPersonalData()) {
-    await idbDelete('pending');
-    return { kept: true };
-  }
+  if (!(await hasDatabase())) return { kept: false };
+  if (await hasPersonalData()) return { kept: true };
   await deleteDatabase();
   return { kept: false };
 }
 
-/** Explicit, confirmed removal of everything this device holds for the cloud (credentials and personal records). */
+/** Explicit, confirmed removal of everything this device holds for the cloud (the session and personal records). */
 export async function deleteDeviceData(): Promise<void> {
-  if (await hasDatabase()) await signOut();
+  await signOut();
   sessionStorage.removeItem(VERIFIER_KEY);
   await deleteDatabase();
 }

@@ -1,9 +1,10 @@
 // O-09 / CL-004: starts the sync engine for this tab. Imported (lazily) by App only in a build with an API origin and
 // only after the owner turned cloud sign-in on; a default build contains none of this.
-// Triggers (docs/cloud/OFFLINE_SYNC.md §5): app start, regained connectivity, 30 s after the last local change, every
-// 5 minutes while the page is visible, and "Sync now". Nothing runs while the app is closed.
+// Triggers (docs/cloud/OFFLINE_SYNC.md §5): app start, regained connectivity, a sign-in or sign-out (D-56), 30 s after
+// the last local change, every 5 minutes while the page is visible, and "Sync now". Nothing runs while the app is closed.
 import { reloadPersonalFromStorage, subscribeFavorites, subscribeSettings } from '../settings/store.ts';
 import { pruneTrash } from './local.ts';
+import { onSessionChange } from './session.ts';
 import { localChanged, onBroadcast, refreshCounts, runSync, schedule } from './sync.ts';
 
 const VISIBLE_INTERVAL_MS = 5 * 60_000;
@@ -28,6 +29,8 @@ export function startSync(): void {
     void refreshCounts();
   });
   addEventListener('online', () => schedule(500, 'online'));
+  // a sign-in or sign-out in this tab or another one: sync now (or report "Sign in to sync" at once)
+  onSessionChange(() => schedule(0, 'session'));
   addEventListener('offline', () => void refreshCounts());
   setInterval(() => {
     if (document.visibilityState === 'visible') void runSync('interval');

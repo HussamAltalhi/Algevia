@@ -43,6 +43,12 @@ async function newDevice(browser: Browser, local: Parameters<typeof prepare>[1] 
 async function signIn(page: Page) {
   await page.goto('./#/settings');
   await page.getByRole('button', { name: 'Turn on cloud sign-in' }).click();
+  await signInAgain(page);
+}
+
+/** After a reload or restart the cloud is still on, but the session (memory only, D-56) is gone. */
+async function signInAgain(page: Page) {
+  await page.goto('./#/settings');
   await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
   await expect(page.getByTestId('cloud-status')).toHaveText(/^Signed in as the owner/);
 }
@@ -71,7 +77,7 @@ const lsFavIds = (page: Page) =>
 const lsSettings = (page: Page) =>
   page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}') as Record<string, unknown>, SET_KEY);
 
-/** The personal stores as JSON, plus the database version and store names (never the auth store's values). */
+/** The personal stores as JSON, plus the database version and store names. */
 const personal = (page: Page) =>
   page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((res, rej) => {
@@ -156,10 +162,10 @@ test('explicit migration: preview, export first, consent; LocalStorage untouched
   const pushes = w.calls.filter((c) => c.path === '/v1/sync/push');
   expect(pushes.length).toBeGreaterThan(0);
   for (const p of pushes) expect(p.body).not.toMatch(/latex|question|solutionSteps|answer"/);
-  // the database: version 2, five stores, no credential outside the auth store
+  // the database: version 3, four personal stores and no credential store (D-56)
   const db = await personal(page);
-  expect(db.version).toBe(2);
-  expect(db.stores).toEqual(['attention', 'auth', 'meta', 'outbox', 'records']);
+  expect(db.version).toBe(3);
+  expect(db.stores).toEqual(['attention', 'meta', 'outbox', 'records']);
   expect(db.outbox).toEqual([]);
   const text = JSON.stringify([db.records, db.outbox, db.attention, db.meta]);
   expect(text).not.toMatch(/a1\.|refresh|access_token|Bearer/);
@@ -224,7 +230,7 @@ test('two isolated browsers: concurrent offline edits converge, deletions propag
   await b.context.close();
 });
 
-test('offline edit survives a reload, syncs after reconnection; a lost response is replayed without a second write', async ({
+test('offline edit survives a reload; after signing in again it syncs; a lost response is replayed without a second write', async ({
   page,
   context,
 }) => {
@@ -236,18 +242,18 @@ test('offline edit survives a reload, syncs after reconnection; a lost response 
   w.fault = 'down';
   await page.getByLabel('Default difficulty').selectOption('2');
   await expect.poll(async () => (await personal(page)).outbox.length).toBe(1); // durable before any network
-  await page.reload();
+  await page.reload(); // the session was in memory: it is gone, the queued change is not
   await expect(page.getByTestId('sync-panel')).toBeVisible();
+  await expectState(page, 'auth_required');
+  await expect(state(page)).toHaveText('Sign in to sync. 1 change(s) are saved on this device and wait for you.');
   expect((await personal(page)).outbox).toHaveLength(1);
-  await syncNow(page);
-  await expectState(page, 'offline');
 
   // the Worker commits the push but every answer is lost (automatic retries included): the change stays queued and
   // each replay is a duplicate that writes nothing more
   w.fault = 'drop-response';
   w.faultPath = '/v1/sync/push';
   w.faultCount = Infinity;
-  await syncNow(page);
+  await signInAgain(page); // signing in starts a sync at once
   await expect.poll(() => w.rows("SELECT value FROM preferences WHERE key = 'defaultLevel'")).toEqual([{ value: '2' }]);
   await expectState(page, 'offline');
   expect((await personal(page)).outbox).toHaveLength(1); // still queued: the browser never saw a result
@@ -357,11 +363,10 @@ test('expired or revoked session: sync stops with "Sign in to sync", keeps the q
   await expect(state(page)).toHaveText('Sign in to sync. 1 change(s) are saved on this device and wait for you.');
   expect((await personal(page)).outbox).toHaveLength(1);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
-  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
-  await expect(page.getByTestId('cloud-status')).toHaveText(/^Signed in as the owner/);
-  await syncNow(page);
-  await expectState(page, 'synced');
+  await expectState(page, 'auth_required'); // the queue survives the reload; nothing is sent without a session
+  expect((await personal(page)).outbox).toHaveLength(1);
+  await signInAgain(page);
+  await expectState(page, 'synced'); // resumes only after a successful sign-in
   expect(await w.rows("SELECT value FROM preferences WHERE key = 'defaultLevel'")).toEqual([{ value: '5' }]);
 });
 
@@ -500,42 +505,85 @@ test('server restored from an older backup (new epoch): the device sends everyth
   expect(epoch).toContain(2); // the device now follows the new epoch
 });
 
-test('non-destructive upgrade of the CL-003 database (version 1) to version 2', async ({ page, context }) => {
+test('security upgrade (version 2 → 3): the stored refresh token and key are deleted; queued changes survive and sync after sign-in', async ({
+  page,
+  context,
+}) => {
   await w.install(context);
-  await prepare(page, {});
+  await prepare(page, { favorites: [fav(1)] });
+  await signIn(page);
+  await setUpSync(page);
+  w.fault = 'down';
+  await page.getByLabel('Default difficulty').selectOption('5');
+  await expect.poll(async () => (await personal(page)).outbox.length).toBe(1);
+  // rebuild the same data as a version 2 database of a CL-004 build, with a CL-003 refresh token and device key
+  await page.goto('./icon.svg'); // same origin, no app code holding the database open
   await page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((res) => {
-      const r = indexedDB.open('algevia-personal', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('auth');
-      r.onsuccess = () => res(r.result);
+    const open = (v?: number, up?: (db: IDBDatabase) => void) =>
+      new Promise<IDBDatabase>((res, rej) => {
+        const r = v ? indexedDB.open('algevia-personal', v) : indexedDB.open('algevia-personal');
+        if (up) r.onupgradeneeded = () => up(r.result);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    const dump = async (db: IDBDatabase, store: string) =>
+      new Promise<[IDBValidKey, unknown][]>((res) => {
+        const out: [IDBValidKey, unknown][] = [];
+        const c = db.transaction(store).objectStore(store).openCursor();
+        c.onsuccess = () => {
+          if (c.result) {
+            out.push([c.result.key, c.result.value]);
+            c.result.continue();
+          } else res(out);
+        };
+      });
+    const old = await open();
+    const data: Record<string, [IDBValidKey, unknown][]> = {};
+    for (const s of ['records', 'outbox', 'attention', 'meta']) data[s] = await dump(old, s);
+    old.close();
+    await new Promise<void>((res, rej) => {
+      const d = indexedDB.deleteDatabase('algevia-personal');
+      d.onsuccess = () => res();
+      d.onerror = () => rej(d.error);
+    });
+    const keys = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, [
+      'sign',
+      'verify',
+    ])) as CryptoKeyPair;
+    const v2 = await open(2, (db) => {
+      db.createObjectStore('auth');
+      db.createObjectStore('records', { keyPath: 'id' });
+      db.createObjectStore('outbox', { keyPath: 'seq' }).createIndex('record', 'record_id', { unique: false });
+      db.createObjectStore('attention', { keyPath: 'id' });
+      db.createObjectStore('meta');
     });
     await new Promise<void>((res) => {
-      const t = db.transaction('auth', 'readwrite');
-      t.objectStore('auth').put({ createdAt: 1, marker: 'synthetic-v1' }, 'pending');
+      const t = v2.transaction(['auth', 'records', 'outbox', 'attention', 'meta'], 'readwrite');
+      for (const [s, rows] of Object.entries(data))
+        for (const [k, v] of rows) {
+          if (s === 'meta') t.objectStore(s).put(v, k);
+          else t.objectStore(s).put(v);
+        }
+      t.objectStore('auth').put(
+        { sessionId: '01JF5N7M3H8Q2R4T6V8X0Z2B4D', refreshToken: 'SYNTHETIC-REFRESH-TOKEN', label: 'x', keys },
+        'session',
+      );
       t.oncomplete = () => res();
     });
-    db.close();
-    localStorage.setItem('algevia:v2:cloud', 'on');
+    v2.close();
   });
+  w.fault = null;
   await page.goto('./#/settings');
-  await expect(page.getByTestId('cloud-status')).toHaveText('Not signed in.');
-  await page.getByRole('button', { name: 'Turn off on this device' }).waitFor();
-  // opening the personal stores upgrades the database; the CL-003 entry survives untouched
-  const after = await page.evaluate(async () => {
-    const { req } = { req: <T>(r: IDBRequest<T>) => new Promise<T>((res) => (r.onsuccess = () => res(r.result))) };
-    const open = indexedDB.open('algevia-personal', 2);
-    const db = await new Promise<IDBDatabase>((res) => {
-      open.onupgradeneeded = () => undefined; // the app already upgraded it, or this test fails below
-      open.onsuccess = () => res(open.result);
-    });
-    const pending = await req(db.transaction('auth').objectStore('auth').get('pending'));
-    const out = { version: db.version, stores: [...db.objectStoreNames].sort(), pending };
-    db.close();
-    return out;
-  });
-  expect(after.version).toBe(2);
-  expect(after.stores).toEqual(['attention', 'auth', 'meta', 'outbox', 'records']);
-  expect(after.pending).toEqual({ createdAt: 1, marker: 'synthetic-v1' });
+  await expectState(page, 'auth_required');
+  const db = await personal(page);
+  expect(db.version).toBe(3);
+  expect(db.stores).toEqual(['attention', 'meta', 'outbox', 'records']); // the credential store is gone
+  expect(db.outbox).toHaveLength(1); // the queued change is intact
+  expect(JSON.stringify(db)).not.toContain('SYNTHETIC-REFRESH');
+  expect(w.calls.filter((c) => c.path === '/v1/auth/refresh')).toEqual([]); // the old token was never used
+  await signInAgain(page);
+  await expectState(page, 'synced');
+  expect(await w.rows("SELECT value FROM preferences WHERE key = 'defaultLevel'")).toEqual([{ value: '5' }]);
 });
 
 for (const [lang, width] of [

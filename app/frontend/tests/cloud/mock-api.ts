@@ -1,8 +1,8 @@
 // A strict mock of the Worker's sign-in API for the browser E2E (synthetic data only). It checks what the real Worker
 // checks on the client's side of the protocol: PKCE (S256 of the verifier equals the challenge from start), a
-// single-use hand-off code, bearer access tokens, and ECDSA P-256 signatures on every refresh made with the key from
-// sign-in; a refresh token presented twice ends the session (as cloud/worker/src/signin.ts does).
-import { createHash, createPublicKey, randomBytes, verify } from 'node:crypto';
+// single-use hand-off code, bearer access tokens, and refresh-token rotation; presenting the previous refresh token
+// again ends the session (as cloud/worker/src/signin.ts does since D-56). The session request must carry no key.
+import { createHash, randomBytes } from 'node:crypto';
 import type { BrowserContext, Route } from '@playwright/test';
 
 const b64url = (b: Buffer) => b.toString('base64url');
@@ -10,8 +10,8 @@ const s256 = (v: string) => b64url(createHash('sha256').update(v).digest());
 
 interface Session {
   id: string;
-  jwk: Record<string, unknown>;
   refresh: string;
+  previous: string | null;
   access: Set<string>;
   revoked: boolean;
 }
@@ -23,7 +23,8 @@ export class MockApi {
   down = false;
   readonly calls: { method: string; path: string; auth: string | null; body: string }[] = [];
   readonly sessions = new Map<string, Session>();
-  readonly spentRefresh = new Set<string>();
+  /** Successful refreshes (rotations). */
+  refreshes = 0;
   readonly problems: string[] = [];
   private challenge: string | null = null;
   private code: string | null = null;
@@ -57,13 +58,14 @@ export class MockApi {
   private tokens(s: Session) {
     const access = 'a1.mock.' + b64url(randomBytes(24));
     s.access.add(access);
+    s.previous = s.refresh || null;
     s.refresh = b64url(randomBytes(32));
     const now = Date.now();
     return {
       access_token: access,
       access_expires_at: now + 15 * 60_000,
       refresh_token: s.refresh,
-      refresh_expires_at: now + 30 * 86_400_000,
+      refresh_expires_at: now + 4 * 3_600_000,
     };
   }
 
@@ -92,26 +94,16 @@ export class MockApi {
       return route.fulfill({ status: 302, headers: { Location: `${this.appUrl}#/settings?${fragment}` } });
     }
     if (url.pathname === '/v1/auth/session' && req.method() === 'POST') {
-      const b = JSON.parse(body) as {
-        code: string;
-        verifier: string;
-        label: string;
-        public_key: Record<string, unknown>;
-      };
+      const b = JSON.parse(body) as Record<string, string>;
+      if (Object.keys(b).sort().join() !== 'code,label,verifier') this.problems.push('unexpected session fields');
       const ok =
-        this.code !== null &&
-        b.code === this.code &&
-        this.challenge !== null &&
-        s256(b.verifier) === this.challenge &&
-        b.public_key.kty === 'EC' &&
-        b.public_key.crv === 'P-256' &&
-        !('d' in b.public_key);
+        this.code !== null && b.code === this.code && this.challenge !== null && s256(b.verifier!) === this.challenge;
       this.code = null; // single use
       if (!ok) return this.send(route, 401, { error: { code: 'unauthenticated', message: 'sign-in code invalid' } });
       const s: Session = {
         id: b64url(randomBytes(13)),
-        jwk: b.public_key,
         refresh: '',
+        previous: null,
         access: new Set(),
         revoked: false,
       };
@@ -119,25 +111,18 @@ export class MockApi {
       return this.send(route, 201, { session_id: s.id, ...this.tokens(s) });
     }
     if (url.pathname === '/v1/auth/refresh' && req.method() === 'POST') {
-      const b = JSON.parse(body) as { session_id: string; refresh_token: string; timestamp: number; signature: string };
-      const s = this.sessions.get(b.session_id);
-      const message = `POST\n/v1/auth/refresh\n${b.session_id}\n${b.timestamp}\n${b.refresh_token}`;
-      const signed =
-        !!s &&
-        verify(
-          'sha256',
-          Buffer.from(message),
-          { key: createPublicKey({ key: s.jwk as never, format: 'jwk' }), dsaEncoding: 'ieee-p1363' },
-          Buffer.from(b.signature, 'base64url'),
-        );
-      if (!s || !signed || s.revoked)
-        return this.send(route, 401, { error: { code: 'unauthenticated', message: 'x' } });
+      const b = JSON.parse(body) as Record<string, string>;
+      if (Object.keys(b).sort().join() !== 'refresh_token,session_id') this.problems.push('unexpected refresh fields');
+      const s = this.sessions.get(b.session_id!);
+      if (!s || s.revoked) return this.send(route, 401, { error: { code: 'unauthenticated', message: 'x' } });
       if (b.refresh_token !== s.refresh) {
-        if (this.spentRefresh.has(b.refresh_token)) this.problems.push('a refresh token was presented twice');
-        s.revoked = true;
+        if (b.refresh_token === s.previous) {
+          this.problems.push('a refresh token was presented twice');
+          s.revoked = true; // reuse detection
+        }
         return this.send(route, 401, { error: { code: 'unauthenticated', message: 'x' } });
       }
-      this.spentRefresh.add(b.refresh_token);
+      this.refreshes++;
       return this.send(route, 200, this.tokens(s));
     }
     if (url.pathname === '/v1/sessions' && req.method() === 'GET') {
@@ -168,5 +153,10 @@ export class MockApi {
   /** Ends every session on the "server" (e.g. revoked from another device or idle expiry). */
   revokeAll() {
     for (const s of this.sessions.values()) s.revoked = true;
+  }
+
+  /** Every access token issued so far stops working (as after a server restore); sessions stay valid. */
+  expireAccessTokens() {
+    for (const s of this.sessions.values()) s.access.clear();
   }
 }

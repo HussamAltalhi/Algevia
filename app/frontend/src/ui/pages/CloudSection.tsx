@@ -91,8 +91,14 @@ export default function CloudSection() {
       );
     addEventListener('online', recheck);
     addEventListener('offline', recheck);
+    // a sign-in or sign-out in another tab of the app (the session is shared between tabs in memory, D-56)
+    let unsubscribe = () => undefined as unknown;
+    void loadSession().then((m) => {
+      if (live) unsubscribe = m.onSessionChange(recheck);
+    });
     return () => {
       live = false;
+      unsubscribe();
       removeEventListener('online', recheck);
       removeEventListener('offline', recheck);
     };
@@ -164,6 +170,9 @@ export default function CloudSection() {
                       : status.state === 'expired'
                         ? t('cloud.expired')
                         : t('cloud.signedOut')}
+            </p>
+            <p className="text-xs text-sub" data-testid="cloud-memory-note">
+              {t('cloud.memoryNote')}
             </p>
             <div className="flex flex-wrap gap-2">
               {status !== 'checking' && (status.state === 'signed_out' || status.state === 'expired') && (

@@ -6,33 +6,24 @@
 //     → cookie opened and cleared; state compared; code exchanged server-side; GET /user; GitHub token revoked;
 //       numeric id compared with OWNER_GITHUB_ID. Only for the owner: one-time hand-off code (120 s) written to D1;
 //       302 to the app with the code in the URL fragment. Any other account, or any failure, writes nothing.
-//  3. POST /v1/auth/session {code, verifier, label, public_key}       the app, cross-origin fetch
+//  3. POST /v1/auth/session {code, verifier, label}                    the app, cross-origin fetch
 //     → code unused and unexpired, S256(verifier) == c (the browser that started sign-in) → session row
-//  4. POST /v1/auth/refresh {session_id, refresh_token, timestamp, signature}
-//     → ECDSA P-256 signature by the session's non-extractable key; refresh token rotated; any other token with a
-//       valid signature (a reused or stolen one) revokes the session.
+//  4. POST /v1/auth/refresh {session_id, refresh_token}
+//     → refresh token rotated (OAuth refresh-token rotation, RFC 9700 §4.14.2, RFC 10017 §6.3.2.3); presenting the
+//       previous, already rotated token again (a replay or a stolen copy) revokes the session; any other token is
+//       refused without touching the session. Limits: 4 h idle, 12 h absolute (src/config.ts).
+// Since D-56 the browser keeps the refresh token in the tab's memory only; nothing is stored on the device, no device
+// key exists, and no custom proof-of-possession scheme is used.
 import { issueAccessToken } from './auth.ts';
 import {
   HANDOFF_TTL_MS,
   MAX_SESSIONS_LISTED,
   OAUTH_COOKIE_TTL_MS,
   REFRESH_IDLE_MS,
-  REFRESH_SKEW_MS,
   SESSION_MAX_MS,
   type AuthConfig,
 } from './config.ts';
-import {
-  aesKey,
-  ecdsaVerify,
-  importP256,
-  randomToken,
-  s256,
-  seal,
-  sha256Hex,
-  timingSafeEqual,
-  ulid,
-  unseal,
-} from './crypto.ts';
+import { aesKey, randomToken, s256, seal, sha256Hex, timingSafeEqual, ulid, unseal } from './crypto.ts';
 import { readEpoch } from './db.ts';
 import { ProviderError, authorizeUrl, exchangeCode, fetchUserId, revokeToken } from './github.ts';
 import { ApiError, json } from './http.ts';
@@ -192,20 +183,6 @@ function token43(o: Record<string, unknown>, k: string): string {
   return v;
 }
 
-/** The browser's public key: an EC P-256 JWK (WebCrypto's export form), stored reduced to kty, crv, x, y. */
-function publicKey(v: unknown): JsonWebKey {
-  const o = strictObject(v, ['kty', 'crv', 'x', 'y', 'ext', 'key_ops'], 'public_key');
-  if (o.kty !== 'EC' || o.crv !== 'P-256') throw new ApiError('invalid_request', 'public_key: EC P-256 required');
-  for (const k of ['x', 'y'])
-    if (typeof o[k] !== 'string' || !B64URL43.test(o[k] as string))
-      throw new ApiError('invalid_request', `public_key.${k}: 43 base64url characters required`);
-  if (o.ext !== undefined && typeof o.ext !== 'boolean')
-    throw new ApiError('invalid_request', 'public_key.ext: boolean');
-  if (o.key_ops !== undefined && !(Array.isArray(o.key_ops) && o.key_ops.every((x) => x === 'verify')))
-    throw new ApiError('invalid_request', 'public_key.key_ops: only "verify" allowed');
-  return { kty: 'EC', crv: 'P-256', x: o.x as string, y: o.y as string };
-}
-
 function label(v: unknown): string {
   if (typeof v !== 'string') throw new ApiError('invalid_request', 'label: string required');
   const s = v.trim();
@@ -230,12 +207,10 @@ async function tokensFor(auth: AuthConfig, db: D1Database, sessionId: string, no
 // ---------- 3. session (hand-off)
 
 export async function createSession(body: unknown, auth: AuthConfig, db: D1Database): Promise<Response> {
-  const o = strictObject(body, ['code', 'verifier', 'label', 'public_key'], 'body');
+  const o = strictObject(body, ['code', 'verifier', 'label'], 'body');
   const code = token43(o, 'code');
   const verifier = token43(o, 'verifier');
   const name = label(o.label);
-  const jwk = publicKey(o.public_key);
-  if ((await importP256(jwk)) === null) throw new ApiError('invalid_request', 'public_key: not a valid P-256 key');
 
   const now = Date.now();
   const codeHash = await sha256Hex(code);
@@ -261,9 +236,9 @@ export async function createSession(body: unknown, auth: AuthConfig, db: D1Datab
       .bind(now - REFRESH_IDLE_MS),
     db
       .prepare(
-        'INSERT INTO sessions (id, label, refresh_hash, key_jwk, created_at, last_used_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6)',
+        'INSERT INTO sessions (id, label, refresh_hash, created_at, last_used_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?4, ?5)',
       )
-      .bind(sessionId, name, await sha256Hex(refresh), JSON.stringify(jwk), now, expiresAt),
+      .bind(sessionId, name, await sha256Hex(refresh), now, expiresAt),
   ]);
   return json(
     { session_id: sessionId, refresh_token: refresh, ...(await tokensFor(auth, db, sessionId, now, expiresAt)) },
@@ -273,61 +248,53 @@ export async function createSession(body: unknown, auth: AuthConfig, db: D1Datab
 
 // ---------- 4. refresh
 
-/** The exact text the browser signs for a refresh (method, path, session, time and the token it presents). */
-export function refreshMessage(sessionId: string, timestamp: number, refreshToken: string): string {
-  return `POST\n/v1/auth/refresh\n${sessionId}\n${timestamp}\n${refreshToken}`;
-}
-
 export async function refresh(body: unknown, auth: AuthConfig, db: D1Database): Promise<Response> {
-  const o = strictObject(body, ['session_id', 'refresh_token', 'timestamp', 'signature'], 'body');
+  const o = strictObject(body, ['session_id', 'refresh_token'], 'body');
   const sessionId = o.session_id;
   if (typeof sessionId !== 'string' || !SESSION_ID.test(sessionId))
     throw new ApiError('invalid_request', 'session_id: ULID required');
   const token = token43(o, 'refresh_token');
-  const timestamp = o.timestamp;
-  if (typeof timestamp !== 'number' || !Number.isSafeInteger(timestamp))
-    throw new ApiError('invalid_request', 'timestamp: integer (ms) required');
-  const signature = o.signature;
-  if (typeof signature !== 'string' || !/^[A-Za-z0-9_-]{86}$/.test(signature))
-    throw new ApiError('invalid_request', 'signature: 86 base64url characters required');
 
   const now = Date.now();
-  if (Math.abs(now - timestamp) > REFRESH_SKEW_MS) throw sessionEnded();
   const s = await db
-    .prepare('SELECT refresh_hash, key_jwk, last_used_at, expires_at, revoked_at FROM sessions WHERE id = ?1 LIMIT 1')
+    .prepare(
+      'SELECT refresh_hash, prev_refresh_hash, last_used_at, expires_at, revoked_at FROM sessions WHERE id = ?1 LIMIT 1',
+    )
     .bind(sessionId)
     .first<{
       refresh_hash: string;
-      key_jwk: string;
+      prev_refresh_hash: string | null;
       last_used_at: number;
       expires_at: number;
       revoked_at: number | null;
     }>();
   if (s === null || s.revoked_at !== null || s.expires_at <= now || s.last_used_at + REFRESH_IDLE_MS <= now)
     throw sessionEnded();
-  const key = await importP256(JSON.parse(s.key_jwk) as JsonWebKey);
-  if (key === null || !(await ecdsaVerify(key, refreshMessage(sessionId, timestamp, token), signature)))
-    throw sessionEnded(); // without the browser's key nothing happens — not even a revocation
 
   const presented = await sha256Hex(token);
-  const next = randomToken();
-  const rotated = timingSafeEqual(presented, s.refresh_hash)
-    ? await db
-        .prepare(
-          'UPDATE sessions SET refresh_hash = ?1, last_used_at = ?2 WHERE id = ?3 AND refresh_hash = ?4 AND revoked_at IS NULL',
-        )
-        .bind(await sha256Hex(next), now, sessionId, presented)
-        .run()
-    : null;
-  if (rotated === null || rotated.meta.changes !== 1) {
-    // A signed request with a token that is not the current one: an old (already rotated) token was replayed, or two
-    // requests raced with the same token. Both are treated as theft: the session ends (AUTHENTICATION.md §5).
+  const revoke = async () => {
     await db
       .prepare('UPDATE sessions SET revoked_at = ?1 WHERE id = ?2 AND revoked_at IS NULL')
       .bind(now, sessionId)
       .run();
     throw sessionEnded();
+  };
+  if (!timingSafeEqual(presented, s.refresh_hash)) {
+    // The previous token again: it was already exchanged, so this is a replay (a stolen copy, or a client that lost
+    // a response and retried). Both end the session (refresh-token reuse detection). Any other value is just refused:
+    // a session id is not secret (it is inside every access token), so a guess must not be able to end a session.
+    if (s.prev_refresh_hash !== null && timingSafeEqual(presented, s.prev_refresh_hash)) await revoke();
+    throw sessionEnded();
   }
+  const next = randomToken();
+  const rotated = await db
+    .prepare(
+      'UPDATE sessions SET prev_refresh_hash = refresh_hash, refresh_hash = ?1, last_used_at = ?2 WHERE id = ?3 AND refresh_hash = ?4 AND revoked_at IS NULL',
+    )
+    .bind(await sha256Hex(next), now, sessionId, presented)
+    .run();
+  // Two requests raced with the same current token: one rotated it, so this one is a reuse as well.
+  if (rotated.meta.changes !== 1) await revoke();
   return json({ refresh_token: next, ...(await tokensFor(auth, db, sessionId, now, s.expires_at)) });
 }
 
