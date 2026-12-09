@@ -7,7 +7,7 @@ Specification: V2.0 (`Prompt1.md`); requirement status `docs/REQUIREMENTS_TRACEA
 Communicate progress to the owner in **Arabic**; keep code/identifiers in English.
 
 ## Hard rules (owner decisions)
-- **No database** in the app (no SQLite/IndexedDB/Dexie/ORM/servers). JSON files + manifests; LocalStorage only for small settings; Cache API only for offline assets/datasets. No CDN, no paid services.
+- **Offline-first, JSON corpus remains database-free.** O-09 allows a separate Cloudflare Workers API + D1 for private single-owner learning records and optional IndexedDB for offline personal records/sync only. Existing LocalStorage settings and Cache API asset/dataset behavior remain supported. No CDN, no paid services, no public registration. Cloud track is pending; follow CL-001–CL-010 in `docs/ROADMAP.md`, revise affected skills and gates before cloud code, and obtain owner approval before production provisioning/deployment.
 - **PDF only for Sudoku and crosswords.** All other exercises are shown on screen.
 - Approved corpus target **51,000** (15 targets, `app/frontend/src/engines/math/registry.ts`). Never inflate counts; never change quotas without approval.
 - Final math answers are **exact integers** (never by rounding); worked steps must be valid, not just the answer.
@@ -16,7 +16,7 @@ Communicate progress to the owner in **Arabic**; keep code/identifiers in Englis
 - Never modify or delete `archive/legacy-9999` (only copy of previous work). Never commit private folders (`library/`, `catalog/`, `research/`, `archive/`, `backups/`, `runtime/`, `data/private/`, local audit evidence) or personal identifiers; commits use the GitHub no-reply identity.
 
 ## Skills (`.claude/skills/`, catalogue in `docs/SKILLS.md`)
-`math-integrity` (engines, verifiers, corpus, quotas) · `regression-gate` (run before every commit) · `algevia-ux` (RTL, fonts, views) · `offline-architecture` (static/no-DB guard) · `algevia-pdf` (puzzle PDFs) · `algevia-audit` (read-only assessment) · `/pages-release` (owner-only release).
+`math-integrity` (engines, verifiers, corpus, quotas) · `regression-gate` (run before every commit) · `algevia-ux` (RTL, fonts, views) · `offline-architecture` (existing static/no-DB guard; CL-001 must reconcile the narrowly scoped O-09 exception before implementation) · `algevia-pdf` (puzzle PDFs) · `algevia-audit` (read-only assessment) · `/pages-release` (owner-only release).
 
 ## Commands (from `app/frontend` unless noted)
 ```
