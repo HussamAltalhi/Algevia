@@ -72,7 +72,7 @@ fallback while downloads made before R-004 may exist; an old worker still in con
    `grep -iE "\"(sql\.js|dexie|idb|localforage|pouchdb|better-sqlite3|firebase)\"" app/frontend/package-lock.json`.
    Inside the cloud module IndexedDB is allowed (plain API, no library — the lockfile check above applies to the cloud
    module too); everything else stays forbidden. With cloud features off, no IndexedDB database may exist after a
-   session (the E2E assertion arrives with CL-002; until then check it by hand).
+   session (E2E `app.spec.ts` "cloud features are off by default", which also checks the CSP and cross-origin requests).
 2. Asset/data URLs are built from `import.meta.env.BASE_URL`/`dataUrl`, never absolute `/…` paths.
 3. Any change to shell files must change the precache version (automatic via the file-name hash); never cache
    `index.html` cache-first.

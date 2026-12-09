@@ -23,7 +23,9 @@ what actually ran. A check that did not run is **NOT RUN**, never "passed".
      offline-architecture) and to manual review for unmapped paths.
 2. **Prerequisites.** `app/frontend/node_modules` must match the lockfile (`npm ci` after dependency changes or if a
    tool reports "file appears to be binary"/syntax errors inside `node_modules` — this machine has had silently
-   corrupted files before). E2E uses system Microsoft Edge locally (`channel: 'msedge'`) and Chromium in CI.
+   corrupted files before). E2E uses system Microsoft Edge locally (`channel: 'msedge'`) and Chromium in CI. The
+   Worker checks (`wtypecheck`, `wformat`, `wtest`, `whygiene`, `wlicenses`; any `cloud/worker` change and `--full`)
+   need `npm ci` in `cloud/worker` once; they run the Worker in local workerd with local D1 and never reach Cloudflare.
 3. **Run:** same command with `--run`. It executes the planned checks in a fixed order and prints a PASS/FAIL table
    with exit codes and durations. Fix failures at their root cause; do not weaken, skip or delete tests to get green.
    A unit run that prints `[hang-guard] <test or file>: still running after N s` was stopped because that code never
