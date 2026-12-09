@@ -52,6 +52,9 @@ Last update: 2026-12-09. Evidence links point to `reports/`.
   edited flagged `clean-tree`, two skill paths and the 3 ms clock assertion — all fixed before this run.) Corpus inventory (run): 15 categories,
   51,000/51,000 records, 220 chunks, 0 checksum mismatches, 0 duplicates, 0 non-integer answers;
   `app/frontend/public/data` tree `9558ff9` equals `main`.
+- **CI (GitHub Actions):** CL-003 fix `9ebabc9` green (push and pull-request runs). The first CL-004 runs (`cdcbf60`)
+  failed only the cloud E2E step: 12 sign-in tests passed, the 16 sync tests could not start because the Web job did not
+  install `cloud/worker`'s dependencies (Miniflare, esbuild); the job now runs `npm ci` there first (`ci.yml`).
 - **Not tested (CL-005):** a deployed Worker, a real OAuth App, a real iOS device, an outbox of 2,000 favourites.
   No new dependency in either package.
 
