@@ -59,6 +59,17 @@ describe('deployment preflight (offline)', () => {
     expect(template().env.staging.vars.APP_ORIGIN).toBe('http://127.0.0.1:4174');
   });
 
+  it('staging can go first: production may stay unfilled, and the OAuth client id may wait while the cloud is off', () => {
+    const c = template();
+    c.env.staging.d1_databases[0].database_id = '11111111-2222-4333-8444-555555555555';
+    expect(P.checkConfig(c, 'staging', ctx)).toEqual([]); // CLOUD_MODE off, client id still a placeholder
+    expect(P.checkConfig(c, 'production', ctx).join()).toMatch(/placeholders/); // production itself is not ready
+    c.env.staging.vars.CLOUD_MODE = 'on';
+    expect(P.checkConfig(c, 'staging', ctx).join()).toMatch(/placeholders|GITHUB_CLIENT_ID/); // on needs a real id
+    c.env.staging.vars.GITHUB_CLIENT_ID = 'Ov23liStagingSynthetic';
+    expect(P.checkConfig(c, 'staging', ctx)).toEqual([]);
+  });
+
   it('refuses unsafe or inconsistent configurations', () => {
     const cases: [string, (c: Cfg) => void, RegExp][] = [
       [

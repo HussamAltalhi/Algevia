@@ -45,8 +45,15 @@ const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/;
 export function checkConfig(cfg, envName, { schemaVersion, migrations, compatibilityDate }) {
   const f = [];
   if (envName !== 'staging' && envName !== 'production') return [`unknown environment "${envName}"`];
-  const text = JSON.stringify(cfg);
-  if (/<[A-Z0-9_]+>/.test(text)) f.push('placeholders <...> are still present: fill in every value');
+  // Placeholders are checked only where this deployment reads them: the top level and env.<envName> (the other
+  // environment may still be unfilled). GITHUB_CLIENT_ID may stay a placeholder while CLOUD_MODE is "off": the Worker
+  // does not read it then, and the OAuth App can only be registered once the deployed Worker's URL is known.
+  const PH = /<[A-Z0-9_]+>/;
+  const { env: _envs, ...top } = cfg;
+  const own = structuredClone(cfg.env?.[envName] ?? {});
+  if (own.vars?.CLOUD_MODE === 'off' && PH.test(own.vars?.GITHUB_CLIENT_ID ?? '')) delete own.vars.GITHUB_CLIENT_ID;
+  if (PH.test(JSON.stringify(top)) || PH.test(JSON.stringify(own)))
+    f.push(`placeholders <...> are still present in env.${envName} or at the top level: fill in those values`);
   if (cfg.name !== 'algevia-personal-api') f.push('name must be "algevia-personal-api"');
   if (cfg.main !== 'src/index.ts') f.push('main must be "src/index.ts"');
   if (cfg.compatibility_date !== compatibilityDate)
@@ -66,8 +73,13 @@ export function checkConfig(cfg, envName, { schemaVersion, migrations, compatibi
   }
   for (const k of PUBLIC_VARS) if (typeof vars[k] !== 'string') f.push(`var ${k} is required`);
   if (!['off', 'read-only', 'on'].includes(vars.CLOUD_MODE)) f.push('CLOUD_MODE must be "off", "read-only" or "on"');
-  if (typeof vars.GITHUB_CLIENT_ID === 'string' && !/^[A-Za-z0-9._-]{4,64}$/.test(vars.GITHUB_CLIENT_ID))
-    f.push('GITHUB_CLIENT_ID has an unexpected form');
+  const clientPending = vars.CLOUD_MODE === 'off' && PH.test(vars.GITHUB_CLIENT_ID ?? '');
+  if (
+    typeof vars.GITHUB_CLIENT_ID === 'string' &&
+    !clientPending &&
+    !/^[A-Za-z0-9._-]{4,64}$/.test(vars.GITHUB_CLIENT_ID)
+  )
+    f.push('GITHUB_CLIENT_ID has an unexpected form (a placeholder is allowed only while CLOUD_MODE is "off")');
   if (envName === 'production') {
     if (vars.APP_ORIGIN !== PAGES_ORIGIN) f.push(`production APP_ORIGIN must be ${PAGES_ORIGIN}`);
     if (vars.APP_URL !== PAGES_URL) f.push(`production APP_URL must be ${PAGES_URL}`);
@@ -98,7 +110,7 @@ export function checkConfig(cfg, envName, { schemaVersion, migrations, compatibi
   const otherId = other?.d1_databases?.[0]?.database_id;
   if (otherId && otherId === dbs[0]?.database_id) f.push('staging and production must use different databases');
   const otherClient = other?.vars?.GITHUB_CLIENT_ID;
-  if (otherClient && otherClient === vars.GITHUB_CLIENT_ID)
+  if (otherClient && !PH.test(otherClient) && otherClient === vars.GITHUB_CLIENT_ID)
     f.push('staging and production must use different GitHub OAuth Apps (one callback URL each)');
   const last = migrations.at(-1);
   if (!last || Number(last.slice(0, 4)) !== schemaVersion)
