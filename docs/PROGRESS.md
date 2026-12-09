@@ -1,6 +1,6 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-01. Evidence links point to `reports/`.
+Last update: 2026-12-09. Evidence links point to `reports/`.
 
 ## 2026-12-04 — AUD-028: brand assets (branch `aud-028-brand-assets`, not released; D-47)
 
@@ -21,6 +21,25 @@ Last update: 2026-12-01. Evidence links point to `reports/`.
   preview 1200 × 630 linked, the audit allows exactly these PNGs.
 - **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 298/298 full run), build, public audit,
   licences, E2E (50), skill and workflow lint 7/7, clean-tree — PASS. Not run (not affected): SymPy, steps, schema.
+
+## 2026-12-09 — R-019: the Settings offline-datasets list fits phones (branch `r-019-settings-datasets-phone`, awaiting release)
+
+- **Found** while testing CL-003 at 360 px, then measured on this branch's `main` build (Edge, 280–1280 px, ar/en):
+  the list's single grid column took the width of its widest row, so rows never shrank. Page sideways scroll: Arabic
+  +105/+65/+25 px at 280/320/360; English +238/+198/+158/+128 px at 280/320/360/390. In the two-column layout
+  English names were squeezed to 14 px (768) and 30 px (1024).
+- **Change** (`SettingsPage.tsx` only): `grid-cols-1` (`minmax(0, 1fr)`); each row is two groups — id + name
+  (at least 9rem) and status + buttons (aligned to the row's end) — that sit side by side when they fit and wrap
+  otherwise.
+- **Result (measured):** 0 px sideways scroll and no row element past the screen at 280, 320, 360, 390, 768, 1024 and
+  1280 px in both languages; narrowest name 105 px (was 14). Arabic at 390–1280 px and English at 1280 px keep one
+  line with the same name widths as before. Screenshots (ar 360, en 280, en 768) inspected; local only
+  (`reports/local/latest/`).
+- **Test:** E2E "offline-datasets list fits phones and keeps names readable (R-019)" — fails on `main` with the 16
+  problems above, passes on the fix.
+- **Gate** (`affected-checks.mjs --run`): typecheck, unit 298/298, build, E2E **51/51**, clean-tree — PASS. Lint and
+  format failed only on a git-ignored-elsewhere local build folder (`dist-cloud/`, left from the CL-003 branch);
+  re-run on the project files: ESLint 0 problems, Prettier all formatted. Not affected: SymPy, steps, schema, audit.
 
 ## 2026-12-04 — R-018: practice controls fit a 280 px phone (released 2026-12-04: merge `e6f034f`, deploy run 47254451932, live smoke 14/14)
 
