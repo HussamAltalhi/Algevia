@@ -18,15 +18,15 @@ losing or overwriting the owner's data, and without changing how the app behaves
 of record: `docs/cloud/OFFLINE_SYNC.md`; API contracts: `docs/cloud/API_DESIGN.md`; schema:
 `docs/cloud/DATABASE_DESIGN.md`.
 
-Implemented so far (CL-003, local only): `app/frontend/src/cloud/config.ts` (build constant `API_ORIGIN`, opt-in flag
-`algevia:v2:cloud`) and `session.ts` — IndexedDB `algevia-personal`, object store `auth` (keys `session`: session
-id, refresh token, expiry, label and the non-extractable ECDSA key pair; `pending`: the key pair during sign-in),
-written with `durability: 'strict'`; the PKCE verifier in `sessionStorage` until redeemed; the access token in module
-memory only; refreshes serialised across tabs with the Web Lock `algevia-cloud-refresh`, re-reading the stored token
-inside the lock.
+Implemented (CL-003, revised by the D-56 security closure, local only): `app/frontend/src/cloud/config.ts` (build
+constant `API_ORIGIN`, opt-in flag `algevia:v2:cloud`) and `session.ts` — the session (id, refresh token, access
+token, label) lives **only in the memory of the tab that signed in**; other tabs borrow access tokens over
+`BroadcastChannel('algevia-cloud-session')` and only the holder refreshes; the PKCE verifier sits in `sessionStorage`
+until redeemed; no key exists. IndexedDB version 3 deletes the CL-003 `auth` store; `purgeLegacyCredentials()` runs
+when the session module loads. Reload, restart or 12 hours → sign in again; the outbox waits.
 
 Implemented in CL-004 (local only, D-55; refinements of the design in `docs/cloud/OFFLINE_SYNC.md` §13):
-`idb.ts` (version 2: `records`, `outbox`, `attention`, `meta`; upgrades only add stores; `StorageError` with
+`idb.ts` (version 2: `records`, `outbox`, `attention`, `meta`; version 3 (D-56) only deletes `auth`; `StorageError` with
 `quota`/`unavailable`/`version`/`aborted`), `local.ts` (queueing with coalescing, settling push results, applying
 pages, snapshots, epoch re-queue, attention items, trash, export), `sync.ts` (mirror of LocalStorage, preview/adopt,
 push-until-empty then pull, backoff, status), `service.ts` (start-up, triggers, tabs), `resolve.ts` (favourite →
@@ -51,7 +51,7 @@ LocalStorage data.
    With cloud features off, `indexedDB.databases()` stays empty (E2E guard in `app.spec.ts`, "cloud features are off
    by default", CL-002; configured build: `app/frontend/tests/cloud/cloud-auth.spec.ts`, CL-003). Turning cloud off in Settings
    signs out and deletes the database only when it holds no personal data (`forgetDevice`); otherwise it keeps it
-   (credentials removed) and says so. The database is deleted with its personal data **only** by the explicit,
+   and says so (no credential is ever stored, D-56). The database is deleted with its personal data **only** by the explicit,
    confirmed "Delete this device's sync data" (`deleteDeviceData`).
 2. **Record + outbox in one transaction** (`durability: 'strict'`); the UI says "saved" only after it commits.
 3. **Idempotent and order-independent**: new ULID per mutation; attempts immutable; last-writer-wins on
@@ -66,12 +66,14 @@ LocalStorage data.
    after the first complete pull, and only keys the account lacks; a change that removes more than 20 favourites is
    confirmed before it becomes deletions. Nothing anonymous is queued before consent; sign-out pauses (nothing
    queued) and resuming asks again.
-5a. **`synced` means confirmed by the server** (set only by a completed cycle); credentials never enter the personal
-   stores or an export (they stay in the CL-003 `auth` store; the owner decision on that store is open, D-55).
+5a. **`synced` means confirmed by the server** (set only by a completed cycle); **no credential in any browser
+   storage** — not in the personal stores, an export, LocalStorage, sessionStorage (except the one-time PKCE verifier)
+   or the Cache API (D-56; E2E dumps every store after sign-in, refresh, sign-out and expiry).
 6. **The service worker never caches API traffic** (it returns early for other origins and non-GET requests; keep it so).
 7. **One sync runner** per browser (Web Locks) and tab notification via BroadcastChannel. A refresh token is
-   single-use and a second use ends the session on the server, so every refresh goes through the
-   `algevia-cloud-refresh` lock (CL-003; E2E "two tabs refreshing at the same time").
+   single-use and presenting the previous one ends the session on the server, so only the tab holding the session
+   refreshes and other tabs borrow access tokens (D-56; E2E "two tabs share one session … exactly one refresh"). A
+   sign-in during a running cycle schedules another cycle (`runSync` `rerun`).
 8. **No storage library** (idb, Dexie, localForage …): the plain IndexedDB API is enough at this size, and the
    `offline-architecture` lockfile check forbids them in `app/frontend`. Changing this needs an owner decision that
    updates both skills.

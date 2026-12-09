@@ -159,14 +159,11 @@ Implemented controls:
   features are off by default" both passed.
 - **Isolation:** sync is bound to the build's API origin. Data bound to another origin is blocked, never merged.
 
-**Open owner decision — credentials in IndexedDB.** The CL-004 brief says no authentication token or credential in
-IndexedDB. The approved CL-003 design (D-54) keeps three items in the separate `auth` store: the rotating refresh token,
-the session id and a non-extractable ECDSA key. A copied token is useless without that key, and a reused token revokes
-the session. CL-004 did not change this. The alternatives are memory-only sessions (signing in on every visit) or a
-store with less protection. The owner decides (D-55).
+**Credentials in IndexedDB — closed by D-56 (2026-12-09).** The owner answered "Move them out". The security
+closure (§14) removed every credential from browser storage.
 
-**Not done (CL-005):** rate limiting. The Worker relies on the Free-plan hard caps, and an unauthenticated request
-writes nothing.
+**Rate limiting:** decided against in CL-005 (D-57). An in-Worker limiter cannot protect the request quota, and an
+unauthenticated request never reaches D1.
 
 ## 9. Tests that actually ran
 
@@ -227,3 +224,21 @@ Worker, Mathematics). The CL-004 result is shown on PR #5. Nothing was merged in
 No Worker was deployed, no remote D1 was created, no OAuth App was registered, and no real credential was configured.
 No personal data was uploaded. The live site (`main`, Pages) is unchanged: nothing was merged into `main` and no deploy
 workflow ran. The corpus was not regenerated.
+
+## 14. Addendum — security closure (D-56, 2026-12-09)
+
+After this report, the owner answered the open decision with "Move them out", and the brief "CL-004 Security Closure
+and CL-005" set the credential-storage policy. Changes on `cl-004-offline-sync`:
+
+| Area | Change |
+|---|---|
+| Browser session | Held only in the memory of the tab that signed in (`src/cloud/session.ts`); other tabs borrow 15-minute access tokens over `BroadcastChannel('algevia-cloud-session')`; reload, restart or 12 h → sign in again |
+| Device storage | IndexedDB version 3 deletes the `auth` store; `purgeLegacyCredentials()` on load; personal stores and the outbox untouched |
+| Proof of possession | The custom ECDSA refresh signature and its non-extractable key are removed (custom protocol; persisted key copied with the profile) |
+| Worker | Migration `0004_memory_sessions.sql` (no `key_jwk`, `prev_refresh_hash`); refresh body `{session_id, refresh_token}`; previous-token reuse revokes, other wrong tokens change nothing; 4 h idle / 12 h absolute; `SCHEMA_VERSION` 4 |
+| Sync | A sign-in during a running cycle schedules one more cycle; expiry while offline keeps the queue until the next sign-in |
+| UI | One new note in both languages: sign-in is kept only while the tab is open (at most 12 hours) |
+
+Assessment, alternatives (HttpOnly-cookie BFF, DPoP) and remaining risk: `AUTHENTICATION.md` §8. Results of the
+tests that ran: `docs/cloud/CL-005_IMPLEMENTATION_REPORT.md` §9 (one gate run covers both).
+

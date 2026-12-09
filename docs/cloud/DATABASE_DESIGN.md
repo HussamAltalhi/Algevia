@@ -90,7 +90,8 @@ applies this whole block): all 13 tables are created; `PRAGMA foreign_keys` is 1
 "FOREIGN KEY constraint failed"; `json_valid` works in `CHECK`; a 300-statement `batch()` succeeds. The statements
 avoid `STRICT`, partial indexes and `RETURNING`. Migration 0001 is implemented in
 `cloud/worker/migrations/0001_foundation.sql`, 0002 (CL-003) in `0002_auth.sql` and 0003 (CL-004) in
-`0003_personal_core.sql` (identical to the block below apart from comments); 0004–0006 are written by their phases.
+`0003_personal_core.sql` and 0004 (CL-004 security closure, D-56) in `0004_memory_sessions.sql` (each identical to the
+block below apart from comments, checked by the test); 0005–0007 are written by their phases.
 
 ```sql
 -- 0001_foundation.sql (CL-002, implemented)
@@ -105,10 +106,10 @@ CREATE TABLE sessions (                 -- one row per signed-in browser
   id           TEXT PRIMARY KEY CHECK (length(id) = 26),          -- ULID issued by the Worker
   label        TEXT NOT NULL CHECK (length(label) BETWEEN 1 AND 60),
   refresh_hash TEXT NOT NULL UNIQUE CHECK (length(refresh_hash) = 64),   -- hex SHA-256 of the current refresh token
-  key_jwk      TEXT NOT NULL CHECK (length(key_jwk) <= 512 AND json_valid(key_jwk)),  -- public ECDSA P-256 key
+  key_jwk      TEXT NOT NULL CHECK (length(key_jwk) <= 512 AND json_valid(key_jwk)),  -- public ECDSA P-256 key (dropped by 0004)
   created_at   INTEGER NOT NULL CHECK (typeof(created_at) = 'integer'),
-  last_used_at INTEGER NOT NULL CHECK (typeof(last_used_at) = 'integer'),               -- idle limit: 30 days
-  expires_at   INTEGER NOT NULL CHECK (typeof(expires_at) = 'integer' AND expires_at > created_at), -- 90 days
+  last_used_at INTEGER NOT NULL CHECK (typeof(last_used_at) = 'integer'),               -- idle limit: 30 days (4 h since 0004)
+  expires_at   INTEGER NOT NULL CHECK (typeof(expires_at) = 'integer' AND expires_at > created_at), -- 90 days (12 h since 0004)
   revoked_at   INTEGER CHECK (revoked_at IS NULL OR typeof(revoked_at) = 'integer')
 );
 
@@ -157,7 +158,23 @@ CREATE TABLE preferences (
 );
 CREATE INDEX preferences_rev ON preferences (rev);
 
--- 0004_history.sql (CL-006)
+-- 0004_memory_sessions.sql (CL-004 security closure, D-56, implemented; identical to cloud/worker/migrations/0004_memory_sessions.sql apart from comments)
+-- Replaces the CL-003 sessions table: no key_jwk (no device key any more), prev_refresh_hash for reuse detection,
+-- limits 4 h idle / 12 h absolute (src/config.ts). Every CL-003 session is dropped: each device signs in once more.
+DROP TABLE sessions;
+
+CREATE TABLE sessions (
+  id                TEXT PRIMARY KEY CHECK (length(id) = 26),
+  label             TEXT NOT NULL CHECK (length(label) BETWEEN 1 AND 60),
+  refresh_hash      TEXT NOT NULL UNIQUE CHECK (length(refresh_hash) = 64),
+  prev_refresh_hash TEXT CHECK (prev_refresh_hash IS NULL OR length(prev_refresh_hash) = 64),
+  created_at        INTEGER NOT NULL CHECK (typeof(created_at) = 'integer'),
+  last_used_at      INTEGER NOT NULL CHECK (typeof(last_used_at) = 'integer'),
+  expires_at        INTEGER NOT NULL CHECK (typeof(expires_at) = 'integer' AND expires_at > created_at),
+  revoked_at        INTEGER CHECK (revoked_at IS NULL OR typeof(revoked_at) = 'integer')
+);
+
+-- 0005_history.sql (CL-006)
 CREATE TABLE practice_sessions (
   id          TEXT PRIMARY KEY CHECK (length(id) = 26),
   kind        TEXT NOT NULL CHECK (kind IN ('practice', 'exam', 'review')),
@@ -187,7 +204,7 @@ CREATE TABLE attempts (                 -- insert-only; a correction is a tombst
 );
 CREATE INDEX attempts_rev ON attempts (rev);
 
--- 0005_review.sql (CL-008)
+-- 0006_review.sql (CL-008)
 CREATE TABLE review_flags (
   ref_id      INTEGER PRIMARY KEY REFERENCES exercise_refs(id),
   state       TEXT NOT NULL CHECK (state IN ('flagged', 'suspended')),
@@ -200,7 +217,7 @@ CREATE TABLE review_flags (
 );
 CREATE INDEX review_flags_rev ON review_flags (rev);
 
--- 0006_organisation.sql (CL-010)
+-- 0007_organisation.sql (CL-010)
 CREATE TABLE notes (
   id          TEXT PRIMARY KEY CHECK (length(id) = 26),
   ref_id      INTEGER REFERENCES exercise_refs(id),
@@ -278,9 +295,10 @@ Notes:
 | 0001 | CL-002 | `meta` |
 | 0002 | CL-003 | `sessions`, `login_handoffs` |
 | 0003 | CL-004 | `exercise_refs`, `favorites`, `preferences` |
-| 0004 | CL-006 | `practice_sessions`, `attempts` |
-| 0005 | CL-008 | `review_flags` |
-| 0006 | CL-010 | `notes`, `collections`, `collection_items`, `goals` |
+| 0004 | CL-004 security closure (D-56) | `sessions` replaced (no device key; previous refresh hash) |
+| 0005 | CL-006 | `practice_sessions`, `attempts` |
+| 0006 | CL-008 | `review_flags` |
+| 0007 | CL-010 | `notes`, `collections`, `collection_items`, `goals` |
 
 Migration rules: forward-only numbered files; never edit an applied file; every migration is applied to a fresh local
 database **and** to a copy of the previous schema with fixture data in CI; destructive changes (drop/rename) need a
