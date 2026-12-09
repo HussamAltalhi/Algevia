@@ -50,8 +50,14 @@ jobs:
         env:
           ALGEVIA_BASE: ${{ steps.pages.outputs.base_path }}/
           ALGEVIA_SITE_URL: ${{ steps.pages.outputs.base_url }}/ # absolute link-preview URLs (AUD-028)
+          # O-09 / CL-005 cloud switch for the frontend: the repository variable ALGEVIA_API_ORIGIN (Settings → Secrets
+          # and variables → Actions → Variables) is unset by default, which builds no cloud code and the unchanged CSP.
+          # Set to the production Worker origin only after the release guide's checks; delete it to disable the cloud.
+          ALGEVIA_API_ORIGIN: ${{ vars.ALGEVIA_API_ORIGIN }}
       - name: Public artifact safety audit (allow-list, private paths, secrets, CDNs)
         run: node scripts/audit-public.ts
+        env:
+          ALGEVIA_API_ORIGIN: ${{ vars.ALGEVIA_API_ORIGIN }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: app/frontend/dist

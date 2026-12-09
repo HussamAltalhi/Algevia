@@ -66,6 +66,15 @@ export function isExactHttpsOrigin(value: string): boolean {
   }
 }
 
+/**
+ * A loopback origin (http://127.0.0.1:<port> or http://localhost:<port>): only for a STAGING Worker checked with a
+ * local build of the app (loopback http is a secure context in browsers). Production must use the GitHub Pages origin;
+ * scripts/preflight.mjs refuses any other APP_ORIGIN for production (docs/cloud/CL-005_RELEASE_GUIDE.md).
+ */
+export function isLoopbackOrigin(value: string): boolean {
+  return /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(value) && Number(value.split(':')[2]) <= 65535;
+}
+
 /** The app's address under APP_ORIGIN, ending in "/", without query or fragment (the sign-in redirect target). */
 function isAppUrl(value: string, appOrigin: string): boolean {
   if (!value.startsWith(appOrigin + '/') || !value.endsWith('/') || value.length > 200) return false;
@@ -110,7 +119,7 @@ export function readConfig(env: Partial<Env>): Config | null {
   const mode = env.CLOUD_MODE;
   const appOrigin = env.APP_ORIGIN;
   if (mode !== 'off' && mode !== 'read-only' && mode !== 'on') return null;
-  if (typeof appOrigin !== 'string' || !isExactHttpsOrigin(appOrigin)) return null;
+  if (typeof appOrigin !== 'string' || !(isExactHttpsOrigin(appOrigin) || isLoopbackOrigin(appOrigin))) return null;
   if (mode === 'off') return { appOrigin, mode, auth: null };
   const auth = readAuth(env, appOrigin);
   return auth === null ? null : { appOrigin, mode, auth };

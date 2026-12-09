@@ -157,9 +157,20 @@ function matchRoute(pathname: string): { route: Route; params: string[] } | null
   return null;
 }
 
-function unexpected(err: unknown): ApiError {
-  // D1 reports its failures (including an exhausted daily limit) as errors whose message starts with "D1_".
+/**
+ * Maps an unexpected error to a response. On the Free plan D1 refuses every query once the account's daily row-read or
+ * row-write limit is reached ("exceeded D1's free tier daily row read limit", enforced since 2026-09-01) until 00:00
+ * UTC: that is a 503 with Retry-After until the reset, so devices keep their queue and wait instead of retrying in a
+ * loop (docs/cloud/COST_AND_CAPACITY.md §5). Other D1 failures ("D1_…") are a short 503; anything else a 500.
+ */
+export function unexpected(err: unknown, now = Date.now()): ApiError {
   const message = err instanceof Error ? err.message : '';
+  if (/exceeded D1'?s free tier daily|daily row (read|write) limit/i.test(message)) {
+    const d = new Date(now);
+    const reset = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+    const seconds = Math.max(60, Math.ceil((reset - now) / 1000));
+    return new ApiError('unavailable', 'daily database limit reached', { 'Retry-After': String(seconds) });
+  }
   if (message.startsWith('D1_')) return new ApiError('unavailable', 'database unavailable', { 'Retry-After': '60' });
   return new ApiError('internal_error', 'unexpected error');
 }

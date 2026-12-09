@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripJsonc } from './jsonc.mjs';
 
 const WORKER = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: WORKER, encoding: 'utf8' }).trim();
@@ -40,24 +41,6 @@ for (const f of tracked)
   }
 
 // 2. wrangler.jsonc stays local-only
-function stripJsonc(text) {
-  let out = '';
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === '"') {
-      let j = i + 1;
-      while (j < text.length && text[j] !== '"') j += text[j] === '\\' ? 2 : 1;
-      out += text.slice(i, j + 1);
-      i = j;
-    } else if (c === '/' && text[i + 1] === '/') {
-      while (i < text.length && text[i] !== '\n') i++;
-      out += '\n';
-    } else if (c === '/' && text[i + 1] === '*') {
-      i = text.indexOf('*/', i + 2) + 1;
-    } else out += c;
-  }
-  return out.replace(/,(\s*[}\]])/g, '$1');
-}
 const wranglerText = readFileSync(join(WORKER, 'wrangler.jsonc'), 'utf8');
 const cfg = JSON.parse(stripJsonc(wranglerText));
 const PUBLIC_VARS = new Set(['APP_ORIGIN', 'APP_URL', 'GITHUB_CLIENT_ID', 'CLOUD_MODE']);
@@ -75,6 +58,28 @@ for (const d of cfg.d1_databases ?? []) {
   if (d.remote === true || 'preview_database_id' in d) fail('wrangler.jsonc: no remote or preview D1 binding');
 }
 if (/"remote"\s*:\s*true/.test(wranglerText)) fail('wrangler.jsonc: remote bindings are not allowed');
+
+// 2b. CL-005 deployment template: placeholders only; the filled copy (account-specific ids) is never tracked
+const TEMPLATE = 'cloud/worker/deploy/wrangler.deploy.example.jsonc';
+for (const f of tracked)
+  if (/(^|\/)wrangler[^/]*\.(jsonc?|toml)$/.test(f) && f !== 'cloud/worker/wrangler.jsonc' && f !== TEMPLATE)
+    fail(`tracked Wrangler configuration ${f}: only wrangler.jsonc (local) and the deploy template may be tracked`);
+if (!tracked.includes(TEMPLATE)) fail(`missing ${TEMPLATE}`);
+else {
+  const tpl = JSON.parse(stripJsonc(readFileSync(join(ROOT, TEMPLATE), 'utf8')));
+  if ('account_id' in tpl) fail('deploy template: account_id must not be written in a tracked file');
+  for (const [name, env] of Object.entries(tpl.env ?? {})) {
+    if (!/^<[A-Z0-9_]+>$/.test(env.vars?.GITHUB_CLIENT_ID ?? ''))
+      fail(`deploy template env.${name}: GITHUB_CLIENT_ID must stay a <PLACEHOLDER>`);
+    for (const d of env.d1_databases ?? [])
+      if (!/^<[A-Z0-9_]+>$/.test(d.database_id ?? ''))
+        fail(`deploy template env.${name}: database_id must stay a <PLACEHOLDER>`);
+    for (const k of Object.keys(env.vars ?? {}))
+      if (!PUBLIC_VARS.has(k)) fail(`deploy template env.${name}: var ${k} is not an approved public var`);
+  }
+  if (tpl.env?.production?.vars?.CLOUD_MODE !== 'off')
+    fail('deploy template: production CLOUD_MODE must start "off" (turned on only after the smoke checks)');
+}
 
 // 3. Package scripts cannot deploy or provision
 const pkg = JSON.parse(readFileSync(join(WORKER, 'package.json'), 'utf8'));
