@@ -68,6 +68,13 @@ not match `SCHEMA_VERSION`. It then **prints** (never runs) the exact commands f
    Close the window afterwards; delete or let the token expire after the release. CI never receives a Cloudflare
    token (no automated Worker deploys are planned; `SECURITY_AND_PRIVACY.md`).
 
+   **Used for staging instead (D-58):** a scoped Wrangler OAuth sign-in in the owner's session, no API token:
+   `npx wrangler login --scopes account:read user:read workers_scripts:write d1:write`. Wrangler 4.172 then warns
+   about "missing" scopes; that is expected. Run every later Wrangler command **with input piped or in the same
+   kind of shell**: an interactive command in another terminal may start a new sign-in requesting every scope
+   (billing included) — cancel it. On Windows, a sign-in made from inside a packaged app (for example the Claude
+   desktop app) is stored in that app's private copy of `AppDataRoaming`; another terminal does not see it.
+
 ## 3. Deployment configuration
 
 ```powershell
@@ -114,10 +121,16 @@ the newest. Before any later migration on production: export and manifest first 
 | `ALGEVIA_API_ORIGIN` | GitHub repository **variable** (public value) | GitHub → Settings → Secrets and variables → Actions → Variables | §6.4 | delete to disable |
 | Local development | `cloud/worker/.dev.vars` (git-ignored, synthetic) | owner's machine | `npm run dev` creates it | `npm run db:reset` |
 
-`new-key.mjs` prints 32 random bytes in base64 straight into Wrangler, so a key is never shown or saved. Every
+`new-key.mjs` prints 32 random bytes in base64 straight into Wrangler, so a key is never shown or saved. Enter
+`GITHUB_CLIENT_SECRET` only at a **hidden** prompt (Wrangler's own, or PowerShell `Read-Host -AsSecureString` piped
+to `wrangler secret put`); never at a prompt that echoes, never as an argument. A secret that was ever shown on screen
+or in a log is deleted on GitHub and replaced (D-58). The OAuth App can be registered after the first deploy: the
+Worker URL is `https://algevia-personal-api-<env>.<subdomain>.workers.dev`. Every
 environment gets its own keys and its own OAuth App.
 
 ### 5.2 Staging checklist
+
+Completed on 2026-12-09 with the results in `CL-005_STAGING_REPORT.md` (D-58); kept as the procedure for repeats.
 
 - [ ] `npm run check` passes; `node scripts/preflight.mjs --env staging` passes (with `CLOUD_MODE` `off` for now).
 - [ ] Migrations applied to `algevia-personal-staging` (§4).
@@ -146,7 +159,8 @@ environment gets its own keys and its own OAuth App.
 - [ ] Sign out → sync paused, local data kept.
 - [ ] Arabic interface, phone width: the cloud card reads correctly (RTL).
 - [ ] Backup drill on staging: `npx wrangler d1 export algevia-personal-staging --remote --output ../../backups/staging-<date>.sql --config wrangler.deploy.jsonc --env staging`,
-      then `node scripts/backup.mjs manifest …`, `verify …`, `restore-local …` → RESTORE CHECK PASSED.
+      then `node scripts/backup.mjs manifest …`, `verify …`, `restore-local …` → RESTORE CHECK PASSED. The export
+      prints a one-hour pre-signed download URL: do not paste that output anywhere.
 - [ ] Time Travel once: `npx wrangler d1 time-travel info algevia-personal-staging --config wrangler.deploy.jsonc --env staging`
       (note the bookmark), make a harmless change in the app, restore to the noted bookmark, then raise the epoch
       (`BACKUP_AND_RESTORE.md` §3) and check both browsers resync.

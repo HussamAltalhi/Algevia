@@ -2,6 +2,31 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-09 — CL-005 staging activated (D-58, branch `cl-005-operations`; staging only, production untouched)
+
+- **Provisioned (owner's Cloudflare account, Free plan behaviour, no payment method):** scoped Wrangler OAuth sign-in
+  (`account:read user:read workers_scripts:write d1:write`), `workers.dev` subdomain `algevia`, D1
+  `algevia-personal-staging` (migrations 0001–0004 verified: 7 tables, 2 indexes, `quick_check` ok), Worker
+  `algevia-personal-api-staging`, four secrets (values never displayed), GitHub OAuth App "Algevia Staging" (no
+  scopes, one exact callback). Smoke test against the real Worker: `--mode off` 18/18, `--mode on` 23/23, back to
+  off 18/18.
+- **Real acceptance tests** (local build at `http://127.0.0.1:4174` against the deployed Worker; in-app browser in
+  Arabic + the owner's Chrome in English as two independent contexts): owner sign-in, preview/consent, sync both ways,
+  same-key conflict (later write wins), tombstones, no duplicates, re-sign-in after a real reload with the queue kept
+  and replayed once, sign-out revokes exactly that session, forced expiry refuses a still-valid access token, 401 for
+  missing/forged tokens, forged OAuth state refused, CORS only for the staging origin and never with credentials,
+  nothing token-like in any browser storage, no Worker response cached — all PASS. Offline: **simulated** in the page
+  (2 changes queued, replayed after reconnection). **Not run:** `not_owner` with a second GitHub account; installed
+  iPhone/iPad web app (no device).
+- **Backup (real):** `d1 export --remote` → manifest → verify → `restore-local` into an isolated database → RESTORE
+  CHECK PASSED; remote staging not modified; Time Travel `info` only.
+- **Usage today:** 104 Worker requests, 0 errors; D1 555 rows read / 139 written; 94.2 kB; cost USD 0. **Condition:**
+  deployed CPU p99 11.5 ms, max 15.1 ms (Free limit 10 ms, not rejected) during sign-ins and first syncs.
+- **Fixed:** preflight placeholder scope (`b554c70`); `verify-worker.mjs` reports an unreachable Worker; `dist-staging/`
+  git-ignored. **Incident:** one client secret was shown by an echoing prompt; it was revoked on GitHub and replaced.
+- **Production unchanged:** live smoke test PASS, CSP `connect-src 'self' blob:`; corpus 51,000, data tree `9558ff9`
+  identical to `main`. Report: `docs/cloud/CL-005_STAGING_REPORT.md`.
+
 ## 2026-12-09 — CL-004 security closure (D-56) and CL-005 local preparation (D-57) (branches `cl-004-offline-sync` and `cl-005-operations`, local only, nothing provisioned or deployed)
 
 - **Credential storage (owner: "Move them out"):** sessions are memory-only in the signing-in tab; other tabs borrow

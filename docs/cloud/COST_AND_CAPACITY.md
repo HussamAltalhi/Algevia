@@ -82,6 +82,11 @@ against the 50-per-invocation limit) succeeded in all 40 runs inside workerd, lo
 wall time on local SQLite, not CPU and not remote latency. The push cap stays at 100 mutations; CL-005 re-checks CPU
 time on the deployed Worker.
 
+**Deployed staging, 2026-12-09 [measured, Cloudflare analytics, 104 requests]:** CPU p50 1.7 ms, p99 11.5 ms,
+maximum 15.1 ms, 0 errors. The peaks fall in the minutes with sign-ins and first syncs; routine sync minutes stay at
+1.6–2.8 ms. Above the 10 ms Free limit at the tail, yet not rejected — an open condition for production
+(`CL-005_STAGING_REPORT.md` §9): attribute per route with `wrangler tail` and reduce it before relying on it.
+
 ## 5. Staying inside the Free plan
 
 | Threshold (any day / any time) | Action |
