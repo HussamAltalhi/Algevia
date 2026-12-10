@@ -536,6 +536,8 @@ describe('learning sessions (D-62)', () => {
     const f = (await feed('since=2')).body as { changes: Json[] };
     expect(f.changes.at(-1)).toMatchObject({ key: sid, deleted: true });
     expect(f.changes.at(-1)!.data).toBeUndefined();
+    // the deletion removes the document itself: only the tombstone's sync columns remain (D-62, owner deletion)
+    expect(await rows('SELECT body FROM learning_sessions')).toEqual([{ body: '{}' }]);
   });
 
   it('later upserts of a completed session are superseded, also within one push', async () => {
