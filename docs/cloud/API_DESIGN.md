@@ -2,7 +2,8 @@
 
 Status: **CL-002 implemented the foundation locally (2026-12-09)**: `cloud/worker/` with routing, configuration,
 CORS, security headers, the error format, `/v1/health`, strict validation and default-deny for every private route
-(401 until CL-003). Nothing is deployed. TypeScript on Cloudflare Workers, no framework, no ORM: a small router (method
+(401 until CL-003). **CL-003 implemented owner sign-in locally (2026-12-09)**: the `/v1/auth/*` and `/v1/sessions`
+routes below, tested with a fake GitHub and synthetic credentials only. Nothing is deployed and no OAuth App exists. TypeScript on Cloudflare Workers, no framework, no ORM: a small router (method
 + path patterns), one validator module, prepared D1 statements. No runtime dependency; development tools only.
 
 ## 1. Conventions
@@ -14,9 +15,12 @@ CORS, security headers, the error format, `/v1/health`, strict validation and de
 - CORS (`SECURITY_AND_PRIVACY.md` §4): `Access-Control-Allow-Origin` is the exact `APP_ORIGIN` or absent;
   `Vary: Origin`; preflight allows `GET, POST, DELETE` and headers `Authorization, Content-Type`; `Max-Age: 600`; no
   `Allow-Credentials`.
-- Auth: routes marked 🔒 need `Authorization: Bearer <access token>` (15 min, stateless, checked before any database
-  access — `AUTHENTICATION.md` §5).
-- Request body ≤ 256 KB (from `Content-Length` and while reading); larger → `413`.
+- Auth: routes marked 🔒 need `Authorization: Bearer <access token>` (15 min). The HMAC and expiry are checked before
+  any database access; then one read `batch()` confirms the session is live and the token's epoch current, so
+  sign-out, revocation and a restore take effect at once (CL-003, D-54; `AUTHENTICATION.md` §5). No other header,
+  parameter or body field identifies the caller.
+- Request body ≤ 256 KB (from `Content-Length` and while reading); larger → `413`. Sign-in routes
+  (`/v1/auth/session`, `/v1/auth/refresh`): ≤ 4 KB (CL-003).
 - Change-feed pagination: cursor = server `rev`; `limit` 1–500, default 200.
 
 ## 2. Errors
@@ -28,14 +32,14 @@ CORS, security headers, the error format, `/v1/health`, strict validation and de
 | Status | `code` | When |
 |---|---|---|
 | 400 | `invalid_request` | Malformed request: JSON, shape, types, sizes (field path in `message`, never the value). Nothing is written |
-| 401 | `unauthenticated` | Missing, malformed, expired or wrongly signed access token, or one from an older epoch; refresh with a revoked/expired session or a reused refresh token |
-| 403 | `not_owner` | Sign-in callback by a GitHub account that is not the owner (redirect with this code) |
-| 404 | `not_found` | Unknown route or session |
+| 401 | `unauthenticated` | Missing, malformed, expired or wrongly signed access token, one from an older epoch or of a revoked/expired session (`WWW-Authenticate: Bearer`); hand-off code unknown, used, expired or with a wrong verifier; refresh with a revoked/expired/idle session, a timestamp outside ±5 min, a missing or wrong signature, or a reused refresh token |
+| — | (no 403) | A GitHub account that is not the owner gets no status code: the callback redirects to the app with `cloud_error=not_owner` and writes nothing (CL-003; §3.1) |
+| 404 | `not_found` | Unknown route, or `DELETE /v1/sessions/{id}` for an unknown session |
 | 405 | `method_not_allowed` | Known route, wrong method |
 | 410 | `checkpoint_expired` | `since` > 0 but below `meta.horizon_rev`: the browser must take a snapshot (`since=0`) |
-| 413 | `payload_too_large` | Body > 256 KB or > 100 mutations |
+| 413 | `payload_too_large` | Body > 256 KB (sign-in routes: > 4 KB) or > 100 mutations |
 | 415 | `unsupported_media_type` | Body not JSON |
-| 429 | `rate_limited` | Soft per-session throttle exceeded (`Retry-After`) |
+| 429 | `rate_limited` | Soft per-session throttle exceeded (`Retry-After`); designed, not implemented yet |
 | 500 | `internal_error` | Unexpected Worker error (logged by code only) |
 | 501 | `not_implemented` | A route whose phase has not landed; reachable only after the owner check, so not at all in CL-002 |
 | 503 | `unavailable` | `CLOUD_MODE=off` (or a write in `read-only`), invalid server configuration (fails closed), D1 daily limit reached or D1 error (`Retry-After`); the app stays usable offline |
@@ -51,18 +55,54 @@ No body is read and D1 is not touched before the owner check.
 | Method and path | Auth | Purpose | Phase |
 |---|---|---|---|
 | `GET /v1/health` | — | `{ "ok": true, "api": 1, "schema": <build constant>, "mode": "on" }` — no D1 query | CL-002 (implemented) |
-| `GET /v1/auth/github/start?c=<challenge>` | — | Top-level navigation; sets the sign-in cookie, redirects to GitHub (`AUTHENTICATION.md` §4) | CL-003 |
-| `GET /v1/auth/github/callback?code&state` | sign-in cookie | Verifies the owner; only then writes the hand-off code; redirects to the app | CL-003 |
-| `POST /v1/auth/session` | hand-off code + verifier | `{code, verifier, label, public_key}` → `{session_id, access_token, access_expires_at, refresh_token, refresh_expires_at}` | CL-003 |
-| `POST /v1/auth/refresh` | refresh token + signature | Rotates the refresh token, returns a new access token | CL-003 |
-| `POST /v1/auth/logout` | 🔒 | Revokes the current session → `204` | CL-003 |
-| `GET /v1/sessions` | 🔒 | `{sessions:[{id,label,created_at,last_used_at,expires_at,revoked_at,current}]}` | CL-003 |
-| `DELETE /v1/sessions/{id}` | 🔒 | Revokes that session → `204` | CL-003 |
+| `GET /v1/auth/github/start?c=<challenge>` | — | Top-level navigation; sets the sign-in cookie, `302` to GitHub (§3.1) | CL-003 (implemented) |
+| `GET /v1/auth/github/callback?code&state` | sign-in cookie | Verifies the owner; only then writes the hand-off code; `302` to the app (§3.1) | CL-003 (implemented) |
+| `POST /v1/auth/session` | hand-off code + verifier | `{code, verifier, label, public_key}` → `201` `{session_id, refresh_token, access_token, access_expires_at, refresh_expires_at}` | CL-003 (implemented) |
+| `POST /v1/auth/refresh` | refresh token + signature | `{session_id, refresh_token, timestamp, signature}` → `200` `{refresh_token, access_token, access_expires_at, refresh_expires_at}` (§3.1) | CL-003 (implemented) |
+| `POST /v1/auth/logout` | 🔒 | Revokes the current session → `204` | CL-003 (implemented) |
+| `GET /v1/sessions` | 🔒 | `{sessions:[{id,label,created_at,last_used_at,expires_at,revoked_at,current}]}`, newest first, at most 50 | CL-003 (implemented) |
+| `DELETE /v1/sessions/{id}` | 🔒 | Revokes that session → `204` (`404` if unknown) | CL-003 (implemented) |
 | `POST /v1/sync/push` | 🔒 | Applies up to 100 mutations (§4) | CL-004 |
 | `GET /v1/sync/changes?since=<rev>&limit=<n>` | 🔒 | Change feed; `since=0` is a full snapshot and also the export path (§5) | CL-004 |
 
+In `CLOUD_MODE=read-only` every route above except `/v1/sync/push` keeps working, so the owner can still sign in, read
+and end sessions; in `off` everything except `/v1/health` answers `503`. Unknown paths (`/v1/users`,
+`/v1/register`, `/v1/debug`, …) are `404`: there is no registration and no user management.
+
 No generic CRUD, no search, no admin route. Dashboards, mistake bank, schedules and exam results are computed in the
 browser from synced records (CL-007–CL-009); a server endpoint is added only if measurement shows the browser cannot.
+
+### 3.1 Sign-in details (CL-003, `cloud/worker/src/signin.ts`)
+
+- **start**: exactly one query parameter `c` (43 base64url characters, S256 of the browser's verifier), else `400`.
+  Sets `__Host-oauth` (AES-GCM sealed `{PKCE verifier for GitHub, state, c, expiry}`; `Path=/; Secure; HttpOnly;
+  SameSite=Lax; Max-Age=600`) and redirects to `https://github.com/login/oauth/authorize` with `client_id`,
+  `redirect_uri`, `state`, `code_challenge` (S256), `allow_signup=false` and **no scope**. No D1 access.
+- **callback**: always clears the cookie and answers `302` to `APP_URL#/settings?…`:
+
+  | Fragment | When |
+  |---|---|
+  | `login=<43-char one-time code>` | GitHub's numeric id equals `OWNER_GITHUB_ID`; the code (stored as SHA-256 with `c` and SHA-256 of the state, `state_hash` UNIQUE) is valid 120 s, once |
+  | `cloud_error=state` | Cookie missing, unreadable, expired or of another key; `state` missing or different; a replayed callback (`state_hash` already used) |
+  | `cloud_error=denied` | GitHub returned `error` (e.g. the owner pressed Cancel) |
+  | `cloud_error=provider` | No/malformed `code`; token exchange or `GET /user` failed, timed out (8 s) or returned no token/id |
+  | `cloud_error=not_owner` | Any other GitHub account; nothing is written |
+
+  GitHub's token is used once for `GET /user` and then revoked (`DELETE /applications/{client_id}/token`, best
+  effort); it is never stored, logged or returned.
+- **session**: strict body (unknown fields → `400`): `code` and `verifier` (43 base64url each), `label` (1–60
+  printable characters), `public_key` (EC P-256 JWK without `d`; `key_ops` only `verify`). The code is consumed by a
+  conditional `UPDATE` before the verifier is compared, so a wrong verifier also burns it and two concurrent requests
+  cannot both succeed. Refresh lifetime: 30 days idle, 90 days absolute.
+- **refresh**: `signature` is the ECDSA P-256 / SHA-256 signature in IEEE P1363 form (86 base64url characters) over
+
+  ```text
+  POST\n/v1/auth/refresh\n<session_id>\n<timestamp>\n<refresh_token>
+  ```
+
+  with `timestamp` (ms) within ±5 minutes. An invalid signature changes nothing (`401`). With a valid signature, the
+  current token is rotated by a conditional `UPDATE`; any other token (an old one replayed, or a lost race between two
+  requests with one token) **revokes the session** (`401`).
 
 ## 4. `POST /v1/sync/push`
 
@@ -161,15 +201,17 @@ proxy for the isolate; the Free CPU limit is 10 ms). The cap stays at 100 mutati
 
 ## 6. Rate limiting and abuse
 
-- Before the owner is proven, the only database work is one read in `POST /v1/auth/session` and, in the callback,
-  one write after the GitHub id matched. `POST /v1/auth/refresh` reads one session row.
+- Before the owner is proven, the only database work is, in `POST /v1/auth/session`, one read of the hand-off row
+  (and a conditional update if it exists), and, in the callback, one write batch after the GitHub id matched.
+  `POST /v1/auth/refresh` reads one session row and writes only after a valid signature. A forged access token is
+  rejected by its HMAC before any read (CL-003, measured by the tests in `cloud/worker/test/auth.test.ts`).
 - Soft per-session throttle (e.g. 120 requests/minute) in Worker memory; isolates are per location and short-lived, so
   this is best effort. Cloudflare's Rate Limiting binding is "approximate" and "eventually consistent" and its Free-plan
   availability is not stated (verified 2026-12-09) — the design does not depend on it.
 - Hard ceiling: over 100,000 requests a day Cloudflare answers Error 1027 until 00:00 UTC (Workers limits, verified
   2026-12-09). An attacker can make sync unavailable for a day but cannot read or write data and cannot create a bill.
 
-## 7. Testing contract (CL-002+; CL-002 covers health, CORS, preflight, 404/405, modes, configuration, default deny, logs)
+## 7. Testing contract (CL-002+; CL-002 covers health, CORS, preflight, 404/405, modes, configuration, default deny, logs; CL-003 covers every sign-in, refresh, logout and session case below with a fake GitHub — `cloud/worker/test/auth.test.ts` — and the browser side with a mocked Worker — `app/frontend/tests/cloud/cloud-auth.spec.ts`)
 
 Per route: happy path; every `4xx` above; forged `Origin`; no token; expired token; token from an old epoch; revoked
 session; reused refresh token (session revoked); refresh without or with a wrong signature; replayed hand-off code;

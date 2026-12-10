@@ -1,4 +1,4 @@
-// Local development configuration only (CL-002). Nothing here refers to a real Cloudflare account:
+// Local development configuration only (CL-002, CL-003). Nothing here refers to a real Cloudflare account:
 // no account_id, no routes, workers.dev disabled, and the D1 id is an all-zero placeholder that only names the local
 // database file. Production configuration, secrets and deployment belong to CL-005 and need explicit owner approval.
 // scripts/check-hygiene.mjs fails if any of these properties change.
@@ -10,6 +10,9 @@
   "workers_dev": false,
   "vars": {
     "APP_ORIGIN": "https://hussamaltalhi.github.io",
+    // where sign-in returns to (CL-003); secrets (GITHUB_CLIENT_SECRET, OWNER_GITHUB_ID, STATE_KEY, ACCESS_KEY) are
+    // never written here: locally in the git-ignored .dev.vars, in production with `wrangler secret put` (CL-005)
+    "APP_URL": "https://hussamaltalhi.github.io/Algevia/",
     // Cloud features are off by default; `npm run dev` turns them on for the local session only.
     "CLOUD_MODE": "off",
   },

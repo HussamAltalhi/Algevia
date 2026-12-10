@@ -52,6 +52,14 @@ jobs:
         run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts
         env:
           PLAYWRIGHT_CHANNEL: chromium
+      - name: Cloud sign-in E2E on a build with ALGEVIA_API_ORIGIN (O-09 / CL-003; mock Worker, no network) and its audit
+        run: |
+          npx playwright test --config tests/cloud/cloud.config.ts
+          node scripts/audit-public.ts
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+          AUDIT_DIST: dist-cloud
+          ALGEVIA_API_ORIGIN: https://api.algevia.test
       - name: Checks left the working tree unchanged (results go to the ignored reports/local/latest/, AUD-018)
         run: |
           git status --porcelain --untracked-files=all

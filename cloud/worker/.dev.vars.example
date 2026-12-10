@@ -1,0 +1,12 @@
+# Local Worker secrets for `npm run dev` (CL-003). Copy to .dev.vars (git-ignored) or let `npm run dev` create it
+# with fresh random keys (scripts/dev-vars.mjs). Never commit real values; production uses `wrangler secret put` (CL-005).
+#
+# GitHub OAuth App (registered by the owner; until then sign-in stops at GitHub's "application not found" page):
+GITHUB_CLIENT_ID=<oauth-app-client-id>
+GITHUB_CLIENT_SECRET=<oauth-app-client-secret>
+# The owner's numeric GitHub user id (GET https://api.github.com/users/<login> → "id"), not the login:
+OWNER_GITHUB_ID=<numeric-id>
+# 32 random bytes each, base64, different from each other:
+#   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+STATE_KEY=<base64-32-bytes>
+ACCESS_KEY=<base64-32-bytes>

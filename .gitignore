@@ -1,6 +1,7 @@
 # --- dependencies / build output
 node_modules/
 app/frontend/dist/
+app/frontend/dist-cloud/
 app/frontend/test-results/
 app/frontend/playwright-report/
 app/frontend/blob-report/

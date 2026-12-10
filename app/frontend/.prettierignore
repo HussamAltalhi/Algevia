@@ -2,6 +2,7 @@
 # Published data is byte-exact and checksummed; generated output and fixtures are not formatted.
 public/data/
 dist/
+dist-cloud/
 test-results/
 playwright-report/
 tests/fixtures/

@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
 import { outputPath, shown } from './evidence.ts';
-const DIST = 'dist';
+const DIST = process.env.AUDIT_DIST ?? 'dist';
 const ALLOW = new Set(['.html', '.js', '.css', '.json', '.woff', '.woff2', '.svg', '.webmanifest', '.txt']);
 const BRAND_PNG = new Set([
   'icon-192.png',
@@ -39,6 +39,21 @@ for (const f of files) {
     ] as [RegExp, string][])
       if (re.test(s)) problems.push(`${why}: ${f}`);
   }
+}
+// O-09 / CL-003: the CSP lists exactly one extra origin, and only in a build made with ALGEVIA_API_ORIGIN; a default
+// build contains no sign-in code at all; nothing of the Worker package is ever published (SECURITY_AND_PRIVACY.md §2).
+{
+  const api = process.env.ALGEVIA_API_ORIGIN ?? '';
+  const html = readFileSync(join(DIST, 'index.html'), 'utf8');
+  const connect = /connect-src ([^;"]*)/.exec(html)?.[1] ?? null;
+  const expected = `'self' blob:${api ? ' ' + api : ''}`;
+  if (connect !== expected) problems.push(`CSP connect-src is "${connect}", expected "${expected}"`);
+  const js = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8'));
+  const cloudCode = js.some((s) => s.includes('/v1/auth/github/start') || s.includes('algevia-personal'));
+  if (!api && cloudCode) problems.push('default build contains cloud sign-in code');
+  for (const f of files)
+    if (/wrangler|\.dev\.vars|\.sql$|cloud[\\/]worker/i.test(relative(DIST, f)))
+      problems.push(`Worker file published: ${f}`);
 }
 // The service worker installs only if every precached file exists (cache.addAll fails on any 404). Static hosts return
 // 404 for missing files, while `vite preview` answers them with index.html — so check the list against dist/ directly.

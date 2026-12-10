@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { FileDown, FileUp } from 'lucide-react';
 import {
   getSettings,
@@ -20,6 +20,9 @@ import {
 } from '../../data/corpus.ts';
 import { download, readFileText, safeParse } from '../../data/io.ts';
 import { Btn, Card, Field, Select, Toggle, formatBytes, useT } from '../kit.tsx';
+import { API_ORIGIN } from '../../cloud/config.ts';
+// a constant: in a default build this is null and the cloud chunk is never emitted
+const CloudSection = API_ORIGIN ? lazy(() => import('./CloudSection.tsx')) : null;
 
 export default function SettingsPage() {
   const t = useT();
@@ -261,6 +264,12 @@ export default function SettingsPage() {
           ))}
         </ul>
       </Card>
+      {/* O-09 / CL-003: only in a build with ALGEVIA_API_ORIGIN; a default build contains none of it */}
+      {CloudSection && (
+        <Suspense fallback={null}>
+          <CloudSection />
+        </Suspense>
+      )}
       <p className="text-xs text-sub">{t('dash.storageNote')}</p>
     </div>
   );

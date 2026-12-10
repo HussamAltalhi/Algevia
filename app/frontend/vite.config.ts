@@ -26,9 +26,25 @@ function precacheManifest(): Plugin {
   };
 }
 
+/** CL-003 (O-09): origin of the optional private Worker API. Absent — the default, and the Pages build today — means
+ * no cloud code in the bundle and the CSP below unchanged; set, it must be one https origin (no path, no wildcard). */
+export function apiOrigin(raw = process.env.ALGEVIA_API_ORIGIN ?? ''): string {
+  if (raw === '') return '';
+  let ok = /^https:\/\/[a-z0-9.-]+(:\d{1,5})?$/.test(raw);
+  try {
+    ok &&= new URL(raw).origin === raw;
+  } catch {
+    ok = false;
+  }
+  if (!ok)
+    throw new Error(`ALGEVIA_API_ORIGIN must be an https origin without path, e.g. https://api.example.dev: ${raw}`);
+  return raw;
+}
+const API_ORIGIN = apiOrigin();
+
 const CSP =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; " +
-  "frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'";
+  `frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:${API_ORIGIN ? ' ' + API_ORIGIN : ''}; object-src 'none'; base-uri 'self'`;
 /** Strict CSP only for production builds (the dev server injects inline scripts). */
 function cspMeta(): Plugin {
   return {
@@ -55,6 +71,8 @@ function siteUrl(): Plugin {
 export default defineConfig({
   base,
   plugins: [react(), precacheManifest(), cspMeta(), siteUrl()],
+  // a constant: in a default build every `if (API_ORIGIN)` branch, and the cloud module it imports, is removed
+  define: { __ALGEVIA_API_ORIGIN__: JSON.stringify(API_ORIGIN) },
   build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 900 },
   worker: { format: 'es' },
   server: { port: 5173, strictPort: false },

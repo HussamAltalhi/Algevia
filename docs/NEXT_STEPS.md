@@ -52,14 +52,16 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
 26. ~~CL-001~~ — done 2026-12-09 (documentation and skills, awaiting owner review): cloud architecture, D1 design,
     owner sign-in, sync, security, backup and capacity in `docs/cloud/`.
 27. ~~CL-002~~ — done 2026-12-09 (local only, awaiting owner review): Worker package `cloud/worker/` with migration
-    0001, default-deny private routes, 41 tests on local D1, CI job `worker`, default-off E2E guard. Next: **CL-003**
-    (owner sign-in; needs the sign-in provider decision).
+    0001, default-deny private routes, 41 tests on local D1, CI job `worker`, default-off E2E guard.
+28. ~~CL-003~~ — done locally 2026-12-09 (awaiting owner review; D-54): GitHub OAuth owner sign-in, sessions with
+    signed refresh and immediate revocation, Settings card (only in a build with `ALGEVIA_API_ORIGIN`). Nothing
+    registered or provisioned. Next: **CL-004** (offline-first sync) — needs explicit owner authorisation.
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002; read-only assessment 2026-12-04: one
    verified 168 MB zip holds all unique content).
 2. Cloud track (O-09): which Cloudflare account to use (a separate Free account is recommended), registering the
-   GitHub OAuth App, the synced-settings allow-list — see `docs/cloud/CL-001_READINESS_REPORT.md` §7.
+   GitHub OAuth App (steps: `docs/cloud/GITHUB_OAUTH_SETUP.md`), authorising CL-004, the synced-settings allow-list — see `docs/cloud/CL-001_READINESS_REPORT.md` §7.
 3. Licence for code and content (R-005; options in `README.md`).
 4. Intended behaviour of "hide all answers" in detailed-solutions mode (AUD-011); whether to add an in-app list of
    saved batches (AUD-013 — the batch is now kept across pages for the open tab).

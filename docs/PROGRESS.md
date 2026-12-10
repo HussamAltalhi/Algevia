@@ -2,6 +2,48 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-09 — CL-003: owner sign-in with GitHub OAuth (branch `cl-003-owner-signin`, local only, nothing registered or deployed; D-54)
+
+- **Baseline:** built on the validated CL-002 head `6208e45` (draft PR #2, CI green: push 48287989138, pull request
+  48288004537), on CL-001 `fca51c6` (draft PR #1). No GitHub OAuth App, Cloudflare resource, secret or deployment was
+  created or used. GitHub's OAuth web-flow and token-revocation documentation was re-checked on 2026-12-09.
+- **Worker:** migration `0002_auth.sql`; `src/signin.ts` (start, callback, hand-off, refresh, logout, sessions),
+  `auth.ts` (access token + per-request session/epoch check), `github.ts` (exchange, `/user`, revoke; 8 s timeouts,
+  no redirects), `crypto.ts`; fail-closed configuration (503); `npm run dev` creates a git-ignored `.dev.vars` with
+  synthetic values. Sign-in and refresh read only `meta.epoch` (1 row).
+- **Browser:** `ALGEVIA_API_ORIGIN` build variable (validated; one extra CSP origin), `src/cloud/` and the Settings card
+  only in such a build; access token in memory, refresh token + non-extractable P-256 key in IndexedDB, Web Locks
+  refresh; statuses signed in / offline / server unavailable / expired / signed out; all messages in Arabic and
+  English. A forged or stale `#/settings?login=` link is refused before any storage is touched.
+- **Worker tests (run, local workerd + local D1, fake GitHub through Miniflare's outbound service, synthetic ids and
+  random keys): 69/69 in 6 files** — auth 27 (start; callback for owner, non-owner, missing/forged/foreign/replayed
+  state, cancelled, six provider failures; hand-off shape, wrong verifier burns the code, used/expired/unknown/raced
+  codes, strict input, 413, 415; forged, expired, wrong-epoch and spoofed-header access; refresh rotation, reuse
+  revokes, race, unsigned/wrong-key/stale signatures, idle and absolute limits; logout and session revocation;
+  CORS/CSRF; no token or secret in logs or error bodies), API 12, validation 12, D1 8, migrations 4, design schema 6
+  (new: the documented 0001/0002 SQL equals the migrations).
+- **Cloud E2E (run, Edge, build with `ALGEVIA_API_ORIGIN=https://api.algevia.test`, strict mock Worker that verifies
+  PKCE, the public key and every refresh signature): 12/12, three consecutive runs** — configured CSP and anonymous
+  practice with no API request; owner sign-in (URL cleaned, access token in no storage, private key
+  non-extractable, verifier removed) and sign-out; not-owner/cancelled/provider messages in English and Arabic RTL;
+  forged link (no flag, no database); forged code while signed in (session kept); revoked session → "expired";
+  server 503 → "unavailable", session kept; offline and back online (no request while offline, revocation noticed on
+  reconnect); two tabs refreshing at once (refresh token used once); 360 px Arabic card inside the screen; turning
+  off deletes the database. Unit: 310/310 (new: 12 origin-validation cases).
+- **Full gate (`affected-checks.mjs --full --run`):** PASS typecheck, lint, format, unit 310/310, inventory (51,000
+  records, checksums match, 0 duplicates), schema (240 files), SymPy 51,000/51,000, steps 406,094/0 failures, pytest
+  20/20, build, audit, licences, `ecloud` (12/12 + audit of the configured build), all five Worker checks, skills,
+  clean tree. **E2E 50/51 in that run:** R-017 timed out after 28 min because Windows was in Modern Standby from
+  15:29 to 17:17 (Kernel-Power 506/507) while the suite ran; re-run with the machine kept awake: **51/51 (5.4 min)**,
+  audit passed, tree unchanged.
+- **Found and fixed during testing:** the error message after a redirect could be lost when React discarded a render
+  (now cleared only after mount); server errors were shown as "offline"; a forged code link turned cloud on.
+  **Recorded, not fixed (pre-existing, outside CL-003):** in Arabic at 360 px the Settings offline-datasets list
+  overflows the screen by 25 px (each "Make available offline" button starts at −25 px); the cloud card itself fits.
+- **Not tested (needs CL-005):** a real OAuth App and GitHub sign-in, a deployed Worker, Pages ↔ workers.dev cookies,
+  the installed iPhone/iPad web app. No new dependency in either package.
+- **Corpus untouched:** `app/frontend/public/data` tree `9558ff9` equals `main`; no engine, core or build-script change.
+
 ## 2026-12-09 — CL-002: local Worker and D1 foundation (branch `cl-002-local-worker`, local only, nothing deployed; D-53)
 
 - **Baseline:** built on the CL-001 head `fca51c6` (draft PR #1, CI green: runs 48270444866 and 48270430973). No

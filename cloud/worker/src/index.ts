@@ -1,10 +1,21 @@
-// Algevia private Worker API (/v1). CL-002 foundation: routing, configuration, CORS, security headers, error format,
-// health check, and default-deny for every private route until owner sign-in exists (CL-003).
+// Algevia private Worker API (/v1). CL-002: routing, configuration, CORS, security headers, error format, health.
+// CL-003: owner sign-in with a GitHub OAuth App, sessions, refresh and logout (src/signin.ts); every private route
+// needs a valid 15-minute access token of a live session (src/auth.ts).
 // Order for every request: configuration → route (404) → preflight → method (405) → cloud mode (503) → owner (401)
 // → body/query validation → handler. Nothing reads a body or touches D1 before the owner check.
 import { requireOwner, type Principal } from './auth.ts';
-import { API_VERSION, MAX_BODY_BYTES, SCHEMA_VERSION, readConfig, type Config, type Env } from './config.ts';
+import {
+  API_VERSION,
+  MAX_AUTH_BODY_BYTES,
+  MAX_BODY_BYTES,
+  SCHEMA_VERSION,
+  readConfig,
+  type AuthConfig,
+  type Config,
+  type Env,
+} from './config.ts';
 import { ApiError, errorResponse, finish, json, preflight, readJsonBody } from './http.ts';
+import { callback, createSession, deleteSession, listSessions, refresh, revokeSession, start } from './signin.ts';
 import { ULID, validateChangesQuery, validatePushRequest } from './validate.ts';
 
 interface Context {
@@ -16,10 +27,14 @@ interface Context {
   principal: Principal | null;
 }
 
+/** Sign-in settings; always present when cloud mode is not "off" (readConfig fails closed otherwise). */
+const authOf = (ctx: Context): AuthConfig => ctx.config.auth!;
+
 interface Method {
   /** Needs the owner (every route except health). */
   auth: boolean;
-  /** Changes data: refused in read-only mode. */
+  /** Changes learning data: refused in read-only mode. Sign-in, refresh, logout and session revocation are not
+   * data writes and keep working, so the owner can still read and can always end a session (D-54). */
   write: boolean;
   handler: (ctx: Context) => Promise<Response>;
 }
@@ -75,19 +90,71 @@ const ROUTES: Route[] = [
     },
   },
   {
+    name: 'signin_start',
+    pattern: /^\/v1\/auth\/github\/start$/,
+    methods: { GET: { auth: false, write: false, handler: async (ctx) => start(ctx.url, authOf(ctx)) } },
+  },
+  {
+    name: 'signin_callback',
+    pattern: /^\/v1\/auth\/github\/callback$/,
+    methods: {
+      GET: {
+        auth: false,
+        write: false,
+        handler: async (ctx) => callback(ctx.request, ctx.url, authOf(ctx), ctx.env.DB),
+      },
+    },
+  },
+  {
+    name: 'signin_session',
+    pattern: /^\/v1\/auth\/session$/,
+    methods: {
+      POST: {
+        auth: false,
+        write: false,
+        handler: async (ctx) =>
+          createSession(await readJsonBody(ctx.request, MAX_AUTH_BODY_BYTES), authOf(ctx), ctx.env.DB),
+      },
+    },
+  },
+  {
+    name: 'refresh',
+    pattern: /^\/v1\/auth\/refresh$/,
+    methods: {
+      POST: {
+        auth: false,
+        write: false,
+        handler: async (ctx) => refresh(await readJsonBody(ctx.request, MAX_AUTH_BODY_BYTES), authOf(ctx), ctx.env.DB),
+      },
+    },
+  },
+  {
     name: 'sessions',
     pattern: /^\/v1\/sessions$/,
-    methods: { GET: { auth: true, write: false, handler: notYet('CL-003') } },
+    methods: {
+      GET: { auth: true, write: false, handler: async (ctx) => listSessions(ctx.env.DB, ctx.principal!.sessionId) },
+    },
   },
   {
     name: 'session',
     pattern: new RegExp(`^/v1/sessions/(${ULID.source.slice(1, -1)})$`),
-    methods: { DELETE: { auth: true, write: true, handler: notYet('CL-003') } },
+    methods: {
+      DELETE: { auth: true, write: false, handler: async (ctx) => deleteSession(ctx.env.DB, ctx.params[0]!) },
+    },
   },
   {
     name: 'logout',
     pattern: /^\/v1\/auth\/logout$/,
-    methods: { POST: { auth: true, write: true, handler: notYet('CL-003') } },
+    methods: {
+      POST: {
+        auth: true,
+        write: false,
+        handler: async (ctx) => {
+          await revokeSession(ctx.env.DB, ctx.principal!.sessionId);
+          return new Response(null, { status: 204 });
+        },
+      },
+    },
   },
 ];
 
@@ -133,7 +200,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
         if (config.mode === 'read-only' && method.write)
           throw new ApiError('unavailable', 'the server is read-only', { 'Retry-After': '3600' });
       }
-      const principal = method.auth ? await requireOwner(request) : null;
+      const principal = method.auth ? await requireOwner(request, env.DB, config.auth) : null;
       response = await method.handler({ request, env, config, url, params: match.params, principal });
     }
   } catch (err) {

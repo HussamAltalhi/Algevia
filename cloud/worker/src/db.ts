@@ -10,6 +10,17 @@ export interface Meta {
 
 const META_KEYS = { rev: 'rev', epoch: 'epoch', horizonRev: 'horizon_rev', horizonTime: 'horizon_time' } as const;
 
+/** Reads only meta.epoch (1 row; CL-003 token issue). Throws if it is missing or invalid, like readMeta. */
+export async function readEpoch(db: D1Database): Promise<number> {
+  const row = await db
+    .prepare('SELECT value FROM meta WHERE key = ?1')
+    .bind(META_KEYS.epoch)
+    .first<{ value: number }>();
+  if (!row || typeof row.value !== 'number' || !Number.isSafeInteger(row.value))
+    throw new Error('meta.epoch missing or invalid');
+  return row.value;
+}
+
 /** Reads the four server counters (at most 4 rows). Throws if the foundation migration is missing or damaged. */
 export async function readMeta(db: D1Database): Promise<Meta> {
   const { results } = await db

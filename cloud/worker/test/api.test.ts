@@ -1,7 +1,7 @@
 // HTTP behaviour of the Worker in the local workerd runtime (Miniflare) with an in-memory local D1.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MAX_BODY_BYTES } from '../src/config.ts';
-import { APP_ORIGIN, startWorker, type Harness } from './support.ts';
+import { APP_ORIGIN, TEST_STATE_KEY, startWorker, type Harness } from './support.ts';
 
 const SECURITY = {
   'cache-control': 'no-store',
@@ -43,7 +43,7 @@ describe('cloud on (local test configuration)', () => {
   it('health answers without a database query and reports versions and mode', async () => {
     const res = await w.fetch('/v1/health', { headers: { Origin: APP_ORIGIN } });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, api: 1, schema: 1, mode: 'on' });
+    expect(await res.json()).toEqual({ ok: true, api: 1, schema: 2, mode: 'on' });
     expectSecurityHeaders(res);
     expect(res.headers.get('access-control-allow-origin')).toBe(APP_ORIGIN);
     expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
@@ -93,7 +93,11 @@ describe('cloud on (local test configuration)', () => {
       '/v2/health',
       '/v1/admin',
       '/v1/sessions/not-an-id',
-      '/v1/auth/github/start',
+      '/v1/auth/github', // CL-003 registers only start and callback below it
+      '/v1/auth/github/start/',
+      '/v1/debug',
+      '/v1/users',
+      '/v1/register',
     ]) {
       const res = await w.fetch(path);
       expect(res.status, path).toBe(404);
@@ -181,7 +185,7 @@ describe('cloud modes and configuration', () => {
     const w = await startWorker({ CLOUD_MODE: 'off' });
     try {
       const health = await w.fetch('/v1/health');
-      expect(await health.json()).toEqual({ ok: true, api: 1, schema: 1, mode: 'off' });
+      expect(await health.json()).toEqual({ ok: true, api: 1, schema: 2, mode: 'off' });
       for (const [method, path] of PRIVATE) {
         const res = await w.fetch(path, { method, headers: { Authorization: `Bearer ${FAKE_TOKEN}` } });
         expect(res.status, path).toBe(503);
@@ -193,12 +197,12 @@ describe('cloud modes and configuration', () => {
     }
   });
 
-  it('read-only: writes answer 503, reads still need the owner (401)', async () => {
+  it('read-only: data writes answer 503; reads, logout and session revocation still need the owner (401)', async () => {
     const w = await startWorker({ CLOUD_MODE: 'read-only' });
     try {
       expect((await w.fetch('/v1/sync/push', { method: 'POST' })).status).toBe(503);
-      expect((await w.fetch('/v1/auth/logout', { method: 'POST' })).status).toBe(503);
-      expect((await w.fetch('/v1/sessions/01JF5N7M3H8Q2R4T6V8X0Z2B4D', { method: 'DELETE' })).status).toBe(503);
+      expect((await w.fetch('/v1/auth/logout', { method: 'POST' })).status).toBe(401);
+      expect((await w.fetch('/v1/sessions/01JF5N7M3H8Q2R4T6V8X0Z2B4D', { method: 'DELETE' })).status).toBe(401);
       expect((await w.fetch('/v1/sync/changes?since=0')).status).toBe(401);
       expect((await w.fetch('/v1/sessions')).status).toBe(401);
     } finally {
@@ -211,6 +215,17 @@ describe('cloud modes and configuration', () => {
       { CLOUD_MODE: 'yes' },
       { APP_ORIGIN: '*' },
       { APP_ORIGIN: 'https://hussamaltalhi.github.io/Algevia/' },
+      // CL-003: with cloud on, every sign-in setting must be present and well-formed
+      { OWNER_GITHUB_ID: '' },
+      { OWNER_GITHUB_ID: 'octocat' },
+      { GITHUB_CLIENT_SECRET: 'short' },
+      { GITHUB_CLIENT_ID: '' },
+      { STATE_KEY: 'short' },
+      { ACCESS_KEY: Buffer.alloc(16).toString('base64') },
+      { ACCESS_KEY: TEST_STATE_KEY },
+      { APP_URL: 'https://evil.example/Algevia/' },
+      { APP_URL: 'https://hussamaltalhi.github.io/Algevia/#x' },
+      { APP_URL: 'https://hussamaltalhi.github.io/Algevia' },
     ]) {
       const w = await startWorker(vars);
       try {
