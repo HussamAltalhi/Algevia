@@ -22,8 +22,32 @@ Last update: 2026-12-10. Evidence links point to `reports/`.
   - cloud E2E 32/32, including results sync between two browsers against the real Worker on local D1;
   - skill lint.
 - **Main E2E (REAL, Edge):** 57/57 on a fresh build; public artifact audit passed.
+- **CI (REAL):** PR #7 at `8461a0b`: push and pull_request runs passed (Web incl. E2E, Worker, Mathematics with
+  the full SymPy corpus verification).
+- **Staging (REAL, Free plan):**
+  - Preflight passed; migration 0005 applied to `algevia-personal-staging`.
+  - Focused checks on the real staging D1, synthetic rows only (removed afterwards; 0 left):
+    - the table and its `rev` index exist;
+    - the Worker's own session UPSERT stored a completed session, and a newer "active" write from another device left
+      it unchanged (SQL guard);
+    - the CHECK constraint refused an unknown activity;
+    - the feed query uses the `rev` index.
+  - Worker deployed with the cloud **off**. Smoke 18/18 with `schema: 5`; the first run, during the rollout, still
+    reached the previous version (`schema 4`), and the rerun passed.
+  - Staging remains cloud-off.
+- **Production (REAL):**
+  - Preflight passed.
+  - A verified pre-migration export was taken (git-ignored `backups/`, SHA-256 recorded).
+  - Migration 0005 applied (additive).
+  - Owner data identical before and after: 2 favourites, 7 settings, 2 exercise references, 1 sign-in session, rev 11,
+    epoch 1; `learning_sessions` empty.
+  - Worker `algevia-personal-api-production` deployed; smoke 23/23 with `schema: 5` and the cloud on.
+- **Separation:** staging and production use different D1 databases, Worker names, OAuth Apps and app origins
+  (production: `https://hussamaltalhi.github.io`; staging: the local preview origin). The app refuses data bound to
+  another API origin.
 - **Unchanged:** 51,000 exercises, dataset 2.1.0, the corpus files and verified solutions (no engine or data file
   changed).
+- **Pages deploy and live check:** recorded with the next change; see the final report of this release.
 
 ## 2026-12-10 — Cloud layer deployed to production (D-61; owner-authorised)
 

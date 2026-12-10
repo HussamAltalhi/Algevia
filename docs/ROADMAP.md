@@ -134,6 +134,9 @@ remain open unless explicitly superseded.
 | FB-09 | Results History: search, sort, filters, details, retry, repeat, rebuild puzzles, CSV/JSON export | Done |
 
 Definitions: `docs/ASSESSMENT.md`. After FB-01 … FB-09: feedback-driven again; no Feedback module unless requested.
+Overlap with the cloud track: FB-05–FB-09 deliver part of CL-006 (practice history, as session documents rather than
+per-attempt rows), CL-007 (progress dashboard) and the exam part of CL-009 (tests with saved results). CL-008, adaptive
+selection (CL-009) and CL-010 remain not started.
 
 ## Recommended next task
 
