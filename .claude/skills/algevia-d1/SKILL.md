@@ -61,7 +61,10 @@ estimated row counts.
 
 ## Verification
 
-Local D1 only (`wrangler d1 migrations apply <db> --local`, Miniflare tests). Export → drop → re-create → import →
+Local D1 only: in `cloud/worker`, `npm test` applies every migration through Wrangler (`--local --persist-to` a
+temporary folder) twice and compares the schema, checks constraints, batch transactions and injection resistance, and
+applies the design schema of `docs/cloud/DATABASE_DESIGN.md` §5 with row-count measurements; `npm run db:reset`
+rebuilds the local development database. Export → drop → re-create → import →
 identical row counts and max `rev` (restore drill). `PRAGMA integrity_check` returns `ok`. No `--remote` command
 without owner approval.
 

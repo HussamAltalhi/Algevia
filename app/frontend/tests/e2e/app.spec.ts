@@ -704,6 +704,35 @@ test('direct navigation, hash routing and invalid batch import', async ({ page }
   await expect(page.getByText(/not a valid Algevia batch/)).toBeVisible();
 });
 
+// O-09 default-off guard (CL-002): the optional cloud layer (Worker + D1, IndexedDB sync) must not exist for anyone
+// who has not turned it on. A default build keeps today's CSP, creates no IndexedDB database and never calls another
+// origin while practising, generating, changing settings and reloading.
+test('cloud features are off by default: unchanged CSP, no IndexedDB database, no cross-origin request (O-09)', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(r.url()));
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/dashboard');
+  await expect(page.getByTestId('verified-count')).toHaveText('51,000');
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  expect(csp).toContain("connect-src 'self' blob:;");
+  await loadBatch(page, { category: 'C13' });
+  await page.getByTestId('mode').selectOption('single');
+  await page.getByRole('button', { name: 'Generate new exercise' }).click(); // in-browser generation (Web Worker)
+  await expect(page.locator('code', { hasText: /^G-/ })).toBeVisible();
+  await page.goto('./#/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.goto('./#/typography');
+  await page.reload();
+  await expect(page.getByTestId('font-status-arabic')).toContainText('Font loaded');
+  const databases = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
+  expect(databases).toEqual([]);
+  const origin = new URL(page.url()).origin;
+  const crossOrigin = requests.filter((u) => /^https?:/.test(u) && new URL(u).origin !== origin);
+  expect(crossOrigin).toEqual([]);
+});
+
 test.describe('practice view defects (AUD-019, AUD-010, AUD-013)', () => {
   test('AUD-019: "Generate new exercise" shows the new exercise while a filter is active', async ({ page }) => {
     await setLocal(page, { language: 'en' });

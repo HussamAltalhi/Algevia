@@ -50,8 +50,10 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     the Settings offline-datasets list fits phones (before: up to +238 px sideways scroll in English at 280 px, names
     squeezed to 14 px at 768 px).
 26. ~~CL-001~~ — done 2026-12-09 (documentation and skills, awaiting owner review): cloud architecture, D1 design,
-    owner sign-in, sync, security, backup and capacity in `docs/cloud/`. Next: **CL-002** (local Worker and D1, no
-    Cloudflare account needed).
+    owner sign-in, sync, security, backup and capacity in `docs/cloud/`.
+27. ~~CL-002~~ — done 2026-12-09 (local only, awaiting owner review): Worker package `cloud/worker/` with migration
+    0001, default-deny private routes, 41 tests on local D1, CI job `worker`, default-off E2E guard. Next: **CL-003**
+    (owner sign-in; needs the sign-in provider decision).
 
 ## Needs an owner decision
 1. Off-device backup destination for the git-ignored private folders (R-002; read-only assessment 2026-12-04: one

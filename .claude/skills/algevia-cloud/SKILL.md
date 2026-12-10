@@ -64,7 +64,9 @@ for operations, explicit owner approval in chat for each provisioning, secret or
 
 ## Verification
 
-- Worker tests (CL-002 adds the command) and the full existing gate; `git status` clean afterwards.
+- `npm run check` in `cloud/worker` (typecheck, format, Vitest on local D1, hygiene, licences) and the full existing
+  gate (`wtypecheck`, `wformat`, `wtest`, `whygiene`, `wlicenses` run for any `cloud/worker` change); `git status`
+  clean afterwards.
 - Default Pages-style build: CSP unchanged, `indexedDB.databases()` empty after a session, audit passes.
 - Configured build: `connect-src` lists exactly the API origin; service worker does not cache API responses.
 - Secret scan of the branch diff (`git diff main...HEAD`) for tokens, client secrets, owner ids, `.dev.vars`.

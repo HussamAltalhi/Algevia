@@ -32,8 +32,8 @@ LocalStorage data.
 ## Mandatory constraints
 
 1. **IndexedDB only inside the cloud module**, only database `algevia-personal`, created only after the owner opts in.
-   With cloud features off, `indexedDB.databases()` stays empty (E2E guard added in CL-002 to `app.spec.ts`; until
-   then no tracked test checks it).
+   With cloud features off, `indexedDB.databases()` stays empty (E2E guard in `app.spec.ts`, "cloud features are off
+   by default", CL-002).
 2. **Record + outbox in one transaction** (`durability: 'strict'`); the UI says "saved" only after it commits.
 3. **Idempotent and order-independent**: new ULID per mutation; attempts immutable; last-writer-wins on
    `(changed_at, device_id)` with tombstones; notes use `base_rev` and conflict copies.

@@ -84,15 +84,17 @@ erDiagram
 
 ## 5. Proposed initial schema (SQL, SQLite dialect)
 
-To confirm in CL-002 against local D1 (Miniflare/workerd): foreign-key enforcement default, `json_valid`, and the
-statement count a single `batch()` accepts (the documentation states no cap). The statements avoid `STRICT`, partial
-indexes and `RETURNING`.
+Confirmed in CL-002 against local D1 (Miniflare/workerd, 2026-12-09; `cloud/worker/test/design-schema.test.ts`
+applies this whole block): all 13 tables are created; `PRAGMA foreign_keys` is 1 and a missing parent fails with
+"FOREIGN KEY constraint failed"; `json_valid` works in `CHECK`; a 300-statement `batch()` succeeds. The statements
+avoid `STRICT`, partial indexes and `RETURNING`. Migration 0001 is implemented in
+`cloud/worker/migrations/0001_foundation.sql`; 0002–0006 are written by their phases.
 
 ```sql
--- 0001_foundation.sql (CL-002)
+-- 0001_foundation.sql (CL-002, implemented)
 CREATE TABLE meta (
   key   TEXT PRIMARY KEY CHECK (key IN ('rev', 'epoch', 'horizon_rev', 'horizon_time')),
-  value INTEGER NOT NULL
+  value INTEGER NOT NULL CHECK (typeof(value) = 'integer' AND value >= 0)
 );
 INSERT INTO meta (key, value) VALUES ('rev', 0), ('epoch', 1), ('horizon_rev', 0), ('horizon_time', 0);
 
@@ -290,14 +292,15 @@ size) is rejected whole with `400`; a well-formed mutation that cannot be applie
 than `meta.horizon_time`, `changed_at` more than 5 minutes in the future) gets a per-mutation `rejected` result with a
 reason. D1's own limits (100 bound parameters per statement, 100 KB statement, 2 MB row) are not approached.
 
-## 8. Storage per record (estimate, not measured)
+## 8. Storage per record (attempts measured in CL-002; others estimated)
 
-| Row | Data + key (bytes, est.) | With indexes and page overhead (est.) |
+| Row | With indexes and page overhead | Source |
 |---|---|---|
-| `attempts` | ~110 | ~210 |
-| `exercise_refs` | ~110 | ~200 (one per distinct exercise) |
-| `favorites`, `review_flags`, `preferences` | ~80 | ~140 |
-| `notes` | 90 + text | text + ~150 |
+| `attempts` | **174 bytes** (existing reference) | measured: 2,000 synthetic attempts, local D1 `size_after` |
+| `attempts` + a new `exercise_refs` row | **309 bytes** (so a reference ≈ 135 bytes) | measured: 2,000 attempts each with a new reference |
+| `favorites`, `review_flags`, `preferences` | ~140 | estimate |
+| `notes` | text + ~150 | estimate |
 
-Growth scenarios are in `COST_AND_CAPACITY.md`; CL-002 replaces these estimates with measured sizes from a local
-database filled with synthetic fixtures.
+Rows counted by D1 for one attempt mutation (rev allocation, reference upsert, insert): **6 written and 5 read with a
+new reference, 4 written and 5 read with an existing one** (measured, local D1 follows Cloudflare's counting rules).
+Growth scenarios are in `COST_AND_CAPACITY.md`; CL-006 replaces the remaining estimates with real use.

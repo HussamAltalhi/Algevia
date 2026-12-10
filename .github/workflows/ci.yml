@@ -65,6 +65,43 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  worker:
+    # O-09 / CL-002: the optional private Worker, tested against a local in-memory D1 only. This job has no Cloudflare
+    # credentials and never deploys or provisions anything.
+    name: Worker — typecheck, format, tests on local D1, repository hygiene, licences
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cloud/worker
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloud/worker/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Type check (Worker source; tests and scripts)
+        run: npm run typecheck
+      - name: Format check (Prettier)
+        run: npm run format
+      - name: Tests in the local workerd runtime with local D1 (routing, default deny, CORS, validation, constraints, transactions, injection, migrations, design schema)
+        run: npm test
+      - name: Repository hygiene (no secrets, local state or exports tracked; wrangler.jsonc local-only)
+        run: npm run hygiene
+      - name: Licence check (fails on unreviewed licences)
+        run: npm run licenses
+      - name: Checks left the working tree unchanged (AUD-018)
+        working-directory: .
+        run: |
+          git status --porcelain --untracked-files=all
+          test -z "$(git status --porcelain --untracked-files=all)"
+
   math:
     name: Mathematics — independent SymPy verification of the full corpus, tooling tests
     runs-on: ubuntu-latest

@@ -18,6 +18,7 @@ const RUN = args.includes('--run');
 const FULL = args.includes('--full');
 const ROOT = resolve('.');
 const FRONT = join(ROOT, 'app/frontend');
+const WORKER = join(ROOT, 'cloud/worker');
 const PY = existsSync(join(ROOT, 'runtime/python312/python.exe')) ? join(ROOT, 'runtime/python312/python.exe') : process.platform === 'win32' ? 'python' : 'python3';
 const git = (c) => execSync(`git ${c}`, { cwd: ROOT, encoding: 'utf8' }).split('\n').map((s) => s.trim()).filter(Boolean);
 
@@ -37,6 +38,12 @@ const CHECKS = {
   audit: { title: 'Public artifact safety audit (dist/)', cwd: FRONT, cmd: 'node scripts/audit-public.ts' },
   licenses: { title: 'Dependency licence check (fails on a licence outside the allow-list)', cwd: FRONT, cmd: 'node scripts/license-report.mjs' },
   e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list' },
+  // O-09 / CL-002: the optional private Worker (local workerd + local D1 only; needs `npm ci` in cloud/worker once)
+  wtypecheck: { title: 'Worker type check (source; tests and scripts)', cwd: WORKER, cmd: 'npm run typecheck' },
+  wformat: { title: 'Worker Prettier format check', cwd: WORKER, cmd: 'npm run format' },
+  wtest: { title: 'Worker tests on local D1 (routing, default deny, CORS, validation, constraints, transactions, injection, migrations, design schema)', cwd: WORKER, cmd: 'npm test' },
+  whygiene: { title: 'Cloud repository hygiene (no secrets, local state or exports tracked; wrangler.jsonc local-only)', cwd: WORKER, cmd: 'npm run hygiene' },
+  wlicenses: { title: 'Worker dependency licence check', cwd: WORKER, cmd: 'npm run licenses' },
   skills: { title: 'Skill + workflow lint', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/lint-skills.mjs' },
 };
 
@@ -69,9 +76,10 @@ const RULES = [
   { re: /^app\/frontend\/src\/engines\/puzzles\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'Sudoku/crossword engines: uniqueness and RTL numbering covered by unit + E2E' },
   { re: /^app\/frontend\/src\/pdf\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'PDF is authorised for Sudoku and crosswords only — see algevia-pdf skill' },
   { re: /^app\/frontend\/src\/(ui|i18n|typography|settings)\/|^app\/frontend\/src\/(App|main)\.tsx$|^app\/frontend\/src\/index\.css$/, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'UI/RTL/typography: also follow the algevia-ux checklist (KaTeX font isolation, RTL, both languages) and compare a before/after run of the visual evidence tool (tests/visual) for CSS or practice-view changes' },
-  // O-09: the opt-in cloud module (sign-in, IndexedDB, sync). Worker package checks (cloud/worker) arrive with CL-002;
-  // until then such paths stay unmapped and are listed for manual review.
+  // O-09: the opt-in cloud module (sign-in, IndexedDB, sync) and the private Worker package (CL-002).
   { re: /^app\/frontend\/src\/cloud\//, checks: ['typecheck', 'unit', 'build', 'audit', 'e2e'], note: 'cloud module (O-09): apply algevia-cloud and algevia-sync; cloud must stay off by default (no IndexedDB, unchanged CSP) and the app must work with the API unreachable' },
+  { re: /^cloud\/worker\//, checks: ['wtypecheck', 'wformat', 'wtest', 'whygiene', 'wlicenses'], note: 'Worker (O-09): apply algevia-cloud and algevia-d1; local D1 only, no --remote, no deploy, no secrets; migrations are forward-only; after a lockfile change run `npm ci` in cloud/worker first' },
+  { re: /^\.gitignore$|^docs\/cloud\/DATABASE_DESIGN\.md$/, checks: ['whygiene', 'wtest'], note: '.gitignore keeps secrets, local Worker state and database exports out of Git; the design schema in docs/cloud/DATABASE_DESIGN.md is applied to local D1 by the Worker tests' },
   { re: /^app\/frontend\/src\/(data|workers)\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'data loading/worker: confirm no server or database dependency (offline-architecture skill)' },
   { re: /^app\/frontend\/(public\/sw\.js|public\/manifest\.webmanifest|index\.html|vite\.config\.ts)$/, checks: ['typecheck', 'build', 'audit', 'e2e'], note: 'shell/offline/base path: also run the sub-path smoke test (pages-release skill, step 3)' },
   { re: /^app\/frontend\/(package\.json|package-lock\.json)$/, checks: ['typecheck', 'lint', 'format', 'unit', 'schema', 'build', 'audit', 'licenses', 'e2e'], note: 'dependencies changed: run `npm ci` first; no database, server or paid-service packages' },
@@ -79,7 +87,7 @@ const RULES = [
   // a change to a check's own script must run that check (and the output-folder helper they share)
   { re: /^app\/frontend\/scripts\/(audit-public\.ts|license-report\.mjs|evidence\.ts)$/, checks: ['audit', 'licenses'] },
   { re: /^scripts\/verify\/|^tests\/python\//, checks: ['pytest', 'sympy', 'steps'] },
-  { re: /^\.github\/workflows\//, checks: ['skills'], note: 'workflow changed: verify permissions stay minimal and that deploy still needs the CI gate' },
+  { re: /^\.github\/workflows\//, checks: ['skills', 'whygiene'], note: 'workflow changed: verify permissions stay minimal and that deploy still needs the CI gate' },
   { re: /^\.claude\/skills\//, checks: ['skills'] },
 ];
 
@@ -112,7 +120,7 @@ const plan = ORDER.filter((c) => planned.has(c));
 console.log(`Changed files: ${files.length}${FULL ? ' (--full: all checks)' : ''}`);
 for (const f of files) console.log(`  ${f}`);
 console.log(`\nRequired checks (${plan.length}):`);
-for (const c of plan) console.log(`  [${c}] ${CHECKS[c].title}\n      cd ${CHECKS[c].cwd === ROOT ? '.' : 'app/frontend'} && ${CHECKS[c].cmd}${reasons[c] ? `\n      because: ${[...reasons[c]].slice(0, 3).join(', ')}${reasons[c].size > 3 ? ', …' : ''}` : ''}`);
+for (const c of plan) console.log(`  [${c}] ${CHECKS[c].title}\n      cd ${CHECKS[c].cwd === ROOT ? '.' : CHECKS[c].cwd.slice(ROOT.length + 1).replace(/\\/g, '/')} && ${CHECKS[c].cmd}${reasons[c] ? `\n      because: ${[...reasons[c]].slice(0, 3).join(', ')}${reasons[c].size > 3 ? ', …' : ''}` : ''}`);
 if (notes.size) console.log(`\nNotes:\n${[...notes].map((n) => `  - ${n}`).join('\n')}`);
 if (unmatched.length) console.log(`\nNo automated check mapped (review manually): ${unmatched.join(', ')}`);
 if (!plan.length) console.log('\nNo checks required for these paths (documentation-only or unmapped).');

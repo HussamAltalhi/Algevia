@@ -2,6 +2,57 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-09 — CL-002: local Worker and D1 foundation (branch `cl-002-local-worker`, local only, nothing deployed; D-53)
+
+- **Baseline:** built on the CL-001 head `fca51c6` (draft PR #1, CI green: runs 48270444866 and 48270430973). No
+  Cloudflare account, remote database, secret or deployment was used or created.
+- **Package `cloud/worker/`** (own lockfile, development tools only, versions in D-53): `wrangler.jsonc` local-only
+  (`CLOUD_MODE` "off"), migration `0001_foundation.sql` (`meta` counters with integer, non-negative checks), router
+  with exact-origin CORS and security headers, `GET /v1/health`, strict validation of the push body, the change-feed
+  query and exercise references, and default-deny for every private route (401 before any body is read or D1 is
+  touched; owner sign-in is CL-003). `npm run deploy` refuses to run.
+- **Worker tests (run, local workerd + in-memory local D1, synthetic data): 41/41 in 5 files** — validation 12, API 12
+  (health; CORS incl. forged and look-alike origins; preflight; 404/405; 401 on every private route for 9 header
+  variants; auth before body limits; no D1 write; logs free of tokens and bodies; modes off/read-only; invalid
+  configuration → 503; missing migration → 503), D1 8 (CHECK constraints, batch rollback, after-restore counters,
+  SQL-injection strings stored verbatim and tables intact, damaged `meta`), migrations 4 (real
+  `wrangler d1 migrations apply --local`, second run "No migrations to apply", identical schema in two fresh
+  databases and the harness, forward-only numbering), design schema 5 (all 13 tables of `DATABASE_DESIGN.md` §5,
+  foreign keys enforced, `json_valid`).
+- **Measured** (local D1, synthetic; `reports/local/latest/data/worker-measurements.json`): attempt mutation 6 rows
+  written / 5 read with a new exercise reference, 4 / 5 with an existing one; 174 bytes per attempt, 309 with a new
+  reference; 300-statement batch 40/40 succeeded (local median 14 ms, max 26 ms); empty change-feed probe 9 rows read,
+  page of 200 → 208; validation of a 41 KB, 100-mutation body 0.38 ms median, 2.2 ms p99. Capacity tables updated.
+- **`wrangler dev --local`** (run): `/v1/health` → `{"ok":true,"api":1,"schema":1,"mode":"on"}`; push without a token →
+  401 with ACAO for the app origin, `no-store` and the CSP header; processes stopped afterwards. `npm run db:reset` applies 0001.
+- **Hygiene and licences (run):** no `.dev.vars`, `.wrangler/`, database file, export or secret-shaped string tracked;
+  `wrangler.jsonc` local-only (a planted `account_id` + `workers_dev: true` fails the check). 125 packages: MIT 102,
+  Apache-2.0 7, MIT OR Apache-2.0 5, ISC 3, BSD-3 2, BSD-2 2, MPL-2.0 2, CC0 1, plus the reviewed `@img/sharp` LGPL
+  exception (D-53).
+- **Default-off guard:** new E2E `app.spec.ts` "cloud features are off by default" (CSP unchanged, no IndexedDB
+  database, no cross-origin request after practice, generation, settings and reload) — passed (Edge).
+- **CI and gate:** job `worker` in `ci.yml` (no credentials); gate checks `wtypecheck`, `wformat`, `wtest`,
+  `whygiene`, `wlicenses` mapped to `cloud/worker`, `.gitignore`, workflows and `DATABASE_DESIGN.md`.
+- **Full gate (`affected-checks.mjs --full --run`, local):** PASS typecheck, lint, format, unit 298/298, inventory
+  (51,000 records, every chunk SHA-256 matches its manifest, 0 duplicates, 0 non-integer answers), schema (240 files),
+  SymPy 51,000/51,000, steps 406,094/0 failures, pytest 20/20, build, audit, licences, all five Worker checks, skill
+  lint, clean tree. **E2E 50/51: R-017 "matrix-equality questions fit 360 and 390 px phones" fails locally**
+  (Arabic C14-L5 at 360 px and C14-L4 at 390 px scroll by 12–41 px). The app source, configuration, lockfile and that
+  test are byte-identical to `main`/`fca51c6`; local Edge updated to 158.0.4370.61 on 2026-12-05, after the test last
+  passed locally. The first gate run also flagged the new Worker README's formatting (fixed, re-run passed).
+- **CL-002 closure — the R-017 failure (investigated 2026-12-09):** CI passed it in both runs on `5747251` (push
+  48280522356, pull request 48280949550; Chromium). Locally on Edge 158.0.4370.61 it then passed every time: full
+  suite **51/51**; the test alone 6/6; 3/3 with all 12 CPU cores saturated; and a diagnostic sweep at 1×, 4×, 8× and
+  16× CPU throttling (Chrome DevTools Protocol) over the failing cases left 0 formulas overflowing in 12/12 sweeps.
+  Baseline: `main` (`b952ca2`) built in a separate worktree passed 3/3, and its `dist/` is **byte-identical** to this
+  branch's (584 files, SHA-256). Classification: an **intermittent test-environment failure** (two failures within
+  ~10 minutes right after the full gate, not reproducible since), not an application regression — the shipped files
+  cannot differ — and not a reproducible baseline defect. No application code changed and the test was not
+  weakened; its failure message now also reports each overflowing formula's `--fit` value ("unfitted" = never
+  measured near the screen), so a recurrence shows whether fitting was skipped or fell short. Local Chromium could not
+  be used (Playwright wants headless shell 1255; 1243 is installed and downloads are blocked by policy).
+- **Corpus untouched:** `app/frontend/public/data` tree `9558ff9` and `app/frontend/src` tree `342166b` equal `main`.
+
 ## 2026-12-09 — CL-001: cloud architecture, readiness and skills (branch `cl-001-architecture-readiness`, documentation only; D-48…D-51)
 
 - **Baseline:** `main` = `b952ca2`; draft PR #1 (O-09 and CL-001…CL-010 in the roadmap) open, mergeable, CI green on
