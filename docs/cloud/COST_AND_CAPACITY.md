@@ -79,13 +79,36 @@ exports must be split by table/range at that size (CL-005 tooling).
 Parsing and validating a 41 KB, 100-mutation push body: 0.38 ms median, 2.2 ms at the 99th percentile (Node V8, a
 proxy for the Worker isolate; Free limit 10 ms). A 100-mutation write `batch()` of 300 statements (one D1 query
 against the 50-per-invocation limit) succeeded in all 40 runs inside workerd, local median 14 ms and maximum 26 ms —
-wall time on local SQLite, not CPU and not remote latency. The push cap stays at 100 mutations; CL-005 re-checks CPU
-time on the deployed Worker.
+wall time on local SQLite, not CPU and not remote latency. The push cap then stayed at 100 mutations (50 since D-59,
+below).
 
 **Deployed staging, 2026-12-09 [measured, Cloudflare analytics, 104 requests]:** CPU p50 1.7 ms, p99 11.5 ms,
 maximum 15.1 ms, 0 errors. The peaks fall in the minutes with sign-ins and first syncs; routine sync minutes stay at
 1.6–2.8 ms. Above the 10 ms Free limit at the tail, yet not rejected — an open condition for production
 (`CL-005_STAGING_REPORT.md` §9): attribute per route with `wrangler tail` and reduce it before relying on it.
+
+**After D-59 (2026-12-10) [measured, Cloudflare analytics; `CL-005_CPU_OPTIMIZATION_REPORT.md`]:**
+- **Cause.** D1 round trips and statements dominate Worker CPU: about 1.5–2.5 ms per round trip. A 100-mutation push
+  ran about 500 statements and used 11–17 ms. A per-request configuration decode also defeated the `CryptoKey` caches.
+- **Changes.**
+  - The configuration is decoded once per isolate.
+  - The owner check runs inside the sync routes' first batch.
+  - The push is set-based: 2 D1 queries, about 10 statements.
+  - Session creation and refresh use fewer round trips.
+  - The push cap is 50.
+- **Like-for-like benchmark** (same workload; the final code in two runs):
+
+  | Code | p50 | p95 | p99 | Max |
+  |---|---|---|---|---|
+  | Before | 2.1 ms | 5.3 ms | 8.4 ms | 10.6 ms |
+  | After, run 1 | 1.3 ms | 3.8 ms | 6.5 ms | 6.9 ms |
+  | After, run 2 | 1.7 ms | 4.5 ms | 6.0 ms | 6.2 ms |
+
+  0 errors and 0 `exceededCpu` in every run.
+- **Cold isolates:** at most 8.3 ms (30 samples).
+- **Real staging sign-in callback:** 3.2–5.4 ms, against 6.9–15.1 ms before.
+- **Rows.** A push writes 1 meta row, n references and n favourites. One D1 query bound by a JSON array replaces n
+  statements; it reads the same rows, through the unique indexes (checked by `EXPLAIN QUERY PLAN` in the tests).
 
 ## 5. Staying inside the Free plan
 

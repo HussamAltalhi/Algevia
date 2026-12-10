@@ -226,4 +226,4 @@ Fastest first. None of them deletes anything on a device; queued changes wait.
 
 Real GitHub sign-in and consent screen; `workers.dev` TLS and latency; remote D1 export timing and its blocking effect
 ("A running export will block other database requests"); Time Travel; CPU time on Cloudflare (local proxy: 2.2 ms at
-p99 against the 10 ms limit); the installed iOS web app redirect; dashboard metrics. All are on the checklists above.
+p99 against the 10 ms limit; measured on staging in D-59: p99 6.0–6.5 ms, cold ≤ 8.3 ms — `CL-005_CPU_OPTIMIZATION_REPORT.md`); the installed iOS web app redirect; dashboard metrics. All are on the checklists above.

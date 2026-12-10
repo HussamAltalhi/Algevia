@@ -71,7 +71,7 @@ for operations, explicit owner approval in chat for each provisioning, secret or
    preflight refuses `limits`, `usage_model`, routes and product bindings; D1 quota errors become `503` with
    `Retry-After` until the 00:00 UTC reset.
 8. **Corpus untouched.** The Worker never stores or serves exercises; it stores references (`algevia-d1`).
-9. **Bounded requests**: 256 KB body (sign-in routes 4 KB), 100 mutations, prepared statements, no unauthenticated
+9. **Bounded requests**: 256 KB body (sign-in routes 4 KB), 50 mutations (D-59: each D1 statement and round trip costs Worker CPU — keep pushes set-based and the owner check inside the first batch), prepared statements, no unauthenticated
    database writes (the callback writes only after GitHub confirmed the owner's id).
 11. **GitHub tokens are never kept**: exchanged server-side, used once for `GET /user`, then revoked; no scope is
     requested; nothing from GitHub reaches the browser, logs or D1.

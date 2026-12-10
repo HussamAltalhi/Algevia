@@ -34,7 +34,7 @@ node scripts/build-corpus.ts                      # rebuild corpus (deterministi
 node scripts/build-brand-assets.ts                # regenerate the PNG icons and link-preview image from public/icon.svg — only on purpose
 node scripts/audit-public.ts                      # public artifact allowlist audit
 node scripts/verify-deployment.mjs <site-url>     # smoke-test a deployed/previewed site
-# cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, 100 tests on local D1 with a fake GitHub incl. the backup drill, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
+# cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, 104 tests on local D1 with a fake GitHub incl. the backup drill, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
 # repository root:
 node .claude/skills/regression-gate/scripts/affected-checks.mjs [--run|--full]
 node .claude/skills/math-integrity/scripts/corpus-inventory.mjs

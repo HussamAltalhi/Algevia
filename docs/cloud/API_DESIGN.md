@@ -18,8 +18,11 @@ any other entity is a `400`), schema version 3. Nothing is deployed and no OAuth
   `Vary: Origin`; preflight allows `GET, POST, DELETE` and headers `Authorization, Content-Type`; `Max-Age: 600`; no
   `Allow-Credentials`.
 - Auth: routes marked 🔒 need `Authorization: Bearer <access token>` (15 min). The HMAC and expiry are checked before
-  any database access; then one read `batch()` confirms the session is live and the token's epoch current, so
-  sign-out, revocation and a restore take effect at once (CL-003, D-54; `AUTHENTICATION.md` §5). No other header,
+  any database access; then two statements confirm the session is live and the token's epoch current, so sign-out,
+  revocation and a restore take effect at once (CL-003, D-54; `AUTHENTICATION.md` §5). On the sync routes they are
+  the first statements of the route's own first read `batch()` and are checked before anything else in it is used
+  (D-59, one D1 round trip fewer); on the other routes they are a batch of their own. A revoked or old-epoch token
+  gets `401` even when its body or query is malformed. Nothing is cached between requests. No other header,
   parameter or body field identifies the caller.
 - Request body ≤ 256 KB (from `Content-Length` and while reading); larger → `413`. Sign-in routes
   (`/v1/auth/session`, `/v1/auth/refresh`): ≤ 4 KB (CL-003).
@@ -39,7 +42,7 @@ any other entity is a `400`), schema version 3. Nothing is deployed and no OAuth
 | 404 | `not_found` | Unknown route, or `DELETE /v1/sessions/{id}` for an unknown session |
 | 405 | `method_not_allowed` | Known route, wrong method |
 | 410 | `checkpoint_expired` | `since` > 0 but below `meta.horizon_rev`: the browser must take a snapshot (`since=0`) |
-| 413 | `payload_too_large` | Body > 256 KB (sign-in routes: > 4 KB) or > 100 mutations |
+| 413 | `payload_too_large` | Body > 256 KB (sign-in routes: > 4 KB) or > 50 mutations (100 before D-59) |
 | 415 | `unsupported_media_type` | Body not JSON |
 | 429 | `rate_limited` | Reserved; not used (CL-005 decision: no in-Worker rate limiter, `SECURITY_AND_PRIVACY.md` §2). The client still honours a 429 with `Retry-After` |
 | 500 | `internal_error` | Unexpected Worker error (logged by code only) |
@@ -64,7 +67,7 @@ No body is read and D1 is not touched before the owner check.
 | `POST /v1/auth/logout` | 🔒 | Revokes the current session → `204` | CL-003 (implemented) |
 | `GET /v1/sessions` | 🔒 | `{sessions:[{id,label,created_at,last_used_at,expires_at,revoked_at,current}]}`, newest first, at most 50 | CL-003 (implemented) |
 | `DELETE /v1/sessions/{id}` | 🔒 | Revokes that session → `204` (`404` if unknown) | CL-003 (implemented) |
-| `POST /v1/sync/push` | 🔒 | Applies up to 100 mutations (§4) | CL-004 |
+| `POST /v1/sync/push` | 🔒 | Applies up to 50 mutations (§4; 100 before D-59) | CL-004 |
 | `GET /v1/sync/changes?since=<rev>&limit=<n>` | 🔒 | Change feed; `since=0` is a full snapshot and also the export path (§5) | CL-004 |
 
 In `CLOUD_MODE=read-only` every route above except `/v1/sync/push` keeps working, so the owner can still sign in, read
@@ -166,21 +169,31 @@ Response (`200` even when some mutations are superseded, in conflict or rejected
 
 Processing:
 1. Verify the access token; validate the whole request (any malformed part → `400`, nothing written).
-2. One read `batch()`: current `rev`, `changed_at`, `device_id`, `mutation_id`, `deleted_at` of every target row, the
-   existence of referenced parents, and `meta` (`epoch`, `horizon_time`). Decide each mutation's status in the Worker.
-3. One write `batch()` (one SQLite transaction, all-or-nothing) for the `applied` mutations: per mutation, `UPDATE meta
-   SET value = value + 1 WHERE key = 'rev'`, then the insert/upsert stamping `rev = (SELECT value FROM meta WHERE key =
-   'rev')` and guarded with `WHERE (excluded.changed_at, excluded.device_id) > (changed_at, device_id)` so a write that
-   raced in between still cannot overwrite a newer value. A guard that matches nothing turns that mutation into
-   `superseded`: one read `batch()` after the write decides `applied` (the row carries this mutation id) or
-   `superseded` (it does not) for every planned mutation. As implemented, the whole push is **one** write batch.
+2. One read `batch()`: the owner's session check (above), `meta` (`rev`, `epoch`, `horizon_rev`, `horizon_time`)
+   and the current `rev`, `changed_at`, `device_id`, `mutation_id`, `deleted_at` of every target row — one
+   statement per table for all targets (D-59). Decide each mutation's status in the Worker.
+3. One write `batch()` (one SQLite transaction, all-or-nothing) for the planned mutations: `UPDATE meta SET value =
+   value + n WHERE key = 'rev'` once, then the inserts/upserts, the i-th planned mutation stamped with `rev = (SELECT
+   value FROM meta WHERE key = 'rev') - n + i` (the numbers n separate increments gave), each guarded with `WHERE
+   (excluded.changed_at, excluded.device_id) > (changed_at, device_id)` so a write that raced in between still
+   cannot overwrite a newer value. Favourites and their exercise references are written with one statement each for
+   the whole push (`INSERT … SELECT … FROM json_each(?1) ORDER BY key`: the values arrive as one bound JSON array, in
+   mutation order); preferences, at most a handful, with one statement each. The same transaction then re-reads the
+   written rows: a row carrying the mutation id is `applied`, any other is `superseded`. A push therefore costs two
+   D1 queries, owner check included (three before D-59, plus one for the owner check).
 4. Return results, each with the row's `rev` and, for `superseded`/`conflict`, the `current` row.
 
 A `batch()` counts as one query against the Free plan's 50 per invocation (D1 limits, verified 2026-12-09); the
 documentation states no cap on statements per batch. **Measured in CL-002 (local D1, synthetic data):** 40 write
 batches of 100 attempt mutations (300 statements each) all succeeded, local median 14 ms and maximum 26 ms per batch;
 parsing and validating a 41 KB, 100-mutation body took 0.38 ms median, 2.2 ms at the 99th percentile (Node V8, a
-proxy for the isolate; the Free CPU limit is 10 ms). The cap stays at 100 mutations.
+proxy for the isolate; the Free CPU limit is 10 ms). The cap was then kept at 100 mutations.
+
+**Measured on Cloudflare (staging, D-59):** each D1 statement and each D1 round trip costs Worker CPU. Before D-59
+a 100-mutation push ran ~500 statements in 4 round trips and used 11–17 ms of CPU, so it exceeded the 10 ms Free
+limit. The set-based push runs ~10 statements in 2 round trips, yet a 100-mutation push still measured up to
+8.6–12.3 ms, while 50 mutations stayed at or below 6.7 ms. The cap is therefore **50** (the fallback named in the
+CL-001 readiness review); the app pushes at most 50 per request. Measurements: `COST_AND_CAPACITY.md` §4.
 
 ## 5. `GET /v1/sync/changes`
 
@@ -213,9 +226,11 @@ proxy for the isolate; the Free CPU limit is 10 ms). The cap stays at 100 mutati
 
 ## 6. Rate limiting and abuse
 
-- Before the owner is proven, the only database work is, in `POST /v1/auth/session`, one read of the hand-off row
-  (and a conditional update if it exists), and, in the callback, one write batch after the GitHub id matched.
-  `POST /v1/auth/refresh` reads one session row and writes only after a valid signature. A forged access token is
+- Before the owner is proven, the only database work is, in `POST /v1/auth/session`, one conditional update that
+  consumes the hand-off row (`… RETURNING challenge`; it changes nothing for an unknown, used or expired code), and,
+  in the callback, one write batch after the GitHub id matched. `POST /v1/auth/refresh` runs one batch: a conditional
+  update that rotates only when the presented token is the session's current one and the session is live, a read of
+  that session and of the epoch; a replayed previous token then revokes the session (one more statement). A forged access token is
   rejected by its HMAC before any read (CL-003, measured by the tests in `cloud/worker/test/auth.test.ts`).
 - Soft per-session throttle (e.g. 120 requests/minute) in Worker memory; isolates are per location and short-lived, so
   this is best effort. Cloudflare's Rate Limiting binding is "approximate" and "eventually consistent" and its Free-plan

@@ -306,7 +306,7 @@ backup export first and owner approval (`BACKUP_AND_RESTORE.md`).
 
 ## 7. Validation rules (Worker, before SQL)
 
-Request ≤ 256 KB; ≤ 100 mutations per push; ids match `^[0-9A-HJKMNP-TV-Z]{26}$`; exercise ids
+Request ≤ 256 KB; ≤ 50 mutations per push (100 before D-59); ids match `^[0-9A-HJKMNP-TV-Z]{26}$`; exercise ids
 `^[A-Z0-9-]{4,60}$`, fingerprints `^[0-9a-f]{8,64}$`; outcomes from the enum; preference keys from the allow-list
 (`OFFLINE_SYNC.md` §9); JSON columns parsed and re-serialised (unknown keys dropped). A malformed request (shape, type,
 size) is rejected whole with `400`; a well-formed mutation that cannot be applied (missing parent, `changed_at` older

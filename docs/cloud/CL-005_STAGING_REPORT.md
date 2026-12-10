@@ -114,7 +114,8 @@ read, 63 write queries / 139 rows written; database 94.2 kB. Free limits: 100,00
 enabled.
 
 **Conditions before production:**
-1. **CPU time.** Deployed CPU per request: p50 1.7 ms, but p99 11.5 ms and a maximum of 15.1 ms in the minutes with
+1. **CPU time — resolved by D-59 (2026-12-10, `CL-005_CPU_OPTIMIZATION_REPORT.md`):** like-for-like p99 6.0–6.5 ms,
+   max 6.2–6.9 ms, cold isolates ≤ 8.3 ms, real callback 3.2–5.4 ms, push cap 50. Original finding: deployed CPU per request: p50 1.7 ms, but p99 11.5 ms and a maximum of 15.1 ms in the minutes with
    sign-ins and first syncs (Free limit 10 ms; 0 errors observed — Cloudflare did not reject them). Attribute it per
    route (`wrangler tail` needs the `workers_tail:read` scope, deliberately not granted) and reduce it if the sign-in
    path is the cause.

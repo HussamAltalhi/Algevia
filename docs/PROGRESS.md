@@ -2,6 +2,27 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-10 — CL-005 Worker CPU optimisation (D-59, branch `cl-005-operations`; staging only, production untouched)
+
+- **Measured first (Cloudflare analytics, per-second attribution, a temporary benchmark Worker running the real code
+  with synthetic keys on the staging D1, a primitive probe Worker):** D1 round trips and statement counts dominate
+  CPU; the per-request config decode defeated the `CryptoKey` caches; a 100-mutation push used 11.2–16.9 ms.
+- **Changed:** config once per isolate; owner check inside the sync routes' first batch (401 still outranks
+  validation errors); set-based push (2 D1 queries); fewer round trips for session creation and refresh; push cap 50
+  (server and app). Worker tests 104/104 (new: 401-before-400 for revoked/old-epoch tokens, consecutive revs in
+  mutation order, no table scan in the set-based statements, cap 50).
+- **Result (like-for-like workload):** p50/p95/p99/max 2.1/5.3/8.4/10.6 ms before → 1.3/3.8/6.5/6.9 and
+  1.7/4.5/6.0/6.2 ms after (two runs, 229 requests); cold isolates ≤ 8.3 ms (30 samples); 0 errors, 0 `exceededCpu`.
+- **Staging acceptance repeated (REAL):** smoke 23/23 on, 18/18 off afterwards; real owner GitHub sign-in (callback
+  3.2–5.4 ms CPU); a setting synced to D1; simulated outage → queued → sent; sign-out revoked the session; protocol
+  check 26/26 (hand-off once, PKCE, duplicate, superseded, tombstone, 51 → 413, epoch change, forged token, CORS,
+  rotation, replay revocation, logout); backup export + verify + isolated restore PASSED. Production smoke 15/15;
+  corpus 51,000 / 220 chunks unchanged.
+- **Gate:** see the commit; one run found lint/format failing on the local `dist-staging/` build output (now ignored
+  like `dist-cloud/`) and the design-schema test still validating 100 mutations (fixed).
+- **Not verified:** `not_owner` with a second GitHub account; the installed iPhone/iPad web app; a physical device.
+- Report: `docs/cloud/CL-005_CPU_OPTIMIZATION_REPORT.md`.
+
 ## 2026-12-09 — CL-005 staging activated (D-58, branch `cl-005-operations`; staging only, production untouched)
 
 - **Provisioned (owner's Cloudflare account, Free plan behaviour, no payment method):** scoped Wrangler OAuth sign-in
