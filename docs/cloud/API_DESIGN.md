@@ -3,7 +3,9 @@
 Status: **CL-002 implemented the foundation locally (2026-12-09)**: `cloud/worker/` with routing, configuration,
 CORS, security headers, the error format, `/v1/health`, strict validation and default-deny for every private route
 (401 until CL-003). **CL-003 implemented owner sign-in locally (2026-12-09)**: the `/v1/auth/*` and `/v1/sessions`
-routes below, tested with a fake GitHub and synthetic credentials only. Nothing is deployed and no OAuth App exists. TypeScript on Cloudflare Workers, no framework, no ORM: a small router (method
+routes below, tested with a fake GitHub and synthetic credentials only. **CL-004 implemented sync locally
+(2026-12-09)**: `POST /v1/sync/push` and `GET /v1/sync/changes` for the entities `favorite` and `preference` (§4–5;
+any other entity is a `400`), schema version 3. Nothing is deployed and no OAuth App exists. TypeScript on Cloudflare Workers, no framework, no ORM: a small router (method
 + path patterns), one validator module, prepared D1 statements. No runtime dependency; development tools only.
 
 ## 1. Conventions
@@ -137,7 +139,14 @@ Entities: `attempt`, `practice_session`, `favorite`, `preference`, `review_flag`
 also carries `base_rev` (the server `rev` it was edited from). `device_id` is the browser's own random id (tie-break and
 label only). `epoch` is the server epoch the browser last synced with; if it differs from `meta.epoch` the response is
 `{"epoch": <current>, "epoch_changed": true, "results": []}` with nothing applied, and the browser follows
-`OFFLINE_SYNC.md` §7 (server restored).
+`OFFLINE_SYNC.md` §7 (server restored). A browser that has never synced sends `epoch: 0` (first contact) and gets the
+same answer, then pushes with the epoch it learned.
+
+**As implemented (CL-004):** `favorite` data is `{exercise}` only (a full reference, `DATABASE_DESIGN.md` §3); a
+`preference` upsert is `{key, value}` and a delete `{key}`, where `key` is one of 14 top-level settings
+(`cloud/worker/src/entities.ts`) and `value` at most 4,096 bytes of JSON that must satisfy the same range and type rules
+as the app's `sanitizeSettings` — otherwise that mutation is `rejected` with reason `invalid_value` (the rest of the push
+is still applied). Rejection reasons: `future`, `too_old`, `invalid_value`.
 
 Response (`200` even when some mutations are superseded, in conflict or rejected):
 
@@ -167,7 +176,8 @@ Processing:
    SET value = value + 1 WHERE key = 'rev'`, then the insert/upsert stamping `rev = (SELECT value FROM meta WHERE key =
    'rev')` and guarded with `WHERE (excluded.changed_at, excluded.device_id) > (changed_at, device_id)` so a write that
    raced in between still cannot overwrite a newer value. A guard that matches nothing turns that mutation into
-   `superseded` (re-read once).
+   `superseded`: one read `batch()` after the write decides `applied` (the row carries this mutation id) or
+   `superseded` (it does not) for every planned mutation. As implemented, the whole push is **one** write batch.
 4. Return results, each with the row's `rev` and, for `superseded`/`conflict`, the `current` row.
 
 A `batch()` counts as one query against the Free plan's 50 per invocation (D1 limits, verified 2026-12-09); the
@@ -197,7 +207,13 @@ proxy for the isolate; the Free CPU limit is 10 ms). The cap stays at 100 mutati
   returned. Correct because each table contributed its own lowest revs. Rows read are at most `limit` × tables.
 - `since=0` is a **snapshot**: it skips the horizon check and returns live rows only (no tombstones). `0 < since <
   meta.horizon_rev` → `410 checkpoint_expired`.
-- Tombstones are returned as `deleted: true` without data while they exist (180 days).
+- Tombstones are returned as `deleted: true` while they exist (180 days). A favourite tombstone keeps `data.exercise`
+  (the browser maps it back to its exercise id); a preference tombstone has no data.
+- **As implemented (CL-004):** `snapshot=1` (with `since > 0`) continues a snapshot started with `since=0`: live rows
+  only, no horizon check, so a snapshot longer than one page never meets `410`. Parameters are strict: `since`
+  (integer ≥ 0), `limit` (1–200, default 200), `snapshot` (`1` only); anything else is `400`. Each change is
+  `{rev, entity, key, deleted, changed_at, device_id, data?}`; `more` is true when any table filled its page, so the
+  browser asks again from `next`.
 
 ## 6. Rate limiting and abuse
 
@@ -211,7 +227,7 @@ proxy for the isolate; the Free CPU limit is 10 ms). The cap stays at 100 mutati
 - Hard ceiling: over 100,000 requests a day Cloudflare answers Error 1027 until 00:00 UTC (Workers limits, verified
   2026-12-09). An attacker can make sync unavailable for a day but cannot read or write data and cannot create a bill.
 
-## 7. Testing contract (CL-002+; CL-002 covers health, CORS, preflight, 404/405, modes, configuration, default deny, logs; CL-003 covers every sign-in, refresh, logout and session case below with a fake GitHub — `cloud/worker/test/auth.test.ts` — and the browser side with a mocked Worker — `app/frontend/tests/cloud/cloud-auth.spec.ts`)
+## 7. Testing contract (CL-002+; CL-002 covers health, CORS, preflight, 404/405, modes, configuration, default deny, logs; CL-003 covers every sign-in, refresh, logout and session case below with a fake GitHub — `cloud/worker/test/auth.test.ts` — and the browser side with a mocked Worker — `app/frontend/tests/cloud/cloud-auth.spec.ts`; CL-004 covers both sync routes on local D1 — `cloud/worker/test/sync.test.ts` — and the browser against the real Worker on local D1 — `app/frontend/tests/cloud/sync.spec.ts`)
 
 Per route: happy path; every `4xx` above; forged `Origin`; no token; expired token; token from an old epoch; revoked
 session; reused refresh token (session revoked); refresh without or with a wrong signature; replayed hand-off code;

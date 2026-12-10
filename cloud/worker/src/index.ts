@@ -16,7 +16,8 @@ import {
 } from './config.ts';
 import { ApiError, errorResponse, finish, json, preflight, readJsonBody } from './http.ts';
 import { callback, createSession, deleteSession, listSessions, refresh, revokeSession, start } from './signin.ts';
-import { ULID, validateChangesQuery, validatePushRequest } from './validate.ts';
+import { changes, push } from './sync.ts';
+import { ULID, validateChangesQuery } from './validate.ts';
 
 interface Context {
   request: Request;
@@ -45,10 +46,6 @@ interface Route {
   methods: Record<string, Method>;
 }
 
-const notYet = (task: string) => async (): Promise<Response> => {
-  throw new ApiError('not_implemented', `arrives with ${task}`);
-};
-
 const ROUTES: Route[] = [
   {
     name: 'health',
@@ -68,10 +65,7 @@ const ROUTES: Route[] = [
       POST: {
         auth: true,
         write: true,
-        handler: async ({ request }) => {
-          validatePushRequest(await readJsonBody(request, MAX_BODY_BYTES));
-          return notYet('CL-004')();
-        },
+        handler: async (ctx) => push(ctx.env.DB, await readJsonBody(ctx.request, MAX_BODY_BYTES)),
       },
     },
   },
@@ -82,10 +76,7 @@ const ROUTES: Route[] = [
       GET: {
         auth: true,
         write: false,
-        handler: async ({ url }) => {
-          validateChangesQuery(url.searchParams);
-          return notYet('CL-004')();
-        },
+        handler: async (ctx) => changes(ctx.env.DB, validateChangesQuery(ctx.url.searchParams)),
       },
     },
   },

@@ -15,6 +15,7 @@ import {
   Sun,
   Moon,
 } from 'lucide-react';
+import { API_ORIGIN, cloudEnabled } from './cloud/config.ts';
 import { useSettings, setSettings } from './settings/store.ts';
 import { familyStack, loadFont } from './typography/fonts.ts';
 import { useT } from './ui/i18n.ts';
@@ -28,6 +29,15 @@ const Workbook = lazy(() => import('./ui/pages/Workbook.tsx'));
 const Favorites = lazy(() => import('./ui/pages/Favorites.tsx'));
 const SettingsPage = lazy(() => import('./ui/pages/SettingsPage.tsx'));
 const Typography = lazy(() => import('./ui/pages/Typography.tsx'));
+
+// O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
+// API origin contains it (API_ORIGIN is the constant "" otherwise, and the bundler drops this import).
+const startCloudSync = API_ORIGIN
+  ? () => {
+      if (cloudEnabled()) void import('./cloud/service.ts').then((m) => m.startSync());
+    }
+  : null;
+startCloudSync?.();
 
 export type Route =
   'dashboard' | 'math' | 'mixed' | 'sudoku' | 'crosswords' | 'workbook' | 'favorites' | 'settings' | 'typography';

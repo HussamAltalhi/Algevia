@@ -117,11 +117,21 @@ describe('push requests', () => {
   });
   const body = (mutations: unknown[]) => ({ device_id: DEVICE, epoch: 1, mutations });
 
-  it('enables no entity in CL-002, so every mutation is refused as not enabled', () => {
-    expect(ENABLED_ENTITIES.size).toBe(0);
-    expect(errorOf(() => validatePushRequest(body([mutation()]))).message).toBe(
-      'mutations[0].entity: not enabled on this server',
-    );
+  it('enables favourites and preferences in CL-004; every later entity is refused as not enabled', () => {
+    expect([...ENABLED_ENTITIES].sort()).toEqual(['favorite', 'preference']);
+    expect(validatePushRequest(body([mutation()])).mutations).toHaveLength(1);
+    for (const entity of [
+      'attempt',
+      'practice_session',
+      'review_flag',
+      'note',
+      'collection',
+      'collection_item',
+      'goal',
+    ])
+      expect(errorOf(() => validatePushRequest(body([mutation({ entity })]))).message).toBe(
+        'mutations[0].entity: not enabled on this server',
+      );
   });
   it('validates the envelope strictly', () => {
     expect(errorOf(() => validatePushRequest(null)).message).toBe('body: must be an object');
@@ -132,9 +142,10 @@ describe('push requests', () => {
     expect(errorOf(() => validatePushRequest({ ...body([mutation()]), device_id: 'x' })).message).toBe(
       'device_id: invalid format',
     );
-    expect(errorOf(() => validatePushRequest({ ...body([mutation()]), epoch: 0 })).message).toBe(
-      `epoch: must be between 1 and ${Number.MAX_SAFE_INTEGER}`,
+    expect(errorOf(() => validatePushRequest({ ...body([mutation()]), epoch: -1 })).message).toBe(
+      `epoch: must be between 0 and ${Number.MAX_SAFE_INTEGER}`,
     );
+    expect(validatePushRequest({ ...body([mutation()]), epoch: 0 }).epoch).toBe(0); // first contact
     expect(errorOf(() => validatePushRequest(body([]))).message).toBe('mutations: must not be empty');
     expect(errorOf(() => validatePushRequest(JSON.parse('{"__proto__":{"x":1},"device_id":"a"}'))).code).toBe(
       'invalid_request',
@@ -170,8 +181,10 @@ describe('push requests', () => {
 describe('change-feed query', () => {
   const q = (s: string) => validateChangesQuery(new URLSearchParams(s));
   it('defaults and bounds the page size', () => {
-    expect(q('since=0')).toEqual({ since: 0, limit: 200 });
-    expect(q('since=41&limit=500')).toEqual({ since: 41, limit: 500 });
+    expect(q('since=0')).toEqual({ since: 0, limit: 200, snapshot: false });
+    expect(q('since=41&limit=500')).toEqual({ since: 41, limit: 500, snapshot: false });
+    expect(q('since=41&snapshot=1')).toEqual({ since: 41, limit: 200, snapshot: true });
+    expect(errorOf(() => q('since=0&snapshot=0')).message).toBe('snapshot: must be 1');
     expect(errorOf(() => q('since=0&limit=501')).message).toBe('limit: must be between 1 and 500');
     expect(errorOf(() => q('since=0&limit=0')).message).toBe('limit: must be between 1 and 500');
   });

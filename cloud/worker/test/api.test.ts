@@ -43,7 +43,7 @@ describe('cloud on (local test configuration)', () => {
   it('health answers without a database query and reports versions and mode', async () => {
     const res = await w.fetch('/v1/health', { headers: { Origin: APP_ORIGIN } });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, api: 1, schema: 2, mode: 'on' });
+    expect(await res.json()).toEqual({ ok: true, api: 1, schema: 4, mode: 'on' });
     expectSecurityHeaders(res);
     expect(res.headers.get('access-control-allow-origin')).toBe(APP_ORIGIN);
     expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
@@ -185,7 +185,7 @@ describe('cloud modes and configuration', () => {
     const w = await startWorker({ CLOUD_MODE: 'off' });
     try {
       const health = await w.fetch('/v1/health');
-      expect(await health.json()).toEqual({ ok: true, api: 1, schema: 2, mode: 'off' });
+      expect(await health.json()).toEqual({ ok: true, api: 1, schema: 4, mode: 'off' });
       for (const [method, path] of PRIVATE) {
         const res = await w.fetch(path, { method, headers: { Authorization: `Bearer ${FAKE_TOKEN}` } });
         expect(res.status, path).toBe(503);

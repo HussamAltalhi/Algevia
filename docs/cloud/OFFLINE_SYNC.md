@@ -1,8 +1,9 @@
 # Offline-first synchronisation (IndexedDB ↔ D1)
 
-Status: **design (CL-001, revised after the CL-001 review on 2026-12-09). Not implemented.** Implementation: CL-004
-(protocol, favourites, preferences), extended by CL-006/CL-008/CL-010 for their entities. API contracts:
-`API_DESIGN.md` §4–5. Schema: `DATABASE_DESIGN.md`.
+Status: **implemented locally for favourites and preferences (CL-004, 2026-12-09, branch `cl-004-offline-sync`;
+D-55)** — tested against the real Worker on a local D1 only; nothing is deployed or provisioned. Design: CL-001
+(revised after the CL-001 review on 2026-12-09); CL-006/CL-008/CL-010 extend it to their entities. §13 records where the
+implementation refines this design. API contracts: `API_DESIGN.md` §4–5. Schema: `DATABASE_DESIGN.md`.
 
 ## 1. Guarantees
 
@@ -17,22 +18,25 @@ Status: **design (CL-001, revised after the CL-001 review on 2026-12-09). Not im
 
 ## 2. Local storage layout
 
-IndexedDB database `algevia-personal` (version 1), created only after the owner enables personal history:
+IndexedDB database `algevia-personal`, created only when the owner turns the cloud on (CL-003: version 1, store
+`auth`), upgraded in place, never recreated, to **version 2** (CL-004, personal stores) and **version 3** (D-56, which
+deletes the `auth` store and keeps every personal store unchanged; `app/frontend/src/cloud/idb.ts`):
 
 | Store | Key | Contents |
 |---|---|---|
-| `records_<entity>` (one per synced entity) | record key | Latest local value + `rev` (server, if known) + `changed_at` + `device_id` + `deleted_at` |
-| `outbox` | mutation id (ULID — sortable, so key order = creation order) | `{entity, record_key, op, changed_at, data, tries, next_try_at, last_error}` |
-| `needs_attention` | mutation id | Rejected mutations and conflict copies, with the reason |
-| `meta` | key | `device_id` (random ULID, created once), `checkpoint` (last pulled `rev`), `epoch` (server epoch of that checkpoint), `owner_binding` (hash of the owner id the data was synced with), session id, refresh token, the session's non-extractable signing key, `persisted` flag |
+| ~~`auth`~~ (CL-003; **deleted by version 3**, D-56) | — | Held the session id, refresh token and signing key. The version-3 upgrade deletes the store; since then no credential is stored on the device (`AUTHENTICATION.md` §8) |
+| `records` | `<entity>:<key>` | One row per favourite and synced setting: latest local value, server `rev` (0 = not yet confirmed), `changed_at`, `device_id`, `deleted` |
+| `outbox` | `seq` (a ULID taken at creation, so key order = creation order) + index `record` | `{seq, mutation_id (ULID), record_id, entity, key, op, changed_at, data, tries}` |
+| `attention` | id | Rejected mutations, conflict and trash copies, favourites that cannot be resolved yet — each with its reason |
+| `meta` | key | `device_id` (ULID, created once), `sync` (`off`/`on`/`paused`, display group opted in, the API origin the data is bound to), `checkpoint`, `epoch`, `snapshot` (ids seen while a snapshot is in progress), `last_sync_at`, `last_error`, `mass_delete`, `persisted` |
 
 Every user action writes its record **and** its outbox entry in one IndexedDB transaction with
 `{durability: 'strict'}`, so either both exist or neither. LocalStorage favourites and settings remain the source the
 existing UI reads (§9); the cloud module mirrors them.
 
 Trust: IndexedDB is per origin, and every GitHub Pages project of the account shares `hussamaltalhi.github.io`
-(`AUTHENTICATION.md` §2). The design does not rely on other pages being unable to read this database; it relies on
-stored credentials being useless outside this browser (`AUTHENTICATION.md` §5).
+(`AUTHENTICATION.md` §2). The design does not rely on other pages being unable to read this database; since D-56 it
+holds no credential at all, so reading it reveals personal records but grants no API access (`AUTHENTICATION.md` §8).
 
 ## 3. Mutations
 
@@ -98,8 +102,9 @@ sequenceDiagram
 - **Triggers:** app start, regained connectivity (`online` event), 30 s after the last local change, every 5 minutes
   while visible, manual "Sync now". Never in the background when the app is closed (no Background Sync dependency).
 - **Single runner:** the Web Locks API (`navigator.locks.request('algevia-sync', …)`) keeps two tabs from syncing at
-  once; token refresh runs under the same lock, so two tabs never present the same refresh token (a reused token
-  revokes the session). Other tabs learn about changes via `BroadcastChannel('algevia-personal')`.
+  once; only the tab that signed in holds the refresh token and refreshes (D-56), other tabs borrow access tokens over
+  `BroadcastChannel('algevia-cloud-session')`, so two tabs never present the same refresh token (a reused token revokes
+  the session). A sign-in that arrives while a cycle is running starts another cycle when it ends. Other tabs learn about changes via `BroadcastChannel('algevia-personal')`.
 
 ## 6. Failure handling
 
@@ -107,7 +112,7 @@ sequenceDiagram
 |---|---|
 | Offline / DNS / TLS / timeout (10 s) | Retry with exponential backoff: 2 s × 2ⁿ, ±20 % jitter, cap 15 min; reset on success or `online` |
 | `429` / `503` | Honour `Retry-After`, then backoff; status line says "Cloud unavailable — your work is saved on this device" |
-| `401` | Refresh once under the lock; if refresh fails (session expired after 30 idle / 90 days, revoked, or token reused), stop syncing, keep the outbox, show "Sign in to sync"; never delete local data |
+| `401` | Refresh once (only the tab holding the session refreshes, D-56); if refresh fails (4 idle hours / 12 hours, revoked, token reused, or no tab holds a session — after a reload or restart), stop syncing, keep the outbox, show "Sign in to sync"; never delete local data |
 | `400` for a whole push | A bug or tampering: stop, keep the outbox, record the error for the owner; no retry loop |
 | Lost response, retry | Server answers `duplicate` (or the same `superseded`) — same final state |
 | Out-of-order arrival | Rules in §4 depend on `(changed_at, device_id)` and ids, not arrival order |
@@ -178,7 +183,7 @@ return;`) and for non-GET requests, so the Worker's responses are never cached; 
 `Cache-Control: no-store`. CL-004 adds a regression test that fails if a request to the API origin is ever served
 from Cache Storage.
 
-## 12. Required tests
+## 12. Required tests (design list; CL-004 coverage in §14)
 
 - **CL-002 (new guard, not yet present):** an E2E assertion in `app/frontend/tests/e2e/app.spec.ts` that a default
   session creates no IndexedDB database (`indexedDB.databases()` returns none) and sends no request to another
@@ -189,3 +194,101 @@ from Cache Storage.
   change); edit during pull; 401 mid-sync and refresh in two tabs; quota error on write; `persist()` denied; `410`
   then snapshot; epoch change (restore) with re-queue; migration preview + no LocalStorage change; settings import
   with mass removal; API unreachable → all existing E2E pass.
+
+## 13. As implemented (CL-004)
+
+Refinements of the design above, decided while implementing (D-55):
+
+- **One `records` store** keyed `<entity>:<key>` instead of one store per entity: adding CL-006/CL-008 entities needs
+  no IndexedDB upgrade. Outbox keys are a ULID `seq` taken at creation (creation order) and each entry carries its own
+  ULID `mutation_id`.
+- **Coalescing gives the merged entry a new mutation id.** Its position (`seq`) is kept, but a mutation id that may
+  already be on its way to the server is never reused for different data; a push result settles an entry only if the
+  ids match, so an edit made while a push is in flight stays queued.
+- **First contact:** a device that has never synced sends `epoch: 0`; the server answers `epoch_changed` with its epoch
+  and applies nothing, and the client then pushes with that epoch.
+- **Continuing a snapshot:** the change feed takes `snapshot=1` with `since>0`, so the pages after the first page of a
+  `since=0` snapshot also return live rows only and never `410` (without it a long snapshot could loop on `410`).
+- **Epoch change:** every local record is re-queued with its original `changed_at` (not only those above the restored
+  maximum: the client cannot know it, and last-writer-wins makes re-sending an older value harmless), then a snapshot.
+- **Owner binding** is the build's API origin (`__ALGEVIA_API_ORIGIN__`): a single-owner Worker means one origin = one
+  account. Data bound to another origin is `blocked`: shown, exportable, never merged.
+- **Setting keys:** 14 top-level keys on the server allow-list (`cloud/worker/src/entities.ts`), each with the same value
+  rules as `sanitizeSettings`. `pdf` is one key (not `pdf.*`). Learning settings always sync; the display group
+  (`theme`, `density`, `uiScale`, `arabic`, `english`, `code`, `math`) only on devices where the owner ticks
+  "Also sync display and font settings"; the Arabic and English font settings are separate keys and never overwrite each
+  other.
+- **Adoption choices:** "keep the account's settings" (default) queues favourites at once but holds this device's
+  settings back until the first complete pull has applied the account's values; only keys the account does not have
+  are then sent. "Replace them with this device's settings" queues every synced setting at once with the current time.
+  Favourites are always merged (union); nothing is removed from the account by adopting.
+- **Mirror:** LocalStorage stays the source the UI reads. A local edit is written to LocalStorage first, then diffed
+  against `records` and queued (record + outbox in one transaction), debounced 400 ms; a cycle follows 30 s after the
+  last edit. A crash between the two writes loses nothing: the next diff finds the difference again.
+- **Unresolved favourites** (an unknown id, a dataset not downloaded while offline, a seed that no longer regenerates)
+  stay on the device and are listed under "Needs your attention"; they are retried on every cycle.
+- **Rejected changes** ("too old", "future", "invalid value") are listed with a "Send again" button that re-queues the
+  same data as a new change with the current time, and "Dismiss".
+- **Status** `synced` is shown only after a cycle completed against the server; "Ready to synchronise" while nothing is
+  queued yet.
+
+### Sign-out, session expiry, turning the cloud off (local data)
+
+| Event | Personal stores (`records`, `outbox`, `attention`) | LocalStorage favourites/settings | Sync |
+|---|---|---|---|
+| Access token expires | Kept | Kept | Refreshed once, silently |
+| Session expired/revoked (refresh refused) | Kept; edits keep being queued | Kept | Stops with "Sign in to sync"; resumes after signing in again |
+| Reload, browser restart or tab closed (D-56: the session lived in that tab's memory) | Kept; edits keep being queued (also offline) | Kept | "Sign in to sync" with the number of saved changes; after the next sign-in the queue is sent (no new consent: sync was not paused) |
+| Sign out | Kept; nothing is queued while paused | Kept | Paused; resuming shows the preview again and needs consent |
+| Turn the cloud off | Kept **if they hold any personal data** (the session is signed out; nothing about it was stored); the database is deleted only when empty | Kept | Paused; turning the cloud on again resumes from the same queue after sign-in and consent |
+| "Delete this device's sync data" (explicit, confirmed) | Deleted (the whole database) | Kept | Back to "local only" |
+
+Nothing is ever deleted from LocalStorage by the cloud module, and nothing is deleted from D1 by signing out.
+
+## 14. CL-004 test coverage
+
+Worker, real D1 (Miniflare, `cloud/worker/test/sync.test.ts`, 19 tests): revisions, both entities, first contact
+(`epoch 0`) and an old epoch, replayed push → `duplicate`, last-writer-wins in both arrival orders and on equal
+`changed_at` (device id), delete vs. late upsert, tombstone for an unknown record, two mutations of one record in one
+push, partial rejection (future, too old, invalid value), independent Arabic/English font keys, SQL-shaped strings
+stored verbatim, malformed bodies (400/413), a 100-mutation push, missing/forged/expired/old-epoch/revoked tokens
+(401), read-only mode, feed paging, tombstones, snapshots, `410` below the horizon, strict query validation and two
+devices converging.
+
+Browser (Edge, real IndexedDB/Web Locks/BroadcastChannel) against the **real Worker on a local in-memory D1**
+(`app/frontend/tests/cloud/sync.spec.ts`, 16 tests; `tests/cloud/real-worker.ts` routes the reserved
+`https://api.algevia.test` to Miniflare and answers GitHub with a fake that approves a synthetic owner; any request to
+the real GitHub fails the test): explicit migration with preview, export first and consent, LocalStorage unchanged,
+references only, no duplicates on repeat; two isolated browsers converging after offline edits (deletion, last writer
+wins); offline edit surviving a reload; lost responses replayed as duplicates; partial rejection + "Send again"; an
+interrupted 250-change pull resuming from its checkpoint; revoked session → "Sign in to sync" with the queue kept;
+quota exhaustion; turning the cloud off and back on with the queue kept; mass-removal confirmation after a settings
+import; no private response in Cache Storage; server restore (epoch change); non-destructive v1 → v2 upgrade; Arabic
+and English at 360/390/1366 px without sideways scroll.
+
+## 15. Troubleshooting (sync card states)
+
+| The card says | Meaning | What to do |
+|---|---|---|
+| Local only | Sync was never set up on this device | "Set up sync…" (after signing in) |
+| Sync is paused … N queued change(s) are kept here | Signed out, or paused on purpose | Sign in, then "Resume sync…" (preview and consent again) |
+| Offline — N change(s) are saved on this device | No connection to the Worker | Nothing: it retries with backoff (≤ 15 min) and at once when the browser is back online; "Sync now" retries immediately |
+| The cloud is unavailable right now | `429`/`503` (Free-plan limit, `CLOUD_MODE` off or read-only) | Nothing; retried after `Retry-After` |
+| Sign in to sync. N change(s) are saved | The session expired or was revoked | Sign in again; the queue is sent afterwards |
+| The browser's storage is full | `QuotaExceededError` while recording a change | Free space (or export), then "Sync now"; the change is still in LocalStorage and is queued again by the next comparison |
+| This data was synced with a different server | The device database is bound to another API origin | Export it; it is never merged into this account |
+| Needs your attention | Rejected changes, favourites that cannot be resolved yet, records removed on the server (kept 30 days) | "Send again", "Restore" or "Dismiss" per item |
+| Synchronisation failed … (rejected request) | A `400`/`413`/`415`: a bug or a tampered request | Nothing is retried in a loop; the queue is kept; report it |
+
+### 13.1 Security closure (D-56, 2026-12-09)
+
+- IndexedDB **version 3** deletes the CL-003 `auth` store; `records`, `outbox`, `attention` and `meta` are untouched,
+  so a queue written by a CL-004 build survives the upgrade and is sent after the next sign-in (E2E "security upgrade
+  (version 2 → 3)"). `purgeLegacyCredentials()` performs the upgrade on the first visit even when sync is not started.
+- Authentication that expires while offline, or is lost by a reload or restart, never discards anything: the outbox
+  keeps growing and is sent only after a successful sign-in, as before (E2E "offline edit survives a reload; after
+  signing in again it syncs").
+- A sign-in that arrives while a sync cycle is running schedules one more cycle when it ends (`runSync` `rerun`), so
+  the queue is sent at once instead of at the next timer.
+- Quota exhaustion on the server (CL-005): `503` with `Retry-After` until the D1 daily reset; the client keeps the
+  queue, shows "Cloud unavailable — your work is saved on this device" and retries (one wait at most 1 h).

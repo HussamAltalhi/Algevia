@@ -1,19 +1,17 @@
 // CL-003 owner sign-in, sessions and the owner check, end to end in the local workerd runtime with local D1 and a
 // fake GitHub (synthetic ids and credentials only; docs/cloud/AUTHENTICATION.md, docs/cloud/API_DESIGN.md §3).
-import { createHash, createHmac, randomBytes, webcrypto } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { FakeGitHub, OTHER_ID, OWNER_ID, TEST_CLIENT_ID, TEST_CLIENT_SECRET } from './fake-github.ts';
 import { APP_ORIGIN, APP_URL, TEST_ACCESS_KEY, startWorker, type Harness } from './support.ts';
 
-const subtle = webcrypto.subtle;
 const b64url = (b: Buffer | Uint8Array) => Buffer.from(b).toString('base64url');
 const s256 = (v: string) => b64url(createHash('sha256').update(v).digest());
 const manual = { redirect: 'manual' } as const;
 
+/** A browser tab's sign-in state: only the PKCE verifier (D-56: no device key, nothing stored on the device). */
 interface Browser {
   verifier: string;
-  keys: webcrypto.CryptoKeyPair;
-  jwk: webcrypto.JsonWebKey;
 }
 interface Tokens {
   session_id: string;
@@ -24,11 +22,7 @@ interface Tokens {
 }
 
 async function newBrowser(): Promise<Browser> {
-  const keys = (await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, [
-    'sign',
-    'verify',
-  ])) as webcrypto.CryptoKeyPair;
-  return { verifier: b64url(randomBytes(32)), keys, jwk: await subtle.exportKey('jwk', keys.publicKey) };
+  return Promise.resolve({ verifier: b64url(randomBytes(32)) });
 }
 
 const gh = new FakeGitHub();
@@ -78,24 +72,13 @@ async function signIn(b?: Browser): Promise<{ b: Browser; t: Tokens }> {
     code: handoffOf(location),
     verifier: browser.verifier,
     label: 'Test browser',
-    public_key: browser.jwk,
   });
   expect(res.status).toBe(201);
   return { b: browser, t: (await res.json()) as Tokens };
 }
 
-async function signedRefresh(b: Browser, sessionId: string, token: string, timestamp = Date.now()) {
-  const msg = `POST\n/v1/auth/refresh\n${sessionId}\n${timestamp}\n${token}`;
-  const sig = new Uint8Array(
-    await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, b.keys.privateKey, new TextEncoder().encode(msg)),
-  );
-  return postJson('/v1/auth/refresh', {
-    session_id: sessionId,
-    refresh_token: token,
-    timestamp,
-    signature: b64url(sig),
-  });
-}
+const refreshWith = (sessionId: string, token: string) =>
+  postJson('/v1/auth/refresh', { session_id: sessionId, refresh_token: token });
 
 const authed = (token: string) => ({ headers: { Authorization: `Bearer ${token}`, Origin: APP_ORIGIN } });
 
@@ -254,12 +237,26 @@ describe('hand-off → session', () => {
     expect(t.access_expires_at - Date.now()).toBeGreaterThan(14 * 60_000);
     // workerd keeps its own clock (it advances with I/O), so it can be a few ms ahead of this process: allow 1 s
     expect(t.access_expires_at - Date.now()).toBeLessThanOrEqual(15 * 60_000 + 1_000);
+    // short limits for a session that lives only in a tab's memory (D-56): 4 h idle, 12 h absolute
+    expect(t.refresh_expires_at - Date.now()).toBeLessThanOrEqual(4 * 3_600_000 + 1_000);
+    expect(t.refresh_expires_at - Date.now()).toBeGreaterThan(4 * 3_600_000 - 60_000);
     const row = await w.db
-      .prepare('SELECT refresh_hash, key_jwk FROM sessions WHERE id = ?1')
+      .prepare('SELECT * FROM sessions WHERE id = ?1')
       .bind(t.session_id)
-      .first<{ refresh_hash: string; key_jwk: string }>();
+      .first<Record<string, unknown>>();
     expect(row!.refresh_hash).toBe(createHash('sha256').update(t.refresh_token).digest('hex')); // only the hash
-    expect(Object.keys(JSON.parse(row!.key_jwk)).sort()).toEqual(['crv', 'kty', 'x', 'y']);
+    expect(row!.prev_refresh_hash).toBeNull();
+    expect((row!.expires_at as number) - (row!.created_at as number)).toBe(12 * 3_600_000);
+    expect(Object.keys(row!).sort()).toEqual([
+      'created_at',
+      'expires_at',
+      'id',
+      'label',
+      'last_used_at',
+      'prev_refresh_hash',
+      'refresh_hash',
+      'revoked_at',
+    ]); // no device key or other device data on the server
     const list = await w.fetch('/v1/sessions', authed(t.access_token));
     expect(list.status).toBe(200);
     const body = (await list.json()) as { sessions: { id: string; current: boolean }[] };
@@ -270,11 +267,11 @@ describe('hand-off → session', () => {
     const a = await newBrowser();
     const attacker = await newBrowser();
     const code = handoffOf((await throughGitHub(a, OWNER_ID)).location)!;
-    const body = (v: string) => ({ code, verifier: v, label: 'x', public_key: a.jwk });
+    const body = (v: string) => ({ code, verifier: v, label: 'x' });
     expect((await postJson('/v1/auth/session', body(attacker.verifier))).status).toBe(401);
     expect((await postJson('/v1/auth/session', body(a.verifier))).status).toBe(401); // burnt
     const code2 = handoffOf((await throughGitHub(a, OWNER_ID)).location)!;
-    const ok = { code: code2, verifier: a.verifier, label: 'x', public_key: a.jwk };
+    const ok = { code: code2, verifier: a.verifier, label: 'x' };
     expect((await postJson('/v1/auth/session', ok)).status).toBe(201);
     expect((await postJson('/v1/auth/session', ok)).status).toBe(401); // used
     const code3 = handoffOf((await throughGitHub(a, OWNER_ID)).location)!;
@@ -289,19 +286,17 @@ describe('hand-off → session', () => {
   it('two requests racing with one code: exactly one session', async () => {
     const a = await newBrowser();
     const code = handoffOf((await throughGitHub(a, OWNER_ID)).location)!;
-    const body = { code, verifier: a.verifier, label: 'race', public_key: a.jwk };
+    const body = { code, verifier: a.verifier, label: 'race' };
     const results = await Promise.all([postJson('/v1/auth/session', body), postJson('/v1/auth/session', body)]);
     expect(results.map((r) => r.status).sort()).toEqual([201, 401]);
   });
 
-  it('strict input: unknown fields, bad key, bad label, wrong type, oversized body', async () => {
+  it('strict input: unknown fields (including the retired public_key), bad label, wrong type, oversized body', async () => {
     const a = await newBrowser();
-    const base = { code: b64url(randomBytes(32)), verifier: a.verifier, label: 'x', public_key: a.jwk };
+    const base = { code: b64url(randomBytes(32)), verifier: a.verifier, label: 'x' };
     const cases: [unknown, number][] = [
       [{ ...base, owner_id: OWNER_ID }, 400],
-      [{ ...base, public_key: { ...a.jwk, crv: 'P-384' } }, 400],
-      [{ ...base, public_key: { ...a.jwk, x: b64url(Buffer.alloc(32, 1)) } }, 400], // not on the curve
-      [{ ...base, public_key: { ...a.jwk, d: b64url(randomBytes(32)) } }, 400], // a private key part
+      [{ ...base, public_key: { kty: 'EC', crv: 'P-256' } }, 400], // the CL-003 field is no longer accepted
       [{ ...base, label: 'bad\u0000label' }, 400],
       [{ ...base, label: 'x'.repeat(61) }, 400],
       [{ ...base, verifier: 'short' }, 400],
@@ -374,78 +369,95 @@ describe('the owner check on private routes', () => {
   });
 });
 
-describe('refresh (rotating token, proof of possession)', () => {
+describe('refresh (rotating token, reuse detection; D-56)', () => {
   it('rotates: the new pair works, the old refresh token is spent', async () => {
-    const { b, t } = await signIn();
-    const res = await signedRefresh(b, t.session_id, t.refresh_token);
+    const { t } = await signIn();
+    const res = await refreshWith(t.session_id, t.refresh_token);
     expect(res.status).toBe(200);
     const next = (await res.json()) as Tokens;
     expect(next.refresh_token).not.toBe(t.refresh_token);
     expect((await w.fetch('/v1/sessions', authed(next.access_token))).status).toBe(200);
+    const row = await w.db
+      .prepare('SELECT refresh_hash, prev_refresh_hash FROM sessions WHERE id = ?1')
+      .bind(t.session_id)
+      .first<{ refresh_hash: string; prev_refresh_hash: string }>();
+    const hash = (v: string) => createHash('sha256').update(v).digest('hex');
+    expect(row).toEqual({ refresh_hash: hash(next.refresh_token), prev_refresh_hash: hash(t.refresh_token) });
   });
 
-  it('a reused (already rotated) refresh token revokes the session at once — even its live access token', async () => {
-    const { b, t } = await signIn();
-    const next = (await (await signedRefresh(b, t.session_id, t.refresh_token)).json()) as Tokens;
-    expect((await signedRefresh(b, t.session_id, t.refresh_token)).status).toBe(401); // replay of the old one
+  it('token theft and replay: the previous (already rotated) token revokes the session at once — even its live access token', async () => {
+    const { t } = await signIn();
+    const next = (await (await refreshWith(t.session_id, t.refresh_token)).json()) as Tokens;
+    expect((await refreshWith(t.session_id, t.refresh_token)).status).toBe(401); // replay of the old one
     expect((await w.fetch('/v1/sessions', authed(next.access_token))).status).toBe(401);
-    expect((await signedRefresh(b, t.session_id, next.refresh_token)).status).toBe(401);
+    expect((await refreshWith(t.session_id, next.refresh_token)).status).toBe(401); // the thief's copy is dead too
+  });
+
+  it("a thief who uses a stolen token first: the owner's next refresh is a reuse and ends the session for both", async () => {
+    const { t } = await signIn();
+    const thief = (await (await refreshWith(t.session_id, t.refresh_token)).json()) as Tokens;
+    expect((await refreshWith(t.session_id, t.refresh_token)).status).toBe(401); // the owner's tab, same token
+    expect((await w.fetch('/v1/sessions', authed(thief.access_token))).status).toBe(401);
+    expect((await refreshWith(t.session_id, thief.refresh_token)).status).toBe(401);
   });
 
   it('two refreshes racing with one token: one wins, the session then ends (theft rule; the app serialises refreshes)', async () => {
-    const { b, t } = await signIn();
+    const { t } = await signIn();
     const results = await Promise.all([
-      signedRefresh(b, t.session_id, t.refresh_token),
-      signedRefresh(b, t.session_id, t.refresh_token),
+      refreshWith(t.session_id, t.refresh_token),
+      refreshWith(t.session_id, t.refresh_token),
     ]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 401]);
   });
 
-  it('without the browser key nothing happens: unsigned, wrongly signed, stale or another session → 401, no revocation', async () => {
-    const { b, t } = await signIn();
-    const thief = await newBrowser();
-    expect((await signedRefresh(thief, t.session_id, t.refresh_token)).status).toBe(401); // stolen token, other key
-    expect((await signedRefresh(b, t.session_id, t.refresh_token, Date.now() - 6 * 60_000)).status).toBe(401);
-    expect((await signedRefresh(b, t.session_id, t.refresh_token, Date.now() + 6 * 60_000)).status).toBe(401);
-    expect(
-      (
-        await postJson('/v1/auth/refresh', {
-          session_id: t.session_id,
-          refresh_token: t.refresh_token,
-          timestamp: Date.now(),
-          signature: b64url(Buffer.alloc(64)),
-        })
-      ).status,
-    ).toBe(401);
-    expect((await signedRefresh(b, '01JF5N7M3H8Q2R4T6V8X0Z2B4D', t.refresh_token)).status).toBe(401);
-    // none of that ended the session: the real browser still refreshes
-    expect((await signedRefresh(b, t.session_id, t.refresh_token)).status).toBe(200);
+  it('guesses do nothing: a wrong token, another session id or malformed input → 401/400 and no revocation', async () => {
+    const { t } = await signIn();
+    expect((await refreshWith(t.session_id, b64url(randomBytes(32)))).status).toBe(401); // a guess
+    expect((await refreshWith('01JF5N7M3H8Q2R4T6V8X0Z2B4D', t.refresh_token)).status).toBe(401);
+    for (const body of [
+      { session_id: t.session_id, refresh_token: 'short' },
+      { session_id: 'x', refresh_token: t.refresh_token },
+      { session_id: t.session_id, refresh_token: t.refresh_token, signature: b64url(Buffer.alloc(64)) },
+      { session_id: t.session_id, refresh_token: t.refresh_token, timestamp: Date.now() },
+    ])
+      expect((await postJson('/v1/auth/refresh', body)).status).toBe(400);
+    // none of that ended the session (a session id is not secret: it is inside every access token)
+    expect((await refreshWith(t.session_id, t.refresh_token)).status).toBe(200);
   });
 
-  it('idle (30 days) and absolute (90 days) limits end the session', async () => {
+  it('idle (4 hours) and absolute (12 hours) limits end the session', async () => {
     const one = await signIn();
     await w.db
       .prepare('UPDATE sessions SET last_used_at = ?1 WHERE id = ?2')
-      .bind(Date.now() - 31 * 86_400_000, one.t.session_id)
+      .bind(Date.now() - 4 * 3_600_000 - 1_000, one.t.session_id)
       .run();
-    expect((await signedRefresh(one.b, one.t.session_id, one.t.refresh_token)).status).toBe(401);
+    expect((await refreshWith(one.t.session_id, one.t.refresh_token)).status).toBe(401);
     const two = await signIn();
     await w.db
       .prepare('UPDATE sessions SET created_at = ?1, expires_at = ?2 WHERE id = ?3')
-      .bind(Date.now() - 91 * 86_400_000, Date.now() - 1, two.t.session_id)
+      .bind(Date.now() - 13 * 3_600_000, Date.now() - 1, two.t.session_id)
       .run();
-    expect((await signedRefresh(two.b, two.t.session_id, two.t.refresh_token)).status).toBe(401);
+    expect((await refreshWith(two.t.session_id, two.t.refresh_token)).status).toBe(401);
     expect((await w.fetch('/v1/sessions', authed(two.t.access_token))).status).toBe(401);
+    // a refresh never extends the absolute limit
+    const three = await signIn();
+    const r = (await (await refreshWith(three.t.session_id, three.t.refresh_token)).json()) as Tokens;
+    const row = await w.db
+      .prepare('SELECT created_at, expires_at FROM sessions WHERE id = ?1')
+      .bind(three.t.session_id)
+      .first<{ created_at: number; expires_at: number }>();
+    expect(row!.expires_at - row!.created_at).toBe(12 * 3_600_000);
+    expect(r.refresh_expires_at).toBeLessThanOrEqual(row!.expires_at);
   });
 });
 
 describe('logout and session management', () => {
   it('logout revokes the session at once: access token and refresh both stop', async () => {
-    const { b, t } = await signIn();
+    const { t } = await signIn();
     const out = await w.fetch('/v1/auth/logout', { method: 'POST', ...authed(t.access_token) });
     expect(out.status).toBe(204);
     expect((await w.fetch('/v1/sessions', authed(t.access_token))).status).toBe(401);
-    expect((await signedRefresh(b, t.session_id, t.refresh_token)).status).toBe(401);
+    expect((await refreshWith(t.session_id, t.refresh_token)).status).toBe(401);
     expect((await w.fetch('/v1/auth/logout', { method: 'POST', ...authed(t.access_token) })).status).toBe(401);
   });
 
@@ -505,7 +517,7 @@ describe('CORS and CSRF for the sign-in endpoints', () => {
 describe('no credential leaks', () => {
   it('logs carry route, method, status, code and duration only — never tokens, codes, state or GitHub data', async () => {
     const { b, t } = await signIn();
-    const next = (await (await signedRefresh(b, t.session_id, t.refresh_token)).json()) as Tokens;
+    const next = (await (await refreshWith(t.session_id, t.refresh_token)).json()) as Tokens;
     await w.fetch('/v1/auth/logout', { method: 'POST', ...authed(next.access_token) });
     const all = w.logs.join('\n');
     for (const secret of [
@@ -527,7 +539,7 @@ describe('no credential leaks', () => {
 
   it('error bodies never echo request data', async () => {
     const marker = 'MARKER-' + b64url(randomBytes(9));
-    const res = await postJson('/v1/auth/session', { code: marker, verifier: marker, label: marker, public_key: {} });
+    const res = await postJson('/v1/auth/session', { code: marker, verifier: marker, label: marker });
     expect(res.status).toBe(400);
     expect(await res.text()).not.toContain(marker);
   });

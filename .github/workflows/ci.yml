@@ -52,7 +52,10 @@ jobs:
         run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts
         env:
           PLAYWRIGHT_CHANNEL: chromium
-      - name: Cloud sign-in E2E on a build with ALGEVIA_API_ORIGIN (O-09 / CL-003; mock Worker, no network) and its audit
+      - name: Worker dependencies for the sync E2E (Miniflare runs the real Worker on an in-memory local D1; CL-004)
+        working-directory: cloud/worker
+        run: npm ci --no-audit --no-fund
+      - name: Cloud E2E on a build with ALGEVIA_API_ORIGIN (O-09; sign-in with a mock Worker, sync with the real Worker on local D1; no network) and its audit
         run: |
           npx playwright test --config tests/cloud/cloud.config.ts
           node scripts/audit-public.ts

@@ -121,23 +121,3 @@ export function ulid(now: number): string {
   for (const b of randomBytes(16)) rand += CROCKFORD[b % 32]!;
   return time + rand;
 }
-
-/** Imports a P-256 public key given as a JWK; null when it is not a valid P-256 point. */
-export async function importP256(jwk: JsonWebKey): Promise<CryptoKey | null> {
-  try {
-    return await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-  } catch {
-    return null;
-  }
-}
-
-/** Verifies an ECDSA P-256 / SHA-256 signature in IEEE P1363 form (r ‖ s, 64 bytes, base64url). */
-export async function ecdsaVerify(key: CryptoKey, message: string, signature: string): Promise<boolean> {
-  const sig = fromB64(signature);
-  if (sig === null || sig.length !== 64) return false;
-  try {
-    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, enc.encode(message));
-  } catch {
-    return false;
-  }
-}

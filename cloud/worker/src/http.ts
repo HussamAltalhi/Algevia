@@ -6,6 +6,7 @@ export type ErrorCode =
   | 'unauthenticated'
   | 'not_found'
   | 'method_not_allowed'
+  | 'checkpoint_expired'
   | 'payload_too_large'
   | 'unsupported_media_type'
   | 'not_implemented'
@@ -17,6 +18,7 @@ export const STATUS: Record<ErrorCode, number> = {
   unauthenticated: 401,
   not_found: 404,
   method_not_allowed: 405,
+  checkpoint_expired: 410,
   payload_too_large: 413,
   unsupported_media_type: 415,
   not_implemented: 501,

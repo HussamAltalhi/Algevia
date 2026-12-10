@@ -1,7 +1,7 @@
 # Security and privacy (cloud track)
 
-Status: **design (CL-001, revised after the CL-001 review on 2026-12-09); the CL-002 and CL-003 controls are
-implemented and tested locally (2026-12-09) — nothing is provisioned or deployed.** Proportionate to a private,
+Status: **design (CL-001, revised after the CL-001 review on 2026-12-09); the CL-002, CL-003 and CL-004 controls
+are implemented and tested locally (2026-12-09) — nothing is provisioned or deployed.** Proportionate to a private,
 single-owner learning log behind a public static frontend.
 The existing static-site controls (`docs/SECURITY.md`) stay in force.
 
@@ -35,6 +35,9 @@ The existing static-site controls (`docs/SECURITY.md`) stay in force.
 | Public artifact safety | `audit-public.ts` checks that `connect-src` is exactly `'self' blob:` plus the configured API origin (none by default), that a default build contains no sign-in code, and that no Worker file is published | CL-003 (implemented) |
 | GitHub token | Exchanged server-side with the client secret and the Worker's own PKCE verifier; used once for `GET /user`, then revoked; never stored, logged or sent to the browser | CL-003 (implemented) |
 | Credentials in the browser | Access token in memory only; refresh token, session id and a **non-extractable** ECDSA P-256 key in IndexedDB `algevia-personal`; PKCE verifier in `sessionStorage` until redeemed; nothing in LocalStorage or URLs (the one-time code leaves the address bar via `history.replaceState`); refreshes serialised across tabs with Web Locks | CL-003 (implemented) |
+| Sync input (CL-004) | The owner comes only from the verified session (no identity field in a push); every mutation is validated (entity allow-list `favorite`/`preference`, ULID ids, `changed_at` bounds, 14 allowed setting keys with per-key value rules, 4 KB per value, references bounded per field); a malformed push is `400` with nothing written, a single bad value is a per-mutation `rejected`; one prepared write batch per push; SQL-shaped strings are stored verbatim | CL-004 (implemented) |
+| Personal data in the browser (CL-004) | Favourites and settings mirror into the `records`/`outbox`/`attention`/`meta` stores of `algevia-personal`, which hold **no credential** (the CL-003 `auth` store is separate, never exported, never sent); only exercise references travel (id, fingerprint, versions, seed, category, level — never a question, answer or worked solution); sign-out and turning the cloud off keep local data (`OFFLINE_SYNC.md` §13); "Delete this device's sync data" removes the database after confirmation | CL-004 (implemented) |
+| Service worker | `public/sw.js` ignores other origins and non-GET requests; the API also sends `Cache-Control: no-store`; an E2E test asserts no API URL is ever in Cache Storage | CL-004 (tested) |
 | Privacy | No analytics, no third-party sharing; data lives in the owner's Cloudflare account (region chosen by Cloudflare); export and deletion are the owner's (`BACKUP_AND_RESTORE.md`) | all |
 
 ### 2.1 Where the CL-003 controls are tested (synthetic data, local only)
@@ -49,7 +52,19 @@ The existing static-site controls (`docs/SECURITY.md`) stay in force.
 | PKCE and signatures from the real browser code, tokens absent from storage and URLs, non-extractable key, forged return link, expiry, offline, two tabs, sign-out, Arabic RTL at 360 px | `app/frontend/tests/cloud/cloud-auth.spec.ts` (mocked Worker) |
 | Default build: no sign-in code, CSP unchanged | `app/frontend/scripts/audit-public.ts` |
 
+CL-004 adds: sync validation, replays, ordering, last-writer-wins, rejections, tokens (missing, forged, expired, old epoch,
+revoked) and read-only mode in `cloud/worker/test/sync.test.ts`; consent before any upload, references only, no
+credential in the personal stores, revoked session mid-sync, unauthorised calls from the page, no private response in
+Cache Storage and no request to the real GitHub in `app/frontend/tests/cloud/sync.spec.ts` (the real Worker on local D1).
+
 Not tested yet: a real GitHub OAuth App (none is registered), a deployed Worker, the installed iOS web app redirect.
+
+**Open owner decision (CL-004 brief vs. CL-003 design):** the CL-004 brief asks that no authentication token or
+sensitive credential be stored in IndexedDB. The approved CL-003 design (D-54) keeps the rotating refresh token, the
+session id and a non-extractable signing key in the `auth` store of IndexedDB — a copied token is useless without the
+key, which cannot be exported, and a reused token revokes the session. CL-004 did not change this: the personal stores
+and every export contain no credential. Removing the refresh token from IndexedDB would mean signing in on every visit
+(memory only) or a less protected store; the owner decides (`docs/DECISION_LOG.md` D-55).
 
 ## 3. workers.dev specifics
 

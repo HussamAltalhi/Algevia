@@ -155,6 +155,11 @@ export function resetSettings(part?: keyof Settings) {
   safeSet(KEY, current);
   emit();
 }
+/** Change notifications for code outside React (the optional cloud sync of O-09 / CL-004). */
+export function subscribeSettings(f: () => void): () => void {
+  subs.add(f);
+  return () => subs.delete(f);
+}
 export function useSettings(): Settings {
   return useSyncExternalStore(
     (f) => {
@@ -198,6 +203,27 @@ export function toggleFavorite(ref: FavRef) {
   favs = favs.some((f) => f.id === ref.id) ? favs.filter((f) => f.id !== ref.id) : [...favs, ref];
   safeSet(FAV_KEY, favs);
   favSubs.forEach((f) => f());
+}
+export const getFavorites = (): FavRef[] => favs;
+export function subscribeFavorites(f: () => void): () => void {
+  favSubs.add(f);
+  return () => favSubs.delete(f);
+}
+/**
+ * Re-reads favourites and settings from LocalStorage (another tab of this browser changed them). Used by the optional
+ * cloud sync so a tab never writes back a stale list; the default build never calls it.
+ */
+export function reloadPersonalFromStorage() {
+  const s = sanitizeSettings(safeGet(KEY));
+  if (JSON.stringify(s) !== JSON.stringify(current)) {
+    current = s;
+    emit();
+  }
+  const f = sanitizeFavs(safeGet(FAV_KEY));
+  if (JSON.stringify(f) !== JSON.stringify(favs)) {
+    favs = f;
+    favSubs.forEach((x) => x());
+  }
 }
 export function useFavorites(): FavRef[] {
   return useSyncExternalStore(

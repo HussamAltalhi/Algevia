@@ -79,10 +79,17 @@ describe('wrangler d1 migrations apply --local', () => {
   });
 
   it('migration files are forward-only, numbered without gaps and free of destructive statements', () => {
+    // The one reviewed exception (D-56): 0004 drops the CL-003 credentials table (session rows only, no personal
+    // record refers to it) to recreate it for memory-only sessions. Every other statement stays non-destructive.
+    const allowed: Record<string, RegExp> = { '0004_memory_sessions.sql': /^DROP TABLE SESSIONS;$/m };
     const files = migrationFiles();
     files.forEach((f, i) => expect(f.startsWith(String(i + 1).padStart(4, '0') + '_'), f).toBe(true));
     for (const f of files) {
-      const text = readFileSync(join(WORKER_DIR, 'migrations', f), 'utf8').toUpperCase();
+      let text = readFileSync(join(WORKER_DIR, 'migrations', f), 'utf8').toUpperCase();
+      if (allowed[f]) {
+        expect(text, f).toMatch(allowed[f]);
+        text = text.replace(allowed[f], '');
+      }
       expect(text, f).not.toMatch(/\bDROP\s+(TABLE|INDEX)|\bDELETE\s+FROM|\bALTER\s+TABLE\s+\w+\s+(DROP|RENAME)/);
     }
   });

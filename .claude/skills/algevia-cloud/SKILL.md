@@ -19,12 +19,15 @@ Keep the cloud track private, optional, free and reversible. The design of recor
 `docs/cloud/IMPLEMENTATION_PLAN.md` and the O-09 section of `docs/ROADMAP.md`. The owner's manual OAuth App, secret,
 rotation and revocation steps are in `docs/cloud/GITHUB_OAUTH_SETUP.md`.
 
-Implemented (local only, nothing provisioned): CL-002 foundation and CL-003 sign-in. Worker: `cloud/worker/src/signin.ts`
+Implemented (local only, nothing provisioned): CL-002 foundation, CL-003 sign-in and CL-004 sync (`src/sync.ts`,
+`src/entities.ts`, migration `0003_personal_core.sql`, `test/sync.test.ts`; browser side under `algevia-sync`). Worker: `cloud/worker/src/signin.ts`
 (start, callback, hand-off → session, refresh, logout, sessions), `auth.ts` (access tokens, `requireOwner`),
 `github.ts` (OAuth calls, token revocation), `crypto.ts`, `config.ts` (fails closed), migration `0002_auth.sql`;
 tests `test/auth.test.ts` with `test/fake-github.ts`. Browser: `app/frontend/src/cloud/config.ts` and `session.ts`,
 Settings card `app/frontend/src/ui/pages/CloudSection.tsx`, CSP in `app/frontend/vite.config.ts` (`apiOrigin()`), audit checks in
-`app/frontend/scripts/audit-public.ts`, E2E `app/frontend/tests/cloud/` (gate check `ecloud`, mocked Worker on `https://api.algevia.test`).
+`app/frontend/scripts/audit-public.ts`, E2E `app/frontend/tests/cloud/` (gate check `ecloud`: sign-in against a mocked Worker, sync against the real Worker on
+an in-memory local D1 — `app/frontend/tests/cloud/real-worker.ts` — both on the reserved `https://api.algevia.test`; GitHub is
+faked and any request to the real one fails the test).
 
 ## Activation
 
