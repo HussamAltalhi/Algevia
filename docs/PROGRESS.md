@@ -2,6 +2,25 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-10 — CL-005 benchmark cleanup (D-60, owner-authorised; staging only)
+
+- **Backup first (REAL):** staging D1 export (2.16 MB), SHA-256 verified, isolated restore PASSED. The cleanup SQL
+  was rehearsed on a local copy: 0 synthetic rows left, integrity ok, 0 foreign-key violations.
+- **Staging D1 (REAL):**
+  - Deleted 5,122 synthetic favourites, 5,122 exercise references, 9 benchmark sessions and 16 benchmark hand-off
+    rows. Each was identified by two markers, or by the exact hashes recorded when it was seeded.
+  - Restored the 2 genuine settings the benchmark had overwritten.
+  - Set `horizon_rev` to 5597 so devices re-snapshot.
+  - Kept: 4 favourites, 4 references, 7 preferences, 3 owner sessions, 2 hand-offs, `meta` and migrations.
+  - `quick_check` ok, `foreign_key_check` empty.
+- **Workers (REAL):** `algevia-cpu-bench-staging` and `algevia-cpu-probe-staging` were deleted; the account lists
+  only `algevia-personal-api-staging` (unchanged, `CLOUD_MODE` off, smoke test 18/18).
+- **Unchanged:** production smoke 15/15; corpus 51,000, 220 chunks, dataset 2.1.0; `main` unchanged.
+- **Not verified:** the in-app browser's reaction to the new pruning point (staging stays cloud-off), which is covered
+  by the CL-004 tests.
+- Evidence: `docs/cloud/CL-005_CPU_OPTIMIZATION_REPORT.md` §10–§11; benchmark data in the git-ignored
+  `reports/local/cl005-cpu-d59/`.
+
 ## 2026-12-10 — CL-005 Worker CPU optimisation (D-59, branch `cl-005-operations`; staging only, production untouched)
 
 - **Measured first (Cloudflare analytics, per-second attribution, a temporary benchmark Worker running the real code
