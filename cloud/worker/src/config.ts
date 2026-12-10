@@ -4,7 +4,7 @@ import { fromB64 } from './crypto.ts';
 /** Public API version (`/v1`); a breaking change gets `/v2` (docs/cloud/API_DESIGN.md §1). */
 export const API_VERSION = 1;
 /** Number of the newest migration this code expects; reported by /v1/health without a D1 query. */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export const MAX_BODY_BYTES = 256 * 1024;
 /** Sign-in request bodies are small; a tighter cap keeps unauthenticated requests cheap. */
@@ -14,6 +14,11 @@ export const MAX_AUTH_BODY_BYTES = 4 * 1024;
 export const MAX_MUTATIONS = 50;
 export const CHANGES_DEFAULT_LIMIT = 200;
 export const CHANGES_MAX_LIMIT = 500;
+/** D-62: a learning session document is at most 60 KiB (the learning_sessions.body CHECK), so a push of the
+ *  largest sessions stays under MAX_BODY_BYTES; the app keeps larger sessions on the device and says so. */
+export const MAX_SESSION_BYTES = 60 * 1024;
+/** Learning sessions per change-feed page (each up to MAX_SESSION_BYTES): bounds the response and its CPU. */
+export const CHANGES_SESSION_LIMIT = 20;
 /** A mutation stamped further than this ahead of the server clock is rejected (docs/cloud/OFFLINE_SYNC.md §4). */
 export const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
 

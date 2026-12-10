@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BookOpen,
+  ChartColumn,
+  History,
+  Search,
   Calculator,
   Grid3x3,
   LayoutDashboard,
@@ -29,6 +32,9 @@ const Workbook = lazy(() => import('./ui/pages/Workbook.tsx'));
 const Favorites = lazy(() => import('./ui/pages/Favorites.tsx'));
 const SettingsPage = lazy(() => import('./ui/pages/SettingsPage.tsx'));
 const Typography = lazy(() => import('./ui/pages/Typography.tsx'));
+const WordSearchPage = lazy(() => import('./ui/pages/WordSearchPage.tsx'));
+const PerformancePage = lazy(() => import('./ui/pages/PerformancePage.tsx'));
+const HistoryPage = lazy(() => import('./ui/pages/HistoryPage.tsx'));
 
 // O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
 // API origin contains it (API_ORIGIN is the constant "" otherwise, and the bundler drops this import).
@@ -40,14 +46,28 @@ const startCloudSync = API_ORIGIN
 startCloudSync?.();
 
 export type Route =
-  'dashboard' | 'math' | 'mixed' | 'sudoku' | 'crosswords' | 'workbook' | 'favorites' | 'settings' | 'typography';
+  | 'dashboard'
+  | 'math'
+  | 'mixed'
+  | 'sudoku'
+  | 'crosswords'
+  | 'wordsearch'
+  | 'workbook'
+  | 'performance'
+  | 'history'
+  | 'favorites'
+  | 'settings'
+  | 'typography';
 const ROUTES: Route[] = [
   'dashboard',
   'math',
   'mixed',
   'sudoku',
   'crosswords',
+  'wordsearch',
   'workbook',
+  'performance',
+  'history',
   'favorites',
   'settings',
   'typography',
@@ -166,7 +186,10 @@ export default function App() {
     { r: 'mixed', icon: Shuffle, label: t('nav.mixed') },
     { r: 'sudoku', icon: Grid3x3, label: t('nav.sudoku') },
     { r: 'crosswords', icon: BookOpen, label: t('nav.crosswords') },
+    { r: 'wordsearch', icon: Search, label: t('nav.wordsearch') },
     { r: 'workbook', icon: Printer, label: t('nav.workbook') },
+    { r: 'performance', icon: ChartColumn, label: t('nav.performance') },
+    { r: 'history', icon: History, label: t('nav.history') },
     { r: 'favorites', icon: Star, label: t('nav.favorites') },
     { r: 'typography', icon: Type, label: t('nav.typography') },
     { r: 'settings', icon: SettingsIcon, label: t('nav.settings') },
@@ -271,6 +294,9 @@ export default function App() {
               {route === 'mixed' && <Practice mixed />}
               {route === 'sudoku' && <SudokuPage />}
               {route === 'crosswords' && <CrosswordPage />}
+              {route === 'wordsearch' && <WordSearchPage />}
+              {route === 'performance' && <PerformancePage />}
+              {route === 'history' && <HistoryPage />}
               {route === 'workbook' && <Workbook />}
               {route === 'favorites' && <Favorites />}
               {route === 'settings' && <SettingsPage />}

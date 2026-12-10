@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Eye, EyeOff, X } from 'lucide-react';
+import { Eye, EyeOff, PencilLine, Printer, X } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
 import type { SudokuPuzzle, SudokuSize } from '../../engines/puzzles/sudoku.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
 import { SudokuGrid } from '../puzzles.tsx';
+import { SudokuPlay } from '../play.tsx';
 
 /** Levels honestly achievable per grid size (see docs/SUDOKU_SPECIFICATION.md). */
 export const SUDOKU_LEVELS: Record<SudokuSize, Difficulty[]> = { 4: [1, 2], 6: [1, 2, 3, 4, 5], 9: [1, 2, 3, 4, 5] };
@@ -17,6 +18,8 @@ export default function SudokuPage() {
   const [seed, setSeed] = useState(() => Math.random().toString(36).slice(2, 8));
   const [list, setList] = useState<SudokuPuzzle[]>([]);
   const [shown, setShown] = useState<Set<string>>(new Set());
+  // FB-06: the puzzle being solved on screen (one at a time; its result is recorded)
+  const [playing, setPlaying] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ n: number; cancel: () => void } | null>(null);
   const [note, setNote] = useState('');
 
@@ -31,6 +34,7 @@ export default function SudokuPage() {
       const { result, ms } = await job.promise;
       setList(result.puzzles);
       setShown(new Set());
+      setPlaying(null);
       setNote(
         `${result.produced}/${result.requested} · ${Math.round(ms)} ms` +
           (result.produced < result.requested
@@ -110,6 +114,9 @@ export default function SudokuPage() {
               </Btn>
             </>
           )}
+          <a href="#/workbook" className="focus-ring inline-flex items-center gap-1 text-sm text-accent underline">
+            <Printer size={14} /> {t('sudoku.print')}
+          </a>
           {list.length > 0 && (
             <>
               <Btn onClick={() => setShown(new Set(list.map((p) => p.id)))}>
@@ -138,11 +145,24 @@ export default function SudokuPage() {
                 <code className="text-sub">{p.id}</code>
                 <LevelBadge level={p.difficulty} />
               </div>
-              <SudokuGrid p={p} showSolution={s} cell={p.size === 9 ? 1.9 : 2.4} />
+              {playing === p.id ? (
+                <SudokuPlay p={p} cell={p.size === 9 ? 2 : 2.4} />
+              ) : (
+                <SudokuGrid p={p} showSolution={s} cell={p.size === 9 ? 1.9 : 2.4} />
+              )}
               <p className="mt-2 text-xs text-sub">
                 {t('sudoku.clues', { n: p.clues })} · {t('sudoku.technique')}: {t(`tech.${p.hardestTechnique}`)}
               </p>
               <p className="text-xs text-sub">✓ {t('sudoku.unique')}</p>
+              <Btn
+                variant="ghost"
+                className="mt-1"
+                aria-pressed={playing === p.id}
+                onClick={() => setPlaying((x) => (x === p.id ? null : p.id))}
+                data-testid="sudoku-solve"
+              >
+                <PencilLine size={14} /> {playing === p.id ? t('play.stop') : t('play.solveHere')}
+              </Btn>
               <Btn
                 variant="ghost"
                 className="mt-1"

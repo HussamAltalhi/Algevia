@@ -3,6 +3,10 @@
 import type { FavRef, Settings } from '../settings/store.ts';
 
 export const PUSH_LIMIT = 50; // mutations per push (the server's cap since D-59, for the 10 ms CPU limit)
+/** D-62: a push stays under this many bytes of mutations (the server accepts 256 KiB per request). */
+export const PUSH_BYTES = 200 * 1024;
+/** D-62: largest learning session the server stores (cloud/worker MAX_SESSION_BYTES); larger ones stay local. */
+export const MAX_SESSION_BYTES = 60 * 1024;
 export const FEED_LIMIT = 200; // changes per page
 export const TIMEOUT_MS = 10_000;
 export const MASS_DELETE_LIMIT = 20; // more favourite removals in one change need the owner's confirmation
@@ -19,11 +23,13 @@ export interface ExerciseRef {
   difficulty: number;
 }
 
-export type Entity = 'favorite' | 'preference';
+export type Entity = 'favorite' | 'preference' | 'practice_session';
+/** A learning session document (src/learning/types.ts LearningSession), opaque to the sync layer. */
+export type SessionDoc = { id: string; updatedAt: number; status: string } & Record<string, unknown>;
 export type Op = 'upsert' | 'delete';
 
 /** Wire data of a mutation (what the Worker validates). */
-export type MutationData = { exercise: ExerciseRef } | { key: string; value?: unknown };
+export type MutationData = { exercise: ExerciseRef } | { key: string; value?: unknown } | { session: SessionDoc };
 
 export interface WireMutation {
   id: string;
@@ -41,7 +47,8 @@ export interface Change {
   deleted: boolean;
   changed_at: number;
   device_id: string;
-  data?: { exercise: ExerciseRef } | { key: string; value: unknown };
+  /** learning sessions arrive as the stored JSON text (D-62) */
+  data?: { exercise: ExerciseRef } | { key: string; value: unknown } | { session_json: string };
 }
 
 export type PushResult =
@@ -156,6 +163,12 @@ export function isChange(v: unknown): v is Change {
   if (v.entity === 'favorite') return isObj(v.data) && isExerciseRef(v.data.exercise);
   if (v.entity === 'preference')
     return v.deleted ? true : isObj(v.data) && typeof v.data.key === 'string' && v.data.key === v.key;
+  if (v.entity === 'practice_session')
+    return (
+      ULID.test(v.key) &&
+      (v.deleted ||
+        (isObj(v.data) && typeof v.data.session_json === 'string' && v.data.session_json.length <= MAX_SESSION_BYTES))
+    );
   return false;
 }
 

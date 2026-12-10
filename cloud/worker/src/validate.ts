@@ -26,8 +26,9 @@ export const ENTITIES = [
   'goal',
 ] as const;
 export type Entity = (typeof ENTITIES)[number];
-/** CL-004 enables favourites and preferences (migration 0003); the others arrive with CL-006, CL-008 and CL-010. */
-export const ENABLED_ENTITIES: ReadonlySet<Entity> = new Set<Entity>(['favorite', 'preference']);
+/** CL-004 enables favourites and preferences (migration 0003); D-62 (owner feedback FB-07) enables learning sessions
+ * (migration 0005, table learning_sessions); the others would arrive with CL-006, CL-008 and CL-010. */
+export const ENABLED_ENTITIES: ReadonlySet<Entity> = new Set<Entity>(['favorite', 'preference', 'practice_session']);
 
 export interface ExerciseRef {
   kind: 'corpus' | 'generated';

@@ -3,8 +3,9 @@
 //  - shape (validateEntityData): field names, types, sizes — a malformed payload rejects the whole push with 400;
 //  - value rules (preferenceValueProblem): a well-formed preference whose value is outside the app's allowed range is
 //    a per-mutation `rejected` result (reason `invalid_value`), so one odd value never blocks the rest of the outbox.
+import { MAX_SESSION_BYTES } from './config.ts';
 import { ApiError } from './http.ts';
-import { isPlainObject, validateExerciseRef, type ExerciseRef } from './validate.ts';
+import { isPlainObject, ULID, validateExerciseRef, type ExerciseRef } from './validate.ts';
 
 /**
  * Settings keys the server accepts (the top-level keys of the app's Settings object). Which of them a device
@@ -125,4 +126,56 @@ const RULES: Record<PreferenceKey, (v: unknown) => boolean> = {
 export function preferenceValueAllowed(data: PreferenceData): boolean {
   if (data.value === null) return true;
   return RULES[data.key](JSON.parse(data.value) as unknown);
+}
+
+// ---------- learning sessions (D-62, owner feedback FB-07; migration 0005)
+//
+// The session document is opaque to the server apart from the fields it indexes or enforces: its id (the record key),
+// activity, mode, status (a completed session is final) and start time. Everything else is the app's own format
+// (src/learning/types.ts), stored verbatim as JSON text. A delete needs only those fields.
+
+export const SESSION_ACTIVITIES = ['math', 'sudoku', 'crossword', 'wordsearch'] as const;
+export const SESSION_MODES = ['practice', 'test', 'play'] as const;
+export const SESSION_STATUSES = ['active', 'completed', 'abandoned'] as const;
+
+export interface SessionData {
+  id: string;
+  activity: (typeof SESSION_ACTIVITIES)[number];
+  mode: (typeof SESSION_MODES)[number];
+  status: (typeof SESSION_STATUSES)[number];
+  started_at: number;
+  /** JSON text of the whole document; '{}' for a deletion. */
+  body: string;
+  /** larger than MAX_SESSION_BYTES: refused per mutation (`too_large`), never stored */
+  tooLarge: boolean;
+}
+
+function oneOf<T extends string>(v: unknown, list: readonly T[], path: string): T {
+  if (typeof v !== 'string' || !(list as readonly string[]).includes(v)) return bad(path, 'unknown value');
+  return v as T;
+}
+
+export function validateSessionData(data: Record<string, unknown>, op: 'upsert' | 'delete', path: string): SessionData {
+  for (const k of Object.keys(data)) if (k !== 'session') bad(`${path}.${k}`, 'unknown field');
+  const s = data.session;
+  if (!isPlainObject(s)) return bad(`${path}.session`, 'must be an object');
+  const p = `${path}.session`;
+  if (typeof s.id !== 'string' || !ULID.test(s.id)) return bad(`${p}.id`, 'invalid format');
+  const startedAt = s.startedAt;
+  if (typeof startedAt !== 'number' || !Number.isSafeInteger(startedAt) || startedAt < 0)
+    return bad(`${p}.startedAt`, 'must be a non-negative integer');
+  const out: SessionData = {
+    id: s.id,
+    activity: oneOf(s.activity, SESSION_ACTIVITIES, `${p}.activity`),
+    mode: oneOf(s.mode, SESSION_MODES, `${p}.mode`),
+    status: oneOf(s.status, SESSION_STATUSES, `${p}.status`),
+    started_at: startedAt,
+    body: '{}',
+    tooLarge: false,
+  };
+  if (op === 'delete') return out;
+  const body = JSON.stringify(s);
+  out.tooLarge = new TextEncoder().encode(body).byteLength > MAX_SESSION_BYTES;
+  if (!out.tooLarge) out.body = body;
+  return out;
 }

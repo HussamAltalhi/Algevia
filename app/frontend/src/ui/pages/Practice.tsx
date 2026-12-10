@@ -36,9 +36,12 @@ import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText
 import {
   practiceSession,
   savePracticeSession,
+  type Activity,
   type PracticeMode as Mode,
   type PracticeSession,
 } from '../practiceSession.ts';
+import { takeLaunch, type Launch } from '../../learning/launch.ts';
+import { PracticeRunner, TestRunner } from './MathAssess.tsx';
 import { estimateRowPx } from '../rowEstimate.ts';
 const QUANTITIES = [10, 20, 50, 100, 500, 1000, 5000];
 const PAGE_SIZES = [25, 50, 100, 250];
@@ -99,6 +102,9 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const [source, setSource] = useState<'corpus' | 'generate'>(saved?.source ?? 'corpus');
   const [seed, setSeed] = useState(saved?.seed ?? newSeed());
   const [mode, setMode] = useState<Mode>(saved?.mode ?? 'batch');
+  // FB-05: a hand-over from Results History (retry incorrect / repeat a test) opens the right activity
+  const [launch] = useState<Launch | null>(() => takeLaunch());
+  const [activity, setActivity] = useState<Activity>(launch ? launch.activity : (saved?.activity ?? 'browse'));
   const [filter, setFilter] = useState(saved?.filter ?? '');
   const [levelFilter, setLevelFilter] = useState<number | 'all'>(saved?.levelFilter ?? 'all');
   const [page, setPage] = useState(saved?.page ?? 0);
@@ -111,7 +117,12 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const [offer, setOffer] = useState<{ batch: Exercise[]; text: string; done: string } | null>(null);
   const [copyContent, setCopyContent] = useState<CopyContent>(saved?.copyContent ?? 'q');
   const [copyFormat, setCopyFormat] = useState<CopyFormat>(saved?.copyFormat ?? 'plain');
-  const b = useBatch(s.answersVisible, s.solutionsVisible, saved);
+  const b = useBatch(s.answersVisible, s.solutionsVisible, launch?.activity === 'practice' ? undefined : saved);
+  const [launchedItems] = useState(() => (launch?.activity === 'practice' ? launch.exercises : null));
+  useEffect(() => {
+    if (launchedItems) b.replace(launchedItems);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the hand-over
+  }, [launchedItems]);
   useEffect(() => {
     savePracticeSession(sessionKey, {
       category,
@@ -122,6 +133,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
       source,
       seed,
       mode,
+      activity,
       filter,
       levelFilter,
       page,
@@ -155,6 +167,35 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const visible = useMemo(() => b.items.filter(matches), [b.items, matches]);
   const pages = Math.max(1, Math.ceil(visible.length / pageSize));
   const pageItems = visible.slice(page * pageSize, (page + 1) * pageSize);
+
+  /** FB-05: a test's exercises, from the same selection as a batch (published corpus or generated). */
+  const loadForTest = useCallback(
+    async (n: number): Promise<Exercise[]> => {
+      const list = mixed ? cats : [category];
+      if (source === 'corpus') {
+        const per = Math.ceil(n / list.length);
+        const parts = await Promise.all(list.map((c) => loadFromCorpus(c, level, per, seed)));
+        return new Rng(`test|${seed}`).shuffle(parts.flat()).slice(0, n);
+      }
+      const job = mixed
+        ? runInWorker<{ exercises: Exercise[] }>({
+            type: 'mixed',
+            categories: list,
+            difficulty: level,
+            quantity: n,
+            seed,
+          })
+        : runInWorker<{ exercises: Exercise[] }>({
+            type: 'math',
+            categoryId: category,
+            difficulty: level,
+            quantity: n,
+            seed,
+          });
+      return (await job.promise).result.exercises;
+    },
+    [mixed, cats, category, source, level, seed],
+  );
 
   const newBatch = useCallback(async () => {
     setNotice(null);
@@ -311,7 +352,29 @@ export default function Practice({ mixed }: { mixed: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{mixed ? t('nav.mixed') : t('nav.mathematics')}</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-semibold">{mixed ? t('nav.mixed') : t('nav.mathematics')}</h1>
+        <div
+          role="radiogroup"
+          aria-label={t('assess.activity')}
+          className="ms-auto inline-flex rounded-md border border-control p-0.5"
+          data-testid="activity"
+        >
+          {(['browse', 'practice', 'test'] as const).map((a) => (
+            <button
+              key={a}
+              type="button"
+              role="radio"
+              aria-checked={activity === a}
+              onClick={() => setActivity(a)}
+              className={`focus-ring rounded px-3 py-1 text-sm ${activity === a ? 'bg-accent text-accent-ink' : 'hover:bg-muted'}`}
+            >
+              {t(`assess.activity.${a}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      {activity !== 'browse' && <p className="text-sm text-sub">{t(`assess.activity.${activity}.note`)}</p>}
       <Card>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {mixed ? (
@@ -397,9 +460,11 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           </Field>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Btn variant="primary" onClick={() => void newBatch()} disabled={!!busy || (mixed && cats.length === 0)}>
-            {t('practice.newBatch')}
-          </Btn>
+          {activity !== 'test' && (
+            <Btn variant="primary" onClick={() => void newBatch()} disabled={!!busy || (mixed && cats.length === 0)}>
+              {t('practice.newBatch')}
+            </Btn>
+          )}
           {busy && (
             <>
               <span className="text-sm text-sub" role="status">
@@ -412,19 +477,21 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           )}
           <span className="ms-auto" />
           {/* R-018: on a small phone the label goes above the select and the select may shrink to the screen */}
-          <Field label={t('practice.mode')} className="!flex-row min-w-0 max-w-full flex-wrap items-center gap-2">
-            <Select
-              value={mode}
-              onChange={(e) => setMode(e.target.value as Mode)}
-              data-testid="mode"
-              className="min-w-0 max-w-full"
-            >
-              <option value="batch">{t('practice.mode.batch')}</option>
-              <option value="single">{t('practice.mode.single')}</option>
-              <option value="questions">{t('practice.mode.questions')}</option>
-              <option value="solutions">{t('practice.mode.solutions')}</option>
-            </Select>
-          </Field>
+          {activity !== 'test' && (
+            <Field label={t('practice.mode')} className="!flex-row min-w-0 max-w-full flex-wrap items-center gap-2">
+              <Select
+                value={mode}
+                onChange={(e) => setMode(e.target.value as Mode)}
+                data-testid="mode"
+                className="min-w-0 max-w-full"
+              >
+                <option value="batch">{t('practice.mode.batch')}</option>
+                <option value="single">{t('practice.mode.single')}</option>
+                <option value="questions">{t('practice.mode.questions')}</option>
+                <option value="solutions">{t('practice.mode.solutions')}</option>
+              </Select>
+            </Field>
+          )}
         </div>
         {notice && (
           <p className="mt-2 text-sm text-sub" role="status">
@@ -458,7 +525,20 @@ export default function Practice({ mixed }: { mixed: boolean }) {
         )}
       </Card>
 
-      {b.items.length > 0 && (
+      {activity === 'practice' && <PracticeRunner items={visible} single={mode === 'single'} language={t.lang} />}
+      {activity === 'test' && (
+        <TestRunner
+          config={{ categories: mixed ? cats : [category], level, quantity, source, seed }}
+          load={loadForTest}
+          language={t.lang}
+          launch={launch?.activity === 'test' ? launch : null}
+          onRetryIncorrect={(list) => {
+            b.replace(list);
+            setActivity('practice');
+          }}
+        />
+      )}
+      {activity === 'browse' && b.items.length > 0 && (
         <div className="no-print flex flex-wrap items-center gap-1.5">
           {mode !== 'questions' && (
             <>
@@ -490,7 +570,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           </Btn>
         </div>
       )}
-      {b.items.length === 0 && (
+      {activity === 'browse' && b.items.length === 0 && (
         <div className="flex flex-wrap gap-2">
           <Btn onClick={() => fileRef.current?.click()}>
             <FileUp size={14} /> {t('practice.loadJson')}
@@ -505,7 +585,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
         onChange={(e) => void onImport(e.target.files?.[0])}
       />
 
-      {b.items.length > 0 && (
+      {activity !== 'test' && b.items.length > 0 && (
         <div className="no-print flex flex-wrap items-end gap-2">
           {/* R-018: a text input is 20 characters wide by default (311 px in Arabic); it may shrink to the screen */}
           <Field label={t('practice.filter')} className="min-w-0 max-w-full">
@@ -566,7 +646,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
         </div>
       )}
 
-      {b.items.length === 0 ? (
+      {activity !== 'browse' ? null : b.items.length === 0 ? (
         <p className="text-sub">{t('practice.empty')}</p>
       ) : mode === 'single' ? (
         <SingleView

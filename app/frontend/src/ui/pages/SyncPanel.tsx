@@ -38,6 +38,7 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
   const [items, setItems] = useState<AttentionItem[]>([]);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [display, setDisplay] = useState(false);
+  const [results, setResults] = useState(false);
   const [keepAccount, setKeepAccount] = useState(true);
   const [consent, setConsent] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -238,6 +239,15 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
             />
             <span>{t('sync.preview.display')}</span>
           </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={results}
+              onChange={(e) => setResults(e.target.checked)}
+              data-testid="sync-results"
+            />
+            <span>{t('sync.preview.results', { n: preview.sessions })}</span>
+          </label>
           <fieldset className="flex flex-col gap-1 text-sm">
             <legend className="mb-1 text-sub">{t('sync.preview.policy')}</legend>
             <label className="flex items-start gap-2">
@@ -278,7 +288,7 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
               disabled={busy || !consent || !signedIn}
               onClick={() =>
                 act(async () => {
-                  const plan = await m.adopt({ display, keepAccount });
+                  const plan = await m.adopt({ display, keepAccount, results });
                   setPreview(null);
                   setNote(plan.unresolved.length > 0 ? 'sync.startedUnresolved' : 'sync.started');
                 })
@@ -306,6 +316,15 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
             >
               <RefreshCw size={16} aria-hidden="true" />
               {t('sync.now')}
+            </Btn>
+          )}
+          {adopted && (
+            <Btn
+              disabled={busy}
+              data-testid="sync-results-toggle"
+              onClick={() => act(() => m.setResultsSync(!status.results))}
+            >
+              {t(status.results ? 'sync.results.off' : 'sync.results.on')}
             </Btn>
           )}
           {adopted && (

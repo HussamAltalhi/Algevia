@@ -1,5 +1,7 @@
 // Synchronisation endpoints (CL-004): POST /v1/sync/push and GET /v1/sync/changes for the entities enabled so far —
-// favourites and preferences (docs/cloud/API_DESIGN.md §4–5, docs/cloud/OFFLINE_SYNC.md §4–7).
+// favourites and preferences (docs/cloud/API_DESIGN.md §4–5, docs/cloud/OFFLINE_SYNC.md §4–7), and since D-62 (owner
+// feedback FB-07) learning sessions: one document per practice, test or puzzle session, final once completed — a
+// completed session is never overwritten (only deleted), by the decision below and by the SQL guard.
 //
 // Push, per request (the owner's token is already verified, HMAC and expiry, without D1): (1) the whole body is
 // validated (400 before any D1 access); (2) ONE read batch runs the owner's session check first (checked before any
@@ -16,13 +18,16 @@
 // `since=0` (and `snapshot=1` to continue one) is a snapshot: live rows only, never 410.
 import type { OwnerCheck } from './auth.ts';
 import { CURRENT_REV_SQL, type Meta } from './db.ts';
+import { CHANGES_SESSION_LIMIT } from './config.ts';
 import {
   favoriteKey,
   preferenceValueAllowed,
   validateFavoriteData,
   validatePreferenceData,
+  validateSessionData,
   type FavoriteData,
   type PreferenceData,
+  type SessionData,
 } from './entities.ts';
 import { ApiError, json } from './http.ts';
 import { classifyChangedAt, validatePushRequest, type ChangesQuery, type ExerciseRef } from './validate.ts';
@@ -43,7 +48,14 @@ interface PreferenceMutation {
   changed_at: number;
   data: PreferenceData;
 }
-export type SyncMutation = FavoriteMutation | PreferenceMutation;
+interface SessionMutation {
+  id: string;
+  entity: 'practice_session';
+  op: Op;
+  changed_at: number;
+  data: SessionData;
+}
+export type SyncMutation = FavoriteMutation | PreferenceMutation | SessionMutation;
 
 export interface ParsedPush {
   device_id: string;
@@ -54,18 +66,19 @@ export interface ParsedPush {
 /** A server row as the client sees it: the same shape in push results (`current`) and in the change feed. */
 export interface Change {
   rev: number;
-  entity: 'favorite' | 'preference';
+  entity: 'favorite' | 'preference' | 'practice_session';
   key: string;
   deleted: boolean;
   changed_at: number;
   device_id: string;
-  data?: { exercise: ExerciseRef } | { key: string; value: unknown };
+  /** learning sessions: the stored document as JSON text (not re-parsed here: the Worker's CPU stays flat) */
+  data?: { exercise: ExerciseRef } | { key: string; value: unknown } | { session_json: string };
 }
 
 export type Result =
   | { id: string; status: 'applied' | 'duplicate'; rev: number }
   | { id: string; status: 'superseded'; rev: number; current: Change }
-  | { id: string; status: 'rejected'; reason: 'future' | 'too_old' | 'invalid_value' };
+  | { id: string; status: 'rejected'; reason: 'future' | 'too_old' | 'invalid_value' | 'too_large' };
 
 /** Structural validation plus each enabled entity's payload rules; throws 400/413 for a malformed request. */
 export function parsePush(body: unknown): ParsedPush {
@@ -87,6 +100,14 @@ export function parsePush(body: unknown): ParsedPush {
         op: m.op,
         changed_at: m.changed_at,
         data: validatePreferenceData(m.data, m.op, p),
+      };
+    if (m.entity === 'practice_session')
+      return {
+        id: m.id,
+        entity: 'practice_session',
+        op: m.op,
+        changed_at: m.changed_at,
+        data: validateSessionData(m.data, m.op, p),
       };
     // validatePushRequest refuses every entity that is not enabled; this line is unreachable
     throw new ApiError('invalid_request', `mutations[${i}].entity: not enabled on this server`);
@@ -115,8 +136,21 @@ const REV_OF = (n: string, i: string) => `${CURRENT_REV_SQL} - ${n} + ${i}`;
 const INSERT_REFS = `INSERT INTO exercise_refs (kind, exercise_id, fingerprint, generator_version, dataset_version, seed, category, difficulty) SELECT ${J('kind')}, ${J('exercise_id')}, ${J('fingerprint')}, ${J('generator_version')}, ${J('dataset_version')}, ${J('seed')}, ${J('category')}, ${J('difficulty')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (exercise_id, fingerprint, generator_version) DO NOTHING`;
 // The guard compares the (changed_at, device_id) tuples, so a write that lost a race to a newer one changes nothing.
 const UPSERT_FAVORITES = `INSERT INTO favorites (ref_id, device_id, mutation_id, changed_at, rev, deleted_at) SELECT r.id, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j JOIN exercise_refs r ON r.exercise_id = ${J('exercise_id')} AND r.fingerprint = ${J('fingerprint')} AND r.generator_version = ${J('generator_version')} WHERE true ORDER BY j.key ON CONFLICT (ref_id) DO UPDATE SET device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (favorites.changed_at, favorites.device_id)`;
+// Learning sessions (D-62): set-based like favourites. The guard adds the finality rule: a completed, live session
+// is changed only by a deletion.
+const SESSION_COLUMNS =
+  'rev, changed_at, device_id, mutation_id, deleted_at, id, activity, mode, status, started_at, body';
+const SELECT_SESSIONS = `SELECT ${SESSION_COLUMNS} FROM learning_sessions WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
+const UPSERT_SESSIONS = `INSERT INTO learning_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('sid')}, ${J('activity')}, ${J('mode')}, ${J('status')}, ${J('started_at')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, mode = excluded.mode, status = excluded.status, started_at = excluded.started_at, body = CASE WHEN excluded.deleted_at IS NULL THEN excluded.body ELSE learning_sessions.body END, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (learning_sessions.changed_at, learning_sessions.device_id) AND (learning_sessions.status <> 'completed' OR learning_sessions.deleted_at IS NOT NULL OR excluded.deleted_at IS NOT NULL)`;
 /** The set-based statements, for the query-plan test (each must use an index, never scan a table). */
-export const PUSH_SQL = { SELECT_FAVORITES, SELECT_PREFERENCES, INSERT_REFS, UPSERT_FAVORITES } as const;
+export const PUSH_SQL = {
+  SELECT_FAVORITES,
+  SELECT_PREFERENCES,
+  INSERT_REFS,
+  UPSERT_FAVORITES,
+  SELECT_SESSIONS,
+  UPSERT_SESSIONS,
+} as const;
 // Preferences are few (one row per setting key), so they keep one statement per mutation.
 const UPSERT_PREFERENCE = `INSERT INTO preferences (key, value, device_id, mutation_id, changed_at, rev, deleted_at) VALUES (?1, ?2, ?3, ?4, ?5, ${REV_OF('?7', '?8')}, ?6) ON CONFLICT (key) DO UPDATE SET value = excluded.value, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (preferences.changed_at, preferences.device_id)`;
 
@@ -124,6 +158,10 @@ const FEED_FAVORITES = `SELECT ${FAVORITE_COLUMNS} FROM favorites f JOIN exercis
 const FEED_FAVORITES_LIVE = `SELECT ${FAVORITE_COLUMNS} FROM favorites f JOIN exercise_refs r ON r.id = f.ref_id WHERE f.rev > ?1 AND f.deleted_at IS NULL ORDER BY f.rev LIMIT ?2`;
 const FEED_PREFERENCES = `SELECT ${PREFERENCE_COLUMNS} FROM preferences WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
 const FEED_PREFERENCES_LIVE = `SELECT ${PREFERENCE_COLUMNS} FROM preferences WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
+// a tombstone's document is not sent back (the key is enough to delete it on a device)
+const FEED_SESSION_COLUMNS = `rev, changed_at, device_id, mutation_id, deleted_at, id, activity, mode, status, started_at, CASE WHEN deleted_at IS NULL THEN body ELSE '{}' END AS body`;
+const FEED_SESSIONS = `SELECT ${FEED_SESSION_COLUMNS} FROM learning_sessions WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
+const FEED_SESSIONS_LIVE = `SELECT ${FEED_SESSION_COLUMNS} FROM learning_sessions WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
 
 interface Row {
   rev: number;
@@ -145,6 +183,14 @@ interface FavoriteRow extends Row {
 interface PreferenceRow extends Row {
   key: string;
   value: string;
+}
+interface SessionRow extends Row {
+  id: string;
+  activity: string;
+  mode: string;
+  status: string;
+  started_at: number;
+  body: string;
 }
 
 function favoriteChange(r: FavoriteRow): Change {
@@ -184,28 +230,51 @@ function preferenceChange(r: PreferenceRow): Change {
   };
 }
 
+function sessionChange(r: SessionRow): Change {
+  const deleted = r.deleted_at !== null;
+  return {
+    rev: r.rev,
+    entity: 'practice_session',
+    key: r.id,
+    deleted,
+    changed_at: r.changed_at,
+    device_id: r.device_id,
+    ...(deleted ? {} : { data: { session_json: r.body } }),
+  };
+}
+
 // ---------- push
 
-const keyOf = (m: SyncMutation) => (m.entity === 'favorite' ? `f:${favoriteKey(m.data.exercise)}` : `p:${m.data.key}`);
+const keyOf = (m: SyncMutation) =>
+  m.entity === 'favorite'
+    ? `f:${favoriteKey(m.data.exercise)}`
+    : m.entity === 'preference'
+      ? `p:${m.data.key}`
+      : `s:${m.data.id}`;
 
 function toChange(m: SyncMutation, row: Row | undefined): Change | undefined {
   if (row === undefined) return undefined;
-  return m.entity === 'favorite' ? favoriteChange(row as FavoriteRow) : preferenceChange(row as PreferenceRow);
+  if (m.entity === 'favorite') return favoriteChange(row as FavoriteRow);
+  if (m.entity === 'preference') return preferenceChange(row as PreferenceRow);
+  return sessionChange(row as SessionRow);
 }
 
 /** At most two SELECTs (favourites, preferences) for all distinct targets; `rowsOf` maps the results back by key. */
 function targetReads(db: D1Database, ms: SyncMutation[]) {
   const favs = new Map<string, Pick<ExerciseRef, 'exercise_id' | 'fingerprint' | 'generator_version'>>();
   const prefs = new Set<string>();
+  const sessions = new Set<string>();
   for (const m of ms) {
     if (m.entity === 'favorite') {
       const { exercise_id, fingerprint, generator_version } = m.data.exercise;
       favs.set(keyOf(m), { exercise_id, fingerprint, generator_version });
-    } else prefs.add(m.data.key);
+    } else if (m.entity === 'preference') prefs.add(m.data.key);
+    else sessions.add(m.data.id);
   }
   const statements: D1PreparedStatement[] = [];
   if (favs.size > 0) statements.push(db.prepare(SELECT_FAVORITES).bind(JSON.stringify([...favs.values()])));
   if (prefs.size > 0) statements.push(db.prepare(SELECT_PREFERENCES).bind(JSON.stringify([...prefs])));
+  if (sessions.size > 0) statements.push(db.prepare(SELECT_SESSIONS).bind(JSON.stringify([...sessions])));
   return {
     statements,
     rowsOf: (results: D1Result[]) => {
@@ -215,6 +284,7 @@ function targetReads(db: D1Database, ms: SyncMutation[]) {
         for (const r of results[i++]!.results as unknown as FavoriteRow[]) rows.set(`f:${favoriteKey(r)}`, r);
       if (prefs.size > 0)
         for (const r of results[i++]!.results as unknown as PreferenceRow[]) rows.set(`p:${r.key}`, r);
+      if (sessions.size > 0) for (const r of results[i++]!.results as unknown as SessionRow[]) rows.set(`s:${r.id}`, r);
       return rows;
     },
   };
@@ -241,6 +311,7 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
   const refs: ExerciseRef[] = [];
   const favs: Record<string, unknown>[] = [];
   const prefs: D1PreparedStatement[] = [];
+  const sessions: Record<string, unknown>[] = [];
   planned.forEach((m, index) => {
     const i = index + 1;
     const deletedAt = m.op === 'delete' ? m.changed_at : null;
@@ -265,6 +336,20 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
         deleted_at: deletedAt,
         i,
       });
+    } else if (m.entity === 'practice_session') {
+      const s = m.data;
+      sessions.push({
+        sid: s.id,
+        activity: s.activity,
+        mode: s.mode,
+        status: s.status,
+        started_at: s.started_at,
+        body: s.body,
+        id: m.id,
+        changed_at: m.changed_at,
+        deleted_at: deletedAt,
+        i,
+      });
     } else {
       // a tombstone keeps the column NOT NULL with the JSON value null
       const value = m.data.value ?? 'null';
@@ -277,6 +362,7 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
       db.prepare(INSERT_REFS).bind(JSON.stringify(refs)),
       db.prepare(UPSERT_FAVORITES).bind(JSON.stringify(favs), deviceId, n),
     );
+  if (sessions.length > 0) statements.push(db.prepare(UPSERT_SESSIONS).bind(JSON.stringify(sessions), deviceId, n));
   return [...statements, ...prefs];
 }
 
@@ -312,13 +398,34 @@ export async function push(db: D1Database, body: unknown, owner: OwnerCheck, now
       decided.push({ id: m.id, status: 'rejected', reason: 'invalid_value' });
       continue;
     }
+    if (m.entity === 'practice_session' && m.data.tooLarge) {
+      decided.push({ id: m.id, status: 'rejected', reason: 'too_large' });
+      continue;
+    }
     const incoming = { changed_at: m.changed_at, device_id: req.device_id };
-    if (row !== undefined && !newer(incoming, row)) {
+    // a completed session is final: only a deletion changes it (the SQL guard enforces the same under races)
+    const final =
+      m.entity === 'practice_session' &&
+      m.op === 'upsert' &&
+      row !== undefined &&
+      row.deleted_at === null &&
+      (row as SessionRow).status === 'completed';
+    if (row !== undefined && (final || !newer(incoming, row))) {
       decided.push({ id: m.id, status: 'superseded', rev: row.rev, current: toChange(m, row)! });
       continue;
     }
     decided.push({ id: m.id, status: 'planned', m });
-    state.set(k, { ...incoming, mutation_id: m.id, rev: 0, deleted_at: m.op === 'delete' ? m.changed_at : null });
+    const plannedRow: Row = {
+      ...incoming,
+      mutation_id: m.id,
+      rev: 0,
+      deleted_at: m.op === 'delete' ? m.changed_at : null,
+    };
+    // a later mutation of the same session in this push must see the planned status (finality)
+    state.set(
+      k,
+      m.entity === 'practice_session' ? ({ ...plannedRow, status: m.data.status } as SessionRow) : plannedRow,
+    );
   }
 
   const planned = decided.flatMap((d) => (d.status === 'planned' ? [d.m] : []));
@@ -346,14 +453,16 @@ export async function push(db: D1Database, body: unknown, owner: OwnerCheck, now
 
 export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck): Promise<Response> {
   const snapshot = q.since === 0 || q.snapshot;
+  const sessionLimit = Math.min(q.limit, CHANGES_SESSION_LIMIT);
   const out = await db.batch<Record<string, unknown>>([
     ...owner.statements,
     db.prepare("SELECT key, value FROM meta WHERE key IN ('epoch', 'horizon_rev') LIMIT 2"),
     db.prepare(snapshot ? FEED_FAVORITES_LIVE : FEED_FAVORITES).bind(q.since, q.limit),
     db.prepare(snapshot ? FEED_PREFERENCES_LIVE : FEED_PREFERENCES).bind(q.since, q.limit),
+    db.prepare(snapshot ? FEED_SESSIONS_LIVE : FEED_SESSIONS).bind(q.since, sessionLimit),
   ]);
   owner.check(out); // 401 unless the session is live and current — before any other result is used
-  const [, , metaRows, favs, prefs] = out;
+  const [, , metaRows, favs, prefs, sess] = out;
   const meta = new Map((metaRows!.results as { key: string; value: number }[]).map((r) => [r.key, r.value]));
   const epoch = meta.get('epoch');
   const horizonRev = meta.get('horizon_rev');
@@ -362,10 +471,20 @@ export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck
   if (!snapshot && q.since < horizonRev) throw new ApiError('checkpoint_expired', 'take a snapshot (since=0)');
   const f = (favs!.results as unknown as FavoriteRow[]).map(favoriteChange);
   const p = (prefs!.results as unknown as PreferenceRow[]).map(preferenceChange);
-  const merged = [...f, ...p].sort((a, b) => a.rev - b.rev);
+  const s = (sess!.results as unknown as SessionRow[]).map(sessionChange);
+  // Each table contributed its own lowest revs. A table that filled its limit may have more rows above its last rev,
+  // so the page stops there: everything returned is then the lowest overall and nothing in between is skipped.
+  const full = [
+    [f, q.limit],
+    [p, q.limit],
+    [s, sessionLimit],
+  ] as const;
+  let cut = Infinity;
+  for (const [rows, lim] of full)
+    if (rows.length === lim && rows.length > 0) cut = Math.min(cut, rows[rows.length - 1]!.rev);
+  const merged = [...f, ...p, ...s].filter((c) => c.rev <= cut).sort((a, b) => a.rev - b.rev);
   const page = merged.slice(0, q.limit);
-  // each table contributed its own lowest revs, so the first `limit` of the merge are the lowest overall
-  const more = merged.length > q.limit || f.length === q.limit || p.length === q.limit;
+  const more = merged.length > q.limit || cut !== Infinity;
   const next = page.length > 0 ? page[page.length - 1]!.rev : q.since;
   return json({ epoch, changes: page, next, more, snapshot });
 }

@@ -1,0 +1,337 @@
+// FB-08 (owner feedback, D-62): Performance Dashboard — real results from this device's learning history (and the
+// owner's synced history when cloud sync is on). Distinct from the library Dashboard, which describes the corpus.
+import { useMemo, useState } from 'react';
+import { CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_FILTERS, computeMetrics, dayOf, lastDays, type Bucket, type Filters } from '../../learning/metrics.ts';
+import { resultsMemoryOnly, useSessions } from '../../learning/store.ts';
+import { Card, Field, Select, useT } from '../kit.tsx';
+import { Stat, fmtDuration } from './MathAssess.tsx';
+
+type Period = 'all' | '7' | '30' | 'custom';
+const DAY = 86_400_000;
+const toInput = (ms: number) => new Date(ms - new Date(ms).getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+const fromInput = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d).getTime();
+};
+
+export function useHistoryFilters() {
+  const [period, setPeriod] = useState<Period>('all');
+  const [from, setFrom] = useState(() => toInput(Date.now() - 29 * DAY));
+  const [to, setTo] = useState(() => toInput(Date.now()));
+  const [rest, setRest] = useState<Omit<Filters, 'from' | 'to'>>(ALL_FILTERS);
+  const filters: Filters = useMemo(() => {
+    if (period === 'all') return { ...rest, from: null, to: null };
+    if (period === 'custom') return { ...rest, from: fromInput(from), to: fromInput(to) + DAY };
+    return { ...rest, ...lastDays(Number(period)) };
+  }, [period, from, to, rest]);
+  return { period, setPeriod, from, setFrom, to, setTo, rest, setRest, filters };
+}
+
+export function FilterBar({
+  f,
+  showLanguage = true,
+}: {
+  f: ReturnType<typeof useHistoryFilters>;
+  showLanguage?: boolean;
+}) {
+  const t = useT();
+  const catName = (id: string) => {
+    const c = CATEGORIES.find((x) => x.id === id);
+    return c ? (t.lang === 'ar' ? c.nameAr : c.nameEn) : id;
+  };
+  const set = (p: Partial<Omit<Filters, 'from' | 'to'>>) => f.setRest((r) => ({ ...r, ...p }));
+  const dateInput = 'focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm';
+  return (
+    <div className="flex flex-wrap items-end gap-3" data-testid="filters">
+      <Field label={t('perf.period')}>
+        <Select value={f.period} onChange={(e) => f.setPeriod(e.target.value as Period)} data-testid="filter-period">
+          <option value="all">{t('perf.period.all')}</option>
+          <option value="7">{t('perf.period.7')}</option>
+          <option value="30">{t('perf.period.30')}</option>
+          <option value="custom">{t('perf.period.custom')}</option>
+        </Select>
+      </Field>
+      {f.period === 'custom' && (
+        <>
+          <Field label={t('perf.from')}>
+            <input
+              type="date"
+              value={f.from}
+              onChange={(e) => e.target.value && f.setFrom(e.target.value)}
+              className={dateInput}
+            />
+          </Field>
+          <Field label={t('perf.to')}>
+            <input
+              type="date"
+              value={f.to}
+              onChange={(e) => e.target.value && f.setTo(e.target.value)}
+              className={dateInput}
+            />
+          </Field>
+        </>
+      )}
+      <Field label={t('perf.activity')}>
+        <Select
+          value={f.rest.activity}
+          onChange={(e) => set({ activity: e.target.value as Filters['activity'] })}
+          data-testid="filter-activity"
+        >
+          <option value="all">{t('common.all')}</option>
+          <option value="math">{t('perf.activity.math')}</option>
+          <option value="sudoku">{t('nav.sudoku')}</option>
+          <option value="crossword">{t('nav.crosswords')}</option>
+          <option value="wordsearch">{t('nav.wordsearch')}</option>
+        </Select>
+      </Field>
+      <Field label={t('perf.mode')}>
+        <Select value={f.rest.mode} onChange={(e) => set({ mode: e.target.value as Filters['mode'] })}>
+          <option value="all">{t('common.all')}</option>
+          <option value="practice">{t('assess.activity.practice')}</option>
+          <option value="test">{t('assess.activity.test')}</option>
+          <option value="play">{t('perf.mode.play')}</option>
+        </Select>
+      </Field>
+      <Field label={t('common.category')}>
+        <Select value={f.rest.category} onChange={(e) => set({ category: e.target.value })}>
+          <option value="all">{t('common.all')}</option>
+          {CATEGORIES.map((c) => (
+            <option key={c.id} value={c.id}>{`${c.id} · ${catName(c.id)}`}</option>
+          ))}
+        </Select>
+      </Field>
+      <Field label={t('common.difficulty')}>
+        <Select
+          value={String(f.rest.difficulty)}
+          onChange={(e) => set({ difficulty: e.target.value === 'all' ? 'all' : Number(e.target.value) })}
+        >
+          <option value="all">{t('common.all')}</option>
+          {[1, 2, 3, 4, 5].map((l) => (
+            <option key={l} value={l}>{`L${l} · ${t(`level.${l}`)}`}</option>
+          ))}
+        </Select>
+      </Field>
+      {showLanguage && (
+        <Field label={t('perf.language')}>
+          <Select value={f.rest.language} onChange={(e) => set({ language: e.target.value as Filters['language'] })}>
+            <option value="all">{t('common.all')}</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </Select>
+        </Field>
+      )}
+    </div>
+  );
+}
+
+/** Single-series horizontal bars (accuracy 0–100 %), with the counts as text and a hover title; the table below
+ * each chart is its text alternative. */
+function Bars({ rows, label }: { rows: { name: string; b: Bucket }[]; label: string }) {
+  const t = useT();
+  if (!rows.length) return <p className="text-sm text-sub">{t('perf.noData')}</p>;
+  return (
+    <table className="w-full text-sm" aria-label={label}>
+      <thead className="text-xs text-sub">
+        <tr>
+          <th className="py-1 text-start font-normal">{t('perf.col.group')}</th>
+          <th className="py-1 text-start font-normal">{t('perf.accuracy')}</th>
+          <th className="py-1 text-end font-normal">{t('perf.col.counts')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ name, b }) => (
+          <tr key={b.key} title={`${name}: ${b.correct}/${b.answered} (${b.accuracy ?? 0}%)`}>
+            <td className="max-w-40 truncate py-1 pe-2">{name}</td>
+            <td className="w-1/2 py-1">
+              <div className="h-3 w-full rounded-sm bg-muted" aria-hidden="true">
+                <div className="h-3 rounded-e-[4px] bg-accent" style={{ width: `${b.accuracy ?? 0}%` }} />
+              </div>
+            </td>
+            <td className="py-1 ps-2 text-end tabular-nums" dir="ltr">
+              {`${b.accuracy ?? 0}% · ${b.correct}/${b.answered}`}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Answered questions per day (column height) — single series; each column has a hover title and the day's
+ * accuracy; the last 60 days with activity at most. */
+function Timeline({ days }: { days: { day: number; answered: number; correct: number; accuracy: number | null }[] }) {
+  const t = useT();
+  const shown = days.slice(-60);
+  if (!shown.length) return <p className="text-sm text-sub">{t('perf.noData')}</p>;
+  const max = Math.max(...shown.map((d) => d.answered), 1);
+  const W = Math.max(shown.length * 14, 120);
+  const H = 96;
+  const fmt = (ms: number) =>
+    new Date(ms).toLocaleDateString(t.lang === 'ar' ? 'ar' : 'en', { month: 'short', day: 'numeric' });
+  return (
+    <div className="overflow-x-auto" dir="ltr">
+      <svg width={W} height={H + 18} role="img" aria-label={t('perf.overTime')} className="text-accent">
+        <line x1={0} x2={W} y1={H} y2={H} className="stroke-line" strokeWidth={1} />
+        {shown.map((d, i) => {
+          const h = Math.max(2, (d.answered / max) * (H - 6));
+          return (
+            <g key={d.day}>
+              <title>{`${fmt(d.day)}: ${d.answered} · ${d.accuracy ?? 0}%`}</title>
+              <rect x={i * 14 + 3} y={H - h} width={8} height={h + 4} rx={4} fill="currentColor" />
+              <rect x={i * 14} y={0} width={14} height={H} fill="transparent" />
+            </g>
+          );
+        })}
+        <text x={0} y={H + 14} className="fill-current text-[10px] text-sub">
+          {fmt(shown[0].day)}
+        </text>
+        {shown.length > 1 && (
+          <text x={W} y={H + 14} textAnchor="end" className="fill-current text-[10px] text-sub">
+            {fmt(shown[shown.length - 1].day)}
+          </text>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+export default function PerformancePage() {
+  const t = useT();
+  const sessions = useSessions();
+  const f = useHistoryFilters();
+  const m = useMemo(() => (sessions ? computeMetrics(sessions, f.filters) : null), [sessions, f.filters]);
+  const catName = (id: string) => {
+    const c = CATEGORIES.find((x) => x.id === id);
+    return c ? `${c.id} · ${t.lang === 'ar' ? c.nameAr : c.nameEn}` : id;
+  };
+  const pct = (v: number | null) => (v === null ? '—' : `${v}%`);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-xl font-semibold">{t('nav.performance')}</h1>
+      <p className="text-sm text-sub">{t('perf.intro')}</p>
+      {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
+      <Card>
+        <FilterBar f={f} />
+      </Card>
+      {!m ? (
+        <p className="text-sub">{t('common.loading')}</p>
+      ) : m.sessions === 0 ? (
+        <Card>
+          <p className="text-sub" data-testid="perf-empty">
+            {t('perf.empty')}
+          </p>
+        </Card>
+      ) : (
+        <>
+          <Card title={t('perf.math')}>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-testid="perf-stats">
+              <Stat label={t('perf.attempts')} value={String(m.attempts)} testId="perf-attempts" />
+              <Stat label={t('perf.answered')} value={String(m.answered)} testId="perf-answered" />
+              <Stat label={t('perf.uniqueSolved')} value={String(m.uniqueSolved)} testId="perf-unique" />
+              <Stat label={t('assess.outcome.correct')} value={String(m.correct)} testId="perf-correct" />
+              <Stat label={t('assess.outcome.incorrect')} value={String(m.incorrect)} testId="perf-incorrect" />
+              <Stat label={t('assess.outcome.unanswered')} value={String(m.unanswered)} testId="perf-unanswered" />
+              <Stat label={t('perf.accuracy')} value={pct(m.accuracy)} testId="perf-accuracy" />
+              <Stat label={t('perf.testsCompleted')} value={String(m.testsCompleted)} testId="perf-tests" />
+              <Stat label={t('perf.averageScore')} value={pct(m.averageScore)} testId="perf-average" />
+              <Stat label={t('perf.bestScore')} value={pct(m.bestScore)} testId="perf-best" />
+              <Stat label={t('perf.studyTime')} value={fmtDuration(m.studyMs)} testId="perf-time" />
+              <Stat
+                label={t('perf.timePerQuestion')}
+                value={m.msPerQuestion === null ? '—' : fmtDuration(m.msPerQuestion)}
+              />
+              <Stat
+                label={t('perf.assisted')}
+                value={`${m.assisted} / ${m.assisted + m.unassisted}`}
+                testId="perf-assisted"
+              />
+              <Stat label={t('perf.correctedAfterRetry')} value={String(m.correctedAfterRetry)} />
+            </div>
+            <p className="mt-2 text-xs text-sub">{t('perf.definitions')}</p>
+          </Card>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card title={t('perf.byCategory')}>
+              <Bars label={t('perf.byCategory')} rows={m.byCategory.map((b) => ({ name: catName(b.key), b }))} />
+            </Card>
+            <Card title={t('perf.byDifficulty')}>
+              <Bars
+                label={t('perf.byDifficulty')}
+                rows={m.byDifficulty.map((b) => ({ name: `L${b.key} · ${t(`level.${b.key}`)}`, b }))}
+              />
+            </Card>
+            <Card title={t('perf.overTime')}>
+              <Timeline days={m.byDay} />
+              <p className="mt-1 text-xs text-sub">{t('perf.overTimeNote')}</p>
+            </Card>
+            <Card title={t('perf.strengths')}>
+              {m.strongest.length === 0 ? (
+                <p className="text-sm text-sub">{t('perf.notEnough', { n: 5 })}</p>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <h3 className="mb-1 text-sm font-semibold">{t('perf.strongest')}</h3>
+                    <ul className="text-sm" data-testid="perf-strongest">
+                      {m.strongest.map((b) => (
+                        <li key={b.key}>{`${catName(b.key)} — ${pct(b.accuracy)}`}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="mb-1 text-sm font-semibold">{t('perf.needsPractice')}</h3>
+                    <ul className="text-sm" data-testid="perf-weakest">
+                      {m.needsPractice.length ? (
+                        m.needsPractice.map((b) => <li key={b.key}>{`${catName(b.key)} — ${pct(b.accuracy)}`}</li>)
+                      ) : (
+                        <li className="text-sub">—</li>
+                      )}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+          <Card title={t('perf.puzzles')}>
+            <table className="w-full text-sm" data-testid="perf-puzzles">
+              <thead className="text-xs text-sub">
+                <tr>
+                  <th className="py-1 text-start font-normal">{t('perf.col.puzzle')}</th>
+                  <th className="py-1 text-end font-normal">{t('perf.played')}</th>
+                  <th className="py-1 text-end font-normal">{t('perf.completed')}</th>
+                  <th className="py-1 text-end font-normal">{t('perf.completionRate')}</th>
+                  <th className="py-1 text-end font-normal">{t('perf.avgProgress')}</th>
+                  <th className="py-1 text-end font-normal">{t('perf.assisted')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(['sudoku', 'crossword', 'wordsearch'] as const).map((k) => {
+                  const p = m.puzzles[k];
+                  return (
+                    <tr key={k}>
+                      <td className="py-1">
+                        {t(k === 'sudoku' ? 'nav.sudoku' : k === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch')}
+                      </td>
+                      <td className="py-1 text-end tabular-nums">{p.played}</td>
+                      <td className="py-1 text-end tabular-nums">{p.completed}</td>
+                      <td className="py-1 text-end tabular-nums" dir="ltr">
+                        {p.played ? `${Math.round((p.completed / p.played) * 1000) / 10}%` : '—'}
+                      </td>
+                      <td className="py-1 text-end tabular-nums" dir="ltr">
+                        {pct(p.avgPercent)}
+                      </td>
+                      <td className="py-1 text-end tabular-nums">{p.assisted}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="mt-2 text-xs text-sub">{t('perf.puzzleNote')}</p>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
+
+export { dayOf };

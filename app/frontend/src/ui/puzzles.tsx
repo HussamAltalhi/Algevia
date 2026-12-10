@@ -40,43 +40,48 @@ export function CrosswordView({
   cw,
   showSolution,
   cell = 2.2,
+  gridHidden = false,
 }: {
   cw: Crossword;
   showSolution: boolean;
   cell?: number;
+  /** the clues only (the grid is being played above) */
+  gridHidden?: boolean;
 }) {
   const t = useT();
   const dir = cw.language === 'ar' ? 'rtl' : 'ltr';
   return (
     <div className="flex flex-col gap-4 lg:flex-row" lang={cw.language} dir={dir}>
-      <div
-        role="grid"
-        aria-label={cw.id}
-        dir={dir}
-        className="inline-grid self-start border border-ink"
-        style={{ gridTemplateColumns: `repeat(${cw.cols}, ${cell}rem)` }}
-        data-testid="crossword-grid"
-      >
-        {cw.grid.flatMap((row, r) =>
-          row.map((ch, c) => (
-            <div
-              key={`${r}-${c}`}
-              role="gridcell"
-              className={`relative border border-line ${ch === null ? 'bg-ink' : 'bg-surface'}`}
-              style={{ height: `${cell}rem` }}
-            >
-              {cw.numbers[r][c] !== null && (
-                <span className="absolute start-0.5 top-0 text-[0.6rem] leading-none text-sub" dir="ltr">
-                  {cw.numbers[r][c]}
-                </span>
-              )}
-              {ch !== null && showSolution && (
-                <span className="flex h-full items-center justify-center text-lg font-semibold">{ch}</span>
-              )}
-            </div>
-          )),
-        )}
-      </div>
+      {!gridHidden && (
+        <div
+          role="grid"
+          aria-label={cw.id}
+          dir={dir}
+          className="inline-grid self-start border border-ink"
+          style={{ gridTemplateColumns: `repeat(${cw.cols}, ${cell}rem)` }}
+          data-testid="crossword-grid"
+        >
+          {cw.grid.flatMap((row, r) =>
+            row.map((ch, c) => (
+              <div
+                key={`${r}-${c}`}
+                role="gridcell"
+                className={`relative border border-line ${ch === null ? 'bg-ink' : 'bg-surface'}`}
+                style={{ height: `${cell}rem` }}
+              >
+                {cw.numbers[r][c] !== null && (
+                  <span className="absolute start-0.5 top-0 text-[0.6rem] leading-none text-sub" dir="ltr">
+                    {cw.numbers[r][c]}
+                  </span>
+                )}
+                {ch !== null && showSolution && (
+                  <span className="flex h-full items-center justify-center text-lg font-semibold">{ch}</span>
+                )}
+              </div>
+            )),
+          )}
+        </div>
+      )}
       <div className="grid flex-1 gap-4 sm:grid-cols-2">
         {(['across', 'down'] as const).map((k) => (
           <div key={k}>
