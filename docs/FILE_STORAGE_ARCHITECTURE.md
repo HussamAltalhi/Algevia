@@ -1,5 +1,9 @@
 # File Storage Architecture (database-free)
 
+This describes the published app and corpus, which stay database-free. Private personal learning records under owner
+decision O-09 (opt-in IndexedDB + optional D1) are designed in `docs/cloud/DATABASE_DESIGN.md` and
+`docs/cloud/OFFLINE_SYNC.md` and are not implemented yet.
+
 | Data | Where | Format | Published? |
 |---|---|---|---|
 | Verified corpus | `app/frontend/public/data/mathematics/<slug>/level-<n>/part-NNN.json` | JSON, 250 records/chunk | yes |

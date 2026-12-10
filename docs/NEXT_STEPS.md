@@ -44,16 +44,23 @@ The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Shor
     and 390 px.
 23. ~~R-018~~ — done and released 2026-12-04: the practice controls fit phones down to 280 px (no sideways
     page scroll; before: Arabic +3 px at 320, +43 at 280; English +32 at 280).
-24. ~~AUD-028~~ — done 2026-12-04 (awaiting release): PNG app icons (192/512, maskable), Apple touch icon and a link-preview
+24. ~~AUD-028~~ — done and released 2026-12-04 (merge `b952ca2`, deploy run 47379274153, live smoke 15/15): PNG app icons (192/512, maskable), Apple touch icon and a link-preview
     image, all derived from the existing mark; Edge reports the app installable with no errors.
-25. R-019 — done 2026-12-09 (awaiting release): the Settings offline-datasets list fits phones (before: up to
-    +238 px sideways scroll in English at 280 px, names squeezed to 14 px at 768 px).
+25. ~~R-019~~ — done and released 2026-12-09 (PR #4, merge `48b2c46`, deploy run 48337428340, live smoke 15/15):
+    the Settings offline-datasets list fits phones (before: up to +238 px sideways scroll in English at 280 px, names
+    squeezed to 14 px at 768 px).
+26. ~~CL-001~~ — done 2026-12-09 (documentation and skills, awaiting owner review): cloud architecture, D1 design,
+    owner sign-in, sync, security, backup and capacity in `docs/cloud/`. Next: **CL-002** (local Worker and D1, no
+    Cloudflare account needed).
 
 ## Needs an owner decision
-1. Off-device backup destination for the git-ignored private folders (R-002).
-2. Licence for code and content (R-005; options in `README.md`).
-3. Intended behaviour of "hide all answers" in detailed-solutions mode (AUD-011); whether to add an in-app list of
+1. Off-device backup destination for the git-ignored private folders (R-002; read-only assessment 2026-12-04: one
+   verified 168 MB zip holds all unique content).
+2. Cloud track (O-09): which Cloudflare account to use (a separate Free account is recommended), registering the
+   GitHub OAuth App, the synced-settings allow-list — see `docs/cloud/CL-001_READINESS_REPORT.md` §7.
+3. Licence for code and content (R-005; options in `README.md`).
+4. Intended behaviour of "hide all answers" in detailed-solutions mode (AUD-011); whether to add an in-app list of
    saved batches (AUD-013 — the batch is now kept across pages for the open tab).
-4. Cleanup of the legacy Edge browser profile, npm cache, venv and `temp/dl-*` in `archive/` and `temp/`.
-5. Batch quantity presets (D-15); legacy-only categories; candidate categories (programming, logic, SQL);
+5. Cleanup of the legacy Edge browser profile, npm cache, venv and `temp/dl-*` in `archive/` and `temp/`.
+6. Batch quantity presets (D-15); legacy-only categories; candidate categories (programming, logic, SQL);
    crossword targets; resuming legal book acquisition (V2-P8).

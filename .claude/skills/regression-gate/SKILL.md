@@ -30,7 +30,11 @@ what actually ran. A check that did not run is **NOT RUN**, never "passed".
    yielded to the event loop — `testTimeout` cannot interrupt it (AUD-031). Look for an endless loop or search in the
    named test and the code it calls; never raise the hang limit to get green.
 4. **Domain invariants the scripts cannot see** — confirm by reading the diff:
-   - no database, server, paid service, CDN or IndexedDB introduced (offline-architecture);
+   - no database, server, paid service, CDN or IndexedDB introduced outside the O-09 cloud paths
+     (`app/frontend/src/cloud/`, `cloud/worker`), and none there without the algevia-cloud / algevia-sync /
+     algevia-d1 checklists (offline-architecture);
+   - cloud features still default off: a build without `ALGEVIA_API_ORIGIN` keeps today's CSP and creates no
+     IndexedDB database; no secret, `.dev.vars`, database export or real personal record in the diff (algevia-cloud);
    - PDF export still limited to Sudoku and crosswords (algevia-pdf);
    - corpus counts/quotas unchanged unless the owner approved (math-integrity);
    - strings added to both Arabic and English, RTL preserved, KaTeX isolated from UI fonts (algevia-ux).

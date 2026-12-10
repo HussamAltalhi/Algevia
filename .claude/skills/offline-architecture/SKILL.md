@@ -1,29 +1,36 @@
 ---
 name: offline-architecture
 description: >-
-  Guards Algevia's offline-first, static, database-free architecture: JSON datasets with checksummed manifests,
-  on-demand loading and in-browser generation (Web Worker), hand-written service worker and cache versioning,
-  LocalStorage only for small settings, Cache API only for assets/datasets, relative asset paths that work under the
-  GitHub Pages /Algevia/ sub-path, no server, no CDN, no paid services. Use for changes to public/sw.js,
-  vite.config.ts, src/data, src/workers, settings storage or dependencies, and whenever someone proposes a database,
-  IndexedDB, SQLite, a backend, an API call, analytics or an external service.
+  Guards Algevia's offline-first static app and its database-free JSON corpus: checksummed manifests, on-demand
+  loading and in-browser generation (Web Worker), hand-written service worker and cache versioning, LocalStorage only
+  for small settings, Cache API only for assets/datasets, relative paths under the GitHub Pages /Algevia/ sub-path, no
+  CDN, no paid services. Owner decision O-09 allows one narrow exception (an optional private Worker + D1 and an
+  opt-in IndexedDB store, confined to src/cloud and cloud/worker). Use for changes to public/sw.js, vite.config.ts,
+  src/data, src/workers, settings storage or dependencies, and whenever someone proposes a database, IndexedDB,
+  SQLite, a backend, an API call, analytics or an external service.
 ---
 
 # Offline-first static architecture
 
 ## Hard rules (owner decisions — not negotiable inside a task)
 
-- **No database of any kind** in the app: no SQLite/sql.js, IndexedDB/Dexie/idb/localForage, PouchDB, ORM, Firebase,
-  Supabase or server. Data lives in JSON files with manifests.
+- **The corpus and the static app stay database-free**: exercises, dictionaries and manifests are JSON files; no
+  SQLite/sql.js, Dexie/idb/localForage, PouchDB, ORM, Firebase or Supabase anywhere in `app/frontend`.
+- **O-09 exception (2026-12-09), and only this:** private learning records may live in an opt-in IndexedDB database
+  `algevia-personal` written only by the cloud module (`app/frontend/src/cloud/`, loaded lazily), and in Cloudflare D1
+  behind the owner's Worker (`cloud/worker`). Off by default; anonymous offline practice never touches either. Apply
+  the `algevia-cloud`, `algevia-sync` and `algevia-d1` skills there; this skill still guards everything else.
 - **LocalStorage** only for small preferences (keys `algevia:v2:*` in `app/frontend/src/settings/store.ts`).
   **Cache API** only for the app shell, fonts and datasets the owner explicitly downloads.
 - **Static hosting:** everything must work as files served from `/Algevia/` (GitHub Pages) or `./`. Hash routing only.
-- **No external requests at runtime:** no CDN fonts/scripts, analytics or APIs. The CSP in `app/frontend/vite.config.ts`
-  (`default-src 'self'`) and `app/frontend/scripts/audit-public.ts` enforce this.
+- **No external requests at runtime** except, under O-09, the one configured Worker origin in builds that set
+  `ALGEVIA_API_ORIGIN` (added to `connect-src` only then). No CDN fonts/scripts, analytics or other APIs. The CSP in
+  `app/frontend/vite.config.ts` (`default-src 'self'`) and `app/frontend/scripts/audit-public.ts` enforce this.
 - **No mandatory paid service**; open-source dependencies only (licence check: `node scripts/license-report.mjs`).
 
-Authoritative sources: decision O-01 in `docs/DECISION_LOG.md` and `docs/FILE_STORAGE_ARCHITECTURE.md`; only the owner
-can supersede them. If a request needs any of the above, stop and present options instead of implementing it.
+Authoritative sources: decisions O-01 and O-09 in `docs/DECISION_LOG.md`, `docs/FILE_STORAGE_ARCHITECTURE.md` and
+`docs/cloud/ARCHITECTURE.md`; only the owner can widen them. If a request needs anything outside the O-09 exception,
+stop and present options instead of implementing it.
 
 ## Growing user data (history, progress, saved batches)
 
@@ -36,7 +43,8 @@ vanish without warning. Options that fit the rules, in order of preference:
    API cannot remember a file handle across sessions without IndexedDB, so it does not remove that step.)
 2. **Capped LocalStorage summary** (fixed-size aggregates + the most recent N entries) with visible quota errors —
    needs owner approval because it stretches "small settings"; record it in the decision log.
-3. Anything needing IndexedDB or a server requires a new owner decision replacing O-01.
+3. **O-09 personal history** (opt-in IndexedDB + optional sync, `docs/cloud/OFFLINE_SYNC.md`): the approved path for
+   unbounded personal records, implemented from CL-004/CL-006 onward. Until then, options 1–2.
 
 ## How it works today
 
@@ -60,8 +68,11 @@ fallback while downloads made before R-004 may exist; an old worker still in con
 ## Checklist for a change
 
 1. From the repository root, grep the diff and the lockfile for forbidden technologies:
-   `git diff | grep -iE "indexeddb|sqlite|sql\.js|dexie|localforage|firebase|supabase|fetch\(\s*['\"]https?:"` and
+   `git diff -- . ':!app/frontend/src/cloud' ':!cloud' | grep -iE "indexeddb|sqlite|sql\.js|dexie|localforage|firebase|supabase|fetch\(\s*['\"]https?:"` and
    `grep -iE "\"(sql\.js|dexie|idb|localforage|pouchdb|better-sqlite3|firebase)\"" app/frontend/package-lock.json`.
+   Inside the cloud module IndexedDB is allowed (plain API, no library — the lockfile check above applies to the cloud
+   module too); everything else stays forbidden. With cloud features off, no IndexedDB database may exist after a
+   session (the E2E assertion arrives with CL-002; until then check it by hand).
 2. Asset/data URLs are built from `import.meta.env.BASE_URL`/`dataUrl`, never absolute `/…` paths.
 3. Any change to shell files must change the precache version (automatic via the file-name hash); never cache
    `index.html` cache-first.

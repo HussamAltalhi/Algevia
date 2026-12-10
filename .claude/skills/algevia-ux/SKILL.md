@@ -33,7 +33,8 @@ in both languages. Preserve the existing interaction model; improve it, do not r
   rendered by KaTeX with KaTeX fonts — UI font choices must never change digits or operators inside formulas.
 - **Fonts:** self-hosted Fontsource packages only (`app/frontend/src/typography/fonts.ts`); never Google Fonts or any
   CDN (the CSP and `app/frontend/scripts/audit-public.ts` enforce this).
-- **Static constraints:** hash routing, no server calls, works under the `/Algevia/` sub-path.
+- **Static constraints:** hash routing, no server calls (except the opt-in cloud module of O-09, which must never
+  block a page), works under the `/Algevia/` sub-path.
 
 ## Fixed — keep them fixed
 

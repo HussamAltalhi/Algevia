@@ -2,7 +2,31 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
-## 2026-12-04 — AUD-028: brand assets (branch `aud-028-brand-assets`, not released; D-47)
+## 2026-12-09 — CL-001: cloud architecture, readiness and skills (branch `cl-001-architecture-readiness`, documentation only; D-48…D-51)
+
+- **Baseline:** `main` = `b952ca2`; draft PR #1 (O-09 and CL-001…CL-010 in the roadmap) open, mergeable, CI green on
+  `438eabb` (runs 48260461249, 48260514292). This branch builds on it.
+- **Checked against official documentation on 2026-12-09** (URLs in `docs/cloud/CL-001_READINESS_REPORT.md` §3): Workers
+  Free 100,000 requests/day (Error 1027, reset 00:00 UTC), 10 ms CPU; D1 Free 500 MB per database, 5 GB per account,
+  5 M rows read and 100 k rows written per day, Time Travel 7 days, no billing on the Free plan; Access needs a zone and
+  cookies; `github.io` and `workers.dev` are Public Suffix List entries; GitHub OAuth supports PKCE S256.
+- **Designed** (`docs/cloud/`, 10 files): default-off Worker + D1 for private records only; GitHub OAuth owner check
+  + bearer sessions (no cookies on API calls); 15-table schema rolled out by phase, corpus referenced by id +
+  fingerprint + version, never copied; IndexedDB outbox sync with idempotent mutations, tombstones, explicit migration of
+  favourites/settings; security, backup/restore/disable and capacity (storage per database is the only limit reached:
+  ≈ 3.3 years at 1,000 attempts/day — estimate).
+- **Skills:** new `algevia-cloud`, `algevia-d1`, `algevia-sync`; `offline-architecture` reconciled with O-09;
+  `regression-gate` maps `app/frontend/src/cloud/`.
+- **Gate** (`--full --run`): all 15 rows PASS — unit 298/298, inventory 51,000/0 violations, SymPy 51,000/0 failed,
+  steps 406,094/0, pytest 20, E2E 50/50, skills 10/0, clean tree. No file under `app/` changed. Nothing provisioned.
+- **Final review (same day, D-52):** an independent reviewer that had not seen the design reasoning found 20 defects
+  (5 high: two sync data-loss paths, a `410` loop, restore divergence, a false claim that the token is readable only by
+  the cloud module). All 20 resolved in the documents and skills; two D1 limits re-read on the official page (a
+  `batch()` counts as one query; at most 5 `SELECT` terms per compound statement). Schema now 13 tables, ≈ 6 rows
+  written per attempt; storage per database reached after ≈ 4 years at 1,000 attempts/day (estimate). Corpus
+  (`app/frontend/public/data`) and `app/frontend/src` tree hashes identical to `main`. Validation: readiness report §6.
+
+## 2026-12-04 — AUD-028: brand assets (branch `aud-028-brand-assets`, released 2026-12-04: merge `b952ca2`, deploy run 47379274153, live smoke 15/15; D-47)
 
 - **Before:** one 282-byte SVG icon; no PNG or maskable icon, no Apple touch icon, no link-preview image.
 - **Made** from that mark only (`scripts/build-brand-assets.ts`, rendered in Edge, fonts embedded from Fontsource):
@@ -22,7 +46,7 @@ Last update: 2026-12-09. Evidence links point to `reports/`.
 - **Gate** (`affected-checks.mjs --run`): typecheck, lint, format, unit (Vitest 298/298 full run), build, public audit,
   licences, E2E (50), skill and workflow lint 7/7, clean-tree — PASS. Not run (not affected): SymPy, steps, schema.
 
-## 2026-12-09 — R-019: the Settings offline-datasets list fits phones (branch `r-019-settings-datasets-phone`, PR #4, awaiting owner approval to merge)
+## 2026-12-09 — R-019: the Settings offline-datasets list fits phones (released 2026-12-09: PR #4, merge `48b2c46`, deploy run 48337428340, live smoke 15/15)
 
 - **Found** while testing CL-003 at 360 px, then measured on this branch's `main` build (Edge, 280–1280 px, ar/en):
   the list's single grid column took the width of its widest row, so rows never shrank. Page sideways scroll: Arabic
@@ -47,6 +71,9 @@ Last update: 2026-12-09. Evidence links point to `reports/`.
   0 checksum mismatches, 0 duplicates, 0 non-integer answers. The PR changes six files, none of them data.
 - **CI on `966d3a0`:** push 48331372256 and pull request 48331544824 — success (web: lint, format, typecheck, unit,
   schemas, build, audit, licences, E2E incl. the new test on Chromium; mathematics: SymPy on the full corpus).
+- **Release (verified 2026-12-09 during CL-004 reconciliation):** `main` = `48b2c460` (merge of PR #4); GitHub Pages deploy
+  run 48337428340 — success on that commit; `verify-deployment.mjs` against the live site re-run: 15/15 checks
+  passed (corpus 51,000, chunk checksums verified).
 
 ## 2026-12-04 — R-018: practice controls fit a 280 px phone (released 2026-12-04: merge `e6f034f`, deploy run 47254451932, live smoke 14/14)
 
