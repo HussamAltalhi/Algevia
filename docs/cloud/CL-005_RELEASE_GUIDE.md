@@ -170,6 +170,19 @@ Completed on 2026-12-09 with the results in `CL-005_STAGING_REPORT.md` (D-58); k
 
 ## 6. Production
 
+**Done 2026-12-10 (D-61).** Steps run in this order:
+1. D1 `algevia-personal` was created (id in the git-ignored config) and migrations 0001–0004 were applied.
+2. The Worker was deployed with `CLOUD_MODE` off; smoke test `--mode off` 18/18.
+3. The OAuth App "Algevia personal" was registered.
+4. The secrets were set: `STATE_KEY` and `ACCESS_KEY` piped from `new-key.mjs`, `OWNER_GITHUB_ID` piped from
+   GitHub's public API, and `GITHUB_CLIENT_SECRET` typed by the owner at a hidden prompt.
+5. The cloud PRs were merged into `main` (Pages redeployed without cloud code; smoke test 15/15).
+6. `CLOUD_MODE` was turned on; smoke test `--mode on` 23/23.
+7. The repository variable `ALGEVIA_API_ORIGIN` was set and Pages redeployed; smoke test 15/15, and the CSP
+   `connect-src` lists only the production Worker.
+8. On production: owner sign-in, sync of favourites and settings, the offline queue and its replay, and logout.
+
+
 **Scope note (D-61, 2026-12-10):** Algevia is for personal use. The owner waived or deferred:
 - the second-account `not_owner` test;
 - the installed iPhone/iPad check;

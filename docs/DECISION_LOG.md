@@ -113,6 +113,11 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     (#1, #2, #3, #5, #6) into `main` in dependency order, provisioning the production Worker and D1, a separate
     production OAuth App and secrets, strict staging/production separation, and a production Worker started with the
     cloud off and turned on after verification. PR #4 (R-019) is already on `main` and contained in the stack.
+  - **Outcome (same day):**
+    - PRs #1, #2, #3, #5 and #6 were merged into `main` in order (`c905be6`; its tree is identical to the tested stack).
+    - Production was provisioned on the Free plan and deployed with the cloud off, verified, then turned on.
+    - Owner sign-in, favourite and settings sync, the offline queue and logout were verified on production.
+    - Recurring cost: USD 0.
   - **Afterwards:** feedback-driven development. The owner uses Algevia and reports issues. A feedback module is only
     recorded as a possible future enhancement. CL-006–CL-010 are not started automatically.
 

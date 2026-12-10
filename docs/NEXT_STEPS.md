@@ -1,5 +1,7 @@
 # Next Steps
 
+**2026-12-10 (D-61):** the cloud layer is live in production. Development is now feedback-driven: the owner uses Algevia and reports issues. A Feedback module is a possible future enhancement, not planned. CL-006–CL-010 are started only on request.
+
 The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Short version (2026-12-01):
 
 ## Recommended engineering work

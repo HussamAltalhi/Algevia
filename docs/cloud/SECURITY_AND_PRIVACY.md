@@ -1,6 +1,6 @@
 # Security and privacy (cloud track)
 
-Status: **design (CL-001, revised after the CL-001 review on 2026-12-09); the CL-002, CL-003 and CL-004 controls
+Status: **Deployed to production 2026-12-10 (D-61):** cloud PRs #1, #2, #3, #5 and #6 are merged into `main` (`c905be6`). Pages is live with the cloud card. The production Worker `algevia-personal-api-production.algevia.workers.dev` is `CLOUD_MODE` on, backed by D1 `algevia-personal` and the OAuth App "Algevia personal". Staging stays separate, with `CLOUD_MODE` off. Original status: **design (CL-001, revised after the CL-001 review on 2026-12-09); the CL-002, CL-003 and CL-004 controls
 are implemented and tested locally (2026-12-09) — nothing is provisioned or deployed.** Proportionate to a private,
 single-owner learning log behind a public static frontend.
 The existing static-site controls (`docs/SECURITY.md`) stay in force.

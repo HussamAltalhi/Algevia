@@ -20,7 +20,7 @@ Keep the cloud track private, optional, free and reversible. The design of recor
 rotation and revocation steps are in `docs/cloud/GITHUB_OAUTH_SETUP.md`; staging/production release, secrets table,
 smoke checks, rollback and emergency disable in `docs/cloud/CL-005_RELEASE_GUIDE.md`.
 
-Implemented (local only, nothing provisioned): CL-002 foundation, CL-003 sign-in, CL-004 sync with the D-56 security
+Deployed to production 2026-12-10 (D-61): the Worker `algevia-personal-api-production` (`CLOUD_MODE` on), D1 `algevia-personal`, the OAuth App "Algevia personal" and the Pages variable `ALGEVIA_API_ORIGIN`. Staging (`-staging`) is kept separate with `CLOUD_MODE` off. Any change to production (deploy, secret, migration, `CLOUD_MODE`) needs the owner's approval. Implemented: CL-002 foundation, CL-003 sign-in, CL-004 sync with the D-56 security
 closure (memory-only sessions, migration `0004_memory_sessions.sql`) and the CL-005 release tooling (`cloud/worker/scripts/preflight.mjs`,
 `verify-worker.mjs`, `backup.mjs`, `new-key.mjs`, template `deploy/wrangler.deploy.example.jsonc`; tests
 `test/release.test.ts`, `test/backup.test.ts`). CL-004 sync (`src/sync.ts`,
@@ -105,7 +105,7 @@ for operations, explicit owner approval in chat for each provisioning, secret or
 ## Definition of Done
 
 Acceptance criteria of the CL task met and verified by tests that ran; negative auth tests present; docs updated with
-facts labelled measured vs. estimated; no secret or personal identifier in the diff; nothing provisioned or deployed
+facts labelled measured vs. estimated; no secret or personal identifier in the diff; nothing provisioned, deployed or changed in production
 without the owner's explicit approval; owner told what changed, what was verified and what was not.
 
 ## Prohibited

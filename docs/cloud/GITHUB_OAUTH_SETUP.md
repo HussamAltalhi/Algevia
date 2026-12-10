@@ -1,6 +1,6 @@
 # GitHub OAuth App: setup, configuration, rotation and revocation (owner procedures)
 
-Status: **CL-003 (2026-12-09), revised for CL-005 (two apps) and D-56 (memory-only sessions). Nothing below has been
+Status: **Done 2026-12-10.** Two OAuth Apps are registered, both owned by the owner: "Algevia Staging" (D-58), and "Algevia personal" for production (D-61). The production app has homepage `https://hussamaltalhi.github.io/Algevia/` and the single callback `https://algevia-personal-api-production.algevia.workers.dev/v1/auth/github/callback`, with wildcard matching off, Device Flow off and no scopes. Its client secret was entered by the owner at a hidden prompt and never displayed. Original status: **CL-003 (2026-12-09), revised for CL-005 (two apps) and D-56 (memory-only sessions). Nothing below has been
 done yet.** No OAuth App is registered, no Cloudflare resource
 exists and no real credential is configured. These are the owner's manual steps for later phases; each provisioning or
 deployment step needs explicit owner approval (CL-005). GitHub facts checked on 2026-12-09 against GitHub Docs

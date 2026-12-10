@@ -2,6 +2,45 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-10 — Cloud layer deployed to production (D-61; owner-authorised)
+
+- **Merged into `main`:** the stack was up to date with `main` (PR #4 / R-019 included), so there were no conflicts.
+  The PRs were merged in dependency order, each retargeted to `main`, with all checks green:
+  - #1 `5d022a1`
+  - #2 `64b4e39`
+  - #3 `9ccbda8`
+  - #5 `65bd340`
+  - #6 `c905be6`
+
+  The tree of `main` is identical to the tested `cl-005-operations` head.
+- **Pages (REAL):** the deploy run for `c905be6` passed its full CI gate (SymPy corpus verification and step checks,
+  Worker tests, web lint/unit/build/audit/E2E). Live smoke 15/15 without cloud code. After the repository variable
+  `ALGEVIA_API_ORIGIN` was set, the workflow re-ran: smoke 15/15, and the CSP `connect-src` lists only the
+  production Worker.
+- **Production Worker and D1 (REAL, Free plan):**
+  - D1 `algevia-personal` with migrations 0001–0004.
+  - Worker `algevia-personal-api-production`: first `CLOUD_MODE` off (smoke 18/18), then on (smoke 23/23).
+  - Four secrets: generated or piped, and the client secret typed by the owner at a hidden prompt; none displayed.
+  - OAuth App "Algevia personal": one exact callback, wildcard off, Device Flow off, no scopes.
+  - Staging is unchanged and `CLOUD_MODE` off.
+- **Owner checks on production (REAL, desktop app's built-in Chromium):**
+  - Owner GitHub sign-in, after the owner authorised the app.
+  - Sync set-up with consent.
+  - Two favourites and a setting reached production D1.
+  - A simulated outage queued a change, and it was sent after reconnecting.
+  - No token in LocalStorage, SessionStorage, IndexedDB or Cache Storage.
+  - Sign-out revoked the session in D1, and the data was kept.
+  - Production Worker today: 39 requests, 0 errors, max CPU 7.5 ms.
+- **Unchanged:** 51,000 exercises, 220 chunks, dataset 2.1.0, 15 categories; anonymous practice works without signing
+  in.
+- **Owner-waived (D-61), not run:**
+  - the second-account `not_owner` test;
+  - physical iPhone/iPad acceptance;
+  - extra backup and operations work;
+  - weekly CPU monitoring;
+  - further benchmarking.
+- **Next:** feedback-driven use. Nothing else is started.
+
 ## 2026-12-10 — CL-005 benchmark cleanup (D-60, owner-authorised; staging only)
 
 - **Backup first (REAL):** staging D1 export (2.16 MB), SHA-256 verified, isolated restore PASSED. The cleanup SQL

@@ -1,6 +1,6 @@
 # Offline-first synchronisation (IndexedDB ↔ D1)
 
-Status: **implemented locally for favourites and preferences (CL-004, 2026-12-09, branch `cl-004-offline-sync`;
+Status: **Deployed to production 2026-12-10 (D-61):** cloud PRs #1, #2, #3, #5 and #6 are merged into `main` (`c905be6`). Pages is live with the cloud card. The production Worker `algevia-personal-api-production.algevia.workers.dev` is `CLOUD_MODE` on, backed by D1 `algevia-personal` and the OAuth App "Algevia personal". Staging stays separate, with `CLOUD_MODE` off. Original status: **implemented locally for favourites and preferences (CL-004, 2026-12-09, branch `cl-004-offline-sync`;
 D-55)** — tested against the real Worker on a local D1 only; nothing is deployed or provisioned. Design: CL-001
 (revised after the CL-001 review on 2026-12-09); CL-006/CL-008/CL-010 extend it to their entities. §13 records where the
 implementation refines this design. API contracts: `API_DESIGN.md` §4–5. Schema: `DATABASE_DESIGN.md`.
