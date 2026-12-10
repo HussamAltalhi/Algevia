@@ -3,7 +3,8 @@
 // signed with the synthetic test key; sign-in itself is covered by auth.test.ts.
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { MAX_BODY_BYTES } from '../src/config.ts';
+import { MAX_BODY_BYTES, MAX_MUTATIONS } from '../src/config.ts';
+import { PUSH_SQL } from '../src/sync.ts';
 import { APP_ORIGIN, TEST_ACCESS_KEY, applyMigrations, startWorker, type Harness } from './support.ts';
 
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -279,11 +280,65 @@ describe('POST /v1/sync/push', () => {
     expect(await rows('SELECT count(*) AS n FROM exercise_refs')).toEqual([{ n: 0 }]);
   });
 
-  it('a full push of 100 mutations is applied in one transaction', async () => {
-    const ms = Array.from({ length: 100 }, (_, i) => fav(ulid(), 'upsert', T0 + i, ref(100 + i)));
+  it('a full push (MAX_MUTATIONS = 50) is applied in one transaction', async () => {
+    const ms = Array.from({ length: MAX_MUTATIONS }, (_, i) => fav(ulid(), 'upsert', T0 + i, ref(100 + i)));
     const r = await ok(DEVICE_A, ms);
     expect(r.results.every((x) => x.status === 'applied')).toBe(true);
-    expect(await metaRev()).toBe(100);
+    expect(await metaRev()).toBe(MAX_MUTATIONS);
+  });
+
+  it('set-based writes (D-59): interleaved favourites and preferences get consecutive revs in mutation order', async () => {
+    await ok(DEVICE_B, [fav(ulid(), 'upsert', T0 + 50, ref(7))]); // rev 1, newer than the A write of ref(7) below
+    const ids = Array.from({ length: 7 }, () => ulid());
+    const r = await ok(DEVICE_A, [
+      fav(ids[0]!, 'upsert', T0, ref(5)),
+      pref(ids[1]!, 'language', 'ar', T0),
+      fav(ids[2]!, 'upsert', T0, ref(7)), // superseded in memory: no rev
+      fav(ids[3]!, 'delete', T0 + 1, ref(6)), // tombstone of a record the server never had
+      pref(ids[4]!, 'theme', 'dark', T0),
+      fav(ids[5]!, 'upsert', T0 + 2, ref(5)), // the same record again, later: applied over ids[0]
+      fav(ids[6]!, 'upsert', T0 + 3, generated),
+    ]);
+    expect(r.results.map((x) => [x.status, x.rev])).toEqual([
+      ['superseded', 6],
+      ['applied', 3],
+      ['superseded', 1],
+      ['applied', 4],
+      ['applied', 5],
+      ['applied', 6],
+      ['applied', 7],
+    ]);
+    expect(await metaRev()).toBe(7); // 1 + six planned mutations (the in-memory superseded one takes no number)
+    expect(
+      await rows(
+        'SELECT f.rev, f.mutation_id, f.deleted_at, r.exercise_id FROM favorites f JOIN exercise_refs r ON r.id = f.ref_id ORDER BY f.rev',
+      ),
+    ).toEqual([
+      { rev: 1, mutation_id: expect.any(String), deleted_at: null, exercise_id: ref(7).exercise_id },
+      { rev: 4, mutation_id: ids[3], deleted_at: T0 + 1, exercise_id: ref(6).exercise_id },
+      { rev: 6, mutation_id: ids[5], deleted_at: null, exercise_id: ref(5).exercise_id },
+      { rev: 7, mutation_id: ids[6], deleted_at: null, exercise_id: generated.exercise_id },
+    ]);
+    expect(await rows('SELECT count(*) AS n FROM exercise_refs')).toEqual([{ n: 4 }]);
+    // a snapshot holds the live rows (B's ref(7) kept rev 1; the tombstone, rev 4, is left out)
+    const f = (await feed('since=0')).body as { changes: { rev: number }[] };
+    expect(f.changes.map((c) => c.rev)).toEqual([1, 3, 5, 6, 7]);
+  });
+
+  it('set-based statements use the unique indexes: no table scan, whatever the table size', async () => {
+    for (const [name, sql] of Object.entries(PUSH_SQL)) {
+      const plan = (
+        await w.db
+          .prepare(`EXPLAIN QUERY PLAN ${sql}`)
+          .bind(...(name === 'UPSERT_FAVORITES' ? ['[]', DEVICE_A, 1] : ['[]']))
+          .all()
+      ).results as {
+        detail: string;
+      }[];
+      // only the bound JSON array (json_each, alias j) may be scanned; every table is searched through an index
+      const scans = plan.map((p) => p.detail).filter((d) => d.startsWith('SCAN ') && !/^SCAN (j |json_each)/.test(d));
+      expect(scans, `${name}: ${plan.map((p) => p.detail).join(' / ')}`).toEqual([]);
+    }
   });
 });
 
@@ -299,6 +354,39 @@ describe('authorisation of the sync routes', () => {
     await w.db.prepare('UPDATE sessions SET revoked_at = ?1 WHERE id = ?2').bind(Date.now(), sid).run();
     expect((await push(body)).status).toBe(401);
     expect((await feed('since=0')).status).toBe(401);
+    expect(await metaRev()).toBe(0);
+  });
+
+  it('a signed token of a revoked or old-epoch session gets 401, not a validation error, for bad bodies and queries (D-59)', async () => {
+    const raw = async (body: string, t: string) =>
+      (
+        await w.fetch('/v1/sync/push', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}`, Origin: APP_ORIGIN },
+          body,
+        })
+      ).status;
+    const badBodies = [
+      '{"device_id":',
+      JSON.stringify({ device_id: 'nope', epoch: 1, mutations: [] }),
+      'x'.repeat(MAX_BODY_BYTES + 1),
+    ];
+    // the live session: the same requests are refused as invalid (400 or 413), so the 401s below come from the session
+    for (const b of badBodies) expect([400, 413]).toContain(await raw(b, token));
+    expect((await feed('since=-1')).status).toBe(400);
+
+    const oldEpoch = token.split('.')[1]!;
+    const stale = access(oldEpoch, 2); // signed, but for another epoch
+    const revoked = await newSession();
+    await w.db
+      .prepare('UPDATE sessions SET revoked_at = ?1 WHERE id = ?2')
+      .bind(Date.now(), revoked.split('.')[1])
+      .run();
+    for (const t of [stale, revoked]) {
+      for (const b of badBodies) expect(await raw(b, t)).toBe(401);
+      expect((await feed('since=-1', t)).status).toBe(401);
+      expect((await feed('since=0', t)).status).toBe(401);
+    }
     expect(await metaRev()).toBe(0);
   });
 

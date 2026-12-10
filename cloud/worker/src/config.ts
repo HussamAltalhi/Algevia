@@ -9,7 +9,9 @@ export const SCHEMA_VERSION = 4;
 export const MAX_BODY_BYTES = 256 * 1024;
 /** Sign-in request bodies are small; a tighter cap keeps unauthenticated requests cheap. */
 export const MAX_AUTH_BODY_BYTES = 4 * 1024;
-export const MAX_MUTATIONS = 100;
+/** Mutations per push. 50 since D-59: measured on Cloudflare, a 100-mutation push used up to 8.6–12.3 ms of CPU
+ *  (Free limit 10 ms) even after the set-based writes; 50 stayed at or below 6.7 ms. The app pushes at most this many. */
+export const MAX_MUTATIONS = 50;
 export const CHANGES_DEFAULT_LIMIT = 200;
 export const CHANGES_MAX_LIMIT = 500;
 /** A mutation stamped further than this ahead of the server clock is rejected (docs/cloud/OFFLINE_SYNC.md §4). */

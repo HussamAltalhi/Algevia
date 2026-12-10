@@ -2,7 +2,7 @@
 // Pure functions and types only — no storage, no network — so they are unit-tested directly.
 import type { FavRef, Settings } from '../settings/store.ts';
 
-export const PUSH_LIMIT = 100; // mutations per push (server cap)
+export const PUSH_LIMIT = 50; // mutations per push (the server's cap since D-59, for the 10 ms CPU limit)
 export const FEED_LIMIT = 200; // changes per page
 export const TIMEOUT_MS = 10_000;
 export const MASS_DELETE_LIMIT = 20; // more favourite removals in one change need the owner's confirmation

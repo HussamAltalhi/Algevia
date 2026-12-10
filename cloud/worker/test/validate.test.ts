@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isExactHttpsOrigin, isLoopbackOrigin, readConfig, MAX_CLOCK_SKEW_MS } from '../src/config.ts';
+import { isExactHttpsOrigin, isLoopbackOrigin, readConfig, MAX_CLOCK_SKEW_MS, MAX_MUTATIONS } from '../src/config.ts';
 import { ApiError } from '../src/http.ts';
 import {
   ENABLED_ENTITIES,
@@ -151,8 +151,13 @@ describe('push requests', () => {
       'invalid_request',
     );
   });
-  it('limits a push to 100 mutations with 413', () => {
-    const many = Array.from({ length: 101 }, () => mutation());
+  it('limits a push to MAX_MUTATIONS (50, D-59) with 413', () => {
+    expect(MAX_MUTATIONS).toBe(50);
+    const C = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    const id = (i: number) => ULID_A.slice(0, 24) + C[i >> 5]! + C[i & 31]!;
+    const full = Array.from({ length: MAX_MUTATIONS }, (_, i) => mutation({ id: id(i) }));
+    expect(validatePushRequest(body(full)).mutations).toHaveLength(50);
+    const many = Array.from({ length: MAX_MUTATIONS + 1 }, () => mutation());
     const e = errorOf(() => validatePushRequest(body(many)));
     expect(e.code).toBe('payload_too_large');
   });
