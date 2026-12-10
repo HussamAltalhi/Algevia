@@ -1,0 +1,60 @@
+# Release notes
+
+## 2026-12-10 — Owner feedback release (FB-01 … FB-09, D-62)
+
+### New
+- **Practice and Test modes** for mathematics (*Mathematics* page, the *Browse / Practice / Test* switch).
+  - Answers are checked exactly, with no expression evaluation.
+  - Practice has hints, solutions and retries.
+  - Tests can be configured, navigated in any order, reviewed before submission and resumed after a reload. Answers
+    stay hidden until submission.
+- **Word Search** (new page) in Arabic and English.
+  - Five grid sizes, three difficulties, themes, deterministic seeds and verified puzzles.
+  - Play by mouse, touch or keyboard, with hints, reveal, restart and new puzzle.
+- **Solve here** for Sudoku and crosswords, with progress and reveal.
+- **Performance dashboard** (new page): accuracy, attempts, tests, study time, assistance, by category and level,
+  answered per day, strengths, and puzzle completion. Filters by period, activity, mode, category, difficulty and
+  language.
+- **Results History** (new page): search, sort, filters, details with correct answers and worked solutions.
+  - *Practise the incorrect ones* and *Repeat as a new test* always start new sessions.
+  - Puzzles can be rebuilt and played again.
+  - Results can be exported as CSV or JSON, or deleted.
+- **Learning-results sync** (optional, owner only): turn on *Also sync my learning results* in the sync set-up, or
+  press *Sync learning results* in Settings → Cloud. Completed results are final in the account.
+
+### Changed
+- **Workbook.**
+  - Sections of Sudoku, crossword or word search, each with its own settings; sections can be added, removed and
+    reordered.
+  - Optional cover page with contents.
+  - Sudoku 1–9 per page.
+  - Portrait or landscape.
+  - Margins from 0 to 30 mm in 0.5 mm steps.
+  - Compact, standard or full answer keys; compact is the default.
+- **Sudoku and crossword pages** link to the Workbook for printing.
+
+### Unchanged
+- The 51,000-exercise corpus, its answers and worked solutions, and dataset 2.1.0.
+- Browsing records nothing.
+- No PDF for mathematics exercises.
+- Recurring cost: USD 0.
+
+### Database
+- Migration `0005_learning_results.sql` adds the table `learning_sessions`. It is additive: no existing table is
+  changed. The Worker reports `schema: 5`.
+
+### How to use
+1. **Practise.** Open *Mathematics*, build a batch, choose **Practice**, type an answer and press **Check**. Use
+   **Next step** for the next solution step, **Show solution** for all of it, or **Try again**.
+2. **Take a test.** Choose **Test**, set categories, levels and the number of questions, then **Start test**. Move
+   with the numbered buttons, **Review and submit**, then **Submit test**, and read the summary and the
+   per-question review.
+3. **Word search.** Open *Word Search*, choose the settings, **Generate**, then drag across a word (or tap its first
+   and last letter).
+4. **Review results.** Use *Performance* for totals and trends and *History* for individual sessions; both share the
+   same filters.
+5. **Print.** In *Workbook*, add sections, set the page options, tick *Cover page* if wanted, then **Build PDF**.
+6. **Sync results (optional).** In *Settings → Cloud*, sign in and either tick *Also sync my learning results* when
+   setting up sync or press *Sync learning results*.
+
+Definitions of every score and metric: [ASSESSMENT.md](ASSESSMENT.md).

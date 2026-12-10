@@ -33,6 +33,11 @@ push-until-empty then pull, backoff, status), `service.ts` (start-up, triggers, 
 reference), `protocol.ts`, `ulid.ts`; UI `ui/pages/SyncPanel.tsx`. Tests: `cloud/worker/test/sync.test.ts` and
 `app/frontend/tests/cloud/sync.spec.ts` (the real Worker on local D1 via `app/frontend/tests/cloud/real-worker.ts`). Future
 entities (CL-006/008/010) reuse the `records` store (key `<entity>:<key>`) and need no IndexedDB upgrade.
+Learning results (D-62): entity `practice_session` (key = session id) mirrors the separate results database
+`algevia-results` (`src/learning/store.ts`) only when `SyncConfig.results` is on (the owner's separate opt-in). Without
+it nothing is uploaded and `applyPage` skips session changes; turning it on takes a snapshot. Uploads never send an older
+copy over a newer one or a deletion the owner did not make in Results History; pushes stay under 200 KiB; a completed
+session is final on the server (superseded otherwise). Rules: `docs/ASSESSMENT.md` §5.
 
 ## Activation
 

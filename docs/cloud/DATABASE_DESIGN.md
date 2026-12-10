@@ -86,12 +86,13 @@ erDiagram
 ## 5. Proposed initial schema (SQL, SQLite dialect)
 
 Confirmed in CL-002 against local D1 (Miniflare/workerd, 2026-12-09; `cloud/worker/test/design-schema.test.ts`
-applies this whole block): all 13 tables are created; `PRAGMA foreign_keys` is 1 and a missing parent fails with
+applies this whole block): all 13 tables are created (14 since D-62 added `learning_sessions`); `PRAGMA foreign_keys` is 1 and a missing parent fails with
 "FOREIGN KEY constraint failed"; `json_valid` works in `CHECK`; a 300-statement `batch()` succeeds. The statements
 avoid `STRICT`, partial indexes and `RETURNING`. Migration 0001 is implemented in
 `cloud/worker/migrations/0001_foundation.sql`, 0002 (CL-003) in `0002_auth.sql` and 0003 (CL-004) in
-`0003_personal_core.sql` and 0004 (CL-004 security closure, D-56) in `0004_memory_sessions.sql` (each identical to the
-block below apart from comments, checked by the test); 0005–0007 are written by their phases.
+`0003_personal_core.sql`, 0004 (CL-004 security closure, D-56) in `0004_memory_sessions.sql` and 0005 (owner feedback
+FB-07, D-62) in `0005_learning_results.sql` (each identical to the block below apart from comments, checked by the
+test); 0006–0008 are proposals for later phases.
 
 ```sql
 -- 0001_foundation.sql (CL-002, implemented)
@@ -174,7 +175,23 @@ CREATE TABLE sessions (
   revoked_at        INTEGER CHECK (revoked_at IS NULL OR typeof(revoked_at) = 'integer')
 );
 
--- 0005_history.sql (CL-006)
+-- 0005_learning_results.sql (owner feedback FB-07, D-62, implemented; identical to cloud/worker/migrations/0005_learning_results.sql apart from comments)
+CREATE TABLE learning_sessions (
+  id          TEXT PRIMARY KEY CHECK (length(id) = 26),
+  activity    TEXT NOT NULL CHECK (activity IN ('math', 'sudoku', 'crossword', 'wordsearch')),
+  mode        TEXT NOT NULL CHECK (mode IN ('practice', 'test', 'play')),
+  status      TEXT NOT NULL CHECK (status IN ('active', 'completed', 'abandoned')),
+  started_at  INTEGER NOT NULL CHECK (typeof(started_at) = 'integer'),
+  body        TEXT NOT NULL CHECK (length(body) <= 61440 AND json_valid(body)),
+  device_id   TEXT NOT NULL CHECK (length(device_id) = 26),
+  mutation_id TEXT NOT NULL CHECK (length(mutation_id) = 26),
+  changed_at  INTEGER NOT NULL,
+  rev         INTEGER NOT NULL,
+  deleted_at  INTEGER
+);
+CREATE INDEX learning_sessions_rev ON learning_sessions (rev);
+
+-- 0006_history.sql (CL-006, proposed per-attempt history; not started — D-62 records results as session documents above)
 CREATE TABLE practice_sessions (
   id          TEXT PRIMARY KEY CHECK (length(id) = 26),
   kind        TEXT NOT NULL CHECK (kind IN ('practice', 'exam', 'review')),
@@ -204,7 +221,7 @@ CREATE TABLE attempts (                 -- insert-only; a correction is a tombst
 );
 CREATE INDEX attempts_rev ON attempts (rev);
 
--- 0006_review.sql (CL-008)
+-- 0007_review.sql (CL-008)
 CREATE TABLE review_flags (
   ref_id      INTEGER PRIMARY KEY REFERENCES exercise_refs(id),
   state       TEXT NOT NULL CHECK (state IN ('flagged', 'suspended')),
@@ -217,7 +234,7 @@ CREATE TABLE review_flags (
 );
 CREATE INDEX review_flags_rev ON review_flags (rev);
 
--- 0007_organisation.sql (CL-010)
+-- 0008_organisation.sql (CL-010)
 CREATE TABLE notes (
   id          TEXT PRIMARY KEY CHECK (length(id) = 26),
   ref_id      INTEGER REFERENCES exercise_refs(id),
@@ -296,9 +313,10 @@ Notes:
 | 0002 | CL-003 | `sessions`, `login_handoffs` |
 | 0003 | CL-004 | `exercise_refs`, `favorites`, `preferences` |
 | 0004 | CL-004 security closure (D-56) | `sessions` replaced (no device key; previous refresh hash) |
-| 0005 | CL-006 | `practice_sessions`, `attempts` |
-| 0006 | CL-008 | `review_flags` |
-| 0007 | CL-010 | `notes`, `collections`, `collection_items`, `goals` |
+| 0005 | Owner feedback FB-07 (D-62) | `learning_sessions` (one document per practice, test or puzzle session) |
+| 0006 | CL-006 (proposed, not started) | `practice_sessions`, `attempts` |
+| 0007 | CL-008 | `review_flags` |
+| 0008 | CL-010 | `notes`, `collections`, `collection_items`, `goals` |
 
 Migration rules: forward-only numbered files; never edit an applied file; every migration is applied to a fresh local
 database **and** to a copy of the previous schema with fixture data in CI; destructive changes (drop/rename) need a

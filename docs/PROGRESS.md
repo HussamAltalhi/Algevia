@@ -1,6 +1,29 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-09. Evidence links point to `reports/`.
+Last update: 2026-12-10. Evidence links point to `reports/`.
+
+## 2026-12-10 — Owner feedback FB-01 … FB-09 (D-62; owner-authorised)
+
+- **Implemented** on branch `owner-feedback`:
+  - Sudoku printing: 1–9 per page, orientation, exact 0–30 mm margins.
+  - Compact, standard and full answer keys.
+  - Word Search: generator, play and print.
+  - Workbook sections with a cover page.
+  - Browse / Practice / Test modes with exact answer checking.
+  - Scoring and active time.
+  - Local results store and owner opt-in results sync (migration 0005, `learning_sessions`).
+  - Performance dashboard and Results History.
+  - Definitions: `docs/ASSESSMENT.md`; release notes: `docs/RELEASE_NOTES.md`.
+- **Local checks (REAL, this machine):**
+  - unit tests 385/385;
+  - typecheck, ESLint and Prettier;
+  - data validation: 240 files, 51,000 records, 0 violations;
+  - Worker `npm run check`: 112/112 on local D1, hygiene, licences;
+  - cloud E2E 32/32, including results sync between two browsers against the real Worker on local D1;
+  - skill lint.
+- **Main E2E (REAL, Edge):** 57/57 on a fresh build; public artifact audit passed.
+- **Unchanged:** 51,000 exercises, dataset 2.1.0, the corpus files and verified solutions (no engine or data file
+  changed).
 
 ## 2026-12-10 — Cloud layer deployed to production (D-61; owner-authorised)
 
