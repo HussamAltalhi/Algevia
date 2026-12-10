@@ -2,6 +2,15 @@
 
 Last update: 2026-12-10. Evidence links point to `reports/`.
 
+## 2026-12-10 — Owner feedback: deletion clears the stored session (D-62 follow-up)
+
+- **Found by the live check:** after the owner authorised sign-in, two test sessions (one practice item, one
+  word search) were synced to production, then deleted in Results History. The tombstones kept the full session
+  documents in D1. They were never sent back to any device, but the confirmation says the account's copy is deleted.
+- **Fix:** a deletion now stores `{}` as the body (`cloud/worker/src/sync.ts`); the Worker test asserts it (it failed
+  before the fix).
+- **Local checks (REAL):** Worker `npm run check` 112/112 with hygiene and licences; cloud E2E results-sync test.
+
 ## 2026-12-10 — Owner feedback FB-01 … FB-09 (D-62; owner-authorised)
 
 - **Implemented** on branch `owner-feedback`:
