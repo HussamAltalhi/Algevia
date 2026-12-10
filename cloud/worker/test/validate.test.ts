@@ -117,18 +117,10 @@ describe('push requests', () => {
   });
   const body = (mutations: unknown[]) => ({ device_id: DEVICE, epoch: 1, mutations });
 
-  it('enables favourites and preferences in CL-004; every later entity is refused as not enabled', () => {
-    expect([...ENABLED_ENTITIES].sort()).toEqual(['favorite', 'preference']);
+  it('enables favourites and preferences (CL-004) and learning sessions (D-62); every other entity is refused', () => {
+    expect([...ENABLED_ENTITIES].sort()).toEqual(['favorite', 'practice_session', 'preference']);
     expect(validatePushRequest(body([mutation()])).mutations).toHaveLength(1);
-    for (const entity of [
-      'attempt',
-      'practice_session',
-      'review_flag',
-      'note',
-      'collection',
-      'collection_item',
-      'goal',
-    ])
+    for (const entity of ['attempt', 'review_flag', 'note', 'collection', 'collection_item', 'goal'])
       expect(errorOf(() => validatePushRequest(body([mutation({ entity })]))).message).toBe(
         'mutations[0].entity: not enabled on this server',
       );

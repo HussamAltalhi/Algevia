@@ -19,12 +19,13 @@ import {
   type MutationData,
   type Op,
   type PushResult,
+  type SessionDoc,
 } from './protocol.ts';
 import { ulid } from './ulid.ts';
 import type { FavRef } from '../settings/store.ts';
 
 export interface LocalRecord {
-  id: string; // "favorite:<exercise id>" | "preference:<key>"
+  id: string; // "favorite:<exercise id>" | "preference:<key>" | "practice_session:<session id>"
   entity: Entity;
   key: string; // exercise id | settings key
   data: MutationData; // favourite: {exercise}; preference: {key, value} (kept on tombstones)
@@ -64,9 +65,25 @@ export interface Effects {
   favAdd: FavRef[];
   favRemove: string[];
   prefs: Record<string, unknown>;
+  /** D-62: learning sessions to write into / remove from the results store (algevia-results) */
+  sessions: SessionDoc[];
+  sessionRemove: string[];
 }
-export const noEffects = (): Effects => ({ favAdd: [], favRemove: [], prefs: {} });
-const hasEffects = (e: Effects) => e.favAdd.length + e.favRemove.length + Object.keys(e.prefs).length > 0;
+export const noEffects = (): Effects => ({ favAdd: [], favRemove: [], prefs: {}, sessions: [], sessionRemove: [] });
+const hasEffects = (e: Effects) =>
+  e.favAdd.length + e.favRemove.length + Object.keys(e.prefs).length + e.sessions.length + e.sessionRemove.length > 0;
+
+/** A server session document, or null when it is not one (wrong id, not JSON). */
+export function parseSession(json: string, key: string): SessionDoc | null {
+  try {
+    const s = JSON.parse(json) as unknown;
+    if (typeof s !== 'object' || s === null || Array.isArray(s)) return null;
+    const d = s as SessionDoc;
+    return d.id === key && typeof d.updatedAt === 'number' && typeof d.status === 'string' ? d : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface SyncConfig {
   /** off: never adopted (local only); on: mirror + sync; paused: signed out or stopped — nothing is queued */
@@ -80,6 +97,8 @@ export interface SyncConfig {
    * the account's values; then only the keys the account does not have are sent (with the current time).
    */
   prefsAfterPull?: boolean;
+  /** D-62: learning results (practice, test and puzzle sessions) are synced too — the owner's separate choice */
+  results?: boolean;
 }
 export const DEFAULT_SYNC: SyncConfig = { state: 'off', display: false, adoptedAt: null, binding: null };
 
@@ -236,7 +255,15 @@ async function applyServerRow(t: IDBTransaction, c: Change, fx: Effects): Promis
   const id = recordId(c.entity, key);
   const old = (await req(records.get(id))) as LocalRecord | undefined;
   let data: MutationData;
-  if (c.entity === 'favorite') {
+  if (c.entity === 'practice_session') {
+    const doc = c.deleted ? null : parseSession((c.data as { session_json: string }).session_json, key);
+    if (!c.deleted && !doc) return; // not a session document: ignored (the shape check makes this unreachable)
+    data = doc ? { session: doc } : (old?.data ?? { session: { id: key, updatedAt: 0, status: 'completed' } });
+    fx.sessions = fx.sessions.filter((s) => s.id !== key);
+    fx.sessionRemove = fx.sessionRemove.filter((id) => id !== key);
+    if (doc) fx.sessions.push(doc);
+    else fx.sessionRemove.push(key);
+  } else if (c.entity === 'favorite') {
     const exercise = (c.data as { exercise: ExerciseRef }).exercise;
     data = { exercise };
     // the latest row for an id decides (a push can settle two mutations of one favourite)
@@ -351,8 +378,12 @@ export async function applyPage(
     const fx = noEffects();
     const snapshot = (await req(meta.get('snapshot'))) as SnapshotState | null | undefined;
     const seen = snapshot ? new Set(snapshot.seen) : null;
+    // D-62: learning sessions are applied only on a device where the owner chose to sync results (turning it on
+    // later takes a snapshot, so nothing skipped here is missed)
+    const results = ((await req(meta.get('sync'))) as SyncConfig | undefined)?.results === true;
     let applied = 0;
     for (const c of changes) {
+      if (c.entity === 'practice_session' && !results) continue;
       const id = recordId(c.entity, localKeyOf(c));
       seen?.add(id);
       if ((await req(outbox.index('record').count(id))) > 0) continue;
@@ -366,6 +397,7 @@ export async function applyPage(
       const all = (await req(records.getAll())) as LocalRecord[];
       for (const rec of all) {
         if (rec.deleted || rec.rev === 0 || seen.has(rec.id)) continue;
+        if (rec.entity === 'practice_session' && !results) continue;
         if ((await req(outbox.index('record').count(rec.id))) > 0) continue;
         await req(
           t.objectStore('attention').put({

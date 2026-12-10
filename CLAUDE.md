@@ -8,7 +8,7 @@ Communicate progress to the owner in **Arabic**; keep code/identifiers in Englis
 
 ## Hard rules (owner decisions)
 - **Offline-first, JSON corpus remains database-free.** O-09 allows a separate Cloudflare Workers API + D1 for private single-owner learning records and optional IndexedDB for offline personal records/sync only. Existing LocalStorage settings and Cache API asset/dataset behavior remain supported. No CDN, no paid services, no public registration. Design of record: `docs/cloud/` (CL-001); cloud features default off, the corpus never enters D1, no secrets in Git; production deployed 2026-12-10 (D-61: Worker `algevia-personal-api-production`, D1 `algevia-personal`, Pages variable `ALGEVIA_API_ORIGIN`); any production change needs owner approval. Scope is personal use (D-61): after deployment, development is feedback-driven; do not start CL-006–CL-010 or add operational complexity unasked.
-- **PDF only for Sudoku and crosswords.** All other exercises are shown on screen.
+- **PDF only for Sudoku, crosswords and word search (D-62).** All other exercises are shown on screen.
 - Approved corpus target **51,000** (15 targets, `app/frontend/src/engines/math/registry.ts`). Never inflate counts; never change quotas without approval.
 - Final math answers are **exact integers** (never by rounding); worked steps must be valid, not just the answer.
 - Required Arabic fonts: Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2 — self-hosted (Fontsource), no CDN.
@@ -24,17 +24,17 @@ npm ci                                            # after any lockfile change or
 npx tsc --noEmit -p .                             # typecheck
 npx eslint .                                      # lint (CI fails on errors)
 npx prettier --check .                            # format check; `npx prettier --write .` to fix
-npx vitest run                                    # 319 unit/property/integrity tests
+npx vitest run                                    # 385 unit/property/integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 52 E2E (needs a build; Edge locally, Chromium in CI)
-npx playwright test --config tests/cloud/cloud.config.ts   # 31 cloud E2E on a build with ALGEVIA_API_ORIGIN (15 sign-in with a mock Worker, 16 sync with the real Worker on local D1; builds dist-cloud/)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 57 E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test --config tests/cloud/cloud.config.ts   # 32 cloud E2E on a build with ALGEVIA_API_ORIGIN (15 sign-in with a mock Worker, 17 sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
 node scripts/build-brand-assets.ts                # regenerate the PNG icons and link-preview image from public/icon.svg — only on purpose
 node scripts/audit-public.ts                      # public artifact allowlist audit
 node scripts/verify-deployment.mjs <site-url>     # smoke-test a deployed/previewed site
-# cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, 104 tests on local D1 with a fake GitHub incl. the backup drill, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
+# cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, 112 tests on local D1 with a fake GitHub incl. the backup drill, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
 # repository root:
 node .claude/skills/regression-gate/scripts/affected-checks.mjs [--run|--full]
 node .claude/skills/math-integrity/scripts/corpus-inventory.mjs

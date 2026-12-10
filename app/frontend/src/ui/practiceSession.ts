@@ -6,6 +6,8 @@ import type { Difficulty, Exercise } from '../core/types.ts';
 import type { CopyContent, CopyFormat } from '../data/io.ts';
 
 export type PracticeMode = 'single' | 'batch' | 'questions' | 'solutions';
+/** FB-05: browse (the original page, records nothing), practice (answer and check) or test. */
+export type Activity = 'browse' | 'practice' | 'test';
 
 export interface PracticeSession {
   category: string;
@@ -16,6 +18,7 @@ export interface PracticeSession {
   source: 'corpus' | 'generate';
   seed: string;
   mode: PracticeMode;
+  activity?: Activity;
   filter: string;
   levelFilter: number | 'all';
   page: number;

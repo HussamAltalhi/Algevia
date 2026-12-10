@@ -15,6 +15,8 @@ import {
   type ExerciseRef,
 } from '../../src/cloud/protocol.ts';
 import { changeTime, ulid, ULID_RE } from '../../src/cloud/ulid.ts';
+import { parseSession } from '../../src/cloud/local.ts';
+import { isChange } from '../../src/cloud/protocol.ts';
 import { DEFAULTS } from '../../src/settings/store.ts';
 
 const corpus: ExerciseRef = {
@@ -136,5 +138,26 @@ describe('server responses are checked before use', () => {
       }),
     ).toBe(false);
     expect(isChangesResponse({ epoch: 1, changes: [], next: -1, more: false })).toBe(false);
+  });
+});
+
+describe('learning sessions on the wire (D-62)', () => {
+  const id = ulid();
+  const base = { rev: 3, changed_at: 1, deleted: false, device_id: ulid(), entity: 'practice_session', key: id };
+  const doc = { id, updatedAt: 5, status: 'completed', items: [] };
+  it('accepts a session change carrying the stored JSON, and a tombstone without data', () => {
+    expect(isChange({ ...base, data: { session_json: JSON.stringify(doc) } })).toBe(true);
+    expect(isChange({ ...base, deleted: true })).toBe(true);
+  });
+  it('refuses a session change with a bad key, no document or an oversized one', () => {
+    expect(isChange({ ...base, key: 'x', data: { session_json: '{}' } })).toBe(false);
+    expect(isChange({ ...base })).toBe(false);
+    expect(isChange({ ...base, data: { session_json: 'x'.repeat(61 * 1024) } })).toBe(false);
+  });
+  it('parses only a document whose id matches the record key', () => {
+    expect(parseSession(JSON.stringify(doc), id)).toEqual(doc);
+    expect(parseSession(JSON.stringify(doc), ulid())).toBeNull();
+    expect(parseSession('not json', id)).toBeNull();
+    expect(parseSession('[1]', id)).toBeNull();
   });
 });

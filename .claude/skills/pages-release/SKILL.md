@@ -47,7 +47,7 @@ its log, fix the cause on a branch, and do not re-run hoping for a different res
 1. `node app/frontend/scripts/verify-deployment.mjs https://hussamaltalhi.github.io/Algevia/ --all-chunks`.
 2. In a real browser (built-in browser pane): dashboard shows 51,000 verified exercises; switch Arabic ↔ English
    (RTL/LTR, fonts); open a category, generate a batch, answers beside questions, show/hide answers and solutions,
-   single-exercise mode; reload on a deep link (`#/math`); Sudoku and crossword PDF; console has no errors;
+   single-exercise mode; reload on a deep link (`#/math`); Sudoku, crossword and word-search PDF; console has no errors;
    phone width (375 px). Report what was and was not checked.
 
 ## rollback

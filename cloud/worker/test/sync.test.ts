@@ -3,7 +3,7 @@
 // signed with the synthetic test key; sign-in itself is covered by auth.test.ts.
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { MAX_BODY_BYTES, MAX_MUTATIONS } from '../src/config.ts';
+import { CHANGES_SESSION_LIMIT, MAX_BODY_BYTES, MAX_MUTATIONS, MAX_SESSION_BYTES } from '../src/config.ts';
 import { PUSH_SQL } from '../src/sync.ts';
 import { APP_ORIGIN, TEST_ACCESS_KEY, applyMigrations, startWorker, type Harness } from './support.ts';
 
@@ -100,7 +100,8 @@ const rows = async (sql: string) => (await w.db.prepare(sql).all()).results as J
 const metaRev = async () => ((await rows("SELECT value FROM meta WHERE key = 'rev'"))[0]!.value as number) ?? -1;
 
 async function reset() {
-  for (const t of ['favorites', 'preferences', 'exercise_refs']) await w.db.prepare(`DELETE FROM ${t}`).run();
+  for (const t of ['favorites', 'preferences', 'exercise_refs', 'learning_sessions'])
+    await w.db.prepare(`DELETE FROM ${t}`).run();
   await w.db.prepare("UPDATE meta SET value = 0 WHERE key IN ('rev', 'horizon_rev', 'horizon_time')").run();
   await w.db.prepare("UPDATE meta SET value = 1 WHERE key = 'epoch'").run();
   token = await newSession();
@@ -330,7 +331,7 @@ describe('POST /v1/sync/push', () => {
       const plan = (
         await w.db
           .prepare(`EXPLAIN QUERY PLAN ${sql}`)
-          .bind(...(name === 'UPSERT_FAVORITES' ? ['[]', DEVICE_A, 1] : ['[]']))
+          .bind(...(name.startsWith('UPSERT_') ? ['[]', DEVICE_A, 1] : ['[]']))
           .all()
       ).results as {
         detail: string;
@@ -477,5 +478,169 @@ describe('GET /v1/sync/changes', () => {
     expect(a.body.changes).toEqual([
       expect.objectContaining({ entity: 'preference', key: 'language', data: { key: 'language', value: 'en' } }),
     ]);
+  });
+});
+
+// ---------- learning sessions (D-62, owner feedback FB-07; migration 0005)
+
+const session = (sid: string, status: 'active' | 'completed', over: Json = {}) => ({
+  schema: 1,
+  id: sid,
+  activity: 'math',
+  mode: 'test',
+  status,
+  startedAt: T0,
+  updatedAt: T0,
+  activeMs: 1000,
+  language: 'en',
+  items: [{ kind: 'math', ref: ref(1), points: 1, attempts: [], hints: 0, revealed: false, activeMs: 1000 }],
+  summary: { kind: 'math', earned: status === 'completed' ? 1 : 0, possible: 1 },
+  ...over,
+});
+const sess = (id: string, op: 'upsert' | 'delete', changed_at: number, s: Json) => ({
+  id,
+  entity: 'practice_session',
+  op,
+  changed_at,
+  data: { session: s },
+});
+
+describe('learning sessions (D-62)', () => {
+  it('a session is stored verbatim and comes back through the feed as JSON text', async () => {
+    const sid = ulid();
+    const doc = session(sid, 'active', { note: "'; DROP TABLE learning_sessions; --", ar: 'اختبار' });
+    const r = await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, doc)]);
+    expect(r.results[0]).toMatchObject({ status: 'applied', rev: 1 });
+    const [row] = await rows('SELECT id, activity, mode, status, started_at, body FROM learning_sessions');
+    expect(row).toMatchObject({ id: sid, activity: 'math', mode: 'test', status: 'active', started_at: T0 });
+    expect(JSON.parse(row!.body as string)).toEqual(doc);
+    const f = (await feed('since=0')).body as { changes: Json[] };
+    expect(f.changes).toHaveLength(1);
+    expect(f.changes[0]).toMatchObject({ entity: 'practice_session', key: sid, deleted: false });
+    expect(JSON.parse((f.changes[0]!.data as { session_json: string }).session_json)).toEqual(doc);
+  });
+
+  it('a completed session is final: a later upsert is superseded by it, whatever its time; a delete still works', async () => {
+    const sid = ulid();
+    await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, session(sid, 'active'))]);
+    await ok(DEVICE_A, [sess(ulid(), 'upsert', T0 + 10, session(sid, 'completed'))]);
+    const later = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0 + 20, session(sid, 'active', { activeMs: 5 }))]);
+    expect(later.results[0]).toMatchObject({ status: 'superseded', current: { key: sid, deleted: false } });
+    const kept = await rows('SELECT status, body FROM learning_sessions');
+    expect(kept[0]!.status).toBe('completed');
+    expect(JSON.parse(kept[0]!.body as string).activeMs).toBe(1000);
+    const del = await ok(DEVICE_B, [
+      sess(ulid(), 'delete', T0 + 30, { id: sid, activity: 'math', mode: 'test', status: 'completed', startedAt: T0 }),
+    ]);
+    expect(del.results[0]).toMatchObject({ status: 'applied' });
+    const f = (await feed('since=2')).body as { changes: Json[] };
+    expect(f.changes.at(-1)).toMatchObject({ key: sid, deleted: true });
+    expect(f.changes.at(-1)!.data).toBeUndefined();
+  });
+
+  it('later upserts of a completed session are superseded, also within one push', async () => {
+    const sid = ulid();
+    await ok(DEVICE_A, [sess(ulid(), 'upsert', T0 + 50, session(sid, 'completed'))]);
+    // the same push applies "active" first then "completed": the second is final; a third upsert loses
+    const r = await ok(DEVICE_A, [sess(ulid(), 'upsert', T0 + 60, session(sid, 'active'))]);
+    expect(r.results[0]).toMatchObject({ status: 'superseded' });
+    const sid2 = ulid();
+    const two = await ok(DEVICE_A, [
+      sess(ulid(), 'upsert', T0, session(sid2, 'completed')),
+      sess(ulid(), 'upsert', T0 + 1, session(sid2, 'active')),
+    ]);
+    expect(two.results.map((x) => x.status)).toEqual(['applied', 'superseded']);
+  });
+
+  it('the SQL guard alone keeps a completed session final (a write decided before a racing completion)', async () => {
+    const sid = ulid();
+    await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, session(sid, 'completed'))]);
+    const write = JSON.stringify([
+      {
+        sid,
+        activity: 'math',
+        mode: 'test',
+        status: 'active',
+        started_at: T0,
+        body: '{}',
+        id: ulid(),
+        changed_at: T0 + 99,
+        deleted_at: null,
+        i: 1,
+      },
+    ]);
+    await w.db.prepare(PUSH_SQL.UPSERT_SESSIONS).bind(write, DEVICE_B, 1).run();
+    const [row] = await rows('SELECT status, device_id, changed_at FROM learning_sessions');
+    expect(row).toEqual({ status: 'completed', device_id: DEVICE_A, changed_at: T0 });
+  });
+
+  it('a replayed push is a duplicate; an older write loses to a newer one (last writer wins)', async () => {
+    const sid = ulid();
+    const m = sess(ulid(), 'upsert', T0 + 5, session(sid, 'active', { activeMs: 2 }));
+    await ok(DEVICE_A, [m]);
+    expect((await ok(DEVICE_A, [m])).results[0]).toMatchObject({ status: 'duplicate' });
+    const older = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0, session(sid, 'active', { activeMs: 1 }))]);
+    expect(older.results[0]).toMatchObject({ status: 'superseded' });
+  });
+
+  it('a session over 60 KiB is rejected on its own (too_large); the rest of the push is applied', async () => {
+    const big = session(ulid(), 'completed', { pad: 'x'.repeat(MAX_SESSION_BYTES) });
+    const r = await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, big), pref(ulid(), 'language', 'ar', T0)]);
+    expect(r.results.map((x) => x.status)).toEqual(['rejected', 'applied']);
+    expect(r.results[0]).toMatchObject({ reason: 'too_large' });
+    expect(await rows('SELECT count(*) AS n FROM learning_sessions')).toEqual([{ n: 0 }]);
+  });
+
+  it('malformed session payloads are refused whole (400)', async () => {
+    const bad = [
+      { session: { ...session('not-a-ulid', 'active') } },
+      { session: { ...session(ulid(), 'active'), activity: 'chess' } },
+      { session: { ...session(ulid(), 'active'), status: 'graded' } },
+      { session: { ...session(ulid(), 'active'), startedAt: -1 } },
+      { session: 'text' },
+      { session: session(ulid(), 'active'), extra: 1 },
+    ];
+    for (const data of bad) {
+      const r = await push({
+        device_id: DEVICE_A,
+        epoch: 1,
+        mutations: [{ id: ulid(), entity: 'practice_session', op: 'upsert', changed_at: T0, data }],
+      });
+      expect(r.status, JSON.stringify(data).slice(0, 80)).toBe(400);
+    }
+    expect(await rows('SELECT count(*) AS n FROM learning_sessions')).toEqual([{ n: 0 }]);
+  });
+
+  it('the feed pages sessions at most CHANGES_SESSION_LIMIT at a time and never skips a change of another table', async () => {
+    // 25 sessions interleaved with 25 preferences writes: revs alternate
+    const keys = ['language', 'defaultQuantity', 'defaultLevel', 'answersVisible', 'solutionsVisible'];
+    for (let i = 0; i < 25; i++)
+      await ok(
+        DEVICE_A,
+        [
+          sess(ulid(), 'upsert', T0 + i, session(ulid(), 'completed')),
+          pref(ulid(), keys[i % 5]!, i % 2 === 0 ? 'ar' : 'en', T0 + i, 'upsert'),
+        ].filter((m) => m.entity === 'practice_session' || keys[i % 5] === 'language'),
+      );
+    const seen: number[] = [];
+    let since = 0;
+    let snapshot = false;
+    for (let guard = 0; guard < 10; guard++) {
+      const q = `since=${since}&limit=200${snapshot ? '&snapshot=1' : ''}`;
+      const page = (await feed(q)).body as { changes: { rev: number; entity: string }[]; next: number; more: boolean };
+      expect(page.changes.filter((c) => c.entity === 'practice_session').length).toBeLessThanOrEqual(
+        CHANGES_SESSION_LIMIT,
+      );
+      seen.push(...page.changes.map((c) => c.rev));
+      since = page.next;
+      snapshot = true;
+      if (!page.more) break;
+    }
+    expect(new Set(seen).size).toBe(seen.length); // nothing twice
+    const live = await rows(
+      'SELECT count(*) AS n FROM (SELECT rev FROM learning_sessions UNION ALL SELECT rev FROM preferences WHERE deleted_at IS NULL)',
+    );
+    expect(seen.length).toBe(live[0]!.n);
+    expect([...seen].sort((a, b) => a - b)).toEqual(seen); // in rev order
   });
 });

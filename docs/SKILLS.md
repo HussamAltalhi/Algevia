@@ -14,7 +14,7 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
 | `algevia-cloud` | O-09 cloud layer: Worker `/v1` API, owner sign-in (GitHub OAuth + bearer sessions), CORS/CSP, secrets, free-tier limits, monitoring, backups, cloud-disable | automatic for `cloud/worker`, `src/cloud`, sign-in, Cloudflare or provisioning requests; `/algevia-cloud` | — (uses `docs/cloud/*.md`) |
 | `algevia-d1` | Private D1 schema, forward-only migrations, prepared SQL, indexes vs. row budgets, exercise references, restore integrity | automatic for migrations, SQL and "store X in D1"; `/algevia-d1` | — (uses `docs/cloud/DATABASE_DESIGN.md`) |
 | `algevia-sync` | Opt-in IndexedDB store, durable outbox, idempotent sync, conflicts and tombstones, storage eviction, explicit migration of favourites/settings | automatic for `src/cloud` and favourites/settings storage changes; `/algevia-sync` | — (uses `docs/cloud/OFFLINE_SYNC.md`) |
-| `algevia-pdf` | Sudoku and crossword PDF workbooks only: layout, pagination, answer keys, Arabic shaping | automatic for PDF/puzzle changes or export requests; `/algevia-pdf` | — |
+| `algevia-pdf` | Sudoku, crossword and word-search PDF workbooks only: layout, pagination, answer keys, Arabic shaping | automatic for PDF/puzzle changes or export requests; `/algevia-pdf` | — |
 | `pages-release` | Release gate, push, Actions monitoring, live verification, rollback | **owner only**: `/pages-release [check\|release\|verify\|rollback]` (`disable-model-invocation: true` because it publishes) | uses `app/frontend/scripts/verify-deployment.mjs` |
 
 ## Design choices

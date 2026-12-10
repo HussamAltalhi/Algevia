@@ -626,5 +626,79 @@ for (const [lang, width] of [
   });
 }
 
+// D-62 (owner feedback FB-07): learning results sync only on the owner's separate choice, between devices of the
+// same account; a completed session is final on the server; a deletion in Results History removes the account's copy.
+async function practiseOnce(page: Page) {
+  await page.goto('./#/math');
+  await page.getByRole('button', { name: 'New batch' }).click();
+  await expect(page.getByTestId('exercise').first()).toBeVisible();
+  await page.getByRole('radio', { name: 'Practice' }).click();
+  const item = page.getByTestId('practice-item').first();
+  await item.locator('input').first().fill('999999');
+  await item.getByTestId('check').click();
+  await expect(item.getByTestId('outcome')).toHaveText(/Incorrect/);
+  await page.getByRole('radio', { name: 'Browse' }).click(); // completes the practice session
+}
+const historyRows = async (page: Page) => {
+  await page.goto('./#/history');
+  await expect(page.getByTestId('history-list').or(page.getByTestId('history-empty'))).toBeVisible();
+  return page.getByTestId('history-row').count();
+};
+const sessionRows = () => w.rows('SELECT id, activity, mode, status, deleted_at, body FROM learning_sessions');
+
+test('learning results: uploaded only on opt-in, shared with the owner’s other device, final once completed, deletable', async ({
+  browser,
+}) => {
+  const a = await newDevice(browser);
+  await practiseOnce(a.page);
+  expect(await historyRows(a.page)).toBe(1);
+  await signIn(a.page);
+  await setUpSync(a.page); // favourites and settings only: the result stays on this device
+  expect(await sessionRows()).toEqual([]);
+
+  await a.page.getByTestId('sync-results-toggle').click(); // the owner's separate choice
+  await syncNow(a.page);
+  await expectState(a.page, 'synced');
+  await expect.poll(async () => (await sessionRows()).length).toBe(1);
+  const [row] = await sessionRows();
+  expect(row).toMatchObject({ activity: 'math', mode: 'practice', status: 'completed', deleted_at: null });
+  const body = JSON.parse(row!.body as string) as Record<string, unknown>;
+  expect(body.id).toBe(row!.id);
+  expect(JSON.stringify(body)).not.toMatch(/token|refresh|Bearer/i); // a session document, nothing else
+
+  // a second device of the same owner: nothing arrives until it opts in too, then the result does
+  const b = await newDevice(browser);
+  await signIn(b.page);
+  await setUpSync(b.page);
+  expect(await historyRows(b.page)).toBe(0);
+  await b.page.goto('./#/settings');
+  await b.page.getByTestId('sync-results-toggle').click();
+  await expectState(b.page, 'synced');
+  await expect.poll(() => historyRows(b.page)).toBe(1);
+
+  // the server keeps the completed session final: a stale "active" copy is superseded
+  const before = (await sessionRows())[0]!.body;
+  await a.page.goto('./#/settings');
+  await syncNow(a.page);
+  await expectState(a.page, 'synced');
+  expect((await sessionRows())[0]!.body).toBe(before);
+
+  // deleting it in Results History on B removes the account's copy and, after a sync, A's copy
+  await b.page.goto('./#/history');
+  await b.page.getByTestId('history-row').first().getByRole('button').first().click();
+  await b.page.getByRole('button', { name: 'Delete' }).click();
+  await b.page.getByTestId('delete-confirm').click();
+  await expect(b.page.getByTestId('history-row')).toHaveCount(0);
+  await b.page.goto('./#/settings');
+  await syncNow(b.page);
+  await expectState(b.page, 'synced');
+  expect((await sessionRows())[0]!.deleted_at).not.toBeNull();
+  await syncNow(a.page);
+  await expectState(a.page, 'synced');
+  await expect.poll(() => historyRows(a.page)).toBe(0);
+  await a.context.close();
+  await b.context.close();
+});
+
 /** Keeps the type import used (BrowserContext is the type of each device's context). */
 export type Device = { context: BrowserContext; page: Page };

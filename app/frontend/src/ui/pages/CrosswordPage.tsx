@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, PencilLine, Printer } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
 import { generateCrossword, isStructurallyValid, type Crossword, type Lang } from '../../engines/puzzles/crossword.ts';
 import { dictionaryThemes, loadDictionary } from '../../data/dictionaries.ts';
 import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
 import { CrosswordView } from '../puzzles.tsx';
+import { CrosswordPlay } from '../play.tsx';
 
 export default function CrosswordPage() {
   const t = useT();
@@ -15,6 +16,7 @@ export default function CrosswordPage() {
   const [seed, setSeed] = useState(() => Math.random().toString(36).slice(2, 8));
   const [cw, setCw] = useState<Crossword | null>(null);
   const [show, setShow] = useState(false);
+  const [play, setPlay] = useState(false);
   const [err, setErr] = useState('');
   useEffect(() => {
     void dictionaryThemes(lang).then(setThemes);
@@ -30,6 +32,7 @@ export default function CrosswordPage() {
     }
     setCw(c);
     setShow(false);
+    setPlay(false);
   };
   return (
     <div className="flex flex-col gap-4">
@@ -74,7 +77,15 @@ export default function CrosswordPage() {
           <Btn variant="primary" onClick={() => void gen()}>
             {t('common.generate')}
           </Btn>
+          <a href="#/workbook" className="focus-ring inline-flex items-center gap-1 text-sm text-accent underline">
+            <Printer size={14} /> {t('cw.print')}
+          </a>
           {cw && (
+            <Btn aria-pressed={play} onClick={() => setPlay((p) => !p)} data-testid="cw-solve">
+              <PencilLine size={14} /> {play ? t('play.stop') : t('play.solveHere')}
+            </Btn>
+          )}
+          {cw && !play && (
             <Btn aria-pressed={show} onClick={() => setShow((s) => !s)}>
               {show ? <EyeOff size={14} /> : <Eye size={14} />}{' '}
               {show ? t('sudoku.hideSolution') : t('sudoku.showSolution')}
@@ -97,7 +108,8 @@ export default function CrosswordPage() {
             </span>
           }
         >
-          <CrosswordView cw={cw} showSolution={show} />
+          {play && <CrosswordPlay cw={cw} />}
+          <CrosswordView cw={cw} showSolution={show && !play} gridHidden={play} />
           <p className="mt-3 text-xs text-sub">✓ {t('cw.structural')}</p>
         </Card>
       )}

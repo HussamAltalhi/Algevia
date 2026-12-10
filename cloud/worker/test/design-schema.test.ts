@@ -1,4 +1,4 @@
-// Checks the proposed schema of docs/cloud/DATABASE_DESIGN.md §5 (0001–0004 are implemented; 0005–0007 are written by later tasks)
+// Checks the proposed schema of docs/cloud/DATABASE_DESIGN.md §5 (0001–0005 are implemented; 0006–0008 are proposals)
 // against local D1, and measures what CL-001 could only estimate: rows written/read per attempt, bytes per row, a
 // 100-mutation write batch, change-feed probe cost and validation CPU. Synthetic data only. Results:
 // reports/local/latest/data/worker-measurements.json (git-ignored). Local D1 is SQLite in workerd: row counts follow
@@ -17,6 +17,7 @@ const DESIGN_SQL = /```sql\n([\s\S]*?)```/.exec(DESIGN)![1]!;
 const SYNCED = [
   'favorites',
   'preferences',
+  'learning_sessions',
   'practice_sessions',
   'attempts',
   'review_flags',
@@ -92,14 +93,15 @@ function attemptStatements(n: number, refN: number): D1PreparedStatement[] {
 const sum = (rs: D1Result[], k: 'rows_written' | 'rows_read') => rs.reduce((a, r) => a + (r.meta[k] ?? 0), 0);
 
 describe('proposed schema (DATABASE_DESIGN.md §5) on local D1', () => {
-  it('documents the implemented migrations exactly (0001–0004), comments and spacing aside', () => {
+  it('documents the implemented migrations exactly (0001–0005), comments and spacing aside', () => {
     const norm = (sql: string) =>
       splitSql(sql).map((s) => s.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')'));
     for (const [file, marker, next] of [
       ['0001_foundation.sql', '-- 0001_foundation.sql', '-- 0002_auth.sql'],
       ['0002_auth.sql', '-- 0002_auth.sql', '-- 0003_personal_core.sql'],
       ['0003_personal_core.sql', '-- 0003_personal_core.sql', '-- 0004_memory_sessions.sql'],
-      ['0004_memory_sessions.sql', '-- 0004_memory_sessions.sql', '-- 0005_history.sql'],
+      ['0004_memory_sessions.sql', '-- 0004_memory_sessions.sql', '-- 0005_learning_results.sql'],
+      ['0005_learning_results.sql', '-- 0005_learning_results.sql', '-- 0006_history.sql'],
     ] as const) {
       const block = DESIGN_SQL.slice(DESIGN_SQL.indexOf(marker), DESIGN_SQL.indexOf(next));
       expect(norm(block), file).toEqual(
@@ -108,13 +110,13 @@ describe('proposed schema (DATABASE_DESIGN.md §5) on local D1', () => {
     }
   });
 
-  it('creates all 13 tables', async () => {
+  it('creates all 14 tables', async () => {
     const { results: t } = await w.db
       .prepare(
         "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name",
       )
       .all<{ name: string }>();
-    expect(t.map((x) => x.name)).toHaveLength(13);
+    expect(t.map((x) => x.name)).toHaveLength(14);
     results.tables = t.map((x) => x.name);
   });
 

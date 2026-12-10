@@ -3,9 +3,10 @@
 // Triggers (docs/cloud/OFFLINE_SYNC.md §5): app start, regained connectivity, a sign-in or sign-out (D-56), 30 s after
 // the last local change, every 5 minutes while the page is visible, and "Sync now". Nothing runs while the app is closed.
 import { reloadPersonalFromStorage, subscribeFavorites, subscribeSettings } from '../settings/store.ts';
+import { setResultsSyncHook } from '../learning/store.ts';
 import { pruneTrash } from './local.ts';
 import { onSessionChange } from './session.ts';
-import { localChanged, onBroadcast, refreshCounts, runSync, schedule } from './sync.ts';
+import { localChanged, onBroadcast, refreshCounts, runSync, schedule, sessionDeleted } from './sync.ts';
 
 const VISIBLE_INTERVAL_MS = 5 * 60_000;
 let started = false;
@@ -20,6 +21,12 @@ export function startSync(): void {
   };
   subscribeFavorites(changed);
   subscribeSettings(changed);
+  // D-62: a saved learning session is picked up by the next mirror (only when the owner chose to sync results);
+  // a deletion in Results History is queued as a deletion of the account's copy. Never blocks the save itself.
+  setResultsSyncHook({
+    saved: () => changed(),
+    deleted: (id) => void sessionDeleted(id).catch(() => undefined),
+  });
   // another tab wrote LocalStorage or finished a sync: re-read, so this tab never writes back a stale list
   window.addEventListener('storage', (e) => {
     if (e.key === null || e.key.startsWith('algevia:v2:')) reloadPersonalFromStorage();

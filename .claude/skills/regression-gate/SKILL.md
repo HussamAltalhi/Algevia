@@ -37,7 +37,7 @@ what actually ran. A check that did not run is **NOT RUN**, never "passed".
      algevia-d1 checklists (offline-architecture);
    - cloud features still default off: a build without `ALGEVIA_API_ORIGIN` keeps today's CSP and creates no
      IndexedDB database; no secret, `.dev.vars`, database export or real personal record in the diff (algevia-cloud);
-   - PDF export still limited to Sudoku and crosswords (algevia-pdf);
+   - PDF export still limited to Sudoku, crosswords and word search (algevia-pdf, D-62);
    - corpus counts/quotas unchanged unless the owner approved (math-integrity);
    - strings added to both Arabic and English, RTL preserved, KaTeX isolated from UI fonts (algevia-ux).
 5. **Clean tree (AUD-018).** Checks write their results (JSON, screenshots, sample PDFs) to the git-ignored

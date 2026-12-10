@@ -1,13 +1,14 @@
-// Sudoku and crossword PDF workbooks (the ONLY PDF output in Algevia V2).
+// Sudoku, crossword and word-search PDF workbooks (the ONLY PDF output in Algevia; word search added by FB-03/D-62).
 // Text is shaped by fontkit (Arabic joining via GSUB, mark/cursive positions via GPOS, RTL visual order) and
 // drawn as vector outlines with pdf-lib. Reason (measured, see reports/pdf-validation-report.md): pdf-lib's text
 // embedding ignores GPOS offsets, which misplaces the dots of fonts such as Aref Ruqaa / Noto Naskh Arabic.
 // Consequence: PDF text is not selectable; printing quality is exact.
-import { PDFDocument, rgb, type PDFPage } from 'pdf-lib';
+import { LineCapStyle, PDFDocument, rgb, type PDFPage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import type { SudokuPuzzle } from '../engines/puzzles/sudoku.ts';
 import { BOX } from '../engines/puzzles/sudoku.ts';
 import type { Crossword } from '../engines/puzzles/crossword.ts';
+import type { WordSearch } from '../engines/puzzles/wordsearch.ts';
 import { visualRuns } from './bidi.ts';
 import { guardNullAnchors } from './fontkitFix.ts';
 import { pdfOutlineFont } from './fonts.ts';
@@ -163,13 +164,24 @@ class Ink {
 }
 
 import {
-  PAGE,
+  GAP_PT,
+  KEY_CELL,
+  LABEL_PT,
+  MIN_CELL_PT,
+  MIN_KEY_CELL_PT,
   PDF_CREATOR,
   PDF_PRODUCER,
+  contentBox,
+  gridArrangement,
   mm,
-  MIN_CELL_PT,
+  packShelves,
+  pageDims,
   placeCrosswords,
   sudokuLayoutFits,
+  wordSearchArrangement,
+  wsListLayout,
+  type Box,
+  type KeyLayout,
   type WorkbookOptions,
 } from './layout.ts';
 export { sudokuLayoutFits, MIN_CELL_PT, type WorkbookOptions };
@@ -192,13 +204,42 @@ async function makeGridInk(o: WorkbookOptions) {
   return new Ink(ar, en, enBold);
 }
 
-function frame(page: PDFPage, ink: Ink, o: WorkbookOptions, title: string, pageNo: number) {
-  const { width: W, height: H } = page.getSize();
-  const m = mm(o.marginMm);
-  ink.centered(page, title, W / 2, H - m - o.titleSize, o.titleSize, true);
-  if (o.pageNumbers) ink.centered(page, `${o.labels.page} ${pageNo}`, W / 2, m * 0.5, 9);
+interface Ctx {
+  doc: PDFDocument;
+  ink: Ink;
+  gridInk: Ink;
+  o: WorkbookOptions;
+  W: number;
+  H: number;
+  box: Box;
+  /** pages that carry no page number (the cover) */
+  unnumbered: Set<PDFPage>;
 }
 
+function addPage(cx: Ctx, title: string): PDFPage {
+  const page = cx.doc.addPage([cx.W, cx.H]);
+  const m = mm(cx.o.marginMm);
+  cx.ink.centered(page, title, cx.W / 2, cx.H - m - cx.o.titleSize, cx.o.titleSize, true);
+  return page;
+}
+
+/** Page numbers are drawn last, so a cover can be left out and the count is final. */
+function numberPages(cx: Ctx) {
+  if (!cx.o.pageNumbers) return;
+  const m = mm(cx.o.marginMm);
+  cx.doc.getPages().forEach((p, i) => {
+    if (!cx.unnumbered.has(p)) cx.ink.centered(p, `${cx.o.labels.page} ${i + 1}`, cx.W / 2, m + 3, 9);
+  });
+}
+
+const yieldUi = () => new Promise((r) => setTimeout(r, 0));
+
+/** "No. 3 · S9-… · L2": the number is always printed (FB-02: it links a puzzle to its answer key). */
+function itemLabel(o: WorkbookOptions, n: number, id: string, level: string) {
+  return `${o.labels.number ?? '#'} ${n}${o.showIds ? ` · ${id} · ${level}` : ''}`;
+}
+
+// ---------------------------------------------------------------- sudoku
 function drawSudoku(
   page: PDFPage,
   ink: Ink,
@@ -245,65 +286,77 @@ function drawSudoku(
       color: black,
     });
   }
-  if (o.showIds) ink.draw(page, `${p.id} · L${p.difficulty}`, x, yTop - N * cell - 12, 8);
 }
 
-/** A new workbook document. The answer key is drawn into the same document when appended, so page numbers run
- * 1..n across puzzles and key, and both variants carry the same metadata (AUD-020). */
-async function newDoc(title: string, o: WorkbookOptions) {
-  const doc = await PDFDocument.create();
-  doc.setTitle(title);
-  doc.setCreator(PDF_CREATOR);
-  doc.setProducer(PDF_PRODUCER);
-  doc.setLanguage(o.language);
-  return doc;
+async function sudokuSection(cx: Ctx, title: string, puzzles: SudokuPuzzle[], perPage: number, tick: () => void) {
+  const { o, box } = cx;
+  const N = puzzles[0].size;
+  const a = gridArrangement(perPage, box, N);
+  if (a.cell < MIN_CELL_PT) throw new Error(`layout not legible (cell ${a.cell.toFixed(1)}pt < ${MIN_CELL_PT}pt)`);
+  const slotW = (box.x1 - box.x0 - (a.cols - 1) * GAP_PT) / a.cols;
+  const slotH = (box.y1 - box.y0 - (a.rows - 1) * GAP_PT) / a.rows;
+  const gridW = N * a.cell;
+  for (let i = 0; i < puzzles.length; i += perPage) {
+    const page = addPage(cx, title);
+    puzzles.slice(i, i + perPage).forEach((p, j) => {
+      const cr = j % a.cols;
+      const rr = Math.floor(j / a.cols);
+      const col = o.language === 'ar' ? a.cols - 1 - cr : cr; // RTL page flow for Arabic workbooks
+      const x = box.x0 + col * (slotW + GAP_PT) + (slotW - gridW) / 2;
+      const yTop = box.y1 - rr * (slotH + GAP_PT) - (slotH - gridW - LABEL_PT) / 2;
+      drawSudoku(page, cx.gridInk, p, x, yTop, a.cell, o, false);
+      cx.ink.centered(page, itemLabel(o, i + j + 1, p.id, `L${p.difficulty}`), x + gridW / 2, yTop - gridW - 10, 8);
+      tick();
+    });
+    await yieldUi();
+  }
 }
 
-export async function buildSudokuPdf(
-  puzzles: SudokuPuzzle[],
-  o: WorkbookOptions,
-  onProgress?: (n: number) => void,
-): Promise<{ main: Uint8Array; key?: Uint8Array }> {
-  if (!puzzles.length) throw new Error('no puzzles to print');
-  const ink = await makeInk(o);
-  const gridInk = await makeGridInk(o);
-  const make = async (doc: PDFDocument, solutions: boolean, perPage: number, title: string) => {
-    const [W, H] = PAGE[o.pageSize];
-    const m = mm(o.marginMm);
-    const [cols, rows] = perPage === 1 ? [1, 1] : perPage === 2 ? [1, 2] : perPage === 4 ? [2, 2] : [2, 3];
-    const fit = sudokuLayoutFits(puzzles[0].size, perPage, o);
-    if (!fit.fits) throw new Error(`layout not legible (cell ${fit.cell.toFixed(1)}pt < ${MIN_CELL_PT}pt)`);
+/** Answer-key cell size for a grid of `units` cells: the layout's target, shrunk only to fit the box width. */
+function keyCell(layout: Exclude<KeyLayout, 'full'>, units: number, box: Box, arabic: boolean) {
+  const target = layout === 'compact' && arabic ? KEY_CELL.compact + 1 : KEY_CELL[layout];
+  return Math.max(MIN_KEY_CELL_PT * 0.75, Math.min(target, (box.x1 - box.x0) / units));
+}
+
+async function sudokuKeys(cx: Ctx, title: string, puzzles: SudokuPuzzle[], perPage: number) {
+  const { o, box } = cx;
+  const layout = o.keyLayout ?? 'compact';
+  const N = puzzles[0].size;
+  if (layout === 'full') {
+    const a = gridArrangement(perPage, box, N);
+    const slotW = (box.x1 - box.x0 - (a.cols - 1) * GAP_PT) / a.cols;
+    const slotH = (box.y1 - box.y0 - (a.rows - 1) * GAP_PT) / a.rows;
+    const gridW = N * a.cell;
     for (let i = 0; i < puzzles.length; i += perPage) {
-      const page = doc.addPage([W, H]);
-      frame(page, ink, o, title, doc.getPageCount());
-      const slotW = (W - 2 * m) / cols;
-      const slotH = (H - 2 * m - 60) / rows;
+      const page = addPage(cx, title);
       puzzles.slice(i, i + perPage).forEach((p, j) => {
-        const cr = j % cols;
-        const rr = Math.floor(j / cols);
-        const gridW = p.size * fit.cell;
-        const col = o.language === 'ar' ? cols - 1 - cr : cr; // RTL page flow for Arabic workbooks
-        const x = m + col * slotW + (slotW - gridW) / 2;
-        const yTop = H - m - 50 - rr * slotH - (slotH - gridW - 16) / 2;
-        drawSudoku(page, gridInk, p, x, yTop, fit.cell, o, solutions);
+        const cr = j % a.cols;
+        const rr = Math.floor(j / a.cols);
+        const col = o.language === 'ar' ? a.cols - 1 - cr : cr;
+        const x = box.x0 + col * (slotW + GAP_PT) + (slotW - gridW) / 2;
+        const yTop = box.y1 - rr * (slotH + GAP_PT) - (slotH - gridW - LABEL_PT) / 2;
+        drawSudoku(page, cx.gridInk, p, x, yTop, a.cell, o, true);
+        cx.ink.centered(page, itemLabel(o, i + j + 1, p.id, `L${p.difficulty}`), x + gridW / 2, yTop - gridW - 10, 8);
       });
-      onProgress?.(Math.min(puzzles.length, i + perPage));
-      await new Promise((r) => setTimeout(r, 0));
+      await yieldUi();
     }
-  };
-  const main = await newDoc(o.labels.title, o);
-  await make(main, false, o.perPage, o.labels.title);
-  if (o.answerKey === 'appended') {
-    // the solutions follow the puzzles in the same document (page numbers continue)
-    const keyPerPage = Math.max(o.perPage, sudokuLayoutFits(puzzles[0].size, 6, o).fits ? 6 : 4);
-    await make(main, true, keyPerPage, o.labels.answers);
+    return;
   }
-  if (o.answerKey === 'separate') {
-    const key = await newDoc(o.labels.answers, o);
-    await make(key, true, o.perPage, o.labels.answers);
-    return { main: await main.save(), key: await key.save() };
-  }
-  return { main: await main.save() };
+  const cell = keyCell(layout, N, box, false);
+  const w = N * cell;
+  const places = packShelves(
+    puzzles.map(() => ({ w, h: w + LABEL_PT })),
+    box,
+    o.language === 'ar',
+  );
+  const pages: PDFPage[] = [];
+  puzzles.forEach((p, i) => {
+    const pl = places[i];
+    pages[pl.page] ??= addPage(cx, title);
+    drawSudoku(pages[pl.page], cx.gridInk, p, pl.x, pl.yTop, cell, { ...o, gridLine: Math.min(o.gridLine, 0.5) }, true);
+    cx.ink.centered(pages[pl.page], `${o.labels.number ?? '#'} ${i + 1}`, pl.x + w / 2, pl.yTop - w - 9, 7);
+  });
+  await yieldUi();
 }
 
 // ---------------------------------------------------------------- crosswords
@@ -316,6 +369,7 @@ function drawCrosswordGrid(
   cell: number,
   o: WorkbookOptions,
   solution: boolean,
+  numbers = true,
 ) {
   const rtl = cw.language === 'ar';
   const black = rgb(0, 0, 0);
@@ -329,39 +383,39 @@ function drawCrosswordGrid(
       else {
         page.drawRectangle({ x: cx, y: cy, width: cell, height: cell, borderColor: black, borderWidth: o.gridLine });
         const n = cw.numbers[r][c];
-        if (n !== null) {
+        if (numbers && n !== null) {
           const ns = cell * 0.28;
           const nx = rtl ? cx + cell - ink.width(String(n), ns) - 1.5 : cx + 1.5;
           ink.draw(page, String(n), nx, cy + cell - ns - 1, ns);
         }
         if (solution) {
-          const s = cell * 0.55;
+          const s = cell * (numbers ? 0.55 : 0.62);
           const w = ink.width(ch, s);
-          ink.draw(page, ch, cx + (cell - w) / 2, cy + cell * 0.25, s);
+          ink.draw(page, ch, cx + (cell - w) / 2, cy + cell * (numbers ? 0.25 : 0.24), s);
         }
       }
     }
 }
 
-export async function buildCrosswordPdf(
+async function crosswordSection(
+  cx: Ctx,
+  title: string,
   list: Crossword[],
-  o: WorkbookOptions,
-  onProgress?: (n: number) => void,
-): Promise<{ main: Uint8Array; key?: Uint8Array }> {
-  if (!list.length) throw new Error('no crosswords to print');
-  const ink = await makeInk(o);
-  const gridInk = await makeGridInk(o);
-  const [W, H] = PAGE[o.pageSize];
-  const m = mm(o.marginMm);
-  const top = H - m - 50; // first content line below the title
-  const bottom = m + 20; // lowest clue baseline above the page number
+  perPage: number,
+  solutions: boolean,
+  tick: () => void,
+) {
+  const { o, box, ink, W } = cx;
+  const top = box.y1;
+  const bottom = box.y0 + 6; // lowest clue baseline
   const halfGap = 18;
   const halfH = (top - bottom - halfGap) / 2;
-  const maxGridW = W - 2 * m;
-  const colW = (W - 2 * m - 20) / 2;
+  const maxGridW = box.x1 - box.x0;
+  const colW = (box.x1 - box.x0 - 20) / 2;
   const sz = o.clueSize;
   const lh = sz * 1.45;
-  const idH = o.showIds ? 16 : 0;
+  const idH = 16;
+  const midX = (box.x0 + box.x1) / 2;
 
   // clues in two columns (Across | Down), wrapped to the column width
   const clueColumns = (cw: Crossword) =>
@@ -377,85 +431,390 @@ export async function buildCrosswordPdf(
   const clueHeight = (cols: ReturnType<typeof clueColumns>) =>
     lh * 1.2 + Math.max(...cols.map((c) => c.lines.length)) * lh;
   /** Cell size for a crossword in half a page, or null when grid and clues do not fit legibly there. */
-  const halfCell = (cw: Crossword, solutions: boolean) => {
+  const halfCell = (cw: Crossword) => {
     const below = 14 + idH + (solutions ? 0 : clueHeight(clueColumns(cw)));
     const cell = Math.min(maxGridW / cw.cols, (halfH - below) / cw.rows, 30);
     return cell >= MIN_CELL_PT ? cell : null;
   };
-
-  const make = async (doc: PDFDocument, solutions: boolean, title: string) => {
-    const newPage = () => {
-      const p = doc.addPage([W, H]);
-      frame(p, ink, o, title, doc.getPageCount());
-      return p;
-    };
-    const cells = list.map((cw) => (o.perPage === 2 ? halfCell(cw, solutions) : null));
-    const placements = placeCrosswords(
-      cells.map((c) => c !== null),
-      o.perPage,
-    );
-    let page: PDFPage | null = null;
-    for (let i = 0; i < list.length; i++) {
-      const cw = list[i];
-      const rtl = cw.language === 'ar';
-      const { newPage: fresh, slot } = placements[i];
-      if (fresh || !page) page = newPage();
-      const full = slot === 'full';
-      const gTop = slot === 1 ? top - halfH - halfGap : top;
-      if (slot === 1) {
-        // a light rule between the two halves
-        const yRule = top - halfH - halfGap / 2;
-        page.drawLine({
-          start: { x: m, y: yRule },
-          end: { x: W - m, y: yRule },
-          thickness: 0.4,
-          color: rgb(0.7, 0.7, 0.7),
-        });
-      }
-      const cell = full
-        ? Math.min(maxGridW / cw.cols, ((H - 2 * m) * (solutions ? 0.75 : 0.5)) / cw.rows, 30)
-        : cells[i]!;
-      if (cell < MIN_CELL_PT) throw new Error(`crossword grid not legible (${cell.toFixed(1)}pt)`);
-      drawCrosswordGrid(page, gridInk, cw, (W - cw.cols * cell) / 2, gTop, cell, o, solutions);
-      let y = gTop - cw.rows * cell - 14;
-      if (o.showIds) {
-        ink.centered(page, `${cw.id} · L${cw.difficulty}`, W / 2, y, 8);
-        y -= idH;
-      }
-      if (!solutions) {
-        // RTL pages put "Across" on the right; on a full page the clues may continue on further pages
-        // (both columns share the continuation pages, so "Down" never draws over continued "Across" clues)
-        const cluePages: PDFPage[] = [page];
-        clueColumns(cw).forEach((col, ci) => {
-          const left = rtl ? (ci === 0 ? W - m - colW : m) : ci === 0 ? m : m + colW + 20;
-          let k = 0;
-          let yy = y;
-          const headW = ink.width(col.head, sz + 1, true);
-          ink.draw(cluePages[0], col.head, rtl ? left + colW - headW : left, yy, sz + 1, true);
-          yy -= lh * 1.2;
-          for (const ln of col.lines) {
-            if (full && yy < bottom) {
-              k++;
-              cluePages[k] ??= newPage();
-              yy = top;
-            }
-            ink.line(cluePages[k], ln, left, left + colW, yy, sz, rtl);
-            yy -= lh;
+  const cells = list.map((cw) => (perPage === 2 ? halfCell(cw) : null));
+  const placements = placeCrosswords(
+    cells.map((c) => c !== null),
+    perPage,
+  );
+  let page: PDFPage | null = null;
+  for (let i = 0; i < list.length; i++) {
+    const cw = list[i];
+    const rtl = cw.language === 'ar';
+    const { newPage: fresh, slot } = placements[i];
+    if (fresh || !page) page = addPage(cx, title);
+    const full = slot === 'full';
+    const gTop = slot === 1 ? top - halfH - halfGap : top;
+    if (slot === 1) {
+      const yRule = top - halfH - halfGap / 2;
+      page.drawLine({
+        start: { x: box.x0, y: yRule },
+        end: { x: box.x1, y: yRule },
+        thickness: 0.4,
+        color: rgb(0.7, 0.7, 0.7),
+      });
+    }
+    const cell = full
+      ? Math.min(maxGridW / cw.cols, ((top - bottom) * (solutions ? 0.8 : 0.55)) / cw.rows, 30)
+      : cells[i]!;
+    if (cell < MIN_CELL_PT) throw new Error(`crossword grid not legible (${cell.toFixed(1)}pt)`);
+    drawCrosswordGrid(page, cx.gridInk, cw, midX - (cw.cols * cell) / 2, gTop, cell, o, solutions);
+    let y = gTop - cw.rows * cell - 14;
+    ink.centered(page, itemLabel(o, i + 1, cw.id, `L${cw.difficulty}`), W / 2, y, 8);
+    y -= idH;
+    if (!solutions) {
+      // RTL pages put "Across" on the right; on a full page the clues may continue on further pages
+      // (both columns share the continuation pages, so "Down" never draws over continued "Across" clues)
+      const cluePages: PDFPage[] = [page];
+      clueColumns(cw).forEach((col, ci) => {
+        const left = rtl ? (ci === 0 ? box.x1 - colW : box.x0) : ci === 0 ? box.x0 : box.x0 + colW + 20;
+        let k = 0;
+        let yy = y;
+        const headW = ink.width(col.head, sz + 1, true);
+        ink.draw(cluePages[0], col.head, rtl ? left + colW - headW : left, yy, sz + 1, true);
+        yy -= lh * 1.2;
+        for (const ln of col.lines) {
+          if (full && yy < bottom) {
+            k++;
+            cluePages[k] ??= addPage(cx, title);
+            yy = top;
           }
-        });
-        page = cluePages[cluePages.length - 1];
-      }
-      onProgress?.(i + 1);
-      await new Promise((r) => setTimeout(r, 0));
+          ink.line(cluePages[k], ln, left, left + colW, yy, sz, rtl);
+          yy -= lh;
+        }
+      });
+      page = cluePages[cluePages.length - 1];
+    }
+    tick();
+    await yieldUi();
+  }
+}
+
+/** FB-02: compact/standard crossword answer keys — solution grids only (no clue text), many per page, each with its
+ * puzzle number; the puzzle pages keep their full size. "full" keeps the previous full-size key pages. */
+async function crosswordKeys(cx: Ctx, title: string, list: Crossword[], perPage: number) {
+  const layout = cx.o.keyLayout ?? 'compact';
+  if (layout === 'full') return crosswordSection(cx, title, list, perPage, true, () => {});
+  const { box, o } = cx;
+  const sizes = list.map((cw) => keyCell(layout, cw.cols, box, cw.language === 'ar'));
+  const places = packShelves(
+    list.map((cw, i) => ({ w: cw.cols * sizes[i], h: cw.rows * sizes[i] + LABEL_PT })),
+    box,
+    o.language === 'ar',
+  );
+  const pages: PDFPage[] = [];
+  list.forEach((cw, i) => {
+    const pl = places[i];
+    pages[pl.page] ??= addPage(cx, title);
+    const cell = sizes[i];
+    drawCrosswordGrid(
+      pages[pl.page],
+      cx.gridInk,
+      cw,
+      pl.x,
+      pl.yTop,
+      cell,
+      { ...o, gridLine: Math.min(o.gridLine, 0.5) },
+      true,
+      false,
+    );
+    cx.ink.centered(
+      pages[pl.page],
+      `${o.labels.number ?? '#'} ${i + 1}`,
+      pl.x + (cw.cols * cell) / 2,
+      pl.yTop - cw.rows * cell - 9,
+      7,
+    );
+  });
+  await yieldUi();
+}
+
+// ---------------------------------------------------------------- word search
+function drawWordSearchGrid(
+  page: PDFPage,
+  ink: Ink,
+  ws: WordSearch,
+  x: number,
+  yTop: number,
+  cell: number,
+  o: WorkbookOptions,
+  solution: boolean,
+) {
+  const N = ws.size;
+  const rtl = ws.language === 'ar';
+  const vx = (c: number) => x + (rtl ? N - 1 - c : c) * cell; // left edge of logical column c
+  if (solution)
+    for (const w of ws.words) {
+      const n = [...w.norm].length;
+      const a = { x: vx(w.c) + cell / 2, y: yTop - (w.r + 0.5) * cell };
+      const b = { x: vx(w.c + w.dc * (n - 1)) + cell / 2, y: yTop - (w.r + w.dr * (n - 1) + 0.5) * cell };
+      page.drawLine({
+        start: a,
+        end: b,
+        thickness: cell * 0.78,
+        color: rgb(0.62, 0.62, 0.62),
+        opacity: 0.45,
+        lineCap: LineCapStyle.Round,
+      });
+    }
+  const size = cell * Math.min(0.62, Math.max(0.42, o.fontSize));
+  for (let r = 0; r < N; r++)
+    for (let c = 0; c < N; c++) {
+      const ch = ws.grid[r][c];
+      const w = ink.width(ch, size);
+      const baseline = yTop - (r + 1) * cell + (cell - size * (rtl ? 0.62 : 0.72)) / 2 + (rtl ? size * 0.12 : 0);
+      ink.draw(page, ch, vx(c) + (cell - w) / 2, baseline, size);
+    }
+  page.drawRectangle({
+    x,
+    y: yTop - N * cell,
+    width: N * cell,
+    height: N * cell,
+    borderColor: rgb(0, 0, 0),
+    borderWidth: o.gridLine,
+  });
+}
+
+async function wordSearchSection(cx: Ctx, title: string, list: WordSearch[], perPage: number, tick: () => void) {
+  const { o, box, ink } = cx;
+  const maxWords = Math.max(...list.map((w) => w.words.length));
+  const a = wordSearchArrangement(perPage, box, list[0].size, maxWords, o.clueSize);
+  if (!a) throw new Error('word search layout not legible');
+  const slotW = (box.x1 - box.x0 - (a.cols - 1) * GAP_PT) / a.cols;
+  const slotH = (box.y1 - box.y0 - (a.rows - 1) * GAP_PT) / a.rows;
+  const sz = o.clueSize;
+  for (let i = 0; i < list.length; i += perPage) {
+    const page = addPage(cx, title);
+    list.slice(i, i + perPage).forEach((ws, j) => {
+      const rtl = ws.language === 'ar';
+      const cr = j % a.cols;
+      const rr = Math.floor(j / a.cols);
+      const col = o.language === 'ar' ? a.cols - 1 - cr : cr;
+      const sx = box.x0 + col * (slotW + GAP_PT);
+      const gridW = ws.size * a.cell;
+      const x = sx + (slotW - gridW) / 2;
+      const yTop = box.y1 - rr * (slotH + GAP_PT);
+      drawWordSearchGrid(page, cx.gridInk, ws, x, yTop, a.cell, o, false);
+      let y = yTop - gridW - 10;
+      ink.centered(page, itemLabel(o, i + j + 1, ws.id, ws.difficulty), sx + slotW / 2, y, 8);
+      y -= LABEL_PT + 2;
+      const L = wsListLayout(ws, slotW, sz);
+      const colWidth = slotW / L.cols;
+      ws.words.forEach((w, k) => {
+        const lc = Math.floor(k / L.rows);
+        const lr = k % L.rows;
+        const left = rtl ? sx + slotW - (lc + 1) * colWidth : sx + lc * colWidth;
+        ink.line(page, [w.word], left + 4, left + colWidth - 4, y - lr * sz * 1.5, sz, rtl);
+      });
+      tick();
+    });
+    await yieldUi();
+  }
+}
+
+async function wordSearchKeys(cx: Ctx, title: string, list: WordSearch[], perPage: number) {
+  const { o, box } = cx;
+  const layout = o.keyLayout ?? 'compact';
+  if (layout === 'full') {
+    const a = gridArrangement(perPage, box, list[0].size);
+    const slotW = (box.x1 - box.x0 - (a.cols - 1) * GAP_PT) / a.cols;
+    const slotH = (box.y1 - box.y0 - (a.rows - 1) * GAP_PT) / a.rows;
+    for (let i = 0; i < list.length; i += perPage) {
+      const page = addPage(cx, title);
+      list.slice(i, i + perPage).forEach((ws, j) => {
+        const cr = j % a.cols;
+        const rr = Math.floor(j / a.cols);
+        const col = o.language === 'ar' ? a.cols - 1 - cr : cr;
+        const cell = Math.min(a.cell, 30);
+        const gridW = ws.size * cell;
+        const x = box.x0 + col * (slotW + GAP_PT) + (slotW - gridW) / 2;
+        const yTop = box.y1 - rr * (slotH + GAP_PT) - (slotH - gridW - LABEL_PT) / 2;
+        drawWordSearchGrid(page, cx.gridInk, ws, x, yTop, cell, o, true);
+        cx.ink.centered(page, itemLabel(o, i + j + 1, ws.id, ws.difficulty), x + gridW / 2, yTop - gridW - 10, 8);
+      });
+      await yieldUi();
+    }
+    return;
+  }
+  const sizes = list.map((ws) => keyCell(layout, ws.size, box, ws.language === 'ar'));
+  const places = packShelves(
+    list.map((ws, i) => ({ w: ws.size * sizes[i], h: ws.size * sizes[i] + LABEL_PT })),
+    box,
+    o.language === 'ar',
+  );
+  const pages: PDFPage[] = [];
+  list.forEach((ws, i) => {
+    const pl = places[i];
+    pages[pl.page] ??= addPage(cx, title);
+    const cell = sizes[i];
+    drawWordSearchGrid(
+      pages[pl.page],
+      cx.gridInk,
+      ws,
+      pl.x,
+      pl.yTop,
+      cell,
+      { ...o, gridLine: Math.min(o.gridLine, 0.5) },
+      true,
+    );
+    cx.ink.centered(
+      pages[pl.page],
+      `${o.labels.number ?? '#'} ${i + 1}`,
+      pl.x + (ws.size * cell) / 2,
+      pl.yTop - ws.size * cell - 9,
+      7,
+    );
+  });
+  await yieldUi();
+}
+
+// ---------------------------------------------------------------- workbook
+export type WorkbookSection =
+  | { type: 'sudoku'; title: string; perPage: number; puzzles: SudokuPuzzle[] }
+  | { type: 'crossword'; title: string; perPage: number; puzzles: Crossword[] }
+  | { type: 'wordsearch'; title: string; perPage: number; puzzles: WordSearch[] };
+
+export interface WorkbookCover {
+  title: string;
+  subtitle?: string;
+  /** contents list of the sections with their first page */
+  contents: boolean;
+  contentsLabel: string;
+}
+
+/** A new workbook document. The answer key is drawn into the same document when appended, so page numbers run
+ * 1..n across puzzles and key, and both variants carry the same metadata (AUD-020). */
+async function newDoc(title: string, o: WorkbookOptions) {
+  const doc = await PDFDocument.create();
+  doc.setTitle(title);
+  doc.setCreator(PDF_CREATOR);
+  doc.setProducer(PDF_PRODUCER);
+  doc.setLanguage(o.language);
+  return doc;
+}
+
+/**
+ * One PDF with any number of sections in order (FB-04). Each section starts on a new page, numbers its puzzles from 1,
+ * and — when an answer key is requested — gets its own key pages (appended after all sections, or in a separate PDF),
+ * headed with the section title so every key maps to its puzzle by section and number.
+ */
+export async function buildWorkbookPdf(
+  sections: WorkbookSection[],
+  o: WorkbookOptions,
+  opts: { cover?: WorkbookCover; onProgress?: (n: number) => void } = {},
+): Promise<{ main: Uint8Array; key?: Uint8Array }> {
+  const used = sections.filter((s) => s.puzzles.length > 0);
+  if (!used.length) throw new Error('no puzzles to print');
+  const [ink, gridInk] = await Promise.all([makeInk(o), makeGridInk(o)]);
+  const [W, H] = pageDims(o);
+  const box = contentBox(o);
+  const ctx = async (title: string): Promise<Ctx> => ({
+    doc: await newDoc(title, o),
+    ink,
+    gridInk,
+    o,
+    W,
+    H,
+    box,
+    unnumbered: new Set(),
+  });
+  const main = await ctx(opts.cover?.title ?? o.labels.title);
+  let done = 0;
+  const tick = () => opts.onProgress?.(++done);
+  const cover = opts.cover ? main.doc.addPage([W, H]) : null;
+  if (cover) main.unnumbered.add(cover);
+  const starts: number[] = [];
+  for (const s of used) {
+    starts.push(main.doc.getPageCount() + 1);
+    const per = { ...o, perPage: s.perPage };
+    const c = { ...main, o: per };
+    if (s.type === 'sudoku') await sudokuSection(c, s.title, s.puzzles, s.perPage, tick);
+    else if (s.type === 'crossword') await crosswordSection(c, s.title, s.puzzles, s.perPage, false, tick);
+    else await wordSearchSection(c, s.title, s.puzzles, s.perPage, tick);
+  }
+  const drawKeys = async (k: Ctx) => {
+    for (const s of used) {
+      const c = { ...k, o: { ...o, perPage: s.perPage } };
+      const title = used.length > 1 || opts.cover ? `${o.labels.answers} — ${s.title}` : o.labels.answers;
+      if (s.type === 'sudoku') await sudokuKeys(c, title, s.puzzles, s.perPage);
+      else if (s.type === 'crossword') await crosswordKeys(c, title, s.puzzles, s.perPage);
+      else await wordSearchKeys(c, title, s.puzzles, s.perPage);
     }
   };
-  const main = await newDoc(o.labels.title, o);
-  await make(main, false, o.labels.title);
-  if (o.answerKey === 'appended') await make(main, true, o.labels.answers);
-  if (o.answerKey === 'separate') {
-    const key = await newDoc(o.labels.answers, o);
-    await make(key, true, o.labels.answers);
-    return { main: await main.save(), key: await key.save() };
+  let keyCtx: Ctx | null = null;
+  if (o.answerKey === 'appended') {
+    starts.push(main.doc.getPageCount() + 1);
+    await drawKeys(main);
+  } else if (o.answerKey === 'separate') {
+    keyCtx = await ctx(o.labels.answers);
+    await drawKeys(keyCtx);
   }
-  return { main: await main.save() };
+  if (cover && opts.cover) {
+    const m = mm(o.marginMm);
+    const rtl = o.language === 'ar';
+    ink.centered(cover, opts.cover.title, W / 2, H * 0.62, Math.max(24, o.titleSize * 1.8), true);
+    if (opts.cover.subtitle) ink.centered(cover, opts.cover.subtitle, W / 2, H * 0.62 - 40, o.titleSize);
+    if (opts.cover.contents) {
+      let y = H * 0.45;
+      ink.centered(cover, opts.cover.contentsLabel, W / 2, y, o.clueSize + 2, true);
+      y -= 24;
+      const rows = used.map((s, i) => [`${s.title} (${s.puzzles.length})`, String(starts[i])]);
+      if (o.answerKey === 'appended') rows.push([o.labels.answers, String(starts[used.length])]);
+      const left = Math.max(m, W * 0.25);
+      const right = W - left;
+      for (const [label, pg] of rows) {
+        const lw = ink.width(label, o.clueSize, false, rtl);
+        const pw = ink.width(pg, o.clueSize);
+        if (rtl) {
+          ink.line(cover, label.split(/\s+/), right - lw, right, y, o.clueSize, true);
+          ink.draw(cover, pg, left, y, o.clueSize);
+        } else {
+          ink.line(cover, label.split(/\s+/), left, left + lw, y, o.clueSize, false);
+          ink.draw(cover, pg, right - pw, y, o.clueSize);
+        }
+        y -= o.clueSize * 1.8;
+      }
+    }
+  }
+  numberPages(main);
+  if (keyCtx) {
+    numberPages(keyCtx);
+    return { main: await main.doc.save(), key: await keyCtx.doc.save() };
+  }
+  return { main: await main.doc.save() };
+}
+
+export async function buildSudokuPdf(
+  puzzles: SudokuPuzzle[],
+  o: WorkbookOptions,
+  onProgress?: (n: number) => void,
+): Promise<{ main: Uint8Array; key?: Uint8Array }> {
+  if (!puzzles.length) throw new Error('no puzzles to print');
+  return buildWorkbookPdf([{ type: 'sudoku', title: o.labels.title, perPage: o.perPage, puzzles }], o, { onProgress });
+}
+
+export async function buildCrosswordPdf(
+  list: Crossword[],
+  o: WorkbookOptions,
+  onProgress?: (n: number) => void,
+): Promise<{ main: Uint8Array; key?: Uint8Array }> {
+  if (!list.length) throw new Error('no crosswords to print');
+  return buildWorkbookPdf([{ type: 'crossword', title: o.labels.title, perPage: o.perPage, puzzles: list }], o, {
+    onProgress,
+  });
+}
+
+export async function buildWordSearchPdf(
+  list: WordSearch[],
+  o: WorkbookOptions,
+  onProgress?: (n: number) => void,
+): Promise<{ main: Uint8Array; key?: Uint8Array }> {
+  if (!list.length) throw new Error('no word searches to print');
+  return buildWorkbookPdf([{ type: 'wordsearch', title: o.labels.title, perPage: o.perPage, puzzles: list }], o, {
+    onProgress,
+  });
 }

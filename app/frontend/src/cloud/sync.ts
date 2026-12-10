@@ -38,14 +38,19 @@ import {
   isChangesResponse,
   isPushResponse,
   MASS_DELETE_LIMIT,
+  MAX_SESSION_BYTES,
+  PUSH_BYTES,
   PUSH_LIMIT,
   recordId,
   retryAfterMs,
   syncedKeys,
   TIMEOUT_MS,
   type PrefKey,
+  type SessionDoc,
   type WireMutation,
 } from './protocol.ts';
+import { deleteSession, listSessions, saveSession } from '../learning/store.ts';
+import type { LearningSession } from '../learning/types.ts';
 import { resolveFavorites } from './resolve.ts';
 import { dropAccessToken, getAccessToken, CloudError } from './session.ts';
 import { changeTime } from './ulid.ts';
@@ -82,6 +87,8 @@ export interface SyncStatus {
   nextRetryAt: number | null;
   massDelete: number;
   persisted: boolean | null;
+  /** D-62: learning results are synced too (the owner's separate choice) */
+  results: boolean;
 }
 
 let status: SyncStatus = {
@@ -93,6 +100,7 @@ let status: SyncStatus = {
   nextRetryAt: null,
   massDelete: 0,
   persisted: null,
+  results: false,
 };
 const listeners = new Set<() => void>();
 export const getStatus = () => status;
@@ -127,6 +135,7 @@ export async function refreshCounts(): Promise<void> {
       lastSyncAt: last ?? null,
       massDelete: mass?.length ?? 0,
       persisted: persisted ?? null,
+      results: cfg.results === true,
     };
     if (cfg.state === 'off') base.state = 'local_only';
     else if (cfg.state === 'paused') base.state = 'paused';
@@ -159,6 +168,12 @@ export function applyEffects(fx: Effects): void {
     setFavorites(list);
   }
   if (Object.keys(fx.prefs).length > 0) setSettings(fx.prefs as Partial<Settings>);
+  // learning sessions live in their own IndexedDB database: written after this transaction, never sent back
+  // (remote: true). If the page closes first, the next pull does not repeat them, but the next mirror never deletes
+  // or overwrites a newer server copy with an older local one (planDifferences), and History re-reads on change.
+  for (const s of fx.sessions)
+    void saveSession(s as unknown as LearningSession, { remote: true }).catch(() => undefined);
+  for (const id of fx.sessionRemove) void deleteSession(id, { remote: true }).catch(() => undefined);
 }
 
 // ---------- the mirror: LocalStorage → records + outbox
@@ -172,6 +187,42 @@ export interface Plan {
   favRemove: string[];
   unresolved: { id: string; reason: string }[];
   prefKeys: PrefKey[];
+  /** D-62: learning sessions queued, and those kept on this device because they are larger than the server allows */
+  sessions: number;
+  sessionsTooLarge: number;
+}
+
+const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).byteLength;
+
+/**
+ * Learning sessions to upload (D-62): new on this device, or changed here after the copy the account has. Never
+ * a deletion (those are queued only by an explicit delete in Results History) and never an older copy over a newer
+ * one, so a results store that was cleared or is still catching up can never remove or roll back the account's.
+ */
+async function sessionChanges(records: LocalRecord[]): Promise<{ changes: LocalChange[]; tooLarge: number }> {
+  const known = new Map<string, LocalRecord>();
+  for (const r of records) if (r.entity === 'practice_session') known.set(r.key, r);
+  const changes: LocalChange[] = [];
+  let tooLarge = 0;
+  for (const s of await listSessions()) {
+    const rec = known.get(s.id);
+    const theirs = rec && 'session' in rec.data ? rec.data.session : null;
+    if (rec?.deleted) continue;
+    if (theirs && (theirs.status === 'completed' || s.updatedAt <= theirs.updatedAt)) continue;
+    const doc = s as unknown as SessionDoc;
+    if (bytes(doc) > MAX_SESSION_BYTES) {
+      tooLarge++;
+      continue;
+    }
+    changes.push({
+      entity: 'practice_session',
+      key: s.id,
+      op: 'upsert',
+      data: { session: doc },
+      changed_at: changeTime(),
+    });
+  }
+  return { changes, tooLarge };
 }
 
 /**
@@ -179,7 +230,7 @@ export interface Plan {
  * references first (corpus: the published record; generated: regenerated from seed + level); those that cannot be
  * resolved (offline and not downloaded, unknown id) are listed and stay on this device.
  */
-export async function planDifferences(cfg: Pick<SyncConfig, 'display' | 'prefsAfterPull'>): Promise<Plan> {
+export async function planDifferences(cfg: Pick<SyncConfig, 'display' | 'prefsAfterPull' | 'results'>): Promise<Plan> {
   const records = await allRecords();
   const liveFav = new Map<string, LocalRecord>();
   const prefRec = new Map<string, LocalRecord>();
@@ -216,7 +267,55 @@ export async function planDifferences(cfg: Pick<SyncConfig, 'display' | 'prefsAf
       changed_at: now,
     });
   }
-  return { changes, favAdd: resolved.length, favRemove, unresolved, prefKeys };
+  const sess = cfg.results ? await sessionChanges(records) : { changes: [], tooLarge: 0 };
+  changes.push(...sess.changes);
+  return {
+    changes,
+    favAdd: resolved.length,
+    favRemove,
+    unresolved,
+    prefKeys,
+    sessions: sess.changes.length,
+    sessionsTooLarge: sess.tooLarge,
+  };
+}
+
+/** Queues the deletion of a learning session the owner deleted in Results History (only if the account has it). */
+export async function sessionDeleted(id: string): Promise<void> {
+  const cfg = await configIfAny().catch(() => null);
+  if (!cfg || cfg.state !== 'on' || !cfg.results || cfg.binding !== API_ORIGIN) return;
+  await withLock(async () => {
+    const rec = (await allRecords()).find((r) => r.id === recordId('practice_session', id));
+    if (!rec || rec.deleted || !('session' in rec.data)) return;
+    const s = rec.data.session;
+    const data = {
+      session: {
+        id,
+        activity: s.activity,
+        mode: s.mode,
+        status: s.status,
+        startedAt: s.startedAt,
+        updatedAt: s.updatedAt,
+      },
+    } as { session: SessionDoc };
+    await queueChanges(
+      [{ entity: 'practice_session', key: id, op: 'delete', data, changed_at: changeTime() }],
+      await deviceId(),
+    );
+  });
+  await refreshCounts();
+  schedule(30_000, 'local');
+}
+
+/** The owner's choice to sync learning results too (D-62), after sync is already on. */
+export async function setResultsSync(on: boolean): Promise<void> {
+  await withLock(async () => {
+    const cfg = await getSyncConfig();
+    await setMeta('sync', { ...cfg, results: on } satisfies SyncConfig);
+    if (on) await startSnapshot(); // fetch the account's results, which this device skipped while it was off
+  });
+  await refreshCounts();
+  if (on) void runSync('manual');
 }
 
 function removals(ids: string[], records: Map<string, LocalRecord>): LocalChange[] {
@@ -275,6 +374,8 @@ export async function resolveMassDelete(confirm: boolean): Promise<void> {
 // ---------- adoption (first migration, or resuming after a pause)
 
 export interface Preview {
+  /** D-62: learning sessions on this device (uploaded only when the owner ticks "also sync learning results") */
+  sessions: number;
   favourites: number;
   favouritesToAdd: number;
   favouritesToRemove: number;
@@ -288,8 +389,10 @@ export interface Preview {
 export async function preview(display: boolean): Promise<Preview> {
   const cfg = await getSyncConfig();
   const plan = await planDifferences({ display });
+  const sessions = (await listSessions()).length;
   const { LEARNING_KEYS, DISPLAY_KEYS } = await import('./protocol.ts');
   return {
+    sessions,
     favourites: getFavorites().length,
     favouritesToAdd: plan.favAdd,
     favouritesToRemove: plan.favRemove.length,
@@ -306,10 +409,14 @@ export async function preview(display: boolean): Promise<Preview> {
  * wins and is applied here; otherwise this device's values replace the account's. LocalStorage is not cleared or
  * changed. Running it twice queues nothing new (records already match).
  */
-export async function adopt(opts: { display: boolean; keepAccount: boolean }): Promise<Plan> {
+export async function adopt(opts: { display: boolean; keepAccount: boolean; results?: boolean }): Promise<Plan> {
   const plan = await withLock(async () => {
     const before = await getSyncConfig();
-    const p = await planDifferences({ display: opts.display, prefsAfterPull: opts.keepAccount });
+    const p = await planDifferences({
+      display: opts.display,
+      prefsAfterPull: opts.keepAccount,
+      results: opts.results === true,
+    });
     const device = await deviceId();
     const byId = new Map((await allRecords()).map((r) => [r.id, r]));
     const cfg: SyncConfig = {
@@ -318,10 +425,16 @@ export async function adopt(opts: { display: boolean; keepAccount: boolean }): P
       adoptedAt: before.adoptedAt ?? Date.now(),
       binding: API_ORIGIN,
       prefsAfterPull: opts.keepAccount,
+      results: opts.results === true,
     };
     await queueChanges([...p.changes, ...removals(p.favRemove, byId)], device, async (t) => {
       t.objectStore('meta').put(cfg, 'sync');
       t.objectStore('meta').put(null, 'mass_delete');
+      if (cfg.results && !before.results) {
+        // results were skipped by earlier pulls on this device: take a snapshot to fetch the account's
+        t.objectStore('meta').put(0, 'checkpoint');
+        t.objectStore('meta').put({ seen: [] }, 'snapshot');
+      }
     });
     await setUnresolved(p.unresolved);
     return p;
@@ -423,8 +536,16 @@ class Stop extends Error {
 
 async function pushAll(device: string): Promise<void> {
   for (let guard = 0; guard < 1000; guard++) {
-    const batch = await readOutbox(PUSH_LIMIT);
-    if (batch.length === 0) return;
+    const queued = await readOutbox(PUSH_LIMIT);
+    if (queued.length === 0) return;
+    // D-62: learning sessions are large; a push stays under PUSH_BYTES (always at least one mutation)
+    let size = 0;
+    const batch = queued.filter((e, i) => {
+      size += bytes(e.data) + 200;
+      return i === 0 || size <= PUSH_BYTES;
+    });
+    const cut = batch.findIndex((_, i) => i > 0 && batch[i] !== queued[i]);
+    if (cut > 0) batch.length = cut;
     const epoch = (await getMeta<number | null>('epoch')) ?? 0;
     const mutations: WireMutation[] = batch.map((e) => ({
       id: e.mutation_id,

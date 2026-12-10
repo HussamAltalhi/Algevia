@@ -1,0 +1,145 @@
+// FB-05–FB-09 (owner feedback, D-62): the learning-result model. One LearningSession holds everything needed to
+// review it later — even after the app or the dataset changes: stable exercise references (id + fingerprint +
+// generator/dataset version, or the seed of a generated exercise), the typed answers, per-attempt outcomes, timing
+// and the computed summary. Exercise text, answers and worked solutions are NOT copied; they are re-read from the
+// public corpus (or regenerated from the seed) and the fingerprint tells whether the exercise changed since.
+// Puzzle sessions keep the parameters and seed that regenerate the puzzle, plus a compact snapshot where
+// regeneration is not deterministic on its own (Sudoku batches).
+import type { Difficulty } from '../core/types.ts';
+import type { Outcome, TypedAnswer } from './assess.ts';
+
+export const SESSION_SCHEMA = 1;
+export type Activity = 'math' | 'sudoku' | 'crossword' | 'wordsearch';
+export type Mode = 'practice' | 'test' | 'play';
+export type SessionStatus = 'active' | 'completed' | 'abandoned';
+
+export interface MathRef {
+  id: string;
+  category: string;
+  subcategory: string;
+  difficulty: Difficulty;
+  fingerprint: string;
+  generatorVersion: string;
+  source: 'corpus' | 'generated';
+  /** generated exercises: the seed that regenerates them */
+  seed?: string;
+  /** corpus exercises: the dataset version they were read from */
+  datasetVersion?: string;
+}
+
+export interface MathAttempt {
+  at: number;
+  answer: TypedAnswer;
+  outcome: Outcome;
+  correctFields: number;
+  totalFields: number;
+  /** hints (solution steps) shown before this attempt, cumulative */
+  hints: number;
+  /** the worked solution was shown before this attempt */
+  revealed: boolean;
+}
+
+export interface MathItem {
+  kind: 'math';
+  ref: MathRef;
+  /** 1 point per question (FB-06) */
+  points: number;
+  /** practice: every checked attempt, in order (capped at MAX_ATTEMPTS; `moreAttempts` counts the rest) */
+  attempts: MathAttempt[];
+  moreAttempts?: number;
+  hints: number;
+  revealed: boolean;
+  /** test: the answer held when the test was submitted (also kept while it runs, for resuming) */
+  final?: MathAttempt;
+  activeMs: number;
+}
+
+export interface PuzzleRef {
+  id: string;
+  fingerprint: string;
+  generatorVersion: string;
+  seed: string;
+  language?: 'ar' | 'en';
+  /** generator parameters, enough to regenerate it (size, level/difficulty, theme, word count) */
+  params: Record<string, string | number | null>;
+  /** compact snapshot when the seed alone cannot regenerate it: Sudoku puzzle + solution digits */
+  snapshot?: { puzzle: string; solution: string };
+}
+
+export interface PuzzleItem {
+  kind: 'sudoku' | 'crossword' | 'wordsearch';
+  ref: PuzzleRef;
+  /** Sudoku: filled cells; crossword: words; word search: target words */
+  total: number;
+  correct: number;
+  completed: boolean;
+  hints: number;
+  revealed: boolean;
+  /** Sudoku: the player's digits, row-major ("0" = empty); crossword: letters per cell; word search: found word ids */
+  progress?: string;
+  activeMs: number;
+}
+
+export type SessionItem = MathItem | PuzzleItem;
+
+export interface MathSummary {
+  kind: 'math';
+  questions: number;
+  /** questions that can be assessed automatically (the denominator of every score) */
+  assessable: number;
+  answered: number;
+  correct: number;
+  incorrect: number;
+  unanswered: number;
+  unassessable: number;
+  /** practice: correct on the first check with no hint or solution shown before it */
+  firstAttemptCorrect: number;
+  /** questions where a hint or the solution was used */
+  assisted: number;
+  /** practice: checks beyond the first per question */
+  retries: number;
+  earned: number;
+  possible: number;
+  /** earned / possible × 100, or null when nothing is assessable */
+  percent: number | null;
+}
+export interface PuzzleSummary {
+  kind: 'puzzle';
+  total: number;
+  correct: number;
+  completed: boolean;
+  assisted: boolean;
+  /** correct / total × 100 — a completion rate, not a grade */
+  percent: number | null;
+}
+
+export interface TestConfig {
+  categories: string[];
+  level: Difficulty | 'mixed';
+  quantity: number;
+  source: 'corpus' | 'generate';
+  seed: string;
+}
+
+export interface LearningSession {
+  schema: typeof SESSION_SCHEMA;
+  id: string; // ULID
+  activity: Activity;
+  mode: Mode;
+  status: SessionStatus;
+  startedAt: number;
+  updatedAt: number;
+  endedAt: number | null;
+  activeMs: number;
+  language: 'ar' | 'en';
+  /** test configuration (repeatable), or the practice page's selection */
+  config?: TestConfig;
+  /** the session this one repeats or retries, if any */
+  repeatOf?: string;
+  items: SessionItem[];
+  summary: MathSummary | PuzzleSummary;
+  app: { datasetVersion: string | null; build: string };
+}
+
+export const MAX_ATTEMPTS = 10;
+export const MAX_TEST_QUESTIONS = 100;

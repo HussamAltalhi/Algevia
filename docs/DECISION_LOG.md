@@ -121,6 +121,27 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - **Afterwards:** feedback-driven development. The owner uses Algevia and reports issues. A feedback module is only
     recorded as a possible future enhancement. CL-006–CL-010 are not started automatically.
 
+- **D-62** 2026-12-10 · Owner feedback implementation (FB-01 … FB-09), authorised by the owner: branches, PRs,
+  merging, an additive migration and production deployment.
+  - **Assessment.** Answers are checked by exact rational comparison of parsed fields, with no expression evaluation.
+    Gauss–Seidel iterates are accepted within ±0.0001 because they are stored rounded. Unknown shapes are
+    *unassessable* and never scored.
+  - **Scoring.** One point per question. Unanswered and unassessable questions are counted apart. First-attempt,
+    final and assisted outcomes are kept separately. Puzzles report completion, not scores. A completed session is
+    final (docs/ASSESSMENT.md).
+  - **Results storage.** Results live in their own IndexedDB database `algevia-results`, which is local first and
+    created only by practice, a test or play.
+  - **Sync.** Results sync only on the owner's separate opt-in, through the existing outbox. A device without the
+    opt-in neither uploads nor downloads results.
+  - **Server schema: one session document per row.** Migration `0005_learning_results.sql` adds the table
+    `learning_sessions`. Each row holds the session document as JSON (≤ 60 KiB) plus the columns the server needs:
+    activity, mode, status, start time and the sync columns. The finality rule is enforced in the decision step and
+    the SQL guard. The feed returns at most 20 sessions per page. `SCHEMA_VERSION` is 5.
+  - **CL-006 proposal kept.** The per-attempt CL-006 proposal (`practice_sessions`/`attempts`) stays a
+    not-started proposal, renumbered 0006.
+  - **Word Search** is added as a third printable puzzle type; PDF scope otherwise unchanged (no mathematics PDF).
+  - **Not started:** a general Feedback module.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

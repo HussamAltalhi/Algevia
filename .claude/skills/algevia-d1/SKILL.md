@@ -16,10 +16,11 @@ Keep the private database small, correct and restorable. Design of record: `docs
 `docs/cloud/COST_AND_CAPACITY.md`; sync columns and rules: `docs/cloud/OFFLINE_SYNC.md`; restore:
 `docs/cloud/BACKUP_AND_RESTORE.md`.
 
-Applied locally (CL-002–CL-004, no remote database): `0001_foundation.sql` (`meta`), `0002_auth.sql` (`sessions`,
+Applied locally and in production (CL-002–CL-005, D-61; 0005 by D-62): `0001_foundation.sql` (`meta`), `0002_auth.sql` (`sessions`,
 `login_handoffs`), `0003_personal_core.sql` (`exercise_refs`, `favorites`, `preferences`), `0004_memory_sessions.sql` (D-56: drops and
 recreates `sessions` without `key_jwk`, with `prev_refresh_hash`; the only reviewed `DROP TABLE`, allowed by name in
-`test/migrations.test.ts`; no personal data lived there). The next migration is `0005` (CL-006). Backups:
+`test/migrations.test.ts`; no personal data lived there), `0005_learning_results.sql` (D-62: `learning_sessions`, one JSON session document per row
+(≤ 60 KiB), final once completed). The next migration is `0006` (CL-006 proposal, not started). Backups:
 `cloud/worker/scripts/backup.mjs` (manifest with SHA-256, verify, restore into an isolated local D1 with `PRAGMA quick_check` —
 D1 refuses `integrity_check`); drill `test/backup.test.ts`. Sync SQL lives in
 `cloud/worker/src/sync.ts`: one read batch, one write batch per push (rev allocation + guarded upsert per mutation),

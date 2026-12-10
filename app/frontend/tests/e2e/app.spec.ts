@@ -524,8 +524,8 @@ async function renderPdf(page: Page, bytes: Buffer, name: string, pages: number[
       await p.render({ canvasContext: c.getContext('2d')!, viewport: vp }).promise;
       const strip = document.createElement('canvas');
       strip.width = vp.width;
-      strip.height = 30; // the page number sits about 21 pt above the bottom edge with 15 mm margins
-      strip.getContext('2d')!.drawImage(c, 0, vp.height - 30, vp.width, 30, 0, 0, vp.width, 30);
+      strip.height = 60; // the page number sits about 45 pt above the bottom edge with 15 mm margins
+      strip.getContext('2d')!.drawImage(c, 0, vp.height - 60, vp.width, 60, 0, 0, vp.width, 60);
       footers.push(strip.toDataURL());
     }
     return { count: doc.numPages as number, footers };
@@ -543,36 +543,78 @@ async function expectContinuousNumbering(bytes: Buffer, footers: string[]) {
   expect(doc.getCreator()).toBe('Algevia');
 }
 
-test('Sudoku PDF workbook with appended answer key', async ({ page }) => {
+/** Workbook Builder section `i` (0-based) — FB-04: every section has its own type and parameters. */
+const wbSection = (page: Page, i = 0) => page.getByTestId('wb-section').nth(i);
+async function wbSet(page: Page, i: number, label: string | RegExp, value: string) {
+  await wbSection(page, i).getByRole('combobox', { name: label }).selectOption(value);
+}
+async function buildPdf(page: Page, name: string, button = 'Build PDF') {
+  await page.getByRole('button', { name: button }).click();
+  await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 120_000 });
+  return capturePdf(page, name);
+}
+const pageSizes = async (bytes: Buffer) =>
+  (await PDFDocument.load(bytes, { updateMetadata: false })).getPages().map((p) => [p.getWidth(), p.getHeight()]);
+
+test('Sudoku PDF workbook with appended compact answer key', async ({ page }) => {
   await setLocal(page, { language: 'en' });
   await page.goto('./#/workbook');
-  await page.locator('select').nth(3).selectOption('5');
-  await page.getByRole('button', { name: 'Build PDF' }).click();
-  await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
-  const bytes = await capturePdf(page, 'sudoku-9x9-4pp');
+  await wbSet(page, 0, 'Quantity', '5');
+  await wbSection(page, 0).getByTestId('wb-per-page').selectOption('4');
+  await expect(page.getByTestId('wb-key-layout')).toHaveValue('compact'); // FB-02: compact keys by default
+  const bytes = await buildPdf(page, 'sudoku-9x9-4pp');
   expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
   const { count, footers } = await renderPdf(page, bytes, 'sudoku', [1, 3]);
-  expect(count).toBe(3); // 5 puzzles at 4 per page (2 pages) + answer key at 6 per page (1 page)
+  expect(count).toBe(3); // 5 puzzles at 4 per page (2 pages) + the 5 compact solutions on 1 page
   await expectContinuousNumbering(bytes, footers); // the key page says "Page 3", not "Page 1"
 });
 
-test('crossword PDF two per page with appended key (AUD-020)', async ({ page }) => {
+test('Sudoku 1–9 per page, landscape, 0 mm margin (FB-01)', async ({ page }) => {
   await setLocal(page, { language: 'en' });
   await page.goto('./#/workbook');
-  await page.locator('select').first().selectOption('crossword');
-  await page.locator('select').nth(1).selectOption('en');
-  await page.locator('select').nth(2).selectOption('1');
-  await page.locator('select').nth(3).selectOption('5');
-  await page.locator('select').nth(4).selectOption('2');
+  const per = wbSection(page, 0).getByTestId('wb-per-page');
+  // a 9×9 Sudoku stays legible at every count from 1 to 9
+  await expect(per.locator('option')).toHaveCount(9);
+  expect(await per.locator('option').allTextContents()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+  await wbSet(page, 0, 'Quantity', '10');
+  await per.selectOption('9');
+  await page.getByRole('combobox', { name: 'Orientation' }).selectOption('landscape');
+  await page.getByTestId('wb-margin').fill('0');
+  await expect(page.getByTestId('wb-margin-note')).toBeVisible();
+  await page.getByTestId('wb-key-layout').selectOption('full');
+  const bytes = await buildPdf(page, 'sudoku-9pp-landscape-0mm');
+  const sizes = await pageSizes(bytes);
+  expect(sizes.every(([w, h]) => w > h)).toBe(true); // every page landscape
+  // 10 puzzles at 9 per page = 2 pages; the full-size key uses the same arrangement = 2 pages
+  expect(sizes.length).toBe(4);
+  await renderPdf(page, bytes, 'sudoku-9pp-landscape-0mm', [1, 3]);
+});
+
+test('crossword PDF two per page with appended keys: compact and full (AUD-020, FB-02)', async ({ page }) => {
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/workbook');
+  await wbSet(page, 0, 'Puzzle type', 'crossword');
+  await wbSet(page, 0, 'Language', 'en');
+  await wbSet(page, 0, 'Difficulty', '1');
+  await wbSet(page, 0, 'Quantity', '5');
+  await wbSection(page, 0).getByTestId('wb-per-page').selectOption('2');
   await expect(page.getByText('Two per page:')).toBeVisible();
-  await page.getByRole('button', { name: 'Build PDF' }).click();
-  await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
+  const compact = await buildPdf(page, 'crossword-en-2pp');
   await expect(page.getByTestId('wb-shortfall')).toHaveCount(0);
-  const bytes = await capturePdf(page, 'crossword-en-2pp');
-  const { count, footers } = await renderPdf(page, bytes, 'crossword-en-2pp', [1, 4]);
-  // level-1 crosswords fit half a page: 5 puzzles on 3 pages, then 5 solutions on 3 pages
-  expect(count).toBe(6);
-  await expectContinuousNumbering(bytes, footers);
+  const { count, footers } = await renderPdf(page, compact, 'crossword-en-2pp', [1, 4]);
+  // level-1 crosswords fit half a page: 5 puzzles on 3 pages, then 5 compact solution grids on 1 page
+  expect(count).toBe(4);
+  await expectContinuousNumbering(compact, footers);
+
+  await page.goto('./#/workbook');
+  await wbSet(page, 0, 'Puzzle type', 'crossword');
+  await wbSet(page, 0, 'Language', 'en');
+  await wbSet(page, 0, 'Difficulty', '1');
+  await wbSet(page, 0, 'Quantity', '5');
+  await wbSection(page, 0).getByTestId('wb-per-page').selectOption('2');
+  await page.getByTestId('wb-key-layout').selectOption('full');
+  const full = await buildPdf(page, 'crossword-en-2pp-full-key');
+  expect((await pageSizes(full)).length).toBe(6); // the full key repeats the puzzle layout: 3 + 3 pages
 });
 
 // aref-ruqaa-ink: a colour font, printed with Aref Ruqaa outlines and a note on the page (R-016)
@@ -583,21 +625,43 @@ for (const font of ['noto-naskh-arabic', 'aref-ruqaa', 'aref-ruqaa-ink']) {
       pdf: { arabicFont: font, englishFont: 'noto-sans', gridFont: 'noto-sans', clueSize: 11, titleSize: 16 },
     });
     await page.goto('./#/workbook');
-    await page.locator('select').first().selectOption('crossword');
-    await page.locator('select').nth(3).selectOption('1');
-    await page
-      .locator('select')
-      .nth(4)
+    await wbSet(page, 0, 'نوع اللغز', 'crossword');
+    await wbSet(page, 0, 'العدد', '1');
+    await wbSection(page, 0)
+      .getByTestId('wb-per-page')
       .selectOption(font === 'aref-ruqaa' ? '2' : '1'); // both layouts (AUD-020)
     await expect(page.getByTestId('pdf-ink-note')).toHaveCount(font === 'aref-ruqaa-ink' ? 1 : 0);
-    await page.getByRole('button', { name: 'إنشاء PDF' }).click();
-    await expect(page.getByTestId('pdf-preview')).toBeVisible({ timeout: 90_000 });
-    const bytes = await capturePdf(page, `crossword-ar-${font}`);
+    const bytes = await buildPdf(page, `crossword-ar-${font}`, 'إنشاء PDF');
     const { count, footers } = await renderPdf(page, bytes, `crossword-ar-${font}`, [1, 2]);
     expect(count).toBe(2);
     await expectContinuousNumbering(bytes, footers);
   });
 }
+
+test('workbook with Sudoku, crossword and word-search sections, reordered, with a cover (FB-03, FB-04)', async ({
+  page,
+}) => {
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/workbook');
+  await page.getByRole('button', { name: 'Word Search', exact: true }).click();
+  await page.getByRole('button', { name: 'Crossword', exact: true }).click();
+  await expect(page.getByTestId('wb-section')).toHaveCount(3);
+  // move the crossword (3rd) above the word search (2nd), then remove the Sudoku section
+  await wbSection(page, 2).getByRole('button', { name: 'Move section up' }).click();
+  await expect(wbSection(page, 1).getByRole('combobox', { name: 'Puzzle type' })).toHaveValue('crossword');
+  await wbSection(page, 0).getByRole('button', { name: 'Remove section' }).click();
+  await expect(page.getByTestId('wb-section')).toHaveCount(2);
+  await wbSet(page, 0, 'Language', 'en');
+  await wbSection(page, 0).getByRole('spinbutton', { name: 'Custom' }).fill('2'); // any count via "Custom"
+  await wbSet(page, 1, 'Language', 'en');
+  await wbSection(page, 1).getByRole('spinbutton', { name: 'Custom' }).fill('3');
+  await wbSection(page, 1).getByTestId('wb-per-page').selectOption('1');
+  await page.getByRole('checkbox', { name: 'Cover page with contents' }).check();
+  const bytes = await buildPdf(page, 'workbook-mixed-cover');
+  const { count } = await renderPdf(page, bytes, 'workbook-mixed-cover', [1, 4, 6]);
+  // cover + 2 crosswords (1 per page) + 3 word searches (1 per page) + compact keys (≥ 1 page each section)
+  expect(count).toBeGreaterThanOrEqual(1 + 2 + 3 + 2);
+});
 
 test('responsive layouts (tablet and mobile)', async ({ page }) => {
   await setLocal(page, { language: 'ar' });
@@ -805,5 +869,127 @@ test.describe('practice view defects (AUD-019, AUD-010, AUD-013)', () => {
     await expect(page.locator('[data-testid=answer]', { hasText: 'Hidden' })).toHaveCount(49);
     await expect(page.getByLabel('Filter (ID or text)')).toHaveValue('C04');
     await expect(page.locator('select').first()).toHaveValue('C04');
+  });
+});
+
+// ---------------------------------------------------------------- FB-03, FB-05–FB-09 (owner feedback, D-62)
+
+const dbNames = (page: Page) => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
+
+test.describe('learning results (FB-05–FB-09)', () => {
+  test('browse records nothing; practice checks, retries and hints are recorded on this device only', async ({
+    page,
+  }) => {
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C04', quantity: '10' });
+    await page.getByTestId('exercise').first().click();
+    expect(await dbNames(page)).toEqual([]); // browsing (the original page) records nothing
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const item = page.getByTestId('practice-item').first();
+    await item.locator('input').first().fill('999999');
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveText(/Incorrect/);
+    await item.getByTestId('retry').click();
+    await item.getByTestId('hint').click();
+    await expect(item.getByTestId('practice-steps')).toBeVisible();
+    await item.locator('input').first().fill('abc');
+    await item.getByTestId('check').click();
+    await expect(item.getByRole('status')).toContainText('not numbers'); // malformed: not recorded as an attempt
+    expect(await dbNames(page)).toEqual(['algevia-results']);
+    await page.getByRole('radio', { name: 'Browse' }).click(); // completes the practice session
+    await page.goto('./#/history');
+    const row = page.getByTestId('history-row').first();
+    await expect(row).toContainText('Mathematics · Practice');
+    await expect(row.getByTestId('row-score')).toHaveText('0/1 · 0%');
+    await row.getByRole('button').first().click();
+    await expect(row.getByTestId('history-item')).toHaveCount(1);
+    await expect(row.getByTestId('history-item')).toContainText('Attempt 1');
+    const origin = new URL(page.url()).origin;
+    expect(requests.filter((u) => /^https?:/.test(u) && new URL(u).origin !== origin)).toEqual([]);
+  });
+
+  test('test mode: hidden answers, navigation, review, submit with unanswered, summary, retake and history', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/math');
+    await page.locator('select').first().selectOption('C01-A');
+    await page.locator('select').nth(2).selectOption('10');
+    await page.getByRole('radio', { name: 'Test' }).click();
+    await page.getByTestId('start-test').click();
+    await expect(page.getByTestId('test-nav').getByRole('button')).toHaveCount(10);
+    await expect(page.getByText('Correct answer')).toHaveCount(0); // nothing revealed before submission
+    await page.getByTestId('test-question').locator('input').first().fill('999999');
+    await page.getByTestId('test-next').click();
+    await page.getByTestId('review-test').click();
+    await expect(page.getByTestId('test-review')).toContainText('Unanswered');
+    await page.getByTestId('submit-test').click();
+    await page.getByTestId('submit-anyway').click();
+    const summary = page.getByTestId('test-summary');
+    await expect(summary).toContainText('0 / 10');
+    await expect(page.getByTestId('test-percent')).toHaveText('0%');
+    await expect(page.getByTestId('review-item')).toHaveCount(10);
+    await expect(page.getByTestId('review-item').first()).toContainText('Correct answer');
+    await page.getByTestId('retake').click(); // a new session; the submitted one stays as it is
+    await expect(page.getByTestId('test-question')).toBeVisible();
+    await page.goto('./#/history');
+    await page.getByTestId('filter-activity').selectOption('math');
+    const rows = page.getByTestId('history-row');
+    await expect(rows).toHaveCount(2); // the submitted test and the retake in progress
+    await expect(rows.filter({ hasText: 'Completed' }).getByTestId('row-score')).toHaveText('0/10 · 0%');
+    await page.goto('./#/performance');
+    await expect(page.getByTestId('perf-tests')).toHaveText('1');
+    await expect(page.getByTestId('perf-answered')).toHaveText('1');
+    await expect(page.getByTestId('perf-unanswered')).toHaveText('9');
+    await expect(page.getByTestId('perf-accuracy')).toHaveText('0%');
+  });
+
+  test('word search: find every word by dragging, completion recorded as a puzzle (not a score)', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/wordsearch');
+    await page.getByRole('combobox', { name: 'Language' }).selectOption('en');
+    await page.getByRole('combobox', { name: 'Difficulty' }).selectOption('hard');
+    await page.getByTestId('ws-generate').click();
+    const grid = page.getByTestId('ws-grid');
+    await expect(grid).toBeVisible();
+    const n = await page.getByTestId('ws-words').locator('li').count();
+    const size = Math.sqrt(await grid.locator('[data-r]').count());
+    const cell = (r: number, c: number) => grid.locator(`[data-r="${r}"][data-c="${c}"]`);
+    for (let k = 0; k < n; k++) {
+      await page.getByRole('button', { name: 'Hint' }).click(); // marks the first letter of the next word
+      const start = grid.locator('.ring-2').first();
+      const r = Number(await start.getAttribute('data-r'));
+      const c = Number(await start.getAttribute('data-c'));
+      const li = page.getByTestId('ws-words').locator('li[data-found="false"]').first();
+      const len = [...((await li.textContent()) ?? '')].length;
+      for (const [dr, dc] of [
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [-1, 1],
+        [0, -1],
+        [-1, 0],
+        [1, -1],
+        [-1, -1],
+      ]) {
+        const er = r + dr * (len - 1);
+        const ec = c + dc * (len - 1);
+        if (er < 0 || ec < 0 || er >= size || ec >= size) continue;
+        const before = await page.getByTestId('ws-words').locator('li[data-found="true"]').count();
+        await cell(r, c).hover();
+        await page.mouse.down();
+        await cell(er, ec).hover();
+        await page.mouse.up();
+        if ((await page.getByTestId('ws-words').locator('li[data-found="true"]').count()) > before) break;
+      }
+    }
+    await expect(page.getByTestId('ws-progress')).toContainText(`${n} of ${n} words found`);
+    await expect(page.getByTestId('ws-progress')).toContainText('All words found!');
+    await page.goto('./#/performance');
+    const ws = page.getByTestId('perf-puzzles').getByRole('row', { name: /Word Search/ });
+    await expect(ws).toContainText('100%');
+    await expect(page.getByTestId('perf-answered')).toHaveText('0'); // puzzles never enter mathematics accuracy
   });
 });

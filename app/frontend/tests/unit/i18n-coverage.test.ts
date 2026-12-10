@@ -22,6 +22,7 @@ describe('AUD-024 bilingual interface text', () => {
     'Markdown',
     'LaTeX',
     'JSON',
+    'CSV',
     'PDF',
     'px',
     'Python',

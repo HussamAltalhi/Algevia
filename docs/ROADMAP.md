@@ -119,6 +119,25 @@ remain open unless explicitly superseded.
 - CL-006–CL-010 stay as possible future phases and are started only on request.
 - Possible future enhancement (not implemented): an in-app **Feedback** module.
 
+## Owner feedback (D-62, 2026-12-10)
+
+| ID | Requirement | Status |
+|---|---|---|
+| FB-01 | Sudoku printing: 1–9 per page, portrait/landscape, exact 0–30 mm margins, no clipping, printer note | Done |
+| FB-02 | Crossword (and all) answer keys: compact default, standard, full; labelled, no clues, RTL | Done |
+| FB-03 | Word Search: deterministic Arabic/English generator, sizes, difficulties, themes, verified, interactive play, print | Done |
+| FB-04 | Workbook Builder: Word Search sections, add/remove/reorder, per-section parameters, cover page | Done |
+| FB-05 | Browse / Practice / Test modes with exact, safe answer checking | Done |
+| FB-06 | Scoring: 1 point per question, unanswered apart, first/final/assisted kept apart, active time | Done |
+| FB-07 | Local-first results, owner opt-in sync (migration 0005), no cross-environment leakage | Done |
+| FB-08 | Performance Dashboard with documented metrics and filters | Done |
+| FB-09 | Results History: search, sort, filters, details, retry, repeat, rebuild puzzles, CSV/JSON export | Done |
+
+Definitions: `docs/ASSESSMENT.md`. After FB-01 … FB-09: feedback-driven again; no Feedback module unless requested.
+Overlap with the cloud track: FB-05–FB-09 deliver part of CL-006 (practice history, as session documents rather than
+per-attempt rows), CL-007 (progress dashboard) and the exam part of CL-009 (tests with saved results). CL-008, adaptive
+selection (CL-009) and CL-010 remain not started.
+
 ## Recommended next task
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and

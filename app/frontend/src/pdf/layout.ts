@@ -1,9 +1,17 @@
 // Page geometry and legibility rules (no pdf-lib dependency).
+// FB-01/FB-02 (owner feedback, D-62): orientation, margins from exactly 0 mm, 1–9 Sudoku per page, compact answer keys.
 // ---------------------------------------------------------------- options
+export type Orientation = 'portrait' | 'landscape';
+/** Answer-key size: compact (recommended, many small grids per page), standard (medium) or full (puzzle size). */
+export type KeyLayout = 'compact' | 'standard' | 'full';
+
 export interface WorkbookOptions {
   pageSize: 'A4' | 'Letter';
+  orientation?: Orientation; // default portrait
+  /** Outer page margin, 0–30 mm. 0 means the content may reach the paper edge (printers may still clip). */
   marginMm: number;
-  perPage: 1 | 2 | 4 | 6;
+  /** Puzzles per page for the section being drawn (Sudoku 1–9, crosswords 1–2, word search 1–4). */
+  perPage: number;
   gridLine: number; // pt, thick lines = 2.5×
   fontSize: number; // grid digits/letters (relative scale, 0.45–0.7 of cell)
   titleSize: number;
@@ -11,16 +19,33 @@ export interface WorkbookOptions {
   pageNumbers: boolean;
   showIds: boolean;
   answerKey: 'none' | 'appended' | 'separate';
+  keyLayout?: KeyLayout; // default compact
   language: 'ar' | 'en';
   arabicFont: string;
   latinFont: string;
   /** Font for grid digits/letters (Latin); Arabic grid letters use the Arabic font. */
   gridFont?: string;
-  labels: { title: string; answers: string; across: string; down: string; page: string };
+  labels: {
+    title: string;
+    answers: string;
+    across: string;
+    down: string;
+    page: string;
+    /** "No." label put before every puzzle number, on the puzzle and on its answer key */
+    number?: string;
+    /** word-search word list heading */
+    words?: string;
+  };
 }
 export const PAGE = { A4: [595.28, 841.89], Letter: [612, 792] } as const;
 export const mm = (v: number) => (v * 72) / 25.4;
 export const MIN_CELL_PT = 14;
+/** Smallest answer-key cell: digits and letters are drawn at ~55% of the cell, so ≥ 6.6 pt text. */
+export const MIN_KEY_CELL_PT = 12;
+export const MARGIN_RANGE = { min: 0, max: 30, step: 0.5 } as const;
+export const SUDOKU_PER_PAGE = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+/** Target answer-key cell per key layout (full = the puzzle's own size). */
+export const KEY_CELL: Record<Exclude<KeyLayout, 'full'>, number> = { compact: MIN_KEY_CELL_PT, standard: 18 };
 
 /** Same Creator/Producer in the combined and the separate-key PDFs (AUD-020). */
 export const PDF_CREATOR = 'Algevia';
@@ -28,6 +53,130 @@ export const PDF_PRODUCER = 'Algevia (pdf-lib, fontkit)';
 
 /** Crossword layouts offered by the workbook: one per page, or two per page (top and bottom halves). */
 export const CROSSWORD_LAYOUTS = [1, 2] as const;
+
+export const clampMargin = (v: number) =>
+  Number.isFinite(v) ? Math.min(MARGIN_RANGE.max, Math.max(MARGIN_RANGE.min, Math.round(v * 2) / 2)) : 15;
+
+/** Page width and height in points for the size and orientation. */
+export function pageDims(o: Pick<WorkbookOptions, 'pageSize' | 'orientation'>): [number, number] {
+  const [w, h] = PAGE[o.pageSize];
+  return o.orientation === 'landscape' ? [h, w] : [w, h];
+}
+
+export interface Box {
+  x0: number;
+  y0: number; // bottom
+  x1: number;
+  y1: number; // top
+}
+/**
+ * The drawable area below the title and above the page number. The only space reserved besides the chosen margin is
+ * the title band and the page-number band (both inside the margin) and half of the thickest grid line, so a grid
+ * drawn at the box edge is never cut in half by the paper edge when the margin is 0.
+ */
+export function contentBox(
+  o: Pick<WorkbookOptions, 'pageSize' | 'orientation' | 'marginMm' | 'titleSize' | 'pageNumbers' | 'gridLine'>,
+): Box {
+  const [W, H] = pageDims(o);
+  const m = mm(o.marginMm);
+  const edge = Math.max(o.gridLine * 2.5, 1) / 2;
+  return {
+    x0: m + edge,
+    x1: W - m - edge,
+    y1: H - m - (o.titleSize + 12),
+    y0: m + (o.pageNumbers ? 14 : 0) + edge,
+  };
+}
+
+/** Space under each grid for its number/identifier label. */
+export const LABEL_PT = 12;
+export const GAP_PT = 14;
+
+/**
+ * Best columns × rows for n equal square grids of `units` cells per side in a box: the arrangement with the largest
+ * cell. Each slot keeps LABEL_PT under its grid and GAP_PT between neighbours.
+ */
+export function gridArrangement(n: number, box: Box, units: number): { cols: number; rows: number; cell: number } {
+  const bw = box.x1 - box.x0;
+  const bh = box.y1 - box.y0;
+  let best = { cols: 1, rows: n, cell: 0 };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const cw = (bw - (cols - 1) * GAP_PT) / cols / units;
+    const ch = (bh - rows * LABEL_PT - (rows - 1) * GAP_PT) / rows / units;
+    const cell = Math.min(cw, ch);
+    if (cell > best.cell + 1e-9) best = { cols, rows, cell };
+  }
+  return best;
+}
+
+export function sudokuLayoutFits(
+  size: number,
+  perPage: number,
+  o: Pick<WorkbookOptions, 'pageSize' | 'marginMm'> &
+    Partial<Pick<WorkbookOptions, 'orientation' | 'titleSize' | 'pageNumbers' | 'gridLine'>>,
+): { fits: boolean; cell: number; cols: number; rows: number } {
+  const box = contentBox({ titleSize: 16, pageNumbers: true, gridLine: 0.6, ...o });
+  const a = gridArrangement(perPage, box, size);
+  return { fits: a.cell >= MIN_CELL_PT, ...a };
+}
+
+export interface Placement {
+  page: number; // 0-based page index within the packed run
+  x: number; // left edge of the item
+  yTop: number; // top edge of the item
+}
+/**
+ * Shelf packing for answer keys (FB-02): items keep their order and fill rows in reading direction (right to left for
+ * Arabic workbooks), a row wraps when the next item does not fit, and a page breaks when the next row does not fit.
+ * An item larger than the box still gets a row (and a page) of its own; callers scale items to the box first.
+ */
+export function packShelves(items: { w: number; h: number }[], box: Box, rtl: boolean, gap = GAP_PT): Placement[] {
+  const out: Placement[] = [];
+  let page = 0;
+  let rowTop = box.y1;
+  let rowH = 0;
+  let used = 0; // width used in the current row
+  for (const it of items) {
+    if (used > 0 && used + gap + it.w > box.x1 - box.x0 + 1e-6) {
+      rowTop -= rowH + gap;
+      used = 0;
+      rowH = 0;
+    }
+    if (used === 0 && rowTop - it.h < box.y0 - 1e-6 && rowTop < box.y1) {
+      page++;
+      rowTop = box.y1;
+    }
+    const offset = used === 0 ? 0 : used + gap;
+    const x = rtl ? box.x1 - offset - it.w : box.x0 + offset;
+    out.push({ page, x, yTop: rowTop });
+    used = offset + it.w;
+    rowH = Math.max(rowH, it.h);
+  }
+  return out;
+}
+
+export const WS_LIST_COL = 104; // pt per word-list column
+export function wsListLayout(ws: { words: unknown[] }, width: number, sz: number) {
+  const cols = Math.max(1, Math.min(4, Math.floor(width / WS_LIST_COL)));
+  const rows = Math.ceil(ws.words.length / cols);
+  return { cols, rows, height: sz * 1.5 * (rows + 1) };
+}
+
+/** Best arrangement of n word-search puzzles (grid + word list) per page; null when not legible. */
+export function wordSearchArrangement(n: number, box: Box, size: number, words: number, clueSize: number) {
+  let best: { cols: number; rows: number; cell: number } | null = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const slotW = (box.x1 - box.x0 - (cols - 1) * GAP_PT) / cols;
+    const slotH = (box.y1 - box.y0 - (rows - 1) * GAP_PT) / rows;
+    const listCols = Math.max(1, Math.min(4, Math.floor(slotW / WS_LIST_COL)));
+    const listH = clueSize * 1.5 * (Math.ceil(words / listCols) + 1);
+    const cell = Math.min(slotW / size, (slotH - listH - LABEL_PT - 6) / size, 30);
+    if (!best || cell > best.cell) best = { cols, rows, cell };
+  }
+  return best && best.cell >= MIN_CELL_PT ? best : null;
+}
 
 export type CrosswordPlacement = { newPage: boolean; slot: 0 | 1 | 'full' };
 
@@ -50,18 +199,4 @@ export function placeCrosswords(fitsHalf: readonly boolean[], perPage: number): 
     free = 1;
     return { newPage: true, slot: 0 };
   });
-}
-
-export function sudokuLayoutFits(
-  size: number,
-  perPage: number,
-  o: Pick<WorkbookOptions, 'pageSize' | 'marginMm'>,
-): { fits: boolean; cell: number } {
-  const [W, H] = PAGE[o.pageSize];
-  const m = mm(o.marginMm);
-  const [cols, rows] = perPage === 1 ? [1, 1] : perPage === 2 ? [1, 2] : perPage === 4 ? [2, 2] : [2, 3];
-  const cw = (W - 2 * m - (cols - 1) * 24) / cols;
-  const ch = (H - 2 * m - 60 - rows * 22 - (rows - 1) * 12) / rows;
-  const cell = Math.min(cw, ch) / size;
-  return { fits: cell >= MIN_CELL_PT, cell };
 }
