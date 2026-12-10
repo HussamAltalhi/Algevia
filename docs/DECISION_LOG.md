@@ -93,6 +93,28 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     OAuth App and production. Staging stays `CLOUD_MODE` off (smoke test 18/18).
   - **Evidence:** the benchmark evidence is kept in the git-ignored `reports/local/cl005-cpu-d59/`. The steps and
     results are in `CL-005_CPU_OPTIMIZATION_REPORT.md` §10.
+- **D-61** 2026-12-10 · Owner scope decision: Algevia is a **personal-use** application, not a commercial SaaS or an enterprise system; avoid operational complexity, extra test cycles and over-engineering.
+  - **Accepted as complete:** CL-001 (architecture), CL-002 (Worker and D1 foundation), CL-003 (GitHub owner sign-in),
+    CL-004 (offline-first sync), CL-005 (the existing deployment foundation), D-59 (CPU optimisation) and D-60
+    (staging cleanup).
+  - **Owner-waived or deferred, so not reported as passed:**
+    - the `not_owner` rejection test with a second GitHub account;
+    - physical iPhone/iPad acceptance;
+    - further CL-005 operational and backup work beyond what exists (Time Travel drill, scheduled backups, copying
+      backups off the machine);
+    - mandatory weekly CPU monitoring;
+    - further CPU benchmarking or stress testing without an observed functional problem;
+    - extra operational infrastructure or automation.
+
+    The existing controls stay: owner-only authorisation, every security control, `backup.mjs`, the deployment
+    tooling and the D-59 optimisations.
+  - **Authorised:** final integration and production deployment on the approved architecture (GitHub Pages,
+    Cloudflare Workers Free, D1 Free, GitHub OAuth, zero recurring cost). This means merging the cloud PR stack
+    (#1, #2, #3, #5, #6) into `main` in dependency order, provisioning the production Worker and D1, a separate
+    production OAuth App and secrets, strict staging/production separation, and a production Worker started with the
+    cloud off and turned on after verification. PR #4 (R-019) is already on `main` and contained in the stack.
+  - **Afterwards:** feedback-driven development. The owner uses Algevia and reports issues. A feedback module is only
+    recorded as a possible future enhancement. CL-006–CL-010 are not started automatically.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

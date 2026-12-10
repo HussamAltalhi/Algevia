@@ -170,6 +170,16 @@ Completed on 2026-12-09 with the results in `CL-005_STAGING_REPORT.md` (D-58); k
 
 ## 6. Production
 
+**Scope note (D-61, 2026-12-10):** Algevia is for personal use. The owner waived or deferred:
+- the second-account `not_owner` test;
+- the installed iPhone/iPad check;
+- the Time Travel drill;
+- copying backups off the machine;
+- weekly dashboard checks.
+
+The corresponding boxes below are optional and are not reported as passed. Everything else in this section is the
+procedure that was used.
+
 ### 6.1 Worker with the cloud off
 
 - [ ] `node scripts/preflight.mjs --env production` passes (`CLOUD_MODE` `off`).

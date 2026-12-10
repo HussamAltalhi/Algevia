@@ -105,6 +105,20 @@ provisioned), CL-004 as local offline-first sync of favourites and settings (aut
 security closure (D-56), CL-005 as local preparation (D-57), staging (D-58, PASS WITH CONDITIONS) and CPU optimisation (D-59, PASS WITH CONDITIONS), and none of CL-006–CL-010 is started. All previously outstanding owner decisions
 remain open unless explicitly superseded.
 
+**Owner decision D-61 (2026-12-10): personal-use scope.**
+- CL-001–CL-005, D-59 and D-60 are accepted.
+- Production deployment is authorised.
+- Owner-waived or deferred (not passed):
+  - the second-account `not_owner` test;
+  - physical iPhone/iPad acceptance;
+  - further CL-005 operational and backup work;
+  - mandatory weekly CPU monitoring;
+  - further CPU benchmarking without an observed problem;
+  - extra operational infrastructure.
+- After deployment, development is **feedback-driven**: the owner uses Algevia and reports issues.
+- CL-006–CL-010 stay as possible future phases and are started only on request.
+- Possible future enhancement (not implemented): an in-app **Feedback** module.
+
 ## Recommended next task
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and
@@ -117,5 +131,4 @@ data; AUD-011, AUD-014, AUD-027, AUD-029, R-002, R-005, AUD-015/016).
 New approved development track: CL-001 (architecture and readiness) is done as documentation and skills on
 `cl-001-architecture-readiness`, CL-002 (local Worker and D1 foundation) on `cl-002-local-worker`, CL-003 (owner sign-in, GitHub OAuth, local only)
 on `cl-003-owner-signin`, CL-004 (offline-first sync of favourites and settings, local only, plus the D-56 security closure) on
-`cl-004-offline-sync`, CL-005 preparation, staging (D-58) and CPU optimisation (D-59) on `cl-005-operations`; benchmark resources cleaned up (D-60); next: the owner's production decision (`docs/cloud/CL-005_RELEASE_GUIDE.md` §6), then CL-006–CL-010
-as gated above.
+`cl-004-offline-sync`, CL-005 preparation, staging (D-58) and CPU optimisation (D-59) on `cl-005-operations`; benchmark resources cleaned up (D-60); production deployment authorised (D-61); afterwards feedback-driven, with CL-006–CL-010 only on request.
