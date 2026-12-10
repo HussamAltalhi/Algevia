@@ -24,7 +24,6 @@ import {
   type AuthConfig,
 } from './config.ts';
 import { aesKey, randomToken, s256, seal, sha256Hex, timingSafeEqual, ulid, unseal } from './crypto.ts';
-import { readEpoch } from './db.ts';
 import { ProviderError, authorizeUrl, exchangeCode, fetchUserId, revokeToken } from './github.ts';
 import { ApiError, json } from './http.ts';
 
@@ -194,8 +193,15 @@ function label(v: unknown): string {
 const invalidGrant = () => new ApiError('unauthenticated', 'sign-in code invalid, used or expired');
 const sessionEnded = () => new ApiError('unauthenticated', 'session expired or revoked');
 
-async function tokensFor(auth: AuthConfig, db: D1Database, sessionId: string, now: number, expiresAt: number) {
-  const epoch = await readEpoch(db); // one row: the token carries only the epoch
+/** meta.epoch from a batch result (the token carries only the epoch); throws if it is missing or invalid. */
+function epochOf(result: D1Result | undefined): number {
+  const v = (result?.results[0] as { value?: unknown } | undefined)?.value;
+  if (typeof v !== 'number' || !Number.isSafeInteger(v)) throw new Error('meta.epoch missing or invalid');
+  return v;
+}
+const SELECT_EPOCH = "SELECT value FROM meta WHERE key = 'epoch' LIMIT 1";
+
+async function tokensFor(auth: AuthConfig, sessionId: string, epoch: number, now: number, expiresAt: number) {
   const access = await issueAccessToken(auth, sessionId, epoch, now);
   return {
     access_token: access.token,
@@ -213,24 +219,21 @@ export async function createSession(body: unknown, auth: AuthConfig, db: D1Datab
   const name = label(o.label);
 
   const now = Date.now();
-  const codeHash = await sha256Hex(code);
+  // Consume the code first, in one statement (exactly once, also under concurrency: only one UPDATE can see
+  // used_at IS NULL); unknown, used or expired codes match no row. A wrong verifier burns the code too.
   const row = await db
-    .prepare('SELECT challenge, expires_at, used_at FROM login_handoffs WHERE code_hash = ?1 LIMIT 1')
-    .bind(codeHash)
-    .first<{ challenge: string; expires_at: number; used_at: number | null }>();
-  if (row === null || row.used_at !== null || row.expires_at <= now) throw invalidGrant();
-  // Consume the code first (exactly once, also under concurrency); a wrong verifier burns it too.
-  const consumed = await db
-    .prepare('UPDATE login_handoffs SET used_at = ?1 WHERE code_hash = ?2 AND used_at IS NULL AND expires_at > ?1')
-    .bind(now, codeHash)
-    .run();
-  if (consumed.meta.changes !== 1) throw invalidGrant();
+    .prepare(
+      'UPDATE login_handoffs SET used_at = ?1 WHERE code_hash = ?2 AND used_at IS NULL AND expires_at > ?1 RETURNING challenge',
+    )
+    .bind(now, await sha256Hex(code))
+    .first<{ challenge: string }>();
+  if (row === null) throw invalidGrant();
   if (!timingSafeEqual(await s256(verifier), row.challenge)) throw invalidGrant();
 
   const sessionId = ulid(now);
   const refresh = randomToken();
   const expiresAt = now + SESSION_MAX_MS;
-  await db.batch([
+  const out = await db.batch([
     db
       .prepare('DELETE FROM sessions WHERE (revoked_at IS NOT NULL AND revoked_at < ?1) OR expires_at < ?1')
       .bind(now - REFRESH_IDLE_MS),
@@ -239,9 +242,14 @@ export async function createSession(body: unknown, auth: AuthConfig, db: D1Datab
         'INSERT INTO sessions (id, label, refresh_hash, created_at, last_used_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?4, ?5)',
       )
       .bind(sessionId, name, await sha256Hex(refresh), now, expiresAt),
+    db.prepare(SELECT_EPOCH),
   ]);
   return json(
-    { session_id: sessionId, refresh_token: refresh, ...(await tokensFor(auth, db, sessionId, now, expiresAt)) },
+    {
+      session_id: sessionId,
+      refresh_token: refresh,
+      ...(await tokensFor(auth, sessionId, epochOf(out[2]), now, expiresAt)),
+    },
     201,
   );
 }
@@ -256,46 +264,40 @@ export async function refresh(body: unknown, auth: AuthConfig, db: D1Database): 
   const token = token43(o, 'refresh_token');
 
   const now = Date.now();
-  const s = await db
-    .prepare(
-      'SELECT refresh_hash, prev_refresh_hash, last_used_at, expires_at, revoked_at FROM sessions WHERE id = ?1 LIMIT 1',
-    )
-    .bind(sessionId)
-    .first<{
-      refresh_hash: string;
-      prev_refresh_hash: string | null;
-      last_used_at: number;
-      expires_at: number;
-      revoked_at: number | null;
-    }>();
-  if (s === null || s.revoked_at !== null || s.expires_at <= now || s.last_used_at + REFRESH_IDLE_MS <= now)
-    throw sessionEnded();
-
   const presented = await sha256Hex(token);
-  const revoke = async () => {
+  const next = randomToken();
+  // One batch (one transaction, D-59): rotate only if the presented token is the current one and the session is live
+  // (not revoked, within its absolute limit and its idle limit), then read the session as it now is, and the epoch.
+  const [rotated, after, epoch] = await db.batch([
+    db
+      .prepare(
+        'UPDATE sessions SET prev_refresh_hash = refresh_hash, refresh_hash = ?1, last_used_at = ?2 WHERE id = ?3 AND refresh_hash = ?4 AND revoked_at IS NULL AND expires_at > ?2 AND last_used_at + ?5 > ?2',
+      )
+      .bind(await sha256Hex(next), now, sessionId, presented, REFRESH_IDLE_MS),
+    db
+      .prepare('SELECT prev_refresh_hash, expires_at, revoked_at, last_used_at FROM sessions WHERE id = ?1 LIMIT 1')
+      .bind(sessionId),
+    db.prepare(SELECT_EPOCH),
+  ]);
+  const s = after?.results[0] as
+    | { prev_refresh_hash: string | null; expires_at: number; revoked_at: number | null; last_used_at: number }
+    | undefined;
+  if (rotated?.meta.changes === 1 && s !== undefined)
+    return json({ refresh_token: next, ...(await tokensFor(auth, sessionId, epochOf(epoch), now, s.expires_at)) });
+
+  // Not rotated. A session that is gone, revoked or past a limit is simply over.
+  if (s === undefined || s.revoked_at !== null || s.expires_at <= now || s.last_used_at + REFRESH_IDLE_MS <= now)
+    throw sessionEnded();
+  // The previous token again: it was already exchanged, so this is a replay (a stolen copy, a client that lost a
+  // response and retried, or two requests that raced with the same token — the other one rotated it). All end the
+  // session (refresh-token reuse detection). Any other value is just refused: a session id is not secret (it is
+  // inside every access token), so a guess must not be able to end a session.
+  if (s.prev_refresh_hash !== null && timingSafeEqual(presented, s.prev_refresh_hash))
     await db
       .prepare('UPDATE sessions SET revoked_at = ?1 WHERE id = ?2 AND revoked_at IS NULL')
       .bind(now, sessionId)
       .run();
-    throw sessionEnded();
-  };
-  if (!timingSafeEqual(presented, s.refresh_hash)) {
-    // The previous token again: it was already exchanged, so this is a replay (a stolen copy, or a client that lost
-    // a response and retried). Both end the session (refresh-token reuse detection). Any other value is just refused:
-    // a session id is not secret (it is inside every access token), so a guess must not be able to end a session.
-    if (s.prev_refresh_hash !== null && timingSafeEqual(presented, s.prev_refresh_hash)) await revoke();
-    throw sessionEnded();
-  }
-  const next = randomToken();
-  const rotated = await db
-    .prepare(
-      'UPDATE sessions SET prev_refresh_hash = refresh_hash, refresh_hash = ?1, last_used_at = ?2 WHERE id = ?3 AND refresh_hash = ?4 AND revoked_at IS NULL',
-    )
-    .bind(await sha256Hex(next), now, sessionId, presented)
-    .run();
-  // Two requests raced with the same current token: one rotated it, so this one is a reuse as well.
-  if (rotated.meta.changes !== 1) await revoke();
-  return json({ refresh_token: next, ...(await tokensFor(auth, db, sessionId, now, s.expires_at)) });
+  throw sessionEnded();
 }
 
 // ---------- 5. logout and session management (owner only; called after requireOwner)

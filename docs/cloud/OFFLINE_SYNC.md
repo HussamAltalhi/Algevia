@@ -45,7 +45,7 @@ holds no credential at all, so reading it reveals personal records but grants no
 - Coalescing: several pending upserts of the same record may be merged into **the earliest** outbox entry (its key and
   therefore its position are kept, its data and `changed_at` become the newest). A parent therefore always stays ahead
   of the children created after it. Attempts are immutable and never coalesced.
-- Ordering: the outbox is pushed in key (creation) order, at most 100 per request; the server result decides each one
+- Ordering: the outbox is pushed in key (creation) order, at most 50 per request (100 before D-59); the server result decides each one
   independently.
 
 ## 4. Server application rules

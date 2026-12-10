@@ -1,18 +1,21 @@
 // Synchronisation endpoints (CL-004): POST /v1/sync/push and GET /v1/sync/changes for the entities enabled so far —
 // favourites and preferences (docs/cloud/API_DESIGN.md §4–5, docs/cloud/OFFLINE_SYNC.md §4–7).
 //
-// Push, per request: (1) the whole body is validated (400 before any D1 access beyond the owner check); (2) ONE read
-// batch loads meta and every target row; (3) each mutation is decided in order, in memory: duplicate (the row was last
-// written by this mutation id), rejected (future / older than the pruning horizon / value outside the app's rules),
-// superseded (the row holds a newer (changed_at, device_id)) or applied; (4) ONE write batch — a single SQLite
-// transaction — stores the applied ones, each preceded by a meta.rev increment and guarded so an older write can never
-// overwrite a newer one even if another push raced in between; (5) ONE read batch re-reads the written rows: a row
-// that carries the mutation's id was applied, any other outcome is reported as superseded with the current row.
-// At most 3 D1 queries per push (each batch counts as one), never one per mutation.
+// Push, per request (the owner's token is already verified, HMAC and expiry, without D1): (1) the whole body is
+// validated (400 before any D1 access); (2) ONE read batch runs the owner's session check first (checked before any
+// other result is used; 401 otherwise) and loads meta and every target row; (3) each mutation is decided in order, in
+// memory: duplicate (the row was last written by this mutation id), rejected (future / older than the pruning horizon
+// / value outside the app's rules), superseded (the row holds a newer (changed_at, device_id)) or applied; (4) ONE
+// write batch — a single SQLite transaction — stores the applied ones, each preceded by a meta.rev increment and
+// guarded so an older write can never overwrite a newer one even if another push raced in between, and then re-reads
+// the written rows inside the same transaction: a row that carries the mutation's id was applied, any other outcome is
+// reported as superseded with the current row. At most 2 D1 queries per push including the owner check (each batch
+// counts as one), never one per mutation (D-59: each D1 round trip costs ~1.5–2.5 ms of Worker CPU).
 //
 // The change feed reads each synced table from its rev index, merges by rev and returns at most `limit` changes.
 // `since=0` (and `snapshot=1` to continue one) is a snapshot: live rows only, never 410.
-import { CURRENT_REV_SQL, nextRevStatement, type Meta } from './db.ts';
+import type { OwnerCheck } from './auth.ts';
+import { CURRENT_REV_SQL, type Meta } from './db.ts';
 import {
   favoriteKey,
   preferenceValueAllowed,
@@ -95,15 +98,27 @@ export function parsePush(body: unknown): ParsedPush {
 
 const FAVORITE_COLUMNS =
   'f.rev, f.changed_at, f.device_id, f.mutation_id, f.deleted_at, r.kind, r.exercise_id, r.fingerprint, r.generator_version, r.dataset_version, r.seed, r.category, r.difficulty';
-const SELECT_FAVORITE = `SELECT ${FAVORITE_COLUMNS} FROM favorites f JOIN exercise_refs r ON r.id = f.ref_id WHERE r.exercise_id = ?1 AND r.fingerprint = ?2 AND r.generator_version = ?3 LIMIT 1`;
+// Set-based statements (D-59): each D1 statement costs Worker CPU, so a push reads and writes all of its favourites
+// with one statement per table instead of one to three per mutation. The values still arrive only through bind():
+// one JSON array per statement, unpacked by SQLite's json_each (data, never SQL text). Ordering by json_each's key
+// keeps the mutations' order, so two writes of one record in one push are applied in order, as before.
+const J = (field: string) => `json_extract(j.value, '$.${field}')`;
+const SELECT_FAVORITES = `SELECT ${FAVORITE_COLUMNS} FROM json_each(?1) j JOIN exercise_refs r ON r.exercise_id = ${J('exercise_id')} AND r.fingerprint = ${J('fingerprint')} AND r.generator_version = ${J('generator_version')} JOIN favorites f ON f.ref_id = r.id LIMIT 100`;
 const PREFERENCE_COLUMNS = 'rev, changed_at, device_id, mutation_id, deleted_at, key, value';
-const SELECT_PREFERENCE = `SELECT ${PREFERENCE_COLUMNS} FROM preferences WHERE key = ?1 LIMIT 1`;
+const SELECT_PREFERENCES = `SELECT ${PREFERENCE_COLUMNS} FROM preferences WHERE key IN (SELECT value FROM json_each(?1)) LIMIT 100`;
 
-const INSERT_REF =
-  'INSERT INTO exercise_refs (kind, exercise_id, fingerprint, generator_version, dataset_version, seed, category, difficulty) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT (exercise_id, fingerprint, generator_version) DO NOTHING';
+// Change numbers: one increment of meta.rev by n per push; the i-th planned mutation (1-based, in order) gets
+// rev = (old rev) + i = (new rev) - n + i — the numbers n separate increments gave before D-59.
+const BUMP_REV = "UPDATE meta SET value = value + ?1 WHERE key = 'rev'";
+const REV_OF = (n: string, i: string) => `${CURRENT_REV_SQL} - ${n} + ${i}`;
+// "WHERE true" keeps SQLite from reading ON CONFLICT as a join constraint (INSERT … SELECT … ON CONFLICT).
+const INSERT_REFS = `INSERT INTO exercise_refs (kind, exercise_id, fingerprint, generator_version, dataset_version, seed, category, difficulty) SELECT ${J('kind')}, ${J('exercise_id')}, ${J('fingerprint')}, ${J('generator_version')}, ${J('dataset_version')}, ${J('seed')}, ${J('category')}, ${J('difficulty')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (exercise_id, fingerprint, generator_version) DO NOTHING`;
 // The guard compares the (changed_at, device_id) tuples, so a write that lost a race to a newer one changes nothing.
-const UPSERT_FAVORITE = `INSERT INTO favorites (ref_id, device_id, mutation_id, changed_at, rev, deleted_at) VALUES ((SELECT id FROM exercise_refs WHERE exercise_id = ?1 AND fingerprint = ?2 AND generator_version = ?3), ?4, ?5, ?6, ${CURRENT_REV_SQL}, ?7) ON CONFLICT (ref_id) DO UPDATE SET device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (favorites.changed_at, favorites.device_id)`;
-const UPSERT_PREFERENCE = `INSERT INTO preferences (key, value, device_id, mutation_id, changed_at, rev, deleted_at) VALUES (?1, ?2, ?3, ?4, ?5, ${CURRENT_REV_SQL}, ?6) ON CONFLICT (key) DO UPDATE SET value = excluded.value, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (preferences.changed_at, preferences.device_id)`;
+const UPSERT_FAVORITES = `INSERT INTO favorites (ref_id, device_id, mutation_id, changed_at, rev, deleted_at) SELECT r.id, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j JOIN exercise_refs r ON r.exercise_id = ${J('exercise_id')} AND r.fingerprint = ${J('fingerprint')} AND r.generator_version = ${J('generator_version')} WHERE true ORDER BY j.key ON CONFLICT (ref_id) DO UPDATE SET device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (favorites.changed_at, favorites.device_id)`;
+/** The set-based statements, for the query-plan test (each must use an index, never scan a table). */
+export const PUSH_SQL = { SELECT_FAVORITES, SELECT_PREFERENCES, INSERT_REFS, UPSERT_FAVORITES } as const;
+// Preferences are few (one row per setting key), so they keep one statement per mutation.
+const UPSERT_PREFERENCE = `INSERT INTO preferences (key, value, device_id, mutation_id, changed_at, rev, deleted_at) VALUES (?1, ?2, ?3, ?4, ?5, ${REV_OF('?7', '?8')}, ?6) ON CONFLICT (key) DO UPDATE SET value = excluded.value, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (preferences.changed_at, preferences.device_id)`;
 
 const FEED_FAVORITES = `SELECT ${FAVORITE_COLUMNS} FROM favorites f JOIN exercise_refs r ON r.id = f.ref_id WHERE f.rev > ?1 ORDER BY f.rev LIMIT ?2`;
 const FEED_FAVORITES_LIVE = `SELECT ${FAVORITE_COLUMNS} FROM favorites f JOIN exercise_refs r ON r.id = f.ref_id WHERE f.rev > ?1 AND f.deleted_at IS NULL ORDER BY f.rev LIMIT ?2`;
@@ -173,85 +188,110 @@ function preferenceChange(r: PreferenceRow): Change {
 
 const keyOf = (m: SyncMutation) => (m.entity === 'favorite' ? `f:${favoriteKey(m.data.exercise)}` : `p:${m.data.key}`);
 
-function selectFor(db: D1Database, m: SyncMutation): D1PreparedStatement {
-  if (m.entity === 'favorite') {
-    const e = m.data.exercise;
-    return db.prepare(SELECT_FAVORITE).bind(e.exercise_id, e.fingerprint, e.generator_version);
-  }
-  return db.prepare(SELECT_PREFERENCE).bind(m.data.key);
-}
-
 function toChange(m: SyncMutation, row: Row | undefined): Change | undefined {
   if (row === undefined) return undefined;
   return m.entity === 'favorite' ? favoriteChange(row as FavoriteRow) : preferenceChange(row as PreferenceRow);
 }
 
-/** Reads the current row of every distinct target (one batch = one D1 query). */
-async function readTargets(db: D1Database, ms: SyncMutation[], withMeta: boolean) {
-  const first = new Map<string, SyncMutation>();
-  for (const m of ms) if (!first.has(keyOf(m))) first.set(keyOf(m), m);
-  const keys = [...first.keys()];
-  const statements = keys.map((k) => selectFor(db, first.get(k)!));
-  if (withMeta)
-    statements.unshift(
-      db.prepare("SELECT key, value FROM meta WHERE key IN ('rev', 'epoch', 'horizon_rev', 'horizon_time') LIMIT 4"),
-    );
-  const out = await db.batch<Record<string, unknown>>(statements);
-  const offset = withMeta ? 1 : 0;
-  const rows = new Map<string, Row | undefined>();
-  keys.forEach((k, i) => rows.set(k, out[i + offset]!.results[0] as Row | undefined));
-  let meta: Meta | null = null;
-  if (withMeta) {
-    const m = new Map((out[0]!.results as { key: string; value: number }[]).map((r) => [r.key, r.value]));
-    const get = (k: string) => {
-      const v = m.get(k);
-      if (typeof v !== 'number' || !Number.isSafeInteger(v)) throw new Error(`meta.${k} missing or invalid`);
-      return v;
-    };
-    meta = { rev: get('rev'), epoch: get('epoch'), horizonRev: get('horizon_rev'), horizonTime: get('horizon_time') };
+/** At most two SELECTs (favourites, preferences) for all distinct targets; `rowsOf` maps the results back by key. */
+function targetReads(db: D1Database, ms: SyncMutation[]) {
+  const favs = new Map<string, Pick<ExerciseRef, 'exercise_id' | 'fingerprint' | 'generator_version'>>();
+  const prefs = new Set<string>();
+  for (const m of ms) {
+    if (m.entity === 'favorite') {
+      const { exercise_id, fingerprint, generator_version } = m.data.exercise;
+      favs.set(keyOf(m), { exercise_id, fingerprint, generator_version });
+    } else prefs.add(m.data.key);
   }
-  return { rows, meta };
+  const statements: D1PreparedStatement[] = [];
+  if (favs.size > 0) statements.push(db.prepare(SELECT_FAVORITES).bind(JSON.stringify([...favs.values()])));
+  if (prefs.size > 0) statements.push(db.prepare(SELECT_PREFERENCES).bind(JSON.stringify([...prefs])));
+  return {
+    statements,
+    rowsOf: (results: D1Result[]) => {
+      const rows = new Map<string, Row | undefined>();
+      let i = 0;
+      if (favs.size > 0)
+        for (const r of results[i++]!.results as unknown as FavoriteRow[]) rows.set(`f:${favoriteKey(r)}`, r);
+      if (prefs.size > 0)
+        for (const r of results[i++]!.results as unknown as PreferenceRow[]) rows.set(`p:${r.key}`, r);
+      return rows;
+    },
+  };
+}
+
+function parseMeta(result: D1Result): Meta {
+  const m = new Map((result.results as { key: string; value: number }[]).map((r) => [r.key, r.value]));
+  const get = (k: string) => {
+    const v = m.get(k);
+    if (typeof v !== 'number' || !Number.isSafeInteger(v)) throw new Error(`meta.${k} missing or invalid`);
+    return v;
+  };
+  return { rev: get('rev'), epoch: get('epoch'), horizonRev: get('horizon_rev'), horizonTime: get('horizon_time') };
 }
 
 /** (a.changed_at, a.device_id) > (b.changed_at, b.device_id), the order the SQL guard uses (binary text order). */
 const newer = (a: { changed_at: number; device_id: string }, b: { changed_at: number; device_id: string }) =>
   a.changed_at > b.changed_at || (a.changed_at === b.changed_at && a.device_id > b.device_id);
 
-function writeStatements(db: D1Database, m: SyncMutation, deviceId: string): D1PreparedStatement[] {
-  const deletedAt = m.op === 'delete' ? m.changed_at : null;
-  if (m.entity === 'favorite') {
-    const e = m.data.exercise;
-    return [
-      nextRevStatement(db),
-      db
-        .prepare(INSERT_REF)
-        .bind(
-          e.kind,
-          e.exercise_id,
-          e.fingerprint,
-          e.generator_version,
-          e.dataset_version,
-          e.seed,
-          e.category,
-          e.difficulty,
-        ),
-      db
-        .prepare(UPSERT_FAVORITE)
-        .bind(e.exercise_id, e.fingerprint, e.generator_version, deviceId, m.id, m.changed_at, deletedAt),
-    ];
-  }
-  // a tombstone keeps the column NOT NULL with the JSON value null
-  const value = m.data.value ?? 'null';
-  return [
-    nextRevStatement(db),
-    db.prepare(UPSERT_PREFERENCE).bind(m.data.key, value, deviceId, m.id, m.changed_at, deletedAt),
-  ];
+/** The write statements of one push: the rev increment, the exercise references and favourites (one statement
+ *  each) and one upsert per preference. Every planned mutation gets its own rev, in order, as before D-59. */
+function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: string): D1PreparedStatement[] {
+  const n = planned.length;
+  const refs: ExerciseRef[] = [];
+  const favs: Record<string, unknown>[] = [];
+  const prefs: D1PreparedStatement[] = [];
+  planned.forEach((m, index) => {
+    const i = index + 1;
+    const deletedAt = m.op === 'delete' ? m.changed_at : null;
+    if (m.entity === 'favorite') {
+      const e = m.data.exercise;
+      refs.push({
+        kind: e.kind,
+        exercise_id: e.exercise_id,
+        fingerprint: e.fingerprint,
+        generator_version: e.generator_version,
+        dataset_version: e.dataset_version,
+        seed: e.seed,
+        category: e.category,
+        difficulty: e.difficulty,
+      });
+      favs.push({
+        exercise_id: e.exercise_id,
+        fingerprint: e.fingerprint,
+        generator_version: e.generator_version,
+        id: m.id,
+        changed_at: m.changed_at,
+        deleted_at: deletedAt,
+        i,
+      });
+    } else {
+      // a tombstone keeps the column NOT NULL with the JSON value null
+      const value = m.data.value ?? 'null';
+      prefs.push(db.prepare(UPSERT_PREFERENCE).bind(m.data.key, value, deviceId, m.id, m.changed_at, deletedAt, n, i));
+    }
+  });
+  const statements = [db.prepare(BUMP_REV).bind(n)];
+  if (favs.length > 0)
+    statements.push(
+      db.prepare(INSERT_REFS).bind(JSON.stringify(refs)),
+      db.prepare(UPSERT_FAVORITES).bind(JSON.stringify(favs), deviceId, n),
+    );
+  return [...statements, ...prefs];
 }
 
-export async function push(db: D1Database, body: unknown, now = Date.now()): Promise<Response> {
+export async function push(db: D1Database, body: unknown, owner: OwnerCheck, now = Date.now()): Promise<Response> {
   const req = parsePush(body);
-  const { rows, meta } = await readTargets(db, req.mutations, true);
-  if (meta!.epoch !== req.epoch) return json({ epoch: meta!.epoch, epoch_changed: true, results: [] });
+  const reads = targetReads(db, req.mutations);
+  const out = await db.batch<Record<string, unknown>>([
+    ...owner.statements,
+    db.prepare("SELECT key, value FROM meta WHERE key IN ('rev', 'epoch', 'horizon_rev', 'horizon_time') LIMIT 4"),
+    ...reads.statements,
+  ]);
+  owner.check(out); // 401 unless the session is live and current — before any other result is used
+  const meta = parseMeta(out[2]!);
+  const rows = reads.rowsOf(out.slice(3));
+  if (meta.epoch !== req.epoch) return json({ epoch: meta.epoch, epoch_changed: true, results: [] });
 
   // Decide in order; a later mutation of the same record in this push sees the earlier one's planned row.
   const state = new Map<string, Row | undefined>(rows);
@@ -263,7 +303,7 @@ export async function push(db: D1Database, body: unknown, now = Date.now()): Pro
       decided.push({ id: m.id, status: 'duplicate', rev: row.rev });
       continue;
     }
-    const time = classifyChangedAt(m.changed_at, now, meta!.horizonTime);
+    const time = classifyChangedAt(m.changed_at, now, meta.horizonTime);
     if (time !== 'ok') {
       decided.push({ id: m.id, status: 'rejected', reason: time });
       continue;
@@ -284,9 +324,12 @@ export async function push(db: D1Database, body: unknown, now = Date.now()): Pro
   const planned = decided.flatMap((d) => (d.status === 'planned' ? [d.m] : []));
   let after = new Map<string, Row | undefined>();
   if (planned.length > 0) {
-    // one write batch = one transaction: either every applied mutation is stored with its rev, or none is
-    await db.batch(planned.flatMap((m) => writeStatements(db, m, req.device_id)));
-    after = (await readTargets(db, planned, false)).rows;
+    // one write batch = one transaction: either every applied mutation is stored with its rev, or none is; the
+    // re-reads at its end see this transaction's own writes (and nothing in between)
+    const writes = writeStatements(db, planned, req.device_id);
+    const reread = targetReads(db, planned);
+    const done = await db.batch<Record<string, unknown>>([...writes, ...reread.statements]);
+    after = reread.rowsOf(done.slice(writes.length));
   }
   const results: Result[] = decided.map((d) => {
     if (d.status !== 'planned') return d;
@@ -296,18 +339,21 @@ export async function push(db: D1Database, body: unknown, now = Date.now()): Pro
     if (row === undefined) throw new Error('row missing after write');
     return { id: d.id, status: 'superseded', rev: row.rev, current: toChange(d.m, row)! };
   });
-  return json({ epoch: meta!.epoch, results });
+  return json({ epoch: meta.epoch, results });
 }
 
 // ---------- change feed
 
-export async function changes(db: D1Database, q: ChangesQuery): Promise<Response> {
+export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck): Promise<Response> {
   const snapshot = q.since === 0 || q.snapshot;
-  const [metaRows, favs, prefs] = await db.batch<Record<string, unknown>>([
+  const out = await db.batch<Record<string, unknown>>([
+    ...owner.statements,
     db.prepare("SELECT key, value FROM meta WHERE key IN ('epoch', 'horizon_rev') LIMIT 2"),
     db.prepare(snapshot ? FEED_FAVORITES_LIVE : FEED_FAVORITES).bind(q.since, q.limit),
     db.prepare(snapshot ? FEED_PREFERENCES_LIVE : FEED_PREFERENCES).bind(q.since, q.limit),
   ]);
+  owner.check(out); // 401 unless the session is live and current — before any other result is used
+  const [, , metaRows, favs, prefs] = out;
   const meta = new Map((metaRows!.results as { key: string; value: number }[]).map((r) => [r.key, r.value]));
   const epoch = meta.get('epoch');
   const horizonRev = meta.get('horizon_rev');

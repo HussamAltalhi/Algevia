@@ -1,0 +1,65 @@
+// CL-005 deployment configuration — TEMPLATE ONLY (no account, no real id). Nothing in this repository deploys.
+//
+// To use it (owner, after approving a deployment; docs/cloud/CL-005_RELEASE_GUIDE.md):
+//   1. copy it to cloud/worker/wrangler.deploy.jsonc (git-ignored: it holds your account's database ids);
+//   2. replace every <PLACEHOLDER> with the values from your Cloudflare and GitHub setup;
+//   3. node scripts/preflight.mjs --env staging   (offline checks; prints the exact commands for that environment).
+//
+// Two separate environments, each with its own Worker (algevia-personal-api-staging / -production), its own D1
+// database and its own GitHub OAuth App. Secrets are never written here: GITHUB_CLIENT_SECRET, OWNER_GITHUB_ID,
+// STATE_KEY and ACCESS_KEY are set per environment with `wrangler secret put <NAME> --env <env>`.
+// Local development keeps using wrangler.jsonc (local-only, checked by scripts/check-hygiene.mjs).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "algevia-personal-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // Stored Workers Logs stay off (privacy: SECURITY_AND_PRIVACY.md §2). The Worker writes one redacted line per request
+  // (route name, method, status, error code, duration); `wrangler tail --env <env>` shows them live when needed.
+  "observability": { "enabled": false },
+  "env": {
+    // Staging: checked with a LOCAL build of the app on http://127.0.0.1:4174 (a loopback origin is accepted only as a
+    // staging app origin; preflight refuses it for production). Its own OAuth App, callback
+    // https://algevia-personal-api-staging.<YOUR_WORKERS_SUBDOMAIN>.workers.dev/v1/auth/github/callback
+    "staging": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "APP_ORIGIN": "http://127.0.0.1:4174",
+        "APP_URL": "http://127.0.0.1:4174/",
+        "GITHUB_CLIENT_ID": "<STAGING_GITHUB_CLIENT_ID>",
+        // "off" until the staging OAuth App and secrets exist (release guide §5.2), then "on" while testing
+        "CLOUD_MODE": "off",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "algevia-personal-staging",
+          "database_id": "<STAGING_D1_DATABASE_ID>",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+    // Production: the public GitHub Pages app. Starts with CLOUD_MODE "off" (503 everywhere except /v1/health); the
+    // owner switches it to "on" only after the production smoke test passes.
+    "production": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "APP_ORIGIN": "https://hussamaltalhi.github.io",
+        "APP_URL": "https://hussamaltalhi.github.io/Algevia/",
+        "GITHUB_CLIENT_ID": "<PRODUCTION_GITHUB_CLIENT_ID>",
+        "CLOUD_MODE": "off",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "algevia-personal",
+          "database_id": "<PRODUCTION_D1_DATABASE_ID>",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+  },
+}

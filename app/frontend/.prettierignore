@@ -3,6 +3,7 @@
 public/data/
 dist/
 dist-cloud/
+dist-staging/
 test-results/
 playwright-report/
 tests/fixtures/

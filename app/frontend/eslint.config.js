@@ -9,6 +9,7 @@ export default tseslint.config(
     ignores: [
       'dist/',
       'dist-cloud/',
+      'dist-staging/',
       'public/*',
       '!public/sw.js',
       'test-results/',

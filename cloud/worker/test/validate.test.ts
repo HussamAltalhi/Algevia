@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isExactHttpsOrigin, readConfig, MAX_CLOCK_SKEW_MS } from '../src/config.ts';
+import { isExactHttpsOrigin, isLoopbackOrigin, readConfig, MAX_CLOCK_SKEW_MS, MAX_MUTATIONS } from '../src/config.ts';
 import { ApiError } from '../src/http.ts';
 import {
   ENABLED_ENTITIES,
@@ -151,8 +151,13 @@ describe('push requests', () => {
       'invalid_request',
     );
   });
-  it('limits a push to 100 mutations with 413', () => {
-    const many = Array.from({ length: 101 }, () => mutation());
+  it('limits a push to MAX_MUTATIONS (50, D-59) with 413', () => {
+    expect(MAX_MUTATIONS).toBe(50);
+    const C = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    const id = (i: number) => ULID_A.slice(0, 24) + C[i >> 5]! + C[i & 31]!;
+    const full = Array.from({ length: MAX_MUTATIONS }, (_, i) => mutation({ id: id(i) }));
+    expect(validatePushRequest(body(full)).mutations).toHaveLength(50);
+    const many = Array.from({ length: MAX_MUTATIONS + 1 }, () => mutation());
     const e = errorOf(() => validatePushRequest(body(many)));
     expect(e.code).toBe('payload_too_large');
   });
@@ -206,5 +211,51 @@ describe('server time rules', () => {
     expect(classifyChangedAt(1, now, 0)).toBe('ok'); // nothing pruned yet
     expect(classifyChangedAt(now - 1, now, now)).toBe('too_old');
     expect(classifyChangedAt(now, now, now)).toBe('ok');
+  });
+});
+
+describe('quota exhaustion and database failures (CL-005)', () => {
+  it('a D1 daily-limit error is a 503 with Retry-After until 00:00 UTC; other D1 errors a short 503; the rest a 500', async () => {
+    const { unexpected } = await import('../src/index.ts');
+    const now = Date.UTC(2026, 11, 9, 22, 30, 0); // 22:30 UTC → 1 h 30 min to the reset
+    for (const message of [
+      "D1_ERROR: Your account has exceeded D1's free tier daily row read limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue.",
+      "Your account has exceeded D1's free tier daily row write limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue.",
+    ]) {
+      const e = unexpected(new Error(message), now);
+      expect(e.code).toBe('unavailable');
+      expect(e.message).toBe('daily database limit reached'); // the provider's text (and its upgrade advice) is not echoed
+      expect(e.headers['Retry-After']).toBe(String(90 * 60));
+    }
+    const late = unexpected(
+      new Error("exceeded D1's free tier daily row read limit"),
+      Date.UTC(2026, 11, 9, 23, 59, 50),
+    );
+    expect(late.headers['Retry-After']).toBe('60'); // never less than a minute
+    expect(unexpected(new Error('D1_ERROR: database is overloaded')).headers['Retry-After']).toBe('60');
+    expect(unexpected(new Error('boom')).code).toBe('internal_error');
+    expect(unexpected('not an error').code).toBe('internal_error');
+  });
+});
+
+describe('staging with a local build (loopback app origin, CL-005)', () => {
+  it('accepts only http://127.0.0.1:<port> or http://localhost:<port> as a non-https app origin', () => {
+    for (const ok of ['http://127.0.0.1:4174', 'http://localhost:4174', 'http://127.0.0.1:65535'])
+      expect(isLoopbackOrigin(ok), ok).toBe(true);
+    for (const bad of [
+      'http://127.0.0.1',
+      'http://127.0.0.1:4174/',
+      'http://127.0.0.1:99999',
+      'http://10.0.0.1:4174',
+      'http://localhost.evil.test:4174',
+      'http://127.0.0.1.evil.test:4174',
+      'http://hussamaltalhi.github.io',
+      'https://127.0.0.1:4174',
+    ])
+      expect(isLoopbackOrigin(bad), bad).toBe(false);
+    expect(readConfig({ CLOUD_MODE: 'off', APP_ORIGIN: 'http://127.0.0.1:4174' })?.appOrigin).toBe(
+      'http://127.0.0.1:4174',
+    );
+    expect(readConfig({ CLOUD_MODE: 'off', APP_ORIGIN: 'http://example.test' })).toBeNull();
   });
 });

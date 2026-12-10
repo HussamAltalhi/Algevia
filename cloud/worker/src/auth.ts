@@ -64,20 +64,51 @@ export async function verifyAccessToken(
 const unauthenticated = () =>
   new ApiError('unauthenticated', 'a valid access token is required', { 'WWW-Authenticate': 'Bearer realm="algevia"' });
 
-/** Returns the authenticated owner session or throws 401. */
-export async function requireOwner(request: Request, db: D1Database, auth: AuthConfig | null): Promise<Principal> {
+/**
+ * The owner check in two steps, so a route can run step 2 inside its own first D1 batch (one round trip instead of
+ * two; each D1 round trip costs about 1.5–2.5 ms of Worker CPU on Cloudflare, D-59):
+ *  1. `verifyOwnerToken` — bearer syntax, HMAC and expiry, without D1. A forged or expired token stops here.
+ *  2. `statements` must be the FIRST statements of the request's first batch, and `check(results)` must run on that
+ *     batch's results before anything else in it is used. It confirms the session exists, is not revoked or past its
+ *     absolute limit, and that the token's epoch is current — in the same transaction as the route's reads.
+ * If the route fails before its first batch (invalid body or query), the router runs step 2 on its own before
+ * answering, so a revoked or old-epoch token always gets 401, never a validation error (`checked`).
+ * Nothing is cached between requests: every private request re-reads the session row.
+ */
+export interface OwnerCheck {
+  statements: [D1PreparedStatement, D1PreparedStatement];
+  check: (results: D1Result[]) => Principal;
+  readonly checked: boolean;
+}
+
+export async function verifyOwnerToken(request: Request, db: D1Database, auth: AuthConfig | null): Promise<OwnerCheck> {
   const token = bearerToken(request);
   if (token === null || auth === null) throw unauthenticated();
   const now = Date.now();
   const claim = await verifyAccessToken(auth, token, now);
   if (claim === null) throw unauthenticated();
-  const [session, epoch] = await db.batch<{ revoked_at: number | null; expires_at: number } | { value: number }>([
-    db.prepare('SELECT revoked_at, expires_at FROM sessions WHERE id = ?1 LIMIT 1').bind(claim.sessionId),
-    db.prepare("SELECT value FROM meta WHERE key = 'epoch' LIMIT 1"),
-  ]);
-  const s = session?.results[0] as { revoked_at: number | null; expires_at: number } | undefined;
-  const e = epoch?.results[0] as { value: number } | undefined;
-  if (s === undefined || s.revoked_at !== null || s.expires_at <= now) throw unauthenticated();
-  if (e === undefined || e.value !== claim.epoch) throw unauthenticated();
-  return { sessionId: claim.sessionId };
+  let checked = false;
+  return {
+    get checked() {
+      return checked;
+    },
+    statements: [
+      db.prepare('SELECT revoked_at, expires_at FROM sessions WHERE id = ?1 LIMIT 1').bind(claim.sessionId),
+      db.prepare("SELECT value FROM meta WHERE key = 'epoch' LIMIT 1"),
+    ],
+    check: ([session, epoch]) => {
+      checked = true;
+      const s = session?.results[0] as { revoked_at: number | null; expires_at: number } | undefined;
+      const e = epoch?.results[0] as { value: number } | undefined;
+      if (s === undefined || s.revoked_at !== null || s.expires_at <= now) throw unauthenticated();
+      if (e === undefined || e.value !== claim.epoch) throw unauthenticated();
+      return { sessionId: claim.sessionId };
+    },
+  };
+}
+
+/** Returns the authenticated owner session or throws 401 (both steps, the second in a batch of its own). */
+export async function requireOwner(request: Request, db: D1Database, auth: AuthConfig | null): Promise<Principal> {
+  const owner = await verifyOwnerToken(request, db, auth);
+  return owner.check(await db.batch(owner.statements));
 }

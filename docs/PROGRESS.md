@@ -2,6 +2,99 @@
 
 Last update: 2026-12-09. Evidence links point to `reports/`.
 
+## 2026-12-10 — CL-005 benchmark cleanup (D-60, owner-authorised; staging only)
+
+- **Backup first (REAL):** staging D1 export (2.16 MB), SHA-256 verified, isolated restore PASSED. The cleanup SQL
+  was rehearsed on a local copy: 0 synthetic rows left, integrity ok, 0 foreign-key violations.
+- **Staging D1 (REAL):**
+  - Deleted 5,122 synthetic favourites, 5,122 exercise references, 9 benchmark sessions and 16 benchmark hand-off
+    rows. Each was identified by two markers, or by the exact hashes recorded when it was seeded.
+  - Restored the 2 genuine settings the benchmark had overwritten.
+  - Set `horizon_rev` to 5597 so devices re-snapshot.
+  - Kept: 4 favourites, 4 references, 7 preferences, 3 owner sessions, 2 hand-offs, `meta` and migrations.
+  - `quick_check` ok, `foreign_key_check` empty.
+- **Workers (REAL):** `algevia-cpu-bench-staging` and `algevia-cpu-probe-staging` were deleted; the account lists
+  only `algevia-personal-api-staging` (unchanged, `CLOUD_MODE` off, smoke test 18/18).
+- **Unchanged:** production smoke 15/15; corpus 51,000, 220 chunks, dataset 2.1.0; `main` unchanged.
+- **Not verified:** the in-app browser's reaction to the new pruning point (staging stays cloud-off), which is covered
+  by the CL-004 tests.
+- Evidence: `docs/cloud/CL-005_CPU_OPTIMIZATION_REPORT.md` §10–§11; benchmark data in the git-ignored
+  `reports/local/cl005-cpu-d59/`.
+
+## 2026-12-10 — CL-005 Worker CPU optimisation (D-59, branch `cl-005-operations`; staging only, production untouched)
+
+- **Measured first (Cloudflare analytics, per-second attribution, a temporary benchmark Worker running the real code
+  with synthetic keys on the staging D1, a primitive probe Worker):** D1 round trips and statement counts dominate
+  CPU; the per-request config decode defeated the `CryptoKey` caches; a 100-mutation push used 11.2–16.9 ms.
+- **Changed:** config once per isolate; owner check inside the sync routes' first batch (401 still outranks
+  validation errors); set-based push (2 D1 queries); fewer round trips for session creation and refresh; push cap 50
+  (server and app). Worker tests 104/104 (new: 401-before-400 for revoked/old-epoch tokens, consecutive revs in
+  mutation order, no table scan in the set-based statements, cap 50).
+- **Result (like-for-like workload):** p50/p95/p99/max 2.1/5.3/8.4/10.6 ms before → 1.3/3.8/6.5/6.9 and
+  1.7/4.5/6.0/6.2 ms after (two runs, 229 requests); cold isolates ≤ 8.3 ms (30 samples); 0 errors, 0 `exceededCpu`.
+- **Staging acceptance repeated (REAL):** smoke 23/23 on, 18/18 off afterwards; real owner GitHub sign-in (callback
+  3.2–5.4 ms CPU); a setting synced to D1; simulated outage → queued → sent; sign-out revoked the session; protocol
+  check 26/26 (hand-off once, PKCE, duplicate, superseded, tombstone, 51 → 413, epoch change, forged token, CORS,
+  rotation, replay revocation, logout); backup export + verify + isolated restore PASSED. Production smoke 15/15;
+  corpus 51,000 / 220 chunks unchanged.
+- **Gate:** see the commit; one run found lint/format failing on the local `dist-staging/` build output (now ignored
+  like `dist-cloud/`) and the design-schema test still validating 100 mutations (fixed).
+- **Not verified:** `not_owner` with a second GitHub account; the installed iPhone/iPad web app; a physical device.
+- Report: `docs/cloud/CL-005_CPU_OPTIMIZATION_REPORT.md`.
+
+## 2026-12-09 — CL-005 staging activated (D-58, branch `cl-005-operations`; staging only, production untouched)
+
+- **Provisioned (owner's Cloudflare account, Free plan behaviour, no payment method):** scoped Wrangler OAuth sign-in
+  (`account:read user:read workers_scripts:write d1:write`), `workers.dev` subdomain `algevia`, D1
+  `algevia-personal-staging` (migrations 0001–0004 verified: 7 tables, 2 indexes, `quick_check` ok), Worker
+  `algevia-personal-api-staging`, four secrets (values never displayed), GitHub OAuth App "Algevia Staging" (no
+  scopes, one exact callback). Smoke test against the real Worker: `--mode off` 18/18, `--mode on` 23/23, back to
+  off 18/18.
+- **Real acceptance tests** (local build at `http://127.0.0.1:4174` against the deployed Worker; in-app browser in
+  Arabic + the owner's Chrome in English as two independent contexts): owner sign-in, preview/consent, sync both ways,
+  same-key conflict (later write wins), tombstones, no duplicates, re-sign-in after a real reload with the queue kept
+  and replayed once, sign-out revokes exactly that session, forced expiry refuses a still-valid access token, 401 for
+  missing/forged tokens, forged OAuth state refused, CORS only for the staging origin and never with credentials,
+  nothing token-like in any browser storage, no Worker response cached — all PASS. Offline: **simulated** in the page
+  (2 changes queued, replayed after reconnection). **Not run:** `not_owner` with a second GitHub account; installed
+  iPhone/iPad web app (no device).
+- **Backup (real):** `d1 export --remote` → manifest → verify → `restore-local` into an isolated database → RESTORE
+  CHECK PASSED; remote staging not modified; Time Travel `info` only.
+- **Usage today:** 104 Worker requests, 0 errors; D1 555 rows read / 139 written; 94.2 kB; cost USD 0. **Condition:**
+  deployed CPU p99 11.5 ms, max 15.1 ms (Free limit 10 ms, not rejected) during sign-ins and first syncs.
+- **Fixed:** preflight placeholder scope (`b554c70`); `verify-worker.mjs` reports an unreachable Worker; `dist-staging/`
+  git-ignored. **Incident:** one client secret was shown by an echoing prompt; it was revoked on GitHub and replaced.
+- **Production unchanged:** live smoke test PASS, CSP `connect-src 'self' blob:`; corpus 51,000, data tree `9558ff9`
+  identical to `main`. Report: `docs/cloud/CL-005_STAGING_REPORT.md`.
+
+## 2026-12-09 — CL-004 security closure (D-56) and CL-005 local preparation (D-57) (branches `cl-004-offline-sync` and `cl-005-operations`, local only, nothing provisioned or deployed)
+
+- **Credential storage (owner: "Move them out"):** sessions are memory-only in the signing-in tab; other tabs borrow
+  access tokens over `BroadcastChannel('algevia-cloud-session')`; IndexedDB v3 deletes the CL-003 `auth` store
+  (`purgeLegacyCredentials()` on load); migration `0004_memory_sessions.sql` (no `key_jwk`, `prev_refresh_hash`); the
+  custom ECDSA refresh signature is removed; 4 h idle / 12 h absolute; `SCHEMA_VERSION` 4. Assessment:
+  `docs/cloud/AUTHENTICATION.md` §8.
+- **Found and fixed by the E2E run:** a sign-in arriving while a sync cycle ran left the queue waiting for the next
+  timer — `runSync` now schedules one more cycle; two test expectations assumed sign-in creates no database (sync
+  opens it) and one reused an unchanged setting value.
+- **CL-005 tooling:** `deploy/wrangler.deploy.example.jsonc` (staging + production, placeholders, hygiene-checked;
+  filled copy git-ignored), `scripts/preflight.mjs`, `new-key.mjs`, `verify-worker.mjs` (read-only smoke test),
+  `backup.mjs` (manifest/verify/restore-local), `jsonc.mjs`; loopback app origin for staging; D1 daily-limit errors →
+  503 with `Retry-After` to 00:00 UTC; Pages workflow passes the repository variable `ALGEVIA_API_ORIGIN` (unset).
+- **Backup drill (run, synthetic data, isolated local D1 via the real Wrangler CLI):** export → SHA-256 manifest →
+  verify → restore with identical content digests; accidental deletion recovered (25 favourites); bit flip,
+  truncation, missing and tampered manifests, newer schema refused. D1 refuses `PRAGMA integrity_check`
+  (`SQLITE_AUTH`); the tool uses `quick_check`. Evidence: `reports/local/latest/data/backup-drill.json`.
+- **Limits re-verified from Cloudflare docs (2026-12-09):** unchanged; the Workers daily request limit is per account.
+- **Full gate (`affected-checks.mjs --full --run`):** typecheck, lint, format, unit 319/319, inventory, schema (240
+  files, 51,000 records), SymPy 51,000, worked steps 406,094 (0 failures), pytest 20, build, audit, licences, E2E
+  52/52, cloud E2E **31/31** (15 sign-in + 16 sync), Worker typecheck/format/**100 tests in 9 files**/hygiene/licences
+  — all PASS. First run: `skills` failed (two skill paths not repository-relative, fixed; lint then PASSED 10
+  skills) and `clean-tree` flagged four docs edited by hand during the run (not by a check).
+- **Corpus:** `app/frontend/public/data` tree `9558ff9` identical to `main`; not regenerated.
+- **Not done (by instruction):** any Cloudflare resource, deployment, remote D1, OAuth App, real credential, merge,
+  CL-006. Owner steps: `docs/cloud/CL-005_RELEASE_GUIDE.md`.
+
 ## 2026-12-09 — CL-004: offline-first sync of favourites and settings (branch `cl-004-offline-sync`, local only, nothing provisioned or deployed; D-55)
 
 - **Authorised by the owner 2026-12-09.** Baseline: CL-003 head `e434d47` after reconciling the stack with `main`

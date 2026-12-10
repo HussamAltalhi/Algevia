@@ -1,11 +1,13 @@
 # Cost and capacity (Free plan)
 
-Status: **CL-001 analysis, updated with CL-002 measurements and the CL-003 session check (2026-12-09).** Facts are labelled **[doc]** with the
+Status: **CL-001 analysis, updated with CL-002 measurements, the CL-003 session check, D-56 sessions and the CL-005
+re-verification of every limit (2026-12-09).** Facts are labelled **[doc]** with the
 source and check date, **[measured]** values come from local D1 with synthetic data
 (`cloud/worker/test/design-schema.test.ts`, results in the git-ignored `reports/local/latest/data/worker-measurements.json`),
 everything else is an **[estimate]** to be replaced in CL-006 (real use). Target recurring cost: **USD 0 / SAR 0**.
 
-## 1. Official Free-plan limits (all checked 2026-12-09)
+## 1. Official Free-plan limits (all checked 2026-12-09; re-read for CL-005 the same day — Workers limits page modified
+2026-11-30, Workers pricing 2026-12-08, D1 limits 2026-11-30, D1 pricing 2026-10-30, Time Travel 2026-12-08)
 
 | Limit | Value | Source |
 |---|---|---|
@@ -26,7 +28,8 @@ everything else is an **[estimate]** to be replaced in CL-006 (real use). Target
 | How rows are counted | Rows read = rows **scanned**, not returned; each written row counts 1, and "Indexes will add an additional written row when writes include the indexed column"; dashboard/CLI queries count too | [doc] D1 pricing |
 
 **Account scope:** D1 storage (5 GB) and the database count (10) are per account [doc]; the daily Worker request
-quota is treated as shared by all Workers of the account [to confirm in CL-005]. If another project (for example
+quota is **per account** — "Accounts on the Workers Free plan have a daily request limit" [doc, Workers limits, CL-005
+check] — so the staging and production Workers (and any other Worker of the account) share the 100,000 requests. If another project (for example
 Siravio) uses the same account, it shares them — see §7.
 
 ## 2. Model assumptions
@@ -39,7 +42,8 @@ Siravio) uses the same account, it shares them — see §7.
 | Periodic reads | 2 devices × 40 pulls × 9 probes ≈ 720 per day | Sync triggers in `OFFLINE_SYNC.md` §5 |
 | Requests per day | ≈ 2 × attempts (worst case: no debouncing, one push + one pull per attempt) + 120 (start-up, periodic pulls, 15-minute access-token refreshes, 2 devices) | `OFFLINE_SYNC.md` §5, `AUTHENTICATION.md` §5 |
 | Session check per private request (CL-003) | **[estimate from the statements]** ≈ 2 rows read: the HMAC is checked first without D1, then one read `batch()` of the session row (primary key) and `meta.epoch` (primary key); no write (D-54) | `cloud/worker/src/auth.ts` |
-| Refresh (CL-003, ≤ 96 per device per day while the app is open; usually far fewer) | **[estimate]** ≈ 5 rows read (session row + 4 `meta` rows for the new access token) and 1 conditional `UPDATE` (≈ 2 rows written: the row plus the `refresh_hash` UNIQUE index) | `cloud/worker/src/signin.ts` |
+| Refresh (D-56: only the tab holding the session refreshes, at most every 15 min while open, ≤ 48 in a 12-hour session) | **[estimate]** ≈ 5 rows read (session row + 4 `meta` rows for the new access token) and 1 conditional `UPDATE` (≈ 2 rows written: the row plus the `refresh_hash` UNIQUE index; `prev_refresh_hash` has no index) | `cloud/worker/src/signin.ts` |
+| Sign-ins (D-56: after every reload, restart or 12 h) | **[estimate]** a few per device per day: each ≈ 3 requests (start, callback, session) and ≈ 4 rows written | `AUTHENTICATION.md` §8 |
 | Sign-in (CL-003, rare) | **[estimate]** callback: 1 write batch (cleanup + 1 hand-off row); session: 1 read, 1 conditional update, cleanup + 1 session row, 4 `meta` rows read | `cloud/worker/src/signin.ts` |
 | Devices | 2 (phone + computer) | Owner's personal use |
 
@@ -75,8 +79,36 @@ exports must be split by table/range at that size (CL-005 tooling).
 Parsing and validating a 41 KB, 100-mutation push body: 0.38 ms median, 2.2 ms at the 99th percentile (Node V8, a
 proxy for the Worker isolate; Free limit 10 ms). A 100-mutation write `batch()` of 300 statements (one D1 query
 against the 50-per-invocation limit) succeeded in all 40 runs inside workerd, local median 14 ms and maximum 26 ms —
-wall time on local SQLite, not CPU and not remote latency. The push cap stays at 100 mutations; CL-005 re-checks CPU
-time on the deployed Worker.
+wall time on local SQLite, not CPU and not remote latency. The push cap then stayed at 100 mutations (50 since D-59,
+below).
+
+**Deployed staging, 2026-12-09 [measured, Cloudflare analytics, 104 requests]:** CPU p50 1.7 ms, p99 11.5 ms,
+maximum 15.1 ms, 0 errors. The peaks fall in the minutes with sign-ins and first syncs; routine sync minutes stay at
+1.6–2.8 ms. Above the 10 ms Free limit at the tail, yet not rejected — an open condition for production
+(`CL-005_STAGING_REPORT.md` §9): attribute per route with `wrangler tail` and reduce it before relying on it.
+
+**After D-59 (2026-12-10) [measured, Cloudflare analytics; `CL-005_CPU_OPTIMIZATION_REPORT.md`]:**
+- **Cause.** D1 round trips and statements dominate Worker CPU: about 1.5–2.5 ms per round trip. A 100-mutation push
+  ran about 500 statements and used 11–17 ms. A per-request configuration decode also defeated the `CryptoKey` caches.
+- **Changes.**
+  - The configuration is decoded once per isolate.
+  - The owner check runs inside the sync routes' first batch.
+  - The push is set-based: 2 D1 queries, about 10 statements.
+  - Session creation and refresh use fewer round trips.
+  - The push cap is 50.
+- **Like-for-like benchmark** (same workload; the final code in two runs):
+
+  | Code | p50 | p95 | p99 | Max |
+  |---|---|---|---|---|
+  | Before | 2.1 ms | 5.3 ms | 8.4 ms | 10.6 ms |
+  | After, run 1 | 1.3 ms | 3.8 ms | 6.5 ms | 6.9 ms |
+  | After, run 2 | 1.7 ms | 4.5 ms | 6.0 ms | 6.2 ms |
+
+  0 errors and 0 `exceededCpu` in every run.
+- **Cold isolates:** at most 8.3 ms (30 samples).
+- **Real staging sign-in callback:** 3.2–5.4 ms, against 6.9–15.1 ms before.
+- **Rows.** A push writes 1 meta row, n references and n favourites. One D1 query bound by a JSON array replaces n
+  statements; it reads the same rows, through the unique indexes (checked by `EXPLAIN QUERY PLAN` in the tests).
 
 ## 5. Staying inside the Free plan
 
@@ -87,12 +119,39 @@ time on the deployed Worker.
 | Database > 400 MB (80 %) | Archive before adding features; no new indexes |
 | Account storage > 3 GB | Owner review |
 
-Monitoring: Cloudflare dashboard (Workers & D1 analytics) and `npx wrangler d1 info algevia-personal` monthly — CLI
-queries count against quotas, so no automated polling. The app shows the outbox length and last sync time.
+**Monitoring (CL-005).** No automated polling (CLI and API queries count against the same quotas). The owner checks:
+
+| When | What | Where | Alert threshold |
+|---|---|---|---|
+| Weekly, with the backup | Rows read/written per day, storage | Dashboard → Storage & Databases → D1 → `algevia-personal` → Metrics; or `npx wrangler d1 info algevia-personal --config wrangler.deploy.jsonc --env production` | the 20 % / 60 % rows above |
+| Weekly | Requests, errors, CPU time per invocation | Dashboard → Workers & Pages → `algevia-personal-api-production` → Metrics | > 20,000 requests/day; any Error 1027 (daily limit) or 1102 (CPU) |
+| After each release | `node scripts/verify-worker.mjs <url> --mode on --schema 4` | owner's machine | any FAIL |
+| Always | The app's sync card (queue length, last sync, "Cloud unavailable") | the app | queue not draining for a day |
+
+Usage e-mail notifications: the Workers pricing page mentions spending limits and e-mail alerts only for paid usage;
+whether a Free account can set usage notifications was **not found** in the docs (CL-005 check) — the weekly manual
+check above is the control.
+
+**Quota exhaustion is handled, not paid for (CL-005, tested):**
+- D1 daily limit: the Worker turns D1's error into `503 unavailable` with `Retry-After` = seconds to the next
+  00:00 UTC reset (at least 60) — `unexpected()` in `cloud/worker/src/index.ts`, `test/validate.test.ts`. Other D1
+  errors: `503`, `Retry-After: 60`. Never `500` with details.
+- Workers daily limit: Cloudflare answers Error 1027 itself before the Worker runs; the app treats it like any failed
+  request (backoff, queue kept).
+- The client keeps the outbox, shows "Cloud unavailable — your work is saved on this device", caps one wait at 1 h and
+  never discards data. Practice never needs the cloud.
 
 **No paid upgrade is ever automatic:** the account stays on the Free plan, no payment method is added for this
-project, and Wrangler/CI never run plan-changing commands. If a limit is hit the cloud features pause; the app keeps
-working offline.
+project, and Wrangler/CI never run plan-changing commands. "Upgrading to the Workers Paid plan will remove these
+limits" [doc] describes a manual owner action only. The deployment preflight (`scripts/preflight.mjs`) refuses
+`limits`, `usage_model`, `placement`, routes and every other product binding (KV, R2, Queues, Durable Objects, AI,
+…), so a deployment configuration cannot add a billable feature. If a limit is hit the cloud features pause; the app
+keeps working offline.
+
+**Fewer reads, writes and requests (already in the design):** no D1 query before an access token's HMAC is valid; no
+write before the owner is proven; one read batch + one write batch per push; pulls probe one row per table when
+nothing changed; sync runs on change (30 s debounce), on start-up, on reconnect and every 5 minutes only while
+visible; `Cache-Control: no-store` so nothing private is cached anywhere.
 
 ## 6. What is not counted
 
@@ -101,6 +160,7 @@ GitHub Pages traffic and Actions minutes (unchanged by this track); GitHub OAuth
 ## 7. Open points
 
 - **Shared account:** confirm whether the Cloudflare account hosts other projects (Siravio is out of scope and must not
-  be changed). Recommended: a separate Free account for Algevia, so quotas and blast radius stay separate.
+  be changed). The request quota is per account (verified above), so a shared account shares it. Recommended: a
+  separate Free account for Algevia (`CL-005_RELEASE_GUIDE.md` §2).
 - CL-002 measured storage per attempt, rows written/read per attempt mutation, change-feed probes, batch size and
   validation time (above). The remaining [estimate] rows become measured values in CL-006 (first month of real use).

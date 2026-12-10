@@ -9,7 +9,9 @@ export const SCHEMA_VERSION = 4;
 export const MAX_BODY_BYTES = 256 * 1024;
 /** Sign-in request bodies are small; a tighter cap keeps unauthenticated requests cheap. */
 export const MAX_AUTH_BODY_BYTES = 4 * 1024;
-export const MAX_MUTATIONS = 100;
+/** Mutations per push. 50 since D-59: measured on Cloudflare, a 100-mutation push used up to 8.6–12.3 ms of CPU
+ *  (Free limit 10 ms) even after the set-based writes; 50 stayed at or below 6.7 ms. The app pushes at most this many. */
+export const MAX_MUTATIONS = 50;
 export const CHANGES_DEFAULT_LIMIT = 200;
 export const CHANGES_MAX_LIMIT = 500;
 /** A mutation stamped further than this ahead of the server clock is rejected (docs/cloud/OFFLINE_SYNC.md §4). */
@@ -66,6 +68,15 @@ export function isExactHttpsOrigin(value: string): boolean {
   }
 }
 
+/**
+ * A loopback origin (http://127.0.0.1:<port> or http://localhost:<port>): only for a STAGING Worker checked with a
+ * local build of the app (loopback http is a secure context in browsers). Production must use the GitHub Pages origin;
+ * scripts/preflight.mjs refuses any other APP_ORIGIN for production (docs/cloud/CL-005_RELEASE_GUIDE.md).
+ */
+export function isLoopbackOrigin(value: string): boolean {
+  return /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(value) && Number(value.split(':')[2]) <= 65535;
+}
+
 /** The app's address under APP_ORIGIN, ending in "/", without query or fragment (the sign-in redirect target). */
 function isAppUrl(value: string, appOrigin: string): boolean {
   if (!value.startsWith(appOrigin + '/') || !value.endsWith('/') || value.length > 200) return false;
@@ -110,7 +121,7 @@ export function readConfig(env: Partial<Env>): Config | null {
   const mode = env.CLOUD_MODE;
   const appOrigin = env.APP_ORIGIN;
   if (mode !== 'off' && mode !== 'read-only' && mode !== 'on') return null;
-  if (typeof appOrigin !== 'string' || !isExactHttpsOrigin(appOrigin)) return null;
+  if (typeof appOrigin !== 'string' || !(isExactHttpsOrigin(appOrigin) || isLoopbackOrigin(appOrigin))) return null;
   if (mode === 'off') return { appOrigin, mode, auth: null };
   const auth = readAuth(env, appOrigin);
   return auth === null ? null : { appOrigin, mode, auth };

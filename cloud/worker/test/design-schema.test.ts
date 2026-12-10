@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { MAX_MUTATIONS } from '../src/config.ts';
 import { ApiError } from '../src/http.ts';
 import { validatePushRequest } from '../src/validate.ts';
 import { REPO_ROOT, splitSql, startWorker, writeResult, type Harness } from './support.ts';
@@ -200,7 +201,8 @@ describe('proposed schema (DATABASE_DESIGN.md §5) on local D1', () => {
 });
 
 describe('validation CPU (Node V8, a proxy for the Worker isolate)', () => {
-  it('parses and validates a 100-mutation push body', () => {
+  // A full push: 100 mutations in CL-002, MAX_MUTATIONS (50) since D-59.
+  it('parses and validates a full push body (MAX_MUTATIONS mutations)', () => {
     const exercise = {
       kind: 'corpus',
       exercise_id: 'C01-A-L1-000001',
@@ -213,7 +215,7 @@ describe('validation CPU (Node V8, a proxy for the Worker isolate)', () => {
     const body = JSON.stringify({
       device_id: DEVICE,
       epoch: 1,
-      mutations: Array.from({ length: 100 }, (_, i) => ({
+      mutations: Array.from({ length: MAX_MUTATIONS }, (_, i) => ({
         id: ulid(5_000_000 + i),
         entity: 'attempt',
         op: 'upsert',
@@ -241,6 +243,7 @@ describe('validation CPU (Node V8, a proxy for the Worker isolate)', () => {
     }
     runs.sort((a, b) => a - b);
     results.validation = {
+      mutations: MAX_MUTATIONS,
       bodyBytes: body.length,
       millisMedian: +runs[150]!.toFixed(3),
       millisP99: +runs[296]!.toFixed(3),

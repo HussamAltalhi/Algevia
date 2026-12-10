@@ -2,6 +2,7 @@
 node_modules/
 app/frontend/dist/
 app/frontend/dist-cloud/
+app/frontend/dist-staging/
 app/frontend/test-results/
 app/frontend/playwright-report/
 app/frontend/blob-report/
@@ -50,6 +51,9 @@ npm-debug.log*
 .wrangler/
 /cloud/**/*.sql
 !/cloud/worker/migrations/*.sql
+/cloud/**/*.sql.manifest.json
+# CL-005: the filled deployment configuration holds account-specific ids (template: cloud/worker/deploy/)
+/cloud/worker/wrangler.deploy.jsonc
 
 # --- Claude Code: project skills and shared settings are tracked; personal settings are not
 .claude/settings.local.json
