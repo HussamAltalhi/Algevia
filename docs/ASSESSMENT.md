@@ -161,7 +161,8 @@ the reference implementation. Each rule below names the module that holds it; th
     fingerprint.
   - The rebuilt puzzle can be played again.
 - **Export** as JSON (the full documents) or CSV (one row per session, UTF-8 with BOM for spreadsheet apps).
-- **Delete** asks for confirmation. When results are synced, it also deletes the account's copy.
+- **Delete** asks for confirmation. When results are synced, it also deletes the account's copy: the server keeps
+  only a tombstone (id, kind, status, sync columns) and the stored document becomes `{}`.
 
 ## 7. Word Search (FB-03) — `src/engines/puzzles/wordsearch.ts`
 
