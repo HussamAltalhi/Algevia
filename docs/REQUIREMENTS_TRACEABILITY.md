@@ -70,3 +70,24 @@ CL-001 design in `docs/cloud/` (readiness: `docs/cloud/CL-001_READINESS_REPORT.m
 | No secrets or personal data in the public repository | Complete (decision recorded) | run: regex scan of all history and tracked files: no keys, tokens, credentials or personal paths | an organisational e-mail-domain pattern in history was handled per owner decision (`docs/DECISION_LOG.md`) | — |
 | Public repository + GitHub Pages via Actions | Complete | run: public repo `HussamAltalhi/Algevia`; run 46415468000 green (CI gate, build, deploy, live smoke); browser checks in `docs/PROGRESS.md` | — | — |
 | Licence for own code and content | Open decision | `README.md` § Licence lists options | owner decision | P2 |
+
+## Algevia 3.0 (D-63, from 2026-12-18)
+
+Requirements of the owner's Algevia 3.0 brief, by release (`docs/ROADMAP.md`). Evidence: **run** = executed for the
+release named; **code** = concluded from reading code. Rules: `docs/ASSESSMENT.md` §11–§14.
+
+| Requirement | Release | Status | Evidence |
+|---|---|---|---|
+| Mistake Bank: incorrect practice/test answers, original answer, correct answer, solution, dates, counts, correction history, status, next review, flag, search/filter/sort, practise selected/due/category | A | Implemented | run: unit `learning-review.test.ts`, E2E "mistake bank …" |
+| Deterministic spaced repetition with explained rules and owner override | A | Implemented | run: unit schedule replay tests; E2E re-dating |
+| Smart Practice: evidence-based, deterministic, explained, configurable, balanced when evidence is insufficient, no repeats | A | Implemented (no session duration setting: count only) | run: unit selection tests; E2E plan → practice |
+| Mastery by category and difficulty (none … strong), assisted and browsing excluded | A | Implemented | run: unit mastery tests |
+| Daily Challenge, recommended practice, goals, optional streak, due count, continue unfinished test | A | Implemented | run: unit daily tests; E2E daily + goals |
+| Sync of review marks, goals and settings | B | Not started (local only in A) | code: `src/learning/store.ts` items store |
+| Advanced tests, confidence, Dashboard 2.0, My Workspace | B | Not started | — |
+| New mathematics domains, ~100,000 verified exercises, generation options (AUD-014) | C | Not started | — |
+| Computer Science practice | D | Not started | — |
+| Graphing & visualization | E | Not started | — |
+| New puzzle engines | F | Not started | — |
+| Workbook templates, dictionaries (AUD-029) | G | Not started | — |
+| Feedback notebook, navigation groups, documentation reconciliation | H | Not started | — |

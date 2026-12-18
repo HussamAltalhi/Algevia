@@ -1,8 +1,8 @@
 # Algevia · ألجيفيا
 
-**Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first practice library and generator
-for mathematics and puzzles, designed for solving on paper. Static web app: no backend, no database, open-source
-stack, zero running cost.
+**Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning platform for
+mathematics and puzzles. A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
+synchronises personal records. Open-source stack, zero running cost. Roadmap: Algevia 3.0 (`docs/ROADMAP.md`, D-63).
 
 **Live site:** https://hussamaltalhi.github.io/Algevia/
 
@@ -11,17 +11,28 @@ stack, zero running cost.
 - **51,000 verified mathematics exercises** in 15 tracked categories (2×2 and 3×3 determinants, Cramer's rule,
   linear systems, first-degree equations, fraction equations, nested parentheses, Gauss-Jordan, Gaussian
   elimination, matrix polynomials, cofactor matrix, vector triple product, Gauss-Seidel, matrix equations, matrix
-  equality). Each one is checked twice — by an independent TypeScript verifier and by SymPy — with exact integer
-  final answers and step-by-step worked solutions.
+  equality), dataset 2.1.0. Each one is checked twice — by an independent TypeScript verifier and by SymPy — with
+  exact integer final answers and step-by-step worked solutions, every step re-derived.
 - **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker).
-- **Practice modes:** batch (answers beside the questions), single exercise, questions only, detailed solutions,
-  mixed practice; show/hide answers and solutions per exercise or globally; copy/export as text, Markdown, LaTeX
-  or JSON.
-- **Sudoku** (4×4, 6×6, 9×9; uniqueness proven by two solvers) and **crosswords** in Arabic (RTL) and English, with
-  printable **PDF workbooks** (PDF is offered for Sudoku and crosswords only).
+- **Browse, Practice and Test modes:** browse batches with answers and solutions shown or hidden; practise with exact
+  answer checking (rational comparison, no expression evaluation), hints and retries; untimed tests that are
+  scored only after submission and can be resumed. Rules: [`docs/ASSESSMENT.md`](docs/ASSESSMENT.md).
+- **Intelligent learning (Algevia 3.0 Release A):** a **Mistake Bank** with a deterministic **spaced-repetition**
+  schedule, **Smart Practice** that picks due reviews and new questions from your own results and explains each
+  choice, a **mastery estimate** per category and level (assisted answers never count), and a **Daily Challenge** with
+  optional goals and streak on Home.
+- **Results History and Performance Dashboard:** every session kept on the device, searchable, exportable as CSV/JSON;
+  documented metrics with valid denominators.
+- **Puzzles:** **Sudoku** (4×4, 6×6, 9×9; uniqueness proven by two solvers), **crosswords** and **word search** in
+  Arabic (RTL) and English, playable on screen and printable as **PDF workbooks** (1–9 Sudoku per page, 0–30 mm
+  margins, compact/standard/full answer keys, cover page). PDF is offered for puzzles only.
 - **Typography:** independent Arabic, English, code and math settings; Aref Ruqaa, Aref Ruqaa Ink and Baloo
   Bhaijaan 2 included; every font is self-hosted.
-- **Offline (PWA)** after the first visit; datasets are downloaded per category only on request.
+- **Offline (PWA)** after the first visit; datasets are downloaded per category only on request. Learning results
+  live in the browser (IndexedDB) first.
+- **Optional private sync** (owner only, off by default): a Cloudflare Worker + D1 (Free plan) with GitHub sign-in
+  holds favourites, settings and — on a separate opt-in — learning results. Credentials stay in memory only; the
+  exercise corpus never enters the database. Design: [`docs/cloud/`](docs/cloud/).
 
 ## Quick start
 
@@ -43,12 +54,14 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 236 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 407 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 41 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification and the current-version offer, mixed difficulty) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 60 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/license-report.mjs` | dependency licence check |
+| `npx playwright test --config tests/cloud/cloud.config.ts` | 32 cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |
+| `cd cloud/worker && npm run check` | Worker typecheck, format, 112 tests on local D1, hygiene, licences |
 
 From the repository root: `python -I scripts/verify/verify_corpus_sympy.py` (SymPy verification of all 51,000
 exercises) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
@@ -66,12 +79,15 @@ validated but never deployed. See [`docs/GITHUB_PAGES_DEPLOYMENT.md`](docs/GITHU
 app/frontend/            React + TypeScript + Vite static app
   src/core               exact rational arithmetic (BigInt), matrices, seeded RNG, schema types
   src/engines/math       15 category generators + independent verifiers
-  src/engines/puzzles    Sudoku, crossword, Arabic normalisation
-  src/pdf                Sudoku/crossword PDF (pdf-lib + fontkit)
+  src/engines/puzzles    Sudoku, crossword, word search, Arabic normalisation
+  src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice
+  src/cloud              optional owner sign-in and offline-first sync (IndexedDB outbox)
+  src/pdf                puzzle PDF workbooks (pdf-lib + fontkit)
   src/ui, src/i18n, src/typography, src/settings, src/data, src/workers
   public/data            published dataset (manifests + 250-record JSON chunks + dictionaries)
   scripts                corpus build, benchmarks, public audit, licence report, deployment smoke test
   tests/unit, tests/e2e  Vitest and Playwright suites
+cloud/worker             optional private Cloudflare Worker API + D1 migrations (O-09)
 scripts/verify           independent SymPy verifier (Python)
 scripts/migrate          legacy SQLite → JSON exporter (historical, read-only)
 scripts/windows          PowerShell maintenance scripts

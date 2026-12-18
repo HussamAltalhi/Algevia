@@ -14,6 +14,7 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
 | `algevia-cloud` | O-09 cloud layer: Worker `/v1` API, owner sign-in (GitHub OAuth + bearer sessions), CORS/CSP, secrets, free-tier limits, monitoring, backups, cloud-disable | automatic for `cloud/worker`, `src/cloud`, sign-in, Cloudflare or provisioning requests; `/algevia-cloud` | — (uses `docs/cloud/*.md`) |
 | `algevia-d1` | Private D1 schema, forward-only migrations, prepared SQL, indexes vs. row budgets, exercise references, restore integrity | automatic for migrations, SQL and "store X in D1"; `/algevia-d1` | — (uses `docs/cloud/DATABASE_DESIGN.md`) |
 | `algevia-sync` | Opt-in IndexedDB store, durable outbox, idempotent sync, conflicts and tombstones, storage eviction, explicit migration of favourites/settings | automatic for `src/cloud` and favourites/settings storage changes; `/algevia-sync` | — (uses `docs/cloud/OFFLINE_SYNC.md`) |
+| `algevia-learning` | Learning logic on recorded sessions: assessment, scoring, metrics, Mistake Bank, spaced repetition, mastery, Smart Practice, daily learning (D-62, D-63) | automatic for `src/learning`, the Practice/Test runners and learning pages; `/algevia-learning` | — (uses `docs/ASSESSMENT.md`) |
 | `algevia-pdf` | Sudoku, crossword and word-search PDF workbooks only: layout, pagination, answer keys, Arabic shaping | automatic for PDF/puzzle changes or export requests; `/algevia-pdf` | — |
 | `pages-release` | Release gate, push, Actions monitoring, live verification, rollback | **owner only**: `/pages-release [check\|release\|verify\|rollback]` (`disable-model-invocation: true` because it publishes) | uses `app/frontend/scripts/verify-deployment.mjs` |
 
@@ -27,8 +28,11 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
 - **Cloud track (O-09, CL-001):** the six proposed cloud skills became three. Authentication and operations are part
   of `algevia-cloud` (one small single-owner surface, same files and reviewers); `algevia-d1` is separate because
   schema and migration mistakes are the hardest to undo; `algevia-sync` is separate because it runs in the browser
-  next to the offline guarantees. A learning-analytics skill is deferred to CL-006, when there is code to guard;
-  until then `math-integrity` (meaning of ids, fingerprints, versions) and `algevia-ux` cover that ground.
+  next to the offline guarantees. A learning-analytics skill was deferred until there was code to guard; it exists
+  since Algevia 3.0 Release A as `algevia-learning` (D-63).
+- **Algevia 3.0 (D-63):** further skills (computer-science exercises, visualisation, new puzzle engines) are added
+  with the release that brings their code, not before; until then `math-integrity`, `algevia-pdf` and `algevia-ux`
+  cover the nearest ground.
 - **Scripts over prose:** checks that must give the same answer every time (corpus invariants, check selection,
   skill/workflow lint, live-site smoke test) are scripts; skills describe judgement and procedure.
 

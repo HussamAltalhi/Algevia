@@ -142,6 +142,33 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - **Word Search** is added as a third printable puzzle type; PDF scope otherwise unchanged (no mathematics PDF).
   - **Not started:** a general Feedback module.
 
+- **D-63** 2026-12-18 · **Algevia 3.0 approved by the owner** ("Personal Learning & Cognitive Development Platform"):
+  an incremental evolution of the existing app, delivered as releases A–H (`docs/ROADMAP.md`, "Algevia 3.0"). The
+  owner authorised branches, PRs, merging, additive migrations, verified datasets and deployment through the existing
+  process, release by release.
+  - **Supersedes for this programme:**
+    - D-61's "feedback-driven only" scope: CL-006–CL-010 and the 3.0 releases may now be implemented without a
+      separate request. The personal-use scope, USD 0 cost and the owner-waived operational items stay.
+    - the 51,000 target as the only corpus: new verified mathematics may be published as **separate versioned
+      datasets** towards about 100,000 in total. Dataset 2.1.0 and its 220 chunks stay byte-identical, with their ids
+      and fingerprints. Quotas of the 15 existing categories are unchanged.
+    - D-62's PDF scope: new *printable puzzle types* may get PDFs; mathematics exercise PDFs remain out of scope.
+    - D-62's "no Feedback module": a small local feedback notebook is approved (Release H).
+  - **Roadmap reconciliation:** CL-006 is delivered by the D-62 session documents (no per-attempt table); CL-007 by
+    FB-08 plus Release B; CL-008 and the adaptive part of CL-009 by Release A; the exam part of CL-009 and CL-010 by
+    Release B; AUD-014 → Release C; AUD-015 (CS part) → Release D; AUD-029 → Release G. AUD-011, AUD-016 (book
+    acquisition), R-002, R-005 and R-007 still need owner decisions.
+  - **Release A design:**
+    - The mistake bank, review schedule, mastery and daily status are **derived** from the learning sessions, not
+      stored (no duplicate metrics; the same on every device; history never rewritten).
+    - Only the owner's own choices are new data — review marks, goals and Smart Practice settings. They are stored as
+      personal items in a new store `items` of `algevia-results` (IndexedDB version 2, non-destructive upgrade).
+    - They stay on the device in Release A. Release B adds one generic synced entity for personal items (migration
+      0006), shared with collections, notes and templates, rather than a table per feature.
+    - Sessions may carry an optional `origin` (`smart`, `review`, `daily`, with per-exercise reasons). It is
+      backward-compatible: same session schema 1, and the Worker validates only the indexed columns.
+    - Release A therefore changes only the website: no Worker or D1 change.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

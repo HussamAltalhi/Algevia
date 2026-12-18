@@ -1,6 +1,6 @@
 # Roadmap
 
-Evidence-based plan as of **2026-11-30** (after the repository was published and the CI/Pages pipeline was set up).
+Evidence-based plan as of **2026-11-30**, extended by Algevia 3.0 on **2026-12-18** (D-63) (after the repository was published and the CI/Pages pipeline was set up).
 Order within a priority follows: mathematical correctness → regression prevention → stable deployment → core
 functionality → Arabic/English usability → performance → extras. Owner decisions are marked **[owner]**.
 Requirement status: `docs/REQUIREMENTS_TRACEABILITY.md`. Skills: `docs/SKILLS.md`.
@@ -136,7 +136,33 @@ remain open unless explicitly superseded.
 Definitions: `docs/ASSESSMENT.md`. After FB-01 … FB-09: feedback-driven again; no Feedback module unless requested.
 Overlap with the cloud track: FB-05–FB-09 deliver part of CL-006 (practice history, as session documents rather than
 per-attempt rows), CL-007 (progress dashboard) and the exam part of CL-009 (tests with saved results). CL-008, adaptive
-selection (CL-009) and CL-010 remain not started.
+selection (CL-009) and CL-010 remain not started. **Update 2026-12-18 (D-63):** CL-008 and adaptive CL-009 → Algevia 3.0
+Release A; CL-007, exam CL-009 and CL-010 → Release B (see "Algevia 3.0" below).
+
+## Algevia 3.0 — Personal Learning & Cognitive Development Platform (D-63, 2026-12-18)
+
+Approved by the owner. An evolution of the existing app, delivered as independent releases, each validated, merged and
+deployed before the next one. Constraints that hold throughout:
+- the 51,000 exercises, dataset 2.1.0 and its 220 chunks, ids and fingerprints stay byte-identical;
+- the app stays offline-first, bilingual (RTL/LTR) and costs USD 0 (Pages + Workers/D1 Free);
+- the corpus never enters D1; personal data syncs only on the owner's opt-in;
+- no mathematics PDFs.
+
+Identifiers: `V3-<release><n>`; existing ids are reused where a task already exists.
+
+| Release | Scope (ids) | Depends on | Acceptance criteria | Status |
+|---|---|---|---|---|
+| **A** | Phase 0 (roadmap, D-63, skill `algevia-learning`); V3-A1 Mistake Bank (CL-008); V3-A2 spaced repetition (CL-008); V3-A3 Smart Practice (CL-009 adaptive); V3-A4 mastery estimate; V3-A5 daily learning (Daily Challenge, goals, streak, due reviews, continue a test, recommendation) | FB-05–FB-09 sessions | Correct mistake detection; deterministic schedule and selection with reasons; insufficient evidence handled; assisted ≠ independent; history unchanged; offline; no corpus change; unit + E2E tests | **In progress (this branch)** |
+| **B** | V3-B1 advanced test builder (timed/untimed, templates, mark for review, auto-submit, diagnostic, speed; CL-009 exams); V3-B2 confidence tracking; V3-B3 Performance Dashboard 2.0 (CL-007); V3-B4 My Workspace: collections, notes, templates, goals (CL-010); V3-B5 sync of personal items (migration 0006, one generic entity) | A | Scoring unchanged for existing sessions; timed/adaptive results distinguishable; dashboard denominators documented; items sync idempotently with tombstones | Not started |
+| **C** | V3-C1 answer-schema extension for new domains (backward-compatible); V3-C2 new verified categories in separate versioned datasets (priority: discrete mathematics, logic, Boolean algebra, number systems, sets, probability, statistics, combinatorics, graph theory, eigenvalues…); V3-C3 generation options (AUD-014); V3-C4 manifests distinguishing baseline / new / generated | — (independent of B) | Independent SymPy (or other) verification path per category, step checks, duplicate and degenerate-case detection, seed reproducibility; 2.1.0 chunks byte-identical; counts = verified published records; selective download | Not started |
+| **D** | V3-D1 Computer Science domain (علوم الحاسب): number systems, logic gates, SQL (local isolated sandbox if practical), algorithms, complexity, data structures, OS scheduling, subnetting, automata, code tracing (AUD-015 CS part); integration with Practice/Test/Mistake Bank/Smart Practice/History/Dashboard | A, B (integration) | Verified or curated-with-provenance content; no arbitrary code execution; never counted as mathematics | Not started |
+| **E** | V3-E1 Graphing & Visualization: function plotter, linear algebra, calculus, probability simulations, discrete mathematics (truth tables, graphs, automata) | — | Safe expression parsing (no eval), bounded work, documented approximations, offline, bilingual | Not started |
+| **F** | V3-F1 new puzzle engines, groups A → C (Kakuro-style, Nonogram, arithmetic cages, Futoshiki, magic squares, cryptarithms; number paths, number search, logic grids, patterns; mine logic, sliding, memory) | — | Valid, independently checked, unique where the rules require it; play, hints, reveal, results kept apart from grades | Not started |
+| **G** | V3-G1 Workbook Builder: templates, mixed workbooks, table of contents, preview, ink saving, rebuild history; V3-G2 dictionaries and clues (AUD-029) | F (new printable types) | Existing PDF guarantees kept; licensed/original word lists with provenance | Not started |
+| **H** | V3-H1 personal feedback notebook (local, JSON/Markdown export); V3-H2 navigation groups and Home; V3-H3 documentation reconciliation | all | No external transmission; routes preserved; README and docs match the app | Not started |
+
+Still needing an owner decision (not part of 3.0 until decided): AUD-011, AUD-016 (book acquisition), R-002, R-005,
+R-007, AUD-027.
 
 ## Recommended next task
 
@@ -150,4 +176,5 @@ data; AUD-011, AUD-014, AUD-027, AUD-029, R-002, R-005, AUD-015/016).
 New approved development track: CL-001 (architecture and readiness) is done as documentation and skills on
 `cl-001-architecture-readiness`, CL-002 (local Worker and D1 foundation) on `cl-002-local-worker`, CL-003 (owner sign-in, GitHub OAuth, local only)
 on `cl-003-owner-signin`, CL-004 (offline-first sync of favourites and settings, local only, plus the D-56 security closure) on
-`cl-004-offline-sync`, CL-005 preparation, staging (D-58) and CPU optimisation (D-59) on `cl-005-operations`; benchmark resources cleaned up (D-60); **production deployed 2026-12-10 (D-61)**. Next: the owner uses Algevia and reports issues (feedback-driven); CL-006–CL-010 only on request.
+`cl-004-offline-sync`, CL-005 preparation, staging (D-58) and CPU optimisation (D-59) on `cl-005-operations`; benchmark resources cleaned up (D-60); **production deployed 2026-12-10 (D-61)**. Next: the owner uses Algevia and reports issues (feedback-driven); CL-006–CL-010 only on request. **Superseded
+2026-12-18 by D-63:** the next work is Algevia 3.0, Release A first.

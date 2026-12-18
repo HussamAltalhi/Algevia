@@ -226,6 +226,13 @@ PDF stays limited to Sudoku, crosswords and word search: mathematics exercises a
 - **A session over 60 KiB is not synchronised.** It stays on the device; a test of 100 questions is well below this.
 - **Clearing results on a device (browser storage) does not remove the account's copies.** They are not downloaded
   again unless the device takes a snapshot, for example by turning results sync off and on.
+- **Release A: review marks, goals and Smart Practice settings stay on the device** (§11–§14). Release B syncs them
+  with the other personal items (collections, notes, templates). The mistake bank, the schedule and mastery are
+  derived from the sessions, so they are already the same on every device that has the same synced results.
+- **Release A: Smart Practice has no time limit.** It is set by the number of questions; timed sessions are part of
+  the Release B test builder.
+- **Release A: the Daily Challenge differs offline** when a category of the day is not downloaded: that exercise is
+  generated in the browser from the same date seed instead of read from the corpus.
 
 ## 10. Tests
 
@@ -240,3 +247,91 @@ PDF stays limited to Sudoku, crosswords and word search: mathematics exercises a
   - `tests/cloud/sync.spec.ts`: results sync between two devices with the real Worker on local D1.
 - **Worker tests:** `cloud/worker/test/sync.test.ts` (learning sessions: storage, finality including the SQL guard,
   idempotency, size limit, validation, feed paging), `design-schema.test.ts` and `backup.test.ts`.
+
+## 11. Mistake Bank and review schedule (Release A, D-63) — `src/learning/review.ts`
+
+Nothing new is stored for the bank: every entry and every due date is recomputed from the learning sessions and the
+owner's review marks. The same history gives the same bank on every device; a session synchronised twice counts once
+(sessions are keyed by id); no result is ever changed.
+
+- **Evidence (one review event per question answered):**
+  - Practice: the *first* check decides, as on the dashboard (§4). Incorrect → *incorrect*; correct with no hint or
+    solution shown before it → *correct*; correct after help → *assisted*. A question only viewed or revealed gives
+    no event. Practice checks count as soon as they are made (they never change afterwards), even if the tab was closed
+    before the session ended.
+  - Test: submitted tests only; the submitted answer, correct or incorrect. Unanswered and unassessable questions give
+    no event.
+- **Entry:** an exercise enters the bank with its first incorrect event, or when the owner flags it. Identity is the
+  exercise id + fingerprint (the dashboard's key for unique exercises): one entry per exercise, every event kept, so
+  the original submitted answer, the dates, the number of mistakes (scored) and of incorrect checks (including retries)
+  and the later corrections are all shown.
+- **Schedule — Leitner boxes replayed in time order, by calendar day (local time):**
+
+  | Event | Effect |
+  |---|---|
+  | incorrect | box 0, one more lapse, due tomorrow |
+  | assisted (correct only with help) | box unchanged, due tomorrow |
+  | correct, before half of the current interval has passed | nothing changes (too early to show retention) |
+  | correct, otherwise | box + 1 (max 6), due after 1, 3, 7, 14, 30 or 60 days for boxes 1–6 |
+
+  The interval is × 0.75 for levels 4–5 and × 0.5 after 3 or more lapses (rounded, at least 1 day).
+  Status: boxes 0–2 *learning*, 3–4 *reviewing*, 5–6 *mastered* (still checked after 30 and 60 days).
+- **Due:** *overdue* (before today), *due today*, *upcoming*. *Completed reviews* are the events after an exercise
+  entered the bank.
+- **Owner overrides (review marks, stored as personal items):** *Review today*, *+1/+3/+7 days* or a chosen date
+  (in force until the next answer); *Flag for review* (due at once and shown as flagged; also available on every
+  practice question); *Remove from review* (hidden until a new mistake brings it back; history kept); *Back into
+  review* and *Use the computed date* undo them.
+- **Practice from the bank:** all due, selected entries, one entry, or every entry of a category. The batch opens on
+  the Mathematics page in Practice mode; each question shows why it is there, and the session records its origin
+  (`origin.kind = "review"`).
+
+## 12. Mastery estimate (Release A, D-63) — `src/learning/mastery.ts`
+
+A personal learning estimate per category and per category × level; it is not a grade or a credential.
+
+- **Evidence:** independent scored outcomes only: the first check of a practice question made without a hint or the
+  solution, and submitted test answers. Browsing, revealed solutions, assisted answers and unanswered questions are
+  never evidence (assisted answers are counted and shown apart).
+- **One per exercise per day:** a second answer to the same exercise on the same day is ignored, so repeating a
+  question right after seeing its answer adds nothing; synchronised duplicates cannot double the evidence.
+- **Window:** the most recent 20 outcomes of a cell, 30 of a category.
+- **Levels:** *No evidence* (0) · *Insufficient evidence* (< 5) · *Developing* (accuracy < 70 %) · *Proficient*
+  (≥ 70 %) · *Strong mastery* (≥ 90 % over at least 10 outcomes answered on at least 3 different days).
+
+## 13. Smart Practice (Release A, D-63) — `src/learning/adaptive.ts`, `src/ui/pages/SmartPage.tsx`
+
+Deterministic: the same history, settings, seed and day give the same plan. The default seed is the date; *Another
+selection* draws a new seed. Every question carries its reason, shown on the plan and beside the question.
+
+- **Settings** (stored on the device): number of questions (1–50), categories (none ticked = all), lowest and highest
+  level, share of reviews (0–100 %), adapt to my results (on/off). Invalid values are clamped, never rejected.
+- **1. Reviews:** due bank entries in the chosen categories and levels, most overdue first (then flagged, then the
+  most lapses), up to *share × count*. With fewer due reviews the rest are new questions.
+- **2. New questions, adaptive:** each chosen category gets a weight from its mastery: no evidence 3, developing 3,
+  insufficient evidence 2, proficient 1.5, strong 1 (a retention check). The new questions are split by weight
+  (largest remainders, ties in seeded order) and taken in turn across categories. Within a category the level is the
+  lowest level of the range that is not yet proficient; if every level is proficient or strong, the highest level.
+- **3. Not enough history:** with fewer than 10 independent outcomes in the chosen categories, or with adaptation
+  off, the new questions are balanced: categories in turn (seeded order), levels drawn evenly from the range. The page
+  says so instead of inventing a mastery level.
+- **4. No repetition:** exercises answered in the last 7 days are not chosen as new questions; no exercise appears
+  twice. New questions come from the published corpus, or are generated in the browser when the corpus cannot be read
+  (offline and not downloaded).
+- The session records `origin.kind = "smart"` and the reason of each exercise. History shows the origin.
+
+## 14. Daily learning (Release A, D-63) — `src/learning/daily.ts`, `src/ui/pages/TodayCard.tsx`
+
+- **Home** shows: reviews due (with *Review now*), the Daily Challenge, a recommended practice (the category that
+  needs practice most, with its reason, and *Start Smart Practice*), *Continue the test* for an unfinished test,
+  optional goals and streak, the last activity and quick links.
+- **Daily Challenge:** 5 published exercises chosen by the date alone, the same on every device. Categories rotate
+  through the 15 in registry order, 5 a day (all 15 every 3 days); levels 2, 3, 3, 4, 4. Done when all 5 are checked
+  in practice sessions started from that day's challenge (`origin.kind = "daily"`).
+- **Goals** (off by default; stored on the device): questions answered today (one per question per session,
+  assisted included) and active study minutes over the last 7 days (all activities).
+- **Streak** (off by default): consecutive days, ending today or yesterday, with at least one answered mathematics
+  question or one completed puzzle.
+
+Tests: `app/frontend/tests/unit/learning-review.test.ts` (§11–§14) and the E2E block "intelligent learning
+(Release A, D-63)" in `tests/e2e/app.spec.ts`.

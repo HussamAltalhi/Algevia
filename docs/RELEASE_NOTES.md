@@ -1,5 +1,30 @@
 # Release notes
 
+## 2026-12-18 — Algevia 3.0, Release A: intelligent learning (D-63)
+
+### New
+- **Mistake Bank** (new page, *Mistake Bank*): every exercise you answered incorrectly in Practice or in a submitted
+  Test, with your original answer, the correct answer, the worked solution, every later answer and a review date.
+  - Search, filter (due, overdue, upcoming, learning, reviewing, mastered, flagged, removed) and sort.
+  - *Practise all due*, *Practise selected*, *Review all of <category>*, or one entry.
+  - Change the date (*Review today*, *+1/+3/+7 d*, a date), *Flag for review*, *Remove from review*.
+  - *Flag for review* is also on every practice question.
+- **Spaced repetition:** the review date follows clear rules (1, 3, 7, 14, 30, 60 days; back to the start after a
+  mistake; help does not count as remembering). *How the review schedule works* on the page explains it.
+- **Smart Practice** (new page): choose the number of questions, categories, levels, the share of reviews and whether
+  to adapt. The plan lists every question with the reason it was chosen; *Start practice* opens it in Practice mode.
+  With little history it says so and gives a balanced selection.
+- **Mastery estimate** (on the Smart Practice page): per category and level, from your own independent answers only —
+  *No evidence*, *Insufficient evidence*, *Developing*, *Proficient*, *Strong mastery*.
+- **Home** now starts with today's learning: reviews due, the **Daily Challenge** (5 exercises, the same on every
+  device), a recommended practice, *Continue the test* for an unfinished test, and optional goals and streak.
+- **Results History** shows where a session came from (Smart Practice, Review, Daily Challenge).
+
+### Unchanged
+- Exercises, answers, worked solutions and dataset 2.1.0; scores and their meaning; existing sessions.
+- Nothing new is sent anywhere: review marks, goals and Smart Practice settings stay on this device (their sync comes
+  with Release B).
+
 ## 2026-12-10 — Owner feedback release (FB-01 … FB-09, D-62)
 
 ### New
