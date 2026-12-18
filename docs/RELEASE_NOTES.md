@@ -1,5 +1,28 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.0, Release C: new verified mathematics and generation options (D-63, D-65)
+
+### New
+- **Six new categories, 10,500 verified exercises** (dataset 3.0.0, published beside dataset 2.1.0, which is
+  unchanged): *Number Bases* (binary, octal, hexadecimal and bases 3–13 to base 10), *Modular Arithmetic* (remainders,
+  products, powers by repeated squaring, inverses by Euclid and Bézout, congruences), *GCD and LCM* by the Euclidean
+  algorithm (two or three numbers), *Combinatorics* (n!/m!, permutations, combinations, letter arrangements, committees
+  with at least one woman), *Eigenvalues* (2×2 and 3×3 with integer eigenvalues) and *Inclusion–Exclusion* (two and
+  three sets, "neither", divisibility counts). Every answer is an exact integer and every worked step is checked.
+- **61,500 verified exercises** in all; the Dashboard shows both datasets and marks the new categories.
+- **Answer forms** for the new categories: one field, or one row of eigenvalues in ascending order (a repeated
+  eigenvalue is entered twice). Practice, tests, the Mistake Bank, Smart Practice, mastery, History and Performance
+  include the new categories; the Daily Challenge keeps the original 15 so earlier days stay the same.
+- **Generation options** (Mathematics → Source *Generate new*, one category): subcategory, smallest and largest
+  answer value, negative values, zero, matrix size and number of unknowns — only what the chosen category and level
+  can produce is offered. Options choose among verified exercises and never relax verification; a narrow choice can
+  give fewer exercises, and the page says so.
+- **Offline:** the new categories download from Settings like the others.
+
+### Unchanged
+- Dataset 2.1.0 (51,000 exercises, 220 files) is byte-identical; scoring, saved results and favourites are unchanged.
+- No new service, no cost, no cloud change (the Worker already accepts the new categories and dataset version).
+
 ## 2026-12-19 — Algevia 3.0, Release B: tests, confidence, insights and My Workspace (D-63, D-64)
 
 ### New

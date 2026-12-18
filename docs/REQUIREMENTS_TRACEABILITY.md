@@ -22,7 +22,7 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | Uniqueness and duplicate detection | Complete | run: 0 duplicate ids, fingerprints, structured data, question LaTeX, cross-fingerprints | — | — |
 | On-demand generation (seeded, deduplicated, Web Worker) | Complete | run: E2E "generate-new uses a worker"; code: `src/workers/gen.worker.ts` | — | — |
 | Mixed difficulty batches | Complete | run 2026-11-30: unit (10 seeds × 3 categories: all 5 levels in every 50-item batch, quotas within ±1; allocation property test) + E2E through the interface (C04, C13, C07 ≥ 4 levels); before: one level per batch | — (AUD-007 fixed) | — |
-| Generation options (ranges, signs, dimensions, unknowns, subcategory) | Missing | hist + code: no options panel | AUD-014 | P2 |
+| Generation options (ranges, signs, dimensions, unknowns, subcategory) | Complete (Release C, D-65) | run: unit `gen-options.test.ts` (fast-check per category: every accepted exercise verified, meets every option, regenerates from its seed alone; impossible options produce nothing and say so) + E2E "generation options (AUD-014)"; code: `src/engines/math/options.ts`, `src/ui/GenOptions.tsx` | — | — |
 
 ## User interface
 
@@ -88,7 +88,7 @@ release named; **code** = concluded from reading code. Rules: `docs/ASSESSMENT.m
 | Confidence tracking (optional, never scored) and calibration | B | Implemented | run: unit "marks and confidence never change a score", calibration tests; E2E |
 | Performance Dashboard 2.0: retention, review workload, mastery map, tests by type, calibration, documented denominators | B | Implemented (`ASSESSMENT.md` §16) | run: unit insights tests; E2E Performance checks |
 | My Workspace: collections, notes, templates, goals summary, JSON export | B | Implemented (no folders/tags: collections only) | run: unit workspace tests; E2E "workspace: …" |
-| New mathematics domains, ~100,000 verified exercises, generation options (AUD-014) | C | Not started | — |
+| New mathematics domains, ~100,000 verified exercises, generation options (AUD-014) | C | Implemented: extension dataset 3.0.0 (6 categories, 10,500; 61,500 in all), answer shapes `{value}`/`{values}`, generation options; the ~100,000 is a direction, not a quota (D-65) | run: SymPy 10,500/10,500, steps 58,555/0 failures, schema 61,500 records, inventory both datasets, unit `math-ext.test.ts`, pytest `test_ext_verifiers.py`, E2E "new verified mathematics" |
 | Computer Science practice | D | Not started | — |
 | Graphing & visualization | E | Not started | — |
 | New puzzle engines | F | Not started | — |

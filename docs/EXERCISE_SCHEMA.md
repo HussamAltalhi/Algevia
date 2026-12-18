@@ -8,7 +8,7 @@ chunks, manifests and dictionaries beside it; `node scripts/validate-data.ts` ch
 {
   "id": "C04-L3-000123",            // corpus: <category>-L<level>-<6-digit index>; on-demand: G-<category>-L<level>-<10 hex of fingerprint>
   "schemaVersion": "2.0",
-  "category": "C04",                 // registry id (C01-A … C14)
+  "category": "C04",                 // registry id (C01-A … C14; extension dataset 3.0.0: C15 … C20)
   "subcategory": "variables_both_sides",   // engine-defined; legacy imports use legacy_* names
   "difficulty": 3,                   // 1 Beginner … 5 Expert
   "handwritingIntensity": "moderate",// light | moderate | heavy | very_heavy (estimated from step count + matrix cells)
@@ -43,5 +43,14 @@ in the published data and is removed on export (AUD-012, `app/frontend/src/data/
 | C12 | `{ A, b, x0, iterations, tolerance, digits }`; answer.value `{ exact, iterationsPerformed, converged, approximation }` |
 | C13 | `{ form, n, k[], mats{A,B,C} }` forms: basic, scalar, both_sides, transpose, parentheses, nested, fractional, multiple_known, AX, XA, AXB, combined |
 | C14 | `{ n, vars, lhs:[{s,M}], rhs:[{s,M}] }`, entries `{c:[coef per var], k}` |
+| C15 | `{ base, digits }` (digits 0–9, A–J); answer.value `{ value }` |
+| C16 | `{ kind: reduce \| product \| power \| inverse \| congruence, n, a, b?, k? }`; `{ value }` in 0 … n − 1 |
+| C17 | `{ kind: gcd \| lcm, nums[2..3] }`; `{ value }` |
+| C18 | `{ kind: factorialQuotient \| permutations \| combinations \| arrangements \| atLeastOne, n, m?, r?, w?, counts?, word? }`; `{ value }` |
+| C19 | `{ A, kind: triangular \| general \| block }`; answer.value `{ values }` ascending, with multiplicity |
+| C20 | `{ kind: union2 \| intersection2 \| union3 \| neither \| divisible, given }`; `{ value }` |
+
+Extension step kinds (`base.*`, `mod.*`, `euclid.*`, `lcm.*`, `comb.*`, `eig.*`, `sets.*`) carry their numbers in `p`
+and are re-derived by `scripts/verify/steps_ext.py` (Release C, D-65).
 
 Batch export format: `{ "format": "algevia-batch", "schemaVersion": "2.0", "exported": ISO, "exercises": [...] }` (≤ 5,000 items, ≤ 25 MB).

@@ -24,7 +24,9 @@ the reference implementation. Each rule below names the module that holds it; th
   - a determinant;
   - one or more matrices;
   - left/right vectors;
-  - the Gauss–Seidel iterate.
+  - the Gauss–Seidel iterate;
+  - one integer `{value}` (extension categories C15–C18, C20, Release C);
+  - eigenvalues `{values}`, one row in ascending order, a repeated eigenvalue entered twice (C19, Release C).
 
   The page shows one field per value. A shape the checker does not recognise is labelled *unassessable* and is never
   scored.

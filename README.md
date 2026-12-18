@@ -13,7 +13,11 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   elimination, matrix polynomials, cofactor matrix, vector triple product, Gauss-Seidel, matrix equations, matrix
   equality), dataset 2.1.0. Each one is checked twice — by an independent TypeScript verifier and by SymPy — with
   exact integer final answers and step-by-step worked solutions, every step re-derived.
-- **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker).
+- **10,500 more in six new categories** (Algevia 3.0, dataset 3.0.0, published beside 2.1.0 without changing it):
+  number bases, modular arithmetic, GCD/LCM by Euclid, combinatorics, eigenvalues and inclusion–exclusion — verified
+  the same way, by different methods. **61,500 verified exercises** in all.
+- **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker), with **generation
+  options** for every category: subcategory, answer range, signs, zero, matrix size and number of unknowns.
 - **Browse, Practice and Test modes:** browse batches with answers and solutions shown or hidden; practise with exact
   answer checking (rational comparison, no expression evaluation), hints and retries; untimed tests that are
   scored only after submission and can be resumed. Rules: [`docs/ASSESSMENT.md`](docs/ASSESSMENT.md).
@@ -59,17 +63,17 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 421 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 494 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 64 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 67 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/license-report.mjs` | dependency licence check |
 | `npx playwright test --config tests/cloud/cloud.config.ts` | 33 cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |
 | `cd cloud/worker && npm run check` | Worker typecheck, format, 117 tests on local D1, hygiene, licences |
 
 From the repository root: `python -I scripts/verify/verify_corpus_sympy.py` (SymPy verification of all 51,000
-exercises) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
+exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
 `node .claude/skills/regression-gate/scripts/affected-checks.mjs --run`.
 Details: [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 
@@ -83,7 +87,7 @@ validated but never deployed. See [`docs/GITHUB_PAGES_DEPLOYMENT.md`](docs/GITHU
 ```
 app/frontend/            React + TypeScript + Vite static app
   src/core               exact rational arithmetic (BigInt), matrices, seeded RNG, schema types
-  src/engines/math       15 category generators + independent verifiers
+  src/engines/math       21 category generators + independent verifiers (15 baseline, 6 extension), generation options
   src/engines/puzzles    Sudoku, crossword, word search, Arabic normalisation
   src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice, tests, workspace, insights
   src/cloud              optional owner sign-in and offline-first sync (IndexedDB outbox)

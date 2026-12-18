@@ -21,4 +21,24 @@ Source of truth: `app/frontend/src/engines/math/registry.ts`.
 | C14 | Matrix Equality | 5,000 | direct entries | linear entries | scalar × matrix + addition | coupled unknowns | fractional scalar, unknowns both sides, coupled |
 
 Distributions: C13/C14 5/15/30/35/15 % (approved); others 20 % per level. C13/C14 70 % 3×3 / 30 % 2×2 (measured 70.0 % / 70.5 %).
+
+## Extension dataset 3.0.0 (Algevia 3.0 Release C, D-65)
+
+Published apart from dataset 2.1.0 (`public/data/mathematics-ext/`, own root manifest
+`mathematics-ext/manifest.json`); the 15 targets and 51,000 above are unchanged. Every answer is one exact integer
+(`{value}`) or, for eigenvalues, integers in ascending order (`{values}`). Source: `EXT_CATEGORIES` in `registry.ts`,
+engines `numbers.ts` (C15–C17) and `discrete.ts` (C18–C20).
+
+| ID | Category | Target | L1 | L2 | L3 | L4 | L5 |
+|---|---|---:|---|---|---|---|---|
+| C15 | Number Bases (→ base 10) | 2,000 | binary, 8–10 digits | octal, 3–4 digits | hexadecimal, 2–3 digits | base 3–7, 4–6 digits | base 9/11/12/13, 4–5 digits |
+| C16 | Modular Arithmetic | 2,000 | a mod n | (a·b) mod n | aᵏ mod n by repeated squaring | inverse (Euclid + Bézout) | ax ≡ b (mod n) |
+| C17 | GCD and LCM (Euclid) | 2,000 | gcd, two-digit | gcd, three-digit | lcm of two (via gcd) | gcd of three | lcm of three |
+| C18 | Combinatorics | 500 | n!/m! | P(n, r) | C(n, r) | arrangements of letters with repeats | committees with at least one woman (complement) |
+| C19 | Eigenvalues | 2,000 | triangular 2×2 | 2×2, small | 2×2 | 2×2, larger entries | 3×3 block upper-triangular |
+| C20 | Inclusion–Exclusion | 2,000 | \|A ∪ B\| | \|A ∩ B\| from the union | \|A ∪ B ∪ C\| | neither A nor B (universe) | integers ≤ N divisible by p, q or r |
+
+20 % per level everywhere. C18 has 500 (100 per level) because level 1 (n!/m!, 26 × 4 forms) has only about 100
+distinct problems; quotas are set to what the engines can fill with distinct verified exercises, never padded.
+Total 10,500; with the baseline, 61,500 published verified exercises.
 Candidate (not approved, not implemented) categories are listed in `docs/PROJECT_SCOPE.md`.

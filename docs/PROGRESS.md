@@ -2,6 +2,44 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.0 Release C: new verified mathematics and generation options (D-63, D-65)
+
+- **Release B released (REAL, recorded here as usual):** PR #10 merged as `7210b53` (tree identical to the CI-tested
+  `f111e79`; CI 6/6 green). Worker: staging version 30a68e32 (cloud off, smoke 18/18, schema 6), production version
+  fcbcf95a (smoke 23/23, schema 6) after a verified pre-migration export (isolated restore PASSED) and migration 0006;
+  the owner's production records were identical before and after. Pages run 50401342113 succeeded; live
+  `verify-deployment --all-chunks` PASS (151 shell files, 15 categories, 51,000, 220 chunks); `/v1/health` → schema 6,
+  mode on. Live in-app check: a collection, a 3-question 5-minute speed drill (timer, mark, confidence, report with
+  pace and calibration), Performance insights, Arabic RTL at 375 px without overflow; synthetic results deleted
+  afterwards.
+- **Implemented** on branch `release-c-math-ext` (design D-65):
+  - Extension dataset `algevia-math-ext` 3.0.0 (`public/data/mathematics-ext/`, own root manifest, 55 chunks):
+    C15 number bases, C16 modular arithmetic, C17 GCD/LCM, C18 combinatorics, C19 eigenvalues, C20
+    inclusion–exclusion — 10,500 exercises (2,000 each, C18 500). Dataset 2.1.0 untouched (no diff under
+    `public/data` outside `mathematics-ext/`).
+  - Builder `scripts/build-ext.ts` (deterministic: a rebuild elsewhere gave 55/55 byte-identical chunks), loader with
+    two roots, per-record dataset version, answer shapes `{value}`/`{values}`, schemas extended additively,
+    `validate-data` over both roots, verifiers `--root`, step checker `steps_ext.py`, CI and gate over both datasets,
+    inventory per dataset, deployment smoke test for the extension, Dashboard and Settings showing both datasets.
+  - AUD-014 generation options (subcategory, answer range, signs, zero, matrix size, unknowns) for every category,
+    as accept-only filters (never passed to the engines).
+- **Mathematical verification (REAL):**
+  - SymPy `--root mathematics-ext/manifest.json --stamp`: 10,500/10,500 checked, 0 failed, 0 duplicate ids /
+    fingerprints;
+  - `verify_steps.py --root mathematics-ext/manifest.json`: 10,500 records, 58,555 steps, 0 failures;
+  - mutation checks: every single-digit change of a step and every wrong answer detected (pytest
+    `test_ext_verifiers.py`, 34 tests);
+  - schema: 302 files, 61,500 records, 0 violations; inventory: both datasets pass (51,000 + 10,500, 0 duplicates,
+    0 non-integer answers).
+- **Local checks (REAL, this machine), regression gate `--full --run`:** typecheck, ESLint, Prettier; vitest **494/494**; corpus inventory (both datasets); schema (302 files, 61,500
+  records, 0 violations); SymPy 51,000/51,000 and 10,500/10,500; steps 406,094 + 58,555, 0 failures; pytest **54/54**;
+  build; public audit; licences; E2E **67/67**; cloud E2E **32/33** in the gate — the offline sign-in test counted the
+  session-list request that follows sign-in, which can now arrive a moment later because Settings loads two dataset
+  roots; the test now waits for that request before counting (a test race, not an app change) and passed 8/8 alone
+  and **33/33** in a full re-run; Worker typecheck, format, **117/117** tests, hygiene, licences; skill lint;
+  clean tree.
+- **Not run:** CI and live checks (after the push); physical devices (waived).
+
 ## 2026-12-19 — Algevia 3.0 Release B: tests, confidence, insights and My Workspace (D-63, D-64)
 
 - **Release A released (REAL, recorded here as usual):** PR #9 merged as `08656bf` (tree identical to the CI-tested

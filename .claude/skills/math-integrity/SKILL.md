@@ -27,9 +27,14 @@ coverage — because those invariants are checked by the same pipeline.
 | Validation, duplicate policy, category specs | `docs/VALIDATION_PROTOCOL.md`, `docs/DUPLICATE_POLICY.md`, `docs/MATHEMATICAL_CATEGORY_REGISTRY.md`, `docs/MATH_ENGINE_SPECIFICATION.md` |
 | Corpus builder (deterministic) / SymPy verifier | `app/frontend/scripts/build-corpus.ts` / `scripts/verify/verify_corpus_sympy.py` |
 | Property tests for all 15 engines | `app/frontend/tests/unit/math.test.ts` |
+| Extension dataset 3.0.0 (Release C, D-65): C15–C20 in `EXT_CATEGORIES`, engines `numbers.ts` / `discrete.ts`, builder, step checker, tests | `app/frontend/scripts/build-ext.ts`, `scripts/verify/steps_ext.py`, `app/frontend/tests/unit/math-ext.test.ts`, `tests/python/test_ext_verifiers.py` |
+| Generation options (AUD-014): accept-only filters, never passed to engines | `app/frontend/src/engines/math/options.ts`, `app/frontend/tests/unit/gen-options.test.ts` |
 
 Approved quotas and the 51,000 total are owner decisions. Never change a target, quota or level distribution, and
-never pad counts, without explicit owner approval.
+never pad counts, without explicit owner approval. New mathematics goes only into a separate versioned dataset
+(D-63, D-65): `node scripts/build-ext.ts` writes `public/data/mathematics-ext/` and never touches 2.1.0; verify it with
+`--root mathematics-ext/manifest.json` (SymPy with `--stamp`, then `verify_steps.py`). The extension totals 10,500
+(C18 500, the others 2,000); its quotas are what the engines fill with distinct verified exercises.
 
 ## Procedure
 
@@ -119,7 +124,7 @@ All of: corpus inventory exits 0 (stored = manifest = target per category, per-l
 record counts match, schema 2.0, `verification.passed` with checks, ≥ 1 solution step, every answer leaf an integer
 except the C12 approximation, 0 duplicate ids / fingerprints / structured data / question LaTeX / cross-fingerprints);
 vitest green; SymPy reports 51,000 checked, 0 failed; `verify_steps.py` reports 51,000 records / every step verified,
-0 failures. Report the actual numbers — never infer a pass from a partial run.
+0 failures; the same with `--root mathematics-ext/manifest.json` reports 10,500 / 58,555 steps. Report the actual numbers — never infer a pass from a partial run.
 
 ## Output
 
