@@ -114,6 +114,9 @@ export function subscribeResults(l: () => void): () => void {
 export type SyncHook = {
   saved: (s: LearningSession) => void | Promise<void>;
   deleted: (id: string, at: number) => void | Promise<void>;
+  /** Release B (D-63): a personal item was written or deleted on this device */
+  itemSaved?: (item: PersonalItem) => void | Promise<void>;
+  itemDeleted?: (id: string, kind: string) => void | Promise<void>;
 };
 let hook: SyncHook | null = null;
 export const setResultsSyncHook = (h: SyncHook | null) => void (hook = h);
@@ -233,7 +236,8 @@ export async function getItem<T>(id: string): Promise<PersonalItem<T> | undefine
   return (await listItems()).find((i) => i.id === id) as PersonalItem<T> | undefined;
 }
 
-export async function putItem<T>(item: PersonalItem<T>): Promise<void> {
+/** Writes an item; `remote` marks one received from the account (never sent back). */
+export async function putItem<T>(item: PersonalItem<T>, opts: { remote?: boolean } = {}): Promise<void> {
   try {
     if (memoryOnly) throw new Error('memory');
     await run('readwrite', (st) => st.put(item), ITEMS);
@@ -242,9 +246,11 @@ export async function putItem<T>(item: PersonalItem<T>): Promise<void> {
     itemMemory.set(item.id, item);
   }
   changed();
+  if (!opts.remote) await hook?.itemSaved?.(item as PersonalItem);
 }
 
-export async function deleteItem(id: string): Promise<void> {
+export async function deleteItem(id: string, opts: { remote?: boolean } = {}): Promise<void> {
+  const kind = (await getItem(id))?.kind;
   itemMemory.delete(id);
   if (!memoryOnly && (await stored()))
     try {
@@ -253,6 +259,7 @@ export async function deleteItem(id: string): Promise<void> {
       /* memory copy already gone */
     }
   changed();
+  if (!opts.remote && kind) await hook?.itemDeleted?.(id, kind);
 }
 
 /** Personal items (optionally of one kind), kept current while mounted (null while loading). */

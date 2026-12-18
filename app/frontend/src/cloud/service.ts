@@ -6,7 +6,7 @@ import { reloadPersonalFromStorage, subscribeFavorites, subscribeSettings } from
 import { setResultsSyncHook } from '../learning/store.ts';
 import { pruneTrash } from './local.ts';
 import { onSessionChange } from './session.ts';
-import { localChanged, onBroadcast, refreshCounts, runSync, schedule, sessionDeleted } from './sync.ts';
+import { itemDeleted, localChanged, onBroadcast, refreshCounts, runSync, schedule, sessionDeleted } from './sync.ts';
 
 const VISIBLE_INTERVAL_MS = 5 * 60_000;
 let started = false;
@@ -26,6 +26,9 @@ export function startSync(): void {
   setResultsSyncHook({
     saved: () => changed(),
     deleted: (id) => void sessionDeleted(id).catch(() => undefined),
+    // Release B: personal items the same way (only when the owner chose to sync them)
+    itemSaved: () => changed(),
+    itemDeleted: (id, kind) => void itemDeleted(id, kind).catch(() => undefined),
   });
   // another tab wrote LocalStorage or finished a sync: re-read, so this tab never writes back a stale list
   window.addEventListener('storage', (e) => {

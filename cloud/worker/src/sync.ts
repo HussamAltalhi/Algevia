@@ -1,7 +1,8 @@
 // Synchronisation endpoints (CL-004): POST /v1/sync/push and GET /v1/sync/changes for the entities enabled so far —
 // favourites and preferences (docs/cloud/API_DESIGN.md §4–5, docs/cloud/OFFLINE_SYNC.md §4–7), and since D-62 (owner
 // feedback FB-07) learning sessions: one document per practice, test or puzzle session, final once completed — a
-// completed session is never overwritten (only deleted), by the decision below and by the SQL guard.
+// completed session is never overwritten (only deleted), by the decision below and by the SQL guard — and since
+// Algevia 3.0 Release B (D-63) personal items (review marks, goals, settings, collections, notes, test templates).
 //
 // Push, per request (the owner's token is already verified, HMAC and expiry, without D1): (1) the whole body is
 // validated (400 before any D1 access); (2) ONE read batch runs the owner's session check first (checked before any
@@ -23,9 +24,11 @@ import {
   favoriteKey,
   preferenceValueAllowed,
   validateFavoriteData,
+  validateItemData,
   validatePreferenceData,
   validateSessionData,
   type FavoriteData,
+  type ItemData,
   type PreferenceData,
   type SessionData,
 } from './entities.ts';
@@ -55,7 +58,14 @@ interface SessionMutation {
   changed_at: number;
   data: SessionData;
 }
-export type SyncMutation = FavoriteMutation | PreferenceMutation | SessionMutation;
+interface ItemMutation {
+  id: string;
+  entity: 'personal_item';
+  op: Op;
+  changed_at: number;
+  data: ItemData;
+}
+export type SyncMutation = FavoriteMutation | PreferenceMutation | SessionMutation | ItemMutation;
 
 export interface ParsedPush {
   device_id: string;
@@ -66,13 +76,13 @@ export interface ParsedPush {
 /** A server row as the client sees it: the same shape in push results (`current`) and in the change feed. */
 export interface Change {
   rev: number;
-  entity: 'favorite' | 'preference' | 'practice_session';
+  entity: 'favorite' | 'preference' | 'practice_session' | 'personal_item';
   key: string;
   deleted: boolean;
   changed_at: number;
   device_id: string;
   /** learning sessions: the stored document as JSON text (not re-parsed here: the Worker's CPU stays flat) */
-  data?: { exercise: ExerciseRef } | { key: string; value: unknown } | { session_json: string };
+  data?: { exercise: ExerciseRef } | { key: string; value: unknown } | { session_json: string } | { item_json: string };
 }
 
 export type Result =
@@ -109,6 +119,14 @@ export function parsePush(body: unknown): ParsedPush {
         changed_at: m.changed_at,
         data: validateSessionData(m.data, m.op, p),
       };
+    if (m.entity === 'personal_item')
+      return {
+        id: m.id,
+        entity: 'personal_item',
+        op: m.op,
+        changed_at: m.changed_at,
+        data: validateItemData(m.data, m.op, p),
+      };
     // validatePushRequest refuses every entity that is not enabled; this line is unreachable
     throw new ApiError('invalid_request', `mutations[${i}].entity: not enabled on this server`);
   });
@@ -143,6 +161,10 @@ const SESSION_COLUMNS =
   'rev, changed_at, device_id, mutation_id, deleted_at, id, activity, mode, status, started_at, body';
 const SELECT_SESSIONS = `SELECT ${SESSION_COLUMNS} FROM learning_sessions WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
 const UPSERT_SESSIONS = `INSERT INTO learning_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('sid')}, ${J('activity')}, ${J('mode')}, ${J('status')}, ${J('started_at')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, mode = excluded.mode, status = excluded.status, started_at = excluded.started_at, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (learning_sessions.changed_at, learning_sessions.device_id) AND (learning_sessions.status <> 'completed' OR learning_sessions.deleted_at IS NOT NULL OR excluded.deleted_at IS NOT NULL)`;
+// Personal items (Release B, D-63): set-based like sessions, plain last-writer-wins guard (no finality rule).
+const ITEM_COLUMNS = 'rev, changed_at, device_id, mutation_id, deleted_at, id, kind, body';
+const SELECT_ITEMS = `SELECT ${ITEM_COLUMNS} FROM personal_items WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
+const UPSERT_ITEMS = `INSERT INTO personal_items (id, kind, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('iid')}, ${J('kind')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (personal_items.changed_at, personal_items.device_id)`;
 /** The set-based statements, for the query-plan test (each must use an index, never scan a table). */
 export const PUSH_SQL = {
   SELECT_FAVORITES,
@@ -151,6 +173,8 @@ export const PUSH_SQL = {
   UPSERT_FAVORITES,
   SELECT_SESSIONS,
   UPSERT_SESSIONS,
+  SELECT_ITEMS,
+  UPSERT_ITEMS,
 } as const;
 // Preferences are few (one row per setting key), so they keep one statement per mutation.
 const UPSERT_PREFERENCE = `INSERT INTO preferences (key, value, device_id, mutation_id, changed_at, rev, deleted_at) VALUES (?1, ?2, ?3, ?4, ?5, ${REV_OF('?7', '?8')}, ?6) ON CONFLICT (key) DO UPDATE SET value = excluded.value, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (preferences.changed_at, preferences.device_id)`;
@@ -163,6 +187,9 @@ const FEED_PREFERENCES_LIVE = `SELECT ${PREFERENCE_COLUMNS} FROM preferences WHE
 const FEED_SESSION_COLUMNS = `rev, changed_at, device_id, mutation_id, deleted_at, id, activity, mode, status, started_at, CASE WHEN deleted_at IS NULL THEN body ELSE '{}' END AS body`;
 const FEED_SESSIONS = `SELECT ${FEED_SESSION_COLUMNS} FROM learning_sessions WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
 const FEED_SESSIONS_LIVE = `SELECT ${FEED_SESSION_COLUMNS} FROM learning_sessions WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
+const FEED_ITEM_COLUMNS = `rev, changed_at, device_id, mutation_id, deleted_at, id, kind, CASE WHEN deleted_at IS NULL THEN body ELSE '{}' END AS body`;
+const FEED_ITEMS = `SELECT ${FEED_ITEM_COLUMNS} FROM personal_items WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
+const FEED_ITEMS_LIVE = `SELECT ${FEED_ITEM_COLUMNS} FROM personal_items WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
 
 interface Row {
   rev: number;
@@ -184,6 +211,11 @@ interface FavoriteRow extends Row {
 interface PreferenceRow extends Row {
   key: string;
   value: string;
+}
+interface ItemRow extends Row {
+  id: string;
+  kind: string;
+  body: string;
 }
 interface SessionRow extends Row {
   id: string;
@@ -244,6 +276,19 @@ function sessionChange(r: SessionRow): Change {
   };
 }
 
+function itemChange(r: ItemRow): Change {
+  const deleted = r.deleted_at !== null;
+  return {
+    rev: r.rev,
+    entity: 'personal_item',
+    key: r.id,
+    deleted,
+    changed_at: r.changed_at,
+    device_id: r.device_id,
+    ...(deleted ? {} : { data: { item_json: r.body } }),
+  };
+}
+
 // ---------- push
 
 const keyOf = (m: SyncMutation) =>
@@ -251,12 +296,15 @@ const keyOf = (m: SyncMutation) =>
     ? `f:${favoriteKey(m.data.exercise)}`
     : m.entity === 'preference'
       ? `p:${m.data.key}`
-      : `s:${m.data.id}`;
+      : m.entity === 'personal_item'
+        ? `i:${m.data.id}`
+        : `s:${m.data.id}`;
 
 function toChange(m: SyncMutation, row: Row | undefined): Change | undefined {
   if (row === undefined) return undefined;
   if (m.entity === 'favorite') return favoriteChange(row as FavoriteRow);
   if (m.entity === 'preference') return preferenceChange(row as PreferenceRow);
+  if (m.entity === 'personal_item') return itemChange(row as ItemRow);
   return sessionChange(row as SessionRow);
 }
 
@@ -265,17 +313,20 @@ function targetReads(db: D1Database, ms: SyncMutation[]) {
   const favs = new Map<string, Pick<ExerciseRef, 'exercise_id' | 'fingerprint' | 'generator_version'>>();
   const prefs = new Set<string>();
   const sessions = new Set<string>();
+  const items = new Set<string>();
   for (const m of ms) {
     if (m.entity === 'favorite') {
       const { exercise_id, fingerprint, generator_version } = m.data.exercise;
       favs.set(keyOf(m), { exercise_id, fingerprint, generator_version });
     } else if (m.entity === 'preference') prefs.add(m.data.key);
+    else if (m.entity === 'personal_item') items.add(m.data.id);
     else sessions.add(m.data.id);
   }
   const statements: D1PreparedStatement[] = [];
   if (favs.size > 0) statements.push(db.prepare(SELECT_FAVORITES).bind(JSON.stringify([...favs.values()])));
   if (prefs.size > 0) statements.push(db.prepare(SELECT_PREFERENCES).bind(JSON.stringify([...prefs])));
   if (sessions.size > 0) statements.push(db.prepare(SELECT_SESSIONS).bind(JSON.stringify([...sessions])));
+  if (items.size > 0) statements.push(db.prepare(SELECT_ITEMS).bind(JSON.stringify([...items])));
   return {
     statements,
     rowsOf: (results: D1Result[]) => {
@@ -286,6 +337,7 @@ function targetReads(db: D1Database, ms: SyncMutation[]) {
       if (prefs.size > 0)
         for (const r of results[i++]!.results as unknown as PreferenceRow[]) rows.set(`p:${r.key}`, r);
       if (sessions.size > 0) for (const r of results[i++]!.results as unknown as SessionRow[]) rows.set(`s:${r.id}`, r);
+      if (items.size > 0) for (const r of results[i++]!.results as unknown as ItemRow[]) rows.set(`i:${r.id}`, r);
       return rows;
     },
   };
@@ -313,6 +365,7 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
   const favs: Record<string, unknown>[] = [];
   const prefs: D1PreparedStatement[] = [];
   const sessions: Record<string, unknown>[] = [];
+  const items: Record<string, unknown>[] = [];
   planned.forEach((m, index) => {
     const i = index + 1;
     const deletedAt = m.op === 'delete' ? m.changed_at : null;
@@ -332,6 +385,16 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
         exercise_id: e.exercise_id,
         fingerprint: e.fingerprint,
         generator_version: e.generator_version,
+        id: m.id,
+        changed_at: m.changed_at,
+        deleted_at: deletedAt,
+        i,
+      });
+    } else if (m.entity === 'personal_item') {
+      items.push({
+        iid: m.data.id,
+        kind: m.data.kind,
+        body: m.data.body,
         id: m.id,
         changed_at: m.changed_at,
         deleted_at: deletedAt,
@@ -364,6 +427,7 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
       db.prepare(UPSERT_FAVORITES).bind(JSON.stringify(favs), deviceId, n),
     );
   if (sessions.length > 0) statements.push(db.prepare(UPSERT_SESSIONS).bind(JSON.stringify(sessions), deviceId, n));
+  if (items.length > 0) statements.push(db.prepare(UPSERT_ITEMS).bind(JSON.stringify(items), deviceId, n));
   return [...statements, ...prefs];
 }
 
@@ -399,7 +463,7 @@ export async function push(db: D1Database, body: unknown, owner: OwnerCheck, now
       decided.push({ id: m.id, status: 'rejected', reason: 'invalid_value' });
       continue;
     }
-    if (m.entity === 'practice_session' && m.data.tooLarge) {
+    if ((m.entity === 'practice_session' || m.entity === 'personal_item') && m.data.tooLarge) {
       decided.push({ id: m.id, status: 'rejected', reason: 'too_large' });
       continue;
     }
@@ -461,9 +525,10 @@ export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck
     db.prepare(snapshot ? FEED_FAVORITES_LIVE : FEED_FAVORITES).bind(q.since, q.limit),
     db.prepare(snapshot ? FEED_PREFERENCES_LIVE : FEED_PREFERENCES).bind(q.since, q.limit),
     db.prepare(snapshot ? FEED_SESSIONS_LIVE : FEED_SESSIONS).bind(q.since, sessionLimit),
+    db.prepare(snapshot ? FEED_ITEMS_LIVE : FEED_ITEMS).bind(q.since, q.limit),
   ]);
   owner.check(out); // 401 unless the session is live and current — before any other result is used
-  const [, , metaRows, favs, prefs, sess] = out;
+  const [, , metaRows, favs, prefs, sess, its] = out;
   const meta = new Map((metaRows!.results as { key: string; value: number }[]).map((r) => [r.key, r.value]));
   const epoch = meta.get('epoch');
   const horizonRev = meta.get('horizon_rev');
@@ -473,17 +538,19 @@ export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck
   const f = (favs!.results as unknown as FavoriteRow[]).map(favoriteChange);
   const p = (prefs!.results as unknown as PreferenceRow[]).map(preferenceChange);
   const s = (sess!.results as unknown as SessionRow[]).map(sessionChange);
+  const it = (its!.results as unknown as ItemRow[]).map(itemChange);
   // Each table contributed its own lowest revs. A table that filled its limit may have more rows above its last rev,
   // so the page stops there: everything returned is then the lowest overall and nothing in between is skipped.
   const full = [
     [f, q.limit],
     [p, q.limit],
     [s, sessionLimit],
+    [it, q.limit],
   ] as const;
   let cut = Infinity;
   for (const [rows, lim] of full)
     if (rows.length === lim && rows.length > 0) cut = Math.min(cut, rows[rows.length - 1]!.rev);
-  const merged = [...f, ...p, ...s].filter((c) => c.rev <= cut).sort((a, b) => a.rev - b.rev);
+  const merged = [...f, ...p, ...s, ...it].filter((c) => c.rev <= cut).sort((a, b) => a.rev - b.rev);
   const page = merged.slice(0, q.limit);
   const more = merged.length > q.limit || cut !== Infinity;
   const next = page.length > 0 ? page[page.length - 1]!.rev : q.since;

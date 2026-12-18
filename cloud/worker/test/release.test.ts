@@ -10,6 +10,7 @@ import * as preflight from '../scripts/preflight.mjs';
 import * as smoke from '../scripts/verify-worker.mjs';
 // @ts-expect-error -- plain JavaScript tool script (no declaration file)
 import { parseJsonc } from '../scripts/jsonc.mjs';
+import { SCHEMA_VERSION } from '../src/config.ts';
 import { TEST_CLIENT_ID } from './fake-github.ts';
 import { APP_ORIGIN, WORKER_DIR, migrationFiles, startWorker, type Harness } from './support.ts';
 
@@ -33,7 +34,7 @@ const S = smoke as {
 const TEMPLATE = join(WORKER_DIR, 'deploy', 'wrangler.deploy.example.jsonc');
 const template = (): Cfg => parseJsonc(readFileSync(TEMPLATE, 'utf8')) as Cfg;
 const ctx = {
-  schemaVersion: 5,
+  schemaVersion: SCHEMA_VERSION,
   migrations: migrationFiles(),
   compatibilityDate: (parseJsonc(readFileSync(join(WORKER_DIR, 'wrangler.jsonc'), 'utf8')) as Cfg).compatibility_date,
 };
@@ -118,7 +119,9 @@ describe('deployment preflight (offline)', () => {
       change(c);
       expect(P.checkConfig(c, 'production', ctx).join(' | '), what).toMatch(rule);
     }
-    expect(P.checkConfig(filled(), 'production', { ...ctx, schemaVersion: 6 }).join()).toMatch(/SCHEMA_VERSION/);
+    expect(P.checkConfig(filled(), 'production', { ...ctx, schemaVersion: SCHEMA_VERSION + 1 }).join()).toMatch(
+      /SCHEMA_VERSION/,
+    );
   });
 
   it('the command line refuses the template, and prints commands without running them', () => {
@@ -161,7 +164,7 @@ describe('smoke test of a deployed Worker (run here against the local Worker)', 
       .first<{ n: number }>();
     const results = await S.verifyWorker(
       'http://localhost/',
-      { appOrigin: APP_ORIGIN, clientId: TEST_CLIENT_ID, mode: 'on', schema: 5 },
+      { appOrigin: APP_ORIGIN, clientId: TEST_CLIENT_ID, mode: 'on', schema: SCHEMA_VERSION },
       via(on),
     );
     expect(results.filter((r) => !r.ok)).toEqual([]);
@@ -175,7 +178,7 @@ describe('smoke test of a deployed Worker (run here against the local Worker)', 
   it('cloud off: private routes and sign-in answer 503; a wrong expectation is reported as a failure', async () => {
     const results = await S.verifyWorker(
       'http://localhost/',
-      { appOrigin: APP_ORIGIN, mode: 'off', schema: 5 },
+      { appOrigin: APP_ORIGIN, mode: 'off', schema: SCHEMA_VERSION },
       via(off),
     );
     expect(results.filter((r) => !r.ok)).toEqual([]);

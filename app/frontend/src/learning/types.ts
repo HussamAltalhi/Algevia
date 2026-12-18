@@ -52,7 +52,16 @@ export interface MathItem {
   /** test: the answer held when the test was submitted (also kept while it runs, for resuming) */
   final?: MathAttempt;
   activeMs: number;
+  /** Release B: how sure the owner said they were — practice: before the first check; test: with the final answer.
+   *  Optional, never part of the score (docs/ASSESSMENT.md §15). */
+  confidence?: Confidence;
+  /** Release B, tests: marked "review before submitting" (a navigation aid only; never part of the score) */
+  marked?: boolean;
 }
+
+/** Release B (D-63): self-reported confidence. */
+export type Confidence = 'sure' | 'unsure' | 'guess';
+export const CONFIDENCES: readonly Confidence[] = ['sure', 'unsure', 'guess'];
 
 export interface PuzzleRef {
   id: string;
@@ -113,12 +122,20 @@ export interface PuzzleSummary {
   percent: number | null;
 }
 
+/** Release B: standard test; diagnostic (two questions per category, levels 2 and 4, to place each category);
+ *  speed drill (a short timed test whose report shows the pace). */
+export type TestKind = 'standard' | 'diagnostic' | 'speed';
+
 export interface TestConfig {
   categories: string[];
   level: Difficulty | 'mixed';
   quantity: number;
   source: 'corpus' | 'generate';
   seed: string;
+  /** Release B: absent on every earlier test = 'standard' */
+  kind?: TestKind;
+  /** Release B: minutes on the clock from the start (wall time); absent or 0 = untimed */
+  timeLimitMin?: number;
 }
 
 /** Why an exercise was put into a Smart Practice, review or daily session (Release A, D-63); shown beside it. */
@@ -142,7 +159,7 @@ export interface Reason {
 }
 /** Where a practice session came from (optional; absent for ordinary practice and for every session before 3.0). */
 export interface SessionOrigin {
-  kind: 'smart' | 'review' | 'daily';
+  kind: 'smart' | 'review' | 'daily' | 'collection';
   /** daily challenge: the local date it belongs to, YYYY-MM-DD */
   date?: string;
   /** exercise id → reason */
@@ -166,6 +183,8 @@ export interface LearningSession {
   repeatOf?: string;
   /** Release A: Smart Practice, mistake review or daily challenge */
   origin?: SessionOrigin;
+  /** Release B, timed tests: 'timeUp' when the clock submitted it (absent = submitted by the owner) */
+  endReason?: 'timeUp';
   items: SessionItem[];
   summary: MathSummary | PuzzleSummary;
   app: { datasetVersion: string | null; build: string };

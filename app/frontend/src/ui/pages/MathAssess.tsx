@@ -16,13 +16,36 @@ import {
 import { finalOutcome } from '../../learning/scoring.ts';
 import { listSessions, saveSession } from '../../learning/store.ts';
 import { useActiveClock } from '../../learning/timer.ts';
-import type { LearningSession, MathItem, MathSummary, SessionOrigin, TestConfig } from '../../learning/types.ts';
+import type {
+  Confidence,
+  LearningSession,
+  MathItem,
+  MathSummary,
+  SessionOrigin,
+  TestConfig,
+  TestKind,
+} from '../../learning/types.ts';
+import {
+  deadlineOf,
+  diagnosticReport,
+  kindOf,
+  loadTestExercises,
+  pace,
+  remainingMs,
+  SPEED_DEFAULTS,
+  TEST_KINDS,
+  TIME_LIMITS,
+} from '../../learning/tests.ts';
+import { saveTemplate, TEMPLATE_KIND, templateConfig, type TestTemplate } from '../../learning/workspace.ts';
+import { useItems, type PersonalItem } from '../../learning/store.ts';
+import { CollectionPicker, ConfidencePicker, NoteButton } from '../workspace.tsx';
 import { setFlag, useMarks } from '../../learning/marks.ts';
 import { exerciseKey } from '../../learning/review.ts';
 import { getSession } from '../../learning/store.ts';
 import { ReasonChip } from '../learning.tsx';
 import { AnswerForm, AnswerText, OutcomeBadge } from '../assessment.tsx';
-import { Btn, Card, LevelBadge, MathTex, Steps, useT } from '../kit.tsx';
+import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
+import { catName } from '../learning.tsx';
 
 const blankFor = (ex: Exercise): TypedAnswer => {
   const s = answerSpec(ex);
@@ -48,6 +71,8 @@ interface PracticeState {
   notice: string | null;
   steps: number;
   revealed: boolean;
+  /** Release B: how sure the owner is (recorded with the first check only) */
+  confidence?: Confidence;
 }
 
 /**
@@ -130,7 +155,11 @@ export function PracticeRunner({
       return;
     }
     patch(ex.id, ex, { last: a, notice: null });
-    void record(ex, (it) => addAttempt(it, ex, cur.answer).item);
+    void record(ex, (it) => {
+      const next = addAttempt(it, ex, cur.answer).item;
+      // Release B: the confidence given before the first check belongs to that check (later ones are retries)
+      return it.attempts.length === 0 && cur.confidence ? { ...next, confidence: cur.confidence } : next;
+    });
   };
   const hint = (ex: Exercise) => {
     const cur = st(ex.id, ex);
@@ -159,6 +188,7 @@ export function PracticeRunner({
           <LevelBadge level={ex.difficulty} />
           {origin?.reasons?.[ex.id] && <ReasonChip reason={origin.reasons[ex.id]} />}
           <FlagButton ex={ex} on={flagged.has(exerciseKey(ex))} />
+          <CollectionPicker ex={ex} />
         </div>
         <p className="mb-1 text-xs text-sub">{t(ex.question.instructionKey)}</p>
         <div className="py-2">
@@ -174,6 +204,15 @@ export function PracticeRunner({
               idPrefix={ex.id}
               onSubmit={() => check(ex)}
             />
+            {!cur.last && (
+              <div className="mt-2">
+                <ConfidencePicker
+                  value={cur.confidence}
+                  onChange={(c) => patch(ex.id, ex, { confidence: c })}
+                  idPrefix={ex.id}
+                />
+              </div>
+            )}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Btn variant="primary" onClick={() => check(ex)} data-testid="check">
                 <ListChecks size={14} /> {t('assess.check')}
@@ -219,6 +258,9 @@ export function PracticeRunner({
             <Steps steps={ex.solutionSteps.slice(0, cur.revealed ? undefined : cur.steps)} />
           </div>
         )}
+        <div className="mt-2">
+          <NoteButton ex={ex} />
+        </div>
       </article>
     );
   };
@@ -311,6 +353,29 @@ export function TestRunner({
   const [open, setOpen] = useState<Set<string>>(new Set());
   const questionStart = useRef(0);
   const qty = Math.min(100, Math.max(1, config.quantity));
+  // Release B: test kind, time limit, speed-drill size, templates and the clock of a timed test
+  const [kind, setKind] = useState<TestKind>('standard');
+  const [limit, setLimit] = useState(0);
+  const [speedQty, setSpeedQty] = useState<number>(SPEED_DEFAULTS.quantity);
+  const [tplName, setTplName] = useState('');
+  const [tplMsg, setTplMsg] = useState<string | null>(null);
+  const templates = ((useItems(TEMPLATE_KIND) ?? []) as PersonalItem<TestTemplate>[]).sort(
+    (a, b) => b.updatedAt - a.updatedAt,
+  );
+  const [now, setNow] = useState(() => Date.now());
+  const submitting = useRef(false);
+
+  /** The configuration of a new test from the page's selection and the choices above. */
+  const setupConfig = (): TestConfig => {
+    const base: TestConfig = {
+      ...config,
+      ...(kind !== 'standard' ? { kind } : {}),
+      ...(limit > 0 ? { timeLimitMin: limit } : {}),
+    };
+    if (kind === 'diagnostic') return { ...base, quantity: config.categories.length * 2 };
+    if (kind === 'speed') return { ...base, quantity: Math.min(100, Math.max(1, speedQty)) };
+    return { ...base, quantity: qty };
+  };
 
   useEffect(() => {
     void listSessions().then((all) =>
@@ -340,6 +405,8 @@ export function TestRunner({
       setSession(s);
       setCurrent(0);
       setConfirm(false);
+      submitting.current = false;
+      setNow(Date.now());
       setPhase('running');
     },
     [clock, language],
@@ -357,9 +424,11 @@ export function TestRunner({
     setBusy(true);
     setNotice(null);
     try {
-      const list = (await load(qty)).slice(0, qty);
+      const cfg = setupConfig();
+      const list =
+        kind === 'diagnostic' ? await loadTestExercises(cfg) : (await load(cfg.quantity)).slice(0, cfg.quantity);
       if (!list.length) throw new Error(t('practice.empty'));
-      await begin(list, { ...config, quantity: list.length });
+      await begin(list, { ...cfg, quantity: list.length });
     } catch (e) {
       setNotice(String((e as Error).message ?? e));
     } finally {
@@ -389,8 +458,26 @@ export function TestRunner({
     );
     setSession(s);
     setCurrent(0);
+    submitting.current = false;
+    setNow(Date.now());
     setPhase('running');
     setBusy(false);
+  };
+
+  /** Release B: start a saved template (a fresh seed: new questions each time). */
+  const startTemplate = async (tp: TestTemplate) => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const cfg = templateConfig(tp);
+      const list = await loadTestExercises(cfg);
+      if (!list.length) throw new Error(t('practice.empty'));
+      await begin(list, { ...cfg, quantity: list.length });
+    } catch (e) {
+      setNotice(String((e as Error).message ?? e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   // Release A: "Continue test" on Home resumes that unfinished test directly
@@ -428,12 +515,43 @@ export function TestRunner({
     setPhase('running');
   };
 
-  const submit = async () => {
-    if (!session) return;
-    const done = await persist(session, answers, current, { status: 'completed', endedAt: Date.now() });
+  const submit = async (reason?: 'timeUp') => {
+    if (!session || submitting.current) return;
+    submitting.current = true;
+    const d = deadlineOf(session);
+    // a timed test that ran out while the app was closed ends at its deadline, not when it was reopened
+    const end = reason === 'timeUp' && d !== null ? Math.min(Date.now(), d) : Date.now();
+    const done = await persist(session, answers, current, {
+      status: 'completed',
+      endedAt: end,
+      ...(reason ? { endReason: reason } : {}),
+    });
     setSession(done);
     setPhase('done');
     setOpen(new Set());
+  };
+
+  // Release B: the clock of a timed test (wall time from the start); at zero the held answers are submitted
+  const deadline = session && (phase === 'running' || phase === 'review') ? deadlineOf(session) : null;
+  useEffect(() => {
+    if (deadline === null) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [deadline]);
+  useEffect(() => {
+    if (deadline !== null && now >= deadline) void submit('timeUp');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- submit reads the current answers when it runs
+  }, [deadline, now]);
+
+  /** Release B: change one question's mark or confidence (saved with the held answers). */
+  const updateItem = (i: number, change: (it: MathItem) => MathItem) => {
+    if (!session) return;
+    const next = {
+      ...session,
+      items: session.items.map((it, k) => (k === i && it.kind === 'math' ? change(it) : it)),
+    };
+    setSession(next);
+    void persist(next, answers, current);
   };
   const discard = async (s: LearningSession) => {
     await saveSession({ ...s, status: 'abandoned', endedAt: Date.now() });
@@ -445,8 +563,55 @@ export function TestRunner({
   if (phase === 'setup')
     return (
       <Card title={t('assess.test.title')}>
-        <p className="text-sm text-sub">{t('assess.test.intro', { n: qty })}</p>
-        {config.quantity > 100 && <p className="mt-1 text-xs text-sub">{t('assess.test.capped')}</p>}
+        <p className="text-sm text-sub">{t('assess.test.intro', { n: setupConfig().quantity })}</p>
+        {kind === 'standard' && config.quantity > 100 && (
+          <p className="mt-1 text-xs text-sub">{t('assess.test.capped')}</p>
+        )}
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <Field label={t('test.kind')}>
+            <Select
+              value={kind}
+              data-testid="test-kind"
+              onChange={(e) => {
+                const k = e.target.value as TestKind;
+                setKind(k);
+                if (k === 'speed' && limit === 0) setLimit(SPEED_DEFAULTS.timeLimitMin);
+              }}
+            >
+              {TEST_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`test.kind.${k}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t('test.timeLimit')}>
+            <Select value={limit} data-testid="test-time-limit" onChange={(e) => setLimit(Number(e.target.value))}>
+              {TIME_LIMITS.map((m) => (
+                <option key={m} value={m}>
+                  {m ? t('test.minutes', { n: m }) : t('test.untimed')}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {kind === 'speed' && (
+            <Field label={t('test.speedQty')}>
+              <input
+                type="number"
+                min={1}
+                max={100}
+                value={speedQty}
+                onChange={(e) => setSpeedQty(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
+                className="focus-ring w-24 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+                data-testid="speed-qty"
+              />
+            </Field>
+          )}
+        </div>
+        <p className="mt-1 text-xs text-sub" data-testid="test-kind-help">
+          {t(`test.kindHelp.${kind}`, { n: config.categories.length })}
+          {limit > 0 ? ` ${t('test.timedHelp', { n: limit })}` : ''}
+        </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Btn variant="primary" onClick={() => void start()} disabled={busy} data-testid="start-test">
             {t('assess.test.start')}
@@ -470,25 +635,79 @@ export function TestRunner({
             {notice}
           </p>
         )}
+        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-3" data-testid="test-templates">
+          <h3 className="text-sm font-semibold">{t('test.templates')}</h3>
+          {templates.length === 0 && <p className="text-xs text-sub">{t('test.templatesNone')}</p>}
+          <div className="flex flex-wrap gap-2">
+            {templates.map((tp) => (
+              <Btn key={tp.id} onClick={() => void startTemplate(tp.data)} disabled={busy} data-testid="template-start">
+                {tp.data.name}
+              </Btn>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              className="focus-ring h-8 w-48 rounded-md border border-control bg-surface px-2 text-sm"
+              value={tplName}
+              maxLength={80}
+              placeholder={t('test.templateName')}
+              aria-label={t('test.templateName')}
+              onChange={(e) => setTplName(e.target.value)}
+              data-testid="template-name"
+            />
+            <Btn
+              onClick={() =>
+                void saveTemplate(tplName || t(`test.kind.${kind}`), setupConfig()).then(() => {
+                  setTplMsg(t('test.templateSaved'));
+                  setTplName('');
+                })
+              }
+              data-testid="template-save"
+            >
+              {t('test.templateSave')}
+            </Btn>
+            {tplMsg && (
+              <span className="text-xs text-sub" role="status">
+                {tplMsg}
+              </span>
+            )}
+          </div>
+        </div>
       </Card>
     );
 
   if (!session) return null;
+  const left = remainingMs(session, now);
+  const timer =
+    phase !== 'done' && left !== null ? (
+      <p
+        className={`text-sm ${left < 60_000 ? 'font-semibold text-accent' : 'text-sub'}`}
+        role="timer"
+        aria-live={left < 60_000 ? 'polite' : 'off'}
+        data-testid="test-timer"
+      >
+        {t('test.timeLeft', { time: fmtDuration(left) })}
+      </p>
+    ) : null;
+  const markedCount = session.items.filter((it) => it.kind === 'math' && it.marked).length;
 
   const navigator = (
     <nav aria-label={t('assess.test.questions')} className="flex flex-wrap gap-1" data-testid="test-nav">
       {exercises.map((ex, i) => {
         const blank = isBlank(answers[ex.id]);
+        const marked = (session.items[i] as MathItem | undefined)?.marked === true;
         return (
           <button
             key={ex.id}
             type="button"
             onClick={() => go(i)}
             aria-current={phase === 'running' && i === current ? 'step' : undefined}
-            aria-label={`${t('assess.test.question')} ${i + 1}${blank ? ` (${t('assess.outcome.unanswered')})` : ''}`}
-            className={`focus-ring h-8 min-w-8 rounded-md border px-1.5 text-sm ${phase === 'running' && i === current ? 'border-accent bg-accent text-accent-ink' : blank ? 'border-control bg-surface' : 'border-accent/60 bg-accent/10'}`}
+            aria-label={`${t('assess.test.question')} ${i + 1}${blank ? ` (${t('assess.outcome.unanswered')})` : ''}${marked ? ` (${t('test.marked')})` : ''}`}
+            data-marked={marked || undefined}
+            className={`focus-ring relative h-8 min-w-8 rounded-md border px-1.5 text-sm ${phase === 'running' && i === current ? 'border-accent bg-accent text-accent-ink' : blank ? 'border-control bg-surface' : 'border-accent/60 bg-accent/10'} ${marked ? 'border-dashed ring-2 ring-accent/50' : ''}`}
           >
             {i + 1}
+            {marked && <Flag size={9} aria-hidden className="absolute -top-1 end-0" />}
           </button>
         );
       })}
@@ -497,9 +716,26 @@ export function TestRunner({
 
   if (phase === 'done') {
     const sum = session.summary as MathSummary;
+    const p = pace(session);
+    const tk = kindOf(session.config);
+    const diag = tk === 'diagnostic' ? diagnosticReport(session) : [];
+    const conf = session.items.filter((it): it is MathItem => it.kind === 'math' && !!it.confidence);
+    const confRow = (c: Confidence) => {
+      const xs = conf.filter((it) => it.confidence === c);
+      return { n: xs.length, ok: xs.filter((it) => finalOutcome(it, 'test') === 'correct').length };
+    };
     return (
       <div className="flex flex-col gap-3">
         <Card title={t('assess.test.result')}>
+          <p className="mb-2 text-xs text-sub" data-testid="test-kind-label">
+            {t(`test.kind.${tk}`)}
+            {session.config?.timeLimitMin ? ` · ${t('test.minutes', { n: session.config.timeLimitMin })}` : ''}
+          </p>
+          {session.endReason === 'timeUp' && (
+            <p className="mb-2 text-sm font-semibold" role="status" data-testid="time-up">
+              {t('test.timeUpNote')}
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="test-summary">
             <Stat label={t('assess.score')} value={`${sum.earned} / ${sum.possible}`} />
             <Stat
@@ -511,7 +747,50 @@ export function TestRunner({
             <Stat label={t('assess.outcome.incorrect')} value={String(sum.incorrect)} />
             <Stat label={t('assess.outcome.unanswered')} value={String(sum.unanswered)} />
             <Stat label={t('assess.time')} value={fmtDuration(session.activeMs)} />
+            {deadlineOf(session) !== null && <Stat label={t('test.timeUsed')} value={fmtDuration(p.usedMs)} />}
+            <Stat
+              label={t('test.secondsPerAnswer')}
+              value={p.secondsPerAnswer === null ? '—' : `${p.secondsPerAnswer} s`}
+            />
+            {tk === 'speed' && (
+              <Stat
+                label={t('test.perMinute')}
+                value={p.perMinute === null ? '—' : String(p.perMinute)}
+                testId="test-pace"
+              />
+            )}
           </div>
+          {conf.length > 0 && (
+            <p className="mt-2 text-sm" data-testid="test-confidence">
+              {(['sure', 'unsure', 'guess'] as Confidence[])
+                .map((c) => ({ c, ...confRow(c) }))
+                .filter((r) => r.n > 0)
+                .map((r) => t('test.confLine', { label: t(`conf.${r.c}`), ok: r.ok, n: r.n }))
+                .join(' · ')}
+            </p>
+          )}
+          {diag.length > 0 && (
+            <table className="mt-3 w-full text-sm" data-testid="diagnostic-report">
+              <thead>
+                <tr className="text-start text-xs text-sub">
+                  <th className="text-start">{t('test.diag.category')}</th>
+                  <th className="text-start">{t('test.diag.results')}</th>
+                  <th className="text-start">{t('test.diag.placement')}</th>
+                  <th className="text-start">{t('test.diag.next')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {diag.map((r) => (
+                  <tr key={r.category} className="border-t border-line" data-testid="diagnostic-row">
+                    <td className="py-1">{catName(t, r.category)}</td>
+                    <td>{r.results.map((x) => `L${x.level}: ${t(`assess.outcome.${x.outcome}`)}`).join(' · ')}</td>
+                    <td>{t(`test.diag.${r.placement}`)}</td>
+                    <td dir="ltr">{`L${r.suggestedLevel}`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             <Btn onClick={() => void begin(exercises, session.config ?? config, session.id)} data-testid="retake">
               <RotateCcw size={14} /> {t('assess.test.retake')}
@@ -582,7 +861,13 @@ export function TestRunner({
   if (phase === 'review')
     return (
       <Card title={t('assess.test.reviewTitle')}>
+        {timer}
         {navigator}
+        {markedCount > 0 && (
+          <p className="mt-2 text-sm text-sub" role="status">
+            {t('test.markedCount', { n: markedCount })}
+          </p>
+        )}
         <ol className="mt-3 flex flex-col gap-2" data-testid="test-review">
           {exercises.map((ex, i) => {
             const spec = answerSpec(ex);
@@ -592,6 +877,11 @@ export function TestRunner({
                 <button type="button" className="focus-ring font-semibold underline" onClick={() => go(i)}>
                   {t('assess.test.question')} {i + 1}
                 </button>
+                {(session.items[i] as MathItem | undefined)?.marked && (
+                  <span className="inline-flex items-center gap-1 text-xs text-accent" data-testid="review-marked">
+                    <Flag size={11} aria-hidden /> {t('test.marked')}
+                  </span>
+                )}
                 {blank ? (
                   <span className="text-sub">{t('assess.outcome.unanswered')}</span>
                 ) : spec.assessable ? (
@@ -631,6 +921,7 @@ export function TestRunner({
   const spec = answerSpec(ex);
   return (
     <Card title={`${t('assess.test.question')} ${current + 1} / ${exercises.length}`}>
+      {timer}
       {navigator}
       <div className="mt-3" data-testid="test-question" data-id={ex.id}>
         <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
@@ -652,6 +943,31 @@ export function TestRunner({
         ) : (
           <p className="text-sm text-sub">{t('assess.unassessable')}</p>
         )}
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          {spec.assessable && (
+            <ConfidencePicker
+              value={(session.items[current] as MathItem | undefined)?.confidence}
+              onChange={(c) =>
+                updateItem(current, (it) => {
+                  const { confidence: _old, ...rest } = it;
+                  void _old;
+                  return c ? { ...rest, confidence: c } : rest;
+                })
+              }
+              idPrefix={`q${current}`}
+            />
+          )}
+          <button
+            type="button"
+            className="focus-ring inline-flex items-center gap-1 rounded-full border border-control px-2 py-0.5 text-xs"
+            aria-pressed={(session.items[current] as MathItem | undefined)?.marked === true}
+            onClick={() => updateItem(current, (it) => ({ ...it, marked: !it.marked }))}
+            data-testid="mark-question"
+          >
+            <Flag size={12} aria-hidden />{' '}
+            {t((session.items[current] as MathItem | undefined)?.marked ? 'test.unmark' : 'test.mark')}
+          </button>
+        </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <Btn onClick={() => go(current - 1)} disabled={current === 0}>

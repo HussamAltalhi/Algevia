@@ -7,6 +7,8 @@ export const PUSH_LIMIT = 50; // mutations per push (the server's cap since D-59
 export const PUSH_BYTES = 200 * 1024;
 /** D-62: largest learning session the server stores (cloud/worker MAX_SESSION_BYTES); larger ones stay local. */
 export const MAX_SESSION_BYTES = 60 * 1024;
+/** Release B (D-63): largest personal item the server stores (cloud/worker MAX_ITEM_BYTES); larger ones stay local. */
+export const MAX_ITEM_BYTES = 32 * 1024;
 export const FEED_LIMIT = 200; // changes per page
 export const TIMEOUT_MS = 10_000;
 export const MASS_DELETE_LIMIT = 20; // more favourite removals in one change need the owner's confirmation
@@ -23,13 +25,19 @@ export interface ExerciseRef {
   difficulty: number;
 }
 
-export type Entity = 'favorite' | 'preference' | 'practice_session';
+export type Entity = 'favorite' | 'preference' | 'practice_session' | 'personal_item';
 /** A learning session document (src/learning/types.ts LearningSession), opaque to the sync layer. */
 export type SessionDoc = { id: string; updatedAt: number; status: string } & Record<string, unknown>;
+/** Release B (D-63): a personal item (src/learning/store.ts PersonalItem), opaque to the sync layer. */
+export type ItemDoc = { id: string; kind: string; updatedAt: number; data?: unknown };
+/** Item kinds the server accepts (cloud/worker ITEM_KINDS). */
+export const ITEM_KINDS = ['review', 'pref', 'collection', 'note', 'test-template'] as const;
+export const ITEM_ID = /^[A-Za-z0-9:|._@-]{1,160}$/;
 export type Op = 'upsert' | 'delete';
 
 /** Wire data of a mutation (what the Worker validates). */
-export type MutationData = { exercise: ExerciseRef } | { key: string; value?: unknown } | { session: SessionDoc };
+export type MutationData =
+  { exercise: ExerciseRef } | { key: string; value?: unknown } | { session: SessionDoc } | { item: ItemDoc };
 
 export interface WireMutation {
   id: string;
@@ -48,7 +56,7 @@ export interface Change {
   changed_at: number;
   device_id: string;
   /** learning sessions arrive as the stored JSON text (D-62) */
-  data?: { exercise: ExerciseRef } | { key: string; value: unknown } | { session_json: string };
+  data?: { exercise: ExerciseRef } | { key: string; value: unknown } | { session_json: string } | { item_json: string };
 }
 
 export type PushResult =
@@ -168,6 +176,12 @@ export function isChange(v: unknown): v is Change {
       ULID.test(v.key) &&
       (v.deleted ||
         (isObj(v.data) && typeof v.data.session_json === 'string' && v.data.session_json.length <= MAX_SESSION_BYTES))
+    );
+  if (v.entity === 'personal_item')
+    return (
+      ITEM_ID.test(v.key) &&
+      (v.deleted ||
+        (isObj(v.data) && typeof v.data.item_json === 'string' && v.data.item_json.length <= MAX_ITEM_BYTES))
     );
   return false;
 }

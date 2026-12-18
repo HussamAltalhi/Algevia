@@ -4,6 +4,7 @@ import {
   Brain,
   CalendarClock,
   ChartColumn,
+  FolderOpen,
   History,
   Search,
   Calculator,
@@ -39,6 +40,7 @@ const PerformancePage = lazy(() => import('./ui/pages/PerformancePage.tsx'));
 const HistoryPage = lazy(() => import('./ui/pages/HistoryPage.tsx'));
 const ReviewPage = lazy(() => import('./ui/pages/ReviewPage.tsx'));
 const SmartPage = lazy(() => import('./ui/pages/SmartPage.tsx'));
+const WorkspacePage = lazy(() => import('./ui/pages/WorkspacePage.tsx'));
 
 // O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
 // API origin contains it (API_ORIGIN is the constant "" otherwise, and the bundler drops this import).
@@ -61,6 +63,7 @@ export type Route =
   | 'workbook'
   | 'performance'
   | 'history'
+  | 'workspace'
   | 'favorites'
   | 'settings'
   | 'typography';
@@ -76,6 +79,7 @@ const ROUTES: Route[] = [
   'workbook',
   'performance',
   'history',
+  'workspace',
   'favorites',
   'settings',
   'typography',
@@ -200,6 +204,7 @@ export default function App() {
     { r: 'workbook', icon: Printer, label: t('nav.workbook') },
     { r: 'performance', icon: ChartColumn, label: t('nav.performance') },
     { r: 'history', icon: History, label: t('nav.history') },
+    { r: 'workspace', icon: FolderOpen, label: t('nav.workspace') },
     { r: 'favorites', icon: Star, label: t('nav.favorites') },
     { r: 'typography', icon: Type, label: t('nav.typography') },
     { r: 'settings', icon: SettingsIcon, label: t('nav.settings') },
@@ -304,6 +309,7 @@ export default function App() {
               {route === 'mixed' && <Practice mixed />}
               {route === 'smart' && <SmartPage />}
               {route === 'review' && <ReviewPage />}
+              {route === 'workspace' && <WorkspacePage />}
               {route === 'sudoku' && <SudokuPage />}
               {route === 'crosswords' && <CrosswordPage />}
               {route === 'wordsearch' && <WordSearchPage />}

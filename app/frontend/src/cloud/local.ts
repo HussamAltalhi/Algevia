@@ -17,6 +17,7 @@ import {
   type Entity,
   type ExerciseRef,
   type MutationData,
+  type ItemDoc,
   type Op,
   type PushResult,
   type SessionDoc,
@@ -25,7 +26,7 @@ import { ulid } from './ulid.ts';
 import type { FavRef } from '../settings/store.ts';
 
 export interface LocalRecord {
-  id: string; // "favorite:<exercise id>" | "preference:<key>" | "practice_session:<session id>"
+  id: string; // "favorite:<exercise id>" | "preference:<key>" | "practice_session:<session id>" | "personal_item:<item id>"
   entity: Entity;
   key: string; // exercise id | settings key
   data: MutationData; // favourite: {exercise}; preference: {key, value} (kept on tombstones)
@@ -68,10 +69,40 @@ export interface Effects {
   /** D-62: learning sessions to write into / remove from the results store (algevia-results) */
   sessions: SessionDoc[];
   sessionRemove: string[];
+  /** Release B (D-63): personal items to write into / remove from the items store (algevia-results) */
+  items: ItemDoc[];
+  itemRemove: string[];
 }
-export const noEffects = (): Effects => ({ favAdd: [], favRemove: [], prefs: {}, sessions: [], sessionRemove: [] });
+export const noEffects = (): Effects => ({
+  favAdd: [],
+  favRemove: [],
+  prefs: {},
+  sessions: [],
+  sessionRemove: [],
+  items: [],
+  itemRemove: [],
+});
 const hasEffects = (e: Effects) =>
-  e.favAdd.length + e.favRemove.length + Object.keys(e.prefs).length + e.sessions.length + e.sessionRemove.length > 0;
+  e.favAdd.length +
+    e.favRemove.length +
+    Object.keys(e.prefs).length +
+    e.sessions.length +
+    e.sessionRemove.length +
+    e.items.length +
+    e.itemRemove.length >
+  0;
+
+/** A server personal item, or null when it is not one (wrong id, not JSON). */
+export function parseItem(json: string, key: string): ItemDoc | null {
+  try {
+    const s = JSON.parse(json) as unknown;
+    if (typeof s !== 'object' || s === null || Array.isArray(s)) return null;
+    const d = s as ItemDoc;
+    return d.id === key && typeof d.updatedAt === 'number' && typeof d.kind === 'string' ? d : null;
+  } catch {
+    return null;
+  }
+}
 
 /** A server session document, or null when it is not one (wrong id, not JSON). */
 export function parseSession(json: string, key: string): SessionDoc | null {
@@ -99,6 +130,9 @@ export interface SyncConfig {
   prefsAfterPull?: boolean;
   /** D-62: learning results (practice, test and puzzle sessions) are synced too — the owner's separate choice */
   results?: boolean;
+  /** Release B (D-63): personal items (review marks, goals, settings, collections, notes, test templates) are synced
+   *  too — a separate choice, never implied by another one */
+  items?: boolean;
 }
 export const DEFAULT_SYNC: SyncConfig = { state: 'off', display: false, adoptedAt: null, binding: null };
 
@@ -255,7 +289,15 @@ async function applyServerRow(t: IDBTransaction, c: Change, fx: Effects): Promis
   const id = recordId(c.entity, key);
   const old = (await req(records.get(id))) as LocalRecord | undefined;
   let data: MutationData;
-  if (c.entity === 'practice_session') {
+  if (c.entity === 'personal_item') {
+    const doc = c.deleted ? null : parseItem((c.data as { item_json: string }).item_json, key);
+    if (!c.deleted && !doc) return;
+    data = doc ? { item: doc } : (old?.data ?? { item: { id: key, kind: 'pref', updatedAt: 0 } });
+    fx.items = fx.items.filter((s) => s.id !== key);
+    fx.itemRemove = fx.itemRemove.filter((id) => id !== key);
+    if (doc) fx.items.push(doc);
+    else fx.itemRemove.push(key);
+  } else if (c.entity === 'practice_session') {
     const doc = c.deleted ? null : parseSession((c.data as { session_json: string }).session_json, key);
     if (!c.deleted && !doc) return; // not a session document: ignored (the shape check makes this unreachable)
     data = doc ? { session: doc } : (old?.data ?? { session: { id: key, updatedAt: 0, status: 'completed' } });
@@ -380,10 +422,14 @@ export async function applyPage(
     const seen = snapshot ? new Set(snapshot.seen) : null;
     // D-62: learning sessions are applied only on a device where the owner chose to sync results (turning it on
     // later takes a snapshot, so nothing skipped here is missed)
-    const results = ((await req(meta.get('sync'))) as SyncConfig | undefined)?.results === true;
+    const cfg = (await req(meta.get('sync'))) as SyncConfig | undefined;
+    const results = cfg?.results === true;
+    // Release B: personal items likewise only where the owner chose to sync them
+    const items = cfg?.items === true;
     let applied = 0;
     for (const c of changes) {
       if (c.entity === 'practice_session' && !results) continue;
+      if (c.entity === 'personal_item' && !items) continue;
       const id = recordId(c.entity, localKeyOf(c));
       seen?.add(id);
       if ((await req(outbox.index('record').count(id))) > 0) continue;
@@ -398,6 +444,7 @@ export async function applyPage(
       for (const rec of all) {
         if (rec.deleted || rec.rev === 0 || seen.has(rec.id)) continue;
         if (rec.entity === 'practice_session' && !results) continue;
+        if (rec.entity === 'personal_item' && !items) continue;
         if ((await req(outbox.index('record').count(rec.id))) > 0) continue;
         await req(
           t.objectStore('attention').put({

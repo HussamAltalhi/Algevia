@@ -46,7 +46,7 @@ export function ReasonChip({ reason }: { reason: Reason }) {
   );
 }
 
-const MASTERY_CLS: Record<Mastery['level'], string> = {
+export const MASTERY_CLS: Record<Mastery['level'], string> = {
   none: 'text-sub',
   insufficient: 'text-sub',
   developing: 'text-red-700 dark:text-red-400',

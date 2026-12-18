@@ -37,7 +37,10 @@ import {
   FEED_LIMIT,
   isChangesResponse,
   isPushResponse,
+  ITEM_ID,
+  ITEM_KINDS,
   MASS_DELETE_LIMIT,
+  MAX_ITEM_BYTES,
   MAX_SESSION_BYTES,
   PUSH_BYTES,
   PUSH_LIMIT,
@@ -45,11 +48,20 @@ import {
   retryAfterMs,
   syncedKeys,
   TIMEOUT_MS,
+  type ItemDoc,
   type PrefKey,
   type SessionDoc,
   type WireMutation,
 } from './protocol.ts';
-import { deleteSession, listSessions, saveSession } from '../learning/store.ts';
+import {
+  deleteItem,
+  deleteSession,
+  listItems,
+  listSessions,
+  putItem,
+  saveSession,
+  type PersonalItem,
+} from '../learning/store.ts';
 import type { LearningSession } from '../learning/types.ts';
 import { resolveFavorites } from './resolve.ts';
 import { dropAccessToken, getAccessToken, CloudError } from './session.ts';
@@ -89,6 +101,8 @@ export interface SyncStatus {
   persisted: boolean | null;
   /** D-62: learning results are synced too (the owner's separate choice) */
   results: boolean;
+  /** Release B (D-63): personal items are synced too (another separate choice) */
+  items: boolean;
 }
 
 let status: SyncStatus = {
@@ -101,6 +115,7 @@ let status: SyncStatus = {
   massDelete: 0,
   persisted: null,
   results: false,
+  items: false,
 };
 const listeners = new Set<() => void>();
 export const getStatus = () => status;
@@ -136,6 +151,7 @@ export async function refreshCounts(): Promise<void> {
       massDelete: mass?.length ?? 0,
       persisted: persisted ?? null,
       results: cfg.results === true,
+      items: cfg.items === true,
     };
     if (cfg.state === 'off') base.state = 'local_only';
     else if (cfg.state === 'paused') base.state = 'paused';
@@ -174,6 +190,9 @@ export function applyEffects(fx: Effects): void {
   for (const s of fx.sessions)
     void saveSession(s as unknown as LearningSession, { remote: true }).catch(() => undefined);
   for (const id of fx.sessionRemove) void deleteSession(id, { remote: true }).catch(() => undefined);
+  // Release B: personal items likewise (written as received, never sent back)
+  for (const it of fx.items) void putItem(it as PersonalItem, { remote: true }).catch(() => undefined);
+  for (const id of fx.itemRemove) void deleteItem(id, { remote: true }).catch(() => undefined);
 }
 
 // ---------- the mirror: LocalStorage → records + outbox
@@ -190,6 +209,9 @@ export interface Plan {
   /** D-62: learning sessions queued, and those kept on this device because they are larger than the server allows */
   sessions: number;
   sessionsTooLarge: number;
+  /** Release B: personal items queued, and those kept on this device because they are too large */
+  items: number;
+  itemsTooLarge: number;
 }
 
 const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).byteLength;
@@ -225,12 +247,43 @@ async function sessionChanges(records: LocalRecord[]): Promise<{ changes: LocalC
   return { changes, tooLarge };
 }
 
+/** Items the server accepts (known kind, well-formed id); anything else stays on this device. */
+const syncableItem = (i: PersonalItem) => (ITEM_KINDS as readonly string[]).includes(i.kind) && ITEM_ID.test(i.id);
+
+/**
+ * Personal items to upload (Release B, D-63): new on this device, or edited here after the copy the account has.
+ * Never a deletion (queued only when the owner deletes an item) and never an item the account deleted unless it was
+ * edited here after that deletion — so synchronisation never resurrects a deleted item.
+ */
+async function itemChanges(records: LocalRecord[]): Promise<{ changes: LocalChange[]; tooLarge: number }> {
+  const known = new Map<string, LocalRecord>();
+  for (const r of records) if (r.entity === 'personal_item') known.set(r.key, r);
+  const changes: LocalChange[] = [];
+  let tooLarge = 0;
+  for (const it of await listItems()) {
+    if (!syncableItem(it)) continue;
+    const rec = known.get(it.id);
+    if (rec?.deleted && it.updatedAt <= rec.changed_at) continue;
+    const theirs = rec && !rec.deleted && 'item' in rec.data ? rec.data.item : null;
+    if (theirs && it.updatedAt <= theirs.updatedAt) continue;
+    const doc: ItemDoc = { id: it.id, kind: it.kind, updatedAt: it.updatedAt, data: it.data };
+    if (bytes(doc) > MAX_ITEM_BYTES) {
+      tooLarge++;
+      continue;
+    }
+    changes.push({ entity: 'personal_item', key: it.id, op: 'upsert', data: { item: doc }, changed_at: changeTime() });
+  }
+  return { changes, tooLarge };
+}
+
 /**
  * Differences between what the app shows (LocalStorage) and the records. Favourites are resolved to full exercise
  * references first (corpus: the published record; generated: regenerated from seed + level); those that cannot be
  * resolved (offline and not downloaded, unknown id) are listed and stay on this device.
  */
-export async function planDifferences(cfg: Pick<SyncConfig, 'display' | 'prefsAfterPull' | 'results'>): Promise<Plan> {
+export async function planDifferences(
+  cfg: Pick<SyncConfig, 'display' | 'prefsAfterPull' | 'results' | 'items'>,
+): Promise<Plan> {
   const records = await allRecords();
   const liveFav = new Map<string, LocalRecord>();
   const prefRec = new Map<string, LocalRecord>();
@@ -269,6 +322,8 @@ export async function planDifferences(cfg: Pick<SyncConfig, 'display' | 'prefsAf
   }
   const sess = cfg.results ? await sessionChanges(records) : { changes: [], tooLarge: 0 };
   changes.push(...sess.changes);
+  const its = cfg.items ? await itemChanges(records) : { changes: [], tooLarge: 0 };
+  changes.push(...its.changes);
   return {
     changes,
     favAdd: resolved.length,
@@ -277,7 +332,37 @@ export async function planDifferences(cfg: Pick<SyncConfig, 'display' | 'prefsAf
     prefKeys,
     sessions: sess.changes.length,
     sessionsTooLarge: sess.tooLarge,
+    items: its.changes.length,
+    itemsTooLarge: its.tooLarge,
   };
+}
+
+/** Queues the deletion of a personal item the owner deleted (only if the account has it). */
+export async function itemDeleted(id: string, kind: string): Promise<void> {
+  const cfg = await configIfAny().catch(() => null);
+  if (!cfg || cfg.state !== 'on' || !cfg.items || cfg.binding !== API_ORIGIN) return;
+  await withLock(async () => {
+    const rec = (await allRecords()).find((r) => r.id === recordId('personal_item', id));
+    if (!rec || rec.deleted) return;
+    const data = { item: { id, kind, updatedAt: Date.now() } } as { item: ItemDoc };
+    await queueChanges(
+      [{ entity: 'personal_item', key: id, op: 'delete', data, changed_at: changeTime() }],
+      await deviceId(),
+    );
+  });
+  await refreshCounts();
+  schedule(30_000, 'local');
+}
+
+/** The owner's choice to sync personal items too (Release B), after sync is already on. */
+export async function setItemsSync(on: boolean): Promise<void> {
+  await withLock(async () => {
+    const cfg = await getSyncConfig();
+    await setMeta('sync', { ...cfg, items: on } satisfies SyncConfig);
+    if (on) await startSnapshot(); // fetch the account's items, which this device skipped while it was off
+  });
+  await refreshCounts();
+  if (on) void runSync('manual');
 }
 
 /** Queues the deletion of a learning session the owner deleted in Results History (only if the account has it). */
@@ -376,6 +461,8 @@ export async function resolveMassDelete(confirm: boolean): Promise<void> {
 export interface Preview {
   /** D-62: learning sessions on this device (uploaded only when the owner ticks "also sync learning results") */
   sessions: number;
+  /** Release B: personal items on this device (uploaded only when the owner ticks "also sync my workspace") */
+  items: number;
   favourites: number;
   favouritesToAdd: number;
   favouritesToRemove: number;
@@ -390,9 +477,11 @@ export async function preview(display: boolean): Promise<Preview> {
   const cfg = await getSyncConfig();
   const plan = await planDifferences({ display });
   const sessions = (await listSessions()).length;
+  const items = (await listItems()).length;
   const { LEARNING_KEYS, DISPLAY_KEYS } = await import('./protocol.ts');
   return {
     sessions,
+    items,
     favourites: getFavorites().length,
     favouritesToAdd: plan.favAdd,
     favouritesToRemove: plan.favRemove.length,
@@ -409,13 +498,19 @@ export async function preview(display: boolean): Promise<Preview> {
  * wins and is applied here; otherwise this device's values replace the account's. LocalStorage is not cleared or
  * changed. Running it twice queues nothing new (records already match).
  */
-export async function adopt(opts: { display: boolean; keepAccount: boolean; results?: boolean }): Promise<Plan> {
+export async function adopt(opts: {
+  display: boolean;
+  keepAccount: boolean;
+  results?: boolean;
+  items?: boolean;
+}): Promise<Plan> {
   const plan = await withLock(async () => {
     const before = await getSyncConfig();
     const p = await planDifferences({
       display: opts.display,
       prefsAfterPull: opts.keepAccount,
       results: opts.results === true,
+      items: opts.items === true,
     });
     const device = await deviceId();
     const byId = new Map((await allRecords()).map((r) => [r.id, r]));
@@ -426,11 +521,12 @@ export async function adopt(opts: { display: boolean; keepAccount: boolean; resu
       binding: API_ORIGIN,
       prefsAfterPull: opts.keepAccount,
       results: opts.results === true,
+      items: opts.items === true,
     };
     await queueChanges([...p.changes, ...removals(p.favRemove, byId)], device, async (t) => {
       t.objectStore('meta').put(cfg, 'sync');
       t.objectStore('meta').put(null, 'mass_delete');
-      if (cfg.results && !before.results) {
+      if ((cfg.results && !before.results) || (cfg.items && !before.items)) {
         // results were skipped by earlier pulls on this device: take a snapshot to fetch the account's
         t.objectStore('meta').put(0, 'checkpoint');
         t.objectStore('meta').put({ seen: [] }, 'snapshot');
