@@ -3,7 +3,13 @@
 // signed with the synthetic test key; sign-in itself is covered by auth.test.ts.
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { CHANGES_SESSION_LIMIT, MAX_BODY_BYTES, MAX_MUTATIONS, MAX_SESSION_BYTES } from '../src/config.ts';
+import {
+  CHANGES_SESSION_LIMIT,
+  MAX_BODY_BYTES,
+  MAX_ITEM_BYTES,
+  MAX_MUTATIONS,
+  MAX_SESSION_BYTES,
+} from '../src/config.ts';
 import { PUSH_SQL } from '../src/sync.ts';
 import { APP_ORIGIN, TEST_ACCESS_KEY, applyMigrations, startWorker, type Harness } from './support.ts';
 
@@ -100,7 +106,7 @@ const rows = async (sql: string) => (await w.db.prepare(sql).all()).results as J
 const metaRev = async () => ((await rows("SELECT value FROM meta WHERE key = 'rev'"))[0]!.value as number) ?? -1;
 
 async function reset() {
-  for (const t of ['favorites', 'preferences', 'exercise_refs', 'learning_sessions'])
+  for (const t of ['favorites', 'preferences', 'exercise_refs', 'learning_sessions', 'personal_items'])
     await w.db.prepare(`DELETE FROM ${t}`).run();
   await w.db.prepare("UPDATE meta SET value = 0 WHERE key IN ('rev', 'horizon_rev', 'horizon_time')").run();
   await w.db.prepare("UPDATE meta SET value = 1 WHERE key = 'epoch'").run();
@@ -644,5 +650,113 @@ describe('learning sessions (D-62)', () => {
     );
     expect(seen.length).toBe(live[0]!.n);
     expect([...seen].sort((a, b) => a - b)).toEqual(seen); // in rev order
+  });
+});
+
+// ---------- personal items (Algevia 3.0 Release B, D-63; migration 0006)
+
+const item = (id: string, kind: string, data: Json, updatedAt = T0) => ({ id, kind, updatedAt, data });
+const itm = (id: string, op: 'upsert' | 'delete', changed_at: number, it: Json) => ({
+  id,
+  entity: 'personal_item',
+  op,
+  changed_at,
+  data: { item: it },
+});
+
+describe('personal items (Release B, D-63)', () => {
+  it('an item is stored verbatim and comes back through the feed as JSON text; a deletion keeps only a tombstone', async () => {
+    const doc = item('note:01JF00000000000000000NOTE', 'note', { title: 'ملاحظة', text: "'; DROP TABLE x; --" });
+    const r = await ok(DEVICE_A, [itm(ulid(), 'upsert', T0, doc)]);
+    expect(r.results[0]).toMatchObject({ status: 'applied', rev: 1 });
+    const [row] = await rows('SELECT id, kind, body FROM personal_items');
+    expect(row).toMatchObject({ id: doc.id, kind: 'note' });
+    expect(JSON.parse(row!.body as string)).toEqual(doc);
+    const f = (await feed('since=0')).body as { changes: Json[] };
+    expect(f.changes[0]).toMatchObject({ entity: 'personal_item', key: doc.id, deleted: false });
+    expect(JSON.parse((f.changes[0]!.data as { item_json: string }).item_json)).toEqual(doc);
+    const del = await ok(DEVICE_B, [itm(ulid(), 'delete', T0 + 10, { id: doc.id, kind: 'note' })]);
+    expect(del.results[0]).toMatchObject({ status: 'applied' });
+    expect(await rows('SELECT body, deleted_at FROM personal_items')).toEqual([{ body: '{}', deleted_at: T0 + 10 }]);
+    const after = (await feed('since=1')).body as { changes: Json[] };
+    expect(after.changes.at(-1)).toMatchObject({ key: doc.id, deleted: true });
+    expect(after.changes.at(-1)!.data).toBeUndefined();
+    // a snapshot sends live rows only: the deleted item is not resurrected on a new device
+    expect(((await feed('since=0')).body as { changes: Json[] }).changes).toHaveLength(0);
+  });
+
+  it('last writer wins by (changed_at, device_id); a replay is a duplicate; an older edit cannot undo a deletion', async () => {
+    const id = 'goals';
+    const m = itm(ulid(), 'upsert', T0 + 5, item(id, 'pref', { enabled: true, daily: 10 }));
+    await ok(DEVICE_A, [m]);
+    expect((await ok(DEVICE_A, [m])).results[0]).toMatchObject({ status: 'duplicate' });
+    const older = await ok(DEVICE_B, [itm(ulid(), 'upsert', T0, item(id, 'pref', { enabled: false }))]);
+    expect(older.results[0]).toMatchObject({ status: 'superseded', current: { key: id, deleted: false } });
+    await ok(DEVICE_B, [itm(ulid(), 'delete', T0 + 20, { id, kind: 'pref' })]);
+    const stale = await ok(DEVICE_A, [itm(ulid(), 'upsert', T0 + 15, item(id, 'pref', { enabled: true }))]);
+    expect(stale.results[0]).toMatchObject({ status: 'superseded', current: { deleted: true } });
+    expect(await rows('SELECT deleted_at FROM personal_items')).toEqual([{ deleted_at: T0 + 20 }]);
+  });
+
+  it('an item over 32 KiB is rejected on its own (too_large); the rest of the push is applied', async () => {
+    const big = item('note:big', 'note', { text: 'x'.repeat(MAX_ITEM_BYTES) });
+    const r = await ok(DEVICE_A, [itm(ulid(), 'upsert', T0, big), pref(ulid(), 'language', 'ar', T0)]);
+    expect(r.results.map((x) => x.status)).toEqual(['rejected', 'applied']);
+    expect(r.results[0]).toMatchObject({ reason: 'too_large' });
+    expect(await rows('SELECT count(*) AS n FROM personal_items')).toEqual([{ n: 0 }]);
+  });
+
+  it('malformed item payloads are refused whole (400)', async () => {
+    const bad = [
+      { item: item('has space', 'note', {}) },
+      { item: item('x'.repeat(161), 'note', {}) },
+      { item: item('a', 'password', {}) },
+      { item: { id: 'a', kind: 'note', data: {} } },
+      { item: { id: 'a', kind: 'note', updatedAt: T0 } },
+      { item: item('a', 'note', {}), extra: 1 },
+      { item: 'text' },
+    ];
+    for (const data of bad) {
+      const r = await push({
+        device_id: DEVICE_A,
+        epoch: 1,
+        mutations: [{ id: ulid(), entity: 'personal_item', op: 'upsert', changed_at: T0, data }],
+      });
+      expect(r.status, JSON.stringify(data).slice(0, 80)).toBe(400);
+    }
+    expect(await rows('SELECT count(*) AS n FROM personal_items')).toEqual([{ n: 0 }]);
+  });
+
+  it('items share the change feed with the other tables without skipping any change', async () => {
+    const ms: Json[] = [];
+    for (let i = 0; i < 30; i++)
+      ms.push(
+        i % 3 === 0
+          ? pref(ulid(), 'defaultQuantity', i + 1, T0 + i)
+          : itm(
+              ulid(),
+              'upsert',
+              T0 + i,
+              item(`review:C01-A-L1-${String(i).padStart(6, '0')}|abcdef12`, 'review', { i }),
+            ),
+      );
+    await ok(DEVICE_A, ms);
+    const seen: number[] = [];
+    let since = 0;
+    for (let guard = 0; guard < 20; guard++) {
+      const f = (await feed(`since=${since}&limit=7`)).body as {
+        changes: { rev: number }[];
+        next: number;
+        more: boolean;
+      };
+      seen.push(...f.changes.map((c) => c.rev));
+      since = f.next;
+      if (!f.more) break;
+    }
+    // the last preference write replaces the earlier ones (one row per key): every live row's rev appears once
+    const live = (await rows('SELECT rev FROM personal_items UNION ALL SELECT rev FROM preferences ORDER BY rev')).map(
+      (r) => r.rev as number,
+    );
+    expect(seen).toEqual(live);
   });
 });

@@ -6,6 +6,7 @@ import { ALL_FILTERS, computeMetrics, dayOf, lastDays, type Bucket, type Filters
 import { resultsMemoryOnly, useSessions } from '../../learning/store.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
 import { Stat, fmtDuration } from './MathAssess.tsx';
+import { LearningInsights } from './Insights.tsx';
 
 type Period = 'all' | '7' | '30' | 'custom';
 const DAY = 86_400_000;
@@ -292,6 +293,7 @@ export default function PerformancePage() {
               )}
             </Card>
           </div>
+          <LearningInsights filters={f.filters} />
           <Card title={t('perf.puzzles')}>
             <table className="w-full text-sm" data-testid="perf-puzzles">
               <thead className="text-xs text-sub">

@@ -1094,3 +1094,137 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     }
   });
 });
+
+test.describe('tests, confidence, workspace and insights (Release B, D-63)', () => {
+  test('speed drill: a timed test with marks and confidence is submitted by the clock and reported', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/math');
+    await page.locator('select').first().selectOption('C04');
+    await page.getByRole('radio', { name: 'Test' }).click();
+    await page.getByTestId('test-kind').selectOption('speed');
+    await expect(page.getByTestId('test-time-limit')).toHaveValue('5'); // a speed drill is timed by default
+    await page.getByTestId('speed-qty').fill('3');
+    await page.getByTestId('start-test').click();
+    await expect(page.getByTestId('test-nav').getByRole('button')).toHaveCount(3);
+    await expect(page.getByTestId('test-timer')).toContainText('Time left');
+    const q = page.getByTestId('test-question');
+    await q.getByTestId('confidence-sure').click();
+    await expect(q.getByTestId('confidence-sure')).toHaveAttribute('aria-pressed', 'true');
+    await q.getByTestId('mark-question').click();
+    await expect(q.getByTestId('mark-question')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('test-nav').getByRole('button').first()).toHaveAttribute('data-marked', 'true');
+    await q.locator('input').first().fill('999999');
+    await page.getByTestId('review-test').click();
+    await expect(page.getByTestId('review-marked')).toHaveCount(1);
+    await page.clock.fastForward('06:00'); // past the 5-minute limit: the held answers are submitted
+    await expect(page.getByTestId('time-up')).toBeVisible();
+    await expect(page.getByTestId('test-kind-label')).toHaveText('Speed drill · 5 min');
+    await expect(page.getByTestId('test-pace')).toBeVisible();
+    await expect(page.getByTestId('test-confidence')).toHaveText('Sure: 0 of 1 correct');
+    await expect(page.getByTestId('test-summary')).toContainText('0 / 3');
+    await page.goto('./#/performance');
+    await expect(page.getByTestId('ins-tests')).toContainText('Speed drill');
+    await expect(page.getByTestId('calib-sure')).toContainText('0%');
+    await expect(page.getByTestId('ins-map-row')).toHaveCount(15);
+  });
+
+  test('diagnostic test: two questions per category and a placement for each', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/math');
+    await page.locator('select').first().selectOption('C01-A');
+    await page.getByRole('radio', { name: 'Test' }).click();
+    await page.getByTestId('test-kind').selectOption('diagnostic');
+    await expect(page.getByTestId('test-kind-help')).toContainText('levels 2 and 4');
+    await page.getByTestId('start-test').click();
+    await expect(page.getByTestId('test-nav').getByRole('button')).toHaveCount(2);
+    await page.getByTestId('review-test').click();
+    await page.getByTestId('submit-test').click();
+    await page.getByTestId('submit-anyway').click();
+    const row = page.getByTestId('diagnostic-row');
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText('Not placed yet');
+    await expect(row).toContainText('L1');
+  });
+
+  test('workspace: collect, note, practise a collection, save and start a template, export and delete', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C04', quantity: '10' });
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const item = page.getByTestId('practice-item').first();
+    const id = await item.getAttribute('data-id');
+    await item.getByTestId('add-to-collection').click();
+    await item.getByTestId('new-collection-name').fill('Drill');
+    await item.getByTestId('new-collection').click();
+    await expect(item.getByText('Added.')).toBeVisible();
+    await item.getByTestId('confidence-unsure').click();
+    await answerWrong(item);
+    await item.getByTestId('note-toggle').click();
+    await item.getByTestId('note-text').fill('Check the sign first');
+    await item.getByTestId('note-save').click();
+    await expect(item.getByText('Saved.')).toBeVisible();
+
+    await page.goto('./#/workspace');
+    const col = page.getByTestId('collection');
+    await expect(col).toHaveCount(1);
+    await expect(col).toContainText('Drill');
+    await expect(col).toContainText('1 / 150 exercises');
+    await expect(page.getByTestId('note')).toContainText('Check the sign first');
+    await expect(page.getByTestId('note-ref')).toHaveText(id!);
+    await col.getByTestId('collection-practice').click();
+    await expect(page).toHaveURL(/#\/math/);
+    await expect(page.getByTestId('practice-item')).toHaveCount(1);
+    await expect(page.getByTestId('practice-item')).toHaveAttribute('data-id', id!);
+    await answerWrong(page.getByTestId('practice-item').first());
+    await page.goto('./#/history');
+    await expect(page.getByTestId('history-row').first().getByTestId('row-origin')).toHaveText('Collection');
+
+    await page.goto('./#/math');
+    await page.getByRole('radio', { name: 'Test' }).click();
+    await page.getByTestId('test-kind').selectOption('diagnostic');
+    await page.getByTestId('template-name').fill('Check-up');
+    await page.getByTestId('template-save').click();
+    await expect(page.getByText('Template saved.')).toBeVisible();
+    await page.goto('./#/workspace');
+    await expect(page.getByTestId('ws-templates')).toContainText('Check-up');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('ws-export').click()]);
+    const exported = JSON.parse(readFileSync(await download.path(), 'utf8')) as {
+      format: string;
+      items: { kind: string }[];
+    };
+    expect(exported.format).toBe('algevia-workspace');
+    expect(exported.items.map((i) => i.kind).sort()).toEqual(
+      expect.arrayContaining(['collection', 'note', 'test-template']),
+    );
+    await page.getByTestId('ws-template-start').click();
+    await expect(page).toHaveURL(/#\/math/);
+    await expect(page.getByTestId('test-nav').getByRole('button')).toHaveCount(2);
+
+    await page.goto('./#/workspace');
+    await page.getByTestId('collection-name').click();
+    await page.getByTestId('collection-delete').click();
+    await page.getByTestId('collection-delete-confirm').click();
+    await expect(page.getByTestId('collection')).toHaveCount(0);
+    await page.goto('./#/performance');
+    await expect(page.getByTestId('calib-unsure')).toContainText('0%');
+  });
+
+  test('Arabic: My Workspace and the test set-up are translated and fit a phone', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('./#/workspace');
+    await expect(page.locator('main h1')).toHaveText('مساحة عملي');
+    await page.waitForTimeout(300);
+    const text = await page.locator('main').innerText();
+    expect(text.match(/\b(?!LTR|RTL|ID|JSON|C\d)[A-Za-z]{3,}\b/g) ?? []).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.goto('./#/math');
+    await page.getByRole('radio', { name: 'اختبار' }).click();
+    await expect(page.getByTestId('test-kind')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+});

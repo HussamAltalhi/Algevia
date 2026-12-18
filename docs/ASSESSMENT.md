@@ -335,3 +335,58 @@ selection* draws a new seed. Every question carries its reason, shown on the pla
 
 Tests: `app/frontend/tests/unit/learning-review.test.ts` (§11–§14) and the E2E block "intelligent learning
 (Release A, D-63)" in `tests/e2e/app.spec.ts`.
+
+## 15. Advanced tests and confidence (Release B, D-63) — `src/learning/tests.ts`, `src/ui/pages/MathAssess.tsx`
+
+- **Test types** (`config.kind`; a test recorded before Release B has none and is a *standard* test):
+  - *Standard* — questions from the page's selection (1–100), as before.
+  - *Diagnostic* — one question at level 2 and one at level 4 in every selected category (two per category).
+    Placement per category: level 4 correct → placed at level 4, continue at 5; only level 2 correct → placed at 2,
+    continue at 3; neither → not placed yet, continue at 1. A correct level-4 answer counts even after a slip at
+    level 2 (the harder question was solved independently).
+  - *Speed drill* — a short test (default 20 questions, 5 minutes; both adjustable); the report adds the pace.
+- **Time limit** (`config.timeLimitMin`, 0 = untimed; 5–120 minutes): a wall-clock deadline `startedAt + limit`.
+  The active-time clock pauses when the page is idle, so it cannot bound a test; the deadline does. At zero the held
+  answers are submitted (`endReason: "timeUp"`). A test reopened after its deadline is submitted at once and its
+  `endedAt` is the deadline, not the moment it was reopened.
+- **Pace:** answered questions ÷ minutes used. Minutes used = wall time from start to end (capped at the deadline) for
+  a timed test, otherwise the active time. Seconds per answer = time used ÷ answered questions.
+- **Mark for review** (`marked`) is a navigation aid: the navigator and the review list show it. It never changes a
+  score.
+- **Templates** (`test-template` items) keep the type, categories, level, quantity, source and time limit — never the
+  seed, so every start draws new questions.
+- **Confidence** (`sure` / `unsure` / `guess`, optional, `MathItem.confidence`). Practice records it with the first
+  check only; a test keeps the value held at submission. It is never part of a score: `scoring.ts` is unchanged and a
+  unit test proves that marks and confidence leave every summary identical.
+- **Calibration:** for each confidence, answers given with it and how many were correct. Practice: the first check
+  (the moment the confidence was given). Tests: the submitted answer of completed tests. Unanswered or unassessable
+  questions and answers without a confidence are left out.
+
+## 16. Performance Dashboard 2.0 (Release B, D-63) — `src/learning/insights.ts`, `src/ui/pages/Insights.tsx`
+
+Below the FB-08 metrics (§ unchanged), *Learning insights*:
+- **Mistake Bank and retention** — the queue today (overdue, due today, upcoming, mastered) and, in the selected
+  period, reviews done and *remembered* = reviews of Mistake Bank exercises answered correctly without help ÷ all such
+  reviews (`completedReviews`, §11).
+- **Confidence and accuracy** — the calibration above, for sessions in the selected period.
+- **Tests by type** — completed tests grouped by type and timed/untimed: count, mean of the tests' percentages,
+  answers per minute (all answered questions ÷ all minutes used) and how many were submitted by the clock.
+- **Mastery map** — every tracked category × levels 1–5 with the §12 rules: the share of recent independent answers
+  correct; a dot means no answers; the colour repeats the mastery level, which is also given as text (title and
+  accessible label) and in the *Overall* column, so it is never colour alone.
+The period filter applies to retention, calibration and tests; the queue and the mastery map describe the present.
+
+## 17. My Workspace (Release B, D-63) — `src/learning/workspace.ts`, `src/ui/pages/WorkspacePage.tsx`
+
+Personal items in `algevia-results` (store `items`, kinds `collection`, `note`, `test-template`, plus Release A's
+`review` and `pref`):
+- **Collections** — up to 150 exercise *references* (id, fingerprint, dataset/generator version; never the exercise
+  text), without duplicates. Practise (origin `collection`) or take as a test; rename, remove, delete.
+- **Notes** — up to 8,000 characters, optionally about one exercise (added from the practice card).
+- **Templates** — §15.
+- **Goals** — a summary of Release A's goals, edited on Home.
+- **Export** — every personal item as one JSON file (`algevia-workspace`, version 1).
+Items sync only on the owner's separate choice (`cloud/OFFLINE_SYNC.md` §16).
+
+Tests: `tests/unit/learning-workspace.test.ts` (§15–§17), the E2E block "tests, confidence, workspace and insights
+(Release B, D-63)" in `tests/e2e/app.spec.ts` and "workspace items" in `tests/cloud/sync.spec.ts`.

@@ -74,7 +74,7 @@ CL-001 design in `docs/cloud/` (readiness: `docs/cloud/CL-001_READINESS_REPORT.m
 ## Algevia 3.0 (D-63, from 2026-12-18)
 
 Requirements of the owner's Algevia 3.0 brief, by release (`docs/ROADMAP.md`). Evidence: **run** = executed for the
-release named; **code** = concluded from reading code. Rules: `docs/ASSESSMENT.md` §11–§14.
+release named; **code** = concluded from reading code. Rules: `docs/ASSESSMENT.md` §11–§17.
 
 | Requirement | Release | Status | Evidence |
 |---|---|---|---|
@@ -83,8 +83,11 @@ release named; **code** = concluded from reading code. Rules: `docs/ASSESSMENT.m
 | Smart Practice: evidence-based, deterministic, explained, configurable, balanced when evidence is insufficient, no repeats | A | Implemented (no session duration setting: count only) | run: unit selection tests; E2E plan → practice |
 | Mastery by category and difficulty (none … strong), assisted and browsing excluded | A | Implemented | run: unit mastery tests |
 | Daily Challenge, recommended practice, goals, optional streak, due count, continue unfinished test | A | Implemented | run: unit daily tests; E2E daily + goals |
-| Sync of review marks, goals and settings | B | Not started (local only in A) | code: `src/learning/store.ts` items store |
-| Advanced tests, confidence, Dashboard 2.0, My Workspace | B | Not started | — |
+| Sync of review marks, goals, settings, collections, notes and templates (separate opt-in, tombstones, no resurrection) | B | Implemented (migration 0006, schema 6) | run: Worker `sync.test.ts` "personal items"; unit protocol test; cloud E2E "workspace items" |
+| Advanced tests: timed/untimed, auto-submit at the deadline (also after reopening), mark for review, templates, diagnostic placement, speed drill with pace | B | Implemented | run: unit `learning-workspace.test.ts`; E2E "speed drill …", "diagnostic test …" |
+| Confidence tracking (optional, never scored) and calibration | B | Implemented | run: unit "marks and confidence never change a score", calibration tests; E2E |
+| Performance Dashboard 2.0: retention, review workload, mastery map, tests by type, calibration, documented denominators | B | Implemented (`ASSESSMENT.md` §16) | run: unit insights tests; E2E Performance checks |
+| My Workspace: collections, notes, templates, goals summary, JSON export | B | Implemented (no folders/tags: collections only) | run: unit workspace tests; E2E "workspace: …" |
 | New mathematics domains, ~100,000 verified exercises, generation options (AUD-014) | C | Not started | — |
 | Computer Science practice | D | Not started | — |
 | Graphing & visualization | E | Not started | — |

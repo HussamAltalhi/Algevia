@@ -702,3 +702,68 @@ test('learning results: uploaded only on opt-in, shared with the owner’s other
 
 /** Keeps the type import used (BrowserContext is the type of each device's context). */
 export type Device = { context: BrowserContext; page: Page };
+
+// Release B (D-63): personal items (review marks, goals, collections, notes, templates) sync only on their own
+// opt-in; a deletion propagates as a tombstone and is never undone by an older copy.
+const itemRows = () => w.rows('SELECT id, kind, deleted_at, body FROM personal_items ORDER BY id');
+async function newCollection(page: Page, name: string) {
+  await page.goto('./#/workspace');
+  await page.getByTestId('ws-new-collection-name').fill(name);
+  await page.getByTestId('ws-new-collection').click();
+  await expect(page.getByTestId('collection').filter({ hasText: name })).toHaveCount(1);
+}
+
+test('workspace items: uploaded only on their own opt-in, shared with another device, deletions propagate', async ({
+  browser,
+}) => {
+  const a = await newDevice(browser);
+  await newCollection(a.page, 'Shared drill');
+  await signIn(a.page);
+  await setUpSync(a.page); // favourites and settings only: the collection stays on this device
+  expect(await itemRows()).toEqual([]);
+
+  await a.page.getByTestId('sync-items-toggle').click(); // the owner's separate choice
+  await syncNow(a.page);
+  await expectState(a.page, 'synced');
+  await expect.poll(async () => (await itemRows()).length).toBe(1);
+  const [row] = await itemRows();
+  expect(row).toMatchObject({ kind: 'collection', deleted_at: null });
+  const body = JSON.parse(row!.body as string) as { id: string; data: { name: string } };
+  expect(body.id).toBe(row!.id);
+  expect(body.data.name).toBe('Shared drill');
+  expect(JSON.stringify(body)).not.toMatch(/token|refresh|Bearer/i);
+
+  // a second device: nothing arrives until it opts in at set-up, then the collection does
+  const b = await newDevice(browser);
+  await signIn(b.page);
+  await b.page.getByRole('button', { name: 'Set up sync…' }).click();
+  await expect(b.page.getByTestId('sync-preview')).toBeVisible();
+  await b.page.getByTestId('sync-items').check();
+  await b.page.getByTestId('sync-consent').check();
+  await b.page.getByRole('button', { name: 'Start syncing' }).click();
+  await expectState(b.page, 'synced');
+  await b.page.goto('./#/workspace');
+  await expect(b.page.getByTestId('collection')).toHaveCount(1);
+  await expect(b.page.getByTestId('collection')).toContainText('Shared drill');
+
+  // deleting it on B removes the account's copy and, after a sync, A's copy — and A does not bring it back
+  await b.page.getByTestId('collection-name').click();
+  await b.page.getByTestId('collection-delete').click();
+  await b.page.getByTestId('collection-delete-confirm').click();
+  await expect(b.page.getByTestId('collection')).toHaveCount(0);
+  await b.page.goto('./#/settings');
+  await syncNow(b.page);
+  await expectState(b.page, 'synced');
+  await expect.poll(async () => (await itemRows())[0]!.deleted_at).not.toBeNull();
+  await a.page.goto('./#/settings');
+  await syncNow(a.page);
+  await expectState(a.page, 'synced');
+  await a.page.goto('./#/workspace');
+  await expect(a.page.getByTestId('collection')).toHaveCount(0);
+  await a.page.goto('./#/settings');
+  await syncNow(a.page);
+  await expectState(a.page, 'synced');
+  expect((await itemRows())[0]!.deleted_at).not.toBeNull();
+  await a.context.close();
+  await b.context.close();
+});

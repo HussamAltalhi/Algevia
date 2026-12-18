@@ -3,7 +3,7 @@
 //  - shape (validateEntityData): field names, types, sizes — a malformed payload rejects the whole push with 400;
 //  - value rules (preferenceValueProblem): a well-formed preference whose value is outside the app's allowed range is
 //    a per-mutation `rejected` result (reason `invalid_value`), so one odd value never blocks the rest of the outbox.
-import { MAX_SESSION_BYTES } from './config.ts';
+import { MAX_ITEM_BYTES, MAX_SESSION_BYTES } from './config.ts';
 import { ApiError } from './http.ts';
 import { isPlainObject, ULID, validateExerciseRef, type ExerciseRef } from './validate.ts';
 
@@ -176,6 +176,43 @@ export function validateSessionData(data: Record<string, unknown>, op: 'upsert' 
   if (op === 'delete') return out;
   const body = JSON.stringify(s);
   out.tooLarge = new TextEncoder().encode(body).byteLength > MAX_SESSION_BYTES;
+  if (!out.tooLarge) out.body = body;
+  return out;
+}
+
+// ---------- personal items (Algevia 3.0 Release B, D-63; migration 0006)
+//
+// One generic entity for the owner's hand-made records: review marks, goals and settings ("pref"), collections,
+// notes and test templates. The document ({id, kind, updatedAt, data}) is opaque to the server apart from its id
+// (the record key) and kind; it is stored verbatim as JSON text. Last writer wins; a deletion keeps only a tombstone.
+
+export const ITEM_KINDS = ['review', 'pref', 'collection', 'note', 'test-template'] as const;
+/** Item ids as the app makes them: "goals", "smart", "review:<exercise id>|<fingerprint>", "note:<ULID>", … */
+const ITEM_ID = /^[A-Za-z0-9:|._@-]{1,160}$/;
+
+export interface ItemData {
+  id: string;
+  kind: (typeof ITEM_KINDS)[number];
+  /** JSON text of the whole document; '{}' for a deletion. */
+  body: string;
+  /** larger than MAX_ITEM_BYTES: refused per mutation (`too_large`), never stored */
+  tooLarge: boolean;
+}
+
+export function validateItemData(data: Record<string, unknown>, op: 'upsert' | 'delete', path: string): ItemData {
+  for (const k of Object.keys(data)) if (k !== 'item') bad(`${path}.${k}`, 'unknown field');
+  const it = data.item;
+  if (!isPlainObject(it)) return bad(`${path}.item`, 'must be an object');
+  const p = `${path}.item`;
+  if (typeof it.id !== 'string' || !ITEM_ID.test(it.id)) return bad(`${p}.id`, 'invalid format');
+  const out: ItemData = { id: it.id, kind: oneOf(it.kind, ITEM_KINDS, `${p}.kind`), body: '{}', tooLarge: false };
+  if (op === 'delete') return out;
+  const updatedAt = it.updatedAt;
+  if (typeof updatedAt !== 'number' || !Number.isSafeInteger(updatedAt) || updatedAt < 0)
+    return bad(`${p}.updatedAt`, 'must be a non-negative integer');
+  if (!('data' in it)) return bad(`${p}.data`, 'required');
+  const body = JSON.stringify(it);
+  out.tooLarge = new TextEncoder().encode(body).byteLength > MAX_ITEM_BYTES;
   if (!out.tooLarge) out.body = body;
   return out;
 }

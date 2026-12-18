@@ -39,6 +39,7 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [display, setDisplay] = useState(false);
   const [results, setResults] = useState(false);
+  const [workspace, setWorkspace] = useState(false);
   const [keepAccount, setKeepAccount] = useState(true);
   const [consent, setConsent] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -248,6 +249,15 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
             />
             <span>{t('sync.preview.results', { n: preview.sessions })}</span>
           </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={workspace}
+              onChange={(e) => setWorkspace(e.target.checked)}
+              data-testid="sync-items"
+            />
+            <span>{t('sync.preview.items', { n: preview.items })}</span>
+          </label>
           <fieldset className="flex flex-col gap-1 text-sm">
             <legend className="mb-1 text-sub">{t('sync.preview.policy')}</legend>
             <label className="flex items-start gap-2">
@@ -288,7 +298,7 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
               disabled={busy || !consent || !signedIn}
               onClick={() =>
                 act(async () => {
-                  const plan = await m.adopt({ display, keepAccount, results });
+                  const plan = await m.adopt({ display, keepAccount, results, items: workspace });
                   setPreview(null);
                   setNote(plan.unresolved.length > 0 ? 'sync.startedUnresolved' : 'sync.started');
                 })
@@ -325,6 +335,15 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
               onClick={() => act(() => m.setResultsSync(!status.results))}
             >
               {t(status.results ? 'sync.results.off' : 'sync.results.on')}
+            </Btn>
+          )}
+          {adopted && (
+            <Btn
+              disabled={busy}
+              data-testid="sync-items-toggle"
+              onClick={() => act(() => m.setItemsSync(!status.items))}
+            >
+              {t(status.items ? 'sync.items.off' : 'sync.items.on')}
             </Btn>
           )}
           {adopted && (

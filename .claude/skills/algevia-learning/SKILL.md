@@ -3,8 +3,9 @@ name: algevia-learning
 description: >-
   Guards Algevia's learning logic built on the recorded learning sessions: answer assessment and scoring (FB-05/06),
   dashboard metrics, the Mistake Bank and its spaced-repetition schedule, the mastery estimate, Smart Practice
-  (adaptive, explained selection), the Daily Challenge, goals and streak (Algevia 3.0 Release A, D-63), and the
-  learning analytics of later releases. Use for any change to app/frontend/src/learning, to the Practice/Test runners,
+  (adaptive, explained selection), the Daily Challenge, goals and streak (Algevia 3.0 Release A, D-63), advanced
+  tests, confidence, Dashboard 2.0 insights and My Workspace (Release B, D-64), and the learning analytics of later
+  releases. Use for any change to app/frontend/src/learning, to the Practice/Test runners,
   History, Performance, Mistake Bank, Smart Practice or Home learning cards, and whenever someone asks how a score,
   a due date, a mastery level or a recommendation is computed.
 ---
@@ -16,7 +17,8 @@ description: >-
 Every number the owner sees about their learning must be reproducible from genuine evidence, explainable in one
 sentence, and identical on every device with the same synced results. Rules of record: `docs/ASSESSMENT.md` (§1–§6
 assessment, scoring, metrics, storage; §11 Mistake Bank and schedule; §12 mastery; §13 Smart Practice; §14 daily
-learning). Decisions: D-62 (results), D-63 (Algevia 3.0).
+learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Workspace). Decisions: D-62 (results), D-63
+(Algevia 3.0), D-64 (Release B).
 
 ## Invariants (never break)
 

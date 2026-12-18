@@ -16,7 +16,7 @@ Communicate with the owner in the language of their latest brief (**English** si
 - Never modify or delete `archive/legacy-9999` (only copy of previous work). Never commit private folders (`library/`, `catalog/`, `research/`, `archive/`, `backups/`, `runtime/`, `data/private/`, local audit evidence) or personal identifiers; commits use the GitHub no-reply identity.
 
 ## Skills (`.claude/skills/`, catalogue in `docs/SKILLS.md`)
-`math-integrity` (engines, verifiers, corpus, quotas) · `algevia-learning` (scoring, Mistake Bank, spaced repetition, mastery, Smart Practice) · `regression-gate` (run before every commit) · `algevia-ux` (RTL, fonts, views) · `offline-architecture` (static app + database-free corpus; names the O-09 exception) · `algevia-cloud` (Worker, owner sign-in, secrets, operations) · `algevia-d1` (schema, migrations, SQL) · `algevia-sync` (IndexedDB, outbox, local migration) · `algevia-pdf` (puzzle PDFs) · `algevia-audit` (read-only assessment) · `/pages-release` (owner-only release).
+`math-integrity` (engines, verifiers, corpus, quotas) · `algevia-learning` (scoring, Mistake Bank, spaced repetition, mastery, Smart Practice, tests, confidence, insights, workspace) · `regression-gate` (run before every commit) · `algevia-ux` (RTL, fonts, views) · `offline-architecture` (static app + database-free corpus; names the O-09 exception) · `algevia-cloud` (Worker, owner sign-in, secrets, operations) · `algevia-d1` (schema, migrations, SQL) · `algevia-sync` (IndexedDB, outbox, local migration) · `algevia-pdf` (puzzle PDFs) · `algevia-audit` (read-only assessment) · `/pages-release` (owner-only release).
 
 ## Commands (from `app/frontend` unless noted)
 ```
@@ -24,17 +24,17 @@ npm ci                                            # after any lockfile change or
 npx tsc --noEmit -p .                             # typecheck
 npx eslint .                                      # lint (CI fails on errors)
 npx prettier --check .                            # format check; `npx prettier --write .` to fix
-npx vitest run                                    # 407 unit/property/integrity tests
+npx vitest run                                    # 421 unit/property/integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 60 E2E (needs a build; Edge locally, Chromium in CI)
-npx playwright test --config tests/cloud/cloud.config.ts   # 32 cloud E2E on a build with ALGEVIA_API_ORIGIN (15 sign-in with a mock Worker, 17 sync with the real Worker on local D1; builds dist-cloud/)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 64 E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test --config tests/cloud/cloud.config.ts   # 33 cloud E2E on a build with ALGEVIA_API_ORIGIN (15 sign-in with a mock Worker, 18 sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
 node scripts/build-brand-assets.ts                # regenerate the PNG icons and link-preview image from public/icon.svg — only on purpose
 node scripts/audit-public.ts                      # public artifact allowlist audit
 node scripts/verify-deployment.mjs <site-url>     # smoke-test a deployed/previewed site
-# cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, 112 tests on local D1 with a fake GitHub incl. the backup drill, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
+# cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, 117 tests on local D1 with a fake GitHub incl. the backup drill, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
 # repository root:
 node .claude/skills/regression-gate/scripts/affected-checks.mjs [--run|--full]
 node .claude/skills/math-integrity/scripts/corpus-inventory.mjs

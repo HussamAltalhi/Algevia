@@ -117,8 +117,8 @@ describe('push requests', () => {
   });
   const body = (mutations: unknown[]) => ({ device_id: DEVICE, epoch: 1, mutations });
 
-  it('enables favourites and preferences (CL-004) and learning sessions (D-62); every other entity is refused', () => {
-    expect([...ENABLED_ENTITIES].sort()).toEqual(['favorite', 'practice_session', 'preference']);
+  it('enables favourites and preferences (CL-004), learning sessions (D-62) and personal items (D-63); every other entity is refused', () => {
+    expect([...ENABLED_ENTITIES].sort()).toEqual(['favorite', 'personal_item', 'practice_session', 'preference']);
     expect(validatePushRequest(body([mutation()])).mutations).toHaveLength(1);
     for (const entity of ['attempt', 'review_flag', 'note', 'collection', 'collection_item', 'goal'])
       expect(errorOf(() => validatePushRequest(body([mutation({ entity })]))).message).toBe(

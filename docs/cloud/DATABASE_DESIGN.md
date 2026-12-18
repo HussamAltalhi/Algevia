@@ -86,13 +86,15 @@ erDiagram
 ## 5. Proposed initial schema (SQL, SQLite dialect)
 
 Confirmed in CL-002 against local D1 (Miniflare/workerd, 2026-12-09; `cloud/worker/test/design-schema.test.ts`
-applies this whole block): all 13 tables are created (14 since D-62 added `learning_sessions`); `PRAGMA foreign_keys` is 1 and a missing parent fails with
+applies this whole block): all 13 tables are created (14 since D-62 added `learning_sessions`, 15 since D-63 added `personal_items`); `PRAGMA foreign_keys` is 1 and a missing parent fails with
 "FOREIGN KEY constraint failed"; `json_valid` works in `CHECK`; a 300-statement `batch()` succeeds. The statements
 avoid `STRICT`, partial indexes and `RETURNING`. Migration 0001 is implemented in
 `cloud/worker/migrations/0001_foundation.sql`, 0002 (CL-003) in `0002_auth.sql` and 0003 (CL-004) in
 `0003_personal_core.sql`, 0004 (CL-004 security closure, D-56) in `0004_memory_sessions.sql` and 0005 (owner feedback
-FB-07, D-62) in `0005_learning_results.sql` (each identical to the block below apart from comments, checked by the
-test); 0006–0008 are proposals for later phases.
+FB-07, D-62) in `0005_learning_results.sql` and 0006 (Algevia 3.0 Release B, D-63) in `0006_personal_items.sql`
+(each identical to the block below apart from comments, checked by the test). The three `proposal_*` blocks are the
+original CL-006/CL-008/CL-010 designs; D-62 and D-63 replaced them with session documents and one generic
+personal-item table, so they are not planned (kept to measure the design's costs).
 
 ```sql
 -- 0001_foundation.sql (CL-002, implemented)
@@ -191,7 +193,20 @@ CREATE TABLE learning_sessions (
 );
 CREATE INDEX learning_sessions_rev ON learning_sessions (rev);
 
--- 0006_history.sql (CL-006, proposed per-attempt history; not started — D-62 records results as session documents above)
+-- 0006_personal_items.sql (Algevia 3.0 Release B, D-63, implemented; identical to cloud/worker/migrations/0006_personal_items.sql apart from comments)
+CREATE TABLE personal_items (
+  id          TEXT PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 160),
+  kind        TEXT NOT NULL CHECK (kind IN ('review', 'pref', 'collection', 'note', 'test-template')),
+  body        TEXT NOT NULL CHECK (length(body) <= 32768 AND json_valid(body)),
+  device_id   TEXT NOT NULL CHECK (length(device_id) = 26),
+  mutation_id TEXT NOT NULL CHECK (length(mutation_id) = 26),
+  changed_at  INTEGER NOT NULL,
+  rev         INTEGER NOT NULL,
+  deleted_at  INTEGER
+);
+CREATE INDEX personal_items_rev ON personal_items (rev);
+
+-- proposal_history.sql (CL-006, proposed per-attempt history; not planned — D-62 records results as session documents above)
 CREATE TABLE practice_sessions (
   id          TEXT PRIMARY KEY CHECK (length(id) = 26),
   kind        TEXT NOT NULL CHECK (kind IN ('practice', 'exam', 'review')),
@@ -221,7 +236,7 @@ CREATE TABLE attempts (                 -- insert-only; a correction is a tombst
 );
 CREATE INDEX attempts_rev ON attempts (rev);
 
--- 0007_review.sql (CL-008)
+-- proposal_review.sql (CL-008; not planned — D-63 keeps review marks as personal items above)
 CREATE TABLE review_flags (
   ref_id      INTEGER PRIMARY KEY REFERENCES exercise_refs(id),
   state       TEXT NOT NULL CHECK (state IN ('flagged', 'suspended')),
@@ -234,7 +249,7 @@ CREATE TABLE review_flags (
 );
 CREATE INDEX review_flags_rev ON review_flags (rev);
 
--- 0008_organisation.sql (CL-010)
+-- proposal_organisation.sql (CL-010; not planned — D-63 keeps notes and collections as personal items above)
 CREATE TABLE notes (
   id          TEXT PRIMARY KEY CHECK (length(id) = 26),
   ref_id      INTEGER REFERENCES exercise_refs(id),
@@ -314,9 +329,10 @@ Notes:
 | 0003 | CL-004 | `exercise_refs`, `favorites`, `preferences` |
 | 0004 | CL-004 security closure (D-56) | `sessions` replaced (no device key; previous refresh hash) |
 | 0005 | Owner feedback FB-07 (D-62) | `learning_sessions` (one document per practice, test or puzzle session) |
-| 0006 | CL-006 (proposed, not started) | `practice_sessions`, `attempts` |
-| 0007 | CL-008 | `review_flags` |
-| 0008 | CL-010 | `notes`, `collections`, `collection_items`, `goals` |
+| 0006 | Algevia 3.0 Release B (D-63) | `personal_items` (one document per review mark, preference, collection, note or test template) |
+
+The earlier proposals (`practice_sessions`/`attempts`, `review_flags`, `notes`/`collections`/`collection_items`/`goals`)
+are not planned: sessions are documents (0005) and the other records are personal items (0006).
 
 Migration rules: forward-only numbered files; never edit an applied file; every migration is applied to a fresh local
 database **and** to a copy of the previous schema with fixture data in CI; destructive changes (drop/rename) need a
