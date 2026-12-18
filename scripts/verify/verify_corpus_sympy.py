@@ -5,7 +5,10 @@ TypeScript engines), checks uniqueness/rank conditions, integer answers, duplica
 manifest checksums and counts. Writes sympy-verification.json (see report_dir) and, with --stamp, records the
 result in each category manifest (validation.sympy).
 
-Usage: python -I scripts/verify/verify_corpus_sympy.py [--stamp] [--only C04,C05] [--sample N]
+Usage: python -I scripts/verify/verify_corpus_sympy.py [--root mathematics-ext/manifest.json] [--stamp] [--only C04,C05]
+       [--sample N]
+--root picks the dataset: the baseline manifest.json (default, report sympy-verification.json) or the extension
+dataset 3.0.0 (report sympy-verification-ext.json); --stamp writes only the manifests of the dataset checked.
 """
 import hashlib
 import json
@@ -201,10 +204,120 @@ def chk_mq(ex):
     assert all(sol[0][s] == exp[str(s)] for s in syms), f"{sol}"
 
 
+# ------------------------------------------------------------------ extension dataset 3.0.0 (Release C, D-65)
+EXT_DIGITS = "0123456789ABCDEFGHIJ"
+
+
+def _value(ex):
+    v = ex["answer"]["value"]["value"]
+    assert isinstance(v, int), "integer answer"
+    return v
+
+
+def chk_base(ex):
+    d = ex["data"]
+    v = _value(ex)
+    # the other direction: write the answer in the base and compare digit by digit
+    assert sp.ntheory.digits(v, d["base"])[1:] == [EXT_DIGITS.index(ch) for ch in d["digits"]]
+
+
+def chk_mod(ex):
+    d = ex["data"]
+    n, a, v = sp.Integer(d["n"]), sp.Integer(d["a"]), _value(ex)
+    kind = d["kind"]
+    if kind == "reduce":
+        exp = sp.Mod(a, n)
+    elif kind == "product":
+        exp = sp.Mod(a * d["b"], n)
+    elif kind == "power":
+        exp = sp.Mod(a ** d["k"], n)
+    elif kind == "inverse":
+        assert sp.gcd(a, n) == 1
+        exp = sp.mod_inverse(a, n)
+    else:
+        assert sp.gcd(a, n) == 1
+        exp = sp.Mod(sp.mod_inverse(a, n) * d["b"], n)
+        assert sp.Mod(a * v - d["b"], n) == 0
+    assert exp == v and 0 <= v < n, f"{exp} != {v}"
+
+
+def chk_gcd(ex):
+    d = ex["data"]
+    facs = [sp.factorint(x) for x in d["nums"]]
+    primes = set().union(*facs)
+    pick = min if d["kind"] == "gcd" else max
+    exp = sp.prod([p ** pick(f.get(p, 0) for f in facs) for p in primes]) if primes else 1
+    assert sp.Integer(exp) == _value(ex)
+
+
+def chk_comb(ex):
+    d = ex["data"]
+    n, kind = d["n"], d["kind"]
+    if kind == "factorialQuotient":
+        exp = sp.factorial(n) / sp.factorial(d["m"])
+    elif kind == "permutations":
+        exp = sp.ff(n, d["r"])
+    elif kind == "combinations":
+        exp = sp.binomial(n, d["r"])
+    elif kind == "arrangements":
+        assert sum(d["counts"]) == n == len(d["word"])
+        exp = sp.factorial(n) / sp.prod([sp.factorial(c) for c in d["counts"]])
+    else:
+        exp = sp.binomial(d["m"] + d["w"], d["r"]) - sp.binomial(d["m"], d["r"])
+    assert exp.is_Integer and exp == _value(ex), f"{exp}"
+
+
+def chk_eig(ex):
+    vals = ex["answer"]["value"]["values"]
+    ev = sp.Matrix(ex["data"]["A"]).eigenvals()
+    exp = sorted(int(k) for k, m in ev.items() for _ in range(m) if k.is_Integer)
+    assert sum(ev.values()) == len(vals) and exp == vals, f"{ev}"
+
+
+def chk_sets(ex):
+    d = ex["data"]
+    g, v = d["given"], _value(ex)
+    if d["kind"] == "divisible":
+        sets = [sp.FiniteSet(*range(p, g["N"] + 1, p)) for p in g["divisors"]]
+        assert len(sp.Union(*sets)) == v
+        return
+    if d["kind"] == "union3":
+        # Venn regions from the given sizes, then real sets
+        r = {"abc": g["ABC"], "ab": g["AB"] - g["ABC"], "ac": g["AC"] - g["ABC"], "bc": g["BC"] - g["ABC"]}
+        r["a"] = g["A"] - r["ab"] - r["ac"] - r["abc"]
+        r["b"] = g["B"] - r["ab"] - r["bc"] - r["abc"]
+        r["c"] = g["C"] - r["ac"] - r["bc"] - r["abc"]
+        assert all(x >= 0 for x in r.values())
+        start, el = 0, {}
+        for k, size in r.items():
+            el[k] = set(range(start, start + size))
+            start += size
+        A = sp.FiniteSet(*(el["a"] | el["ab"] | el["ac"] | el["abc"]))
+        B = sp.FiniteSet(*(el["b"] | el["ab"] | el["bc"] | el["abc"]))
+        C = sp.FiniteSet(*(el["c"] | el["ac"] | el["bc"] | el["abc"]))
+        assert (len(A), len(B), len(C), len(A & B), len(A & C), len(B & C), len(A & B & C)) == (
+            g["A"], g["B"], g["C"], g["AB"], g["AC"], g["BC"], g["ABC"])
+        assert len(A | B | C) == v
+        return
+    ab = g["AB"] if "AB" in g else g["A"] + g["B"] - g["AuB"]
+    both = set(range(ab))
+    A = sp.FiniteSet(*(both | set(range(1000, 1000 + g["A"] - ab))))
+    B = sp.FiniteSet(*(both | set(range(2000, 2000 + g["B"] - ab))))
+    assert len(A) == g["A"] and len(B) == g["B"]
+    if d["kind"] == "union2":
+        assert len(A | B) == v
+    elif d["kind"] == "intersection2":
+        assert len(A | B) == g["AuB"] and len(A & B) == v
+    else:
+        U = A | B | sp.FiniteSet(*range(3000, 3000 + g["U"] - len(A | B)))
+        assert len(U) == g["U"] and len(U - (A | B)) == v
+
+
 CHECKS = {
     "C01-A": chk_det, "C01-B": chk_det, "C02": chk_sys, "C03": chk_sys, "C07": chk_sys, "C08": chk_sys,
     "C04": chk_lin, "C05": chk_lin, "C06": chk_lin, "C09": chk_poly, "C10": chk_cof, "C11": chk_triple,
     "C12": chk_seidel, "C13": chk_me, "C14": chk_mq,
+    "C15": chk_base, "C16": chk_mod, "C17": chk_gcd, "C18": chk_comb, "C19": chk_eig, "C20": chk_sets,
 }
 
 
@@ -243,7 +356,8 @@ def main():
     stamp = "--stamp" in sys.argv
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
     sample = int(sys.argv[sys.argv.index("--sample") + 1]) if "--sample" in sys.argv else 0
-    root = json.load(open(os.path.join(DATA, "manifest.json"), encoding="utf-8"))
+    root_rel = sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else "manifest.json"
+    root = json.load(open(os.path.join(DATA, root_rel), encoding="utf-8"))
     t0 = time.time()
     jobs, manifests = [], {}
     for c in root["categories"]:
@@ -291,7 +405,9 @@ def main():
     report["passed"] = total_fail == 0 and all(c["passed"] for c in report["categories"]) and not report["duplicates"]["duplicateIds"] and report["duplicates"]["duplicateFingerprints"] == 0 and report["duplicates"]["duplicateCrossFingerprints"] == 0
     out_dir = report_dir(stamp, partial=bool(only or sample))
     os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, "sympy-verification.json")
+    report["dataset"] = {"root": root_rel, "version": root["datasetVersion"]}
+    name = "sympy-verification.json" if root_rel == "manifest.json" else "sympy-verification-ext.json"
+    out_path = os.path.join(out_dir, name)
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
     print(json.dumps({k: report[k] for k in ("totals", "duplicates", "passed")}, indent=1))

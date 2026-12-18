@@ -239,7 +239,7 @@ describe('confidence calibration and Dashboard 2.0 (Release B)', () => {
 
   it('the mastery map covers every tracked category × 5 levels', () => {
     const map = masteryMap([]);
-    expect(map).toHaveLength(15);
+    expect(map).toHaveLength(21); // 15 baseline + 6 extension categories (Release C)
     expect(map.every((r) => r.cells.length === 5 && r.overall === 'none' && r.cells.every((c) => c.n === 0))).toBe(
       true,
     );

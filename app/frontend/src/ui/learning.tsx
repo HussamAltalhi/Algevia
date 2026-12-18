@@ -1,7 +1,7 @@
 // Release A (D-63): shared pieces of the Mistake Bank, Smart Practice and Home learning cards.
 import { useMemo } from 'react';
 import type { Exercise } from '../core/types.ts';
-import { CATEGORIES } from '../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../engines/math/registry.ts';
 import { setLaunch } from '../learning/launch.ts';
 import { computeMastery, type Mastery } from '../learning/mastery.ts';
 import { useMarks } from '../learning/marks.ts';
@@ -13,7 +13,7 @@ import { useT } from './kit.tsx';
 type T = ReturnType<typeof useT>;
 
 export const catName = (t: T, id: string) => {
-  const c = CATEGORIES.find((x) => x.id === id);
+  const c = ALL_CATEGORIES.find((x) => x.id === id);
   return c ? (t.lang === 'ar' ? c.nameAr : c.nameEn) : id;
 };
 

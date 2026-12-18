@@ -2,6 +2,7 @@
 // Read-only integrity inventory of the published Algevia corpus. Imports no project code (independent check).
 // Usage (from the repository root):
 //   node .claude/skills/math-integrity/scripts/corpus-inventory.mjs [--data app/frontend/public/data] [--json out.json] [--only C02,C13]
+//        [--root manifest.json | mathematics-ext/manifest.json]   (default: every published dataset)
 // Exit code 0 = every invariant holds; 1 = at least one invariant failed; 2 = usage/IO error.
 // Invariants (per category and overall): stored == manifest count == target; per-level count == quota;
 // chunk SHA-256 and record counts match the manifest; required fields present; id format/level/category consistent;
@@ -9,7 +10,7 @@
 // every numeric leaf of answer.value is an integer (except C12 "approximation", which is decimal by design);
 // no duplicate ids, fingerprints, structured data, question LaTeX or cross-fingerprints.
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -17,17 +18,20 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const DATA = resolve(opt('--data', 'app/frontend/public/data'));
 const OUT = opt('--json', null);
 const ONLY = opt('--only', null)?.split(',');
-const APPROVED_TOTAL = 51000;
+// approved totals per dataset root: the baseline 2.1.0 and the extension 3.0.0 (Algevia 3.0 Release C, D-65)
+const APPROVED = { 'manifest.json': 51000, 'mathematics-ext/manifest.json': 10500 };
+const ROOTS = opt('--root', null) ? [opt('--root', null)] : Object.keys(APPROVED).filter((r, i) => i === 0 || existsSync(join(DATA, r)));
 const REQ = ['id', 'schemaVersion', 'category', 'subcategory', 'difficulty', 'handwritingIntensity', 'question', 'data', 'answer', 'solutionSteps', 'verification', 'seed', 'generatorVersion', 'fingerprint', 'provenance'];
 const ID_RE = /^(C\d{2}(?:-[AB])?)-L([1-5])-(\d{6})$/;
 
-let root;
-try {
-  root = JSON.parse(readFileSync(join(DATA, 'manifest.json'), 'utf8'));
-} catch (e) {
-  console.error(`cannot read ${join(DATA, 'manifest.json')}: ${e.message}`);
-  process.exit(2);
-}
+const roots = ROOTS.map((r) => {
+  try {
+    return { path: r, ...JSON.parse(readFileSync(join(DATA, r), 'utf8')) };
+  } catch (e) {
+    console.error(`cannot read ${join(DATA, r)}: ${e.message}`);
+    process.exit(2);
+  }
+});
 
 function* numLeaves(v, path = '') {
   if (typeof v === 'boolean' || v === null || v === undefined) return;
@@ -44,6 +48,9 @@ const allIds = new Map();
 const cross = new Map();
 const cats = [];
 const failures = [];
+const datasets = [];
+for (const root of roots) {
+const first = cats.length;
 for (const c of root.categories) {
   if (ONLY && !ONLY.includes(c.id)) continue;
   const mpath = join(DATA, c.manifest);
@@ -106,6 +113,14 @@ for (const c of root.categories) {
     if (st[k] > 0) fail(`${k} = ${st[k]}`);
   cats.push(st);
 }
+const mine = cats.slice(first);
+const stored = mine.reduce((s, c) => s + c.stored, 0);
+const target = mine.reduce((s, c) => s + c.target, 0);
+datasets.push({ root: root.path, datasetVersion: root.datasetVersion, categories: mine.length, target, stored });
+const approved = APPROVED[root.path];
+if (!ONLY && approved !== undefined && (target !== approved || stored !== approved))
+  failures.push(`${root.path}: total ${stored} / target ${target} != approved ${approved}`);
+}
 const totals = {
   categories: cats.length,
   target: cats.reduce((s, c) => s + c.target, 0),
@@ -118,14 +133,13 @@ const totals = {
 };
 if (totals.duplicateIds) failures.push(`duplicate ids across corpus: ${totals.duplicateIds}`);
 if (totals.duplicateCrossFingerprints) failures.push(`duplicate cross-fingerprints: ${totals.duplicateCrossFingerprints}`);
-if (!ONLY && (totals.target !== APPROVED_TOTAL || totals.stored !== APPROVED_TOTAL)) failures.push(`corpus total ${totals.stored} / target ${totals.target} != approved ${APPROVED_TOTAL}`);
 
-const result = { dataDir: DATA, datasetVersion: root.datasetVersion, schemaVersion: root.schemaVersion, seconds: (Date.now() - t0) / 1000, passed: failures.length === 0, totals, failures, categories: cats };
+const result = { dataDir: DATA, datasets, schemaVersion: roots[0].schemaVersion, seconds: (Date.now() - t0) / 1000, passed: failures.length === 0, totals, failures, categories: cats };
 if (OUT) writeFileSync(OUT, JSON.stringify(result, null, 1));
 console.log('id      | target | stored | L1/L2/L3/L4/L5            | dupFP | dupData | dupQ | nonInt | noSteps | sha! | steps   | MB');
 for (const c of cats) {
   const lv = [1, 2, 3, 4, 5].map((i) => c.levels[i] ?? 0).join('/');
   console.log([c.id.padEnd(7), String(c.target).padStart(6), String(c.stored).padStart(6), lv.padEnd(25), String(c.duplicateFingerprints).padStart(5), String(c.duplicateStructuredData).padStart(7), String(c.duplicateQuestionLatex).padStart(4), String(c.nonIntegerAnswerLeaves).padStart(6), String(c.noSteps).padStart(7), String(c.checksumMismatch).padStart(4), `${c.steps.min}-${c.steps.max}`.padEnd(7), c.mb].join(' | '));
 }
-console.log(JSON.stringify({ passed: result.passed, totals, failures: failures.slice(0, 30), seconds: result.seconds }, null, 1));
+console.log(JSON.stringify({ passed: result.passed, datasets, totals, failures: failures.slice(0, 30), seconds: result.seconds }, null, 1));
 process.exit(result.passed ? 0 : 1);

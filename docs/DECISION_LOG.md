@@ -184,6 +184,35 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - **Collections hold references only** (≤ 150), never exercise text; notes ≤ 8,000 characters; templates never keep
     a seed.
   - The proposed CL-006/CL-008/CL-010 tables in `DATABASE_DESIGN.md` are marked "not planned".
+- **D-65** 2026-12-19 · **Release C design** (Algevia 3.0, under D-63; continued without pausing per the owner's
+  2026-12-19 instruction).
+  - **Separate extension dataset.** New verified mathematics is dataset `algevia-math-ext` **3.0.0** in
+    `public/data/mathematics-ext/` with its own root manifest (`kind: "extension"`, `baseline: "2.1.0"`). Dataset
+    2.1.0 is not rebuilt: its root manifest and 220 chunks are byte-identical. `CATEGORIES` stays the 15 baseline
+    targets (51,000); `EXT_CATEGORIES` holds C15–C20, and `ALL_CATEGORIES` is what the app offers.
+  - **Six categories, chosen for exact integer answers with checkable steps:** C15 number bases, C16 modular
+    arithmetic, C17 GCD/LCM by Euclid, C18 combinatorics, C19 eigenvalues (integer spectra; ascending, with
+    multiplicity), C20 inclusion–exclusion. Probability and statistics were left for later: their natural answers
+    are fractions or decimals, which the exact-integer rule excludes.
+  - **Quotas are what the engines can fill with distinct verified exercises:** 2,000 each (20 % per level), except
+    C18 at 500 (level 1 has only about 100 distinct n!/m! problems). Total 10,500; 61,500 with the baseline. The
+    ~100,000 of D-63 is a direction, not a quota: nothing was padded to approach it.
+  - **Independent verification per category:** a TypeScript verifier using another method (parseInt, brute-force
+    search, divisor scans, Pascal's triangle, det(A − λI) = 0 with trace, determinant and principal minors, explicit
+    sets); SymPy by another route again; and a standard-library step checker (`steps_ext.py`) that re-derives every
+    displayed number and asserts each step's validity. CI and the gate run both datasets.
+  - **Answer schema extended backward-compatibly:** `{value}` (one integer) and `{values}` (ascending integers), new
+    step kinds, category enums, id and generator-version patterns, and optional root-manifest fields; every
+    published 2.1.0 record still validates unchanged.
+  - **Dataset version per record:** a learning record or cloud reference of an extension exercise carries 3.0.0, a
+    baseline exercise 2.1.0 (the Worker already accepts any semver and category id, so no migration).
+  - **The Daily Challenge keeps the 15 baseline categories**, so the plan of every date already played stays the
+    same; Practice, tests, Smart Practice, mastery, Mistake Bank, History, Performance and Settings use all 21.
+  - **Generation options (AUD-014) filter, never steer:** options decide which verified exercises a batch accepts
+    and are never passed to an engine, so every accepted exercise regenerates from its seed alone (favourites,
+    results and sync references stay reproducible). Too narrow a choice stops short and says so; nothing is relaxed.
+    The panel offers only the subcategories, sizes and unknown counts the chosen category and level produce (measured
+    on a 60-exercise sample), for generated batches of one category.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

@@ -2,7 +2,7 @@
 // owner's own evidence (src/learning/adaptive.ts), and the mastery estimate it uses (src/learning/mastery.ts).
 import { useEffect, useMemo, useState } from 'react';
 import { Play, Shuffle } from 'lucide-react';
-import { CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import {
   DEFAULT_SMART,
   MAX_SMART,
@@ -20,7 +20,7 @@ import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
 import { catName, MasteryLabel, ReasonChip, startPractice, useLearning } from '../learning.tsx';
 
 export const SMART_ID = 'smart';
-const ALL = CATEGORIES.map((c) => c.id);
+const ALL = ALL_CATEGORIES.map((c) => c.id);
 const LEVELS = [1, 2, 3, 4, 5];
 
 export default function SmartPage() {
@@ -127,7 +127,7 @@ export default function SmartPage() {
         <fieldset className="mt-3">
           <legend className="text-sm text-sub">{t('smart.categories')}</legend>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-            {CATEGORIES.map((c) => (
+            {ALL_CATEGORIES.map((c) => (
               <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
                 <input
                   type="checkbox"
@@ -214,7 +214,7 @@ export default function SmartPage() {
               </tr>
             </thead>
             <tbody>
-              {CATEGORIES.map((c) => (
+              {ALL_CATEGORIES.map((c) => (
                 <tr
                   key={c.id}
                   className="border-t border-line align-top"

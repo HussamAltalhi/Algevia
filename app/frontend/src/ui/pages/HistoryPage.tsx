@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Download, RotateCcw, Trash2 } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
-import { CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { generateCrossword, type Crossword } from '../../engines/puzzles/crossword.ts';
 import {
   generateWordSearch,
@@ -41,7 +41,7 @@ export default function HistoryPage() {
   const [paging, setPaging] = useState({ key: '', page: 0 });
   const [open, setOpen] = useState<string | null>(null);
   const catName = (id: string) => {
-    const c = CATEGORIES.find((x) => x.id === id);
+    const c = ALL_CATEGORIES.find((x) => x.id === id);
     return c ? (t.lang === 'ar' ? c.nameAr : c.nameEn) : id;
   };
 

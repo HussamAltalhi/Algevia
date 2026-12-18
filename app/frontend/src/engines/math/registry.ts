@@ -12,17 +12,22 @@ import {
   matrixEquationEngine,
   matrixEqualityEngine,
 } from './matrices.ts';
+import { baseEngine, gcdEngine, modEngine } from './numbers.ts';
+import { combEngine, eigEngine, setsEngine } from './discrete.ts';
+import { hasConstraints, satisfies, type GenConstraints } from './options.ts';
 
 export interface CategoryInfo {
   id: string;
   slug: string;
-  group: 'determinants' | 'systems' | 'equations' | 'matrices';
+  group: 'determinants' | 'systems' | 'equations' | 'matrices' | 'number-theory' | 'discrete' | 'eigen';
   nameEn: string;
   nameAr: string;
   target: number;
   /** Percentage per difficulty level L1..L5 (sum 100). */
   distribution: [number, number, number, number, number];
   engine: CategoryEngine;
+  /** set for categories of an extension dataset (Release C); absent for the baseline dataset 2.1.0 */
+  dataset?: 'ext';
 }
 
 const EVEN: CategoryInfo['distribution'] = [20, 20, 20, 20, 20];
@@ -182,8 +187,92 @@ export const CATEGORIES: CategoryInfo[] = [
 ];
 
 export const TOTAL_TARGET = CATEGORIES.reduce((s, c) => s + c.target, 0); // 51,000
+
+/** Algevia 3.0 Release C (D-65): the extension dataset — new verified categories published apart from dataset 2.1.0,
+ * whose 220 chunks, ids and fingerprints stay byte-identical. */
+export const EXT_DATASET = {
+  id: 'algevia-math-ext',
+  version: '3.0.0',
+  /** root manifest of the extension, relative to data/ */
+  root: 'mathematics-ext/manifest.json',
+  dir: 'mathematics-ext',
+} as const;
+
+export const EXT_CATEGORIES: CategoryInfo[] = [
+  {
+    id: 'C15',
+    slug: 'number-bases',
+    group: 'number-theory',
+    nameEn: 'Number Bases',
+    nameAr: 'أنظمة العد',
+    target: 2000,
+    distribution: EVEN,
+    engine: baseEngine,
+    dataset: 'ext',
+  },
+  {
+    id: 'C16',
+    slug: 'modular-arithmetic',
+    group: 'number-theory',
+    nameEn: 'Modular Arithmetic',
+    nameAr: 'الحساب المعياري',
+    target: 2000,
+    distribution: EVEN,
+    engine: modEngine,
+    dataset: 'ext',
+  },
+  {
+    id: 'C17',
+    slug: 'gcd-lcm',
+    group: 'number-theory',
+    nameEn: 'GCD and LCM (Euclid)',
+    nameAr: 'القاسم المشترك الأكبر والمضاعف المشترك الأصغر',
+    target: 2000,
+    distribution: EVEN,
+    engine: gcdEngine,
+    dataset: 'ext',
+  },
+  {
+    id: 'C18',
+    slug: 'combinatorics',
+    group: 'discrete',
+    nameEn: 'Combinatorics',
+    nameAr: 'التوافيق والتباديل',
+    target: 500,
+    distribution: EVEN,
+    engine: combEngine,
+    dataset: 'ext',
+  },
+  {
+    id: 'C19',
+    slug: 'eigenvalues',
+    group: 'eigen',
+    nameEn: 'Eigenvalues',
+    nameAr: 'القيم الذاتية',
+    target: 2000,
+    distribution: EVEN,
+    engine: eigEngine,
+    dataset: 'ext',
+  },
+  {
+    id: 'C20',
+    slug: 'inclusion-exclusion',
+    group: 'discrete',
+    nameEn: 'Inclusion–Exclusion',
+    nameAr: 'مبدأ الاحتواء والاستبعاد',
+    target: 2000,
+    distribution: EVEN,
+    engine: setsEngine,
+    dataset: 'ext',
+  },
+];
+export const EXT_TOTAL_TARGET = EXT_CATEGORIES.reduce((s, c) => s + c.target, 0); // 10,500
+/** Every category the app offers: the baseline 15, then the extension. */
+export const ALL_CATEGORIES: CategoryInfo[] = [...CATEGORIES, ...EXT_CATEGORIES];
+export const isExtCategory = (id: string) => EXT_CATEGORIES.some((c) => c.id === id);
+
 export const byId = (id: string) => {
-  const c = CATEGORIES.find((x) => x.id === id);
+  const c = ALL_CATEGORIES.find((x) => x.id === id);
   if (!c) throw new Error(`Unknown category ${id}`);
   return c;
 };
@@ -204,6 +293,9 @@ export interface BatchRequest {
   quantity: number;
   seed: string;
   options?: Partial<GenOptions>;
+  /** AUD-014: which verified exercises to accept (never passed to the engine, so every exercise regenerates from its
+   * seed alone); a batch that cannot be filled within the attempt budget stops short (`exhausted`). */
+  constraints?: GenConstraints;
   /** Fingerprints/cross keys to avoid (e.g. the published corpus or the current batch). */
   avoid?: Set<string>;
   maxAttemptsPerItem?: number;
@@ -216,6 +308,8 @@ export interface BatchResult {
   attempts: number;
   rejectedDuplicates: number;
   rejectedInvalid: number;
+  /** verified exercises the options did not accept */
+  rejectedByOptions?: number;
   exhausted: boolean;
 }
 
@@ -225,10 +319,13 @@ export function generateBatch(req: BatchRequest, onProgress?: (done: number) => 
   const rng = new Rng(`${req.seed}|${req.categoryId}|${req.difficulty}`);
   const seen = new Set<string>(req.avoid ?? []);
   const out: Exercise[] = [];
-  const maxAttempts = req.quantity * (req.maxAttemptsPerItem ?? 40) + 200;
+  const constrained = hasConstraints(req.constraints);
+  // options reject drafts after verification, so a constrained batch gets a larger (still bounded) budget
+  const maxAttempts = req.quantity * (req.maxAttemptsPerItem ?? (constrained ? 250 : 40)) + (constrained ? 2000 : 200);
   let attempts = 0;
   let dup = 0;
   let invalid = 0;
+  let byOptions = 0;
   while (out.length < req.quantity && attempts < maxAttempts) {
     attempts++;
     const L: Difficulty = req.difficulty === 'mixed' ? (rng.int(1, 5) as Difficulty) : req.difficulty;
@@ -256,6 +353,10 @@ export function generateBatch(req: BatchRequest, onProgress?: (done: number) => 
       invalid++;
       continue;
     }
+    if (constrained && !satisfies(ex, req.constraints!)) {
+      byOptions++;
+      continue;
+    }
     keys.forEach((k) => seen.add(k));
     out.push(ex);
     if (onProgress && out.length % 25 === 0) onProgress(out.length);
@@ -267,6 +368,7 @@ export function generateBatch(req: BatchRequest, onProgress?: (done: number) => 
     attempts,
     rejectedDuplicates: dup,
     rejectedInvalid: invalid,
+    ...(constrained ? { rejectedByOptions: byOptions } : {}),
     exhausted: out.length < req.quantity,
   };
 }

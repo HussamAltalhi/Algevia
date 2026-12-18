@@ -3,7 +3,8 @@
 ## دليل البدء السريع (بالعربية)
 1. شغّل `D:\Algevia\scripts\windows\Start-Algevia.cmd` — يفتح التطبيق في المتصفح.
 2. من القائمة اختر **الرياضيات**، ثم التصنيف والصعوبة والعدد (الافتراضي 50)، واضغط **دفعة جديدة**.
-   - **المصدر:** «المجموعة المتحقق منها» (51,000 تمرين متحقق منه) أو «توليد جديد» داخل المتصفح.
+   - **المصدر:** «المجموعة المتحقق منها» (61,500 تمرين متحقق منه: 51,000 في الإصدار 2.1.0 و10,500 في التصنيفات الجديدة C15–C20 من الإصدار 3.0.0) أو «توليد جديد» داخل المتصفح.
+   - **خيارات التوليد** (مع «توليد جديد» لتصنيف واحد): التصنيف الفرعي، أصغر وأكبر قيمة في الإجابة، السماح بالقيم السالبة وبالصفر، حجم المصفوفة وعدد المجاهيل. تختار الخيارات من بين تمارين متحقق منها ولا تخفف التحقق؛ إذا ضاقت الخيارات يظهر عدد أقل مع رسالة توضح ذلك.
 3. تظهر التمارين في جدول: الرقم، المعرّف، التمرين، **الإجابة النهائية بجانبه**، والحل.
    - رمز العين 👁 يُظهر/يخفي إجابة تمرين واحد فقط؛ زر «الحل» يفتح الحل المفصل لذلك التمرين.
    - أزرار عامة: إظهار/إخفاء كل الإجابات، توسيع/طي كل الحلول. إخفاء كل الإجابات يُخفي الحلول أيضًا.
@@ -16,7 +17,12 @@
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
 
 ## English
-Same flow: Mathematics → choose category/level/quantity → New batch. Answers sit beside each question (eye icon per row, global buttons). Modes: batch, single, questions only, detailed solutions; Mixed Practice combines categories. Sudoku/Crosswords pages generate puzzles; Workbook Builder makes PDFs (puzzles only). Typography page sets Arabic/English/code/math fonts independently. Settings: language, theme, density, defaults, export/import, offline datasets.
+Same flow: Mathematics → choose category/level/quantity → New batch. The verified collection holds 61,500 exercises:
+51,000 in dataset 2.1.0 and 10,500 in the new categories C15–C20 (dataset 3.0.0: number bases, modular arithmetic,
+GCD/LCM, combinatorics, eigenvalues, inclusion–exclusion). With *Generate new* and one category, **Generation
+options** choose the subcategory, the smallest and largest answer value, whether negative values or zero may appear,
+the matrix size and the number of unknowns; they choose among verified exercises and never relax verification, so a
+narrow choice can give fewer exercises (the page says so). Answers sit beside each question (eye icon per row, global buttons). Modes: batch, single, questions only, detailed solutions; Mixed Practice combines categories. Sudoku/Crosswords pages generate puzzles; Workbook Builder makes PDFs (puzzles only). Typography page sets Arabic/English/code/math fonts independently. Settings: language, theme, density, defaults, export/import, offline datasets.
 
 "Save batch (JSON)" / "Load batch (JSON)": a loaded file is checked exercise by exercise against the published data (or,
 for generated exercises, against the exercise regenerated from its seed). If any exercise was edited the file is

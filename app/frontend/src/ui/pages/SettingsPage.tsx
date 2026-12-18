@@ -13,7 +13,7 @@ import {
 import {
   cacheCategory,
   categoryCacheStatus,
-  loadRootManifest,
+  loadAllRoots,
   uncacheCategory,
   type CacheStatus,
   type RootManifest,
@@ -47,7 +47,9 @@ export default function SettingsPage() {
     }
   };
   useEffect(() => {
-    void loadRootManifest().then((r) => {
+    // every published dataset: the baseline 2.1.0, then the extension 3.0.0 (Release C, D-65)
+    void loadAllRoots().then((rs) => {
+      const r = { ...rs[0], categories: rs.flatMap((x) => x.categories) };
       setRoot(r);
       void refresh(r);
     });

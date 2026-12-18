@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:algevia:exercise",
   "title": "Algevia published exercise (schema 2.0)",
-  "description": "One record of the published corpus (public/data/mathematics/*/level-*/part-*.json). Structure only: the mathematics is checked by the engines' verifiers, SymPy and verify_steps.py. See docs/EXERCISE_SCHEMA.md (AUD-017).",
+  "description": "One record of the published corpus (public/data/mathematics/*/level-*/part-*.json and, from dataset 3.0.0, public/data/mathematics-ext/*/level-*/part-*.json). Structure only: the mathematics is checked by the engines' verifiers, SymPy and verify_steps.py. See docs/EXERCISE_SCHEMA.md (AUD-017).",
   "$defs": {
     "rational": {
       "type": "string",
@@ -235,11 +235,25 @@
       "properties": {
         "k": {
           "enum": [
+            "base.expand",
+            "base.terms",
+            "base.values",
             "cof.adjugate",
             "cof.check",
             "cof.definition",
             "cof.entry",
             "cof.matrix",
+            "comb.cancel",
+            "comb.combFormula",
+            "comb.complement",
+            "comb.counts",
+            "comb.evaluate",
+            "comb.factorials",
+            "comb.fraction",
+            "comb.multiFormula",
+            "comb.permFormula",
+            "comb.substitute",
+            "comb.values",
             "cramer.main",
             "cramer.nonzero",
             "cramer.ratios",
@@ -259,6 +273,17 @@
             "deteq.expand",
             "deteq.isolate",
             "deteq.setEqual",
+            "eig.charEq",
+            "eig.charPoly",
+            "eig.det",
+            "eig.discriminant",
+            "eig.expandCol",
+            "eig.roots",
+            "eig.trace",
+            "eig.triangular",
+            "euclid.divide",
+            "euclid.gcd",
+            "euclid.three",
             "gauss.augmented",
             "gauss.back",
             "gauss.eliminate",
@@ -275,6 +300,8 @@
             "gs.initial",
             "gs.iteration",
             "gs.notConverged",
+            "lcm.formula",
+            "lcm.three",
             "lin.collect",
             "lin.divide",
             "lin.expand",
@@ -294,6 +321,17 @@
             "me.outerDivide",
             "me.rightMultiply",
             "me.transpose",
+            "mod.bezout",
+            "mod.check",
+            "mod.combine",
+            "mod.divide",
+            "mod.inverse",
+            "mod.multiply",
+            "mod.powBase",
+            "mod.powBits",
+            "mod.reduceEach",
+            "mod.solveX",
+            "mod.square",
             "mq.checkAll",
             "mq.entry",
             "mq.entrywise",
@@ -303,6 +341,10 @@
             "poly.sum",
             "poly.term",
             "result",
+            "sets.complement",
+            "sets.floor",
+            "sets.formula",
+            "sets.substitute",
             "sys.rearrange",
             "sys.start",
             "vec.compare",
@@ -406,6 +448,28 @@
           "additionalProperties": false
         }
       ]
+    },
+    "intValue": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "integer"
+        }
+      },
+      "required": ["value"],
+      "additionalProperties": false,
+      "description": "one exact integer (extension dataset 3.0.0)"
+    },
+    "intValues": {
+      "type": "object",
+      "properties": {
+        "values": {
+          "$ref": "#/$defs/intVector"
+        }
+      },
+      "required": ["values"],
+      "additionalProperties": false,
+      "description": "exact integers in ascending order (eigenvalues, with multiplicity)"
     }
   },
   "type": "object",
@@ -430,7 +494,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^C(0[1-9]|1[0-4])(-[AB])?-L[1-5]-[0-9]{6}$"
+      "pattern": "^C(0[1-9]|1[0-9]|20)(-[AB])?-L[1-5]-[0-9]{6}$"
     },
     "schemaVersion": {
       "const": "2.0"
@@ -451,7 +515,13 @@
         "C11",
         "C12",
         "C13",
-        "C14"
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20"
       ]
     },
     "subcategory": {
@@ -542,7 +612,7 @@
     },
     "generatorVersion": {
       "type": "string",
-      "pattern": "^C(0[1-9]|1[0-4])(-[AB])?@[0-9]+\\.[0-9]+\\.[0-9]+$"
+      "pattern": "^C(0[1-9]|1[0-9]|20)(-[AB])?@[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "fingerprint": {
       "type": "string",
@@ -1364,6 +1434,320 @@
           "generatorVersion": {
             "type": "string",
             "pattern": "^C14@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C15"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "base": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 20
+              },
+              "digits": {
+                "type": "string",
+                "pattern": "^[1-9A-J][0-9A-J]*$"
+              }
+            },
+            "required": ["base", "digits"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C15@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C16"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["reduce", "product", "power", "inverse", "congruence"]
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "a": {
+                "type": "integer"
+              },
+              "b": {
+                "type": "integer"
+              },
+              "k": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["kind", "n", "a"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C16@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C17"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["gcd", "lcm"]
+              },
+              "nums": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 3
+              }
+            },
+            "required": ["kind", "nums"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C17@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C18"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["factorialQuotient", "permutations", "combinations", "arrangements", "atLeastOne"]
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "m": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "r": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "w": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "counts": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2
+              },
+              "word": {
+                "type": "string",
+                "pattern": "^[A-E]+$"
+              }
+            },
+            "required": ["kind", "n"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C18@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C19"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "A": {
+                "$ref": "#/$defs/intMatrix"
+              },
+              "kind": {
+                "enum": ["triangular", "general", "block"]
+              }
+            },
+            "required": ["A", "kind"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValues"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C19@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C20"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["union2", "intersection2", "union3", "neither", "divisible"]
+              },
+              "given": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 2
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  ]
+                }
+              }
+            },
+            "required": ["kind", "given"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C20@"
           },
           "crossFingerprint": false
         }

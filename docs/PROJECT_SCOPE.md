@@ -1,6 +1,6 @@
 # Project Scope — V2.0
 
-**In scope and implemented:** 15-target mathematics corpus (51,000) + in-browser generators; Sudoku 4×4/6×6/9×9; Arabic and English crosswords; PDF workbooks for Sudoku/crosswords only; bilingual RTL/LTR UI; independent typography; offline PWA; JSON-only storage; private local library tooling; GitHub Pages readiness.
+**In scope and implemented:** 15-target mathematics corpus (51,000, dataset 2.1.0) + 6-category extension dataset 3.0.0 (10,500, D-65) + in-browser generators with generation options; Sudoku 4×4/6×6/9×9; Arabic and English crosswords; PDF workbooks for Sudoku/crosswords only; bilingual RTL/LTR UI; independent typography; offline PWA; JSON-only storage; private local library tooling; GitHub Pages readiness.
 
 **Candidate categories (not approved, not implemented — assessment):**
 | Family | Examples | Overlap | Generation / validation feasibility | Handwriting | Suggested priority |

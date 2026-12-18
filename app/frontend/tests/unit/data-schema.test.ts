@@ -52,8 +52,11 @@ describe('AUD-017 JSON Schema validation of the published data', () => {
   it('the published data passes: every manifest, chunk, record and dictionary', () => {
     const r = validateData(DATA);
     expect(r.errors).toEqual([]);
-    expect(r.records).toBe(51000);
-    expect(r.files).toBe(1 + 15 + 220 + 1 + 2 + 1); // root manifest, category manifests, chunks, dictionaries, levels
+    // baseline dataset 2.1.0 (51,000) + extension dataset 3.0.0 (10,500, Release C, D-65)
+    expect(r.records).toBe(51000 + 10500);
+    // baseline: root manifest, 15 category manifests, 220 chunks, dictionary manifest + 2 dictionaries, levels;
+    // extension: root manifest, 6 category manifests, 55 chunks
+    expect(r.files).toBe(1 + 15 + 220 + 1 + 2 + 1 + (1 + 6 + 55));
   });
 
   it('a small copy of it passes', () => {

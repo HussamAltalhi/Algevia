@@ -3,6 +3,7 @@
 import { generateBatch } from '../engines/math/registry.ts';
 import { generateSudokuBatch, type SudokuSize } from '../engines/puzzles/sudoku.ts';
 import type { Difficulty } from '../core/types.ts';
+import type { GenConstraints } from '../engines/math/options.ts';
 
 export type WorkerRequest =
   | {
@@ -12,6 +13,7 @@ export type WorkerRequest =
       quantity: number;
       seed: string;
       options?: Record<string, unknown>;
+      constraints?: GenConstraints;
       idPrefix?: string;
     }
   | { type: 'mixed'; categories: string[]; difficulty: Difficulty | 'mixed'; quantity: number; seed: string }
@@ -31,6 +33,7 @@ self.onmessage = (ev: MessageEvent<WorkerRequest>) => {
           quantity: r.quantity,
           seed: r.seed,
           options: r.options,
+          constraints: r.constraints,
           idPrefix: r.idPrefix ?? 'G-',
         },
         (n) => post({ type: 'progress', n }),

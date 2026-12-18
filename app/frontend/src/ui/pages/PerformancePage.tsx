@@ -1,7 +1,7 @@
 // FB-08 (owner feedback, D-62): Performance Dashboard — real results from this device's learning history (and the
 // owner's synced history when cloud sync is on). Distinct from the library Dashboard, which describes the corpus.
 import { useMemo, useState } from 'react';
-import { CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { ALL_FILTERS, computeMetrics, dayOf, lastDays, type Bucket, type Filters } from '../../learning/metrics.ts';
 import { resultsMemoryOnly, useSessions } from '../../learning/store.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
@@ -38,7 +38,7 @@ export function FilterBar({
 }) {
   const t = useT();
   const catName = (id: string) => {
-    const c = CATEGORIES.find((x) => x.id === id);
+    const c = ALL_CATEGORIES.find((x) => x.id === id);
     return c ? (t.lang === 'ar' ? c.nameAr : c.nameEn) : id;
   };
   const set = (p: Partial<Omit<Filters, 'from' | 'to'>>) => f.setRest((r) => ({ ...r, ...p }));
@@ -97,7 +97,7 @@ export function FilterBar({
       <Field label={t('common.category')}>
         <Select value={f.rest.category} onChange={(e) => set({ category: e.target.value })}>
           <option value="all">{t('common.all')}</option>
-          {CATEGORIES.map((c) => (
+          {ALL_CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>{`${c.id} · ${catName(c.id)}`}</option>
           ))}
         </Select>
@@ -203,7 +203,7 @@ export default function PerformancePage() {
   const f = useHistoryFilters();
   const m = useMemo(() => (sessions ? computeMetrics(sessions, f.filters) : null), [sessions, f.filters]);
   const catName = (id: string) => {
-    const c = CATEGORIES.find((x) => x.id === id);
+    const c = ALL_CATEGORIES.find((x) => x.id === id);
     return c ? `${c.id} · ${t.lang === 'ar' ? c.nameAr : c.nameEn}` : id;
   };
   const pct = (v: number | null) => (v === null ? '—' : `${v}%`);

@@ -4,6 +4,7 @@
 // separate states. Saved batches remain the JSON export/import files.
 import type { Difficulty, Exercise } from '../core/types.ts';
 import type { CopyContent, CopyFormat } from '../data/io.ts';
+import type { GenConstraints } from '../engines/math/options.ts';
 
 export type PracticeMode = 'single' | 'batch' | 'questions' | 'solutions';
 /** FB-05: browse (the original page, records nothing), practice (answer and check) or test. */
@@ -16,6 +17,8 @@ export interface PracticeSession {
   qtyChoice: number | 'custom';
   custom: number;
   source: 'corpus' | 'generate';
+  /** AUD-014: generation options (source "generate", one category) */
+  genOpts?: GenConstraints;
   seed: string;
   mode: PracticeMode;
   activity?: Activity;

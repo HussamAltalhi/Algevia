@@ -1,7 +1,7 @@
 // Portable JSON import/export with defensive validation (size limits, schema checks, prototype-pollution guard).
 import type { Exercise } from '../core/types.ts';
 import { SCHEMA_VERSION } from '../core/types.ts';
-import { CATEGORIES } from '../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../engines/math/registry.ts';
 import { withoutImportMark } from './importCheck.ts';
 
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
@@ -44,7 +44,7 @@ export async function readFileText(file: File): Promise<string> {
 
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const CAT_IDS = new Set(CATEGORIES.map((c) => c.id));
+const CAT_IDS = new Set(ALL_CATEGORIES.map((c) => c.id));
 const HANDWRITING = new Set(['light', 'moderate', 'heavy', 'very_heavy']);
 const SOURCES = new Set(['generated', 'legacy-import']);
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;

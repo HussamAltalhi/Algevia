@@ -3,7 +3,7 @@
 // local learning sessions; nothing is shown that the history does not support.
 import { useEffect, useMemo, useState } from 'react';
 import { Brain, CalendarClock, Flame, Play, Target } from 'lucide-react';
-import { CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import {
   categoryNeed,
   DEFAULT_SMART,
@@ -31,7 +31,7 @@ import { Btn, Card, useT } from '../kit.tsx';
 import { catName, reasonText, startPractice, useLearning } from '../learning.tsx';
 import { reviewExercises } from '../../learning/adaptive.ts';
 
-const ALL = CATEGORIES.map((c) => c.id);
+const ALL = ALL_CATEGORIES.map((c) => c.id);
 
 export function TodayCard() {
   const t = useT();
@@ -57,7 +57,7 @@ export function TodayCard() {
     const prog = progress(data.sessions, now);
     const unfinished = data.sessions.find((s) => s.activity === 'math' && s.mode === 'test' && s.status === 'active');
     // recommendation: the category that needs practice most (weight, then lower accuracy, then registry order)
-    const rec = CATEGORIES.map((c, i) => ({ c: c.id, i, need: categoryNeed(data.mastery, c.id) }))
+    const rec = ALL_CATEGORIES.map((c, i) => ({ c: c.id, i, need: categoryNeed(data.mastery, c.id) }))
       .map((x) => ({ ...x, acc: masteryOf(data.mastery, x.c).accuracy ?? 101 }))
       .sort((a, b) => b.need.weight - a.need.weight || a.acc - b.acc || a.i - b.i)[0];
     const recent = data.sessions.filter((s) => s.status !== 'abandoned').slice(0, 3);

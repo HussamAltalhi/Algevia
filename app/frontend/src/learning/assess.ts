@@ -7,6 +7,8 @@
 //   matrix X / P / C (+ adj)            → one grid per matrix, every entry                      (C09, C10, C13)
 //   vectors left / right                → one 3-entry row per vector                                    (C11)
 //   Gauss–Seidel {exact, approximation} → the iterate x⁽ᵏ⁾ fields, decimal with a tolerance                (C12)
+//   one integer {value}                  → one field                                             (C15–C18, C20)
+//   eigenvalues {values}                 → one row, ascending, repeated values entered twice              (C19)
 // Comparison is exact and never evaluates code: every field is parsed into a rational number (integer, decimal or
 // a/b; Arabic-Indic digits, Unicode minus and the Arabic decimal separator accepted) and compared with Rat equality,
 // so 6, 6.0, 12/2 and ٦ are the same answer while 6.01 is not. The Gauss–Seidel iterate is stored rounded to 4
@@ -121,6 +123,34 @@ export function answerSpec(ex: Pick<Exercise, 'answer' | 'category'>): Spec {
       parts.push(u);
       UNKNOWNS.forEach((k) => known.add(k));
     }
+  }
+  // extension dataset 3.0.0 (Release C, D-65): one integer {value}, or integers in ascending order {values}
+  if ('value' in o) {
+    if (!isInt(o.value)) return { assessable: false, reason: 'shape' };
+    parts.push({
+      id: 'value',
+      labelKey: 'assess.part.value',
+      layout: 'fields',
+      rows: 1,
+      cols: 1,
+      names: [null],
+      expected: [exact(o.value)],
+    });
+    known.add('value');
+  }
+  if ('values' in o) {
+    const vec = o.values;
+    if (!isIntVector(vec)) return { assessable: false, reason: 'shape' };
+    parts.push({
+      id: 'values',
+      labelKey: 'assess.part.values',
+      layout: 'vector',
+      rows: 1,
+      cols: vec.length,
+      names: vec.map(() => null),
+      expected: vec.map(exact),
+    });
+    known.add('values');
   }
   for (const k of ['X', 'P', 'C', 'adj']) {
     if (!(k in o)) continue;

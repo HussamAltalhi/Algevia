@@ -1,0 +1,75 @@
+{
+ "schemaVersion": "2.0",
+ "datasetId": "algevia-math-ext",
+ "datasetVersion": "3.0.0",
+ "kind": "extension",
+ "baseline": "2.1.0",
+ "created": "2026-12-18T22:53:41.941Z",
+ "categories": [
+  {
+   "id": "C15",
+   "slug": "number-bases",
+   "nameEn": "Number Bases",
+   "nameAr": "أنظمة العد",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics-ext/number-bases/manifest.json",
+   "bytes": 1896145
+  },
+  {
+   "id": "C16",
+   "slug": "modular-arithmetic",
+   "nameEn": "Modular Arithmetic",
+   "nameAr": "الحساب المعياري",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics-ext/modular-arithmetic/manifest.json",
+   "bytes": 2161649
+  },
+  {
+   "id": "C17",
+   "slug": "gcd-lcm",
+   "nameEn": "GCD and LCM (Euclid)",
+   "nameAr": "القاسم المشترك الأكبر والمضاعف المشترك الأصغر",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics-ext/gcd-lcm/manifest.json",
+   "bytes": 2421398
+  },
+  {
+   "id": "C18",
+   "slug": "combinatorics",
+   "nameEn": "Combinatorics",
+   "nameAr": "التوافيق والتباديل",
+   "target": 500,
+   "count": 500,
+   "manifest": "mathematics-ext/combinatorics/manifest.json",
+   "bytes": 430452
+  },
+  {
+   "id": "C19",
+   "slug": "eigenvalues",
+   "nameEn": "Eigenvalues",
+   "nameAr": "القيم الذاتية",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics-ext/eigenvalues/manifest.json",
+   "bytes": 2640906
+  },
+  {
+   "id": "C20",
+   "slug": "inclusion-exclusion",
+   "nameEn": "Inclusion–Exclusion",
+   "nameAr": "مبدأ الاحتواء والاستبعاد",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics-ext/inclusion-exclusion/manifest.json",
+   "bytes": 2079004
+  }
+ ],
+ "totals": {
+  "target": 10500,
+  "count": 10500,
+  "bytes": 11629554
+ }
+}
