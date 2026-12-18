@@ -1,5 +1,28 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.0, Release B: tests, confidence, insights and My Workspace (D-63, D-64)
+
+### New
+- **Test types** (Mathematics → Test): *Standard*, *Diagnostic* (one level-2 and one level-4 question per chosen
+  category; the report suggests where to continue in each) and *Speed drill* (default 20 questions in 5 minutes; the
+  report shows answers per minute).
+- **Time limits** from 5 to 120 minutes. The clock runs from the start even if you leave the page; at zero your answers
+  are submitted, and a test reopened after its time is submitted at once.
+- **Mark for review** on any test question; marked questions are shown in the navigator and the review list.
+- **Test templates:** save the choices of a test and start it again later with new questions.
+- **Confidence** (*Sure*, *Unsure*, *Guessing*) on practice and test questions — optional and never part of a score.
+- **Performance → Learning insights:** Mistake Bank workload and how much you remembered, confidence against accuracy,
+  tests by type (score, pace, submitted by the clock) and a mastery map of every category and level.
+- **My Workspace** (new page): collections of exercises (*Add to collection* on every practice question; practise or
+  test a collection), notes (also *Note* on every practice question), templates, a goals summary and *Export my
+  workspace (JSON)*.
+- **Cloud (optional):** *Also sync my workspace* — review marks, goals, Smart Practice and test settings, collections,
+  notes and templates, on its own opt-in. Deletions propagate and are never undone by an older copy.
+
+### Unchanged
+- Exercises, answers, worked solutions and dataset 2.1.0; how answers are scored; existing sessions and their results.
+- Nothing new is uploaded unless you turn on *Also sync my workspace*.
+
 ## 2026-12-18 — Algevia 3.0, Release A: intelligent learning (D-63)
 
 ### New

@@ -292,3 +292,20 @@ and English at 360/390/1366 px without sideways scroll.
   the queue is sent at once instead of at the next timer.
 - Quota exhaustion on the server (CL-005): `503` with `Retry-After` until the D1 daily reset; the client keeps the
   queue, shows "Cloud unavailable — your work is saved on this device" and retries (one wait at most 1 h).
+
+## 16. Personal items (Algevia 3.0 Release B, D-63)
+
+- **One generic entity** `personal_item` (migration `0006_personal_items.sql`, table `personal_items`, schema 6): the
+  key is the item id (`^[A-Za-z0-9:|._@-]{1,160}$`), the kind one of `review`, `pref`, `collection`, `note`,
+  `test-template`, the body the item document `{id, kind, updatedAt, data}` (≤ 32 KiB of JSON). A larger item is
+  rejected `too_large` and stays on the device ("Needs your attention"). New kinds need a migration (the `CHECK`).
+- **Opt-in:** "Also sync my workspace" in the set-up preview, or "Sync my workspace" afterwards (`SyncConfig.items`).
+  Favourites, settings and learning results never imply it, and pages of items are ignored by a device that has not
+  opted in (they are fetched again after it does: the opt-in starts a full snapshot).
+- **Writes:** last writer wins by `(changed_at, device_id)`, as for every other entity; a deletion is a tombstone
+  (`body '{}'`, `deleted_at`). **No resurrection:** a device uploads a local item whose server record is a tombstone
+  only when the item was changed after the deletion (`updatedAt > changed_at`); an older copy is removed instead.
+- **Effects** of the change feed are applied with `remote: true`, so they never queue themselves again.
+- Tests: Worker `test/sync.test.ts` "personal items" (verbatim body, tombstone, stale edit cannot undo a deletion,
+  > 32 KiB rejected, malformed payloads `400`, paging with preferences); app unit test "personal-item sync protocol";
+  cloud E2E "workspace items" (opt-in, second device, deletion propagates and is not resurrected).

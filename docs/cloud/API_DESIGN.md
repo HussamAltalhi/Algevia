@@ -141,6 +141,10 @@ label only). `epoch` is the server epoch the browser last synced with; if it dif
 `OFFLINE_SYNC.md` §7 (server restored). A browser that has never synced sends `epoch: 0` (first contact) and gets the
 same answer, then pushes with the epoch it learned.
 
+**Since Release B (D-63, schema 6):** the entities are `favorite`, `preference`, `learning_session` (D-62) and
+`personal_item`. A `personal_item` upsert is `{item: {id, kind, updatedAt, data}}` (≤ 32 KiB, else `rejected` with
+`too_large`), a delete `{item: {id, kind}}`; the change feed returns `{item_json}` (`OFFLINE_SYNC.md` §16).
+
 **As implemented (CL-004):** `favorite` data is `{exercise}` only (a full reference, `DATABASE_DESIGN.md` §3); a
 `preference` upsert is `{key, value}` and a delete `{key}`, where `key` is one of 14 top-level settings
 (`cloud/worker/src/entities.ts`) and `value` at most 4,096 bytes of JSON that must satisfy the same range and type rules

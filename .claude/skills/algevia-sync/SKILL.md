@@ -39,6 +39,12 @@ it nothing is uploaded and `applyPage` skips session changes; turning it on take
 copy over a newer one or a deletion the owner did not make in Results History; pushes stay under 200 KiB; a completed
 session is final on the server (superseded otherwise). Rules: `docs/ASSESSMENT.md` §5.
 
+Personal items (Release B, D-64): entity `personal_item` (key = item id) mirrors the `items` store of `algevia-results`
+(review marks, preferences, collections, notes, test templates) only when `SyncConfig.items` is on — its own opt-in,
+never implied by favourites, settings or results. Items ≤ 32 KiB (`too_large` otherwise, kept local). No resurrection:
+a tombstoned item is uploaded again only if `updatedAt > changed_at` of the deletion. Remote effects are written with
+`remote: true` so they never re-queue. Rules: `docs/cloud/OFFLINE_SYNC.md` §16.
+
 ## Activation
 
 Changes under `app/frontend/src/cloud/`; changes to `app/frontend/src/settings/store.ts` (favourites, settings,

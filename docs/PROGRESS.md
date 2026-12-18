@@ -1,6 +1,33 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-18. Evidence links point to `reports/`.
+Last update: 2026-12-19. Evidence links point to `reports/`.
+
+## 2026-12-19 — Algevia 3.0 Release B: tests, confidence, insights and My Workspace (D-63, D-64)
+
+- **Release A released (REAL, recorded here as usual):** PR #9 merged as `08656bf` (tree identical to the CI-tested
+  `ba976a7`); both CI runs green; Pages run 50376459636 succeeded; live smoke `verify-deployment --all-chunks` 15/15
+  (149 precached files, 220 chunks checksum-verified, 51,000 exercises). Live functional check in the in-app browser:
+  Smart Practice gave a 10-question balanced plan, a wrong answer reached the Mistake Bank (Learning, due the next day),
+  History showed the origin, Arabic was RTL with no overflow; the synthetic results were deleted afterwards. Production
+  API `/v1/health` → `schema 5, mode on`.
+- **Owner instruction 2026-12-19:** continue through releases B–H, each validated, merged and deployed, without
+  pausing between them (D-64 records the Release B design).
+- **Implemented** on branch `release-b-workspace` (rules in `docs/ASSESSMENT.md` §15–§17, `cloud/OFFLINE_SYNC.md` §16):
+  - Test types (standard, diagnostic with placement, speed drill with pace), time limits with auto-submit at the
+    wall-clock deadline (also after reopening), mark for review, test templates.
+  - Optional confidence on practice and test questions; calibration. Scoring unchanged.
+  - Performance → Learning insights: review workload and retention, calibration, tests by type, mastery map.
+  - My Workspace page (`#/workspace`): collections, notes, templates, goals summary, JSON export; *Add to collection*
+    and *Note* on practice questions.
+  - Sync: entity `personal_item`, migration `0006_personal_items.sql` (additive), schema 6, its own opt-in, ≤ 32 KiB
+    per item, tombstones, no resurrection.
+- **Local checks (REAL, this machine), regression gate verdict SAFE:**
+  - typecheck, ESLint, Prettier, build, public artifact audit, skill lint (11), clean tree;
+  - unit 421/421 (14 new);
+  - main E2E 64/64 on Edge (4 new);
+  - cloud E2E 33/33 (1 new: workspace items between two browsers against the real Worker on local D1);
+  - Worker `npm run check`: 117/117 (5 new), hygiene, licences.
+- **Not run:** data validation and SymPy verification (no engine or data file changed); physical devices (waived).
 
 ## 2026-12-18 — Algevia 3.0 Release A: intelligent learning (D-63; owner-authorised)
 

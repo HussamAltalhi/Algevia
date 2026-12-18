@@ -168,6 +168,22 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     - Sessions may carry an optional `origin` (`smart`, `review`, `daily`, with per-exercise reasons). It is
       backward-compatible: same session schema 1, and the Worker validates only the indexed columns.
     - Release A therefore changes only the website: no Worker or D1 change.
+- **D-64** 2026-12-19 · **Release B design** (Algevia 3.0, under D-63; the owner asked on 2026-12-19 to continue through
+  releases B–H without pausing between them, stopping only for manual authentication, destructive actions, paid
+  services or a significant scope change).
+  - **One generic synced entity** `personal_item` (migration 0006, additive) for review marks, preferences, collections,
+    notes and test templates, instead of a table per feature. Each item is one JSON document ≤ 32 KiB; larger items
+    are rejected per mutation (`too_large`) and stay local. New kinds need a migration (`CHECK`).
+  - **Separate opt-in** ("Also sync my workspace"): enabling favourites/settings or learning results never uploads
+    personal items. **No resurrection:** a tombstoned item is uploaded again only if it changed after the deletion.
+  - **Time limits use the wall clock** from the start (the active clock pauses when idle). A test reopened after its
+    deadline is submitted with `endedAt` = the deadline, `endReason: "timeUp"`.
+  - **Confidence and marks never affect scores** (`scoring.ts` unchanged). Practice records confidence with the first
+    check only, so calibration measures the moment the confidence was stated.
+  - **Diagnostic placement** uses levels 2 and 4 (two questions per category); the rule is in `ASSESSMENT.md` §15.
+  - **Collections hold references only** (≤ 150), never exercise text; notes ≤ 8,000 characters; templates never keep
+    a seed.
+  - The proposed CL-006/CL-008/CL-010 tables in `DATABASE_DESIGN.md` are marked "not planned".
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
