@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   BookOpen,
+  Brain,
+  CalendarClock,
   ChartColumn,
   History,
   Search,
@@ -35,6 +37,8 @@ const Typography = lazy(() => import('./ui/pages/Typography.tsx'));
 const WordSearchPage = lazy(() => import('./ui/pages/WordSearchPage.tsx'));
 const PerformancePage = lazy(() => import('./ui/pages/PerformancePage.tsx'));
 const HistoryPage = lazy(() => import('./ui/pages/HistoryPage.tsx'));
+const ReviewPage = lazy(() => import('./ui/pages/ReviewPage.tsx'));
+const SmartPage = lazy(() => import('./ui/pages/SmartPage.tsx'));
 
 // O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
 // API origin contains it (API_ORIGIN is the constant "" otherwise, and the bundler drops this import).
@@ -49,6 +53,8 @@ export type Route =
   | 'dashboard'
   | 'math'
   | 'mixed'
+  | 'smart'
+  | 'review'
   | 'sudoku'
   | 'crosswords'
   | 'wordsearch'
@@ -62,6 +68,8 @@ const ROUTES: Route[] = [
   'dashboard',
   'math',
   'mixed',
+  'smart',
+  'review',
   'sudoku',
   'crosswords',
   'wordsearch',
@@ -184,6 +192,8 @@ export default function App() {
     { r: 'dashboard', icon: LayoutDashboard, label: t('nav.dashboard') },
     { r: 'math', icon: Calculator, label: t('nav.mathematics') },
     { r: 'mixed', icon: Shuffle, label: t('nav.mixed') },
+    { r: 'smart', icon: Brain, label: t('nav.smart') },
+    { r: 'review', icon: CalendarClock, label: t('nav.review') },
     { r: 'sudoku', icon: Grid3x3, label: t('nav.sudoku') },
     { r: 'crosswords', icon: BookOpen, label: t('nav.crosswords') },
     { r: 'wordsearch', icon: Search, label: t('nav.wordsearch') },
@@ -292,6 +302,8 @@ export default function App() {
               {route === 'dashboard' && <Dashboard />}
               {route === 'math' && <Practice mixed={false} />}
               {route === 'mixed' && <Practice mixed />}
+              {route === 'smart' && <SmartPage />}
+              {route === 'review' && <ReviewPage />}
               {route === 'sudoku' && <SudokuPage />}
               {route === 'crosswords' && <CrosswordPage />}
               {route === 'wordsearch' && <WordSearchPage />}

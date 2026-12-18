@@ -121,6 +121,34 @@ export interface TestConfig {
   seed: string;
 }
 
+/** Why an exercise was put into a Smart Practice, review or daily session (Release A, D-63); shown beside it. */
+export type ReasonCode =
+  | 'overdue'
+  | 'dueToday'
+  | 'flagged'
+  | 'selected'
+  | 'unpractised'
+  | 'littleEvidence'
+  | 'weak'
+  | 'frontier'
+  | 'retention'
+  | 'balanced'
+  | 'daily';
+export interface Reason {
+  code: ReasonCode;
+  /** overdue: days; littleEvidence: answers so far; weak/frontier: accuracy %; frontier/weak: level */
+  n?: number;
+  level?: number;
+}
+/** Where a practice session came from (optional; absent for ordinary practice and for every session before 3.0). */
+export interface SessionOrigin {
+  kind: 'smart' | 'review' | 'daily';
+  /** daily challenge: the local date it belongs to, YYYY-MM-DD */
+  date?: string;
+  /** exercise id → reason */
+  reasons?: Record<string, Reason>;
+}
+
 export interface LearningSession {
   schema: typeof SESSION_SCHEMA;
   id: string; // ULID
@@ -136,6 +164,8 @@ export interface LearningSession {
   config?: TestConfig;
   /** the session this one repeats or retries, if any */
   repeatOf?: string;
+  /** Release A: Smart Practice, mistake review or daily challenge */
+  origin?: SessionOrigin;
   items: SessionItem[];
   summary: MathSummary | PuzzleSummary;
   app: { datasetVersion: string | null; build: string };

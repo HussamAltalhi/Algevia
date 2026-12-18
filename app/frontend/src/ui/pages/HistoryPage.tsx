@@ -272,6 +272,11 @@ function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolea
         <span className="text-sub">{fmtDuration(s.activeMs)}</span>
         <span className="text-xs text-sub">{t(`history.status.${status}`)}</span>
         {s.repeatOf && <span className="text-xs text-sub">{t('history.repeat')}</span>}
+        {s.origin && (
+          <span className="text-xs text-sub" data-testid="row-origin">
+            {t(`history.origin.${s.origin.kind}`)}
+          </span>
+        )}
         <span className="ms-auto">{open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</span>
       </button>
       {open && <SessionDetails s={s} />}
