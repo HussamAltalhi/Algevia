@@ -1,0 +1,71 @@
+---
+name: algevia-learning
+description: >-
+  Guards Algevia's learning logic built on the recorded learning sessions: answer assessment and scoring (FB-05/06),
+  dashboard metrics, the Mistake Bank and its spaced-repetition schedule, the mastery estimate, Smart Practice
+  (adaptive, explained selection), the Daily Challenge, goals and streak (Algevia 3.0 Release A, D-63), and the
+  learning analytics of later releases. Use for any change to app/frontend/src/learning, to the Practice/Test runners,
+  History, Performance, Mistake Bank, Smart Practice or Home learning cards, and whenever someone asks how a score,
+  a due date, a mastery level or a recommendation is computed.
+---
+
+# Algevia learning logic
+
+## Purpose
+
+Every number the owner sees about their learning must be reproducible from genuine evidence, explainable in one
+sentence, and identical on every device with the same synced results. Rules of record: `docs/ASSESSMENT.md` (§1–§6
+assessment, scoring, metrics, storage; §11 Mistake Bank and schedule; §12 mastery; §13 Smart Practice; §14 daily
+learning). Decisions: D-62 (results), D-63 (Algevia 3.0).
+
+## Invariants (never break)
+
+1. **Sessions are the only evidence.** `LearningSession` documents (`src/learning/types.ts`) are written by the runners
+   and never rewritten once completed (`saveSession` ignores a later save; the Worker refuses it). Derived views —
+   bank, schedule, mastery, daily status, dashboard — are recomputed from them; do not store copies of derivable
+   numbers. New owner choices go into personal items (`algevia-results` store `items`, `src/learning/store.ts`).
+2. **Assisted ≠ independent.** A hint or the shown solution before the scored answer makes it *assisted*: never
+   mastery evidence, never a Leitner promotion, always counted apart. Viewing alone is no evidence at all.
+3. **The first practice check is the scored outcome** (dashboard, bank, mastery agree). Later checks are retries.
+4. **Tests count only after submission.** An active test is never graded or used as evidence.
+5. **Count each session once** (dedupe by id); identity of an exercise = `id|fingerprint` (`exerciseKey`).
+6. **Deterministic and explained.** Selection and scheduling depend only on history, settings, seed and the local
+   calendar day; every Smart Practice question carries a `Reason` that is shown. No randomness without a seed; no
+   external AI; no hidden scores.
+7. **Valid denominators.** Accuracy = correct / answered (unanswered and unassessable excluded); puzzle completion is
+   never mixed with mathematics scores.
+8. **Calendar arithmetic** uses `addDays`/`dayOf` (local midnight), never `+ n * 86 400 000` on a due date.
+9. **Backward compatibility.** New session fields are optional (`origin`); `SESSION_SCHEMA` changes only when the
+   meaning of a recorded field changes. Old sessions must still render and count.
+
+## Procedure for a change
+
+1. Read the relevant `docs/ASSESSMENT.md` section; decide whether the rule itself changes. A rule change needs a
+   decision-log entry and an update of that section in the same change.
+2. Keep pure logic in `src/learning/*.ts` (no React, no IndexedDB in rule functions) so it is unit-testable with
+   synthetic sessions; UI in `src/ui/pages/*` and `src/ui/learning.tsx`.
+3. Tests: extend `app/frontend/tests/unit/learning.test.ts` (assessment, scoring, metrics) or
+   `app/frontend/tests/unit/learning-review.test.ts` (bank, schedule, mastery, selection, daily) with fixed timestamps; add an E2E
+   case in `app/frontend/tests/e2e/app.spec.ts` for any new page flow. A defect fix gets a test that fails before the fix.
+4. Every new UI string in both languages (`src/i18n/strings.ts`); phrase counts as "label: n" to avoid plural
+   agreement problems in Arabic and English.
+5. Run `regression-gate`. For sync-related changes also follow `algevia-sync` (opt-in, never upload a new category of
+   personal data because another sync is on).
+
+## Acceptance checklist
+
+- [ ] Same history + settings + seed + day → same output (unit test).
+- [ ] Insufficient evidence is reported as such, never as a level.
+- [ ] Assisted answers excluded from evidence and promotions.
+- [ ] Duplicated sessions do not change any number.
+- [ ] Input sessions are not mutated (freeze them in a test).
+- [ ] Arabic and English, RTL/LTR, 360 px without sideways scroll (E2E).
+- [ ] `docs/ASSESSMENT.md` matches the code.
+
+## Validation
+
+```
+cd app/frontend
+npx vitest run tests/unit/learning.test.ts tests/unit/learning-review.test.ts
+npx playwright test app.spec.ts -g "learning"     # needs `npx vite build`
+```

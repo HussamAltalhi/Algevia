@@ -862,7 +862,7 @@ test.describe('practice view defects (AUD-019, AUD-010, AUD-013)', () => {
     // the mixed-practice page has its own batch
     await page.getByRole('link', { name: 'Mixed Practice' }).click();
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);
-    await page.getByRole('link', { name: 'Mathematics' }).click();
+    await page.getByRole('navigation').getByRole('link', { name: 'Mathematics' }).click(); // Home also has a quick link
     await expect(page.getByText('Page 2 of 2')).toBeVisible();
     expect(await ids(page)).toEqual(before);
     await expect(page.locator('[data-testid=answer]').first()).not.toContainText('Hidden');
@@ -991,5 +991,106 @@ test.describe('learning results (FB-05–FB-09)', () => {
     const ws = page.getByTestId('perf-puzzles').getByRole('row', { name: /Word Search/ });
     await expect(ws).toContainText('100%');
     await expect(page.getByTestId('perf-answered')).toHaveText('0'); // puzzles never enter mathematics accuracy
+  });
+});
+
+/** A wrong but complete answer: every field of the question gets the same (wrong) number. */
+async function answerWrong(item: ReturnType<Page['getByTestId']>) {
+  for (const input of await item.locator('input').all()) await input.fill('999999');
+  await item.getByTestId('check').click();
+  await expect(item.getByTestId('outcome')).toHaveText(/Incorrect/);
+}
+
+test.describe('intelligent learning (Release A, D-63)', () => {
+  test('mistake bank: an incorrect answer is listed, scheduled, re-dated, flagged and practised with its reason', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C04', quantity: '10' });
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const item = page.getByTestId('practice-item').first();
+    const id = await item.getAttribute('data-id');
+    await item.locator('input').first().fill('999999');
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveText(/Incorrect/);
+    await page.goto('./#/review'); // leaving the page completes the practice session
+    await expect(page.getByTestId('rv-total')).toHaveText('1');
+    await expect(page.getByTestId('rv-upcoming')).toHaveText('1'); // due tomorrow
+    const entry = page.getByTestId('review-entry');
+    await expect(entry).toHaveCount(1);
+    await expect(entry).toContainText(id!);
+    await expect(entry.getByTestId('entry-mistakes')).toHaveText('Mistakes: 1');
+    await expect(entry.getByTestId('entry-due')).toHaveAttribute('data-due', 'upcoming');
+    await entry.getByRole('button', { expanded: false }).click();
+    const details = page.getByTestId('review-details');
+    await expect(details).toContainText('999999'); // the original answer is kept
+    await expect(details.getByTestId('entry-history').locator('li')).toHaveCount(1);
+    await details.getByTestId('entry-today').click(); // the owner's date overrides the schedule
+    await expect(page.getByTestId('rv-today')).toHaveText('1');
+    await expect(details).toContainText('date set by you');
+    await page.goto('./#/dashboard');
+    await expect(page.getByTestId('home-due')).toHaveText('1');
+    await page.getByTestId('home-review').click();
+    await expect(page).toHaveURL(/#\/math/);
+    const again = page.getByTestId('practice-item');
+    await expect(again).toHaveCount(1);
+    await expect(again).toHaveAttribute('data-id', id!);
+    await expect(again.getByTestId('reason')).toHaveText('Review due today');
+    await again.getByTestId('flag-review').click();
+    await expect(again.getByTestId('flag-review')).toHaveAttribute('aria-pressed', 'true');
+    await page.goto('./#/review');
+    await page.getByTestId('review-status').selectOption('flagged');
+    await expect(page.getByTestId('review-entry')).toHaveCount(1);
+    await page.getByTestId('review-status').selectOption('removed');
+    await expect(page.getByTestId('review-empty')).toBeVisible();
+  });
+
+  test('smart practice and daily challenge: an explained plan, practice with reasons, origin kept in history', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/smart');
+    await expect(page.getByTestId('smart-fallback')).toBeVisible(); // no history: balanced, and it says so
+    await page.getByTestId('smart-count').fill('6');
+    await expect(page.getByTestId('smart-slot')).toHaveCount(6);
+    await expect(page.getByTestId('smart-plan').getByTestId('reason').first()).toHaveText('Balanced selection');
+    await expect(page.getByTestId('mastery-row')).toHaveCount(15);
+    await expect(page.getByTestId('mastery-overall').first()).toHaveAttribute('data-level', 'none');
+    await page.getByTestId('smart-start').click();
+    await expect(page).toHaveURL(/#\/math/);
+    const items = page.getByTestId('practice-item');
+    await expect(items).toHaveCount(6);
+    await expect(items.getByTestId('reason')).toHaveCount(6);
+    await answerWrong(items.first());
+    await page.goto('./#/history');
+    await expect(page.getByTestId('history-row').first().getByTestId('row-origin')).toHaveText('Smart Practice');
+    await page.goto('./#/dashboard');
+    await expect(page.getByTestId('home-daily')).toHaveAttribute('data-state', 'notStarted');
+    await page.getByTestId('home-daily-start').click();
+    await expect(page).toHaveURL(/#\/math/);
+    await expect(page.getByTestId('practice-item')).toHaveCount(5);
+    await expect(page.getByTestId('practice-item').getByTestId('reason').first()).toHaveText('Daily Challenge');
+    await answerWrong(page.getByTestId('practice-item').first());
+    await page.goto('./#/dashboard');
+    await expect(page.getByTestId('home-daily')).toHaveAttribute('data-state', 'started');
+    await expect(page.getByTestId('home-daily')).toHaveText('Answered: 1 of 5');
+    // goals are off until the owner turns them on
+    await page.getByTestId('home-goals-edit').click();
+    await page.getByTestId('goals-enabled').check();
+    await expect(page.getByTestId('home-goals')).toContainText('Questions today: 2 / 10');
+  });
+
+  test('Arabic: the new pages are fully translated and fit a phone', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const r of ['dashboard', 'smart', 'review']) {
+      await page.goto(`./#/${r}`);
+      await expect(page.locator('main h1')).toBeVisible();
+      await page.waitForTimeout(300);
+      const text = await page.locator('main').innerText();
+      // ids, digits and the Latin letters of category names (e.g. 2×2) are allowed; English words are not
+      expect(text.match(/\b(?!LTR|RTL|ID|C\d)[A-Za-z]{3,}\b/g) ?? [], r).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0);
+    }
   });
 });

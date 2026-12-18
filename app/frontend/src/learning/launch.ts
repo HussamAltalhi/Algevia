@@ -1,13 +1,19 @@
-// A one-shot hand-over from Results History to the Mathematics page: "retry incorrect" (a practice batch) or
-// "repeat test" (a new test session with the same exercises). Held in memory only; consumed once.
+// A one-shot hand-over to the Mathematics page: "retry incorrect" (a practice batch) or "repeat test" (a new test
+// session with the same exercises) from Results History; Smart Practice, mistake review and the Daily Challenge
+// (a practice batch with its origin and reasons, Release A); "continue test" from Home (resume). Held in memory only;
+// consumed once.
 import type { Exercise } from '../core/types.ts';
-import type { TestConfig } from './types.ts';
+import type { SessionOrigin, TestConfig } from './types.ts';
 
 export interface Launch {
   activity: 'practice' | 'test';
   exercises: Exercise[];
   repeatOf?: string;
   config?: TestConfig;
+  /** practice: where the batch came from, recorded in its session */
+  origin?: SessionOrigin;
+  /** test: resume this unfinished test session instead of starting one */
+  resume?: string;
 }
 let pending: Launch | null = null;
 export const setLaunch = (l: Launch) => void (pending = l);

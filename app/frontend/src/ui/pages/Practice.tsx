@@ -119,6 +119,13 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   const [copyFormat, setCopyFormat] = useState<CopyFormat>(saved?.copyFormat ?? 'plain');
   const b = useBatch(s.answersVisible, s.solutionsVisible, launch?.activity === 'practice' ? undefined : saved);
   const [launchedItems] = useState(() => (launch?.activity === 'practice' ? launch.exercises : null));
+  // Release A: a Smart Practice, review or Daily Challenge batch keeps its origin (and reasons) only while it is the
+  // batch on screen — a new batch is ordinary practice
+  const launchedIds = useMemo(() => launchedItems?.map((e) => e.id).join(',') ?? null, [launchedItems]);
+  const launchedOrigin =
+    launch?.origin && launchedIds !== null && b.items.map((e) => e.id).join(',') === launchedIds
+      ? launch.origin
+      : undefined;
   useEffect(() => {
     if (launchedItems) b.replace(launchedItems);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the hand-over
@@ -525,7 +532,9 @@ export default function Practice({ mixed }: { mixed: boolean }) {
         )}
       </Card>
 
-      {activity === 'practice' && <PracticeRunner items={visible} single={mode === 'single'} language={t.lang} />}
+      {activity === 'practice' && (
+        <PracticeRunner items={visible} single={mode === 'single'} language={t.lang} origin={launchedOrigin} />
+      )}
       {activity === 'test' && (
         <TestRunner
           config={{ categories: mixed ? cats : [category], level, quantity, source, seed }}

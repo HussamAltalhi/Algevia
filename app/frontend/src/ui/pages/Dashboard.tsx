@@ -11,6 +11,7 @@ import { loadDictionary } from '../../data/dictionaries.ts';
 import { getRecent, useFavorites } from '../../settings/store.ts';
 import { CATEGORIES } from '../../engines/math/registry.ts';
 import { Card, useT } from '../kit.tsx';
+import { TodayCard } from './TodayCard.tsx';
 
 const APP_VERSION = '2.0.0';
 
@@ -88,6 +89,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{t('dash.title')}</h1>
+      <TodayCard />
       {err && (
         <p className="text-sm text-red-600" role="alert">
           {err}

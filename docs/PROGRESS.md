@@ -1,6 +1,44 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-10. Evidence links point to `reports/`.
+Last update: 2026-12-18. Evidence links point to `reports/`.
+
+## 2026-12-18 — Algevia 3.0 Release A: intelligent learning (D-63; owner-authorised)
+
+- **State checked before starting:** `main` `44f30ea` = `origin/main`; Pages deploy of `44f30ea` succeeded; production
+  API `GET /v1/health` → `{"schema":5,"mode":"on"}`.
+- **Phase 0:**
+  - decision D-63;
+  - the "Algevia 3.0" release plan A–H in `docs/ROADMAP.md`, reconciling CL-006–CL-010 and the AUD items;
+  - a 3.0 section in `docs/REQUIREMENTS_TRACEABILITY.md`;
+  - new skill `algevia-learning`;
+  - README, CLAUDE.md and SKILLS.md updated.
+- **Implemented** on branch `release-a-learning` (rules in `docs/ASSESSMENT.md` §11–§14):
+  - Mistake Bank page (`#/review`): entries, schedule, history, owner overrides, and practising due, selected or one
+    category's mistakes.
+  - Deterministic spaced repetition (Leitner boxes replayed from the sessions).
+  - Mastery estimate per category and level.
+  - Smart Practice page (`#/smart`): explained, deterministic selection with a balanced fallback.
+  - Home "today" cards: reviews due, Daily Challenge, recommendation, continue a test, optional goals and streak.
+  - Flag for review on practice questions.
+  - Session origin shown in History.
+  - Storage: `algevia-results` v2 adds the `items` store (non-destructive). Nothing derivable is stored.
+  - No Worker, D1 or corpus change.
+- **Local checks (REAL, this machine):**
+  - typecheck, ESLint and Prettier;
+  - unit 407/407 (22 new);
+  - data validation: 240 files, 51,000 records, 0 violations;
+  - build;
+  - main E2E 60/60 on Edge (3 new). One existing test (AUD-013) needed its "Mathematics" link lookup scoped to the
+    menu, because Home now has a quick link of the same name;
+  - cloud E2E 32/32 and the public artifact audit;
+  - skill lint (11 skills);
+  - gate `clean-tree` passed.
+  - The first gate run flagged Prettier on CRLF line endings written by an edit script. After normalising to LF:
+    format, typecheck, lint and unit passed again.
+- **Visual check (REAL, dev preview):**
+  - Home, Mistake Bank and Smart Practice in Arabic RTL, dark theme, desktop;
+  - the Mistake Bank details at 375 px.
+- **Not run:** the before/after visual evidence tool; physical devices (waived).
 
 ## 2026-12-10 — Owner feedback: deletion clears the stored session (D-62 follow-up)
 
@@ -10,6 +48,18 @@ Last update: 2026-12-10. Evidence links point to `reports/`.
 - **Fix:** a deletion now stores `{}` as the body (`cloud/worker/src/sync.ts`); the Worker test asserts it (it failed
   before the fix).
 - **Local checks (REAL):** Worker `npm run check` 112/112 with hygiene and licences; cloud E2E results-sync test.
+- **Released (REAL, recorded 2026-12-18 with the next change):**
+  - PR #7 merged as `5669a8f`; Pages run 48513630479 passed.
+  - PR #8 merged as `44f30ea` (tree identical to the CI-tested `6c39932`); Pages run 48520038207 passed.
+  - Live smoke 15/15 after each deploy.
+  - Production Worker versions `44d1c6c4` then `eba1b2e2`; smoke 23/23 with `schema: 5`.
+  - Live, with the owner's sign-in:
+    - two test sessions were uploaded (revs 12–13), deleted in History and tombstoned (revs 14–15);
+    - their bodies were scrubbed to `{}` after the fix;
+    - owner data unchanged (2 favourites, 7 settings, 2 references, epoch 1);
+    - the browser was left with results sync off and favourites/settings sync on.
+  - Checked by hand on the live site: word search, practice, History and Performance. PDF and Test mode were covered
+    by E2E only.
 
 ## 2026-12-10 — Owner feedback FB-01 … FB-09 (D-62; owner-authorised)
 

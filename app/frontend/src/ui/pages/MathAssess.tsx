@@ -1,12 +1,13 @@
 // FB-05/FB-06 (owner feedback, D-62): Practice and Test modes on the Mathematics and Mixed Practice pages. Browse
 // mode (the existing page) never records anything; these two record learning sessions (src/learning).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Lightbulb, ListChecks, RotateCcw, Send } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag, FlagOff, Lightbulb, ListChecks, RotateCcw, Send } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { answerSpec, emptyAnswer, isBlank, type Assessment, assess, type TypedAnswer } from '../../learning/assess.ts';
 import {
   addAttempt,
   currentDatasetVersion,
+  mathRef,
   newMathItem,
   newSession,
   resolveRef,
@@ -15,7 +16,11 @@ import {
 import { finalOutcome } from '../../learning/scoring.ts';
 import { listSessions, saveSession } from '../../learning/store.ts';
 import { useActiveClock } from '../../learning/timer.ts';
-import type { LearningSession, MathItem, MathSummary, TestConfig } from '../../learning/types.ts';
+import type { LearningSession, MathItem, MathSummary, SessionOrigin, TestConfig } from '../../learning/types.ts';
+import { setFlag, useMarks } from '../../learning/marks.ts';
+import { exerciseKey } from '../../learning/review.ts';
+import { getSession } from '../../learning/store.ts';
+import { ReasonChip } from '../learning.tsx';
 import { AnswerForm, AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, LevelBadge, MathTex, Steps, useT } from '../kit.tsx';
 
@@ -54,13 +59,18 @@ export function PracticeRunner({
   items,
   single,
   language,
+  origin,
 }: {
   items: Exercise[];
   single: boolean;
   language: 'ar' | 'en';
+  /** Release A: Smart Practice, review or Daily Challenge batch (recorded in the session; reasons shown) */
+  origin?: SessionOrigin;
 }) {
   const t = useT();
   const clock = useActiveClock();
+  const marks = useMarks();
+  const flagged = useMemo(() => new Set((marks ?? []).filter((m) => m.flaggedAt).map((m) => m.key)), [marks]);
   const [state, setState] = useState<Record<string, PracticeState>>({});
   const [index, setIndex] = useState(0);
   const [page, setPage] = useState(0);
@@ -91,7 +101,7 @@ export function PracticeRunner({
       let s = session.current;
       if (!s) {
         clock.reset();
-        s = newSession('math', 'practice', language, []);
+        s = newSession('math', 'practice', language, [], origin ? { origin } : {});
       }
       const at = s.items.findIndex((i) => i.kind === 'math' && i.ref.id === ex.id);
       const prev = at >= 0 ? (s.items[at] as MathItem) : newMathItem(ex, dataset);
@@ -103,7 +113,7 @@ export function PracticeRunner({
       session.current = s;
       session.current = await saveSession(s);
     },
-    [clock, language],
+    [clock, language, origin],
   );
 
   const st = (id: string, ex: Exercise): PracticeState =>
@@ -147,6 +157,8 @@ export function PracticeRunner({
           <span className="font-semibold">{n}.</span>
           <code className="text-sub">{ex.id}</code>
           <LevelBadge level={ex.difficulty} />
+          {origin?.reasons?.[ex.id] && <ReasonChip reason={origin.reasons[ex.id]} />}
+          <FlagButton ex={ex} on={flagged.has(exerciseKey(ex))} />
         </div>
         <p className="mb-1 text-xs text-sub">{t(ex.question.instructionKey)}</p>
         <div className="py-2">
@@ -248,6 +260,23 @@ export function PracticeRunner({
   );
 }
 
+/** Release A: flag an exercise for (additional) review in the Mistake Bank, or unflag it. */
+function FlagButton({ ex, on }: { ex: Exercise; on: boolean }) {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      className="focus-ring ms-auto inline-flex items-center gap-1 rounded px-1 text-xs text-sub hover:bg-muted"
+      aria-pressed={on}
+      onClick={() => void currentDatasetVersion().then((d) => setFlag(mathRef(ex, d), !on))}
+      data-testid="flag-review"
+    >
+      {on ? <FlagOff size={12} aria-hidden /> : <Flag size={12} aria-hidden />}{' '}
+      {t(on ? 'review.unflag' : 'review.flag')}
+    </button>
+  );
+}
+
 // ------------------------------------------------------------------------------------------------ test
 
 type Phase = 'setup' | 'running' | 'review' | 'done';
@@ -265,7 +294,7 @@ export function TestRunner({
   load: (quantity: number) => Promise<Exercise[]>;
   language: 'ar' | 'en';
   /** a test repeated from Results History */
-  launch?: { exercises: Exercise[]; repeatOf?: string; config?: TestConfig } | null;
+  launch?: { exercises: Exercise[]; repeatOf?: string; config?: TestConfig; resume?: string } | null;
   onRetryIncorrect: (exercises: Exercise[]) => void;
 }) {
   const t = useT();
@@ -318,7 +347,7 @@ export function TestRunner({
 
   const launched = useRef(false);
   useEffect(() => {
-    if (launch && !launched.current) {
+    if (launch && !launch.resume && !launched.current) {
       launched.current = true;
       void begin(launch.exercises, launch.config ?? { ...config, quantity: launch.exercises.length }, launch.repeatOf);
     }
@@ -363,6 +392,16 @@ export function TestRunner({
     setPhase('running');
     setBusy(false);
   };
+
+  // Release A: "Continue test" on Home resumes that unfinished test directly
+  useEffect(() => {
+    if (!launch?.resume || launched.current) return;
+    launched.current = true;
+    void getSession(launch.resume).then((s) => {
+      if (s && s.status === 'active' && s.mode === 'test') void resume(s);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the hand-over
+  }, [launch]);
 
   /** Save the held answers (and the time spent on the current question) — the test can be resumed from here. */
   const persist = useCallback(

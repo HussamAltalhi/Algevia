@@ -5,13 +5,18 @@
 // the same opt-in, owner-only synchronisation as favourites and settings (src/cloud/results.ts).
 // If IndexedDB is unavailable (private window, storage disabled) results are kept in memory for the open tab and
 // the pages say so.
+// Release A (D-63): version 2 adds the store "items" — small personal records the owner sets by hand (review marks:
+// flag, postponement, removal from review; learning goals; Smart Practice settings). Everything else the mistake bank,
+// the review schedule and mastery show is derived from the sessions, so nothing derivable is stored twice. Items stay on
+// this device in Release A; Release B syncs them (generic personal-item entity).
 import { useEffect, useState } from 'react';
 import { summarize } from './scoring.ts';
 import type { LearningSession } from './types.ts';
 
 export const RESULTS_DB = 'algevia-results';
-const VERSION = 1;
+const VERSION = 2;
 const STORE = 'sessions';
+const ITEMS = 'items';
 
 let connection: Promise<IDBDatabase> | null = null;
 let memoryOnly = false;
@@ -27,9 +32,13 @@ function open(): Promise<IDBDatabase> {
       reject(e instanceof Error ? e : new Error(String(e)));
       return;
     }
-    r.onupgradeneeded = () => {
-      const s = r.result.createObjectStore(STORE, { keyPath: 'id' });
-      s.createIndex('startedAt', 'startedAt', { unique: false });
+    r.onupgradeneeded = (e) => {
+      // non-destructive: version 1 databases keep their sessions and gain the items store
+      if (e.oldVersion < 1) {
+        const s = r.result.createObjectStore(STORE, { keyPath: 'id' });
+        s.createIndex('startedAt', 'startedAt', { unique: false });
+      }
+      if (e.oldVersion < 2) r.result.createObjectStore(ITEMS, { keyPath: 'id' });
     };
     r.onsuccess = () => {
       const db = r.result;
@@ -62,11 +71,15 @@ async function stored(): Promise<boolean> {
   }
 }
 
-async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function run<T>(
+  mode: IDBTransactionMode,
+  fn: (s: IDBObjectStore) => IDBRequest<T>,
+  store: string = STORE,
+): Promise<T> {
   const db = await open();
   return new Promise<T>((resolve, reject) => {
-    const t = db.transaction(STORE, mode);
-    const rq = fn(t.objectStore(STORE));
+    const t = db.transaction(store, mode);
+    const rq = fn(t.objectStore(store));
     t.oncomplete = () => resolve(rq.result);
     t.onerror = () => reject(t.error ?? rq.error ?? new Error('transaction failed'));
     t.onabort = () => reject(t.error ?? new Error('transaction aborted'));
@@ -190,5 +203,73 @@ export function useSessions(): LearningSession[] | null {
       off();
     };
   }, []);
+  return list;
+}
+
+// ---------- personal items (Release A, D-63): review marks, goals, Smart Practice settings
+
+export interface PersonalItem<T = unknown> {
+  /** "<kind>:<key>", e.g. "review:C04-L3-000123|<fingerprint>", "goals", "smart" */
+  id: string;
+  kind: string;
+  updatedAt: number;
+  data: T;
+}
+const itemMemory = new Map<string, PersonalItem>();
+
+export async function listItems(kind?: string): Promise<PersonalItem[]> {
+  let all: PersonalItem[];
+  if (memoryOnly || !(await stored())) all = [...itemMemory.values()];
+  else
+    try {
+      all = await run('readonly', (st) => st.getAll() as IDBRequest<PersonalItem[]>, ITEMS);
+    } catch {
+      all = [...itemMemory.values()];
+    }
+  return kind ? all.filter((i) => i.kind === kind) : all;
+}
+
+export async function getItem<T>(id: string): Promise<PersonalItem<T> | undefined> {
+  return (await listItems()).find((i) => i.id === id) as PersonalItem<T> | undefined;
+}
+
+export async function putItem<T>(item: PersonalItem<T>): Promise<void> {
+  try {
+    if (memoryOnly) throw new Error('memory');
+    await run('readwrite', (st) => st.put(item), ITEMS);
+  } catch {
+    memoryOnly = true;
+    itemMemory.set(item.id, item);
+  }
+  changed();
+}
+
+export async function deleteItem(id: string): Promise<void> {
+  itemMemory.delete(id);
+  if (!memoryOnly && (await stored()))
+    try {
+      await run('readwrite', (st) => st.delete(id), ITEMS);
+    } catch {
+      /* memory copy already gone */
+    }
+  changed();
+}
+
+/** Personal items (optionally of one kind), kept current while mounted (null while loading). */
+export function useItems(kind?: string): PersonalItem[] | null {
+  const [list, setList] = useState<PersonalItem[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      void listItems(kind).then((l) => {
+        if (alive) setList(l);
+      });
+    load();
+    const off = subscribeResults(load);
+    return () => {
+      alive = false;
+      off();
+    };
+  }, [kind]);
   return list;
 }
