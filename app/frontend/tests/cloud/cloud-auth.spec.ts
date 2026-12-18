@@ -366,6 +366,9 @@ test('offline: the device stays signed in locally, no request is attempted; back
   if (!(await page.evaluate(() => navigator.serviceWorker.controller !== null))) await page.reload();
   await signIn(page);
   expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+  // the session list that follows a sign-in is requested while still online; count from after it, so the assertion
+  // below measures only what happens offline (the Settings page loads both datasets first, which can delay it)
+  await expect.poll(() => mock.calls.some((c) => c.method === 'GET' && c.path === '/v1/sessions')).toBe(true);
   const before = mock.calls.length;
   const offline = /^Offline — signed in on this device \(.+\)\. Sign-in is checked again when you are back online\.$/;
   await context.setOffline(true); // the "offline" event updates the card

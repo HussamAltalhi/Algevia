@@ -8,7 +8,9 @@ coverage cannot silently shrink.
 
 Presentation observations that are not mathematical errors (e.g. ambiguous notation) are counted as "notes".
 
-Usage: python -I scripts/verify/verify_steps.py [--only C02,C13] [--sample N] [--json out.json] [--jobs N]
+Usage: python -I scripts/verify/verify_steps.py [--root mathematics-ext/manifest.json] [--only C02,C13] [--sample N]
+       [--json out.json] [--jobs N]
+--root picks the dataset (default: the baseline manifest.json; the extension dataset 3.0.0 is checked by steps_ext.py).
 Exit code 0 = every step of every checked record verified.
 """
 import json
@@ -28,6 +30,7 @@ from texmath import (  # noqa: E402
     inverse, linear_system_rows, matmul, matrix_literal, minor, same, solve_linear, split_top, term_factors,
     to_scalar, transpose,
 )
+from steps_ext import ExtFail, families as ext_families  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "app", "frontend", "public", "data")
@@ -1001,8 +1004,9 @@ FAMILIES = {
     "C04": (lin_setup, LIN, None), "C05": (lin_setup, LIN, None), "C06": (lin_setup, LIN, None),
     "C09": (poly_setup, POLY, None), "C10": (cof_setup, COF, None), "C11": (vec_setup, VEC, None),
     "C12": (gs_setup, GS, None), "C13": (me_setup, ME, None), "C14": (mq_setup, MQ, None),
+    **ext_families(),  # C15–C20, extension dataset 3.0.0 (Release C, D-65)
 }
-ERRORS = (StepFail, TexError, AssertionError, ValueError, KeyError, IndexError, ZeroDivisionError, TypeError, AttributeError)
+ERRORS = (ExtFail, StepFail, TexError, AssertionError, ValueError, KeyError, IndexError, ZeroDivisionError, TypeError, AttributeError)
 
 
 def verify_exercise(ex):
@@ -1051,7 +1055,8 @@ def main(argv):
     sample = int(argv[argv.index("--sample") + 1]) if "--sample" in argv else 0
     out_json = argv[argv.index("--json") + 1] if "--json" in argv else None
     jobs = int(argv[argv.index("--jobs") + 1]) if "--jobs" in argv else max(1, (os.cpu_count() or 2) - 1)
-    root = json.load(open(os.path.join(DATA, "manifest.json"), encoding="utf-8"))
+    root_rel = argv[argv.index("--root") + 1] if "--root" in argv else "manifest.json"
+    root = json.load(open(os.path.join(DATA, root_rel), encoding="utf-8"))
     files = []
     for c in root["categories"]:
         if only and c["id"] not in only:

@@ -8,6 +8,10 @@ export const dataUrl = (p: string) => `${BASE}data/${p}`;
 export interface RootManifest {
   schemaVersion: string;
   datasetVersion: string;
+  /** extension datasets only (Release C, D-65): id, kind 'extension' and the baseline version it sits beside */
+  datasetId?: string;
+  kind?: 'extension';
+  baseline?: string;
   created: string;
   categories: {
     id: string;
@@ -101,13 +105,34 @@ async function fetchVerified(dir: string, f: FileEntry): Promise<ArrayBuffer> {
   throw mismatch(dir, f);
 }
 
-export const loadRootManifest = () => getManifest<RootManifest>('manifest.json');
-async function categoryEntry(catId: string) {
-  const root = await loadRootManifest();
-  const c = root.categories.find((x) => x.id === catId);
-  if (!c) throw new Error(`Unknown category ${catId}`);
-  return c;
+/** Root manifest of the baseline dataset 2.1.0 (its 220 chunks stay byte-identical). */
+export const ROOT_MANIFEST = 'manifest.json';
+/** Root manifest of the extension dataset 3.0.0 (Algevia 3.0 Release C, D-65): new verified categories C15–C20. */
+export const EXT_ROOT_MANIFEST = 'mathematics-ext/manifest.json';
+export const loadRootManifest = () => getManifest<RootManifest>(ROOT_MANIFEST);
+export const loadExtManifest = () => getManifest<RootManifest>(EXT_ROOT_MANIFEST);
+/** Every published dataset: the baseline first, then the extension when it can be read (offline and never downloaded,
+ * it is simply left out). */
+export async function loadAllRoots(): Promise<RootManifest[]> {
+  const [base, ext] = await Promise.all([loadRootManifest(), loadExtManifest().catch(() => null)]);
+  return ext ? [base, ext] : [base];
 }
+/** A category's entry and the root manifest that lists it (baseline first, then the extension). */
+async function categoryLocation(catId: string): Promise<{ entry: RootManifest['categories'][number]; root: string }> {
+  for (const [path, load] of [
+    [ROOT_MANIFEST, loadRootManifest],
+    [EXT_ROOT_MANIFEST, loadExtManifest],
+  ] as const) {
+    const r = await load().catch((e: unknown) => {
+      if (path === ROOT_MANIFEST) throw e;
+      return null;
+    });
+    const entry = r?.categories.find((x) => x.id === catId);
+    if (entry) return { entry, root: path };
+  }
+  throw new Error(`Unknown category ${catId}`);
+}
+const categoryEntry = async (catId: string) => (await categoryLocation(catId)).entry;
 export async function loadCategoryManifest(catId: string): Promise<CategoryManifest> {
   return getManifest<CategoryManifest>((await categoryEntry(catId)).manifest);
 }
@@ -231,7 +256,8 @@ const freshJson = async (path: string): Promise<{ res: Response; json: unknown }
  * are stored last (an interrupted download is never "current"), and entries of earlier dataset versions — or made
  * before versioned URLs — are removed. Chunks already stored at their current version are not fetched again. */
 export async function cacheCategory(catId: string, onProgress?: (done: number, total: number) => void) {
-  const root = await freshJson('manifest.json');
+  const rootPath = (await categoryLocation(catId)).root;
+  const root = await freshJson(rootPath);
   const c = (root.json as RootManifest).categories.find((x) => x.id === catId);
   if (!c) throw new Error(`Unknown category ${catId}`);
   const manifest = await freshJson(c.manifest);
@@ -250,7 +276,7 @@ export async function cacheCategory(catId: string, onProgress?: (done: number, t
   }
   await cache.put(dataUrl(c.manifest), manifest.res);
   onProgress?.(++done, total);
-  await cache.put(dataUrl('manifest.json'), root.res);
+  await cache.put(dataUrl(rootPath), root.res);
   onProgress?.(done + 1, total);
   const keep = new Set([absolute(dataUrl(c.manifest)), ...man.files.map((f) => absolute(dataUrl(chunkPath(dir, f))))]);
   const prefix = absolute(dataUrl(dir));

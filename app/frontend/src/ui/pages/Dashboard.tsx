@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
   categoryCacheStatus,
+  loadAllRoots,
   loadCategoryManifest,
-  loadRootManifest,
   type CacheStatus,
   type RootManifest,
   type CategoryManifest,
 } from '../../data/corpus.ts';
 import { loadDictionary } from '../../data/dictionaries.ts';
 import { getRecent, useFavorites } from '../../settings/store.ts';
-import { CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { Card, useT } from '../kit.tsx';
 import { TodayCard } from './TodayCard.tsx';
 
@@ -47,7 +47,12 @@ const SHELL_TEXT: Record<OfflineShell, string> = {
 export default function Dashboard() {
   const t = useT();
   const favs = useFavorites();
-  const [root, setRoot] = useState<RootManifest | null>(null);
+  // the baseline dataset 2.1.0 and the extension dataset 3.0.0 (Release C, D-65), each counted from its own manifests
+  const [roots, setRoots] = useState<RootManifest[] | null>(null);
+  const root = roots?.[0] ?? null;
+  const ext = roots?.find((r) => r.kind === 'extension') ?? null;
+  const categories = roots?.flatMap((r) => r.categories) ?? [];
+  const extIds = new Set(ext?.categories.map((c) => c.id) ?? []);
   const [mans, setMans] = useState<Record<string, CategoryManifest>>({});
   const [cached, setCached] = useState<Record<string, CacheStatus>>({});
   const [dict, setDict] = useState<{ ar: number; en: number } | null>(null);
@@ -55,13 +60,14 @@ export default function Dashboard() {
   const [online, setOnline] = useState(navigator.onLine);
   const shell = useOfflineShell();
   useEffect(() => {
-    loadRootManifest()
-      .then(async (r) => {
-        setRoot(r);
-        const ms = await Promise.all(r.categories.map((c) => loadCategoryManifest(c.id)));
+    loadAllRoots()
+      .then(async (rs) => {
+        setRoots(rs);
+        const cats = rs.flatMap((r) => r.categories);
+        const ms = await Promise.all(cats.map((c) => loadCategoryManifest(c.id)));
         setMans(Object.fromEntries(ms.map((m) => [m.categoryId, m])));
-        const cs = await Promise.all(r.categories.map((c) => categoryCacheStatus(c.id)));
-        setCached(Object.fromEntries(r.categories.map((c, i) => [c.id, cs[i]])));
+        const cs = await Promise.all(cats.map((c) => categoryCacheStatus(c.id)));
+        setCached(Object.fromEntries(cats.map((c, i) => [c.id, cs[i]])));
       })
       .catch((e) => setErr(String(e)));
     Promise.all([loadDictionary('ar'), loadDictionary('en')])
@@ -77,7 +83,7 @@ export default function Dashboard() {
   }, []);
   const recent = getRecent();
   const name = (id: string) => {
-    const c = CATEGORIES.find((x) => x.id === id);
+    const c = ALL_CATEGORIES.find((x) => x.id === id);
     return c ? (t.lang === 'ar' ? c.nameAr : c.nameEn) : id;
   };
   const fmt = (n: number) => n.toLocaleString(t.lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en');
@@ -85,6 +91,7 @@ export default function Dashboard() {
     m && m.validation.sympy.startsWith('passed') && m.validation.typescriptIndependent.startsWith('passed')
       ? m.exerciseCount
       : 0;
+  const verifiedOf = (r: RootManifest | null) => (r ? r.categories.reduce((s, c) => s + validated(mans[c.id]), 0) : 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -101,16 +108,26 @@ export default function Dashboard() {
           <p className="text-2xl font-semibold" data-testid="verified-count">
             {root ? fmt(Object.values(mans).reduce((s, m) => s + validated(m), 0)) : '…'}
           </p>
+          {root && ext && (
+            <p className="text-xs text-sub" data-testid="verified-split">
+              {t('dash.verifiedSplit', {
+                base: fmt(verifiedOf(root)),
+                bv: root.datasetVersion,
+                ext: fmt(verifiedOf(ext)),
+                ev: ext.datasetVersion,
+              })}
+            </p>
+          )}
         </Card>
         <Card>
           <p className="text-sm text-sub">{t('dash.target')}</p>
-          <p className="text-2xl font-semibold">{root ? fmt(root.totals.target) : '…'}</p>
+          <p className="text-2xl font-semibold">{roots ? fmt(roots.reduce((s, r) => s + r.totals.target, 0)) : '…'}</p>
         </Card>
         <Card>
           <p className="text-sm text-sub">
             {t('dash.categories')} · {t('dash.levels')}
           </p>
-          <p className="text-2xl font-semibold">{`${CATEGORIES.length} · 5`}</p>
+          <p className="text-2xl font-semibold">{`${ALL_CATEGORIES.length} · 5`}</p>
         </Card>
         <Card>
           <p className="text-sm text-sub">{t('dash.offline')}</p>
@@ -149,14 +166,25 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {root?.categories.map((c) => {
+              {categories.map((c) => {
                 const m = mans[c.id];
                 return (
                   <tr key={c.id} className="border-b border-line/60">
                     <td className="p-1.5">
                       <code>{c.id}</code>
                     </td>
-                    <td className="p-1.5">{t.lang === 'ar' ? c.nameAr : c.nameEn}</td>
+                    <td className="p-1.5">
+                      {t.lang === 'ar' ? c.nameAr : c.nameEn}
+                      {extIds.has(c.id) && ext && (
+                        <span
+                          className="ms-1.5 rounded border border-line px-1 text-xs text-sub"
+                          title={t('dash.newDataset', { v: ext.datasetVersion })}
+                          data-testid="dataset-badge"
+                        >
+                          {ext.datasetVersion}
+                        </span>
+                      )}
+                    </td>
                     <td className="p-1.5 text-end tabular-nums">{fmt(c.target)}</td>
                     <td className="p-1.5 text-end tabular-nums">{m ? fmt(m.exerciseCount) : '…'}</td>
                     <td className="p-1.5 text-end tabular-nums">{m ? fmt(validated(m)) : '…'}</td>
@@ -191,7 +219,7 @@ export default function Dashboard() {
           <p className="text-sm">{recent.length ? recent.map(name).join(' · ') : t('common.none')}</p>
         </Card>
       </div>
-      <p className="text-xs text-sub">{`${t('dash.appVersion')}: ${APP_VERSION} · ${t('dash.datasetVersion')}: ${root?.datasetVersion ?? '…'} · ${root?.created?.slice(0, 10) ?? ''}`}</p>
+      <p className="text-xs text-sub">{`${t('dash.appVersion')}: ${APP_VERSION} · ${t('dash.datasetVersion')}: ${root?.datasetVersion ?? '…'}${ext ? ` + ${ext.datasetVersion}` : ''} · ${root?.created?.slice(0, 10) ?? ''}`}</p>
       <p className="text-xs text-sub">{t('dash.storageNote')}</p>
     </div>
   );

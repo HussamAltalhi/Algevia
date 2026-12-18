@@ -1,0 +1,163 @@
+// AUD-014 (Release C, D-65): the generation options panel of Practice (source "Generate new", one category). It
+// offers only what the chosen category and level can produce (measured on a sample), and the options only choose
+// among verified exercises (src/engines/math/options.ts) — verification is never relaxed.
+import { useMemo } from 'react';
+import type { Difficulty } from '../core/types.ts';
+import { generateBatch } from '../engines/math/registry.ts';
+import { hasConstraints, optionSpace, type GenConstraints, type OptionSpace } from '../engines/math/options.ts';
+import { Btn, Field, Select, useT } from './kit.tsx';
+
+/** What the options can choose from for a category and level (deterministic sample). */
+export function useOptionSpace(categoryId: string, level: Difficulty | 'mixed'): OptionSpace {
+  return useMemo(
+    () => optionSpace(generateBatch({ categoryId, difficulty: level, quantity: 60, seed: 'options-probe' }).exercises),
+    [categoryId, level],
+  );
+}
+
+/** The options that still apply after the category or level changed (a subcategory, size or number of unknowns
+ * the new choice cannot produce is dropped rather than silently producing nothing). */
+export function applicable(c: GenConstraints, space: OptionSpace): GenConstraints {
+  const out: GenConstraints = { ...c };
+  if (out.subcategory && !space.subcategories.includes(out.subcategory)) delete out.subcategory;
+  if (out.dimension !== undefined && !space.dimensions.includes(out.dimension)) delete out.dimension;
+  if (out.unknowns !== undefined && !space.unknowns.includes(out.unknowns)) delete out.unknowns;
+  if (!space.negatives) delete out.allowNegative;
+  if (!space.zeros) delete out.allowZero;
+  return out;
+}
+
+const num = (s: string): number | undefined => {
+  const t = s.trim();
+  if (!/^-?\d{1,9}$/.test(t)) return undefined;
+  return Number(t);
+};
+
+export function GenOptionsPanel({
+  space,
+  value,
+  onChange,
+}: {
+  space: OptionSpace;
+  value: GenConstraints;
+  onChange: (c: GenConstraints) => void;
+}) {
+  const t = useT();
+  const set = (p: Partial<GenConstraints>) => {
+    const next = { ...value, ...p };
+    for (const k of Object.keys(next) as (keyof GenConstraints)[]) if (next[k] === undefined) delete next[k];
+    onChange(next);
+  };
+  const active = Object.keys(value).length;
+  return (
+    <details className="col-span-2 sm:col-span-3 lg:col-span-6" data-testid="gen-options" open={active > 0}>
+      <summary className="cursor-pointer text-sm text-sub">
+        {t('gen.title')}
+        {active > 0 && <span className="ms-1.5" data-testid="gen-active">{`(${t('gen.active', { n: active })})`}</span>}
+      </summary>
+      <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <Field label={t('gen.subcategory')} className="col-span-2">
+          <Select
+            value={value.subcategory ?? ''}
+            onChange={(e) => set({ subcategory: e.target.value || undefined })}
+            data-testid="gen-subcategory"
+          >
+            <option value="">{t('gen.any')}</option>
+            {space.subcategories.map((s) => (
+              <option key={s} value={s} dir="ltr">
+                {s}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={t('gen.answerMin')}>
+          <input
+            inputMode="numeric"
+            dir="ltr"
+            value={value.answerMin ?? ''}
+            placeholder={space.answer ? String(space.answer[0]) : ''}
+            onChange={(e) => set({ answerMin: num(e.target.value) })}
+            className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+            data-testid="gen-min"
+          />
+        </Field>
+        <Field label={t('gen.answerMax')}>
+          <input
+            inputMode="numeric"
+            dir="ltr"
+            value={value.answerMax ?? ''}
+            placeholder={space.answer ? String(space.answer[1]) : ''}
+            onChange={(e) => set({ answerMax: num(e.target.value) })}
+            className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+            data-testid="gen-max"
+          />
+        </Field>
+        {space.dimensions.length > 1 && (
+          <Field label={t('gen.dimension')}>
+            <Select
+              value={value.dimension ?? ''}
+              onChange={(e) => set({ dimension: e.target.value ? Number(e.target.value) : undefined })}
+              data-testid="gen-dimension"
+            >
+              <option value="">{t('gen.any')}</option>
+              {space.dimensions.map((d) => (
+                <option key={d} value={d}>{`${d}×${d}`}</option>
+              ))}
+            </Select>
+          </Field>
+        )}
+        {space.unknowns.length > 1 && (
+          <Field label={t('gen.unknowns')}>
+            <Select
+              value={value.unknowns ?? ''}
+              onChange={(e) => set({ unknowns: e.target.value ? Number(e.target.value) : undefined })}
+              data-testid="gen-unknowns"
+            >
+              <option value="">{t('gen.any')}</option>
+              {space.unknowns.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+        <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          {space.negatives && (
+            <label className="inline-flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={value.allowNegative !== false}
+                onChange={(e) => set({ allowNegative: e.target.checked ? undefined : false })}
+                data-testid="gen-negative"
+              />
+              {t('gen.allowNegative')}
+            </label>
+          )}
+          {space.zeros && (
+            <label className="inline-flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={value.allowZero !== false}
+                onChange={(e) => set({ allowZero: e.target.checked ? undefined : false })}
+                data-testid="gen-zero"
+              />
+              {t('gen.allowZero')}
+            </label>
+          )}
+        </div>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <p className="text-xs text-sub">
+          {space.answer && `${t('gen.seen', { lo: space.answer[0], hi: space.answer[1] })} · `}
+          {t('gen.note')}
+        </p>
+        {hasConstraints(value) && (
+          <Btn variant="ghost" onClick={() => onChange({})} data-testid="gen-reset">
+            {t('gen.reset')}
+          </Btn>
+        )}
+      </div>
+    </details>
+  );
+}

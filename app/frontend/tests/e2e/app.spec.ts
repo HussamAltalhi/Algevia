@@ -32,7 +32,11 @@ const ids = (page: Page) =>
 test('dashboard reports actual verified counts (Arabic, light + dark)', async ({ page }) => {
   await setLocal(page, { language: 'ar', theme: 'light' });
   await page.goto('./#/dashboard');
-  await expect(page.getByTestId('verified-count')).toHaveText('51,000');
+  // baseline 2.1.0 (51,000) + extension 3.0.0 (10,500, Release C), each counted from its own SymPy-stamped manifests
+  await expect(page.getByTestId('verified-count')).toHaveText('61,500');
+  await expect(page.getByTestId('verified-split')).toContainText('51,000');
+  await expect(page.getByTestId('verified-split')).toContainText('10,500');
+  await expect(page.getByTestId('dataset-badge')).toHaveCount(6);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.screenshot({ path: SHOTS + 'dashboard-ar-light.png', fullPage: true });
   await page.evaluate(() => {
@@ -727,7 +731,7 @@ test('offline-datasets list fits phones and keeps names readable (R-019)', async
       await page.setViewportSize({ width, height: 800 });
       await page.goto('./#/settings');
       await page.reload();
-      await expect(page.locator('main li:has(code)')).toHaveCount(15);
+      await expect(page.locator('main li:has(code)')).toHaveCount(21);
       const r = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         const rows = [...document.querySelectorAll<HTMLElement>('main li:has(code)')];
@@ -778,7 +782,7 @@ test('cloud features are off by default: unchanged CSP, no IndexedDB database, n
   page.on('request', (r) => requests.push(r.url()));
   await setLocal(page, { language: 'en' });
   await page.goto('./#/dashboard');
-  await expect(page.getByTestId('verified-count')).toHaveText('51,000');
+  await expect(page.getByTestId('verified-count')).toHaveText('61,500');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("connect-src 'self' blob:;");
   await loadBatch(page, { category: 'C13' });
@@ -1054,7 +1058,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     await page.getByTestId('smart-count').fill('6');
     await expect(page.getByTestId('smart-slot')).toHaveCount(6);
     await expect(page.getByTestId('smart-plan').getByTestId('reason').first()).toHaveText('Balanced selection');
-    await expect(page.getByTestId('mastery-row')).toHaveCount(15);
+    await expect(page.getByTestId('mastery-row')).toHaveCount(21);
     await expect(page.getByTestId('mastery-overall').first()).toHaveAttribute('data-level', 'none');
     await page.getByTestId('smart-start').click();
     await expect(page).toHaveURL(/#\/math/);
@@ -1128,7 +1132,7 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await page.goto('./#/performance');
     await expect(page.getByTestId('ins-tests')).toContainText('Speed drill');
     await expect(page.getByTestId('calib-sure')).toContainText('0%');
-    await expect(page.getByTestId('ins-map-row')).toHaveCount(15);
+    await expect(page.getByTestId('ins-map-row')).toHaveCount(21);
   });
 
   test('diagnostic test: two questions per category and a placement for each', async ({ page }) => {
@@ -1226,5 +1230,80 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await page.getByRole('radio', { name: 'اختبار' }).click();
     await expect(page.getByTestId('test-kind')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+});
+
+// ---------------------------------------------------------------- Algevia 3.0 Release C (D-65)
+
+/** The published answer of an extension exercise, read from the dataset files the app serves. */
+const publishedAnswer = (page: Page, id: string) =>
+  page.evaluate(async (id) => {
+    const root = await (await fetch('data/mathematics-ext/manifest.json')).json();
+    const c = root.categories.find((x: { id: string }) => x.id === id.split('-L')[0]);
+    const man = await (await fetch(`data/${c.manifest}`)).json();
+    const f = man.files.find((x: { firstId: string; lastId: string }) => x.firstId <= id && id <= x.lastId);
+    const doc = await (await fetch(`data/${c.manifest.replace('manifest.json', '')}${f.path}`)).json();
+    return doc.exercises.find((e: { id: string }) => e.id === id).answer.value as { value?: number; values?: number[] };
+  }, id);
+
+test.describe('new verified mathematics (Release C, D-65)', () => {
+  test('published eigenvalue exercises load from the extension dataset and are assessed exactly', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C19', quantity: '10' });
+    const first = page.getByTestId('exercise').first();
+    expect(await first.getAttribute('data-id')).toMatch(/^C19-L[1-5]-\d{6}$/);
+    await expect(first.locator('.katex').first()).toBeVisible();
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const item = page.getByTestId('practice-item').first();
+    const id = (await item.getAttribute('data-id'))!;
+    const { values } = await publishedAnswer(page, id);
+    const inputs = item.getByTestId('answer-form').locator('input');
+    await expect(inputs).toHaveCount(values!.length);
+    for (const [i, v] of values!.entries()) await inputs.nth(i).fill(String(v));
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveText(/Correct/);
+  });
+
+  test('one-value answers (modular arithmetic), Arabic RTL with Arabic-Indic digits', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await loadBatch(page, { category: 'C16', quantity: '10' });
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('select').first().locator('option:checked')).toContainText('الحساب المعياري');
+    await page.getByRole('radio', { name: 'تدريب' }).click();
+    const item = page.getByTestId('practice-item').first();
+    const { value } = await publishedAnswer(page, (await item.getAttribute('data-id'))!);
+    const arabic = String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+    await item.getByTestId('answer-form').locator('input').fill(arabic);
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test('generation options (AUD-014): a chosen subcategory and matrix size; impossible options say so', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/math');
+    await page.reload();
+    await page.locator('select').first().selectOption('C07');
+    await page.locator('select').nth(1).selectOption('mixed'); // 2×2 to 4×4 systems: the size option is offered
+    await page.locator('select').nth(2).selectOption('10');
+    await page.getByLabel('Source').selectOption('generate');
+    await page.getByTestId('gen-options').locator('summary').click();
+    await page.getByTestId('gen-dimension').selectOption('4');
+    await page.getByTestId('gen-subcategory').selectOption('gauss_jordan_4x4');
+    await expect(page.getByTestId('gen-active')).toContainText('2 active');
+    await page.getByRole('button', { name: 'New batch' }).click();
+    await expect(page.getByTestId('exercise')).toHaveCount(10);
+    await page.getByLabel('Filter (ID or text)').fill('gauss_jordan_4x4');
+    await expect(page.getByTestId('exercise')).toHaveCount(10); // every exercise has the chosen subcategory
+    await page.getByLabel('Filter (ID or text)').fill('');
+    await page.getByTestId('gen-min').fill('5');
+    await page.getByTestId('gen-max').fill('4');
+    await page.getByRole('button', { name: 'New batch' }).click();
+    await expect(page.getByText(/Only 0 of 10 unique exercises/)).toBeVisible();
+    await page.getByTestId('gen-reset').click();
+    await expect(page.getByTestId('gen-active')).toHaveCount(0);
   });
 });

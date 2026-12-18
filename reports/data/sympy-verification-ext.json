@@ -1,0 +1,83 @@
+{
+ "tool": "sympy 1.14.0",
+ "date": "2026-12-19 01:54:27",
+ "sampleEvery": 1,
+ "categories": [
+  {
+   "id": "C15",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C16",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C17",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C18",
+   "records": 500,
+   "manifestCount": 500,
+   "checked": 500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C19",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C20",
+   "records": 2000,
+   "manifestCount": 2000,
+   "checked": 2000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  }
+ ],
+ "duplicates": {
+  "duplicateIds": [],
+  "duplicateFingerprints": 0,
+  "duplicateCrossFingerprints": 0
+ },
+ "totals": {
+  "records": 10500,
+  "checked": 10500,
+  "failed": 0,
+  "seconds": 44.2
+ },
+ "passed": true,
+ "dataset": {
+  "root": "mathematics-ext/manifest.json",
+  "version": "3.0.0"
+ }
+}

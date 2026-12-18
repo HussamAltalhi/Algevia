@@ -166,6 +166,40 @@ else {
   }
   ok('dataset chunks verified against manifest checksums', `${chunksChecked} chunk(s)`);
 }
+
+// 3b. Extension dataset 3.0.0 (Algevia 3.0 Release C, D-65): its own root manifest beside the baseline.
+const EXPECTED_EXT = { categories: 6, total: 10500, version: '3.0.0' };
+const extManifest = await get('data/mathematics-ext/manifest.json');
+if (!extManifest.body) fail('data/mathematics-ext/manifest.json reachable', extManifest.error);
+else {
+  const ext = JSON.parse(extManifest.body);
+  const total = ext.categories.reduce((s, c) => s + c.count, 0);
+  if (ext.kind === 'extension' && ext.datasetVersion === EXPECTED_EXT.version && ext.baseline === '2.1.0')
+    ok('extension dataset declared', `${ext.datasetId} ${ext.datasetVersion} beside ${ext.baseline}`);
+  else fail('extension dataset declared', `${ext.kind} ${ext.datasetVersion} ${ext.baseline}`);
+  if (ext.categories.length === EXPECTED_EXT.categories && total === EXPECTED_EXT.total)
+    ok('extension categories and total', `${ext.categories.length} categories, ${total}`);
+  else fail('extension categories and total', `${ext.categories.length} categories, ${total}`);
+  let extChunks = 0;
+  for (const c of ext.categories) {
+    const mr = await get(`data/${c.manifest}`);
+    if (!mr.body) {
+      fail(`${c.id} manifest reachable`, mr.error);
+      continue;
+    }
+    const m = JSON.parse(mr.body);
+    if (!String(m.validation?.sympy).startsWith('passed')) fail(`${c.id} SymPy stamp`, String(m.validation?.sympy));
+    const dir = c.manifest.replace(/manifest\.json$/, '');
+    const files = ALL_CHUNKS ? m.files : m.files.slice(0, 1);
+    const results = await pool(files, 6, async (f) => ({ f, r: await get(`data/${dir}${f.path}`, { binary: true }) }));
+    for (const { f, r } of results) {
+      extChunks++;
+      if (!r.body) fail(`${c.id} ${f.path} reachable`, r.error);
+      else if (createHash('sha256').update(r.body).digest('hex') !== f.sha256) fail(`${c.id} ${f.path} sha256`);
+    }
+  }
+  ok('extension chunks verified against manifest checksums', `${extChunks} chunk(s)`);
+}
 for (const lang of ['ar', 'en']) {
   const d = await get(`data/dictionaries/${lang}.json`);
   if (d.body && JSON.parse(d.body).entries?.length > 0) ok(`crossword dictionary ${lang}`);

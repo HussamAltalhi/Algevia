@@ -1,0 +1,178 @@
+// Algevia 3.0 Release C (D-65): build the extension dataset (EXT_DATASET, 3.0.0) as chunked JSON + manifests under
+// public/data/mathematics-ext/. It never reads or writes dataset 2.1.0 (public/data/manifest.json and
+// public/data/mathematics/ stay byte-identical). Deterministic: seed "corpus-ext|<cat>|L<n>"; only records whose
+// independent TypeScript verification passed are written; duplicates (by fingerprint) are never written.
+// After building: python -I scripts/verify/verify_corpus_sympy.py --root mathematics-ext/manifest.json --stamp
+//                 python -I scripts/verify/verify_steps.py --root mathematics-ext/manifest.json
+// Usage: node scripts/build-ext.ts [--only C15,C16] [--out public/data]
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { EXT_CATEGORIES, EXT_DATASET, exerciseId, generateBatch, levelQuotas } from '../src/engines/math/registry.ts';
+import type { Difficulty, Exercise } from '../src/core/types.ts';
+import { SCHEMA_VERSION } from '../src/core/types.ts';
+import { outputPath, refreshingEvidence, shown } from './evidence.ts';
+
+const args = process.argv.slice(2);
+const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+const OUT = resolve(
+  import.meta.dirname,
+  '..',
+  args.includes('--out') ? args[args.indexOf('--out') + 1] : 'public/data',
+);
+const CHUNK = 250;
+const created = new Date().toISOString();
+const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+
+interface CategoryEntry {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameAr: string;
+  target: number;
+  count: number;
+  manifest: string;
+  bytes: number;
+}
+
+function main() {
+  const t0 = Date.now();
+  const extDir = join(OUT, EXT_DATASET.dir);
+  const rootPath = join(OUT, EXT_DATASET.root);
+  // with --only, keep the other categories' entries of an existing extension root manifest
+  const previous: CategoryEntry[] =
+    only && existsSync(rootPath)
+      ? (JSON.parse(readFileSync(rootPath, 'utf8')) as { categories: CategoryEntry[] }).categories
+      : [];
+  const entries = new Map(previous.map((c) => [c.id, c]));
+  const seen = new Set<string>();
+  const summary: Record<string, unknown>[] = [];
+  for (const info of EXT_CATEGORIES) {
+    if (only && !only.includes(info.id)) continue;
+    const catDir = join(extDir, info.slug);
+    if (existsSync(catDir)) rmSync(catDir, { recursive: true });
+    const quotas = levelQuotas(info);
+    const files: Record<string, unknown>[] = [];
+    const levels: Record<string, unknown>[] = [];
+    const subcategories = new Set<string>();
+    let total = 0;
+    let bytes = 0;
+    for (let L = 1 as Difficulty; L <= 5; L = (L + 1) as Difficulty) {
+      const quota = quotas[L - 1];
+      const r = generateBatch({
+        categoryId: info.id,
+        difficulty: L,
+        quantity: quota,
+        seed: `corpus-ext|${info.id}|L${L}`,
+        avoid: seen,
+        maxAttemptsPerItem: 60,
+      });
+      const items: Exercise[] = r.exercises.map((ex, i) => ({ ...ex, id: exerciseId(info.id, L, i + 1) }));
+      items.forEach((ex) => seen.add(ex.fingerprint));
+      if (r.exhausted) throw new Error(`${info.id} L${L}: only ${items.length}/${quota} distinct verified exercises`);
+      const lvDir = join(catDir, `level-${L}`);
+      mkdirSync(lvDir, { recursive: true });
+      for (let p = 0; p * CHUNK < items.length; p++) {
+        const part = items.slice(p * CHUNK, (p + 1) * CHUNK);
+        const name = `part-${String(p + 1).padStart(3, '0')}.json`;
+        const buf = Buffer.from(
+          JSON.stringify({
+            schemaVersion: SCHEMA_VERSION,
+            category: info.id,
+            difficulty: L,
+            part: p + 1,
+            exercises: part,
+          }),
+        );
+        writeFileSync(join(lvDir, name), buf);
+        bytes += buf.length;
+        files.push({
+          path: `level-${L}/${name}`,
+          difficulty: L,
+          count: part.length,
+          bytes: buf.length,
+          sha256: sha256(buf),
+          firstId: part[0].id,
+          lastId: part[part.length - 1].id,
+        });
+      }
+      total += items.length;
+      items.forEach((e) => subcategories.add(e.subcategory));
+      levels.push({
+        level: L,
+        quota,
+        count: items.length,
+        imported: 0,
+        legacyDuplicates: 0,
+        legacyFailedVerification: 0,
+        generated: r.produced,
+        attempts: r.attempts,
+        rejectedDuplicates: r.rejectedDuplicates,
+        rejectedInvalid: r.rejectedInvalid,
+        exhausted: r.exhausted,
+      });
+      process.stdout.write(`${info.id} L${L}: ${items.length}/${quota}\n`);
+    }
+    const catManifest = {
+      datasetId: `${EXT_DATASET.id}-${info.slug}`,
+      categoryId: info.id,
+      slug: info.slug,
+      nameEn: info.nameEn,
+      nameAr: info.nameAr,
+      schemaVersion: SCHEMA_VERSION,
+      version: EXT_DATASET.version,
+      generatorVersion: `${info.engine.id}@${info.engine.version}`,
+      created,
+      target: info.target,
+      exerciseCount: total,
+      subcategories: [...subcategories],
+      levels,
+      validation: {
+        typescriptIndependent: 'passed (every record; failing records are never written)',
+        sympy: 'pending',
+      },
+      files,
+    };
+    writeFileSync(join(catDir, 'manifest.json'), JSON.stringify(catManifest, null, 1));
+    entries.set(info.id, {
+      id: info.id,
+      slug: info.slug,
+      nameEn: info.nameEn,
+      nameAr: info.nameAr,
+      target: info.target,
+      count: total,
+      manifest: `${EXT_DATASET.dir}/${info.slug}/manifest.json`,
+      bytes,
+    });
+    summary.push({ id: info.id, target: info.target, count: total, levels });
+  }
+  const categories = EXT_CATEGORIES.map((c) => entries.get(c.id)).filter((c): c is CategoryEntry => !!c);
+  const root = {
+    schemaVersion: SCHEMA_VERSION,
+    datasetId: EXT_DATASET.id,
+    datasetVersion: EXT_DATASET.version,
+    // V3-C4: tells the extension apart from the baseline dataset (whose root manifest has no "kind")
+    kind: 'extension',
+    baseline: '2.1.0',
+    created,
+    categories,
+    totals: {
+      target: categories.reduce((s, c) => s + c.target, 0),
+      count: categories.reduce((s, c) => s + c.count, 0),
+      bytes: categories.reduce((s, c) => s + c.bytes, 0),
+    },
+  };
+  mkdirSync(extDir, { recursive: true });
+  writeFileSync(rootPath, JSON.stringify(root, null, 1));
+  const publishes = !only && OUT === resolve(import.meta.dirname, '..', 'public/data');
+  const logFile = outputPath(
+    only ? `data/ext-build-log-${only.join('_')}.json` : 'data/ext-build-log.json',
+    publishes || refreshingEvidence(),
+  );
+  writeFileSync(
+    logFile,
+    JSON.stringify({ created, dataset: EXT_DATASET, summary, seconds: (Date.now() - t0) / 1000 }, null, 1),
+  );
+  console.log('extension total', root.totals, 'log', shown(logFile));
+}
+main();

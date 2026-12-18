@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
-import { CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
 import { Rng } from '../../core/rng.ts';
 import { loadById, loadFromCorpus } from '../../data/corpus.ts';
 import { reverifyImported, withCurrentVersions } from '../../data/importCheck.ts';
@@ -31,6 +31,8 @@ import {
   type CopyFormat,
 } from '../../data/io.ts';
 import { runInWorker } from '../../workers/client.ts';
+import { GenOptionsPanel, applicable, useOptionSpace } from '../GenOptions.tsx';
+import type { GenConstraints } from '../../engines/math/options.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
 import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
 import {
@@ -92,7 +94,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   // AUD-013: start from the state this page had when the user left it (kept in memory for the open tab)
   const sessionKey = mixed ? 'mixed' : 'math';
   const [saved] = useState(() => practiceSession(sessionKey));
-  const [category, setCategory] = useState(saved?.category ?? CATEGORIES[4].id);
+  const [category, setCategory] = useState(saved?.category ?? ALL_CATEGORIES[4].id);
   const [cats, setCats] = useState<string[]>(saved?.cats ?? ['C01-A', 'C04', 'C13']);
   const [level, setLevel] = useState<Difficulty | 'mixed'>(saved?.level ?? (s.defaultLevel as Difficulty | 'mixed'));
   const [qtyChoice, setQtyChoice] = useState<number | 'custom'>(
@@ -100,6 +102,13 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   );
   const [custom, setCustom] = useState(saved?.custom ?? s.defaultQuantity);
   const [source, setSource] = useState<'corpus' | 'generate'>(saved?.source ?? 'corpus');
+  const [genOpts, setGenOpts] = useState<GenConstraints>(saved?.genOpts ?? {});
+  const space = useOptionSpace(category, level);
+  // AUD-014: only for generated batches of one category; options the category or level cannot produce are dropped
+  const constraints = useMemo(
+    () => (!mixed && source === 'generate' ? applicable(genOpts, space) : undefined),
+    [mixed, source, genOpts, space],
+  );
   const [seed, setSeed] = useState(saved?.seed ?? newSeed());
   const [mode, setMode] = useState<Mode>(saved?.mode ?? 'batch');
   // FB-05: a hand-over from Results History (retry incorrect / repeat a test) opens the right activity
@@ -138,6 +147,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
       qtyChoice,
       custom,
       source,
+      genOpts,
       seed,
       mode,
       activity,
@@ -198,10 +208,11 @@ export default function Practice({ mixed }: { mixed: boolean }) {
             difficulty: level,
             quantity: n,
             seed,
+            constraints,
           });
       return (await job.promise).result.exercises;
     },
-    [mixed, cats, category, source, level, seed],
+    [mixed, cats, category, source, level, seed, constraints],
   );
 
   const newBatch = useCallback(async () => {
@@ -228,7 +239,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
               (n) => setBusy((x) => (x ? { ...x, n } : x)),
             )
           : runInWorker<{ exercises: Exercise[]; produced: number; requested: number; exhausted: boolean }>(
-              { type: 'math', categoryId: category, difficulty: level, quantity, seed },
+              { type: 'math', categoryId: category, difficulty: level, quantity, seed, constraints },
               (n) => setBusy((x) => (x ? { ...x, n } : x)),
             );
         setBusy({ n: 0, cancel: job.cancel });
@@ -244,7 +255,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
     } finally {
       setBusy(null);
     }
-  }, [mixed, cats, category, source, quantity, level, seed, b, t]);
+  }, [mixed, cats, category, source, quantity, level, seed, constraints, b, t]);
 
   const doCopy = async (onlySelected: boolean) => {
     const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;
@@ -353,7 +364,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
       ...(e.id.startsWith('G-') ? { seed: e.seed, difficulty: e.difficulty } : {}),
     });
   const catName = (id: string) => {
-    const c = CATEGORIES.find((x) => x.id === id)!;
+    const c = ALL_CATEGORIES.find((x) => x.id === id)!;
     return t.lang === 'ar' ? c.nameAr : c.nameEn;
   };
 
@@ -388,7 +399,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
             <fieldset className="col-span-2 sm:col-span-3 lg:col-span-6">
               <legend className="mb-1 text-sm text-sub">{t('practice.categories')}</legend>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
-                {CATEGORIES.map((c) => (
+                {ALL_CATEGORIES.map((c) => (
                   <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
                     <input
                       type="checkbox"
@@ -403,7 +414,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           ) : (
             <Field label={t('common.category')} className="col-span-2">
               <Select value={category} onChange={(e) => setCategory(e.target.value)}>
-                {CATEGORIES.map((c) => (
+                {ALL_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>{`${c.id} · ${catName(c.id)}`}</option>
                 ))}
               </Select>
@@ -465,6 +476,9 @@ export default function Practice({ mixed }: { mixed: boolean }) {
               </IconBtn>
             </div>
           </Field>
+          {!mixed && source === 'generate' && (
+            <GenOptionsPanel space={space} value={constraints ?? {}} onChange={setGenOpts} />
+          )}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {activity !== 'test' && (

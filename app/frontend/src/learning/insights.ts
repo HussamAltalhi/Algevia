@@ -1,6 +1,6 @@
 // Algevia 3.0 Release B (D-63): Performance Dashboard 2.0 — learning insights beside the FB-09 metrics
 // (docs/ASSESSMENT.md §16). Every figure states its denominator; nothing here changes a score.
-import { CATEGORIES } from '../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../engines/math/registry.ts';
 import { computeMastery, masteryOf, type MasteryLevel } from './mastery.ts';
 import { completedReviews, queueCounts, type QueueCounts, type ReviewEntry } from './review.ts';
 import { kindOf, pace, deadlineOf } from './tests.ts';
@@ -93,7 +93,7 @@ export interface MapRow {
 /** Mastery map: every tracked category × level 1–5 (mastery.ts rules; assisted answers never count). */
 export function masteryMap(sessions: LearningSession[]): MapRow[] {
   const m = computeMastery(sessions);
-  return CATEGORIES.map((c) => ({
+  return ALL_CATEGORIES.map((c) => ({
     category: c.id,
     overall: masteryOf(m, c.id).level,
     cells: [1, 2, 3, 4, 5].map((level) => {

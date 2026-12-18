@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-math-ext-combinatorics",
+ "categoryId": "C18",
+ "slug": "combinatorics",
+ "nameEn": "Combinatorics",
+ "nameAr": "التوافيق والتباديل",
+ "schemaVersion": "2.0",
+ "version": "3.0.0",
+ "generatorVersion": "C18@1.0.0",
+ "created": "2026-12-18T22:53:41.941Z",
+ "target": 500,
+ "exerciseCount": 500,
+ "subcategories": [
+  "factorialQuotient",
+  "permutations",
+  "combinations",
+  "arrangements",
+  "atLeastOne"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 100,
+   "count": 100,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 100,
+   "attempts": 325,
+   "rejectedDuplicates": 225,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 100,
+   "count": 100,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 100,
+   "attempts": 243,
+   "rejectedDuplicates": 143,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 100,
+   "count": 100,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 100,
+   "attempts": 159,
+   "rejectedDuplicates": 59,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 100,
+   "count": 100,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 100,
+   "attempts": 402,
+   "rejectedDuplicates": 207,
+   "rejectedInvalid": 95,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 100,
+   "count": 100,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 100,
+   "attempts": 123,
+   "rejectedDuplicates": 23,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 01:54:27, sympy 1.14.0, checked 500/500)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 100,
+   "bytes": 73761,
+   "sha256": "549340dd92d55359693bcc71a7b7cedebb83a543e20205385a85d6ac7035dddf",
+   "firstId": "C18-L1-000001",
+   "lastId": "C18-L1-000100"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 100,
+   "bytes": 78304,
+   "sha256": "d06d5871d85500068cd270aa7cbd607345b9355d388bcd10a03edcaab2698c87",
+   "firstId": "C18-L2-000001",
+   "lastId": "C18-L2-000100"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 100,
+   "bytes": 91782,
+   "sha256": "a835f4137a2096372459db48d686a7b4bc297fc3d6101d471e5557565cf7f82d",
+   "firstId": "C18-L3-000001",
+   "lastId": "C18-L3-000100"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 100,
+   "bytes": 97386,
+   "sha256": "546cdb81b79b482673dfb0accd09e872e4df3d2ec0a46a31d3aeab9ded977317",
+   "firstId": "C18-L4-000001",
+   "lastId": "C18-L4-000100"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 100,
+   "bytes": 89219,
+   "sha256": "6f57533aa93eaf461c1475dafef84e091ee1078b38e62cd79d5460298c4794bc",
+   "firstId": "C18-L5-000001",
+   "lastId": "C18-L5-000100"
+  }
+ ]
+}

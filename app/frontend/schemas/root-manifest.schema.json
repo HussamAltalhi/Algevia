@@ -37,7 +37,13 @@
               "C11",
               "C12",
               "C13",
-              "C14"
+              "C14",
+              "C15",
+              "C16",
+              "C17",
+              "C18",
+              "C19",
+              "C20"
             ]
           },
           "slug": {
@@ -62,7 +68,7 @@
           },
           "manifest": {
             "type": "string",
-            "pattern": "^mathematics/[a-z0-9-]+/manifest\\.json$"
+            "pattern": "^mathematics(-ext)?/[a-z0-9-]+/manifest\\.json$"
           },
           "bytes": {
             "type": "integer",
@@ -91,6 +97,20 @@
       },
       "required": ["target", "count", "bytes"],
       "additionalProperties": false
+    },
+    "datasetId": {
+      "type": "string",
+      "pattern": "^algevia-math(-[a-z0-9]+)*$",
+      "description": "extension datasets only (Release C, D-65)"
+    },
+    "kind": {
+      "const": "extension",
+      "description": "set on an extension dataset's root manifest; the baseline 2.1.0 root has no kind"
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "the baseline dataset version an extension is published beside"
     }
   },
   "required": ["schemaVersion", "datasetVersion", "created", "categories", "totals"],

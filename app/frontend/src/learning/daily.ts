@@ -11,6 +11,8 @@
 //     question or one completed puzzle.
 import type { Exercise } from '../core/types.ts';
 import { CATEGORIES } from '../engines/math/registry.ts';
+// The Daily Challenge rotates over the 15 baseline categories only (Release C, D-65): adding the extension categories
+// would change the plan of every date already played.
 import { pickExercises } from './adaptive.ts';
 import { dayOf } from './metrics.ts';
 import { addDays, collectEvents, DAY } from './review.ts';
