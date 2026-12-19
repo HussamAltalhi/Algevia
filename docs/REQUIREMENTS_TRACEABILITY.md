@@ -71,6 +71,18 @@ CL-001 design in `docs/cloud/` (readiness: `docs/cloud/CL-001_READINESS_REPORT.m
 | Public repository + GitHub Pages via Actions | Complete | run: public repo `HussamAltalhi/Algevia`; run 46415468000 green (CI gate, build, deploy, live smoke); browser checks in `docs/PROGRESS.md` | — | — |
 | Licence for own code and content | Open decision | `README.md` § Licence lists options | owner decision | P2 |
 
+## Algevia 3.1 (D-71, from 2026-12-19)
+
+The Algevia 3.0 rows below record what each release delivered; they are **not** a statement that every requirement of
+the 3.0 brief is met. The requirement-by-requirement reconciliation is `docs/REQUIREMENTS_RECONCILIATION_3.md`
+(322 fully implemented, 37 partially, 10 deferred, 52 not implemented, 19 implemented differently, 2 not applicable of
+442 rows, 2026-12-19); its open rows are planned in `docs/ROADMAP.md` ("Algevia 3.1", Releases I–M).
+
+| Requirement | Release | Status | Evidence |
+|---|---|---|---|
+| Requirements reconciliation of the 3.0 brief | I | Done (D-71) | `docs/REQUIREMENTS_RECONCILIATION_3.md`: code evidence per row; key findings re-checked by hand (integer-only answers: inventory 0 non-integer leaves; CS sessions counted as `activity: 'math'`) |
+| Offline operation verified in a real browser; service-worker updates; word puzzles offline; network-failure messages | I | Implemented (D-71) | run: live site in Edge 159 (29 checks of the shell, routes, datasets, puzzles, Smart Practice, records), local build before/after (36/36 after); service-worker update proven in Edge (no update while `sw.js` unchanged; update and prompt with the stamp); unit `offline-loading.test.ts` (4); E2E `offline.spec.ts` (crossword and word search offline after clearing the HTTP cache); `audit-public.ts` refuses an unstamped `sw.js` |
+
 ## Algevia 3.0 (D-63, from 2026-12-18)
 
 Requirements of the owner's Algevia 3.0 brief, by release (`docs/ROADMAP.md`). Evidence: **run** = executed for the

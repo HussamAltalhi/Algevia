@@ -34,7 +34,10 @@ evidence or data). Confirm with `git status` at the end that the audit changed n
    pdf-lib for puzzles only, no backend except the optional O-09 cloud layer
    in `docs/cloud/ARCHITECTURE.md`). Look for drift: new dependencies, network calls, storage APIs, routes.
 3. **Requirements traceability:** for each row of the matrix, find the implementing files and the test that proves it;
-   classify Complete / Partial / Missing / Unknown with evidence. Distinguish *verified now* (you ran or read it) from
+   classify Complete / Partial / Missing / Unknown with evidence. Trace against the **original brief**, not against
+   release labels or the project's own status notes: a merged release can leave requirements open (D-71). The Algevia
+   3.0 brief's reconciliation is `docs/REQUIREMENTS_RECONCILIATION_3.md` (Fully / Partially / Deferred / Not
+   implemented / Implemented differently / Not applicable); re-check its open rows rather than copying them. Distinguish *verified now* (you ran or read it) from
    *historical* (a previous report) and *assumed*.
 4. **Quality checks** — run what exists and record exact numbers (see regression-gate for commands): typecheck,
    vitest, corpus inventory (`node .claude/skills/math-integrity/scripts/corpus-inventory.mjs`), SymPy, pytest, build,
