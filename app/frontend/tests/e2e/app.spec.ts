@@ -2459,3 +2459,216 @@ test.describe('personal learning experience (Algevia 3.5 Release N, D-76)', () =
     await expect(page.getByTestId('note').getByTestId('note-link')).toContainText('C04');
   });
 });
+
+// ---------------------------------------------------------------- Algevia 3.5 Release Q3 (D-79)
+
+test.describe('puzzle and print regression (Release Q3, D-79)', () => {
+  test('one workbook prints all 15 printable types at a 30 mm margin with a compact key', async ({ page }) => {
+    test.setTimeout(240_000);
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/workbook');
+    const logic = [
+      'kakuro',
+      'nonogram',
+      'cages',
+      'futoshiki',
+      'magic',
+      'cryptarithm',
+      'numberpath',
+      'consecutive',
+      'numsearch',
+      'logicgrid',
+      'pattern',
+      'mines',
+    ];
+    await page.getByRole('button', { name: 'Crossword', exact: true }).click();
+    await page.getByRole('button', { name: 'Word Search', exact: true }).click();
+    for (let i = 0; i < logic.length; i++) await page.getByTestId('wb-add-logic').click();
+    await expect(page.getByTestId('wb-section')).toHaveCount(15); // Sudoku, crossword, word search + 12 logic kinds
+    await expect(wbSection(page, 0).getByRole('combobox', { name: 'Puzzle type' })).toHaveValue('sudoku');
+    await expect(wbSection(page, 1).getByRole('combobox', { name: 'Puzzle type' })).toHaveValue('crossword');
+    await expect(wbSection(page, 2).getByRole('combobox', { name: 'Puzzle type' })).toHaveValue('wordsearch');
+    // the logic kind list offers exactly the 12 printable kinds; sliding and memory stay screen-only
+    const offered = await wbSection(page, 3)
+      .getByTestId('wb-logic-kind')
+      .locator('option')
+      .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+    expect([...offered].sort()).toEqual([...logic].sort());
+    for (let i = 0; i < 15; i++) {
+      if (i >= 3)
+        await wbSection(page, i)
+          .getByTestId('wb-logic-kind')
+          .selectOption(logic[i - 3]);
+      if (i === 1 || i === 2) await wbSet(page, i, 'Language', 'en');
+      await wbSection(page, i).getByRole('spinbutton', { name: 'Custom' }).fill('1');
+      await wbSection(page, i).getByTestId('wb-per-page').selectOption('1');
+    }
+    await page.getByTestId('wb-margin').fill('30');
+    await expect(page.getByTestId('wb-key-layout')).toHaveValue('compact');
+    const bytes = await buildPdf(page, 'workbook-all-15-30mm');
+    const sizes = await pageSizes(bytes);
+    expect(sizes.every(([w, h]) => Math.abs(w - 595.28) < 1 && Math.abs(h - 841.89) < 1)).toBe(true); // A4 portrait
+    expect(sizes.length).toBeGreaterThan(15); // 15 puzzle pages and the compact key
+    // pdf.js renders every page (the footer comparison of other tests assumes 15 mm; here the number sits higher)
+    const { count } = await renderPdf(page, bytes, 'workbook-all-15-30mm', [1, 8, 15, 16]);
+    expect(count).toBe(sizes.length);
+  });
+
+  test('Sudoku per-page choices follow the margin: 1–9 at 0–22 mm, 9 withheld only where it would not be legible', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/workbook');
+    const per = wbSection(page, 0).getByTestId('wb-per-page');
+    const values = () => per.locator('option').allTextContents();
+    for (const orientation of ['portrait', 'landscape']) {
+      await page.getByRole('combobox', { name: 'Orientation' }).selectOption(orientation);
+      for (const m of ['0', '22']) {
+        await page.getByTestId('wb-margin').fill(m);
+        expect(await values()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+      }
+    }
+    await page.getByTestId('wb-margin').fill('30');
+    expect(await values()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']); // A4 landscape: 9 fits up to 27 mm
+    await page.getByRole('combobox', { name: 'Orientation' }).selectOption('portrait');
+    expect(await values()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+  });
+});
+
+test.describe('UI review sweep (Release Q2, D-79)', () => {
+  const ROUTES = [
+    'dashboard',
+    'math',
+    'mixed',
+    'cs',
+    'viz',
+    'smart',
+    'tests',
+    'review',
+    'workspace',
+    'sudoku',
+    'crosswords',
+    'wordsearch',
+    'logic',
+    'performance',
+    'history',
+    'workbook',
+    'favorites',
+    'feedback',
+    'settings',
+    'typography',
+  ];
+  for (const language of ['ar', 'en'] as const)
+    for (const theme of ['light', 'dark'] as const)
+      test(`every page on a 375 px phone (${language}, ${theme}): no page overflow, no formula error, no console error`, async ({
+        page,
+      }) => {
+        test.setTimeout(120_000);
+        const errors: string[] = [];
+        page.on('console', (m) => {
+          if (m.type() === 'error') errors.push(m.text());
+        });
+        page.on('pageerror', (e) => errors.push(e.message));
+        await setLocal(page, { language, theme });
+        await page.setViewportSize({ width: 375, height: 812 });
+        await page.goto('./#/dashboard');
+        await expect(page.locator('html')).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr');
+        const problems: string[] = [];
+        for (const r of ROUTES) {
+          await page.goto(`./#/${r}`);
+          await expect(page.locator('main')).toBeVisible();
+          await page.waitForTimeout(400);
+          const res = await page.evaluate(() => {
+            const W = document.documentElement.clientWidth;
+            const clipped = (e: Element) => {
+              for (let p = e.parentElement; p && p !== document.body; p = p.parentElement)
+                if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(p).overflowX)) return true;
+              return false;
+            };
+            const wide = [...document.querySelectorAll('main *')]
+              .filter((e) => {
+                const b = e.getBoundingClientRect();
+                return b.width > 0 && (b.right > W + 1 || b.left < -1) && !clipped(e);
+              })
+              .slice(0, 3)
+              .map((e) => `${e.tagName}[${e.getAttribute('data-testid') ?? ''}]`);
+            return {
+              over: document.documentElement.scrollWidth - W,
+              katex: document.querySelectorAll('.katex-error').length,
+              wide,
+            };
+          });
+          if (res.over > 1 || res.katex || res.wide.length)
+            problems.push(`${r}: overflow ${res.over}, katex ${res.katex}, ${res.wide.join(' ')}`);
+        }
+        expect(problems).toEqual([]);
+        expect(errors).toEqual([]);
+      });
+});
+
+test.describe('visualisation completion (Release Q1, D-79)', () => {
+  test('functions: domain and vertical asymptotes over the view', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/viz');
+    await page.getByTestId('fn-f').fill('sqrt(x-2)');
+    await page.getByTestId('fn-g').fill('1/(x-1)');
+    await expect(page.getByTestId('fn-domain-f-set')).toHaveText(/^\[2, 6⋯\]$/);
+    await expect(page.getByTestId('fn-domain-g-set')).toHaveText(/^\[⋯−6, 1\) ∪ \(1, 6⋯\]$/);
+    await expect(page.getByTestId('fn-poles-g')).toHaveText('x ≈ 1');
+  });
+
+  test('3D vectors: exact cross product, perpendicularity and the triple product', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/viz');
+    await page.getByRole('tab', { name: '3D vectors' }).click();
+    await expect(page.getByTestId('vec3-cross')).toHaveAttribute('data-value', '6,-3,1'); // (1,2,0) × (0,1,3)
+    await expect(page.getByTestId('vec3-svg')).toBeVisible();
+    await page.getByTestId('vec3-v-0').fill('-2');
+    await page.getByTestId('vec3-v-1').fill('1');
+    await page.getByTestId('vec3-v-2').fill('0');
+    await expect(page.getByTestId('vec3-perp')).toHaveAttribute('data-value', 'true'); // (1,2,0)·(−2,1,0) = 0
+    await page.getByTestId('vec3-w-toggle').check();
+    await expect(page.getByTestId('vec3-triple')).toBeVisible();
+    await expect(page.getByTestId('vec3-results').locator('.katex-error')).toHaveCount(0);
+  });
+
+  test('distributions: exact binomial and uniform probabilities, the normal approximately', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/viz');
+    await page.getByRole('tab', { name: 'Probability' }).click();
+    await expect(page.getByTestId('dist-prob')).toContainText('0.890625'); // B(10, 1/2): P(3 ≤ X ≤ 7) = 57/64
+    await expect(page.getByTestId('dist-svg').locator('[data-inside="1"]')).toHaveCount(5);
+    await page.getByTestId('dist-kind').selectOption('uniform');
+    await page.getByTestId('dist-ua').fill('1');
+    await page.getByTestId('dist-ub').fill('6');
+    await page.getByTestId('dist-a').fill('2');
+    await page.getByTestId('dist-b').fill('5');
+    await expect(page.getByTestId('dist-prob')).toContainText('0.6666'); // 4/6 = 2/3
+    await page.getByTestId('dist-kind').selectOption('normal');
+    await page.getByTestId('dist-mu').fill('0');
+    await page.getByTestId('dist-sigma').fill('1');
+    await page.getByTestId('dist-a').fill('-1');
+    await page.getByTestId('dist-b').fill('1');
+    await expect(page.getByTestId('dist-prob')).toContainText('0.6827');
+    await expect(page.getByTestId('dist-shade')).toBeVisible();
+  });
+
+  test('logic circuit: drawn from the truth-table expression; the output follows the inputs', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('./#/viz');
+    await page.getByRole('tab', { name: 'الرياضيات المتقطعة' }).click();
+    await page.getByTestId('disc-mode').selectOption('truth');
+    await page.getByTestId('bool-f').fill("A'B + AB'");
+    await expect(page.getByTestId('circuit-gates')).toHaveText('5');
+    await expect(page.getByTestId('circuit-out')).toHaveText('0');
+    await page.getByTestId('circuit-in-A').click();
+    await expect(page.getByTestId('circuit-out')).toHaveText('1');
+    await page.getByTestId('circuit-in-B').click();
+    await expect(page.getByTestId('circuit-out')).toHaveText('0');
+    await page.getByTestId('bool-f').fill('A ^ B ^ C');
+    await expect(page.getByTestId('circuit-gates')).toHaveText('1'); // one 3-input XOR (parity)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+});
