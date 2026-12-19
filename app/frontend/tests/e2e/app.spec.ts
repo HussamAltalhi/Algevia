@@ -1608,16 +1608,15 @@ test.describe('workbook and dictionaries (Release G, D-69)', () => {
     await expect(wbSection(page, 0).getByTestId('wb-logic-kind')).toHaveValue('kakuro');
     await expect(page.getByTestId('wb-seed').locator('code')).toHaveText(seed!);
     const again = await capturePdf(page, 'workbook-template-rebuilt');
-    // the same puzzles: the files differ only in their creation and modification dates. Counting changed bytes is not
-    // enough (the dates sit in a compressed object stream, so one changed second alters a varying number of bytes):
-    // give both files the same dates and the re-saved files must be identical.
+    // the same puzzles: the files differ only in their creation and modification dates. Neither a count of changed
+    // bytes nor the file length can show that (the dates sit in a compressed object stream, so another second can
+    // change both): give both files the same dates and the re-saved files must be identical.
     const undated = async (b: Uint8Array) => {
       const d = await PDFDocument.load(b, { updateMetadata: false });
       d.setCreationDate(new Date(0));
       d.setModificationDate(new Date(0));
       return Buffer.from(await d.save({ updateFieldAppearances: false })).toString('base64');
     };
-    expect(again.length).toBe(first.length);
     expect(await undated(again)).toBe(await undated(first));
   });
 
