@@ -23,6 +23,9 @@ export type SandboxError =
 export const MAX_SQL = 2000;
 export const MAX_ROWS = 100;
 export const TIME_LIMIT_MS = 3000;
+/** Loading the engine (the worker script and sql.js's WebAssembly, about 0.7 MB) has its own, longer limit: the query
+ * limit counts from the moment the engine is ready, so a slow first download is never mistaken for a slow query. */
+export const LOAD_LIMIT_MS = 30_000;
 
 /** The synthetic tables an exercise's data describes: CS03 (one table emp) and CS10 (dept and emp); null otherwise. */
 export function sandboxTables(category: string, data: unknown): SandboxTable[] | null {

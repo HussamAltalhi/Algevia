@@ -1585,6 +1585,27 @@ test.describe('Computer Science 1.2.0 (Release P, D-78)', () => {
     await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
   });
 
+  test('SQL lab: a slow engine download is waited for; the 3 s limit counts only the query', async ({ page }) => {
+    // the WebAssembly file arrives after 4.5 s (an uncached first use on a slow line took 3.1 s live): the query must
+    // still run, because the time limit starts when the engine is ready
+    let delayed = 0;
+    await page.context().route('**/*.wasm', async (route) => {
+      delayed++;
+      await new Promise((r) => setTimeout(r, 4500));
+      await route.continue();
+    });
+    await setLocal(page, { language: 'en' });
+    const { item, id, data } = await practiceItemWith(page, 'CS19', '2', 'rows');
+    const lab = item.getByTestId(`ans-${id}-sql`);
+    await lab.getByTestId(`ans-${id}-sql-query`).fill(String(data.ref));
+    await lab.getByTestId(`ans-${id}-sql-run`).click();
+    await expect(lab).toContainText(/Your result: \d+ row\(s\)/, { timeout: 15_000 });
+    await expect(lab.getByTestId(`ans-${id}-sql-error`)).toHaveCount(0);
+    expect(delayed).toBeGreaterThan(0); // the download really was slow
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+  });
+
   test('Arabic RTL: a table answer (Banker’s Need) is assessed; diagrams and tables fit the page', async ({ page }) => {
     await setLocal(page, { language: 'ar' });
     const { item, id, form } = await practiceItemWith(page, 'CS22', '4', 'table');
