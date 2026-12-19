@@ -306,8 +306,20 @@ describe('Smart Practice selection (Release A)', () => {
     expect(allocate([0, 0], 5)).toEqual([0, 0]);
     expect(
       normalizeConfig({ count: 999, minLevel: 5, maxLevel: 2, reviewShare: -4, categories: ['nope', 'C04'] }, ALL),
-    ).toEqual({ count: 50, categories: ['C04'], minLevel: 2, maxLevel: 5, reviewShare: 0, adaptive: true });
+    ).toEqual({
+      count: 50,
+      categories: ['C04'],
+      minLevel: 2,
+      maxLevel: 5,
+      reviewShare: 0,
+      adaptive: true,
+      domain: 'all',
+      minutes: 0,
+    });
     expect(normalizeConfig({ count: Number.NaN }, ALL).count).toBe(DEFAULT_SMART.count);
+    // Release N: subject and planned length — only the listed values are kept
+    expect(normalizeConfig({ domain: 'cs', minutes: 15 }, ALL)).toMatchObject({ domain: 'cs', minutes: 15 });
+    expect(normalizeConfig({ domain: 'x' as never, minutes: 7 }, ALL)).toMatchObject({ domain: 'all', minutes: 0 });
   });
 
   it('recently answered exercises are excluded from new questions', () => {

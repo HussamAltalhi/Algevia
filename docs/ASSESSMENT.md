@@ -401,3 +401,77 @@ Items sync only on the owner's separate choice (`cloud/OFFLINE_SYNC.md` §16).
 
 Tests: `tests/unit/learning-workspace.test.ts` (§15–§17), the E2E block "tests, confidence, workspace and insights
 (Release B, D-63)" in `tests/e2e/app.spec.ts` and "workspace items" in `tests/cloud/sync.spec.ts`.
+
+## 18. Performance Dashboard 3.0 (Algevia 3.5 Release N, D-76) — `src/learning/progress.ts`, `src/ui/pages/Progress.tsx`
+
+Added below the FB-08 counts on the existing Performance page (no second dashboard). Every section follows the page's
+filters (period, subject, activity, mode, category, level, language). Sessions are de-duplicated by id, so a
+synchronised copy is never counted twice; abandoned sessions never count.
+
+| Metric | Calculation | Denominator / rule |
+|---|---|---|
+| Question record | a mathematics or Computer Science question of a matched session | a test's questions only after it was submitted; a running test is never graded |
+| Answered | scored outcome correct or incorrect (`metrics.ts` `scoredOutcome`: a test's submitted answer, a practice question's first check) | unanswered and unassessable questions are never answered and never correct |
+| First-attempt accuracy | correct scored outcomes | answered |
+| Final accuracy | answered questions that ended correct (practice: a correct retry counts; test: the submitted answer) | answered |
+| Independent accuracy | correct among answered questions with no hint or solution before the scored answer (practice: the first check's own hints/reveal; test: none are offered) | independent answered |
+| Accuracy with help | correct among the other answered questions | assisted answered |
+| Rate display | a percentage is shown only when its denominator reaches `MIN_RATE` = 5; below that only "correct/answered" | — |
+| Trends (day, week, month) | per period: answered, first-attempt accuracy, active time of answered questions ÷ answered, mean difficulty of answered questions, study time | the last 12 periods with activity; weeks start on Monday |
+| Learning calendar | study time and answered questions per day, 26 weeks | days without a session are empty |
+| Study time | active time of sessions (ActiveClock: idle and hidden time excluded), by mathematics, Computer Science, puzzles and by mode | a session mixing mathematics and CS questions is split by the questions' own active time |
+| Coverage | categories with at least one answered question | categories published in that subject (mathematics 24, CS 16); the levels practised are listed |
+| Personal records | best submitted test score; most answers in a day; longest and current streak of study days; longest run of independent correct answers in time order; fastest completed puzzle without hint or reveal | puzzle times only within one kind and level; puzzle completion rates are never averaged with mathematics or across kinds |
+| Test history | submitted tests, score as `scoring.ts`, change in percentage points against the previous run of the same repeat chain | timed tests are marked |
+
+Charts are inline CSS bars and a CSS grid (no chart library), each with a table or text equivalent and an accessible
+label; colours are the theme's accent and muted tokens, so they follow light/dark; tables scroll inside their card on
+a phone.
+
+## 19. Session continuity (Release N, D-76) — `src/learning/continuity.ts`, `src/ui/continue.tsx`
+
+- **Paused instead of silently completed.** A practice session (mathematics or CS) stores its batch (`batch`, at most
+  `MAX_RESUME` = 50 references, which keeps the session far below the Worker's 60 KB limit) when it starts. When the
+  page, the batch or the activity changes before every exercise of the batch was tried, the session stays `active`
+  (paused). With every exercise tried, a larger batch, or a session from before 3.5 (no batch) it is completed as before.
+- **Logic boards.** The twelve board kinds record the board in `progress`; an unsolved, unrevealed board stays
+  `active` when left. Number search, sliding tiles, memory pairs, Sudoku, crosswords and word search are completed on
+  leaving, as before (not resumable).
+- **Tests** were already resumable (Release A) and stay `active` until submitted.
+- **Continue learning** (Home, up to 3; My Workspace, up to 6) lists tests, paused practice and paused boards, newest
+  activity first. Continuing hands over the same session: same id, items, answers, hints, reveals and active time;
+  the clock resumes from the stored `activeMs`. Resolving a batch needs its exercises; an exercise that cannot be read
+  (offline, missing) stops the resume with a message instead of changing the batch.
+- **Timer and interruptions.** Only active time counts (idle after `IDLE_MS`, hidden tabs and pauses add nothing). A
+  Smart Practice length (5–60 minutes, optional) is a guide shown beside the batch: reaching it shows a message and
+  never ends or submits anything.
+- **Ending.** "End" completes a paused session with what it holds; questions not tried stay unanswered (never
+  correct). Nothing is finalised automatically; History shows a resumable session idle for an hour as "Paused".
+- **Counting once.** A resumed session keeps its id, so metrics, the Mistake Bank and synchronisation see one session;
+  practice evidence was never tied to completion, so pausing changes no score. Two devices continuing the same synced
+  paused session concurrently keep the newer version (existing last-writer rule; a completed session is final).
+
+## 20. Tests page (Release N, D-76) — `src/ui/pages/TestsPage.tsx`, `src/learning/tests.ts`
+
+- A dedicated route `#/tests` under "Practise smarter". The test still runs in the existing runner on the
+  Mathematics/CS page; scoring (`scoring.ts`) is unchanged; all routes and templates of earlier releases still work.
+- Kinds: standard, diagnostic (two questions per category, levels 2 and 4), speed drill (timed, 5 minutes by
+  default). Difficulty: one level ("fixed"), mixed levels, or a custom distribution.
+- **Distribution.** Exact counts per level (1–100 questions in total) or whole percentages that must add up to exactly
+  100, turned into counts by largest remainder (ties to the lower level; a level at 0 % never gets a question).
+  Invalid input is shown and blocks the start; nothing is silently corrected. Stored as `TestConfig.distribution`
+  with `level: 'mixed'`; a distribution that does not match the question count is ignored. Each level is loaded with
+  its own seed, then the test is shuffled.
+- **Comparison.** Submitted tests with the same kind, categories, difficulty (level or distribution), size and time
+  limit are one test; its runs are listed in time order with score, change, accuracy (correct ÷ answered), active
+  time, "time up" and mean difficulty.
+
+## 21. My Workspace hub (Release N, D-76) — `src/ui/pages/WorkspacePage.tsx`
+
+- One overview of favourites, the Mistake Bank (due, overdue, in review), collections, notes, test templates, saved
+  logic configurations and Workbook templates, each read from the store that owns it (nothing copied), plus Continue
+  learning and the 8 most recent sessions.
+- Notes can refer to a category, a recorded result or a saved puzzle configuration (`Note.link`, validated by
+  `cleanLink`; any other shape is dropped). Existing notes and their exercise references are unchanged. A link is
+  part of the note document, which syncs only under the existing "Also sync my workspace" opt-in — no new category of
+  personal data is uploaded.

@@ -158,6 +158,8 @@ export interface TestConfig {
   kind?: TestKind;
   /** Release B: minutes on the clock from the start (wall time); absent or 0 = untimed */
   timeLimitMin?: number;
+  /** Release N (D-76): questions per level 1–5 (sums to `quantity`; `level` is then 'mixed'); absent = by `level` */
+  distribution?: number[];
 }
 
 /** Why an exercise was put into a Smart Practice, review or daily session (Release A, D-63); shown beside it. */
@@ -184,6 +186,8 @@ export interface SessionOrigin {
   kind: 'smart' | 'review' | 'daily' | 'collection';
   /** daily challenge: the local date it belongs to, YYYY-MM-DD */
   date?: string;
+  /** Release N (D-76), Smart Practice: the planned length in active minutes (a guide; it never ends the session) */
+  minutes?: number;
   /** exercise id → reason */
   reasons?: Record<string, Reason>;
 }
@@ -207,6 +211,9 @@ export interface LearningSession {
   origin?: SessionOrigin;
   /** Release B, timed tests: 'timeUp' when the clock submitted it (absent = submitted by the owner) */
   endReason?: 'timeUp';
+  /** Release N (D-76), practice: the batch on screen (at most MAX_RESUME exercises, in order), kept so a practice
+   *  left before every exercise was tried stays 'active' (paused) and can be resumed; absent on earlier sessions */
+  batch?: MathRef[];
   items: SessionItem[];
   summary: MathSummary | PuzzleSummary;
   app: { datasetVersion: string | null; build: string };

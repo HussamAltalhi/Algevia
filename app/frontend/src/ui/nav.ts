@@ -7,6 +7,7 @@ import {
   CalendarClock,
   ChartColumn,
   ChartSpline,
+  ClipboardCheck,
   Cpu,
   FolderOpen,
   Grid3x3,
@@ -30,6 +31,7 @@ export type Route =
   | 'cs'
   | 'viz'
   | 'smart'
+  | 'tests'
   | 'review'
   | 'sudoku'
   | 'crosswords'
@@ -75,6 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
     blurb: 'navg.coach.blurb',
     items: [
       { r: 'smart', icon: Brain, label: 'nav.smart' },
+      { r: 'tests', icon: ClipboardCheck, label: 'nav.tests' },
       { r: 'review', icon: CalendarClock, label: 'nav.review' },
     ],
   },

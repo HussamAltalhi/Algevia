@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Bookmark, BookmarkX, Dices, Link2, Play } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
+import { takePuzzleResume } from '../../learning/launch.ts';
 import { LOGIC_GROUPS, LOGIC_KINDS, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
@@ -67,6 +68,8 @@ export default function LogicPage() {
     };
   });
   const [puzzle, setPuzzle] = useState<LogicPuzzle | null>(null);
+  // Release N: "Continue" hands over a paused session of the puzzle named by the address
+  const [resume] = useState(() => takePuzzleResume());
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState<Config[]>(() => read<Config[]>(SAVED, []).filter(valid).slice(0, MAX_SAVED));
@@ -227,7 +230,7 @@ export default function LogicPage() {
       </Card>
       {puzzle && (
         <Card>
-          <LogicPlay key={puzzle.id} p={puzzle} />
+          <LogicPlay key={puzzle.id} p={puzzle} resume={resume} />
         </Card>
       )}
       {saved.length > 0 && (

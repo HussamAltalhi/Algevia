@@ -1,7 +1,7 @@
 // Algevia 3.0 Release B (D-63): My Workspace — the owner's collections of exercises, notes and test templates, a
 // summary of goals, and an export of every personal item. Items live in algevia-results ("items" store) and sync
 // only when the owner chose "Also sync my workspace". Exercises are kept as references and re-read when practised.
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Download, Play, ClipboardList } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { download } from '../../data/io.ts';
@@ -26,8 +26,14 @@ import {
   templateConfig,
   type Collection,
   type Note,
+  type NoteLink,
   type TestTemplate,
 } from '../../learning/workspace.ts';
+import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { queueCounts } from '../../learning/review.ts';
+import { useFavorites } from '../../settings/store.ts';
+import { activityName, ContinueList, sessionLine } from '../continue.tsx';
+import { useLearning } from '../learning.tsx';
 import { GOALS_ID, normalizeGoals, type Goals } from '../../learning/daily.ts';
 import { Btn, Card, DeleteButton, LevelBadge, useT } from '../kit.tsx';
 import { catName, fmtDay, startPractice } from '../learning.tsx';
@@ -139,10 +145,89 @@ function CollectionCard({ item }: { item: PersonalItem<Collection> }) {
   );
 }
 
+/** Saved logic puzzle configurations and workbook templates live in LocalStorage (their pages own them). */
+function readStored(key: string): unknown[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+interface PuzzleConfig {
+  kind: string;
+  level: number;
+  seed: string;
+}
+const savedPuzzles = () =>
+  readStored('algevia.logic.saved').filter(
+    (c): c is PuzzleConfig =>
+      !!c &&
+      typeof c === 'object' &&
+      typeof (c as PuzzleConfig).kind === 'string' &&
+      typeof (c as PuzzleConfig).seed === 'string',
+  );
+const puzzleHash = (c: PuzzleConfig) => `#/logic?k=${c.kind}&l=${c.level}&s=${encodeURIComponent(c.seed)}`;
+
+function linkKey(l: NoteLink | null): string {
+  if (!l) return '';
+  return l.type === 'category' ? `c|${l.id}` : l.type === 'session' ? `s|${l.id}` : `p|${l.kind}|${l.level}|${l.seed}`;
+}
+
+/** Release N (D-76): what a note refers to, shown on the note (a link where there is a page to open). */
+function LinkChip({ link }: { link: NoteLink }) {
+  const t = useT();
+  const cls = 'rounded bg-accent/10 px-1.5 py-0.5 text-xs text-accent';
+  if (link.type === 'category')
+    return (
+      <span className={cls} data-testid="note-link">
+        {`${link.id} · ${catName(t, link.id)}`}
+      </span>
+    );
+  if (link.type === 'session')
+    return (
+      <a href="#/history" className={`${cls} focus-ring underline`} data-testid="note-link">
+        {link.label}
+      </a>
+    );
+  return (
+    <a href={puzzleHash(link)} className={`${cls} focus-ring underline`} data-testid="note-link">
+      {`${activityName(t, link.kind)} · ${t('common.level')} ${link.level} · ${link.seed}`}
+    </a>
+  );
+}
+
 function NoteEditor({ item, onDone }: { item?: PersonalItem<Note>; onDone: () => void }) {
   const t = useT();
+  const data = useLearning();
   const [title, setTitle] = useState(item?.data.title ?? '');
   const [text, setText] = useState(item?.data.text ?? '');
+  const [link, setLink] = useState<NoteLink | null>(item?.data.link ?? null);
+  const [puzzles] = useState(savedPuzzles);
+  const recent = (data?.sessions ?? []).filter((s) => s.status !== 'abandoned').slice(0, 20);
+  const options: { key: string; label: string; link: NoteLink }[] = [
+    ...ALL_CATEGORIES.map((c) => ({
+      key: `c|${c.id}`,
+      label: `${t('common.category')}: ${c.id} · ${catName(t, c.id)}`,
+      link: { type: 'category' as const, id: c.id },
+    })),
+    ...recent.map((s) => {
+      const label = sessionLine(t, s);
+      return {
+        key: `s|${s.id}`,
+        label: `${t('ws.link.result')}: ${label}`,
+        link: { type: 'session' as const, id: s.id, label: label.slice(0, 120) },
+      };
+    }),
+    ...puzzles.map((c) => ({
+      key: `p|${c.kind}|${c.level}|${c.seed}`,
+      label: `${t('ws.link.puzzle')}: ${activityName(t, c.kind)} · ${c.level} · ${c.seed}`,
+      link: { type: 'puzzle' as const, kind: c.kind, level: Number(c.level), seed: c.seed },
+    })),
+  ];
+  // a stored link that is no longer offered (an older result) stays selectable as it is
+  if (link && !options.some((o) => o.key === linkKey(link)))
+    options.unshift({ key: linkKey(link), label: `${t('ws.link.current')}`, link });
   return (
     <div className="flex flex-col gap-2" data-testid="note-editor">
       <input
@@ -162,11 +247,27 @@ function NoteEditor({ item, onDone }: { item?: PersonalItem<Note>; onDone: () =>
         onChange={(e) => setText(e.target.value)}
         data-testid="note-body"
       />
+      <label className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-sub">{t('ws.link')}</span>
+        <select
+          className="focus-ring h-8 max-w-full rounded-md border border-control bg-surface px-2 text-sm"
+          value={linkKey(link)}
+          onChange={(e) => setLink(options.find((o) => o.key === e.target.value)?.link ?? null)}
+          data-testid="note-link-select"
+        >
+          <option value="">{t('ws.link.none')}</option>
+          {options.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="flex flex-wrap items-center gap-2">
         <Btn
           variant="primary"
           disabled={!title.trim() && !text.trim()}
-          onClick={() => void saveNote({ title, text }, item?.id).then(onDone)}
+          onClick={() => void saveNote({ title, text, link }, item?.id).then(onDone)}
           data-testid="note-save-ws"
         >
           {t('ws.save')}
@@ -177,6 +278,83 @@ function NoteEditor({ item, onDone }: { item?: PersonalItem<Note>; onDone: () =>
         <span className="text-xs text-sub" dir="ltr">{`${text.length} / ${MAX_NOTE}`}</span>
       </div>
     </div>
+  );
+}
+
+/** Release N (D-76): the hub — what is kept where, unfinished sessions and recent activity, each read from the
+ *  store that owns it (nothing is copied). */
+function Overview({ cols, notes, templates }: { cols: number; notes: number; templates: number }) {
+  const t = useT();
+  const data = useLearning();
+  const favs = useFavorites();
+  const [now] = useState(() => Date.now());
+  const [puzzles] = useState(() => savedPuzzles().length);
+  const [workbooks] = useState(() => readStored('algevia.workbook.templates').length);
+  const counts = data ? queueCounts(data.bank, now) : null;
+  const recent = (data?.sessions ?? []).filter((s) => s.status !== 'abandoned').slice(0, 8);
+  const tiles: { label: string; value: string; href: string; id: string }[] = [
+    { id: 'favorites', label: t('nav.favorites'), value: String(favs.length), href: '#/favorites' },
+    {
+      id: 'reviews',
+      label: t('ws.hub.reviews'),
+      value: counts
+        ? t('ws.hub.reviewsValue', { d: counts.overdue + counts.today, o: counts.overdue, a: counts.active })
+        : '…',
+      href: '#/review',
+    },
+    { id: 'collections', label: t('ws.collections'), value: String(cols), href: '#ws-collections' },
+    { id: 'notes', label: t('ws.notes'), value: String(notes), href: '#ws-notes' },
+    { id: 'templates', label: t('test.templates'), value: String(templates), href: '#ws-templates' },
+    { id: 'puzzles', label: t('ws.hub.puzzles'), value: String(puzzles), href: '#/logic' },
+    { id: 'workbooks', label: t('ws.hub.workbooks'), value: String(workbooks), href: '#/workbook' },
+  ];
+  const jump = (href: string) => (e: MouseEvent) => {
+    if (!href.startsWith('#ws-')) return;
+    e.preventDefault();
+    document.getElementById(href.slice(1))?.scrollIntoView({ block: 'start' });
+  };
+  return (
+    <>
+      <Card title={t('ws.hub')}>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" data-testid="ws-hub">
+          {tiles.map((x) => (
+            <li key={x.id}>
+              <a
+                href={x.href}
+                onClick={jump(x.href)}
+                className="focus-ring flex h-full flex-col rounded-md border border-line p-2 hover:bg-muted"
+                data-testid={`ws-hub-${x.id}`}
+              >
+                <span className="text-xs text-sub">{x.label}</span>
+                <span className="text-sm font-semibold">{x.value}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title={t('home.continue')}>
+          {data && <ContinueList sessions={data.sessions} />}
+          {data && !data.sessions.some((s) => s.status === 'active') && (
+            <p className="text-sm text-sub">{t('ws.continue.none')}</p>
+          )}
+        </Card>
+        <Card title={t('ws.recent')}>
+          {recent.length === 0 ? (
+            <p className="text-sm text-sub">{t('ws.recent.none')}</p>
+          ) : (
+            <ul className="flex flex-col gap-1 text-sm" data-testid="ws-recent">
+              {recent.map((s) => (
+                <li key={s.id}>{sessionLine(t, s)}</li>
+              ))}
+            </ul>
+          )}
+          <a href="#/history" className="focus-ring mt-2 inline-block text-sm underline">
+            {t('nav.history')}
+          </a>
+        </Card>
+      </div>
+    </>
   );
 }
 
@@ -212,8 +390,9 @@ export default function WorkspacePage() {
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{t('nav.workspace')}</h1>
       <p className="text-sm text-sub">{t('ws.intro')}</p>
+      <Overview cols={cols.length} notes={notes.length} templates={tpls.length} />
 
-      <Card title={t('ws.collections')}>
+      <Card title={t('ws.collections')} id="ws-collections">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <input
             className="focus-ring h-8 w-56 rounded-md border border-control bg-surface px-2 text-sm"
@@ -242,7 +421,7 @@ export default function WorkspacePage() {
         )}
       </Card>
 
-      <Card title={t('ws.notes')}>
+      <Card title={t('ws.notes')} id="ws-notes">
         {editing === 'new' ? (
           <NoteEditor onDone={() => setEditing(null)} />
         ) : (
@@ -267,6 +446,7 @@ export default function WorkspacePage() {
                           {n.data.ref.id}
                         </code>
                       )}
+                      {n.data.link && <LinkChip link={n.data.link} />}
                       <span className="text-xs text-sub">{fmtDay(t, n.updatedAt)}</span>
                       <span className="ms-auto flex gap-1">
                         <Btn variant="ghost" onClick={() => setEditing(n.id)}>
@@ -287,7 +467,7 @@ export default function WorkspacePage() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title={t('test.templates')}>
+        <Card title={t('test.templates')} id="ws-templates">
           {tpls.length === 0 ? (
             <p className="text-sm text-sub">{t('test.templatesNone')}</p>
           ) : (

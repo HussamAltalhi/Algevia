@@ -23,7 +23,8 @@ import {
   progress,
   type Goals,
 } from '../../learning/daily.ts';
-import { setLaunch } from '../../learning/launch.ts';
+import { unfinishedSessions } from '../../learning/continuity.ts';
+import { ContinueList } from '../continue.tsx';
 import { masteryOf } from '../../learning/mastery.ts';
 import { dueEntries, queueCounts } from '../../learning/review.ts';
 import { getItem, putItem } from '../../learning/store.ts';
@@ -55,7 +56,7 @@ export function TodayCard() {
     const counts = queueCounts(data.bank, now);
     const daily = dailyStatus(data.sessions, today);
     const prog = progress(data.sessions, now);
-    const unfinished = data.sessions.find((s) => s.activity === 'math' && s.mode === 'test' && s.status === 'active');
+    const unfinished = unfinishedSessions(data.sessions, 3).length > 0;
     // recommendation: the category that needs practice most (weight, then lower accuracy, then registry order)
     const rec = ALL_CATEGORIES.map((c, i) => ({ c: c.id, i, need: categoryNeed(data.mastery, c.id) }))
       .map((x) => ({ ...x, acc: masteryOf(data.mastery, x.c).accuracy ?? 101 }))
@@ -98,12 +99,12 @@ export function TodayCard() {
       const plan = planSmart(cfg, data!.bank, data!.mastery, ALL, today, now);
       const m = await materialize(plan, today, recentIds(data!.events, now));
       if (!m.exercises.length) throw new Error(t('smart.noneLoaded'));
-      startPractice(m.exercises, { kind: 'smart', reasons: m.reasons });
+      startPractice(m.exercises, {
+        kind: 'smart',
+        reasons: m.reasons,
+        ...(cfg.minutes ? { minutes: cfg.minutes } : {}),
+      });
     });
-  const resume = (id: string) => {
-    setLaunch({ activity: 'test', exercises: [], resume: id });
-    location.hash = '#/math';
-  };
 
   if (!data || !derived || !goals) return null;
   const { counts, prog, unfinished, rec, recent } = derived;
@@ -170,38 +171,30 @@ export function TodayCard() {
           </div>
         </Card>
         <Card>
-          {unfinished ? (
-            <>
-              <p className="text-sm text-sub">{t('home.continue')}</p>
-              <p className="text-sm">
-                {t('home.unfinishedTest', {
-                  n: unfinished.items.length,
-                  when: new Date(unfinished.startedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en'),
-                })}
-              </p>
-              <Btn className="mt-2" variant="primary" onClick={() => resume(unfinished.id)} data-testid="home-resume">
-                <Play size={14} /> {t('home.resume')}
-              </Btn>
-            </>
-          ) : (
-            <>
-              <p className="flex items-center gap-1.5 text-sm text-sub">
-                <Flame size={14} aria-hidden /> {t('home.goals')}
-              </p>
-              {goals.enabled ? (
-                <ul className="text-sm" data-testid="home-goals">
-                  <li>{t('home.goalToday', { n: prog.questionsToday, g: goals.dailyQuestions })}</li>
-                  <li>{t('home.goalWeek', { n: minutes, g: goals.weeklyMinutes })}</li>
-                  {goals.streak && <li data-testid="home-streak">{t('home.streak', { n: prog.streak })}</li>}
-                </ul>
-              ) : (
-                <p className="text-xs text-sub">{t('home.goalsOff')}</p>
-              )}
-              <Btn className="mt-2" variant="ghost" onClick={() => setEditing((x) => !x)} data-testid="home-goals-edit">
-                {t('home.goalsEdit')}
-              </Btn>
-            </>
+          {/* Release N: unfinished sessions are listed above the goals (paused practice is common; goals stay) */}
+          {unfinished && (
+            <div className="mb-3 border-b border-line pb-3">
+              <p className="mb-2 text-sm text-sub">{t('home.continue')}</p>
+              <ContinueList sessions={data.sessions} max={3} />
+            </div>
           )}
+          <>
+            <p className="flex items-center gap-1.5 text-sm text-sub">
+              <Flame size={14} aria-hidden /> {t('home.goals')}
+            </p>
+            {goals.enabled ? (
+              <ul className="text-sm" data-testid="home-goals">
+                <li>{t('home.goalToday', { n: prog.questionsToday, g: goals.dailyQuestions })}</li>
+                <li>{t('home.goalWeek', { n: minutes, g: goals.weeklyMinutes })}</li>
+                {goals.streak && <li data-testid="home-streak">{t('home.streak', { n: prog.streak })}</li>}
+              </ul>
+            ) : (
+              <p className="text-xs text-sub">{t('home.goalsOff')}</p>
+            )}
+            <Btn className="mt-2" variant="ghost" onClick={() => setEditing((x) => !x)} data-testid="home-goals-edit">
+              {t('home.goalsEdit')}
+            </Btn>
+          </>
         </Card>
       </div>
       {editing && (

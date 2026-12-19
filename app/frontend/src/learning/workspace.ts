@@ -24,7 +24,34 @@ export interface Note {
   text: string;
   /** the exercise the note is about (optional) */
   ref?: MathRef;
+  /** Release N (D-76): what else the note refers to — a category, a recorded result or a puzzle configuration */
+  link?: NoteLink;
   createdAt: number;
+}
+export type NoteLink =
+  | { type: 'category'; id: string }
+  | { type: 'session'; id: string; label: string }
+  | { type: 'puzzle'; kind: string; level: number; seed: string };
+/** A link is kept only in one of these shapes (anything else is dropped, never stored). */
+export function cleanLink(l: unknown): NoteLink | undefined {
+  if (!l || typeof l !== 'object') return undefined;
+  const x = l as Record<string, unknown>;
+  const str = (v: unknown, n: number) => (typeof v === 'string' && v.length > 0 && v.length <= n ? v : null);
+  if (x.type === 'category' && str(x.id, 12)) return { type: 'category', id: x.id as string };
+  if (x.type === 'session' && str(x.id, 40) && str(x.label, 120))
+    return { type: 'session', id: x.id as string, label: x.label as string };
+  if (
+    x.type === 'puzzle' &&
+    str(x.kind, 24) &&
+    typeof x.level === 'number' &&
+    Number.isInteger(x.level) &&
+    x.level >= 1 &&
+    x.level <= 5 &&
+    typeof x.seed === 'string' &&
+    /^[0-9A-Za-z_-]{1,24}$/.test(x.seed)
+  )
+    return { type: 'puzzle', kind: x.kind as string, level: x.level, seed: x.seed };
+  return undefined;
 }
 export interface TestTemplate {
   name: string;
@@ -85,7 +112,7 @@ export const renameCollection = (id: string, name: string) =>
 // ---------- notes
 
 export async function saveNote(
-  note: { title: string; text: string; ref?: MathRef },
+  note: { title: string; text: string; ref?: MathRef; link?: NoteLink | null },
   id?: string,
   now = Date.now(),
 ): Promise<string> {
@@ -98,6 +125,11 @@ export async function saveNote(
       title: clip(note.title, MAX_NAME),
       text: note.text.slice(0, MAX_NOTE),
       ...(note.ref ? { ref: note.ref } : prev?.ref ? { ref: prev.ref } : {}),
+      // Release N: `link: null` removes the link; absent keeps the stored one
+      ...(() => {
+        const l = note.link === null ? undefined : cleanLink(note.link === undefined ? prev?.link : note.link);
+        return l ? { link: l } : {};
+      })(),
       createdAt: prev?.createdAt ?? now,
     },
     now,
