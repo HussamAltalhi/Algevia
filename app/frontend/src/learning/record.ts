@@ -1,7 +1,7 @@
 // Building and resolving learning records (FB-05–FB-09).
 import type { Difficulty, Exercise } from '../core/types.ts';
 import { loadById, loadRootManifest } from '../data/corpus.ts';
-import { EXT_DATASET, isExtCategory, regenerate } from '../engines/math/registry.ts';
+import { extraDatasetOf, regenerate } from '../engines/math/registry.ts';
 import { ulid } from '../cloud/ulid.ts';
 import { answerSpec, assess, type TypedAnswer } from './assess.ts';
 import { summarize } from './scoring.ts';
@@ -35,7 +35,8 @@ const BUILD = 'learning@1';
 /** `dataset` is the baseline version; an exercise of the extension dataset (Release C) records the extension's. */
 export function mathRef(ex: Exercise, dataset: string | null): MathRef {
   const generated = ex.id.startsWith('G-');
-  if (isExtCategory(ex.category)) dataset = EXT_DATASET.version;
+  const extra = extraDatasetOf(ex.category);
+  if (extra) dataset = extra.version;
   return {
     id: ex.id,
     category: ex.category,

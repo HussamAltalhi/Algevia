@@ -8,9 +8,10 @@ coverage cannot silently shrink.
 
 Presentation observations that are not mathematical errors (e.g. ambiguous notation) are counted as "notes".
 
-Usage: python -I scripts/verify/verify_steps.py [--root mathematics-ext/manifest.json] [--only C02,C13] [--sample N]
+Usage: python -I scripts/verify/verify_steps.py [--root mathematics-ext/manifest.json | cs/manifest.json] [--only C02,C13] [--sample N]
        [--json out.json] [--jobs N]
---root picks the dataset (default: the baseline manifest.json; the extension dataset 3.0.0 is checked by steps_ext.py).
+--root picks the dataset (default: the baseline manifest.json; the extension dataset 3.0.0 is checked by steps_ext.py,
+the Computer Science dataset 1.0.0 by steps_cs.py).
 Exit code 0 = every step of every checked record verified.
 """
 import json
@@ -31,6 +32,7 @@ from texmath import (  # noqa: E402
     to_scalar, transpose,
 )
 from steps_ext import ExtFail, families as ext_families  # noqa: E402
+from steps_cs import CsFail, families as cs_families  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "app", "frontend", "public", "data")
@@ -1005,8 +1007,9 @@ FAMILIES = {
     "C09": (poly_setup, POLY, None), "C10": (cof_setup, COF, None), "C11": (vec_setup, VEC, None),
     "C12": (gs_setup, GS, None), "C13": (me_setup, ME, None), "C14": (mq_setup, MQ, None),
     **ext_families(),  # C15–C20, extension dataset 3.0.0 (Release C, D-65)
+    **cs_families(),  # CS01–CS09, Computer Science dataset 1.0.0 (Release D, D-66)
 }
-ERRORS = (ExtFail, StepFail, TexError, AssertionError, ValueError, KeyError, IndexError, ZeroDivisionError, TypeError, AttributeError)
+ERRORS = (ExtFail, CsFail, StepFail, TexError, AssertionError, ValueError, KeyError, IndexError, ZeroDivisionError, TypeError, AttributeError)
 
 
 def verify_exercise(ex):

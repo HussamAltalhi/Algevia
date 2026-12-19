@@ -1,0 +1,105 @@
+{
+ "schemaVersion": "2.0",
+ "datasetId": "algevia-cs",
+ "datasetVersion": "1.0.0",
+ "kind": "domain",
+ "domain": "cs",
+ "created": "2026-12-19T00:07:46.884Z",
+ "categories": [
+  {
+   "id": "CS01",
+   "slug": "binary-arithmetic",
+   "nameEn": "Binary Arithmetic",
+   "nameAr": "الحساب الثنائي",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/binary-arithmetic/manifest.json",
+   "bytes": 859400
+  },
+  {
+   "id": "CS02",
+   "slug": "logic-circuits",
+   "nameEn": "Logic Circuits",
+   "nameAr": "الدوائر المنطقية",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/logic-circuits/manifest.json",
+   "bytes": 1271711
+  },
+  {
+   "id": "CS03",
+   "slug": "sql-queries",
+   "nameEn": "SQL Queries",
+   "nameAr": "استعلامات SQL",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/sql-queries/manifest.json",
+   "bytes": 1784101
+  },
+  {
+   "id": "CS04",
+   "slug": "sorting-searching",
+   "nameEn": "Sorting and Searching",
+   "nameAr": "الفرز والبحث",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/sorting-searching/manifest.json",
+   "bytes": 1065601
+  },
+  {
+   "id": "CS05",
+   "slug": "data-structures",
+   "nameEn": "Data Structures",
+   "nameAr": "هياكل البيانات",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/data-structures/manifest.json",
+   "bytes": 1318631
+  },
+  {
+   "id": "CS06",
+   "slug": "cpu-scheduling",
+   "nameEn": "CPU Scheduling",
+   "nameAr": "جدولة المعالج",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/cpu-scheduling/manifest.json",
+   "bytes": 1294178
+  },
+  {
+   "id": "CS07",
+   "slug": "ip-subnetting",
+   "nameEn": "IP Subnetting",
+   "nameAr": "تقسيم الشبكات الفرعية",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/ip-subnetting/manifest.json",
+   "bytes": 926771
+  },
+  {
+   "id": "CS08",
+   "slug": "finite-automata",
+   "nameEn": "Finite Automata",
+   "nameAr": "الآلات المنتهية",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/finite-automata/manifest.json",
+   "bytes": 1209153
+  },
+  {
+   "id": "CS09",
+   "slug": "code-tracing",
+   "nameEn": "Code Tracing",
+   "nameAr": "تتبع الشيفرة",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs/code-tracing/manifest.json",
+   "bytes": 1809281
+  }
+ ],
+ "totals": {
+  "target": 9000,
+  "count": 9000,
+  "bytes": 11538827
+ }
+}

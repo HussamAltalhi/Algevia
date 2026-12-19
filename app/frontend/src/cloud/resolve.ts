@@ -5,7 +5,7 @@
 //   - generated exercise: regenerated in the browser from its seed and level (always works offline).
 import type { Difficulty } from '../core/types.ts';
 import { loadById, loadRootManifest } from '../data/corpus.ts';
-import { EXT_DATASET, isExtCategory, regenerate } from '../engines/math/registry.ts';
+import { extraDatasetOf, regenerate } from '../engines/math/registry.ts';
 import type { FavRef } from '../settings/store.ts';
 import type { ExerciseRef } from './protocol.ts';
 
@@ -54,7 +54,7 @@ export async function resolveFavorites(favs: FavRef[]): Promise<Resolution> {
           exercise_id: ex.id,
           fingerprint: ex.fingerprint,
           generator_version: ex.generatorVersion,
-          dataset_version: isExtCategory(ex.category) ? EXT_DATASET.version : await dataset(),
+          dataset_version: extraDatasetOf(ex.category)?.version ?? (await dataset()),
           seed: null,
           category: ex.category,
           difficulty: ex.difficulty,

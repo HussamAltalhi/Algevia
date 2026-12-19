@@ -1,0 +1,113 @@
+{
+ "tool": "sympy 1.14.0",
+ "date": "2026-12-19 03:07:56",
+ "sampleEvery": 1,
+ "categories": [
+  {
+   "id": "CS01",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS02",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS03",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS04",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS05",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS06",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS07",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS08",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS09",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  }
+ ],
+ "duplicates": {
+  "duplicateIds": [],
+  "duplicateFingerprints": 0,
+  "duplicateCrossFingerprints": 0
+ },
+ "totals": {
+  "records": 9000,
+  "checked": 9000,
+  "failed": 0,
+  "seconds": 2.5
+ },
+ "passed": true,
+ "dataset": {
+  "root": "cs/manifest.json",
+  "version": "1.0.0"
+ }
+}

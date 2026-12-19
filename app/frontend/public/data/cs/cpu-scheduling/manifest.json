@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-cs-cpu-scheduling",
+ "categoryId": "CS06",
+ "slug": "cpu-scheduling",
+ "nameEn": "CPU Scheduling",
+ "nameAr": "جدولة المعالج",
+ "schemaVersion": "2.0",
+ "version": "1.0.0",
+ "generatorVersion": "CS06@1.0.0",
+ "created": "2026-12-19T00:07:46.884Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "fcfsSimultaneous",
+  "fcfsArrivals",
+  "sjfNonPreemptive",
+  "srtfPreemptive",
+  "roundRobin"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 215,
+   "rejectedDuplicates": 15,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 203,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 3,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 203,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 3,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 03:07:56, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 239958,
+   "sha256": "3c06d7afb54c80c4d197425f6509681fdf305fadac0bd2c2bf4a68cc383864f6",
+   "firstId": "CS06-L1-000001",
+   "lastId": "CS06-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 252196,
+   "sha256": "f322ced04c7620f4eef868962a12b3004c6b7f1ac570479e97f153b7dfc7297f",
+   "firstId": "CS06-L2-000001",
+   "lastId": "CS06-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 252163,
+   "sha256": "01dd6b708fc27074e8c523ae66764309bd5dbe6b251bbb6e7bcd7c79c10a767a",
+   "firstId": "CS06-L3-000001",
+   "lastId": "CS06-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 254427,
+   "sha256": "bacea2e6bd6400893e6f94402bd1939d5d82a7ee3c8ead302bafca7d0e5a97c4",
+   "firstId": "CS06-L4-000001",
+   "lastId": "CS06-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 295434,
+   "sha256": "b82e5170c89496388cea5e99dbdc89bc9a81b3ff8b3846a1caf88aea611051ab",
+   "firstId": "CS06-L5-000001",
+   "lastId": "CS06-L5-000200"
+  }
+ ]
+}

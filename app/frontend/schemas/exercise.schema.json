@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:algevia:exercise",
   "title": "Algevia published exercise (schema 2.0)",
-  "description": "One record of the published corpus (public/data/mathematics/*/level-*/part-*.json and, from dataset 3.0.0, public/data/mathematics-ext/*/level-*/part-*.json). Structure only: the mathematics is checked by the engines' verifiers, SymPy and verify_steps.py. See docs/EXERCISE_SCHEMA.md (AUD-017).",
+  "description": "One record of the published corpus (public/data/mathematics/*/level-*/part-*.json and, from dataset 3.0.0, public/data/mathematics-ext/*/level-*/part-*.json). Structure only: the mathematics is checked by the engines' verifiers, SymPy and verify_steps.py. See docs/EXERCISE_SCHEMA.md (AUD-017); Computer Science dataset 1.0.0 (cs/, CS01–CS09, Release D).",
   "$defs": {
     "rational": {
       "type": "string",
@@ -235,9 +235,22 @@
       "properties": {
         "k": {
           "enum": [
+            "algo.insert",
+            "algo.partitionSwap",
+            "algo.pivot",
+            "algo.probe",
+            "algo.select",
+            "algo.swap",
             "base.expand",
             "base.terms",
             "base.values",
+            "bits.add",
+            "bits.negate",
+            "bits.op",
+            "bits.shift",
+            "bits.signedValue",
+            "bits.toDecimal",
+            "bits.weights",
             "cof.adjugate",
             "cof.check",
             "cof.definition",
@@ -273,6 +286,18 @@
             "deteq.expand",
             "deteq.isolate",
             "deteq.setEqual",
+            "dfa.accepted",
+            "dfa.layer",
+            "dfa.run",
+            "dfa.sum",
+            "ds.bstInsert",
+            "ds.dequeue",
+            "ds.enqueue",
+            "ds.heapInsert",
+            "ds.pop",
+            "ds.postorder",
+            "ds.preorder",
+            "ds.push",
             "eig.charEq",
             "eig.charPoly",
             "eig.det",
@@ -309,6 +334,9 @@
             "lin.lcm",
             "lin.moveTerms",
             "lin.multiplyLcm",
+            "logic.eval",
+            "logic.minterms",
+            "logic.row",
             "me.bothSides",
             "me.collectX",
             "me.det",
@@ -336,17 +364,36 @@
             "mq.entry",
             "mq.entrywise",
             "mq.solveEach",
+            "net.and",
+            "net.lastHost",
+            "net.mask",
+            "net.octet",
+            "net.or",
+            "net.range",
+            "net.split",
             "poly.define",
             "poly.power",
             "poly.sum",
             "poly.term",
             "result",
+            "sched.gantt",
+            "sched.wait",
             "sets.complement",
             "sets.floor",
             "sets.formula",
             "sets.substitute",
+            "sql.avg",
+            "sql.count",
+            "sql.group",
+            "sql.max",
+            "sql.min",
+            "sql.sum",
+            "sql.where",
             "sys.rearrange",
             "sys.start",
+            "trace.iter",
+            "trace.pass",
+            "trace.set",
             "vec.compare",
             "vec.identity",
             "vec.inner",
@@ -470,6 +517,21 @@
       "required": ["values"],
       "additionalProperties": false,
       "description": "exact integers in ascending order (eigenvalues, with multiplicity)"
+    },
+    "intSequence": {
+      "type": "object",
+      "properties": {
+        "sequence": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["sequence"],
+      "additionalProperties": false,
+      "description": "exact integers in the order asked (Computer Science dataset 1.0.0: arrays, traversals, truth-table columns, IPv4 octets)"
     }
   },
   "type": "object",
@@ -494,7 +556,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^C(0[1-9]|1[0-9]|20)(-[AB])?-L[1-5]-[0-9]{6}$"
+      "pattern": "^(C(0[1-9]|1[0-9]|20)(-[AB])?|CS0[1-9])-L[1-5]-[0-9]{6}$"
     },
     "schemaVersion": {
       "const": "2.0"
@@ -521,7 +583,16 @@
         "C17",
         "C18",
         "C19",
-        "C20"
+        "C20",
+        "CS01",
+        "CS02",
+        "CS03",
+        "CS04",
+        "CS05",
+        "CS06",
+        "CS07",
+        "CS08",
+        "CS09"
       ]
     },
     "subcategory": {
@@ -612,7 +683,7 @@
     },
     "generatorVersion": {
       "type": "string",
-      "pattern": "^C(0[1-9]|1[0-9]|20)(-[AB])?@[0-9]+\\.[0-9]+\\.[0-9]+$"
+      "pattern": "^(C(0[1-9]|1[0-9]|20)(-[AB])?|CS0[1-9])@[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "fingerprint": {
       "type": "string",
@@ -1748,6 +1819,317 @@
           "generatorVersion": {
             "type": "string",
             "pattern": "^C20@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS01"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "a"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS01@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS02"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "vars", "expr"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/intValue"
+                  },
+                  {
+                    "$ref": "#/$defs/intSequence"
+                  }
+                ]
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS02@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS03"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "rows", "sql"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS03@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS04"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "a"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/intValue"
+                  },
+                  {
+                    "$ref": "#/$defs/intSequence"
+                  }
+                ]
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS04@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS05"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intSequence"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS05@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS06"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "procs"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS06@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS07"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "ip", "prefix"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intSequence"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS07@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS08"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "delta", "accept"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS08@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS09"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind", "prog", "out"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/intValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS09@"
           },
           "crossFingerprint": false
         }

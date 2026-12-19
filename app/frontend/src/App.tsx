@@ -4,6 +4,7 @@ import {
   Brain,
   CalendarClock,
   ChartColumn,
+  Cpu,
   FolderOpen,
   History,
   Search,
@@ -55,6 +56,7 @@ export type Route =
   | 'dashboard'
   | 'math'
   | 'mixed'
+  | 'cs'
   | 'smart'
   | 'review'
   | 'sudoku'
@@ -71,6 +73,7 @@ const ROUTES: Route[] = [
   'dashboard',
   'math',
   'mixed',
+  'cs',
   'smart',
   'review',
   'sudoku',
@@ -196,6 +199,7 @@ export default function App() {
     { r: 'dashboard', icon: LayoutDashboard, label: t('nav.dashboard') },
     { r: 'math', icon: Calculator, label: t('nav.mathematics') },
     { r: 'mixed', icon: Shuffle, label: t('nav.mixed') },
+    { r: 'cs', icon: Cpu, label: t('nav.cs') },
     { r: 'smart', icon: Brain, label: t('nav.smart') },
     { r: 'review', icon: CalendarClock, label: t('nav.review') },
     { r: 'sudoku', icon: Grid3x3, label: t('nav.sudoku') },
@@ -307,6 +311,7 @@ export default function App() {
               {route === 'dashboard' && <Dashboard />}
               {route === 'math' && <Practice mixed={false} />}
               {route === 'mixed' && <Practice mixed />}
+              {route === 'cs' && <Practice key="cs" mixed={false} domain="cs" />}
               {route === 'smart' && <SmartPage />}
               {route === 'review' && <ReviewPage />}
               {route === 'workspace' && <WorkspacePage />}

@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-cs-ip-subnetting",
+ "categoryId": "CS07",
+ "slug": "ip-subnetting",
+ "nameEn": "IP Subnetting",
+ "nameAr": "تقسيم الشبكات الفرعية",
+ "schemaVersion": "2.0",
+ "version": "1.0.0",
+ "generatorVersion": "CS07@1.0.0",
+ "created": "2026-12-19T00:07:46.884Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "networkByteBoundary",
+  "networkAddress",
+  "broadcastAddress",
+  "lastUsableHost",
+  "equalSubnets"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 03:07:56, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 156517,
+   "sha256": "af0052a5d9face5552890386f75e0657311ae0dbc8f5795f12f1c6cf54b70e8b",
+   "firstId": "CS07-L1-000001",
+   "lastId": "CS07-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 190948,
+   "sha256": "8ba53cc8e1aa418b06288ee564c21e0213e7ad5a3462e5b3bd29665775effa90",
+   "firstId": "CS07-L2-000001",
+   "lastId": "CS07-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 192853,
+   "sha256": "1ad39ae97bf820ef61662a156d8ee5d4e34f41353baafb4494af6eb7a20b827e",
+   "firstId": "CS07-L3-000001",
+   "lastId": "CS07-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 202179,
+   "sha256": "dc56ad2e27bbb71cd00e0f04fa1552f2e11ccd12e800936d229841cac7970e7f",
+   "firstId": "CS07-L4-000001",
+   "lastId": "CS07-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 184274,
+   "sha256": "b5ccd859dabc77152773735b926821a3c6ed726e95215770f9ea0cbea914d38a",
+   "firstId": "CS07-L5-000001",
+   "lastId": "CS07-L5-000200"
+  }
+ ]
+}

@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
-import { ALL_CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES, CS_CATEGORIES, MATH_CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
 import { Rng } from '../../core/rng.ts';
 import { loadById, loadFromCorpus } from '../../data/corpus.ts';
 import { reverifyImported, withCurrentVersions } from '../../data/importCheck.ts';
@@ -87,14 +87,17 @@ function useBatch(defaultAnswers: boolean, defaultSolutions: boolean, saved?: Pr
   };
 }
 
-export default function Practice({ mixed }: { mixed: boolean }) {
+export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; domain?: 'math' | 'cs' }) {
   const t = useT();
   const s = useSettings();
   const favs = useFavorites();
+  // Release D (D-66): Computer Science has its own page and categories; Mathematics and Mixed Practice list only
+  // mathematics, so CS is never counted or mixed in as mathematics
+  const domainCats = domain === 'cs' ? CS_CATEGORIES : MATH_CATEGORIES;
   // AUD-013: start from the state this page had when the user left it (kept in memory for the open tab)
-  const sessionKey = mixed ? 'mixed' : 'math';
+  const sessionKey = domain === 'cs' ? 'cs' : mixed ? 'mixed' : 'math';
   const [saved] = useState(() => practiceSession(sessionKey));
-  const [category, setCategory] = useState(saved?.category ?? ALL_CATEGORIES[4].id);
+  const [category, setCategory] = useState(saved?.category ?? (domain === 'cs' ? domainCats[0] : domainCats[4]).id);
   const [cats, setCats] = useState<string[]>(saved?.cats ?? ['C01-A', 'C04', 'C13']);
   const [level, setLevel] = useState<Difficulty | 'mixed'>(saved?.level ?? (s.defaultLevel as Difficulty | 'mixed'));
   const [qtyChoice, setQtyChoice] = useState<number | 'custom'>(
@@ -371,7 +374,9 @@ export default function Practice({ mixed }: { mixed: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{mixed ? t('nav.mixed') : t('nav.mathematics')}</h1>
+        <h1 className="text-xl font-semibold">
+          {domain === 'cs' ? t('nav.cs') : mixed ? t('nav.mixed') : t('nav.mathematics')}
+        </h1>
         <div
           role="radiogroup"
           aria-label={t('assess.activity')}
@@ -399,7 +404,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
             <fieldset className="col-span-2 sm:col-span-3 lg:col-span-6">
               <legend className="mb-1 text-sm text-sub">{t('practice.categories')}</legend>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
-                {ALL_CATEGORIES.map((c) => (
+                {domainCats.map((c) => (
                   <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
                     <input
                       type="checkbox"
@@ -414,7 +419,7 @@ export default function Practice({ mixed }: { mixed: boolean }) {
           ) : (
             <Field label={t('common.category')} className="col-span-2">
               <Select value={category} onChange={(e) => setCategory(e.target.value)}>
-                {ALL_CATEGORIES.map((c) => (
+                {domainCats.map((c) => (
                   <option key={c.id} value={c.id}>{`${c.id} · ${catName(c.id)}`}</option>
                 ))}
               </Select>

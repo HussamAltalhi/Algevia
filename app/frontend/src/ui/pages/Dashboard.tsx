@@ -9,7 +9,7 @@ import {
 } from '../../data/corpus.ts';
 import { loadDictionary } from '../../data/dictionaries.ts';
 import { getRecent, useFavorites } from '../../settings/store.ts';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES, MATH_CATEGORIES } from '../../engines/math/registry.ts';
 import { Card, useT } from '../kit.tsx';
 import { TodayCard } from './TodayCard.tsx';
 
@@ -51,6 +51,10 @@ export default function Dashboard() {
   const [roots, setRoots] = useState<RootManifest[] | null>(null);
   const root = roots?.[0] ?? null;
   const ext = roots?.find((r) => r.kind === 'extension') ?? null;
+  // Release D (D-66): Computer Science is a domain of its own — shown apart, never added to the mathematics counts
+  const csRoot = roots?.find((r) => r.kind === 'domain') ?? null;
+  const mathRoots = roots?.filter((r) => r.kind !== 'domain') ?? null;
+  const csIds = new Set(csRoot?.categories.map((c) => c.id) ?? []);
   const categories = roots?.flatMap((r) => r.categories) ?? [];
   const extIds = new Set(ext?.categories.map((c) => c.id) ?? []);
   const [mans, setMans] = useState<Record<string, CategoryManifest>>({});
@@ -106,7 +110,7 @@ export default function Dashboard() {
         <Card>
           <p className="text-sm text-sub">{t('dash.verified')}</p>
           <p className="text-2xl font-semibold" data-testid="verified-count">
-            {root ? fmt(Object.values(mans).reduce((s, m) => s + validated(m), 0)) : '…'}
+            {root && mathRoots ? fmt(mathRoots.reduce((s, r) => s + verifiedOf(r), 0)) : '…'}
           </p>
           {root && ext && (
             <p className="text-xs text-sub" data-testid="verified-split">
@@ -121,14 +125,27 @@ export default function Dashboard() {
         </Card>
         <Card>
           <p className="text-sm text-sub">{t('dash.target')}</p>
-          <p className="text-2xl font-semibold">{roots ? fmt(roots.reduce((s, r) => s + r.totals.target, 0)) : '…'}</p>
+          <p className="text-2xl font-semibold">
+            {mathRoots ? fmt(mathRoots.reduce((s, r) => s + r.totals.target, 0)) : '…'}
+          </p>
         </Card>
         <Card>
           <p className="text-sm text-sub">
             {t('dash.categories')} · {t('dash.levels')}
           </p>
-          <p className="text-2xl font-semibold">{`${ALL_CATEGORIES.length} · 5`}</p>
+          <p className="text-2xl font-semibold">{`${MATH_CATEGORIES.length} · 5`}</p>
         </Card>
+        {csRoot && (
+          <Card>
+            <p className="text-sm text-sub">{t('dash.csVerified')}</p>
+            <p className="text-2xl font-semibold" data-testid="cs-verified">
+              {fmt(verifiedOf(csRoot))}
+            </p>
+            <p className="text-xs text-sub">
+              {t('dash.csNote', { n: csRoot.categories.length, v: csRoot.datasetVersion })}
+            </p>
+          </Card>
+        )}
         <Card>
           <p className="text-sm text-sub">{t('dash.offline')}</p>
           <p className="font-semibold">{online ? t('dash.online') : t('dash.offlineNow')}</p>
@@ -182,6 +199,15 @@ export default function Dashboard() {
                           data-testid="dataset-badge"
                         >
                           {ext.datasetVersion}
+                        </span>
+                      )}
+                      {csIds.has(c.id) && csRoot && (
+                        <span
+                          className="ms-1.5 rounded border border-line px-1 text-xs text-sub"
+                          title={t('dash.csDataset', { v: csRoot.datasetVersion })}
+                          data-testid="cs-badge"
+                        >
+                          {t('nav.cs')}
                         </span>
                       )}
                     </td>

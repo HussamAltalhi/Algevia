@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-cs-binary-arithmetic",
+ "categoryId": "CS01",
+ "slug": "binary-arithmetic",
+ "nameEn": "Binary Arithmetic",
+ "nameAr": "الحساب الثنائي",
+ "schemaVersion": "2.0",
+ "version": "1.0.0",
+ "generatorVersion": "CS01@1.0.0",
+ "created": "2026-12-19T00:07:46.884Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "binaryAddition",
+  "bitwise",
+  "shifts",
+  "twosComplement",
+  "twosSubtraction"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 202,
+   "rejectedDuplicates": 2,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 208,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 8,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 212,
+   "rejectedDuplicates": 11,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 234,
+   "rejectedDuplicates": 34,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 201,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 03:07:56, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 172143,
+   "sha256": "b3860b97f5ba20c501ccb0183fd933b437d23fee71a55efe23c485fd42d3f188",
+   "firstId": "CS01-L1-000001",
+   "lastId": "CS01-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 175694,
+   "sha256": "6768556a7a043ab5fa6d7aebb9ce290608451c2fc3d07248f01e76b733dd3d8f",
+   "firstId": "CS01-L2-000001",
+   "lastId": "CS01-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 158642,
+   "sha256": "866173a458558f9dd1860ff87953dd0b0012328a6857ff61df0594a5f0e89931",
+   "firstId": "CS01-L3-000001",
+   "lastId": "CS01-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 170722,
+   "sha256": "3b24f00e89c533375d2fa60144e62b60539b77299663e16d8cbbe32ddcda1635",
+   "firstId": "CS01-L4-000001",
+   "lastId": "CS01-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 182199,
+   "sha256": "578a4b1991f63a4d4162df61a6a49d372f3347495f4be557dcb9f89973d02561",
+   "firstId": "CS01-L5-000001",
+   "lastId": "CS01-L5-000200"
+  }
+ ]
+}

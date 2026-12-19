@@ -2,7 +2,7 @@
 // Read-only integrity inventory of the published Algevia corpus. Imports no project code (independent check).
 // Usage (from the repository root):
 //   node .claude/skills/math-integrity/scripts/corpus-inventory.mjs [--data app/frontend/public/data] [--json out.json] [--only C02,C13]
-//        [--root manifest.json | mathematics-ext/manifest.json]   (default: every published dataset)
+//        [--root manifest.json | mathematics-ext/manifest.json | cs/manifest.json]   (default: every published dataset)
 // Exit code 0 = every invariant holds; 1 = at least one invariant failed; 2 = usage/IO error.
 // Invariants (per category and overall): stored == manifest count == target; per-level count == quota;
 // chunk SHA-256 and record counts match the manifest; required fields present; id format/level/category consistent;
@@ -19,10 +19,10 @@ const DATA = resolve(opt('--data', 'app/frontend/public/data'));
 const OUT = opt('--json', null);
 const ONLY = opt('--only', null)?.split(',');
 // approved totals per dataset root: the baseline 2.1.0 and the extension 3.0.0 (Algevia 3.0 Release C, D-65)
-const APPROVED = { 'manifest.json': 51000, 'mathematics-ext/manifest.json': 10500 };
+const APPROVED = { 'manifest.json': 51000, 'mathematics-ext/manifest.json': 10500, 'cs/manifest.json': 9000 };
 const ROOTS = opt('--root', null) ? [opt('--root', null)] : Object.keys(APPROVED).filter((r, i) => i === 0 || existsSync(join(DATA, r)));
 const REQ = ['id', 'schemaVersion', 'category', 'subcategory', 'difficulty', 'handwritingIntensity', 'question', 'data', 'answer', 'solutionSteps', 'verification', 'seed', 'generatorVersion', 'fingerprint', 'provenance'];
-const ID_RE = /^(C\d{2}(?:-[AB])?)-L([1-5])-(\d{6})$/;
+const ID_RE = /^(C\d{2}(?:-[AB])?|CS\d{2})-L([1-5])-(\d{6})$/;
 
 const roots = ROOTS.map((r) => {
   try {

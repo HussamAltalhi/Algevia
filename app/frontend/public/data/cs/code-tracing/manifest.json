@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-cs-code-tracing",
+ "categoryId": "CS09",
+ "slug": "code-tracing",
+ "nameEn": "Code Tracing",
+ "nameAr": "تتبع الشيفرة",
+ "schemaVersion": "2.0",
+ "version": "1.0.0",
+ "generatorVersion": "CS09@1.0.0",
+ "created": "2026-12-19T00:07:46.884Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "assignments",
+  "forLoop",
+  "whileLoop",
+  "loopWithIf",
+  "nestedCount"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 281,
+   "rejectedDuplicates": 81,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 214,
+   "rejectedDuplicates": 2,
+   "rejectedInvalid": 12,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 218,
+   "rejectedDuplicates": 18,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 244,
+   "rejectedDuplicates": 44,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 03:07:56, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 316375,
+   "sha256": "1ef9615835d9bacd0961c5c43212891f542427d698af7b75ead3acd194a56db4",
+   "firstId": "CS09-L1-000001",
+   "lastId": "CS09-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 298886,
+   "sha256": "05bff072e7af38f3308836d95c95fd1adb0dcafdec18473d4412b0897a42f664",
+   "firstId": "CS09-L2-000001",
+   "lastId": "CS09-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 394490,
+   "sha256": "fe4780846e88e5968a9ff1ddf359a07c91d8429e2dbb2946ddd7be07c30a97d8",
+   "firstId": "CS09-L3-000001",
+   "lastId": "CS09-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 414201,
+   "sha256": "f5b71844149b2473397efcbafc4887e9051ef1488b2d80a0feeb8f99ea545442",
+   "firstId": "CS09-L4-000001",
+   "lastId": "CS09-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 385329,
+   "sha256": "5b0e9c2691fdf7807ae0814743b894c4e47d87efed1fd994aa9c054c4fc9f625",
+   "firstId": "CS09-L5-000001",
+   "lastId": "CS09-L5-000200"
+  }
+ ]
+}

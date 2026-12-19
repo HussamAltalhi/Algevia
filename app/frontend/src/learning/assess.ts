@@ -152,6 +152,21 @@ export function answerSpec(ex: Pick<Exercise, 'answer' | 'category'>): Spec {
     });
     known.add('values');
   }
+  if ('sequence' in o) {
+    // Release D (D-66): integers in the order asked — an array, a traversal, a truth-table column, IPv4 octets
+    const vec = o.sequence;
+    if (!isIntVector(vec)) return { assessable: false, reason: 'shape' };
+    parts.push({
+      id: 'sequence',
+      labelKey: 'assess.part.sequence',
+      layout: 'vector',
+      rows: 1,
+      cols: vec.length,
+      names: vec.map(() => null),
+      expected: vec.map(exact),
+    });
+    known.add('sequence');
+  }
   for (const k of ['X', 'P', 'C', 'adj']) {
     if (!(k in o)) continue;
     const m = o[k];

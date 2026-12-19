@@ -78,10 +78,13 @@ export function validateData(dataDir: string): DataReport {
     return false;
   };
 
-  // the baseline dataset 2.1.0 and, when published, the extension dataset 3.0.0 (Release C, D-65)
-  const roots = [join(dataDir, 'manifest.json'), join(dataDir, 'mathematics-ext', 'manifest.json')].filter(
-    (p, i) => i === 0 || existsSync(p),
-  );
+  // the baseline dataset 2.1.0 and, when published, the extension dataset 3.0.0 (Release C, D-65) and the Computer
+  // Science dataset 1.0.0 (Release D, D-66)
+  const roots = [
+    join(dataDir, 'manifest.json'),
+    join(dataDir, 'mathematics-ext', 'manifest.json'),
+    join(dataDir, 'cs', 'manifest.json'),
+  ].filter((p, i) => i === 0 || existsSync(p));
   for (const rootPath of roots) {
     const root = read(rootPath) as { categories?: { id: string; manifest: string }[] } | undefined;
     if (check('root-manifest', rootPath, root))

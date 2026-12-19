@@ -14,20 +14,36 @@ import {
 } from './matrices.ts';
 import { baseEngine, gcdEngine, modEngine } from './numbers.ts';
 import { combEngine, eigEngine, setsEngine } from './discrete.ts';
+import { bitsEngine, logicEngine, netEngine } from '../cs/systems.ts';
+import { sqlEngine } from '../cs/sql.ts';
+import { algoEngine, dsEngine, schedEngine } from '../cs/algorithms.ts';
+import { dfaEngine, traceEngine } from '../cs/theory.ts';
 import { hasConstraints, satisfies, type GenConstraints } from './options.ts';
 
 export interface CategoryInfo {
   id: string;
   slug: string;
-  group: 'determinants' | 'systems' | 'equations' | 'matrices' | 'number-theory' | 'discrete' | 'eigen';
+  group:
+    | 'determinants'
+    | 'systems'
+    | 'equations'
+    | 'matrices'
+    | 'number-theory'
+    | 'discrete'
+    | 'eigen'
+    | 'cs-systems'
+    | 'cs-data'
+    | 'cs-algorithms'
+    | 'cs-theory';
   nameEn: string;
   nameAr: string;
   target: number;
   /** Percentage per difficulty level L1..L5 (sum 100). */
   distribution: [number, number, number, number, number];
   engine: CategoryEngine;
-  /** set for categories of an extension dataset (Release C); absent for the baseline dataset 2.1.0 */
-  dataset?: 'ext';
+  /** set for categories of an extension dataset (Release C) or the Computer Science dataset (Release D); absent for
+   * the baseline dataset 2.1.0 */
+  dataset?: 'ext' | 'cs';
 }
 
 const EVEN: CategoryInfo['distribution'] = [20, 20, 20, 20, 20];
@@ -267,9 +283,43 @@ export const EXT_CATEGORIES: CategoryInfo[] = [
   },
 ];
 export const EXT_TOTAL_TARGET = EXT_CATEGORIES.reduce((s, c) => s + c.target, 0); // 10,500
-/** Every category the app offers: the baseline 15, then the extension. */
-export const ALL_CATEGORIES: CategoryInfo[] = [...CATEGORIES, ...EXT_CATEGORIES];
+/** Mathematics: the baseline 15, then the extension (61,500 verified). */
+export const MATH_CATEGORIES: CategoryInfo[] = [...CATEGORIES, ...EXT_CATEGORIES];
 export const isExtCategory = (id: string) => EXT_CATEGORIES.some((c) => c.id === id);
+
+/** Algevia 3.0 Release D (D-66): the Computer Science domain — its own dataset, never counted as mathematics. */
+export const CS_DATASET = {
+  id: 'algevia-cs',
+  version: '1.0.0',
+  root: 'cs/manifest.json',
+  dir: 'cs',
+} as const;
+const cs = (
+  id: string,
+  slug: string,
+  group: CategoryInfo['group'],
+  nameEn: string,
+  nameAr: string,
+  engine: CategoryEngine,
+): CategoryInfo => ({ id, slug, group, nameEn, nameAr, target: 1000, distribution: EVEN, engine, dataset: 'cs' });
+export const CS_CATEGORIES: CategoryInfo[] = [
+  cs('CS01', 'binary-arithmetic', 'cs-systems', 'Binary Arithmetic', 'الحساب الثنائي', bitsEngine),
+  cs('CS02', 'logic-circuits', 'cs-systems', 'Logic Circuits', 'الدوائر المنطقية', logicEngine),
+  cs('CS03', 'sql-queries', 'cs-data', 'SQL Queries', 'استعلامات SQL', sqlEngine),
+  cs('CS04', 'sorting-searching', 'cs-algorithms', 'Sorting and Searching', 'الفرز والبحث', algoEngine),
+  cs('CS05', 'data-structures', 'cs-data', 'Data Structures', 'هياكل البيانات', dsEngine),
+  cs('CS06', 'cpu-scheduling', 'cs-systems', 'CPU Scheduling', 'جدولة المعالج', schedEngine),
+  cs('CS07', 'ip-subnetting', 'cs-systems', 'IP Subnetting', 'تقسيم الشبكات الفرعية', netEngine),
+  cs('CS08', 'finite-automata', 'cs-theory', 'Finite Automata', 'الآلات المنتهية', dfaEngine),
+  cs('CS09', 'code-tracing', 'cs-algorithms', 'Code Tracing', 'تتبع الشيفرة', traceEngine),
+];
+export const CS_TOTAL_TARGET = CS_CATEGORIES.reduce((s, c) => s + c.target, 0); // 9,000
+export const isCsCategory = (id: string) => CS_CATEGORIES.some((c) => c.id === id);
+/** Every category the app knows: mathematics first, then Computer Science. */
+export const ALL_CATEGORIES: CategoryInfo[] = [...MATH_CATEGORIES, ...CS_CATEGORIES];
+/** The published dataset a category belongs to, when it is not the baseline 2.1.0. */
+export const extraDatasetOf = (id: string) =>
+  isExtCategory(id) ? EXT_DATASET : isCsCategory(id) ? CS_DATASET : undefined;
 
 export const byId = (id: string) => {
   const c = ALL_CATEGORIES.find((x) => x.id === id);

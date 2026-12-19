@@ -5,10 +5,20 @@
 // After building: python -I scripts/verify/verify_corpus_sympy.py --root mathematics-ext/manifest.json --stamp
 //                 python -I scripts/verify/verify_steps.py --root mathematics-ext/manifest.json
 // Usage: node scripts/build-ext.ts [--only C15,C16] [--out public/data]
+// Release D (D-66): `--dataset cs` builds the Computer Science dataset (CS_DATASET, 1.0.0) under public/data/cs/ the
+// same way (seed "corpus-cs|<cat>|L<n>", root kind "domain"); verify it with --root cs/manifest.json.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { EXT_CATEGORIES, EXT_DATASET, exerciseId, generateBatch, levelQuotas } from '../src/engines/math/registry.ts';
+import {
+  CS_CATEGORIES,
+  CS_DATASET,
+  EXT_CATEGORIES,
+  EXT_DATASET,
+  exerciseId,
+  generateBatch,
+  levelQuotas,
+} from '../src/engines/math/registry.ts';
 import type { Difficulty, Exercise } from '../src/core/types.ts';
 import { SCHEMA_VERSION } from '../src/core/types.ts';
 import { outputPath, refreshingEvidence, shown } from './evidence.ts';
@@ -20,6 +30,11 @@ const OUT = resolve(
   '..',
   args.includes('--out') ? args[args.indexOf('--out') + 1] : 'public/data',
 );
+const CS = args.includes('--dataset') && args[args.indexOf('--dataset') + 1] === 'cs';
+const DATASET = CS ? CS_DATASET : EXT_DATASET;
+const CATS = CS ? CS_CATEGORIES : EXT_CATEGORIES;
+const SEED = CS ? 'corpus-cs' : 'corpus-ext';
+const LOG = CS ? 'cs-build-log' : 'ext-build-log';
 const CHUNK = 250;
 const created = new Date().toISOString();
 const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
@@ -37,8 +52,8 @@ interface CategoryEntry {
 
 function main() {
   const t0 = Date.now();
-  const extDir = join(OUT, EXT_DATASET.dir);
-  const rootPath = join(OUT, EXT_DATASET.root);
+  const extDir = join(OUT, DATASET.dir);
+  const rootPath = join(OUT, DATASET.root);
   // with --only, keep the other categories' entries of an existing extension root manifest
   const previous: CategoryEntry[] =
     only && existsSync(rootPath)
@@ -47,7 +62,7 @@ function main() {
   const entries = new Map(previous.map((c) => [c.id, c]));
   const seen = new Set<string>();
   const summary: Record<string, unknown>[] = [];
-  for (const info of EXT_CATEGORIES) {
+  for (const info of CATS) {
     if (only && !only.includes(info.id)) continue;
     const catDir = join(extDir, info.slug);
     if (existsSync(catDir)) rmSync(catDir, { recursive: true });
@@ -63,7 +78,7 @@ function main() {
         categoryId: info.id,
         difficulty: L,
         quantity: quota,
-        seed: `corpus-ext|${info.id}|L${L}`,
+        seed: `${SEED}|${info.id}|L${L}`,
         avoid: seen,
         maxAttemptsPerItem: 60,
       });
@@ -114,13 +129,13 @@ function main() {
       process.stdout.write(`${info.id} L${L}: ${items.length}/${quota}\n`);
     }
     const catManifest = {
-      datasetId: `${EXT_DATASET.id}-${info.slug}`,
+      datasetId: `${DATASET.id}-${info.slug}`,
       categoryId: info.id,
       slug: info.slug,
       nameEn: info.nameEn,
       nameAr: info.nameAr,
       schemaVersion: SCHEMA_VERSION,
-      version: EXT_DATASET.version,
+      version: DATASET.version,
       generatorVersion: `${info.engine.id}@${info.engine.version}`,
       created,
       target: info.target,
@@ -141,19 +156,19 @@ function main() {
       nameAr: info.nameAr,
       target: info.target,
       count: total,
-      manifest: `${EXT_DATASET.dir}/${info.slug}/manifest.json`,
+      manifest: `${DATASET.dir}/${info.slug}/manifest.json`,
       bytes,
     });
     summary.push({ id: info.id, target: info.target, count: total, levels });
   }
-  const categories = EXT_CATEGORIES.map((c) => entries.get(c.id)).filter((c): c is CategoryEntry => !!c);
+  const categories = CATS.map((c) => entries.get(c.id)).filter((c): c is CategoryEntry => !!c);
   const root = {
     schemaVersion: SCHEMA_VERSION,
-    datasetId: EXT_DATASET.id,
-    datasetVersion: EXT_DATASET.version,
-    // V3-C4: tells the extension apart from the baseline dataset (whose root manifest has no "kind")
-    kind: 'extension',
-    baseline: '2.1.0',
+    datasetId: DATASET.id,
+    datasetVersion: DATASET.version,
+    // V3-C4: tells the extension apart from the baseline dataset (whose root manifest has no "kind"); the Computer
+    // Science dataset is a domain of its own, never counted as mathematics (D-66)
+    ...(CS ? { kind: 'domain', domain: 'cs' } : { kind: 'extension', baseline: '2.1.0' }),
     created,
     categories,
     totals: {
@@ -166,12 +181,12 @@ function main() {
   writeFileSync(rootPath, JSON.stringify(root, null, 1));
   const publishes = !only && OUT === resolve(import.meta.dirname, '..', 'public/data');
   const logFile = outputPath(
-    only ? `data/ext-build-log-${only.join('_')}.json` : 'data/ext-build-log.json',
+    only ? `data/${LOG}-${only.join('_')}.json` : `data/${LOG}.json`,
     publishes || refreshingEvidence(),
   );
   writeFileSync(
     logFile,
-    JSON.stringify({ created, dataset: EXT_DATASET, summary, seconds: (Date.now() - t0) / 1000 }, null, 1),
+    JSON.stringify({ created, dataset: DATASET, summary, seconds: (Date.now() - t0) / 1000 }, null, 1),
   );
   console.log('extension total', root.totals, 'log', shown(logFile));
 }
