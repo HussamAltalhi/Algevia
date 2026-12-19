@@ -298,6 +298,51 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     `mode` to `play`). The Worker routes a session by activity, reads both tables in one `UNION ALL`, and the change
     feed reads the new table as a fifth source; the client protocol is unchanged. Schema 7.
 
+- **D-69** 2026-12-19 · **Release G design: Workbook Builder and dictionaries** (Algevia 3.0, under D-63; continued
+  without pausing per the owner's 2026-12-19 instruction).
+  - **Logic puzzles in PDF workbooks** (the "new printable puzzle types" D-62/D-63 allow; mathematics is still never
+    exported): a workbook section of type *Logic puzzles* takes a kind (the six of D-68), a level or *mixed* (levels
+    1–5 in turn), a quantity and boards per page (1, 2, 4 or 6, offered only when the hardest board of that level
+    stays legible: cell ≥ 14 pt). `src/pdf/logic.ts` draws every kind as vector lines and glyph outlines in "units"
+    (one cell = one unit); `logicDims(p)` is its contract — everything a board draws stays inside that box (unit test
+    for every kind and level, puzzle and key) — so `logicArrangement` places boards without overlap. Answer keys
+    follow the workbook's key layout (compact/standard pack small solved boards; full repeats the puzzle layout);
+    givens print bold. Puzzles come from the same seeded generators as the Logic Puzzles page (seed
+    `<workbook seed>/<section>/<n>`, duplicates dropped by fingerprint).
+  - **Builder options:** *ink saving* prints Kakuro blocks, nonogram shading and crossword blocks in light grey with
+    black text and outlines; *spacing* (compact 8 pt, standard 14 pt, wide 24 pt) sets the gap between Sudoku and
+    logic boards. The existing mixed sections, reordering, cover with table of contents, preview, orientation,
+    margins and key layouts are unchanged.
+  - **Templates and build history** are small LocalStorage settings on this device (no new category of synced data):
+    up to 20 named templates (sections and print options) and the last 10 builds (time, seed, settings, dictionary
+    version, puzzles made/requested). *Rebuild* applies the stored settings and builds again with the stored seed, so
+    the same puzzles come back (measured: identical size, only the PDF dates differ). Stored entries are accepted only
+    in the shape this version writes.
+  - **Dictionaries (AUD-029):** version 2.0 (`ar.json` 817, `en.json` 175) is frozen byte for byte, because a stored
+    crossword or word search is rebuilt from the entries it was made from. Version 3.0 (`ar-3.json` 930, `en-3.json`
+    437) is 2.0 with reviewed corrections plus new original entries, built by `scripts/data/build_dictionaries.py`
+    from versioned sources in `data/source/dictionaries/` (`corrections-3.json` lists every change by id with its
+    reason; `ar-3.additions…`, `en-3.additions…` hold the new entries with source and licence). The review covered all
+    992 entries (model-assisted, every finding checked by hand): 76 corrections — 60 clues that gave away their answer
+    or its root (two of them also fix a fact or spelling: the Friday prayer replaces Dhuhr; «عباد الشمس»), 7 ambiguous
+    synonym clues (lion and sword names now carry a first-letter hint), 6 missing initial hamzas in the displayed word
+    (grid form unchanged), 1 incomplete definition (identity matrix), 1 clue too terse to identify its answer
+    (percent), 1 exact duplicate dropped; rejected: re-filing honey, milk, cheese, salt and butter (their
+    theme is "Plants and food") and dropping repeated answers with different clues (a puzzle never repeats an
+    answer). New: English geography, animals, nature, history, education, technology, vocabulary and more general
+    knowledge and science (262 entries); Arabic computer science, education, nature and vocabulary (113). The build
+    fails if any 3.0 clue contains its own answer, keeps 2.0 untouched, and English entries now carry theme labels in
+    both languages. New crosswords and word searches use 3.0 and record `dict: "3.0"` in their puzzle reference;
+    History rebuilds with the recorded version (none recorded = 2.0).
+  - **Defect found and fixed — crossword reproducibility across browsers:** the crossword generator (2.0.0) ordered
+    candidates with a random sort comparator, so the number of random draws, and the puzzle, depended on the
+    JavaScript engine's sort implementation (Node 24 and Chrome 156 already differ for the same seed): a stored
+    crossword could fail to rebuild after a browser update or on another device. Generator 2.1.0 draws one jitter per
+    word before sorting with a total order, so the result no longer depends on the engine (unit test with a different
+    sort implementation). 2.0.0 stays available for crosswords recorded with it, which rebuild as before in the
+    browser that made them.
+  - No cloud, schema or corpus change; the 220 baseline chunks and all mathematics and CS datasets are untouched.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.
