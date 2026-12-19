@@ -254,7 +254,7 @@ export function TodayCard() {
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="text-sub">{t('home.quick')}</span>
-        {(['math', 'smart', 'sudoku', 'crosswords', 'wordsearch'] as const).map((r) => (
+        {(['math', 'smart', 'sudoku', 'crosswords', 'wordsearch', 'logic'] as const).map((r) => (
           <a key={r} href={`#/${r}`} className="focus-ring underline">
             {t(`nav.${r === 'math' ? 'mathematics' : r}`)}
           </a>

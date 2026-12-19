@@ -1449,3 +1449,107 @@ test.describe('graphing and visualisation (Release E, D-67)', () => {
     await expect(page.getByTestId('plot').locator('..')).toHaveAttribute('dir', 'ltr');
   });
 });
+
+test.describe('logic puzzles (Release F, D-68)', () => {
+  test('an identity link reproduces the puzzle; keyboard input, check, hints to completion; recorded in History', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/logic?k=futoshiki&l=1&s=e2e');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Logic Puzzles');
+    await expect(page.getByRole('tab', { name: 'Inequality grid' })).toHaveAttribute('aria-selected', 'true');
+    const id = page.getByTestId('logic-id');
+    await expect(id).toHaveText(/^FUT-L1-[0-9A-F]{8}$/);
+    const first = await id.textContent();
+    await page.reload();
+    await expect(id).toHaveText(first!); // same kind, level and seed → the same puzzle
+    const play = page.getByTestId('logic-play');
+    const empty = play.locator('[data-cell]:not(.font-bold)').first();
+    await empty.click();
+    await page.keyboard.press('9'); // out of range for a 4×4 grid: ignored
+    await expect(empty).toHaveText('');
+    await page.keyboard.press('1');
+    await expect(empty).toHaveText('1');
+    await page.keyboard.press('Backspace');
+    await expect(empty).toHaveText('');
+    await page.getByTestId('logic-check').click();
+    await expect(page.getByTestId('logic-status')).toContainText('0 incorrect');
+    for (let k = 0; k < 16 && !(await page.getByTestId('logic-status').textContent())!.includes('Solved'); k++)
+      await page.getByTestId('logic-hint').click();
+    await expect(page.getByTestId('logic-status')).toContainText('Solved — every rule holds.');
+    await expect(page.getByTestId('logic-hint')).toBeDisabled();
+    await page.goto('./#/history');
+    const row = page.getByText('Inequality grid · Puzzle play').first();
+    await expect(row).toBeVisible();
+    await row.click();
+    await page.getByTestId('rebuild-puzzle').click();
+    await page.getByRole('button', { name: /Play again/ }).click();
+    await expect(page.getByTestId('logic-play')).toHaveAttribute('data-kind', 'futoshiki');
+  });
+
+  test('nonogram: shade and mark cells by pointer and keyboard; reveal is recorded as assisted', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/logic?k=nonogram&l=1&s=pic');
+    const cells = page.getByTestId('logic-play').locator('[data-cell]');
+    await expect(cells).toHaveCount(25);
+    await cells.nth(0).click();
+    await expect(cells.nth(0)).toHaveAttribute('aria-label', /Shade$/);
+    await page.getByRole('button', { name: 'Mark empty' }).click();
+    await cells.nth(1).click();
+    await expect(cells.nth(1)).toHaveAttribute('aria-label', /Mark empty$/);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press(' ');
+    await expect(cells.nth(2)).toHaveAttribute('aria-label', /Shade$/);
+    await page.getByTestId('logic-reveal').click();
+    await expect(page.getByTestId('logic-status')).toContainText('Solution revealed');
+    await page.goto('./#/performance');
+    await expect(page.getByTestId('perf-puzzles')).toContainText('Picture logic');
+  });
+
+  test('every kind generates at every level from the page, and a saved puzzle survives a reload', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/logic?k=kakuro&l=1&s=all');
+    for (const [tab, kind] of [
+      ['Sum grid', 'kakuro'],
+      ['Picture logic', 'nonogram'],
+      ['Arithmetic cages', 'cages'],
+      ['Inequality grid', 'futoshiki'],
+      ['Magic square', 'magic'],
+      ['Letter sums', 'cryptarithm'],
+    ]) {
+      await page.getByRole('tab', { name: tab }).click();
+      await expect(page.getByTestId('logic-play')).toHaveAttribute('data-kind', kind);
+      await page.getByTestId('logic-level').selectOption('5');
+      await expect(page.getByTestId('logic-id')).toHaveText(new RegExp(`-L5-[0-9A-F]{8}$`));
+      await expect(page.getByTestId('logic-rules')).not.toBeEmpty();
+    }
+    await page.getByTestId('logic-save').click();
+    const saved = await page.getByTestId('logic-id').textContent();
+    await page.reload();
+    await expect(page.getByTestId('logic-saved').getByRole('link')).toHaveCount(1);
+    await page.getByTestId('logic-saved').getByRole('link').click();
+    await expect(page.getByTestId('logic-id')).toHaveText(saved!);
+  });
+
+  test('Arabic: translated, boards stay left-to-right and nothing overflows a phone', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('./#/logic?k=kakuro&l=5&s=phone');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('ألغاز منطقية');
+    for (const name of [
+      'شبكة المجاميع',
+      'الصورة المنطقية',
+      'الأقفاص الحسابية',
+      'شبكة المتباينات',
+      'المربع السحري',
+      'جمع الحروف',
+    ]) {
+      await page.getByRole('tab', { name }).click();
+      await expect(page.getByTestId('logic-play')).toBeVisible();
+      await page.getByTestId('logic-level').selectOption('5');
+      await expect(page.getByTestId('logic-id')).toHaveText(/-L5-/);
+      await expect(page.getByTestId('logic-board')).toHaveAttribute('dir', 'ltr');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
+    }
+  });
+});

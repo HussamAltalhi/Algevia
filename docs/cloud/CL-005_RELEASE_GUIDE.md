@@ -102,7 +102,7 @@ npx wrangler d1 migrations list algevia-personal-staging --remote --config wrang
 npx wrangler d1 migrations apply algevia-personal-staging --remote --config wrangler.deploy.jsonc --env staging
 ```
 
-Migrations are forward-only and versioned (`migrations/0001`…`0004`); `SCHEMA_VERSION` in `src/config.ts` must equal
+Migrations are forward-only and versioned (`migrations/0001`…`0007`); `SCHEMA_VERSION` in `src/config.ts` must equal
 the newest. Before any later migration on production: export and manifest first (§8, level 5).
 
 ## 5. Staging

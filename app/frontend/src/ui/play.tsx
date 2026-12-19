@@ -17,7 +17,12 @@ import { Btn, useT } from './kit.tsx';
 type Kind = PuzzleItem['kind'];
 
 /** Records one puzzle's play as a learning session (created on the first move, completed at the end). */
-function usePuzzleRecorder(kind: Kind, ref: PuzzleRef, total: number, language: 'ar' | 'en') {
+export function usePuzzleRecorder(kind: Kind, ref: PuzzleRef, total: number, language: 'ar' | 'en') {
+  return usePuzzleSession(kind, ref, total, language).update;
+}
+
+/** The recorder and its active-time clock (Release F shows the clock while a logic puzzle is played). */
+export function usePuzzleSession(kind: Kind, ref: PuzzleRef, total: number, language: 'ar' | 'en') {
   const clock = useActiveClock();
   const session = useRef<LearningSession | null>(null);
   const last = useRef<Omit<PuzzleItem, 'kind' | 'ref' | 'total' | 'activeMs'> | null>(null);
@@ -52,7 +57,7 @@ function usePuzzleRecorder(kind: Kind, ref: PuzzleRef, total: number, language: 
     },
     [kind, ref, total, language, clock],
   );
-  return update;
+  return { update, clock };
 }
 
 const FOUND_COLORS = [

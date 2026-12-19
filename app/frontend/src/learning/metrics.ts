@@ -14,7 +14,7 @@
 //   assisted       = a hint or the solution was shown before the scored answer (practice) or used at all;
 //   puzzle completion rate = completed puzzles / played puzzles (puzzles are never mixed into mathematics scores).
 // A session is counted once (sessions are keyed by their id, so synchronised copies cannot double).
-import type { LearningSession, MathItem, PuzzleItem } from './types.ts';
+import { PUZZLE_KINDS, type LearningSession, type MathItem, type PuzzleItem } from './types.ts';
 import { finalOutcome } from './scoring.ts';
 
 export interface Filters {
@@ -151,11 +151,9 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
     byCategory: [],
     byDifficulty: [],
     byDay: [],
-    puzzles: {
-      sudoku: { played: 0, completed: 0, assisted: 0, avgPercent: null },
-      crossword: { played: 0, completed: 0, assisted: 0, avgPercent: null },
-      wordsearch: { played: 0, completed: 0, assisted: 0, avgPercent: null },
-    },
+    puzzles: Object.fromEntries(
+      PUZZLE_KINDS.map((k) => [k, { played: 0, completed: 0, assisted: 0, avgPercent: null }]),
+    ) as Metrics['puzzles'],
     strongest: [],
     needsPractice: [],
   };
@@ -164,7 +162,7 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
   const days = new Map<number, Bucket & { day: number }>();
   const solved = new Set<string>();
   const testScores: number[] = [];
-  const puzzlePct: Record<string, number[]> = { sudoku: [], crossword: [], wordsearch: [] };
+  const puzzlePct: Record<string, number[]> = Object.fromEntries(PUZZLE_KINDS.map((k) => [k, []]));
   const bump = (map: Map<string, Bucket>, key: string, ok: boolean) => {
     const b = map.get(key) ?? { key, answered: 0, correct: 0, accuracy: null };
     b.answered++;
@@ -221,7 +219,8 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
     } else if (f.category === 'all' && f.difficulty === 'all') {
       const it = s.items[0] as PuzzleItem | undefined;
       if (!it) continue;
-      const p = m.puzzles[it.kind];
+      const p = m.puzzles[it.kind] as Metrics['puzzles'][PuzzleItem['kind']] | undefined;
+      if (!p) continue; // a kind from a newer app version (synced from another device): not counted here
       p.played++;
       if (it.completed) p.completed++;
       if (it.hints > 0 || it.revealed) p.assisted++;
@@ -235,7 +234,7 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
     ? Math.round((testScores.reduce((a, b) => a + b, 0) / testScores.length) * 10) / 10
     : null;
   m.bestScore = testScores.length ? Math.max(...testScores) : null;
-  for (const k of ['sudoku', 'crossword', 'wordsearch'] as const) {
+  for (const k of PUZZLE_KINDS) {
     const xs = puzzlePct[k];
     m.puzzles[k].avgPercent = xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null;
   }

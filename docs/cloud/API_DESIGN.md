@@ -141,6 +141,10 @@ label only). `epoch` is the server epoch the browser last synced with; if it dif
 `OFFLINE_SYNC.md` §7 (server restored). A browser that has never synced sends `epoch: 0` (first contact) and gets the
 same answer, then pushes with the epoch it learned.
 
+**Since Release F (D-68, schema 7):** `learning_session` also carries the six logic-puzzle activities (`kakuro`,
+`nonogram`, `cages`, `futoshiki`, `magic`, `cryptarithm`, mode `play` only); the Worker stores them in
+`puzzle_sessions` and the feed returns them as `practice_session` changes like any other. Nothing changes for clients.
+
 **Since Release B (D-63, schema 6):** the entities are `favorite`, `preference`, `learning_session` (D-62) and
 `personal_item`. A `personal_item` upsert is `{item: {id, kind, updatedAt, data}}` (≤ 32 KiB, else `rejected` with
 `too_large`), a delete `{item: {id, kind}}`; the change feed returns `{item_json}` (`OFFLINE_SYNC.md` §16).

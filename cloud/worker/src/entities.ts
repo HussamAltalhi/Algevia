@@ -134,7 +134,12 @@ export function preferenceValueAllowed(data: PreferenceData): boolean {
 // activity, mode, status (a completed session is final) and start time. Everything else is the app's own format
 // (src/learning/types.ts), stored verbatim as JSON text. A delete needs only those fields.
 
-export const SESSION_ACTIVITIES = ['math', 'sudoku', 'crossword', 'wordsearch'] as const;
+/** Release F (D-68): the logic puzzles, stored in puzzle_sessions (migration 0007), the others in learning_sessions. */
+export const PUZZLE_ACTIVITIES = ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'] as const;
+export const SESSION_ACTIVITIES = ['math', 'sudoku', 'crossword', 'wordsearch', ...PUZZLE_ACTIVITIES] as const;
+/** The table a session of this activity lives in. */
+export const sessionTable = (activity: string): 'learning_sessions' | 'puzzle_sessions' =>
+  (PUZZLE_ACTIVITIES as readonly string[]).includes(activity) ? 'puzzle_sessions' : 'learning_sessions';
 export const SESSION_MODES = ['practice', 'test', 'play'] as const;
 export const SESSION_STATUSES = ['active', 'completed', 'abandoned'] as const;
 
@@ -173,6 +178,8 @@ export function validateSessionData(data: Record<string, unknown>, op: 'upsert' 
     body: '{}',
     tooLarge: false,
   };
+  // logic puzzles are only ever played (puzzle_sessions accepts mode 'play' alone, migration 0007)
+  if (sessionTable(out.activity) === 'puzzle_sessions' && out.mode !== 'play') return bad(`${p}.mode`, 'must be play');
   if (op === 'delete') return out;
   const body = JSON.stringify(s);
   out.tooLarge = new TextEncoder().encode(body).byteLength > MAX_SESSION_BYTES;

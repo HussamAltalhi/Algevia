@@ -2,6 +2,40 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.0 Release F: logic puzzles, group A (D-63, D-68)
+
+- **Release E released (REAL):** PR #13 merged as `c89211f` (tree identical to the CI-tested `911c46b`; CI 6/6
+  green). Pages run 50426609566 succeeded; live `verify-deployment` PASS (153 shell files). Live in-app check of
+  `#/viz`: heading correct; f(x) = x² − 4 has roots −2 and 2; `alert(1)` refused with "Unknown name “alert” at
+  position 1."; P(two dice ≥ 9) = 5/18; eigenvalues 3 and 1; no horizontal overflow.
+- **Implemented** on branch `release-f-puzzles` (design D-68): engines `src/engines/logic/` (Kakuro-style sums,
+  nonograms, arithmetic cages, Futoshiki, magic squares, cryptarithms; seeded generators, independent rule checkers,
+  solvers proving exactly one solution); page **Logic Puzzles / ألغاز منطقية** (`#/logic`, lazy-loaded; kind tabs,
+  levels 1–5 with their sizes, seed, identity links, up to 20 saved puzzles) and `src/ui/logic/LogicPlay.tsx`
+  (pointer, touch, keyboard, number pad, check, hints, reveal, restart, active time, completion by the rule checker);
+  results as puzzle sessions in History (replay by regeneration and fingerprint), Performance and the activity
+  filter; 71 new strings in English and Arabic; a worker request type `logic`. Cloud: migration
+  `0007_puzzle_sessions.sql`, Worker routing by activity, schema 7.
+- **Measured (REAL, scratch runs, 10–40 seeds per level):** worst generation 141 ms (Kakuro level 5); Futoshiki
+  1–7 ms, cages ≤ 3 ms, magic squares ≤ 29 ms, cryptarithms ≤ 23 ms, nonograms ≤ 7 ms; Kakuro givens on average
+  0.9/1.8/3.2/5.1/6.9 for levels 1–5. Every puzzle valid, unique and accepted by its checker.
+- **Visual check (REAL, dev server, Arabic and English, dark):** all six kinds at several levels; keyboard entry,
+  check (wrong cells red), hint, reveal; nonogram drag painting along a row and a column; History replay of a
+  Futoshiki regenerated the same puzzle; every kind at level 5 on a 375 px phone with no overflow. The Kakuro blocks
+  were inverted in the dark theme and the drag skipped cells; both fixed before the tests below.
+- **Local checks (REAL, this machine) before the gate:** typecheck, ESLint, Prettier; vitest **600/600** (new
+  `logic.test.ts`, 18 tests, and a metrics test for logic kinds and for a kind from a newer app version); the four new E2E tests (identity link and keyboard to completion and History replay;
+  nonogram pointer/keyboard and reveal in Performance; every kind at level 5 and a saved puzzle across a reload;
+  Arabic on a 360 px phone) **4/4**; Worker `npm run check` **121/121** (four new: routing to both tables in one
+  feed, all six activities with finality and deletion, refusal of an unknown activity or a mode other than play,
+  the table's own `CHECK`s), hygiene, licences.
+- **Regression gate `--full --run` (REAL, this machine), verdict SAFE (21/21):** typecheck, ESLint, Prettier;
+  vitest **600/600**; inventory; schema; SymPy and steps for all three datasets, 0 failures; pytest **108/108**;
+  build; public audit; licences; E2E **77/77**; cloud E2E **33/33**; Worker typecheck, format, **121/121**, hygiene,
+  licences; skill lint; clean tree.
+- **Not run yet:** CI, the cloud release steps (staging, verified production export, migration 0007, production
+  Worker) and live checks; physical devices (waived).
+
 ## 2026-12-19 — Algevia 3.0 Release E: Graphing & Visualisation (D-63, D-67)
 
 - **Release D released (REAL):** PR #12 merged as `b493913` (tree identical to the CI-tested `890c08b`; CI 6/6

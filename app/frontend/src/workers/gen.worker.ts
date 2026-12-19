@@ -4,6 +4,7 @@ import { generateBatch } from '../engines/math/registry.ts';
 import { generateSudokuBatch, type SudokuSize } from '../engines/puzzles/sudoku.ts';
 import type { Difficulty } from '../core/types.ts';
 import type { GenConstraints } from '../engines/math/options.ts';
+import { generateLogic, type LogicKind } from '../engines/logic/index.ts';
 
 export type WorkerRequest =
   | {
@@ -17,7 +18,8 @@ export type WorkerRequest =
       idPrefix?: string;
     }
   | { type: 'mixed'; categories: string[]; difficulty: Difficulty | 'mixed'; quantity: number; seed: string }
-  | { type: 'sudoku'; size: SudokuSize; difficulty: Difficulty | 'mixed'; quantity: number; seed: string };
+  | { type: 'sudoku'; size: SudokuSize; difficulty: Difficulty | 'mixed'; quantity: number; seed: string }
+  | { type: 'logic'; kind: LogicKind; level: Difficulty; seed: string };
 
 const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 
@@ -63,6 +65,8 @@ self.onmessage = (ev: MessageEvent<WorkerRequest>) => {
         },
         ms: performance.now() - t0,
       });
+    } else if (r.type === 'logic') {
+      post({ type: 'done', result: generateLogic(r.kind, r.level, r.seed), ms: performance.now() - t0 });
     } else {
       const res = generateSudokuBatch(r.size, r.difficulty, r.quantity, r.seed, (n) => post({ type: 'progress', n }));
       post({ type: 'done', result: res, ms: performance.now() - t0 });

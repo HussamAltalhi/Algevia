@@ -309,3 +309,17 @@ and English at 360/390/1366 px without sideways scroll.
 - Tests: Worker `test/sync.test.ts` "personal items" (verbatim body, tombstone, stale edit cannot undo a deletion,
   > 32 KiB rejected, malformed payloads `400`, paging with preferences); app unit test "personal-item sync protocol";
   cloud E2E "workspace items" (opt-in, second device, deletion propagates and is not resurrected).
+
+## 17. Logic-puzzle sessions (Algevia 3.0 Release F, D-68)
+
+- Results of the six logic puzzles are learning sessions like Sudoku results: entity `practice_session`, mode
+  `play`, the same finality rule (a completed session is final) and the same deletion semantics (a tombstone with an
+  empty body; never resurrected). They sync only when learning results sync is on — no new opt-in and no new category
+  of data.
+- The Worker stores them in `puzzle_sessions` (migration `0007_puzzle_sessions.sql`, schema 7) and the other
+  activities in `learning_sessions`; a session's activity never changes, so its id lives in exactly one table. The
+  change feed reads both; the client protocol and the device database are unchanged.
+- Known limitation: an app version from before Release F that is still open on another device receives these
+  sessions too; its History labels them as word search and its Performance page fails on the unknown kind until
+  that device loads the current version (the service worker offers it on the next visit). Personal use (D-61),
+  one owner, so this window is short; no data is lost.

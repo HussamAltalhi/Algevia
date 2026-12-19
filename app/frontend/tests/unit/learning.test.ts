@@ -265,6 +265,21 @@ describe('dashboard metrics (FB-08)', () => {
     expect(onlyPuzzles.accuracy).toBeNull();
   });
 
+  it('logic puzzles (Release F) have their own rows; a kind from a newer app version is skipped, not a crash', () => {
+    const logic = (kind: string) =>
+      session({
+        activity: kind as 'kakuro',
+        mode: 'play',
+        status: 'completed',
+        items: [{ ...(puzzle.items[0] as PuzzleItem), kind: kind as 'kakuro', correct: 3, total: 4, completed: false }],
+      });
+    const m = computeMetrics([...all, logic('kakuro'), logic('hidato')], ALL_FILTERS);
+    expect(m.puzzles.kakuro).toEqual({ played: 1, completed: 0, assisted: 0, avgPercent: 75 });
+    expect(m.puzzles.nonogram.played).toBe(0);
+    expect(m.puzzles.wordsearch.played).toBe(1);
+    expect(m.answered).toBe(4); // puzzles never enter mathematics accuracy
+  });
+
   it('filters: date range, mode and language', () => {
     expect(computeMetrics(all, { ...ALL_FILTERS, mode: 'test' }).sessions).toBe(1);
     expect(computeMetrics(all, { ...ALL_FILTERS, from: Date.UTC(2027, 0, 1), to: null }).sessions).toBe(0);
