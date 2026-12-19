@@ -7,6 +7,9 @@
 // Usage: node scripts/build-ext.ts [--only C15,C16] [--out public/data]
 // Release D (D-66): `--dataset cs` builds the Computer Science dataset (CS_DATASET, 1.0.0) under public/data/cs/ the
 // same way (seed "corpus-cs|<cat>|L<n>", root kind "domain"); verify it with --root cs/manifest.json.
+// Algevia 3.1 Release J (D-72): `--dataset m31` builds the second mathematics extension (M31_DATASET, 3.1.0) under
+// public/data/mathematics-31/ (seed "corpus-31|<cat>|L<n>"); verify it with --root mathematics-31/manifest.json.
+// Datasets 2.1.0 and 3.0.0 are never read or written by it.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -15,6 +18,8 @@ import {
   CS_DATASET,
   EXT_CATEGORIES,
   EXT_DATASET,
+  M31_CATEGORIES,
+  M31_DATASET,
   exerciseId,
   generateBatch,
   levelQuotas,
@@ -30,11 +35,14 @@ const OUT = resolve(
   '..',
   args.includes('--out') ? args[args.indexOf('--out') + 1] : 'public/data',
 );
-const CS = args.includes('--dataset') && args[args.indexOf('--dataset') + 1] === 'cs';
-const DATASET = CS ? CS_DATASET : EXT_DATASET;
-const CATS = CS ? CS_CATEGORIES : EXT_CATEGORIES;
-const SEED = CS ? 'corpus-cs' : 'corpus-ext';
-const LOG = CS ? 'cs-build-log' : 'ext-build-log';
+const WHICH = args.includes('--dataset') ? args[args.indexOf('--dataset') + 1] : 'ext';
+if (!['ext', 'cs', 'm31'].includes(WHICH)) throw new Error(`--dataset ${WHICH}: expected ext, cs or m31`);
+const CS = WHICH === 'cs';
+const M31 = WHICH === 'm31';
+const DATASET = CS ? CS_DATASET : M31 ? M31_DATASET : EXT_DATASET;
+const CATS = CS ? CS_CATEGORIES : M31 ? M31_CATEGORIES : EXT_CATEGORIES;
+const SEED = CS ? 'corpus-cs' : M31 ? 'corpus-31' : 'corpus-ext';
+const LOG = CS ? 'cs-build-log' : M31 ? 'm31-build-log' : 'ext-build-log';
 const CHUNK = 250;
 const created = new Date().toISOString();
 const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
@@ -168,7 +176,12 @@ function main() {
     datasetVersion: DATASET.version,
     // V3-C4: tells the extension apart from the baseline dataset (whose root manifest has no "kind"); the Computer
     // Science dataset is a domain of its own, never counted as mathematics (D-66)
-    ...(CS ? { kind: 'domain', domain: 'cs' } : { kind: 'extension', baseline: '2.1.0' }),
+    // D-72: 3.1.0 is a second extension next to 3.0.0; its answers are answer forms (docs/ANSWER_FORMS.md)
+    ...(CS
+      ? { kind: 'domain', domain: 'cs' }
+      : M31
+        ? { kind: 'extension', baseline: '2.1.0', answerForms: true }
+        : { kind: 'extension', baseline: '2.1.0' }),
     created,
     categories,
     totals: {

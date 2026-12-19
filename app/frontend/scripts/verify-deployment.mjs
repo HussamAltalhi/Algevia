@@ -179,6 +179,15 @@ const EXTRA = [
     version: '3.0.0',
   },
   { label: 'computer science', path: 'cs/manifest.json', kind: 'domain', categories: 9, total: 9000, version: '1.0.0' },
+  // Algevia 3.1 Release J (D-72): the second mathematics extension, answers as answer forms
+  {
+    label: 'extension 3.1',
+    path: 'mathematics-31/manifest.json',
+    kind: 'extension',
+    categories: 3,
+    total: 6000,
+    version: '3.1.0',
+  },
 ];
 for (const X of EXTRA) {
   const rm = await get(`data/${X.path}`);

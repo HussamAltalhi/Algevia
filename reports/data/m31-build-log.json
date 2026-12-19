@@ -1,0 +1,228 @@
+{
+ "created": "2026-12-19T06:42:09.249Z",
+ "dataset": {
+  "id": "algevia-math-31",
+  "version": "3.1.0",
+  "root": "mathematics-31/manifest.json",
+  "dir": "mathematics-31"
+ },
+ "summary": [
+  {
+   "id": "C21",
+   "target": 2000,
+   "count": 2000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 548,
+     "rejectedDuplicates": 148,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 1108,
+     "rejectedDuplicates": 85,
+     "rejectedInvalid": 623,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 876,
+     "rejectedDuplicates": 45,
+     "rejectedInvalid": 431,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 1927,
+     "rejectedDuplicates": 90,
+     "rejectedInvalid": 1437,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 498,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 98,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C22",
+   "target": 2000,
+   "count": 2000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 494,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 94,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 497,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 97,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 520,
+     "rejectedDuplicates": 3,
+     "rejectedInvalid": 117,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 1838,
+     "rejectedDuplicates": 1186,
+     "rejectedInvalid": 252,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 498,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 98,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C23",
+   "target": 2000,
+   "count": 2000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 404,
+     "rejectedDuplicates": 4,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 626,
+     "rejectedDuplicates": 226,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 428,
+     "rejectedDuplicates": 10,
+     "rejectedInvalid": 18,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 527,
+     "rejectedDuplicates": 127,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 400,
+     "count": 400,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 400,
+     "attempts": 1305,
+     "rejectedDuplicates": 905,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  }
+ ],
+ "seconds": 0.571
+}

@@ -79,10 +79,11 @@ export function validateData(dataDir: string): DataReport {
   };
 
   // the baseline dataset 2.1.0 and, when published, the extension dataset 3.0.0 (Release C, D-65) and the Computer
-  // Science dataset 1.0.0 (Release D, D-66)
+  // Science dataset 1.0.0 (Release D, D-66), and the mathematics extension 3.1.0 (Algevia 3.1 Release J, D-72)
   const roots = [
     join(dataDir, 'manifest.json'),
     join(dataDir, 'mathematics-ext', 'manifest.json'),
+    join(dataDir, 'mathematics-31', 'manifest.json'),
     join(dataDir, 'cs', 'manifest.json'),
   ].filter((p, i) => i === 0 || existsSync(p));
   for (const rootPath of roots) {

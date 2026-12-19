@@ -2,12 +2,14 @@
 // Read-only integrity inventory of the published Algevia corpus. Imports no project code (independent check).
 // Usage (from the repository root):
 //   node .claude/skills/math-integrity/scripts/corpus-inventory.mjs [--data app/frontend/public/data] [--json out.json] [--only C02,C13]
-//        [--root manifest.json | mathematics-ext/manifest.json | cs/manifest.json]   (default: every published dataset)
+//        [--root manifest.json | mathematics-ext/manifest.json | mathematics-31/manifest.json | cs/manifest.json]
+//        (default: every published dataset)
 // Exit code 0 = every invariant holds; 1 = at least one invariant failed; 2 = usage/IO error.
 // Invariants (per category and overall): stored == manifest count == target; per-level count == quota;
 // chunk SHA-256 and record counts match the manifest; required fields present; id format/level/category consistent;
 // schemaVersion 2.0; verification.passed with checks; non-empty answer text/value; >= 1 solution step;
-// every numeric leaf of answer.value is an integer (except C12 "approximation", which is decimal by design);
+// every numeric leaf of answer.value is an integer (except C12 "approximation", which is decimal by design, and the
+// answer forms of dataset 3.1.0 — exact numbers in Q(i, √d), D-72 — whose shape is checked instead: answerForm);
 // no duplicate ids, fingerprints, structured data, question LaTeX or cross-fingerprints.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +21,13 @@ const DATA = resolve(opt('--data', 'app/frontend/public/data'));
 const OUT = opt('--json', null);
 const ONLY = opt('--only', null)?.split(',');
 // approved totals per dataset root: the baseline 2.1.0 and the extension 3.0.0 (Algevia 3.0 Release C, D-65)
-const APPROVED = { 'manifest.json': 51000, 'mathematics-ext/manifest.json': 10500, 'cs/manifest.json': 9000 };
+// and the extension 3.1.0 (Algevia 3.1 Release J, D-72)
+const APPROVED = {
+  'manifest.json': 51000,
+  'mathematics-ext/manifest.json': 10500,
+  'mathematics-31/manifest.json': 6000,
+  'cs/manifest.json': 9000,
+};
 const ROOTS = opt('--root', null) ? [opt('--root', null)] : Object.keys(APPROVED).filter((r, i) => i === 0 || existsSync(join(DATA, r)));
 const REQ = ['id', 'schemaVersion', 'category', 'subcategory', 'difficulty', 'handwritingIntensity', 'question', 'data', 'answer', 'solutionSteps', 'verification', 'seed', 'generatorVersion', 'fingerprint', 'provenance'];
 const ID_RE = /^(C\d{2}(?:-[AB])?|CS\d{2})-L([1-5])-(\d{6})$/;
@@ -88,7 +96,14 @@ for (const c of root.categories) {
       if (n === 0) st.noSteps++;
       st.steps.min = Math.min(st.steps.min, n);
       st.steps.max = Math.max(st.steps.max, n);
-      for (const [p, v] of numLeaves(a.value)) {
+      if (a.value && typeof a.value === 'object' && 'form' in a.value) {
+        // D-72: an answer form — only the form, a known kind, canonical number parts ("p/q" strings, d ≥ 1)
+        const f = a.value.form;
+        const nums = f && ['set', 'multiset', 'tuple'].includes(f.t) ? f.items : [f];
+        const okNum = (x) => x?.t === 'num' && Number.isInteger(x.d) && x.d >= 1 && Array.isArray(x.c) && x.c.length === 4 && x.c.every((y) => typeof y === 'string' && /^-?(0|[1-9][0-9]*)(\/[1-9][0-9]*)?$/.test(y));
+        st.formAnswers = (st.formAnswers ?? 0) + 1;
+        if (Object.keys(a.value).length !== 1 || !Array.isArray(nums) || !nums.length || !nums.every(okNum)) st.badAnswerForm = (st.badAnswerForm ?? 0) + 1;
+      } else for (const [p, v] of numLeaves(a.value)) {
         if (c.id === 'C12' && p.startsWith('.approximation')) continue; // Gauss-Seidel iterate is decimal by design; exact solution is under .exact
         st.answerLeaves++;
         if (!Number.isInteger(v)) {
@@ -109,7 +124,7 @@ for (const c of root.categories) {
   const fail = (what) => failures.push(`${c.id}: ${what}`);
   if (st.stored !== c.target || st.manifestCount !== c.target) fail(`stored ${st.stored}, manifest ${st.manifestCount}, target ${c.target}`);
   for (const [lvl, q] of Object.entries(st.quotas)) if ((st.levels[lvl] ?? 0) !== q) fail(`level ${lvl}: ${st.levels[lvl] ?? 0} != quota ${q}`);
-  for (const k of ['checksumMismatch', 'fileCountMismatch', 'missingFields', 'badId', 'idLevelMismatch', 'wrongCategory', 'schemaVersionNot2', 'verificationNotPassed', 'noAnswerText', 'noAnswerValue', 'noSteps', 'nonIntegerAnswerLeaves', 'duplicateFingerprints', 'duplicateStructuredData', 'duplicateQuestionLatex'])
+  for (const k of ['checksumMismatch', 'fileCountMismatch', 'missingFields', 'badId', 'idLevelMismatch', 'wrongCategory', 'schemaVersionNot2', 'verificationNotPassed', 'noAnswerText', 'noAnswerValue', 'noSteps', 'nonIntegerAnswerLeaves', 'badAnswerForm', 'duplicateFingerprints', 'duplicateStructuredData', 'duplicateQuestionLatex'])
     if (st[k] > 0) fail(`${k} = ${st[k]}`);
   cats.push(st);
 }

@@ -266,11 +266,17 @@ export function PracticeRunner({
   };
 
   if (!items.length) return <p className="text-sub">{t('practice.empty')}</p>;
+  // D-72: answers typed as expressions (roots, i, √) get their own note; each field also shows its accepted notation
+  const practiceNote = items.some(
+    (e) => e.answer.value && typeof e.answer.value === 'object' && 'form' in e.answer.value,
+  )
+    ? 'assess.practiceNoteForms'
+    : 'assess.practiceNote';
   if (single) {
     const i = Math.min(index, items.length - 1);
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-sub">{t('assess.practiceNote')}</p>
+        <p className="text-sm text-sub">{t(practiceNote)}</p>
         {card(items[i], i + 1)}
         <div className="flex flex-wrap items-center gap-2">
           <Btn onClick={() => setIndex(Math.max(0, i - 1))} disabled={i === 0}>
@@ -287,7 +293,7 @@ export function PracticeRunner({
   const pages = Math.max(1, Math.ceil(items.length / PAGE));
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-sub">{t('assess.practiceNote')}</p>
+      <p className="text-sm text-sub">{t(practiceNote)}</p>
       {items.slice(page * PAGE, (page + 1) * PAGE).map((ex, k) => card(ex, page * PAGE + k + 1))}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>

@@ -14,6 +14,8 @@ import {
 } from './matrices.ts';
 import { baseEngine, gcdEngine, modEngine } from './numbers.ts';
 import { combEngine, eigEngine, setsEngine } from './discrete.ts';
+import { cxEngine, quadEngine } from './algebra.ts';
+import { probEngine } from './probability.ts';
 import { bitsEngine, logicEngine, netEngine } from '../cs/systems.ts';
 import { sqlEngine } from '../cs/sql.ts';
 import { algoEngine, dsEngine, schedEngine } from '../cs/algorithms.ts';
@@ -31,6 +33,8 @@ export interface CategoryInfo {
     | 'number-theory'
     | 'discrete'
     | 'eigen'
+    | 'algebra'
+    | 'probability'
     | 'cs-systems'
     | 'cs-data'
     | 'cs-algorithms'
@@ -43,7 +47,7 @@ export interface CategoryInfo {
   engine: CategoryEngine;
   /** set for categories of an extension dataset (Release C) or the Computer Science dataset (Release D); absent for
    * the baseline dataset 2.1.0 */
-  dataset?: 'ext' | 'cs';
+  dataset?: 'ext' | 'cs' | 'm31';
 }
 
 const EVEN: CategoryInfo['distribution'] = [20, 20, 20, 20, 20];
@@ -283,9 +287,34 @@ export const EXT_CATEGORIES: CategoryInfo[] = [
   },
 ];
 export const EXT_TOTAL_TARGET = EXT_CATEGORIES.reduce((s, c) => s + c.target, 0); // 10,500
-/** Mathematics: the baseline 15, then the extension (61,500 verified). */
-export const MATH_CATEGORIES: CategoryInfo[] = [...CATEGORIES, ...EXT_CATEGORIES];
 export const isExtCategory = (id: string) => EXT_CATEGORIES.some((c) => c.id === id);
+
+/** Algevia 3.1 Release J (D-72): the second mathematics extension — categories whose answers are exact numbers in
+ * Q(i, √d) (answer forms, docs/ANSWER_FORMS.md). Datasets 2.1.0 and 3.0.0 are never touched. */
+export const M31_DATASET = {
+  id: 'algevia-math-31',
+  version: '3.1.0',
+  root: 'mathematics-31/manifest.json',
+  dir: 'mathematics-31',
+} as const;
+const m31 = (
+  id: string,
+  slug: string,
+  group: CategoryInfo['group'],
+  nameEn: string,
+  nameAr: string,
+  engine: CategoryEngine,
+): CategoryInfo => ({ id, slug, group, nameEn, nameAr, target: 2000, distribution: EVEN, engine, dataset: 'm31' });
+export const M31_CATEGORIES: CategoryInfo[] = [
+  m31('C21', 'quadratic-equations', 'algebra', 'Quadratic Equations', 'المعادلات التربيعية', quadEngine),
+  m31('C22', 'complex-numbers', 'algebra', 'Complex Numbers', 'الأعداد المركبة', cxEngine),
+  m31('C23', 'probability', 'probability', 'Probability', 'الاحتمالات', probEngine),
+];
+export const M31_TOTAL_TARGET = M31_CATEGORIES.reduce((s, c) => s + c.target, 0); // 6,000
+export const isM31Category = (id: string) => M31_CATEGORIES.some((c) => c.id === id);
+
+/** Mathematics: the baseline 15, the extension 3.0.0, then the extension 3.1.0. */
+export const MATH_CATEGORIES: CategoryInfo[] = [...CATEGORIES, ...EXT_CATEGORIES, ...M31_CATEGORIES];
 
 /** Algevia 3.0 Release D (D-66): the Computer Science domain — its own dataset, never counted as mathematics. */
 export const CS_DATASET = {
@@ -319,7 +348,7 @@ export const isCsCategory = (id: string) => CS_CATEGORIES.some((c) => c.id === i
 export const ALL_CATEGORIES: CategoryInfo[] = [...MATH_CATEGORIES, ...CS_CATEGORIES];
 /** The published dataset a category belongs to, when it is not the baseline 2.1.0. */
 export const extraDatasetOf = (id: string) =>
-  isExtCategory(id) ? EXT_DATASET : isCsCategory(id) ? CS_DATASET : undefined;
+  isExtCategory(id) ? EXT_DATASET : isM31Category(id) ? M31_DATASET : isCsCategory(id) ? CS_DATASET : undefined;
 
 export const byId = (id: string) => {
   const c = ALL_CATEGORIES.find((x) => x.id === id);

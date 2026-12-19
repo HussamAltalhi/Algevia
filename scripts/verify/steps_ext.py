@@ -1,4 +1,5 @@
-"""Step checkers for the extension dataset 3.0.0 (Algevia 3.0 Release C, D-65): C15–C20.
+"""Step checkers for the extension datasets 3.0.0 (Algevia 3.0 Release C, D-65): C15–C20, and 3.1.0 (Algevia 3.1
+Release J, D-72): C21–C23, whose answers are exact numbers in Q(i, √d) (answer forms).
 
 Every number a step shows is re-derived here from the record's structured `data` with the Python standard library
 only (int(s, b), divmod, pow(a, -1, n), math.gcd/lcm/comb/perm/factorial, math.isqrt, brute force) — never from
@@ -415,8 +416,351 @@ def expect_c20(ex):
         step("sets.complement", rf"|U| - |A \cup B| = {g['U']} - {AuB}", {"AuB": AuB}), result(f"= {v}")]
 
 
+# ------------------------------------------------------------------ extension dataset 3.1.0 (Release J, D-72)
+# Exact numbers in Q(i, √d) are built here as (d, a, b, c, e) = a + b√d + (c + e√d)i with Fractions, written in
+# canonical JSON and TeX by this module's own code; roots and values are re-derived with integer arithmetic only.
+def sqfree(n):
+    """n = k²·m with m squarefree (trial division)."""
+    k, m, p = 1, n, 2
+    while p * p <= m:
+        while m % (p * p) == 0:
+            m //= p * p
+            k *= p
+        p += 1
+    return k, m
+
+
+def rat_s(q):
+    return str(q.numerator) if q.denominator == 1 else f"{q.numerator}/{q.denominator}"
+
+
+def rat_tex(q):
+    if q.denominator == 1:
+        return str(q.numerator)
+    return rf"{'-' if q < 0 else ''}\frac{{{abs(q.numerator)}}}{{{q.denominator}}}"
+
+
+def qn(a, b=0, d=1, c=0, e=0):
+    a, b, c, e = (Fraction(x) for x in (a, b, c, e))
+    if d == 1:
+        return (1, a + b, Fraction(0), c + e, Fraction(0))
+    if b == 0 and e == 0:
+        return (1, a, b, c, e)
+    return (d, a, b, c, e)
+
+
+def qn_json(x):
+    d, a, b, c, e = x
+    return {"t": "num", "d": d, "c": [rat_s(a), rat_s(b), rat_s(c), rat_s(e)]}
+
+
+def surd_tex(x, y, d):
+    if y == 0:
+        return rat_tex(x)
+    L = math.lcm(x.denominator, y.denominator)
+    X, Y = x.numerator * (L // x.denominator), y.numerator * (L // y.denominator)
+    rad = rf"{'' if abs(Y) == 1 else abs(Y)}\sqrt{{{d}}}"
+    sg = "-" if Y < 0 else "+"
+    if L == 1:
+        return (f"-{rad}" if Y < 0 else rad) if X == 0 else f"{X} {sg} {rad}"
+    if X == 0:
+        return rf"{'-' if Y < 0 else ''}\frac{{{rad}}}{{{L}}}"
+    return rf"\frac{{{X} {sg} {rad}}}{{{L}}}"
+
+
+def qn_tex(x):
+    d, a, b, c, e = x
+    re_, im = surd_tex(a, b, d), surd_tex(c, e, d)
+    if im == "0":
+        return re_
+    if im in ("1", "-1"):
+        ip = "i" if im == "1" else "-i"
+    elif im.lstrip("-").isdigit():
+        ip = f"{im}i"
+    elif " + " not in im and " - " not in im:
+        ip = rf"{im}\,i"
+    else:
+        ip = rf"\left({im}\right)i"
+    if re_ == "0":
+        return ip
+    return f"{re_} - {ip[1:]}" if ip.startswith("-") else f"{re_} + {ip}"
+
+
+def poly_tex(terms):
+    s = ""
+    for k, v in terms:
+        if k == 0:
+            continue
+        body = (v if abs(k) == 1 else f"{abs(k)}{v}") if v else str(abs(k))
+        s += (f" {'-' if k < 0 else '+'} {body}" if s else (f"-{body}" if k < 0 else body))
+    return s or "0"
+
+
+def quad_tex(a, b, c):
+    return poly_tex([(a, "x^{2}"), (b, "x"), (c, "")])
+
+
+def quad_formula_steps(a, b, c):
+    D = b * b - 4 * a * c
+    out = [step("qe.coeffs", rf"a = {a},\; b = {b},\; c = {c}", {"a": a, "b": b, "c": c}),
+           step("qe.discriminant", rf"\Delta = b^{{2}} - 4ac = {paren(b)}^{{2}} - 4\cdot {paren(a)}\cdot {paren(c)} = {D}",
+                {"D": D})]
+    if D == 0:
+        return out + [step("qe.double", rf"x = \frac{{-b}}{{2a}} = \frac{{{-b}}}{{{2 * a}}}")]
+    k, m = sqfree(abs(D))
+    kk = "" if k == 1 else str(k)
+    if D > 0:
+        S = str(k) if m == 1 else rf"{kk}\sqrt{{{m}}}"
+    else:
+        S = f"{kk}i" if m == 1 else rf"{kk}\sqrt{{{m}}}\,i"
+    shown = rf"\sqrt{{\Delta}} = \sqrt{{{D}}}" + ("" if D > 0 and k == 1 and m != 1 else f" = {S}")
+    out.append(step("qe.sqrt" if D > 0 else "qe.sqrtNegative", shown, {"k": k, "m": m}))
+    out.append(step("qe.formula", rf"x = \frac{{-b \pm \sqrt{{\Delta}}}}{{2a}} = \frac{{{-b} \pm {S}}}{{{2 * a}}}"))
+    return out
+
+
+def quad_roots(a, b, c):
+    """(−b ∓ √Δ)/2a as numbers in Q(i, √m), checked by substitution: a·x² + b·x + c = 0 exactly."""
+    D = b * b - 4 * a * c
+    if D == 0:
+        return [qn(Fraction(-b, 2 * a))]
+    k, m = sqfree(abs(D))
+    need(k * k * m == abs(D), "√|Δ| = k√m")
+    h, t = Fraction(-b, 2 * a), Fraction(k, 2 * a)
+    if D > 0:
+        roots = [qn(h - t), qn(h + t)] if m == 1 else [qn(h, -t, m), qn(h, t, m)]
+    else:
+        roots = [qn(h, 0, 1, -t), qn(h, 0, 1, t)] if m == 1 else [qn(h, 0, m, 0, -t), qn(h, 0, m, 0, t)]
+    for (dd, ra, rb, rc, re_) in roots:
+        # x = u + v√m with u = ra + rc·i, v = rb + re·i: x² = u² + m v² + 2uv√m, so
+        # a x² + b x + c = (a(u² + m v²) + b u + c) + (2a u v + b v)√m, both parts zero
+        u, v = complex_frac(ra, rc), complex_frac(rb, re_)
+        p0 = cadd(cadd(cmul((a, 0), cadd(cmul(u, u), cmul((dd, 0), cmul(v, v)))), cmul((b, 0), u)), (c, 0))
+        p1 = cadd(cmul((2 * a, 0), cmul(u, v)), cmul((b, 0), v))
+        need(p0 == (0, 0) and p1 == (0, 0), "root satisfies a·x² + b·x + c = 0")
+    return roots
+
+
+def complex_frac(x, y):
+    return (Fraction(x), Fraction(y))
+
+
+def cadd(p, q):
+    return (Fraction(p[0]) + q[0], Fraction(p[1]) + q[1])
+
+
+def cmul(p, q):
+    return (Fraction(p[0]) * q[0] - Fraction(p[1]) * q[1], Fraction(p[0]) * q[1] + Fraction(p[1]) * q[0])
+
+
+def roots_tex(xs):
+    if len(xs) == 1:
+        return f"x = {qn_tex(xs[0])}"
+    return r",\; ".join(f"x_{{{i + 1}}} = {qn_tex(x)}" for i, x in enumerate(xs))
+
+
+def expect_c21(ex):
+    d = ex["data"]
+    a, b, c, kind = d["a"], d["b"], d["c"], d["kind"]
+    need(isinstance(a, int) and a > 0, "a > 0")
+    out = []
+    if kind == "factor":
+        need(a == 1, "monic")
+        D = b * b - 4 * c
+        s = math.isqrt(D) if D >= 0 else -1
+        need(s >= 0 and s * s == D and (b + s) % 2 == 0, "integer roots")
+        p, q = (-b - s) // 2, (-b + s) // 2
+        need(p != 0 and q != 0 and p + q == -b and p * q == c, "x² + bx + c = (x − p)(x − q)")
+
+        def fac(r):
+            return rf"\left(x {'-' if r > 0 else '+'} {abs(r)}\right)"
+
+        out.append(step("qe.factor", f"{quad_tex(a, b, c)} = {fac(p)}{fac(q)}"))
+        q_tex = f"{quad_tex(a, b, c)} = 0"
+    elif kind == "formula":
+        need(math.gcd(math.gcd(a, b), c) == 1, "no common factor")
+        q_tex = f"{quad_tex(a, b, c)} = 0"
+        out += quad_formula_steps(a, b, c)
+    else:
+        need(kind == "rearrange", "kind")
+        p, q, r, s_, t = d["shown"]
+        need((a, b, c) == (p, q - s_, r - t), "p x² + q x + r = s x + t reduces to a x² + b x + c = 0")
+        q_tex = f"{quad_tex(p, q, r)} = {poly_tex([(s_, 'x'), (t, '')])}"
+        out.append(step("qe.rearrange", f"{quad_tex(a, b, c)} = 0", {"a": a, "b": b, "c": c}))
+        out += quad_formula_steps(a, b, c)
+    roots = quad_roots(a, b, c)
+    out.append(result(roots_tex(roots)))
+    return q_tex, {"t": "set", "items": [qn_json(x) for x in roots]}, out
+
+
+def cx_tex(z):
+    return qn_tex(qn(z[0], 0, 1, z[1]))
+
+
+def pz(z):
+    return rf"\left({cx_tex(z)}\right)"
+
+
+def cx_mul_steps(z, w):
+    (a, b), (c, e) = z, w
+    return [step("cx.expand", rf"= {paren(a)}\cdot {paren(c)} + {paren(a)}\cdot {paren(e)}i + {paren(b)}\cdot {paren(c)}i + {paren(b)}\cdot {paren(e)}i^{{2}}"),
+            step("cx.iSquared", rf"= \left({a * c} - {paren(b * e)}\right) + \left({a * e} + {paren(b * c)}\right)i",
+                 {"re": a * c - b * e, "im": a * e + b * c})]
+
+
+def expect_c22(ex):
+    d = ex["data"]
+    k, z = d["kind"], d["z"]
+    (a, b) = z
+    need(a != 0 and b != 0, "both parts of z")
+    w = d.get("w")
+    if w is not None:
+        need(w[0] != 0 and w[1] != 0, "both parts of w")
+    if k in ("add", "sub"):
+        sg = "+" if k == "add" else "-"
+        v = qn(a + w[0] if k == "add" else a - w[0], 0, 1, b + w[1] if k == "add" else b - w[1])
+        q = f"{pz(z)} {sg} {pz(w)}"
+        steps = [step("cx.group", rf"= \left({a} {sg} {paren(w[0])}\right) + \left({b} {sg} {paren(w[1])}\right)i")]
+    elif k == "mul":
+        re_, im = a * w[0] - b * w[1], a * w[1] + b * w[0]
+        v = qn(re_, 0, 1, im)
+        q = f"{pz(z)}{pz(w)}"
+        steps = cx_mul_steps(z, w)
+    elif k == "div":
+        c, e = w
+        n = c * c + e * e
+        num = (a * c + b * e, b * c - a * e)  # (a + bi)(c − ei)
+        v = qn(Fraction(num[0], n), 0, 1, Fraction(num[1], n))
+        q = rf"\frac{{{cx_tex(z)}}}{{{cx_tex(w)}}}"
+        conj = (c, -e)
+        steps = [step("cx.conjugate", rf"= \frac{{{pz(z)}{pz(conj)}}}{{{pz(w)}{pz(conj)}}}"),
+                 step("cx.numerator", f"{pz(z)}{pz(conj)} = {cx_tex(num)}"),
+                 step("cx.denominator", rf"{paren(c)}^{{2}} + {paren(e)}^{{2}} = {n}", {"n": n})]
+        # w · v = z exactly
+        need(cmul((c, e), (v[1], v[3])) == (a, b), "w · (z / w) = z")
+        steps.append(result(rf"= \frac{{{cx_tex(num)}}}{{{n}}} = {qn_tex(v)}"))
+        return q, qn_json(v), steps
+    elif k == "pow":
+        n = d["n"]
+        need(n in (2, 3), "n")
+        sq = (a * a - b * b, 2 * a * b)
+        p = (1, 0)
+        for _ in range(n):
+            p = cmul(p, (a, b))
+        v = qn(p[0], 0, 1, p[1])
+        q = f"{pz(z)}^{{{n}}}"
+        steps = [step("cx.square", rf"{pz(z)}^{{2}} = {paren(a)}^{{2}} + 2\cdot {paren(a)}\cdot {paren(b)}i + {paren(b)}^{{2}}i^{{2}}"),
+                 step("cx.iSquared", rf"= \left({a * a} - {b * b}\right) + {paren(sq[1])}i", {"re": sq[0], "im": sq[1]})]
+        if n == 3:
+            steps += [step("cx.cube", f"{pz(z)}^{{3}} = {pz(sq)}{pz(z)}")] + cx_mul_steps(sq, z)
+    else:
+        need(k == "modQuot", "kind")
+        c, e = w
+        N1, N2 = a * a + b * b, c * c + e * e
+        need(N1 != N2, "|z/w| ≠ 1")
+        f = Fraction(N1, N2)
+        kk, m = sqfree(f.numerator * f.denominator)  # √(p/q) = √(pq)/q
+        v = qn(0, Fraction(kk, f.denominator), m) if m != 1 else qn(Fraction(kk, f.denominator))
+        need(Fraction(kk, f.denominator) ** 2 * m == f, "|z/w|² = |z|²/|w|²")
+        q = rf"\left|\frac{{{cx_tex(z)}}}{{{cx_tex(w)}}}\right|"
+        steps = [step("cx.modQuotient", r"\left|\frac{z}{w}\right| = \frac{|z|}{|w|}"),
+                 step("cx.modulus", rf"\left|{cx_tex(z)}\right| = \sqrt{{{paren(a)}^{{2}} + {paren(b)}^{{2}}}} = \sqrt{{{N1}}}", {"n": N1}),
+                 step("cx.modulus", rf"\left|{cx_tex(w)}\right| = \sqrt{{{paren(c)}^{{2}} + {paren(e)}^{{2}}}} = \sqrt{{{N2}}}", {"n": N2}),
+                 result(rf"= \frac{{\sqrt{{{N1}}}}}{{\sqrt{{{N2}}}}} = \sqrt{{{rat_tex(f)}}} = {qn_tex(v)}")]
+        return q, qn_json(v), steps
+    return q, qn_json(v), steps + [result(f"= {qn_tex(v)}")]
+
+
+COLOUR = "RGB"
+EVENT_TEX = {"sumEq": "X_{1} + X_{2} =", "sumAtLeast": r"X_{1} + X_{2} \ge", "sumAtMost": r"X_{1} + X_{2} \le",
+             "diffEq": r"\left|X_{1} - X_{2}\right| ="}
+
+
+def frac_result(num, den):
+    v = Fraction(num, den)
+    raw = rf"\frac{{{num}}}{{{den}}}"
+    return f"= {raw}" if v.denominator == den else f"= {raw} = {rat_tex(v)}"
+
+
+def expect_c23(ex):
+    d = ex["data"]
+    k = d["kind"]
+
+    def bag():
+        return r",\; ".join(f"{COLOUR[i]} = {n}" for i, n in enumerate(d["bag"]))
+
+    if k == "single":
+        r, g, b = d["bag"]
+        N, a = r + g + b, d["bag"][d["colour"]]
+        v = Fraction(a, N)
+        q = rf"{bag()};\quad P({COLOUR[d['colour']]})"
+        steps = [step("prob.total", f"n = {r} + {g} + {b} = {N}", {"n": N}),
+                 result(f"P({COLOUR[d['colour']]}) {frac_result(a, N)}")]
+    elif k == "dice":
+        m, n = d["faces"]
+        ev = {"sumEq": lambda x, y: x + y == d["value"], "sumAtLeast": lambda x, y: x + y >= d["value"],
+              "sumAtMost": lambda x, y: x + y <= d["value"], "diffEq": lambda x, y: abs(x - y) == d["value"]}[d["event"]]
+        fav = sum(1 for x in range(1, m + 1) for y in range(1, n + 1) if ev(x, y))
+        v = Fraction(fav, m * n)
+        q = rf"X_{{1}} \in \{{1, \dots, {m}\}},\; X_{{2}} \in \{{1, \dots, {n}\}};\quad P({EVENT_TEX[d['event']]} {d['value']})"
+        steps = [step("prob.outcomes", rf"|\Omega| = {m}\cdot {n} = {m * n}", {"n": m * n}),
+                 step("prob.favourable", f"|A| = {fav}", {"k": fav}),
+                 result(rf"P(A) = \frac{{|A|}}{{|\Omega|}} {frac_result(fav, m * n)}")]
+    elif k == "twoDraws":
+        N = sum(d["bag"])
+        A, a = COLOUR[d["colour"]], d["bag"][d["colour"]]
+        if "other" not in d:
+            v = Fraction(a * (a - 1), N * (N - 1))
+            q = rf"{bag()};\quad P(\{{{A}{A}\}})"
+            steps = [step("prob.first", rf"P({A}_{{1}}) = \frac{{{a}}}{{{N}}}"),
+                     step("prob.second", rf"P({A}_{{2}} \mid {A}_{{1}}) = \frac{{{a - 1}}}{{{N - 1}}}"),
+                     result(rf"P = \frac{{{a}}}{{{N}}}\cdot \frac{{{a - 1}}}{{{N - 1}}} {frac_result(a * (a - 1), N * (N - 1))}")]
+        else:
+            need(d["colour"] < d["other"], "colours in order")
+            B, b = COLOUR[d["other"]], d["bag"][d["other"]]
+            v = Fraction(2 * a * b, N * (N - 1))
+            q = rf"{bag()};\quad P(\{{{A}{B}\}})"
+            steps = [step("prob.twoOrders", f"P = P({A}_{{1}}{B}_{{2}}) + P({B}_{{1}}{A}_{{2}})"),
+                     step("prob.substitute", rf"= \frac{{{a}}}{{{N}}}\cdot \frac{{{b}}}{{{N - 1}}} + \frac{{{b}}}{{{N}}}\cdot \frac{{{a}}}{{{N - 1}}}"),
+                     result(frac_result(2 * a * b, N * (N - 1)))]
+    else:
+        p = Fraction(d["p"])
+        need(str(p) == d["p"] and 0 < p < 1, "p in lowest terms, 0 < p < 1")
+        if k == "atLeastOne":
+            n = d["n"]
+            qq = 1 - p
+            v = 1 - qq ** n
+            q = rf"p = {rat_tex(p)},\; n = {n};\quad P(X \ge 1)"
+            steps = [step("prob.complement", rf"P(X \ge 1) = 1 - P(X = 0) = 1 - (1 - p)^{{{n}}}"),
+                     step("prob.substitute", rf"= 1 - \left({rat_tex(qq)}\right)^{{{n}}} = 1 - \frac{{{qq.numerator ** n}}}{{{qq.denominator ** n}}}"),
+                     result(f"= {rat_tex(v)}")]
+        elif k == "eitherOf":
+            r = Fraction(d["q"])
+            need(str(r) == d["q"] and 0 < r < 1, "q in lowest terms")
+            v = p + r - p * r
+            q = rf"P(A) = {rat_tex(p)},\; P(B) = {rat_tex(r)};\quad P(A \cup B)"
+            steps = [step("prob.unionIndependent", r"P(A \cup B) = P(A) + P(B) - P(A)P(B)"),
+                     step("prob.substitute", rf"= {rat_tex(p)} + {rat_tex(r)} - {rat_tex(p)}\cdot {rat_tex(r)}"),
+                     result(f"= {rat_tex(v)}")]
+        else:
+            need(k == "binomial", "kind")
+            n, kk = d["n"], d["k"]
+            need(0 <= kk <= n, "0 ≤ k ≤ n")
+            qq = 1 - p
+            C = math.comb(n, kk)
+            v = C * p ** kk * qq ** (n - kk)
+            num, den = C * p.numerator ** kk * qq.numerator ** (n - kk), p.denominator ** n
+            need(Fraction(num, den) == v, "binomial probability")
+            q = rf"X \sim B\left({n}, {rat_tex(p)}\right);\quad P(X = {kk})"
+            steps = [step("prob.binomialFormula", rf"P(X = {kk}) = \binom{{{n}}}{{{kk}}}\left({rat_tex(p)}\right)^{{{kk}}}\left({rat_tex(qq)}\right)^{{{n - kk}}}"),
+                     step("prob.binomialCoefficient", rf"\binom{{{n}}}{{{kk}}} = {C}", {"C": C}),
+                     result(frac_result(num, den))]
+    need(0 < v < 1, "0 < P < 1")
+    return q, qn_json(qn(v)), steps
+
+
 EXPECT = {"C15": expect_c15, "C16": expect_c16, "C17": expect_c17, "C18": expect_c18, "C19": expect_c19,
-          "C20": expect_c20}
+          "C20": expect_c20, "C21": expect_c21, "C22": expect_c22, "C23": expect_c23}
 KINDS = {
     "C15": ["base.values", "base.expand", "base.terms", "result"],
     "C16": ["mod.divide", "mod.reduceEach", "mod.multiply", "mod.powBits", "mod.powBase", "mod.square", "mod.combine",
@@ -427,13 +771,22 @@ KINDS = {
     "C19": ["eig.charEq", "eig.triangular", "eig.expandCol", "eig.trace", "eig.det", "eig.charPoly",
             "eig.discriminant", "eig.roots", "result"],
     "C20": ["sets.formula", "sets.floor", "sets.substitute", "sets.complement", "result"],
+    "C21": ["qe.factor", "qe.rearrange", "qe.coeffs", "qe.discriminant", "qe.double", "qe.sqrt", "qe.sqrtNegative",
+            "qe.formula", "result"],
+    "C22": ["cx.group", "cx.expand", "cx.iSquared", "cx.conjugate", "cx.numerator", "cx.denominator", "cx.square",
+            "cx.cube", "cx.modQuotient", "cx.modulus", "result"],
+    "C23": ["prob.total", "prob.outcomes", "prob.favourable", "prob.first", "prob.second", "prob.twoOrders",
+            "prob.substitute", "prob.complement", "prob.unionIndependent", "prob.binomialFormula",
+            "prob.binomialCoefficient", "result"],
 }
+FORM_CATS = {"C21", "C22", "C23"}
 
 
 def ext_setup(c):
     q, v, steps = EXPECT[c.ex["category"]](c.ex)
     need(norm(c.ex["question"]["latex"]) == norm(q), f"question shows {c.ex['question']['latex']!r}, data gives {q!r}")
-    ans = c.ans.get("values") if c.ex["category"] == "C19" else c.ans.get("value")
+    cat = c.ex["category"]
+    ans = c.ans.get("values") if cat == "C19" else c.ans.get("form") if cat in FORM_CATS else c.ans.get("value")
     need(ans == v, f"answer {ans} ≠ re-derived {v}")
     need(len(c.ex["solutionSteps"]) == len(steps), f"{len(c.ex['solutionSteps'])} steps, expected {len(steps)}")
     c.state["expected"] = steps

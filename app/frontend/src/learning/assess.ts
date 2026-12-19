@@ -9,6 +9,9 @@
 //   Gauss–Seidel {exact, approximation} → the iterate x⁽ᵏ⁾ fields, decimal with a tolerance                (C12)
 //   one integer {value}                  → one field                                             (C15–C18, C20)
 //   eigenvalues {values}                 → one row, ascending, repeated values entered twice              (C19)
+//   an answer form {form}                → Algevia 3.1 (D-72): exact numbers in Q(i, √d), approximations with a
+//                                          stated tolerance, sets, multisets, tuples, expressions — read by the safe
+//                                          parser (src/core/expr.ts), compared by src/learning/forms.ts
 // Comparison is exact and never evaluates code: every field is parsed into a rational number (integer, decimal or
 // a/b; Arabic-Indic digits, Unicode minus and the Arabic decimal separator accepted) and compared with Rat equality,
 // so 6, 6.0, 12/2 and ٦ are the same answer while 6.01 is not. The Gauss–Seidel iterate is stored rounded to 4
@@ -16,8 +19,13 @@
 // A shape this module does not recognise is reported "unassessable" and never scored.
 import { Rat } from '../core/rational.ts';
 import type { Exercise } from '../core/types.ts';
+import { assessField, fieldCount, formText, readForm, type Form } from './forms.ts';
 
-export type Expected = { kind: 'exact'; value: Rat } | { kind: 'approx'; value: Rat; tolerance: Rat };
+export type Expected =
+  | { kind: 'exact'; value: Rat }
+  | { kind: 'approx'; value: Rat; tolerance: Rat }
+  /** D-72: field `index` of an answer form (a tuple has one field per item, every other form one field) */
+  | { kind: 'form'; form: Form; index: number };
 
 export interface AnswerPart {
   /** stable id, also the key of the typed answer */
@@ -26,7 +34,8 @@ export interface AnswerPart {
   labelKey: string | null;
   /** caption parameters, e.g. {k: 3} */
   labelParams?: Record<string, string | number>;
-  layout: 'fields' | 'vector' | 'matrix';
+  /** 'text': one wide field read by the expression parser, with a preview (answer forms, D-72) */
+  layout: 'fields' | 'vector' | 'matrix' | 'text';
   rows: number;
   cols: number;
   /** per field: its name (unknowns) or null, row-major */
@@ -73,6 +82,14 @@ const MATRIX_LABEL: Record<string, string> = {
   adj: 'assess.part.adj',
 };
 const VECTOR_LABEL: Record<string, string> = { left: 'assess.part.left', right: 'assess.part.right' };
+const FORM_LABEL: Record<Form['t'], string> = {
+  num: 'assess.part.value',
+  approx: 'assess.part.approx',
+  set: 'assess.part.set',
+  multiset: 'assess.part.multiset',
+  tuple: 'assess.part.tuple',
+  expr: 'assess.part.expr',
+};
 
 /** The answer form for an exercise, or the reason it cannot be assessed automatically. */
 export function answerSpec(ex: Pick<Exercise, 'answer' | 'category'>): Spec {
@@ -81,6 +98,26 @@ export function answerSpec(ex: Pick<Exercise, 'answer' | 'category'>): Spec {
   const o = v as Record<string, unknown>;
   const parts: AnswerPart[] = [];
   const known = new Set<string>();
+  if ('form' in o) {
+    // Algevia 3.1 (D-72): a record with a form has nothing else in its answer value
+    const form = readForm(o.form);
+    if (!form || Object.keys(o).length !== 1) return { assessable: false, reason: 'shape' };
+    const n = fieldCount(form);
+    return {
+      assessable: true,
+      parts: [
+        {
+          id: 'form',
+          labelKey: FORM_LABEL[form.t],
+          layout: form.t === 'tuple' ? 'vector' : 'text',
+          rows: 1,
+          cols: n,
+          names: Array.from({ length: n }, () => null),
+          expected: Array.from({ length: n }, (_, index) => ({ kind: 'form' as const, form, index })),
+        },
+      ],
+    };
+  }
   if ('det' in o) {
     if (!isInt(o.det)) return { assessable: false, reason: 'shape' };
     parts.push({
@@ -246,7 +283,7 @@ export interface Assessment {
   totalFields: number;
 }
 
-function matches(e: Expected, got: Rat): boolean {
+function matches(e: Exclude<Expected, { kind: 'form' }>, got: Rat): boolean {
   if (e.kind === 'exact') return got.eq(e.value);
   return got.sub(e.value).abs().cmp(e.tolerance) <= 0;
 }
@@ -270,6 +307,12 @@ export function assess(spec: Spec, answer: TypedAnswer): Assessment {
       if (!raw) {
         empty++;
         return 'empty';
+      }
+      if (e.kind === 'form') {
+        const r = assessField(e.form, raw, e.index);
+        if (r === 'malformed') malformed++;
+        else if (r === 'correct') correct++;
+        return r;
       }
       const got = parseNumber(raw);
       if (!got) {
@@ -301,7 +344,11 @@ export function expectedAnswer(spec: AnswerSpec): TypedAnswer {
   const out: TypedAnswer = {};
   for (const p of spec.parts)
     out[p.id] = p.expected.map((e) =>
-      e.kind === 'exact' ? e.value.toString() : (Number(e.value.n) / Number(e.value.d)).toFixed(4),
+      e.kind === 'form'
+        ? formText(e.form)[e.index]
+        : e.kind === 'exact'
+          ? e.value.toString()
+          : (Number(e.value.n) / Number(e.value.d)).toFixed(4),
     );
   return out;
 }

@@ -5,7 +5,8 @@ TypeScript engines), checks uniqueness/rank conditions, integer answers, duplica
 manifest checksums and counts. Writes sympy-verification.json (see report_dir) and, with --stamp, records the
 result in each category manifest (validation.sympy).
 
-Usage: python -I scripts/verify/verify_corpus_sympy.py [--root mathematics-ext/manifest.json] [--stamp] [--only C04,C05]
+Usage: python -I scripts/verify/verify_corpus_sympy.py [--root mathematics-ext/manifest.json | mathematics-31/manifest.json
+       | cs/manifest.json] [--stamp] [--only C04,C05]
        [--sample N]
 --root picks the dataset: the baseline manifest.json (default, report sympy-verification.json) or the extension
 dataset 3.0.0 (report sympy-verification-ext.json); --stamp writes only the manifests of the dataset checked.
@@ -20,6 +21,9 @@ import time
 from fractions import Fraction
 
 import sympy as sp
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from forms import form_values, is_zero  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "app", "frontend", "public", "data")
@@ -358,12 +362,78 @@ def chk_cs(ex):
         assert sum(P[0, q] for q in d["accept"]) == v
 
 
+# ------------------------------------------------------------------ extension dataset 3.1.0 (Release J, D-72)
+# Answers are forms (exact numbers in Q(i, √d)); forms.py builds them as SymPy objects, never by parsing text.
+def _form(ex):
+    v = ex["answer"]["value"]
+    assert set(v) == {"form"}, "answer value is a form only"
+    return v["form"]
+
+
+def chk_quad(ex):
+    d = ex["data"]
+    a, b, c = d["a"], d["b"], d["c"]
+    if d["kind"] == "rearrange":
+        p, q, r, s_, t = d["shown"]
+        lhs, rhs = p * X**2 + q * X + r, s_ * X + t
+        assert sp.expand(lhs - rhs - (a * X**2 + b * X + c)) == 0, "the shown equation reduces to ax² + bx + c = 0"
+    f = _form(ex)
+    assert f["t"] == "set"
+    got = form_values(f)
+    exp = sp.roots(sp.Poly(a * X**2 + b * X + c, X))  # {root: multiplicity}
+    assert sum(exp.values()) == 2 and len(got) == len(exp), f"{len(got)} roots stored, {exp}"
+    for r in exp:
+        assert sum(1 for g in got if is_zero(g - r)) == 1, f"root {r} not stored exactly once"
+
+
+def chk_cx(ex):
+    d = ex["data"]
+    z = d["z"][0] + d["z"][1] * sp.I
+    w = d["w"][0] + d["w"][1] * sp.I if "w" in d else None
+    k = d["kind"]
+    exp = {"add": lambda: z + w, "sub": lambda: z - w, "mul": lambda: z * w, "div": lambda: z / w,
+           "pow": lambda: z ** d["n"], "modQuot": lambda: sp.Abs(z / w)}[k]()
+    got = form_values(_form(ex))
+    assert len(got) == 1 and is_zero(got[0] - exp), f"{got} != {exp}"
+
+
+def chk_prob(ex):
+    d = ex["data"]
+    k = d["kind"]
+    if k in ("single", "twoDraws"):
+        balls = [i for i, n in enumerate(d["bag"]) for _ in range(n)]
+        if k == "single":
+            exp = sp.Rational(sum(1 for x in balls if x == d["colour"]), len(balls))
+        else:
+            pairs = list(itertools.permutations(range(len(balls)), 2))
+            want = sorted([d["colour"], d.get("other", d["colour"])])
+            exp = sp.Rational(sum(1 for i, j in pairs if sorted([balls[i], balls[j]]) == want), len(pairs))
+    elif k == "dice":
+        m, n = d["faces"]
+        ev = {"sumEq": lambda x, y: x + y == d["value"], "sumAtLeast": lambda x, y: x + y >= d["value"],
+              "sumAtMost": lambda x, y: x + y <= d["value"], "diffEq": lambda x, y: abs(x - y) == d["value"]}[d["event"]]
+        exp = sp.Rational(sum(1 for x in range(1, m + 1) for y in range(1, n + 1) if ev(x, y)), m * n)
+    else:
+        from sympy.stats import Bernoulli, Binomial, P  # noqa: PLC0415
+        p = sp.Rational(d["p"])
+        if k == "atLeastOne":
+            exp = P(sp.Ge(Binomial("X", d["n"], p), 1))
+        elif k == "eitherOf":
+            A, B = Bernoulli("A", p), Bernoulli("B", sp.Rational(d["q"]))
+            exp = P(sp.Or(sp.Eq(A, 1), sp.Eq(B, 1)))
+        else:
+            exp = P(sp.Eq(Binomial("X", d["n"], p), d["k"]))
+    got = form_values(_form(ex))
+    assert len(got) == 1 and got[0].is_Rational and got[0] == exp and 0 < exp < 1, f"{got} != {exp}"
+
+
 CS_IDS = ["CS01", "CS02", "CS03", "CS04", "CS05", "CS06", "CS07", "CS08", "CS09"]
 CHECKS = {**{c: chk_cs for c in CS_IDS},
     "C01-A": chk_det, "C01-B": chk_det, "C02": chk_sys, "C03": chk_sys, "C07": chk_sys, "C08": chk_sys,
     "C04": chk_lin, "C05": chk_lin, "C06": chk_lin, "C09": chk_poly, "C10": chk_cof, "C11": chk_triple,
     "C12": chk_seidel, "C13": chk_me, "C14": chk_mq,
     "C15": chk_base, "C16": chk_mod, "C17": chk_gcd, "C18": chk_comb, "C19": chk_eig, "C20": chk_sets,
+    "C21": chk_quad, "C22": chk_cx, "C23": chk_prob,
 }
 
 
@@ -452,7 +522,8 @@ def main():
     out_dir = report_dir(stamp, partial=bool(only or sample))
     os.makedirs(out_dir, exist_ok=True)
     report["dataset"] = {"root": root_rel, "version": root["datasetVersion"]}
-    name = {"manifest.json": "sympy-verification.json", "cs/manifest.json": "sympy-verification-cs.json"}.get(root_rel, "sympy-verification-ext.json")
+    name = {"manifest.json": "sympy-verification.json", "cs/manifest.json": "sympy-verification-cs.json",
+            "mathematics-31/manifest.json": "sympy-verification-31.json"}.get(root_rel, "sympy-verification-ext.json")
     out_path = os.path.join(out_dir, name)
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)

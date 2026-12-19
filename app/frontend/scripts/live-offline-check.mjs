@@ -3,9 +3,9 @@
 // so offline behaviour is checked here, never there.
 // Usage (from app/frontend): node scripts/live-offline-check.mjs . <site url | dist directory> [--headed]
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 const [, , frontend, target, flag] = process.argv;
-const require = createRequire(join(frontend, 'package.json'));
+const require = createRequire(resolve(frontend, 'package.json')); // an absolute path: createRequire refuses relative ones
 const { chromium } = require('@playwright/test');
 // target: a site URL, or a dist directory to serve locally (http://127.0.0.1:<port>/, GitHub-Pages-like caching)
 let SITE = target;
