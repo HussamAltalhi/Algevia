@@ -554,7 +554,13 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
       </Card>
 
       {activity === 'practice' && (
-        <PracticeRunner items={visible} single={mode === 'single'} language={t.lang} origin={launchedOrigin} />
+        <PracticeRunner
+          items={visible}
+          single={mode === 'single'}
+          language={t.lang}
+          origin={launchedOrigin}
+          resume={launch?.activity === 'practice' ? launch.resumeSession : null}
+        />
       )}
       {activity === 'test' && (
         <TestRunner

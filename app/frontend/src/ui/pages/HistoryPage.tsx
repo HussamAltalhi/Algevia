@@ -1,6 +1,7 @@
 // FB-09 (owner feedback, D-62): Results History — every learning session, newest first, with search, filters,
 // sorting, pagination, details down to each question or puzzle, review of incorrect answers, retry and repeat
 // (always as NEW sessions; the original result is never changed), puzzle reconstruction and CSV/JSON export.
+import { practiceUnfinished, puzzleUnfinished } from '../../learning/continuity.ts';
 import type { Difficulty } from '../../core/types.ts';
 import { generateLogic, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { LOGIC_KINDS, type LogicKind } from '../../engines/logic/common.ts';
@@ -255,8 +256,14 @@ function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolea
   const t = useT();
   const when = new Date(s.startedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en');
   const sum = s.summary;
-  // a practice session is open while its batch is on screen; after an hour without activity it is shown as ended
-  const status = s.status === 'active' && now - s.updatedAt > 3_600_000 ? 'ended' : s.status;
+  // a practice session is open while its batch is on screen; after an hour without activity it is shown as ended,
+  // unless it can be continued (Release N: a test, a paused practice or a paused logic board), then as paused
+  const status =
+    s.status === 'active' && now - s.updatedAt > 3_600_000
+      ? s.mode === 'test' || practiceUnfinished(s) || puzzleUnfinished(s)
+        ? 'paused'
+        : 'ended'
+      : s.status;
   return (
     <li className="rounded-lg border border-line bg-surface" data-testid="history-row" data-session={s.id}>
       <button

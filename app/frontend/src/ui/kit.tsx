@@ -127,7 +127,7 @@ export function IconBtn({
 
 export function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <label className={`flex flex-col gap-1 text-sm ${className}`}>
+    <label className={`flex max-w-full min-w-0 flex-col gap-1 text-sm ${className}`}>
       <span className="text-sub">{label}</span>
       {children}
     </label>
@@ -138,7 +138,7 @@ export function Select({ className = '', ...p }: SelectHTMLAttributes<HTMLSelect
   return (
     <select
       {...p}
-      className={`focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm ${className}`}
+      className={`focus-ring max-w-full rounded-md border border-control bg-surface px-2 py-1.5 text-sm ${className}`}
     />
   );
 }
@@ -170,14 +170,17 @@ export function Card({
   children,
   actions,
   className = '',
+  id,
 }: {
   title?: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
   className?: string;
+  /** an anchor to scroll to (Release N: the My Workspace hub) */
+  id?: string;
 }) {
   return (
-    <section className={`rounded-lg border border-line bg-surface p-4 ${className}`}>
+    <section id={id} className={`scroll-mt-16 rounded-lg border border-line bg-surface p-4 ${className}`}>
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-base font-semibold">{title}</h2>}

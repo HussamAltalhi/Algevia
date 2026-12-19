@@ -12,6 +12,7 @@ import { DICT_VERSION } from '../data/dictionaries.ts';
 import { newSession } from '../learning/record.ts';
 import { saveSession } from '../learning/store.ts';
 import { useActiveClock } from '../learning/timer.ts';
+import { leaveStatus } from '../learning/continuity.ts';
 import type { LearningSession, PuzzleItem, PuzzleRef } from '../learning/types.ts';
 import { Btn, useT } from './kit.tsx';
 
@@ -23,22 +24,49 @@ export function usePuzzleRecorder(kind: Kind, ref: PuzzleRef, total: number, lan
 }
 
 /** The recorder and its active-time clock (Release F shows the clock while a logic puzzle is played). */
-export function usePuzzleSession(kind: Kind, ref: PuzzleRef, total: number, language: 'ar' | 'en') {
+export function usePuzzleSession(
+  kind: Kind,
+  ref: PuzzleRef,
+  total: number,
+  language: 'ar' | 'en',
+  /** Release N (D-76): a paused session of this very puzzle, continued as the same session */
+  resume?: LearningSession | null,
+) {
   const clock = useActiveClock();
   const session = useRef<LearningSession | null>(null);
   const last = useRef<Omit<PuzzleItem, 'kind' | 'ref' | 'total' | 'activeMs'> | null>(null);
   const finish = useCallback(() => {
     const s = session.current;
     session.current = null;
-    if (s && s.status === 'active')
-      void saveSession({ ...s, status: 'completed', endedAt: Date.now(), activeMs: clock.ms() });
+    if (s && s.status === 'active') {
+      // an unsolved logic board stays paused (active) so it can be continued (learning/continuity.ts)
+      const status = leaveStatus(s);
+      void saveSession({
+        ...s,
+        status,
+        updatedAt: Date.now(),
+        activeMs: clock.ms(),
+        ...(status === 'completed' ? { endedAt: Date.now() } : {}),
+      });
+    }
   }, [clock]);
-  // a new puzzle (or leaving the page) completes the previous puzzle's session
+  // a new puzzle (or leaving the page) completes or pauses the previous puzzle's session
+  const resumeId =
+    resume &&
+    resume.status === 'active' &&
+    resume.items[0]?.kind === kind &&
+    (resume.items[0] as PuzzleItem).ref.id === ref.id
+      ? resume.id
+      : null;
   useEffect(() => {
-    clock.reset();
+    if (resumeId && resume) {
+      session.current = resume;
+      clock.reset(resume.activeMs);
+    } else clock.reset();
     last.current = null;
     return finish;
-  }, [ref.id, clock, finish]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the resumed session is read once, when its puzzle opens
+  }, [ref.id, clock, finish, resumeId]);
   const update = useCallback(
     (p: Omit<PuzzleItem, 'kind' | 'ref' | 'total' | 'activeMs'>, done = false) => {
       last.current = p;

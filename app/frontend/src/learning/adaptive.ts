@@ -29,7 +29,15 @@ export interface SmartConfig {
   /** percentage of the session given to due reviews (0–100) */
   reviewShare: number;
   adaptive: boolean;
+  /** Release N (D-76): mathematics, Computer Science or both */
+  domain: 'all' | 'math' | 'cs';
+  /** Release N: planned length in active minutes (0 = no plan); shown as a guide, never ends the session */
+  minutes: number;
 }
+export const SMART_MINUTES = [0, 5, 10, 15, 20, 30, 45, 60] as const;
+/** The categories of a domain ("CS…" ids are Computer Science). */
+export const inSmartDomain = (domain: SmartConfig['domain'], id: string) =>
+  domain === 'all' || /^CS\d/.test(id) === (domain === 'cs');
 export const DEFAULT_SMART: SmartConfig = {
   count: 10,
   categories: [],
@@ -37,6 +45,8 @@ export const DEFAULT_SMART: SmartConfig = {
   maxLevel: 5,
   reviewShare: 30,
   adaptive: true,
+  domain: 'all',
+  minutes: 0,
 };
 export const MAX_SMART = 50;
 export const MIN_ADAPTIVE_EVIDENCE = 10;
@@ -54,6 +64,8 @@ export function normalizeConfig(c: Partial<SmartConfig>, known: string[]): Smart
     maxLevel: Math.max(lo, hi),
     reviewShare: Math.min(100, Math.max(0, num(c.reviewShare, DEFAULT_SMART.reviewShare))),
     adaptive: c.adaptive !== false,
+    domain: c.domain === 'math' || c.domain === 'cs' ? c.domain : 'all',
+    minutes: (SMART_MINUTES as readonly number[]).includes(num(c.minutes, 0)) ? num(c.minutes, 0) : 0,
   };
 }
 
@@ -132,7 +144,9 @@ export function planSmart(
   seed: string,
   now = Date.now(),
 ): Plan {
-  const cats = cfg.categories.length ? allCategories.filter((c) => cfg.categories.includes(c)) : allCategories;
+  const cats = (cfg.categories.length ? allCategories.filter((c) => cfg.categories.includes(c)) : allCategories).filter(
+    (c) => inSmartDomain(cfg.domain, c),
+  );
   const inRange = (l: number) => l >= cfg.minLevel && l <= cfg.maxLevel;
   const due = dueEntries(bank, now).filter((e) => cats.includes(e.ref.category) && inRange(e.ref.difficulty));
   const nReview = Math.min(due.length, Math.round((cfg.count * cfg.reviewShare) / 100));

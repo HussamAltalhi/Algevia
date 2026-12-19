@@ -43,6 +43,7 @@ import { setFlag, useMarks } from '../../learning/marks.ts';
 import { exerciseKey } from '../../learning/review.ts';
 import { getSession } from '../../learning/store.ts';
 import { ReasonChip } from '../learning.tsx';
+import { leaveStatus, MAX_RESUME } from '../../learning/continuity.ts';
 import { AnswerForm, AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
 import { catName } from '../learning.tsx';
@@ -85,12 +86,15 @@ export function PracticeRunner({
   single,
   language,
   origin,
+  resume,
 }: {
   items: Exercise[];
   single: boolean;
   language: 'ar' | 'en';
   /** Release A: Smart Practice, review or Daily Challenge batch (recorded in the session; reasons shown) */
   origin?: SessionOrigin;
+  /** Release N (D-76): a paused practice of exactly this batch, continued as the same session */
+  resume?: LearningSession | null;
 }) {
   const t = useT();
   const clock = useActiveClock();
@@ -110,15 +114,58 @@ export function PracticeRunner({
     setIndex(0);
     setPage(0);
   }
-  // the batch changed (or the runner unmounts): complete the current session; a new one starts on the next action
+  // the batch changed (or the runner unmounts): complete the current session, or keep it paused (active) when some
+  // exercise of its stored batch was not tried yet (Release N, learning/continuity.ts); a new one starts on the next
+  // action
   useEffect(() => {
     return () => {
       const s = session.current;
       session.current = null;
-      if (s && s.items.length)
-        void saveSession({ ...s, status: 'completed', endedAt: Date.now(), activeMs: clock.ms() });
+      if (s && s.items.length) {
+        const status = leaveStatus(s);
+        void saveSession({
+          ...s,
+          status,
+          updatedAt: Date.now(),
+          activeMs: clock.ms(),
+          ...(status === 'completed' ? { endedAt: Date.now() } : {}),
+        });
+      }
     };
   }, [items, clock]);
+  // Release N: continue a paused practice — the same session (id, items, answers, active time) for the same batch
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!resume || resumed.current || session.current || resume.status !== 'active') return;
+    const ids = items.map((e) => e.id).join(',');
+    if (!resume.batch || resume.batch.map((r) => r.id).join(',') !== ids) return;
+    resumed.current = true;
+    session.current = resume;
+    clock.reset(resume.activeMs);
+    const restored: Record<string, PracticeState> = {};
+    for (const it of resume.items) {
+      if (it.kind !== 'math') continue;
+      const ex = items.find((e) => e.id === it.ref.id);
+      if (!ex) continue;
+      const lastAttempt = it.attempts[it.attempts.length - 1];
+      restored[ex.id] = {
+        answer: lastAttempt?.answer ?? blankFor(ex),
+        last: lastAttempt ? assess(answerSpec(ex), lastAttempt.answer) : null,
+        notice: null,
+        steps: it.revealed ? ex.solutionSteps.length : Math.min(ex.solutionSteps.length, it.hints),
+        revealed: it.revealed,
+      };
+    }
+    // after this commit (the batch reset above runs while rendering)
+    queueMicrotask(() => setState(restored));
+  }, [resume, items, clock]);
+  // Release N: Smart Practice may plan a length; it is a guide shown beside the batch and never ends the session
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!origin?.minutes) return;
+    const id = window.setInterval(() => setTick((x) => x + 1), 15_000);
+    return () => window.clearInterval(id);
+  }, [origin?.minutes]);
 
   const record = useCallback(
     async (ex: Exercise, change: (it: MathItem) => MathItem) => {
@@ -127,6 +174,8 @@ export function PracticeRunner({
       if (!s) {
         clock.reset();
         s = newSession('math', 'practice', language, [], origin ? { origin } : {});
+        // Release N: the batch is kept (up to MAX_RESUME exercises) so an unfinished practice can be resumed
+        if (items.length <= MAX_RESUME) s = { ...s, batch: items.map((e) => mathRef(e, dataset)) };
       }
       const at = s.items.findIndex((i) => i.kind === 'math' && i.ref.id === ex.id);
       const prev = at >= 0 ? (s.items[at] as MathItem) : newMathItem(ex, dataset);
@@ -138,7 +187,7 @@ export function PracticeRunner({
       session.current = s;
       session.current = await saveSession(s);
     },
-    [clock, language, origin],
+    [clock, language, origin, items],
   );
 
   const st = (id: string, ex: Exercise): PracticeState =>
@@ -272,11 +321,20 @@ export function PracticeRunner({
   )
     ? 'assess.practiceNoteForms'
     : 'assess.practiceNote';
+  const usedMin = Math.floor(clock.ms() / 60_000);
+  const planLine = origin?.minutes ? (
+    <p className="text-sm" role="status" data-testid="practice-plan">
+      {t(usedMin >= origin.minutes ? 'practice.planReached' : 'practice.plan', { m: origin.minutes, u: usedMin })}
+    </p>
+  ) : null;
+  const pauseNote = items.length <= MAX_RESUME ? <p className="text-xs text-sub">{t('practice.pauseNote')}</p> : null;
   if (single) {
     const i = Math.min(index, items.length - 1);
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-sub">{t(practiceNote)}</p>
+        {planLine}
+        {pauseNote}
         {card(items[i], i + 1)}
         <div className="flex flex-wrap items-center gap-2">
           <Btn onClick={() => setIndex(Math.max(0, i - 1))} disabled={i === 0}>
@@ -294,6 +352,8 @@ export function PracticeRunner({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-sub">{t(practiceNote)}</p>
+      {planLine}
+      {pauseNote}
       {items.slice(page * PAGE, (page + 1) * PAGE).map((ex, k) => card(ex, page * PAGE + k + 1))}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>

@@ -17,6 +17,7 @@ import { checkMines } from '../../engines/logic/mines.ts';
 import { checkPath } from '../../engines/logic/numberpath.ts';
 import { Btn, useT } from '../kit.tsx';
 import { usePuzzleSession } from '../play.tsx';
+import type { LearningSession } from '../../learning/types.ts';
 import {
   LogicGridBoard,
   MemoryPlay,
@@ -34,7 +35,7 @@ export { logicRef } from './shared.tsx';
 
 /** Release L (D-74): number search, sliding tiles and memory pairs have their own players; the rest share one model. */
 type GridPuzzle = Exclude<LogicPuzzle, { kind: 'numsearch' | 'sliding' | 'memory' }>;
-export function LogicPlay({ p }: { p: LogicPuzzle }) {
+export function LogicPlay({ p, resume }: { p: LogicPuzzle; resume?: LearningSession | null }) {
   switch (p.kind) {
     case 'numsearch':
       return <NumberSearchPlay key={p.id} p={p} />;
@@ -43,7 +44,7 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
     case 'memory':
       return <MemoryPlay key={p.id} p={p} />;
     default:
-      return <GridPlay p={p} />;
+      return <GridPlay p={p} resume={resume} />;
   }
 }
 
@@ -153,13 +154,20 @@ function modelOf(p: GridPuzzle): Model {
 
 const DIGIT = /^[0-9٠-٩]$/;
 const digitOf = (k: string) => (/[٠-٩]/.test(k) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(k) : Number(k));
-function GridPlay({ p }: { p: GridPuzzle }) {
+function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | null }) {
   const t = useT();
   const model = useMemo(() => modelOf(p), [p]);
   const ref = useMemo(() => logicRef(p), [p]);
   const total = cellsToFill(p);
-  const { update: record, clock } = usePuzzleSession(p.kind, ref, total, t.lang);
-  const [vals, setVals] = useState<number[]>(() => model.initial.slice());
+  // Release N (D-76): the paused board of this very puzzle, if one was handed over
+  const [saved] = useState(() => {
+    const it = resume?.status === 'active' ? resume.items[0] : undefined;
+    if (!it || it.kind !== p.kind || it.ref.id !== p.id || typeof it.progress !== 'string') return null;
+    const v = it.progress.split(',').map(Number);
+    return v.length === model.initial.length && v.every(Number.isFinite) ? { v, hints: it.hints } : null;
+  });
+  const { update: record, clock } = usePuzzleSession(p.kind, ref, total, t.lang, saved ? resume : null);
+  const [vals, setVals] = useState<number[]>(() => saved?.v ?? model.initial.slice());
   const [sel, setSel] = useState(() =>
     Math.max(
       0,
@@ -167,7 +175,7 @@ function GridPlay({ p }: { p: GridPuzzle }) {
     ),
   );
   const [checked, setChecked] = useState(false);
-  const [hints, setHints] = useState(0);
+  const [hints, setHints] = useState(saved?.hints ?? 0);
   const [revealed, setRevealed] = useState(false);
   const [tool, setTool] = useState<1 | 2>(1);
   const [shown, setShown] = useState(p);

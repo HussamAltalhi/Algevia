@@ -2,6 +2,32 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.5 Release N: personal learning experience (D-76)
+
+- **Release M released (REAL):** PR #23 merged as `5689861` (tree identical to the CI-tested branch; CI 6/6); Pages
+  run #55 passed; live `verify-deployment` 27/27, Edge offline check 36/36; Dashboard "3.4.0 · 2.1.0 + 3.0.0 + 3.1.0 ·
+  Computer Science 1.0.0 + 1.1.0".
+- **Baseline re-verified before N (REAL):** 67,500 mathematics in 24 categories, 16,000 CS in 16, 220 baseline chunk
+  files, corpus inventory 0 failures, 17 puzzle types (15 printable). Updated matrix in
+  `docs/REQUIREMENTS_RECONCILIATION_3.md` ("Algevia 3.5 baseline and requirements matrix").
+- **Built:** Performance Dashboard 3.0 (`learning/progress.ts`, `ui/pages/Progress.tsx`), session continuity
+  (`learning/continuity.ts`, `ui/continue.tsx`), Smart Practice subject and planned length, Tests page
+  (`ui/pages/TestsPage.tsx`, distributions in `learning/tests.ts`), My Workspace hub and note links. Definitions in
+  `docs/ASSESSMENT.md` §18–21.
+- **Defects found while testing and fixed:** a long category list widened phone pages (form controls now capped to
+  their container; the calendar no longer stretches its grid column); Home hid the goals whenever a session was
+  unfinished (now both are shown).
+- **Gate (REAL, `reports/local/gate-n2.txt`, EXIT 0):** typecheck, lint, format; 793 unit tests (15 new in
+  `progress.test.ts`); 101 E2E (5 new: practice paused and continued as one session, logic board continued, Tests page
+  distribution/template/comparison, Performance 3.0 with the subject filter and an Arabic phone without overflow, note
+  links); 33 cloud E2E (the sync helper now ends the paused practice before checking a completed session); Worker 121;
+  SymPy and step verification of all five datasets (0 failures); pytest 108; data validation; build; public audit;
+  licences; clean tree; skills.
+- **First gate run** had two failures, both from the new pause rule: the Home goals card was hidden (fixed in the UI)
+  and the cloud test's helper assumed leaving completes a practice (helper updated).
+- **Not verified:** a resume on a second device of a synced paused session (covered by the existing last-writer rule,
+  not exercised end to end).
+
 ## 2026-12-19 — Algevia 3.1 Release M: printable new puzzles and refinements (D-75)
 
 - **Release L released (REAL):**

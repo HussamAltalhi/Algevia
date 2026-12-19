@@ -2173,3 +2173,127 @@ test.describe('answer forms (Release J, D-72): exact roots, complex numbers and 
     }
   });
 });
+
+test.describe('personal learning experience (Algevia 3.5 Release N, D-76)', () => {
+  test('a practice left unfinished is paused, continued from Home as the same session, and ended', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C04', quantity: '10' });
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    await expect(page.getByText(/pauses this practice/)).toBeVisible();
+    const first = page.getByTestId('practice-item').first();
+    const id = await first.getAttribute('data-id');
+    await answerWrong(first);
+    await page.goto('./#/dashboard'); // leaving pauses it (9 of 10 exercises not tried)
+    const item = page.getByTestId('continue-item');
+    await expect(item).toHaveCount(1);
+    await expect(item).toHaveAttribute('data-kind', 'practice');
+    await expect(item).toContainText('1 of 10 tried');
+    await item.getByTestId('continue-resume').click();
+    await expect(page).toHaveURL(/#\/math/);
+    const again = page.getByTestId('practice-item');
+    await expect(again).toHaveCount(10);
+    await expect(again.first()).toHaveAttribute('data-id', id!);
+    await expect(again.first().getByTestId('outcome')).toHaveText(/Incorrect/); // its answer is back
+    await answerWrong(again.nth(1));
+    await page.goto('./#/history');
+    await expect(page.getByTestId('history-row')).toHaveCount(1); // one session, never two
+    await expect(page.getByTestId('history-row').first().getByTestId('row-score')).toHaveText('0/2 · 0%');
+    await page.goto('./#/workspace');
+    await expect(page.getByTestId('ws-hub')).toBeVisible();
+    const paused = page.getByTestId('continue-item');
+    await expect(paused).toContainText('2 of 10 tried');
+    await paused.getByTestId('continue-end').click();
+    await expect(page.getByTestId('continue-item')).toHaveCount(0);
+    await expect(page.getByTestId('ws-recent').locator('li')).toHaveCount(1);
+  });
+
+  test('a logic board is paused and continued with its cells', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/logic?k=nonogram&l=1&s=n1');
+    const cells = page.getByTestId('logic-play').locator('[data-cell]');
+    await expect(cells).toHaveCount(25);
+    await cells.nth(0).click();
+    await expect(cells.nth(0)).toHaveAttribute('aria-label', /Shade$/);
+    await page.goto('./#/dashboard');
+    const item = page.getByTestId('continue-item');
+    await expect(item).toHaveAttribute('data-kind', 'puzzle');
+    await item.getByTestId('continue-resume').click();
+    await expect(page).toHaveURL(/#\/logic\?k=nonogram&l=1&s=n1/);
+    await expect(cells.nth(0)).toHaveAttribute('aria-label', /Shade$/); // the board is back as it was left
+    await expect(cells.nth(1)).not.toHaveAttribute('aria-label', /Shade$|Mark empty$/);
+  });
+
+  test('Tests page: a custom distribution, a template and repeated tests side by side', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/tests');
+    await page.getByTestId('tests-level-mode').selectOption('percent');
+    await page.getByTestId('tests-dist-1').fill('50');
+    await expect(page.getByTestId('tests-dist-result')).toHaveText('The percentages must add up to exactly 100.');
+    await expect(page.getByTestId('tests-start')).toBeDisabled();
+    await page.getByTestId('tests-level-mode').selectOption('counts');
+    for (const [l, v] of [
+      ['1', '2'],
+      ['2', '0'],
+      ['3', '1'],
+      ['4', '0'],
+      ['5', '0'],
+    ])
+      await page.getByTestId(`tests-dist-${l}`).fill(v);
+    await expect(page.getByTestId('tests-dist-result')).toHaveText('3 questions: L1: 2 · L3: 1');
+    await page.getByTestId('tests-template-name').fill('Three');
+    await page.getByTestId('tests-save-template').click();
+    await expect(page.getByTestId('tests-templates').locator('li')).toHaveCount(1);
+    for (let run = 0; run < 2; run++) {
+      await page.goto('./#/tests');
+      await page.getByTestId('tests-template-start').click();
+      await expect(page).toHaveURL(/#\/math/);
+      await expect(page.getByTestId('test-nav').getByRole('button')).toHaveCount(3);
+      await page.getByTestId('review-test').click();
+      await page.getByTestId('submit-test').click();
+      await page.getByTestId('submit-anyway').click();
+      await expect(page.getByTestId('test-percent')).toHaveText('0%');
+    }
+    await page.goto('./#/tests');
+    await expect(page.getByTestId('tests-compare-run')).toHaveCount(2);
+    await expect(page.getByTestId('tests-compare-run').nth(0).locator('td').nth(3)).toHaveText('—');
+    await expect(page.getByTestId('tests-compare-run').nth(1).locator('td').nth(3)).toHaveText('0'); // same score
+    await expect(page.getByTestId('tests-compare-run').nth(1).locator('td').nth(6)).toHaveText('L1.7'); // (1+1+3)/3
+  });
+
+  test('Performance 3.0: accuracy split, trends, calendar, coverage and the subject filter; Arabic fits a phone', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C04', quantity: '10' });
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    await answerWrong(page.getByTestId('practice-item').first());
+    await page.goto('./#/performance');
+    await expect(page.getByTestId('prog-first')).toContainText('— (0/1)'); // below 5 answers: no percentage
+    await expect(page.getByTestId('prog-final')).toContainText('(0/1)');
+    await expect(page.getByTestId('prog-trends').locator('tbody tr')).toHaveCount(1);
+    await page.getByTestId('prog-grain').selectOption('month');
+    await expect(page.getByTestId('prog-trends').locator('tbody tr')).toHaveCount(1);
+    await expect(page.getByTestId('prog-calendar').locator('[data-active]')).toHaveCount(1);
+    await expect(page.getByTestId('prog-coverage')).toContainText('1 / 24');
+    await page.getByTestId('filter-domain').selectOption('cs');
+    await expect(page.getByTestId('prog-first')).toContainText('— (0/0)');
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.evaluate(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'ar' })));
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.getByTestId('prog-split')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  });
+
+  test('a note refers to a category and a saved puzzle configuration', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/workspace');
+    await page.getByTestId('ws-new-note').click();
+    await page.getByTestId('note-title').fill('Limits');
+    await page.getByTestId('note-link-select').selectOption('c|C04');
+    await page.getByTestId('note-save-ws').click();
+    await expect(page.getByTestId('note').getByTestId('note-link')).toContainText('C04');
+    await page.reload();
+    await expect(page.getByTestId('note').getByTestId('note-link')).toContainText('C04');
+  });
+});

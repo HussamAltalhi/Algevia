@@ -10,6 +10,7 @@ import { resultsMemoryOnly, useSessions } from '../../learning/store.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
 import { Stat, fmtDuration } from './MathAssess.tsx';
 import { LearningInsights } from './Insights.tsx';
+import { ProgressReport } from './Progress.tsx';
 
 /** Logic puzzles (Release F) get a row once one has been played; the three original kinds always have one. */
 const LOGIC: readonly string[] = LOGIC_KINDS;
@@ -105,10 +106,23 @@ export function FilterBar({
           <option value="play">{t('perf.mode.play')}</option>
         </Select>
       </Field>
+      <Field label={t('perf.domain')}>
+        <Select
+          value={f.rest.domain ?? 'all'}
+          onChange={(e) =>
+            set({ domain: e.target.value === 'all' ? undefined : (e.target.value as 'math' | 'cs'), category: 'all' })
+          }
+          data-testid="filter-domain"
+        >
+          <option value="all">{t('common.all')}</option>
+          <option value="math">{t('perf.activity.math')}</option>
+          <option value="cs">{t('nav.cs')}</option>
+        </Select>
+      </Field>
       <Field label={t('common.category')}>
         <Select value={f.rest.category} onChange={(e) => set({ category: e.target.value })}>
           <option value="all">{t('common.all')}</option>
-          {ALL_CATEGORIES.map((c) => (
+          {ALL_CATEGORIES.filter((c) => !f.rest.domain || /^CS\d/.test(c.id) === (f.rest.domain === 'cs')).map((c) => (
             <option key={c.id} value={c.id}>{`${c.id} · ${catName(c.id)}`}</option>
           ))}
         </Select>
@@ -246,33 +260,41 @@ export default function PerformancePage() {
         </Card>
       ) : (
         <>
-          <Card title={t('perf.math')}>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-testid="perf-stats">
-              <Stat label={t('perf.attempts')} value={String(mm!.attempts)} testId="perf-attempts" />
-              <Stat label={t('perf.answered')} value={String(mm!.answered)} testId="perf-answered" />
-              <Stat label={t('perf.uniqueSolved')} value={String(mm!.uniqueSolved)} testId="perf-unique" />
-              <Stat label={t('assess.outcome.correct')} value={String(mm!.correct)} testId="perf-correct" />
-              <Stat label={t('assess.outcome.incorrect')} value={String(mm!.incorrect)} testId="perf-incorrect" />
-              <Stat label={t('assess.outcome.unanswered')} value={String(mm!.unanswered)} testId="perf-unanswered" />
-              <Stat label={t('perf.accuracy')} value={pct(mm!.accuracy)} testId="perf-accuracy" />
-              <Stat label={t('perf.testsCompleted')} value={String(mm!.testsCompleted)} testId="perf-tests" />
-              <Stat label={t('perf.averageScore')} value={pct(mm!.averageScore)} testId="perf-average" />
-              <Stat label={t('perf.bestScore')} value={pct(mm!.bestScore)} testId="perf-best" />
-              <Stat label={t('perf.studyTime')} value={fmtDuration(mm!.studyMs)} testId="perf-time" />
-              <Stat
-                label={t('perf.timePerQuestion')}
-                value={mm!.msPerQuestion === null ? '—' : fmtDuration(mm!.msPerQuestion)}
-              />
-              <Stat
-                label={t('perf.assisted')}
-                value={`${mm!.assisted} / ${mm!.assisted + mm!.unassisted}`}
-                testId="perf-assisted"
-              />
-              <Stat label={t('perf.correctedAfterRetry')} value={String(mm!.correctedAfterRetry)} />
-            </div>
-            <p className="mt-2 text-xs text-sub">{t('perf.definitions')}</p>
-          </Card>
-          {mc && mc.questions > 0 && (
+          {f.filters.domain !== 'cs' && (
+            <>
+              <Card title={t('perf.math')}>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-testid="perf-stats">
+                  <Stat label={t('perf.attempts')} value={String(mm!.attempts)} testId="perf-attempts" />
+                  <Stat label={t('perf.answered')} value={String(mm!.answered)} testId="perf-answered" />
+                  <Stat label={t('perf.uniqueSolved')} value={String(mm!.uniqueSolved)} testId="perf-unique" />
+                  <Stat label={t('assess.outcome.correct')} value={String(mm!.correct)} testId="perf-correct" />
+                  <Stat label={t('assess.outcome.incorrect')} value={String(mm!.incorrect)} testId="perf-incorrect" />
+                  <Stat
+                    label={t('assess.outcome.unanswered')}
+                    value={String(mm!.unanswered)}
+                    testId="perf-unanswered"
+                  />
+                  <Stat label={t('perf.accuracy')} value={pct(mm!.accuracy)} testId="perf-accuracy" />
+                  <Stat label={t('perf.testsCompleted')} value={String(mm!.testsCompleted)} testId="perf-tests" />
+                  <Stat label={t('perf.averageScore')} value={pct(mm!.averageScore)} testId="perf-average" />
+                  <Stat label={t('perf.bestScore')} value={pct(mm!.bestScore)} testId="perf-best" />
+                  <Stat label={t('perf.studyTime')} value={fmtDuration(mm!.studyMs)} testId="perf-time" />
+                  <Stat
+                    label={t('perf.timePerQuestion')}
+                    value={mm!.msPerQuestion === null ? '—' : fmtDuration(mm!.msPerQuestion)}
+                  />
+                  <Stat
+                    label={t('perf.assisted')}
+                    value={`${mm!.assisted} / ${mm!.assisted + mm!.unassisted}`}
+                    testId="perf-assisted"
+                  />
+                  <Stat label={t('perf.correctedAfterRetry')} value={String(mm!.correctedAfterRetry)} />
+                </div>
+                <p className="mt-2 text-xs text-sub">{t('perf.definitions')}</p>
+              </Card>
+            </>
+          )}
+          {mc && mc.questions > 0 && f.filters.domain !== 'math' && (
             <Card title={t('nav.cs')}>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-testid="perf-cs-stats">
                 <Stat label={t('perf.attempts')} value={String(mc.attempts)} />
@@ -292,6 +314,7 @@ export default function PerformancePage() {
               <p className="mt-2 text-xs text-sub">{t('perf.csApart')}</p>
             </Card>
           )}
+          <ProgressReport sessions={sessions!} filters={f.filters} />
           <div className="grid gap-4 lg:grid-cols-2">
             <Card title={t('perf.byCategory')}>
               <Bars label={t('perf.byCategory')} rows={m.byCategory.map((b) => ({ name: catName(b.key), b }))} />

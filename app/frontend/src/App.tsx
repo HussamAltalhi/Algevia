@@ -22,6 +22,7 @@ const LogicPage = lazy(() => import('./ui/pages/LogicPage.tsx'));
 const HistoryPage = lazy(() => import('./ui/pages/HistoryPage.tsx'));
 const ReviewPage = lazy(() => import('./ui/pages/ReviewPage.tsx'));
 const SmartPage = lazy(() => import('./ui/pages/SmartPage.tsx'));
+const TestsPage = lazy(() => import('./ui/pages/TestsPage.tsx'));
 const WorkspacePage = lazy(() => import('./ui/pages/WorkspacePage.tsx'));
 const FeedbackPage = lazy(() => import('./ui/pages/FeedbackPage.tsx'));
 
@@ -258,6 +259,7 @@ export default function App() {
               {route === 'cs' && <Practice key="cs" mixed={false} domain="cs" />}
               {route === 'viz' && <VizPage />}
               {route === 'smart' && <SmartPage />}
+              {route === 'tests' && <TestsPage />}
               {route === 'review' && <ReviewPage />}
               {route === 'workspace' && <WorkspacePage />}
               {route === 'sudoku' && <SudokuPage />}

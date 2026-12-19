@@ -1,5 +1,33 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.5, Release N: your learning in one place (D-76)
+
+### New
+- **Performance, expanded:** first-try, final, unaided and helped accuracy (a percentage appears from five answers on);
+  trends by day, week or month (answers, accuracy, time per answer, difficulty, study time); a 26-week learning
+  calendar; study time by subject and by practice, tests and puzzles; coverage of the 24 mathematics and 16 Computer
+  Science categories; personal records (best test, best day, streaks, longest unaided run, fastest puzzles by kind and
+  level); test history with the change between repeats; a subject filter. Each figure says what it counts.
+- **Tests page** (under "Practise smarter"): build a test from categories of one subject, choose the kind (standard,
+  diagnostic, speed drill), one level, mixed levels or your own spread per level (exact numbers, or percentages adding
+  up to 100), save it as a template, and compare repeated tests side by side (score, change, accuracy, time,
+  difficulty).
+- **Continue where you left off:** leaving a practice before trying every exercise pauses it instead of closing it;
+  logic puzzle boards too. Home and My Workspace list unfinished tests, practice and puzzles; continuing keeps the
+  same session, answers and time, and "End" closes it as it is.
+- **Smart Practice:** choose the subject (mathematics, Computer Science or both) and an optional planned length; the
+  plan is a guide and never stops the session.
+- **My Workspace** now opens with an overview of favourites, the Mistake Bank, collections, notes, test templates,
+  saved puzzles and workbook templates, plus unfinished sessions and recent activity. A note can point to a category,
+  a result or a saved puzzle.
+
+### Fixed
+- Long category lists no longer make pages wider than a phone screen.
+
+### Not changed
+- How tests and practice are scored; the exercise libraries; what is synchronised (links live inside notes, which
+  sync only if you chose to sync your workspace).
+
 ## 2026-12-19 — Algevia 3.1, Release M: printable new puzzles and refinements (D-75)
 
 ### New

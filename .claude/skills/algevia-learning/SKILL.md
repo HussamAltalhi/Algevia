@@ -5,7 +5,8 @@ description: >-
   dashboard metrics, the Mistake Bank and its spaced-repetition schedule, the mastery estimate, Smart Practice
   (adaptive, explained selection), the Daily Challenge, goals and streak (Algevia 3.0 Release A, D-63), advanced
   tests, confidence, Dashboard 2.0 insights and My Workspace (Release B, D-64), logic-puzzle results (D-68), the
-  local-only feedback notebook (src/learning/feedback.ts, D-70) and the learning analytics of later releases. Use for any change to app/frontend/src/learning, to the Practice/Test runners,
+  local-only feedback notebook (src/learning/feedback.ts, D-70), Performance 3.0, session continuity, the Tests page and
+  the Workspace hub (Release N, D-76) and the learning analytics of later releases. Use for any change to app/frontend/src/learning, to the Practice/Test runners,
   History, Performance, Mistake Bank, Smart Practice or Home learning cards, and whenever someone asks how a score,
   a due date, a mastery level or a recommendation is computed.
 ---
@@ -58,6 +59,13 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
 13. **Feedback notes (D-75).** `updateFeedback` sets `editedAt` only when content changes; new fields need defaults in
     `normalize` so older notes load unchanged; ids, `createdAt` and the stored status values never change (`done` is
     shown as "Resolved"). Notes stay local (kind `feedback` is not a sync kind).
+14. **Performance 3.0 and continuity (D-76).** Every metric in `src/learning/progress.ts` has its calculation and
+    denominator in `docs/ASSESSMENT.md` §18 and a hand-counted case in `app/frontend/tests/unit/progress.test.ts`; a
+    rate is null below `MIN_RATE`; puzzle times compare only within kind and level. A practice or logic board left
+    unfinished stays `active` (`continuity.ts` `leaveStatus`, §19) and is continued as the **same** session (id,
+    items, `activeMs`); never complete a session silently, never start a second one for a resume, never mark
+    untried questions correct. A test distribution (`TestConfig.distribution`) must sum to the question count or it
+    is ignored; scoring stays in `scoring.ts`.
 
 ## Procedure for a change
 
