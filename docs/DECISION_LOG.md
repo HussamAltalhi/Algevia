@@ -262,6 +262,41 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - **Accessible charts:** three series colours from CSS variables `--viz-1..3` (separate light and dark values),
     each also with its own dash pattern and a legend, so identity is never colour alone; one y-axis; the plane and
     tables stay left-to-right inside the Arabic interface.
+- **D-68** 2026-12-19 · **Release F design: logic puzzles, group A** (Algevia 3.0, under D-63; continued without
+  pausing per the owner's 2026-12-19 instruction).
+  - **Scope, incremental as the brief asks:** group A — Kakuro-style sums, nonograms, arithmetic cages, Futoshiki,
+    magic squares, cryptarithms. Groups B and C (number paths, number search, logic grids, patterns; mine logic,
+    sliding puzzle, memory game) remain V3-F2/V3-F3. All generators and puzzle designs are original; no puzzle
+    collection, asset or level design is copied. The names shown are descriptive ("Sum grid", "Picture logic",
+    "Arithmetic cages", "Inequality grid", "Magic square", "Letter sums").
+  - **Engines** (`src/engines/logic/`): each kind has `generate(level, seed)` (the project's seeded `Rng`, so a seed
+    reproduces the puzzle; ids `KAK|NON|CAG|FUT|MAG|CRY-L<level>-<8 hex>` from an FNV-1a fingerprint of the puzzle),
+    an independent rule checker (`check*`, used for completion) and a solver that counts solutions up to two. A
+    puzzle is published only when the solver finds exactly one solution, and the generator's own solution must equal
+    it. Kakuro's solver has a deterministic node budget (20,000), so every seed gives the same answer on every
+    device; a fill whose uniqueness is not proven within it is discarded, and givens are added only where uniqueness
+    needs them (hence "Kakuro-style"). A nonogram is kept only when line logic alone (an exact O(n·k) line solver)
+    solves it, so no guessing is ever needed. Cryptarithm letters are indices into 20-letter Arabic and English
+    alphabets, so the same puzzle shows in either language; no number starts with 0.
+  - **Levels** are grid size and clue density (Kakuro 4×4–8×8, nonogram 5×5–15×15, cages 4×4–6×6 with + and − only
+    at level 1, Futoshiki 4×4–7×7, magic squares 3×3–4×4 with an arithmetic sequence at level 5, cryptarithms 2+2
+    to three addends and a subtraction). Worst generation time measured: 141 ms (Kakuro level 5, 40 seeds).
+  - **Independent verification:** unit tests prove uniqueness by brute force where it is feasible (all 4×4 Latin
+    squares for Futoshiki and cages, all 9! arrangements of a 3×3 magic square, every digit assignment for small
+    cryptarithms, a separate backtracking counter for small Kakuro, every row pattern of a 5×5 nonogram), check the
+    line solver against enumeration with fast-check, and show every checker rejects a mutated solution.
+  - **Play:** one game model for all kinds; pointer, touch (nonograms paint the straight line under a drag) and
+    keyboard (arrows, digits incl. Arabic-Indic, Backspace, Space/X for nonograms); check marks wrong cells, a hint
+    fixes the selected or first wrong cell, reveal fills the solution; completion is the rule checker, not a
+    comparison with the stored answer. Boards stay left-to-right in Arabic. The address `#/logic?k=&l=&s=` is the
+    identity; the last choice and up to 20 saved puzzles are small LocalStorage settings on the device.
+  - **Results:** recorded as puzzle sessions (completion rate, hints, reveal, active time), never as grades;
+    History replays them by regenerating from kind, level and seed and comparing the fingerprint. With learning-
+    results sync on, they sync like Sudoku results (same opt-in, no new category of data): migration
+    `0007_puzzle_sessions.sql` adds an additive table `puzzle_sessions` (same columns and finality guard as
+    `learning_sessions`; `activity` limited by `CHECK` to lowercase names other than the four original activities,
+    `mode` to `play`). The Worker routes a session by activity, reads both tables in one `UNION ALL`, and the change
+    feed reads the new table as a fifth source; the client protocol is unchanged. Schema 7.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

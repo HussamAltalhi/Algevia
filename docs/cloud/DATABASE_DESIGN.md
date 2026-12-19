@@ -86,13 +86,13 @@ erDiagram
 ## 5. Proposed initial schema (SQL, SQLite dialect)
 
 Confirmed in CL-002 against local D1 (Miniflare/workerd, 2026-12-09; `cloud/worker/test/design-schema.test.ts`
-applies this whole block): all 13 tables are created (14 since D-62 added `learning_sessions`, 15 since D-63 added `personal_items`); `PRAGMA foreign_keys` is 1 and a missing parent fails with
+applies this whole block): all 13 tables are created (14 since D-62 added `learning_sessions`, 15 since D-63 added `personal_items`, 16 since D-68 added `puzzle_sessions`); `PRAGMA foreign_keys` is 1 and a missing parent fails with
 "FOREIGN KEY constraint failed"; `json_valid` works in `CHECK`; a 300-statement `batch()` succeeds. The statements
 avoid `STRICT`, partial indexes and `RETURNING`. Migration 0001 is implemented in
 `cloud/worker/migrations/0001_foundation.sql`, 0002 (CL-003) in `0002_auth.sql` and 0003 (CL-004) in
 `0003_personal_core.sql`, 0004 (CL-004 security closure, D-56) in `0004_memory_sessions.sql` and 0005 (owner feedback
 FB-07, D-62) in `0005_learning_results.sql` and 0006 (Algevia 3.0 Release B, D-63) in `0006_personal_items.sql`
-(each identical to the block below apart from comments, checked by the test). The three `proposal_*` blocks are the
+and 0007 (Release F, D-68) in `0007_puzzle_sessions.sql` (each identical to the block below apart from comments, checked by the test). The three `proposal_*` blocks are the
 original CL-006/CL-008/CL-010 designs; D-62 and D-63 replaced them with session documents and one generic
 personal-item table, so they are not planned (kept to measure the design's costs).
 
@@ -205,6 +205,22 @@ CREATE TABLE personal_items (
   deleted_at  INTEGER
 );
 CREATE INDEX personal_items_rev ON personal_items (rev);
+
+-- 0007_puzzle_sessions.sql (Algevia 3.0 Release F, D-68, implemented; identical to cloud/worker/migrations/0007_puzzle_sessions.sql apart from comments)
+CREATE TABLE puzzle_sessions (
+  id          TEXT PRIMARY KEY CHECK (length(id) = 26),
+  activity    TEXT NOT NULL CHECK (length(activity) BETWEEN 3 AND 24 AND activity NOT GLOB '*[^a-z]*' AND activity NOT IN ('math', 'sudoku', 'crossword', 'wordsearch')),
+  mode        TEXT NOT NULL CHECK (mode = 'play'),
+  status      TEXT NOT NULL CHECK (status IN ('active', 'completed', 'abandoned')),
+  started_at  INTEGER NOT NULL CHECK (typeof(started_at) = 'integer'),
+  body        TEXT NOT NULL CHECK (length(body) <= 61440 AND json_valid(body)),
+  device_id   TEXT NOT NULL CHECK (length(device_id) = 26),
+  mutation_id TEXT NOT NULL CHECK (length(mutation_id) = 26),
+  changed_at  INTEGER NOT NULL,
+  rev         INTEGER NOT NULL,
+  deleted_at  INTEGER
+);
+CREATE INDEX puzzle_sessions_rev ON puzzle_sessions (rev);
 
 -- proposal_history.sql (CL-006, proposed per-attempt history; not planned — D-62 records results as session documents above)
 CREATE TABLE practice_sessions (

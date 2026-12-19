@@ -7,6 +7,7 @@
    - **خيارات التوليد** (مع «توليد جديد» لتصنيف واحد): التصنيف الفرعي، أصغر وأكبر قيمة في الإجابة، السماح بالقيم السالبة وبالصفر، حجم المصفوفة وعدد المجاهيل. تختار الخيارات من بين تمارين متحقق منها ولا تخفف التحقق؛ إذا ضاقت الخيارات يظهر عدد أقل مع رسالة توضح ذلك.
    - **علوم الحاسب** (من القائمة) تعمل بالطريقة نفسها لتسعة تصنيفات (9,000 تمرين متحقق منه، منفصلة عن الرياضيات)؛ الإجابات التي هي قوائم (مصفوفة، ترتيب مرور، خانات عنوان IP الأربع) تُكتب قيمة في كل خانة بالترتيب.
    - **الرسوم البيانية والتمثيل** (من القائمة): ارسم حتى ثلاث دوال (مثل `x^2 - 2` أو `a*sin(b x)` مع منزلقات للمعاملات)، وجرّب المشتقة والمماس والنهايات والتكامل، والتحويلات الخطية، ومحاكاة النرد والعملات بجانب الاحتمالات الدقيقة، وجداول الحقيقة والمخططات والآلات. لا يُنفَّذ أي نص مكتوب كشيفرة، وكل شيء يعمل دون اتصال.
+   - **ألغاز منطقية** (من القائمة): ستة أنواع أصلية في خمسة مستويات — شبكة المجاميع، الصورة المنطقية، الأقفاص الحسابية، شبكة المتباينات، المربع السحري، جمع الحروف. لكل لغز حل واحد بالضبط، ويُولَّد على جهازك من بذرة؛ الرابط أو «احفظ اللغز» يعيد فتحه نفسه. العب بالفأرة أو اللمس أو لوحة المفاتيح (الأسهم والأرقام وBackspace؛ المسافة وX في الصورة المنطقية، والسحب يظلّل خطًا كاملًا)، مع «تحقق» و«تلميح» و«اعرض الحل» و«ابدأ من جديد» ومؤقت للوقت الفعلي. تظهر النتائج في السجل والأداء كنسب إكمال، منفصلة عن درجات الرياضيات.
 3. تظهر التمارين في جدول: الرقم، المعرّف، التمرين، **الإجابة النهائية بجانبه**، والحل.
    - رمز العين 👁 يُظهر/يخفي إجابة تمرين واحد فقط؛ زر «الحل» يفتح الحل المفصل لذلك التمرين.
    - أزرار عامة: إظهار/إخفاء كل الإجابات، توسيع/طي كل الحلول. إخفاء كل الإجابات يُخفي الحلول أيضًا.
@@ -28,6 +29,13 @@ traversal, the four parts of an IP address) are entered one value per field, in 
 slider per parameter), explore derivatives, tangents, limits and integrals, 2×2 linear transformations, dice and
 coin simulations beside the exact probabilities, truth tables, graph searches and finite automata. Nothing you type
 is run as code, and everything works offline.
+
+**Logic Puzzles** (menu): six original puzzle types in five levels — sum grids (Kakuro-style), picture logic
+(nonograms), arithmetic cages, inequality grids (Futoshiki), magic squares and letter sums (cryptarithms). Every
+puzzle has exactly one solution and is generated on your device from a seed; its link or *Save puzzle* reopens the
+same one. Play with the mouse, touch or keyboard (arrows, digits, Backspace; Space and X in picture logic, where a
+drag shades a whole line), with Check, Hint, Reveal solution, Restart and a timer of active time. Results appear in
+History and Performance as completion rates, apart from mathematics scores.
 
 Same flow: Mathematics → choose category/level/quantity → New batch. The verified collection holds 61,500 exercises:
 51,000 in dataset 2.1.0 and 10,500 in the new categories C15–C20 (dataset 3.0.0: number bases, modular arithmetic,

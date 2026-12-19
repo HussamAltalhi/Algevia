@@ -1,5 +1,28 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.0, Release F: logic puzzles (D-63, D-68)
+
+### New
+- **A Logic Puzzles page (ألغاز منطقية)** with six original puzzle types, each in five levels:
+  - *Sum grid* (Kakuro-style): digits 1–9 whose runs add up to the clues, no repeats within a run.
+  - *Picture logic* (nonogram): shade cells from the row and column clues to reveal a picture; always solvable by
+    reasoning alone.
+  - *Arithmetic cages*: a Latin square whose outlined cages reach their targets with +, −, × or ÷.
+  - *Inequality grid* (Futoshiki): a Latin square with < and > signs between cells.
+  - *Magic square*: place the listed numbers so every row, column and diagonal has the same sum.
+  - *Letter sums* (cryptarithm): find the digit behind each letter, in Arabic or English letters.
+- Every puzzle is generated on your device, has exactly one solution (proved by a solver) and is checked by the
+  rules themselves. The same type, level and seed always give the same puzzle: copy its link or save it to open it
+  again, also offline.
+- Play with mouse, touch or keyboard (arrows, digits, Backspace; Space and X in picture logic), with a number pad,
+  Check, Hint, Reveal solution, Restart and a timer that counts active time.
+- Results appear in History (with "Play again") and Performance as completion rates, separate from mathematics
+  scores; with cloud sync of learning results on, they sync like Sudoku results.
+
+### Unchanged
+- Sudoku, crosswords and word search; all datasets and mathematics scoring. No new dependency or paid service.
+- Printing the new puzzle types comes with the Workbook Builder release (G).
+
 ## 2026-12-19 — Algevia 3.0, Release E: Graphing & Visualisation (D-63, D-67)
 
 ### New
