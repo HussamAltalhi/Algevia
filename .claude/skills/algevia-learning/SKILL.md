@@ -4,8 +4,8 @@ description: >-
   Guards Algevia's learning logic built on the recorded learning sessions: answer assessment and scoring (FB-05/06),
   dashboard metrics, the Mistake Bank and its spaced-repetition schedule, the mastery estimate, Smart Practice
   (adaptive, explained selection), the Daily Challenge, goals and streak (Algevia 3.0 Release A, D-63), advanced
-  tests, confidence, Dashboard 2.0 insights and My Workspace (Release B, D-64), and the learning analytics of later
-  releases. Use for any change to app/frontend/src/learning, to the Practice/Test runners,
+  tests, confidence, Dashboard 2.0 insights and My Workspace (Release B, D-64), logic-puzzle results (D-68), the
+  local-only feedback notebook (src/learning/feedback.ts, D-70) and the learning analytics of later releases. Use for any change to app/frontend/src/learning, to the Practice/Test runners,
   History, Performance, Mistake Bank, Smart Practice or Home learning cards, and whenever someone asks how a score,
   a due date, a mastery level or a recommendation is computed.
 ---

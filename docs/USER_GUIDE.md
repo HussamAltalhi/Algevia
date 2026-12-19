@@ -1,7 +1,7 @@
 # User Guide · دليل الاستخدام
 
 ## دليل البدء السريع (بالعربية)
-1. شغّل `D:\Algevia\scripts\windows\Start-Algevia.cmd` — يفتح التطبيق في المتصفح.
+1. شغّل `scripts\windows\Start-Algevia.cmd` من مجلد المشروع — يفتح التطبيق في المتصفح (أو افتح الموقع المنشور).
 2. من القائمة اختر **الرياضيات**، ثم التصنيف والصعوبة والعدد (الافتراضي 50)، واضغط **دفعة جديدة**.
    - **المصدر:** «المجموعة المتحقق منها» (61,500 تمرين متحقق منه: 51,000 في الإصدار 2.1.0 و10,500 في التصنيفات الجديدة C15–C20 من الإصدار 3.0.0) أو «توليد جديد» داخل المتصفح.
    - **خيارات التوليد** (مع «توليد جديد» لتصنيف واحد): التصنيف الفرعي، أصغر وأكبر قيمة في الإجابة، السماح بالقيم السالبة وبالصفر، حجم المصفوفة وعدد المجاهيل. تختار الخيارات من بين تمارين متحقق منها ولا تخفف التحقق؛ إذا ضاقت الخيارات يظهر عدد أقل مع رسالة توضح ذلك.
@@ -12,11 +12,13 @@
    - رمز العين 👁 يُظهر/يخفي إجابة تمرين واحد فقط؛ زر «الحل» يفتح الحل المفصل لذلك التمرين.
    - أزرار عامة: إظهار/إخفاء كل الإجابات، توسيع/طي كل الحلول. إخفاء كل الإجابات يُخفي الحلول أيضًا.
    - تغيير طريقة العرض (تمرين واحد، الأسئلة فقط، الحلول المفصلة) لا يغيّر التمارين ولا ترتيبها.
-4. اختصارات: Alt+A إظهار الكل، Alt+H إخفاء الكل، Alt+E توسيع الحلول، Alt+C طي الحلول، Alt+N دفعة جديدة، Alt+S نسخ المحدد، `/` للتصفية، Alt+T الخطوط.
+4. اختصارات: Alt+A إظهار الكل، Alt+H إخفاء الكل، Alt+E توسيع الحلول، Alt+C طي الحلول، Alt+N دفعة جديدة، Alt+S نسخ المحدد، `/` للتصفية، Alt+T الخطوط، وفي وضع التمرين الواحد Alt+← للتمرين التالي وAlt+→ للسابق.
 5. **النسخ:** اختر «الأسئلة فقط» حتى لا تُنسخ الإجابات، وصيغة نص/Markdown/LaTeX/JSON.
-6. **سودوكو** و**الكلمات المتقاطعة**: توليد فوري مع إظهار/إخفاء الحل. **منشئ الكراسات** يُنشئ ملف PDF للألغاز فقط (السودوكو والكلمات المتقاطعة والبحث عن الكلمات والألغاز المنطقية الستة)، بأقسام مختلطة وغلاف وفهرس ومفاتيح حل. «توفير الحبر» يطبع الخانات المظللة بالرمادي، و«التباعد» يضبط المسافة بين الألغاز. احفظ إعداداتك كـ«قالب» باسم، وتجد آخر الكراسات في «أُنشئت مؤخرًا»: «أعد الإنشاء» يصنع الكراسة نفسها من بذرتها. القواميس في الإصدار 3.0 (930 مدخلًا عربيًا و437 إنجليزيًا) بعد مراجعة كل التلميحات.
+6. **سودوكو** و**الكلمات المتقاطعة** و**البحث عن الكلمات**: توليد فوري مع إظهار/إخفاء الحل واللعب على الشاشة. **منشئ الكراسات** يُنشئ ملف PDF للألغاز فقط (السودوكو والكلمات المتقاطعة والبحث عن الكلمات والألغاز المنطقية الستة)، بأقسام مختلطة وغلاف وفهرس ومفاتيح حل. «توفير الحبر» يطبع الخانات المظللة بالرمادي، و«التباعد» يضبط المسافة بين الألغاز. احفظ إعداداتك كـ«قالب» باسم، وتجد آخر الكراسات في «أُنشئت مؤخرًا»: «أعد الإنشاء» يصنع الكراسة نفسها من بذرتها. القواميس في الإصدار 3.0 (930 مدخلًا عربيًا و437 إنجليزيًا) بعد مراجعة كل التلميحات.
 7. **الخطوط:** صفحة «الخطوط» لاختيار الخط العربي (منها رقعة عارف، رقعة عارف إنك، بالو بهيجان 2) والإنجليزي وخط البرمجة بشكل مستقل، مع معاينة حية.
 8. **العمل دون اتصال:** من الإعدادات نزّل التصنيفات التي تريدها. صدّر الإعدادات والمفضلة إلى ملف JSON للاحتفاظ بنسخة؛ قد يمسح المتصفح بياناته.
+9. **القائمة** مقسّمة إلى مجموعات: التعلّم، تدرّب بذكاء، الألغاز، تقدّمك، التطبيق؛ وتعرض الصفحة الرئيسية كل الأقسام بوصف قصير. الروابط القديمة ما زالت تعمل.
+10. **دفتر الملاحظات** (مجموعة «التطبيق»): اكتب ملاحظاتك عن التطبيق (مشكلة، فكرة، محتوى، أخرى) واربطها بصفحة. تبقى على هذا الجهاز ولا تُزامَن ولا تُرسَل؛ علّم الملاحظة «منجزة» أو احذفها، وصدّر الدفتر بصيغة JSON أو Markdown.
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
 
 ## English
@@ -43,12 +45,22 @@ shaded cells in light grey; *Spacing* sets the gap between boards. Save the sett
 built* lists the last 10 workbooks, and *Rebuild* makes the same one again from its seed. Crosswords and word search
 use the reviewed dictionaries 3.0 (930 Arabic, 437 English entries).
 
+**Menu and Home:** the menu is grouped — Learn, Practise smarter, Puzzles, Your progress and App — and Home lists
+every section with a one-line description. Earlier links and bookmarks still open the same pages.
+
+**Feedback notebook** (App group): write notes about the app — a problem, an idea, content, or other — optionally tied
+to a page. Notes stay on this device: they are never synchronised or sent anywhere, even with sync on. Mark a note
+*Done* (or *Reopen* it), delete it (asked twice), and export the notebook as JSON or Markdown when you want to keep or
+share it.
+
 Same flow: Mathematics → choose category/level/quantity → New batch. The verified collection holds 61,500 exercises:
 51,000 in dataset 2.1.0 and 10,500 in the new categories C15–C20 (dataset 3.0.0: number bases, modular arithmetic,
 GCD/LCM, combinatorics, eigenvalues, inclusion–exclusion). With *Generate new* and one category, **Generation
 options** choose the subcategory, the smallest and largest answer value, whether negative values or zero may appear,
 the matrix size and the number of unknowns; they choose among verified exercises and never relax verification, so a
-narrow choice can give fewer exercises (the page says so). Answers sit beside each question (eye icon per row, global buttons). Modes: batch, single, questions only, detailed solutions; Mixed Practice combines categories. Sudoku/Crosswords pages generate puzzles; Workbook Builder makes PDFs (puzzles only). Typography page sets Arabic/English/code/math fonts independently. Settings: language, theme, density, defaults, export/import, offline datasets.
+narrow choice can give fewer exercises (the page says so). Answers sit beside each question (eye icon per row, global buttons). Modes: batch, single, questions only, detailed solutions; Mixed Practice combines categories. Sudoku, Crosswords, Word Search and Logic Puzzles pages generate puzzles to play on screen; Workbook Builder makes PDFs (puzzles only). Typography page sets Arabic/English/code/math fonts independently. Settings: language, theme, density, interface scale, keyboard shortcuts, default visibility of answers and solutions, export/import, offline datasets (and, in a build with the private cloud, the owner's sign-in and sync opt-ins).
+
+**Learning tools:** *Practice* and *Test* modes on the Mathematics page check answers exactly (with hints, timed, untimed, diagnostic tests and speed drills, test templates and optional confidence); Home shows the Daily Challenge, goals, streak and insights; the **Mistake Bank** schedules reviews of your mistakes (spaced repetition); **Smart Practice** picks reviews and new questions from your results and says why; **Results History** keeps every session on the device (search, CSV/JSON export); **Performance** shows your results by category and puzzle; **My Workspace** holds collections, notes and goals (JSON export); **Favorites** lists starred exercises. Shortcuts in single-exercise mode: Alt+← / Alt+→ for the previous / next exercise.
 
 "Save batch (JSON)" / "Load batch (JSON)": a loaded file is checked exercise by exercise against the published data (or,
 for generated exercises, against the exercise regenerated from its seed). If any exercise was edited the file is

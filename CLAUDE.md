@@ -1,8 +1,8 @@
 # CLAUDE.md — working notes for AI assistants on Algevia
 
 Algevia is a bilingual (Arabic/English), offline-first mathematics and puzzle practice library: a static React +
-TypeScript + Vite app with 61,500 pre-verified mathematics exercises in JSON (51,000 in dataset 2.1.0 + 10,500 in extension dataset 3.0.0) plus 9,000 Computer Science exercises (dataset `algevia-cs` 1.0.0, `public/data/cs/`, CS01–CS09, never counted as mathematics), in-browser generation, Sudoku/crosswords with PDF
-workbooks. Public repo `HussamAltalhi/Algevia`, deployed to https://hussamaltalhi.github.io/Algevia/.
+TypeScript + Vite app with 61,500 pre-verified mathematics exercises in JSON (51,000 in dataset 2.1.0 + 10,500 in extension dataset 3.0.0) plus 9,000 Computer Science exercises (dataset `algevia-cs` 1.0.0, `public/data/cs/`, CS01–CS09, never counted as mathematics), in-browser generation, Graphing & Visualisation, learning tools (Mistake Bank, Smart Practice, tests, workspace, local feedback
+notebook), Sudoku, crosswords, word search and six logic puzzles with puzzle-only PDF workbooks. App version 3.0.0 (Algevia 3.0 complete, D-70). Public repo `HussamAltalhi/Algevia`, deployed to https://hussamaltalhi.github.io/Algevia/.
 Specification: V2.0 (`Prompt1.md`); requirement status `docs/REQUIREMENTS_TRACEABILITY.md`; plan `docs/ROADMAP.md`.
 Communicate with the owner in the language of their latest brief (**English** since D-62/D-63; chat, docs and code comments); the app UI stays bilingual.
 
@@ -24,10 +24,10 @@ npm ci                                            # after any lockfile change or
 npx tsc --noEmit -p .                             # typecheck
 npx eslint .                                      # lint (CI fails on errors)
 npx prettier --check .                            # format check; `npx prettier --write .` to fix
-npx vitest run                                    # 621 unit/property/integrity tests
+npx vitest run                                    # 629 unit/property/integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 80 E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 83 E2E (needs a build; Edge locally, Chromium in CI)
 npx playwright test --config tests/cloud/cloud.config.ts   # 33 cloud E2E on a build with ALGEVIA_API_ORIGIN (15 sign-in with a mock Worker, 18 sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose

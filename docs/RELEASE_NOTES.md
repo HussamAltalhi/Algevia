@@ -1,5 +1,17 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.0, Release H: feedback notebook, navigation and documentation (D-63, D-70)
+
+### New
+- **Feedback notebook** (menu → App): notes about the app with a type and the page they concern. They stay on this
+  device — never synchronised, never sent — and export as JSON or Markdown.
+- **Grouped menu:** Learn, Practise smarter, Puzzles, Your progress and App. Every earlier page keeps its address.
+- **Home sections:** the Dashboard lists every section with a short description.
+- App version **3.0.0**; the footer also shows the Computer Science dataset version.
+
+### Unchanged
+- No change to the cloud, the database, the datasets or any earlier page's behaviour.
+
 ## 2026-12-19 — Algevia 3.0, Release G: Workbook Builder and dictionaries (D-63, D-69)
 
 ### New

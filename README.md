@@ -1,7 +1,7 @@
 # Algevia · ألجيفيا
 
 **Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning platform for
-mathematics and puzzles. A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
+mathematics, Computer Science, graphing and puzzles (app version 3.0.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
 synchronises personal records. Open-source stack, zero running cost. Roadmap: Algevia 3.0 (`docs/ROADMAP.md`, D-63).
 
 **Live site:** https://hussamaltalhi.github.io/Algevia/
@@ -34,6 +34,11 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   puzzle types, in mixed sections with a cover and contents, answer keys, ink saving, spacing, named templates and a
   build history whose *Rebuild* reproduces a workbook from its seed. Crosswords and word search draw on reviewed
   dictionaries (version 3.0: 930 Arabic, 437 English entries); puzzles made before keep rebuilding from 2.0.
+- **Feedback notebook and navigation (Algevia 3.0 Release H):** a personal notebook for notes about the app (problem,
+  idea, content, other; tied to a page), kept on the device only — never synchronised or sent — and exported as JSON
+  or Markdown. The menu is grouped (Learn, Practise smarter, Puzzles, Your progress, App) and Home lists every
+  section; every earlier page keeps its address. **Mixed Practice** draws one batch from several categories, and
+  **Favorites** collects starred exercises.
 - **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker), with **generation
   options** for every category: subcategory, answer range, signs, zero, matrix size and number of unknowns.
 - **Browse, Practice and Test modes:** browse batches with answers and solutions shown or hidden; practise with exact
@@ -58,7 +63,8 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
 - **Offline (PWA)** after the first visit; datasets are downloaded per category only on request. Learning results
   live in the browser (IndexedDB) first.
 - **Optional private sync** (owner only, off by default): a Cloudflare Worker + D1 (Free plan) with GitHub sign-in
-  holds favourites, settings and — on a separate opt-in — learning results. Credentials stay in memory only; the
+  holds favourites, settings and — each on a separate opt-in — learning and puzzle results and the workspace
+  (marks, goals, collections, notes, test templates). Feedback notes are never synchronised. Credentials stay in memory only; the
   exercise corpus never enters the database. Design: [`docs/cloud/`](docs/cloud/).
 
 ## Quick start
@@ -81,10 +87,10 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 621 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 629 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 80 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles, logic-puzzle workbooks, templates and rebuild, dictionary versions) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 83 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles, logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/license-report.mjs` | dependency licence check |
 | `npx playwright test --config tests/cloud/cloud.config.ts` | 33 cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |
@@ -106,11 +112,14 @@ validated but never deployed. See [`docs/GITHUB_PAGES_DEPLOYMENT.md`](docs/GITHU
 app/frontend/            React + TypeScript + Vite static app
   src/core               exact rational arithmetic (BigInt), matrices, seeded RNG, schema types
   src/engines/math       21 category generators + independent verifiers (15 baseline, 6 extension), generation options
+  src/engines/cs         Computer Science generators + independent verifiers (CS01–CS09)
   src/engines/puzzles    Sudoku, crossword, word search, Arabic normalisation
-  src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice, tests, workspace, insights
+  src/engines/logic      six logic puzzles: generators, rule checkers, uniqueness solvers
+  src/viz                Graphing & Visualisation: bounded expression parser, numerics, models
+  src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice, tests, workspace, insights, feedback notebook
   src/cloud              optional owner sign-in and offline-first sync (IndexedDB outbox)
   src/pdf                puzzle PDF workbooks (pdf-lib + fontkit)
-  src/ui, src/i18n, src/typography, src/settings, src/data, src/workers
+  src/ui (nav.ts: routes and menu groups), src/i18n, src/typography, src/settings, src/data, src/workers
   public/data            published dataset (manifests + 250-record JSON chunks + dictionaries)
   scripts                corpus build, benchmarks, public audit, licence report, deployment smoke test
   tests/unit, tests/e2e  Vitest and Playwright suites

@@ -1,7 +1,8 @@
 # Backup, restore and rollback (cloud data)
 
 Status: **design (CL-001); device export and the local migration/rollback paths implemented in CL-004; backup tooling
-and the local drill done in CL-005 (2026-12-09, synthetic data, §8).** No production database exists yet. This covers private learning records only.
+and the local drill done in CL-005 (2026-12-09, synthetic data, §8).** The production database exists since D-61; every
+production migration is preceded by a verified export and an isolated restore (`docs/PROGRESS.md`). This covers private learning records only.
 The legacy archive and other git-ignored folders are a separate, still open task (**R-002**, `docs/ROADMAP.md`); D1
 is **not** a backup destination for them. The existing `docs/BACKUP_AND_RESTORE.md` keeps covering the project files.
 

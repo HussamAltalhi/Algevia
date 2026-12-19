@@ -343,6 +343,28 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     browser that made them.
   - No cloud, schema or corpus change; the 220 baseline chunks and all mathematics and CS datasets are untouched.
 
+- **D-70** 2026-12-19 · **Release H design: feedback notebook, navigation and documentation** (Algevia 3.0, under
+  D-63; continued without pausing per the owner's 2026-12-19 instruction). Completes the 3.0 programme; app version
+  **3.0.0**.
+  - **Feedback notebook** (`#/feedback`, `src/learning/feedback.ts`), the small local notebook D-63 approved in place of
+    D-62's "no Feedback module": a note has a type (problem, idea, content, other), the page it is about (or the whole
+    app), up to 4,000 characters of text and a status (open/done). Notes are personal items of kind `feedback` in the
+    device's results database. That kind is **not** one of the server's item kinds, so synchronisation never sends a
+    note, even with sync on — no new category of private data is uploaded (D-63). Nothing creates an issue or
+    contacts a service; the owner exports JSON (`algevia-feedback`, version 1) or Markdown (open notes first, every
+    text line quoted so a note cannot change the document's structure). Delete asks once more (the Workspace's
+    two-step button, now shared in `kit.tsx`). The sync preview counts only items that can be sent.
+  - **Navigation:** the 18 earlier routes keep their hashes (links, bookmarks and stored launches unchanged); the menu
+    is grouped — Home; Learn (Mathematics, Mixed Practice, Computer Science, Graphing & Visualisation); Practise
+    smarter (Smart Practice, Mistake Bank); Puzzles (Sudoku, Crosswords, Word Search, Logic Puzzles, Workbook
+    Builder); Your progress (Performance, Results History, My Workspace, Favorites); App (Feedback notebook,
+    Typography, Settings). Group headings are text with each group a labelled list (no collapsing: nothing extra to
+    operate). The route table lives in `src/ui/nav.ts`. **Home** (the Dashboard) gains a *Sections* block listing
+    every page under its group with a one-line description; the footer also names the Computer Science dataset version.
+  - **Documentation reconciliation:** README, user guide, testing guide, skills and CLAUDE.md checked against the app
+    (results in `docs/PROGRESS.md`).
+  - No Worker, schema, migration or dataset change.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.
