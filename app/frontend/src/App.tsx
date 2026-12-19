@@ -5,6 +5,7 @@ import {
   CalendarClock,
   ChartColumn,
   Cpu,
+  ChartSpline,
   FolderOpen,
   History,
   Search,
@@ -38,6 +39,7 @@ const SettingsPage = lazy(() => import('./ui/pages/SettingsPage.tsx'));
 const Typography = lazy(() => import('./ui/pages/Typography.tsx'));
 const WordSearchPage = lazy(() => import('./ui/pages/WordSearchPage.tsx'));
 const PerformancePage = lazy(() => import('./ui/pages/PerformancePage.tsx'));
+const VizPage = lazy(() => import('./ui/pages/VizPage.tsx'));
 const HistoryPage = lazy(() => import('./ui/pages/HistoryPage.tsx'));
 const ReviewPage = lazy(() => import('./ui/pages/ReviewPage.tsx'));
 const SmartPage = lazy(() => import('./ui/pages/SmartPage.tsx'));
@@ -57,6 +59,7 @@ export type Route =
   | 'math'
   | 'mixed'
   | 'cs'
+  | 'viz'
   | 'smart'
   | 'review'
   | 'sudoku'
@@ -74,6 +77,7 @@ const ROUTES: Route[] = [
   'math',
   'mixed',
   'cs',
+  'viz',
   'smart',
   'review',
   'sudoku',
@@ -200,6 +204,7 @@ export default function App() {
     { r: 'math', icon: Calculator, label: t('nav.mathematics') },
     { r: 'mixed', icon: Shuffle, label: t('nav.mixed') },
     { r: 'cs', icon: Cpu, label: t('nav.cs') },
+    { r: 'viz', icon: ChartSpline, label: t('nav.viz') },
     { r: 'smart', icon: Brain, label: t('nav.smart') },
     { r: 'review', icon: CalendarClock, label: t('nav.review') },
     { r: 'sudoku', icon: Grid3x3, label: t('nav.sudoku') },
@@ -312,6 +317,7 @@ export default function App() {
               {route === 'math' && <Practice mixed={false} />}
               {route === 'mixed' && <Practice mixed />}
               {route === 'cs' && <Practice key="cs" mixed={false} domain="cs" />}
+              {route === 'viz' && <VizPage />}
               {route === 'smart' && <SmartPage />}
               {route === 'review' && <ReviewPage />}
               {route === 'workspace' && <WorkspacePage />}

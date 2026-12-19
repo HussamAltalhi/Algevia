@@ -6,6 +6,7 @@
    - **المصدر:** «المجموعة المتحقق منها» (61,500 تمرين متحقق منه: 51,000 في الإصدار 2.1.0 و10,500 في التصنيفات الجديدة C15–C20 من الإصدار 3.0.0) أو «توليد جديد» داخل المتصفح.
    - **خيارات التوليد** (مع «توليد جديد» لتصنيف واحد): التصنيف الفرعي، أصغر وأكبر قيمة في الإجابة، السماح بالقيم السالبة وبالصفر، حجم المصفوفة وعدد المجاهيل. تختار الخيارات من بين تمارين متحقق منها ولا تخفف التحقق؛ إذا ضاقت الخيارات يظهر عدد أقل مع رسالة توضح ذلك.
    - **علوم الحاسب** (من القائمة) تعمل بالطريقة نفسها لتسعة تصنيفات (9,000 تمرين متحقق منه، منفصلة عن الرياضيات)؛ الإجابات التي هي قوائم (مصفوفة، ترتيب مرور، خانات عنوان IP الأربع) تُكتب قيمة في كل خانة بالترتيب.
+   - **الرسوم البيانية والتمثيل** (من القائمة): ارسم حتى ثلاث دوال (مثل `x^2 - 2` أو `a*sin(b x)` مع منزلقات للمعاملات)، وجرّب المشتقة والمماس والنهايات والتكامل، والتحويلات الخطية، ومحاكاة النرد والعملات بجانب الاحتمالات الدقيقة، وجداول الحقيقة والمخططات والآلات. لا يُنفَّذ أي نص مكتوب كشيفرة، وكل شيء يعمل دون اتصال.
 3. تظهر التمارين في جدول: الرقم، المعرّف، التمرين، **الإجابة النهائية بجانبه**، والحل.
    - رمز العين 👁 يُظهر/يخفي إجابة تمرين واحد فقط؛ زر «الحل» يفتح الحل المفصل لذلك التمرين.
    - أزرار عامة: إظهار/إخفاء كل الإجابات، توسيع/طي كل الحلول. إخفاء كل الإجابات يُخفي الحلول أيضًا.
@@ -22,6 +23,11 @@
 kept apart from mathematics): binary arithmetic, logic circuits, SQL queries, sorting and searching, data
 structures, CPU scheduling, IP subnetting, finite automata and code tracing. Answers that are lists (an array, a
 traversal, the four parts of an IP address) are entered one value per field, in order.
+
+**Graphing & Visualisation** (menu): plot up to three functions (for example `x^2 - 2`, or `a*sin(b x)` with a
+slider per parameter), explore derivatives, tangents, limits and integrals, 2×2 linear transformations, dice and
+coin simulations beside the exact probabilities, truth tables, graph searches and finite automata. Nothing you type
+is run as code, and everything works offline.
 
 Same flow: Mathematics → choose category/level/quantity → New batch. The verified collection holds 61,500 exercises:
 51,000 in dataset 2.1.0 and 10,500 in the new categories C15–C20 (dataset 3.0.0: number bases, modular arithmetic,

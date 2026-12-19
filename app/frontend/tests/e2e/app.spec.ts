@@ -1380,3 +1380,72 @@ test.describe('Computer Science (Release D, D-66)', () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 });
+
+// ---------------------------------------------------------------- Algevia 3.0 Release E (D-67)
+
+test.describe('graphing and visualisation (Release E, D-67)', () => {
+  test('functions: plotted from the safe parser, roots found, code is refused with a message', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/viz');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Graphing & Visualisation');
+    await page.getByTestId('fn-f').fill('x^2 - 4');
+    await page.getByTestId('fn-g').fill('');
+    await expect(page.getByTestId('fn-facts')).toContainText('Roots of f: −2;  2');
+    await expect(page.getByTestId('plot').locator('path[stroke="rgb(var(--viz-1))"]').first()).toBeVisible();
+    await page.getByTestId('fn-g').fill('alert(1)');
+    await expect(page.getByTestId('fn-g-error')).toHaveText('Unknown name “alert” at position 1.');
+    await page.getByTestId('fn-g').fill('a x');
+    await expect(page.getByTestId('param-a')).toBeVisible(); // a parameter gets a slider
+    await expect(page.getByTestId('fn-facts')).toContainText('Intersections of f and g');
+  });
+
+  test('calculus: Simpson is exact for x², the tangent slope is the symbolic derivative', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/viz');
+    await page.getByRole('tab', { name: 'Calculus' }).click();
+    await page.getByTestId('calc-f').fill('x^3');
+    await page.getByTestId('calc-x0').fill('2');
+    await expect(page.getByTestId('calc-slope')).toContainText('12');
+    await page.getByTestId('calc-mode').selectOption('integral');
+    await page.getByTestId('calc-f').fill('x^2');
+    await page.getByTestId('int-a').fill('0');
+    await page.getByTestId('int-b').fill('3');
+    await page.getByTestId('int-n').fill('2');
+    await page.getByTestId('int-rule').selectOption('simpson');
+    await expect(page.getByTestId('integral-approx')).toContainText(': 9');
+    await expect(page.getByTestId('integral-ref')).toContainText(': 9');
+  });
+
+  test('probability, linear algebra and discrete tools give exact results', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/viz');
+    await page.getByRole('tab', { name: 'Probability' }).click();
+    await expect(page.getByTestId('prob-event')).toContainText('≈0.27778'); // P(two dice ≥ 9) = 5/18
+    await page.getByRole('tab', { name: 'Linear algebra' }).click();
+    await expect(page.getByTestId('lin-eigen')).toContainText('λ1=3');
+    await page.getByRole('tab', { name: 'Discrete mathematics' }).click();
+    await expect(page.getByTestId('minterms')).toContainText('F = 1 in 2 of 4 rows');
+    await page.getByTestId('disc-mode').selectOption('graph');
+    await expect(page.getByTestId('graph-result')).toContainText('A → C → B → D → E → F (12)');
+    await page.getByTestId('disc-mode').selectOption('automaton');
+    await expect(page.getByTestId('dfa-result')).toContainText('Accepted');
+    await page.getByTestId('dfa-w').fill('abba');
+    await expect(page.getByTestId('dfa-result')).toContainText('Rejected');
+  });
+
+  test('Arabic: every tool is translated, the plane stays left-to-right and nothing overflows a phone', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'ar' });
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('./#/viz');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('الرسوم البيانية والتمثيل');
+    for (const name of ['الدوال', 'التفاضل والتكامل', 'الجبر الخطي', 'الاحتمالات', 'الرياضيات المتقطعة']) {
+      await page.getByRole('tab', { name }).click();
+      await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
+    }
+    await page.getByRole('tab', { name: 'الدوال' }).click();
+    await expect(page.getByTestId('plot').locator('..')).toHaveAttribute('dir', 'ltr');
+  });
+});

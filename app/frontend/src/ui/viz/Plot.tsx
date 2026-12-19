@@ -1,0 +1,274 @@
+// Algevia 3.0 Release E (D-67): one SVG coordinate plane for every graphing tool. Mathematical coordinates are
+// mapped to a fixed viewBox, so the drawing scales with the page; the plane is always left-to-right (also in Arabic).
+import { useRef, useState, type ReactNode } from 'react';
+import type { Pt } from '../../viz/numeric.ts';
+import { fmt, ticks } from '../../viz/numeric.ts';
+
+export interface View {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+export const SERIES = ['rgb(var(--viz-1))', 'rgb(var(--viz-2))', 'rgb(var(--viz-3))'] as const;
+export const DASHES = ['', '7 4', '2 3'] as const;
+export interface Curve {
+  pieces: Pt[][];
+  color: string;
+  dash?: string;
+  width?: number;
+}
+export interface Region {
+  pts: Pt[];
+  color: string;
+  opacity?: number;
+}
+export interface Arrow {
+  from: Pt;
+  to: Pt;
+  color: string;
+  label?: string;
+  dash?: string;
+}
+export interface Dot {
+  p: Pt;
+  color: string;
+  label?: string;
+  hollow?: boolean;
+}
+export interface HoverRow {
+  label: string;
+  color: string;
+  value: string;
+}
+
+const W = 640;
+const H = 400;
+const PAD = 4;
+
+export function Plot({
+  view,
+  curves = [],
+  regions = [],
+  arrows = [],
+  dots = [],
+  hover,
+  label,
+  equal = false,
+  children,
+}: {
+  view: View;
+  curves?: Curve[];
+  regions?: Region[];
+  arrows?: Arrow[];
+  dots?: Dot[];
+  /** values shown at the pointer's x (a crosshair and a small table) */
+  hover?: (x: number) => HoverRow[];
+  label: string;
+  /** keep one unit the same length on both axes (vectors, transformations) */
+  equal?: boolean;
+  children?: ReactNode;
+}) {
+  let { x0, x1, y0, y1 } = view;
+  if (equal) {
+    // widen the shorter side so that a unit has the same length horizontally and vertically
+    const sx = (x1 - x0) / (W - 2 * PAD);
+    const sy = (y1 - y0) / (H - 2 * PAD);
+    if (sx > sy) {
+      const c = (y0 + y1) / 2;
+      const h = (sx * (H - 2 * PAD)) / 2;
+      y0 = c - h;
+      y1 = c + h;
+    } else {
+      const c = (x0 + x1) / 2;
+      const w = (sy * (W - 2 * PAD)) / 2;
+      x0 = c - w;
+      x1 = c + w;
+    }
+  }
+  const X = (x: number) => PAD + ((x - x0) / (x1 - x0)) * (W - 2 * PAD);
+  const Y = (y: number) => PAD + ((y1 - y) / (y1 - y0)) * (H - 2 * PAD);
+  const clampY = (y: number) => Math.max(-H, Math.min(2 * H, Y(y))); // keep huge values drawable
+  const path = (pts: Pt[]) =>
+    pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(2)},${clampY(p.y).toFixed(2)}`).join('');
+  const xt = ticks(x0, x1, 8);
+  const yt = ticks(y0, y1, 6);
+  const ref = useRef<SVGSVGElement>(null);
+  const [hx, setHx] = useState<number | null>(null);
+  const move = (e: React.PointerEvent) => {
+    const r = ref.current!.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    setHx(x0 + ((px - PAD) / (W - 2 * PAD)) * (x1 - x0));
+  };
+  const rows = hover && hx !== null ? hover(hx) : [];
+  const axisX = y0 <= 0 && y1 >= 0 ? Y(0) : null;
+  const axisY = x0 <= 0 && x1 >= 0 ? X(0) : null;
+  const id = `clip-${label.replace(/\W/g, '')}`;
+  return (
+    <div className="relative" dir="ltr">
+      <svg
+        ref={ref}
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-auto w-full touch-none select-none rounded-md border border-line bg-surface"
+        role="img"
+        aria-label={label}
+        data-testid="plot"
+        onPointerMove={hover ? move : undefined}
+        onPointerDown={hover ? move : undefined}
+        onPointerLeave={() => setHx(null)}
+      >
+        <defs>
+          <clipPath id={id}>
+            <rect x={PAD} y={PAD} width={W - 2 * PAD} height={H - 2 * PAD} />
+          </clipPath>
+          <marker
+            id={`${id}-arrow`}
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path d="M0,0 L10,5 L0,10 z" fill="context-stroke" />
+          </marker>
+        </defs>
+        {/* recessive grid and axes */}
+        <g stroke="rgb(var(--line))" strokeWidth={1}>
+          {xt.map((t) => (
+            <line key={`gx${t}`} x1={X(t)} x2={X(t)} y1={PAD} y2={H - PAD} />
+          ))}
+          {yt.map((t) => (
+            <line key={`gy${t}`} y1={Y(t)} y2={Y(t)} x1={PAD} x2={W - PAD} />
+          ))}
+        </g>
+        <g stroke="rgb(var(--sub))" strokeWidth={1.25}>
+          {axisX !== null && <line x1={PAD} x2={W - PAD} y1={axisX} y2={axisX} />}
+          {axisY !== null && <line y1={PAD} y2={H - PAD} x1={axisY} x2={axisY} />}
+        </g>
+        <g fill="rgb(var(--sub))" fontSize={11} className="tabular-nums">
+          {xt.map((t) =>
+            t === 0 && axisY !== null ? null : (
+              <text key={`tx${t}`} x={X(t)} y={Math.min(H - PAD - 3, (axisX ?? H - PAD) + 13)} textAnchor="middle">
+                {fmt(t, 4)}
+              </text>
+            ),
+          )}
+          {yt.map((t) =>
+            t === 0 && axisX !== null ? null : (
+              <text key={`ty${t}`} x={Math.max(PAD + 3, (axisY ?? PAD) + 4)} y={Y(t) - 3}>
+                {fmt(t, 4)}
+              </text>
+            ),
+          )}
+        </g>
+        <g clipPath={`url(#${id})`}>
+          {regions.map((r, i) => (
+            <path
+              key={`r${i}`}
+              d={`${path(r.pts)}Z`}
+              fill={r.color}
+              fillOpacity={r.opacity ?? 0.18}
+              stroke="rgb(var(--surface))"
+              strokeWidth={1}
+            />
+          ))}
+          {curves.map((c, i) =>
+            c.pieces.map((p, j) => (
+              <path
+                key={`c${i}-${j}`}
+                d={path(p)}
+                fill="none"
+                stroke={c.color}
+                strokeWidth={c.width ?? 2}
+                strokeDasharray={c.dash || undefined}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            )),
+          )}
+          {arrows.map((a, i) => (
+            <g key={`a${i}`}>
+              <line
+                x1={X(a.from.x)}
+                y1={Y(a.from.y)}
+                x2={X(a.to.x)}
+                y2={Y(a.to.y)}
+                stroke={a.color}
+                strokeWidth={2}
+                strokeDasharray={a.dash}
+                markerEnd={`url(#${id}-arrow)`}
+              />
+              {a.label && (
+                <text x={X(a.to.x) + 6} y={Y(a.to.y) - 6} fontSize={13} fill="rgb(var(--ink))" fontStyle="italic">
+                  {a.label}
+                </text>
+              )}
+            </g>
+          ))}
+          {dots.map((d, i) => (
+            <g key={`d${i}`}>
+              <circle
+                cx={X(d.p.x)}
+                cy={Y(d.p.y)}
+                r={4.5}
+                fill={d.hollow ? 'rgb(var(--surface))' : d.color}
+                stroke={d.hollow ? d.color : 'rgb(var(--surface))'}
+                strokeWidth={2}
+              />
+              {d.label && (
+                <text x={X(d.p.x) + 7} y={Y(d.p.y) - 7} fontSize={11} fill="rgb(var(--ink))">
+                  {d.label}
+                </text>
+              )}
+            </g>
+          ))}
+          {hx !== null && hx >= x0 && hx <= x1 && (
+            <line x1={X(hx)} x2={X(hx)} y1={PAD} y2={H - PAD} stroke="rgb(var(--sub))" strokeDasharray="3 3" />
+          )}
+        </g>
+        {children}
+      </svg>
+      {rows.length > 0 && hx !== null && (
+        <div
+          className="pointer-events-none absolute end-2 top-2 rounded-md border border-line bg-surface/95 px-2 py-1 text-xs shadow-sm tabular-nums"
+          data-testid="plot-hover"
+        >
+          <div className="text-sub">x = {fmt(hx, 5)}</div>
+          {rows.map((r) => (
+            <div key={r.label} className="flex items-center gap-1.5">
+              <span className="inline-block h-0.5 w-3" style={{ background: r.color }} />
+              <span>
+                {r.label} = {r.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Legend: a short sample of each line style next to its name (identity never by colour alone). */
+export function Legend({ items }: { items: { label: ReactNode; color: string; dash?: string }[] }) {
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm" dir="ltr" data-testid="legend">
+      {items.map((it, i) => (
+        <span key={i} className="inline-flex items-center gap-1.5">
+          <svg width="22" height="8" aria-hidden="true">
+            <line
+              x1="1"
+              x2="21"
+              y1="4"
+              y2="4"
+              stroke={it.color}
+              strokeWidth="2.5"
+              strokeDasharray={it.dash || undefined}
+            />
+          </svg>
+          {it.label}
+        </span>
+      ))}
+    </div>
+  );
+}

@@ -20,6 +20,11 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   on its own page: binary arithmetic, logic circuits, SQL queries, sorting and searching, data structures, CPU
   scheduling, IP subnetting, finite automata and code tracing. Never counted as mathematics; no code or SQL is ever
   run in the app (SQL answers are checked offline against an in-memory SQLite database).
+- **Graphing & Visualisation (Algevia 3.0 Release E):** a function plotter with parameters, roots and
+  intersections; calculus (symbolic derivative, tangent and secant, limit tables, Riemann sums, trapezoid and Simpson
+  with a reference value); 2×2 linear transformations with determinant and eigenvectors; dice and coin simulations
+  beside exact probabilities; truth tables, BFS/DFS/Dijkstra and finite automata. Expressions are read by Algevia's
+  own bounded parser — never run as code — and everything works offline.
 - **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker), with **generation
   options** for every category: subcategory, answer range, signs, zero, matrix size and number of unknowns.
 - **Browse, Practice and Test modes:** browse batches with answers and solutions shown or hidden; practise with exact
@@ -67,10 +72,10 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 562 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 581 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 67 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 73 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/license-report.mjs` | dependency licence check |
 | `npx playwright test --config tests/cloud/cloud.config.ts` | 33 cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |

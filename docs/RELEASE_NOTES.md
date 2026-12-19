@@ -1,5 +1,31 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.0, Release E: Graphing & Visualisation (D-63, D-67)
+
+### New
+- **A Graphing & Visualisation page (الرسوم البيانية والتمثيل)** with five tools:
+  - *Functions:* plot up to three functions with parameters a, b, c on sliders; roots, y-intercepts and
+    intersections are listed; the range over the view and undefined parts are reported; hover reads every value.
+  - *Calculus:* the exact derivative in symbols, the tangent and a secant whose step h you shrink; a limit table
+    from both sides; a definite integral drawn as the rectangles or trapezoids that are summed (left, right,
+    midpoint, trapezoid, Simpson) with a high-accuracy reference value and the error.
+  - *Linear algebra:* a 2×2 matrix transforms the grid and the unit square; determinant (area and orientation),
+    trace, eigenvalues with eigenvector lines, AB with det(AB) = det A · det B; vectors u, v with u + v, dot
+    product, angle and cross product.
+  - *Probability:* dice or coins, 10 to 100,000 trials from a seed; the histogram sets observed frequencies beside
+    the exact probabilities (fractions); mean, variance and standard deviation of the sample against the exact
+    values; P(total ≥ k), also given the first die or coin.
+  - *Discrete mathematics:* truth tables with minterms; graphs with BFS, DFS and Dijkstra (shortest path drawn, the
+    order nodes were settled); finite automata run letter by letter.
+- Everything is computed in the browser and works offline, in Arabic and English, in light and dark themes.
+
+### Safety
+- Typed expressions are read by Algevia's own small parser (allowed names only, at most 160 characters, 200 parts
+  and 40 levels) and are never run as code. Every numerical method and its limits are stated on the page.
+
+### Unchanged
+- No dataset, scoring, learning-record or cloud change; no new dependency or service.
+
 ## 2026-12-19 — Algevia 3.0, Release D: Computer Science (D-63, D-66)
 
 ### New
