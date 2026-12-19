@@ -2,6 +2,45 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.1 Release J: answer forms and dataset 3.1.0 (D-72)
+
+- **Release I released (REAL):** PR #19 was merged as `2008cc4` after CI passed 6/6, and the Pages run 50455314306
+  passed with its post-deployment smoke check.
+  - Live: `verify-deployment` 21/21, and the live `sw.js` starts with `// shell 24bdd764d621`.
+  - Edge offline check of the live site: 36/36, including crosswords and word search offline.
+  - The committed `live-offline-check.mjs` failed on a relative `createRequire` path. My earlier runs had used the
+    scratch copy, so the committed script had not been run as committed. Fixed in J: the path is now resolved, and
+    both a live URL and a local `dist` pass 36/36.
+- **Answer architecture:**
+  - `src/core/qfield.ts`: exact Q(i, √d).
+  - `src/core/expr.ts`: a safe parser with exact and numeric evaluation, and the rational-function identity test.
+  - `src/learning/forms.ts`: forms, comparison and display.
+  - `assess.ts`: a new `Expected` kind `form` and a new `text` layout. Old shapes are unchanged.
+  - The answer field shows a preview and the accepted notation.
+  - Spec: `docs/ANSWER_FORMS.md`.
+- **Dataset 3.1.0** (`node scripts/build-ext.ts --dataset m31`): C21, C22 and C23, each 5 levels × 400 = 2,000, so
+  6,000 records in 34 files (6.7 MB). `git status` shows no change to `public/data/manifest.json`,
+  `mathematics/`, `mathematics-ext/` or `cs/`.
+- **Verification (REAL):**
+  - TypeScript: every record verified when generated.
+  - SymPy `--root mathematics-31/manifest.json --stamp`: 6,000/6,000 passed, 0 duplicate ids or fingerprints.
+  - `verify_steps.py`: 21,492 steps, 0 failures.
+  - Mutation check: a changed step, answer or question is rejected for each category.
+  - Corpus inventory: 33 categories, 76,500 stored, 0 failures.
+  - `validate-data`: 393 files, 76,500 records, 0 violations, with new strict schema rules for C21–C23 and `numForm`.
+- **Tests (REAL):**
+  - Unit: 678 pass, 45 of them new (`answer-forms` 26, `math-31` 16, and the updated counts).
+  - The new E2E tests pass: typed roots with a preview, and Arabic complex and probability answers.
+  - Dashboard: 67,500.
+  - Visual check in the dev server: the answer field, the preview, the hints, an incorrect and a correct check.
+  - Full regression gate (`reports/local/gate-j.txt`): 20 of 21 checks passed, including SymPy and steps on all
+    four datasets, the build, the cloud E2E tests, the Worker tests and a clean tree. E2E failed 4 tests that still
+    expected 30 categories (now 33) or 21 mathematics options (now 24). After updating those counts, E2E passed
+    85/85.
+- **Not done in J** (planned): statistics, logic, graph theory, Boolean algebra, extended linear algebra,
+  eigenvectors, exponents and logarithms, sequences, numerical methods, calculus, optimisation, linear programming,
+  trigonometry. The forms `approx`, `tuple` and `expr` are unused by any dataset.
+
 ## 2026-12-19 — Algevia 3.1 Release I: reconciliation and offline fixes (D-71)
 
 - **Baseline verified (REAL):**

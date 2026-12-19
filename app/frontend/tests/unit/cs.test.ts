@@ -34,7 +34,7 @@ const one = (categoryId: string, difficulty: Difficulty, seed: string) =>
   generateBatch({ categoryId, difficulty, quantity: 1, seed }).exercises[0];
 
 describe('registry: Computer Science is a domain of its own', () => {
-  it('nine categories CS01–CS09, 1,000 each (9,000); mathematics stays 21 categories', () => {
+  it('nine categories CS01–CS09, 1,000 each (9,000); mathematics stays 24 categories (3.1.0 adds C21–C23)', () => {
     expect(CS_CATEGORIES.map((c) => c.id)).toEqual([
       'CS01',
       'CS02',
@@ -48,11 +48,11 @@ describe('registry: Computer Science is a domain of its own', () => {
     ]);
     expect(CS_CATEGORIES.every((c) => c.target === 1000 && c.dataset === 'cs' && isCsCategory(c.id))).toBe(true);
     expect(CS_TOTAL_TARGET).toBe(9000);
-    expect(MATH_CATEGORIES).toHaveLength(21);
+    expect(MATH_CATEGORIES).toHaveLength(24);
     expect(MATH_CATEGORIES.some((c) => isCsCategory(c.id))).toBe(false);
     expect(CS_CATEGORIES.some((c) => isExtCategory(c.id))).toBe(false);
-    expect(ALL_CATEGORIES).toHaveLength(30);
-    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(30);
+    expect(ALL_CATEGORIES).toHaveLength(33);
+    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(33);
     expect(CS_CATEGORIES.every((c) => c.group.startsWith('cs-'))).toBe(true);
     expect(extraDatasetOf('CS05')).toBe(CS_DATASET);
     expect(extraDatasetOf('C04')).toBeUndefined();

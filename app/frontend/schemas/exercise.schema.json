@@ -271,6 +271,16 @@
             "cramer.nonzero",
             "cramer.ratios",
             "cramer.replace",
+            "cx.conjugate",
+            "cx.cube",
+            "cx.denominator",
+            "cx.expand",
+            "cx.group",
+            "cx.iSquared",
+            "cx.modQuotient",
+            "cx.modulus",
+            "cx.numerator",
+            "cx.square",
             "det.singular",
             "det2.formula",
             "det2.products",
@@ -375,6 +385,25 @@
             "poly.power",
             "poly.sum",
             "poly.term",
+            "prob.binomialCoefficient",
+            "prob.binomialFormula",
+            "prob.complement",
+            "prob.favourable",
+            "prob.first",
+            "prob.outcomes",
+            "prob.second",
+            "prob.substitute",
+            "prob.total",
+            "prob.twoOrders",
+            "prob.unionIndependent",
+            "qe.coeffs",
+            "qe.discriminant",
+            "qe.double",
+            "qe.factor",
+            "qe.formula",
+            "qe.rearrange",
+            "qe.sqrt",
+            "qe.sqrtNegative",
             "result",
             "sched.gantt",
             "sched.wait",
@@ -532,6 +561,62 @@
       "required": ["sequence"],
       "additionalProperties": false,
       "description": "exact integers in the order asked (Computer Science dataset 1.0.0: arrays, traversals, truth-table columns, IPv4 octets)"
+    },
+    "numForm": {
+      "type": "object",
+      "description": "Algevia 3.1 (D-72): a + b√d + (c + e√d)i, d squarefree, rationals in lowest terms (docs/ANSWER_FORMS.md)",
+      "properties": {
+        "t": {
+          "const": "num"
+        },
+        "d": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "c": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rational"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      },
+      "required": ["t", "d", "c"],
+      "additionalProperties": false
+    },
+    "formValue": {
+      "type": "object",
+      "description": "answer.value of a dataset with answer forms: nothing but the form",
+      "properties": {
+        "form": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/numForm"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "t": {
+                  "enum": ["set", "multiset", "tuple"]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/numForm"
+                  },
+                  "minItems": 1,
+                  "maxItems": 12
+                }
+              },
+              "required": ["t", "items"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["form"],
+      "additionalProperties": false
     }
   },
   "type": "object",
@@ -556,7 +641,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^(C(0[1-9]|1[0-9]|20)(-[AB])?|CS0[1-9])-L[1-5]-[0-9]{6}$"
+      "pattern": "^(C(0[1-9]|1[0-9]|2[0-3])(-[AB])?|CS0[1-9])-L[1-5]-[0-9]{6}$"
     },
     "schemaVersion": {
       "const": "2.0"
@@ -584,6 +669,9 @@
         "C18",
         "C19",
         "C20",
+        "C21",
+        "C22",
+        "C23",
         "CS01",
         "CS02",
         "CS03",
@@ -683,7 +771,7 @@
     },
     "generatorVersion": {
       "type": "string",
-      "pattern": "^(C(0[1-9]|1[0-9]|20)(-[AB])?|CS0[1-9])@[0-9]+\\.[0-9]+\\.[0-9]+$"
+      "pattern": "^(C(0[1-9]|1[0-9]|2[0-3])(-[AB])?|CS0[1-9])@[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "fingerprint": {
       "type": "string",
@@ -2130,6 +2218,207 @@
           "generatorVersion": {
             "type": "string",
             "pattern": "^CS09@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C21"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["factor", "formula", "rearrange"]
+              },
+              "a": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "b": {
+                "type": "integer"
+              },
+              "c": {
+                "type": "integer"
+              },
+              "shown": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 5,
+                "maxItems": 5
+              }
+            },
+            "required": ["kind", "a", "b", "c"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/formValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C21@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C22"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["add", "sub", "mul", "div", "pow", "modQuot"]
+              },
+              "z": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "w": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "n": {
+                "enum": [2, 3]
+              }
+            },
+            "required": ["kind", "z"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/formValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C22@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "C23"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["single", "dice", "twoDraws", "atLeastOne", "eitherOf", "binomial"]
+              },
+              "bag": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "colour": {
+                "enum": [0, 1, 2]
+              },
+              "other": {
+                "enum": [0, 1, 2]
+              },
+              "faces": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "event": {
+                "enum": ["sumEq", "sumAtLeast", "sumAtMost", "diffEq"]
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "p": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*/[1-9][0-9]*$"
+              },
+              "q": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*/[1-9][0-9]*$"
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "k": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": ["kind"],
+            "additionalProperties": false
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/formValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^C23@"
           },
           "crossFingerprint": false
         }

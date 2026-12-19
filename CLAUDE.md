@@ -1,16 +1,16 @@
 # CLAUDE.md — working notes for AI assistants on Algevia
 
 Algevia is a bilingual (Arabic/English), offline-first mathematics and puzzle practice library: a static React +
-TypeScript + Vite app with 61,500 pre-verified mathematics exercises in JSON (51,000 in dataset 2.1.0 + 10,500 in extension dataset 3.0.0) plus 9,000 Computer Science exercises (dataset `algevia-cs` 1.0.0, `public/data/cs/`, CS01–CS09, never counted as mathematics), in-browser generation, Graphing & Visualisation, learning tools (Mistake Bank, Smart Practice, tests, workspace, local feedback
-notebook), Sudoku, crosswords, word search and six logic puzzles with puzzle-only PDF workbooks. App version 3.0.1 (Algevia 3.0 releases A–H, D-70; Algevia 3.1 in progress, D-71: Releases I–M, reconciliation in `docs/REQUIREMENTS_RECONCILIATION_3.md`). Public repo `HussamAltalhi/Algevia`, deployed to https://hussamaltalhi.github.io/Algevia/.
+TypeScript + Vite app with 67,500 pre-verified mathematics exercises in JSON (51,000 in dataset 2.1.0 + 10,500 in extension dataset 3.0.0 + 6,000 in extension dataset 3.1.0, answer forms) plus 9,000 Computer Science exercises (dataset `algevia-cs` 1.0.0, `public/data/cs/`, CS01–CS09, never counted as mathematics), in-browser generation, Graphing & Visualisation, learning tools (Mistake Bank, Smart Practice, tests, workspace, local feedback
+notebook), Sudoku, crosswords, word search and six logic puzzles with puzzle-only PDF workbooks. App version 3.1.0 (Algevia 3.0 releases A–H, D-70; Algevia 3.1 in progress, D-71: Releases I–M, J = answer forms D-72, reconciliation in `docs/REQUIREMENTS_RECONCILIATION_3.md`). Public repo `HussamAltalhi/Algevia`, deployed to https://hussamaltalhi.github.io/Algevia/.
 Specification: V2.0 (`Prompt1.md`); requirement status `docs/REQUIREMENTS_TRACEABILITY.md`; plan `docs/ROADMAP.md`.
 Communicate with the owner in the language of their latest brief (**English** since D-62/D-63; chat, docs and code comments); the app UI stays bilingual.
 
 ## Hard rules (owner decisions)
 - **Offline-first, JSON corpus remains database-free.** O-09 allows a separate Cloudflare Workers API + D1 for private single-owner learning records and optional IndexedDB for offline personal records/sync only. Existing LocalStorage settings and Cache API asset/dataset behavior remain supported. No CDN, no paid services, no public registration. Design of record: `docs/cloud/` (CL-001); cloud features default off, the corpus never enters D1, no secrets in Git; production deployed 2026-12-10 (D-61: Worker `algevia-personal-api-production`, D1 `algevia-personal`, Pages variable `ALGEVIA_API_ORIGIN`). Scope is personal use (D-61). **Algevia 3.0 (D-63, 2026-12-18)** is owner-approved and authorises releases A–H (`docs/ROADMAP.md`) with branches, PRs, merges, additive migrations and deployment through the existing process; outside that programme, production changes still need owner approval and no operational complexity is added unasked.
 - **PDF only for puzzles (D-62, D-63):** Sudoku, crosswords, word search and new printable puzzle types. Mathematics exercises are never exported as PDF.
-- Baseline corpus **51,000** (15 targets, `app/frontend/src/engines/math/registry.ts`), dataset 2.1.0: its 220 chunks, ids and fingerprints stay byte-identical. D-63 allows new verified mathematics only as separate versioned datasets (towards ~100,000 in total): extension dataset **3.0.0** (D-65, `public/data/mathematics-ext/`, own root manifest, `EXT_CATEGORIES` C15–C20, 10,500). Never inflate counts; never change quotas without approval.
-- Final math answers are **exact integers** (never by rounding); worked steps must be valid, not just the answer.
+- Baseline corpus **51,000** (15 targets, `app/frontend/src/engines/math/registry.ts`), dataset 2.1.0: its 220 chunks, ids and fingerprints stay byte-identical. D-63 allows new verified mathematics only as separate versioned datasets (towards ~100,000 in total): extension dataset **3.0.0** (D-65, `public/data/mathematics-ext/`, own root manifest, `EXT_CATEGORIES` C15–C20, 10,500) and **3.1.0** (D-72, `public/data/mathematics-31/`, `M31_CATEGORIES` C21–C23, 6,000, answer forms). Never inflate counts; never change quotas without approval.
+- Final math answers are **exact** (never by rounding): integers in datasets 2.1.0, 3.0.0 and CS 1.0.0; answer forms (exact numbers in Q(i, √d), sets, …; `docs/ANSWER_FORMS.md`, D-72) in new datasets such as 3.1.0. Worked steps must be valid, not just the answer.
 - Required Arabic fonts: Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2 — self-hosted (Fontsource), no CDN.
 - Ask before: deletion, **any push to `main` (it deploys publicly)**, force-push or history rewrite (never without explicit approval), paid services, quota changes, scope expansion, system-wide installs.
 - Never modify or delete `archive/legacy-9999` (only copy of previous work). Never commit private folders (`library/`, `catalog/`, `research/`, `archive/`, `backups/`, `runtime/`, `data/private/`, local audit evidence) or personal identifiers; commits use the GitHub no-reply identity.
@@ -24,7 +24,7 @@ npm ci                                            # after any lockfile change or
 npx tsc --noEmit -p .                             # typecheck
 npx eslint .                                      # lint (CI fails on errors)
 npx prettier --check .                            # format check; `npx prettier --write .` to fix
-npx vitest run                                    # 633 unit/property/integrity tests
+npx vitest run                                    # 678 unit/property/integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
 npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 83 E2E (needs a build; Edge locally, Chromium in CI)
@@ -33,6 +33,7 @@ VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visua
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
 node scripts/build-ext.ts                         # rebuild extension dataset 3.0.0 (deterministic, never touches 2.1.0) — only on purpose
 node scripts/build-ext.ts --dataset cs            # rebuild Computer Science dataset 1.0.0 (deterministic) — only on purpose
+node scripts/build-ext.ts --dataset m31           # rebuild mathematics extension 3.1.0 (deterministic, answer forms) — only on purpose
 node scripts/build-brand-assets.ts                # regenerate the PNG icons and link-preview image from public/icon.svg — only on purpose
 node scripts/audit-public.ts                      # public artifact allowlist audit
 node scripts/verify-deployment.mjs <site-url>     # smoke-test a deployed/previewed site
@@ -42,7 +43,8 @@ node .claude/skills/regression-gate/scripts/affected-checks.mjs [--run|--full]
 node .claude/skills/math-integrity/scripts/corpus-inventory.mjs
 runtime\python312\python.exe -I scripts\verify\verify_corpus_sympy.py [--stamp]
 runtime\python312\python.exe -I scripts\verify\verify_steps.py   # every worked-solution step, exact re-derivation
-# both verifiers take --root mathematics-ext/manifest.json for the extension dataset (C15–C20; steps in steps_ext.py)
+# both verifiers take --root mathematics-ext/manifest.json for the extension dataset (C15–C20; steps in steps_ext.py),
+# --root mathematics-31/manifest.json for 3.1.0 (C21–C23; forms read by scripts/verify/forms.py)
 # and --root cs/manifest.json for Computer Science (CS01–CS09; steps in steps_cs.py; SQL only in sqlite3 :memory:)
 ```
 After changing any engine: rebuild corpus → SymPy verify (`--stamp`) → `verify_steps.py` → vitest → E2E; bump the engine `version` and `DATASET_VERSION`. A new step kind needs a checker in `verify_steps.py`, a label in both languages and an entry in `schemas/exercise.schema.json`.

@@ -17,12 +17,13 @@ async function setLocal(page: Page, settings: Record<string, unknown>) {
     }
   }, settings);
 }
-async function loadBatch(page: Page, opts: { category?: string; quantity?: string } = {}) {
+async function loadBatch(page: Page, opts: { category?: string; level?: string; quantity?: string } = {}) {
   // a fresh page: the practice page now keeps its batch when the user comes back (AUD-013), and a batch still on
   // screen would satisfy the wait below before the new one arrives
   await page.goto('./#/math');
   await page.reload();
   if (opts.category) await page.locator('select').first().selectOption(opts.category);
+  if (opts.level) await page.locator('select').nth(1).selectOption(opts.level);
   if (opts.quantity) await page.locator('select').nth(2).selectOption(opts.quantity);
   await page.getByRole('button', { name: /New batch|دفعة جديدة/ }).click();
   await expect(page.locator('[data-testid=exercise]').first()).toBeVisible();
@@ -33,11 +34,13 @@ const ids = (page: Page) =>
 test('dashboard reports actual verified counts (Arabic, light + dark)', async ({ page }) => {
   await setLocal(page, { language: 'ar', theme: 'light' });
   await page.goto('./#/dashboard');
-  // baseline 2.1.0 (51,000) + extension 3.0.0 (10,500, Release C), each counted from its own SymPy-stamped manifests
-  await expect(page.getByTestId('verified-count')).toHaveText('61,500');
+  // baseline 2.1.0 (51,000) + extension 3.0.0 (10,500, Release C) + extension 3.1.0 (6,000, Algevia 3.1 Release J),
+  // each counted from its own SymPy-stamped manifests
+  await expect(page.getByTestId('verified-count')).toHaveText('67,500');
   await expect(page.getByTestId('verified-split')).toContainText('51,000');
   await expect(page.getByTestId('verified-split')).toContainText('10,500');
-  await expect(page.getByTestId('dataset-badge')).toHaveCount(6);
+  await expect(page.getByTestId('verified-split')).toContainText('6,000');
+  await expect(page.getByTestId('dataset-badge')).toHaveCount(9);
   // Computer Science 1.0.0 (Release D, D-66) is shown apart and never added to the mathematics count above
   await expect(page.getByTestId('cs-verified')).toHaveText('9,000');
   await expect(page.getByTestId('cs-badge')).toHaveCount(9);
@@ -735,7 +738,7 @@ test('offline-datasets list fits phones and keeps names readable (R-019)', async
       await page.setViewportSize({ width, height: 800 });
       await page.goto('./#/settings');
       await page.reload();
-      await expect(page.locator('main li:has(code)')).toHaveCount(30); // 21 mathematics + 9 computer science (Release D)
+      await expect(page.locator('main li:has(code)')).toHaveCount(33); // 24 mathematics + 9 computer science (Releases D, J)
       const r = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         const rows = [...document.querySelectorAll<HTMLElement>('main li:has(code)')];
@@ -786,7 +789,7 @@ test('cloud features are off by default: unchanged CSP, no IndexedDB database, n
   page.on('request', (r) => requests.push(r.url()));
   await setLocal(page, { language: 'en' });
   await page.goto('./#/dashboard');
-  await expect(page.getByTestId('verified-count')).toHaveText('61,500');
+  await expect(page.getByTestId('verified-count')).toHaveText('67,500');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("connect-src 'self' blob:;");
   await loadBatch(page, { category: 'C13' });
@@ -1062,7 +1065,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     await page.getByTestId('smart-count').fill('6');
     await expect(page.getByTestId('smart-slot')).toHaveCount(6);
     await expect(page.getByTestId('smart-plan').getByTestId('reason').first()).toHaveText('Balanced selection');
-    await expect(page.getByTestId('mastery-row')).toHaveCount(30); // 21 mathematics + 9 computer science
+    await expect(page.getByTestId('mastery-row')).toHaveCount(33); // 24 mathematics + 9 computer science
     await expect(page.getByTestId('mastery-overall').first()).toHaveAttribute('data-level', 'none');
     await page.getByTestId('smart-start').click();
     await expect(page).toHaveURL(/#\/math/);
@@ -1136,7 +1139,7 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await page.goto('./#/performance');
     await expect(page.getByTestId('ins-tests')).toContainText('Speed drill');
     await expect(page.getByTestId('calib-sure')).toContainText('0%');
-    await expect(page.getByTestId('ins-map-row')).toHaveCount(30); // 21 mathematics + 9 computer science
+    await expect(page.getByTestId('ins-map-row')).toHaveCount(33); // 24 mathematics + 9 computer science
   });
 
   test('diagnostic test: two questions per category and a placement for each', async ({ page }) => {
@@ -1358,7 +1361,7 @@ test.describe('Computer Science (Release D, D-66)', () => {
     await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
     await page.goto('./#/math');
     await expect(page.locator('select').first().locator('option[value^="CS"]')).toHaveCount(0);
-    await expect(page.locator('select').first().locator('option')).toHaveCount(21);
+    await expect(page.locator('select').first().locator('option')).toHaveCount(24);
   });
 
   test('Arabic RTL: an IPv4 answer is four fields; code and tables render without overflow', async ({ page }) => {
@@ -1802,5 +1805,60 @@ test.describe('navigation, Home and the feedback notebook (Release H, D-70)', ()
     await page.goto('./#/dashboard');
     await expect(page.getByTestId('home-sections')).toContainText('الألغاز');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+});
+
+// ---------------------------------------------------------------- Algevia 3.1 Release J (D-72)
+test.describe('answer forms (Release J, D-72): exact roots, complex numbers and probabilities', () => {
+  /** The stored answer form of a 3.1.0 exercise, read from the dataset files the app serves. */
+  const publishedForm = (page: Page, id: string) =>
+    page.evaluate(async (id) => {
+      const root = await (await fetch('data/mathematics-31/manifest.json')).json();
+      const c = root.categories.find((x: { id: string }) => x.id === id.split('-L')[0]);
+      const man = await (await fetch(`data/${c.manifest}`)).json();
+      const f = man.files.find((x: { firstId: string; lastId: string }) => x.firstId <= id && id <= x.lastId);
+      const doc = await (await fetch(`data/${c.manifest.replace('manifest.json', '')}${f.path}`)).json();
+      return doc.exercises.find((e: { id: string }) => e.id === id).answer as { plainText: string };
+    }, id);
+
+  test('quadratic roots typed in any order with √, read back in a preview, and a wrong root refused', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await loadBatch(page, { category: 'C21', level: '3', quantity: '10' });
+    expect(await page.getByTestId('exercise').first().getAttribute('data-id')).toMatch(/^C21-L3-\d{6}$/);
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const item = page.getByTestId('practice-item').first();
+    const id = (await item.getAttribute('data-id'))!;
+    const roots = (await publishedForm(page, id)).plainText.split(', ');
+    expect(roots).toHaveLength(2);
+    const input = item.getByTestId('answer-form').locator('input');
+    await expect(input).toHaveCount(1);
+    // a wrong second root: incorrect, never malformed
+    await input.fill(`${roots[0]}, 1000`);
+    await expect(item.getByTestId(/-preview$/)).toContainText('Read as');
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'incorrect');
+    await item.getByTestId('retry').click();
+    await input.fill(`${roots[1]}, ${roots[0]}`.replace(/√(\d+)/g, 'sqrt($1)'));
+    await expect(item.getByTestId(/-preview$/).locator('.katex')).toBeVisible();
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+  });
+
+  test('complex numbers and probabilities in Arabic (RTL), Arabic-Indic digits accepted', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    for (const cat of ['C22', 'C23']) {
+      await loadBatch(page, { category: cat, quantity: '10' });
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await page.getByRole('radio', { name: 'تدريب' }).click();
+      const item = page.getByTestId('practice-item').first();
+      const { plainText } = await publishedForm(page, (await item.getAttribute('data-id'))!);
+      const arabic = plainText.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+      await item.getByTestId('answer-form').locator('input').fill(arabic);
+      await item.getByTestId('check').click();
+      await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    }
   });
 });

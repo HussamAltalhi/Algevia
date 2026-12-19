@@ -2,9 +2,10 @@
 name: math-integrity
 description: >-
   Verifies the mathematical correctness and integrity of Algevia exercises: generators, independent verifiers,
-  worked solution steps, exact-integer final answers, uniqueness (fingerprints), category/level quotas and the
-  published datasets — baseline 2.1.0 (51,000), extension 3.0.0 (10,500) and Computer Science algevia-cs 1.0.0
-  (9,000) — with their manifests, chunks and checksums. Use whenever a change touches app/frontend/src/engines/math,
+  worked solution steps, exact final answers (integers; answer forms in Q(i, √d) for new datasets, D-72),
+  uniqueness (fingerprints), category/level quotas and the published datasets — baseline 2.1.0 (51,000), extensions
+  3.0.0 (10,500) and 3.1.0 (6,000) and Computer Science algevia-cs 1.0.0 (9,000) — with their manifests, chunks and
+  checksums. Use whenever a change touches app/frontend/src/engines/math,
   app/frontend/src/engines/cs, app/frontend/src/core (rational, matrix, rng), scripts/build-corpus.ts,
   scripts/build-ext.ts, scripts/verify, or
   app/frontend/public/data; whenever an exercise, answer or solution step looks wrong; and whenever someone asks about
@@ -14,15 +15,18 @@ description: >-
 # Math integrity (generators, verifiers, corpus, catalogue)
 
 Algevia's value rests on every exercise being correct. A correct final answer is **not enough**: the worked
-solution must also be valid step by step, and the final answer must be an exact integer obtained without rounding
-(intermediate fractions are fine). This skill also covers the exercise catalogue — targets, quotas, uniqueness and
+solution must also be valid step by step, and the final answer must be exact, obtained without rounding: an integer
+in datasets 2.1.0, 3.0.0 and CS 1.0.0 (intermediate fractions are fine); an answer form (`docs/ANSWER_FORMS.md`,
+D-72), meaning an exact number in Q(i, √d) or a set of them, in new datasets such as 3.1.0 (C21–C23). A form is
+verified by SymPy from a programmatically built number (`scripts/verify/forms.py`, never `sympify`). This skill also covers the exercise catalogue — targets, quotas, uniqueness and
 coverage — because those invariants are checked by the same pipeline.
 
 ## Ground truth (read before changing anything)
 
 | What | Where |
 |---|---|
-| Category registry: 15 targets, total 51,000, level distributions | `app/frontend/src/engines/math/registry.ts` |
+| Category registry: 15 targets, total 51,000, level distributions; `EXT_CATEGORIES` (3.0.0), `M31_CATEGORIES` (3.1.0), `CS_CATEGORIES` | `app/frontend/src/engines/math/registry.ts` |
+| Answer forms: exact Q(i, √d), safe parser, comparison (D-72) | `app/frontend/src/core/qfield.ts`, `app/frontend/src/core/expr.ts`, `app/frontend/src/learning/forms.ts`, `docs/ANSWER_FORMS.md` |
 | Engine contract (`generate`, independent `verify`, `version`) | `app/frontend/src/engines/math/common.ts` |
 | Exact arithmetic (BigInt rationals — no floats), matrices, seeded RNG | `app/frontend/src/core/rational.ts`, `app/frontend/src/core/matrix.ts`, `app/frontend/src/core/rng.ts` |
 | Exercise record schema 2.0 | `docs/EXERCISE_SCHEMA.md` |
@@ -127,9 +131,9 @@ interleaves them (AUD-007). Chunks hold a single level, so never fill a mixed ba
 
 All of: corpus inventory exits 0 (stored = manifest = target per category, per-level counts = quotas, SHA-256 and
 record counts match, schema 2.0, `verification.passed` with checks, ≥ 1 solution step, every answer leaf an integer
-except the C12 approximation, 0 duplicate ids / fingerprints / structured data / question LaTeX / cross-fingerprints);
+except the C12 approximation and the answer forms of 3.1.0 (whose canonical shape is checked instead), 0 duplicate ids / fingerprints / structured data / question LaTeX / cross-fingerprints);
 vitest green; SymPy reports 51,000 checked, 0 failed; `verify_steps.py` reports 51,000 records / every step verified,
-0 failures; the same with `--root mathematics-ext/manifest.json` reports 10,500 / 58,555 steps, and with `--root cs/manifest.json` 9,000 / 44,824 steps. Report the actual numbers — never infer a pass from a partial run.
+0 failures; the same with `--root mathematics-ext/manifest.json` reports 10,500 / 58,555 steps, with `--root mathematics-31/manifest.json` 6,000 / 21,492 steps, and with `--root cs/manifest.json` 9,000 / 44,824 steps. Report the actual numbers — never infer a pass from a partial run.
 
 ## Output
 

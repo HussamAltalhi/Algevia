@@ -15,7 +15,7 @@ import { TodayCard } from './TodayCard.tsx';
 import { NAV_GROUPS } from '../nav.ts';
 
 // Algevia 3.0 (D-63): releases A–H complete; keep in step with package.json
-const APP_VERSION = '3.0.1';
+const APP_VERSION = '3.1.0';
 
 // AUD-026: the offline card follows the service worker. On a first visit the page loads before the worker is
 // installed; the worker then takes control of the open page (clients.claim) and the card changes to "ready".
@@ -52,13 +52,15 @@ export default function Dashboard() {
   // the baseline dataset 2.1.0 and the extension dataset 3.0.0 (Release C, D-65), each counted from its own manifests
   const [roots, setRoots] = useState<RootManifest[] | null>(null);
   const root = roots?.[0] ?? null;
-  const ext = roots?.find((r) => r.kind === 'extension') ?? null;
+  // every mathematics extension: 3.0.0 (Release C, D-65), 3.1.0 (Release J, D-72), …
+  const exts = roots?.filter((r) => r.kind === 'extension') ?? [];
+  const ext = exts[0] ?? null;
   // Release D (D-66): Computer Science is a domain of its own — shown apart, never added to the mathematics counts
   const csRoot = roots?.find((r) => r.kind === 'domain') ?? null;
   const mathRoots = roots?.filter((r) => r.kind !== 'domain') ?? null;
   const csIds = new Set(csRoot?.categories.map((c) => c.id) ?? []);
   const categories = roots?.flatMap((r) => r.categories) ?? [];
-  const extIds = new Set(ext?.categories.map((c) => c.id) ?? []);
+  const extOf = (id: string) => exts.find((r) => r.categories.some((c) => c.id === id));
   const [mans, setMans] = useState<Record<string, CategoryManifest>>({});
   const [cached, setCached] = useState<Record<string, CacheStatus>>({});
   const [dict, setDict] = useState<{ ar: number; en: number } | null>(null);
@@ -145,6 +147,9 @@ export default function Dashboard() {
                 ext: fmt(verifiedOf(ext)),
                 ev: ext.datasetVersion,
               })}
+              {exts
+                .slice(1)
+                .map((r) => ` ${t('dash.verifiedMore', { ext: fmt(verifiedOf(r)), ev: r.datasetVersion })}`)}
             </p>
           )}
         </Card>
@@ -217,13 +222,13 @@ export default function Dashboard() {
                     </td>
                     <td className="p-1.5">
                       {t.lang === 'ar' ? c.nameAr : c.nameEn}
-                      {extIds.has(c.id) && ext && (
+                      {extOf(c.id) && (
                         <span
                           className="ms-1.5 rounded border border-line px-1 text-xs text-sub"
-                          title={t('dash.newDataset', { v: ext.datasetVersion })}
+                          title={t('dash.newDataset', { v: extOf(c.id)!.datasetVersion })}
                           data-testid="dataset-badge"
                         >
-                          {ext.datasetVersion}
+                          {extOf(c.id)!.datasetVersion}
                         </span>
                       )}
                       {csIds.has(c.id) && csRoot && (

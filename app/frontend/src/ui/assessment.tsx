@@ -1,8 +1,28 @@
 // FB-05: the answer form generated from an exercise's answer shape (src/learning/assess.ts). Mathematics stays
 // left-to-right inside Arabic pages (dir="ltr" on the form), like every formula in Algevia.
 import { CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
-import type { AnswerSpec, FieldResult, Outcome, TypedAnswer } from '../learning/assess.ts';
-import { useT } from './kit.tsx';
+import type { AnswerPart, AnswerSpec, FieldResult, Outcome, TypedAnswer } from '../learning/assess.ts';
+import { parse } from '../core/expr.ts';
+import { exprTex, splitList } from '../learning/forms.ts';
+import { MathTex, useT } from './kit.tsx';
+
+/** D-72: what a typed answer-form field was read as, in LaTeX (null while it does not parse). Never evaluates code:
+ * the TeX is generated from the parsed tree. */
+function previewTex(p: AnswerPart, raw: string): string | null {
+  const e = p.expected[0];
+  if (!raw.trim() || e?.kind !== 'form') return null;
+  try {
+    const f = e.form;
+    if (f.t === 'set' || f.t === 'multiset') {
+      const items = splitList(raw);
+      if (items.some((x) => !x)) return null;
+      return `\\left\\{${items.map((x) => exprTex(parse(x))).join(',\\ ')}\\right\\}`;
+    }
+    return exprTex(parse(raw, f.t === 'expr' ? f.vars : []));
+  } catch {
+    return null;
+  }
+}
 
 const RESULT_CLASS: Record<FieldResult, string> = {
   correct: 'border-green-600 bg-green-50 dark:bg-green-950/40',
@@ -30,18 +50,19 @@ export function AnswerForm({
   onSubmit?: () => void;
 }) {
   const t = useT();
-  const set = (part: string, i: number, v: string) => {
+  const set = (part: string, i: number, v: string, max: number) => {
     const next: TypedAnswer = { ...value, [part]: [...(value[part] ?? [])] };
-    next[part][i] = v.slice(0, 40);
+    next[part][i] = v.slice(0, max);
     onChange(next);
   };
-  const input = (part: string, i: number, label: string) => {
+  const input = (part: string, i: number, label: string, wide = false) => {
     const r = results?.[part]?.[i];
+    const isForm = spec.parts.find((p) => p.id === part)?.expected[0]?.kind === 'form';
     return (
       <input
         key={i}
         value={value[part]?.[i] ?? ''}
-        onChange={(e) => set(part, i, e.target.value)}
+        onChange={(e) => set(part, i, e.target.value, isForm ? 200 : 40)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && onSubmit) {
             e.preventDefault();
@@ -56,8 +77,36 @@ export function AnswerForm({
         aria-label={label}
         aria-invalid={r === 'incorrect' || r === 'malformed' ? true : undefined}
         data-testid={`ans-${idPrefix}-${part}-${i}`}
-        className={`focus-ring code h-9 w-16 rounded-md border bg-surface px-1.5 text-center text-sm disabled:opacity-70 ${RESULT_CLASS[r ?? 'empty']}`}
+        className={`focus-ring code h-9 rounded-md border bg-surface px-1.5 text-sm disabled:opacity-70 ${wide ? 'w-full max-w-md text-start' : isForm ? 'w-28 text-center' : 'w-16 text-center'} ${RESULT_CLASS[r ?? 'empty']}`}
       />
+    );
+  };
+  // D-72: one wide field for an answer form, with what it was read as and the accepted notation
+  const TextField = ({ part: p }: { part: AnswerPart }) => {
+    const raw = value[p.id]?.[0] ?? '';
+    const tex = previewTex(p, raw);
+    const e = p.expected[0];
+    const f = e?.kind === 'form' ? e.form : null;
+    return (
+      <div className="flex w-full flex-col gap-1">
+        {input(p.id, 0, t(p.labelKey ?? 'assess.part.value'), true)}
+        {!disabled && raw.trim() && (
+          <span className="text-xs text-sub" data-testid={`ans-${idPrefix}-preview`}>
+            {tex ? (
+              <>
+                {t('assess.preview')}: <MathTex tex={tex} className="text-base text-ink" />
+              </>
+            ) : (
+              t('assess.unreadable')
+            )}
+          </span>
+        )}
+        {!disabled && f && (
+          <span className="text-xs text-sub" dir="auto">
+            {t(`assess.hint.${f.t === 'tuple' ? 'num' : f.t}`, { vars: f.t === 'expr' ? f.vars.join(', ') : '' })}
+          </span>
+        )}
+      </div>
     );
   };
   return (
@@ -67,6 +116,7 @@ export function AnswerForm({
         return (
           <div key={p.id} className="flex flex-wrap items-center gap-2">
             {caption && <span className="text-sm text-sub">{caption}</span>}
+            {p.layout === 'text' && <TextField part={p} />}
             {p.layout === 'fields' && (
               <div className="flex flex-wrap items-center gap-3">
                 {p.names.map((n, i) => (
@@ -149,9 +199,11 @@ export function AnswerText({ spec, value }: { spec: AnswerSpec; value: TypedAnsw
               ? `[${Array.from({ length: p.rows }, (_, r) => vals.slice(r * p.cols, (r + 1) * p.cols).join(' ')).join('; ')}]`
               : p.layout === 'vector'
                 ? `⟨${vals.join(', ')}⟩`
-                : p.names
-                    .map((n, i) => (p.names.length > 1 || p.id !== 'det' ? `${n} = ${vals[i]}` : vals[i]))
-                    .join(', ');
+                : p.layout === 'text'
+                  ? vals[0]
+                  : p.names
+                      .map((n, i) => (p.names.length > 1 || p.id !== 'det' ? `${n} = ${vals[i]}` : vals[i]))
+                      .join(', ');
           const cap = p.labelKey ? `${t(p.labelKey, p.labelParams)} ` : '';
           return `${cap}${body}`;
         })

@@ -1,0 +1,46 @@
+{
+ "schemaVersion": "2.0",
+ "datasetId": "algevia-math-31",
+ "datasetVersion": "3.1.0",
+ "kind": "extension",
+ "baseline": "2.1.0",
+ "answerForms": true,
+ "created": "2026-12-19T06:42:09.249Z",
+ "categories": [
+  {
+   "id": "C21",
+   "slug": "quadratic-equations",
+   "nameEn": "Quadratic Equations",
+   "nameAr": "المعادلات التربيعية",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics-31/quadratic-equations/manifest.json",
+   "bytes": 2696017
+  },
+  {
+   "id": "C22",
+   "slug": "complex-numbers",
+   "nameEn": "Complex Numbers",
+   "nameAr": "الأعداد المركبة",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics-31/complex-numbers/manifest.json",
+   "bytes": 2040995
+  },
+  {
+   "id": "C23",
+   "slug": "probability",
+   "nameEn": "Probability",
+   "nameAr": "الاحتمالات",
+   "target": 2000,
+   "count": 2000,
+   "manifest": "mathematics-31/probability/manifest.json",
+   "bytes": 1993752
+  }
+ ],
+ "totals": {
+  "target": 6000,
+  "count": 6000,
+  "bytes": 6730764
+ }
+}

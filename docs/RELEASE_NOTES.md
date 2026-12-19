@@ -1,5 +1,35 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.1, Release J: exact answers beyond integers, 6,000 new exercises (D-72)
+
+### New
+- **Answers as expressions.** New exercises accept exact answers typed as expressions:
+  - fractions, such as `-3/4`;
+  - square roots: `2√5` or `2sqrt(5)`;
+  - complex numbers: `3 - 2i`;
+  - several solutions, separated by commas, in any order.
+
+  While you type, the field shows how your answer was read. Equivalent writings are accepted: `(2+2√5)/4` for
+  `(1+√5)/2`. Input that cannot be read is reported, never marked wrong. Arabic-Indic digits work as before.
+- **Quadratic equations** (2,000): factorising, rational roots, roots with square roots, complex roots, and equations
+  to rearrange first.
+- **Complex numbers** (2,000): addition and subtraction, products, quotients by the conjugate, squares and cubes,
+  moduli of quotients.
+- **Probability** (2,000): single draws, two dice, two draws without replacement, independent events, binomial
+  probabilities — exact fractions.
+- Every one is verified twice (TypeScript by another route, and SymPy), and every worked step is re-derived. They are
+  in dataset **3.1.0**, published beside 2.1.0 and 3.0.0 without changing them. Mathematics: **67,500** verified
+  exercises. Each works offline once downloaded, and in Practice, Test, History, the Mistake Bank, Smart Practice and
+  Performance like every other category.
+- App version **3.1.0**.
+
+### Fixed
+- `scripts/live-offline-check.mjs` (Release I) refused to start with a relative path. It now resolves the path.
+
+### Unchanged
+- Every earlier answer, result and score; datasets 2.1.0, 3.0.0 and `algevia-cs` 1.0.0; the Worker, the database
+  (schema 7) and personal data.
+
 ## 2026-12-19 — Algevia 3.1, Release I: offline fixes and requirements reconciliation (D-71)
 
 ### Fixed

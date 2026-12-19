@@ -44,6 +44,9 @@
               "C18",
               "C19",
               "C20",
+              "C21",
+              "C22",
+              "C23",
               "CS01",
               "CS02",
               "CS03",
@@ -77,7 +80,7 @@
           },
           "manifest": {
             "type": "string",
-            "pattern": "^(mathematics(-ext)?|cs)/[a-z0-9-]+/manifest\\.json$"
+            "pattern": "^(mathematics(-ext|-31)?|cs)/[a-z0-9-]+/manifest\\.json$"
           },
           "bytes": {
             "type": "integer",
@@ -124,6 +127,10 @@
     "domain": {
       "const": "cs",
       "description": "the subject of a domain dataset (Release D, D-66)"
+    },
+    "answerForms": {
+      "const": true,
+      "description": "Algevia 3.1 (D-72): the dataset's answers are answer forms (docs/ANSWER_FORMS.md)"
     }
   },
   "required": ["schemaVersion", "datasetVersion", "created", "categories", "totals"],

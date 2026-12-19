@@ -115,21 +115,26 @@ export const loadExtManifest = () => getManifest<RootManifest>(EXT_ROOT_MANIFEST
 /** Algevia 3.0 Release D (D-66): the Computer Science dataset 1.0.0 — a domain of its own, never mathematics. */
 export const CS_ROOT_MANIFEST = 'cs/manifest.json';
 export const loadCsManifest = () => getManifest<RootManifest>(CS_ROOT_MANIFEST);
+/** Algevia 3.1 Release J (D-72): the mathematics extension 3.1.0 — C21–C23, answers as answer forms. */
+export const M31_ROOT_MANIFEST = 'mathematics-31/manifest.json';
+export const loadM31Manifest = () => getManifest<RootManifest>(M31_ROOT_MANIFEST);
 /** Every published dataset: the baseline first, then the extension when it can be read (offline and never downloaded,
  * it is simply left out). */
 export async function loadAllRoots(): Promise<RootManifest[]> {
-  const [base, ext, cs] = await Promise.all([
+  const [base, ext, m31, cs] = await Promise.all([
     loadRootManifest(),
     loadExtManifest().catch(() => null),
+    loadM31Manifest().catch(() => null),
     loadCsManifest().catch(() => null),
   ]);
-  return [base, ext, cs].filter((r): r is RootManifest => r !== null);
+  return [base, ext, m31, cs].filter((r): r is RootManifest => r !== null);
 }
 /** A category's entry and the root manifest that lists it (baseline first, then the extension). */
 async function categoryLocation(catId: string): Promise<{ entry: RootManifest['categories'][number]; root: string }> {
   for (const [path, load] of [
     [ROOT_MANIFEST, loadRootManifest],
     [EXT_ROOT_MANIFEST, loadExtManifest],
+    [M31_ROOT_MANIFEST, loadM31Manifest],
     [CS_ROOT_MANIFEST, loadCsManifest],
   ] as const) {
     const r = await load().catch((e: unknown) => {

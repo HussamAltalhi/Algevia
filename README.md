@@ -1,7 +1,7 @@
 # Algevia · ألجيفيا
 
 **Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning platform for
-mathematics, Computer Science, graphing and puzzles (app version 3.0.1). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
+mathematics, Computer Science, graphing and puzzles (app version 3.1.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
 synchronises personal records. Open-source stack, zero running cost. Roadmap: Algevia 3.0 (`docs/ROADMAP.md`, D-63).
 
 **Live site:** https://hussamaltalhi.github.io/Algevia/
@@ -15,7 +15,11 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   exact integer final answers and step-by-step worked solutions, every step re-derived.
 - **10,500 more in six new categories** (Algevia 3.0, dataset 3.0.0, published beside 2.1.0 without changing it):
   number bases, modular arithmetic, GCD/LCM by Euclid, combinatorics, eigenvalues and inclusion–exclusion — verified
-  the same way, by different methods. **61,500 verified exercises** in all.
+  the same way, by different methods.
+- **6,000 more with exact non-integer answers** (Algevia 3.1, dataset 3.1.0): quadratic equations (roots with square
+  roots or complex numbers), complex numbers and probability (exact fractions). Answers are typed as expressions —
+  `(1 + √5)/2`, `3 - 2i`, `5/12` — read by a safe parser and compared exactly (`docs/ANSWER_FORMS.md`).
+  **67,500 verified exercises** in all.
 - **Computer Science (علوم الحاسب), 9,000 verified exercises** in its own dataset (`algevia-cs` 1.0.0, Release D) and
   on its own page: binary arithmetic, logic circuits, SQL queries, sorting and searching, data structures, CPU
   scheduling, IP subnetting, finite automata and code tracing. Never counted as mathematics; no code or SQL is ever
@@ -87,7 +91,7 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 633 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 678 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
 | `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 83 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles, logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |

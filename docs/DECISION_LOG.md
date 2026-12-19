@@ -399,6 +399,36 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
        `isNetworkFailure` now recognises the fetch failures of Chromium, Firefox and Safari, so the page shows the
        offline message.
   - App version **3.0.1**. No Worker, schema, migration or dataset change.
+- **D-72** 2026-12-19 · **Release J: answer forms and dataset 3.1.0 (C21–C23).** The 3.1 brief (owner, 2026-12-19)
+  asks for backward-compatible answers beyond integers: rationals, radicals, complex numbers, symbolic expressions,
+  sets, multiple roots, structured answers and documented approximations, read by safe parsers and verified
+  independently. The hard rule "final answers are exact integers" therefore now reads: **exact** answers, never
+  obtained by rounding. Integers remain the rule for datasets 2.1.0, 3.0.0 and CS 1.0.0, which are unchanged. New
+  datasets may publish answer forms (`docs/ANSWER_FORMS.md`).
+  - **Answer forms:**
+    - `answer.value = {form}` with `num` (exact a + b√d + (c + e√d)i), `approx`, `set`, `multiset`, `tuple` and
+      `expr`;
+    - a safe recursive-descent parser (no eval, bounded input);
+    - exact comparison in Q(i, √d), and an exact identity test for rational functions of one variable;
+    - a stated numeric rule only where exactness is impossible.
+    - Existing answer shapes, stored results and historical scores are untouched; a record without `form` takes the
+      unchanged code path.
+  - **Dataset `algevia-math-31` 3.1.0** (`public/data/mathematics-31/`, root `kind: extension`, `answerForms: true`).
+    It holds C21 quadratic equations, C22 complex numbers and C23 probability, 2,000 each in 5 levels of 400: 6,000
+    verified records with unique fingerprints. Datasets 2.1.0 (220 chunks) and 3.0.0 are byte-identical. Mathematics:
+    **67,500** published, verified exercises; Computer Science stays 9,000 and apart.
+  - **Verification:**
+    - TypeScript verifiers check by another route: substitution into the equation, inverse operations, and
+      enumeration of the sample space.
+    - SymPy re-derives every answer (`sp.roots`, complex arithmetic, `sympy.stats`), and the stored form is built as a
+      SymPy number without parsing text.
+    - Every step (21,492) is re-derived with integer and Fraction arithmetic (`steps_ext.py`). A mutation test
+      changed a step, an answer and a question; all three were rejected.
+  - **Not yet covered** (later releases, `docs/ROADMAP.md`): statistics, logic, graph theory, Boolean algebra,
+    extended linear algebra, eigenvectors, exponents and logarithms, sequences, numerical methods, calculus,
+    optimisation, linear programming and trigonometry. The `approx`, `tuple` and `expr` forms are implemented and
+    tested but no dataset uses them yet. The total stays well short of ~100,000; the count reported is the verified
+    count only.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

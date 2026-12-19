@@ -1,0 +1,183 @@
+{
+ "datasetId": "algevia-math-31-quadratic-equations",
+ "categoryId": "C21",
+ "slug": "quadratic-equations",
+ "nameEn": "Quadratic Equations",
+ "nameAr": "المعادلات التربيعية",
+ "schemaVersion": "2.0",
+ "version": "3.1.0",
+ "generatorVersion": "C21@1.0.0",
+ "created": "2026-12-19T06:42:09.249Z",
+ "target": 2000,
+ "exerciseCount": 2000,
+ "subcategories": [
+  "factorMonic",
+  "rationalRoots",
+  "irrationalRoots",
+  "complexRoots",
+  "rearrange"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 548,
+   "rejectedDuplicates": 148,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 1108,
+   "rejectedDuplicates": 85,
+   "rejectedInvalid": 623,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 876,
+   "rejectedDuplicates": 45,
+   "rejectedInvalid": 431,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 1927,
+   "rejectedDuplicates": 90,
+   "rejectedInvalid": 1437,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 400,
+   "count": 400,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 400,
+   "attempts": 498,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 98,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 09:42:18, sympy 1.14.0, checked 2000/2000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 248787,
+   "sha256": "b195d55d02e9d8d7536b455664be856c4d3df74ad52e1ac3e9064bd24b74fa29",
+   "firstId": "C21-L1-000001",
+   "lastId": "C21-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 150,
+   "bytes": 149144,
+   "sha256": "f8f828cfb121b4baa23420df465785b7c55f081253ed9c58d0831769b8042442",
+   "firstId": "C21-L1-000251",
+   "lastId": "C21-L1-000400"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 328360,
+   "sha256": "eb5d005907f3553820f2573d13eed30f932a53feee5d15ddcdb7e7a6220ded28",
+   "firstId": "C21-L2-000001",
+   "lastId": "C21-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 150,
+   "bytes": 196912,
+   "sha256": "1c9fea96945f694708231494e664bd8cca01fc4d5b39afcb046658199ec516e2",
+   "firstId": "C21-L2-000251",
+   "lastId": "C21-L2-000400"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 354753,
+   "sha256": "d95a6f37d7d21a67cb4a6df8ced25210710b5cd3b25d2d3c1964a720924af1d0",
+   "firstId": "C21-L3-000001",
+   "lastId": "C21-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 150,
+   "bytes": 212782,
+   "sha256": "d589dd36fa4b201eaa9d20d71c15632656f17d024e25a763e6463ba6f38c2835",
+   "firstId": "C21-L3-000251",
+   "lastId": "C21-L3-000400"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 371333,
+   "sha256": "3c4b9176a1d12974431ae0d7bf5400b4f668b09acaa58b46cbdad83eb07cbd7d",
+   "firstId": "C21-L4-000001",
+   "lastId": "C21-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 150,
+   "bytes": 221896,
+   "sha256": "40ef918ae16b3b4f123bfa3343ea7a43aa41f425ea36f99e1f4ff5e9324a1f25",
+   "firstId": "C21-L4-000251",
+   "lastId": "C21-L4-000400"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 382594,
+   "sha256": "7f888e9f7b72e44d7fa61624a87b21e933521e51da92f06f792ef2b4e8347d96",
+   "firstId": "C21-L5-000001",
+   "lastId": "C21-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 150,
+   "bytes": 229456,
+   "sha256": "bc16dc2996432f7465ab51de10e6bfeff6fb9cbcc17a2f6d823a635c6da721f1",
+   "firstId": "C21-L5-000251",
+   "lastId": "C21-L5-000400"
+  }
+ ]
+}
