@@ -22,6 +22,15 @@ export const PUZZLE_KINDS = [
   'futoshiki',
   'magic',
   'cryptarithm',
+  // Release L (D-74)
+  'numberpath',
+  'consecutive',
+  'numsearch',
+  'logicgrid',
+  'pattern',
+  'mines',
+  'sliding',
+  'memory',
 ] as const;
 export type Mode = 'practice' | 'test' | 'play';
 export type SessionStatus = 'active' | 'completed' | 'abandoned';

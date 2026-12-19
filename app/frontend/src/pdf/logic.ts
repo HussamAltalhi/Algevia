@@ -4,7 +4,7 @@
 // key; text is drawn as glyph outlines through the workbook's Ink (Arabic letters in the Arabic font), inequality
 // signs as vector chevrons. Ink-saving mode prints block cells and shaded answers in light grey instead of black.
 import { rgb, type PDFPage } from 'pdf-lib';
-import type { LogicPuzzle } from '../engines/logic/index.ts';
+import type { PrintableLogic as LogicPuzzle } from '../engines/logic/index.ts';
 import { LETTERS } from '../engines/logic/cryptarithm.ts';
 import type { Box } from './layout.ts';
 

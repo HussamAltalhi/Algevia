@@ -172,7 +172,7 @@ class Ink {
   }
 }
 
-import type { LogicPuzzle } from '../engines/logic/index.ts';
+import type { PrintableLogic as LogicPuzzle } from '../engines/logic/index.ts';
 import { drawLogic, logicArrangement, logicDims, type LogicDrawOptions } from './logic.ts';
 import {
   GAP_PT,

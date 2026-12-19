@@ -3,7 +3,12 @@
 // (logicArrangement) can place boards without overlap. Checked here for every kind and level, puzzle and answer key.
 import { PDFDocument, type PDFPage } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { LOGIC_KINDS, generateLogic, type LogicKind } from '../../src/engines/logic/index.ts';
+import {
+  PRINTABLE_KINDS as LOGIC_KINDS,
+  generateLogic,
+  type PrintableKind as LogicKind,
+  type PrintableLogic,
+} from '../../src/engines/logic/index.ts';
 import type { Difficulty } from '../../src/core/types.ts';
 import { GAP_PT, LABEL_PT, MIN_CELL_PT, contentBox } from '../../src/pdf/layout.ts';
 import {
@@ -72,7 +77,7 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
     it(`${kind}: every board and answer key stays inside its logicDims box, all levels`, async () => {
       for (const level of LEVELS)
         for (const seed of ['a', 'b', 'c']) {
-          const p = generateLogic(kind, level, `pdf/${seed}`);
+          const p = generateLogic(kind, level, `pdf/${seed}`) as PrintableLogic | null;
           expect(p, `${kind} L${level} ${seed}`).not.toBeNull();
           const d = logicDims(p!);
           for (const solution of [false, true]) {
@@ -93,7 +98,7 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
 
   it('the answer key prints the whole solution (more drawn than the puzzle)', async () => {
     for (const kind of LOGIC_KINDS) {
-      const p = generateLogic(kind, 3, 'key')!;
+      const p = generateLogic(kind, 3, 'key') as PrintableLogic;
       const count = async (solution: boolean) => {
         const r = await recorder();
         // characters drawn plus filled cells (a nonogram key shades cells instead of printing digits)
@@ -116,7 +121,7 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
   });
 
   it('ink saving: Kakuro clue numbers are drawn in an explicit colour on the block fill', async () => {
-    const p = generateLogic('kakuro', 2, 'ink')!;
+    const p = generateLogic('kakuro', 2, 'ink') as PrintableLogic;
     for (const inkSaving of [false, true]) {
       const r = await recorder();
       drawLogic(r.page, r.ink, p, 0, 700, 20, opts(inkSaving), false);
@@ -134,7 +139,7 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
       gridLine: 0.8,
     });
     for (const kind of LOGIC_KINDS as readonly LogicKind[]) {
-      const d = logicDims(generateLogic(kind, 5, 'arr')!);
+      const d = logicDims(generateLogic(kind, 5, 'arr') as PrintableLogic);
       for (const n of LOGIC_PER_PAGE) {
         const a = logicArrangement(n, box, d.w, d.h, GAP_PT, LABEL_PT);
         expect(a.cols * a.rows).toBeGreaterThanOrEqual(n);

@@ -39,7 +39,13 @@ import {
 import type { WorkbookSection } from '../../pdf/workbook.ts';
 import { Btn, Card, Field, IconBtn, Select, Toggle, formatBytes, useT } from '../kit.tsx';
 import { SUDOKU_LEVELS } from './SudokuPage.tsx';
-import { LOGIC_KINDS, generateLogic, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
+import {
+  PRINTABLE_KINDS,
+  generateLogic,
+  levelSize,
+  type PrintableKind as LogicKind,
+  type PrintableLogic as LogicPuzzle,
+} from '../../engines/logic/index.ts';
 import { LOGIC_PER_PAGE, logicArrangement, logicDims } from '../../pdf/logic.ts';
 import { GAP_PT, MIN_CELL_PT } from '../../pdf/layout.ts';
 
@@ -142,7 +148,7 @@ function logicSectionDims(kind: LogicKind, level: Difficulty | 'mixed') {
   const k = `${kind}/${lv}`;
   let d = dimsCache.get(k);
   if (!d) {
-    const p = generateLogic(kind, lv, 'layout');
+    const p = generateLogic(kind, lv, 'layout') as LogicPuzzle | null;
     d = p ? logicDims(p) : { w: 10, h: 10 };
     dimsCache.set(k, d);
   }
@@ -384,7 +390,7 @@ export default function Workbook() {
           const seen = new Set<string>();
           for (let i = 0; list.length < sec.qty && i < sec.qty * 3; i++) {
             const lv = (sec.level === 'mixed' ? (i % 5) + 1 : sec.level) as Difficulty;
-            const p = generateLogic(sec.kind, lv, `${seed}/${si}/${i}`);
+            const p = generateLogic(sec.kind, lv, `${seed}/${si}/${i}`) as LogicPuzzle | null;
             if (p && !seen.has(p.fingerprint)) {
               seen.add(p.fingerprint);
               list.push(p);
@@ -534,7 +540,7 @@ export default function Workbook() {
                         onChange={(e) => update(sec.key, { kind: e.target.value as LogicKind })}
                         data-testid="wb-logic-kind"
                       >
-                        {LOGIC_KINDS.map((k) => (
+                        {PRINTABLE_KINDS.map((k) => (
                           <option key={k} value={k}>
                             {t(`logic.kind.${k}`)}
                           </option>

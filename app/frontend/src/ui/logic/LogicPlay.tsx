@@ -12,18 +12,39 @@ import { checkFutoshiki } from '../../engines/logic/futoshiki.ts';
 import { checkKakuro } from '../../engines/logic/kakuro.ts';
 import { checkMagic } from '../../engines/logic/magic.ts';
 import { checkNonogram } from '../../engines/logic/nonogram.ts';
-import type { PuzzleRef } from '../../learning/types.ts';
+import { checkLogicGrid } from '../../engines/logic/logicgrid.ts';
+import { checkMines } from '../../engines/logic/mines.ts';
+import { checkPath } from '../../engines/logic/numberpath.ts';
 import { Btn, useT } from '../kit.tsx';
 import { usePuzzleSession } from '../play.tsx';
+import {
+  LogicGridBoard,
+  MemoryPlay,
+  MinesBoard,
+  NumberSearchPlay,
+  PathBoard,
+  PatternBoard,
+  PATTERN_BLANK,
+  SlidingPlay,
+  itemLabel,
+} from './LogicPlayL.tsx';
+import { Clock, cellClass, cellSize, logicRef, type CellProps } from './shared.tsx';
 
-export function logicRef(p: LogicPuzzle): PuzzleRef {
-  return {
-    id: p.id,
-    fingerprint: p.fingerprint,
-    generatorVersion: p.generatorVersion,
-    seed: p.seed,
-    params: { kind: p.kind, level: p.level },
-  };
+export { logicRef } from './shared.tsx';
+
+/** Release L (D-74): number search, sliding tiles and memory pairs have their own players; the rest share one model. */
+type GridPuzzle = Exclude<LogicPuzzle, { kind: 'numsearch' | 'sliding' | 'memory' }>;
+export function LogicPlay({ p }: { p: LogicPuzzle }) {
+  switch (p.kind) {
+    case 'numsearch':
+      return <NumberSearchPlay key={p.id} p={p} />;
+    case 'sliding':
+      return <SlidingPlay key={p.id} p={p} />;
+    case 'memory':
+      return <MemoryPlay key={p.id} p={p} />;
+    default:
+      return <GridPlay p={p} />;
+  }
 }
 
 interface Model {
@@ -39,7 +60,7 @@ interface Model {
   correct: (vals: readonly number[]) => number;
 }
 
-function modelOf(p: LogicPuzzle): Model {
+function modelOf(p: GridPuzzle): Model {
   const generic = (initial: number[], editable: (i: number) => boolean, solved: Model['solved'], blank = 0): Model => ({
     initial,
     editable,
@@ -82,6 +103,39 @@ function modelOf(p: LogicPuzzle): Model {
         (v) => v.every((d) => d >= 0) && checkCryptarithm(p, v),
         -1,
       );
+    case 'numberpath':
+    case 'consecutive':
+      return generic(
+        p.givens.slice(),
+        (i) => !p.givens[i],
+        (v) => checkPath(p, v),
+      );
+    case 'logicgrid':
+      return generic(
+        new Array<number>(p.solution.length).fill(0),
+        () => true,
+        (v) => checkLogicGrid(p, v),
+      );
+    case 'pattern':
+      // the rows are checked one by one (checkPatternRow proves each answer unique within the declared families)
+      return generic(
+        new Array<number>(p.rows.length).fill(PATTERN_BLANK),
+        () => true,
+        (v) => v.every((x, i) => x === p.solution[i]),
+        PATTERN_BLANK,
+      );
+    case 'mines':
+      // clue cells are fixed; 0 = not decided, 1 = mine, 2 = marked safe
+      return {
+        initial: new Array<number>(p.n * p.n).fill(0),
+        editable: (i) => p.clues[i] < 0,
+        expected: (i) => (p.solution[i] === 1 ? 1 : 2),
+        right: (i, v) => v !== 0 && (v === 1) === (p.solution[i] === 1),
+        entered: (v) => v !== 0,
+        blank: 0,
+        solved: (v) => checkMines(p, v),
+        correct: (v) => v.filter((x, i) => p.clues[i] < 0 && x !== 0 && (x === 1) === (p.solution[i] === 1)).length,
+      };
     case 'nonogram':
       // 0 = not decided, 1 = shaded, 2 = marked empty
       return {
@@ -99,26 +153,7 @@ function modelOf(p: LogicPuzzle): Model {
 
 const DIGIT = /^[0-9٠-٩]$/;
 const digitOf = (k: string) => (/[٠-٩]/.test(k) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(k) : Number(k));
-const fmtTime = (ms: number) => {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
-function Clock({ ms }: { ms: () => number }) {
-  const t = useT();
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => tick((x) => x + 1), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  return (
-    <span className="tabular-nums text-sub" data-testid="logic-time">
-      {t('logic.time')}: <span dir="ltr">{fmtTime(ms())}</span>
-    </span>
-  );
-}
-
-export function LogicPlay({ p }: { p: LogicPuzzle }) {
+function GridPlay({ p }: { p: GridPuzzle }) {
   const t = useT();
   const model = useMemo(() => modelOf(p), [p]);
   const ref = useMemo(() => logicRef(p), [p]);
@@ -209,9 +244,26 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
       if (!skip(r * cols + c)) return setSel(r * cols + c);
     }
   };
-  const max = p.kind === 'kakuro' ? 9 : p.kind === 'cages' || p.kind === 'futoshiki' ? p.n : 0;
+  const max =
+    p.kind === 'kakuro' ? 9 : p.kind === 'cages' || p.kind === 'futoshiki' ? p.n : p.kind === 'logicgrid' ? p.m : 0;
   const typeDigit = (d: number) => {
     if (p.kind === 'cryptarithm') return setCell(sel, d);
+    if (p.kind === 'numberpath' || p.kind === 'consecutive') {
+      // numbers up to n²: digits typed quickly in the same cell build one number
+      const N = p.n * p.n;
+      const now = Date.now();
+      const tp = typed.current;
+      const text = (tp.cell === sel && now - tp.at < 1200 ? tp.text : '') + String(d);
+      const v = Number(text);
+      if (v >= 1 && v <= N) {
+        typed.current = { cell: sel, at: now, text };
+        setCell(sel, v);
+      } else if (d >= 1) {
+        typed.current = { cell: sel, at: now, text: String(d) };
+        setCell(sel, d);
+      }
+      return;
+    }
     if (p.kind === 'magic') {
       const now = Date.now();
       const tp = typed.current;
@@ -228,7 +280,9 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
     if (d === 0) return setCell(sel, model.blank);
     if (d <= max) setCell(sel, d);
   };
+  const binary = p.kind === 'nonogram' || p.kind === 'mines';
   const onKey = (e: KeyboardEvent) => {
+    if (p.kind === 'pattern') return; // the answers are typed into their own fields
     const rtl = false; // boards are always laid out left to right (dir="ltr")
     const k = e.key;
     if (k === 'ArrowUp') move(-1, 0);
@@ -236,9 +290,9 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
     else if (k === 'ArrowLeft') move(0, rtl ? 1 : -1);
     else if (k === 'ArrowRight') move(0, rtl ? -1 : 1);
     else if (k === 'Backspace' || k === 'Delete') setCell(sel, model.blank);
-    else if (p.kind === 'nonogram' && (k === ' ' || k === 'Enter')) setCell(sel, vals[sel] === 1 ? 0 : 1);
-    else if (p.kind === 'nonogram' && (k === 'x' || k === 'X' || k === '.')) setCell(sel, vals[sel] === 2 ? 0 : 2);
-    else if (DIGIT.test(k) && p.kind !== 'nonogram') typeDigit(digitOf(k));
+    else if (binary && (k === ' ' || k === 'Enter')) setCell(sel, vals[sel] === 1 ? 0 : 1);
+    else if (binary && (k === 'x' || k === 'X' || k === '.')) setCell(sel, vals[sel] === 2 ? 0 : 2);
+    else if (DIGIT.test(k) && !binary) typeDigit(digitOf(k));
     else return;
     e.preventDefault();
   };
@@ -247,6 +301,7 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
   const paint = useRef<{ value: number; start: number; base: number[] } | null>(null);
   const onCellDown = (i: number, e: PointerEvent) => {
     setSel(i);
+    if (p.kind === 'mines' && !locked) return setCell(i, vals[i] === tool ? 0 : tool);
     if (p.kind !== 'nonogram' || locked) return;
     const value = vals[i] === tool ? 0 : tool;
     (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
@@ -309,24 +364,71 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
         return <MagicBoard {...common} p={p} />;
       case 'cryptarithm':
         return <CryptarithmBoard {...common} p={p} lang={t.lang} />;
+      case 'numberpath':
+      case 'consecutive':
+        return <PathBoard {...common} p={p} />;
+      case 'mines':
+        return <MinesBoard {...common} p={p} />;
+      case 'logicgrid':
+        return <LogicGridBoard {...common} p={p} />;
+      case 'pattern':
+        return (
+          <PatternBoard
+            p={p}
+            vals={vals}
+            wrong={wrong}
+            locked={locked}
+            onSelect={setSel}
+            setCell={(i, v) => {
+              if (locked || vals[i] === v) return;
+              const next = vals.slice();
+              next[i] = v;
+              commit(next);
+            }}
+          />
+        );
     }
   })();
 
   const pad: ReactNode =
-    p.kind === 'nonogram' ? (
+    p.kind === 'pattern' ? null : p.kind === 'logicgrid' ? (
+      <div className="flex flex-wrap gap-1" role="group" aria-label={t('logic.pad')} data-testid="logic-pad">
+        {p.cats[Math.floor(sel / p.m)].items.map((_, k) => (
+          <button
+            key={k}
+            type="button"
+            disabled={locked}
+            onClick={() => setCell(sel, k + 1)}
+            className="focus-ring h-10 rounded-md border border-control bg-surface px-3 text-sm"
+          >
+            {itemLabel(t, p, [Math.floor(sel / p.m), k])}
+          </button>
+        ))}
+        <button
+          type="button"
+          disabled={locked}
+          onClick={() => setCell(sel, 0)}
+          aria-label={t('logic.erase')}
+          className="focus-ring h-10 min-w-10 rounded-md border border-control bg-surface px-2"
+        >
+          <Eraser size={16} className="mx-auto" />
+        </button>
+      </div>
+    ) : binary ? (
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('logic.tool')}>
         <Btn variant={tool === 1 ? 'primary' : 'default'} aria-pressed={tool === 1} onClick={() => setTool(1)}>
-          <span aria-hidden="true" className="inline-block h-3 w-3 bg-current" /> {t('logic.fill')}
+          <span aria-hidden="true" className="inline-block h-3 w-3 bg-current" />{' '}
+          {p.kind === 'mines' ? t('logic.mines.mine') : t('logic.fill')}
         </Btn>
         <Btn variant={tool === 2 ? 'primary' : 'default'} aria-pressed={tool === 2} onClick={() => setTool(2)}>
-          × {t('logic.markEmpty')}
+          {p.kind === 'mines' ? '·' : '×'} {p.kind === 'mines' ? t('logic.mines.safe') : t('logic.markEmpty')}
         </Btn>
       </div>
     ) : (
       <div className="flex flex-wrap gap-1" dir="ltr" role="group" aria-label={t('logic.pad')} data-testid="logic-pad">
         {(p.kind === 'magic'
           ? p.values
-          : p.kind === 'cryptarithm'
+          : p.kind === 'cryptarithm' || p.kind === 'numberpath' || p.kind === 'consecutive'
             ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
             : Array.from({ length: max }, (_, k) => k + 1)
         ).map((d) => {
@@ -336,7 +438,7 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
               key={d}
               type="button"
               disabled={locked || !model.editable(sel)}
-              onClick={() => setCell(sel, d)}
+              onClick={() => (p.kind === 'numberpath' || p.kind === 'consecutive' ? typeDigit(d) : setCell(sel, d))}
               className={`focus-ring h-10 min-w-10 rounded-md border border-control px-2 text-base tabular-nums ${used ? 'text-sub opacity-60' : 'bg-surface'}`}
             >
               {d}
@@ -359,8 +461,8 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
     <div className="flex flex-col gap-3" data-testid="logic-play" data-kind={p.kind}>
       <div
         ref={boardRef}
-        dir="ltr"
-        role="grid"
+        dir={p.kind === 'logicgrid' ? undefined : 'ltr'}
+        role={p.kind === 'pattern' ? 'group' : 'grid'}
         aria-label={`${t(`logic.kind.${p.kind}`)} ${p.id}`}
         onKeyDown={onKey}
         onPointerMove={onBoardMove}
@@ -403,8 +505,12 @@ export function LogicPlay({ p }: { p: LogicPuzzle }) {
   );
 }
 
-function geometryOf(p: LogicPuzzle): { rows: number; cols: number; skip: (i: number) => boolean } {
+function geometryOf(p: GridPuzzle): { rows: number; cols: number; skip: (i: number) => boolean } {
   switch (p.kind) {
+    case 'logicgrid':
+      return { rows: p.cats.length, cols: p.m, skip: () => false };
+    case 'pattern':
+      return { rows: p.rows.length, cols: 1, skip: () => false };
     case 'kakuro':
       return { rows: p.size, cols: p.size, skip: (i) => p.block[i] };
     case 'cryptarithm':
@@ -414,7 +520,6 @@ function geometryOf(p: LogicPuzzle): { rows: number; cols: number; skip: (i: num
   }
 }
 
-type CellProps = (i: number, label: string) => Record<string, unknown>;
 interface BoardProps<P> {
   p: P;
   vals: number[];
@@ -422,11 +527,6 @@ interface BoardProps<P> {
   wrong: (i: number) => boolean;
   cellProps: CellProps;
 }
-const cellSize = (cols: number, rem: number) => `min(${rem}rem, calc((100vw - 4.5rem) / ${cols}))`;
-const cellClass = (selected: boolean, wrong: boolean, given: boolean) =>
-  `focus-ring relative flex select-none items-center justify-center tabular-nums outline-none ${
-    selected ? 'z-10 ring-2 ring-accent ring-inset' : ''
-  } ${wrong ? 'bg-red-100 text-red-700 dark:bg-red-950/50' : given ? 'bg-muted font-bold' : 'bg-surface text-accent'}`;
 
 function KakuroBoard({ p, vals, sel, wrong, cellProps }: BoardProps<Extract<LogicPuzzle, { kind: 'kakuro' }>>) {
   const t = useT();

@@ -701,9 +701,11 @@ describe('logic-puzzle sessions (Release F, D-68)', () => {
   });
 
   it('every new puzzle activity is accepted; finality, supersession and deletion work as for other sessions', async () => {
-    for (const a of ['nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'])
-      await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, puzzleSession(ulid(), a, 'completed'))]);
-    expect(await rows('SELECT count(*) AS n FROM puzzle_sessions')).toEqual([{ n: 5 }]);
+    // Release F kinds, then Release L (D-74) groups B and C
+    const kinds = ['nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'];
+    kinds.push('numberpath', 'consecutive', 'numsearch', 'logicgrid', 'pattern', 'mines', 'sliding', 'memory');
+    for (const a of kinds) await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, puzzleSession(ulid(), a, 'completed'))]);
+    expect(await rows('SELECT count(*) AS n FROM puzzle_sessions')).toEqual([{ n: kinds.length }]);
     const sid = ulid();
     await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, puzzleSession(sid, 'futoshiki', 'completed'))]);
     const later = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0 + 20, puzzleSession(sid, 'futoshiki', 'active'))]);

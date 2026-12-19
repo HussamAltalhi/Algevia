@@ -134,8 +134,24 @@ export function preferenceValueAllowed(data: PreferenceData): boolean {
 // activity, mode, status (a completed session is final) and start time. Everything else is the app's own format
 // (src/learning/types.ts), stored verbatim as JSON text. A delete needs only those fields.
 
-/** Release F (D-68): the logic puzzles, stored in puzzle_sessions (migration 0007), the others in learning_sessions. */
-export const PUZZLE_ACTIVITIES = ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'] as const;
+/** Release F (D-68): the logic puzzles, stored in puzzle_sessions (migration 0007), the others in learning_sessions.
+ * Release L (D-74) adds puzzle groups B and C; the table's CHECK already allows any lower-case name, so no migration. */
+export const PUZZLE_ACTIVITIES = [
+  'kakuro',
+  'nonogram',
+  'cages',
+  'futoshiki',
+  'magic',
+  'cryptarithm',
+  'numberpath',
+  'consecutive',
+  'numsearch',
+  'logicgrid',
+  'pattern',
+  'mines',
+  'sliding',
+  'memory',
+] as const;
 export const SESSION_ACTIVITIES = ['math', 'sudoku', 'crossword', 'wordsearch', ...PUZZLE_ACTIVITIES] as const;
 /** The table a session of this activity lives in. */
 export const sessionTable = (activity: string): 'learning_sessions' | 'puzzle_sessions' =>

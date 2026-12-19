@@ -8,8 +8,32 @@
 import { fnv1a64 } from '../../core/rng.ts';
 import type { Difficulty } from '../../core/types.ts';
 
-export type LogicKind = 'kakuro' | 'nonogram' | 'cages' | 'futoshiki' | 'magic' | 'cryptarithm';
-export const LOGIC_KINDS: readonly LogicKind[] = ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'];
+export type LogicKind =
+  | 'kakuro'
+  | 'nonogram'
+  | 'cages'
+  | 'futoshiki'
+  | 'magic'
+  | 'cryptarithm'
+  // Algevia 3.1 Release L (D-74): group B (number and reasoning puzzles) and group C (games)
+  | 'numberpath'
+  | 'consecutive'
+  | 'numsearch'
+  | 'logicgrid'
+  | 'pattern'
+  | 'mines'
+  | 'sliding'
+  | 'memory';
+/** The groups of the brief: A (Release F), B (number and reasoning), C (games); the page shows them in this order. */
+export const LOGIC_GROUPS: readonly { id: 'a' | 'b' | 'c'; kinds: readonly LogicKind[] }[] = [
+  { id: 'a', kinds: ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'] },
+  { id: 'b', kinds: ['numberpath', 'consecutive', 'numsearch', 'logicgrid', 'pattern'] },
+  { id: 'c', kinds: ['mines', 'sliding', 'memory'] },
+];
+export const LOGIC_KINDS: readonly LogicKind[] = LOGIC_GROUPS.flatMap((g) => g.kinds);
+/** Kinds the PDF Workbook can print (D-62, D-69). */
+export const PRINTABLE_KINDS = ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'] as const;
+export type PrintableKind = (typeof PRINTABLE_KINDS)[number];
 
 export interface LogicBase {
   kind: LogicKind;

@@ -15,7 +15,7 @@ import { TodayCard } from './TodayCard.tsx';
 import { NAV_GROUPS } from '../nav.ts';
 
 // Algevia 3.0 (D-63): releases A–H complete; keep in step with package.json
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 
 // AUD-026: the offline card follows the service worker. On a first visit the page loads before the worker is
 // installed; the worker then takes control of the open page (clients.claim) and the card changes to "ready".
@@ -277,7 +277,10 @@ export default function Dashboard() {
           <p className="text-sm">{recent.length ? recent.map(name).join(' · ') : t('common.none')}</p>
         </Card>
       </div>
-      <p className="text-xs text-sub">{`${t('dash.appVersion')}: ${APP_VERSION} · ${t('dash.datasetVersion')}: ${root?.datasetVersion ?? '…'}${ext ? ` + ${ext.datasetVersion}` : ''}${csRoot ? ` · ${t('nav.cs')} ${csVersions}` : ''} · ${root?.created?.slice(0, 10) ?? ''}`}</p>
+      <p
+        className="text-xs text-sub"
+        data-testid="dash-versions"
+      >{`${t('dash.appVersion')}: ${APP_VERSION} · ${t('dash.datasetVersion')}: ${root?.datasetVersion ?? '…'}${exts.map((r) => ` + ${r.datasetVersion}`).join('')}${csRoot ? ` · ${t('nav.cs')} ${csVersions}` : ''} · ${root?.created?.slice(0, 10) ?? ''}`}</p>
       <p className="text-xs text-sub">{t('dash.storageNote')}</p>
     </div>
   );

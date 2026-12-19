@@ -10,7 +10,14 @@ import { checkFutoshiki, solveFutoshiki, type FutoshikiPuzzle } from '../../src/
 import { checkKakuro, runsOf, solveKakuro, type KakuroPuzzle } from '../../src/engines/logic/kakuro.ts';
 import { checkMagic, solveMagic, type MagicPuzzle } from '../../src/engines/logic/magic.ts';
 import { checkNonogram, clueOf, lineSolve, solveLine, type NonogramPuzzle } from '../../src/engines/logic/nonogram.ts';
-import { cellsToFill, generateLogic, LOGIC_KINDS, type LogicPuzzle } from '../../src/engines/logic/index.ts';
+import {
+  cellsToFill,
+  generateLogic,
+  LOGIC_KINDS,
+  PRINTABLE_KINDS,
+  type LogicPuzzle,
+  type PrintableLogic,
+} from '../../src/engines/logic/index.ts';
 
 const LEVELS: Difficulty[] = [1, 2, 3, 4, 5];
 const SEEDS = ['a', 'b', 'c', 'd'];
@@ -369,8 +376,8 @@ describe('logic puzzles: determinism, rules and uniqueness (Release F, D-68)', (
   });
 
   it('every checker rejects a solution with one value changed', () => {
-    for (const kind of LOGIC_KINDS) {
-      const p = generateLogic(kind, 2, 'mut')!;
+    for (const kind of PRINTABLE_KINDS) {
+      const p = generateLogic(kind, 2, 'mut') as PrintableLogic;
       const sol = p.solution.slice();
       const i = sol.findIndex((v, k) => v > 0 && (p.kind !== 'kakuro' || !p.block[k]));
       if (p.kind === 'nonogram') sol[i] = 1 - sol[i];
