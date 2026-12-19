@@ -2,7 +2,7 @@
 
 Algevia is a bilingual (Arabic/English), offline-first mathematics and puzzle practice library: a static React +
 TypeScript + Vite app with 100,000 pre-verified mathematics exercises in JSON (51,000 in dataset 2.1.0 + 10,500 in extension dataset 3.0.0 + 6,000 in extension dataset 3.1.0 + 32,500 in extension dataset 3.2.0, answer forms) plus 29,000 Computer Science exercises (dataset `algevia-cs` 1.0.0, `public/data/cs/`, CS01–CS09, 9,000; `algevia-cs-11` 1.1.0, `public/data/cs-11/`, CS10–CS16, 7,000, D-73; `algevia-cs-12` 1.2.0, `public/data/cs-12/`, CS17–CS29, 13,000, D-78, with multiple selection, matching, ordering, tables and query-result answers; never counted as mathematics; local SQL sandbox and SQL lab in a worker), in-browser generation, Graphing & Visualisation, learning tools (Mistake Bank, Smart Practice, tests, workspace, local feedback
-notebook), Sudoku, crosswords, word search and fourteen logic puzzles (groups A, B, C) with puzzle-only PDF workbooks. App version 3.5.0 (Algevia 3.0 releases A–H, D-70; Algevia 3.1 releases I–M, D-71: J = answer forms D-72, K = CS 1.1.0 D-73, L = puzzle groups B/C D-74, M = printable new puzzles and refinements D-75, reconciliation in `docs/REQUIREMENTS_RECONCILIATION_3.md`; Algevia 3.5 in progress, D-76: Releases N–Q, N = personal learning experience — Performance 3.0, Tests page, session continuity, Workspace hub; O = mathematics 3.2.0, D-77; P = CS 1.2.0, new answer formats, SQL lab, diagrams, D-78). Public repo `HussamAltalhi/Algevia`, deployed to https://hussamaltalhi.github.io/Algevia/.
+notebook), Sudoku, crosswords, word search and fourteen logic puzzles (groups A, B, C) with puzzle-only PDF workbooks. App version 3.5.0 (Algevia 3.0 releases A–H, D-70; Algevia 3.1 releases I–M, D-71: J = answer forms D-72, K = CS 1.1.0 D-73, L = puzzle groups B/C D-74, M = printable new puzzles and refinements D-75, reconciliation in `docs/REQUIREMENTS_RECONCILIATION_3.md`; Algevia 3.5 in progress, D-76: Releases N–Q, N = personal learning experience — Performance 3.0, Tests page, session continuity, Workspace hub; O = mathematics 3.2.0, D-77; P = CS 1.2.0, new answer formats, SQL lab, diagrams, D-78; Q = visualisation completion, UI review sweep, print regression, final matrix, D-79). Public repo `HussamAltalhi/Algevia`, deployed to https://hussamaltalhi.github.io/Algevia/.
 Specification: V2.0 (`Prompt1.md`); requirement status `docs/REQUIREMENTS_TRACEABILITY.md`; plan `docs/ROADMAP.md`.
 Communicate with the owner in the language of their latest brief (**English** since D-62/D-63; chat, docs and code comments); the app UI stays bilingual.
 
@@ -24,10 +24,10 @@ npm ci                                            # after any lockfile change or
 npx tsc --noEmit -p .                             # typecheck
 npx eslint .                                      # lint (CI fails on errors)
 npx prettier --check .                            # format check; `npx prettier --write .` to fix
-npx vitest run                                    # 892 unit/property/integrity tests
+npx vitest run                                    # 938 unit/property/integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 105 E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 115 E2E (needs a build; Edge locally, Chromium in CI)
 npx playwright test --config tests/cloud/cloud.config.ts   # 33 cloud E2E on a build with ALGEVIA_API_ORIGIN (15 sign-in with a mock Worker, 18 sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose

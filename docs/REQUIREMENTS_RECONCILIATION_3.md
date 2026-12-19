@@ -778,8 +778,10 @@ Status values: **Completed**, **Partial**, **Not impl.**, **Different** (impleme
 | P1 | CS subjects | Completed (Release P, D-78) | dataset 1.2.0, CS17–CS29 (`src/engines/cs/p/`, `docs/CS_DATASET_12.md`): ER modelling, functional dependencies and decomposition, writing SQL, graph algorithms, processes and threads, synchronisation and deadlock, routing, network protocols, NFAs/pushdown/Turing machines, formal languages, programming fundamentals, design principles, software testing | Normalisation keys and normal forms stay in CS12, debugging in CS16; conceptual topics (design principles) are rule-table exercises over fixed templates, not free text |
 | P2 | Multiple selection, matching, ordering, tables, graph-based, state-machine formats | Completed (Release P, D-78) | `learning/forms.ts` `multi`, `match`, `order`, `tok`, `table`, `rows`; widgets in `ui/assessment.tsx`; `core/diagram.ts` + `ui/Diagram.tsx` (`data.diagram`, graph and fsm); `unit/cs-forms.test.ts` | Graph and state-machine questions are answered through these formats (orders, tables, selections), with the diagram drawn from the record; no free drawing |
 | P3 | SQL lab (editable query, expected vs actual, NULLs, duplicates, order) | Completed (Release P, D-78) | CS19 `rows` form, `SqlField`; `sandbox/compare.ts` (columns by position, multiset rows, order only under τ, NULL = NULL only, numbers numerically, text exactly, truncated never accepted); "Compare with the question's query" in the CS03/CS10 sandbox | Runs only in the in-memory worker (never D1, never the results database); one SELECT, 2,000 characters, 100 rows, 3 s |
-| Q1 | Visualization: equations, domain and range, 3D vectors, matrix transforms, distributions, logic circuits, graphs/state machines | Partial (Release Q) | existing Graphing & Visualisation page | |
-| Q2–Q4 | UI review, puzzle/printing regression, final matrix | Not impl. (Release Q) | | |
+| Q1 | Visualization: equations, domain and range, 3D vectors, matrix transforms, distributions, logic circuits, graphs/state machines | Completed (Release Q, D-79) | `numeric.ts` `domainOver`; `viz/vec3.ts`, `viz/distributions.ts`, `viz/circuit.ts` with `ui/viz/Vectors3D.tsx`, `Distributions.tsx`, `Circuit.tsx`; `unit/viz*.test.ts`; E2E "visualisation completion" | Equations are shown as intersections of f and g (no separate equation tool); domain is found by sampling over the view; matrix transforms stay 2×2 |
+| Q2 | UI review | Completed (Release Q, D-79) | E2E "UI review sweep": 20 pages × Arabic/English × light/dark on a 375 px phone; no overflow, KaTeX or console error | Automated checks plus a manual review of the new tools; no native-speaker review of new Arabic strings |
+| Q3 | Puzzle and printing regression | Completed (Release Q, D-79) | E2E "puzzle and print regression": all 15 printable types in one workbook at 30 mm with a compact key; Sudoku per-page choices against margins; earlier unit/E2E PDF tests | Sudoku 9 per page in landscape needs a margin ≤ 27 mm (A4) / 22 mm (Letter); larger margins withhold it as illegible |
+| Q4 | Final consolidated matrix | Completed (Release Q, D-79) | "Final consolidated matrix" below | |
 | §2 | Waived: physical devices, second account, backup programme, monitoring | Deferred (waived by the owner) | earlier decisions | Not reopened |
 
 ## Status after Release P (D-78, 2026-12-19)
@@ -808,3 +810,45 @@ state-machine diagrams and the SQL lab. Rows of §9 that change (the original ro
 | 9.sql Query-result comparison | Different | Fully | `sandbox/compare.ts`; CS19 assessment and the sandbox compare button |
 | 9.p Conceptual programming exercises | Not impl. | Fully | CS27 scope, parameter passing, types; CS28 |
 | 9 Curated reviewed banks for conceptual questions | Not impl. | Different | CS28 uses 59 reviewed code-sketch templates × 8 domains with an exhaustive uniqueness check, not a hand-written bank |
+
+## Status after Release Q (D-79, 2026-12-19)
+
+Release Q completes the Graphing & Visualisation rows of §10 that were open (the original rows keep the Release I
+state):
+
+| Ref | Was | Now | Evidence |
+|---|---|---|---|
+| 10.f Equation Visualizer | Partial | Different | equations f(x) = g(x) are solved as the intersections of the two curves, with coordinates; no separate equation tool |
+| 10.f Domain and range | Partial | Fully | `domainOver`: intervals with included/excluded ends, vertical asymptotes, jumps; range over the view (both labelled "over the view") |
+| 10.la Cross products | Partial | Fully | 3D vectors tab: u × v with its determinant, exact |u × v|, areas, triple product |
+| 10.la Vector Visualizer | Fully (2-D) | Fully | + 3-D drawing with rotation |
+| 10.p Probability distributions | Partial | Fully | binomial, geometric, uniform (exact), Poisson, normal (approximate, method stated) |
+| 10.d Logic gates | Not impl. | Fully | gate circuit from the truth-table expression, with input toggles and wire values |
+| 10.la Matrix multiplication | Partial | Partial | unchanged: numeric 2×2, not visualised as composition |
+| 10.p Sampling | Partial | Partial | unchanged: seeded samples, no sampling-distribution demonstration |
+
+## Final consolidated matrix (Algevia 3.5, after Release Q, D-79)
+
+| Ref | Requirement (3.5 brief) | Final status | Where |
+|---|---|---|---|
+| §1 | Baseline verified; requirements matrix kept | Completed | "Algevia 3.5 baseline" above; this table |
+| N1 | Performance Dashboard 3.0 (accuracy split, trends, calendar, coverage, records, filters) | Completed | D-76 |
+| N2 | My Workspace hub and linked notes | Completed | D-76 |
+| N3 | Tests page: distributions, templates, comparison, kinds | Completed | D-76 |
+| N4 | Smart Practice subject and length; continue practice, Smart Practice, tests | Completed | D-76 |
+| N4 | Continue puzzle sessions | Partial | the 12 logic board kinds resume; Sudoku, crosswords, word search, number search, sliding tiles and memory pairs do not |
+| O1–O6 | Mathematics to 100,000 (dataset 3.2.0) and generation options | Completed | D-77 |
+| P1 | Computer Science subjects (dataset 1.2.0, 29,000 in all) | Completed | D-78 |
+| P2 | Multiple selection, matching, ordering, tables, graph-based, state-machine formats | Completed | D-78 |
+| P3 | SQL lab | Completed | D-78 (time-limit fix in the follow-up PR #28) |
+| Q1 | Visualization | Completed, with one Different item | D-79 (equations as intersections) |
+| Q2 | UI review | Completed | D-79 |
+| Q3 | Puzzle and printing regression | Completed | D-79 |
+| Q4 | Final consolidated matrix | Completed | this table |
+| §2 | 51,000 baseline, 220 chunks byte-identical, ids and fingerprints | Completed | corpus inventory and SymPy/steps verification in every full gate; datasets 2.1.0–3.1.0 untouched by N–Q |
+| §2 | Credentials memory-only; usable without signing in; offline-first; both languages and themes | Completed | no Worker or sign-in change in N–Q; offline E2E and live offline check; Q2 sweep |
+| §2 | Free plans, no paid services or external AI, no corpus in D1, no mathematics PDF, no new sync categories | Completed | no cloud change in N–Q; PDF limited to puzzles |
+| §2 | Physical devices, second account, backup programme, monitoring | Deferred (waived by the owner) | not reopened |
+
+**Summary:** 18 rows: 16 Completed (one of them with a Different item), 1 Partial (N4 puzzle continuation), 1 Deferred
+by the owner's waiver, 0 Not impl.

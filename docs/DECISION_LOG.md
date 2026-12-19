@@ -654,6 +654,36 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     reviewed templates with an exhaustive check that no other option also fits.
   - No Worker, database or cloud change. The app version stays 3.5.0; the new data carries its own version, 1.2.0.
 
+- **D-79** 2026-12-19 · **Algevia 3.5 Release Q: visualisation completion, UI review, puzzle and print regression,
+  final consolidated matrix.** Under D-76; the last release of the 3.5 programme (after it, no new expansion: wait
+  for the owner's practical feedback).
+  - **Q1 visualisation** (Graphing & Visualisation page, no new dependency, nothing typed is executed):
+    - *Domain and range:* the Functions tool shows each function's domain over the view in interval notation. Runs of
+      defined samples have their ends located by bisection and marked included or excluded (`sqrt(x−2)` → [2, …],
+      `ln x` → (0, …]); vertical asymptotes (|f| beyond 1e8 next to the break, or an isolated excluded point) and
+      finite jumps are listed (`numeric.ts` `domainOver`). It is a sampling method (801 samples) and says so.
+    - *3D vectors:* a new tab with u + v, u − v, u · v, u × v (determinant layout and expansion), |u × v| as an exact
+      surd, parallelogram and triangle areas, exact cos θ (θ in degrees marked approximate), perpendicular/parallel
+      tests, the triple product, volume and coplanarity, drawn in a rotatable orthographic view (`viz/vec3.ts`).
+    - *Distributions:* binomial, geometric and discrete uniform with exact fractions for P(a ≤ X ≤ b), mean and
+      variance (standard deviation as an exact surd); Poisson and normal as decimals marked "≈" (erf to about
+      1e−14, method stated); a shaded chart, keyboard-readable bars and a value table (`viz/distributions.ts`).
+    - *Logic circuits:* the truth-table expression is drawn as a gate circuit (chains of one operator are one gate;
+      an XOR chain is one parity gate), with input toggles and wires coloured by value (`viz/circuit.ts`).
+    - *Equations* stay as intersections of f and g with their coordinates (no separate equation tool); *matrix
+      transforms* (2×2 on the grid), *graphs* and *state machines* were already present, and the Release P question
+      diagrams (`DiagramView`) are unchanged.
+  - **Q2 UI review:** a permanent E2E sweep opens all 20 pages on a 375 px phone in Arabic and English, light and
+    dark, and fails on page overflow, a KaTeX error or a console error. One defect found and fixed while reviewing:
+    the standard deviation and its decimal were reordered by the right-to-left layout.
+  - **Q3 puzzle and print regression:** 17 types (Sudoku, crosswords, word search and 14 logic kinds), 15 printable
+    (sliding tiles and memory pairs screen-only). One E2E workbook prints all 15 types at a 30 mm margin with a
+    compact key (A4, every page rendered by pdf.js). Sudoku offers 1–9 per page at margins 0–22 mm in both
+    orientations; at larger margins in landscape 9 per page is withheld because a 9×9 grid would fall below the
+    legibility minimum (A4 up to 27 mm, Letter up to 22 mm) — existing behaviour, now tested and documented.
+  - **Q4:** the final consolidated matrix is in `docs/REQUIREMENTS_RECONCILIATION_3.md` ("Final consolidated matrix").
+  - No dataset, Worker, D1 or sync change; app version stays 3.5.0. Tests: unit 892 → 938, E2E 105 → 115.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

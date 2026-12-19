@@ -1,5 +1,27 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.5, Release Q: more to see, checked everywhere (D-79)
+
+### New
+- **Domain of a function:** the Functions tool shows where each function is defined over the view (for example
+  [2, …] for √(x − 2) or (0, …] for ln x), its vertical asymptotes and its jumps, next to its range.
+- **3D vectors:** a new tab for two or three vectors in space with sum, difference, dot and cross product (with its
+  determinant), exact lengths and areas as square roots, the angle, perpendicular and parallel tests, the triple
+  product and volume, drawn in a view you can turn.
+- **Probability distributions:** binomial, geometric, uniform, Poisson and normal, with the probability of an
+  interval shaded on the chart, mean, variance and standard deviation — exact fractions where they exist, otherwise
+  marked approximate.
+- **Logic circuits:** a Boolean expression in the truth-table tool is also drawn as a circuit of gates; switch the
+  inputs and watch the signal reach the output.
+
+### Checked
+- Every page on a phone in Arabic and English, light and dark: nothing wider than the screen, no broken formula, no
+  error.
+- A single workbook with all 15 printable puzzle types at the widest margin (30 mm) with a compact answer key.
+
+### Not changed
+- The 100,000 mathematics and 29,000 Computer Science exercises, puzzles, PDF layouts, scoring, synchronisation.
+
 ## 2026-12-19 — Algevia 3.5, Release P: Computer Science completed, new answer types, SQL lab (D-78)
 
 ### New
