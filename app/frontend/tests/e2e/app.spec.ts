@@ -974,13 +974,18 @@ test.describe('learning results (FB-05–FB-09)', () => {
     const n = await page.getByTestId('ws-words').locator('li').count();
     const size = Math.sqrt(await grid.locator('[data-r]').count());
     const cell = (r: number, c: number) => grid.locator(`[data-r="${r}"][data-c="${c}"]`);
+    const words = page.getByTestId('ws-words');
     for (let k = 0; k < n; k++) {
+      // a wrong-direction drag may spell another listed word that shares the start letter: that word is then found
+      // early, so stop once every word is found and wait for this word specifically, not for any word
+      if ((await words.locator('li[data-found="false"]').count()) === 0) break;
       await page.getByRole('button', { name: 'Hint' }).click(); // marks the first letter of the next word
       const start = grid.locator('.ring-2').first();
       const r = Number(await start.getAttribute('data-r'));
       const c = Number(await start.getAttribute('data-c'));
-      const li = page.getByTestId('ws-words').locator('li[data-found="false"]').first();
-      const len = [...((await li.textContent()) ?? '')].length;
+      const word = (await words.locator('li[data-found="false"]').first().textContent()) ?? '';
+      const target = words.locator('li').filter({ hasText: new RegExp(`^${word}$`) });
+      const len = [...word].length;
       for (const [dr, dc] of [
         [0, 1],
         [1, 0],
@@ -994,12 +999,11 @@ test.describe('learning results (FB-05–FB-09)', () => {
         const er = r + dr * (len - 1);
         const ec = c + dc * (len - 1);
         if (er < 0 || ec < 0 || er >= size || ec >= size) continue;
-        const before = await page.getByTestId('ws-words').locator('li[data-found="true"]').count();
         await cell(r, c).hover();
         await page.mouse.down();
         await cell(er, ec).hover();
         await page.mouse.up();
-        if ((await page.getByTestId('ws-words').locator('li[data-found="true"]').count()) > before) break;
+        if ((await target.getAttribute('data-found')) === 'true') break;
       }
     }
     await expect(page.getByTestId('ws-progress')).toContainText(`${n} of ${n} words found`);
