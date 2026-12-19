@@ -14,7 +14,6 @@ import {
   cellsToFill,
   generateLogic,
   LOGIC_KINDS,
-  PRINTABLE_KINDS,
   type LogicPuzzle,
   type PrintableLogic,
 } from '../../src/engines/logic/index.ts';
@@ -376,8 +375,10 @@ describe('logic puzzles: determinism, rules and uniqueness (Release F, D-68)', (
   });
 
   it('every checker rejects a solution with one value changed', () => {
-    for (const kind of PRINTABLE_KINDS) {
-      const p = generateLogic(kind, 2, 'mut') as PrintableLogic;
+    // the group A puzzles (the Release L checkers have their own tests in logic-l.test.ts)
+    const GROUP_A = ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'] as const;
+    for (const kind of GROUP_A) {
+      const p = generateLogic(kind, 2, 'mut') as Extract<PrintableLogic, { kind: (typeof GROUP_A)[number] }>;
       const sol = p.solution.slice();
       const i = sol.findIndex((v, k) => v > 0 && (p.kind !== 'kakuro' || !p.block[k]));
       if (p.kind === 'nonogram') sol[i] = 1 - sol[i];

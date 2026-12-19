@@ -26,8 +26,8 @@ import {
   PatternBoard,
   PATTERN_BLANK,
   SlidingPlay,
-  itemLabel,
 } from './LogicPlayL.tsx';
+import { itemLabel } from '../../engines/logic/logicgrid-text.ts';
 import { Clock, cellClass, cellSize, logicRef, type CellProps } from './shared.tsx';
 
 export { logicRef } from './shared.tsx';

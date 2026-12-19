@@ -1,0 +1,470 @@
+[
+  {
+    "case": "kakuro L1",
+    "generatorVersion": "kakuro@1.0.0",
+    "id": "KAK-L1-3EA5A9AA",
+    "fingerprint": "3ea5a9aa462c2422"
+  },
+  {
+    "case": "kakuro L2",
+    "generatorVersion": "kakuro@1.0.0",
+    "id": "KAK-L2-AA368200",
+    "fingerprint": "aa3682009a179ba0"
+  },
+  {
+    "case": "kakuro L3",
+    "generatorVersion": "kakuro@1.0.0",
+    "id": "KAK-L3-758F67D9",
+    "fingerprint": "758f67d97c143d1a"
+  },
+  {
+    "case": "kakuro L4",
+    "generatorVersion": "kakuro@1.0.0",
+    "id": "KAK-L4-CA404AEC",
+    "fingerprint": "ca404aec67c789bc"
+  },
+  {
+    "case": "kakuro L5",
+    "generatorVersion": "kakuro@1.0.0",
+    "id": "KAK-L5-E2BB9FC2",
+    "fingerprint": "e2bb9fc2b0dc5ac0"
+  },
+  {
+    "case": "nonogram L1",
+    "generatorVersion": "nonogram@1.0.0",
+    "id": "NON-L1-42D615A0",
+    "fingerprint": "42d615a0c02bcc85"
+  },
+  {
+    "case": "nonogram L2",
+    "generatorVersion": "nonogram@1.0.0",
+    "id": "NON-L2-7880A620",
+    "fingerprint": "7880a6205a804b54"
+  },
+  {
+    "case": "nonogram L3",
+    "generatorVersion": "nonogram@1.0.0",
+    "id": "NON-L3-A20FEEEB",
+    "fingerprint": "a20feeeb46c904c9"
+  },
+  {
+    "case": "nonogram L4",
+    "generatorVersion": "nonogram@1.0.0",
+    "id": "NON-L4-AEBABFA2",
+    "fingerprint": "aebabfa26def8103"
+  },
+  {
+    "case": "nonogram L5",
+    "generatorVersion": "nonogram@1.0.0",
+    "id": "NON-L5-B4685F37",
+    "fingerprint": "b4685f3746ce8f38"
+  },
+  {
+    "case": "cages L1",
+    "generatorVersion": "cages@1.0.0",
+    "id": "CAG-L1-2743EADC",
+    "fingerprint": "2743eadc6fe1e9f7"
+  },
+  {
+    "case": "cages L2",
+    "generatorVersion": "cages@1.0.0",
+    "id": "CAG-L2-FB7DE114",
+    "fingerprint": "fb7de114407e85d3"
+  },
+  {
+    "case": "cages L3",
+    "generatorVersion": "cages@1.0.0",
+    "id": "CAG-L3-30ECD058",
+    "fingerprint": "30ecd05814a052b3"
+  },
+  {
+    "case": "cages L4",
+    "generatorVersion": "cages@1.0.0",
+    "id": "CAG-L4-36A5F914",
+    "fingerprint": "36a5f914236e8749"
+  },
+  {
+    "case": "cages L5",
+    "generatorVersion": "cages@1.0.0",
+    "id": "CAG-L5-6C044F4B",
+    "fingerprint": "6c044f4bfc182517"
+  },
+  {
+    "case": "futoshiki L1",
+    "generatorVersion": "futoshiki@1.0.0",
+    "id": "FUT-L1-A6710EA6",
+    "fingerprint": "a6710ea6ac0b533e"
+  },
+  {
+    "case": "futoshiki L2",
+    "generatorVersion": "futoshiki@1.0.0",
+    "id": "FUT-L2-07A68A85",
+    "fingerprint": "07a68a855d601d0c"
+  },
+  {
+    "case": "futoshiki L3",
+    "generatorVersion": "futoshiki@1.0.0",
+    "id": "FUT-L3-6495978E",
+    "fingerprint": "6495978ecdf1c264"
+  },
+  {
+    "case": "futoshiki L4",
+    "generatorVersion": "futoshiki@1.0.0",
+    "id": "FUT-L4-5A159D36",
+    "fingerprint": "5a159d36087823f4"
+  },
+  {
+    "case": "futoshiki L5",
+    "generatorVersion": "futoshiki@1.0.0",
+    "id": "FUT-L5-6358C760",
+    "fingerprint": "6358c760731a032a"
+  },
+  {
+    "case": "magic L1",
+    "generatorVersion": "magic@1.0.0",
+    "id": "MAG-L1-2BA2A6CA",
+    "fingerprint": "2ba2a6cac0b7fb6a"
+  },
+  {
+    "case": "magic L2",
+    "generatorVersion": "magic@1.0.0",
+    "id": "MAG-L2-5EA77EA5",
+    "fingerprint": "5ea77ea52d6a5ee1"
+  },
+  {
+    "case": "magic L3",
+    "generatorVersion": "magic@1.0.0",
+    "id": "MAG-L3-2C293B6F",
+    "fingerprint": "2c293b6f0bb81d7f"
+  },
+  {
+    "case": "magic L4",
+    "generatorVersion": "magic@1.0.0",
+    "id": "MAG-L4-2786B195",
+    "fingerprint": "2786b195570595ae"
+  },
+  {
+    "case": "magic L5",
+    "generatorVersion": "magic@1.0.0",
+    "id": "MAG-L5-0FBAA36A",
+    "fingerprint": "0fbaa36ac58de7e1"
+  },
+  {
+    "case": "cryptarithm L1",
+    "generatorVersion": "cryptarithm@1.0.0",
+    "id": "CRY-L1-42637225",
+    "fingerprint": "4263722522e49998"
+  },
+  {
+    "case": "cryptarithm L2",
+    "generatorVersion": "cryptarithm@1.0.0",
+    "id": "CRY-L2-1A69ABD6",
+    "fingerprint": "1a69abd64e20fe92"
+  },
+  {
+    "case": "cryptarithm L3",
+    "generatorVersion": "cryptarithm@1.0.0",
+    "id": "CRY-L3-3D2A90E1",
+    "fingerprint": "3d2a90e10e7ac83b"
+  },
+  {
+    "case": "cryptarithm L4",
+    "generatorVersion": "cryptarithm@1.0.0",
+    "id": "CRY-L4-69660163",
+    "fingerprint": "69660163fe8d6469"
+  },
+  {
+    "case": "cryptarithm L5",
+    "generatorVersion": "cryptarithm@1.0.0",
+    "id": "CRY-L5-5EB93561",
+    "fingerprint": "5eb93561cb374e69"
+  },
+  {
+    "case": "numberpath L1",
+    "generatorVersion": "numberpath@1.0.0",
+    "id": "NPT-L1-1607343C",
+    "fingerprint": "1607343c908c384e"
+  },
+  {
+    "case": "numberpath L2",
+    "generatorVersion": "numberpath@1.0.0",
+    "id": "NPT-L2-39085262",
+    "fingerprint": "390852626847096e"
+  },
+  {
+    "case": "numberpath L3",
+    "generatorVersion": "numberpath@1.0.0",
+    "id": "NPT-L3-54D808AF",
+    "fingerprint": "54d808af6347b24d"
+  },
+  {
+    "case": "numberpath L4",
+    "generatorVersion": "numberpath@1.0.0",
+    "id": "NPT-L4-44DC8B54",
+    "fingerprint": "44dc8b54664d68cd"
+  },
+  {
+    "case": "numberpath L5",
+    "generatorVersion": "numberpath@1.0.0",
+    "id": "NPT-L5-671C8534",
+    "fingerprint": "671c85348bf9df4b"
+  },
+  {
+    "case": "consecutive L1",
+    "generatorVersion": "consecutive@1.0.0",
+    "id": "CNS-L1-E7188FAB",
+    "fingerprint": "e7188fab50a64993"
+  },
+  {
+    "case": "consecutive L2",
+    "generatorVersion": "consecutive@1.0.0",
+    "id": "CNS-L2-1906B0E6",
+    "fingerprint": "1906b0e6e5b1cce8"
+  },
+  {
+    "case": "consecutive L3",
+    "generatorVersion": "consecutive@1.0.0",
+    "id": "CNS-L3-8946BD2F",
+    "fingerprint": "8946bd2f983f3d92"
+  },
+  {
+    "case": "consecutive L4",
+    "generatorVersion": "consecutive@1.0.0",
+    "id": "CNS-L4-010C1ADB",
+    "fingerprint": "010c1adbd424c96c"
+  },
+  {
+    "case": "consecutive L5",
+    "generatorVersion": "consecutive@1.0.0",
+    "id": "CNS-L5-66A3F06B",
+    "fingerprint": "66a3f06bc853130a"
+  },
+  {
+    "case": "numsearch L1",
+    "generatorVersion": "numsearch@1.0.0",
+    "id": "NSR-L1-EB9410BC",
+    "fingerprint": "eb9410bcd744fc49"
+  },
+  {
+    "case": "numsearch L2",
+    "generatorVersion": "numsearch@1.0.0",
+    "id": "NSR-L2-2346E0DB",
+    "fingerprint": "2346e0dbe4784045"
+  },
+  {
+    "case": "numsearch L3",
+    "generatorVersion": "numsearch@1.0.0",
+    "id": "NSR-L3-C4D37261",
+    "fingerprint": "c4d37261a1c3d9f2"
+  },
+  {
+    "case": "numsearch L4",
+    "generatorVersion": "numsearch@1.0.0",
+    "id": "NSR-L4-815756BB",
+    "fingerprint": "815756bb28651dd4"
+  },
+  {
+    "case": "numsearch L5",
+    "generatorVersion": "numsearch@1.0.0",
+    "id": "NSR-L5-1C9CC319",
+    "fingerprint": "1c9cc319c030c84b"
+  },
+  {
+    "case": "logicgrid L1",
+    "generatorVersion": "logicgrid@1.0.0",
+    "id": "LGR-L1-5E085032",
+    "fingerprint": "5e08503272f78195"
+  },
+  {
+    "case": "logicgrid L2",
+    "generatorVersion": "logicgrid@1.0.0",
+    "id": "LGR-L2-459861E0",
+    "fingerprint": "459861e0363c4830"
+  },
+  {
+    "case": "logicgrid L3",
+    "generatorVersion": "logicgrid@1.0.0",
+    "id": "LGR-L3-D9653C99",
+    "fingerprint": "d9653c995016f6e8"
+  },
+  {
+    "case": "logicgrid L4",
+    "generatorVersion": "logicgrid@1.0.0",
+    "id": "LGR-L4-E159DBD2",
+    "fingerprint": "e159dbd2236a4348"
+  },
+  {
+    "case": "logicgrid L5",
+    "generatorVersion": "logicgrid@1.0.0",
+    "id": "LGR-L5-901803EC",
+    "fingerprint": "901803ec3648d2af"
+  },
+  {
+    "case": "pattern L1",
+    "generatorVersion": "pattern@1.0.0",
+    "id": "PAT-L1-948AE274",
+    "fingerprint": "948ae274401b1798"
+  },
+  {
+    "case": "pattern L2",
+    "generatorVersion": "pattern@1.0.0",
+    "id": "PAT-L2-E21F2FA6",
+    "fingerprint": "e21f2fa6c71bf960"
+  },
+  {
+    "case": "pattern L3",
+    "generatorVersion": "pattern@1.0.0",
+    "id": "PAT-L3-DB8F99A0",
+    "fingerprint": "db8f99a0b0a77594"
+  },
+  {
+    "case": "pattern L4",
+    "generatorVersion": "pattern@1.0.0",
+    "id": "PAT-L4-9131267C",
+    "fingerprint": "9131267c8390b705"
+  },
+  {
+    "case": "pattern L5",
+    "generatorVersion": "pattern@1.0.0",
+    "id": "PAT-L5-099266FE",
+    "fingerprint": "099266fe735f8fac"
+  },
+  {
+    "case": "mines L1",
+    "generatorVersion": "mines@1.0.0",
+    "id": "MIN-L1-4B80ED70",
+    "fingerprint": "4b80ed7019903cf7"
+  },
+  {
+    "case": "mines L2",
+    "generatorVersion": "mines@1.0.0",
+    "id": "MIN-L2-AA8BC02C",
+    "fingerprint": "aa8bc02c4ce75f6e"
+  },
+  {
+    "case": "mines L3",
+    "generatorVersion": "mines@1.0.0",
+    "id": "MIN-L3-5F120613",
+    "fingerprint": "5f1206139db66e60"
+  },
+  {
+    "case": "mines L4",
+    "generatorVersion": "mines@1.0.0",
+    "id": "MIN-L4-EED8BF28",
+    "fingerprint": "eed8bf28b04b6450"
+  },
+  {
+    "case": "mines L5",
+    "generatorVersion": "mines@1.0.0",
+    "id": "MIN-L5-A7D96C84",
+    "fingerprint": "a7d96c84ba9afb10"
+  },
+  {
+    "case": "sliding L1",
+    "generatorVersion": "sliding@1.0.0",
+    "id": "SLD-L1-E4B15FE3",
+    "fingerprint": "e4b15fe359550d67"
+  },
+  {
+    "case": "sliding L2",
+    "generatorVersion": "sliding@1.0.0",
+    "id": "SLD-L2-44426548",
+    "fingerprint": "44426548fd0c2f5f"
+  },
+  {
+    "case": "sliding L3",
+    "generatorVersion": "sliding@1.0.0",
+    "id": "SLD-L3-4B5C98BB",
+    "fingerprint": "4b5c98bb5afa37af"
+  },
+  {
+    "case": "sliding L4",
+    "generatorVersion": "sliding@1.0.0",
+    "id": "SLD-L4-DE13ABDB",
+    "fingerprint": "de13abdb200fd888"
+  },
+  {
+    "case": "sliding L5",
+    "generatorVersion": "sliding@1.0.0",
+    "id": "SLD-L5-064ED742",
+    "fingerprint": "064ed742007ab2ca"
+  },
+  {
+    "case": "memory L1",
+    "generatorVersion": "memory@1.0.0",
+    "id": "MEM-L1-A01CFF33",
+    "fingerprint": "a01cff33901ae446"
+  },
+  {
+    "case": "memory L2",
+    "generatorVersion": "memory@1.0.0",
+    "id": "MEM-L2-957DD495",
+    "fingerprint": "957dd495af82591e"
+  },
+  {
+    "case": "memory L3",
+    "generatorVersion": "memory@1.0.0",
+    "id": "MEM-L3-2CC0393E",
+    "fingerprint": "2cc0393efe8fad81"
+  },
+  {
+    "case": "memory L4",
+    "generatorVersion": "memory@1.0.0",
+    "id": "MEM-L4-7E173B7F",
+    "fingerprint": "7e173b7f7e9db18f"
+  },
+  {
+    "case": "memory L5",
+    "generatorVersion": "memory@1.0.0",
+    "id": "MEM-L5-A3DE29D2",
+    "fingerprint": "a3de29d2befd2dc0"
+  },
+  {
+    "case": "crossword en 3.0",
+    "generatorVersion": "crossword@2.1.0",
+    "id": "CW-EN-L2-5d7bd80f",
+    "fingerprint": "5d7bd80f7922c0ad"
+  },
+  {
+    "case": "crossword en 2.0",
+    "generatorVersion": "crossword@2.0.0",
+    "id": "CW-EN-L2-6ba373e0",
+    "fingerprint": "6ba373e080dc0ea3"
+  },
+  {
+    "case": "wordsearch en-3.json",
+    "generatorVersion": "wordsearch@1.0.0",
+    "id": "WS-EN-12-M-49addd08",
+    "fingerprint": "49addd0885aeb408"
+  },
+  {
+    "case": "wordsearch en.json",
+    "generatorVersion": "wordsearch@1.0.0",
+    "id": "WS-EN-12-M-7a038b96",
+    "fingerprint": "7a038b96a0616748"
+  },
+  {
+    "case": "crossword ar 3.0",
+    "generatorVersion": "crossword@2.1.0",
+    "id": "CW-AR-L2-81377eef",
+    "fingerprint": "81377eeffa57f44e"
+  },
+  {
+    "case": "crossword ar 2.0",
+    "generatorVersion": "crossword@2.0.0",
+    "id": "CW-AR-L2-54f7f625",
+    "fingerprint": "54f7f625ed0eaa51"
+  },
+  {
+    "case": "wordsearch ar-3.json",
+    "generatorVersion": "wordsearch@1.0.0",
+    "id": "WS-AR-12-M-01e43167",
+    "fingerprint": "01e431677accebde"
+  },
+  {
+    "case": "wordsearch ar.json",
+    "generatorVersion": "wordsearch@1.0.0",
+    "id": "WS-AR-12-M-29dfee2d",
+    "fingerprint": "29dfee2d8e1e351e"
+  }
+]

@@ -3,9 +3,13 @@
 // in "units" (one cell = one unit), so the same drawing serves a full-size puzzle, a full answer key and a compact
 // key; text is drawn as glyph outlines through the workbook's Ink (Arabic letters in the Arabic font), inequality
 // signs as vector chevrons. Ink-saving mode prints block cells and shaded answers in light grey instead of black.
-import { rgb, type PDFPage } from 'pdf-lib';
+// Release M (D-75) adds the board puzzles of Release L: number paths (both kinds), number search, logic grid, number
+// patterns and mine detection. The sliding puzzle and the memory game are played by moving and turning tiles, so they
+// have no paper form and stay screen-only.
+import { LineCapStyle, rgb, type PDFPage } from 'pdf-lib';
 import type { PrintableLogic as LogicPuzzle } from '../engines/logic/index.ts';
 import { LETTERS } from '../engines/logic/cryptarithm.ts';
+import { clueText, itemLabel, type Translate } from '../engines/logic/logicgrid-text.ts';
 import type { Box } from './layout.ts';
 
 /** The part of the workbook's Ink this module needs. */
@@ -31,6 +35,8 @@ export interface LogicDrawOptions {
   language: 'ar' | 'en';
   /** "Magic sum {m}" in the workbook's language */
   magicLabel: (m: number) => string;
+  /** the interface strings in the workbook's language (logic-grid clues, mine count) */
+  t: Translate;
 }
 
 const BLACK = rgb(0, 0, 0);
@@ -41,9 +47,52 @@ const blockText = (o: LogicDrawOptions) => (o.inkSaving ? BLACK : rgb(1, 1, 1));
 const NONO_CLUE = 0.62; // units per nonogram clue number
 const ceilTo = (v: number) => Math.ceil(v * 100) / 100;
 
-/** Size of a board in units (width, height), including clues and captions drawn with it. */
-export function logicDims(p: LogicPuzzle): { w: number; h: number } {
+// Release M layout constants (units)
+const LG_LABEL = 2.6; // logic grid: category column
+const LG_CELL = 1.7; // logic grid: one seat
+const LG_HEAD = 0.6;
+const LG_ROW = 0.85;
+const LG_MIN_W = 11;
+const LG_LINE = 0.55; // one line of clue text
+const LG_FONT = 0.34;
+const NS_SLOT = 3; // number search: one entry of the list
+const NS_LINE = 0.6;
+const PAT_NUM = 0.9; // number patterns: the row number
+const PAT_TERM = 1.25;
+const PAT_ROW = 1;
+const MINES_HEAD = 0.8;
+
+const lgWidth = (m: number) => Math.max(LG_MIN_W, LG_LABEL + LG_CELL * m);
+const lgTableH = (k: number) => LG_HEAD + LG_ROW * k;
+/** Lines kept for the item lists and clues: one per category, about one and a half per clue (text shrinks to fit). */
+const lgLines = (k: number, clues: number) => k + Math.ceil(clues * 1.5) + 1;
+const nsCols = (n: number) => Math.max(1, Math.floor(n / NS_SLOT));
+
+/**
+ * Size of a board in units (width, height), including clues and captions drawn with it. An answer key (`key`) leaves
+ * out what only the solver needs: the clues of a logic grid and the list of a number search.
+ */
+export function logicDims(p: LogicPuzzle, key = false): { w: number; h: number } {
   switch (p.kind) {
+    case 'numberpath':
+    case 'consecutive':
+      return { w: p.n, h: p.n };
+    case 'mines':
+      return { w: p.n, h: p.n + MINES_HEAD };
+    case 'pattern':
+      return {
+        w: ceilTo(PAT_NUM + PAT_TERM * Math.max(...p.rows.map((r) => r.shown.length))),
+        h: PAT_ROW * p.rows.length,
+      };
+    case 'numsearch':
+      return { w: p.n, h: key ? p.n : ceilTo(p.n + 0.4 + Math.ceil(p.targets.length / nsCols(p.n)) * NS_LINE) };
+    case 'logicgrid': {
+      const k = p.cats.length;
+      return {
+        w: lgWidth(p.m),
+        h: key ? lgTableH(k) : ceilTo(lgTableH(k) + 0.3 + lgLines(k, p.clues.length) * LG_LINE),
+      };
+    }
     case 'kakuro':
       return { w: p.size, h: p.size };
     case 'nonogram': {
@@ -63,6 +112,9 @@ export function logicDims(p: LogicPuzzle): { w: number; h: number } {
     }
   }
 }
+
+/** Smallest unit of a compact answer key: boards that print words or long numbers need room to stay legible. */
+export const logicKeyMinUnit = (p: LogicPuzzle) => (p.kind === 'logicgrid' ? 24 : p.kind === 'pattern' ? 20 : 0);
 
 /** Puzzle-per-page choices offered for logic sections. */
 export const LOGIC_PER_PAGE = [1, 2, 4, 6] as const;
@@ -105,6 +157,109 @@ function line(page: PDFPage, x1: number, y1: number, x2: number, y2: number, t: 
 function centeredIn(page: PDFPage, ink: TextInk, s: string, cx: number, cy: number, size: number, bold = false) {
   ink.draw(page, s, cx - ink.width(s, size, bold) / 2, cy - size * 0.36, size, bold);
 }
+/** Like centeredIn, shrunk so the text stays within `maxW`. */
+function fittedIn(
+  page: PDFPage,
+  ink: TextInk,
+  s: string,
+  cx: number,
+  cy: number,
+  size: number,
+  maxW: number,
+  bold = false,
+) {
+  const w = ink.width(s, size, bold);
+  centeredIn(page, ink, s, cx, cy, w > maxW ? (size * maxW) / w : size, bold);
+}
+/** A plain square grid of n×n cells of `u` points, with a thicker outline. */
+function squareGrid(page: PDFPage, x: number, yTop: number, n: number, u: number, t: number) {
+  for (let k = 1; k < n; k++) {
+    line(page, x + k * u, yTop, x + k * u, yTop - n * u, t);
+    line(page, x, yTop - k * u, x + n * u, yTop - k * u, t);
+  }
+  rect(page, x, yTop, n * u, n * u, null, t * 2);
+}
+const minus = (v: number) => (v < 0 ? `−${-v}` : String(v));
+
+/**
+ * Flowing text in a box: paragraphs wrapped at word boundaries in the text's own direction (Arabic right to left),
+ * each opened by its label (a clue number). The size shrinks until everything fits in `lines` lines, so the text never
+ * leaves the box that logicDims reserved for it.
+ */
+function flow(
+  page: PDFPage,
+  ink: TextInk,
+  paras: { label: string; text: string }[],
+  x: number,
+  yTop: number,
+  w: number,
+  lines: number,
+  lineH: number,
+  size: number,
+) {
+  const rtl = paras.some((q) => /[\u0600-\u06FF]/.test(q.text));
+  const layout = (sz: number) => {
+    const space = ink.width(' ', sz) || sz * 0.3;
+    const indent = Math.max(...paras.map((q) => ink.width(q.label, sz))) + space;
+    const out: { label: string; words: string[] }[] = [];
+    for (const q of paras) {
+      let cur: string[] = [];
+      let used = 0;
+      let first = true;
+      for (const word of q.text.split(/\s+/).filter(Boolean)) {
+        const ww = ink.width(word, sz);
+        if (cur.length && used + space + ww > w - indent) {
+          out.push({ label: first ? q.label : '', words: cur });
+          first = false;
+          cur = [];
+          used = 0;
+        }
+        used += (cur.length ? space : 0) + ww;
+        cur.push(word);
+      }
+      out.push({ label: first ? q.label : '', words: cur });
+    }
+    return { out, space, indent };
+  };
+  let sz = size;
+  let lay = layout(sz);
+  for (let i = 0; i < 40 && lay.out.length * (lineH * (sz / size)) > lines * lineH; i++) lay = layout((sz *= 0.92));
+  const step = lineH * (sz / size);
+  lay.out.forEach((ln, r) => {
+    const y = yTop - (r + 0.75) * step;
+    if (rtl) {
+      if (ln.label) ink.draw(page, ln.label, x + w - ink.width(ln.label, sz), y, sz, true, false);
+      let px = x + w - lay.indent;
+      for (const word of ln.words) {
+        const ww = ink.width(word, sz);
+        px -= ww;
+        ink.draw(page, word, px, y, sz, false, true);
+        px -= lay.space;
+      }
+    } else {
+      if (ln.label) ink.draw(page, ln.label, x, y, sz, true, false);
+      let px = x + lay.indent;
+      for (const word of ln.words) px += ink.draw(page, word, px, y, sz, false, false) + lay.space;
+    }
+  });
+}
+
+/** A number-search entry from its TeX (a number, a × b, a ± b, a^{e} ± b), with a raised exponent. */
+function drawCalc(page: PDFPage, ink: TextInk, tex: string, x: number, y: number, size: number, maxW: number) {
+  const parts: { s: string; sup: boolean }[] = [];
+  const re = /\^\{([0-9]+)\}/g;
+  let last = 0;
+  for (let m = re.exec(tex); m; m = re.exec(tex)) {
+    parts.push({ s: tex.slice(last, m.index), sup: false }, { s: m[1], sup: true });
+    last = m.index + m[0].length;
+  }
+  parts.push({ s: tex.slice(last), sup: false });
+  const plain = parts.map((q) => ({ ...q, s: q.sup ? q.s : q.s.replace(/\\times/g, '×').replace(/-/g, '−') }));
+  const widthAt = (sz: number) => plain.reduce((a, q) => a + ink.width(q.s, q.sup ? sz * 0.62 : sz), 0);
+  const sz = widthAt(size) > maxW ? (size * maxW) / widthAt(size) : size;
+  let px = x;
+  for (const q of plain) px += ink.draw(page, q.s, px, q.sup ? y + sz * 0.42 : y, q.sup ? sz * 0.62 : sz, false, false);
+}
 
 /**
  * Draw one board with its top-left corner at (x, yTop), `u` points per unit. `solution` fills every answer (the key);
@@ -124,6 +279,145 @@ export function drawLogic(
   const digit = (v: number, cx: number, cy: number, given: boolean, scale = 0.55) =>
     centeredIn(page, ink, String(v), cx, cy, u * scale, given);
   switch (p.kind) {
+    case 'numberpath':
+    case 'consecutive': {
+      const n = p.n;
+      for (let i = 0; i < n * n; i++) {
+        const v = p.givens[i] || (solution ? p.solution[i] : 0);
+        if (v) digit(v, x + ((i % n) + 0.5) * u, yTop - (Math.floor(i / n) + 0.5) * u, !!p.givens[i], 0.45);
+      }
+      squareGrid(page, x, yTop, n, u, t);
+      return;
+    }
+    case 'mines': {
+      const n = p.n;
+      ink.centered(
+        page,
+        o.t('wb.mines', { n: p.total }),
+        x + (n * u) / 2,
+        yTop - u * 0.5,
+        Math.min(u * 0.34, 14),
+        true,
+      );
+      const gy = yTop - MINES_HEAD * u;
+      for (let i = 0; i < n * n; i++) {
+        const X = x + (i % n) * u;
+        const Y = gy - Math.floor(i / n) * u;
+        if (p.clues[i] >= 0) {
+          rect(page, X, Y, u, u, rgb(0.9, 0.9, 0.9));
+          digit(p.clues[i], X + u / 2, Y - u / 2, true, 0.5);
+        } else if (solution && p.solution[i] === 1)
+          page.drawCircle({ x: X + u / 2, y: Y - u / 2, size: u * 0.26, color: shadeFill(o) });
+      }
+      squareGrid(page, x, gy, n, u, t);
+      return;
+    }
+    case 'pattern': {
+      const size = u * 0.4;
+      p.rows.forEach((row, r) => {
+        const cy = yTop - (r + 0.5) * PAT_ROW * u;
+        centeredIn(page, ink, `${r + 1}.`, x + (PAT_NUM / 2) * u, cy, size * 0.9, true);
+        row.shown.forEach((v, k) => {
+          const cx = x + (PAT_NUM + (k + 0.5) * PAT_TERM) * u;
+          if (v === null) {
+            rect(page, cx - PAT_TERM * 0.45 * u, cy + 0.32 * u, PAT_TERM * 0.9 * u, 0.64 * u, null, t * 1.5);
+            if (solution) fittedIn(page, ink, minus(row.answer), cx, cy, size, PAT_TERM * 0.8 * u, true);
+          } else fittedIn(page, ink, minus(v), cx, cy, size, PAT_TERM * 0.9 * u);
+        });
+      });
+      return;
+    }
+    case 'numsearch': {
+      const n = p.n;
+      if (solution)
+        for (const tg of p.targets) {
+          const len = tg.digits.length - 1;
+          page.drawLine({
+            start: { x: x + (tg.c + 0.5) * u, y: yTop - (tg.r + 0.5) * u },
+            end: { x: x + (tg.c + tg.dc * len + 0.5) * u, y: yTop - (tg.r + tg.dr * len + 0.5) * u },
+            thickness: u * 0.55,
+            color: o.inkSaving ? rgb(0.85, 0.85, 0.85) : rgb(0.75, 0.75, 0.75),
+            lineCap: LineCapStyle.Round,
+          });
+        }
+      p.grid.forEach((row, r) =>
+        [...row].forEach((d, c) => centeredIn(page, ink, d, x + (c + 0.5) * u, yTop - (r + 0.5) * u, u * 0.5)),
+      );
+      squareGrid(page, x, yTop, n, u, t);
+      if (!solution) {
+        const cols = nsCols(n);
+        const slot = (n * u) / cols;
+        p.targets.forEach((tg, k) => {
+          const y = yTop - (n + 0.4 + (Math.floor(k / cols) + 0.7) * NS_LINE) * u;
+          drawCalc(page, ink, tg.tex, x + (k % cols) * slot + u * 0.1, y, u * 0.4, slot - u * 0.3);
+        });
+      }
+      return;
+    }
+    case 'logicgrid': {
+      const { m } = p;
+      const k = p.cats.length;
+      const W = lgWidth(m) * u;
+      const tableW = (LG_LABEL + LG_CELL * m) * u;
+      const x0 = x + (W - tableW) / 2;
+      const rtl = o.language === 'ar';
+      // in Arabic the category column is on the right and seat 1 next to it, as on screen
+      const colX = (q: number) => (rtl ? x0 + (m - 1 - q) * LG_CELL * u : x0 + (LG_LABEL + q * LG_CELL) * u);
+      const labelX = rtl ? x0 + m * LG_CELL * u : x0;
+      const head = LG_HEAD * u;
+      const fs = u * 0.32;
+      fittedIn(
+        page,
+        ink,
+        o.t('logic.lg.seatHead'),
+        labelX + (LG_LABEL * u) / 2,
+        yTop - head / 2,
+        fs * 0.9,
+        LG_LABEL * u * 0.9,
+      );
+      for (let q = 0; q < m; q++)
+        centeredIn(page, ink, String(q + 1), colX(q) + (LG_CELL * u) / 2, yTop - head / 2, fs, true);
+      p.cats.forEach((cat, c) => {
+        const Y = yTop - head - c * LG_ROW * u;
+        const cy = Y - (LG_ROW * u) / 2;
+        fittedIn(
+          page,
+          ink,
+          o.t(`logic.lg.cat.${cat.id}`),
+          labelX + (LG_LABEL * u) / 2,
+          cy,
+          fs,
+          LG_LABEL * u * 0.9,
+          true,
+        );
+        for (let q = 0; q < m; q++) {
+          rect(page, colX(q), Y, LG_CELL * u, LG_ROW * u, null, t);
+          const v = solution ? p.solution[c * m + q] : 0;
+          if (v)
+            fittedIn(page, ink, itemLabel(o.t, p, [c, v - 1]), colX(q) + (LG_CELL * u) / 2, cy, fs, LG_CELL * u * 0.9);
+        }
+      });
+      if (solution) return;
+      const paras = [
+        ...p.cats.map((cat, c) => ({
+          label: '',
+          text: `${o.t(`logic.lg.cat.${cat.id}`)}: ${cat.items.map((_, j) => itemLabel(o.t, p, [c, j])).join(rtl ? '، ' : ', ')}`,
+        })),
+        ...p.clues.map((cl, j) => ({ label: `${j + 1}.`, text: clueText(o.t, p, cl) })),
+      ];
+      flow(
+        page,
+        ink,
+        paras,
+        x,
+        yTop - lgTableH(k) * u - 0.3 * u,
+        W,
+        lgLines(k, p.clues.length),
+        LG_LINE * u,
+        LG_FONT * u,
+      );
+      return;
+    }
     case 'kakuro': {
       const S = p.size;
       for (let i = 0; i < S * S; i++) {

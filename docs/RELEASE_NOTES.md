@@ -1,5 +1,27 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.1, Release M: printable new puzzles and refinements (D-75)
+
+### New
+- **The Workbook Builder prints six more logic puzzles** with answer keys: number paths with and without diagonals,
+  number search, logic grid (with its clues, in Arabic or English), number patterns and mine detection. Sliding tiles
+  and memory pairs are played on screen only.
+- **Feedback notebook:** notes can now be edited and have a title, a priority, more categories (usability,
+  mathematics, puzzle, performance, printing, feature request) and statuses (in progress, deferred). Search the notes
+  and filter them by type and page.
+
+### Fixed
+- SQL and code in Computer Science questions showed curly quotes (’ops’); they are now straight quotes ('ops'), as
+  a database expects. The exercises themselves did not change.
+- Graphing: roots where a curve touches zero without crossing are found reliably, and near misses are no longer
+  reported as roots.
+- Practice and tests offer every subcategory a generator can produce, including rare ones (marked "rare"), instead of
+  only those found in a small sample.
+- History explains a result from a puzzle that a newer version of Algevia added, instead of showing a code name.
+
+### Not yet
+- The open Dashboard, Workspace, test-builder and Smart Practice items of the reconciliation.
+
 ## 2026-12-19 — Algevia 3.1, Release L: puzzle groups B and C (D-74)
 
 ### New

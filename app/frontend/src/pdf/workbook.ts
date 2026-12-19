@@ -12,6 +12,7 @@ import type { WordSearch } from '../engines/puzzles/wordsearch.ts';
 import { visualRuns } from './bidi.ts';
 import { guardNullAnchors } from './fontkitFix.ts';
 import { pdfOutlineFont } from './fonts.ts';
+import { translate } from '../i18n/strings.ts';
 
 // ---------------------------------------------------------------- fonts
 type FKFont = {
@@ -173,7 +174,7 @@ class Ink {
 }
 
 import type { PrintableLogic as LogicPuzzle } from '../engines/logic/index.ts';
-import { drawLogic, logicArrangement, logicDims, type LogicDrawOptions } from './logic.ts';
+import { drawLogic, logicArrangement, logicDims, logicKeyMinUnit, type LogicDrawOptions } from './logic.ts';
 import {
   GAP_PT,
   KEY_CELL,
@@ -701,11 +702,12 @@ const logicOpts = (o: WorkbookOptions): LogicDrawOptions => ({
   inkSaving: !!o.inkSaving,
   language: o.language,
   magicLabel: (m) => (o.labels.magic ?? 'Magic sum {m}').replace('{m}', String(m)),
+  t: (key, params) => translate(o.language, key, params),
 });
-const logicUnits = (list: LogicPuzzle[]) =>
+const logicUnits = (list: LogicPuzzle[], key = false) =>
   list.reduce(
     (a, p) => {
-      const d = logicDims(p);
+      const d = logicDims(p, key);
       return { w: Math.max(a.w, d.w), h: Math.max(a.h, d.h) };
     },
     { w: 1, h: 1 },
@@ -731,7 +733,7 @@ async function logicPages(
 ) {
   const { o, box } = cx;
   const gap = o.gapPt ?? GAP_PT;
-  const { w, h } = logicUnits(list);
+  const { w, h } = logicUnits(list, solution);
   const a = logicArrangement(perPage, box, w, h, gap, LABEL_PT);
   if (a.unit < MIN_CELL_PT) throw new Error(`layout not legible (cell ${a.unit.toFixed(1)}pt < ${MIN_CELL_PT}pt)`);
   const u = Math.min(a.unit, 40);
@@ -741,7 +743,7 @@ async function logicPages(
   for (let i = 0; i < list.length; i += perPage) {
     const page = addPage(cx, title);
     list.slice(i, i + perPage).forEach((p, j) => {
-      const d = logicDims(p);
+      const d = logicDims(p, solution);
       const cr = j % a.cols;
       const rr = Math.floor(j / a.cols);
       const col = o.language === 'ar' ? a.cols - 1 - cr : cr;
@@ -761,12 +763,13 @@ async function logicKeys(cx: Ctx, title: string, list: LogicPuzzle[], perPage: n
   if (layout === 'full') return logicPages(cx, title, list, perPage, true);
   const lo = { ...logicOpts(o), gridLine: Math.min(o.gridLine, 0.5) };
   const unitOf = (p: LogicPuzzle) => {
-    const d = logicDims(p);
-    return Math.max(MIN_KEY_CELL_PT * 0.75, Math.min(KEY_CELL[layout], (box.x1 - box.x0) / d.w));
+    const d = logicDims(p, true);
+    const fit = (box.x1 - box.x0) / d.w;
+    return Math.min(fit, Math.max(MIN_KEY_CELL_PT * 0.75, logicKeyMinUnit(p), Math.min(KEY_CELL[layout], fit)));
   };
   const places = packShelves(
     list.map((p) => {
-      const d = logicDims(p);
+      const d = logicDims(p, true);
       const u = unitOf(p);
       return { w: d.w * u, h: d.h * u + LABEL_PT };
     }),
@@ -776,7 +779,7 @@ async function logicKeys(cx: Ctx, title: string, list: LogicPuzzle[], perPage: n
   const pages: PDFPage[] = [];
   list.forEach((p, i) => {
     const pl = places[i];
-    const d = logicDims(p);
+    const d = logicDims(p, true);
     const u = unitOf(p);
     pages[pl.page] ??= addPage(cx, title);
     drawLogic(pages[pl.page], cx.gridInk, p, pl.x, pl.yTop, u, lo, true);

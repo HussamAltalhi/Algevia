@@ -709,3 +709,30 @@ memory}.ts`, `src/ui/logic/LogicPlayL.tsx`, `tests/unit/logic-l.test.ts`, the E2
 | 11.C | Memory Game | Fully | `memory`, expression–value pairs checked with exact rationals | — |
 | 11.cf | Core features for groups B and C (generation, levels, seeds, rule checking, uniqueness, mouse/touch/keyboard, hints, reveal, restart, time, results, History replay, saved configurations, offline, Arabic and English) | Fully | `LogicPlay` model + `NumberSearchPlay`, `SlidingPlay`, `MemoryPlay`; puzzle sessions | — |
 | 11.pr, 12.1 | Printable group B/C puzzles | Not impl. | — | Release M |
+
+## Status after Release M (D-75, 2026-12-19)
+
+These rows changed in Release M (evidence: `src/pdf/logic.ts`, `src/learning/feedback.ts`,
+`src/ui/pages/FeedbackPage.tsx`, `src/viz/numeric.ts`, `src/engines/math/option-table.ts`, `src/ui/kit.tsx`
+`straightenCode`, `tests/unit/{pdf-logic,feedback,viz,gen-options,code-typography,puzzle-reproducibility}.test.ts`,
+the E2E group "refinements (Release M, D-75)"). The brief's §8 items are listed with the classification found when
+they were checked.
+
+| Ref | Requirement | Status now | Evidence | Still missing |
+|---|---|---|---|---|
+| 11.pr, 12.1 | Printable group B/C puzzles | Partial | Number paths (both), number search, logic grid, number patterns, mine detection with answer keys; E2E builds and renders them in English and Arabic | Sliding tiles and memory pairs have no paper form (screen-only by nature) |
+| 13 | Feedback title | Fully | `title` (≤120) | |
+| 13 | Category | Fully | Nine types: the seven of the brief plus the earlier content and other | |
+| 13 | Priority | Fully | high, normal, low | |
+| 13 | Date | Fully | `createdAt`; `editedAt` shown when the content changed | |
+| 13 | Status | Fully | open, in progress, resolved (`done`), deferred | |
+| 13 | Search and filtering | Fully | text search (Arabic and case folding), status, type and page filters | |
+| 13 | Editing notes (§8) | Fully | inline edit, `updateFeedback` | |
+| 13.c | Usability, Mathematics, Puzzle, Performance, Printing, Feature request | Fully | `FEEDBACK_TYPES` | |
+| 13.s | In progress, Resolved, Deferred | Fully | `FEEDBACK_STATUSES` | |
+| 10.f | Roots and intercepts (touching roots, §8) | Fully | `touchesZero`: rounding noise and curvature of f; 3,000-case sweep 0 wrong (released code: 355) | Numerical, as before |
+| 8.5 | Option discovery without sampling gaps (§8) | Fully | measured table, up to 12,000 draws per category and level; rare subcategories marked | Table rebuilt after an engine change (enforced by a test) |
+| §8 | Older open versions and newer synced puzzle results | Partial | 3.4.0+ labels unknown kinds and explains them | Versions already installed keep their old, harmless display until they update |
+| §8 | Code and SQL typography | Fully | straight quotes inside `\texttt` for all 513 affected published questions; data unchanged | |
+| §8 | Historical puzzle reproducibility | Fully | 78 golden puzzle ids + a released 3.0 id in a unit test | |
+| 6.x, 7.x | Open Dashboard, Workspace, test-builder and Smart Practice rows | Unchanged | — | Not in M: new features, not refinements |

@@ -13,7 +13,8 @@ import {
   unknownsOf,
   type GenConstraints,
 } from '../../src/engines/math/options.ts';
-import { applicable } from '../../src/ui/GenOptions.tsx';
+import { applicable, spaceOf } from '../../src/ui/GenOptions.tsx';
+import { OPTION_TABLE } from '../../src/engines/math/option-table.ts';
 
 const LEVELS = [1, 2, 3, 4, 5] as Difficulty[];
 const probe = (id: string, L: Difficulty) =>
@@ -116,5 +117,62 @@ describe('generation options: no relaxation, no leaks', () => {
     expect(answerEntries(gs)).toEqual(Object.values((gs.answer.value as { exact: Record<string, number> }).exact));
     const det = generateBatch({ categoryId: 'C01-A', difficulty: 1, quantity: 1, seed: 'd' }).exercises[0];
     expect(answerEntries(det)).toHaveLength(1);
+  });
+});
+
+// Release M (D-75): the options panel reads what a category and level can produce from a table measured on many
+// draws (scripts/build-option-table.ts), not from the 60 exercises it used to sample, so rare subcategories are offered.
+describe('generation-options table (D-75)', () => {
+  it('has an entry for every category, measured on the engine version in use, with every declared subcategory', () => {
+    for (const c of ALL_CATEGORIES) {
+      const e = OPTION_TABLE[c.id];
+      expect(e, c.id).toBeDefined();
+      // an engine change makes the entry stale: rebuild the table (the panel falls back to a sample meanwhile)
+      expect(e.version, `${c.id}: rebuild the option table`).toBe(c.engine.version);
+      const seen = new Set(Object.values(e.levels).flatMap((l) => Object.keys(l.subs)));
+      expect([...seen].sort(), c.id).toEqual([...new Set(c.engine.subcategories)].sort());
+      for (const L of LEVELS) expect(e.levels[L].draws, `${c.id} L${L}`).toBeGreaterThan(0);
+    }
+  });
+
+  for (const c of ALL_CATEGORIES)
+    it(`${c.id}: everything a sample of 60 finds is in the table`, () => {
+      for (const L of LEVELS) {
+        const live = probe(c.id, L);
+        const table = spaceOf(c.id, L);
+        for (const s of live.subcategories) expect(table.subcategories, `${c.id} L${L}`).toContain(s);
+        for (const d of live.dimensions) expect(table.dimensions).toContain(d);
+        for (const u of live.unknowns) expect(table.unknowns).toContain(u);
+        if (live.answer) {
+          expect(table.answer![0]).toBeLessThanOrEqual(live.answer[0]);
+          expect(table.answer![1]).toBeGreaterThanOrEqual(live.answer[1]);
+        }
+      }
+    });
+
+  it('C13 level 3 offers its rare fractional forms, marked rare, and a batch of one gives exactly that form', () => {
+    const space = spaceOf('C13', 3);
+    expect(space.subcategories).toEqual(expect.arrayContaining(['fractional_2x2', 'fractional_3x3']));
+    expect(space.rare).toEqual(expect.arrayContaining(['fractional_2x2', 'fractional_3x3']));
+    expect(space.rare).not.toContain('AX_3x3');
+    // the sample of 60 the panel used before missed them
+    expect(probe('C13', 3).subcategories).not.toContain('fractional_3x3');
+    const r = generateBatch({
+      categoryId: 'C13',
+      difficulty: 3,
+      quantity: 3,
+      seed: 'rare',
+      constraints: { subcategory: 'fractional_2x2' },
+    });
+    expect(r.exercises.length).toBe(3);
+    for (const e of r.exercises) {
+      expect(e.subcategory).toBe('fractional_2x2');
+      expect(e.verification.passed).toBe(true);
+    }
+  });
+
+  it('"mixed" offers the union of the five levels', () => {
+    const mixed = spaceOf('C13', 'mixed');
+    for (const L of LEVELS) for (const s of spaceOf('C13', L).subcategories) expect(mixed.subcategories).toContain(s);
   });
 });
