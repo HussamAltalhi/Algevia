@@ -850,5 +850,7 @@ state):
 | §2 | Free plans, no paid services or external AI, no corpus in D1, no mathematics PDF, no new sync categories | Completed | no cloud change in N–Q; PDF limited to puzzles |
 | §2 | Physical devices, second account, backup programme, monitoring | Deferred (waived by the owner) | not reopened |
 
+Final report: `docs/ALGEVIA_3_5_FINAL_REPORT.md`.
+
 **Summary:** 18 rows: 16 Completed (one of them with a Different item), 1 Partial (N4 puzzle continuation), 1 Deferred
 by the owner's waiver, 0 Not impl.
