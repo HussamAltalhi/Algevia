@@ -585,6 +585,35 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - Form controls are capped to their container's width (a long category list no longer widens a phone page).
   - No Worker, database or dataset change. App version 3.5.0.
 
+- **D-77** 2026-12-19 · **Algevia 3.5 Release O: mathematics extension dataset 3.2.0 (100,000) and generation options.**
+  Under D-76. New dataset `algevia-math-32` 3.2.0 in `public/data/mathematics-32/` (own root manifest, answer forms):
+  thirteen categories C24–C36, 2,500 each (500 per level), 32,500 in total, bringing mathematics to exactly 100,000.
+  Datasets 2.1.0, 3.0.0 and 3.1.0 are not touched (their chunks, ids and fingerprints are byte-identical).
+  - **Subjects:** descriptive statistics (C24), exponents and logarithms (C25), sequences and series (C26),
+    differential calculus (C27), integral calculus (C28), trigonometry (C29), optimisation and linear programming
+    (C30), numerical methods (C31), propositional logic (C32), Boolean algebra (C33), set operations (C34), graph
+    theory (C35), linear algebra II with eigenvectors (C36). Purpose, levels, prerequisites, answer forms and the
+    independent checks of each are in `docs/MATH_DATASET_32.md`.
+  - **Answers** are exact answer forms (D-72): rationals, a + b√d, sets, tuples, one choice. No text is evaluated;
+    proofs are never auto-verified, so no category asks for one.
+  - **Verification:** every record is verified by a second TypeScript algorithm before it is written, then re-derived
+    step by step in Python (`scripts/verify/m32/cNN.py` `expect`, standard library) and its answer checked once more
+    by SymPy, Python's `statistics` module or brute force (`chk`); duplicates by fingerprint are never written.
+  - **Sizes kept hand-workable:** the matrix-tree theorem stops at 5 vertices (determinants at most 4×4); the
+    double-angle triples have hypotenuses ≤ 100.
+  - **Duplicate-question rule** of the inventory now keys on the instruction and the question TeX together: the same
+    function under "maximum" and "minimum", or a wall and a field, is a different question.
+  - **Generation options (O6):** input constraints (the question) and answer filters (the answer) are separate groups
+    in the Practice panel. Answer filters read the real numbers of an answer form (a rational, a + b√d, items of a set
+    or tuple) — they used to read the form's internals (the surd index or the choice index), which made the range
+    filters of C21–C23 wrong. A choice, complex or expression answer has nothing to filter: filters are not offered
+    and never accept it. Options that cannot hold together are named before generation (`optionProblem`), and
+    `generateBatch` refuses contradictory filters with 0 attempts. The option table was re-measured.
+  - **Arabic inline formulas** (17 strings, new and older) are wrapped in Unicode isolates (LRI … PDI) so a formula
+    such as 0° ≤ x < 360° keeps its left-to-right order inside right-to-left text.
+  - No Worker, database or UI-layout change beyond the options panel. The app version stays 3.5.0 (the Algevia 3.5
+    programme); the new data carries its own dataset version, 3.2.0.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

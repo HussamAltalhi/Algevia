@@ -481,6 +481,8 @@ def chk_cs11(ex):
             assert sp.Integer(2) ** int(t) - 1 == v
 
 
+import m32_sympy  # noqa: E402
+
 CS11_IDS = ["CS10", "CS11", "CS12", "CS13", "CS14", "CS15", "CS16"]
 CHECKS = {**{c: chk_cs for c in CS_IDS}, **{c: chk_cs11 for c in CS11_IDS},
     "C01-A": chk_det, "C01-B": chk_det, "C02": chk_sys, "C03": chk_sys, "C07": chk_sys, "C08": chk_sys,
@@ -488,6 +490,7 @@ CHECKS = {**{c: chk_cs for c in CS_IDS}, **{c: chk_cs11 for c in CS11_IDS},
     "C12": chk_seidel, "C13": chk_me, "C14": chk_mq,
     "C15": chk_base, "C16": chk_mod, "C17": chk_gcd, "C18": chk_comb, "C19": chk_eig, "C20": chk_sets,
     "C21": chk_quad, "C22": chk_cx, "C23": chk_prob,
+    **m32_sympy.CHECKS,  # C24 onwards, extension dataset 3.2.0 (Algevia 3.5 Release O, D-77)
 }
 
 
@@ -578,6 +581,7 @@ def main():
     report["dataset"] = {"root": root_rel, "version": root["datasetVersion"]}
     name = {"manifest.json": "sympy-verification.json", "cs/manifest.json": "sympy-verification-cs.json",
             "mathematics-31/manifest.json": "sympy-verification-31.json",
+            "mathematics-32/manifest.json": "sympy-verification-32.json",
             "cs-11/manifest.json": "sympy-verification-cs11.json"}.get(root_rel, "sympy-verification-ext.json")
     out_path = os.path.join(out_dir, name)
     with open(out_path, "w", encoding="utf-8") as fh:

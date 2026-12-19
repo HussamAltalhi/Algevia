@@ -188,6 +188,15 @@ const EXTRA = [
     total: 6000,
     version: '3.1.0',
   },
+  // Algevia 3.5 Release O (D-77): the third mathematics extension, answers as answer forms
+  {
+    label: 'extension 3.2',
+    path: 'mathematics-32/manifest.json',
+    kind: 'extension',
+    categories: 13,
+    total: 32500,
+    version: '3.2.0',
+  },
   // Algevia 3.1 Release K (D-73): the second Computer Science dataset
   {
     label: 'computer science 1.1',

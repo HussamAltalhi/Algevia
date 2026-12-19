@@ -47,6 +47,19 @@
               "C21",
               "C22",
               "C23",
+              "C24",
+              "C31",
+              "C32",
+              "C33",
+              "C34",
+              "C35",
+              "C36",
+              "C27",
+              "C28",
+              "C30",
+              "C25",
+              "C26",
+              "C29",
               "CS01",
               "CS02",
               "CS03",
@@ -87,7 +100,7 @@
           },
           "manifest": {
             "type": "string",
-            "pattern": "^(mathematics(-ext|-31)?|cs(-11)?)/[a-z0-9-]+/manifest\\.json$"
+            "pattern": "^(mathematics(-ext|-31|-32)?|cs(-11)?)/[a-z0-9-]+/manifest\\.json$"
           },
           "bytes": {
             "type": "integer",

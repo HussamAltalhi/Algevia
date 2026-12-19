@@ -212,50 +212,50 @@ in a decision · **Not impl.** = Not implemented · **Different** = Implemented 
 | Ref | Requirement | Status | Evidence | Note |
 |---|---|---|---|---|
 | 8 | 51,000 protected baseline | Fully | `registry.ts` `CATEGORIES`, `TOTAL_TARGET`; dataset 2.1.0 untouched (D-65) | Byte-identity not re-hashed in this audit |
-| 8 | ~100,000 verified exercises milestone | Partial | `EXT_TOTAL_TARGET` 10,500 → 61,500 total | 61.5 % of the milestone; D-65 reframed it as "a direction, not a quota" |
+| 8 | ~100,000 verified exercises milestone | Fully | 51,000 + 10,500 + 6,000 + 32,500 (`M32_TOTAL_TARGET`, dataset 3.2.0, Release O, D-77) = 100,000 | Reached in Release O; every record SymPy-checked and step-re-derived |
 | 8 | No inflation (duplicates, puzzles, CS) | Fully | separate `CS_CATEGORIES`, fingerprints, D-65/D-66 | |
 
 ### 8.1 Priority domains (each)
 
 | Ref | Requirement | Status | Evidence | Note |
 |---|---|---|---|---|
-| 8.1.1 | Discrete Mathematics | Partial | C18, C20 (`group:'discrete'`) in `EXT_CATEGORIES` | Only counting and inclusion–exclusion |
-| 8.1.2 | Mathematical Logic | Not impl. | — | No mathematics category (CS02 logic circuits is CS; viz truth tables are a tool) |
-| 8.1.3 | Boolean Algebra | Different | CS02 `logicEngine` (CS domain) | Exists only as Computer Science, not mathematics |
+| 8.1.1 | Discrete Mathematics | Fully | C18, C20; C34 set operations, C35 graph theory (3.2.0) | Release O |
+| 8.1.2 | Mathematical Logic | Fully | C32 `propEngine` (3.2.0) | Truth values, truth tables, tautologies, equivalence, satisfiability; no proofs (never auto-verified) |
+| 8.1.3 | Boolean Algebra | Fully | C33 `boolEngine` (3.2.0); CS02 stays CS | Canonical forms, minterms/maxterms, inclusion–exclusion |
 | 8.1.4 | Number Systems | Fully | C15 `baseEngine` (bases 2–13 → base 10) | Conversions into base 10 only |
-| 8.1.5 | Set Theory | Partial | C20 inclusion–exclusion | Only cardinality counting |
+| 8.1.5 | Set Theory | Fully | C20; C34 `setEngine` (3.2.0, set answers) | Operations, complements, set-builder, three sets |
 | 8.1.6 | Probability | Deferred | — | D-65: "left for later" (answers are fractions) |
-| 8.1.7 | Statistics | Deferred | — | D-65: "left for later" |
+| 8.1.7 | Statistics | Fully | C24 `statEngine` (3.2.0) | Descriptive statistics; rational answers |
 | 8.1.8 | Combinatorics | Fully | C18 `combEngine` (500) | Smaller quota (D-65) |
-| 8.1.9 | Graph Theory | Not impl. | — | No exercises (viz graph tool and CS05 trees only) |
-| 8.1.10 | Eigenvalues and Eigenvectors | Partial | C19 `eigEngine` | Eigenvalues only (integer spectra); no eigenvector exercises |
-| 8.1.11 | Extended Linear Algebra | Not impl. | — | Nothing new beyond C19 |
+| 8.1.9 | Graph Theory | Fully | C35 `graphEngine` (3.2.0) | Handshake, Dijkstra, MST, matrix-tree theorem, walks |
+| 8.1.10 | Eigenvalues and Eigenvectors | Fully | C19 eigenvalues; C36 L3 eigenvectors (3.2.0, tuple answers) | |
+| 8.1.11 | Extended Linear Algebra | Fully | C36 `linalgEngine` (3.2.0) | Rank, inverse entries, eigenvectors, projections, powers |
 | 8.1.12 | Quadratic Equations | Not impl. | — | |
-| 8.1.13 | Exponents and Logarithms | Not impl. | — | |
-| 8.1.14 | Sequences and Series | Not impl. | — | |
-| 8.1.15 | Numerical Methods | Not impl. | — | Only the pre-3.0 baseline C12 Gauss–Seidel |
-| 8.1.16 | Calculus | Not impl. | — | Viz calculus tool only, no exercises |
-| 8.1.17 | Optimisation / Linear Programming | Not impl. | — | |
+| 8.1.13 | Exponents and Logarithms | Fully | C25 `expoEngine` (3.2.0) | |
+| 8.1.14 | Sequences and Series | Fully | C26 `seqEngine` (3.2.0) | Arithmetic, geometric, infinite sums, repeating decimals |
+| 8.1.15 | Numerical Methods | Fully | C12; C31 `numerEngine` (3.2.0) | Bisection, Newton, secant, trapezoid, Simpson — exact values the methods produce |
+| 8.1.16 | Calculus | Fully | C27 `diffEngine`, C28 `integEngine` (3.2.0) | Polynomial and rational functions; no transcendental integrals |
+| 8.1.17 | Optimisation / Linear Programming | Fully | C30 `optEngine` (3.2.0) | Two-variable LP, calculus optimisation |
 | 8.1.18 | Number Theory | Fully | C16 modular arithmetic, C17 GCD/LCM | Elementary scope |
-| 8.1.19 | Trigonometry | Not impl. | — | |
+| 8.1.19 | Trigonometry | Fully | C29 `trigEngine` (3.2.0, a + b√d and set answers) | |
 | 8.1.20 | Complex Numbers | Not impl. | — | |
 
 ### 8.2 Requirements for every new category
 
 | Ref | Requirement | Status | Evidence | Note |
 |---|---|---|---|---|
-| 8.2 | Purpose, scope, subcategories, levels, templates, constraints defined | Partial | `docs/MATHEMATICAL_CATEGORY_REGISTRY.md` (ext table), D-65 | Levels/subtypes defined; educational purpose and assessment strategy per category not written out |
+| 8.2 | Purpose, scope, subcategories, levels, templates, constraints defined | Fully | `docs/MATH_DATASET_32.md` (purpose, levels, prerequisites, answer form, checks per category), `docs/MATHEMATICAL_CATEGORY_REGISTRY.md` | Written out for 3.2.0; earlier datasets keep the registry table |
 | 8.2 | Worked-solution and independent-verification strategy | Fully | engines' `runChecks`; `verify/steps_ext.py`; D-65 | |
 | 8.2 | Identity, fingerprint, dedup rules | Fully | engine `canonical`/fingerprint; `docs/DUPLICATE_POLICY.md` | |
 | 8.2 | Deterministic seeded generation | Fully | `core/rng.ts`; `unit/math-ext.test.ts` | |
 | 8.2 | Exact rational arithmetic where applicable | Fully | `core/rational.ts`, `detM(...)` in C19 verifier | |
 | 8.2 | Symbolic-expression answers | Not impl. | `learning/assess.ts` shapes | |
-| 8.2 | Irrational-number answers | Not impl. | — | |
+| 8.2 | Irrational-number answers | Fully | answer form `num` in Q(√d) (D-72); C21, C29 | |
 | 8.2 | Complex-number answers | Not impl. | — | |
 | 8.2 | Approximate answers (new domains) | Not impl. | — | Only baseline C12 tolerance |
 | 8.2 | Proof-style answers | Not impl. | — | |
 | 8.2 | Structured output | Partial | `{values}` (C19), `{sequence}` (CS) | Integer lists only |
-| 8.2 | Do not force new subjects into integer-only model | Different | D-65 chose only integer-answer topics; CLAUDE.md rule "exact integers" | Model was not extended; non-integer domains were skipped instead |
+| 8.2 | Do not force new subjects into integer-only model | Fully | answer forms (D-72) used by 3.1.0 and 3.2.0: rationals, surds, sets, tuples, choices | |
 | 8.2 | Backward-compatible schema extension | Fully | `schemas/exercise.schema.json` `{value}`/`{values}`/`{sequence}` | |
 | 8.2 | Review workflow for proof/unassessable answers | N/A | `assess.ts` "unassessable" never scored | No proof-oriented categories exist |
 | 8.2 | Verify assumptions, domains, answers, steps, boundaries, difficulty, instructions, AR/EN | Fully | TS verifiers + `verify_corpus_sympy.py` + `steps_ext.py` | Not executed in this audit |
@@ -774,7 +774,7 @@ Status values: **Completed**, **Partial**, **Not impl.**, **Different** (impleme
 | N4 | Continue maths/CS practice, Smart Practice, tests | Completed | `continuity.ts`, `ContinueList` | Batches over 50 exercises are not kept for resuming |
 | N4 | Continue supported puzzle sessions | Partial | the 12 logic board kinds | Sudoku, crosswords, word search, number search, sliding tiles and memory pairs are not resumable (completed on leaving, as before) |
 | N4 | Explicit timer and interruption semantics; never finalise silently or count twice | Completed | ASSESSMENT §19 | |
-| O1–O6 | Mathematics toward 100,000 (missing subjects); generation options | Not impl. (Release O) | 67,500 published; options table (Release M) | Statistics, logic, sets, graph theory, Boolean algebra, eigen/extended linear algebra, exponents and logarithms, sequences and series, numerical methods, calculus, optimisation, linear programming, trigonometry |
+| O1–O6 | Mathematics toward 100,000 (missing subjects); generation options | Fully (Release O, D-77) | dataset 3.2.0, C24–C36, 32,500 → 100,000; `options.ts` `optionProblem`/`contradictoryFilters`/`formNumbers`; `GenOptions.tsx` inputs vs answer filters | All 14 subjects of the brief; quadratic equations, probability and complex numbers stay as listed in 8.1 |
 | P1 | CS subjects | Partial (Release P) | CS01–CS16 | ER modelling, functional dependencies and normalisation, graph algorithms, processes and synchronisation, routing and protocols, automata beyond DFAs, programming and software engineering topics |
 | P2 | Multiple selection, matching, ordering, tables, graph-based, state-machine formats | Partial (Release P) | multiple choice (Release K) | |
 | P3 | SQL lab (editable query, expected vs actual, NULLs, duplicates, order) | Partial (Release P) | in-memory sql.js sandbox (Release K) | No graded query exercises |

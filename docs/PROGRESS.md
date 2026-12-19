@@ -2,6 +2,37 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.5 Release O: mathematics dataset 3.2.0 (100,000) and generation options (D-77)
+
+- **Release N released (REAL):** PR #24 merged as `42c6b8a`; Pages run #56 failed on a flaky word-search E2E (two words
+  sharing a first letter let a wrong-direction drag find the other word); test-only fix PR #25 merged as `407500b`
+  (CI 6/6); Pages run #57 passed; live `verify-deployment` 27/27, Edge offline check 36/36.
+- **Built:** dataset `algevia-math-32` 3.2.0, C24–C36, 13 × 2,500 = 32,500 (`docs/MATH_DATASET_32.md`); engines in
+  `src/engines/math/m32/`, checker modules `scripts/verify/m32/cNN.py` (`expect` re-derives question, answer and
+  every step with the standard library; `chk` checks the answer by SymPy, `statistics` or brute force). Generation
+  options (O6): input constraints vs answer filters, `formNumbers`, `optionProblem`, `contradictoryFilters`; option
+  table re-measured.
+- **Verification (REAL):** full deterministic build 32,500/32,500; SymPy 32,500 checked, 0 failed, 0 duplicate
+  fingerprints (stamped); steps 32,500 records / 128,627 steps, 0 failures; `validate-data` 580 files / 116,000 records
+  0 violations; corpus inventory 0 failures; datasets 2.1.0, 3.0.0, 3.1.0, CS unchanged (no diff under their folders).
+- **Defects found and fixed while building:**
+  - answer filters read answer-form internals (surd index d = 1, choice index k) — C21–C23 range filters were wrong;
+  - C35 spanning-tree count capped at 5 vertices (by-hand cofactors at most 4×4);
+  - C29 double-angle triples capped at hypotenuse 100 (denominators up to 10,000 instead of 40,000);
+  - C36 inverse entries capped at |x| ≤ 12 — the real range was ±28 and a 12,000-draw sample recorded only
+    [−18, 14], so the options table under-reported it (a 60-exercise probe found 15); with the cap three independent
+    12,000-draw runs each record exactly [−12, 12];
+  - the inventory's duplicate-question rule now keys on instruction + TeX (the same function under "maximum" and
+    "minimum" is not a duplicate);
+  - 17 Arabic strings (new and older: Cramer, complex numbers, logic, cryptography, Boolean algebra, sequences,
+    optimisation, trigonometry) wrap inline formulas in Unicode isolates (LRI … PDI): "0° ≤ x < 360°" displayed as
+    "x < 360° ≥ 0°" in right-to-left text; measured character positions now run left to right in order.
+- **Gate (REAL, `reports/local/gate-o1.txt`):** EXIT 0, every row PASS — typecheck, lint, format; 840 unit tests (47 new: `math-32.test.ts`, O6 cases in `gen-options.test.ts`, per-category table checks for C24–C36); 101 E2E (three updated: 22 dataset badges, impossible options named before generation, coverage 1 / 37); 33 cloud E2E; Worker 121; SymPy and step verification of all six datasets (0 failures); pytest 108; data validation; build; public audit; licences; skills; clean tree. The first run (`gate-o1.txt`) failed those three E2E expectations and a skills-lint placeholder path; fixed and re-run.
+- **Browser review (REAL, dev server):** C29 level 4 in English and Arabic: questions, answers and worked steps render
+  with KaTeX; the solutions checked by hand.
+- **Not verified:** every one of the 13 categories visually in both languages (one category reviewed in the browser;
+  all strings reviewed as text).
+
 ## 2026-12-19 — Algevia 3.5 Release N: personal learning experience (D-76)
 
 - **Release M released (REAL):** PR #23 merged as `5689861` (tree identical to the CI-tested branch; CI 6/6); Pages

@@ -84,6 +84,7 @@ export function validateData(dataDir: string): DataReport {
     join(dataDir, 'manifest.json'),
     join(dataDir, 'mathematics-ext', 'manifest.json'),
     join(dataDir, 'mathematics-31', 'manifest.json'),
+    join(dataDir, 'mathematics-32', 'manifest.json'), // mathematics extension 3.2.0 (Algevia 3.5 Release O, D-77)
     join(dataDir, 'cs', 'manifest.json'),
     join(dataDir, 'cs-11', 'manifest.json'), // Computer Science dataset 1.1.0 (Release K, D-73)
   ].filter((p, i) => i === 0 || existsSync(p));

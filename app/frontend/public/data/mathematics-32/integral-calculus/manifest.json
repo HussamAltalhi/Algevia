@@ -1,0 +1,183 @@
+{
+ "datasetId": "algevia-math-32-integral-calculus",
+ "categoryId": "C28",
+ "slug": "integral-calculus",
+ "nameEn": "Integral Calculus",
+ "nameAr": "حساب التكامل",
+ "schemaVersion": "2.0",
+ "version": "3.2.0",
+ "generatorVersion": "C28@1.0.0",
+ "created": "2026-12-19T12:47:22.009Z",
+ "target": 2500,
+ "exerciseCount": 2500,
+ "subcategories": [
+  "definite",
+  "cubic",
+  "area",
+  "substitution",
+  "average"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 510,
+   "rejectedDuplicates": 7,
+   "rejectedInvalid": 3,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 501,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 565,
+   "rejectedDuplicates": 6,
+   "rejectedInvalid": 59,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 608,
+   "rejectedDuplicates": 53,
+   "rejectedInvalid": 55,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 506,
+   "rejectedDuplicates": 3,
+   "rejectedInvalid": 3,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 15:48:06, sympy 1.14.0, checked 2500/2500)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 256748,
+   "sha256": "16a408c1041c137365241e33e6074b1d5dd3abb08e3e51974fc0e18eecbc33f3",
+   "firstId": "C28-L1-000001",
+   "lastId": "C28-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 255944,
+   "sha256": "a0adbd1bfea355d1a3a3fa68b7480c99c6d7e6b82a55a1842e76644c88fb647f",
+   "firstId": "C28-L1-000251",
+   "lastId": "C28-L1-000500"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 264443,
+   "sha256": "723d0fa8ae644cd4019e555aba81d79da0d2e1aba5ce0b82f8d77072d310f98e",
+   "firstId": "C28-L2-000001",
+   "lastId": "C28-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 263991,
+   "sha256": "adb983b0617154a4206dbb0498b0f76d42dada4dd215d5b265f0c4ecee08959c",
+   "firstId": "C28-L2-000251",
+   "lastId": "C28-L2-000500"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 309842,
+   "sha256": "5069c29c48580e421013100880aed1af2d5e98c758151e2a7fafbf5a65e0f627",
+   "firstId": "C28-L3-000001",
+   "lastId": "C28-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 309502,
+   "sha256": "b97d4a3de8aa0bd923cbfb1d43fbdc18a60483ce13fe5519c9fa5d7820393be4",
+   "firstId": "C28-L3-000251",
+   "lastId": "C28-L3-000500"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 312879,
+   "sha256": "b281de419a6dc1d90fea799cc11eae5fe2901abb24cb2b61384313854b960366",
+   "firstId": "C28-L4-000001",
+   "lastId": "C28-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 312322,
+   "sha256": "dd0b0ace9c5a6d45001c435c53d286dcfdb4cfc6d95701c3986d1e88ad8b879f",
+   "firstId": "C28-L4-000251",
+   "lastId": "C28-L4-000500"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 292840,
+   "sha256": "e2d43983a57fb9c99aa00ec951aa3ffc3bcb4adabbf068db32b6140a8e90bd37",
+   "firstId": "C28-L5-000001",
+   "lastId": "C28-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 292968,
+   "sha256": "1a6a822f4cb39297965df32f12d56d0469c5459354c20cfc49a89de3b1a3f09c",
+   "firstId": "C28-L5-000251",
+   "lastId": "C28-L5-000500"
+  }
+ ]
+}

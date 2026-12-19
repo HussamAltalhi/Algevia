@@ -183,8 +183,8 @@ never in D1, puzzle-only PDFs, memory-only credentials). Identifiers: `V31-<rele
 
 | Release | Scope | Status |
 |---|---|---|
-| **N** | Personal learning experience: Performance Dashboard 3.0 (N1), My Workspace hub (N2), Tests page with distributions and comparison (N3), Smart Practice subject and length, session continuity (N4) | **implemented** on `release-n-learning` (D-76); app 3.5.0 |
-| **O** | Mathematics library toward 100,000: missing subjects in new versioned datasets; generation options (input constraints vs answer filters) | planned |
+| **N** | Personal learning experience: Performance Dashboard 3.0 (N1), My Workspace hub (N2), Tests page with distributions and comparison (N3), Smart Practice subject and length, session continuity (N4) | **released** 2026-12-19 (PR #24 → `42c6b8a`, E2E fix PR #25 → `407500b`, deploy run #57, live smoke 27/27, offline 36/36); app 3.5.0 |
+| **O** | Mathematics library to 100,000: dataset 3.2.0 (C24–C36, 32,500; `docs/MATH_DATASET_32.md`); generation options (input constraints vs answer filters, impossible options named) | **implemented** on `release-o-math` (D-77) |
 | **P** | Computer Science completion; new answer formats (multiple selection, matching, ordering, tables, graph, state machine); SQL lab | planned |
 | **Q** | Visualization (equations, domain/range, 3D vectors, transforms, distributions, circuits, graphs); UI review; puzzle and printing regression; final consolidated matrix and report | planned |
 

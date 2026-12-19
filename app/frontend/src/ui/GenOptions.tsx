@@ -2,12 +2,15 @@
 // offers only what the chosen category and level can produce, and the options only choose among verified exercises
 // (src/engines/math/options.ts) — verification is never relaxed. Release M (D-75): what can be produced comes from
 // the table measured on many draws (option-table.ts), so rare subcategories are offered and marked; a category whose
-// engine changed since the table was built falls back to a sample of 60.
+// engine changed since the table was built falls back to a sample of 60. Algevia 3.5 Release O (D-77, O6): the
+// options are shown in two groups — the question (input constraints) and the answer (filters on its real numbers) —
+// and options that cannot all hold are named before anything is generated.
 import { useMemo } from 'react';
 import type { Difficulty } from '../core/types.ts';
 import { byId, generateBatch } from '../engines/math/registry.ts';
 import {
   hasConstraints,
+  optionProblem,
   optionSpace,
   tableSpace,
   type GenConstraints,
@@ -62,13 +65,20 @@ export function GenOptionsPanel({
     onChange(next);
   };
   const active = Object.keys(value).length;
+  const problem = optionProblem(value, space);
+  const inputs = space.subcategories.length > 1 || space.dimensions.length > 1 || space.unknowns.length > 1;
   return (
     <details className="col-span-2 sm:col-span-3 lg:col-span-6" data-testid="gen-options" open={active > 0}>
       <summary className="cursor-pointer text-sm text-sub">
         {t('gen.title')}
         {active > 0 && <span className="ms-1.5" data-testid="gen-active">{`(${t('gen.active', { n: active })})`}</span>}
       </summary>
-      <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {inputs && (
+        <p className="mt-2 text-xs font-semibold text-sub" data-testid="gen-inputs">
+          {t('gen.inputs')}
+        </p>
+      )}
+      <div className="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Field label={t('gen.subcategory')} className="col-span-2">
           <Select
             value={value.subcategory ?? ''}
@@ -82,28 +92,6 @@ export function GenOptionsPanel({
               </option>
             ))}
           </Select>
-        </Field>
-        <Field label={t('gen.answerMin')}>
-          <input
-            inputMode="numeric"
-            dir="ltr"
-            value={value.answerMin ?? ''}
-            placeholder={space.answer ? String(space.answer[0]) : ''}
-            onChange={(e) => set({ answerMin: num(e.target.value) })}
-            className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
-            data-testid="gen-min"
-          />
-        </Field>
-        <Field label={t('gen.answerMax')}>
-          <input
-            inputMode="numeric"
-            dir="ltr"
-            value={value.answerMax ?? ''}
-            placeholder={space.answer ? String(space.answer[1]) : ''}
-            onChange={(e) => set({ answerMax: num(e.target.value) })}
-            className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
-            data-testid="gen-max"
-          />
         </Field>
         {space.dimensions.length > 1 && (
           <Field label={t('gen.dimension')}>
@@ -135,31 +123,71 @@ export function GenOptionsPanel({
             </Select>
           </Field>
         )}
-        <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          {space.negatives && (
-            <label className="inline-flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={value.allowNegative !== false}
-                onChange={(e) => set({ allowNegative: e.target.checked ? undefined : false })}
-                data-testid="gen-negative"
-              />
-              {t('gen.allowNegative')}
-            </label>
-          )}
-          {space.zeros && (
-            <label className="inline-flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={value.allowZero !== false}
-                onChange={(e) => set({ allowZero: e.target.checked ? undefined : false })}
-                data-testid="gen-zero"
-              />
-              {t('gen.allowZero')}
-            </label>
-          )}
-        </div>
       </div>
+      {space.answer ? (
+        <>
+          <p className="mt-3 text-xs font-semibold text-sub" data-testid="gen-filters">
+            {t('gen.filters')}
+          </p>
+          <div className="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <Field label={t('gen.answerMin')}>
+              <input
+                inputMode="numeric"
+                dir="ltr"
+                value={value.answerMin ?? ''}
+                placeholder={space.answer ? String(space.answer[0]) : ''}
+                onChange={(e) => set({ answerMin: num(e.target.value) })}
+                className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+                data-testid="gen-min"
+              />
+            </Field>
+            <Field label={t('gen.answerMax')}>
+              <input
+                inputMode="numeric"
+                dir="ltr"
+                value={value.answerMax ?? ''}
+                placeholder={space.answer ? String(space.answer[1]) : ''}
+                onChange={(e) => set({ answerMax: num(e.target.value) })}
+                className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+                data-testid="gen-max"
+              />
+            </Field>
+            <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              {space.negatives && (
+                <label className="inline-flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={value.allowNegative !== false}
+                    onChange={(e) => set({ allowNegative: e.target.checked ? undefined : false })}
+                    data-testid="gen-negative"
+                  />
+                  {t('gen.allowNegative')}
+                </label>
+              )}
+              {space.zeros && (
+                <label className="inline-flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={value.allowZero !== false}
+                    onChange={(e) => set({ allowZero: e.target.checked ? undefined : false })}
+                    data-testid="gen-zero"
+                  />
+                  {t('gen.allowZero')}
+                </label>
+              )}
+            </div>
+          </div>
+        </>
+      ) : (
+        <p className="mt-3 text-xs text-sub" data-testid="gen-no-filters">
+          {t('gen.noFilters')}
+        </p>
+      )}
+      {problem && (
+        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400" data-testid="gen-problem">
+          {t(`gen.problem.${problem}`)}
+        </p>
+      )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <p className="text-xs text-sub">
           {space.answer && `${t('gen.seen', { lo: space.answer[0], hi: space.answer[1] })} · `}

@@ -1,0 +1,183 @@
+{
+ "datasetId": "algevia-math-32-differential-calculus",
+ "categoryId": "C27",
+ "slug": "differential-calculus",
+ "nameEn": "Differential Calculus",
+ "nameAr": "حساب التفاضل",
+ "schemaVersion": "2.0",
+ "version": "3.2.0",
+ "generatorVersion": "C27@1.0.0",
+ "created": "2026-12-19T12:47:22.009Z",
+ "target": 2500,
+ "exerciseCount": 2500,
+ "subcategories": [
+  "poly",
+  "product",
+  "quotient",
+  "chain",
+  "tangent"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 509,
+   "rejectedDuplicates": 1,
+   "rejectedInvalid": 8,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 502,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 2,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 532,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 32,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 811,
+   "rejectedDuplicates": 16,
+   "rejectedInvalid": 295,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 500,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 15:48:06, sympy 1.14.0, checked 2500/2500)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 222012,
+   "sha256": "62f29b82210bbce4466e10a99eeccd0c171d60853cf5e405ec126dbf92eff130",
+   "firstId": "C27-L1-000001",
+   "lastId": "C27-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 221044,
+   "sha256": "4c692682baf1970afde50c9a639311f43267ef4092101ea491ff2e8d4824f097",
+   "firstId": "C27-L1-000251",
+   "lastId": "C27-L1-000500"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 295654,
+   "sha256": "a1e10f88b4989f79be097d418da2e5ddbe507a94cea4ad491c34631c955136cd",
+   "firstId": "C27-L2-000001",
+   "lastId": "C27-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 295966,
+   "sha256": "8d9639a122c00293b091706502a362803f015b47d1d57f2edc3472fe0a335765",
+   "firstId": "C27-L2-000251",
+   "lastId": "C27-L2-000500"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 298274,
+   "sha256": "de0c4e27dfac3ee031486065a59bec793de096d1a0d05425bd1d23cc7ddb350a",
+   "firstId": "C27-L3-000001",
+   "lastId": "C27-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 298987,
+   "sha256": "30d763ba8413092100966c2b664e72cc1899cfbc017196ca592758cf8524705b",
+   "firstId": "C27-L3-000251",
+   "lastId": "C27-L3-000500"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 271301,
+   "sha256": "f07071a982b6f416725f7fad827c2e1cbb24122712d77fd19ac8a1e20cc651f4",
+   "firstId": "C27-L4-000001",
+   "lastId": "C27-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 270543,
+   "sha256": "bf00328b8d85c0238e17def7af7e8c03d0df2886946928ce98f3d511c838ddde",
+   "firstId": "C27-L4-000251",
+   "lastId": "C27-L4-000500"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 297893,
+   "sha256": "6c8d3ea890539f56b63bfd15ccc9ccde67c43e227db3e337e8684a9bf58cfedb",
+   "firstId": "C27-L5-000001",
+   "lastId": "C27-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 298899,
+   "sha256": "8d6370a0416c383026fc82f1d21ef92de535d49969c0a9fc6afa97b9c02357b2",
+   "firstId": "C27-L5-000251",
+   "lastId": "C27-L5-000500"
+  }
+ ]
+}

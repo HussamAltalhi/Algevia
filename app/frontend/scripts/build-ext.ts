@@ -10,6 +10,8 @@
 // Algevia 3.1 Release J (D-72): `--dataset m31` builds the second mathematics extension (M31_DATASET, 3.1.0) under
 // public/data/mathematics-31/ (seed "corpus-31|<cat>|L<n>"); verify it with --root mathematics-31/manifest.json.
 // Datasets 2.1.0 and 3.0.0 are never read or written by it.
+// Algevia 3.5 Release O (D-77): `--dataset m32` builds the third mathematics extension (M32_DATASET, 3.2.0) under
+// public/data/mathematics-32/ (seed "corpus-32|<cat>|L<n>"); verify it with --root mathematics-32/manifest.json.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -22,6 +24,8 @@ import {
   EXT_DATASET,
   M31_CATEGORIES,
   M31_DATASET,
+  M32_CATEGORIES,
+  M32_DATASET,
   exerciseId,
   generateBatch,
   levelQuotas,
@@ -38,14 +42,24 @@ const OUT = resolve(
   args.includes('--out') ? args[args.indexOf('--out') + 1] : 'public/data',
 );
 const WHICH = args.includes('--dataset') ? args[args.indexOf('--dataset') + 1] : 'ext';
-if (!['ext', 'cs', 'm31', 'cs11'].includes(WHICH)) throw new Error(`--dataset ${WHICH}: expected ext, cs, m31 or cs11`);
+if (!['ext', 'cs', 'm31', 'm32', 'cs11'].includes(WHICH))
+  throw new Error(`--dataset ${WHICH}: expected ext, cs, m31, m32 or cs11`);
 const CS11 = WHICH === 'cs11';
 const CS = WHICH === 'cs' || CS11;
 const M31 = WHICH === 'm31';
-const DATASET = CS11 ? CS11_DATASET : CS ? CS_DATASET : M31 ? M31_DATASET : EXT_DATASET;
-const CATS = CS11 ? CS11_CATEGORIES : CS ? CS_CATEGORIES : M31 ? M31_CATEGORIES : EXT_CATEGORIES;
-const SEED = CS11 ? 'corpus-cs-11' : CS ? 'corpus-cs' : M31 ? 'corpus-31' : 'corpus-ext';
-const LOG = CS11 ? 'cs11-build-log' : CS ? 'cs-build-log' : M31 ? 'm31-build-log' : 'ext-build-log';
+const M32 = WHICH === 'm32';
+const DATASET = CS11 ? CS11_DATASET : CS ? CS_DATASET : M32 ? M32_DATASET : M31 ? M31_DATASET : EXT_DATASET;
+const CATS = CS11 ? CS11_CATEGORIES : CS ? CS_CATEGORIES : M32 ? M32_CATEGORIES : M31 ? M31_CATEGORIES : EXT_CATEGORIES;
+const SEED = CS11 ? 'corpus-cs-11' : CS ? 'corpus-cs' : M32 ? 'corpus-32' : M31 ? 'corpus-31' : 'corpus-ext';
+const LOG = CS11
+  ? 'cs11-build-log'
+  : CS
+    ? 'cs-build-log'
+    : M32
+      ? 'm32-build-log'
+      : M31
+        ? 'm31-build-log'
+        : 'ext-build-log';
 const CHUNK = 250;
 const created = new Date().toISOString();
 const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
@@ -185,7 +199,7 @@ function main() {
       ? { kind: 'domain', domain: 'cs', answerForms: true }
       : CS
         ? { kind: 'domain', domain: 'cs' }
-        : M31
+        : M31 || M32
           ? { kind: 'extension', baseline: '2.1.0', answerForms: true }
           : { kind: 'extension', baseline: '2.1.0' }),
     created,

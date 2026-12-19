@@ -138,6 +138,10 @@ jobs:
         run: |
           python -I scripts/verify/verify_corpus_sympy.py --root mathematics-31/manifest.json
           python -I scripts/verify/verify_steps.py --root mathematics-31/manifest.json
+      - name: Extension dataset 3.2.0 (Algevia 3.5 Release O) — answers re-derived with SymPy and every step
+        run: |
+          python -I scripts/verify/verify_corpus_sympy.py --root mathematics-32/manifest.json
+          python -I scripts/verify/verify_steps.py --root mathematics-32/manifest.json
       - name: Computer Science dataset 1.0.0 (Release D) — answers re-derived (SymPy, sqlite3 in memory) and every step
         run: |
           python -I scripts/verify/verify_corpus_sympy.py --root cs/manifest.json

@@ -1,0 +1,183 @@
+{
+ "datasetId": "algevia-math-32-graph-theory",
+ "categoryId": "C35",
+ "slug": "graph-theory",
+ "nameEn": "Graph Theory",
+ "nameAr": "نظرية المخططات",
+ "schemaVersion": "2.0",
+ "version": "3.2.0",
+ "generatorVersion": "C35@1.0.0",
+ "created": "2026-12-19T12:47:22.009Z",
+ "target": 2500,
+ "exerciseCount": 2500,
+ "subcategories": [
+  "handshake",
+  "dijkstra",
+  "mst",
+  "spanningTrees",
+  "walks"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 517,
+   "rejectedDuplicates": 1,
+   "rejectedInvalid": 16,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 628,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 128,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 514,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 14,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 1645,
+   "rejectedDuplicates": 1145,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 581,
+   "rejectedDuplicates": 43,
+   "rejectedInvalid": 38,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 15:48:06, sympy 1.14.0, checked 2500/2500)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 264569,
+   "sha256": "c57a7d52d6f320459ac68a8e28ca49e800da87d4964b6c5ac5e052525886911f",
+   "firstId": "C35-L1-000001",
+   "lastId": "C35-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 264940,
+   "sha256": "51e130dfcf597bc92f751c9f38651e2bd59f41dc3c4ffe63c3284bcea615a540",
+   "firstId": "C35-L1-000251",
+   "lastId": "C35-L1-000500"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 388629,
+   "sha256": "509c0c11a1c6213c7cd356785217602e8d3d9220edc05478ea6d68eacca89ebb",
+   "firstId": "C35-L2-000001",
+   "lastId": "C35-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 387108,
+   "sha256": "1c66aea36163c93a6b6c905aba6e163ec6726ea77601ed8d2537d1c51075c4cd",
+   "firstId": "C35-L2-000251",
+   "lastId": "C35-L2-000500"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 444306,
+   "sha256": "736dca418d55244a6137d5e6e2d252d676effc4c18f53b681d5a0e70d48c187a",
+   "firstId": "C35-L3-000001",
+   "lastId": "C35-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 446241,
+   "sha256": "0a260913fa7c56046c75d980ff3cc63e74e5e9df9458003b39e41dfb4a316d6d",
+   "firstId": "C35-L3-000251",
+   "lastId": "C35-L3-000500"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 335703,
+   "sha256": "2684e960d516e45d3c21989bec1c36b99053718e76671a0c55d09fcc5ae3c5c1",
+   "firstId": "C35-L4-000001",
+   "lastId": "C35-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 335261,
+   "sha256": "caf60d985184366c7aeb150faf759b10061639a0825660e1a4b200bb81f667fb",
+   "firstId": "C35-L4-000251",
+   "lastId": "C35-L4-000500"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 364115,
+   "sha256": "0c0dfccb6b1692ea164e76b13724e215fe647567de7f842ed7250b58027f00f0",
+   "firstId": "C35-L5-000001",
+   "lastId": "C35-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 364307,
+   "sha256": "3de90d2f070f6d5c171677649b72f93139af61aec0ffb084dde8ef5f173e9a00",
+   "firstId": "C35-L5-000251",
+   "lastId": "C35-L5-000500"
+  }
+ ]
+}

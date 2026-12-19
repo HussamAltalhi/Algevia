@@ -34,7 +34,7 @@ import {
 } from '../../data/io.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { GenOptionsPanel, applicable, useOptionSpace } from '../GenOptions.tsx';
-import type { GenConstraints } from '../../engines/math/options.ts';
+import { optionProblem, type GenConstraints } from '../../engines/math/options.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
 import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
 import {
@@ -222,6 +222,12 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
 
   const newBatch = useCallback(async () => {
     setNotice(null);
+    // D-77 (O6): options that cannot all hold are named and nothing is generated (no long fruitless search)
+    const problem = constraints ? optionProblem(constraints, space) : null;
+    if (problem) {
+      setNotice(t(`gen.problem.${problem}`));
+      return;
+    }
     setOffer(null);
     setSelected(new Set());
     setPage(0);
@@ -260,7 +266,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
     } finally {
       setBusy(null);
     }
-  }, [mixed, cats, category, source, quantity, level, seed, constraints, b, t]);
+  }, [mixed, cats, category, source, quantity, level, seed, constraints, space, b, t]);
 
   const doCopy = async (onlySelected: boolean) => {
     const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;

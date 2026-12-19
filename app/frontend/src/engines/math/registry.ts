@@ -16,6 +16,7 @@ import { baseEngine, gcdEngine, modEngine } from './numbers.ts';
 import { combEngine, eigEngine, setsEngine } from './discrete.ts';
 import { cxEngine, quadEngine } from './algebra.ts';
 import { probEngine } from './probability.ts';
+import { M32_ENGINES } from './m32/index.ts';
 import { bitsEngine, logicEngine, netEngine } from '../cs/systems.ts';
 import { sqlEngine } from '../cs/sql.ts';
 import { algoEngine, dsEngine, schedEngine } from '../cs/algorithms.ts';
@@ -27,7 +28,7 @@ import { memoryEngine } from '../cs/memory.ts';
 import { cryptoEngine } from '../cs/crypto.ts';
 import { networkEngine } from '../cs/network.ts';
 import { softwareEngineeringEngine } from '../cs/software.ts';
-import { hasConstraints, satisfies, type GenConstraints } from './options.ts';
+import { contradictoryFilters, hasConstraints, satisfies, type GenConstraints } from './options.ts';
 
 export interface CategoryInfo {
   id: string;
@@ -42,6 +43,12 @@ export interface CategoryInfo {
     | 'eigen'
     | 'algebra'
     | 'probability'
+    | 'statistics'
+    | 'logic'
+    | 'graphs'
+    | 'analysis'
+    | 'numerical'
+    | 'trigonometry'
     | 'cs-systems'
     | 'cs-data'
     | 'cs-algorithms'
@@ -54,7 +61,7 @@ export interface CategoryInfo {
   engine: CategoryEngine;
   /** set for categories of an extension dataset (Release C) or the Computer Science dataset (Release D); absent for
    * the baseline dataset 2.1.0 */
-  dataset?: 'ext' | 'cs' | 'm31' | 'cs11';
+  dataset?: 'ext' | 'cs' | 'm31' | 'cs11' | 'm32';
 }
 
 const EVEN: CategoryInfo['distribution'] = [20, 20, 20, 20, 20];
@@ -320,8 +327,30 @@ export const M31_CATEGORIES: CategoryInfo[] = [
 export const M31_TOTAL_TARGET = M31_CATEGORIES.reduce((s, c) => s + c.target, 0); // 6,000
 export const isM31Category = (id: string) => M31_CATEGORIES.some((c) => c.id === id);
 
-/** Mathematics: the baseline 15, the extension 3.0.0, then the extension 3.1.0. */
-export const MATH_CATEGORIES: CategoryInfo[] = [...CATEGORIES, ...EXT_CATEGORIES, ...M31_CATEGORIES];
+/** Algevia 3.5 Release O (D-77): the third mathematics extension 3.2.0 — subjects the library lacked (statistics, logic,
+ * graphs, calculus, …), answers as answer forms. Datasets 2.1.0, 3.0.0 and 3.1.0 are never touched. */
+export const M32_DATASET = {
+  id: 'algevia-math-32',
+  version: '3.2.0',
+  root: 'mathematics-32/manifest.json',
+  dir: 'mathematics-32',
+} as const;
+export const M32_CATEGORIES: CategoryInfo[] = M32_ENGINES.map((e) => ({
+  id: e.engine.id,
+  slug: e.slug,
+  group: e.group,
+  nameEn: e.nameEn,
+  nameAr: e.nameAr,
+  target: e.target,
+  distribution: EVEN,
+  engine: e.engine,
+  dataset: 'm32' as const,
+}));
+export const M32_TOTAL_TARGET = M32_CATEGORIES.reduce((s, c) => s + c.target, 0);
+export const isM32Category = (id: string) => M32_CATEGORIES.some((c) => c.id === id);
+
+/** Mathematics: the baseline 15, then the extensions 3.0.0, 3.1.0 and 3.2.0. */
+export const MATH_CATEGORIES: CategoryInfo[] = [...CATEGORIES, ...EXT_CATEGORIES, ...M31_CATEGORIES, ...M32_CATEGORIES];
 
 /** Algevia 3.0 Release D (D-66): the Computer Science domain — its own dataset, never counted as mathematics. */
 export const CS_DATASET = {
@@ -404,11 +433,13 @@ export const extraDatasetOf = (id: string) =>
     ? EXT_DATASET
     : isM31Category(id)
       ? M31_DATASET
-      : isCs11Category(id)
-        ? CS11_DATASET
-        : isCsCategory(id)
-          ? CS_DATASET
-          : undefined;
+      : isM32Category(id)
+        ? M32_DATASET
+        : isCs11Category(id)
+          ? CS11_DATASET
+          : isCsCategory(id)
+            ? CS_DATASET
+            : undefined;
 
 export const byId = (id: string) => {
   const c = ALL_CATEGORIES.find((x) => x.id === id);
@@ -459,6 +490,18 @@ export function generateBatch(req: BatchRequest, onProgress?: (done: number) => 
   const seen = new Set<string>(req.avoid ?? []);
   const out: Exercise[] = [];
   const constrained = hasConstraints(req.constraints);
+  // D-77 (O6): filters that contradict each other are refused before any drawing, not after the attempt budget
+  if (constrained && contradictoryFilters(req.constraints!))
+    return {
+      exercises: [],
+      requested: req.quantity,
+      produced: 0,
+      attempts: 0,
+      rejectedDuplicates: 0,
+      rejectedInvalid: 0,
+      rejectedByOptions: 0,
+      exhausted: true,
+    };
   // options reject drafts after verification, so a constrained batch gets a larger (still bounded) budget
   const maxAttempts = req.quantity * (req.maxAttemptsPerItem ?? (constrained ? 250 : 40)) + (constrained ? 2000 : 200);
   let attempts = 0;

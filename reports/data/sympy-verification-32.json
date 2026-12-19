@@ -1,0 +1,153 @@
+{
+ "tool": "sympy 1.14.0",
+ "date": "2026-12-19 15:48:06",
+ "sampleEvery": 1,
+ "categories": [
+  {
+   "id": "C24",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C25",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C26",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C27",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C28",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C29",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C30",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C31",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C32",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C33",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C34",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C35",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "C36",
+   "records": 2500,
+   "manifestCount": 2500,
+   "checked": 2500,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  }
+ ],
+ "duplicates": {
+  "duplicateIds": [],
+  "duplicateFingerprints": 0,
+  "duplicateCrossFingerprints": 0
+ },
+ "totals": {
+  "records": 32500,
+  "checked": 32500,
+  "failed": 0,
+  "seconds": 41.5
+ },
+ "passed": true,
+ "dataset": {
+  "root": "mathematics-32/manifest.json",
+  "version": "3.2.0"
+ }
+}
