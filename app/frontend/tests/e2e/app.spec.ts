@@ -1608,11 +1608,17 @@ test.describe('workbook and dictionaries (Release G, D-69)', () => {
     await expect(wbSection(page, 0).getByTestId('wb-logic-kind')).toHaveValue('kakuro');
     await expect(page.getByTestId('wb-seed').locator('code')).toHaveText(seed!);
     const again = await capturePdf(page, 'workbook-template-rebuilt');
-    // the same puzzles: the files differ only in their creation and modification dates
+    // the same puzzles: the files differ only in their creation and modification dates. Counting changed bytes is not
+    // enough (the dates sit in a compressed object stream, so one changed second alters a varying number of bytes):
+    // give both files the same dates and the re-saved files must be identical.
+    const undated = async (b: Uint8Array) => {
+      const d = await PDFDocument.load(b, { updateMetadata: false });
+      d.setCreationDate(new Date(0));
+      d.setModificationDate(new Date(0));
+      return Buffer.from(await d.save({ updateFieldAppearances: false })).toString('base64');
+    };
     expect(again.length).toBe(first.length);
-    let diff = 0;
-    for (let i = 0; i < first.length; i++) if (first[i] !== again[i]) diff++;
-    expect(diff).toBeLessThan(40);
+    expect(await undated(again)).toBe(await undated(first));
   });
 
   test('a crossword recorded before D-69 (no dictionary version) still replays from the frozen dictionary 2.0', async ({
@@ -1633,12 +1639,20 @@ test.describe('workbook and dictionaries (Release G, D-69)', () => {
       page.evaluate(
         () =>
           new Promise<{ params: Record<string, unknown> } | null>((res) => {
+            // never create the database: an empty one made here would block the app's own upgrade (CI race)
             const r = indexedDB.open('algevia-results');
+            r.onupgradeneeded = () => r.transaction?.abort();
+            r.onerror = () => res(null);
             r.onsuccess = () => {
-              const q = r.result.transaction('sessions').objectStore('sessions').getAll();
+              const db = r.result;
+              if (!db.objectStoreNames.contains('sessions')) {
+                db.close();
+                return res(null);
+              }
+              const q = db.transaction('sessions').objectStore('sessions').getAll();
               q.onsuccess = () => {
                 const s = q.result.find((x: { activity: string }) => x.activity === 'crossword');
-                r.result.close();
+                db.close();
                 res(s ? s.items[0].ref : null);
               };
             };
