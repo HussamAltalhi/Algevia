@@ -28,7 +28,10 @@ the reference implementation. Each rule below names the module that holds it; th
   - one integer `{value}` (extension categories C15–C18, C20, Release C);
   - eigenvalues `{values}`, one row in ascending order, a repeated eigenvalue entered twice (C19, Release C);
   - an ordered list `{sequence}`, one row in the order asked — an array, a traversal, a truth-table column, the four
-    octets of an IPv4 address (Computer Science, Release D); a different order is not correct.
+    octets of an IPv4 address (Computer Science, Release D); a different order is not correct;
+  - an answer form `{form}` (dataset 3.1.0, Algevia 3.1 Release J, D-72; `docs/ANSWER_FORMS.md`): an exact number in
+    Q(i, √d), or a set of them. The page shows one wide field. The learner types an expression such as `(1 + √5)/2`,
+    `3 - 2i` or `2, -3`, and the field shows how it was read.
 
   The page shows one field per value. A shape the checker does not recognise is labelled *unassessable* and is never
   scored.
@@ -37,8 +40,12 @@ the reference implementation. Each rule below names the module that holds it; th
   are accepted. So `6`, `6.0`, `12/2` and `٦` are the same answer, while `6.01` is not.
 - **Gauss–Seidel iterates.** These are stored rounded to 4 decimals, so they are accepted within ±0.0001, still in
   exact arithmetic.
-- **Nothing is evaluated.**
-  - No expression is evaluated, and no `eval`, `Function` or dynamic code is used.
+- **Answer forms (D-72).** A form field is read by the safe parser `src/core/expr.ts`. It is a bounded arithmetic
+  grammar (numbers, `+ − × ÷ ^`, √, i, π, a few functions, declared variables) parsed into a tree, never code. The
+  value is compared exactly in Q(i, √d), so `(2+2√5)/4` equals `(1+√5)/2`. A set is compared as a set: every typed
+  value is a solution and every solution is typed. Unreadable input is *malformed*, as above.
+- **Nothing is evaluated as code.**
+  - Outside answer forms no expression is evaluated, and nowhere is `eval`, `Function` or dynamic code used.
   - Input such as `1+1`, `2*3`, `alert(1)`, `0x10`, `Infinity` or `2e3` is *malformed*. Practice shows a notice and
     does not record it; at test submission it counts as incorrect.
 - **All or nothing.** A question is correct only when every field is correct. The number of correct fields is kept

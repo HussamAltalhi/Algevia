@@ -39,6 +39,11 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
 8. **Calendar arithmetic** uses `addDays`/`dayOf` (local midnight), never `+ n * 86 400 000` on a due date.
 9. **Backward compatibility.** New session fields are optional (`origin`); `SESSION_SCHEMA` changes only when the
    meaning of a recorded field changes. Old sessions must still render and count.
+10. **Answer forms (D-72).** An exercise whose `answer.value` is `{form}` is assessed by `src/learning/forms.ts`
+    through the safe parser `src/core/expr.ts` (never eval). Unreadable input is `malformed`, never `incorrect`. Every
+    other answer shape keeps its code path in `assess.ts`, so historical outcomes keep their meaning. A new form needs
+    its comparison rule in `docs/ANSWER_FORMS.md`, unit tests (an accepted equivalent and a rejected perturbation)
+    and an independent SymPy reader in `scripts/verify/forms.py`.
 
 ## Procedure for a change
 
