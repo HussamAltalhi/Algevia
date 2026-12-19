@@ -39,8 +39,10 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
 - **Graphing & Visualisation (Algevia 3.0 Release E):** a function plotter with parameters, roots and
   intersections; calculus (symbolic derivative, tangent and secant, limit tables, Riemann sums, trapezoid and Simpson
   with a reference value); 2×2 linear transformations with determinant and eigenvectors; dice and coin simulations
-  beside exact probabilities; truth tables, BFS/DFS/Dijkstra and finite automata. Expressions are read by Algevia's
-  own bounded parser — never run as code — and everything works offline.
+  beside exact probabilities; truth tables, BFS/DFS/Dijkstra and finite automata. Release Q (D-79) adds the domain
+  and vertical asymptotes of a function, 3D vectors with the cross and triple products, named distributions
+  (binomial, geometric, uniform exact; Poisson, normal approximate) and logic circuits drawn from the truth-table
+  expression. Expressions are read by Algevia's own bounded parser — never run as code — and everything works offline.
 - **Logic Puzzles (Algevia 3.0 Release F):** six original puzzle types in five levels — sum grids (Kakuro-style),
   picture logic (nonograms), arithmetic cages, inequality grids (Futoshiki), magic squares and letter sums
   (cryptarithms). Each is generated from a seed on the device, proved to have exactly one solution and checked by its
@@ -107,10 +109,10 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 892 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 939 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 92 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 115 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/license-report.mjs` | dependency licence check |
 | `npx playwright test --config tests/cloud/cloud.config.ts` | 33 cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |

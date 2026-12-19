@@ -251,3 +251,107 @@ export function fmt(v: number, sig = 6): string {
   const s = Math.abs(v) >= 1e6 || Math.abs(v) < 1e-4 ? v.toExponential(sig - 1) : String(+v.toPrecision(sig));
   return s.replace('-', '−');
 }
+
+// ------------------------------------------------------------------ domain over the view (Release Q, D-79)
+/** One interval of the domain: `closedLo`/`closedHi` say whether the end belongs to it; `edgeLo`/`edgeHi` say that the
+ * interval is only cut by the edge of the view (the domain may continue beyond it). */
+export interface DomainPiece {
+  lo: number;
+  hi: number;
+  closedLo: boolean;
+  closedHi: boolean;
+  edgeLo: boolean;
+  edgeHi: boolean;
+}
+export interface Domain {
+  pieces: DomainPiece[];
+  /** Vertical asymptotes inside the view (|f| grows without bound on both sides; not in the domain). */
+  poles: number[];
+  /** Finite jumps inside the view (the function stays defined). */
+  jumps: number[];
+}
+
+const defined = (f: F, x: number) => Number.isFinite(f(x));
+/** A located boundary, rounded to 10 significant digits (exact boundaries such as 2 or 0 come out exactly). */
+const snap = (x: number) => (Math.abs(x) < 1e-9 ? 0 : +x.toPrecision(10));
+
+/** Boundary between a defined point `d` and an undefined point `u`: 80 halvings on "is f defined here". */
+function definedEdge(f: F, d: number, u: number): { at: number; closed: boolean } {
+  for (let i = 0; i < 80; i++) {
+    const m = (d + u) / 2;
+    if (m === d || m === u) break;
+    if (defined(f, m)) d = m;
+    else u = m;
+  }
+  const s = snap(d);
+  return defined(f, s) ? { at: s, closed: true } : { at: snap(u), closed: false };
+}
+
+/**
+ * The domain of f within [x0, x1], read from n + 1 samples (Release Q, D-79): maximal runs of samples where f is a
+ * finite number, each end located by bisection on definedness; inside a run, a jump that the sampling sees (the same
+ * test as samplePieces) is located by bisection on the larger half-jump and called a pole when |f| exceeds 1e8 next
+ * to it (tan x at π/2, 1/x at 0), else a finite jump. A sampling method: features narrower than (x1 − x0)/n can be
+ * missed, so the interface calls the result "over the view".
+ */
+export function domainOver(f: F, x0: number, x1: number, n = 800, jump = Infinity): Domain {
+  const xs = Array.from({ length: n + 1 }, (_, i) => x0 + ((x1 - x0) * i) / n);
+  const ys = xs.map((x) => f(x));
+  const ok = ys.map((y) => Number.isFinite(y));
+  const pieces: DomainPiece[] = [];
+  const poles: number[] = [];
+  const jumps: number[] = [];
+  let i = 0;
+  while (i <= n) {
+    if (!ok[i]) {
+      i++;
+      continue;
+    }
+    const start = i;
+    while (i < n && ok[i + 1]) i++;
+    const end = i;
+    const lo = start === 0 ? { at: x0, closed: true } : definedEdge(f, xs[start], xs[start - 1]);
+    const hi = end === n ? { at: x1, closed: true } : definedEdge(f, xs[end], xs[end + 1]);
+    // split the run at poles
+    let cur = { lo: lo.at, closedLo: lo.closed, edgeLo: start === 0 };
+    for (let k = start; k < end; k++) {
+      const ya = ys[k];
+      const yb = ys[k + 1];
+      if (!(Math.abs(yb - ya) > jump)) continue;
+      const ym = f((xs[k] + xs[k + 1]) / 2);
+      if (Number.isFinite(ym) && ym >= Math.min(ya, yb) && ym <= Math.max(ya, yb)) continue;
+      let a = xs[k];
+      let b = xs[k + 1];
+      let undef: number | null = null;
+      for (let it = 0; it < 80; it++) {
+        const m = (a + b) / 2;
+        if (m === a || m === b) break;
+        const fm = f(m);
+        if (!Number.isFinite(fm)) {
+          undef = m;
+          break;
+        }
+        if (Math.abs(fm - f(a)) >= Math.abs(f(b) - fm)) b = m;
+        else a = m;
+      }
+      const at = snap(undef ?? (a + b) / 2);
+      const big = Math.max(Math.abs(f(a)), Math.abs(f(b)));
+      if (undef !== null || !defined(f, at) || big > 1e8) {
+        poles.push(at);
+        pieces.push({ ...cur, hi: at, closedHi: false, edgeHi: false });
+        cur = { lo: at, closedLo: false, edgeLo: false };
+      } else jumps.push(at);
+    }
+    pieces.push({ ...cur, hi: hi.at, closedHi: hi.closed, edgeHi: end === n });
+    i = end + 1;
+  }
+  // a single excluded point between two runs (1/x when 0 is a sample) is a pole when |f| grows without bound next to it
+  for (let k = 0; k + 1 < pieces.length; k++) {
+    const at = pieces[k].hi;
+    if (at !== pieces[k + 1].lo || poles.includes(at)) continue;
+    const h = 1e-9 * (1 + Math.abs(at));
+    if (Math.max(Math.abs(f(at - h)), Math.abs(f(at + h))) > 1e6) poles.push(at);
+  }
+  poles.sort((a, b) => a - b);
+  return { pieces: pieces.filter((p) => p.hi > p.lo || (p.closedLo && p.closedHi)), poles, jumps };
+}

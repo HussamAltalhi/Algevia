@@ -2,6 +2,40 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.5 Release Q: visualisation completion, UI review, puzzle and print regression (D-79)
+
+- **Release P follow-up released (REAL):** PR #28 merged as `f7c6c52` (CI 6/6, tree identical); Pages run #60
+  passed; live `verify-deployment` 33/33, Edge offline check 36/36; on the live site (Edge, first visit to the CS
+  page in that tab) a CS19 reference query typed into the lab ran, showed 5 rows and was marked correct.
+- **Built:** domain over the view (`numeric.ts` `domainOver`) in the Functions tool; 3D vectors tab (`viz/vec3.ts`,
+  `ui/viz/Vectors3D.tsx`); named distributions under Probability (`viz/distributions.ts`,
+  `ui/viz/Distributions.tsx`); logic circuit under the truth table (`viz/circuit.ts`, `ui/viz/Circuit.tsx`). Three
+  of the four models were written by parallel subagents from one brief and reviewed here.
+- **Review (REAL, dev server, Arabic, 375 px):** the three new tools rendered without overflow or KaTeX errors; u × v
+  = (6, −3, 1) for the defaults; the circuit for A'B + AB' has 5 gates and F = 1 at A = 1, B = 0; B(10, 1/2) gives
+  P(3 ≤ X ≤ 7) = 57/64. One defect found and fixed: the standard deviation "√10/2 ≈ 1.58114" was reordered by the
+  right-to-left layout (now kept left to right on one line).
+- **Q2 (REAL):** new E2E sweep of 20 pages × {Arabic, English} × {light, dark} at 375 px: 0 overflow, 0 KaTeX
+  errors, 0 console errors.
+- **Q3 (REAL):** new E2E: one workbook with all 15 printable types at 30 mm and a compact key (A4, 4 pages rendered
+  by pdf.js and inspected: boards inside the margins, key from page 16); Sudoku per-page choices 1–9 at 0 and 22 mm in
+  both orientations, 1–8 at 30 mm landscape (9 fits up to 27 mm on A4, 22 mm on Letter, measured with
+  `sudokuLayoutFits`).
+- **Tests (REAL):** unit 892 → 938, then 939 with the CI fix below (domain: exact ends, poles on and off samples, a property over five families;
+  vectors: Levi-Civita, Lagrange identity, triple product by two determinants, surds against brute force; distributions:
+  exact sums, binomial against enumeration, closed-form moments, normal CDF against Simpson; circuit: netlist against
+  `evalBool` on random expressions, layout properties). Full gate `gate-q1` EXIT 0: typecheck, lint, format, unit 938,
+  inventory, schema, SymPy, steps, pytest 108, build, audit, licences, E2E 115, cloud E2E 33, Worker typecheck,
+  format, 121 tests, hygiene, licences, skills, clean tree.
+- **CI defect (test only):** the first CI run of PR #29 failed one property test in `viz-vec3.test.ts` on seed
+  −942754564, counterexample u = (−8, −2, 6), v = (8, 2, −6). The tool showed exactly 180° (right); the test's
+  reference `acos(u·v/(|u||v|))` gave 179.99999…° because acos is ill-conditioned near −1. The test now compares
+  cosines (well conditioned) and a fixed case checks 180°, 0° and 90° exactly; 15 repeated runs of the four
+  visualisation test files with fresh seeds: 0 failures. Affected checks `gate-q3` EXIT 0 (typecheck, lint, format,
+  unit 939, build, E2E 115, cloud E2E 33, clean tree).
+- **Not executed:** a native-speaker review of the new Arabic strings; the new tools on a physical phone (waived
+  programme-wide).
+
 ## 2026-12-19 — Release P follow-up: the SQL sandbox time limit counts only the query (D-78)
 
 - **Release P released (REAL):** PR #27 merged as `62ca7d8` (tree identical to the CI-tested branch; CI 6/6 after a

@@ -4,7 +4,16 @@ import { Rng } from '../../src/core/rng.ts';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { ExprError, MAX_LENGTH, compile, derivative, evaluate, parse, toTex } from '../../src/viz/expr.ts';
-import { adaptiveSimpson, fmt, integrate, limitTable, roots, samplePieces, ticks } from '../../src/viz/numeric.ts';
+import {
+  adaptiveSimpson,
+  domainOver,
+  fmt,
+  integrate,
+  limitTable,
+  roots,
+  samplePieces,
+  ticks,
+} from '../../src/viz/numeric.ts';
 import {
   DFAS,
   angleDeg,
@@ -344,5 +353,50 @@ describe('evaluation never runs code', () => {
     expect(JSON.parse(JSON.stringify(n))).toEqual(n);
     expect(evaluate(n, { x: 1.234 })).toBeCloseTo(1, 12);
     expect(evaluate(parse('x'), { constructor: 1 } as Record<string, number>)).toBeNaN();
+  });
+});
+
+describe('domain over the view (Release Q, D-79)', () => {
+  const dom = (src: string, x0 = -10, x1 = 10) => domainOver(f(src), x0, x1, 800, (x1 - x0) * 2);
+  const text = (src: string, x0?: number, x1?: number) =>
+    dom(src, x0, x1)
+      .pieces.map((p) => `${p.closedLo ? '[' : '('}${p.lo}, ${p.hi}${p.closedHi ? ']' : ')'}`)
+      .join(' ∪ ');
+  it('square roots, logarithms and inverse sine: the exact boundary, included or not', () => {
+    expect(text('sqrt(x-2)')).toBe('[2, 10]');
+    expect(text('ln(x)')).toBe('(0, 10]');
+    expect(text('sqrt(4-x^2)')).toBe('[-2, 2]');
+    expect(text('asin(x)')).toBe('[-1, 1]');
+    expect(text('ln(x^2-1)')).toBe('[-10, -1) ∪ (1, 10]');
+    expect(text('x^2')).toBe('[-10, 10]');
+    expect(dom('x^2').pieces[0]).toMatchObject({ edgeLo: true, edgeHi: true });
+    expect(dom('sqrt(4-x^2)').pieces[0]).toMatchObject({ edgeLo: false, edgeHi: false });
+  });
+  it('poles are excluded and reported, whether or not they fall on a sample', () => {
+    expect(text('1/x')).toBe('[-10, 0) ∪ (0, 10]');
+    expect(dom('1/x').poles).toEqual([0]);
+    expect(text('1/(x-0.3)')).toBe('[-10, 0.3) ∪ (0.3, 10]');
+    expect(dom('1/(x-0.3)').poles).toEqual([0.3]);
+    const t = dom('tan(x)', -5, 5).poles;
+    expect(t.map((x) => +x.toFixed(9))).toEqual([-1.5, -0.5, 0.5, 1.5].map((k) => +(k * Math.PI).toFixed(9)));
+    expect(dom('abs(x)/x').poles).toEqual([]); // a jump with a hole, not an asymptote
+    expect(text('abs(x)/x')).toBe('[-10, 0) ∪ (0, 10]');
+  });
+  it('property: every sample inside a reported piece is defined, every sample outside is not', () => {
+    const srcs = ['sqrt(x-a)', 'ln(x-a)', '1/(x-a)', 'sqrt(a^2-x^2)', 'ln(abs(x-a))'];
+    fc.assert(
+      fc.property(fc.constantFrom(...srcs), fc.integer({ min: -80, max: 80 }), (src, k) => {
+        const a = k / 10;
+        const g = (x: number) => compile(parse(src, ['x', 'a']))(x, { a });
+        const d = domainOver(g, -10, 10, 800, 40);
+        for (let i = 0; i < 400; i++) {
+          const x = -10 + (20 * i) / 400 + 1e-7;
+          const inside = d.pieces.some((p) => x > p.lo && x < p.hi);
+          if (Math.abs(x - a) < 1e-3 || Math.abs(Math.abs(x) - Math.abs(a)) < 1e-3) continue;
+          expect(inside).toBe(Number.isFinite(g(x)));
+        }
+      }),
+      { numRuns: 120 },
+    );
   });
 });

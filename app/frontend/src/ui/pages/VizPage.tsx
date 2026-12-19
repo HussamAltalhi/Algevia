@@ -12,8 +12,10 @@ import {
   integrate,
   limitTable,
   roots,
+  domainOver,
   ruleShapes,
   samplePieces,
+  type DomainPiece,
   type Pt,
   type Rule,
 } from '../../viz/numeric.ts';
@@ -47,9 +49,12 @@ import {
   type V2,
 } from '../../viz/models.ts';
 import { DASHES, Legend, Plot, SERIES, type Arrow, type Curve, type Dot, type View } from '../viz/Plot.tsx';
+import Circuit from '../viz/Circuit.tsx';
+import Distributions from '../viz/Distributions.tsx';
+import Vectors3D from '../viz/Vectors3D.tsx';
 
-type Tool = 'functions' | 'calculus' | 'linear' | 'probability' | 'discrete';
-const TOOLS: Tool[] = ['functions', 'calculus', 'linear', 'probability', 'discrete'];
+type Tool = 'functions' | 'calculus' | 'linear' | 'vectors' | 'probability' | 'discrete';
+const TOOLS: Tool[] = ['functions', 'calculus', 'linear', 'vectors', 'probability', 'discrete'];
 const PARAMS = ['a', 'b', 'c'] as const;
 const X_ONLY = ['x'];
 
@@ -194,6 +199,10 @@ const Num = ({ v }: { v: number }) => (
 
 // ------------------------------------------------------------------ functions and equations
 const DEFAULT_VIEW: View = { x0: -6, x1: 6, y0: -4, y1: 4 };
+/** Interval notation for one piece of a domain; an end cut by the edge of the view is followed by ⋯ (Release Q). */
+const intervalText = (p: DomainPiece) =>
+  `${p.closedLo ? '[' : '('}${p.edgeLo ? '⋯' : ''}${fmt(p.lo)}, ${fmt(p.hi)}${p.edgeHi ? '⋯' : ''}${p.closedHi ? ']' : ')'}`;
+
 function FunctionsTool() {
   const t = useT();
   const vars = useMemo(() => ['x', ...PARAMS], []);
@@ -253,6 +262,7 @@ function FunctionsTool() {
     }
     return { lo, hi, undef };
   });
+  const domains = fns.map((f) => (f ? domainOver(f, view.x0, view.x1, 800, jump) : null));
   const dots: Dot[] = facts.flatMap((f) =>
     f.pts.map((p) => ({ p, color: 'rgb(var(--ink))', hollow: f.key.startsWith('y') })),
   );
@@ -325,23 +335,58 @@ function FunctionsTool() {
           </ul>
         </Card>
         <Card title={t('viz.fn.rangeTitle')}>
-          <ul className="flex flex-col gap-1 text-sm">
-            {range.map((r, i) =>
-              r ? (
-                <li key={i}>
-                  <span className="text-sub">{names[i]}: </span>
-                  {Number.isFinite(r.lo) ? (
-                    <span dir="ltr" className="tabular-nums">
-                      [{fmt(r.lo)}, {fmt(r.hi)}]
+          <ul className="flex flex-col gap-2 text-sm" data-testid="fn-domain">
+            {range.map((r, i) => {
+              const d = domains[i];
+              if (!r || !d) return null;
+              return (
+                <li key={i} data-testid={`fn-domain-${names[i]}`}>
+                  <div>
+                    <span className="text-sub">
+                      {t('viz.fn.domain')} {names[i]}:{' '}
                     </span>
-                  ) : (
-                    t('viz.none')
+                    {d.pieces.length ? (
+                      <span dir="ltr" className="tabular-nums" data-testid={`fn-domain-${names[i]}-set`}>
+                        {d.pieces.map(intervalText).join(' ∪ ')}
+                      </span>
+                    ) : (
+                      t('viz.none')
+                    )}
+                  </div>
+                  <div>
+                    <span className="text-sub">
+                      {t('viz.fn.range')} {names[i]}:{' '}
+                    </span>
+                    {Number.isFinite(r.lo) ? (
+                      <span dir="ltr" className="tabular-nums">
+                        [{fmt(r.lo)}, {fmt(r.hi)}]
+                      </span>
+                    ) : (
+                      t('viz.none')
+                    )}
+                    {r.undef > 0 && <span className="text-sub"> · {t('viz.fn.undefinedPart')}</span>}
+                  </div>
+                  {d.poles.length > 0 && (
+                    <div>
+                      <span className="text-sub">{t('viz.fn.asymptotes')}: </span>
+                      <span dir="ltr" className="tabular-nums" data-testid={`fn-poles-${names[i]}`}>
+                        {d.poles.map((x) => `x ≈ ${fmt(x)}`).join(';  ')}
+                      </span>
+                    </div>
                   )}
-                  {r.undef > 0 && <span className="text-sub"> · {t('viz.fn.undefinedPart')}</span>}
+                  {d.jumps.length > 0 && (
+                    <div>
+                      <span className="text-sub">{t('viz.fn.jumps')}: </span>
+                      <span dir="ltr" className="tabular-nums">
+                        {d.jumps.map((x) => `x ≈ ${fmt(x)}`).join(';  ')}
+                      </span>
+                    </div>
+                  )}
                 </li>
-              ) : null,
-            )}
+              );
+            })}
           </ul>
+          <Note>{t('viz.fn.domainNote')}</Note>
         </Card>
       </div>
       <Note>{t('viz.fn.method')}</Note>
@@ -997,9 +1042,11 @@ function TruthTool() {
   const [src, setSrc] = useState("A'B + AB'");
   const res = useMemo(() => {
     try {
-      return { table: truthTable(parseBool(src)), error: '' };
+      const expr = parseBool(src);
+      return { table: truthTable(expr), expr, error: '' };
     } catch (e) {
-      if (e instanceof BoolError) return { table: null, error: t('viz.disc.boolError', { pos: e.pos + 1 }) };
+      if (e instanceof BoolError)
+        return { table: null, expr: null, error: t('viz.disc.boolError', { pos: e.pos + 1 }) };
       throw e;
     }
   }, [src, t]);
@@ -1043,6 +1090,7 @@ function TruthTool() {
               tex={res.table.minterms.length ? `F = \\textstyle\\sum m(${res.table.minterms.join(',')})` : 'F = 0'}
             />
           </p>
+          {res.expr && <Circuit expr={res.expr} />}
         </>
       )}
     </div>
@@ -1465,7 +1513,13 @@ export default function VizPage() {
         {tool === 'functions' && <FunctionsTool />}
         {tool === 'calculus' && <CalculusTool />}
         {tool === 'linear' && <LinearTool />}
-        {tool === 'probability' && <ProbabilityTool />}
+        {tool === 'vectors' && <Vectors3D />}
+        {tool === 'probability' && (
+          <div className="flex flex-col gap-4">
+            <ProbabilityTool />
+            <Distributions />
+          </div>
+        )}
         {tool === 'discrete' && <DiscreteTool />}
       </Card>
       <p className="text-xs text-sub">{t('viz.offlineNote')}</p>
