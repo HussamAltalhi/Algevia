@@ -27,6 +27,11 @@ Last update: 2026-12-19. Evidence links point to `reports/`.
     them (it fails with the old typing on CS19-L1-000007);
   - Arabic notes inside the left-to-right answer form (also the Release K "choose one" note) ran left to right; they
     now use `dir="auto"`.
+  - CI (PR #27, REAL) timed out the generation-options property test for CS11 at 120 s (locally 0.3–96 s across
+    earlier runs, by fast-check's seed): the test set "no negatives / no zero" on levels whose answers are a choice,
+    which never meets an answer filter (D-77), so each such batch spent its whole 3,000-attempt budget. The test now
+    draws only what the panel offers (`applicable`, as `GenOptionsPanel` does); all 66 property cases take about
+    13 s. A test defect, present since Release O; no app change.
 - **Gate (REAL, `reports/local/gate-p1.txt`):** EXIT 0, every row PASS — typecheck, lint, format; 892 unit tests (new:
   `cs-12.test.ts`, `cs-forms.test.ts`, the sql.js check); corpus inventory; data validation; SymPy and step
   verification of all seven datasets (0 failures); pytest 108; build; public audit; licences; 104 E2E (3 new:
