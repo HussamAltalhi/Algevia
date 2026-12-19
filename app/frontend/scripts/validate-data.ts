@@ -85,6 +85,7 @@ export function validateData(dataDir: string): DataReport {
     join(dataDir, 'mathematics-ext', 'manifest.json'),
     join(dataDir, 'mathematics-31', 'manifest.json'),
     join(dataDir, 'cs', 'manifest.json'),
+    join(dataDir, 'cs-11', 'manifest.json'), // Computer Science dataset 1.1.0 (Release K, D-73)
   ].filter((p, i) => i === 0 || existsSync(p));
   for (const rootPath of roots) {
     const root = read(rootPath) as { categories?: { id: string; manifest: string }[] } | undefined;

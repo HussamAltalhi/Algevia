@@ -6,7 +6,7 @@ manifest checksums and counts. Writes sympy-verification.json (see report_dir) a
 result in each category manifest (validation.sympy).
 
 Usage: python -I scripts/verify/verify_corpus_sympy.py [--root mathematics-ext/manifest.json | mathematics-31/manifest.json
-       | cs/manifest.json] [--stamp] [--only C04,C05]
+       | cs/manifest.json | cs-11/manifest.json] [--stamp] [--only C04,C05]
        [--sample N]
 --root picks the dataset: the baseline manifest.json (default, report sympy-verification.json) or the extension
 dataset 3.0.0 (report sympy-verification-ext.json); --stamp writes only the manifests of the dataset checked.
@@ -428,7 +428,61 @@ def chk_prob(ex):
 
 
 CS_IDS = ["CS01", "CS02", "CS03", "CS04", "CS05", "CS06", "CS07", "CS08", "CS09"]
-CHECKS = {**{c: chk_cs for c in CS_IDS},
+
+
+# ------------------------------------------------------------------ Computer Science dataset 1.1.0 (Release K, D-73)
+# The answer is re-derived by steps_cs11.py (sqlite3 in memory, loop runs, subset enumeration, page-replacement
+# simulation with a DP optimum, Python integer arithmetic); SymPy adds an independent route where it has one:
+# number theory for CS14, GF(2) polynomial division for CRC, closed-form sums for loop counts.
+import steps_cs11  # noqa: E402
+
+
+def chk_cs11(ex):
+    _, v, _ = steps_cs11.EXPECT[ex["category"]](ex)
+    a = ex["answer"]["value"]
+    if isinstance(v, dict):
+        assert a == v
+    else:
+        assert (a.get("sequence") if isinstance(v, list) else a.get("value")) == v
+    d, cat = ex["data"], ex["category"]
+    if cat == "CS14":
+        k = d["kind"]
+        if k == "modPow":
+            assert sp.Mod(sp.Integer(d["a"]) ** d["b"], d["m"]) == v
+        elif k == "inverse":
+            assert sp.mod_inverse(d["a"], d["m"]) == v
+        elif k == "rsaKey":
+            assert sp.isprime(d["p"]) and sp.isprime(d["q"])
+            assert sp.mod_inverse(d["e"], sp.totient(d["p"] * d["q"])) == v
+        elif k == "dh":
+            from sympy.ntheory.residue_ntheory import is_primitive_root
+            assert is_primitive_root(d["g"], d["p"])
+            assert sp.Mod(sp.Integer(d["g"]) ** (d["ka"] * d["kb"]), d["p"]) == v
+        elif k == "crt":
+            from sympy.ntheory.modular import crt
+            assert crt(d["mods"], d["r"])[0] == v
+        elif k in ("rsaEncrypt", "rsaDecrypt"):
+            e = d["e"] if k == "rsaEncrypt" else d["d"]
+            assert sp.Mod(sp.Integer(d["x"]) ** e, d["n"]) == v
+    if cat == "CS15" and d["kind"] == "crc":
+        x = sp.Symbol("x")
+        r = len(d["gen"]) - 1
+        m = sp.Poly(d["msg"], x, modulus=2) * sp.Poly(x ** r, x, modulus=2)
+        rem = m.rem(sp.Poly(d["gen"], x, modulus=2))
+        coeffs = [int(c) % 2 for c in rem.all_coeffs()]
+        assert [0] * (r - len(coeffs)) + coeffs == v
+    if cat == "CS11" and "n" in d and d["kind"] in ("triangular", "geometric"):
+        i, n = sp.symbols("i n", integer=True, nonnegative=True)
+        if d["kind"] == "triangular":
+            term = [n - i, i, n - i - 1, i + 1][d["v"]]
+            assert sp.summation(term, (i, 0, n - 1)).subs(n, d["n"]) == v
+        else:
+            t = sp.ceiling(sp.log(d["n"], 2))
+            assert sp.Integer(2) ** int(t) - 1 == v
+
+
+CS11_IDS = ["CS10", "CS11", "CS12", "CS13", "CS14", "CS15", "CS16"]
+CHECKS = {**{c: chk_cs for c in CS_IDS}, **{c: chk_cs11 for c in CS11_IDS},
     "C01-A": chk_det, "C01-B": chk_det, "C02": chk_sys, "C03": chk_sys, "C07": chk_sys, "C08": chk_sys,
     "C04": chk_lin, "C05": chk_lin, "C06": chk_lin, "C09": chk_poly, "C10": chk_cof, "C11": chk_triple,
     "C12": chk_seidel, "C13": chk_me, "C14": chk_mq,
@@ -523,7 +577,8 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     report["dataset"] = {"root": root_rel, "version": root["datasetVersion"]}
     name = {"manifest.json": "sympy-verification.json", "cs/manifest.json": "sympy-verification-cs.json",
-            "mathematics-31/manifest.json": "sympy-verification-31.json"}.get(root_rel, "sympy-verification-ext.json")
+            "mathematics-31/manifest.json": "sympy-verification-31.json",
+            "cs-11/manifest.json": "sympy-verification-cs11.json"}.get(root_rel, "sympy-verification-ext.json")
     out_path = os.path.join(out_dir, name)
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)

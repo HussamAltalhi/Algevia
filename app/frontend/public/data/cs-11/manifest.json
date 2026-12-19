@@ -1,0 +1,86 @@
+{
+ "schemaVersion": "2.0",
+ "datasetId": "algevia-cs-11",
+ "datasetVersion": "1.1.0",
+ "kind": "domain",
+ "domain": "cs",
+ "answerForms": true,
+ "created": "2026-12-19T07:25:05.825Z",
+ "categories": [
+  {
+   "id": "CS10",
+   "slug": "advanced-sql",
+   "nameEn": "Advanced SQL",
+   "nameAr": "SQL المتقدم",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-11/advanced-sql/manifest.json",
+   "bytes": 2082498
+  },
+  {
+   "id": "CS11",
+   "slug": "complexity",
+   "nameEn": "Complexity and Big-O",
+   "nameAr": "التعقيد ورمز O الكبير",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-11/complexity/manifest.json",
+   "bytes": 1153346
+  },
+  {
+   "id": "CS12",
+   "slug": "normalisation",
+   "nameEn": "Normalisation and Keys",
+   "nameAr": "التطبيع والمفاتيح",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-11/normalisation/manifest.json",
+   "bytes": 1186988
+  },
+  {
+   "id": "CS13",
+   "slug": "memory-management",
+   "nameEn": "Memory Management",
+   "nameAr": "إدارة الذاكرة",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-11/memory-management/manifest.json",
+   "bytes": 1064164
+  },
+  {
+   "id": "CS14",
+   "slug": "cryptographic-mathematics",
+   "nameEn": "Cryptographic Mathematics",
+   "nameAr": "رياضيات التشفير",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-11/cryptographic-mathematics/manifest.json",
+   "bytes": 1005718
+  },
+  {
+   "id": "CS15",
+   "slug": "error-detection",
+   "nameEn": "Networking and Error Detection",
+   "nameAr": "الشبكات واكتشاف الأخطاء",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-11/error-detection/manifest.json",
+   "bytes": 943385
+  },
+  {
+   "id": "CS16",
+   "slug": "software-engineering",
+   "nameEn": "Software Engineering and Debugging",
+   "nameAr": "هندسة البرمجيات وتصحيح الأخطاء",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-11/software-engineering/manifest.json",
+   "bytes": 1768772
+  }
+ ],
+ "totals": {
+  "target": 7000,
+  "count": 7000,
+  "bytes": 9204871
+ }
+}

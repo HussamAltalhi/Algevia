@@ -3,7 +3,7 @@
 import { CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 import type { AnswerPart, AnswerSpec, FieldResult, Outcome, TypedAnswer } from '../learning/assess.ts';
 import { parse } from '../core/expr.ts';
-import { exprTex, splitList } from '../learning/forms.ts';
+import { CHOICE_LETTERS, choiceText, exprTex, splitList } from '../learning/forms.ts';
 import { MathTex, useT } from './kit.tsx';
 
 /** D-72: what a typed answer-form field was read as, in LaTeX (null while it does not parse). Never evaluates code:
@@ -109,6 +109,49 @@ export function AnswerForm({
       </div>
     );
   };
+  // Release K (D-73): one option of several; the typed value is the option's index
+  const ChoiceField = ({ part: p }: { part: AnswerPart }) => {
+    const e = p.expected[0];
+    if (e?.kind !== 'form' || e.form.t !== 'choice') return null;
+    const cur = value[p.id]?.[0] ?? '';
+    const r = results?.[p.id]?.[0];
+    return (
+      <>
+        <p className="text-xs text-sub" id={`${idPrefix}-${p.id}-note`}>
+          {t('assess.choiceNote')}
+        </p>
+        <div
+          role="radiogroup"
+          aria-label={t('assess.part.choice')}
+          aria-describedby={`${idPrefix}-${p.id}-note`}
+          className={`flex flex-col gap-1 rounded-md border p-2 ${RESULT_CLASS[r ?? 'empty']}`}
+          data-testid={`ans-${idPrefix}-choice`}
+        >
+          {e.form.options.map((o, i) => (
+            <label key={i} className="inline-flex cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name={`${idPrefix}-${p.id}`}
+                value={String(i)}
+                checked={cur === String(i)}
+                disabled={disabled}
+                onChange={() => set(p.id, 0, String(i), 1)}
+                onKeyDown={(ev) => {
+                  if (ev.key === 'Enter' && onSubmit) {
+                    ev.preventDefault();
+                    onSubmit();
+                  }
+                }}
+                data-testid={`ans-${idPrefix}-choice-${i}`}
+              />
+              <span className="code">({CHOICE_LETTERS[i]})</span>
+              <MathTex tex={o.tex} />
+            </label>
+          ))}
+        </div>
+      </>
+    );
+  };
   return (
     <div className="flex flex-col gap-2" dir="ltr" data-testid="answer-form">
       {spec.parts.map((p) => {
@@ -117,6 +160,7 @@ export function AnswerForm({
           <div key={p.id} className="flex flex-wrap items-center gap-2">
             {caption && <span className="text-sm text-sub">{caption}</span>}
             {p.layout === 'text' && <TextField part={p} />}
+            {p.layout === 'choice' && <ChoiceField part={p} />}
             {p.layout === 'fields' && (
               <div className="flex flex-wrap items-center gap-3">
                 {p.names.map((n, i) => (
@@ -185,6 +229,14 @@ export function OutcomeBadge({ outcome }: { outcome: Outcome | 'correct' | 'inco
   );
 }
 
+/** "(B) O(n)" for a stored option index; the raw value when it is not one. */
+function choiceLabel(p: AnswerPart, raw: string): string {
+  const e = p.expected[0];
+  if (e?.kind !== 'form' || e.form.t !== 'choice' || !/^\d$/.test(raw) || Number(raw) >= e.form.options.length)
+    return raw;
+  return choiceText(e.form, Number(raw));
+}
+
 /** Read-only display of a typed answer (history and test review). */
 export function AnswerText({ spec, value }: { spec: AnswerSpec; value: TypedAnswer | undefined }) {
   const t = useT();
@@ -201,9 +253,11 @@ export function AnswerText({ spec, value }: { spec: AnswerSpec; value: TypedAnsw
                 ? `⟨${vals.join(', ')}⟩`
                 : p.layout === 'text'
                   ? vals[0]
-                  : p.names
-                      .map((n, i) => (p.names.length > 1 || p.id !== 'det' ? `${n} = ${vals[i]}` : vals[i]))
-                      .join(', ');
+                  : p.layout === 'choice'
+                    ? choiceLabel(p, vals[0])
+                    : p.names
+                        .map((n, i) => (p.names.length > 1 || p.id !== 'det' ? `${n} = ${vals[i]}` : vals[i]))
+                        .join(', ');
           const cap = p.labelKey ? `${t(p.labelKey, p.labelParams)} ` : '';
           return `${cap}${body}`;
         })

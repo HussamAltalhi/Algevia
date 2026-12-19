@@ -19,7 +19,14 @@ export type Form =
   | { t: 'num'; d: number; c: [string, string, string, string] }
   | { t: 'approx'; v: string; tol: string }
   | { t: 'set' | 'multiset' | 'tuple'; items: Form[] }
-  | { t: 'expr'; v: string; vars: string[]; domain?: [number, number] };
+  | { t: 'expr'; v: string; vars: string[]; domain?: [number, number] }
+  /** Release K (D-73): one option of several, chosen by index; options carry TeX for display and plain text */
+  | { t: 'choice'; options: ChoiceOption[]; k: number };
+export interface ChoiceOption {
+  tex: string;
+  text: string;
+}
+export const CHOICE_LETTERS = 'ABCDEF';
 
 export type FieldResult = 'correct' | 'incorrect' | 'malformed';
 
@@ -49,6 +56,25 @@ export function readForm(raw: unknown, depth = 0): Form | null {
       const items = o.items.map((x) => readForm(x, depth + 1));
       if (items.some((x) => x === null || x.t === 'expr')) return null;
       return { t: o.t, items: items as Form[] };
+    }
+    if (o.t === 'choice') {
+      const opts = o.options;
+      if (!Array.isArray(opts) || opts.length < 2 || opts.length > CHOICE_LETTERS.length) return null;
+      const ok = opts.every(
+        (x) =>
+          x &&
+          typeof x === 'object' &&
+          typeof x.tex === 'string' &&
+          typeof x.text === 'string' &&
+          x.tex.length > 0 &&
+          x.text.length > 0 &&
+          x.tex.length <= 400 &&
+          x.text.length <= 200 &&
+          Object.keys(x).length === 2,
+      );
+      if (!ok || new Set(opts.map((x) => x.text)).size !== opts.length) return null;
+      if (!Number.isSafeInteger(o.k) || (o.k as number) < 0 || (o.k as number) >= opts.length) return null;
+      return { t: 'choice', options: opts.map((x) => ({ tex: x.tex, text: x.text })), k: o.k as number };
     }
     if (o.t === 'expr') {
       if (
@@ -133,6 +159,12 @@ export function splitList(raw: string): string[] {
  */
 export function assessField(f: Form, typed: string, index = 0): FieldResult {
   try {
+    if (f.t === 'choice') {
+      // the typed value is the chosen option's index
+      const s = typed.trim();
+      if (!/^\d$/.test(s) || Number(s) >= f.options.length) return 'malformed';
+      return Number(s) === f.k ? 'correct' : 'incorrect';
+    }
     if (f.t === 'tuple') return assessField(f.items[index], typed);
     if (f.t === 'set' || f.t === 'multiset') {
       const parts = splitList(typed);
@@ -187,6 +219,7 @@ function matchExpr(got: Node, f: Extract<Form, { t: 'expr' }>): boolean {
 /** Display text the parser reads back to an equal answer (shown after checking, used by the round-trip test). */
 export function formText(f: Form): string[] {
   if (f.t === 'num') return [numOf(f).toText()];
+  if (f.t === 'choice') return [choiceText(f, f.k)];
   if (f.t === 'approx') return [f.v];
   if (f.t === 'expr') return [f.v];
   if (f.t === 'tuple') return f.items.map((x) => formText(x)[0]);
@@ -196,11 +229,16 @@ export function formText(f: Form): string[] {
 /** LaTeX of the expected answer. */
 export function formTex(f: Form): string {
   if (f.t === 'num') return numOf(f).tex();
+  if (f.t === 'choice') return `\\mathrm{(${CHOICE_LETTERS[f.k]})}\\; ${f.options[f.k].tex}`;
   if (f.t === 'approx') return `\\approx ${f.v}`;
   if (f.t === 'expr') return exprTex(parse(f.v, f.vars));
   const inner = f.items.map(formTex).join(',\\ ');
   return f.t === 'tuple' ? `\\left(${inner}\\right)` : `\\left\\{${inner}\\right\\}`;
 }
+
+/** "(B) O(n)": the letter and plain text of option i. */
+export const choiceText = (f: Extract<Form, { t: 'choice' }>, i: number) =>
+  `(${CHOICE_LETTERS[i]}) ${f.options[i].text}`;
 
 const PREC: Record<string, number> = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3 };
 /** LaTeX of a parsed expression (preview of what the learner typed, and of expected expressions). */

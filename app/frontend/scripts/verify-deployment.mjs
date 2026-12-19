@@ -188,6 +188,15 @@ const EXTRA = [
     total: 6000,
     version: '3.1.0',
   },
+  // Algevia 3.1 Release K (D-73): the second Computer Science dataset
+  {
+    label: 'computer science 1.1',
+    path: 'cs-11/manifest.json',
+    kind: 'domain',
+    categories: 7,
+    total: 7000,
+    version: '1.1.0',
+  },
 ];
 for (const X of EXTRA) {
   const rm = await get(`data/${X.path}`);

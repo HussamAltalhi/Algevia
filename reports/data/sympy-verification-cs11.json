@@ -1,0 +1,93 @@
+{
+ "tool": "sympy 1.14.0",
+ "date": "2026-12-19 10:25:34",
+ "sampleEvery": 1,
+ "categories": [
+  {
+   "id": "CS10",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS11",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS12",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS13",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS14",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS15",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS16",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  }
+ ],
+ "duplicates": {
+  "duplicateIds": [],
+  "duplicateFingerprints": 0,
+  "duplicateCrossFingerprints": 0
+ },
+ "totals": {
+  "records": 7000,
+  "checked": 7000,
+  "failed": 0,
+  "seconds": 4.1
+ },
+ "passed": true,
+ "dataset": {
+  "root": "cs-11/manifest.json",
+  "version": "1.1.0"
+ }
+}

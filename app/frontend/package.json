@@ -1,7 +1,7 @@
 {
   "name": "algevia",
   "private": true,
-  "version": "3.1.0",
+  "version": "3.2.0",
   "type": "module",
   "description": "Algevia (ألجيفيا) — personal mathematics, logic and puzzle practice platform. Database-free, static, browser-first.",
   "scripts": {
@@ -61,7 +61,8 @@
     "lucide-react": "^1.80.0",
     "pdf-lib": "^1.17.1",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "sql.js": "1.17.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -15,7 +15,7 @@ import { TodayCard } from './TodayCard.tsx';
 import { NAV_GROUPS } from '../nav.ts';
 
 // Algevia 3.0 (D-63): releases A–H complete; keep in step with package.json
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 
 // AUD-026: the offline card follows the service worker. On a first visit the page loads before the worker is
 // installed; the worker then takes control of the open page (clients.claim) and the card changes to "ready".
@@ -56,9 +56,13 @@ export default function Dashboard() {
   const exts = roots?.filter((r) => r.kind === 'extension') ?? [];
   const ext = exts[0] ?? null;
   // Release D (D-66): Computer Science is a domain of its own — shown apart, never added to the mathematics counts
-  const csRoot = roots?.find((r) => r.kind === 'domain') ?? null;
+  // Release K (D-73): a second Computer Science dataset (1.1.0) — every domain root is shown, none is mathematics
+  const csRoots = roots?.filter((r) => r.kind === 'domain') ?? [];
+  const csRoot = csRoots[0] ?? null;
   const mathRoots = roots?.filter((r) => r.kind !== 'domain') ?? null;
-  const csIds = new Set(csRoot?.categories.map((c) => c.id) ?? []);
+  const csOf = (id: string) => csRoots.find((r) => r.categories.some((c) => c.id === id));
+  const csVersions = csRoots.map((r) => r.datasetVersion).join(' + ');
+  const csCategoryCount = csRoots.reduce((s, r) => s + r.categories.length, 0);
   const categories = roots?.flatMap((r) => r.categories) ?? [];
   const extOf = (id: string) => exts.find((r) => r.categories.some((c) => c.id === id));
   const [mans, setMans] = useState<Record<string, CategoryManifest>>({});
@@ -169,11 +173,9 @@ export default function Dashboard() {
           <Card>
             <p className="text-sm text-sub">{t('dash.csVerified')}</p>
             <p className="text-2xl font-semibold" data-testid="cs-verified">
-              {fmt(verifiedOf(csRoot))}
+              {fmt(csRoots.reduce((s, r) => s + verifiedOf(r), 0))}
             </p>
-            <p className="text-xs text-sub">
-              {t('dash.csNote', { n: csRoot.categories.length, v: csRoot.datasetVersion })}
-            </p>
+            <p className="text-xs text-sub">{t('dash.csNote', { n: csCategoryCount, v: csVersions })}</p>
           </Card>
         )}
         <Card>
@@ -231,10 +233,10 @@ export default function Dashboard() {
                           {extOf(c.id)!.datasetVersion}
                         </span>
                       )}
-                      {csIds.has(c.id) && csRoot && (
+                      {csOf(c.id) && (
                         <span
                           className="ms-1.5 rounded border border-line px-1 text-xs text-sub"
-                          title={t('dash.csDataset', { v: csRoot.datasetVersion })}
+                          title={t('dash.csDataset', { v: csOf(c.id)!.datasetVersion })}
                           data-testid="cs-badge"
                         >
                           {t('nav.cs')}
@@ -275,7 +277,7 @@ export default function Dashboard() {
           <p className="text-sm">{recent.length ? recent.map(name).join(' · ') : t('common.none')}</p>
         </Card>
       </div>
-      <p className="text-xs text-sub">{`${t('dash.appVersion')}: ${APP_VERSION} · ${t('dash.datasetVersion')}: ${root?.datasetVersion ?? '…'}${ext ? ` + ${ext.datasetVersion}` : ''}${csRoot ? ` · ${t('nav.cs')} ${csRoot.datasetVersion}` : ''} · ${root?.created?.slice(0, 10) ?? ''}`}</p>
+      <p className="text-xs text-sub">{`${t('dash.appVersion')}: ${APP_VERSION} · ${t('dash.datasetVersion')}: ${root?.datasetVersion ?? '…'}${ext ? ` + ${ext.datasetVersion}` : ''}${csRoot ? ` · ${t('nav.cs')} ${csVersions}` : ''} · ${root?.created?.slice(0, 10) ?? ''}`}</p>
       <p className="text-xs text-sub">{t('dash.storageNote')}</p>
     </div>
   );

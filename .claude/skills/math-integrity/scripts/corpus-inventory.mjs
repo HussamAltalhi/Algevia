@@ -2,7 +2,7 @@
 // Read-only integrity inventory of the published Algevia corpus. Imports no project code (independent check).
 // Usage (from the repository root):
 //   node .claude/skills/math-integrity/scripts/corpus-inventory.mjs [--data app/frontend/public/data] [--json out.json] [--only C02,C13]
-//        [--root manifest.json | mathematics-ext/manifest.json | mathematics-31/manifest.json | cs/manifest.json]
+//        [--root manifest.json | mathematics-ext/manifest.json | mathematics-31/manifest.json | cs/manifest.json | cs-11/manifest.json]
 //        (default: every published dataset)
 // Exit code 0 = every invariant holds; 1 = at least one invariant failed; 2 = usage/IO error.
 // Invariants (per category and overall): stored == manifest count == target; per-level count == quota;
@@ -27,6 +27,7 @@ const APPROVED = {
   'mathematics-ext/manifest.json': 10500,
   'mathematics-31/manifest.json': 6000,
   'cs/manifest.json': 9000,
+  'cs-11/manifest.json': 7000, // Computer Science 1.1.0 (Algevia 3.1 Release K, D-73)
 };
 const ROOTS = opt('--root', null) ? [opt('--root', null)] : Object.keys(APPROVED).filter((r, i) => i === 0 || existsSync(join(DATA, r)));
 const REQ = ['id', 'schemaVersion', 'category', 'subcategory', 'difficulty', 'handwritingIntensity', 'question', 'data', 'answer', 'solutionSteps', 'verification', 'seed', 'generatorVersion', 'fingerprint', 'provenance'];
@@ -102,7 +103,9 @@ for (const c of root.categories) {
         const nums = f && ['set', 'multiset', 'tuple'].includes(f.t) ? f.items : [f];
         const okNum = (x) => x?.t === 'num' && Number.isInteger(x.d) && x.d >= 1 && Array.isArray(x.c) && x.c.length === 4 && x.c.every((y) => typeof y === 'string' && /^-?(0|[1-9][0-9]*)(\/[1-9][0-9]*)?$/.test(y));
         st.formAnswers = (st.formAnswers ?? 0) + 1;
-        if (Object.keys(a.value).length !== 1 || !Array.isArray(nums) || !nums.length || !nums.every(okNum)) st.badAnswerForm = (st.badAnswerForm ?? 0) + 1;
+        // D-73: a choice — 2–6 options with TeX and text, the index of the right one, no repeated option
+        const okChoice = f?.t === 'choice' && Array.isArray(f.options) && f.options.length >= 2 && f.options.length <= 6 && f.options.every((o) => typeof o?.tex === 'string' && o.tex && typeof o?.text === 'string' && o.text) && new Set(f.options.map((o) => o.text)).size === f.options.length && Number.isInteger(f.k) && f.k >= 0 && f.k < f.options.length;
+        if (Object.keys(a.value).length !== 1 || !(okChoice || (Array.isArray(nums) && nums.length && nums.every(okNum)))) st.badAnswerForm = (st.badAnswerForm ?? 0) + 1;
       } else for (const [p, v] of numLeaves(a.value)) {
         if (c.id === 'C12' && p.startsWith('.approximation')) continue; // Gauss-Seidel iterate is decimal by design; exact solution is under .exact
         st.answerLeaves++;

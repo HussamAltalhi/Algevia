@@ -1,0 +1,137 @@
+{
+ "datasetId": "algevia-cs-11-software-engineering",
+ "categoryId": "CS16",
+ "slug": "software-engineering",
+ "nameEn": "Software Engineering and Debugging",
+ "nameAr": "هندسة البرمجيات وتصحيح الأخطاء",
+ "schemaVersion": "2.0",
+ "version": "1.1.0",
+ "generatorVersion": "CS16@1.0.0",
+ "created": "2026-12-19T07:25:05.825Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "cyclomaticComplexity",
+  "controlFlowPaths",
+  "debuggingOutput",
+  "debuggingTests"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 407,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 207,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 322,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 122,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 282,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 82,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 10:25:34, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 352968,
+   "sha256": "f099abacac822c4a57c071131b0224d00132a6fcd26e489a10d31b08dc2fc4c4",
+   "firstId": "CS16-L1-000001",
+   "lastId": "CS16-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 377563,
+   "sha256": "82957560cef9003d13606ee616b7f48523c59104018489d77213cb95b0a3029c",
+   "firstId": "CS16-L2-000001",
+   "lastId": "CS16-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 354175,
+   "sha256": "9fb6f0d5b12b3077edf46f42969623ebce21a257949570f2d82118d93681eb05",
+   "firstId": "CS16-L3-000001",
+   "lastId": "CS16-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 269976,
+   "sha256": "8a9e70347d7fa549f57290395ffa0e0bd22f5d68f1fec2a63adffba202e718ed",
+   "firstId": "CS16-L4-000001",
+   "lastId": "CS16-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 414090,
+   "sha256": "bc71fa52bfad93a897439beef401071662a5be6aeb4cebe03ac5dbb98335ff99",
+   "firstId": "CS16-L5-000001",
+   "lastId": "CS16-L5-000200"
+  }
+ ]
+}

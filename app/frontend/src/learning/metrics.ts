@@ -25,6 +25,8 @@ export interface Filters {
   category: string | 'all';
   difficulty: number | 'all';
   language: 'all' | 'ar' | 'en';
+  /** Release K (D-73): only mathematics (C…) or only Computer Science (CS…) exercises; absent = both */
+  domain?: 'math' | 'cs';
 }
 export const ALL_FILTERS: Filters = {
   from: null,
@@ -110,7 +112,10 @@ export function sessionMatches(s: LearningSession, f: Filters): boolean {
   }
   return true;
 }
+const isCs = (category: string) => /^CS\d/.test(category);
+const inDomain = (it: MathItem, f: Filters) => !f.domain || isCs(it.ref.category) === (f.domain === 'cs');
 const itemMatches = (it: MathItem, f: Filters) =>
+  inDomain(it, f) &&
   (f.category === 'all' || it.ref.category === f.category) &&
   (f.difficulty === 'all' || it.ref.difficulty === f.difficulty);
 
@@ -173,9 +178,17 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
     m.studyMs += s.activeMs;
     if (s.activity === 'math') {
       const items = s.items.filter((i): i is MathItem => i.kind === 'math' && itemMatches(i, f));
-      if (!items.length && (f.category !== 'all' || f.difficulty !== 'all')) continue;
+      if (!items.length && (f.category !== 'all' || f.difficulty !== 'all' || f.domain)) continue;
       m.mathMs += s.activeMs;
-      if (s.mode === 'test' && s.status === 'completed' && f.category === 'all' && f.difficulty === 'all') {
+      // a test counts for a domain only when every question is in it (a mixed test counts only without a domain)
+      const wholeTest = !f.domain || s.items.every((i) => i.kind === 'math' && inDomain(i, f));
+      if (
+        s.mode === 'test' &&
+        s.status === 'completed' &&
+        f.category === 'all' &&
+        f.difficulty === 'all' &&
+        wholeTest
+      ) {
         m.testsCompleted++;
         if (s.summary.kind === 'math' && s.summary.percent !== null) testScores.push(s.summary.percent);
       }

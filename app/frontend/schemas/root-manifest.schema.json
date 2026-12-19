@@ -55,7 +55,14 @@
               "CS06",
               "CS07",
               "CS08",
-              "CS09"
+              "CS09",
+              "CS10",
+              "CS11",
+              "CS12",
+              "CS13",
+              "CS14",
+              "CS15",
+              "CS16"
             ]
           },
           "slug": {
@@ -80,7 +87,7 @@
           },
           "manifest": {
             "type": "string",
-            "pattern": "^(mathematics(-ext|-31)?|cs)/[a-z0-9-]+/manifest\\.json$"
+            "pattern": "^(mathematics(-ext|-31)?|cs(-11)?)/[a-z0-9-]+/manifest\\.json$"
           },
           "bytes": {
             "type": "integer",
