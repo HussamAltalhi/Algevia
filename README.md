@@ -24,14 +24,18 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   programming, numerical methods, propositional logic, Boolean algebra, set operations, graph theory and further
   linear algebra — exact answers (fractions, surds, sets, tuples), every step re-derived and every answer checked
   again by SymPy. **100,000 verified exercises** in all.
-- **Computer Science (علوم الحاسب), 16,000 verified exercises** in two datasets of its own (`algevia-cs` 1.0.0,
-  Release D, and 1.1.0, Release K) and on its own page: binary arithmetic, logic circuits, SQL queries, sorting and
+- **Computer Science (علوم الحاسب), 29,000 verified exercises** in three datasets of its own (`algevia-cs` 1.0.0,
+  Release D, 1.1.0, Release K, and 1.2.0, Algevia 3.5 Release P) and on its own page: binary arithmetic, logic circuits, SQL queries, sorting and
   searching, data structures, CPU scheduling, IP subnetting, finite automata, code tracing, advanced SQL (joins,
   HAVING, CTEs, window functions), complexity and Big-O, normalisation and keys, memory management, cryptographic
-  mathematics, networking and error detection, software engineering and debugging — with typed and multiple-choice
-  answers. Never counted as mathematics. A local **SQL sandbox** runs one read-only SELECT on an exercise's synthetic
+  mathematics, networking and error detection, software engineering and debugging; and (1.2.0) ER modelling,
+  functional dependencies, writing SQL, graph algorithms, processes and threads, synchronisation and deadlock,
+  routing, network protocols, NFAs, pushdown and Turing machines, formal languages, programming fundamentals,
+  design principles and software testing — with typed, multiple-choice, multiple-selection, matching, ordering and
+  table answers, and graph and state-machine diagrams. Never counted as mathematics. A local **SQL sandbox** runs one read-only SELECT on an exercise's synthetic
   tables in a throw-away in-memory SQLite database (sql.js in a Web Worker, 3 s limit); it never touches results, the
-  cloud or the network. No other code runs in the app.
+  cloud or the network; the **SQL lab** (CS19) assesses a written query by comparing its result with the expected rows
+  (NULLs, duplicates, row and column order, numbers and text; `docs/ANSWER_FORMS.md` §6). No other code runs in the app.
 - **Graphing & Visualisation (Algevia 3.0 Release E):** a function plotter with parameters, roots and
   intersections; calculus (symbolic derivative, tangent and secant, limit tables, Riemann sums, trapezoid and Simpson
   with a reference value); 2×2 linear transformations with determinant and eigenvectors; dice and coin simulations
@@ -103,7 +107,7 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 840 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 892 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
 | `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 92 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
@@ -113,7 +117,7 @@ From `app/frontend`:
 | `cd cloud/worker && npm run check` | Worker typecheck, format, 121 tests on local D1, hygiene, licences |
 
 From the repository root: `python -I scripts/verify/verify_corpus_sympy.py` (SymPy verification of all 51,000
-exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0 `--root cs/manifest.json` for the 9,000 Computer Science exercises of 1.0.0 and `--root cs-11/manifest.json` for the 7,000 of 1.1.0) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
+exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0 `--root cs/manifest.json` for the 9,000 Computer Science exercises of 1.0.0 `--root cs-11/manifest.json` for the 7,000 of 1.1.0 and `--root cs-12/manifest.json` for the 13,000 of 1.2.0) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
 `node .claude/skills/regression-gate/scripts/affected-checks.mjs --run`.
 Details: [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 

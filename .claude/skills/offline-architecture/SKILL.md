@@ -91,8 +91,9 @@ A network failure is detected with `isNetworkFailure` (`src/data/io.ts`), not `n
 1. From the repository root, grep the diff and the lockfile for forbidden technologies:
    `git diff -- . ':!app/frontend/src/cloud' ':!cloud' ':!app/frontend/src/workers/sql.worker.ts' ':!app/frontend/src/sandbox' ':!app/frontend/src/types/sql-js.d.ts' | grep -iE "indexeddb|sqlite|sql\.js|dexie|localforage|firebase|supabase|fetch\(\s*['\"]https?:"` and
    `grep -iE "\"(dexie|idb|localforage|pouchdb|better-sqlite3|firebase)\"" app/frontend/package-lock.json` (sql.js is
-   allowed only for the D-73 sandbox worker; `grep -rn "sql.js" app/frontend/src` must list only that worker and its
-   type declaration).
+   allowed only for the D-73 sandbox worker; `grep -rn "sql.js" app/frontend/src` must list only that worker, its
+   type declaration and `src/sandbox/run.ts` — the query code the worker runs, shared with the unit tests since
+   Release P (D-78), with a type-only import; nothing but the worker imports `run.ts`).
    Inside the cloud module IndexedDB is allowed (plain API, no library — the lockfile check above applies to the cloud
    module too); everything else stays forbidden. With cloud features off, no IndexedDB database may exist after a
    session (E2E `app.spec.ts` "cloud features are off by default", which also checks the CSP and cross-origin requests).
