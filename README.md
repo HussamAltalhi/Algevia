@@ -1,7 +1,7 @@
 # Algevia · ألجيفيا
 
 **Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning platform for
-mathematics, Computer Science, graphing and puzzles (app version 3.3.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
+mathematics, Computer Science, graphing and puzzles (app version 3.4.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
 synchronises personal records. Open-source stack, zero running cost. Roadmap: Algevia 3.0 (`docs/ROADMAP.md`, D-63).
 
 **Live site:** https://hussamaltalhi.github.io/Algevia/
@@ -99,7 +99,7 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 719 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 778 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
 | `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 92 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |

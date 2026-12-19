@@ -513,6 +513,52 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     **before** the Pages release; it still accepts every older kind.
   - **Not in L:** printable versions in the Workbook Builder (Release M; `PRINTABLE_KINDS` keeps the Workbook to the six
     Release F kinds until then). App version 3.3.0.
+- **D-75** 2026-12-19 · **Release M: printable new puzzles and the §8 refinements.** The 3.1 brief (§8) asks for
+  genuine fixes from the documented limitations of Releases A–H, without silently changing older verified datasets and
+  without redesign or enterprise operational work. Each item was first checked against the released code: what was
+  a defect is fixed with a regression test; what is a limitation is documented as such.
+  - **Newer synchronised puzzle results (M2a).** Checked: released versions do not crash on an unknown puzzle kind
+    (sync stores it, metrics skip it), but History showed a raw key and a generic rebuild failure. From 3.4.0 an
+    unknown kind is labelled "Puzzle from a newer version (kind)" with an explanation and no rebuild button; a
+    rebuild that fails because the generator changed names both generator versions. Versions already installed
+    cannot be changed after the fact; they keep the old, harmless behaviour until they update.
+  - **Roots that touch zero (M2b, defect).** `viz/numeric.ts` `roots` decided a touching root by a fixed tolerance:
+    a random sweep of 3,000 scaled double roots and near misses gave 355 wrong answers (missed roots of expanded
+    polynomials, false roots of x² + 10⁻¹²). `touchesZero` now compares |f(m)| with the function's own rounding noise
+    around m plus the curvature term, so the test scales with the function. Same sweep: 0 wrong; 13 named cases in a
+    unit test.
+  - **Generation-option discovery (M2c, defect).** Options came from 60 sampled exercises per category and level, so
+    rare subcategories could be missing (C13 level 3: `fractional_2x2` 73 in 12,000 draws, `fractional_3x3` 1 in
+    12,000, neither in the sample). `scripts/build-option-table.ts` draws up to 12,000 exercises per category and level
+    (deterministic seeds) and writes `src/engines/math/option-table.ts`; the app uses it while the table's engine
+    version matches the engine, otherwise the old sample. Subcategories under 2 % of draws are marked "rare". Every
+    subcategory an engine declares is in the table and nothing undeclared is; the other sample gaps were legacy corpus
+    names the generators never produce. The table must be rebuilt after an engine change (a unit test fails otherwise).
+    The draws use fixed seeds; the one machine-dependent limit is a 20 s budget per level, which stopped only CS11
+    level 4 (about 60 s per 1,000 generated exercises) after 1,000 draws; that level has a single subcategory, so its
+    entry does not depend on the budget.
+  - **Feedback notes (M2d).** Notes can be edited (an `editedAt` date is shown when the content changed) and gain a
+    title and a priority (high, normal, low), the brief's categories (problem, usability, mathematics, puzzle,
+    performance, printing, feature request, plus the earlier content and other) and statuses (open, in progress,
+    resolved, deferred), text search and filters by type and page. Existing notes keep their ids, text, type and
+    status (`done` is shown as "Resolved"); export version 2 adds the new fields; notes still never leave the device.
+  - **Code and SQL typography (M2e, defect in rendering).** The published data has straight quotes; KaTeX turns `'`
+    and `` ` `` into curly quotes even inside `\texttt`, so 513 published CS03 and CS10 questions showed SQL strings
+    such as ’ops’ that no database accepts. The renderer (`straightenCode` in `ui/kit.tsx`) restores the straight
+    characters inside KaTeX's monospace spans only. No dataset changed, so no new dataset was needed; a unit test
+    renders all 513 questions.
+  - **Historical puzzle reproducibility (M2f).** `tests/fixtures/puzzle-fingerprints.json` records the ids of 78
+    golden puzzles (14 logic kinds × 5 levels, crosswords with dictionaries 2.0 and 3.0 in both languages, word
+    searches for the four dictionary files) plus an id released in 3.0; a unit test fails if any generator changes a
+    seed's puzzle. Any change must bump the generator version and the fixture on purpose.
+  - **Printable new puzzles (M1).** `PRINTABLE_KINDS` gains number paths (both), number search, logic grid, number
+    patterns and mine detection, with answer keys (`pdf/logic.ts`). Logic-grid clues are the same sentences as on
+    screen (`engines/logic/logicgrid-text.ts`, shared), wrapped right to left in Arabic and shrunk to fit their box. A
+    number-search key strikes each number; the list shows the calculations with raised exponents. Sliding tiles and
+    memory pairs are played by moving and turning tiles and stay screen-only.
+  - **Not done in M:** the reconciliation's open Dashboard, Workspace, test-builder and Smart Practice rows (they are
+    new features rather than refinements; they stay open, listed in `docs/REQUIREMENTS_RECONCILIATION_3.md`). No
+    Worker or database change. App version 3.4.0.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

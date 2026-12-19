@@ -51,7 +51,13 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
 12. **New puzzle kinds (D-74).** A puzzle kind is a `LogicKind` (`src/engines/logic/common.ts`), a `PUZZLE_KINDS`
     entry (`src/learning/types.ts`) and a Worker `PUZZLE_ACTIVITIES` entry (`cloud/worker/src/entities.ts`). The Worker
     refuses a whole push that names an unknown activity, so the Worker is deployed **before** the Pages release that adds
-    a kind. Metrics skip kinds they do not know (a newer device's results), never fail on them.
+    a kind. Metrics skip kinds they do not know (a newer device's results), never fail on them; History labels them
+    "Puzzle from a newer version" (D-75). A generator change that alters a seed's puzzle fails
+    `app/frontend/tests/unit/puzzle-reproducibility.test.ts`: bump the generator version and rewrite the fixture on purpose
+    (`node tests/unit/support/puzzle-golden.ts --write` in `app/frontend`), never to make a test pass.
+13. **Feedback notes (D-75).** `updateFeedback` sets `editedAt` only when content changes; new fields need defaults in
+    `normalize` so older notes load unchanged; ids, `createdAt` and the stored status values never change (`done` is
+    shown as "Resolved"). Notes stay local (kind `feedback` is not a sync kind).
 
 ## Procedure for a change
 

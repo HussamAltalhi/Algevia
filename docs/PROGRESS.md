@@ -2,6 +2,48 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.1 Release M: printable new puzzles and refinements (D-75)
+
+- **Release L released (REAL):**
+  - Worker first. Staging version 97965575: health schema 7, smoke 17/17. Production version ec5ab148: smoke 22/22.
+  - Production row counts were identical before and after the deploy (learning 2, puzzles 0, favourites 2). No
+    migration.
+  - PR #22 was merged as `e7210d2` (tree identical to the CI-tested branch; CI 6/6). Pages run 50469036062 passed,
+    including its smoke check.
+  - Live: `verify-deployment` 27/27; Edge offline check 36/36.
+  - The live app opened `#/logic?k=consecutive&l=5&s=2m7ixn` as `CNS-L5-48DC95B4`. The Dashboard shows "3.3.0 ·
+    2.1.0 + 3.0.0 + 3.1.0 · Computer Science 1.0.0 + 1.1.0".
+  - The Claude desktop browser pane refuses to register the service worker ("unknown error when fetching the
+    script"), although `sw.js` itself loads with status 200. The Edge offline check (36/36) registers and uses it, so
+    this is a limitation of that embedded browser, not of the site.
+- **§8 items, each checked against the released code first:**
+  - Touching roots (defect): a sweep of 3,000 random scaled double roots and near misses gave 355 wrong answers with
+    the released code and 0 now. 13 named cases are in `viz.test.ts`.
+  - Option discovery (defect): the 60-exercise sample missed C13 level 3 `fractional_2x2` (73 of 12,000 draws) and
+    `fractional_3x3` (1 of 12,000).
+    - The measured table (`build-option-table.ts`, 251 s, 40 categories × 5 levels, up to 12,000 draws) contains
+      every declared subcategory and nothing undeclared.
+    - CS11 level 4 was measured on 1,000 draws (generation takes about 60 s per 1,000; one subcategory).
+  - Code and SQL typography (defect in rendering): 513 published questions (CS03 313, CS10 200) showed curly quotes
+    inside SQL. They are now straight; no data file changed.
+  - Newer synced puzzle results: older versions did not crash, but showed a raw key. They are now labelled.
+    Versions already installed are unchanged.
+  - Feedback notes: editing, title, priority, nine categories, four statuses, search and filters.
+  - Puzzle reproducibility: 78 golden puzzle ids plus a released 3.0 id are fixed in a unit test.
+- **Printable puzzles:** six of the eight Release L kinds print with answer keys. E2E builds them at level 5 (English)
+  and a logic grid in Arabic; the rendered pages were inspected. Compact keys of logic grids and number patterns use
+  a larger minimum cell so their words and numbers stay legible.
+- **Tests (REAL):** unit 778/778 (+59); E2E 96 (+4). App version 3.4.0.
+- **Full regression gate** (`reports/local/gate-m.txt`): 20 of 21 rows passed on the first run (unit 778, E2E 96,
+  cloud E2E 33, Worker 121, SymPy and steps on all five datasets, clean tree). The skill lint failed on a path written
+  without its `app/frontend/` prefix in the learning skill. After the fix it passes (`gate-m-skills.txt`), so the
+  verdict is SAFE.
+- **Not done in M:**
+  - The reconciliation's open Dashboard, Workspace, test-builder and Smart Practice rows.
+  - Sliding tiles and memory pairs are not printable (screen-only by nature).
+  - Versions already installed keep their old display of newer puzzle kinds until they update.
+  - No Worker change, no migration.
+
 ## 2026-12-19 — Algevia 3.1 Release L: puzzle groups B and C (D-74)
 
 - **Release K released (REAL):** PR #21 was merged as `423d2ec` (tree identical to the CI-tested branch; CI 6/6).
