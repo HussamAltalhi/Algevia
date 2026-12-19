@@ -1,0 +1,229 @@
+// Algevia 3.0 Release E (D-67): the numerical methods behind the graphing tools. Every approximation here is named
+// and bounded (fixed sample counts, iteration caps), and the interface says which method produced a number.
+
+export type F = (x: number) => number;
+export interface Pt {
+  x: number;
+  y: number;
+}
+
+/**
+ * Sample f on [x0, x1] at n + 1 evenly spaced points, split into connected pieces. A piece ends where f is undefined
+ * or not finite, or where it jumps by more than `jump` between neighbours and the midpoint does not lie between them
+ * (a pole such as tan or 1/x, or a jump), so no false vertical line is drawn across an asymptote.
+ */
+export function samplePieces(f: F, x0: number, x1: number, n = 600, jump = Infinity): Pt[][] {
+  const pieces: Pt[][] = [];
+  let cur: Pt[] = [];
+  let prev: Pt | null = null;
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + ((x1 - x0) * i) / n;
+    const y = f(x);
+    if (!Number.isFinite(y)) {
+      if (cur.length) pieces.push(cur);
+      cur = [];
+      prev = null;
+      continue;
+    }
+    const p = { x, y };
+    if (prev && Math.abs(y - prev.y) > jump) {
+      // a steep but continuous stretch has its midpoint between its neighbours; a pole or jump does not
+      const ym = f((prev.x + x) / 2);
+      if (!(Number.isFinite(ym) && ym >= Math.min(y, prev.y) && ym <= Math.max(y, prev.y))) {
+        if (cur.length) pieces.push(cur);
+        cur = [];
+      }
+    }
+    cur.push(p);
+    prev = p;
+  }
+  if (cur.length) pieces.push(cur);
+  return pieces;
+}
+
+/** Bisection on [a, b] where f(a) and f(b) have opposite signs: at most 200 halvings, stops below 1e-13·(1+|x|). */
+export function bisect(f: F, a: number, b: number): number {
+  let fa = f(a);
+  for (let k = 0; k < 200; k++) {
+    const m = (a + b) / 2;
+    if (b - a <= 1e-13 * (1 + Math.abs(m))) return m;
+    const fm = f(m);
+    if (fm === 0) return m;
+    if (Math.sign(fm) === Math.sign(fa)) {
+      a = m;
+      fa = fm;
+    } else b = m;
+  }
+  return (a + b) / 2;
+}
+
+/**
+ * Roots of f on [x0, x1]: a scan at `n` steps finds every sign change, refined by bisection; a sign change across a
+ * pole (|f| large at the refined point) is discarded. Exact zeros of the scan are kept. A root where f touches zero
+ * without crossing (x² at 0) is found only when the scan lands on it or |f| has a local minimum below `touch` —
+ * stated in the interface.
+ */
+export function roots(f: F, x0: number, x1: number, n = 4000, touch = 1e-9): number[] {
+  const out: number[] = [];
+  const xs = Array.from({ length: n + 1 }, (_, i) => x0 + ((x1 - x0) * i) / n);
+  const ys = xs.map(f);
+  const push = (r: number) => {
+    if (!out.some((q) => Math.abs(q - r) <= 1e-9 * (1 + Math.abs(r)))) out.push(r);
+  };
+  for (let i = 0; i <= n; i++) {
+    const y = ys[i];
+    if (!Number.isFinite(y)) continue;
+    if (y === 0) {
+      push(xs[i]);
+      continue;
+    }
+    if (i < n && Number.isFinite(ys[i + 1]) && ys[i + 1] !== 0 && Math.sign(y) !== Math.sign(ys[i + 1])) {
+      const r = bisect(f, xs[i], xs[i + 1]);
+      const fr = f(r);
+      const scale = Math.max(Math.abs(y), Math.abs(ys[i + 1]));
+      if (Number.isFinite(fr) && Math.abs(fr) <= Math.max(1e-6, 1e-3 * scale)) push(r);
+    }
+    if (i > 0 && i < n) {
+      const a = Math.abs(ys[i - 1]);
+      const c = Math.abs(ys[i + 1]);
+      const crossing = Math.sign(ys[i - 1]) !== Math.sign(y) || Math.sign(ys[i + 1]) !== Math.sign(y);
+      if (!crossing && Number.isFinite(a) && Number.isFinite(c) && Math.abs(y) <= a && Math.abs(y) <= c) {
+        // golden-section refinement of a local minimum of |f| (a possible touching root)
+        const m = minimize((x) => Math.abs(f(x)), xs[i - 1], xs[i + 1]);
+        if (Math.abs(f(m)) < touch) push(m);
+      }
+    }
+  }
+  return out.sort((a, b) => a - b);
+}
+
+/** Golden-section search for a minimum of g on [a, b] (100 steps). */
+export function minimize(g: F, a: number, b: number): number {
+  const r = (Math.sqrt(5) - 1) / 2;
+  let c = b - r * (b - a);
+  let d = a + r * (b - a);
+  for (let k = 0; k < 100; k++) {
+    if (g(c) < g(d)) b = d;
+    else a = c;
+    c = b - r * (b - a);
+    d = a + r * (b - a);
+  }
+  return (a + b) / 2;
+}
+
+export type Rule = 'left' | 'right' | 'mid' | 'trapezoid' | 'simpson';
+/** Composite rule with n subintervals (Simpson needs an even n; an odd n is raised by one). */
+export function integrate(f: F, a: number, b: number, n: number, rule: Rule): number {
+  if (rule === 'simpson' && n % 2) n++;
+  const h = (b - a) / n;
+  let s = 0;
+  switch (rule) {
+    case 'left':
+      for (let i = 0; i < n; i++) s += f(a + i * h);
+      return s * h;
+    case 'right':
+      for (let i = 1; i <= n; i++) s += f(a + i * h);
+      return s * h;
+    case 'mid':
+      for (let i = 0; i < n; i++) s += f(a + (i + 0.5) * h);
+      return s * h;
+    case 'trapezoid':
+      s = (f(a) + f(b)) / 2;
+      for (let i = 1; i < n; i++) s += f(a + i * h);
+      return s * h;
+    case 'simpson':
+      s = f(a) + f(b);
+      for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h);
+      return (s * h) / 3;
+  }
+}
+
+/**
+ * Reference value of ∫ₐᵇ f by adaptive Simpson (tolerance 1e-10, depth ≤ 40, at most 200,000 evaluations). Returns
+ * NaN when f is undefined somewhere it is evaluated or the budget runs out — the interface then says so.
+ */
+export function adaptiveSimpson(f: F, a: number, b: number, tol = 1e-10): number {
+  let budget = 200_000;
+  const simpson = (x0: number, x1: number, f0: number, fm: number, f1: number) => ((x1 - x0) / 6) * (f0 + 4 * fm + f1);
+  const rec = (
+    x0: number,
+    x1: number,
+    f0: number,
+    fm: number,
+    f1: number,
+    whole: number,
+    eps: number,
+    d: number,
+  ): number => {
+    const m = (x0 + x1) / 2;
+    const lm = (x0 + m) / 2;
+    const rm = (m + x1) / 2;
+    budget -= 2;
+    if (budget < 0) return NaN;
+    const flm = f(lm);
+    const frm = f(rm);
+    const left = simpson(x0, m, f0, flm, fm);
+    const right = simpson(m, x1, fm, frm, f1);
+    if (d <= 0 || Math.abs(left + right - whole) <= 15 * eps) return left + right + (left + right - whole) / 15;
+    return rec(x0, m, f0, flm, fm, left, eps / 2, d - 1) + rec(m, x1, fm, frm, f1, right, eps / 2, d - 1);
+  };
+  const f0 = f(a);
+  const f1 = f(b);
+  const fm = f((a + b) / 2);
+  const v = rec(a, b, f0, fm, f1, simpson(a, b, f0, fm, f1), tol, 40);
+  return Number.isFinite(v) ? v : NaN;
+}
+
+/** Rectangles / trapezoids of a rule, for drawing exactly what is summed. */
+export function ruleShapes(f: F, a: number, b: number, n: number, rule: Rule): Pt[][] {
+  const h = (b - a) / n;
+  const shapes: Pt[][] = [];
+  for (let i = 0; i < n; i++) {
+    const x0 = a + i * h;
+    const x1 = x0 + h;
+    if (rule === 'trapezoid' || rule === 'simpson') {
+      shapes.push([
+        { x: x0, y: 0 },
+        { x: x0, y: f(x0) },
+        { x: x1, y: f(x1) },
+        { x: x1, y: 0 },
+      ]);
+    } else {
+      const y = f(rule === 'left' ? x0 : rule === 'right' ? x1 : x0 + h / 2);
+      shapes.push([
+        { x: x0, y: 0 },
+        { x: x0, y },
+        { x: x1, y },
+        { x: x1, y: 0 },
+      ]);
+    }
+  }
+  return shapes;
+}
+
+/** f(x₀ ± h) for h = 10⁻¹ … 10⁻ᵏ: the table a limit is read from (the value at x₀ itself may be undefined). */
+export function limitTable(f: F, x0: number, k = 6): { h: number; left: number; right: number }[] {
+  return Array.from({ length: k }, (_, i) => {
+    const h = 10 ** -(i + 1);
+    return { h, left: f(x0 - h), right: f(x0 + h) };
+  });
+}
+
+/** "Nice" tick positions covering [lo, hi] (about `target` ticks, steps of 1, 2 or 5 × 10ᵏ). */
+export function ticks(lo: number, hi: number, target = 8): number[] {
+  if (!(hi > lo)) return [];
+  const raw = (hi - lo) / target;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * p).find((s) => s >= raw)!;
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+  return out;
+}
+
+/** A number for display: up to `sig` significant digits, no trailing zeros, −0 shown as 0. */
+export function fmt(v: number, sig = 6): string {
+  if (!Number.isFinite(v)) return Number.isNaN(v) ? '—' : v > 0 ? '∞' : '−∞';
+  if (Object.is(v, -0) || Math.abs(v) < 1e-12) return '0';
+  const s = Math.abs(v) >= 1e6 || Math.abs(v) < 1e-4 ? v.toExponential(sig - 1) : String(+v.toPrecision(sig));
+  return s.replace('-', '−');
+}
