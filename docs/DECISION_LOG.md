@@ -476,6 +476,44 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     query with the expected result in the sandbox.
   - App version **3.2.0**.
 
+- **D-74** 2026-12-19 · **Release L: puzzle groups B and C (eight original logic puzzles).** The 3.1 brief (§7)
+  asks for group B (Hidato-style and Numbrix-style number paths, number search, logic grid, pattern recognition) and
+  group C (mine detection, sliding puzzle, memory game). It requires original content, no copied assets or levels,
+  verified solutions, uniqueness, hints, restart, offline play and the Workbook.
+  - **Engines** (`src/engines/logic/`, the Release F contract): `generate(level, seed)` is deterministic; a rule checker
+    that reads only the rules; a solver that counts solutions up to two; ids `<3 letters>-L<level>-<8 hex>`.
+    - `numberpath.ts`: `numberpath` (eight neighbours) and `consecutive` (four neighbours). A random Hamiltonian path,
+      then givens removed while the solver still finds exactly one solution (1 and n² always given). A path search
+      that runs out of steps restarts from another cell (up to 20 times): repeated E2E runs with random seeds found
+      about 1 in 60 sides-only 7×7 seeds without a puzzle before this; 8,000 random generations of the eight kinds
+      now give a puzzle every time.
+    - `numsearch.ts`: digits grid; every target occurs exactly once in all eight directions, none is a palindrome or
+      inside another; from level 4 the list shows calculations whose exact value is the target (`calcValue`, a fixed
+      grammar of integers with ×, +, −, powers; nothing is evaluated as code).
+    - `logicgrid.ts`: seats 1..m, 2–4 categories of item ids; clue pool (same, different, seat, not seat, next to,
+      directly before, somewhere before) reduced while the domain-propagation solver finds exactly one solution.
+      Clue sentences are built from ids by the i18n strings, so the puzzle is identical in Arabic and English.
+    - `pattern.ts`: sequences from five declared families (arithmetic, geometric, quadratic, Fibonacci-like,
+      interleaved). A row is published only when every family that fits the shown terms predicts the same missing
+      value (exact rationals). Uniqueness is therefore **within the declared families**, which the rules text states.
+    - `mines.ts`: mines with clue counts and the total; clues removed while the solver (unit propagation on the clue
+      sums and the total, then branching) still finds one placement, so no guessing is needed.
+    - `sliding.ts`: a random walk from the solved board, so every board is solvable; the stored solution is replayed by
+      the checker. 3×3 levels state the exact fewest moves (breadth-first search over all 181,440 boards) and hints
+      follow a shortest path; 4×4 hints use a bounded IDA* search and say so when it finds nothing.
+    - `memory.ts`: pairs of an expression and its value, checked with exact rationals; no two pairs share a value.
+  - **Solver budgets:** while removing clues, a uniqueness test that exceeds its step budget keeps the clue, so a
+    published puzzle is always proven unique by a finished search; the unit tests re-check every level without a
+    budget and, at small sizes, by brute force that shares no code with the solvers.
+  - **Play:** path, mine, logic-grid and pattern puzzles use the Release F game model (check, hint, reveal, restart,
+    completion by the rule checker); number search, sliding tiles and memory pairs have their own players with the same
+    controls. Results are puzzle sessions (completion rates, never grades), shown in History and Performance.
+  - **Worker:** `PUZZLE_ACTIVITIES` gains the eight kinds. Migration 0007's CHECK already allows them, so there is no
+    migration. Because the Worker refuses a whole push that names an unknown activity, the Worker is deployed
+    **before** the Pages release; it still accepts every older kind.
+  - **Not in L:** printable versions in the Workbook Builder (Release M; `PRINTABLE_KINDS` keeps the Workbook to the six
+    Release F kinds until then). App version 3.3.0.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

@@ -1,7 +1,7 @@
 {
   "name": "algevia",
   "private": true,
-  "version": "3.2.0",
+  "version": "3.3.0",
   "type": "module",
   "description": "Algevia (ألجيفيا) — personal mathematics, logic and puzzle practice platform. Database-free, static, browser-first.",
   "scripts": {

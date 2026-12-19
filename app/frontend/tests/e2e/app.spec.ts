@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { outputDir } from '../../scripts/evidence.ts';
 import { generateCrossword, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
+import { generateMemory } from '../../src/engines/logic/memory.ts';
+import { generateNumberSearch } from '../../src/engines/logic/numsearch.ts';
+import { generateSliding } from '../../src/engines/logic/sliding.ts';
 
 // reports/local/latest/{screenshots,pdf-samples}/ (git-ignored); ALGEVIA_EVIDENCE=1: the tracked reports/… (AUD-018)
 const SHOTS = outputDir('screenshots');
@@ -44,6 +47,9 @@ test('dashboard reports actual verified counts (Arabic, light + dark)', async ({
   // Computer Science 1.0.0 (Release D, D-66) is shown apart and never added to the mathematics count above
   await expect(page.getByTestId('cs-verified')).toHaveText('16,000'); // CS 1.0.0 + 1.1.0 (Release K)
   await expect(page.getByTestId('cs-badge')).toHaveCount(16);
+  // every mathematics dataset version is named, not only the first extension (live 3.2.0 showed 2.1.0 + 3.0.0)
+  await expect(page.getByTestId('dash-versions')).toContainText('2.1.0 + 3.0.0 + 3.1.0');
+  await expect(page.getByTestId('dash-versions')).toContainText('1.0.0 + 1.1.0');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.screenshot({ path: SHOTS + 'dashboard-ar-light.png', fullPage: true });
   await page.evaluate(() => {
@@ -1624,6 +1630,109 @@ test.describe('logic puzzles (Release F, D-68)', () => {
       await expect(page.getByTestId('logic-id')).toHaveText(/-L5-/);
       await expect(page.getByTestId('logic-board')).toHaveAttribute('dir', 'ltr');
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test.describe('puzzle groups B and C (Release L, D-74)', () => {
+  test('every new kind generates at every level from its group, with rules', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/logic?k=futoshiki&l=1&s=lall');
+    for (const [tab, kind] of [
+      ['Number path (diagonals)', 'numberpath'],
+      ['Number path (sides only)', 'consecutive'],
+      ['Number search', 'numsearch'],
+      ['Logic grid', 'logicgrid'],
+      ['Number patterns', 'pattern'],
+      ['Mine detection', 'mines'],
+      ['Sliding tiles', 'sliding'],
+      ['Memory pairs', 'memory'],
+    ]) {
+      await page.getByRole('tab', { name: tab, exact: true }).click();
+      await expect(page.getByTestId('logic-play')).toHaveAttribute('data-kind', kind);
+      for (const level of ['1', '5']) {
+        await page.getByTestId('logic-level').selectOption(level);
+        await expect(page.getByTestId('logic-id')).toHaveText(new RegExp(`-L${level}-[0-9A-F]{8}$`));
+      }
+      await expect(page.getByTestId('logic-rules')).not.toBeEmpty();
+    }
+    await expect(page.getByRole('tablist')).toHaveCount(3);
+  });
+
+  test('number search: selecting a number from its first to its last digit finds it', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    const p = generateNumberSearch(1, 'e2e')!;
+    await page.goto('./#/logic?k=numsearch&l=1&s=e2e');
+    await expect(page.getByTestId('logic-id')).toHaveText(p.id);
+    const cell = (r: number, c: number) => page.getByTestId('numsearch-grid').locator(`[data-cell="${r * p.n + c}"]`);
+    const x = p.targets[0];
+    const L = x.digits.length - 1;
+    await cell(x.r, x.c).click();
+    await expect(page.getByTestId('logic-status')).toContainText('now select the last digit');
+    await cell(x.r + x.dr * L, x.c + x.dc * L).click();
+    await expect(page.getByTestId('logic-status')).toContainText(`1 of ${p.targets.length} correct`);
+    await expect(page.getByTestId('numsearch-list').locator('li').first()).toHaveClass(/line-through/);
+    await page.getByTestId('logic-reveal').click();
+    await expect(page.getByTestId('logic-status')).toContainText('Solution revealed');
+  });
+
+  test('sliding tiles: the stored solution solves the board; restart puts it back', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    const p = generateSliding(1, 'e2e')!;
+    await page.goto('./#/logic?k=sliding&l=1&s=e2e');
+    await expect(page.getByTestId('logic-id')).toHaveText(p.id);
+    await expect(page.getByTestId('sliding-moves')).toContainText(`fewest possible: ${p.optimal}`);
+    for (const tile of p.solution) await page.getByTestId('sliding-board').locator(`[data-tile="${tile}"]`).click();
+    await expect(page.getByTestId('logic-status')).toContainText('Solved');
+    await expect(page.getByTestId('sliding-moves')).toContainText(`moves: ${p.solution.length}`);
+    await page.getByTestId('logic-restart').click();
+    await expect(page.getByTestId('sliding-moves')).toContainText('moves: 0');
+    await page.getByTestId('logic-hint').click();
+    await expect(page.getByTestId('sliding-board').locator('.ring-amber-500')).toHaveCount(1);
+  });
+
+  test('memory pairs: matching partners are found; the result is recorded', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    const p = generateMemory(1, 'e2e')!;
+    await page.goto('./#/logic?k=memory&l=1&s=e2e');
+    await expect(page.getByTestId('logic-id')).toHaveText(p.id);
+    const card = (i: number) => page.getByTestId('memory-board').locator(`[data-card="${i}"]`);
+    const done = new Set<number>();
+    for (let i = 0; i < p.cards.length; i++) {
+      if (done.has(i)) continue;
+      await card(i).click();
+      await card(p.partner[i]).click();
+      done.add(i).add(p.partner[i]);
+    }
+    await expect(page.getByTestId('logic-status')).toContainText('Solved');
+    await expect(page.getByTestId('memory-moves')).toContainText(`turns: ${p.cards.length / 2}`);
+    await page.goto('./#/performance');
+    await expect(page.getByTestId('perf-puzzles')).toContainText('Memory pairs');
+  });
+
+  test('logic grid and mines solve by hints; Arabic phone layout has no overflow', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    const runs = [
+      ['logicgrid', 2, 'LGR'],
+      ['mines', 2, 'MIN'],
+      ['pattern', 3, 'PAT'],
+    ] as const;
+    for (const [kind, level, prefix] of runs) {
+      await page.goto(`./#/logic?k=${kind}&l=${level}&s=e2e`);
+      // a hash change keeps the page: wait until the new puzzle replaced the previous (solved) one
+      await expect(page.getByTestId('logic-id')).toHaveText(new RegExp(`^${prefix}-L${level}-`));
+      await expect(page.getByTestId('logic-status')).not.toContainText('Solved');
+      for (let k = 0; k < 40 && (await page.getByTestId('logic-hint').isEnabled()); k++)
+        await page.getByTestId('logic-hint').click();
+      await expect(page.getByTestId('logic-status')).toContainText('Solved — every rule holds.');
+    }
+    await expect(page.getByTestId('pattern-rule').first()).toContainText('Rule:');
+    await setLocal(page, { language: 'ar' });
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const k of ['numberpath', 'numsearch', 'logicgrid', 'pattern', 'mines', 'sliding', 'memory']) {
+      await page.goto(`./#/logic?k=${k}&l=5&s=phone`);
+      await expect(page.getByTestId('logic-id')).toHaveText(/-L5-/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
     }
   });
 });

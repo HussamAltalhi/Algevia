@@ -48,6 +48,10 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
     (anything else is malformed) and displayed as "(B) text". Performance counts Computer Science apart from
     mathematics through the optional `domain` filter of `computeMetrics` (`/^CS\d/`); a completed test counts as a
     test for a domain only when all its questions belong to it.
+12. **New puzzle kinds (D-74).** A puzzle kind is a `LogicKind` (`src/engines/logic/common.ts`), a `PUZZLE_KINDS`
+    entry (`src/learning/types.ts`) and a Worker `PUZZLE_ACTIVITIES` entry (`cloud/worker/src/entities.ts`). The Worker
+    refuses a whole push that names an unknown activity, so the Worker is deployed **before** the Pages release that adds
+    a kind. Metrics skip kinds they do not know (a newer device's results), never fail on them.
 
 ## Procedure for a change
 

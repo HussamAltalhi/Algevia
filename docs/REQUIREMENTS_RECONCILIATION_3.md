@@ -691,3 +691,21 @@ steps_cs11.py`, `src/sandbox/`, `src/workers/sql.worker.ts`, `src/learning/metri
 | 9.sql | Query-result comparison | Different | the owner's query runs and shows its result | No automatic comparison with the expected result |
 | 9.sql | Sandbox isolated from D1 | Fully | no storage or network access in the worker; `sqlite3 :memory:` offline | — |
 
+
+## Status after Release L (D-74, 2026-12-19)
+
+These rows changed in Release L (evidence: `src/engines/logic/{numberpath,numsearch,logicgrid,pattern,mines,sliding,
+memory}.ts`, `src/ui/logic/LogicPlayL.tsx`, `tests/unit/logic-l.test.ts`, the E2E group "puzzle groups B and C").
+
+| Ref | Requirement | Status now | Evidence | Still missing |
+|---|---|---|---|---|
+| 11.B | Hidato-style | Fully | `numberpath` (eight neighbours), solver + 4×4 brute force | Square grids only, no irregular shapes |
+| 11.B | Numbrix-style | Fully | `consecutive` (four neighbours) | — |
+| 11.B | Number Search | Fully | `numsearch`, each target exactly once in all eight directions; calculations from level 4 | — |
+| 11.B | Logic Grid | Fully | `logicgrid`, domain-propagation solver + brute force (3 × 2, 4 × 3) | Answers go in a seat table, not a ✓/✗ grid |
+| 11.B | Pattern Recognition | Partial | `pattern`, number sequences from five declared rule families | Figure and shape patterns; uniqueness holds only within the declared families |
+| 11.C | Mine-detection logic | Fully | `mines`, no guessing needed (solver + 5×5 brute force) | — |
+| 11.C | Sliding Puzzle | Fully | `sliding`, solvable by construction; exact fewest moves on 3×3 | 4×4 states a known solution length, not the minimum |
+| 11.C | Memory Game | Fully | `memory`, expression–value pairs checked with exact rationals | — |
+| 11.cf | Core features for groups B and C (generation, levels, seeds, rule checking, uniqueness, mouse/touch/keyboard, hints, reveal, restart, time, results, History replay, saved configurations, offline, Arabic and English) | Fully | `LogicPlay` model + `NumberSearchPlay`, `SlidingPlay`, `MemoryPlay`; puzzle sessions | — |
+| 11.pr, 12.1 | Printable group B/C puzzles | Not impl. | — | Release M |

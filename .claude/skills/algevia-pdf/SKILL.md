@@ -15,6 +15,8 @@ description: >-
 **Scope is an owner decision (O-02 in `docs/DECISION_LOG.md`, restated in `docs/PDF_GENERATION_POLICY.md`):** PDF
 export exists for Sudoku, crosswords, (since D-62, owner feedback FB-03) word search and (since D-63/D-69, "new printable
 puzzle types") the six logic puzzles of D-68. Mathematics exercises are shown on screen with answers and worked solutions.
+The Workbook offers only `PRINTABLE_KINDS` (`src/engines/logic/common.ts`); the eight Release L kinds (D-74) are not
+printable until each has a `logicDims` box, a drawing and an answer key.
 
 **Release G (D-69) rules:** `src/pdf/logic.ts` draws a logic board in units; `logicDims(p)` must contain everything it
 draws (`app/frontend/tests/unit/pdf-logic.test.ts` checks every kind and level) — change both together. Dictionaries: never edit

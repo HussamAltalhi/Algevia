@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Bookmark, BookmarkX, Dices, Link2, Play } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
-import { LOGIC_KINDS, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
+import { LOGIC_GROUPS, LOGIC_KINDS, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
 import { LogicPlay } from '../logic/LogicPlay.tsx';
@@ -132,24 +132,28 @@ export default function LogicPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{t('nav.logic')}</h1>
-      <div
-        role="tablist"
-        aria-label={t('nav.logic')}
-        className="flex flex-wrap gap-1 border-b border-line"
-        data-testid="logic-tabs"
-      >
-        {LOGIC_KINDS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            aria-selected={cfg.kind === k}
-            disabled={busy}
-            onClick={() => void generate({ kind: k, level: cfg.level, seed: newSeed() })}
-            className={`focus-ring -mb-px rounded-t-md border-b-2 px-3 py-2 text-sm ${cfg.kind === k ? 'border-accent font-semibold' : 'border-transparent text-sub hover:text-ink'}`}
-          >
-            {t(`logic.kind.${k}`)}
-          </button>
+      <div className="flex flex-col gap-2 border-b border-line pb-1" data-testid="logic-tabs">
+        {LOGIC_GROUPS.map((g) => (
+          <div key={g.id} className="flex flex-wrap items-center gap-x-1 gap-y-1">
+            <span className="w-full text-xs font-semibold text-sub" id={`logic-group-${g.id}`}>
+              {t(`logic.group.${g.id}`)}
+            </span>
+            <div role="tablist" aria-labelledby={`logic-group-${g.id}`} className="flex flex-wrap gap-1">
+              {g.kinds.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={cfg.kind === k}
+                  disabled={busy}
+                  onClick={() => void generate({ kind: k, level: cfg.level, seed: newSeed() })}
+                  className={`focus-ring -mb-px rounded-t-md border-b-2 px-3 py-1.5 text-sm ${cfg.kind === k ? 'border-accent font-semibold' : 'border-transparent text-sub hover:text-ink'}`}
+                >
+                  {t(`logic.kind.${k}`)}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
       <Card>
