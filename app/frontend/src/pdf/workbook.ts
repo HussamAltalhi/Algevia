@@ -82,7 +82,16 @@ class Ink {
   /** Draw one word with its left edge at x and baseline y. On a right-to-left line its pieces are ordered and given
    * fonts by `visualRuns` (R-014): Arabic letters in the Arabic font, brackets, punctuation and digits in the Latin
    * font, mirrored where they run right to left. */
-  draw(page: PDFPage, token: string, x: number, y: number, size: number, bold = false, rtl = AR.test(token)) {
+  draw(
+    page: PDFPage,
+    token: string,
+    x: number,
+    y: number,
+    size: number,
+    bold = false,
+    rtl = AR.test(token),
+    color = rgb(0, 0, 0),
+  ) {
     let pen = 0; // in points
     const parts: string[] = [];
     for (const r of visualRuns(token, rtl)) {
@@ -104,7 +113,7 @@ class Ink {
       pen += p0 * k;
     }
     const d = parts.join(' ');
-    if (d.trim()) page.drawSvgPath(d, { x, y, color: rgb(0, 0, 0), borderWidth: 0 });
+    if (d.trim()) page.drawSvgPath(d, { x, y, color, borderWidth: 0 });
     return pen;
   }
   /** Lay out a line of words in reading order; RTL lines place the first word at the right edge. */
@@ -163,6 +172,8 @@ class Ink {
   }
 }
 
+import type { LogicPuzzle } from '../engines/logic/index.ts';
+import { drawLogic, logicArrangement, logicDims, type LogicDrawOptions } from './logic.ts';
 import {
   GAP_PT,
   KEY_CELL,
@@ -291,10 +302,11 @@ function drawSudoku(
 async function sudokuSection(cx: Ctx, title: string, puzzles: SudokuPuzzle[], perPage: number, tick: () => void) {
   const { o, box } = cx;
   const N = puzzles[0].size;
-  const a = gridArrangement(perPage, box, N);
+  const gap = o.gapPt ?? GAP_PT;
+  const a = gridArrangement(perPage, box, N, gap);
   if (a.cell < MIN_CELL_PT) throw new Error(`layout not legible (cell ${a.cell.toFixed(1)}pt < ${MIN_CELL_PT}pt)`);
-  const slotW = (box.x1 - box.x0 - (a.cols - 1) * GAP_PT) / a.cols;
-  const slotH = (box.y1 - box.y0 - (a.rows - 1) * GAP_PT) / a.rows;
+  const slotW = (box.x1 - box.x0 - (a.cols - 1) * gap) / a.cols;
+  const slotH = (box.y1 - box.y0 - (a.rows - 1) * gap) / a.rows;
   const gridW = N * a.cell;
   for (let i = 0; i < puzzles.length; i += perPage) {
     const page = addPage(cx, title);
@@ -302,8 +314,8 @@ async function sudokuSection(cx: Ctx, title: string, puzzles: SudokuPuzzle[], pe
       const cr = j % a.cols;
       const rr = Math.floor(j / a.cols);
       const col = o.language === 'ar' ? a.cols - 1 - cr : cr; // RTL page flow for Arabic workbooks
-      const x = box.x0 + col * (slotW + GAP_PT) + (slotW - gridW) / 2;
-      const yTop = box.y1 - rr * (slotH + GAP_PT) - (slotH - gridW - LABEL_PT) / 2;
+      const x = box.x0 + col * (slotW + gap) + (slotW - gridW) / 2;
+      const yTop = box.y1 - rr * (slotH + gap) - (slotH - gridW - LABEL_PT) / 2;
       drawSudoku(page, cx.gridInk, p, x, yTop, a.cell, o, false);
       cx.ink.centered(page, itemLabel(o, i + j + 1, p.id, `L${p.difficulty}`), x + gridW / 2, yTop - gridW - 10, 8);
       tick();
@@ -323,9 +335,10 @@ async function sudokuKeys(cx: Ctx, title: string, puzzles: SudokuPuzzle[], perPa
   const layout = o.keyLayout ?? 'compact';
   const N = puzzles[0].size;
   if (layout === 'full') {
-    const a = gridArrangement(perPage, box, N);
-    const slotW = (box.x1 - box.x0 - (a.cols - 1) * GAP_PT) / a.cols;
-    const slotH = (box.y1 - box.y0 - (a.rows - 1) * GAP_PT) / a.rows;
+    const gap = o.gapPt ?? GAP_PT;
+    const a = gridArrangement(perPage, box, N, gap);
+    const slotW = (box.x1 - box.x0 - (a.cols - 1) * gap) / a.cols;
+    const slotH = (box.y1 - box.y0 - (a.rows - 1) * gap) / a.rows;
     const gridW = N * a.cell;
     for (let i = 0; i < puzzles.length; i += perPage) {
       const page = addPage(cx, title);
@@ -333,8 +346,8 @@ async function sudokuKeys(cx: Ctx, title: string, puzzles: SudokuPuzzle[], perPa
         const cr = j % a.cols;
         const rr = Math.floor(j / a.cols);
         const col = o.language === 'ar' ? a.cols - 1 - cr : cr;
-        const x = box.x0 + col * (slotW + GAP_PT) + (slotW - gridW) / 2;
-        const yTop = box.y1 - rr * (slotH + GAP_PT) - (slotH - gridW - LABEL_PT) / 2;
+        const x = box.x0 + col * (slotW + gap) + (slotW - gridW) / 2;
+        const yTop = box.y1 - rr * (slotH + gap) - (slotH - gridW - LABEL_PT) / 2;
         drawSudoku(page, cx.gridInk, p, x, yTop, a.cell, o, true);
         cx.ink.centered(page, itemLabel(o, i + j + 1, p.id, `L${p.difficulty}`), x + gridW / 2, yTop - gridW - 10, 8);
       });
@@ -379,7 +392,16 @@ function drawCrosswordGrid(
       const cx = x + vc * cell;
       const cy = yTop - (r + 1) * cell;
       const ch = cw.grid[r][c];
-      if (ch === null) page.drawRectangle({ x: cx, y: cy, width: cell, height: cell, color: black });
+      if (ch === null)
+        page.drawRectangle({
+          x: cx,
+          y: cy,
+          width: cell,
+          height: cell,
+          color: o.inkSaving ? rgb(0.82, 0.82, 0.82) : black,
+          borderColor: o.inkSaving ? black : undefined,
+          borderWidth: o.inkSaving ? o.gridLine : 0,
+        });
       else {
         page.drawRectangle({ x: cx, y: cy, width: cell, height: cell, borderColor: black, borderWidth: o.gridLine });
         const n = cw.numbers[r][c];
@@ -673,10 +695,107 @@ async function wordSearchKeys(cx: Ctx, title: string, list: WordSearch[], perPag
 }
 
 // ---------------------------------------------------------------- workbook
+// ---------------------------------------------------------------- logic puzzles (Release G, D-69)
+const logicOpts = (o: WorkbookOptions): LogicDrawOptions => ({
+  gridLine: o.gridLine,
+  inkSaving: !!o.inkSaving,
+  language: o.language,
+  magicLabel: (m) => (o.labels.magic ?? 'Magic sum {m}').replace('{m}', String(m)),
+});
+const logicUnits = (list: LogicPuzzle[]) =>
+  list.reduce(
+    (a, p) => {
+      const d = logicDims(p);
+      return { w: Math.max(a.w, d.w), h: Math.max(a.h, d.h) };
+    },
+    { w: 1, h: 1 },
+  );
+
+/** Whether `perPage` boards of this section stay legible (cell >= MIN_CELL_PT) on the page geometry. */
+export function logicLayoutFits(
+  list: LogicPuzzle[],
+  perPage: number,
+  o: Parameters<typeof contentBox>[0] & { gapPt?: number },
+) {
+  const { w, h } = logicUnits(list);
+  return logicArrangement(perPage, contentBox(o), w, h, o.gapPt ?? GAP_PT, LABEL_PT).unit >= MIN_CELL_PT;
+}
+
+async function logicPages(
+  cx: Ctx,
+  title: string,
+  list: LogicPuzzle[],
+  perPage: number,
+  solution: boolean,
+  tick?: () => void,
+) {
+  const { o, box } = cx;
+  const gap = o.gapPt ?? GAP_PT;
+  const { w, h } = logicUnits(list);
+  const a = logicArrangement(perPage, box, w, h, gap, LABEL_PT);
+  if (a.unit < MIN_CELL_PT) throw new Error(`layout not legible (cell ${a.unit.toFixed(1)}pt < ${MIN_CELL_PT}pt)`);
+  const u = Math.min(a.unit, 40);
+  const slotW = (box.x1 - box.x0 - (a.cols - 1) * gap) / a.cols;
+  const slotH = (box.y1 - box.y0 - (a.rows - 1) * gap) / a.rows;
+  const lo = logicOpts(o);
+  for (let i = 0; i < list.length; i += perPage) {
+    const page = addPage(cx, title);
+    list.slice(i, i + perPage).forEach((p, j) => {
+      const d = logicDims(p);
+      const cr = j % a.cols;
+      const rr = Math.floor(j / a.cols);
+      const col = o.language === 'ar' ? a.cols - 1 - cr : cr;
+      const x = box.x0 + col * (slotW + gap) + (slotW - d.w * u) / 2;
+      const yTop = box.y1 - rr * (slotH + gap) - (slotH - d.h * u - LABEL_PT) / 2;
+      drawLogic(page, cx.gridInk, p, x, yTop, u, lo, solution);
+      cx.ink.centered(page, itemLabel(o, i + j + 1, p.id, `L${p.level}`), x + (d.w * u) / 2, yTop - d.h * u - 10, 8);
+      tick?.();
+    });
+    await yieldUi();
+  }
+}
+
+async function logicKeys(cx: Ctx, title: string, list: LogicPuzzle[], perPage: number) {
+  const { o, box } = cx;
+  const layout = o.keyLayout ?? 'compact';
+  if (layout === 'full') return logicPages(cx, title, list, perPage, true);
+  const lo = { ...logicOpts(o), gridLine: Math.min(o.gridLine, 0.5) };
+  const unitOf = (p: LogicPuzzle) => {
+    const d = logicDims(p);
+    return Math.max(MIN_KEY_CELL_PT * 0.75, Math.min(KEY_CELL[layout], (box.x1 - box.x0) / d.w));
+  };
+  const places = packShelves(
+    list.map((p) => {
+      const d = logicDims(p);
+      const u = unitOf(p);
+      return { w: d.w * u, h: d.h * u + LABEL_PT };
+    }),
+    box,
+    o.language === 'ar',
+  );
+  const pages: PDFPage[] = [];
+  list.forEach((p, i) => {
+    const pl = places[i];
+    const d = logicDims(p);
+    const u = unitOf(p);
+    pages[pl.page] ??= addPage(cx, title);
+    drawLogic(pages[pl.page], cx.gridInk, p, pl.x, pl.yTop, u, lo, true);
+    cx.ink.centered(
+      pages[pl.page],
+      `${o.labels.number ?? '#'} ${i + 1}`,
+      pl.x + (d.w * u) / 2,
+      pl.yTop - d.h * u - 9,
+      7,
+    );
+  });
+  await yieldUi();
+}
+
 export type WorkbookSection =
   | { type: 'sudoku'; title: string; perPage: number; puzzles: SudokuPuzzle[] }
   | { type: 'crossword'; title: string; perPage: number; puzzles: Crossword[] }
-  | { type: 'wordsearch'; title: string; perPage: number; puzzles: WordSearch[] };
+  | { type: 'wordsearch'; title: string; perPage: number; puzzles: WordSearch[] }
+  | { type: 'logic'; title: string; perPage: number; puzzles: LogicPuzzle[] };
 
 export interface WorkbookCover {
   title: string;
@@ -734,6 +853,7 @@ export async function buildWorkbookPdf(
     const c = { ...main, o: per };
     if (s.type === 'sudoku') await sudokuSection(c, s.title, s.puzzles, s.perPage, tick);
     else if (s.type === 'crossword') await crosswordSection(c, s.title, s.puzzles, s.perPage, false, tick);
+    else if (s.type === 'logic') await logicPages(c, s.title, s.puzzles, s.perPage, false, tick);
     else await wordSearchSection(c, s.title, s.puzzles, s.perPage, tick);
   }
   const drawKeys = async (k: Ctx) => {
@@ -742,6 +862,7 @@ export async function buildWorkbookPdf(
       const title = used.length > 1 || opts.cover ? `${o.labels.answers} — ${s.title}` : o.labels.answers;
       if (s.type === 'sudoku') await sudokuKeys(c, title, s.puzzles, s.perPage);
       else if (s.type === 'crossword') await crosswordKeys(c, title, s.puzzles, s.perPage);
+      else if (s.type === 'logic') await logicKeys(c, title, s.puzzles, s.perPage);
       else await wordSearchKeys(c, title, s.puzzles, s.perPage);
     }
   };

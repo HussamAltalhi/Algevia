@@ -18,7 +18,7 @@
           },
           "file": {
             "type": "string",
-            "pattern": "^[a-z]{2}\\.json$"
+            "pattern": "^[a-z]{2}(-3)?\\.json$"
           },
           "entries": {
             "type": "integer",
@@ -31,6 +31,10 @@
           "sha256": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "version": {
+            "description": "Dictionary version: 2.0 is frozen so stored puzzles replay; 3.0 (Algevia 3.0, D-69) is used for new puzzles",
+            "enum": ["2.0", "3.0"]
           }
         },
         "required": ["language", "file", "entries", "bytes", "sha256"],

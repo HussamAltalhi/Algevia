@@ -30,6 +30,8 @@ export interface Placed {
 }
 export interface Crossword {
   id: string;
+  /** dictionary version it was made from (D-69); set by the app, not part of the fingerprint */
+  dict?: string;
   language: Lang;
   difficulty: Difficulty;
   rows: number;
@@ -53,7 +55,12 @@ export interface StructuralValidation {
   noDuplicateAnswers: boolean;
   semanticReview: 'not_performed';
 }
-export const CROSSWORD_VERSION = 'crossword@2.0.0';
+// 2.1.0 (D-69): the candidate order no longer depends on the JavaScript engine. 2.0.0 shuffled with a random sort
+// comparator, so the number of random draws — and the puzzle — varied with the engine's sort implementation (Node 24
+// and Chrome 156 already differ): a stored crossword could fail to rebuild in another browser or after an update.
+// 2.0.0 stays available (`legacy`) so crosswords recorded with it rebuild as before in the browser that made them.
+export const CROSSWORD_VERSION = 'crossword@2.1.0';
+export const CROSSWORD_LEGACY_VERSION = 'crossword@2.0.0';
 
 const STEP = { A: [0, 1], D: [1, 0] } as const;
 
@@ -125,6 +132,7 @@ export function generateCrossword(
   seed: string,
   theme: string | null = null,
   tries = 40,
+  legacy = false,
 ): Crossword | null {
   const rng = new Rng(`cw|${lang}|${level}|${theme}|${seed}`);
   const cfg = LEVEL_CFG[level];
@@ -140,10 +148,14 @@ export function generateCrossword(
   let best: Grid | null = null;
   for (let t = 0; t < tries; t++) {
     const g = new Grid(cfg.size + 6);
-    const cands = rng
-      .shuffle(pool.slice())
-      .slice(0, 160)
-      .sort((a, b) => b.length - a.length + (rng.next() - 0.5) * 3);
+    const shuffled = rng.shuffle(pool.slice()).slice(0, 160);
+    // longer words first, with a random jitter of up to ±1.5 letters; one draw per word, then a total order
+    const cands = legacy
+      ? shuffled.sort((a, b) => b.length - a.length + (rng.next() - 0.5) * 3)
+      : shuffled
+          .map((e, i) => ({ e, i, k: e.length + (rng.next() - 0.5) * 3 }))
+          .sort((a, b) => b.k - a.k || a.i - b.i)
+          .map((x) => x.e);
     const usedNorm = new Set<string>();
     const first = cands[0];
     const w0 = [...first.normalized];
@@ -180,7 +192,7 @@ export function generateCrossword(
     if (best.words.length >= cfg.words[1]) break;
   }
   if (!best || best.words.length < cfg.words[0]) return null;
-  return finish(best, lang, level, seed, theme);
+  return finish(best, lang, level, seed, theme, legacy);
 }
 
 function fitsBox(g: Grid, o: { r: number; c: number; d: 'A' | 'D' }, len: number, size: number): boolean {
@@ -197,7 +209,14 @@ function fitsBox(g: Grid, o: { r: number; c: number; d: 'A' | 'D' }, len: number
   return maxR - minR < size && maxC - minC < size;
 }
 
-function finish(g: Grid, lang: Lang, level: Difficulty, seed: string, theme: string | null): Crossword {
+function finish(
+  g: Grid,
+  lang: Lang,
+  level: Difficulty,
+  seed: string,
+  theme: string | null,
+  legacy: boolean,
+): Crossword {
   const rs = g.words.flatMap((w) => [w.r, w.dir === 'D' ? w.r + [...w.norm].length - 1 : w.r]);
   const cs = g.words.flatMap((w) => [w.c, w.dir === 'A' ? w.c + [...w.norm].length - 1 : w.c]);
   const r0 = Math.min(...rs),
@@ -249,7 +268,7 @@ function finish(g: Grid, lang: Lang, level: Difficulty, seed: string, theme: str
     validation: validateCrossword({ grid, words, numbers, rows, cols }),
     theme,
     seed,
-    generatorVersion: CROSSWORD_VERSION,
+    generatorVersion: legacy ? CROSSWORD_LEGACY_VERSION : CROSSWORD_VERSION,
     fingerprint: '',
   };
   cw.fingerprint = fnv1a64(grid.map((r) => r.map((x) => x ?? '#').join('')).join('/'));

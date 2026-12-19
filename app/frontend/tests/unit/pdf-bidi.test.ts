@@ -22,12 +22,16 @@ const load = (id: string, subset: 'arabic' | 'latin', weight = 400) => {
 function join(p: string) {
   return resolve(FRONT, p);
 }
+// dictionary 2.0 (frozen, replays) and 3.0 (new puzzles, D-69): both are printed
 const dict = (lang: 'ar' | 'en') =>
-  (
-    JSON.parse(readFileSync(join(`public/data/dictionaries/${lang}.json`), 'utf8')) as {
-      entries: { clue: string; length: number }[];
-    }
-  ).entries;
+  [`${lang}.json`, `${lang}-3.json`].flatMap(
+    (f) =>
+      (
+        JSON.parse(readFileSync(join(`public/data/dictionaries/${f}`), 'utf8')) as {
+          entries: { clue: string; length: number }[];
+        }
+      ).entries,
+  );
 // every word the crossword PDF prints on an Arabic page: numbered clues with their length, headings, title, page label
 const AR_WORDS = [
   ...new Set([

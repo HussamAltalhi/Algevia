@@ -6,20 +6,146 @@
    "file": "ar.json",
    "entries": 817,
    "bytes": 341106,
-   "sha256": "196d03bf66bda8925666dc773be4f16d8f9fa61d793c441150c562b83e909521"
+   "sha256": "196d03bf66bda8925666dc773be4f16d8f9fa61d793c441150c562b83e909521",
+   "version": "2.0"
   },
   {
    "language": "en",
    "file": "en.json",
    "entries": 175,
    "bytes": 66256,
-   "sha256": "3c6cc5379d6294bc7a90f442273a5d88fa177c7a115f986dd0cd78997b14f0b2"
+   "sha256": "3c6cc5379d6294bc7a90f442273a5d88fa177c7a115f986dd0cd78997b14f0b2",
+   "version": "2.0"
+  },
+  {
+   "language": "ar",
+   "file": "ar-3.json",
+   "entries": 930,
+   "bytes": 435137,
+   "sha256": "dff9dccf9302c1e00fef77028fa64e96b8b4cf11e4568470a78a2aede9bc7429",
+   "version": "3.0"
+  },
+  {
+   "language": "en",
+   "file": "en-3.json",
+   "entries": 437,
+   "bytes": 209866,
+   "sha256": "fe481f18d1fe5c95d61192906e1d29efc570f13e7987bd494e3b02a784558d47",
+   "version": "3.0"
   }
  ],
  "rejected": [
   {
    "word": "VARIABLE",
    "reason": "invalid or duplicate"
+  },
+  {
+   "word": "خوارزمية",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "متغير",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "دالة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "ذاكرة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "معالج",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "بايت",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "ملف",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "مجلد",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "تشفير",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "مترجم",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "برمجة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "جامعة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "ممحاة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "مسطرة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "مدرسة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "رعد",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "برق",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "ندى",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "زلزال",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "خريف",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "مطر",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "بركان",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "ربيع",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "واحة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "أمانة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "صبر",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
+  },
+  {
+   "word": "حكمة",
+   "reason": "3.0: invalid letters or an answer 2.0 already has"
   }
  ]
 }

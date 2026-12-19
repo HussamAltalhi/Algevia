@@ -25,6 +25,10 @@ export interface WorkbookOptions {
   latinFont: string;
   /** Font for grid digits/letters (Latin); Arabic grid letters use the Arabic font. */
   gridFont?: string;
+  /** Release G (D-69): print block cells and shaded answers in light grey instead of black */
+  inkSaving?: boolean;
+  /** Release G (D-69): space between puzzles on a page, pt (Sudoku and logic sections); default GAP_PT */
+  gapPt?: number;
   labels: {
     title: string;
     answers: string;
@@ -35,6 +39,8 @@ export interface WorkbookOptions {
     number?: string;
     /** word-search word list heading */
     words?: string;
+    /** magic-square header, with {m} for the magic sum */
+    magic?: string;
   };
 }
 export const PAGE = { A4: [595.28, 841.89], Letter: [612, 792] } as const;
@@ -96,14 +102,19 @@ export const GAP_PT = 14;
  * Best columns × rows for n equal square grids of `units` cells per side in a box: the arrangement with the largest
  * cell. Each slot keeps LABEL_PT under its grid and GAP_PT between neighbours.
  */
-export function gridArrangement(n: number, box: Box, units: number): { cols: number; rows: number; cell: number } {
+export function gridArrangement(
+  n: number,
+  box: Box,
+  units: number,
+  gap = GAP_PT,
+): { cols: number; rows: number; cell: number } {
   const bw = box.x1 - box.x0;
   const bh = box.y1 - box.y0;
   let best = { cols: 1, rows: n, cell: 0 };
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols);
-    const cw = (bw - (cols - 1) * GAP_PT) / cols / units;
-    const ch = (bh - rows * LABEL_PT - (rows - 1) * GAP_PT) / rows / units;
+    const cw = (bw - (cols - 1) * gap) / cols / units;
+    const ch = (bh - rows * LABEL_PT - (rows - 1) * gap) / rows / units;
     const cell = Math.min(cw, ch);
     if (cell > best.cell + 1e-9) best = { cols, rows, cell };
   }
@@ -114,10 +125,10 @@ export function sudokuLayoutFits(
   size: number,
   perPage: number,
   o: Pick<WorkbookOptions, 'pageSize' | 'marginMm'> &
-    Partial<Pick<WorkbookOptions, 'orientation' | 'titleSize' | 'pageNumbers' | 'gridLine'>>,
+    Partial<Pick<WorkbookOptions, 'orientation' | 'titleSize' | 'pageNumbers' | 'gridLine' | 'gapPt'>>,
 ): { fits: boolean; cell: number; cols: number; rows: number } {
   const box = contentBox({ titleSize: 16, pageNumbers: true, gridLine: 0.6, ...o });
-  const a = gridArrangement(perPage, box, size);
+  const a = gridArrangement(perPage, box, size, o.gapPt ?? GAP_PT);
   return { fits: a.cell >= MIN_CELL_PT, ...a };
 }
 

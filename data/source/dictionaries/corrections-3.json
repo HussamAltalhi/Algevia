@@ -1,0 +1,311 @@
+{
+  "version": "3.0",
+  "reviewed": "2026-12-19",
+  "note": "Corrections applied to the 2.0 entries when building dictionary 3.0 (AUD-029, D-69). 2.0 stays unchanged so stored puzzles replay. Source of the findings: a model-assisted review of all 992 entries, each finding checked by hand; rejected: re-filing honey, milk, cheese, salt and butter (their category is 'Plants and food'), dropping repeated answers that have different clues (one puzzle never repeats an answer).",
+  "corrections": {
+    "EN-programming-023": {
+      "clue": "Loop keyword that repeats as long as its condition is true",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "EN-computing-001": {
+      "clue": "Input device for typing letters and numbers",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "EN-computing-023": {
+      "clue": "Secret phrase entered to log in",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "EN-computing-007": {
+      "clue": "Computer that answers requests from client machines",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "EN-math-051": {
+      "clue": "Fraction out of a hundred, shown by %",
+      "reason": "clue too terse to identify the answer"
+    },
+    "EN-math-015": {
+      "clue": "Statement that two expressions have the same value",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "EN-math-008": {
+      "clue": "Square matrix with ones on the diagonal and zeros elsewhere",
+      "reason": "definition incomplete (factual)"
+    },
+    "AR-CL0176": {
+      "drop": true,
+      "reason": "duplicate of AR-CL0001 (same answer and meaning)"
+    },
+    "AR-CL0406": {
+      "clue": "من أسماء الأسد، أوله ضاد",
+      "reason": "ambiguous: three 5-letter lion names shared one clue"
+    },
+    "AR-CL0407": {
+      "clue": "من أسماء الأسد، أوله غين",
+      "reason": "ambiguous: three 5-letter lion names shared one clue"
+    },
+    "AR-CL0408": {
+      "clue": "من أسماء الأسد، ورد في سورة المدثر",
+      "reason": "ambiguous: three 5-letter lion names shared one clue"
+    },
+    "AR-CL0409": {
+      "clue": "من أسماء السيف، أوله حاء",
+      "reason": "ambiguous: four 4-letter sword names shared one clue"
+    },
+    "AR-CL0410": {
+      "clue": "من أسماء السيف، أوله ميم",
+      "reason": "ambiguous: four 4-letter sword names shared one clue"
+    },
+    "AR-CL0411": {
+      "clue": "من أسماء السيف، أوله صاد",
+      "reason": "ambiguous: four 4-letter sword names shared one clue"
+    },
+    "AR-CL0412": {
+      "clue": "من أسماء السيف، أوله باء",
+      "reason": "ambiguous: four 4-letter sword names shared one clue"
+    },
+    "AR-CL0476": {
+      "word": "ألف",
+      "reason": "displayed word lacked its initial hamza (grid form unchanged)"
+    },
+    "AR-CL0551": {
+      "word": "إلكترون",
+      "reason": "displayed word lacked its initial hamza (grid form unchanged)"
+    },
+    "AR-CL0565": {
+      "word": "أينشتاين",
+      "reason": "displayed word lacked its initial hamza (grid form unchanged)"
+    },
+    "AR-CL0655": {
+      "word": "إقليدس",
+      "reason": "displayed word lacked its initial hamza (grid form unchanged)"
+    },
+    "AR-CL0694": {
+      "word": "إنترنت",
+      "reason": "displayed word lacked its initial hamza (grid form unchanged)"
+    },
+    "AR-CL0724": {
+      "word": "أديسون",
+      "reason": "displayed word lacked its initial hamza (grid form unchanged)"
+    },
+    "AR-CL0170": {
+      "clue": "رياضة تراثية يُدرَّب فيها طير جارح على الصيد",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0203": {
+      "clue": "ممر مائي محصور بين يابستين يصل بين بحرين",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0296": {
+      "clue": "شجرة مباركة يُعصر من ثمارها دهن يؤكل",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0360": {
+      "clue": "شراب يُستخلص من الفاكهة الطازجة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0366": {
+      "clue": "يطرق المعادن الساخنة ويشكلها",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0367": {
+      "clue": "يعد الأرغفة في الفرن",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0368": {
+      "clue": "يقود الرحلات الجوية من قمرة القيادة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0370": {
+      "clue": "يحرث الحقل ويعتني بالمحاصيل",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0372": {
+      "clue": "فنان يبدع اللوحات بالفرشاة والألوان",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0373": {
+      "clue": "فنان يكتب الحروف العربية بإتقان وجمال",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0375": {
+      "clue": "يؤلف الروايات والمقالات",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0376": {
+      "clue": "يجمع الأخبار ويحررها لوسائل الإعلام",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0377": {
+      "clue": "يكتب شيفرة تطبيقات الحاسوب",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0379": {
+      "clue": "يرعى المصابين في المستشفى ويعطيهم الدواء",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0380": {
+      "clue": "يضبط القيود والدفاتر المالية",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0381": {
+      "clue": "يرمي الشباك أو الصنارة ليجمع السمك",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0383": {
+      "clue": "يشيد الجدران بالحجارة والطوب",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0391": {
+      "clue": "يلتقط اللقطات بالكاميرا",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0394": {
+      "clue": "يقف عند الباب لحماية المكان",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0396": {
+      "clue": "يعرض السلع على الزبائن في المتجر",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0399": {
+      "clue": "يقدم البرامج والنشرات عبر الأثير والشاشة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0466": {
+      "clue": "اسم مرفوع يدل على من أحدث الحدث، مثل (زيد) في: جاء زيد",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0467": {
+      "clue": "الركن الأول في الجملة الاسمية ويأتي بعده الخبر غالباً",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0469": {
+      "clue": "تابع يصف ما قبله ويوافقه في الإعراب",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0479": {
+      "clue": "ما دل على فردين بزيادة ألف ونون أو ياء ونون",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0513": {
+      "clue": "غرض شعري يثني فيه الشاعر على كرم الرجل وشجاعته",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0514": {
+      "clue": "غرض شعري يذم فيه الشاعر خصمه ويعدد عيوبه",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0528": {
+      "clue": "غزوة الأحزاب التي أشار فيها سلمان الفارسي بالحفر حول المدينة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0613": {
+      "clue": "أبسط مضلع، مجموع قياسات زواياه 180 درجة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0614": {
+      "clue": "مضلع أضلاعه متساوية وكل زواياه قوائم",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0624": {
+      "clue": "ترتيب مستطيل من الأعداد في أسطر وأعمدة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0626": {
+      "clue": "كمية لها مقدار وتُمثَّل بسهم",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0631": {
+      "clue": "عدد أوجه المكعب",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0632": {
+      "clue": "عدد أرجل العنكبوت",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0639": {
+      "clue": "عدد زوايا أبسط مضلع",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0640": {
+      "clue": "عدد أصابع اليد الواحدة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0674": {
+      "clue": "العدد الصغير المرفوع الذي يبين عدد مرات تكرار العامل في الضرب",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0676": {
+      "clue": "نسبة رمزها %",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0681": {
+      "clue": "تشكيلة من عناصر محددة لا يتكرر فيها عنصر",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0686": {
+      "clue": "عنصر في المصفوفة يتساوى فيه رقما صفه وعموده",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0689": {
+      "clue": "عدد يكون العدد الآخر من مضاعفاته",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0691": {
+      "clue": "ما يفضل من المقسوم بعد إجراء القسمة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0692": {
+      "clue": "ما تُسفر عنه العملية الحسابية",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0710": {
+      "clue": "برنامج لفتح مواقع الويب وعرضها",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0711": {
+      "clue": "حاسوب يلبي طلبات الأجهزة الأخرى في الشبكة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0715": {
+      "clue": "جهاز لاستقبال البث الصوتي عبر الموجات",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0717": {
+      "clue": "مركبة جوية ذات جناحين ومحركات تنقل المسافرين",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0719": {
+      "clue": "مركبة ذات محرك وأربع عجلات",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0729": {
+      "clue": "آلة تحوّل الوقود أو الكهرباء إلى طاقة ميكانيكية",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0805": {
+      "clue": "مكان تُحفظ فيه المؤلفات وتُعار للقراء",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0809": {
+      "clue": "مكان لعرض الآثار والقطع النادرة",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0810": {
+      "clue": "علاقة مودة وإخلاص بين رفيقين",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0814": {
+      "clue": "الأنثى من الأولاد",
+      "reason": "clue contained its answer or the answer's root (leak)"
+    },
+    "AR-CL0606": {
+      "clue": "مادة لاذعة الطعم تحوّل ورق عباد الشمس الأزرق إلى الأحمر",
+      "reason": "clue contained its answer or the answer's root (leak); also corrects «تباع الشمس» to «عباد الشمس»"
+    },
+    "AR-CL0748": {
+      "clue": "يوم تُقام فيه صلاة ركعتين بخطبتين بدل الظهر",
+      "reason": "clue contained its answer or the answer's root (leak); also corrects the description: the Friday prayer replaces Dhuhr"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Download, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, History, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
 import type { SudokuPuzzle, SudokuSize } from '../../engines/puzzles/sudoku.ts';
 import { generateCrossword, isStructurallyValid, type Crossword, type Lang } from '../../engines/puzzles/crossword.ts';
@@ -12,7 +12,13 @@ import {
   type WsDifficulty,
   type WsSize,
 } from '../../engines/puzzles/wordsearch.ts';
-import { dictionaryThemes, loadDictionary } from '../../data/dictionaries.ts';
+import {
+  DICT_VERSION,
+  dictionaryThemes,
+  dictVersionOf,
+  loadDictionary,
+  type DictVersion,
+} from '../../data/dictionaries.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { useSettings } from '../../settings/store.ts';
 import { fontById } from '../../typography/fonts.ts';
@@ -33,6 +39,9 @@ import {
 import type { WorkbookSection } from '../../pdf/workbook.ts';
 import { Btn, Card, Field, IconBtn, Select, Toggle, formatBytes, useT } from '../kit.tsx';
 import { SUDOKU_LEVELS } from './SudokuPage.tsx';
+import { LOGIC_KINDS, generateLogic, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
+import { LOGIC_PER_PAGE, logicArrangement, logicDims } from '../../pdf/logic.ts';
+import { GAP_PT, MIN_CELL_PT } from '../../pdf/layout.ts';
 
 const QUANTITIES = [1, 5, 10, 25, 50, 100];
 const WS_PER_PAGE = [1, 2, 3, 4, 6];
@@ -58,14 +67,94 @@ type SectionCfg =
       theme: string;
       qty: number;
       perPage: number;
-    };
+    }
+  | { key: string; type: 'logic'; kind: LogicKind; level: Difficulty | 'mixed'; qty: number; perPage: number };
 type SectionType = SectionCfg['type'];
+
+// Release G (D-69): spacing between puzzles, named templates and a history of built workbooks (LocalStorage, this
+// device only). A history entry keeps the seed and settings, so "Rebuild" regenerates the same puzzles.
+const SPACING = { compact: 8, standard: GAP_PT, wide: 24 } as const;
+type Spacing = keyof typeof SPACING;
+interface WorkbookConfig {
+  sections: Omit<SectionCfg, 'key'>[];
+  pageSize: 'A4' | 'Letter';
+  orientation: Orientation;
+  margin: number;
+  gridLine: number;
+  fontScale: number;
+  pageNumbers: boolean;
+  ids: boolean;
+  answerKey: 'none' | 'appended' | 'separate';
+  keyLayout: KeyLayout;
+  cover: boolean;
+  coverTitle: string;
+  inkSaving: boolean;
+  spacing: Spacing;
+}
+interface HistoryEntry {
+  at: number;
+  seed: string;
+  config: WorkbookConfig;
+  produced: number;
+  requested: number;
+  /** dictionary version of its crosswords and word searches (recorded since D-69; absent = 2.0) */
+  dict?: DictVersion;
+}
+const TEMPLATES = 'algevia.workbook.templates';
+const HISTORY = 'algevia.workbook.history';
+const MAX_TEMPLATES = 20;
+const MAX_HISTORY = 10;
+function readList<T>(key: string): T[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return Array.isArray(v) ? (v as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+function writeList(key: string, v: unknown[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    // storage full or disabled: the workbook still builds, it is only not remembered
+  }
+}
+const SECTION_TYPES: SectionType[] = ['sudoku', 'crossword', 'wordsearch', 'logic'];
+/** A stored configuration is accepted only in the shape this version writes. */
+function validConfig(c: unknown): c is WorkbookConfig {
+  const x = c as WorkbookConfig;
+  return (
+    !!x &&
+    Array.isArray(x.sections) &&
+    x.sections.length > 0 &&
+    x.sections.every(
+      (sc) => SECTION_TYPES.includes(sc.type) && Number.isInteger(sc.qty) && sc.qty >= 1 && sc.qty <= 300,
+    ) &&
+    (x.pageSize === 'A4' || x.pageSize === 'Letter') &&
+    typeof x.margin === 'number' &&
+    x.spacing in SPACING
+  );
+}
+/** Board size of a logic section's largest level, for the puzzles-per-page choices (cached; generation is fast). */
+const dimsCache = new Map<string, { w: number; h: number }>();
+function logicSectionDims(kind: LogicKind, level: Difficulty | 'mixed') {
+  const lv = (level === 'mixed' ? 5 : level) as Difficulty;
+  const k = `${kind}/${lv}`;
+  let d = dimsCache.get(k);
+  if (!d) {
+    const p = generateLogic(kind, lv, 'layout');
+    d = p ? logicDims(p) : { w: 10, h: 10 };
+    dimsCache.set(k, d);
+  }
+  return d;
+}
 
 let nextKey = 1;
 function newSection(type: SectionType, lang: Lang): SectionCfg {
   const key = `s${nextKey++}`;
   if (type === 'sudoku') return { key, type, size: 9, level: 2, qty: 10, perPage: 4 };
   if (type === 'crossword') return { key, type, lang, level: 2, theme: '', qty: 5, perPage: 1 };
+  if (type === 'logic') return { key, type, kind: 'futoshiki', level: 2, qty: 10, perPage: 2 };
   return { key, type, lang, size: 12, difficulty: 'medium', words: WS_WORDS[12].def, theme: '', qty: 5, perPage: 1 };
 }
 
@@ -73,7 +162,10 @@ const TYPE_LABEL: Record<SectionType, string> = {
   sudoku: 'wb.title.sudoku',
   crossword: 'wb.title.crossword',
   wordsearch: 'wb.title.wordsearch',
+  logic: 'nav.logic',
 };
+const sectionLabel = (t: ReturnType<typeof useT>, sec: SectionCfg) =>
+  sec.type === 'logic' ? t(`logic.kind.${sec.kind}`) : t(TYPE_LABEL[sec.type]);
 
 export default function Workbook() {
   const t = useT();
@@ -101,6 +193,67 @@ export default function Workbook() {
   // fewer unique puzzles than requested: reported, never padded with duplicates (AUD-020)
   const [short, setShort] = useState<{ n: number; req: number } | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [inkSaving, setInkSaving] = useState(false);
+  const [spacing, setSpacing] = useState<Spacing>('standard');
+  const [templates, setTemplates] = useState(() =>
+    readList<{ name: string; config: WorkbookConfig }>(TEMPLATES).filter(
+      (x) => typeof x.name === 'string' && validConfig(x.config),
+    ),
+  );
+  const [history, setHistory] = useState(() => readList<HistoryEntry>(HISTORY).filter((h) => validConfig(h.config)));
+  const [templateName, setTemplateName] = useState('');
+  const [lastSeed, setLastSeed] = useState('');
+  const [pendingRebuild, setPendingRebuild] = useState<{ seed: string; dict: DictVersion } | null>(null);
+
+  const config = (): WorkbookConfig => ({
+    sections: sections.map((x) => {
+      const rest: Partial<SectionCfg> = { ...x };
+      delete rest.key;
+      return rest as Omit<SectionCfg, 'key'>;
+    }),
+    pageSize,
+    orientation,
+    margin,
+    gridLine,
+    fontScale,
+    pageNumbers,
+    ids,
+    answerKey,
+    keyLayout,
+    cover,
+    coverTitle,
+    inkSaving,
+    spacing,
+  });
+  const apply = (c: WorkbookConfig) => {
+    setSections(c.sections.map((x) => ({ ...x, key: `s${nextKey++}` }) as SectionCfg));
+    setPageSize(c.pageSize);
+    setOrientation(c.orientation);
+    setMargin(clampMargin(c.margin));
+    setGridLine(c.gridLine);
+    setFontScale(c.fontScale);
+    setPageNumbers(c.pageNumbers);
+    setIds(c.ids);
+    setAnswerKey(c.answerKey);
+    setKeyLayout(c.keyLayout);
+    setCover(c.cover);
+    setCoverTitle(c.coverTitle);
+    setInkSaving(c.inkSaving);
+    setSpacing(c.spacing);
+  };
+  const saveTemplate = () => {
+    const name = templateName.trim().slice(0, 60);
+    if (!name) return;
+    const next = [{ name, config: config() }, ...templates.filter((x) => x.name !== name)].slice(0, MAX_TEMPLATES);
+    setTemplates(next);
+    writeList(TEMPLATES, next);
+    setTemplateName('');
+  };
+  const removeTemplate = (name: string) => {
+    const next = templates.filter((x) => x.name !== name);
+    setTemplates(next);
+    writeList(TEMPLATES, next);
+  };
 
   useEffect(() => {
     void Promise.all([dictionaryThemes('ar'), dictionaryThemes('en')]).then(([ar, en]) => setThemes({ ar, en }));
@@ -113,13 +266,26 @@ export default function Workbook() {
   );
 
   const geometry = useMemo(
-    () => ({ pageSize, orientation, marginMm: margin, titleSize: s.pdf.titleSize, pageNumbers, gridLine }),
-    [pageSize, orientation, margin, s.pdf.titleSize, pageNumbers, gridLine],
+    () => ({
+      pageSize,
+      orientation,
+      marginMm: margin,
+      titleSize: s.pdf.titleSize,
+      pageNumbers,
+      gridLine,
+      gapPt: SPACING[spacing],
+    }),
+    [pageSize, orientation, margin, s.pdf.titleSize, pageNumbers, gridLine, spacing],
   );
   /** Puzzles-per-page choices that stay legible for a section on the current page geometry. */
   const layoutsFor = (sec: SectionCfg): number[] => {
     if (sec.type === 'sudoku') return SUDOKU_PER_PAGE.filter((n) => sudokuLayoutFits(sec.size, n, geometry).fits);
     if (sec.type === 'crossword') return [...CROSSWORD_LAYOUTS];
+    if (sec.type === 'logic') {
+      const d = logicSectionDims(sec.kind, sec.level);
+      const box = contentBox(geometry);
+      return LOGIC_PER_PAGE.filter((n) => logicArrangement(n, box, d.w, d.h, geometry.gapPt, 12).unit >= MIN_CELL_PT);
+    }
     const box = contentBox(geometry);
     return WS_PER_PAGE.filter((n) => wordSearchArrangement(n, box, sec.size, sec.words, s.pdf.clueSize) !== null);
   };
@@ -141,16 +307,17 @@ export default function Workbook() {
 
   // labels follow the puzzles' language when every section is a crossword/word search in one language
   const pdfLang: Lang = (() => {
-    const langs = new Set(sections.map((x) => (x.type === 'sudoku' ? null : x.lang)));
+    const langs = new Set(sections.map((x) => (x.type === 'sudoku' || x.type === 'logic' ? null : x.lang)));
     return langs.size === 1 && !langs.has(null) ? [...langs][0]! : t.lang;
   })();
   const L = (k: string) => translate(pdfLang, k);
 
-  const build = async () => {
+  const build = async (given?: string, dictGiven?: DictVersion) => {
+    const dict = dictGiven ?? DICT_VERSION;
     setErr('');
     setOut(null);
     setShort(null);
-    const seed = Math.random().toString(36).slice(2, 8);
+    const seed = given ?? Math.random().toString(36).slice(2, 8);
     const o: WorkbookOptions = {
       pageSize,
       orientation,
@@ -168,6 +335,8 @@ export default function Workbook() {
       arabicFont: arFont,
       latinFont: enFont,
       gridFont: PDF_LATIN_FONTS.includes(s.pdf.gridFont) ? s.pdf.gridFont : enFont,
+      inkSaving,
+      gapPt: SPACING[spacing],
       labels: {
         title: `Algevia — ${L(TYPE_LABEL[sections[0]?.type ?? 'sudoku'])}`,
         answers: `Algevia — ${L('wb.title.answers')}`,
@@ -176,6 +345,7 @@ export default function Workbook() {
         page: L('common.page'),
         number: L('wb.no'),
         words: L('ws.words'),
+        magic: L('wb.magicSum'),
       },
     };
     try {
@@ -185,7 +355,7 @@ export default function Workbook() {
       let requested = 0;
       for (const [si, sec] of sections.entries()) {
         requested += sec.qty;
-        const title = `${L(TYPE_LABEL[sec.type])}${sections.length > 1 ? ` (${si + 1})` : ''}`;
+        const title = `${sec.type === 'logic' ? L(`logic.kind.${sec.kind}`) : L(TYPE_LABEL[sec.type])}${sections.length > 1 ? ` (${si + 1})` : ''}`;
         const perPage = perPageOf(sec);
         if (sec.type === 'sudoku') {
           setBusy(t('practice.generating', { n: produced }));
@@ -197,7 +367,7 @@ export default function Workbook() {
           produced += result.puzzles.length;
           built.push({ type: 'sudoku', title, perPage, puzzles: result.puzzles });
         } else if (sec.type === 'crossword') {
-          const entries = await loadDictionary(sec.lang);
+          const entries = await loadDictionary(sec.lang, dict);
           const list: Crossword[] = [];
           for (let i = 0; list.length < sec.qty && i < sec.qty * 3; i++) {
             const lv = (sec.level === 'mixed' ? (i % 5) + 1 : sec.level) as Difficulty;
@@ -208,8 +378,24 @@ export default function Workbook() {
           }
           produced += list.length;
           built.push({ type: 'crossword', title, perPage, puzzles: list });
+        } else if (sec.type === 'logic') {
+          // the same seed scheme as the other sections; "mixed" cycles levels 1–5 evenly
+          const list: LogicPuzzle[] = [];
+          const seen = new Set<string>();
+          for (let i = 0; list.length < sec.qty && i < sec.qty * 3; i++) {
+            const lv = (sec.level === 'mixed' ? (i % 5) + 1 : sec.level) as Difficulty;
+            const p = generateLogic(sec.kind, lv, `${seed}/${si}/${i}`);
+            if (p && !seen.has(p.fingerprint)) {
+              seen.add(p.fingerprint);
+              list.push(p);
+            }
+            setBusy(t('practice.generating', { n: produced + list.length }));
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          produced += list.length;
+          built.push({ type: 'logic', title, perPage, puzzles: list });
         } else {
-          const entries = await loadDictionary(sec.lang);
+          const entries = await loadDictionary(sec.lang, dict);
           const list: WordSearch[] = [];
           const seen = new Set<string>();
           for (let i = 0; list.length < sec.qty && i < sec.qty * 3; i++) {
@@ -248,6 +434,11 @@ export default function Workbook() {
       const key = res.key ? new Blob([res.key as BlobPart], { type: 'application/pdf' }) : undefined;
       const name = sections.length === 1 ? sections[0].type : 'workbook';
       setOut({ main, key, name });
+      setLastSeed(seed);
+      const entry: HistoryEntry = { at: Date.now(), seed, config: config(), produced, requested, dict };
+      const next = [entry, ...history.filter((h) => h.seed !== seed)].slice(0, MAX_HISTORY);
+      setHistory(next);
+      writeList(HISTORY, next);
       setShort(produced < requested ? { n: produced, req: requested } : null);
       if (preview) URL.revokeObjectURL(preview);
       setPreview(URL.createObjectURL(main));
@@ -257,6 +448,17 @@ export default function Workbook() {
       setBusy('');
     }
   };
+  // "Rebuild": the configuration is applied first; the build runs once that render has committed it
+  useEffect(() => {
+    if (!pendingRebuild) return;
+    const { seed, dict } = pendingRebuild;
+    const id = window.setTimeout(() => {
+      setPendingRebuild(null);
+      void build(seed, dict);
+    }, 0);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingRebuild]);
   const save = (b: Blob, name: string) => {
     const u = URL.createObjectURL(b);
     const a = document.createElement('a');
@@ -277,7 +479,7 @@ export default function Workbook() {
           {sections.map((sec, i) => {
             const layouts = layoutsFor(sec);
             const per = perPageOf(sec);
-            const label = t(TYPE_LABEL[sec.type]);
+            const label = sectionLabel(t, sec);
             return (
               <li
                 key={sec.key}
@@ -322,9 +524,25 @@ export default function Workbook() {
                       <option value="sudoku">{t('nav.sudoku')}</option>
                       <option value="crossword">{t('nav.crosswords')}</option>
                       <option value="wordsearch">{t('nav.wordsearch')}</option>
+                      <option value="logic">{t('nav.logic')}</option>
                     </Select>
                   </Field>
-                  {sec.type !== 'sudoku' && (
+                  {sec.type === 'logic' && (
+                    <Field label={t('wb.puzzleType')}>
+                      <Select
+                        value={sec.kind}
+                        onChange={(e) => update(sec.key, { kind: e.target.value as LogicKind })}
+                        data-testid="wb-logic-kind"
+                      >
+                        {LOGIC_KINDS.map((k) => (
+                          <option key={k} value={k}>
+                            {t(`logic.kind.${k}`)}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  )}
+                  {(sec.type === 'crossword' || sec.type === 'wordsearch') && (
                     <Field label={t('cw.language')}>
                       <Select
                         value={sec.lang}
@@ -399,7 +617,11 @@ export default function Workbook() {
                             key={l}
                             value={l}
                             disabled={sec.type === 'sudoku' && !SUDOKU_LEVELS[sec.size].includes(l as Difficulty)}
-                          >{`L${l} · ${t(`level.${l}`)}`}</option>
+                          >
+                            {sec.type === 'logic'
+                              ? `L${l} · ${levelSize(sec.kind, l as Difficulty)}`
+                              : `L${l} · ${t(`level.${l}`)}`}
+                          </option>
                         ))}
                         {!(sec.type === 'sudoku' && sec.size === 4) && (
                           <option value="mixed">{t('common.mixed')}</option>
@@ -407,7 +629,7 @@ export default function Workbook() {
                       </Select>
                     </Field>
                   )}
-                  {sec.type !== 'sudoku' && (
+                  {(sec.type === 'crossword' || sec.type === 'wordsearch') && (
                     <Field label={t('cw.theme')}>
                       <Select value={sec.theme} onChange={(e) => update(sec.key, { theme: e.target.value })}>
                         <option value="">{t('cw.anyTheme')}</option>
@@ -481,8 +703,12 @@ export default function Workbook() {
           })}
         </ol>
         <div className="mt-3 flex flex-wrap gap-2">
-          {(['sudoku', 'crossword', 'wordsearch'] as const).map((ty) => (
-            <Btn key={ty} onClick={() => setSections((xs) => [...xs, newSection(ty, t.lang)])}>
+          {SECTION_TYPES.map((ty) => (
+            <Btn
+              key={ty}
+              onClick={() => setSections((xs) => [...xs, newSection(ty, t.lang)])}
+              data-testid={`wb-add-${ty}`}
+            >
               <Plus size={14} /> {t(TYPE_LABEL[ty])}
             </Btn>
           ))}
@@ -595,6 +821,17 @@ export default function Workbook() {
         <div className="mt-3 flex flex-wrap items-center gap-4">
           <Toggle checked={pageNumbers} onChange={setPageNumbers} label={t('wb.pageNumbers')} />
           <Toggle checked={ids} onChange={setIds} label={t('wb.ids')} />
+          <Toggle checked={inkSaving} onChange={setInkSaving} label={t('wb.inkSaving')} />
+          <label className="flex items-center gap-2 text-sm">
+            {t('wb.spacing')}
+            <Select value={spacing} onChange={(e) => setSpacing(e.target.value as Spacing)} data-testid="wb-spacing">
+              {(Object.keys(SPACING) as Spacing[]).map((k) => (
+                <option key={k} value={k}>
+                  {t(`wb.spacing.${k}`)}
+                </option>
+              ))}
+            </Select>
+          </label>
           <Toggle checked={cover} onChange={setCover} label={t('wb.cover')} />
           {cover && (
             <input
@@ -607,7 +844,7 @@ export default function Workbook() {
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-4">
-          <Btn variant="primary" onClick={() => void build()} disabled={!!busy}>
+          <Btn variant="primary" onClick={() => void build()} disabled={!!busy} data-testid="wb-build">
             {t('wb.build')}
           </Btn>
           {busy && (
@@ -627,6 +864,73 @@ export default function Workbook() {
           </p>
         )}
       </Card>
+      <Card title={t('wb.templates')}>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            value={templateName}
+            onChange={(e) => setTemplateName(e.target.value.slice(0, 60))}
+            onKeyDown={(e) => e.key === 'Enter' && saveTemplate()}
+            placeholder={t('wb.templateName')}
+            aria-label={t('wb.templateName')}
+            className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+            data-testid="wb-template-name"
+          />
+          <Btn onClick={saveTemplate} disabled={!templateName.trim()} data-testid="wb-template-save">
+            <Save size={14} /> {t('wb.saveTemplate')}
+          </Btn>
+        </div>
+        {templates.length > 0 && (
+          <ul className="mt-2 flex flex-col gap-1 text-sm" data-testid="wb-templates">
+            {templates.map((x) => (
+              <li key={x.name} className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">{x.name}</span>
+                <span className="text-sub">
+                  {x.config.sections.map((sc) => sectionLabel(t, { ...sc, key: '' } as SectionCfg)).join(' · ')}
+                </span>
+                <Btn variant="ghost" onClick={() => apply(x.config)}>
+                  {t('wb.useTemplate')}
+                </Btn>
+                <IconBtn label={`${t('wb.remove')}: ${x.name}`} onClick={() => removeTemplate(x.name)}>
+                  <Trash2 size={14} />
+                </IconBtn>
+              </li>
+            ))}
+          </ul>
+        )}
+        {history.length > 0 && (
+          <>
+            <h3 className="mt-3 flex items-center gap-1 text-sm font-semibold">
+              <History size={14} /> {t('wb.history')}
+            </h3>
+            <ul className="mt-1 flex flex-col gap-1 text-sm" data-testid="wb-history">
+              {history.map((h) => (
+                <li key={`${h.at}-${h.seed}`} className="flex flex-wrap items-center gap-2">
+                  <span className="text-sub">{new Date(h.at).toLocaleString(t.lang === 'ar' ? 'ar' : 'en')}</span>
+                  <span>
+                    {h.config.sections
+                      .map((sc) => `${sectionLabel(t, { ...sc, key: '' } as SectionCfg)} ×${sc.qty}`)
+                      .join(' · ')}
+                  </span>
+                  <code dir="ltr" className="text-xs text-sub">
+                    {h.seed}
+                  </code>
+                  <Btn
+                    variant="ghost"
+                    disabled={!!busy}
+                    onClick={() => {
+                      apply(h.config);
+                      setPendingRebuild({ seed: h.seed, dict: dictVersionOf(h.dict) ?? DICT_VERSION });
+                    }}
+                  >
+                    <RotateCcw size={14} /> {t('wb.rebuild')}
+                  </Btn>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-xs text-sub">{t('wb.historyNote')}</p>
+          </>
+        )}
+      </Card>
       {out && (
         <Card
           title={t('wb.ready', { size: formatBytes(out.main.size) })}
@@ -643,6 +947,9 @@ export default function Workbook() {
             </div>
           }
         >
+          <p className="mb-2 text-xs text-sub" data-testid="wb-seed">
+            {t('wb.seedNote')} <code dir="ltr">{lastSeed}</code>
+          </p>
           {short && (
             <p className="mb-2 text-sm text-sub" role="status" data-testid="wb-shortfall">
               {t('wb.shortfall', short)}

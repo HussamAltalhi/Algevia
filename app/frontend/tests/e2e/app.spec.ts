@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { outputDir } from '../../scripts/evidence.ts';
+import { generateCrossword, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
 
 // reports/local/latest/{screenshots,pdf-samples}/ (git-ignored); ALGEVIA_EVIDENCE=1: the tracked reports/… (AUD-018)
 const SHOTS = outputDir('screenshots');
@@ -1551,5 +1552,138 @@ test.describe('logic puzzles (Release F, D-68)', () => {
       await expect(page.getByTestId('logic-board')).toHaveAttribute('dir', 'ltr');
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
     }
+  });
+});
+
+test.describe('workbook and dictionaries (Release G, D-69)', () => {
+  test('logic sections: all six kinds, mixed levels, ink saving, wide spacing, full answer keys', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/workbook');
+    const kinds = ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'];
+    for (let i = 0; i < kinds.length; i++) await page.getByTestId('wb-add-logic').click();
+    await wbSection(page, 0).getByRole('button', { name: 'Remove section' }).click(); // the default Sudoku section
+    await expect(page.getByTestId('wb-section')).toHaveCount(6);
+    for (let i = 0; i < kinds.length; i++) {
+      await wbSection(page, i).getByTestId('wb-logic-kind').selectOption(kinds[i]);
+      await wbSection(page, i).getByRole('spinbutton', { name: 'Custom' }).fill('2');
+      // the hardest level of every kind still fits 1, 2 and 4 boards per page
+      const per = wbSection(page, i).getByTestId('wb-per-page');
+      expect(await per.locator('option').allTextContents()).toEqual(expect.arrayContaining(['1', '2', '4']));
+      await per.selectOption('2');
+    }
+    await wbSet(page, 0, 'Difficulty', 'mixed');
+    await page.getByRole('checkbox', { name: 'Ink saving (grey instead of black)' }).check();
+    await page.getByTestId('wb-spacing').selectOption('wide');
+    await page.getByTestId('wb-key-layout').selectOption('full');
+    const bytes = await buildPdf(page, 'workbook-logic-ink-saving');
+    const { count, footers } = await renderPdf(page, bytes, 'workbook-logic', [1, 3, 7]);
+    // 6 sections × 2 boards at 2 per page = 6 pages; the full-size key repeats that layout = 6 pages
+    expect(count).toBe(12);
+    await expectContinuousNumbering(bytes, footers);
+  });
+
+  test('templates are kept across reloads; a history entry rebuilds the same workbook from its seed', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/workbook');
+    await wbSet(page, 0, 'Puzzle type', 'logic');
+    await wbSection(page, 0).getByTestId('wb-logic-kind').selectOption('kakuro');
+    await page.getByTestId('wb-template-name').fill('Kakuro practice');
+    await page.getByTestId('wb-template-save').click();
+    await page.reload();
+    await expect(page.getByTestId('wb-templates')).toContainText('Kakuro practice');
+    await expect(wbSection(page, 0).getByRole('combobox', { name: 'Puzzle type' })).toHaveValue('sudoku');
+    await page.getByTestId('wb-templates').getByRole('button', { name: 'Use' }).click();
+    await expect(wbSection(page, 0).getByTestId('wb-logic-kind')).toHaveValue('kakuro');
+    const first = await buildPdf(page, 'workbook-template-first');
+    const seed = await page.getByTestId('wb-seed').locator('code').textContent();
+    await expect(page.getByTestId('wb-history').locator('li')).toHaveCount(1);
+    await expect(page.getByTestId('wb-history')).toContainText(seed!);
+    // change the configuration, then rebuild from history: the stored settings and seed come back
+    await wbSet(page, 0, 'Puzzle type', 'sudoku');
+    const src = await page.getByTestId('pdf-preview').getAttribute('src');
+    await page.getByTestId('wb-history').getByRole('button', { name: 'Rebuild' }).click();
+    await expect(page.getByTestId('pdf-preview')).not.toHaveAttribute('src', src!, { timeout: 120_000 });
+    await expect(wbSection(page, 0).getByTestId('wb-logic-kind')).toHaveValue('kakuro');
+    await expect(page.getByTestId('wb-seed').locator('code')).toHaveText(seed!);
+    const again = await capturePdf(page, 'workbook-template-rebuilt');
+    // the same puzzles: the files differ only in their creation and modification dates
+    expect(again.length).toBe(first.length);
+    let diff = 0;
+    for (let i = 0; i < first.length; i++) if (first[i] !== again[i]) diff++;
+    expect(diff).toBeLessThan(40);
+  });
+
+  test('a crossword recorded before D-69 (no dictionary version) still replays from the frozen dictionary 2.0', async ({
+    page,
+  }) => {
+    const dict = (f: string) =>
+      (JSON.parse(readFileSync(`public/data/dictionaries/${f}`, 'utf8')) as { entries: DictEntry[] }).entries;
+    const old = generateCrossword(dict('en.json'), 'en', 2, 'before-d69')!;
+    // the reason 2.0 is kept: the same seed gives a different puzzle from dictionary 3.0
+    expect(generateCrossword(dict('en-3.json'), 'en', 2, 'before-d69')?.fingerprint).not.toBe(old.fingerprint);
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/crosswords');
+    await page.getByRole('button', { name: 'Generate' }).click();
+    await page.getByTestId('cw-solve').click();
+    await page.getByTestId('crossword-play').locator('input').first().click();
+    await page.keyboard.press('A');
+    const crosswordRef = () =>
+      page.evaluate(
+        () =>
+          new Promise<{ params: Record<string, unknown> } | null>((res) => {
+            const r = indexedDB.open('algevia-results');
+            r.onsuccess = () => {
+              const q = r.result.transaction('sessions').objectStore('sessions').getAll();
+              q.onsuccess = () => {
+                const s = q.result.find((x: { activity: string }) => x.activity === 'crossword');
+                r.result.close();
+                res(s ? s.items[0].ref : null);
+              };
+            };
+          }),
+      );
+    await expect.poll(crosswordRef).not.toBeNull();
+    expect((await crosswordRef())!.params.dict).toBe('3.0'); // new puzzles record their dictionary
+    // make the stored record look like one saved before D-69: a 2.0 crossword with no dictionary version
+    await page.evaluate(
+      (ref) =>
+        new Promise<void>((res) => {
+          const r = indexedDB.open('algevia-results');
+          r.onsuccess = () => {
+            const db = r.result;
+            const tx = db.transaction('sessions', 'readwrite');
+            const st = tx.objectStore('sessions');
+            const q = st.getAll();
+            q.onsuccess = () => {
+              const s = q.result.find((x: { activity: string }) => x.activity === 'crossword');
+              s.items[0].ref = ref;
+              st.put(s);
+            };
+            tx.oncomplete = () => {
+              db.close();
+              res();
+            };
+          };
+        }),
+      {
+        id: old.id,
+        fingerprint: old.fingerprint,
+        generatorVersion: old.generatorVersion,
+        seed: old.seed,
+        language: 'en',
+        params: { level: 2, theme: null },
+      },
+    );
+    await page.goto('./#/history');
+    await page.reload();
+    await page
+      .getByRole('button', { name: /^Crosswords · Puzzle play/ })
+      .first()
+      .click();
+    await page.getByTestId('rebuild-puzzle').click();
+    await expect(page.getByRole('button', { name: /Play again/ })).toBeVisible();
+    await expect(page.getByText('The puzzle could not be rebuilt exactly')).toHaveCount(0);
   });
 });
