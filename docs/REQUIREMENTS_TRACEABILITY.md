@@ -89,7 +89,7 @@ release named; **code** = concluded from reading code. Rules: `docs/ASSESSMENT.m
 | Performance Dashboard 2.0: retention, review workload, mastery map, tests by type, calibration, documented denominators | B | Implemented (`ASSESSMENT.md` §16) | run: unit insights tests; E2E Performance checks |
 | My Workspace: collections, notes, templates, goals summary, JSON export | B | Implemented (no folders/tags: collections only) | run: unit workspace tests; E2E "workspace: …" |
 | New mathematics domains, ~100,000 verified exercises, generation options (AUD-014) | C | Implemented: extension dataset 3.0.0 (6 categories, 10,500; 61,500 in all), answer shapes `{value}`/`{values}`, generation options; the ~100,000 is a direction, not a quota (D-65) | run: SymPy 10,500/10,500, steps 58,555/0 failures, schema 61,500 records, inventory both datasets, unit `math-ext.test.ts`, pytest `test_ext_verifiers.py`, E2E "new verified mathematics" |
-| Computer Science practice | D | Not started | — |
+| Computer Science practice | D | Implemented: dataset `algevia-cs` 1.0.0 (CS01–CS09, 9,000; never counted as mathematics), own page, answer shape `{sequence}`, no code or SQL executed in the app (D-66). Complexity (big-O) left out: its answers are not integers | run: steps 44,824/0 failures, SymPy/sqlite3 9,000/9,000, schema 70,500 records, inventory three datasets, unit `cs.test.ts`, pytest `test_cs_verifiers.py`, E2E "Computer Science" |
 | Graphing & visualization | E | Not started | — |
 | New puzzle engines | F | Not started | — |
 | Workbook templates, dictionaries (AUD-029) | G | Not started | — |

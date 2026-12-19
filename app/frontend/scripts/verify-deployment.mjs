@@ -167,19 +167,33 @@ else {
   ok('dataset chunks verified against manifest checksums', `${chunksChecked} chunk(s)`);
 }
 
-// 3b. Extension dataset 3.0.0 (Algevia 3.0 Release C, D-65): its own root manifest beside the baseline.
-const EXPECTED_EXT = { categories: 6, total: 10500, version: '3.0.0' };
-const extManifest = await get('data/mathematics-ext/manifest.json');
-if (!extManifest.body) fail('data/mathematics-ext/manifest.json reachable', extManifest.error);
-else {
-  const ext = JSON.parse(extManifest.body);
+// 3b. Extra datasets beside the baseline, each with its own root manifest: the mathematics extension 3.0.0 (Algevia 3.0
+// Release C, D-65) and the Computer Science dataset 1.0.0 (Release D, D-66, a domain of its own).
+const EXTRA = [
+  {
+    label: 'extension',
+    path: 'mathematics-ext/manifest.json',
+    kind: 'extension',
+    categories: 6,
+    total: 10500,
+    version: '3.0.0',
+  },
+  { label: 'computer science', path: 'cs/manifest.json', kind: 'domain', categories: 9, total: 9000, version: '1.0.0' },
+];
+for (const X of EXTRA) {
+  const rm = await get(`data/${X.path}`);
+  if (!rm.body) {
+    fail(`data/${X.path} reachable`, rm.error);
+    continue;
+  }
+  const ext = JSON.parse(rm.body);
   const total = ext.categories.reduce((s, c) => s + c.count, 0);
-  if (ext.kind === 'extension' && ext.datasetVersion === EXPECTED_EXT.version && ext.baseline === '2.1.0')
-    ok('extension dataset declared', `${ext.datasetId} ${ext.datasetVersion} beside ${ext.baseline}`);
-  else fail('extension dataset declared', `${ext.kind} ${ext.datasetVersion} ${ext.baseline}`);
-  if (ext.categories.length === EXPECTED_EXT.categories && total === EXPECTED_EXT.total)
-    ok('extension categories and total', `${ext.categories.length} categories, ${total}`);
-  else fail('extension categories and total', `${ext.categories.length} categories, ${total}`);
+  if (ext.kind === X.kind && ext.datasetVersion === X.version && (X.kind !== 'extension' || ext.baseline === '2.1.0'))
+    ok(`${X.label} dataset declared`, `${ext.datasetId} ${ext.datasetVersion} (${ext.kind})`);
+  else fail(`${X.label} dataset declared`, `${ext.kind} ${ext.datasetVersion} ${ext.baseline}`);
+  if (ext.categories.length === X.categories && total === X.total)
+    ok(`${X.label} categories and total`, `${ext.categories.length} categories, ${total}`);
+  else fail(`${X.label} categories and total`, `${ext.categories.length} categories, ${total}`);
   let extChunks = 0;
   for (const c of ext.categories) {
     const mr = await get(`data/${c.manifest}`);
@@ -198,7 +212,7 @@ else {
       else if (createHash('sha256').update(r.body).digest('hex') !== f.sha256) fail(`${c.id} ${f.path} sha256`);
     }
   }
-  ok('extension chunks verified against manifest checksums', `${extChunks} chunk(s)`);
+  ok(`${X.label} chunks verified against manifest checksums`, `${extChunks} chunk(s)`);
 }
 for (const lang of ['ar', 'en']) {
   const d = await get(`data/dictionaries/${lang}.json`);

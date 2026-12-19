@@ -6,7 +6,7 @@
   "properties": {
     "datasetId": {
       "type": "string",
-      "pattern": "^algevia-math-[a-z0-9-]+$"
+      "pattern": "^algevia-(math|cs)-[a-z0-9-]+$"
     },
     "categoryId": {
       "enum": [
@@ -30,7 +30,16 @@
         "C17",
         "C18",
         "C19",
-        "C20"
+        "C20",
+        "CS01",
+        "CS02",
+        "CS03",
+        "CS04",
+        "CS05",
+        "CS06",
+        "CS07",
+        "CS08",
+        "CS09"
       ]
     },
     "slug": {
@@ -54,7 +63,7 @@
     },
     "generatorVersion": {
       "type": "string",
-      "pattern": "^C(0[1-9]|1[0-9]|20)(-[AB])?@[0-9]+\\.[0-9]+\\.[0-9]+$"
+      "pattern": "^(C(0[1-9]|1[0-9]|20)(-[AB])?|CS0[1-9])@[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "created": {
       "type": "string",

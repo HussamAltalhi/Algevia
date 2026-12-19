@@ -53,4 +53,11 @@ in the published data and is removed on export (AUD-012, `app/frontend/src/data/
 Extension step kinds (`base.*`, `mod.*`, `euclid.*`, `lcm.*`, `comb.*`, `eig.*`, `sets.*`) carry their numbers in `p`
 and are re-derived by `scripts/verify/steps_ext.py` (Release C, D-65).
 
+Computer Science records (CS01–CS09, dataset 1.0.0, Release D, D-66) use the same envelope. `answer.value` is
+`{ value }` or `{ sequence }` (integers in the order asked). Data: CS01 `{ kind, a, b?, k?, width? }`; CS02
+`{ kind, vars, expr, inputs? }` (expression tree); CS03 `{ kind, rows, sql }` (display lines of one SELECT);
+CS04 `{ kind, a, … }`; CS05 `{ kind, ops | keys }`; CS06 `{ kind, procs, q? }`; CS07 `{ kind, ip, prefix, … }`;
+CS08 `{ kind, delta, accept, w | len }`; CS09 `{ kind, prog, out }` (statement tree). Step kinds `bits.*`, `logic.*`,
+`sql.*`, `algo.*`, `ds.*`, `sched.*`, `net.*`, `dfa.*`, `trace.*` are re-derived by `scripts/verify/steps_cs.py`.
+
 Batch export format: `{ "format": "algevia-batch", "schemaVersion": "2.0", "exported": ISO, "exercises": [...] }` (≤ 5,000 items, ≤ 25 MB).

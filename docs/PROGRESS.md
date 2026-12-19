@@ -2,6 +2,43 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.0 Release D: the Computer Science domain (D-63, D-66)
+
+- **Release C released (REAL):** PR #11 merged as `6f48f36` (tree identical to the CI-tested `956b4f1`; CI 6/6
+  green). Pages run 50412871984 succeeded; live `verify-deployment --all-chunks` PASS (151 shell files; baseline 15
+  categories, 51,000, 220 chunks; extension 3.0.0, 6 categories, 10,500, 55 chunks). Live in-app check: Dashboard
+  61,500 with the split and six dataset badges, a C19 corpus batch, the generation-options panel, Arabic RTL with a
+  generated C19 batch and no overflow; nothing recorded. No Worker change.
+- **Implemented** on branch `release-d-cs` (design D-66):
+  - Dataset `algevia-cs` 1.0.0 (`public/data/cs/`, root `cs/manifest.json`, `kind: "domain"`, 45 chunks, 11.5 MB):
+    CS01 binary arithmetic, CS02 logic circuits, CS03 SQL queries, CS04 sorting and searching, CS05 data
+    structures, CS06 CPU scheduling, CS07 IP subnetting, CS08 finite automata, CS09 code tracing — 1,000 each,
+    9,000 in all. Datasets 2.1.0 and 3.0.0 untouched (no diff under `public/data` outside `cs/`).
+  - Engines `src/engines/cs/` (generator + independent verifier per category); `build-ext.ts --dataset cs`
+    (deterministic: a rebuild elsewhere gave 45/45 byte-identical chunks, and 55/55 for 3.0.0); answer shape
+    `{sequence}`; schemas extended additively; loader, offline download, `validate-data`, inventory, verifiers,
+    gate, CI and the deployment smoke test over three roots; records carry dataset 1.0.0.
+  - Interface: a **Computer Science / علوم الحاسب** page (own categories; Browse, Practice and Test); Mathematics and
+    Mixed Practice list only the 21 mathematics categories; the Dashboard keeps 61,500 for mathematics and shows
+    Computer Science (9,000) on its own card and with a badge per row; 83 new strings in English and Arabic.
+  - Safety: no code or SQL runs in the app; SQL is checked offline in Python against an in-memory SQLite database
+    after a read-only check; nothing touches D1.
+- **Verification (REAL):**
+  - `verify_steps.py --root cs/manifest.json`: 9,000 records, 44,824 steps, 0 failures;
+  - `verify_corpus_sympy.py --root cs/manifest.json --stamp`: 9,000/9,000 checked, 0 failed, 0 duplicate ids or
+    fingerprints;
+  - TypeScript verifier vs generator: 0 rejections in about 80,000 drafts; a scratch mutation scan on 2,700 records
+    caught every changed step digit, answer and question digit; pytest `test_cs_verifiers.py` (54 tests: every
+    subcategory, single-step mutations, wrong answers in both verifiers, SQL refusal and isolation);
+  - schema: 357 files, 70,500 records, 0 violations; inventory: three datasets pass (51,000 + 10,500 + 9,000).
+- **Local checks (REAL, this machine), regression gate `--full --run`, verdict SAFE (21/21):** typecheck, ESLint,
+  Prettier; vitest **562/562** (new `cs.test.ts`, 59 tests); inventory (three datasets); schema (357 files, 70,500
+  records, 0 violations); SymPy 51,000 + 10,500 + 9,000, 0 failed; steps for all three datasets, 0 failures; pytest
+  **108/108**; build; public audit; licences; E2E **69/69** (two new CS tests; four expectations moved from 21 to 30
+  tracked categories, and "SQL" allowed in the Arabic text check because it is the category's name); cloud E2E
+  **33/33**; Worker typecheck, format, **117/117**, hygiene, licences; skill lint; clean tree.
+- **Not run yet:** CI and live checks (after the push); physical devices (waived).
+
 ## 2026-12-19 — Algevia 3.0 Release C: new verified mathematics and generation options (D-63, D-65)
 
 - **Release B released (REAL, recorded here as usual):** PR #10 merged as `7210b53` (tree identical to the CI-tested

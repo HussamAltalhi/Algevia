@@ -41,4 +41,25 @@ engines `numbers.ts` (C15–C17) and `discrete.ts` (C18–C20).
 20 % per level everywhere. C18 has 500 (100 per level) because level 1 (n!/m!, 26 × 4 forms) has only about 100
 distinct problems; quotas are set to what the engines can fill with distinct verified exercises, never padded.
 Total 10,500; with the baseline, 61,500 published verified exercises.
+
+## Computer Science dataset 1.0.0 (Algevia 3.0 Release D, D-66) — not mathematics
+
+Published in `public/data/cs/` (root `cs/manifest.json`, `kind: "domain"`), shown on its own page and never added to
+the mathematics totals above. 1,000 per category, 200 per level, 9,000 in all. Answers are one exact integer
+(`{value}`) or integers in the order asked (`{sequence}`). Source: `CS_CATEGORIES` in `registry.ts`, engines in
+`src/engines/cs/`.
+
+| ID | Category | L1 | L2 | L3 | L4 | L5 |
+|---|---|---|---|---|---|---|
+| CS01 | Binary Arithmetic | binary addition → decimal | AND / OR / XOR | logical shifts | two's-complement value (8/12/16 bits) | 8-bit two's-complement subtraction |
+| CS02 | Logic Circuits | evaluate, 2 inputs | evaluate, 3 inputs | truth table, 2 inputs | truth table, 3 inputs | count of rows with F = 1, 4 inputs |
+| CS03 | SQL Queries | COUNT, one condition | SUM | COUNT, AND/OR | MAX/MIN with AND | GROUP BY … MAX or a subquery on AVG |
+| CS04 | Sorting and Searching | binary-search probes | one bubble-sort pass | selection sort, k passes | insertion-sort shifts | Lomuto partition |
+| CS05 | Data Structures | stack | queue | BST preorder | BST postorder | min-heap array |
+| CS06 | CPU Scheduling (total waiting time) | FCFS, all at 0 | FCFS with arrivals | SJF | SRTF | round robin |
+| CS07 | IP Subnetting | network at /8, /16, /24 | network address | broadcast address | last usable host | broadcast of the m-th equal subnet |
+| CS08 | Finite Automata | final state, 3 states | final state, 4 states | accepted prefixes | accepted strings, length 3–5 | accepted strings, length 6–8 |
+| CS09 | Code Tracing | assignments | for loop | while loop | loop with if | nested loops |
+
+Big-O complexity is not included: its answers are not exact integers.
 Candidate (not approved, not implemented) categories are listed in `docs/PROJECT_SCOPE.md`.

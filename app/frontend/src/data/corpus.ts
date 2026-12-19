@@ -10,7 +10,8 @@ export interface RootManifest {
   datasetVersion: string;
   /** extension datasets only (Release C, D-65): id, kind 'extension' and the baseline version it sits beside */
   datasetId?: string;
-  kind?: 'extension';
+  kind?: 'extension' | 'domain';
+  domain?: 'cs';
   baseline?: string;
   created: string;
   categories: {
@@ -111,17 +112,25 @@ export const ROOT_MANIFEST = 'manifest.json';
 export const EXT_ROOT_MANIFEST = 'mathematics-ext/manifest.json';
 export const loadRootManifest = () => getManifest<RootManifest>(ROOT_MANIFEST);
 export const loadExtManifest = () => getManifest<RootManifest>(EXT_ROOT_MANIFEST);
+/** Algevia 3.0 Release D (D-66): the Computer Science dataset 1.0.0 — a domain of its own, never mathematics. */
+export const CS_ROOT_MANIFEST = 'cs/manifest.json';
+export const loadCsManifest = () => getManifest<RootManifest>(CS_ROOT_MANIFEST);
 /** Every published dataset: the baseline first, then the extension when it can be read (offline and never downloaded,
  * it is simply left out). */
 export async function loadAllRoots(): Promise<RootManifest[]> {
-  const [base, ext] = await Promise.all([loadRootManifest(), loadExtManifest().catch(() => null)]);
-  return ext ? [base, ext] : [base];
+  const [base, ext, cs] = await Promise.all([
+    loadRootManifest(),
+    loadExtManifest().catch(() => null),
+    loadCsManifest().catch(() => null),
+  ]);
+  return [base, ext, cs].filter((r): r is RootManifest => r !== null);
 }
 /** A category's entry and the root manifest that lists it (baseline first, then the extension). */
 async function categoryLocation(catId: string): Promise<{ entry: RootManifest['categories'][number]; root: string }> {
   for (const [path, load] of [
     [ROOT_MANIFEST, loadRootManifest],
     [EXT_ROOT_MANIFEST, loadExtManifest],
+    [CS_ROOT_MANIFEST, loadCsManifest],
   ] as const) {
     const r = await load().catch((e: unknown) => {
       if (path === ROOT_MANIFEST) throw e;

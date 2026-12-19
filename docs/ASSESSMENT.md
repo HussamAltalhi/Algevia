@@ -26,7 +26,9 @@ the reference implementation. Each rule below names the module that holds it; th
   - left/right vectors;
   - the Gauss–Seidel iterate;
   - one integer `{value}` (extension categories C15–C18, C20, Release C);
-  - eigenvalues `{values}`, one row in ascending order, a repeated eigenvalue entered twice (C19, Release C).
+  - eigenvalues `{values}`, one row in ascending order, a repeated eigenvalue entered twice (C19, Release C);
+  - an ordered list `{sequence}`, one row in the order asked — an array, a traversal, a truth-table column, the four
+    octets of an IPv4 address (Computer Science, Release D); a different order is not correct.
 
   The page shows one field per value. A shape the checker does not recognise is labelled *unassessable* and is never
   scored.

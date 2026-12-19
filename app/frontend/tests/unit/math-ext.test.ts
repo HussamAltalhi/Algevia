@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import type { Difficulty, Exercise } from '../../src/core/types.ts';
 import {
   ALL_CATEGORIES,
+  MATH_CATEGORIES,
   CATEGORIES,
   EXT_CATEGORIES,
   EXT_DATASET,
@@ -34,8 +35,9 @@ describe('registry: the extension stays apart from the baseline', () => {
     expect(TOTAL_TARGET).toBe(51000);
     expect(EXT_CATEGORIES.map((c) => c.id)).toEqual(['C15', 'C16', 'C17', 'C18', 'C19', 'C20']);
     expect(EXT_TOTAL_TARGET).toBe(10500);
-    expect(new Set(ALL_CATEGORIES.map((c) => c.id)).size).toBe(21);
-    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(21);
+    expect(new Set(MATH_CATEGORIES.map((c) => c.id)).size).toBe(21);
+    expect(new Set(ALL_CATEGORIES.map((c) => c.id)).size).toBe(30); // + 9 computer science (Release D)
+    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(30);
     expect(EXT_CATEGORIES.every((c) => c.dataset === 'ext' && isExtCategory(c.id))).toBe(true);
     expect(CATEGORIES.some((c) => isExtCategory(c.id))).toBe(false);
     expect(byId('C19').engine.id).toBe('C19');

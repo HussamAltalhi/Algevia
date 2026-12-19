@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-cs-finite-automata",
+ "categoryId": "CS08",
+ "slug": "finite-automata",
+ "nameEn": "Finite Automata",
+ "nameAr": "الآلات المنتهية",
+ "schemaVersion": "2.0",
+ "version": "1.0.0",
+ "generatorVersion": "CS08@1.0.0",
+ "created": "2026-12-19T00:07:46.884Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "runThreeStates",
+  "runFourStates",
+  "acceptedPrefixes",
+  "countThreeStates",
+  "countFourStates"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 481,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 281,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 496,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 296,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 575,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 375,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 486,
+   "rejectedDuplicates": 2,
+   "rejectedInvalid": 284,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 534,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 334,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 03:07:56, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 220575,
+   "sha256": "dfe119c78c75e45b9d78b99bf159487d856c2742b46886c31b77ed0d2aaaa0f8",
+   "firstId": "CS08-L1-000001",
+   "lastId": "CS08-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 243865,
+   "sha256": "df2561ad00e5880e6bdcb0bf1ad930718b43cd5d566777d743044d957df0b3f0",
+   "firstId": "CS08-L2-000001",
+   "lastId": "CS08-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 258932,
+   "sha256": "aad402ccbeeabe8bc6e335a3f9d8780cf15d0cacc767f1087521212b97b7a059",
+   "firstId": "CS08-L3-000001",
+   "lastId": "CS08-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 218272,
+   "sha256": "90c4ccf23b4b2baeec1003406949dda50addb4c7c83aa69d7a4f416b71fac9c9",
+   "firstId": "CS08-L4-000001",
+   "lastId": "CS08-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 267509,
+   "sha256": "d4bd2615a590416b6dafb8f81f33892d904e59ad315adc8a48120351c534de7f",
+   "firstId": "CS08-L5-000001",
+   "lastId": "CS08-L5-000200"
+  }
+ ]
+}

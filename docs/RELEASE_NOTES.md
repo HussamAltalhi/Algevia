@@ -1,5 +1,27 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.0, Release D: Computer Science (D-63, D-66)
+
+### New
+- **A Computer Science page (علوم الحاسب) with 9,000 verified exercises** in nine categories, 1,000 each over five
+  levels: *Binary Arithmetic* (addition, bitwise AND/OR/XOR, shifts, two's complement, subtraction), *Logic Circuits*
+  (evaluate a circuit, truth tables, count the rows where F = 1), *SQL Queries* (COUNT, SUM, MAX, MIN, GROUP BY,
+  subqueries on a small table), *Sorting and Searching* (binary-search probes, bubble, selection, insertion shifts,
+  Lomuto partition), *Data Structures* (stack, queue, binary search tree traversals, min-heap), *CPU Scheduling*
+  (FCFS, SJF, SRTF, round robin; total waiting time), *IP Subnetting* (network, broadcast, last host, equal
+  subnets), *Finite Automata* (runs, accepted prefixes, counting accepted strings) and *Code Tracing* (assignments,
+  loops, conditions, nested loops).
+- Every answer is an exact integer or an ordered list of integers (an array, a traversal, a truth-table column, the
+  four parts of an address), and every worked step is checked. Browse, Practice and Test work as for mathematics;
+  results go to History, Performance, mastery, the Mistake Bank and Smart Practice.
+- **Kept apart from mathematics:** the Dashboard still counts 61,500 mathematics exercises and shows Computer Science
+  on its own card; the Mathematics and Mixed Practice pages list only mathematics.
+- **Offline:** the CS categories download from Settings like the others.
+
+### Unchanged
+- Datasets 2.1.0 and 3.0.0 are byte-identical; scoring, saved results and favourites are unchanged.
+- No code or SQL is ever run in the app; no new service, no cost, no cloud change.
+
 ## 2026-12-19 — Algevia 3.0, Release C: new verified mathematics and generation options (D-63, D-65)
 
 ### New

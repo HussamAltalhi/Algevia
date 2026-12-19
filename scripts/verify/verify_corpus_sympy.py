@@ -11,6 +11,7 @@ Usage: python -I scripts/verify/verify_corpus_sympy.py [--root mathematics-ext/m
 dataset 3.0.0 (report sympy-verification-ext.json); --stamp writes only the manifests of the dataset checked.
 """
 import hashlib
+import itertools
 import json
 import multiprocessing as mp
 import os
@@ -313,7 +314,52 @@ def chk_sets(ex):
         assert len(U) == g["U"] and len(U - (A | B)) == v
 
 
-CHECKS = {
+# ------------------------------------------------------------------ Computer Science dataset 1.0.0 (Release D, D-66)
+# The answer is re-derived by the standard-library oracles of steps_cs.py (sqlite3 in memory, ipaddress, heapq, a
+# unit-time scheduler, brute force, an interpreter without eval) and, where SymPy offers a different route, by SymPy:
+# truth tables with sympy.logic (CS02), inversions with sympy.combinatorics (CS04), path counts by matrix powers (CS08).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script folder off the path
+import steps_cs  # noqa: E402
+
+
+def chk_cs(ex):
+    _, v, _ = steps_cs.EXPECT[ex["category"]](ex)
+    a = ex["answer"]["value"]
+    assert (a.get("sequence") if isinstance(v, list) else a.get("value")) == v
+    d = ex["data"]
+    if ex["category"] == "CS02" and d["kind"] != "eval":
+        syms = sp.symbols(" ".join(d["vars"]))
+        syms = syms if isinstance(syms, tuple) else (syms,)
+        env = dict(zip(d["vars"], syms))
+
+        def conv(e):
+            if e["op"] == "var":
+                return env[e["v"]]
+            if e["op"] == "not":
+                return sp.Not(conv(e["x"]))
+            f = {"and": sp.And, "or": sp.Or, "xor": sp.Xor, "nand": sp.Nand, "nor": sp.Nor}[e["op"]]
+            return f(conv(e["l"]), conv(e["r"]))
+
+        expr = conv(d["expr"])
+        col = [1 if expr.subs({x: (sp.true if b else sp.false) for x, b in zip(syms, bits)}) == sp.true else 0
+               for bits in itertools.product((0, 1), repeat=len(syms))]
+        assert (col if d["kind"] == "table" else sum(col)) == v
+    if ex["category"] == "CS04" and d["kind"] == "insertionShifts":
+        from sympy.combinatorics import Permutation
+        order = sorted(d["a"])
+        assert Permutation([order.index(x) for x in d["a"]]).inversions() == v
+    if ex["category"] == "CS08" and d["kind"] == "count":
+        n = len(d["delta"])
+        M = sp.zeros(n, n)
+        for s, row in enumerate(d["delta"]):
+            for t in row:
+                M[s, t] += 1
+        P = M ** d["len"]
+        assert sum(P[0, q] for q in d["accept"]) == v
+
+
+CS_IDS = ["CS01", "CS02", "CS03", "CS04", "CS05", "CS06", "CS07", "CS08", "CS09"]
+CHECKS = {**{c: chk_cs for c in CS_IDS},
     "C01-A": chk_det, "C01-B": chk_det, "C02": chk_sys, "C03": chk_sys, "C07": chk_sys, "C08": chk_sys,
     "C04": chk_lin, "C05": chk_lin, "C06": chk_lin, "C09": chk_poly, "C10": chk_cof, "C11": chk_triple,
     "C12": chk_seidel, "C13": chk_me, "C14": chk_mq,
@@ -406,7 +452,7 @@ def main():
     out_dir = report_dir(stamp, partial=bool(only or sample))
     os.makedirs(out_dir, exist_ok=True)
     report["dataset"] = {"root": root_rel, "version": root["datasetVersion"]}
-    name = "sympy-verification.json" if root_rel == "manifest.json" else "sympy-verification-ext.json"
+    name = {"manifest.json": "sympy-verification.json", "cs/manifest.json": "sympy-verification-cs.json"}.get(root_rel, "sympy-verification-ext.json")
     out_path = os.path.join(out_dir, name)
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)

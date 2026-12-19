@@ -37,6 +37,9 @@ test('dashboard reports actual verified counts (Arabic, light + dark)', async ({
   await expect(page.getByTestId('verified-split')).toContainText('51,000');
   await expect(page.getByTestId('verified-split')).toContainText('10,500');
   await expect(page.getByTestId('dataset-badge')).toHaveCount(6);
+  // Computer Science 1.0.0 (Release D, D-66) is shown apart and never added to the mathematics count above
+  await expect(page.getByTestId('cs-verified')).toHaveText('9,000');
+  await expect(page.getByTestId('cs-badge')).toHaveCount(9);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.screenshot({ path: SHOTS + 'dashboard-ar-light.png', fullPage: true });
   await page.evaluate(() => {
@@ -731,7 +734,7 @@ test('offline-datasets list fits phones and keeps names readable (R-019)', async
       await page.setViewportSize({ width, height: 800 });
       await page.goto('./#/settings');
       await page.reload();
-      await expect(page.locator('main li:has(code)')).toHaveCount(21);
+      await expect(page.locator('main li:has(code)')).toHaveCount(30); // 21 mathematics + 9 computer science (Release D)
       const r = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         const rows = [...document.querySelectorAll<HTMLElement>('main li:has(code)')];
@@ -1058,7 +1061,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     await page.getByTestId('smart-count').fill('6');
     await expect(page.getByTestId('smart-slot')).toHaveCount(6);
     await expect(page.getByTestId('smart-plan').getByTestId('reason').first()).toHaveText('Balanced selection');
-    await expect(page.getByTestId('mastery-row')).toHaveCount(21);
+    await expect(page.getByTestId('mastery-row')).toHaveCount(30); // 21 mathematics + 9 computer science
     await expect(page.getByTestId('mastery-overall').first()).toHaveAttribute('data-level', 'none');
     await page.getByTestId('smart-start').click();
     await expect(page).toHaveURL(/#\/math/);
@@ -1093,7 +1096,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
       await page.waitForTimeout(300);
       const text = await page.locator('main').innerText();
       // ids, digits and the Latin letters of category names (e.g. 2×2) are allowed; English words are not
-      expect(text.match(/\b(?!LTR|RTL|ID|C\d)[A-Za-z]{3,}\b/g) ?? [], r).toEqual([]);
+      expect(text.match(/\b(?!LTR|RTL|ID|SQL|C\d|CS\d)[A-Za-z]{3,}\b/g) ?? [], r).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0);
     }
   });
@@ -1132,7 +1135,7 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await page.goto('./#/performance');
     await expect(page.getByTestId('ins-tests')).toContainText('Speed drill');
     await expect(page.getByTestId('calib-sure')).toContainText('0%');
-    await expect(page.getByTestId('ins-map-row')).toHaveCount(21);
+    await expect(page.getByTestId('ins-map-row')).toHaveCount(30); // 21 mathematics + 9 computer science
   });
 
   test('diagnostic test: two questions per category and a placement for each', async ({ page }) => {
@@ -1305,5 +1308,75 @@ test.describe('new verified mathematics (Release C, D-65)', () => {
     await expect(page.getByText(/Only 0 of 10 unique exercises/)).toBeVisible();
     await page.getByTestId('gen-reset').click();
     await expect(page.getByTestId('gen-active')).toHaveCount(0);
+  });
+});
+
+// ---------------------------------------------------------------- Algevia 3.0 Release D (D-66)
+
+/** The published answer of a Computer Science exercise, read from the dataset files the app serves. */
+const publishedCsAnswer = (page: Page, id: string) =>
+  page.evaluate(async (id) => {
+    const root = await (await fetch('data/cs/manifest.json')).json();
+    const c = root.categories.find((x: { id: string }) => x.id === id.split('-L')[0]);
+    const man = await (await fetch(`data/${c.manifest}`)).json();
+    const f = man.files.find((x: { firstId: string; lastId: string }) => x.firstId <= id && id <= x.lastId);
+    const doc = await (await fetch(`data/${c.manifest.replace('manifest.json', '')}${f.path}`)).json();
+    return doc.exercises.find((e: { id: string }) => e.id === id).answer.value as {
+      value?: number;
+      sequence?: number[];
+    };
+  }, id);
+
+async function loadCs(page: Page, category: string) {
+  await page.goto('./#/cs');
+  await page.reload();
+  await page.locator('select').first().selectOption(category);
+  await page.locator('select').nth(2).selectOption('10');
+  await page.getByRole('button', { name: /New batch|دفعة جديدة/ }).click();
+  await expect(page.getByTestId('exercise').first()).toBeVisible();
+}
+
+test.describe('Computer Science (Release D, D-66)', () => {
+  test('its own page and categories; ordered answers are assessed exactly; mathematics lists no CS', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await loadCs(page, 'CS04');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Computer Science');
+    await expect(page.locator('select').first().locator('option')).toHaveCount(9);
+    expect(await page.getByTestId('exercise').first().getAttribute('data-id')).toMatch(/^CS04-L[1-5]-\d{6}$/);
+    await expect(page.getByTestId('exercise').first().locator('.katex').first()).toBeVisible();
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const item = page.getByTestId('practice-item').first();
+    const ans = await publishedCsAnswer(page, (await item.getAttribute('data-id'))!);
+    const inputs = item.getByTestId('answer-form').locator('input');
+    const expected = ans.sequence ?? [ans.value!];
+    await expect(inputs).toHaveCount(expected.length);
+    for (const [i, v] of expected.entries()) await inputs.nth(i).fill(String(v));
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+    await page.goto('./#/math');
+    await expect(page.locator('select').first().locator('option[value^="CS"]')).toHaveCount(0);
+    await expect(page.locator('select').first().locator('option')).toHaveCount(21);
+  });
+
+  test('Arabic RTL: an IPv4 answer is four fields; code and tables render without overflow', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await loadCs(page, 'CS07');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('علوم الحاسب');
+    await page.getByRole('radio', { name: 'تدريب' }).click();
+    const item = page.getByTestId('practice-item').first();
+    const ans = await publishedCsAnswer(page, (await item.getAttribute('data-id'))!);
+    const expected = ans.sequence ?? [ans.value!];
+    const inputs = item.getByTestId('answer-form').locator('input');
+    await expect(inputs).toHaveCount(expected.length);
+    for (const [i, v] of expected.entries()) await inputs.nth(i).fill(String(v));
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+    await loadCs(page, 'CS03');
+    await expect(page.getByTestId('exercise').first().locator('.katex').first()).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 });

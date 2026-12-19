@@ -1,7 +1,7 @@
 # CLAUDE.md — working notes for AI assistants on Algevia
 
 Algevia is a bilingual (Arabic/English), offline-first mathematics and puzzle practice library: a static React +
-TypeScript + Vite app with 61,500 pre-verified exercises in JSON (51,000 in dataset 2.1.0 + 10,500 in extension dataset 3.0.0), in-browser generation, Sudoku/crosswords with PDF
+TypeScript + Vite app with 61,500 pre-verified mathematics exercises in JSON (51,000 in dataset 2.1.0 + 10,500 in extension dataset 3.0.0) plus 9,000 Computer Science exercises (dataset `algevia-cs` 1.0.0, `public/data/cs/`, CS01–CS09, never counted as mathematics), in-browser generation, Sudoku/crosswords with PDF
 workbooks. Public repo `HussamAltalhi/Algevia`, deployed to https://hussamaltalhi.github.io/Algevia/.
 Specification: V2.0 (`Prompt1.md`); requirement status `docs/REQUIREMENTS_TRACEABILITY.md`; plan `docs/ROADMAP.md`.
 Communicate with the owner in the language of their latest brief (**English** since D-62/D-63; chat, docs and code comments); the app UI stays bilingual.
@@ -24,14 +24,15 @@ npm ci                                            # after any lockfile change or
 npx tsc --noEmit -p .                             # typecheck
 npx eslint .                                      # lint (CI fails on errors)
 npx prettier --check .                            # format check; `npx prettier --write .` to fix
-npx vitest run                                    # 494 unit/property/integrity tests
+npx vitest run                                    # 562 unit/property/integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 67 E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 69 E2E (needs a build; Edge locally, Chromium in CI)
 npx playwright test --config tests/cloud/cloud.config.ts   # 33 cloud E2E on a build with ALGEVIA_API_ORIGIN (15 sign-in with a mock Worker, 18 sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
 node scripts/build-ext.ts                         # rebuild extension dataset 3.0.0 (deterministic, never touches 2.1.0) — only on purpose
+node scripts/build-ext.ts --dataset cs            # rebuild Computer Science dataset 1.0.0 (deterministic) — only on purpose
 node scripts/build-brand-assets.ts                # regenerate the PNG icons and link-preview image from public/icon.svg — only on purpose
 node scripts/audit-public.ts                      # public artifact allowlist audit
 node scripts/verify-deployment.mjs <site-url>     # smoke-test a deployed/previewed site
@@ -42,6 +43,7 @@ node .claude/skills/math-integrity/scripts/corpus-inventory.mjs
 runtime\python312\python.exe -I scripts\verify\verify_corpus_sympy.py [--stamp]
 runtime\python312\python.exe -I scripts\verify\verify_steps.py   # every worked-solution step, exact re-derivation
 # both verifiers take --root mathematics-ext/manifest.json for the extension dataset (C15–C20; steps in steps_ext.py)
+# and --root cs/manifest.json for Computer Science (CS01–CS09; steps in steps_cs.py; SQL only in sqlite3 :memory:)
 ```
 After changing any engine: rebuild corpus → SymPy verify (`--stamp`) → `verify_steps.py` → vitest → E2E; bump the engine `version` and `DATASET_VERSION`. A new step kind needs a checker in `verify_steps.py`, a label in both languages and an entry in `schemas/exercise.schema.json`.
 

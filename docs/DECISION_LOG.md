@@ -213,6 +213,34 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     results and sync references stay reproducible). Too narrow a choice stops short and says so; nothing is relaxed.
     The panel offers only the subcategories, sizes and unknown counts the chosen category and level produce (measured
     on a 60-exercise sample), for generated batches of one category.
+- **D-66** 2026-12-19 · **Release D design: the Computer Science domain** (Algevia 3.0, under D-63; continued
+  without pausing per the owner's 2026-12-19 instruction).
+  - **A domain of its own, never mathematics.** Dataset `algevia-cs` **1.0.0** in `public/data/cs/`, root
+    `cs/manifest.json` (`kind: "domain"`, `domain: "cs"`). It is not added to the mathematics count: the Dashboard
+    still reports 61,500 verified mathematics exercises and shows Computer Science (9,000) on its own card. Datasets
+    2.1.0 and 3.0.0 are not rebuilt and stay byte-identical. `MATH_CATEGORIES` (21) feeds the Mathematics and Mixed
+    Practice pages; `CS_CATEGORIES` (9) feeds the new Computer Science page; `ALL_CATEGORIES` (30) feeds what tracks
+    learning across subjects (mastery, Mistake Bank, Smart Practice, History, Performance, Settings downloads).
+  - **Nine categories, 1,000 each (200 per level), 9,000 in total:** CS01 binary arithmetic, CS02 logic circuits,
+    CS03 SQL queries, CS04 sorting and searching, CS05 data structures, CS06 CPU scheduling, CS07 IP subnetting, CS08
+    finite automata, CS09 code tracing. Every answer is an exact integer or an ordered list of integers
+    (`{value}` or the new `{sequence}`: an array, a traversal, a truth-table column, the four octets of an address).
+  - **Rendering without new code paths:** questions are TeX only; code and SQL are `\texttt` lines (escaped), tables
+    are LaTeX arrays, pseudocode uses bold keywords with `\leftarrow`, `\operatorname{div}` and `\bmod`. Every CS
+    program ends with a `print` line naming what is asked.
+  - **No code or SQL runs in the app.** Code tracing uses a closed AST interpreted by the generator with a fixed
+    step budget; nothing is evaluated from text. SQL answers are checked offline only, by Python's `sqlite3` on a
+    throw-away in-memory database built from the record, after a read-only check (one SELECT; no `;`, INSERT,
+    UPDATE, DELETE, DROP, ATTACH or PRAGMA). Nothing touches D1 or any personal data.
+  - **Independent verification:** a TypeScript verifier per category by another method (per-bit loops, truth-table
+    enumeration, block arithmetic on octets, filter/aggregate re-evaluation, invariant checks, a unit-time scheduler
+    against the event-driven generator, string enumeration, a closed-form count for nested loops); the Python step
+    checker `steps_cs.py` (standard library) re-derives the question, the answer and every step's TeX; and
+    `verify_corpus_sympy.py` cross-checks with SymPy where SymPy applies (Boolean algebra for CS02, permutation
+    inversions for insertion-sort shifts, transition-matrix powers for automaton counts) and `sqlite3` for CS03.
+  - **Dataset version per record:** learning records and cloud references of a CS exercise carry 1.0.0 (the Worker
+    already accepts these category ids and any semver, so no migration). The Daily Challenge keeps the 15 baseline
+    mathematics categories.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

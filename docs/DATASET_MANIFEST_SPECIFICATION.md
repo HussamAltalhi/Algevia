@@ -28,5 +28,10 @@ chunk layout and checksums. Built by `node scripts/build-ext.ts` (deterministic,
 verified by `verify_corpus_sympy.py --root mathematics-ext/manifest.json [--stamp]` and
 `verify_steps.py --root mathematics-ext/manifest.json`. The app finds a category in the baseline root first, then in
 the extension root (`src/data/corpus.ts`); a learning record of an extension exercise carries dataset version 3.0.0.
+The Computer Science dataset 1.0.0 (Release D, D-66) follows the same layout under `public/data/cs/`: root
+`cs/manifest.json` with `datasetId` `algevia-cs`, `kind: "domain"` and `domain: "cs"` (no `baseline`: it is a subject
+of its own, never counted as mathematics), category manifests `cs/<slug>/manifest.json` (`algevia-cs-<slug>`,
+`version` `1.0.0`). Built by `node scripts/build-ext.ts --dataset cs` (seed `corpus-cs|<cat>|L<n>`), verified with
+`--root cs/manifest.json` by both verifiers; the app looks it up after the two mathematics roots.
 Generated exercises (`G-…`) belong to no dataset and carry their seed instead.
 Integrity: SHA-256 of the exact bytes (git stores them byte-exact via `.gitattributes -text`). Checked by vitest (sampled) and by the SymPy verifier (all files).

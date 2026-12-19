@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-cs-logic-circuits",
+ "categoryId": "CS02",
+ "slug": "logic-circuits",
+ "nameEn": "Logic Circuits",
+ "nameAr": "الدوائر المنطقية",
+ "schemaVersion": "2.0",
+ "version": "1.0.0",
+ "generatorVersion": "CS02@1.0.0",
+ "created": "2026-12-19T00:07:46.884Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "evaluateTwo",
+  "evaluateThree",
+  "truthTableTwo",
+  "truthTableThree",
+  "countFour"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 329,
+   "rejectedDuplicates": 7,
+   "rejectedInvalid": 122,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 393,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 193,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 317,
+   "rejectedDuplicates": 17,
+   "rejectedInvalid": 100,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 374,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 174,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 519,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 319,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 03:07:56, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 198444,
+   "sha256": "fa06ec5ba46c08507e278fe603c43cba3793c69934685754ef67703ba701468d",
+   "firstId": "CS02-L1-000001",
+   "lastId": "CS02-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 280261,
+   "sha256": "69ab4ba18a2a7e0a44bb619225379a5199a1c79dc65e2b593949e2d246fec68c",
+   "firstId": "CS02-L2-000001",
+   "lastId": "CS02-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 227358,
+   "sha256": "2ce111585c63ad99fae074e9d566b15e4bfa5adf2a2a64b460b508e3ffe80fae",
+   "firstId": "CS02-L3-000001",
+   "lastId": "CS02-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 317956,
+   "sha256": "5ce53c745889edb4d5a7fe016d0eac0085645cf394e7d631062e443c60c44e6a",
+   "firstId": "CS02-L4-000001",
+   "lastId": "CS02-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 247692,
+   "sha256": "9f904ffb6d46fbd247833ef9f1c6489033daaa4532c610b9be61540426638c14",
+   "firstId": "CS02-L5-000001",
+   "lastId": "CS02-L5-000200"
+  }
+ ]
+}
