@@ -1,29 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import {
-  BookOpen,
-  Brain,
-  CalendarClock,
-  ChartColumn,
-  Cpu,
-  ChartSpline,
-  Puzzle,
-  FolderOpen,
-  History,
-  Search,
-  Calculator,
-  Grid3x3,
-  LayoutDashboard,
-  Menu,
-  Printer,
-  Settings as SettingsIcon,
-  Shuffle,
-  Star,
-  Type,
-  X,
-  Languages,
-  Sun,
-  Moon,
-} from 'lucide-react';
+import { Menu, X, Languages, Sun, Moon } from 'lucide-react';
+import { NAV_GROUPS, ROUTES, type Route } from './ui/nav.ts';
 import { API_ORIGIN, cloudEnabled } from './cloud/config.ts';
 import { useSettings, setSettings } from './settings/store.ts';
 import { familyStack, loadFont } from './typography/fonts.ts';
@@ -46,6 +23,7 @@ const HistoryPage = lazy(() => import('./ui/pages/HistoryPage.tsx'));
 const ReviewPage = lazy(() => import('./ui/pages/ReviewPage.tsx'));
 const SmartPage = lazy(() => import('./ui/pages/SmartPage.tsx'));
 const WorkspacePage = lazy(() => import('./ui/pages/WorkspacePage.tsx'));
+const FeedbackPage = lazy(() => import('./ui/pages/FeedbackPage.tsx'));
 
 // O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
 // API origin contains it (API_ORIGIN is the constant "" otherwise, and the bundler drops this import).
@@ -56,45 +34,7 @@ const startCloudSync = API_ORIGIN
   : null;
 startCloudSync?.();
 
-export type Route =
-  | 'dashboard'
-  | 'math'
-  | 'mixed'
-  | 'cs'
-  | 'viz'
-  | 'smart'
-  | 'review'
-  | 'sudoku'
-  | 'crosswords'
-  | 'wordsearch'
-  | 'logic'
-  | 'workbook'
-  | 'performance'
-  | 'history'
-  | 'workspace'
-  | 'favorites'
-  | 'settings'
-  | 'typography';
-const ROUTES: Route[] = [
-  'dashboard',
-  'math',
-  'mixed',
-  'cs',
-  'viz',
-  'smart',
-  'review',
-  'sudoku',
-  'crosswords',
-  'wordsearch',
-  'logic',
-  'workbook',
-  'performance',
-  'history',
-  'workspace',
-  'favorites',
-  'settings',
-  'typography',
-];
+export type { Route };
 
 function parseHash(): Route {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0] as Route;
@@ -203,27 +143,6 @@ export default function App() {
     return () => removeEventListener('keydown', on);
   }, [s.shortcuts]);
 
-  const nav: { r: Route; icon: typeof Calculator; label: string }[] = [
-    { r: 'dashboard', icon: LayoutDashboard, label: t('nav.dashboard') },
-    { r: 'math', icon: Calculator, label: t('nav.mathematics') },
-    { r: 'mixed', icon: Shuffle, label: t('nav.mixed') },
-    { r: 'cs', icon: Cpu, label: t('nav.cs') },
-    { r: 'viz', icon: ChartSpline, label: t('nav.viz') },
-    { r: 'smart', icon: Brain, label: t('nav.smart') },
-    { r: 'review', icon: CalendarClock, label: t('nav.review') },
-    { r: 'sudoku', icon: Grid3x3, label: t('nav.sudoku') },
-    { r: 'crosswords', icon: BookOpen, label: t('nav.crosswords') },
-    { r: 'wordsearch', icon: Search, label: t('nav.wordsearch') },
-    { r: 'logic', icon: Puzzle, label: t('nav.logic') },
-    { r: 'workbook', icon: Printer, label: t('nav.workbook') },
-    { r: 'performance', icon: ChartColumn, label: t('nav.performance') },
-    { r: 'history', icon: History, label: t('nav.history') },
-    { r: 'workspace', icon: FolderOpen, label: t('nav.workspace') },
-    { r: 'favorites', icon: Star, label: t('nav.favorites') },
-    { r: 'typography', icon: Type, label: t('nav.typography') },
-    { r: 'settings', icon: SettingsIcon, label: t('nav.settings') },
-  ];
-
   return (
     <div className={`density-${s.density} min-h-screen`}>
       {/* AUD-022: the first stop of the keyboard skips the header and the menu. The hash router owns "#…" URLs, so
@@ -292,19 +211,32 @@ export default function App() {
           aria-label={t('nav.menu')}
           className={`no-print fixed inset-y-12 start-0 z-10 w-56 shrink-0 overflow-y-auto border-e border-line bg-surface p-2 lg:sticky lg:top-12 lg:block lg:h-[calc(100vh-3rem)] ${menu ? 'block' : 'hidden'}`}
         >
-          <ul className="flex flex-col gap-0.5">
-            {nav.map(({ r, icon: Icon, label }) => (
-              <li key={r}>
-                <a
-                  href={`#/${r}`}
-                  aria-current={route === r ? 'page' : undefined}
-                  className={`focus-ring flex items-center gap-2 rounded-md px-2.5 py-2 text-sm ${route === r ? 'bg-accent/10 font-semibold text-accent' : 'hover:bg-muted'}`}
+          {/* Release H (D-70): the same routes, grouped; a group heading is text, not a control (nothing to open) */}
+          {NAV_GROUPS.map((g, gi) => (
+            <div key={g.title ?? 'home'} className={gi ? 'mt-3' : ''}>
+              {g.title && (
+                <h2
+                  id={`navg-${gi}`}
+                  className="px-2.5 pb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-sub"
                 >
-                  <Icon size={16} aria-hidden /> {label}
-                </a>
-              </li>
-            ))}
-          </ul>
+                  {t(g.title)}
+                </h2>
+              )}
+              <ul className="flex flex-col gap-0.5" aria-labelledby={g.title ? `navg-${gi}` : undefined}>
+                {g.items.map(({ r, icon: Icon, label }) => (
+                  <li key={r}>
+                    <a
+                      href={`#/${r}`}
+                      aria-current={route === r ? 'page' : undefined}
+                      className={`focus-ring flex items-center gap-2 rounded-md px-2.5 py-2 text-sm ${route === r ? 'bg-accent/10 font-semibold text-accent' : 'hover:bg-muted'}`}
+                    >
+                      <Icon size={16} aria-hidden /> {t(label)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-3 outline-none sm:p-5">
           <PageErrorBoundary
@@ -334,6 +266,7 @@ export default function App() {
               {route === 'history' && <HistoryPage />}
               {route === 'workbook' && <Workbook />}
               {route === 'favorites' && <Favorites />}
+              {route === 'feedback' && <FeedbackPage />}
               {route === 'settings' && <SettingsPage />}
               {route === 'typography' && <Typography />}
             </Suspense>

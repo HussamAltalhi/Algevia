@@ -2,11 +2,13 @@ import {
   memo,
   useLayoutEffect,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
 import katex from 'katex';
+import { Trash2 } from 'lucide-react';
 import 'katex/dist/katex.min.css';
 import type { Step } from '../core/types.ts';
 import { SYSTEM_CLASS, markSystems, splitTex } from './mathSplit.ts';
@@ -215,4 +217,24 @@ export async function copyText(s: string) {
     ta.remove();
     return ok;
   }
+}
+
+/** A delete button that asks once more before deleting. */
+export function DeleteButton({ onDelete, testId }: { onDelete: () => void; testId?: string }) {
+  const t = useT();
+  const [sure, setSure] = useState(false);
+  return sure ? (
+    <span className="inline-flex gap-1">
+      <Btn onClick={onDelete} data-testid={testId ? `${testId}-confirm` : undefined}>
+        {t('ws.confirmDelete')}
+      </Btn>
+      <Btn variant="ghost" onClick={() => setSure(false)}>
+        {t('practice.cancel')}
+      </Btn>
+    </span>
+  ) : (
+    <Btn variant="ghost" onClick={() => setSure(true)} data-testid={testId}>
+      <Trash2 size={14} aria-hidden /> {t('ws.delete')}
+    </Btn>
+  );
 }
