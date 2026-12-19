@@ -194,11 +194,20 @@ describe('facts shown by the tool', () => {
         const c = f.cos!;
         // (n/d)² r = dot² / N  ⇔  n² r N = dot² d²
         const exact = c.n * c.n * c.r * N === f.dot * f.dot * c.d * c.d && Math.sign(c.n) === Math.sign(f.dot);
-        const ref = (Math.acos(f.dot / Math.sqrt(norm2(u)) / Math.sqrt(norm2(v))) * 180) / Math.PI;
-        return exact && Math.abs(f.angleDeg! - ref) < 1e-6 && f.angleDeg! >= 0 && f.angleDeg! <= 180;
+        // compare cosines, not angles: acos is ill-conditioned near ±1 (antiparallel u = −v gives 179.99999…° in
+        // floating point, while the tool's exact 180° is right — CI counterexample [[-8,-2,6],[8,2,-6]])
+        const ref = f.dot / Math.sqrt(norm2(u)) / Math.sqrt(norm2(v));
+        const shown = Math.cos((f.angleDeg! * Math.PI) / 180);
+        return exact && Math.abs(shown - ref) < 1e-12 && f.angleDeg! >= 0 && f.angleDeg! <= 180;
       }),
       RUNS,
     );
+  });
+
+  it('antiparallel and parallel vectors give exactly 180° and 0°', () => {
+    expect(vec3Facts([-8, -2, 6], [8, 2, -6]).angleDeg).toBe(180);
+    expect(vec3Facts([1, 2, 3], [2, 4, 6]).angleDeg).toBe(0);
+    expect(vec3Facts([1, 0, 0], [0, 0, 5]).angleDeg).toBe(90);
   });
 
   it('areas: (parallelogram)² = |u×v|² and triangle = ½ parallelogram, exactly', () => {

@@ -21,12 +21,18 @@ Last update: 2026-12-19. Evidence links point to `reports/`.
   by pdf.js and inspected: boards inside the margins, key from page 16); Sudoku per-page choices 1–9 at 0 and 22 mm in
   both orientations, 1–8 at 30 mm landscape (9 fits up to 27 mm on A4, 22 mm on Letter, measured with
   `sudokuLayoutFits`).
-- **Tests (REAL):** unit 892 → 938 (domain: exact ends, poles on and off samples, a property over five families;
+- **Tests (REAL):** unit 892 → 938, then 939 with the CI fix below (domain: exact ends, poles on and off samples, a property over five families;
   vectors: Levi-Civita, Lagrange identity, triple product by two determinants, surds against brute force; distributions:
   exact sums, binomial against enumeration, closed-form moments, normal CDF against Simpson; circuit: netlist against
   `evalBool` on random expressions, layout properties). Full gate `gate-q1` EXIT 0: typecheck, lint, format, unit 938,
   inventory, schema, SymPy, steps, pytest 108, build, audit, licences, E2E 115, cloud E2E 33, Worker typecheck,
   format, 121 tests, hygiene, licences, skills, clean tree.
+- **CI defect (test only):** the first CI run of PR #29 failed one property test in `viz-vec3.test.ts` on seed
+  −942754564, counterexample u = (−8, −2, 6), v = (8, 2, −6). The tool showed exactly 180° (right); the test's
+  reference `acos(u·v/(|u||v|))` gave 179.99999…° because acos is ill-conditioned near −1. The test now compares
+  cosines (well conditioned) and a fixed case checks 180°, 0° and 90° exactly; 15 repeated runs of the four
+  visualisation test files with fresh seeds: 0 failures. Affected checks `gate-q3` EXIT 0 (typecheck, lint, format,
+  unit 939, build, E2E 115, cloud E2E 33, clean tree).
 - **Not executed:** a native-speaker review of the new Arabic strings; the new tools on a physical phone (waived
   programme-wide).
 

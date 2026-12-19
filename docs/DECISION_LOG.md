@@ -682,7 +682,7 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     orientations; at larger margins in landscape 9 per page is withheld because a 9×9 grid would fall below the
     legibility minimum (A4 up to 27 mm, Letter up to 22 mm) — existing behaviour, now tested and documented.
   - **Q4:** the final consolidated matrix is in `docs/REQUIREMENTS_RECONCILIATION_3.md` ("Final consolidated matrix").
-  - No dataset, Worker, D1 or sync change; app version stays 3.5.0. Tests: unit 892 → 938, E2E 105 → 115.
+  - No dataset, Worker, D1 or sync change; app version stays 3.5.0. Tests: unit 892 → 939, E2E 105 → 115.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
