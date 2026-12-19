@@ -1,0 +1,91 @@
+// Algevia 3.0 Release F (D-63, D-68): original logic puzzles generated in the browser. Every engine follows the
+// same contract:
+//   - generate(level, seed) is deterministic: the same level and seed give the same puzzle (its fingerprint);
+//   - the stored solution satisfies an independent rule checker (`check*`), which reads only the rules, never the
+//     generator or the solver;
+//   - a solver counts solutions up to two; a puzzle is published only when it has exactly one;
+//   - a level is defined by size and clue density (documented per engine), not by a claim of human difficulty.
+import { fnv1a64 } from '../../core/rng.ts';
+import type { Difficulty } from '../../core/types.ts';
+
+export type LogicKind = 'kakuro' | 'nonogram' | 'cages' | 'futoshiki' | 'magic' | 'cryptarithm';
+export const LOGIC_KINDS: readonly LogicKind[] = ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'];
+
+export interface LogicBase {
+  kind: LogicKind;
+  id: string;
+  level: Difficulty;
+  seed: string;
+  generatorVersion: string;
+  fingerprint: string;
+}
+
+/** Bit count of a small mask. */
+export function popcount(m: number): number {
+  let c = 0;
+  while (m) {
+    m &= m - 1;
+    c++;
+  }
+  return c;
+}
+
+/** Lowest set bit index of a non-zero mask. */
+export function lowBit(m: number): number {
+  return 31 - Math.clz32(m & -m);
+}
+
+export function identity(prefix: string, level: Difficulty, body: string): { id: string; fingerprint: string } {
+  const fingerprint = fnv1a64(`${prefix}|${body}`);
+  return { id: `${prefix}-L${level}-${fingerprint.slice(0, 8).toUpperCase()}`, fingerprint };
+}
+
+/** Random Latin square of order n (randomised backtracking; n ≤ 9 is instant). */
+export function randomLatin(n: number, next: (lo: number, hi: number) => number): number[] {
+  const g = new Array<number>(n * n).fill(0);
+  const rows = new Array<number>(n).fill(0);
+  const cols = new Array<number>(n).fill(0);
+  const fill = (i: number): boolean => {
+    if (i === n * n) return true;
+    const r = Math.floor(i / n);
+    const c = i % n;
+    const digits = Array.from({ length: n }, (_, k) => k + 1);
+    for (let k = n - 1; k > 0; k--) {
+      const j = next(0, k);
+      [digits[k], digits[j]] = [digits[j], digits[k]];
+    }
+    for (const d of digits) {
+      const b = 1 << d;
+      if (rows[r] & b || cols[c] & b) continue;
+      g[i] = d;
+      rows[r] |= b;
+      cols[c] |= b;
+      if (fill(i + 1)) return true;
+      rows[r] &= ~b;
+      cols[c] &= ~b;
+    }
+    g[i] = 0;
+    return false;
+  };
+  fill(0);
+  return g;
+}
+
+/** Independent Latin-square check: every row and column holds 1..n exactly once. */
+export function isLatin(g: readonly number[], n: number): boolean {
+  if (g.length !== n * n) return false;
+  for (let r = 0; r < n; r++) {
+    let rm = 0;
+    let cm = 0;
+    for (let c = 0; c < n; c++) {
+      const a = g[r * n + c];
+      const b = g[c * n + r];
+      if (!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || a > n || b < 1 || b > n) return false;
+      rm |= 1 << a;
+      cm |= 1 << b;
+    }
+    const full = ((1 << (n + 1)) - 1) & ~1;
+    if (rm !== full || cm !== full) return false;
+  }
+  return true;
+}

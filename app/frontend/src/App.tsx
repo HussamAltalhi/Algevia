@@ -6,6 +6,7 @@ import {
   ChartColumn,
   Cpu,
   ChartSpline,
+  Puzzle,
   FolderOpen,
   History,
   Search,
@@ -40,6 +41,7 @@ const Typography = lazy(() => import('./ui/pages/Typography.tsx'));
 const WordSearchPage = lazy(() => import('./ui/pages/WordSearchPage.tsx'));
 const PerformancePage = lazy(() => import('./ui/pages/PerformancePage.tsx'));
 const VizPage = lazy(() => import('./ui/pages/VizPage.tsx'));
+const LogicPage = lazy(() => import('./ui/pages/LogicPage.tsx'));
 const HistoryPage = lazy(() => import('./ui/pages/HistoryPage.tsx'));
 const ReviewPage = lazy(() => import('./ui/pages/ReviewPage.tsx'));
 const SmartPage = lazy(() => import('./ui/pages/SmartPage.tsx'));
@@ -65,6 +67,7 @@ export type Route =
   | 'sudoku'
   | 'crosswords'
   | 'wordsearch'
+  | 'logic'
   | 'workbook'
   | 'performance'
   | 'history'
@@ -83,6 +86,7 @@ const ROUTES: Route[] = [
   'sudoku',
   'crosswords',
   'wordsearch',
+  'logic',
   'workbook',
   'performance',
   'history',
@@ -210,6 +214,7 @@ export default function App() {
     { r: 'sudoku', icon: Grid3x3, label: t('nav.sudoku') },
     { r: 'crosswords', icon: BookOpen, label: t('nav.crosswords') },
     { r: 'wordsearch', icon: Search, label: t('nav.wordsearch') },
+    { r: 'logic', icon: Puzzle, label: t('nav.logic') },
     { r: 'workbook', icon: Printer, label: t('nav.workbook') },
     { r: 'performance', icon: ChartColumn, label: t('nav.performance') },
     { r: 'history', icon: History, label: t('nav.history') },
@@ -324,6 +329,7 @@ export default function App() {
               {route === 'sudoku' && <SudokuPage />}
               {route === 'crosswords' && <CrosswordPage />}
               {route === 'wordsearch' && <WordSearchPage />}
+              {route === 'logic' && <LogicPage />}
               {route === 'performance' && <PerformancePage />}
               {route === 'history' && <HistoryPage />}
               {route === 'workbook' && <Workbook />}

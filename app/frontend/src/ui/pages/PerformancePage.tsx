@@ -1,5 +1,8 @@
 // FB-08 (owner feedback, D-62): Performance Dashboard — real results from this device's learning history (and the
 // owner's synced history when cloud sync is on). Distinct from the library Dashboard, which describes the corpus.
+import { PUZZLE_KINDS } from '../../learning/types.ts';
+import { LOGIC_KINDS } from '../../engines/logic/common.ts';
+
 import { useMemo, useState } from 'react';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { ALL_FILTERS, computeMetrics, dayOf, lastDays, type Bucket, type Filters } from '../../learning/metrics.ts';
@@ -7,6 +10,9 @@ import { resultsMemoryOnly, useSessions } from '../../learning/store.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
 import { Stat, fmtDuration } from './MathAssess.tsx';
 import { LearningInsights } from './Insights.tsx';
+
+/** Logic puzzles (Release F) get a row once one has been played; the three original kinds always have one. */
+const LOGIC: readonly string[] = LOGIC_KINDS;
 
 type Period = 'all' | '7' | '30' | 'custom';
 const DAY = 86_400_000;
@@ -84,6 +90,11 @@ export function FilterBar({
           <option value="sudoku">{t('nav.sudoku')}</option>
           <option value="crossword">{t('nav.crosswords')}</option>
           <option value="wordsearch">{t('nav.wordsearch')}</option>
+          {LOGIC_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {t(`logic.kind.${k}`)}
+            </option>
+          ))}
         </Select>
       </Field>
       <Field label={t('perf.mode')}>
@@ -307,12 +318,14 @@ export default function PerformancePage() {
                 </tr>
               </thead>
               <tbody>
-                {(['sudoku', 'crossword', 'wordsearch'] as const).map((k) => {
+                {PUZZLE_KINDS.filter((k) => !LOGIC.includes(k) || m.puzzles[k].played > 0).map((k) => {
                   const p = m.puzzles[k];
                   return (
                     <tr key={k}>
                       <td className="py-1">
-                        {t(k === 'sudoku' ? 'nav.sudoku' : k === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch')}
+                        {k === 'sudoku' || k === 'crossword' || k === 'wordsearch'
+                          ? t(k === 'sudoku' ? 'nav.sudoku' : k === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch')
+                          : t(`logic.kind.${k}`)}
                       </td>
                       <td className="py-1 text-end tabular-nums">{p.played}</td>
                       <td className="py-1 text-end tabular-nums">{p.completed}</td>

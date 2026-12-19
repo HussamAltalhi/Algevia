@@ -1,6 +1,10 @@
 // FB-09 (owner feedback, D-62): Results History — every learning session, newest first, with search, filters,
 // sorting, pagination, details down to each question or puzzle, review of incorrect answers, retry and repeat
 // (always as NEW sessions; the original result is never changed), puzzle reconstruction and CSV/JSON export.
+import type { Difficulty } from '../../core/types.ts';
+import { generateLogic, type LogicPuzzle } from '../../engines/logic/index.ts';
+import { LOGIC_KINDS, type LogicKind } from '../../engines/logic/common.ts';
+import { LogicPlay } from '../logic/LogicPlay.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Download, RotateCcw, Trash2 } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
@@ -234,7 +238,9 @@ function activityLabel(t: ReturnType<typeof useT>, s: LearningSession) {
   const a =
     s.activity === 'math'
       ? t('perf.activity.math')
-      : t(s.activity === 'sudoku' ? 'nav.sudoku' : s.activity === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch');
+      : s.activity === 'sudoku' || s.activity === 'crossword' || s.activity === 'wordsearch'
+        ? t(s.activity === 'sudoku' ? 'nav.sudoku' : s.activity === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch')
+        : t(`logic.kind.${s.activity}`);
   const m = s.mode === 'play' ? t('perf.mode.play') : t(`assess.activity.${s.mode}`);
   return `${a} · ${m}`;
 }
@@ -441,7 +447,7 @@ function MathItemReview({ n, it, r, mode }: { n: number; it: MathItem; r: Resolv
  * parameters (checked against the recorded fingerprint). Playing it again starts a new session. */
 function PuzzleReview({ it }: { it: PuzzleItem }) {
   const t = useT();
-  const [puzzle, setPuzzle] = useState<SudokuPuzzle | Crossword | WordSearch | null | 'failed'>(null);
+  const [puzzle, setPuzzle] = useState<SudokuPuzzle | Crossword | WordSearch | LogicPuzzle | null | 'failed'>(null);
   const [play, setPlay] = useState(false);
   const rebuild = async () => {
     try {
@@ -484,6 +490,10 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
           seed: it.ref.seed,
         });
         setPuzzle(w && w.fingerprint === it.ref.fingerprint ? w : 'failed');
+      } else if ((LOGIC_KINDS as readonly string[]).includes(it.kind)) {
+        // Release F: regenerate from kind, level and seed; the fingerprint proves it is the same puzzle
+        const g = generateLogic(it.kind as LogicKind, Number(it.ref.params.level) as Difficulty, it.ref.seed);
+        setPuzzle(g && g.fingerprint === it.ref.fingerprint ? g : 'failed');
       } else setPuzzle('failed');
     } catch {
       setPuzzle('failed');
@@ -512,6 +522,7 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
           {it.kind === 'sudoku' && <SudokuPlay p={puzzle as SudokuPuzzle} />}
           {it.kind === 'crossword' && <CrosswordPlay cw={puzzle as Crossword} />}
           {it.kind === 'wordsearch' && <WordSearchPlay key={(puzzle as WordSearch).id} ws={puzzle as WordSearch} />}
+          {(LOGIC_KINDS as readonly string[]).includes(it.kind) && <LogicPlay p={puzzle as LogicPuzzle} />}
         </>
       )}
     </div>

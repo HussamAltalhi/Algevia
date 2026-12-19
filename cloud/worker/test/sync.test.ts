@@ -106,7 +106,14 @@ const rows = async (sql: string) => (await w.db.prepare(sql).all()).results as J
 const metaRev = async () => ((await rows("SELECT value FROM meta WHERE key = 'rev'"))[0]!.value as number) ?? -1;
 
 async function reset() {
-  for (const t of ['favorites', 'preferences', 'exercise_refs', 'learning_sessions', 'personal_items'])
+  for (const t of [
+    'favorites',
+    'preferences',
+    'exercise_refs',
+    'learning_sessions',
+    'personal_items',
+    'puzzle_sessions',
+  ])
     await w.db.prepare(`DELETE FROM ${t}`).run();
   await w.db.prepare("UPDATE meta SET value = 0 WHERE key IN ('rev', 'horizon_rev', 'horizon_time')").run();
   await w.db.prepare("UPDATE meta SET value = 1 WHERE key = 'epoch'").run();
@@ -662,6 +669,98 @@ const itm = (id: string, op: 'upsert' | 'delete', changed_at: number, it: Json) 
   op,
   changed_at,
   data: { item: it },
+});
+
+// ---------- logic-puzzle sessions (Algevia 3.0 Release F, D-68; migration 0007)
+
+const puzzleSession = (sid: string, activity: string, status: 'active' | 'completed', over: Json = {}) => ({
+  ...session(sid, status),
+  activity,
+  mode: 'play',
+  items: [{ kind: activity, ref: { id: 'KAK-L1-0123ABCD', seed: 's' }, total: 9, correct: 4, completed: false }],
+  summary: { kind: 'puzzle', total: 9, correct: 4, completed: false, assisted: false, percent: 44.4 },
+  ...over,
+});
+
+describe('logic-puzzle sessions (Release F, D-68)', () => {
+  it('a puzzle session goes to puzzle_sessions, a mathematics session stays in learning_sessions; one feed has both', async () => {
+    const p = ulid();
+    const m = ulid();
+    const r = await ok(DEVICE_A, [
+      sess(ulid(), 'upsert', T0, puzzleSession(p, 'kakuro', 'active')),
+      sess(ulid(), 'upsert', T0 + 1, session(m, 'active')),
+    ]);
+    expect(r.results.map((x) => x.status)).toEqual(['applied', 'applied']);
+    expect(await rows('SELECT id, activity, mode FROM puzzle_sessions')).toEqual([
+      { id: p, activity: 'kakuro', mode: 'play' },
+    ]);
+    expect(await rows('SELECT id FROM learning_sessions')).toEqual([{ id: m }]);
+    const f = (await feed('since=0')).body as { changes: Json[] };
+    expect(f.changes.map((c) => c.key)).toEqual([p, m]);
+    expect(f.changes.map((c) => c.rev)).toEqual([1, 2]);
+  });
+
+  it('every new puzzle activity is accepted; finality, supersession and deletion work as for other sessions', async () => {
+    for (const a of ['nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'])
+      await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, puzzleSession(ulid(), a, 'completed'))]);
+    expect(await rows('SELECT count(*) AS n FROM puzzle_sessions')).toEqual([{ n: 5 }]);
+    const sid = ulid();
+    await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, puzzleSession(sid, 'futoshiki', 'completed'))]);
+    const later = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0 + 20, puzzleSession(sid, 'futoshiki', 'active'))]);
+    expect(later.results[0]).toMatchObject({ status: 'superseded', current: { key: sid, deleted: false } });
+    const del = await ok(DEVICE_B, [
+      sess(ulid(), 'delete', T0 + 30, {
+        id: sid,
+        activity: 'futoshiki',
+        mode: 'play',
+        status: 'completed',
+        startedAt: T0,
+      }),
+    ]);
+    expect(del.results[0]).toMatchObject({ status: 'applied' });
+    // the document itself is removed; only the tombstone's sync columns remain, and a snapshot leaves it out
+    expect(await rows(`SELECT body, deleted_at IS NOT NULL AS gone FROM puzzle_sessions WHERE id = '${sid}'`)).toEqual([
+      { body: '{}', gone: 1 },
+    ]);
+    const snap = (await feed('since=0')).body as { changes: Json[] };
+    expect(snap.changes.some((c) => c.key === sid)).toBe(false);
+    // an older upsert arriving after the deletion is superseded: the deletion is never undone
+    const again = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0 + 10, puzzleSession(sid, 'futoshiki', 'active'))]);
+    expect(again.results[0]).toMatchObject({ status: 'superseded' });
+  });
+
+  it('an unknown puzzle activity, or a puzzle in a mode other than play, is refused before anything is written', async () => {
+    const r = await push({
+      device_id: DEVICE_A,
+      epoch: 1,
+      mutations: [sess(ulid(), 'upsert', T0, puzzleSession(ulid(), 'hidato', 'active'))],
+    });
+    expect(r.status).toBe(400);
+    expect(await rows('SELECT count(*) AS n FROM puzzle_sessions')).toEqual([{ n: 0 }]);
+    expect(await metaRev()).toBe(0);
+    const test = await push({
+      device_id: DEVICE_A,
+      epoch: 1,
+      mutations: [sess(ulid(), 'upsert', T0, puzzleSession(ulid(), 'magic', 'active', { mode: 'test' }))],
+    });
+    expect(test.status).toBe(400);
+    expect(JSON.stringify(test.body)).toContain('must be play');
+    expect(await metaRev()).toBe(0);
+  });
+
+  it('the table itself refuses the four activities of learning_sessions and any mode but play', async () => {
+    const ins = (activity: string, mode: string) =>
+      w.db
+        .prepare(
+          `INSERT INTO puzzle_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev) VALUES (?1, ?2, ?3, 'active', 1, '{}', ?4, ?4, 1, 1)`,
+        )
+        .bind(ulid(), activity, mode, DEVICE_A)
+        .run();
+    for (const a of ['math', 'sudoku', 'crossword', 'wordsearch', 'Kakuro', 'ka', "x'; --"])
+      await expect(ins(a, 'play')).rejects.toThrow(/CHECK constraint failed/);
+    await expect(ins('kakuro', 'test')).rejects.toThrow(/CHECK constraint failed/);
+    await expect(ins('kakuro', 'play')).resolves.toBeDefined();
+  });
 });
 
 describe('personal items (Release B, D-63)', () => {

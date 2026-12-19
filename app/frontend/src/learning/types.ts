@@ -6,10 +6,23 @@
 // Puzzle sessions keep the parameters and seed that regenerate the puzzle, plus a compact snapshot where
 // regeneration is not deterministic on its own (Sudoku batches).
 import type { Difficulty } from '../core/types.ts';
+import type { LogicKind } from '../engines/logic/common.ts';
 import type { Outcome, TypedAnswer } from './assess.ts';
 
 export const SESSION_SCHEMA = 1;
-export type Activity = 'math' | 'sudoku' | 'crossword' | 'wordsearch';
+/** Release F (D-68) adds the logic puzzles (their results sync to puzzle_sessions, migration 0007). */
+export type Activity = 'math' | 'sudoku' | 'crossword' | 'wordsearch' | LogicKind;
+export const PUZZLE_KINDS = [
+  'sudoku',
+  'crossword',
+  'wordsearch',
+  'kakuro',
+  'nonogram',
+  'cages',
+  'futoshiki',
+  'magic',
+  'cryptarithm',
+] as const;
 export type Mode = 'practice' | 'test' | 'play';
 export type SessionStatus = 'active' | 'completed' | 'abandoned';
 
@@ -76,7 +89,7 @@ export interface PuzzleRef {
 }
 
 export interface PuzzleItem {
-  kind: 'sudoku' | 'crossword' | 'wordsearch';
+  kind: (typeof PUZZLE_KINDS)[number];
   ref: PuzzleRef;
   /** Sudoku: filled cells; crossword: words; word search: target words */
   total: number;

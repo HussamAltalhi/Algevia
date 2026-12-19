@@ -25,6 +25,7 @@ import {
   preferenceValueAllowed,
   validateFavoriteData,
   validateItemData,
+  sessionTable,
   validatePreferenceData,
   validateSessionData,
   type FavoriteData,
@@ -159,8 +160,11 @@ const UPSERT_FAVORITES = `INSERT INTO favorites (ref_id, device_id, mutation_id,
 // tombstone's sync columns remain.
 const SESSION_COLUMNS =
   'rev, changed_at, device_id, mutation_id, deleted_at, id, activity, mode, status, started_at, body';
-const SELECT_SESSIONS = `SELECT ${SESSION_COLUMNS} FROM learning_sessions WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
+// Release F (D-68): logic-puzzle sessions live in puzzle_sessions (0007); a session's activity never changes, so its
+// id is in exactly one of the two tables. Reads look in both; writes go to the table of the activity.
+const SELECT_SESSIONS = `SELECT ${SESSION_COLUMNS} FROM learning_sessions WHERE id IN (SELECT value FROM json_each(?1)) UNION ALL SELECT ${SESSION_COLUMNS} FROM puzzle_sessions WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
 const UPSERT_SESSIONS = `INSERT INTO learning_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('sid')}, ${J('activity')}, ${J('mode')}, ${J('status')}, ${J('started_at')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, mode = excluded.mode, status = excluded.status, started_at = excluded.started_at, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (learning_sessions.changed_at, learning_sessions.device_id) AND (learning_sessions.status <> 'completed' OR learning_sessions.deleted_at IS NOT NULL OR excluded.deleted_at IS NOT NULL)`;
+const UPSERT_PUZZLE_SESSIONS = `INSERT INTO puzzle_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('sid')}, ${J('activity')}, ${J('mode')}, ${J('status')}, ${J('started_at')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, mode = excluded.mode, status = excluded.status, started_at = excluded.started_at, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (puzzle_sessions.changed_at, puzzle_sessions.device_id) AND (puzzle_sessions.status <> 'completed' OR puzzle_sessions.deleted_at IS NOT NULL OR excluded.deleted_at IS NOT NULL)`;
 // Personal items (Release B, D-63): set-based like sessions, plain last-writer-wins guard (no finality rule).
 const ITEM_COLUMNS = 'rev, changed_at, device_id, mutation_id, deleted_at, id, kind, body';
 const SELECT_ITEMS = `SELECT ${ITEM_COLUMNS} FROM personal_items WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
@@ -173,6 +177,7 @@ export const PUSH_SQL = {
   UPSERT_FAVORITES,
   SELECT_SESSIONS,
   UPSERT_SESSIONS,
+  UPSERT_PUZZLE_SESSIONS,
   SELECT_ITEMS,
   UPSERT_ITEMS,
 } as const;
@@ -187,6 +192,8 @@ const FEED_PREFERENCES_LIVE = `SELECT ${PREFERENCE_COLUMNS} FROM preferences WHE
 const FEED_SESSION_COLUMNS = `rev, changed_at, device_id, mutation_id, deleted_at, id, activity, mode, status, started_at, CASE WHEN deleted_at IS NULL THEN body ELSE '{}' END AS body`;
 const FEED_SESSIONS = `SELECT ${FEED_SESSION_COLUMNS} FROM learning_sessions WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
 const FEED_SESSIONS_LIVE = `SELECT ${FEED_SESSION_COLUMNS} FROM learning_sessions WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
+const FEED_PUZZLES = `SELECT ${FEED_SESSION_COLUMNS} FROM puzzle_sessions WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
+const FEED_PUZZLES_LIVE = `SELECT ${FEED_SESSION_COLUMNS} FROM puzzle_sessions WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
 const FEED_ITEM_COLUMNS = `rev, changed_at, device_id, mutation_id, deleted_at, id, kind, CASE WHEN deleted_at IS NULL THEN body ELSE '{}' END AS body`;
 const FEED_ITEMS = `SELECT ${FEED_ITEM_COLUMNS} FROM personal_items WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
 const FEED_ITEMS_LIVE = `SELECT ${FEED_ITEM_COLUMNS} FROM personal_items WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
@@ -426,7 +433,11 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
       db.prepare(INSERT_REFS).bind(JSON.stringify(refs)),
       db.prepare(UPSERT_FAVORITES).bind(JSON.stringify(favs), deviceId, n),
     );
-  if (sessions.length > 0) statements.push(db.prepare(UPSERT_SESSIONS).bind(JSON.stringify(sessions), deviceId, n));
+  const learning = sessions.filter((x) => sessionTable(String(x.activity)) === 'learning_sessions');
+  const puzzles = sessions.filter((x) => sessionTable(String(x.activity)) === 'puzzle_sessions');
+  if (learning.length > 0) statements.push(db.prepare(UPSERT_SESSIONS).bind(JSON.stringify(learning), deviceId, n));
+  if (puzzles.length > 0)
+    statements.push(db.prepare(UPSERT_PUZZLE_SESSIONS).bind(JSON.stringify(puzzles), deviceId, n));
   if (items.length > 0) statements.push(db.prepare(UPSERT_ITEMS).bind(JSON.stringify(items), deviceId, n));
   return [...statements, ...prefs];
 }
@@ -526,9 +537,10 @@ export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck
     db.prepare(snapshot ? FEED_PREFERENCES_LIVE : FEED_PREFERENCES).bind(q.since, q.limit),
     db.prepare(snapshot ? FEED_SESSIONS_LIVE : FEED_SESSIONS).bind(q.since, sessionLimit),
     db.prepare(snapshot ? FEED_ITEMS_LIVE : FEED_ITEMS).bind(q.since, q.limit),
+    db.prepare(snapshot ? FEED_PUZZLES_LIVE : FEED_PUZZLES).bind(q.since, sessionLimit),
   ]);
   owner.check(out); // 401 unless the session is live and current — before any other result is used
-  const [, , metaRows, favs, prefs, sess, its] = out;
+  const [, , metaRows, favs, prefs, sess, its, puz] = out;
   const meta = new Map((metaRows!.results as { key: string; value: number }[]).map((r) => [r.key, r.value]));
   const epoch = meta.get('epoch');
   const horizonRev = meta.get('horizon_rev');
@@ -539,6 +551,7 @@ export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck
   const p = (prefs!.results as unknown as PreferenceRow[]).map(preferenceChange);
   const s = (sess!.results as unknown as SessionRow[]).map(sessionChange);
   const it = (its!.results as unknown as ItemRow[]).map(itemChange);
+  const pz = (puz!.results as unknown as SessionRow[]).map(sessionChange);
   // Each table contributed its own lowest revs. A table that filled its limit may have more rows above its last rev,
   // so the page stops there: everything returned is then the lowest overall and nothing in between is skipped.
   const full = [
@@ -546,11 +559,12 @@ export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck
     [p, q.limit],
     [s, sessionLimit],
     [it, q.limit],
+    [pz, sessionLimit],
   ] as const;
   let cut = Infinity;
   for (const [rows, lim] of full)
     if (rows.length === lim && rows.length > 0) cut = Math.min(cut, rows[rows.length - 1]!.rev);
-  const merged = [...f, ...p, ...s, ...it].filter((c) => c.rev <= cut).sort((a, b) => a.rev - b.rev);
+  const merged = [...f, ...p, ...s, ...it, ...pz].filter((c) => c.rev <= cut).sort((a, b) => a.rev - b.rev);
   const page = merged.slice(0, q.limit);
   const more = merged.length > q.limit || cut !== Infinity;
   const next = page.length > 0 ? page[page.length - 1]!.rev : q.since;

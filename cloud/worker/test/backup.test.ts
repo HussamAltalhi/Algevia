@@ -43,6 +43,7 @@ const PERSONAL = [
   'preferences',
   'learning_sessions',
   'personal_items',
+  'puzzle_sessions',
   'sessions',
   'meta',
 ];
@@ -98,7 +99,10 @@ function seedSql(): string {
     `INSERT INTO personal_items (id, kind, body, device_id, mutation_id, changed_at, rev, deleted_at) VALUES ('note:drill', 'note', '{"id":"note:drill","kind":"note","updatedAt":${now},"data":{"text":"it''s"}}', '${ULID(1)}', '${ULID(302)}', ${now + 62}, 34, NULL);`,
     `INSERT INTO personal_items (id, kind, body, device_id, mutation_id, changed_at, rev, deleted_at) VALUES ('goals', 'pref', '{}', '${ULID(1)}', '${ULID(303)}', ${now + 63}, 35, ${now + 63});`,
   );
-  lines.push(`UPDATE meta SET value = 35 WHERE key = 'rev';`);
+  lines.push(
+    `INSERT INTO puzzle_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) VALUES ('${ULID(6)}', 'kakuro', 'play', 'completed', ${now}, '{"id":"${ULID(6)}","activity":"kakuro"}', '${ULID(1)}', '${ULID(304)}', ${now + 64}, 36, NULL);`,
+  );
+  lines.push(`UPDATE meta SET value = 36 WHERE key = 'rev';`);
   return lines.join('\n') + '\n';
 }
 
@@ -136,13 +140,14 @@ describe('backup and restore drill (local, synthetic)', () => {
   it('export → manifest with SHA-256 → verify → restore into an isolated database: identical content', () => {
     const m = B.writeManifest(file, 'drill');
     expect(m.sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(m.schema_version).toBe(6);
+    expect(m.schema_version).toBe(7);
     expect(m.tables).toMatchObject({
       exercise_refs: 30,
       favorites: 25,
       preferences: 6,
       learning_sessions: 2,
       personal_items: 2,
+      puzzle_sessions: 1,
       sessions: 1,
       meta: 4,
     });
@@ -151,7 +156,7 @@ describe('backup and restore drill (local, synthetic)', () => {
     const r = B.restoreLocal(file, target.dir);
     expect(r.problems).toEqual([]);
     expect(r.ok).toBe(true);
-    expect(r.meta).toMatchObject({ epoch: 1, rev: 35 });
+    expect(r.meta).toMatchObject({ epoch: 1, rev: 36 });
     for (const t of PERSONAL) expect(digest(target, t), t).toBe(digest(source, t));
     // the restored database serves the same tombstones: 5 deletions are kept, so they cannot come back
     expect(target.query('SELECT count(*) AS n FROM favorites WHERE deleted_at IS NOT NULL')[0]!.n).toBe(5);
@@ -183,7 +188,7 @@ describe('backup and restore drill (local, synthetic)', () => {
       "UPDATE meta SET value = value + 1 WHERE key = 'epoch'; UPDATE meta SET value = value + 1000 WHERE key = 'rev'",
     ]);
     const meta = Object.fromEntries(recovered.query('SELECT key, value FROM meta').map((x) => [x.key, x.value]));
-    expect(meta).toMatchObject({ epoch: 2, rev: 1035 });
+    expect(meta).toMatchObject({ epoch: 2, rev: 1036 });
     evidence.accidentalDeletion = { live: 0, restored: 25, epochAfter: meta.epoch };
   });
 
