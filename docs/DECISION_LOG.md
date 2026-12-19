@@ -640,6 +640,11 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     No CS03/CS10 record has a NULL, so it never showed; CS19 has NULLs and an E2E run found it. A column now takes
     its type from its first non-NULL value (`src/sandbox/run.ts`, shared by the worker and a unit test that runs all
     1,000 CS19 reference queries in sql.js and compares them).
+  - **Sandbox time limit (defect from Release K, found live after the Release P deploy):** the 3 s limit started
+    before the worker had loaded sql.js's WebAssembly (0.7 MB; 3.1 s uncached on the owner's line), so a first run
+    without the service-worker cache was always stopped mid-download, and the download never completed. The worker
+    now reports when the engine is ready; the 3 s limit counts the query only, and loading has its own 30 s limit
+    (`LOAD_LIMIT_MS`, then "the SQL engine could not start"). An E2E test delays the WebAssembly file by 4.5 s.
   - **Verification:** every record is checked by a second TypeScript algorithm before it is written; Python (standard
     library, `scripts/verify/cs12/csNN.py`) rebuilds the question, the whole answer and every step from the data and
     checks the answer by a third route. Mutation tests during development: every wrong option, swap, toggle and

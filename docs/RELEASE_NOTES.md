@@ -19,6 +19,8 @@
 - In the SQL sandbox, a column whose first value was empty (NULL) returned its numbers as text. No earlier exercise
   had such a column, so nothing published was affected.
 - Arabic notes beside an answer (for example "choose one") are now laid out right to left.
+- The SQL sandbox and lab no longer stop a first query on a slow connection: the 3-second limit now counts only the
+  query, not the download of the SQL engine.
 
 ### Not changed
 - The 100,000 mathematics exercises and the earlier 16,000 Computer Science exercises, their ids and fingerprints;

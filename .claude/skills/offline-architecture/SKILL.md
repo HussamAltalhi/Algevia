@@ -21,7 +21,7 @@ description: >-
 - **D-73 exception (2026-12-19, the owner's 3.1 brief §6 "a local SQL sandbox on synthetic data"), and only this:**
   sql.js (SQLite as WebAssembly) may run in the dedicated worker `src/workers/sql.worker.ts`, building a fresh
   in-memory database from one exercise's synthetic tables for each run, `PRAGMA query_only = ON`, one SELECT/WITH
-  statement, 100 rows, terminated after 3 s. It is never persisted (no IndexedDB, no OPFS, no Cache API writes), never
+  statement, 100 rows, terminated 3 s after the engine is ready (30 s to load it, D-78). It is never persisted (no IndexedDB, no OPFS, no Cache API writes), never
   holds corpus or personal data, has no network access beyond loading its own precached WebAssembly file, and is never
   connected to D1. The corpus stays JSON.
 - **O-09 exception (2026-12-09), and only this:** private learning records may live in an opt-in IndexedDB database

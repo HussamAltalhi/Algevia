@@ -16,7 +16,6 @@ export interface SqlRequest {
 const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 
 self.onmessage = async (ev: MessageEvent<SqlRequest>) => {
-  const t0 = performance.now();
   const { tables, sql } = ev.data;
   const pre = precheck(sql);
   if (pre) return post({ type: 'error', code: pre });
@@ -26,5 +25,6 @@ self.onmessage = async (ev: MessageEvent<SqlRequest>) => {
   } catch {
     return post({ type: 'error', code: 'engine' });
   }
-  post(runQuery(SQL, tables, sql, t0));
+  post({ type: 'ready' }); // the page starts the query time limit now (loading has its own limit)
+  post(runQuery(SQL, tables, sql));
 };

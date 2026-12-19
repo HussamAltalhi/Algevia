@@ -2,6 +2,21 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Release P follow-up: the SQL sandbox time limit counts only the query (D-78)
+
+- **Release P released (REAL):** PR #27 merged as `62ca7d8` (tree identical to the CI-tested branch; CI 6/6 after a
+  test-only fix, see below); Pages run #59 passed; live `verify-deployment` 33/33 (CS 1.2: dataset, 13 categories /
+  13,000, 13 chunk checksums), Edge offline check 36/36.
+- **Defect found live (REAL):** on the live site a CS19 reference query in the SQL lab stopped with "Stopped after
+  3 s" twice. The worker itself answered in 40 ms when called directly. The cause: the 3 s timer started before the
+  worker loaded sql.js's WebAssembly (688,280 bytes, 3,145 ms uncached in this browser, which had no service-worker
+  controller), so each first run was stopped mid-download and the download never finished. Present since Release K;
+  CI never saw it (local files load instantly).
+- **Fix:** the worker posts `ready` once the engine has loaded; the client starts the 3 s query limit then, with a
+  separate 30 s load limit (`LOAD_LIMIT_MS`). New E2E test delays the WebAssembly file by 4.5 s (through the browser
+  context's route, which also sees worker requests): it fails with the old client and worker ("Stopped after 3 s"),
+  passes with the fix; the Release K test that stops an endless query at 3 s still passes.
+
 ## 2026-12-19 — Algevia 3.5 Release P: Computer Science 1.2.0, answer formats, diagrams and the SQL lab (D-78)
 
 - **Release O released (REAL):** PR #26 merged as `7c3b02a` (CI 6/6); Pages run #58 passed; live `verify-deployment`
