@@ -12,7 +12,10 @@ import {
   normalizeNote,
   removeFeedback,
   setFeedbackStatus,
+  filterNotes,
+  updateFeedback,
   type FeedbackItem,
+  type FeedbackStatus,
 } from '../../src/learning/feedback.ts';
 import { listItems, putItem } from '../../src/learning/store.ts';
 import { ROUTES } from '../../src/ui/nav.ts';
@@ -20,17 +23,18 @@ import { ROUTES } from '../../src/ui/nav.ts';
 const labels = {
   title: 'Feedback notebook',
   exported: 'Exported',
-  open: 'Open',
-  done: 'Done',
+  edited: 'edited',
+  status: (s: string) => ({ open: 'Open', in_progress: 'In progress', done: 'Resolved', deferred: 'Deferred' })[s]!,
+  priority: (p: string) => (p === 'normal' ? '' : `${p} priority`),
   none: 'No notes',
   type: (t: string) => t.toUpperCase(),
   area: (a: string) => a || 'whole app',
 };
-const item = (n: number, status: 'open' | 'done', text = `note ${n}`): FeedbackItem => ({
+const item = (n: number, status: FeedbackStatus, text = `note ${n}`): FeedbackItem => ({
   id: `feedback:${n}`,
   kind: FEEDBACK_KIND,
   updatedAt: n,
-  data: { type: 'idea', area: '', text, status, createdAt: n },
+  data: { type: 'idea', area: '', title: '', text, status, priority: 'normal', createdAt: n },
 });
 
 describe('feedback notebook (Release H, D-70)', () => {
@@ -42,13 +46,24 @@ describe('feedback notebook (Release H, D-70)', () => {
     expect(normalizeNote(null)).toBeNull();
     expect(normalizeNote({ text: '   ' })).toBeNull();
     const n = normalizeNote({ text: ' x ', type: 'nope', status: 'weird', area: 'Bad Area!', extra: 1 }, 5);
-    expect(n).toEqual({ type: 'other', area: '', text: 'x', status: 'open', createdAt: 5 });
+    expect(n).toEqual({
+      type: 'other',
+      area: '',
+      title: '',
+      text: 'x',
+      status: 'open',
+      priority: 'normal',
+      createdAt: 5,
+    });
     expect(normalizeNote({ text: 'a'.repeat(FEEDBACK_MAX_TEXT + 50) })!.text).toHaveLength(FEEDBACK_MAX_TEXT);
+    // a note stored by Release H (no title, priority or editedAt) keeps every value it had
     expect(normalizeNote({ text: 'ok', type: 'bug', area: 'logic', status: 'done', createdAt: 9 })).toEqual({
       type: 'bug',
       area: 'logic',
+      title: '',
       text: 'ok',
       status: 'done',
+      priority: 'normal',
       createdAt: 9,
     });
   });
@@ -94,11 +109,56 @@ describe('feedback notebook (Release H, D-70)', () => {
       Date.UTC(2026, 11, 19, 8, 30),
     );
     expect(md.startsWith('# Feedback notebook\n\nExported: 2026-12-19 08:30 UTC')).toBe(true);
-    expect(md.indexOf('## Open (1)')).toBeLessThan(md.indexOf('## Done (1)'));
+    expect(md.indexOf('## Open (1)')).toBeLessThan(md.indexOf('## Resolved (1)'));
+    expect(md).toContain('## In progress (0)');
+    expect(md).toContain('## Deferred (0)');
     expect(md).toContain('> # not a heading\n> - not a list');
-    // the only headings are the document's own
-    expect(md.split('\n').filter((l) => l.startsWith('#'))).toHaveLength(5);
+    // the only headings are the document's own: title, four statuses, two notes
+    expect(md.split('\n').filter((l) => l.startsWith('#'))).toHaveLength(7);
     expect(feedbackMarkdown([], labels)).toContain('_No notes_');
+  });
+
+  it('edits a saved note: id and creation time stay, editedAt marks content changes only (D-75)', async () => {
+    const a = (await addFeedback({ type: 'idea', area: '', text: 'first', title: 'T', priority: 'high' }, 100))!;
+    expect(a.data).toMatchObject({ title: 'T', priority: 'high', status: 'open' });
+    expect(a.data.editedAt).toBeUndefined();
+    const s = (await updateFeedback(a, { status: 'in_progress' }, 150))!;
+    expect(s.data.editedAt).toBeUndefined(); // a status change is not an edit of the note
+    const e = (await updateFeedback(s, { text: '  second\n', title: '  New   title ', type: 'puzzle' }, 200))!;
+    expect(e.id).toBe(a.id);
+    expect(e.data).toMatchObject({
+      text: 'second',
+      title: 'New title',
+      type: 'puzzle',
+      status: 'in_progress',
+      priority: 'high',
+      createdAt: 100,
+      editedAt: 200,
+    });
+    expect(await updateFeedback(e, { text: '   ' }, 300)).toBeNull(); // empty text: nothing saved
+    const stored = (await listFeedback()).find((x) => x.id === a.id)!;
+    expect(stored.data).toMatchObject({ text: 'second', editedAt: 200 });
+    await removeFeedback(a.id);
+  });
+
+  it('filters by status, type and page, and searches title and text across Arabic letter forms (D-75)', () => {
+    const n = (id: number, data: Partial<FeedbackItem['data']>): FeedbackItem => ({
+      ...item(id, 'open'),
+      data: { ...item(id, 'open').data, ...data },
+    });
+    const list = [
+      n(1, { title: 'Kakuro hint', type: 'puzzle', area: 'logic' }),
+      n(2, { text: 'إعادة بناء اللغز بطيئة', type: 'performance', status: 'deferred' }),
+      n(3, { text: 'PDF margins', type: 'printing', area: 'workbook', status: 'in_progress' }),
+    ];
+    const q = { status: 'all' as const, type: 'all' as const, area: 'all', search: '' };
+    expect(filterNotes(list, q)).toHaveLength(3);
+    expect(filterNotes(list, { ...q, search: 'KAKURO' }).map((x) => x.id)).toEqual(['feedback:1']);
+    expect(filterNotes(list, { ...q, search: 'اعاده اللغز' }).map((x) => x.id)).toEqual(['feedback:2']);
+    expect(filterNotes(list, { ...q, search: 'pdf hint' })).toEqual([]); // every word must occur
+    expect(filterNotes(list, { ...q, status: 'in_progress' }).map((x) => x.id)).toEqual(['feedback:3']);
+    expect(filterNotes(list, { ...q, type: 'puzzle' }).map((x) => x.id)).toEqual(['feedback:1']);
+    expect(filterNotes(list, { ...q, area: '' }).map((x) => x.id)).toEqual(['feedback:2']);
   });
 
   it('keeps every earlier route and adds the notebook', () => {

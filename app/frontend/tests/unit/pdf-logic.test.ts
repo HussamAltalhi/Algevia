@@ -10,6 +10,7 @@ import {
   type PrintableLogic,
 } from '../../src/engines/logic/index.ts';
 import type { Difficulty } from '../../src/core/types.ts';
+import { translate } from '../../src/i18n/strings.ts';
 import { GAP_PT, LABEL_PT, MIN_CELL_PT, contentBox } from '../../src/pdf/layout.ts';
 import {
   LOGIC_PER_PAGE,
@@ -70,6 +71,7 @@ const opts = (inkSaving = false): LogicDrawOptions => ({
   inkSaving,
   language: 'en',
   magicLabel: (m) => `Magic sum ${m}`,
+  t: (key, params) => translate('en', key, params),
 });
 
 describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
@@ -79,8 +81,8 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
         for (const seed of ['a', 'b', 'c']) {
           const p = generateLogic(kind, level, `pdf/${seed}`) as PrintableLogic | null;
           expect(p, `${kind} L${level} ${seed}`).not.toBeNull();
-          const d = logicDims(p!);
           for (const solution of [false, true]) {
+            const d = logicDims(p!, solution);
             const r = await recorder();
             const u = 20;
             const x = 50;
@@ -97,7 +99,8 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
     });
 
   it('the answer key prints the whole solution (more drawn than the puzzle)', async () => {
-    for (const kind of LOGIC_KINDS) {
+    // a logic-grid or number-search key leaves out the clues and the list, so these two are checked below
+    for (const kind of LOGIC_KINDS.filter((k) => k !== 'logicgrid' && k !== 'numsearch')) {
       const p = generateLogic(kind, 3, 'key') as PrintableLogic;
       const count = async (solution: boolean) => {
         const r = await recorder();
@@ -113,11 +116,58 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
           if (o?.color) n++;
           fill(o);
         };
+        const dot = r.page.drawCircle.bind(r.page); // a mine on the key
+        r.page.drawCircle = (o) => {
+          n++;
+          dot(o);
+        };
         drawLogic(r.page, r.ink, p, 0, 700, 20, opts(), solution);
         return n;
       };
       expect(await count(true), kind).toBeGreaterThan(await count(false));
     }
+  });
+
+  it('Release M (D-75): the logic-grid key names every placed item; the puzzle prints every clue', async () => {
+    for (const level of LEVELS) {
+      const p = generateLogic('logicgrid', level, 'key') as Extract<PrintableLogic, { kind: 'logicgrid' }>;
+      const texts = async (solution: boolean) => {
+        const r = await recorder();
+        const seen: string[] = [];
+        const draw = r.ink.draw;
+        r.ink.draw = (...a) => {
+          seen.push(a[1]);
+          return draw(...a);
+        };
+        drawLogic(r.page, r.ink, p, 0, 700, 20, opts(), solution);
+        return seen;
+      };
+      const key = await texts(true);
+      p.cats.forEach((cat) =>
+        cat.items.forEach((it) => expect(key, `${p.id} ${it}`).toContain(translate('en', `logic.lg.item.${it}`))),
+      );
+      expect(key.length).toBe(p.m * p.cats.length + p.m + p.cats.length + 1);
+      const puzzle = await texts(false);
+      for (let j = 1; j <= p.clues.length; j++) expect(puzzle, `${p.id} clue ${j}`).toContain(`${j}.`);
+    }
+  });
+
+  it('Release M (D-75): the number-search key strikes every number; the puzzle lists them', async () => {
+    const p = generateLogic('numsearch', 4, 'key') as Extract<PrintableLogic, { kind: 'numsearch' }>;
+    const strokes = async (solution: boolean) => {
+      const r = await recorder();
+      let n = 0;
+      const line = r.page.drawLine.bind(r.page);
+      r.page.drawLine = (o) => {
+        if ((o.thickness ?? 0) > 5) n++;
+        line(o);
+      };
+      drawLogic(r.page, r.ink, p, 0, 700, 20, opts(), solution);
+      return n;
+    };
+    expect(await strokes(true)).toBe(p.targets.length);
+    expect(await strokes(false)).toBe(0);
+    expect(logicDims(p, false).h).toBeGreaterThan(logicDims(p, true).h);
   });
 
   it('ink saving: Kakuro clue numbers are drawn in an explicit colour on the block fill', async () => {

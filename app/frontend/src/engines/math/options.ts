@@ -76,6 +76,8 @@ export function satisfies(ex: Exercise, c: GenConstraints): boolean {
 
 export interface OptionSpace {
   subcategories: string[];
+  /** subcategories that occur in fewer than 2 % of the drawn exercises (offered, and marked as rare) */
+  rare: string[];
   dimensions: number[];
   unknowns: number[];
   /** smallest and largest answer entry seen */
@@ -105,10 +107,49 @@ export function optionSpace(sample: Exercise[]): OptionSpace {
   const asc = (a: number, b: number) => a - b;
   return {
     subcategories: [...subs].sort(),
+    rare: [],
     dimensions: [...dims].sort(asc),
     unknowns: [...unk].sort(asc),
     answer: lo <= hi ? [lo, hi] : null,
     negatives: lo < 0,
     zeros: lo <= 0 && hi >= 0,
+  };
+}
+
+// Release M (D-75): what each category and level can produce, measured once on many draws by
+// scripts/build-option-table.ts instead of on 60 exercises when the page opens, so rare subcategories are offered.
+export interface TableLevel {
+  /** exercises drawn for this level */
+  draws: number;
+  /** subcategory -> how many of the drawn exercises had it */
+  subs: Record<string, number>;
+  dims: number[];
+  unknowns: number[];
+  answer: [number, number] | null;
+}
+export type OptionTable = Record<string, { version: string; levels: Record<string, TableLevel> }>;
+
+/** a subcategory is rare below this share of the drawn exercises */
+export const RARE_SHARE = 0.02;
+
+/** The option space of a table entry for one level, or for all five ("mixed"). */
+export function tableSpace(entry: OptionTable[string], level: number | 'mixed'): OptionSpace {
+  const rows = level === 'mixed' ? Object.values(entry.levels) : [entry.levels[level]].filter(Boolean);
+  const draws = rows.reduce((s, r) => s + r.draws, 0);
+  const count = new Map<string, number>();
+  for (const r of rows) for (const [k, n] of Object.entries(r.subs)) count.set(k, (count.get(k) ?? 0) + n);
+  const asc = (a: number, b: number) => a - b;
+  const answers = rows.map((r) => r.answer).filter((a): a is [number, number] => a !== null);
+  const lo = Math.min(...answers.map((a) => a[0]));
+  const hi = Math.max(...answers.map((a) => a[1]));
+  const subcategories = [...count.keys()].sort();
+  return {
+    subcategories,
+    rare: subcategories.filter((k) => count.get(k)! < RARE_SHARE * draws),
+    dimensions: [...new Set(rows.flatMap((r) => r.dims))].sort(asc),
+    unknowns: [...new Set(rows.flatMap((r) => r.unknowns))].sort(asc),
+    answer: answers.length ? [lo, hi] : null,
+    negatives: answers.length > 0 && lo < 0,
+    zeros: answers.length > 0 && lo <= 0 && hi >= 0,
   };
 }

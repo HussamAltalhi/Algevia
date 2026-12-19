@@ -60,10 +60,10 @@ export function bisect(f: F, a: number, b: number): number {
 /**
  * Roots of f on [x0, x1]: a scan at `n` steps finds every sign change, refined by bisection; a sign change across a
  * pole (|f| large at the refined point) is discarded. Exact zeros of the scan are kept. A root where f touches zero
- * without crossing (x² at 0) is found only when the scan lands on it or |f| has a local minimum below `touch` —
- * stated in the interface.
+ * without crossing (x² at 0) is a local minimum of |f| whose refined value is zero within what floating point can
+ * tell apart there (`touchesZero`) — stated in the interface.
  */
-export function roots(f: F, x0: number, x1: number, n = 4000, touch = 1e-9): number[] {
+export function roots(f: F, x0: number, x1: number, n = 4000): number[] {
   const out: number[] = [];
   const xs = Array.from({ length: n + 1 }, (_, i) => x0 + ((x1 - x0) * i) / n);
   const ys = xs.map(f);
@@ -90,11 +90,35 @@ export function roots(f: F, x0: number, x1: number, n = 4000, touch = 1e-9): num
       if (!crossing && Number.isFinite(a) && Number.isFinite(c) && Math.abs(y) <= a && Math.abs(y) <= c) {
         // golden-section refinement of a local minimum of |f| (a possible touching root)
         const m = minimize((x) => Math.abs(f(x)), xs[i - 1], xs[i + 1]);
-        if (Math.abs(f(m)) < touch) push(m);
+        if (touchesZero(f, m, Math.max(a, c), xs[i + 1] - xs[i])) push(m);
       }
     }
   }
   return out.sort((a, b) => a - b);
+}
+
+/**
+ * Release M (D-75): is the local minimum of |f| at m a root that touches zero? The value there is compared with what
+ * a true touching root would leave after refinement, measured at m itself instead of a fixed 10⁻⁹ (which missed the
+ * touching root of 10⁸x² − 0.6·10⁸x + 0.09·10⁸, whose rounding noise is about 10⁻⁸, and called the minimum 10⁻¹² of
+ * x² + 10⁻¹² a root):
+ * - the rounding noise of f near m: the spread of f over 49 points 4 units in the last place apart;
+ * - the curvature k ≈ (largest neighbour of the scan) / h², times the squared position error of the refinement,
+ *   (16 ulp)², the most a flat minimum can be located by comparing values.
+ * A minimum above 64 times their sum is a positive minimum, not a root.
+ */
+export function touchesZero(f: F, m: number, neighbour: number, h: number): boolean {
+  const fm = Math.abs(f(m));
+  if (fm === 0) return true;
+  if (!Number.isFinite(fm)) return false;
+  const ulp = Number.EPSILON * Math.max(1, Math.abs(m));
+  let noise = 0;
+  for (let j = -24; j <= 24; j++) {
+    const v = f(m + j * 4 * ulp);
+    if (Number.isFinite(v)) noise = Math.max(noise, Math.abs(v - f(m)));
+  }
+  const k = neighbour / (h * h);
+  return fm <= 64 * (noise + k * (16 * ulp) ** 2);
 }
 
 /** Golden-section search for a minimum of g on [a, b] (100 steps). */

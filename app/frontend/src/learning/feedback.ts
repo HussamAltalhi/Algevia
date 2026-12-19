@@ -9,12 +9,30 @@
 import { deleteItem, listItems, putItem, type PersonalItem } from './store.ts';
 
 export const FEEDBACK_KIND = 'feedback';
-export const FEEDBACK_TYPES = ['bug', 'idea', 'content', 'other'] as const;
+// Release M (D-75): the categories of the 3.0 brief (bug, usability, mathematics, puzzle, performance, printing,
+// feature request) beside the two earlier ones kept for stored notes ("content", "other"); "idea" is shown as
+// "Feature request". Stored values never change meaning.
+export const FEEDBACK_TYPES = [
+  'bug',
+  'usability',
+  'mathematics',
+  'puzzle',
+  'performance',
+  'printing',
+  'idea',
+  'content',
+  'other',
+] as const;
 export type FeedbackType = (typeof FEEDBACK_TYPES)[number];
-export const FEEDBACK_STATUSES = ['open', 'done'] as const;
+/** Open, in progress, resolved ("done", as stored since Release H) and deferred. */
+export const FEEDBACK_STATUSES = ['open', 'in_progress', 'done', 'deferred'] as const;
 export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
+export const FEEDBACK_PRIORITIES = ['high', 'normal', 'low'] as const;
+export type FeedbackPriority = (typeof FEEDBACK_PRIORITIES)[number];
 /** Longest note text kept (characters). */
 export const FEEDBACK_MAX_TEXT = 4000;
+/** Longest title kept (characters). */
+export const FEEDBACK_MAX_TITLE = 120;
 /** Longest area label kept (a page name such as "logic"). */
 const MAX_AREA = 40;
 
@@ -22,9 +40,14 @@ export interface FeedbackNote {
   type: FeedbackType;
   /** The page the note is about (a route name), or '' for the whole app. */
   area: string;
+  /** Short title ('' when none: notes from before Release M have none). */
+  title: string;
   text: string;
   status: FeedbackStatus;
+  priority: FeedbackPriority;
   createdAt: number;
+  /** When the title, text, type, page or priority was last edited (absent: never edited). */
+  editedAt?: number;
 }
 
 export type FeedbackItem = PersonalItem<FeedbackNote>;
@@ -36,10 +59,16 @@ export function normalizeNote(x: unknown, now = Date.now()): FeedbackNote | null
   const text = typeof o.text === 'string' ? o.text.trim().slice(0, FEEDBACK_MAX_TEXT) : '';
   if (!text) return null;
   const type = (FEEDBACK_TYPES as readonly unknown[]).includes(o.type) ? (o.type as FeedbackType) : 'other';
-  const status = o.status === 'done' ? 'done' : 'open';
+  const status = (FEEDBACK_STATUSES as readonly unknown[]).includes(o.status) ? (o.status as FeedbackStatus) : 'open';
+  const priority = (FEEDBACK_PRIORITIES as readonly unknown[]).includes(o.priority)
+    ? (o.priority as FeedbackPriority)
+    : 'normal';
   const area = typeof o.area === 'string' && /^[a-z-]*$/.test(o.area) ? o.area.slice(0, MAX_AREA) : '';
+  const title = typeof o.title === 'string' ? o.title.replace(/\s+/g, ' ').trim().slice(0, FEEDBACK_MAX_TITLE) : '';
   const createdAt = typeof o.createdAt === 'number' && Number.isFinite(o.createdAt) ? o.createdAt : now;
-  return { type, area, text, status, createdAt };
+  const note: FeedbackNote = { type, area, title, text, status, priority, createdAt };
+  if (typeof o.editedAt === 'number' && Number.isFinite(o.editedAt)) note.editedAt = o.editedAt;
+  return note;
 }
 
 let seq = 0;
@@ -67,7 +96,7 @@ export const sortNotes = (l: FeedbackItem[]): FeedbackItem[] =>
 
 /** Saves a new note; returns it, or null when the text is empty. */
 export async function addFeedback(
-  note: Pick<FeedbackNote, 'type' | 'area' | 'text'>,
+  note: Pick<FeedbackNote, 'type' | 'area' | 'text'> & Partial<Pick<FeedbackNote, 'title' | 'priority'>>,
   now = Date.now(),
 ): Promise<FeedbackItem | null> {
   const data = normalizeNote({ ...note, status: 'open', createdAt: now }, now);
@@ -81,13 +110,61 @@ export async function setFeedbackStatus(item: FeedbackItem, status: FeedbackStat
   await putItem<FeedbackNote>({ ...item, updatedAt: now, data: { ...item.data, status } });
 }
 
+/** Release M (D-75): edits a saved note. The id and creation time stay; a change of title, text, type, page or
+ * priority records `editedAt`. Returns the saved note, or null (nothing saved) when the text would be empty. */
+export async function updateFeedback(
+  item: FeedbackItem,
+  patch: Partial<Pick<FeedbackNote, 'type' | 'area' | 'title' | 'text' | 'status' | 'priority'>>,
+  now = Date.now(),
+): Promise<FeedbackItem | null> {
+  const next = normalizeNote({ ...item.data, ...patch }, item.data.createdAt);
+  if (!next) return null;
+  const content = (['type', 'area', 'title', 'text', 'priority'] as const).some((k) => next[k] !== item.data[k]);
+  if (content) next.editedAt = now;
+  const saved: FeedbackItem = { ...item, updatedAt: now, data: next };
+  await putItem<FeedbackNote>(saved);
+  return saved;
+}
+
+export interface FeedbackQuery {
+  status: FeedbackStatus | 'all';
+  type: FeedbackType | 'all';
+  /** a route name, '' for the whole app, or 'all' */
+  area: string;
+  /** words that must all occur in the title or text (case and Arabic letter forms ignored) */
+  search: string;
+}
+
+/** Folds case, Arabic diacritics and letter variants, so a search finds "إعادة" from "اعاده". */
+const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/[\u0300-\u036f]/g, '');
+
+export function filterNotes(list: FeedbackItem[], q: FeedbackQuery): FeedbackItem[] {
+  const words = fold(q.search).split(/\s+/).filter(Boolean);
+  return list.filter(({ data: d }) => {
+    if (q.status !== 'all' && d.status !== q.status) return false;
+    if (q.type !== 'all' && d.type !== q.type) return false;
+    if (q.area !== 'all' && d.area !== q.area) return false;
+    const hay = fold(`${d.title} ${d.text}`);
+    return words.every((w) => hay.includes(w));
+  });
+}
+
 export const removeFeedback = (id: string) => deleteItem(id);
 
 // ---------- export (download only; never transmitted)
 
 export interface FeedbackExport {
   format: 'algevia-feedback';
-  version: 1;
+  /** 2 since Release M: notes carry title, priority and (when edited) editedAt */
+  version: 2;
   exportedAt: string;
   notes: (FeedbackNote & { id: string })[];
 }
@@ -95,7 +172,7 @@ export interface FeedbackExport {
 export function feedbackJson(items: FeedbackItem[], now = Date.now()): FeedbackExport {
   return {
     format: 'algevia-feedback',
-    version: 1,
+    version: 2,
     exportedAt: new Date(now).toISOString(),
     notes: sortNotes(items).map((i) => ({ id: i.id, ...i.data })),
   };
@@ -104,24 +181,28 @@ export function feedbackJson(items: FeedbackItem[], now = Date.now()): FeedbackE
 export interface MarkdownLabels {
   title: string;
   exported: string;
-  open: string;
-  done: string;
+  edited: string;
+  status: (s: FeedbackStatus) => string;
+  priority: (p: FeedbackPriority) => string;
   type: (t: FeedbackType) => string;
   area: (a: string) => string;
   none: string;
 }
 
-/** Markdown in the reading language: open notes first, then done, each newest first. */
+/** Markdown in the reading language: grouped by status (open, in progress, resolved, deferred), each newest first. */
 export function feedbackMarkdown(items: FeedbackItem[], L: MarkdownLabels, now = Date.now()): string {
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
   const sorted = sortNotes(items);
   const out = [`# ${L.title}`, '', `${L.exported}: ${day(now)} UTC`, ''];
   for (const status of FEEDBACK_STATUSES) {
     const group = sorted.filter((i) => i.data.status === status);
-    out.push(`## ${status === 'open' ? L.open : L.done} (${group.length})`, '');
+    out.push(`## ${L.status(status)} (${group.length})`, '');
     if (!group.length) out.push(`_${L.none}_`, '');
     for (const { data } of group) {
-      out.push(`### ${L.type(data.type)} · ${L.area(data.area)} · ${day(data.createdAt)} UTC`, '');
+      // a title is plain text too: one line, and no Markdown of its own (it follows a fixed prefix)
+      const head = [data.title, L.type(data.type), L.priority(data.priority), L.area(data.area)].filter(Boolean);
+      const edited = data.editedAt ? ` · ${L.edited} ${day(data.editedAt)} UTC` : '';
+      out.push(`### ${head.join(' · ')} · ${day(data.createdAt)} UTC${edited}`, '');
       // a note is plain text: quote every line so its own Markdown cannot change the document's structure
       out.push(...data.text.split(/\r?\n/).map((l) => `> ${l}`), '');
     }

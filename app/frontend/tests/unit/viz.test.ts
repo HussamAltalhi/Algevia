@@ -1,5 +1,6 @@
 // Algevia 3.0 Release E (D-63, D-67): graphing and visualisation — safe parsing, exact derivatives, numerical methods
 // against known values, exact probability models, and graph / logic / automaton algorithms against brute force.
+import { Rng } from '../../src/core/rng.ts';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { ExprError, MAX_LENGTH, compile, derivative, evaluate, parse, toTex } from '../../src/viz/expr.ts';
@@ -117,6 +118,37 @@ describe('numerical methods (documented approximations)', () => {
     expect(roots(f('1/x'), -2, 2)).toEqual([]);
     expect(roots(f('tan(x)'), -1.5, 1.5).map((x) => +x.toFixed(9))).toEqual([0]);
   });
+  it('touching roots are judged at the scale of the function (D-75), found through the parser too', () => {
+    // released rule (|f| < 1e-9 at the minimum): missed the first, called the last two roots
+    const big = roots(f('100000000x^2 - 60000000x + 9000000'), -10, 10);
+    expect(big).toHaveLength(1);
+    expect(big[0]).toBeCloseTo(0.3, 6);
+    expect(roots(f('(x - 1)^6'), -10, 10).map((x) => +x.toFixed(6))).toEqual([1]);
+    expect(roots(f('10000000 sin(x)^2'), -4, 4).map((x) => +x.toFixed(9))).toEqual([-3.141592654, 0, 3.141592654]);
+    expect(roots(f('x^2/1000000 + 0.0000000001'), -10, 10)).toEqual([]);
+    expect(roots(f('x^2 + 0.000000000001'), -10, 10)).toEqual([]);
+    expect(roots(f('(x - 1)^2 + 0.000001'), -10, 10)).toEqual([]);
+  });
+
+  it('touching and crossing roots at random scales and positions (3,000 cases, both written forms)', () => {
+    const rng = new Rng('roots-sweep');
+    for (let t = 0; t < 3000; t++) {
+      const k = 10 ** rng.int(-6, 8);
+      const r = Math.round((rng.int(-900, 900) / 100 + rng.int(0, 999) / 1e5) * 1e5) / 1e5;
+      const s = r + ((rng.bool(0.5) ? 1 : -1) * rng.int(50, 300)) / 100;
+      const sq = rng.bool(0.5) ? (x: number) => k * x * x - 2 * k * r * x + k * r * r : (x: number) => k * (x - r) ** 2;
+      const kind = t % 3; // touching root; touching and crossing roots; a positive minimum
+      const g =
+        kind === 0 ? sq : kind === 1 ? (x: number) => sq(x) * (x - s) : (x: number) => k * (x - r) ** 2 + k * 1e-6;
+      const want = kind === 0 ? [r] : kind === 1 ? [r, s].filter((v) => v >= -10 && v <= 10).sort((a, b) => a - b) : [];
+      const got = roots(g, -10, 10);
+      expect(got.length, `case ${t}`).toBe(want.length);
+      want.forEach((w, i) =>
+        expect(Math.abs(got[i] - w), `case ${t}`).toBeLessThanOrEqual(1e-6 * Math.max(1, Math.abs(w))),
+      );
+    }
+  });
+
   it('Simpson is exact for cubics; the rules converge at their known orders', () => {
     const cubic = f('x^3 - 2x + 1');
     expect(integrate(cubic, 0, 2, 2, 'simpson')).toBeCloseTo(2, 12); // ∫₀² = 4 − 4 + 2

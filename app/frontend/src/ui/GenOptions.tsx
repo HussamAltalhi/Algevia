@@ -1,18 +1,31 @@
 // AUD-014 (Release C, D-65): the generation options panel of Practice (source "Generate new", one category). It
-// offers only what the chosen category and level can produce (measured on a sample), and the options only choose
-// among verified exercises (src/engines/math/options.ts) — verification is never relaxed.
+// offers only what the chosen category and level can produce, and the options only choose among verified exercises
+// (src/engines/math/options.ts) — verification is never relaxed. Release M (D-75): what can be produced comes from
+// the table measured on many draws (option-table.ts), so rare subcategories are offered and marked; a category whose
+// engine changed since the table was built falls back to a sample of 60.
 import { useMemo } from 'react';
 import type { Difficulty } from '../core/types.ts';
-import { generateBatch } from '../engines/math/registry.ts';
-import { hasConstraints, optionSpace, type GenConstraints, type OptionSpace } from '../engines/math/options.ts';
+import { byId, generateBatch } from '../engines/math/registry.ts';
+import {
+  hasConstraints,
+  optionSpace,
+  tableSpace,
+  type GenConstraints,
+  type OptionSpace,
+} from '../engines/math/options.ts';
+import { OPTION_TABLE } from '../engines/math/option-table.ts';
 import { Btn, Field, Select, useT } from './kit.tsx';
 
-/** What the options can choose from for a category and level (deterministic sample). */
+/** What the options can choose from for a category and level: the measured table, or a deterministic sample of 60
+ * when the category's engine is newer than its table entry. */
+export function spaceOf(categoryId: string, level: Difficulty | 'mixed'): OptionSpace {
+  const entry = OPTION_TABLE[categoryId];
+  if (entry && entry.version === byId(categoryId).engine.version) return tableSpace(entry, level);
+  return optionSpace(generateBatch({ categoryId, difficulty: level, quantity: 60, seed: 'options-probe' }).exercises);
+}
+
 export function useOptionSpace(categoryId: string, level: Difficulty | 'mixed'): OptionSpace {
-  return useMemo(
-    () => optionSpace(generateBatch({ categoryId, difficulty: level, quantity: 60, seed: 'options-probe' }).exercises),
-    [categoryId, level],
-  );
+  return useMemo(() => spaceOf(categoryId, level), [categoryId, level]);
 }
 
 /** The options that still apply after the category or level changed (a subcategory, size or number of unknowns
@@ -65,7 +78,7 @@ export function GenOptionsPanel({
             <option value="">{t('gen.any')}</option>
             {space.subcategories.map((s) => (
               <option key={s} value={s} dir="ltr">
-                {s}
+                {space.rare.includes(s) ? `${s} · ${t('gen.rare')}` : s}
               </option>
             ))}
           </Select>

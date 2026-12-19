@@ -234,13 +234,19 @@ export default function HistoryPage() {
   );
 }
 
+const isLogicKind = (k: string): k is LogicKind => (LOGIC_KINDS as readonly string[]).includes(k);
+/** A kind this version knows (Release M, D-75): results synced from a newer app version may name others. */
+const knownPuzzle = (k: string) => k === 'sudoku' || k === 'crossword' || k === 'wordsearch' || isLogicKind(k);
+
 function activityLabel(t: ReturnType<typeof useT>, s: LearningSession) {
   const a =
     s.activity === 'math'
       ? t('perf.activity.math')
       : s.activity === 'sudoku' || s.activity === 'crossword' || s.activity === 'wordsearch'
         ? t(s.activity === 'sudoku' ? 'nav.sudoku' : s.activity === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch')
-        : t(`logic.kind.${s.activity}`);
+        : isLogicKind(s.activity)
+          ? t(`logic.kind.${s.activity}`)
+          : t('history.newerKind', { kind: s.activity });
   const m = s.mode === 'play' ? t('perf.mode.play') : t(`assess.activity.${s.mode}`);
   return `${a} · ${m}`;
 }
@@ -448,7 +454,15 @@ function MathItemReview({ n, it, r, mode }: { n: number; it: MathItem; r: Resolv
 function PuzzleReview({ it }: { it: PuzzleItem }) {
   const t = useT();
   const [puzzle, setPuzzle] = useState<SudokuPuzzle | Crossword | WordSearch | LogicPuzzle | null | 'failed'>(null);
+  // the generator version this app has, when it differs from the one the result names (Release M, D-75)
+  const [current, setCurrent] = useState<string | null>(null);
   const [play, setPlay] = useState(false);
+  // a puzzle regenerated from its seed is the recorded one only when the fingerprints agree
+  const same = <T extends { fingerprint: string; generatorVersion: string }>(g: T | null): T | 'failed' => {
+    if (g && g.fingerprint === it.ref.fingerprint) return g;
+    if (g && g.generatorVersion !== it.ref.generatorVersion) setCurrent(g.generatorVersion);
+    return 'failed';
+  };
   const rebuild = async () => {
     try {
       if (it.kind === 'sudoku' && it.ref.snapshot) {
@@ -482,7 +496,8 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
           undefined,
           it.ref.generatorVersion === CROSSWORD_LEGACY_VERSION, // recorded before D-69: the old candidate order
         );
-        setPuzzle(c && c.fingerprint === it.ref.fingerprint ? { ...c, dict } : 'failed');
+        const r = same(c);
+        setPuzzle(r === 'failed' ? r : { ...r, dict });
       } else if (it.kind === 'wordsearch' && it.ref.language && dictVersionOf(it.ref.params.dict)) {
         const dict = dictVersionOf(it.ref.params.dict)!;
         const entries = await loadDictionary(it.ref.language, dict);
@@ -494,11 +509,11 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
           theme: (it.ref.params.theme as string | null) ?? null,
           seed: it.ref.seed,
         });
-        setPuzzle(w && w.fingerprint === it.ref.fingerprint ? { ...w, dict } : 'failed');
-      } else if ((LOGIC_KINDS as readonly string[]).includes(it.kind)) {
+        const r = same(w);
+        setPuzzle(r === 'failed' ? r : { ...r, dict });
+      } else if (isLogicKind(it.kind)) {
         // Release F: regenerate from kind, level and seed; the fingerprint proves it is the same puzzle
-        const g = generateLogic(it.kind as LogicKind, Number(it.ref.params.level) as Difficulty, it.ref.seed);
-        setPuzzle(g && g.fingerprint === it.ref.fingerprint ? g : 'failed');
+        setPuzzle(same(generateLogic(it.kind as LogicKind, Number(it.ref.params.level) as Difficulty, it.ref.seed)));
       } else setPuzzle('failed');
     } catch {
       setPuzzle('failed');
@@ -511,12 +526,24 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
         {it.completed ? ` · ${t('perf.completed')}` : ''}
         {it.hints > 0 || it.revealed ? ` · ${t('history.assisted')}` : ''}
       </p>
-      {puzzle === null && (
-        <Btn onClick={() => void rebuild()} className="w-fit" data-testid="rebuild-puzzle">
-          {t('history.rebuild')}
-        </Btn>
+      {!knownPuzzle(it.kind) ? (
+        <p className="text-sub" data-testid="rebuild-newer">
+          {t('history.newerKindNote')}
+        </p>
+      ) : (
+        puzzle === null && (
+          <Btn onClick={() => void rebuild()} className="w-fit" data-testid="rebuild-puzzle">
+            {t('history.rebuild')}
+          </Btn>
+        )
       )}
-      {puzzle === 'failed' && <p className="text-sub">{t('history.rebuildFailed')}</p>}
+      {puzzle === 'failed' && (
+        <p className="text-sub" data-testid="rebuild-failed">
+          {current
+            ? t('history.otherGenerator', { recorded: it.ref.generatorVersion, current })
+            : t('history.rebuildFailed')}
+        </p>
+      )}
       {puzzle && puzzle !== 'failed' && !play && (
         <Btn onClick={() => setPlay(true)} className="w-fit">
           {t('history.playAgain')}
@@ -527,7 +554,7 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
           {it.kind === 'sudoku' && <SudokuPlay p={puzzle as SudokuPuzzle} />}
           {it.kind === 'crossword' && <CrosswordPlay cw={puzzle as Crossword} />}
           {it.kind === 'wordsearch' && <WordSearchPlay key={(puzzle as WordSearch).id} ws={puzzle as WordSearch} />}
-          {(LOGIC_KINDS as readonly string[]).includes(it.kind) && <LogicPlay p={puzzle as LogicPuzzle} />}
+          {isLogicKind(it.kind) && <LogicPlay p={puzzle as LogicPuzzle} />}
         </>
       )}
     </div>

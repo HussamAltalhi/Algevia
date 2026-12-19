@@ -27,12 +27,24 @@ const KATEX_OPTS = {
   maxExpand: 500,
   output: 'html' as const,
 };
+/**
+ * Release M (D-75): KaTeX typesets ' and ` in text as curly quotes ’ and ‘ — also inside \texttt, where every dataset
+ * writes code and SQL (CS03 and CS10 strings such as 'ops'), so a query read off the screen had quotes no database
+ * accepts. Inside KaTeX's texttt spans the straight characters are restored; the stored data is not changed, and text
+ * outside \texttt keeps its typographic quotes.
+ */
+export const straightenCode = (html: string): string =>
+  html.replace(
+    /(<span class="[^"]*\btexttt\b[^"]*"[^>]*>)([^<]*)/g,
+    (_, open: string, text: string) => open + text.replace(/\u2019/g, "'").replace(/\u2018/g, '`'),
+  );
+
 const texCache = new Map<string, string>();
 export function renderTex(tex: string, display = false): string {
   const key = (display ? 'D' : 'I') + tex;
   let html = texCache.get(key);
   if (html === undefined) {
-    html = katex.renderToString(tex, { ...KATEX_OPTS, displayMode: display });
+    html = straightenCode(katex.renderToString(tex, { ...KATEX_OPTS, displayMode: display }));
     if (texCache.size > 4000) texCache.clear();
     texCache.set(key, html);
   }

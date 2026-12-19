@@ -31,8 +31,21 @@ export const LOGIC_GROUPS: readonly { id: 'a' | 'b' | 'c'; kinds: readonly Logic
   { id: 'c', kinds: ['mines', 'sliding', 'memory'] },
 ];
 export const LOGIC_KINDS: readonly LogicKind[] = LOGIC_GROUPS.flatMap((g) => g.kinds);
-/** Kinds the PDF Workbook can print (D-62, D-69). */
-export const PRINTABLE_KINDS = ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'] as const;
+/** Kinds the PDF Workbook can print (D-62, D-69; the Release L boards since D-75; sliding and memory are screen-only). */
+export const PRINTABLE_KINDS = [
+  'kakuro',
+  'nonogram',
+  'cages',
+  'futoshiki',
+  'magic',
+  'cryptarithm',
+  'numberpath',
+  'consecutive',
+  'numsearch',
+  'logicgrid',
+  'pattern',
+  'mines',
+] as const;
 export type PrintableKind = (typeof PRINTABLE_KINDS)[number];
 
 export interface LogicBase {

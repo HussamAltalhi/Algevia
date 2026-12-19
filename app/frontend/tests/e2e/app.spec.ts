@@ -1737,6 +1737,120 @@ test.describe('puzzle groups B and C (Release L, D-74)', () => {
   });
 });
 
+test.describe('refinements (Release M, D-75)', () => {
+  test('a puzzle result of a kind from a newer version is listed and explained; nothing fails', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await setLocal(page, { language: 'en' });
+    // a real result first (the app creates its own database), then a copy that names a kind this version lacks,
+    // as a newer app version would sync it
+    await page.goto('./#/logic?k=magic&l=1&s=newer');
+    await expect(page.getByTestId('logic-id')).toHaveText(/^MAG-L1-/);
+    await page.getByTestId('logic-reveal').click();
+    const copied = () =>
+      page.evaluate(
+        () =>
+          new Promise<boolean>((res) => {
+            const r = indexedDB.open('algevia-results');
+            r.onupgradeneeded = () => r.transaction?.abort();
+            r.onerror = () => res(false);
+            r.onsuccess = () => {
+              const db = r.result;
+              if (!db.objectStoreNames.contains('sessions')) {
+                db.close();
+                return res(false);
+              }
+              const tx = db.transaction('sessions', 'readwrite');
+              const st = tx.objectStore('sessions');
+              const q = st.getAll();
+              let found = false;
+              q.onsuccess = () => {
+                const s = q.result.find((x: { activity: string }) => x.activity === 'magic');
+                if (!s) return;
+                found = true;
+                st.put({
+                  ...s,
+                  id: `${s.id}-newer`,
+                  activity: 'tangram',
+                  items: [{ ...s.items[0], kind: 'tangram', ref: { ...s.items[0].ref, id: 'TAN-L1-00000000' } }],
+                });
+              };
+              tx.oncomplete = () => {
+                db.close();
+                res(found);
+              };
+            };
+          }),
+      );
+    await expect.poll(copied).toBe(true);
+    await page.goto('./#/history');
+    const row = page.locator('[data-testid="history-row"][data-session$="-newer"]');
+    await expect(row).toContainText('Puzzle from a newer version (tangram)');
+    await row.locator('button').first().click();
+    await expect(row.getByTestId('rebuild-newer')).toContainText('recorded by a newer version');
+    await expect(row.getByTestId('rebuild-puzzle')).toHaveCount(0);
+    // the known result still rebuilds; Performance and the Dashboard still open
+    await page.goto('./#/performance');
+    await expect(page.getByTestId('perf-puzzles')).toContainText('Magic square');
+    await page.goto('./#/dashboard');
+    await expect(page.getByTestId('verified-count')).toHaveText('67,500');
+    expect(errors).toEqual([]);
+  });
+
+  test('Practice offers rare subcategories from the measured table, marked rare', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/math');
+    await page.reload();
+    await page.locator('select').first().selectOption('C13');
+    await page.locator('select').nth(1).selectOption('3');
+    await page.getByLabel('Source').selectOption('generate');
+    await page.getByTestId('gen-options').locator('summary').click();
+    const opts = await page.getByTestId('gen-subcategory').locator('option').allTextContents();
+    expect(opts).toEqual(expect.arrayContaining(['fractional_2x2 · rare', 'fractional_3x3 · rare', 'AX_3x3']));
+  });
+
+  test('the Workbook prints the six Release L boards with a compact key; sliding and memory stay screen-only', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/workbook');
+    const kinds = ['numberpath', 'consecutive', 'numsearch', 'logicgrid', 'pattern', 'mines'];
+    for (let i = 0; i < kinds.length; i++) await page.getByTestId('wb-add-logic').click();
+    await wbSection(page, 0).getByRole('button', { name: 'Remove section' }).click();
+    const offered = await wbSection(page, 0)
+      .getByTestId('wb-logic-kind')
+      .locator('option')
+      .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+    expect(offered).toEqual(expect.arrayContaining(kinds));
+    expect(offered).not.toContain('sliding');
+    expect(offered).not.toContain('memory');
+    for (let i = 0; i < kinds.length; i++) {
+      await wbSection(page, i).getByTestId('wb-logic-kind').selectOption(kinds[i]);
+      await wbSet(page, i, 'Difficulty', '5'); // the largest boards
+      await wbSection(page, i).getByRole('spinbutton', { name: 'Custom' }).fill('2');
+      const per = wbSection(page, i).getByTestId('wb-per-page');
+      expect(await per.locator('option').allTextContents()).toEqual(expect.arrayContaining(['1', '2']));
+      await per.selectOption('1');
+    }
+    const bytes = await buildPdf(page, 'workbook-release-l-boards');
+    const { count, footers } = await renderPdf(page, bytes, 'workbook-release-l', [7, 13, 14, 15, 16, 17, 18]);
+    expect(count).toBeGreaterThan(12); // 12 puzzle pages and the compact key
+    await expectContinuousNumbering(bytes, footers);
+  });
+
+  test('an Arabic Workbook prints the logic grid with Arabic clues, right to left', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await page.goto('./#/workbook');
+    await page.getByTestId('wb-add-logic').click();
+    await wbSection(page, 0).getByRole('button', { name: 'حذف القسم' }).click();
+    await wbSection(page, 0).getByTestId('wb-logic-kind').selectOption('logicgrid');
+    await wbSection(page, 0).getByRole('spinbutton').first().fill('1');
+    const bytes = await buildPdf(page, 'workbook-logicgrid-ar', 'إنشاء PDF');
+    const { count } = await renderPdf(page, bytes, 'workbook-logicgrid-ar', [1, 2]);
+    expect(count).toBe(2);
+  });
+});
+
 test.describe('workbook and dictionaries (Release G, D-69)', () => {
   test('logic sections: all six kinds, mixed levels, ink saving, wide spacing, full answer keys', async ({ page }) => {
     await setLocal(page, { language: 'en' });
@@ -1949,7 +2063,7 @@ test.describe('navigation, Home and the feedback notebook (Release H, D-70)', ()
     // done notes move out of the open list
     await page.getByTestId('fb-note').nth(1).getByTestId('fb-mark-done').click();
     await expect(page.getByTestId('fb-note')).toHaveCount(1);
-    await expect(page.getByTestId('fb-filter-done')).toHaveText('Done (1)');
+    await expect(page.getByTestId('fb-filter-done')).toHaveText('Resolved (1)');
     // exports: JSON (every note) and Markdown (open first, text quoted)
     const [json] = await Promise.all([page.waitForEvent('download'), page.getByTestId('fb-export-json').click()]);
     const doc = JSON.parse(readFileSync(await json.path(), 'utf8')) as {
@@ -1961,8 +2075,26 @@ test.describe('navigation, Home and the feedback notebook (Release H, D-70)', ()
     expect(doc.notes.find((n) => n.status === 'done')).toMatchObject({ type: 'bug', area: 'logic' });
     const [md] = await Promise.all([page.waitForEvent('download'), page.getByTestId('fb-export-md').click()]);
     const text = readFileSync(await md.path(), 'utf8');
-    expect(text.indexOf('## Open (1)')).toBeLessThan(text.indexOf('## Done (1)'));
+    expect(text.indexOf('## Open (1)')).toBeLessThan(text.indexOf('## Resolved (1)'));
     expect(text).toContain('> # not a heading');
+    // Release M (D-75): edit the open note (title, priority, status, text), then find it by search
+    await page.getByTestId('fb-note').first().getByTestId('fb-edit').click();
+    await page.getByTestId('fb-edit-title').fill('Second, edited');
+    await page.getByTestId('fb-edit-priority').selectOption('high');
+    await page.getByTestId('fb-edit-status').selectOption('in_progress');
+    await page.getByTestId('fb-edit-text').fill('Second note, now longer');
+    await page.getByTestId('fb-edit-save').click();
+    await page.getByTestId('fb-filter-in_progress').click();
+    await expect(page.getByTestId('fb-note')).toHaveCount(1);
+    await expect(page.getByTestId('fb-note-title')).toHaveText('Second, edited');
+    await expect(page.getByTestId('fb-note-priority')).toHaveText('High priority');
+    await expect(page.getByTestId('fb-edited')).toBeVisible();
+    await page.reload();
+    await page.getByTestId('fb-filter-all').click();
+    await page.getByTestId('fb-search').fill('longer');
+    await expect(page.getByTestId('fb-note')).toHaveCount(1);
+    await expect(page.getByTestId('fb-note')).toContainText('Second note, now longer');
+    await page.getByTestId('fb-search').fill('');
     // delete asks once more
     await page.getByTestId('fb-filter-all').click();
     await page.getByTestId('fb-delete').first().click();
