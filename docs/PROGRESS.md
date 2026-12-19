@@ -2,6 +2,17 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.5 complete: Release Q released, final report (D-79)
+
+- **Release Q released (REAL):** PR #29 merged as `9ed91ae` (CI 6/6 on `e501db5`, tree identical); Pages run #61
+  passed; live `verify-deployment` 33/33, Edge offline check 36/36; on the live site the Functions domain, 3D vectors
+  (u × v = (6, −3, 1)), distributions (57/64) and the 5-gate circuit gave the expected results with no KaTeX error.
+- **Observation (not a defect of the site):** the in-app browser refuses service-worker registration ("unknown error
+  … fetching the script" while `sw.js` returns 200); Edge registers it (offline check 36/36).
+- **Final report:** `docs/ALGEVIA_3_5_FINAL_REPORT.md` (the 20 items of §8). Verdict PASS WITH CONDITIONS. Checked
+  for the report (REAL): `git diff 5689861..9ed91ae` shows no change to datasets 2.1.0, 3.0.0, 3.1.0, CS 1.0.0 and
+  1.1.0, nor to `cloud/`; category counts read from the published manifests.
+
 ## 2026-12-19 — Algevia 3.5 Release Q: visualisation completion, UI review, puzzle and print regression (D-79)
 
 - **Release P follow-up released (REAL):** PR #28 merged as `f7c6c52` (CI 6/6, tree identical); Pages run #60
