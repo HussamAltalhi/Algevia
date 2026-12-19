@@ -1,6 +1,9 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // GitHub Pages project sites are served from /<repo>/. Override with ALGEVIA_BASE (e.g. "/" for a user site).
 const base = process.env.ALGEVIA_BASE ?? './';
@@ -10,20 +13,53 @@ const base = process.env.ALGEVIA_BASE ?? './';
  * `arabic-400-*.js`) in its own generateBundle hook. Listing the bundle before that deletion put 76 non-existent files
  * in the precache list, so `cache.addAll` failed on GitHub Pages (404) and the service worker never installed. */
 function precacheManifest(): Plugin {
+  let outDir = 'dist';
+  let version = '';
   return {
     name: 'algevia-precache-manifest',
     apply: 'build',
     enforce: 'post',
+    configResolved(c) {
+      outDir = resolve(c.root, c.build.outDir);
+    },
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !/\.(woff2?|ttf|map)$/.test(f) && f !== 'index.html');
-      const version = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 12);
+      // Release I (D-71): the current crossword/word-search dictionaries belong to the shell, so both puzzles work
+      // offline from the first visit (they were fetched on demand and never stored: offline they failed once the
+      // browser's HTTP cache had expired). Older dictionary versions are stored by the service worker when used.
+      const dictionaries = currentDictionaryFiles();
+      version = createHash('sha256')
+        .update([...files.sort(), ...dictionaries].join('|'))
+        .digest('hex')
+        .slice(0, 12);
       this.emitFile({
         type: 'asset',
         fileName: 'precache-manifest.json',
-        source: JSON.stringify({ version, files: ['./', 'index.html', ...files] }),
+        source: JSON.stringify({ version, files: ['./', 'index.html', ...files, ...dictionaries] }),
       });
     },
+    // Release I (D-71): a browser installs a new service worker only when sw.js itself changes byte for byte. sw.js
+    // was the same file in every release, so a device kept the shell it first installed (offline it ran that old
+    // version) and the update prompt never appeared. Stamping the shell version into sw.js makes every release a
+    // service-worker update. `scripts/audit-public.ts` checks the stamp.
+    closeBundle() {
+      const sw = join(outDir, 'sw.js');
+      if (!version || !existsSync(sw)) return;
+      const src = readFileSync(sw, 'utf8').replace(/^\/\/ shell [0-9a-f]+\n/, '');
+      writeFileSync(sw, `// shell ${version}\n${src}`);
+    },
   };
+}
+
+/** Files of the newest dictionary version, as data paths relative to the site root (public/data/dictionaries). */
+function currentDictionaryFiles(): string[] {
+  const m = JSON.parse(
+    readFileSync(fileURLToPath(new URL('./public/data/dictionaries/manifest.json', import.meta.url)), 'utf8'),
+  ) as {
+    dictionaries: { file: string; version: string }[];
+  };
+  const newest = m.dictionaries.map((d) => d.version).sort((a, b) => Number(b) - Number(a))[0];
+  return m.dictionaries.filter((d) => d.version === newest).map((d) => `data/dictionaries/${d.file}`);
 }
 
 /** CL-003 (O-09): origin of the optional private Worker API. Absent — the default, and the Pages build today — means

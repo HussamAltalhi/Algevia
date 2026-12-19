@@ -365,6 +365,41 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     (results in `docs/PROGRESS.md`).
   - No Worker, schema, migration or dataset change.
 
+- **D-71** 2026-12-19 · **Algevia 3.1 — capability completion; Release I: reconciliation and offline fixes.** The
+  owner accepted Releases A–H and approved Algevia 3.1 (2026-12-19). Completing the release labels did not complete
+  every requirement of the 3.0 brief: D-70's "completes the 3.0 programme" meant that the planned releases were
+  delivered, not that every requirement was met. The reconciliation (`docs/REQUIREMENTS_RECONCILIATION_3.md`, 442 rows)
+  classifies each requirement against the code: 322 fully implemented, 37 partially, 10 deferred by a decision, 52 not
+  implemented, 19 implemented differently, 2 not applicable. The open rows are planned in `docs/ROADMAP.md`
+  ("Algevia 3.1").
+  - **Release sequence (adjusted):**
+    - **I:** reconciliation and the offline defects found while verifying, shipped first because they affect every
+      installed device.
+    - **J:** the extended answer architecture together with the mathematics expansion. The new domains depend on it,
+      so the architecture is delivered with its first domains rather than alone.
+    - **K:** Computer Science. **L:** puzzle groups B and C. **M:** workbook integration and functional refinements.
+  - **Offline verification (real Microsoft Edge 159, live site, fresh profile, synthetic data):**
+    - Working: service-worker registration and control, the app shell, every route offline, downloaded baseline,
+      extension and Computer Science datasets, Sudoku and logic puzzles, Smart Practice, learning records, History and
+      the Mistake Bank.
+    - The built-in browser pane of the desktop app refuses service workers for every site (also squoosh.app, same
+      error). That is a limit of the pane, not an Algevia defect.
+  - **Defects found and fixed:**
+    1. A new release never reached an installed device. Browsers install a new service worker only when `sw.js`
+       changes byte for byte, and `sw.js` had not changed since 2026-12-01. A device kept the shell it first
+       installed, ran that version offline, and never saw the update prompt. Proven in Edge with a local build; online
+       use was not affected (navigation is network-first). The build now stamps the shell version on `sw.js`'s first
+       line, and `audit-public.ts` refuses a build without it. A waiting update is also offered again after a reload.
+    2. Crosswords and word search failed offline once the browser's HTTP cache had expired: dictionaries were fetched
+       on demand and never stored. The current dictionaries (3.0) now belong to the shell; an older version is stored
+       by the service worker when a replay uses it (cache `algevia-dictionaries`, frozen files). A failed dictionary
+       load is no longer remembered until a reload. The crossword page reports a failure instead of silently doing
+       nothing.
+    3. A network failure on a connected device (Wi-Fi without internet access) showed "TypeError: Failed to fetch".
+       `isNetworkFailure` now recognises the fetch failures of Chromium, Firefox and Safari, so the page shows the
+       offline message.
+  - App version **3.0.1**. No Worker, schema, migration or dataset change.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

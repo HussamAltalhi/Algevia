@@ -189,6 +189,8 @@ const en = {
   'import.reject.more': '{n} more exercises were also rejected',
   'practice.offlineNotCached':
     'You are offline and this category has not been downloaded for offline use (Settings → Offline datasets). In-browser generation still works offline.',
+  'puzzle.offlineDictionary':
+    'The word list could not be loaded: there is no connection. Once the app has been opened online, it is kept on this device for offline use.',
   'sudoku.title': 'Sudoku',
   'sudoku.size': 'Grid size',
   'sudoku.levelUnavailable': 'Not achievable for 4×4 (all unique 4×4 puzzles are solvable with naked singles)',
@@ -1574,6 +1576,8 @@ const ar: Record<Key, string> = {
   'import.reject.more': 'ورُفض {n} تمرينًا آخر أيضًا',
   'practice.offlineNotCached':
     'أنت غير متصل ولم يُنزَّل هذا التصنيف للعمل دون اتصال (الإعدادات ← بيانات العمل دون اتصال). التوليد داخل المتصفح يعمل دون اتصال.',
+  'puzzle.offlineDictionary':
+    'تعذّر تحميل قائمة الكلمات لعدم وجود اتصال. بعد فتح التطبيق مرة واحدة متصلًا، تُحفظ على هذا الجهاز للعمل دون اتصال.',
   'sudoku.title': 'سودوكو',
   'sudoku.size': 'حجم الشبكة',
   'sudoku.levelUnavailable': 'غير ممكن في 4×4 (كل ألغاز 4×4 الوحيدة الحل تُحل بالمفردات الظاهرة)',

@@ -1,0 +1,234 @@
+// Offline check of a deployed site or a local build in real Microsoft Edge (Playwright, channel msedge, a fresh
+// temporary profile, synthetic data only; D-71). The desktop app's built-in browser pane refuses every service worker,
+// so offline behaviour is checked here, never there.
+// Usage (from app/frontend): node scripts/live-offline-check.mjs . <site url | dist directory> [--headed]
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+const [, , frontend, target, flag] = process.argv;
+const require = createRequire(join(frontend, 'package.json'));
+const { chromium } = require('@playwright/test');
+// target: a site URL, or a dist directory to serve locally (http://127.0.0.1:<port>/, GitHub-Pages-like caching)
+let SITE = target;
+let server = null;
+if (!/^https?:/.test(target)) {
+  const { createServer } = await import('node:http');
+  const { readFileSync, existsSync, statSync } = await import('node:fs');
+  const { extname, normalize } = await import('node:path');
+  const types = {
+    '.html': 'text/html',
+    '.js': 'application/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.woff2': 'font/woff2',
+    '.webmanifest': 'application/manifest+json',
+  };
+  server = createServer((req, res) => {
+    const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^[\\/]+/, '');
+    let f = join(target, p);
+    if (!existsSync(f) || statSync(f).isDirectory()) f = join(target, p, 'index.html');
+    if (!existsSync(f)) return res.writeHead(404).end();
+    res.writeHead(200, {
+      'content-type': types[extname(f)] ?? 'application/octet-stream',
+      'cache-control': 'max-age=600',
+    });
+    res.end(readFileSync(f));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  SITE = `http://127.0.0.1:${server.address().port}/`;
+}
+
+const results = [];
+const step = async (name, fn) => {
+  const t0 = Date.now();
+  try {
+    const detail = await fn();
+    results.push({ name, ok: true, detail, s: ((Date.now() - t0) / 1000).toFixed(1) });
+  } catch (e) {
+    results.push({
+      name,
+      ok: false,
+      detail: String(e.message || e)
+        .split('\n')[0]
+        .slice(0, 220),
+    });
+  }
+};
+
+const browser = await chromium.launch({ channel: 'msedge', headless: flag !== '--headed' });
+const context = await browser.newContext();
+const page = await context.newPage();
+await page.addInitScript(() => {
+  if (!localStorage.getItem('algevia:v2:settings'))
+    localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' }));
+});
+const go = (h) => page.goto(SITE + h);
+const visible = (loc, timeout = 30000) => loc.first().waitFor({ state: 'visible', timeout });
+
+await step('browser', async () => browser.version());
+await step('service worker registers and activates', async () => {
+  await go('#/dashboard');
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 60000 });
+  return page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).active.scriptURL);
+});
+await step('page is controlled after reload', async () => {
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
+  return true;
+});
+await step('app shell cached', async () =>
+  page.evaluate(async () => {
+    const keys = (await caches.keys()).filter((k) => k.startsWith('algevia-shell-'));
+    return { keys, entries: (await (await caches.open(keys[0])).keys()).length };
+  }),
+);
+const download = async (id) => {
+  await go('#/settings');
+  const row = page.locator('li', { hasText: id }).first();
+  await row.getByRole('button', { name: 'Make available offline' }).click();
+  await visible(row.getByRole('button', { name: 'Remove' }), 180000);
+  return 'downloaded';
+};
+await step('download baseline C04 (2.1.0)', () => download('C04'));
+await step('download extension C15 (3.0.0)', () => download('C15'));
+await step('download Computer Science CS04', () => download('CS04'));
+await step('data cache entries', async () =>
+  page.evaluate(async () => (await (await caches.open('algevia-data-v2')).keys()).length),
+);
+// visit the puzzle pages online once, as a user would
+await step('online: crossword generates', async () => {
+  await go('#/crosswords');
+  await page.getByRole('button', { name: 'Generate' }).click();
+  await visible(page.getByTestId('crossword-grid'));
+  return true;
+});
+await step('online: word search generates', async () => {
+  await go('#/wordsearch');
+  await page.getByTestId('ws-generate').click();
+  await visible(page.getByTestId('ws-grid'));
+  return true;
+});
+
+await step('clear the HTTP cache (a later day: only the app own caches remain)', async () => {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.clearBrowserCache');
+  return true;
+});
+await context.setOffline(true);
+await step('OFFLINE: reload shows the app', async () => {
+  await page.reload();
+  await visible(page.getByRole('heading', { level: 1 }));
+  return page.getByRole('heading', { level: 1 }).first().innerText();
+});
+for (const r of [
+  'math',
+  'cs',
+  'smart',
+  'review',
+  'sudoku',
+  'logic',
+  'workbook',
+  'history',
+  'performance',
+  'workspace',
+  'feedback',
+  'settings',
+  'viz',
+]) {
+  await step(`OFFLINE: route #/${r}`, async () => {
+    await go(`#/${r}`);
+    await visible(page.getByRole('heading', { level: 1 }));
+    const err = await page.getByText(/Something went wrong|Failed to fetch dynamically imported module/).count();
+    if (err) throw new Error('error message shown');
+    return page.getByRole('heading', { level: 1 }).first().innerText();
+  });
+}
+const batch = async (route, cat) => {
+  await go(route);
+  await page.locator('select').first().selectOption(cat);
+  await page.getByRole('button', { name: 'New batch' }).click();
+  await visible(page.getByTestId('exercise'), 60000);
+  return `${await page.getByTestId('exercise').count()} exercises`;
+};
+await step('OFFLINE: baseline C04 from downloaded data', () => batch('#/math', 'C04'));
+await step('OFFLINE: extension C15 from downloaded data', () => batch('#/math', 'C15'));
+await step('OFFLINE: CS04 from downloaded data', () => batch('#/cs', 'CS04'));
+await step('OFFLINE: not-downloaded C13 says offline', async () => {
+  await go('#/math');
+  await page.locator('select').first().selectOption('C13');
+  await page.getByRole('button', { name: 'New batch' }).click();
+  try {
+    await visible(page.getByText(/You are offline/), 15000);
+  } catch (e) {
+    throw new Error(
+      'shown instead: exercises=' +
+        (await page.getByTestId('exercise').count()) +
+        ' first=' +
+        (await page
+          .getByTestId('exercise')
+          .first()
+          .getAttribute('data-id')
+          .catch(() => '-')) +
+        ' select=' +
+        (await page.locator('select').first().inputValue()) +
+        ' status=' +
+        (await page.locator('[role=status],[role=alert]').allInnerTexts()).join(' / ').slice(0, 300),
+      { cause: e },
+    );
+  }
+  return 'graceful message';
+});
+await step('OFFLINE: Sudoku generates', async () => {
+  await go('#/sudoku');
+  await page.getByRole('button', { name: 'Generate' }).click();
+  await visible(page.getByTestId('sudoku-grid'), 60000);
+  return true;
+});
+await step('OFFLINE: logic puzzle generates', async () => {
+  await go('#/logic?k=futoshiki&l=1&s=offline');
+  await visible(page.getByTestId('logic-id'));
+  return page.getByTestId('logic-id').innerText();
+});
+await step('OFFLINE: crossword generates', async () => {
+  await go('#/crosswords');
+  await page.getByRole('button', { name: 'Generate' }).click();
+  await visible(page.getByTestId('crossword-grid'), 20000);
+  return true;
+});
+await step('OFFLINE: word search generates', async () => {
+  await go('#/wordsearch');
+  await page.getByTestId('ws-generate').click();
+  await visible(page.getByTestId('ws-grid'), 20000);
+  return true;
+});
+await step('OFFLINE: Smart Practice starts and records an answer', async () => {
+  await go('#/smart');
+  await page.getByTestId('smart-count').fill('3');
+  await page.getByTestId('smart-start').click();
+  const item = page.getByTestId('practice-item').first();
+  await visible(item, 60000);
+  for (const input of await item.locator('input').all()) await input.fill('999999');
+  await item.getByTestId('check').click();
+  await visible(item.getByTestId('outcome'));
+  return `${await page.getByTestId('practice-item').count()} items; outcome ${await item.getByTestId('outcome').innerText()}`;
+});
+await step('OFFLINE: learning record stored and listed in History', async () => {
+  await go('#/history');
+  await visible(page.getByTestId('history-row'));
+  return `${await page.getByTestId('history-row').count()} row(s)`;
+});
+await step('OFFLINE: Mistake Bank lists the mistake', async () => {
+  await go('#/review');
+  await visible(page.getByRole('heading', { level: 1 }));
+  return page
+    .locator('main')
+    .innerText()
+    .then((t) => (/In review: [1-9]|1 /.test(t) ? 'listed' : t.slice(0, 120)));
+});
+await context.setOffline(false);
+await browser.close();
+server?.close();
+for (const r of results)
+  console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail !== undefined ? ' — ' + JSON.stringify(r.detail) : ''}`);
+console.log(`\n${results.filter((r) => r.ok).length} passed, ${results.filter((r) => !r.ok).length} failed`);

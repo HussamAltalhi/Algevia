@@ -1,5 +1,25 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.1, Release I: offline fixes and requirements reconciliation (D-71)
+
+### Fixed
+- **Updates reach installed devices.** A device that had installed Algevia kept the version it first installed for
+  offline use, and the "New version available" prompt never appeared. Every release now updates the offline app; a
+  waiting update is offered again after a reload.
+- **Crosswords and word search work offline**, also without visiting them online first. Their word lists are now
+  stored with the app; older word lists are kept once a replay uses them.
+- On a network without internet access, Practice, crosswords and word search show a clear offline message instead
+  of "TypeError: Failed to fetch". The crossword page no longer does nothing when its word list cannot be loaded.
+- App version **3.0.1**.
+
+### Records
+- `docs/REQUIREMENTS_RECONCILIATION_3.md` compares every requirement of the Algevia 3.0 brief with the code:
+  322 fully implemented, 37 partially, 10 deferred, 52 not implemented, 19 implemented differently, 2 not applicable.
+  The open requirements are planned as Releases J–M (`docs/ROADMAP.md`, "Algevia 3.1").
+
+### Unchanged
+- Datasets (2.1.0, 3.0.0, `algevia-cs` 1.0.0), the Worker, the database (schema 7) and personal data.
+
 ## 2026-12-19 — Algevia 3.0, Release H: feedback notebook, navigation and documentation (D-63, D-70)
 
 ### New

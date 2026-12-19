@@ -31,10 +31,21 @@ test('PWA: shell works offline; only explicitly downloaded datasets are availabl
   // visit typography so the selected fonts get cached
   await page.goto('./#/typography');
   await expect(page.getByTestId('font-status-arabic')).toContainText('Font loaded');
+  // a later day: the browser's HTTP cache has expired, only the app's own caches remain (D-71)
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.clearBrowserCache');
   // go offline
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // D-71: the current dictionaries are part of the shell, so both word puzzles work offline without a visit first
+  await page.goto('./#/crosswords');
+  await page.getByRole('button', { name: 'Generate' }).click();
+  await expect(page.getByTestId('crossword-grid')).toBeVisible();
+  await page.goto('./#/wordsearch');
+  await page.getByTestId('ws-generate').click();
+  await expect(page.getByTestId('ws-grid')).toBeVisible();
+  log.offlineWordPuzzles = 'crossword and word search generated offline from the shell dictionaries';
   await page.goto('./#/math');
   await page.locator('select').first().selectOption('C04');
   await page.getByRole('button', { name: 'New batch' }).click();

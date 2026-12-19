@@ -29,7 +29,11 @@ export function loadDictionary(lang: Lang, version: DictVersion = DICT_VERSION):
         })
         .then((d: { entries: DictEntry[] }) =>
           d.entries.filter((e) => typeof e.normalized === 'string' && typeof e.clue === 'string'),
-        ),
+        )
+        .catch((e: unknown) => {
+          cache.delete(key); // a failed load (offline, network error) is retried next time, not remembered
+          throw e;
+        }),
     );
   return cache.get(key)!;
 }

@@ -13,6 +13,7 @@ import {
   type WsSize,
 } from '../../engines/puzzles/wordsearch.ts';
 import { dictionaryThemes, loadDictionary } from '../../data/dictionaries.ts';
+import { isNetworkFailure } from '../../data/io.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
 import { WordSearchPlay } from '../play.tsx';
 
@@ -45,7 +46,7 @@ export default function WordSearchPage() {
       }
       setWs(w);
     } catch (e) {
-      setErr(navigator.onLine ? String(e) : t('practice.offlineNotCached'));
+      setErr(isNetworkFailure(e) ? t('puzzle.offlineDictionary') : String(e));
     }
   };
 

@@ -26,6 +26,7 @@ import {
   formatExercises,
   ImportError,
   importBatch,
+  isNetworkFailure,
   readFileText,
   type CopyContent,
   type CopyFormat,
@@ -254,7 +255,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
     } catch (e) {
       if (String(e).includes('cancelled')) setNotice(null);
       else
-        setNotice(!navigator.onLine ? t('practice.offlineNotCached') : t('practice.batchFailed', { why: String(e) }));
+        setNotice(isNetworkFailure(e) ? t('practice.offlineNotCached') : t('practice.batchFailed', { why: String(e) }));
     } finally {
       setBusy(null);
     }

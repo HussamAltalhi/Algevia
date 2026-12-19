@@ -56,8 +56,8 @@ vanish without warning. Options that fit the rules, in order of preference:
 | Piece | Where | Notes |
 |---|---|---|
 | Base path | `app/frontend/vite.config.ts` (`ALGEVIA_BASE`, default `./`) | Pages build uses `/<repo>/` from `actions/configure-pages` |
-| Precache list | `algevia-precache-manifest` plugin in `vite.config.ts` → `dist/precache-manifest.json` | shell version = hash of file list |
-| Service worker | `app/frontend/public/sw.js` | shell cache `algevia-shell-<version>` (old ones deleted on activate); fonts cache-first; `/data/` manifests network-first (stored copy only offline), chunks cache-first by versioned URL (`?v=` + SHA-256 prefix), offline fallback to an unversioned entry (downloads made before R-004); data stored **only** by an explicit download; navigations network-first |
+| Precache list | `algevia-precache-manifest` plugin in `vite.config.ts` → `dist/precache-manifest.json` | shell version = hash of file list; includes the **current** crossword/word-search dictionaries (`data/dictionaries/*-3.json`, D-71); the plugin stamps `// shell <version>` on the first line of `dist/sw.js` |
+| Service worker | `app/frontend/public/sw.js` | shell cache `algevia-shell-<version>` (old ones deleted on activate); fonts cache-first; `/data/` manifests network-first (stored copy only offline), chunks cache-first by versioned URL (`?v=` + SHA-256 prefix), offline fallback to an unversioned entry (downloads made before R-004); data stored **only** by an explicit download, except older dictionary versions (`algevia-dictionaries`, stored when a replay uses them; files are frozen per version); navigations network-first |
 | Data loading | `app/frontend/src/data/corpus.ts` (`dataUrl`, `loadFromCorpus`, `cacheCategory`, `categoryCacheStatus`) | chunks of 250 records, SHA-256 per file in manifests; a chunk is used only if its SHA-256 equals the manifest's; downloads are `none` / `current` / `outdated` (Settings offers "Update") |
 | Import/export | `app/frontend/src/data/io.ts` | JSON files; size limits and prototype-pollution guard; `validateExercise` requires **every field a view reads** — when a view starts reading a new field, require it there and add a case to `app/frontend/tests/unit/import-validation.test.ts` (AUD-008). Well-formed is not trusted: `app/frontend/src/data/importCheck.ts` compares every record with the published record or its regeneration and refuses the file on any difference; offline it falls back to the verifier and flags the record (AUD-012, `app/frontend/tests/unit/import-reverify.test.ts`) |
 | Generation | `app/frontend/src/workers/gen.worker.ts` | seeded, deterministic, off the main thread |
@@ -69,6 +69,15 @@ network-first in the worker); chunk URLs carry their version; the app hashes eve
 cache name `algevia-data-v2` stays (renaming would orphan users' downloads). Changing any of this needs both
 `app/frontend/tests/unit/dataset-cache.test.ts` and the R-004 test in `offline.spec.ts` — and keep the unversioned
 fallback while downloads made before R-004 may exist; an old worker still in control during an update relies on it.
+
+**Service-worker updates (D-71, fixed 2026-12-19).** A browser installs a new worker only when `sw.js` differs byte
+for byte; the shell version in `precache-manifest.json` alone changes nothing. Until 3.0.1 `sw.js` was identical in
+every release, so devices kept their first shell forever (offline they ran it, and the update prompt never showed).
+Rules: never remove the build stamp; `app/frontend/scripts/audit-public.ts` refuses a `dist/sw.js` without `// shell <version>`;
+`App.tsx` also offers a worker already waiting when the page loads. **Verification:** the desktop app's built-in
+browser pane refuses every service worker (any site) — check offline behaviour in real Edge or Chrome (Playwright
+`channel: 'msedge'`, or the live script described in `docs/PROGRESS.md` 2026-12-19), never conclude from the pane.
+A network failure is detected with `isNetworkFailure` (`src/data/io.ts`), not `navigator.onLine` alone.
 
 ## Checklist for a change
 

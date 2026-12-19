@@ -164,6 +164,21 @@ Identifiers: `V3-<release><n>`; existing ids are reused where a task already exi
 Still needing an owner decision (not part of 3.0 until decided): AUD-011, AUD-016 (book acquisition), R-002, R-005,
 R-007, AUD-027.
 
+## Algevia 3.1 — capability completion and functional refinement (D-71, 2026-12-19)
+
+Approved by the owner after reviewing Releases A–H. It completes the requirements of the 3.0 brief that were narrowed
+or deferred (`docs/REQUIREMENTS_RECONCILIATION_3.md`), without repeating completed work. All 3.0 constraints still hold
+(51,000 baseline and 220 chunks byte-identical, existing ids and fingerprints, offline-first, bilingual, USD 0, corpus
+never in D1, puzzle-only PDFs, memory-only credentials). Identifiers: `V31-<release><n>`.
+
+| Release | Scope (ids) | Depends on | Acceptance criteria | Status |
+|---|---|---|---|---|
+| **I** | V31-I1 requirements reconciliation of the 3.0 brief; V31-I2 offline verification in real Edge (live); V31-I3 service-worker update defect; V31-I4 word-puzzle dictionaries offline; V31-I5 network-failure messages | — | Matrix with one status per requirement and code evidence; offline check of the live site in a real browser; every confirmed defect fixed with a regression test | **Implemented** (branch `release-i-offline`, D-71) |
+| **J** | V31-J1 extended answer architecture (exact rationals/fractions, decimals, radicals, complex numbers, symbolic expressions, sets, multiple roots, ordered/unordered tuples, approximations with stated tolerance; safe parser, no eval; old results keep their meaning); V31-J2… new verified mathematics in new versioned datasets, by priority: probability, statistics, logic, sets, graph theory, Boolean algebra, extended linear algebra and eigenvectors, quadratics, exponents and logarithms, sequences and series, numerical methods, calculus, optimisation and linear programming, trigonometry, complex numbers | I | Each new answer kind: parser, canonical form, assessment and an independent SymPy check; each category: levels, deterministic generation, worked steps checked by `verify_steps.py`, deduplication, both languages, offline dataset, Practice/Test/History/Mistake Bank/Smart Practice/Performance; 2.1.0 and 3.0.0 untouched; counts = verified published records | Planned |
+| **K** | V31-K1 Computer Science answer formats (multiple choice, multiple selection, matching, structured); V31-K2 new areas: complexity (big-O), database design, normalisation, memory management, educational cryptographic mathematics, software engineering, debugging, more programming, networking, advanced SQL (JOIN, HAVING, ORDER BY, CTEs, window functions); V31-K3 local SQL sandbox on synthetic data (never D1), if practical; V31-K4 CS kept apart from mathematics in Performance | J1 (answer kinds) | Generated and verified, or curated with documented provenance; SQL checked in `sqlite3 :memory:` only; CS counts separate | Planned |
+| **L** | V31-L1 group B: number paths (Hidato-style), consecutive paths (Numbrix-style), Number Search, Logic Grid, Pattern Recognition; V31-L2 group C: mine detection, sliding puzzle, memory game | — | Original content; seeded generation, independent checkers, uniqueness proved where the rules require it; hints, restart, keyboard/touch, offline; puzzle sessions (schema 7) where practical | Planned |
+| **M** | V31-M1 printable new puzzles in the Workbook Builder; V31-M2 refinements: older open app versions tolerate newer synced puzzle results; roots that touch zero without a sign change; generation-option discovery without sampling gaps; editing feedback notes and the notebook fields of the brief (title, priority, categories, statuses, search); code/SQL typography in a new compatible dataset; historical puzzle reproducibility; the reconciliation's open Dashboard, Workspace, test-builder and Smart Practice rows | J–L | Defects distinguished from accepted limitations; no silent change to older datasets | Planned |
+
 ## Recommended next task
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and

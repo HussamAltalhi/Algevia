@@ -2,6 +2,53 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.1 Release I: reconciliation and offline fixes (D-71)
+
+- **Baseline verified (REAL):**
+  - `main` was at `f41308f`, app 3.0.0.
+  - Corpus inventory: 30 categories and 70,500 exercises (61,500 mathematics + 9,000 Computer Science). 0 duplicate
+    ids or fingerprints, and 0 non-integer answer leaves.
+  - Migrations 0001–0007; the production API `/v1/health` reports schema 7.
+  - Nine puzzle types (Sudoku, crosswords, word search, six logic puzzles).
+- **Reconciliation:** `docs/REQUIREMENTS_RECONCILIATION_3.md`, 442 rows against the original 3.0 brief.
+  - Results: 322 fully implemented, 37 partially, 10 deferred, 52 not implemented, 19 implemented differently, 2 not
+    applicable.
+  - A read-only subagent swept the code. I re-checked the two most consequential findings by hand.
+  - The main gaps:
+    - mathematics: 11 of the 20 priority domains are missing, and answers are integer-only;
+    - Computer Science: 7 of 20 areas are missing, with no choice formats and no JOIN/HAVING/ORDER BY/CTE/window SQL;
+    - puzzle groups B/C are deferred;
+    - the feedback notebook lacks title, priority, the 7 categories, 4 statuses and search;
+    - Performance counts CS answers as mathematics;
+    - several Dashboard, Workspace and test-builder rows are partial.
+- **Offline verification (REAL), Microsoft Edge 159 through Playwright, fresh profile, synthetic data**
+  (`app/frontend/scripts/live-offline-check.mjs`):
+  - Live site: the service worker registers and controls the page, and the shell is cached (161 files).
+  - Offline worked: every route; downloaded C04 (2.1.0), C15 (3.0.0) and CS04; Sudoku; logic puzzles; Smart
+    Practice; a recorded answer listed in History and the Mistake Bank.
+  - **Failed** offline, after the HTTP cache was cleared: crosswords and word search. C13 (not downloaded) showed
+    "TypeError: Failed to fetch" instead of the offline message.
+  - The built-in browser pane refuses service workers on every site (squoosh.app gives the same error), so it is
+    excluded as a test environment.
+- **Update defect proven (REAL)** in Edge with a local copy of the build:
+  - A simulated new release with an unchanged `sw.js`: `update()` installed nothing, and the device kept shell
+    `0699938c9fed`.
+  - With the shell version stamped into `sw.js`: a new worker waited, and the update prompt appeared (and, after the
+    fix, appeared again after a reload).
+- **Fixed** on branch `release-i-offline` (D-71):
+  - The build stamps the shell version on `sw.js`, and `audit-public.ts` checks the stamp.
+  - A waiting worker is offered on load.
+  - The current dictionaries are precached; older ones are kept by the service worker when used.
+  - A failed dictionary load is retried.
+  - The crossword page handles a failed load.
+  - `isNetworkFailure` (Chromium, Firefox, Safari messages, also as text from a worker).
+  - A new string `puzzle.offlineDictionary` in both languages; app version 3.0.1.
+- **Local checks (REAL):**
+  - The same Edge script against the fixed build passes 36/36.
+  - New unit tests: `offline-loading.test.ts` (4).
+  - `offline.spec.ts` now clears the HTTP cache and generates a crossword and a word search offline (2/2 pass).
+  - The artifact audit passes with the stamp check. Typecheck and lint pass.
+
 ## 2026-12-19 — Algevia 3.0 complete: Release H released (D-63, D-70)
 
 - **Release H released (REAL):** PR #17 (`324eebb` code, `82a1469` docs; CI 6/6) merged as `e3a48b6`, with a tree

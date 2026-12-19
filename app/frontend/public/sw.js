@@ -3,9 +3,13 @@
  *  - algevia-fonts: font files, cached when first used (cache-first)
  *  - algevia-data-v2: datasets, ONLY when the owner explicitly downloads a category (Settings). Manifests are read
  *    network-first (the stored copy answers only offline), chunks cache-first by their versioned URL (R-004)
- * Old shell caches are deleted on activate; data and font caches are kept (user-managed). */
+ *  - algevia-dictionaries: an older crossword/word-search dictionary version, stored when first used (replays of
+ *    puzzles made with it); the current version is part of the shell (Release I, D-71)
+ * Old shell caches are deleted on activate; data, dictionary and font caches are kept.
+ * The build stamps the shell version on the first line, so every release is a service-worker update (D-71). */
 const SHELL_PREFIX = 'algevia-shell-';
 const FONT_CACHE = 'algevia-fonts';
+const DICTIONARY_CACHE = 'algevia-dictionaries';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -56,7 +60,13 @@ async function versionedFromCache(req) {
   const hit = await caches.match(req, { ignoreVary: true });
   if (hit) return hit;
   try {
-    return await fetch(req);
+    const res = await fetch(req);
+    // dictionary files are frozen per version (ar.json is 2.0, ar-3.json is 3.0), so a stored copy stays valid
+    if (res.ok && new URL(req.url).pathname.includes('/data/dictionaries/')) {
+      const c = await caches.open(DICTIONARY_CACHE);
+      await c.put(req, res.clone());
+    }
+    return res;
   } catch (e) {
     const older = await caches.match(req, { ignoreVary: true, ignoreSearch: true });
     if (older) return older;
