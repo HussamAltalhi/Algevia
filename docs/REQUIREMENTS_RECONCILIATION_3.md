@@ -736,3 +736,48 @@ they were checked.
 | §8 | Code and SQL typography | Fully | straight quotes inside `\texttt` for all 513 affected published questions; data unchanged | |
 | §8 | Historical puzzle reproducibility | Fully | 78 golden puzzle ids + a released 3.0 id in a unit test | |
 | 6.x, 7.x | Open Dashboard, Workspace, test-builder and Smart Practice rows | Unchanged | — | Not in M: new features, not refinements |
+
+## Algevia 3.5 baseline and requirements matrix (D-76, 2026-12-19)
+
+**Baseline verified before Release N (REAL):**
+- `main` at `5689861` (PR #23), app 3.4.0.
+- Mathematics: 67,500 in 24 categories (2.1.0: 51,000 in 15, 220 chunk files; 3.0.0: 10,500 in C15–C20; 3.1.0: 6,000 in C21–C23).
+- Computer Science: 16,000 in 16 categories (1.0.0: CS01–CS09, 9,000; 1.1.0: CS10–CS16, 7,000). Total 83,500.
+- Corpus inventory: 0 failures.
+- 17 puzzle types, 15 printable (sliding tiles and memory pairs are screen-only).
+- Pages + Worker + D1 on the Free plan; owner-only GitHub sign-in; offline-first.
+
+Status values: **Completed**, **Partial**, **Not impl.**, **Different** (implemented differently, acceptable), **Deferred**
+(explicitly), **N/A**. The rows record the state after Release N; Releases O–Q update them.
+
+| Ref | Requirement (3.5 brief) | Status | Evidence | Gap or accepted difference |
+|---|---|---|---|---|
+| N1 | First-attempt / final accuracy | Completed | `progress.ts` `accuracySplit`; ASSESSMENT §18 | |
+| N1 | Independent vs assisted | Completed | same; rates need ≥ 5 answers | |
+| N1 | Accuracy and answer-time trends; daily/weekly/monthly | Completed | `periodSeries`, Trends table with a grain select | Table with inline bars, not a line chart (accessible, light) |
+| N1 | Learning calendar | Completed | `learningCalendar`, 26-week grid | |
+| N1 | Study-time distribution | Completed | `studySplit` (subject, mode) | |
+| N1 | Category coverage; difficulty progression | Completed | `coverage`; mean level per period | |
+| N1 | Mathematics, CS and puzzle performance | Completed | subject filter, CS card, puzzles table, fastest puzzles | |
+| N1 | Personal records; test score trends | Completed | `personalRecords`, `testTrend` | |
+| N1 | Retention; mastery heatmap; strongest/weakest; pending/overdue reviews | Completed | Release B insights (unchanged), strengths cards | |
+| N1 | Filters: date, domain, category, difficulty | Completed | `FilterBar` (period, subject, category, level, activity, mode, language) | |
+| N2 | Workspace hub over favourites, Mistake Bank, reviews, collections, templates, puzzle configurations, workbook templates, notes, goals, unfinished, recent | Completed | `WorkspacePage.tsx` `Overview` | Favourites, saved puzzles and workbook templates keep their own pages and LocalStorage (linked, not copied) |
+| N2 | Notes reference exercises, categories, results, puzzle configurations | Completed | `Note.ref`, `Note.link` (`cleanLink`) | "Topics" are covered by categories (no separate topic store exists) |
+| N2 | Sync only under existing opt-in | Completed | links live inside note documents | |
+| N3 | Dedicated Tests entry | Completed | route `#/tests` | |
+| N3 | Custom distributions (counts or percentages) | Completed | `resolveDistribution`, `validDistribution` | |
+| N3 | Category and domain selection; saved configurations | Completed | Tests page; templates (`saveTemplate`) | |
+| N3 | Historical comparison side by side | Completed | `testGroups` | Grouped by identical configuration (seed aside) |
+| N3 | Fixed / mixed / diagnostic / speed | Completed | difficulty "one level" / "mixed" + kinds | |
+| N4 | Smart Practice: duration, count, domain, categories, difficulty range, review/new balance, adaptive | Completed | `SmartConfig` `domain`, `minutes` | Duration is a guide, never a hard stop |
+| N4 | Continue maths/CS practice, Smart Practice, tests | Completed | `continuity.ts`, `ContinueList` | Batches over 50 exercises are not kept for resuming |
+| N4 | Continue supported puzzle sessions | Partial | the 12 logic board kinds | Sudoku, crosswords, word search, number search, sliding tiles and memory pairs are not resumable (completed on leaving, as before) |
+| N4 | Explicit timer and interruption semantics; never finalise silently or count twice | Completed | ASSESSMENT §19 | |
+| O1–O6 | Mathematics toward 100,000 (missing subjects); generation options | Not impl. (Release O) | 67,500 published; options table (Release M) | Statistics, logic, sets, graph theory, Boolean algebra, eigen/extended linear algebra, exponents and logarithms, sequences and series, numerical methods, calculus, optimisation, linear programming, trigonometry |
+| P1 | CS subjects | Partial (Release P) | CS01–CS16 | ER modelling, functional dependencies and normalisation, graph algorithms, processes and synchronisation, routing and protocols, automata beyond DFAs, programming and software engineering topics |
+| P2 | Multiple selection, matching, ordering, tables, graph-based, state-machine formats | Partial (Release P) | multiple choice (Release K) | |
+| P3 | SQL lab (editable query, expected vs actual, NULLs, duplicates, order) | Partial (Release P) | in-memory sql.js sandbox (Release K) | No graded query exercises |
+| Q1 | Visualization: equations, domain and range, 3D vectors, matrix transforms, distributions, logic circuits, graphs/state machines | Partial (Release Q) | existing Graphing & Visualisation page | |
+| Q2–Q4 | UI review, puzzle/printing regression, final matrix | Not impl. (Release Q) | | |
+| §2 | Waived: physical devices, second account, backup programme, monitoring | Deferred (waived by the owner) | earlier decisions | Not reopened |

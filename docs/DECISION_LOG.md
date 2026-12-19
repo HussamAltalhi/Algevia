@@ -560,6 +560,31 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     new features rather than refinements; they stay open, listed in `docs/REQUIREMENTS_RECONCILIATION_3.md`). No
     Worker or database change. App version 3.4.0.
 
+- **D-76** 2026-12-19 · **Algevia 3.5 (owner brief "Completion and Consolidation Program", Releases N–Q); Release N:
+  personal learning experience.** The owner authorised Releases N, O, P and Q end to end under the existing release
+  process, with the §2 rules (51,000 baseline and its 220 chunks byte-identical, ids and fingerprints, credentials in
+  memory only, usable without signing in, offline-first, both languages and themes, free plans only, no corpus in
+  D1, no mathematics PDF, no new sync categories without consent). Release N:
+  - **Performance Dashboard 3.0 (N1)** on the existing page (`learning/progress.ts`, `ui/pages/Progress.tsx`): first-
+    attempt, final, independent and assisted accuracy; trends by day/week/month (answered, accuracy, time per answer,
+    mean level, study time); a 26-week calendar; study time by subject and mode; coverage; personal records; test
+    history; a subject filter. Every metric's calculation and denominator is in `docs/ASSESSMENT.md` §18; a rate needs
+    at least 5 answers; incomplete tests, unanswered questions, assisted answers, synced copies and puzzle scores of
+    different kinds are handled as the brief requires.
+  - **Session continuity (N4)** (`learning/continuity.ts`, ASSESSMENT §19): practice keeps its batch (≤ 50) and is
+    paused, not completed, when left unfinished; logic boards likewise; Home and My Workspace list tests, paused
+    practice and paused boards; continuing reuses the same session; "End" completes it as it is. Sudoku, crosswords,
+    word search, number search, sliding tiles and memory pairs are not resumable (completed on leaving, as before).
+  - **Smart Practice (N4):** subject (mathematics, CS or both) and an optional planned length (a guide that never ends
+    the session) join count, categories, level range, review share and adaptive on/off.
+  - **Tests page (N3)** `#/tests`: kinds, one level / mixed / custom distribution (exact counts or percentages adding
+    up to 100, largest remainder), saved templates and repeated tests side by side. Scoring is unchanged.
+  - **My Workspace hub (N2):** overview of every store, Continue learning, recent activity; notes can refer to a
+    category, a result or a saved puzzle configuration (inside the note document; synced only under the existing
+    workspace opt-in).
+  - Form controls are capped to their container's width (a long category list no longer widens a phone page).
+  - No Worker, database or dataset change. App version 3.5.0.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.
