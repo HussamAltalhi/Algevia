@@ -2,6 +2,47 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.0 Release H: feedback notebook, navigation and documentation (D-63, D-70)
+
+- **Release G released (REAL):** PR #15 (`9f9ed7e` code, `b210dec` docs, `f0d7633` test fix) merged as `5677c07`
+  (tree identical to the CI-tested head).
+  - CI first failed on two new E2E tests on Linux Chromium that had passed locally in Edge. One counted changed bytes
+    between two rebuilt PDFs (5 locally, 148 on CI); the other polled IndexedDB in a way that could create an empty
+    database and never settle. Both were fixed in `f0d7633`; CI then passed 6/6.
+  - The Pages run for the merge (50443215958) stopped in its own validation gate, so nothing was deployed. The rebuilt
+    PDF was one byte shorter: the dates sit in a compressed object stream and can change the file length too. The
+    length assertion was removed; the test now requires identical files once both are given the same dates (12/12
+    locally).
+  - The fix was PR #16 (`41390d8`, CI 6/6), merged as `ab0ef7d` (tree identical). Pages run 50445068543 succeeded,
+    including the post-deployment smoke check.
+  - Live `verify-deployment`: 21 PASS (158 shell files). Live in-app check: the Workbook Builder offers the *Logic
+    Puzzles* section, spacing and templates; Home shows "930 Arabic and 437 English dictionary entries"; the
+    dictionary manifest lists 2.0 and 3.0. Nothing was entered or built on the live site.
+  - **Not verified:** in the built-in browser pane the service worker would not register ("An unknown error occurred
+    when fetching the script"). `sw.js` is served (200, JavaScript) and is byte-identical to the repository and to
+    Release F, and the offline E2E tests pass in Edge and in CI; this looks like a limit of the pane, not checked
+    in another browser.
+- **Implemented** on branch `release-h-navigation` (design D-70): the feedback notebook (`#/feedback`,
+  `src/learning/feedback.ts`, `FeedbackPage.tsx`: type, page, text up to 4,000 characters, open/done, two-step
+  delete, JSON and Markdown export). Notes are kind `feedback`, which is never synchronised, and the sync preview now
+  counts only items that can be sent. The menu is grouped (`src/ui/nav.ts`, every earlier route kept); Home has
+  *Sections*; the footer adds the Computer Science dataset version; app version 3.0.0 (`package.json`, lockfile,
+  Dashboard). There are 34 new strings per language.
+- **Documentation reconciliation (V3-H3):** a read-only subagent compared the docs with the app (about 40 findings).
+  Every finding used was checked against the code, and corrected in README, CLAUDE.md, ARCHITECTURE,
+  OFFLINE_OPERATION, the cloud architecture, database, backup and sync docs, USER_GUIDE (Arabic and English),
+  TESTING_GUIDE (counts 629/83, cloud 33 and Worker 121 rows), SKILLS.md and seven skills (PDF scope, IndexedDB
+  `algevia-results`, counts, the CS and logic engines, navigation, the feedback notebook). One stale item was a fixed
+  `D:\Algevia` start path in the user guide.
+- **Local checks (REAL):**
+  - Regression gate `--full --run`: 19 of 21 checks passed (unit **629/629**, pytest 108/108, SymPy and steps 0
+    failures, Worker 121/121, skills, clean tree). E2E and cloud E2E failed: 7 existing tests clicked a menu link by
+    name while on Home, and Home's new *Sections* block has links with the same names (Playwright strict mode). The
+    tests now scope those clicks to the *Menu* navigation. Re-run: E2E **83/83** (3 new), cloud E2E **33/33**;
+    Prettier and the typecheck pass.
+  - Dev-server check: notebook add, done and delete; Arabic RTL at 375 px with no overflow; Home sections in two
+    columns on a phone.
+
 ## 2026-12-19 — Algevia 3.0 Release G: Workbook Builder and dictionaries (D-63, D-69)
 
 - **Release F released (REAL):** PR #14 merged as `953b1e3` (tree identical to the CI-tested `6cb441a`; CI 6/6

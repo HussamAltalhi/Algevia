@@ -477,7 +477,7 @@ export async function preview(display: boolean): Promise<Preview> {
   const cfg = await getSyncConfig();
   const plan = await planDifferences({ display });
   const sessions = (await listSessions()).length;
-  const items = (await listItems()).length;
+  const items = (await listItems()).filter(syncableItem).length; // local-only kinds (feedback notes) are never sent
   const { LEARNING_KEYS, DISPLAY_KEYS } = await import('./protocol.ts');
   return {
     sessions,

@@ -299,6 +299,10 @@ and English at 360/390/1366 px without sideways scroll.
   key is the item id (`^[A-Za-z0-9:|._@-]{1,160}$`), the kind one of `review`, `pref`, `collection`, `note`,
   `test-template`, the body the item document `{id, kind, updatedAt, data}` (≤ 32 KiB of JSON). A larger item is
   rejected `too_large` and stays on the device ("Needs your attention"). New kinds need a migration (the `CHECK`).
+- **Local-only kinds:** an item of any other kind is never sent (`syncableItem` in `src/cloud/sync.ts`) and is not
+  counted in the set-up preview. The feedback notebook (`feedback`, Release H, D-70) is such a kind by design: its
+  notes stay on the device even with sync and the workspace opt-in on (D-63: no new category of private data is
+  uploaded because another sync feature is on).
 - **Opt-in:** "Also sync my workspace" in the set-up preview, or "Sync my workspace" afterwards (`SyncConfig.items`).
   Favourites, settings and learning results never imply it, and pages of items are ignored by a device that has not
   opted in (they are fetched again after it does: the opt-in starts a full snapshot).

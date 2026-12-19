@@ -1,7 +1,8 @@
 # Cloud architecture (O-09) — system boundaries
 
 Status: **design (CL-001, 2026-12-09); CL-002 (Worker foundation) and CL-003 (owner sign-in, Worker and browser) are
-implemented and tested locally. Nothing is provisioned or deployed, and no GitHub OAuth App is registered.** Owner decision O-09
+implemented and tested locally. Since D-61 (2026-12-10) the Worker and D1 are in production for the owner's
+personal use (`docs/DECISION_LOG.md`); the sections below keep the design as approved.** Owner decision O-09
 (`docs/DECISION_LOG.md`) allows a private, optional, single-owner cloud layer; everything else in Algevia keeps its
 existing rules. Companion documents: `DATABASE_DESIGN.md` (D1 schema), `AUTHENTICATION.md`, `API_DESIGN.md`,
 `OFFLINE_SYNC.md`, `SECURITY_AND_PRIVACY.md`, `BACKUP_AND_RESTORE.md`, `COST_AND_CAPACITY.md`,
@@ -12,13 +13,13 @@ existing rules. Companion documents: `DATABASE_DESIGN.md` (D1 schema), `AUTHENTI
 | Area | Today (stays) | Added by the cloud track (optional, default off) |
 |---|---|---|
 | Hosting | GitHub Pages, `https://hussamaltalhi.github.io/Algevia/`, static files | A separate Cloudflare Worker on `workers.dev` (API only, serves no UI) |
-| Exercise corpus | 51,000 verified exercises as JSON chunks + SHA-256 manifests in `app/frontend/public/data` | Nothing. The corpus is **never** copied into D1; learning records reference it by id + fingerprint + version |
+| Exercise corpus | 61,500 verified mathematics exercises (2.1.0 + 3.0.0) and 9,000 Computer Science exercises as JSON chunks + SHA-256 manifests in `app/frontend/public/data` | Nothing. The corpus is **never** copied into D1; learning records reference it by id + fingerprint + version |
 | Generation and verification | Deterministic seeded engines, exact BigInt rationals, independent verifiers, SymPy and step checks | Nothing |
 | Practice without an account | Works online and offline, no sign-in | Unchanged; cloud features are never required |
-| Browser storage | LocalStorage (`algevia:v2:*`, small settings + ≤ 2,000 favourites), Cache API (shell, fonts, downloaded datasets) | IndexedDB database `algevia-personal` for private learning records and a durable sync outbox — only after the owner enables personal history |
+| Browser storage | LocalStorage (`algevia:v2:*`, small settings + ≤ 2,000 favourites), Cache API (shell, fonts, downloaded datasets), IndexedDB `algevia-results` (results and personal items on the device, no account needed; D-62/D-63) | IndexedDB database `algevia-personal` for private learning records and a durable sync outbox — only after the owner enables personal history |
 | Server storage | None | Cloudflare D1 (one database, private learning records only) |
 | Network | CSP `connect-src 'self' blob:`; no external requests | Exactly one extra origin (the Worker) in `connect-src`, and only in builds configured with it |
-| PDF | Sudoku and crosswords only | Unchanged |
+| PDF | Puzzles only: Sudoku, crosswords, word search, six logic puzzles (D-62, D-69) | Unchanged |
 | Import/export | `algevia-batch` JSON files, re-verified on import | Unchanged; plus a portable `algevia-personal` export of private records |
 
 ## 2. Components

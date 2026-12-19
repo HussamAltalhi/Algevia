@@ -865,12 +865,12 @@ test.describe('practice view defects (AUD-019, AUD-010, AUD-013)', () => {
     await expect(page.getByText('Page 2 of 2')).toBeVisible();
     const before = await ids(page);
     await page.getByRole('button', { name: `Show answer ${before[0]}` }).click();
-    await page.getByRole('link', { name: 'Dashboard' }).click();
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Dashboard' }).click();
     await expect(page.getByTestId('verified-count')).toBeVisible();
     // the mixed-practice page has its own batch
-    await page.getByRole('link', { name: 'Mixed Practice' }).click();
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Mixed Practice' }).click();
     await expect(page.locator('[data-testid=exercise]')).toHaveCount(0);
-    await page.getByRole('navigation').getByRole('link', { name: 'Mathematics' }).click(); // Home also has a quick link
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Mathematics' }).click(); // Home also links it
     await expect(page.getByText('Page 2 of 2')).toBeVisible();
     expect(await ids(page)).toEqual(before);
     await expect(page.locator('[data-testid=answer]').first()).not.toContainText('Hidden');
@@ -1698,5 +1698,109 @@ test.describe('workbook and dictionaries (Release G, D-69)', () => {
     await page.getByTestId('rebuild-puzzle').click();
     await expect(page.getByRole('button', { name: /Play again/ })).toBeVisible();
     await expect(page.getByText('The puzzle could not be rebuilt exactly')).toHaveCount(0);
+  });
+});
+
+test.describe('navigation, Home and the feedback notebook (Release H, D-70)', () => {
+  test('the menu is grouped, every earlier route still opens, and Home lists every section', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/dashboard');
+    const menu = page.getByRole('navigation', { name: 'Menu' }).first();
+    for (const g of ['Learn', 'Practise smarter', 'Puzzles', 'Your progress', 'App'])
+      await expect(menu.getByRole('heading', { name: g, exact: true })).toBeVisible();
+    // each group is a labelled list, so a screen reader announces the group with its pages
+    await expect(menu.getByRole('list', { name: 'Puzzles' }).getByRole('link')).toHaveCount(5);
+    const sections = page.getByTestId('home-sections');
+    const routes = [
+      'math',
+      'mixed',
+      'cs',
+      'viz',
+      'smart',
+      'review',
+      'sudoku',
+      'crosswords',
+      'wordsearch',
+      'logic',
+      'workbook',
+      'performance',
+      'history',
+      'workspace',
+      'favorites',
+      'feedback',
+      'typography',
+      'settings',
+    ];
+    for (const r of routes) await expect(sections.locator(`a[href="#/${r}"]`)).toHaveCount(1);
+    // old links keep working: a deep link with parameters still opens its page
+    await page.goto('./#/logic?k=kakuro&l=2&s=h1');
+    await expect(page.getByRole('heading', { name: 'Logic Puzzles', level: 1 })).toBeVisible();
+    await expect(menu.locator('a[aria-current="page"]')).toHaveAttribute('href', '#/logic');
+    // an unknown route still falls back to Home
+    await page.goto('./#/no-such-page');
+    await expect(page.getByTestId('home-sections')).toBeVisible();
+  });
+
+  test('notes are kept on the device, filtered, exported and deleted; nothing is sent', async ({ page }) => {
+    const sent: string[] = [];
+    page.on('request', (r) => {
+      if (!r.url().startsWith('http://localhost') && !r.url().startsWith('http://127.0.0.1')) sent.push(r.url());
+      if (['POST', 'PUT', 'PATCH'].includes(r.method())) sent.push(`${r.method()} ${r.url()}`);
+    });
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/feedback');
+    await expect(page.getByTestId('fb-privacy')).toContainText('never synchronised or sent');
+    await expect(page.getByTestId('fb-save')).toBeDisabled();
+    await page.getByTestId('fb-type').selectOption('bug');
+    await page.getByTestId('fb-area').selectOption('logic');
+    await page.getByTestId('fb-text').fill('Kakuro: the hint should name the run.\n# not a heading');
+    await page.getByTestId('fb-save').click();
+    await expect(page.getByTestId('fb-saved')).toBeVisible();
+    await page.getByTestId('fb-text').fill('Second note');
+    await page.getByTestId('fb-save').click();
+    await expect(page.getByTestId('fb-note')).toHaveCount(2);
+    // kept across a reload (IndexedDB on this device)
+    await page.reload();
+    await expect(page.getByTestId('fb-note')).toHaveCount(2);
+    await expect(page.getByTestId('fb-note').nth(1)).toContainText('Problem');
+    await expect(page.getByTestId('fb-note').nth(1)).toContainText('Logic Puzzles');
+    // done notes move out of the open list
+    await page.getByTestId('fb-note').nth(1).getByTestId('fb-mark-done').click();
+    await expect(page.getByTestId('fb-note')).toHaveCount(1);
+    await expect(page.getByTestId('fb-filter-done')).toHaveText('Done (1)');
+    // exports: JSON (every note) and Markdown (open first, text quoted)
+    const [json] = await Promise.all([page.waitForEvent('download'), page.getByTestId('fb-export-json').click()]);
+    const doc = JSON.parse(readFileSync(await json.path(), 'utf8')) as {
+      format: string;
+      notes: { text: string; status: string; area: string; type: string }[];
+    };
+    expect(doc.format).toBe('algevia-feedback');
+    expect(doc.notes.map((n) => n.status).sort()).toEqual(['done', 'open']);
+    expect(doc.notes.find((n) => n.status === 'done')).toMatchObject({ type: 'bug', area: 'logic' });
+    const [md] = await Promise.all([page.waitForEvent('download'), page.getByTestId('fb-export-md').click()]);
+    const text = readFileSync(await md.path(), 'utf8');
+    expect(text.indexOf('## Open (1)')).toBeLessThan(text.indexOf('## Done (1)'));
+    expect(text).toContain('> # not a heading');
+    // delete asks once more
+    await page.getByTestId('fb-filter-all').click();
+    await page.getByTestId('fb-delete').first().click();
+    await page.getByTestId('fb-delete-confirm').click();
+    await expect(page.getByTestId('fb-note')).toHaveCount(1);
+    expect(sent).toEqual([]);
+  });
+
+  test('Arabic: the notebook and Home are right-to-left without horizontal overflow on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await setLocal(page, { language: 'ar' });
+    await page.goto('./#/feedback');
+    await expect(page.getByRole('heading', { name: 'دفتر الملاحظات', level: 1 })).toBeVisible();
+    await page.getByTestId('fb-text').fill('ملاحظة تجريبية');
+    await page.getByTestId('fb-save').click();
+    await expect(page.getByTestId('fb-note')).toContainText('ملاحظة تجريبية');
+    expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.goto('./#/dashboard');
+    await expect(page.getByTestId('home-sections')).toContainText('الألغاز');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 });

@@ -29,7 +29,8 @@ evidence or data). Confirm with `git status` at the end that the audit changed n
 1. **Baseline:** commit, branch, `git status` (beware: this working copy has had files corrupted with unchanged size —
    compare `git hash-object <file>` with `git rev-parse :<file>` when a tracked file behaves oddly), tool versions.
 2. **Architecture:** confirm the facts in `docs/ARCHITECTURE.md` still hold (static React/TS/Vite app, BigInt
-   rational core, 15 engines + independent verifiers, JSON chunks + manifests, hand-written service worker,
+   rational core, 21 mathematics and 9 Computer Science engines + independent verifiers, six logic-puzzle engines with
+   rule checkers, JSON chunks + manifests, IndexedDB `algevia-results` on the device, hand-written service worker,
    pdf-lib for puzzles only, no backend except the optional O-09 cloud layer
    in `docs/cloud/ARCHITECTURE.md`). Look for drift: new dependencies, network calls, storage APIs, routes.
 3. **Requirements traceability:** for each row of the matrix, find the implementing files and the test that proves it;

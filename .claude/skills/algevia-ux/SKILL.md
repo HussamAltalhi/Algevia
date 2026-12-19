@@ -4,8 +4,8 @@ description: >-
   Guides changes to Algevia's educational interface: Arabic RTL and English LTR, independent Arabic/English/code/math
   font settings (Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2 required, self-hosted), KaTeX formula readability,
   batch mode with answers beside questions, single-exercise mode, show/hide of answers and worked solutions,
-  responsive layout and accessibility. Use for any edit to app/frontend/src/ui, App.tsx, index.css, i18n strings,
-  typography or settings; for bug reports about layout, fonts, RTL, translations, dark mode or visibility controls;
+  responsive layout and accessibility, and the grouped navigation and Home sections (src/ui/nav.ts, D-70). Use for
+  any edit to app/frontend/src/ui, App.tsx, index.css, i18n strings, typography or settings; for bug reports about layout, fonts, RTL, translations, dark mode or visibility controls;
   and to verify formula glyphs and fonts, clipped or hidden math, scrollbars, zoom and batch rendering speed with
   measured before/after evidence.
 ---

@@ -3,8 +3,10 @@ name: math-integrity
 description: >-
   Verifies the mathematical correctness and integrity of Algevia exercises: generators, independent verifiers,
   worked solution steps, exact-integer final answers, uniqueness (fingerprints), category/level quotas and the
-  51,000-exercise corpus (manifests, chunks, checksums). Use whenever a change touches app/frontend/src/engines/math,
-  app/frontend/src/core (rational, matrix, rng), scripts/build-corpus.ts, scripts/verify, or
+  published datasets — baseline 2.1.0 (51,000), extension 3.0.0 (10,500) and Computer Science algevia-cs 1.0.0
+  (9,000) — with their manifests, chunks and checksums. Use whenever a change touches app/frontend/src/engines/math,
+  app/frontend/src/engines/cs, app/frontend/src/core (rational, matrix, rng), scripts/build-corpus.ts,
+  scripts/build-ext.ts, scripts/verify, or
   app/frontend/public/data; whenever an exercise, answer or solution step looks wrong; and whenever someone asks about
   exercise counts, coverage, duplicates, difficulty distribution, quotas or adding a new category.
 ---

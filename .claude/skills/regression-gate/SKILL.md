@@ -33,11 +33,13 @@ what actually ran. A check that did not run is **NOT RUN**, never "passed".
    named test and the code it calls; never raise the hang limit to get green.
 4. **Domain invariants the scripts cannot see** — confirm by reading the diff:
    - no database, server, paid service, CDN or IndexedDB introduced outside the O-09 cloud paths
-     (`app/frontend/src/cloud/`, `cloud/worker`), and none there without the algevia-cloud / algevia-sync /
+     (`app/frontend/src/cloud/`, `cloud/worker`) and the device's results database `algevia-results`
+     (`app/frontend/src/learning/store.ts`, D-62/D-63), and none there without the algevia-cloud / algevia-sync /
      algevia-d1 checklists (offline-architecture);
    - cloud features still default off: a build without `ALGEVIA_API_ORIGIN` keeps today's CSP and creates no
      IndexedDB database; no secret, `.dev.vars`, database export or real personal record in the diff (algevia-cloud);
-   - PDF export still limited to Sudoku, crosswords and word search (algevia-pdf, D-62);
+   - PDF export still limited to puzzles: Sudoku, crosswords, word search and the six logic puzzles (algevia-pdf, D-62, D-69);
+   - local-only personal items (the feedback notebook, D-70) never become a synchronised kind (algevia-sync);
    - corpus counts/quotas unchanged unless the owner approved (math-integrity);
    - strings added to both Arabic and English, RTL preserved, KaTeX isolated from UI fonts (algevia-ux).
 5. **Clean tree (AUD-018).** Checks write their results (JSON, screenshots, sample PDFs) to the git-ignored

@@ -1,19 +1,25 @@
-# Architecture — V2.0
+# Architecture — Algevia 3.0
 
 ```
 Browser (static files only)
  ├─ index.html + Vite bundle (React 19, TS)          — hash router, pages lazy-loaded
- ├─ engines (TS, exact BigInt rationals)             — generators + independent verifiers (also run in a Web Worker)
+ ├─ engines (TS, exact BigInt rationals)             — generators + independent verifiers (also run in a Web Worker):
+ │    math (C01–C20), cs (CS01–CS09), puzzles (Sudoku, crossword, word search), logic (six logic puzzles)
+ ├─ viz                                              — Graphing & Visualisation: bounded expression parser (no eval), numerics, SVG plots
+ ├─ learning                                         — sessions, scoring, Mistake Bank, Smart Practice, tests, workspace, feedback notebook
  ├─ data access (fetch)                              — manifests → only the needed 250-record chunks
  ├─ KaTeX (trust: math-sys)                          — math rendering, LTR-isolated
  ├─ typography                                       — lazy Fontsource CSS per face
- ├─ pdf (lazy chunk: pdf-lib + fontkit)              — Sudoku/crossword PDFs, glyph-outline text
- ├─ LocalStorage (settings, favorite ids)            — namespaced, versioned, sanitized
+ ├─ pdf (lazy chunk: pdf-lib + fontkit)              — puzzle PDFs only (Sudoku, crossword, word search, six logic puzzles), glyph-outline text
+ ├─ ui/nav.ts                                        — routes and the grouped menu (Release H)
+ ├─ LocalStorage (settings, favorite ids, workbook templates/history) — namespaced, versioned, sanitized
+ ├─ IndexedDB algevia-results                        — learning sessions and personal items, incl. local-only feedback notes (D-62/D-63)
+ ├─ IndexedDB algevia-personal + cloud (opt-in)      — sync outbox and checkpoints for the private Worker + D1 (O-09, D-61)
  └─ Service worker (Cache API)                       — shell, fonts, explicitly downloaded datasets
 Offline developer tooling (never deployed)
  ├─ Node: scripts/build-corpus.ts, benchmark, audit-public, license-report
  ├─ Python/SymPy: verify_corpus_sympy.py; migrate/export_sqlite.py; library catalog tools
  └─ PowerShell wrappers: scripts/windows/*.ps1
 ```
-Principles (current release): no backend, no database, no CDN, no telemetry — owner decision O-09 adds an optional, default-off private Worker + D1 for personal learning records, designed in `docs/cloud/ARCHITECTURE.md` (not implemented); deterministic seeded generation; two independent verification layers; private material outside `app/frontend` and git-ignored; allowlist audit of the build.
-Security: strict CSP in production (`script-src 'self'`), KaTeX `trust` limited to `\htmlClass{math-sys}` (D-44) + size/expand limits, JSON import size limit + schema validation + prototype-pollution guard, no `eval`, controlled ASTs instead of expression parsing of user text, bounded generation attempts, cancellable workers.
+Principles (current release): no backend, no database, no CDN, no telemetry — owner decision O-09 adds an optional, default-off private Worker + D1 for personal learning records (`docs/cloud/ARCHITECTURE.md`; in production since D-61); learning results are kept on the device in IndexedDB whether or not sync is on; deterministic seeded generation; two independent verification layers; private material outside `app/frontend` and git-ignored; allowlist audit of the build.
+Security: strict CSP in production (`script-src 'self'`), KaTeX `trust` limited to `\htmlClass{math-sys}` (D-44) + size/expand limits, JSON import size limit + schema validation + prototype-pollution guard, no `eval`; user expressions (Graphing) are read only by the bounded whitelist parser `src/viz/expr.ts` (≤ 160 characters, 200 nodes, depth 40) and never run as code; bounded generation attempts, cancellable workers.

@@ -2,7 +2,7 @@
 // summary of goals, and an export of every personal item. Items live in algevia-results ("items" store) and sync
 // only when the owner chose "Also sync my workspace". Exercises are kept as references and re-read when practised.
 import { useState } from 'react';
-import { Download, Play, ClipboardList, Trash2 } from 'lucide-react';
+import { Download, Play, ClipboardList } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { download } from '../../data/io.ts';
 import { setLaunch } from '../../learning/launch.ts';
@@ -29,7 +29,7 @@ import {
   type TestTemplate,
 } from '../../learning/workspace.ts';
 import { GOALS_ID, normalizeGoals, type Goals } from '../../learning/daily.ts';
-import { Btn, Card, LevelBadge, useT } from '../kit.tsx';
+import { Btn, Card, DeleteButton, LevelBadge, useT } from '../kit.tsx';
 import { catName, fmtDay, startPractice } from '../learning.tsx';
 
 /** Exercises of a list of references (those that cannot be read now are counted, not shown). */
@@ -58,26 +58,6 @@ function startTest(exercises: Exercise[]) {
     config: { categories, level: 'mixed', quantity: exercises.length, source: 'corpus', seed: String(Date.now()) },
   });
   location.hash = '#/math';
-}
-
-/** A delete button that asks once more before deleting. */
-function DeleteButton({ onDelete, testId }: { onDelete: () => void; testId?: string }) {
-  const t = useT();
-  const [sure, setSure] = useState(false);
-  return sure ? (
-    <span className="inline-flex gap-1">
-      <Btn onClick={onDelete} data-testid={testId ? `${testId}-confirm` : undefined}>
-        {t('ws.confirmDelete')}
-      </Btn>
-      <Btn variant="ghost" onClick={() => setSure(false)}>
-        {t('practice.cancel')}
-      </Btn>
-    </span>
-  ) : (
-    <Btn variant="ghost" onClick={() => setSure(true)} data-testid={testId}>
-      <Trash2 size={14} aria-hidden /> {t('ws.delete')}
-    </Btn>
-  );
 }
 
 function CollectionCard({ item }: { item: PersonalItem<Collection> }) {

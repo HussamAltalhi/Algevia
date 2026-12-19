@@ -4,8 +4,9 @@ description: >-
   Guards Algevia's offline-first static app and its database-free JSON corpus: checksummed manifests, on-demand
   loading and in-browser generation (Web Worker), hand-written service worker and cache versioning, LocalStorage only
   for small settings, Cache API only for assets/datasets, relative paths under the GitHub Pages /Algevia/ sub-path, no
-  CDN, no paid services. Owner decision O-09 allows one narrow exception (an optional private Worker + D1 and an
-  opt-in IndexedDB store, confined to src/cloud and cloud/worker). Use for changes to public/sw.js, vite.config.ts,
+  CDN, no paid services. Two narrow IndexedDB uses are approved: the device's results database algevia-results
+  (learning and puzzle sessions, personal items incl. local-only feedback notes; src/learning/store.ts, D-62/D-63) and,
+  under O-09, an optional private Worker + D1 with the opt-in sync store algevia-personal (src/cloud, cloud/worker). Use for changes to public/sw.js, vite.config.ts,
   src/data, src/workers, settings storage or dependencies, and whenever someone proposes a database, IndexedDB,
   SQLite, a backend, an API call, analytics or an external service.
 ---
@@ -18,8 +19,12 @@ description: >-
   SQLite/sql.js, Dexie/idb/localForage, PouchDB, ORM, Firebase or Supabase anywhere in `app/frontend`.
 - **O-09 exception (2026-12-09), and only this:** private learning records may live in an opt-in IndexedDB database
   `algevia-personal` written only by the cloud module (`app/frontend/src/cloud/`, loaded lazily), and in Cloudflare D1
-  behind the owner's Worker (`cloud/worker`). Off by default; anonymous offline practice never touches either. Apply
+  behind the owner's Worker (`cloud/worker`). Off by default; practice without sign-in never touches either. Apply
   the `algevia-cloud`, `algevia-sync` and `algevia-d1` skills there; this skill still guards everything else.
+- **Results database (D-62, D-63):** learning and puzzle sessions and personal items (marks, goals, collections, notes,
+  templates, local-only feedback notes) live on the device in the IndexedDB database `algevia-results`, written only
+  by `app/frontend/src/learning/store.ts` (memory fallback when IndexedDB is unavailable). No account or network is
+  needed; nothing in it leaves the device unless the owner turns on sync, and local-only kinds never do.
 - **LocalStorage** only for small preferences (keys `algevia:v2:*` in `app/frontend/src/settings/store.ts`).
   **Cache API** only for the app shell, fonts and datasets the owner explicitly downloads.
 - **Static hosting:** everything must work as files served from `/Algevia/` (GitHub Pages) or `./`. Hash routing only.
@@ -44,7 +49,7 @@ vanish without warning. Options that fit the rules, in order of preference:
 2. **Capped LocalStorage summary** (fixed-size aggregates + the most recent N entries) with visible quota errors —
    needs owner approval because it stretches "small settings"; record it in the decision log.
 3. **O-09 personal history** (opt-in IndexedDB + optional sync, `docs/cloud/OFFLINE_SYNC.md`): the approved path for
-   unbounded personal records, implemented from CL-004/CL-006 onward. Until then, options 1–2.
+   unbounded personal records, implemented (CL-004 onward; results in `algevia-results` since D-62).
 
 ## How it works today
 

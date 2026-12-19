@@ -14,8 +14,8 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
 | `algevia-cloud` | O-09 cloud layer: Worker `/v1` API, owner sign-in (GitHub OAuth + bearer sessions), CORS/CSP, secrets, free-tier limits, monitoring, backups, cloud-disable | automatic for `cloud/worker`, `src/cloud`, sign-in, Cloudflare or provisioning requests; `/algevia-cloud` | — (uses `docs/cloud/*.md`) |
 | `algevia-d1` | Private D1 schema, forward-only migrations, prepared SQL, indexes vs. row budgets, exercise references, restore integrity | automatic for migrations, SQL and "store X in D1"; `/algevia-d1` | — (uses `docs/cloud/DATABASE_DESIGN.md`) |
 | `algevia-sync` | Opt-in IndexedDB store, durable outbox, idempotent sync, conflicts and tombstones, storage eviction, explicit migration of favourites/settings | automatic for `src/cloud` and favourites/settings storage changes; `/algevia-sync` | — (uses `docs/cloud/OFFLINE_SYNC.md`) |
-| `algevia-learning` | Learning logic on recorded sessions: assessment, scoring, metrics, Mistake Bank, spaced repetition, mastery, Smart Practice, daily learning, advanced tests, confidence, insights, workspace (D-62, D-63, D-64) | automatic for `src/learning`, the Practice/Test runners and learning pages; `/algevia-learning` | — (uses `docs/ASSESSMENT.md`) |
-| `algevia-pdf` | Sudoku, crossword and word-search PDF workbooks only: layout, pagination, answer keys, Arabic shaping | automatic for PDF/puzzle changes or export requests; `/algevia-pdf` | — |
+| `algevia-learning` | Learning logic on recorded sessions: assessment, scoring, metrics, Mistake Bank, spaced repetition, mastery, Smart Practice, daily learning, advanced tests, confidence, insights, workspace, logic-puzzle results, the local-only feedback notebook (D-62–D-64, D-68, D-70) | automatic for `src/learning`, the Practice/Test runners and learning pages; `/algevia-learning` | — (uses `docs/ASSESSMENT.md`) |
+| `algevia-pdf` | Puzzle-only PDF workbooks — Sudoku, crosswords, word search and the six logic puzzles (D-69): layout, pagination, answer keys, Arabic shaping, templates and rebuild, dictionaries 2.0 (frozen) and 3.0 | automatic for PDF/puzzle changes or export requests; `/algevia-pdf` | — |
 | `pages-release` | Release gate, push, Actions monitoring, live verification, rollback | **owner only**: `/pages-release [check\|release\|verify\|rollback]` (`disable-model-invocation: true` because it publishes) | uses `app/frontend/scripts/verify-deployment.mjs` |
 
 ## Design choices
@@ -30,9 +30,11 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
   schema and migration mistakes are the hardest to undo; `algevia-sync` is separate because it runs in the browser
   next to the offline guarantees. A learning-analytics skill was deferred until there was code to guard; it exists
   since Algevia 3.0 Release A as `algevia-learning` (D-63).
-- **Algevia 3.0 (D-63):** further skills (computer-science exercises, visualisation, new puzzle engines) are added
-  with the release that brings their code, not before; until then `math-integrity`, `algevia-pdf` and `algevia-ux`
-  cover the nearest ground.
+- **Algevia 3.0 (D-63):** no new skill was needed for Releases D–H. Computer Science exercises follow the same
+  corpus pipeline and verifiers as mathematics (`math-integrity`: `src/engines/cs`, `build-ext.ts --dataset cs`,
+  `steps_cs.py`); Graphing & Visualisation and the grouped navigation are UI work under `algevia-ux` (the parser's
+  no-eval rule is restated in `docs/ARCHITECTURE.md`); the logic puzzles' play and results sit under
+  `algevia-learning` and their PDFs under `algevia-pdf`.
 - **Scripts over prose:** checks that must give the same answer every time (corpus invariants, check selection,
   skill/workflow lint, live-site smoke test) are scripts; skills describe judgement and procedure.
 
