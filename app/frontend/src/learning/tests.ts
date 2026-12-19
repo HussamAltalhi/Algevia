@@ -64,6 +64,41 @@ export async function loadTestExercises(c: TestConfig): Promise<Exercise[]> {
     return out;
   }
   const n = questionCount(c);
+  const dist = validDistribution(c);
+  if (dist) {
+    // Release N: each level's share is loaded on its own (its own seed), then the whole test is shuffled
+    const parts: Exercise[] = [];
+    for (let l = 1; l <= 5; l++) {
+      const k = dist[l - 1];
+      if (!k) continue;
+      const seed = `${c.seed}|L${l}`;
+      const level = l as Difficulty;
+      if (c.source === 'corpus') {
+        const per = Math.ceil(k / cats.length);
+        const got = await Promise.all(cats.map((cat) => loadFromCorpus(cat, level, per, seed)));
+        parts.push(...new Rng(`test|${seed}`).shuffle(got.flat()).slice(0, k));
+      } else {
+        const job =
+          cats.length > 1
+            ? runInWorker<{ exercises: Exercise[] }>({
+                type: 'mixed',
+                categories: cats,
+                difficulty: level,
+                quantity: k,
+                seed,
+              })
+            : runInWorker<{ exercises: Exercise[] }>({
+                type: 'math',
+                categoryId: cats[0],
+                difficulty: level,
+                quantity: k,
+                seed,
+              });
+        parts.push(...(await job.promise).result.exercises.slice(0, k));
+      }
+    }
+    return new Rng(`test|${c.seed}`).shuffle(parts);
+  }
   if (c.source === 'corpus') {
     const per = Math.ceil(n / cats.length);
     const parts = await Promise.all(cats.map((cat) => loadFromCorpus(cat, c.level, per, c.seed)));
@@ -86,6 +121,53 @@ export async function loadTestExercises(c: TestConfig): Promise<Exercise[]> {
           seed: c.seed,
         });
   return (await job.promise).result.exercises;
+}
+
+// ---------- Release N (D-76): custom difficulty distributions
+
+export type DistributionInput = { mode: 'counts' | 'percent'; values: number[]; quantity: number };
+export type DistributionResult =
+  { counts: number[]; quantity: number } | { error: 'total' | 'percent' | 'empty' | 'whole' };
+
+/**
+ * Exact counts per level (the test has their sum, 1–100 questions) or percentages that must add up to exactly 100,
+ * turned into counts of `quantity` by largest remainder (ties to the lower level). Never guesses: an invalid entry
+ * is an error the page shows, not a silently corrected test.
+ */
+export function resolveDistribution(d: DistributionInput): DistributionResult {
+  const v = d.values.slice(0, 5);
+  while (v.length < 5) v.push(0);
+  if (v.some((x) => !Number.isInteger(x) || x < 0)) return { error: 'whole' };
+  if (d.mode === 'counts') {
+    const total = v.reduce((a, b) => a + b, 0);
+    if (total === 0) return { error: 'empty' };
+    if (total > 100) return { error: 'total' };
+    return { counts: v, quantity: total };
+  }
+  if (v.reduce((a, b) => a + b, 0) !== 100) return { error: 'percent' };
+  const q = d.quantity;
+  if (!Number.isInteger(q) || q < 1 || q > 100) return { error: 'total' };
+  const exact = v.map((p) => (p * q) / 100);
+  const counts = exact.map(Math.floor);
+  let left = q - counts.reduce((a, b) => a + b, 0);
+  const order = exact.map((x, i) => ({ r: x - Math.floor(x), i })).sort((a, b) => b.r - a.r || a.i - b.i);
+  for (const o of order) {
+    if (left <= 0) break;
+    if (v[o.i] > 0) {
+      counts[o.i]++;
+      left--;
+    }
+  }
+  return { counts, quantity: q };
+}
+
+/** A stored distribution is used only when it is well formed and matches the test's question count. */
+export function validDistribution(c: TestConfig): number[] | null {
+  const d = c.distribution;
+  if (!d || kindOf(c) === 'diagnostic') return null;
+  if (d.length !== 5 || d.some((x) => !Number.isInteger(x) || x < 0)) return null;
+  const sum = d.reduce((a, b) => a + b, 0);
+  return sum >= 1 && sum === questionCount(c) ? d : null;
 }
 
 const mathItems = (s: LearningSession) => s.items.filter((i): i is MathItem => i.kind === 'math');

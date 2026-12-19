@@ -11,6 +11,8 @@ import {
   normalizeConfig,
   planSmart,
   recentIds,
+  inSmartDomain,
+  SMART_MINUTES,
   type SmartConfig,
 } from '../../learning/adaptive.ts';
 import { dateKey } from '../../learning/daily.ts';
@@ -51,7 +53,11 @@ export default function SmartPage() {
     try {
       const m = await materialize(plan, seed, recentIds(data.events, now));
       if (!m.exercises.length) throw new Error(t('smart.noneLoaded'));
-      startPractice(m.exercises, { kind: 'smart', reasons: m.reasons });
+      startPractice(m.exercises, {
+        kind: 'smart',
+        reasons: m.reasons,
+        ...(cfg!.minutes ? { minutes: cfg!.minutes } : {}),
+      });
     } catch (e) {
       setNotice(String((e as Error).message ?? e));
       setBusy(false);
@@ -66,6 +72,30 @@ export default function SmartPage() {
       <p className="text-sm text-sub">{t('smart.intro')}</p>
       <Card title={t('smart.settings')}>
         <div className="flex flex-wrap items-end gap-3">
+          <Field label={t('perf.domain')}>
+            <Select
+              value={cfg.domain}
+              onChange={(e) => change({ domain: e.target.value as SmartConfig['domain'] })}
+              data-testid="smart-domain"
+            >
+              <option value="all">{t('smart.domain.all')}</option>
+              <option value="math">{t('perf.activity.math')}</option>
+              <option value="cs">{t('nav.cs')}</option>
+            </Select>
+          </Field>
+          <Field label={t('smart.minutes')}>
+            <Select
+              value={cfg.minutes}
+              onChange={(e) => change({ minutes: Number(e.target.value) })}
+              data-testid="smart-minutes"
+            >
+              {SMART_MINUTES.map((m) => (
+                <option key={m} value={m}>
+                  {m ? t('test.minutes', { n: m }) : t('smart.minutes.none')}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Field label={t('smart.count')}>
             <input
               type="number"
@@ -127,7 +157,7 @@ export default function SmartPage() {
         <fieldset className="mt-3">
           <legend className="text-sm text-sub">{t('smart.categories')}</legend>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-            {ALL_CATEGORIES.map((c) => (
+            {ALL_CATEGORIES.filter((c) => inSmartDomain(cfg.domain, c.id)).map((c) => (
               <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
                 <input
                   type="checkbox"

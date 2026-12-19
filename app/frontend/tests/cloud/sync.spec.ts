@@ -637,7 +637,11 @@ async function practiseOnce(page: Page) {
   await item.locator('input').first().fill('999999');
   await item.getByTestId('check').click();
   await expect(item.getByTestId('outcome')).toHaveText(/Incorrect/);
-  await page.getByRole('radio', { name: 'Browse' }).click(); // completes the practice session
+  await page.getByRole('radio', { name: 'Browse' }).click(); // pauses the practice (Release N: 9 exercises untried)
+  // "End" on Home completes it as it is (the test below needs a completed session)
+  await page.goto('./#/dashboard');
+  await page.getByTestId('continue-end').click();
+  await expect(page.getByTestId('continue-item')).toHaveCount(0);
 }
 const historyRows = async (page: Page) => {
   await page.goto('./#/history');

@@ -114,7 +114,7 @@ export function sessionMatches(s: LearningSession, f: Filters): boolean {
 }
 const isCs = (category: string) => /^CS\d/.test(category);
 const inDomain = (it: MathItem, f: Filters) => !f.domain || isCs(it.ref.category) === (f.domain === 'cs');
-const itemMatches = (it: MathItem, f: Filters) =>
+export const itemMatches = (it: MathItem, f: Filters) =>
   inDomain(it, f) &&
   (f.category === 'all' || it.ref.category === f.category) &&
   (f.difficulty === 'all' || it.ref.difficulty === f.difficulty);
