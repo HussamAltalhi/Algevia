@@ -241,6 +241,27 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - **Dataset version per record:** learning records and cloud references of a CS exercise carry 1.0.0 (the Worker
     already accepts these category ids and any semver, so no migration). The Daily Challenge keeps the 15 baseline
     mathematics categories.
+- **D-67** 2026-12-19 · **Release E design: Graphing & Visualisation** (Algevia 3.0, under D-63; continued without
+  pausing per the owner's 2026-12-19 instruction).
+  - **One page, five tools**, route `#/viz` (lazy-loaded): functions, calculus, linear algebra, probability, discrete
+    mathematics (truth tables, graphs, finite automata). No dataset, scoring, learning-record or cloud change; no new
+    dependency: plots are hand-written SVG (`src/ui/viz/Plot.tsx`), formulas are KaTeX as elsewhere.
+  - **No code is ever run from text.** `src/viz/expr.ts` is a whitelist tokenizer and recursive-descent parser into a
+    small AST evaluated by a switch: numbers, x and declared parameters, + − × ÷ ^, implicit products, |x|, pi, e and
+    14 named functions; anything else is refused with a coded, positioned message. Bounds: 160 characters, 200 nodes,
+    40 levels. Boolean expressions, edge lists and automaton words have their own bounded parsers (≤ 120 characters
+    and depth 30; ≤ 12 nodes and 40 edges; ≤ 24 letters of a/b).
+  - **Exact where possible, documented where numerical.** Derivatives are symbolic (sum, product, quotient, power,
+    chain rules). Roots and intersections: sign changes over 4,000 steps refined by bisection, poles discarded; a
+    touching root (x² at 0) is kept when a local minimum of |f| on the scan, refined by golden-section
+    search, is below 10⁻⁹. Integrals: the drawn rectangles or
+    trapezoids are exactly the summed terms; the reference is adaptive Simpson (tolerance 10⁻¹⁰, bounded depth and
+    work, reported as unavailable otherwise). Limits are tables from both sides, stated as evidence, not proof.
+    Probability distributions are exact integer counts (convolution, Pascal) shown as reduced fractions; the
+    simulation is the project's seeded `Rng`, so a seed reproduces a sample; sample variance divides by n.
+  - **Accessible charts:** three series colours from CSS variables `--viz-1..3` (separate light and dark values),
+    each also with its own dash pattern and a legend, so identity is never colour alone; one y-axis; the plane and
+    tables stay left-to-right inside the Arabic interface.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

@@ -2,6 +2,37 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.0 Release E: Graphing & Visualisation (D-63, D-67)
+
+- **Release D released (REAL):** PR #12 merged as `b493913` (tree identical to the CI-tested `890c08b`; CI 6/6
+  green). Pages run 50421471578 succeeded; live `verify-deployment --all-chunks` PASS 21/21 (151 shell files;
+  baseline 220 chunks, extension 55, Computer Science `algevia-cs` 1.0.0 `domain` with 9 categories, 9,000, 45
+  chunks, all against their checksums). Live in-app check: Dashboard 61,500 mathematics (51,000 + 10,500) and a
+  separate Computer Science card with 9,000 and nine CS badges; the Computer Science page served a published CS03
+  batch (`CS03-L3-…`) with its tables and SQL rendered and no horizontal overflow; browse only, nothing recorded.
+- **Implemented** on branch `release-e-viz` (design D-67): page **Graphing & Visualisation / الرسوم البيانية
+  والتمثيل** (`#/viz`, lazy-loaded) with five tools — functions (three functions, parameters a/b/c, roots,
+  y-intercepts, intersections, range, hover), calculus (symbolic derivative, tangent and secant, limit table,
+  Riemann/trapezoid/Simpson with an adaptive-Simpson reference and the error), linear algebra (2×2 transformation of
+  the grid and unit square, determinant, trace, eigenvalues and eigenvector lines, AB, vectors), probability (exact
+  distribution as fractions beside a seeded simulation of 10–100,000 trials, statistics, P(total ≥ k) with an
+  optional condition on the first die or coin), discrete mathematics (truth tables with minterms, BFS/DFS/Dijkstra
+  with the path and settle order, DFA runs step by step). Own bounded parser (`src/viz/expr.ts`, no eval), numerics
+  (`numeric.ts`), models (`models.ts`), SVG plot (`src/ui/viz/Plot.tsx`), series colours `--viz-1..3` for light and
+  dark with dash patterns and legends; 127 new strings in English and Arabic. No data, scoring, learning-record,
+  cloud or dependency change.
+- **Visual check (REAL, dev server, Arabic, dark):** every tool rendered; values checked by hand — ∫₀³ (sin x + x/2) dx
+  reference 4.23999 (= 1 − cos 3 + 9/4), eigenvalues 3 and 1 for [[2,1],[1,2]], P(two dice ≥ 9) = 5/18, Dijkstra
+  A→C→B→D→E→F = 12, DFA "ends in ab" accepts abab; no console errors.
+- **Local checks (REAL, this machine), regression gate `--full --run`, verdict SAFE (21/21):** typecheck, ESLint,
+  Prettier; vitest **581/581** (new `viz.test.ts`, 19 tests); inventory; schema; SymPy and steps for all three
+  datasets, 0 failures; pytest **108/108**; build; public audit; licences; E2E **73/73** (four new: functions with a
+  refused `alert(1)`, calculus, probability/linear/discrete results, Arabic on a 360 px phone with no overflow);
+  cloud E2E **33/33**; Worker typecheck, format, **117/117**, hygiene, licences; skill lint; clean tree. After the
+  gate one line changed (the calculus tool's parser variables became a constant); typecheck, lint, format, the
+  viz and i18n unit tests (23/23), the build and the four visualisation E2E tests were re-run and pass.
+- **Not run yet:** CI and live checks (after the push); physical devices (waived).
+
 ## 2026-12-19 — Algevia 3.0 Release D: the Computer Science domain (D-63, D-66)
 
 - **Release C released (REAL):** PR #11 merged as `6f48f36` (tree identical to the CI-tested `956b4f1`; CI 6/6
