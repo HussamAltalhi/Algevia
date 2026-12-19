@@ -27,7 +27,7 @@ npx prettier --check .                            # format check; `npx prettier 
 npx vitest run                                    # 892 unit/property/integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 104 E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts   # 105 E2E (needs a build; Edge locally, Chromium in CI)
 npx playwright test --config tests/cloud/cloud.config.ts   # 33 cloud E2E on a build with ALGEVIA_API_ORIGIN (15 sign-in with a mock Worker, 18 sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
