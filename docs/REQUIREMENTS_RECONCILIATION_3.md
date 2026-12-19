@@ -663,3 +663,31 @@ well-built features (Mistake Bank, scheduling, puzzles group A, workbook); the g
    - Visualisation has no logic gates and no 3-D cross product, matrix multiplication is shown as numbers only, and
      domain and range analysis is limited.
    - "Tests" has no navigation entry of its own.
+
+## Status after Release K (D-73, 2026-12-19)
+
+The tables above record the state found by Release I and are kept as they were. These rows changed in Release K
+(evidence: `src/engines/cs/{advsql,complexity,dbdesign,memory,crypto,network,software}.ts`, `scripts/verify/
+steps_cs11.py`, `src/sandbox/`, `src/workers/sql.worker.ts`, `src/learning/metrics.ts`).
+
+| Ref | Requirement | Status now | Evidence | Still missing |
+|---|---|---|---|---|
+| 7.3, 9.i | Computer science performance | Fully | Performance: separate Mathematics and Computer Science cards (`domain` filter) | — |
+| 9.s3 | SQL | Fully | CS03 + CS10 | — |
+| 9.s4 | Relational database design | Partial | CS12 keys and closures | ER design, decomposition |
+| 9.s5 | Database normalisation | Partial | CS12 highest normal form (1NF–BCNF), prime attributes | Decomposition steps |
+| 9.s7 | Algorithm complexity | Fully | CS11 counts and Big-O (multiple choice) | — |
+| 9.s9 | Operating systems | Partial | CS06 scheduling, CS13 memory | Processes, synchronisation |
+| 9.s11 | Memory-management algorithms | Fully | CS13 paging, FIFO/LRU/OPT | — |
+| 9.s12 | Networking | Partial | CS07 subnetting, CS15 error detection and Go-Back-N | Routing, protocols |
+| 9.s14 | Educational cryptographic mathematics | Fully | CS14 | — |
+| 9.s17 | Software engineering | Partial | CS16 cyclomatic complexity, paths, failing tests | Design and process topics |
+| 9.s20 | Debugging and error identification | Partial | CS16 buggy output, failing test | Bugs in more task kinds |
+| 9.f2 | Structured answers | Partial | `{sequence}`, `choice` | Records and tables as answers |
+| 9.f3 | Multiple choice | Fully | answer form `choice` (CS11, CS12, CS16) | — |
+| 9.f4, 9.f6 | Multiple selection, matching | Not impl. | — | Both |
+| 9.sql | Local interactive SQL environment | Fully | sql.js in a worker, fresh in-memory database, read-only, one SELECT, 3 s, 100 rows | — |
+| 9.sql | JOIN, HAVING, ORDER BY, CTEs, window functions | Fully | CS10 | — |
+| 9.sql | Query-result comparison | Different | the owner's query runs and shows its result | No automatic comparison with the expected result |
+| 9.sql | Sandbox isolated from D1 | Fully | no storage or network access in the worker; `sqlite3 :memory:` offline | — |
+

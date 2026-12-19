@@ -4,7 +4,7 @@ description: >-
   Verifies the mathematical correctness and integrity of Algevia exercises: generators, independent verifiers,
   worked solution steps, exact final answers (integers; answer forms in Q(i, √d) for new datasets, D-72),
   uniqueness (fingerprints), category/level quotas and the published datasets — baseline 2.1.0 (51,000), extensions
-  3.0.0 (10,500) and 3.1.0 (6,000) and Computer Science algevia-cs 1.0.0 (9,000) — with their manifests, chunks and
+  3.0.0 (10,500) and 3.1.0 (6,000) and Computer Science algevia-cs 1.0.0 (9,000) and 1.1.0 (7,000) — with their manifests, chunks and
   checksums. Use whenever a change touches app/frontend/src/engines/math,
   app/frontend/src/engines/cs, app/frontend/src/core (rational, matrix, rng), scripts/build-corpus.ts,
   scripts/build-ext.ts, scripts/verify, or
@@ -35,6 +35,7 @@ coverage — because those invariants are checked by the same pipeline.
 | Property tests for all 15 engines | `app/frontend/tests/unit/math.test.ts` |
 | Extension dataset 3.0.0 (Release C, D-65): C15–C20 in `EXT_CATEGORIES`, engines `numbers.ts` / `discrete.ts`, builder, step checker, tests | `app/frontend/scripts/build-ext.ts`, `scripts/verify/steps_ext.py`, `app/frontend/tests/unit/math-ext.test.ts`, `tests/python/test_ext_verifiers.py` |
 | Computer Science dataset 1.0.0 (Release D, D-66): CS01–CS09 in `CS_CATEGORIES`, never counted as mathematics; engines, step checker (SQL only in `sqlite3 :memory:`), tests | `app/frontend/src/engines/cs/`, `scripts/verify/steps_cs.py`, `app/frontend/tests/unit/cs.test.ts`, `tests/python/test_cs_verifiers.py` |
+| Computer Science dataset 1.1.0 (Release K, D-73): CS10–CS16 in `CS11_CATEGORIES` (`CS_DOMAIN_CATEGORIES` = all 16), `choice` answer form; step checker; tests | `app/frontend/src/engines/cs/{advsql,complexity,dbdesign,memory,crypto,network,software}.ts`, `scripts/verify/steps_cs11.py`, `app/frontend/tests/unit/cs-11.test.ts` |
 | Generation options (AUD-014): accept-only filters, never passed to engines | `app/frontend/src/engines/math/options.ts`, `app/frontend/tests/unit/gen-options.test.ts` |
 
 Approved quotas and the 51,000 total are owner decisions. Never change a target, quota or level distribution, and
@@ -44,6 +45,7 @@ never pad counts, without explicit owner approval. New mathematics goes only int
 (C18 500, the others 2,000); its quotas are what the engines fill with distinct verified exercises. Computer
 Science (D-66) is built with `node scripts/build-ext.ts --dataset cs` into `public/data/cs/` (9,000, 1,000 per
 category) and verified with `--root cs/manifest.json`; it is a separate domain and never part of a mathematics count.
+CS 1.1.0 (D-73) is built with `--dataset cs11` into `public/data/cs-11/` (7,000) and verified with `--root cs-11/manifest.json`.
 
 ## Procedure
 
@@ -133,7 +135,7 @@ All of: corpus inventory exits 0 (stored = manifest = target per category, per-l
 record counts match, schema 2.0, `verification.passed` with checks, ≥ 1 solution step, every answer leaf an integer
 except the C12 approximation and the answer forms of 3.1.0 (whose canonical shape is checked instead), 0 duplicate ids / fingerprints / structured data / question LaTeX / cross-fingerprints);
 vitest green; SymPy reports 51,000 checked, 0 failed; `verify_steps.py` reports 51,000 records / every step verified,
-0 failures; the same with `--root mathematics-ext/manifest.json` reports 10,500 / 58,555 steps, with `--root mathematics-31/manifest.json` 6,000 / 21,492 steps, and with `--root cs/manifest.json` 9,000 / 44,824 steps. Report the actual numbers — never infer a pass from a partial run.
+0 failures; the same with `--root mathematics-ext/manifest.json` reports 10,500 / 58,555 steps, with `--root mathematics-31/manifest.json` 6,000 / 21,492 steps, with `--root cs/manifest.json` 9,000 / 44,824 steps, and with `--root cs-11/manifest.json` 7,000 / 22,106 steps. Report the actual numbers — never infer a pass from a partial run.
 
 ## Output
 

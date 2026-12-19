@@ -44,6 +44,10 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
     other answer shape keeps its code path in `assess.ts`, so historical outcomes keep their meaning. A new form needs
     its comparison rule in `docs/ANSWER_FORMS.md`, unit tests (an accepted equivalent and a rejected perturbation)
     and an independent SymPy reader in `scripts/verify/forms.py`.
+11. **Multiple choice and domains (D-73).** A `choice` form is assessed by the option index typed by the radio group
+    (anything else is malformed) and displayed as "(B) text". Performance counts Computer Science apart from
+    mathematics through the optional `domain` filter of `computeMetrics` (`/^CS\d/`); a completed test counts as a
+    test for a domain only when all its questions belong to it.
 
 ## Procedure for a change
 

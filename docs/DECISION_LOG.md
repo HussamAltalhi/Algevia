@@ -430,6 +430,52 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     tested but no dataset uses them yet. The total stays well short of ~100,000; the count reported is the verified
     count only.
 
+- **D-73** 2026-12-19 · **Release K: Computer Science dataset 1.1.0 (CS10–CS16), multiple choice, local SQL sandbox,
+  CS apart from mathematics in Performance.** The 3.1 brief (§6) keeps the nine CS categories and asks for complexity,
+  database design and normalisation, memory management, cryptographic mathematics, software engineering, debugging,
+  networking and advanced SQL, in structured and multiple-choice formats, with a local SQL sandbox on synthetic data
+  that never touches D1, and CS counts kept apart.
+  - **Dataset `algevia-cs-11` 1.1.0** (`public/data/cs-11/`, root `kind:'domain', domain:'cs', answerForms:true`):
+    7 categories × 5 levels × 200 = 7,000 records. CS 1.0.0 (9,000) and every mathematics dataset are byte-identical.
+    Computer Science now has 16 categories and 16,000 exercises; none of them counts as mathematics.
+    - CS10 advanced SQL (JOIN, LEFT JOIN, GROUP BY … HAVING, ORDER BY … LIMIT, CTE, RANK() and running SUM() windows).
+    - CS11 complexity (statement counts of single, nested, logarithmic, geometric and harmonic loops; Big-O class of a
+      loop nest or of two blocks in sequence, multiple choice).
+    - CS12 normalisation and keys (attribute closure, candidate keys, prime attributes, highest normal form among
+      1NF/2NF/3NF/BCNF).
+    - CS13 memory management (page/offset split, page-table translation, FIFO/LRU/OPT page faults).
+    - CS14 cryptographic mathematics with small numbers (modular exponentiation by squaring, inverses by the extended
+      Euclidean algorithm, RSA keys, encryption and decryption, Diffie–Hellman, Chinese remainder theorem). Educational
+      only: the numbers are far too small to protect anything, and the release notes say so.
+    - CS15 networking and error detection (Hamming distance, Hamming(7,4)/(12,8) encoding and single-error location,
+      CRC remainders, Go-Back-N transmission counts).
+    - CS16 software engineering and debugging (cyclomatic complexity, independent paths, output of a buggy function,
+      which test case exposes the bug).
+  - **Answer form `choice`** (`docs/ANSWER_FORMS.md`): `{t:'choice', options:[{tex,text}], k}`. The typed value is the
+    option's index; anything else is malformed. The question also lists the options, so a printed or exported question
+    stays complete. A record that repeats the same code with other options is a duplicate (the canonical form excludes
+    the options).
+  - **Verification:** each engine has its own TypeScript verifier that takes another route: SQL evaluated row by row,
+    loops run and growth measured, subsets enumerated, page queues and a DP optimum simulated, repeated multiplication,
+    parity-check matrices over GF(2), the control-flow graph and the specification replayed. `steps_cs11.py` re-derives
+    every question, answer and step (SQL in `sqlite3 :memory:` only); `verify_corpus_sympy.py` adds SymPy where it has a
+    route (number theory for CS14, GF(2) polynomial division for CRC, closed-form sums for loop counts). For a Big-O
+    choice the analysed class and the class measured from growth must agree; drafts where they disagree are rejected.
+  - **SQL sandbox (V31-K3):** sql.js 1.17.0 (MIT, SQLite as WebAssembly) runs in a dedicated Web Worker. Each run
+    builds a fresh in-memory database from the exercise's synthetic tables, then sets `PRAGMA query_only = ON`. It
+    accepts exactly one statement starting with SELECT or WITH (checked before running and again by the SQLite parser),
+    returns at most 100 rows, and the worker is terminated after 3 s. The worker has no access to IndexedDB results,
+    cloud sync or the network beyond loading its own WebAssembly file (precached, so it works offline); there is no
+    connection to D1 to reach. It is a tool to explore, not an answer check: only the answer field is assessed.
+    Shown under CS03 and CS10 exercises in the single-exercise view.
+  - **Performance (V31-K4):** an optional `domain` filter in `computeMetrics`; the Performance page shows a Mathematics
+    card and a separate Computer Science card. A completed test counts as a test for a domain only when all of its
+    questions belong to it.
+  - **Not in K:** multiple selection and matching formats; relational design beyond keys and normal forms (no
+    ER diagrams or decomposition); networking beyond error detection and Go-Back-N (no routing); comparing an owner's
+    query with the expected result in the sandbox.
+  - App version **3.2.0**.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.
