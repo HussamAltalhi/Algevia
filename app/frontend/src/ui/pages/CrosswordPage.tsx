@@ -3,6 +3,7 @@ import { Eye, EyeOff, PencilLine, Printer } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
 import { generateCrossword, isStructurallyValid, type Crossword, type Lang } from '../../engines/puzzles/crossword.ts';
 import { dictionaryThemes, loadDictionary } from '../../data/dictionaries.ts';
+import { isNetworkFailure } from '../../data/io.ts';
 import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
 import { CrosswordView } from '../puzzles.tsx';
 import { CrosswordPlay } from '../play.tsx';
@@ -23,7 +24,14 @@ export default function CrosswordPage() {
   }, [lang]);
   const gen = async () => {
     setErr('');
-    const entries = await loadDictionary(lang);
+    let entries;
+    try {
+      entries = await loadDictionary(lang);
+    } catch (e) {
+      setCw(null); // the dictionary could not be loaded: say why instead of doing nothing (D-71)
+      setErr(isNetworkFailure(e) ? t('puzzle.offlineDictionary') : String(e));
+      return;
+    }
     const c = generateCrossword(entries, lang, level, seed, theme || null);
     if (!c || !isStructurallyValid(c.validation)) {
       setCw(null);

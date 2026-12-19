@@ -15,7 +15,7 @@ import { TodayCard } from './TodayCard.tsx';
 import { NAV_GROUPS } from '../nav.ts';
 
 // Algevia 3.0 (D-63): releases A–H complete; keep in step with package.json
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.0.1';
 
 // AUD-026: the offline card follows the service worker. On a first visit the page loads before the worker is
 // installed; the worker then takes control of the open page (clients.claim) and the card changes to "ready".

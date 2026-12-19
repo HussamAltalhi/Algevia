@@ -98,6 +98,8 @@ function useServiceWorker() {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
       .then((reg) => {
+        // a new version installed earlier and still waiting (the page was reloaded or reopened): offer it again
+        if (reg.waiting && navigator.serviceWorker.controller) setUpdate(reg.waiting);
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
           nw?.addEventListener('statechange', () => {

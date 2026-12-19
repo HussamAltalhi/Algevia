@@ -58,7 +58,14 @@ for (const f of files) {
 // The service worker installs only if every precached file exists (cache.addAll fails on any 404). Static hosts return
 // 404 for missing files, while `vite preview` answers them with index.html — so check the list against dist/ directly.
 try {
-  const pre = JSON.parse(readFileSync(join(DIST, 'precache-manifest.json'), 'utf8')) as { files: string[] };
+  const pre = JSON.parse(readFileSync(join(DIST, 'precache-manifest.json'), 'utf8')) as {
+    version: string;
+    files: string[];
+  };
+  // D-71: browsers install a new service worker only when sw.js changes, so it must carry this build's shell version
+  const sw = readFileSync(join(DIST, 'sw.js'), 'utf8');
+  if (!sw.startsWith(`// shell ${pre.version}\n`))
+    problems.push(`sw.js does not carry the shell version ${pre.version}`);
   const seen = new Set<string>();
   for (const f of pre.files) {
     if (seen.has(f)) problems.push(`precache entry listed twice: ${f}`);
