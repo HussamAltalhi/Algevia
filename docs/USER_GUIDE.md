@@ -5,6 +5,7 @@
 2. من القائمة اختر **الرياضيات**، ثم التصنيف والصعوبة والعدد (الافتراضي 50)، واضغط **دفعة جديدة**.
    - **المصدر:** «المجموعة المتحقق منها» (61,500 تمرين متحقق منه: 51,000 في الإصدار 2.1.0 و10,500 في التصنيفات الجديدة C15–C20 من الإصدار 3.0.0) أو «توليد جديد» داخل المتصفح.
    - **خيارات التوليد** (مع «توليد جديد» لتصنيف واحد): التصنيف الفرعي، أصغر وأكبر قيمة في الإجابة، السماح بالقيم السالبة وبالصفر، حجم المصفوفة وعدد المجاهيل. تختار الخيارات من بين تمارين متحقق منها ولا تخفف التحقق؛ إذا ضاقت الخيارات يظهر عدد أقل مع رسالة توضح ذلك.
+   - **علوم الحاسب** (من القائمة) تعمل بالطريقة نفسها لتسعة تصنيفات (9,000 تمرين متحقق منه، منفصلة عن الرياضيات)؛ الإجابات التي هي قوائم (مصفوفة، ترتيب مرور، خانات عنوان IP الأربع) تُكتب قيمة في كل خانة بالترتيب.
 3. تظهر التمارين في جدول: الرقم، المعرّف، التمرين، **الإجابة النهائية بجانبه**، والحل.
    - رمز العين 👁 يُظهر/يخفي إجابة تمرين واحد فقط؛ زر «الحل» يفتح الحل المفصل لذلك التمرين.
    - أزرار عامة: إظهار/إخفاء كل الإجابات، توسيع/طي كل الحلول. إخفاء كل الإجابات يُخفي الحلول أيضًا.
@@ -17,6 +18,11 @@
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
 
 ## English
+**Computer Science** (menu) works the same way for nine computer-science categories (9,000 verified exercises,
+kept apart from mathematics): binary arithmetic, logic circuits, SQL queries, sorting and searching, data
+structures, CPU scheduling, IP subnetting, finite automata and code tracing. Answers that are lists (an array, a
+traversal, the four parts of an IP address) are entered one value per field, in order.
+
 Same flow: Mathematics → choose category/level/quantity → New batch. The verified collection holds 61,500 exercises:
 51,000 in dataset 2.1.0 and 10,500 in the new categories C15–C20 (dataset 3.0.0: number bases, modular arithmetic,
 GCD/LCM, combinatorics, eigenvalues, inclusion–exclusion). With *Generate new* and one category, **Generation

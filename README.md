@@ -16,6 +16,10 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
 - **10,500 more in six new categories** (Algevia 3.0, dataset 3.0.0, published beside 2.1.0 without changing it):
   number bases, modular arithmetic, GCD/LCM by Euclid, combinatorics, eigenvalues and inclusion–exclusion — verified
   the same way, by different methods. **61,500 verified exercises** in all.
+- **Computer Science (علوم الحاسب), 9,000 verified exercises** in its own dataset (`algevia-cs` 1.0.0, Release D) and
+  on its own page: binary arithmetic, logic circuits, SQL queries, sorting and searching, data structures, CPU
+  scheduling, IP subnetting, finite automata and code tracing. Never counted as mathematics; no code or SQL is ever
+  run in the app (SQL answers are checked offline against an in-memory SQLite database).
 - **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker), with **generation
   options** for every category: subcategory, answer range, signs, zero, matrix size and number of unknowns.
 - **Browse, Practice and Test modes:** browse batches with answers and solutions shown or hidden; practise with exact
@@ -63,7 +67,7 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 494 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 562 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
 | `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 67 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice) — needs a build |
@@ -73,7 +77,7 @@ From `app/frontend`:
 | `cd cloud/worker && npm run check` | Worker typecheck, format, 117 tests on local D1, hygiene, licences |
 
 From the repository root: `python -I scripts/verify/verify_corpus_sympy.py` (SymPy verification of all 51,000
-exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
+exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0 and `--root cs/manifest.json` for the 9,000 Computer Science exercises) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
 `node .claude/skills/regression-gate/scripts/affected-checks.mjs --run`.
 Details: [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 
