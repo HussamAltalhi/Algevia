@@ -2086,6 +2086,516 @@ const en = {
   'step.trig.cosDouble': 'Double-angle formula for cosine',
   'step.trig.tanValue': 'Tangent: tan θ = sin θ ÷ cos θ',
   'step.trig.tanDouble': 'Double-angle formula for tangent',
+  'assess.part.multi': 'Choose every correct option',
+  'assess.part.match': 'Match',
+  'assess.part.order': 'Order',
+  'assess.part.tok': 'Answer',
+  'assess.part.table': 'Table',
+  'assess.part.rows': 'Query result',
+  'assess.multiNote': 'Tick every option that is correct (one or more), then check.',
+  'assess.matchNote': 'For each item, choose the option it matches. An option may be used more than once.',
+  'assess.matchRight': 'Options',
+  'assess.matchFor': 'Option for {item}',
+  'assess.orderNote': 'Put the items in order with the arrows, first at the top.',
+  'assess.orderUp': 'Move {item} up',
+  'assess.orderDown': 'Move {item} down',
+  'assess.orderKeep': 'This order is my answer',
+  'assess.hint.tok': 'A short answer such as q2, R3, B or ∞ (inf); case and spaces are ignored.',
+  'lab.intro':
+    'Write one SELECT for the task and run it here (on this device, at most {rows} rows and {s} s). Your result is compared with the expected one: columns by position, rows in any order unless the task asks for an order, NULL only equals NULL, 3 equals 3.0, text exactly.',
+  'lab.run': 'Run my query',
+  'lab.ran': 'Your result: {rows} row(s), {cols} column(s)',
+  'lab.yours': 'Your result',
+  'lab.missing': 'Expected rows your result lacks',
+  'lab.extra': 'Rows in your result that are not expected',
+  'lab.same': 'Your result matches the expected result.',
+  'lab.diff.columns': 'The result should have {cols} column(s).',
+  'lab.diff.rows': 'The rows differ from the expected result.',
+  'lab.diff.order': 'The rows are right but not in the asked order (first difference at row {row}).',
+  'lab.diff.truncated': 'The result was cut at the row limit; it cannot be compared.',
+  'diagram.graph': 'Diagram of the graph: {n} vertices, {m} edges (listed in the question)',
+  'diagram.fsm': 'State diagram: {n} states, {m} transitions (listed in the question)',
+  'sandbox.compare': "Compare with the question's query",
+  'sandbox.reference': "Result of the question's query: {n} row(s)",
+  'q.route.longestPrefix':
+    'A router forwards a packet to destination D by longest-prefix match on the forwarding table below (each entry: network/prefix length → next hop). Which entry is used?',
+  'q.route.routingTable':
+    'Link-state routing: router s computes shortest paths over the topology (c = link cost). Give, for every destination, the next hop h and the cost d. If several shortest paths exist, h is the lowest-numbered neighbour of s that starts one of them.',
+  'q.route.dvUpdate':
+    "Distance-vector routing: router x has the links c(x, v) shown and has just received its neighbours' distance vectors D_v (table). Using only these, compute its new vector D_x(y) = min over neighbours v of c(x, v) + D_v(y) and the next hop h for every destination (the lowest-numbered neighbour on a tie; ∞ and - where no route is known yet).",
+  'q.route.dvRounds':
+    "Distance-vector routing in synchronous rounds. At the start each router knows only the costs of its own links (∞ for the others). In every round each router x receives its neighbours' vectors from the previous round and sets D_x(y) = min over neighbours v of c(x, v) + D_v(y). Give every router's vector after k rounds (∞ where no route is known yet).",
+  'q.route.dijkstraOrder':
+    "Link-state routing: Dijkstra's algorithm runs at router s. In which order are the other routers settled (made permanent)? Give the letters first to last.",
+  'q.route.shortestPathTree':
+    "Link-state routing: Dijkstra's algorithm runs at router s (every shortest path is unique). Which links belong to the shortest-path tree of s? Select all that apply.",
+  'step.route.match': "/{len}: D AND mask equals the entry's network — it matches",
+  'step.route.noMatch': "/{len}: D AND mask differs from the entry's network — no match",
+  'step.route.longest': 'Longest matching prefix: /{len}',
+  'step.route.source': 'Start at the source {s}: d = 0',
+  'step.route.settle': 'Settle {r}: cost {d}, next hop {h}',
+  'step.route.tie': 'Several shortest paths to {r}: take the lowest-numbered next hop',
+  'step.route.dvMin': 'Destination {y}: cost {d}, next hop {h}',
+  'step.route.dvStart': 'Start state: own links only',
+  'step.route.dvRound': 'Entries that change in round {k}',
+  'step.route.lsInit': 'Dijkstra starts at {s}: d = 0',
+  'step.route.lsSettle': 'Smallest tentative cost: settle {r} (cost {d})',
+  'step.route.lsTree': '{r} is reached through {u}',
+  'q.proto.tcpSegments':
+    'C (client) opens a TCP connection to S (server), and later it is closed. The segments below (flags, sequence number seq, acknowledgement number ack, data length len) are shown out of order. Put them in the order they are sent, first to last.',
+  'q.proto.seqAck':
+    'After the three-way handshake shown, C and S exchange the segments in the table (len = data bytes). Each segment arrives before the next is sent, and every segment acknowledges all bytes received so far. Give seq and ack of each segment.',
+  'q.proto.stopAndWait':
+    "Stop-and-wait: frames of L bytes on a link of rate R with round-trip time RTT (ignore the acknowledgement's transmission time, headers and errors). Give the sender utilisation U exactly, as a fraction.",
+  'q.proto.windowUtil':
+    "Pipelining with a window of W frames: frames of L bytes on a link of rate R with round-trip time RTT (ignore the acknowledgement's transmission time, headers and errors). Give the sender utilisation U exactly, as a fraction.",
+  'q.proto.throughput':
+    "Pipelining with a window of W frames: frames of L bytes on a link of rate R with round-trip time RTT (ignore the acknowledgement's transmission time, headers and errors). Give the throughput U · R in Mbit/s exactly.",
+  'q.proto.dnsResolution':
+    'Host H asks its local resolver L for the address (A record) of a name. L resolves it iteratively (Root, TLD, Auth: the root, top-level-domain and authoritative name servers) and already knows what is shown. Put the messages in order, first to last.',
+  'q.proto.httpStatus':
+    'Match each HTTP status code (1., 2., …) with its standard reason phrase (A), (B), …. Two phrases are not used.',
+  'q.proto.congestion':
+    'TCP congestion window cwnd in segments, one row per round (RTT). While cwnd < ssthresh (slow start) the next cwnd = min(2·cwnd, ssthresh); otherwise (congestion avoidance) the next cwnd = cwnd + 1. A loss marked in a round sets ssthresh = max(⌊cwnd/2⌋, 2), and the next round starts with cwnd = 1 after a timeout; after 3 duplicate ACKs with cwnd = 1 in Tahoe and cwnd = ssthresh in Reno. Give cwnd for every round.',
+  'step.proto.open': 'Handshake: SYN (seq {x}) and SYN+ACK (seq {y}) each use one sequence number',
+  'step.proto.data': '{side} sends {len} bytes: the acknowledgement moves on by {len}',
+  'step.proto.close':
+    '{side} closes first; the other side acknowledges the FIN, then sends its own FIN; each FIN uses one sequence number',
+  'step.proto.isn': 'Next byte numbers after the handshake (ISN + 1)',
+  'step.proto.segment': "Segment {i}: seq = sender's next byte, ack = next byte expected",
+  'step.proto.pureAck': 'Segment {i}: a pure ACK uses no sequence number',
+  'step.proto.transTime': 'Transmission time of one frame',
+  'step.proto.cycle': 'Time from the start of a frame until its acknowledgement arrives',
+  'step.proto.window': 'Time to send the whole window',
+  'step.proto.util': 'Utilisation',
+  'step.proto.dnsCache': 'What L already knows',
+  'step.proto.dnsChain': 'Servers L must ask, from the top of the hierarchy down',
+  'step.proto.class2': '2xx: success',
+  'step.proto.class3': '3xx: redirection',
+  'step.proto.class4': '4xx: client error',
+  'step.proto.class5': '5xx: server error',
+  'step.proto.slowStart': 'Round {r}: slow start',
+  'step.proto.avoidance': 'Round {r}: congestion avoidance (+1)',
+  'step.proto.dupAck': 'Round {r}: 3 duplicate ACKs — halve the threshold',
+  'step.proto.timeout': 'Round {r}: timeout — halve the threshold, restart from 1',
+  'q.proc.stateTransitions':
+    'Five-state process model (New, Ready, Running, Blocked, Terminated). Match each event (1–5) to the state transition it causes for the process concerned (A–H; a transition may be used more than once, and some are never used). admit: the OS admits a new process; dispatch: the scheduler gives it the CPU; timer_interrupt: its time slice ends; preempt: a higher-priority process takes the CPU; yield(): it gives up the CPU voluntarily; read(), sleep(5), waitpid(child), recv(socket): it must wait (for the disk, for time to pass, for the child, for data); io_done, sleep_over, data_arrived: what it waited for has happened; exit(0), abort(): it ends.',
+  'q.proc.forkPrints':
+    "The lines run in main() of a C program on a POSIX system. fork() creates a copy of the calling process that continues after the call; it returns 0 in the child and the child's id (> 0) in the parent. && and || evaluate their right side only when needed, and every printf is written out at once (no buffering). How many times is hi printed in total?",
+  'q.proc.forkProcesses':
+    "The lines run in main() of a C program on a POSIX system. fork() creates a copy of the calling process that continues after the call; it returns 0 in the child and the child's id (> 0) in the parent. && and || evaluate their right side only when needed, and every printf is written out at once (no buffering). How many processes are there in total when the code has finished, counting the original process?",
+  'q.proc.threadInterleavings':
+    'The main thread runs the column main; start(T) starts thread T, and join(T) waits until T has finished. The threads run concurrently and may interleave in any way; each print is atomic and prints one letter. Which of the outputs can occur? Select every possible one.',
+  'q.proc.raceValues':
+    'Threads T1 and T2 share the variable x (initial value shown); r1 and r2 are private registers. Each line is atomic, and the lines of the two threads may interleave in any order. Which final values of x are possible? Select all of them.',
+  'q.proc.raceMinimum':
+    'Threads T1 and T2 share the variable x (initial value shown); r1 and r2 are private registers. Each line is atomic, and the lines of the two threads may interleave in any order. What is the smallest possible final value of x?',
+  'q.proc.raceMaximum':
+    'Threads T1 and T2 share the variable x (initial value shown); r1 and r2 are private registers. Each line is atomic, and the lines of the two threads may interleave in any order. What is the largest possible final value of x?',
+  'q.proc.processStateTable':
+    "One CPU with a FIFO ready queue; at first no process exists. create(P): P joins the back of the ready queue; timer: the running process goes to the back of the ready queue; io_request(P): the running process P blocks; io_done(P): P goes to the back of the ready queue; exit(P): the running process P terminates. Whenever the CPU is free, the process at the front of the ready queue is dispatched at once. After the last event, give each process's state (Ready, Running, Blocked or Terminated) and how many times it has been dispatched.",
+  'step.proc.admitted': 'admit: the new process enters the ready queue',
+  'step.proc.dispatched': 'dispatch: the scheduler gives a ready process the CPU',
+  'step.proc.preempted': 'The CPU is taken away: the process is ready again',
+  'step.proc.yields': 'The process gives up the CPU voluntarily and stays ready',
+  'step.proc.blocks': 'A blocking call: the running process must wait',
+  'step.proc.wakes': 'The awaited event has happened: the blocked process becomes ready (not running)',
+  'step.proc.exits': 'The running process ends',
+  'step.proc.fork': 'Line {line}: every process calls fork(), so the number of processes doubles',
+  'step.proc.loop': 'Line {line}: the loop calls fork() {k} times, doubling the number of processes each time',
+  'step.proc.and':
+    'Line {line}: in fork() && fork() the child of the first call gets 0 and stops, while the parent calls fork() again, so each process becomes three',
+  'step.proc.or':
+    'Line {line}: in fork() || fork() the parent gets a non-zero id and stops, while the child calls fork() again, so each process becomes three',
+  'step.proc.print': 'Line {line} is executed by this many processes',
+  'step.proc.child':
+    'Line {line}: each of the {n} processes forks; the {n} children (fork() returns 0) enter the block and the {n} parents skip it',
+  'step.proc.parent':
+    "Line {line}: each of the {n} processes forks; the {n} parents (fork() returns the child's id) enter the block and the {n} children skip it",
+  'step.proc.exit': 'Line {line}: the processes inside the block exit; those that skipped it remain',
+  'step.proc.join': 'Line {line} closes the block: the processes that skipped it and those that ran it go on',
+  'step.proc.rules': 'Orders every run must respect (x ≺ y: x is printed before y)',
+  'step.proc.possible': 'Option ({o}) respects every rule, so it can occur',
+  'step.proc.violates': 'Option ({o}) breaks this rule, so it cannot occur',
+  'step.proc.serial': 'Without interleaving (one thread after the other)',
+  'step.proc.reach': 'x = {v} is reached by this order of lines (1: a line of T1, 2: a line of T2)',
+  'step.proc.all': 'All {n} interleavings of the lines, and the final values they give',
+  'step.proc.event': 'After event {i}',
+  'q.sync.semaphoreValue':
+    "A counting semaphore S starts with the value shown. wait(S): if S > 0, S decreases by 1; otherwise the process blocks and joins the back of S's queue. signal(S): if a process is blocked on S, the first one in the queue is woken (its wait completes); otherwise S increases by 1. The operations run in the order listed. What is the value of S at the end?",
+  'q.sync.semaphoreBlocked':
+    "A counting semaphore S starts with the value shown. wait(S): if S > 0, S decreases by 1; otherwise the process blocks and joins the back of S's queue. signal(S): if a process is blocked on S, the first one in the queue is woken (its wait completes); otherwise S increases by 1. The operations run in the order listed. Which processes are blocked at the end? Select all of them.",
+  'q.sync.criticalSection':
+    'Each process Pi runs this code around its critical section (with two processes, j = 1 − i; a protocol that computes j itself uses j as a local variable). Shared variables start as false or 0; each statement is atomic, and test_and_set and compare_and_swap are atomic instructions. Which requirements does the protocol satisfy: (A) mutual exclusion, (B) progress, (C) bounded waiting? Select all that hold.',
+  'q.sync.protocolTrace':
+    'Processes P0 and P1 run the numbered lines (i is the process, j = 1 − i); both start at line 1, the flags are false and turn has the value shown. Each entry of the schedule σ lets that process execute one line: a while line tests its condition once — if it is true the process stays on that line, otherwise it moves to the next line — and the last line leads back to line 1. After the schedule, give the line each process executes next and the values of the shared variables.',
+  'q.sync.deadlockDetection':
+    'Resource-allocation graph: P → R means process P requests resource R, and R → P means R is held by P. Each resource has one instance, and a process that obtains everything it requests finishes and releases all it holds. Which processes are deadlocked? Select (∅) if none is.',
+  'q.sync.bankersNeed':
+    "Banker's algorithm with processes P0–P4 and resource types A, B, C. Compute the Need matrix (Need = Max − Allocation).",
+  'q.sync.bankersSafety':
+    "Banker's algorithm with processes P0–P4 and resource types A, B, C. Is the state safe or unsafe?",
+  'q.sync.bankersSequence':
+    "Banker's algorithm with processes P0–P4 and resource types A, B, C. The state is safe. Run the safety algorithm, at each step choosing the lowest-numbered unfinished process with Need ≤ Work, and arrange the processes in the safe sequence it finds.",
+  'q.sync.bankersRequest':
+    "Banker's algorithm with processes P0–P4 and resource types A, B, C. The state is safe, and the process shown requests the given resources. What does the Banker's algorithm do: (A) grant it now (the new state is safe), (B) raise an error (the request exceeds its Need), (C) make it wait (not enough is available), (D) make it wait (the new state would be unsafe)?",
+  'step.sync.wait': 'P{p}: wait(S) with S > 0, so S decreases',
+  'step.sync.block': 'P{p}: wait(S) with S = 0, so P{p} blocks and joins the queue',
+  'step.sync.signal': 'P{p}: signal(S) with nobody waiting, so S increases',
+  'step.sync.wake': 'P{p}: signal(S) wakes P{q}, the first in the queue; S stays the same',
+  'step.sync.alternationMe':
+    'Mutual exclusion holds: turn has a single value, and only process turn can leave the while loop',
+  'step.sync.alternationProgress':
+    'Progress fails: if turn = j while Pj stays in its remainder section, Pi cannot enter the free critical section',
+  'step.sync.alternationBounded':
+    'Bounded waiting holds: once Pi waits, Pj enters at most once before turn passes to Pi',
+  'step.sync.petersonMe': 'Mutual exclusion holds: when both flags are true, turn lets only one process pass',
+  'step.sync.petersonProgress':
+    "Progress holds: a process waits only while the other wants to enter and it is the other's turn",
+  'step.sync.petersonBounded':
+    'Bounded waiting holds: Pi sets turn = j, so the other process enters at most once before Pi',
+  'step.sync.tasMe':
+    'Mutual exclusion holds: test_and_set is atomic, so only one process sees lock = false and sets it',
+  'step.sync.tasProgress': 'Progress holds: when the lock is free, one of the processes trying gets it',
+  'step.sync.tasBounded': 'Bounded waiting fails: a process can lose the race for the lock again and again',
+  'step.sync.casMe': 'Mutual exclusion holds: compare_and_swap is atomic, so only one process changes lock from 0 to 1',
+  'step.sync.casProgress': 'Progress holds: when the lock is free, one of the processes trying gets it',
+  'step.sync.casBounded': 'Bounded waiting fails: a process can lose the race for the lock again and again',
+  'step.sync.tasArrayMe':
+    'Mutual exclusion holds: a process enters only when it took the lock (key = false) or the lock was handed to it (waiting[i] = false), and only one process holds the lock at a time',
+  'step.sync.tasArrayProgress':
+    'Progress holds: a process that leaves either frees the lock or hands it to a waiting process',
+  'step.sync.tasArrayBounded':
+    'Bounded waiting holds: the leaving process scans i + 1, i + 2, … in a cycle, so a waiting process enters within n − 1 turns',
+  'step.sync.run': 'Step {i}: P{p} executes line {line} (line of P0, line of P1; shared variables)',
+  'step.sync.spin': 'Step {i}: P{p} tests line {line}: the condition is true, so it keeps waiting',
+  'step.sync.pass': 'Step {i}: P{p} tests line {line}: the condition is false, so it enters the critical section',
+  'step.sync.reduce': 'P{p} obtains everything it requests, finishes and releases what it holds',
+  'step.sync.cycle':
+    'No remaining process can finish: they wait for each other in a cycle (Pi → Pj: Pi waits for a resource that Pj holds)',
+  'step.sync.need': 'Need of P{p} = Max − Allocation',
+  'step.sync.needAll': 'Need = Max − Allocation for each process',
+  'step.sync.work': 'Start the safety algorithm with Work = Available',
+  'step.sync.finish':
+    'P{p} is the lowest-numbered unfinished process with Need ≤ Work: it finishes and returns its allocation',
+  'step.sync.stuck': 'No remaining process has Need ≤ Work: the state is unsafe',
+  'step.sync.reqNeed': 'Compare the request of P{p} with its Need',
+  'step.sync.reqAvail': 'Compare the request with Available',
+  'step.sync.pretend': 'Pretend to grant the request of P{p}',
+  'q.er.cardinality':
+    '(min,max) beside an entity type: each of its entities takes part in at least min and at most max instances of the relationship. Match each relationship to its cardinality ratio (left entity type : right entity type).',
+  'q.er.participation':
+    '(min,max) beside an entity type: each of its entities takes part in at least min and at most max instances of the relationship. Select every pair (entity type, relationship) with total participation.',
+  'q.er.tableCount':
+    "Map the ER schema to relations with the standard algorithm: one relation per entity type and per weak entity type (primary key: the owner's key with the partial key), a foreign key for each 1:1 relationship (in the relation of the side with total participation) and each 1:N relationship (in the relation of the N side), a new relation for each M:N relationship (primary key: both keys) and for each multivalued attribute m of E (the relation E_m, primary key: E's key with m); a relationship's attributes go with its foreign key or into its new relation. How many relations result? Notation: E(k, a, {…}) is an entity type with key k (underlined) and a multivalued attribute in braces {…}; W(p, a) ⇐ O is a weak entity type identified through its owner O, with partial key p (underlined); r: E (min,max) ↔ (min,max) F is a relationship, where (min,max) beside an entity type says in how many instances of r each of its entities takes part (max 1 or N), and [a] lists the relationship's attributes.",
+  'q.er.foreignKey':
+    "Map the ER schema to relations with the standard algorithm: one relation per entity type and per weak entity type (primary key: the owner's key with the partial key), a foreign key for each 1:1 relationship (in the relation of the side with total participation) and each 1:N relationship (in the relation of the N side), a new relation for each M:N relationship (primary key: both keys) and for each multivalued attribute m of E (the relation E_m, primary key: E's key with m); a relationship's attributes go with its foreign key or into its new relation. Match each relationship to the relation that represents it: the relation of the entity type that receives the foreign key, or the new relation named after the relationship. Notation: E(k, a, {…}) is an entity type with key k (underlined) and a multivalued attribute in braces {…}; W(p, a) ⇐ O is a weak entity type identified through its owner O, with partial key p (underlined); r: E (min,max) ↔ (min,max) F is a relationship, where (min,max) beside an entity type says in how many instances of r each of its entities takes part (max 1 or N), and [a] lists the relationship's attributes.",
+  'q.er.primaryKey':
+    "Map the ER schema to relations with the standard algorithm: one relation per entity type and per weak entity type (primary key: the owner's key with the partial key), a foreign key for each 1:1 relationship (in the relation of the side with total participation) and each 1:N relationship (in the relation of the N side), a new relation for each M:N relationship (primary key: both keys) and for each multivalued attribute m of E (the relation E_m, primary key: E's key with m); a relationship's attributes go with its foreign key or into its new relation. Select every attribute of the primary key of the relation named. Notation: E(k, a, {…}) is an entity type with key k (underlined) and a multivalued attribute in braces {…}; W(p, a) ⇐ O is a weak entity type identified through its owner O, with partial key p (underlined); r: E (min,max) ↔ (min,max) F is a relationship, where (min,max) beside an entity type says in how many instances of r each of its entities takes part (max 1 or N), and [a] lists the relationship's attributes.",
+  'q.er.mappingTable':
+    "Map the ER schema to relations with the standard algorithm: one relation per entity type and per weak entity type (primary key: the owner's key with the partial key), a foreign key for each 1:1 relationship (in the relation of the side with total participation) and each 1:N relationship (in the relation of the N side), a new relation for each M:N relationship (primary key: both keys) and for each multivalued attribute m of E (the relation E_m, primary key: E's key with m); a relationship's attributes go with its foreign key or into its new relation. For each relation give the number of its attributes, its primary key (attributes separated by commas, in any order) and the number of its foreign-key attributes. Notation: E(k, a, {…}) is an entity type with key k (underlined) and a multivalued attribute in braces {…}; W(p, a) ⇐ O is a weak entity type identified through its owner O, with partial key p (underlined); r: E (min,max) ↔ (min,max) F is a relationship, where (min,max) beside an entity type says in how many instances of r each of its entities takes part (max 1 or N), and [a] lists the relationship's attributes.",
+  'step.er.ratio': 'Read both maxima: an entity on one side with up to N partners puts N at the other end of the ratio',
+  'step.er.total': 'Minimum 1: every entity takes part — total participation',
+  'step.er.partial': 'Minimum 0: some entities may take no part — partial participation',
+  'step.er.strong': 'Entity type {e} becomes a relation; its key is the primary key',
+  'step.er.weak':
+    'Weak entity type {e} becomes a relation; its primary key is the key of its owner {o} with its partial key',
+  'step.er.bridge': 'M:N relationship {r} becomes a new relation; the keys of both sides form its primary key',
+  'step.er.fk':
+    "1:N relationship {r}: the relation of the N side, {t}, receives the other side's key as a foreign key, with the relationship's attributes",
+  'step.er.fk11':
+    "1:1 relationship {r}: the relation of the totally participating side, {t}, receives the other side's key as a foreign key",
+  'step.er.multi': 'Multivalued attribute {a} of {e} becomes a new relation with the key of {e}',
+  'step.er.pk': 'The primary key of the relation',
+  'q.fd.implication':
+    'Select every functional dependency that F implies (one that holds in every relation satisfying F).',
+  'q.fd.minimalCover':
+    'F has exactly one minimal cover (single attributes on the right, no extraneous attribute on a left side, no redundant dependency). Select every dependency in it.',
+  'q.fd.lossless':
+    'R is decomposed into R₁ and R₂. Choose (A) if the decomposition is lossless — joining the two projections of any relation r satisfying F gives back exactly r — and (B) if it is lossy.',
+  'q.fd.preserving':
+    'R is decomposed into the relations shown; Fᵢ is the set of dependencies of F⁺ over the attributes of Rᵢ. Choose (A) if the decomposition preserves the dependencies, (B) otherwise.',
+  'q.fd.lostDependencies':
+    'R is decomposed into the relations shown; Fᵢ is the set of dependencies of F⁺ over the attributes of Rᵢ. Select every dependency of F that F₁ ∪ … ∪ Fₖ does not imply (the lost ones).',
+  'q.fd.bcnfDecomposition':
+    'Decompose R into BCNF by this procedure: find the first relation S in the list for which some dependency X → Y of F has X ⊆ S, X⁺ ∩ S ≠ X and S ⊄ X⁺; with the first such dependency in the listed order, replace S, in its place, by X⁺ ∩ S and X ∪ (S − X⁺); repeat until there is none. Select every relation of the result.',
+  'step.fd.implied': 'The closure of the left side contains the right side: F implies the dependency',
+  'step.fd.notImplied': 'The closure of the left side misses part of the right side: F does not imply it',
+  'step.fd.split': 'Split every right side into single attributes',
+  'step.fd.extraneous': '{a} is extraneous: the rest of the left side already determines the right side',
+  'step.fd.duplicate': 'This dependency now appears twice: keep one copy',
+  'step.fd.redundant': 'The other dependencies imply this one: remove it',
+  'step.fd.intersect': 'The attributes common to R₁ and R₂',
+  'step.fd.closure': 'The closure of the common attributes',
+  'step.fd.lossless': 'The common attributes determine a whole side: the decomposition is lossless',
+  'step.fd.lossy': 'The common attributes determine neither side: the decomposition is lossy',
+  'step.fd.preserved':
+    'Grow Z from the left side through every Rᵢ (Z ∪= (Z ∩ Rᵢ)⁺ ∩ Rᵢ): Z reaches the right side, so the dependency is preserved',
+  'step.fd.lost':
+    'Grow Z from the left side through every Rᵢ (Z ∪= (Z ∩ Rᵢ)⁺ ∩ Rᵢ): Z stops without the right side, so the dependency is lost',
+  'step.fd.decompose': 'S violates BCNF through this dependency: replace S by X⁺ ∩ S and X ∪ (S − X⁺)',
+  'step.fd.stop': 'No dependency of F violates BCNF in any relation: the procedure stops',
+  'q.sqlw.projectSelect':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending).',
+  'q.sqlw.orderBy':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending). Rows tied on the first sort key are ordered by the second.',
+  'q.sqlw.distinct':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending).',
+  'q.sqlw.groupBy':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending). γ without grouping columns returns one row for the whole table.',
+  'q.sqlw.having':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending). σ applied to the result of γ is a condition on groups.',
+  'q.sqlw.innerJoin':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending).',
+  'q.sqlw.leftJoin':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending). ⟕ keeps every row of the left table, padding it with NULL when nothing matches.',
+  'q.sqlw.nulls':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending). COUNT(*) counts rows; COUNT(column) counts non-NULL values.',
+  'q.sqlw.setOps':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending).',
+  'q.sqlw.aggSubquery':
+    'Write one SELECT statement that returns exactly the relation described by the relational-algebra expression, on the tables shown. π, σ, ⋈, ⟕ (left outer join), × and γ (grouping with aggregates) keep duplicate rows; δ, ∪, ∩ and − return distinct rows; a comparison with NULL is never true. Column names do not matter, their order does; row order matters only when the expression starts with τ (↑ ascending, ↓ descending). × with the one-row result of γ makes its value available in σ (a scalar subquery).',
+  'step.sqlw.from': 'FROM: the table has {n} rows',
+  'step.sqlw.where': 'WHERE: {n} rows satisfy the condition',
+  'step.sqlw.having': 'HAVING: {n} groups satisfy the condition',
+  'step.sqlw.select': 'SELECT: keep the listed columns ({n} rows, duplicates kept)',
+  'step.sqlw.distinct': 'DISTINCT: {n} distinct rows remain',
+  'step.sqlw.order': 'ORDER BY: sort the {n} rows',
+  'step.sqlw.group': 'GROUP BY with aggregates: {n} rows, one per group',
+  'step.sqlw.join': 'JOIN … ON: {n} matching pairs of rows',
+  'step.sqlw.leftJoin': 'LEFT JOIN … ON: {n} rows; a left row without a match is padded with NULL',
+  'step.sqlw.cross': 'Every row with the single aggregate row (a scalar subquery in WHERE): {n} rows',
+  'step.sqlw.setop': 'UNION / INTERSECT / EXCEPT: {n} distinct rows',
+  'q.galg.bfsOrder':
+    'Run breadth-first search on the graph from s, taking the neighbours of each vertex in alphabetical order. Arrange the vertices in the order in which they are visited.',
+  'q.galg.bfsTree':
+    'Run breadth-first search on the graph from s, taking the neighbours of each vertex in alphabetical order. Give the parent π of every other vertex in the BFS tree.',
+  'q.galg.dfsOrder':
+    'Run depth-first search (recursively) on the graph from s, always going to the alphabetically smallest unvisited neighbour. Arrange the vertices in the order in which they are first visited.',
+  'q.galg.dfsTimes':
+    'Run depth-first search on the directed graph: start at A, follow out-neighbours in alphabetical order, and when a search ends restart at the alphabetically smallest unvisited vertex. A clock starts at 1 and advances at every discovery and every finish. Give the discovery time d and the finish time f of every vertex.',
+  'q.galg.topoOrder':
+    "Sort the directed acyclic graph topologically with Kahn's algorithm, always removing the alphabetically smallest vertex whose in-degree is 0. Arrange the vertices in that order.",
+  'q.galg.cycleVertices': 'Select every vertex of the directed graph that lies on a directed cycle.',
+  'q.galg.dijkstraTable':
+    "Run Dijkstra's algorithm from s. Row k shows the vertex u_k settled in step k and the tentative distance of every vertex after the edges of u_k are relaxed (∞ when no path is known yet). Row 1 is given; complete the table.",
+  'q.galg.dijkstraOrder':
+    "Run Dijkstra's algorithm from s. Arrange the vertices in the order in which they are settled (removed from the priority queue).",
+  'q.galg.mstEdges':
+    "The listed edges of the undirected graph have distinct weights. Select the edges of its minimum spanning tree (for example with Kruskal's algorithm).",
+  'q.galg.bellmanFord':
+    'Run Bellman–Ford from s for k rounds. One round relaxes every edge once, in the listed order, and each improvement takes effect immediately. Give the distances after each round (∞ while unreached); row 0 is the start.',
+  'step.galg.dequeue': 'Dequeue {v}; enqueue its unvisited neighbours in alphabetical order',
+  'step.galg.tree': 'From {u} go to its smallest unvisited neighbour {v} (backtracking first when needed)',
+  'step.galg.discover': 'Discover {v} at time {t}',
+  'step.galg.finish': 'Finish {v} at time {t}',
+  'step.galg.indegree': 'In-degrees',
+  'step.galg.take': 'The vertices of in-degree 0; remove the smallest, {v}',
+  'step.galg.cycle': 'A cycle through {v}',
+  'step.galg.noCycle': 'No path leads back to these vertices',
+  'step.galg.settle': 'Settle {v} (distance {d}) and relax its edges',
+  'step.galg.accept': 'Edge {e} (weight {w}) joins two components: take it',
+  'step.galg.reject': 'Edge {e} (weight {w}) would close a cycle: skip it',
+  'step.galg.round': 'Round {r}: the improvements in edge order',
+  'q.aut.nfaStates':
+    'The table gives an NFA (→ marks the start state, * the accepting states; each cell is the set of next states). Select every state the NFA can be in after reading w.',
+  'q.aut.nfaAccept':
+    'The table gives an NFA (→ marks the start state, * the accepting states; each cell is the set of next states). L is its language. Is w accepted?',
+  'q.aut.epsClosure':
+    'The table gives an NFA with ε-moves. Select every state of the ε-closure E(T) of the given set T: the states reachable from T by ε-moves alone, T included.',
+  'q.aut.epsRun':
+    'The table gives an NFA with ε-moves (→ marks the start state). Select every state it can be in after reading w, ε-moves included.',
+  'q.aut.subsetTable':
+    "Apply the subset construction to the NFA, starting from {q0}. The rows are the reachable DFA states in order of discovery; give each one's successor on a and on b. Write a set as {q0,q2} with its states in increasing order, and {} (or ∅) for the empty set.",
+  'q.aut.subsetCount':
+    'Apply the subset construction to the NFA, starting from {q0}. How many DFA states are reachable? Count ∅ too if it is reachable.',
+  'q.aut.pdaAccept':
+    'A deterministic pushdown automaton starts in q0 with Z on its stack. δ(q, x, X) = (p, γ): in state q, reading x (ε: reading nothing) with X on top, it pops X, pushes γ (its first symbol on top) and moves to p. An ε-move is taken whenever one applies. It accepts w when it has read all of w and stops in a state of F. Is w accepted (L is its language)?',
+  'q.aut.pdaStack':
+    'A deterministic pushdown automaton starts in q0 with Z on its stack. δ(q, x, X) = (p, γ): in state q, reading x (ε: reading nothing) with X on top, it pops X, pushes γ (its first symbol on top) and moves to p. An ε-move is taken whenever one applies. Give the stack after k moves, top first (for example AAZ).',
+  'q.aut.tmConfig':
+    'A Turing machine starts in q0 with its head on the first symbol of w (cell 0); ⊔ is the blank. δ(q, x) = (p, y, D): reading x in state q it writes y, moves left (L) or right (R) and enters p. After k moves give q the state (as q0, q1, …), p the head position, and T the tape from its first to its last non-blank cell (a blank inside written _).',
+  'q.aut.tmHalt':
+    'A Turing machine starts in q0 with its head on the first symbol of w (cell 0); ⊔ is the blank. δ(q, x) = (p, y, D): reading x in state q it writes y, moves left (L) or right (R) and enters p. Run it until it halts (in qh, qa or qr). Give q the halting state, p the head position, T the tape from its first to its last non-blank cell, and n the number of moves.',
+  'step.aut.start': 'Start',
+  'step.aut.read': 'Read symbol {i}, {c}',
+  'step.aut.final': 'Accepting states reached',
+  'step.aut.eps': 'An ε-move adds a state',
+  'step.aut.readEps': 'Read symbol {i}, {c}, then follow ε-moves',
+  'step.aut.subset': 'Successors of a DFA state',
+  'step.aut.newState': 'DFA state {i}',
+  'step.aut.config': 'Configuration after {i} moves (state, input left, stack)',
+  'step.aut.tm': "Configuration after {i} moves (the head's cell underlined)",
+  'q.flang.regexMatch':
+    'r is a regular expression over {a, b}: juxtaposition is concatenation, | union, * zero or more repetitions, + one or more, ? optional. Select every string that r matches (ε is the empty string).',
+  'q.flang.regexCount':
+    'r is a regular expression over {a, b}: juxtaposition is concatenation, | union, * zero or more repetitions, + one or more, ? optional. How many strings of length n does r match?',
+  'q.flang.derivation':
+    'In the grammar, upper-case letters are nonterminals and the left side of production (1) is the start symbol. Give the sentential form after k steps of the leftmost derivation of w (each step rewrites the leftmost nonterminal).',
+  'q.flang.derivationOrder':
+    'In the grammar, upper-case letters are nonterminals and the left side of production (1) is the start symbol. Arrange the sentential forms in the order in which they appear in the leftmost derivation of w.',
+  'q.flang.cfgMember':
+    'The context-free grammar is in Chomsky normal form with start symbol S (upper-case letters are nonterminals). Select every string it generates.',
+  'q.flang.languageClass':
+    'Match each language with its class: REG regular; CFL ∖ REG context-free but not regular; not CFL (the bar) not context-free.',
+  'q.flang.grammarType':
+    "Upper-case letters are nonterminals. A production has the form of type 3 if it is A → aB or A → a; of type 2 if its left side is a single nonterminal; of type 1 if its left side is not longer than its right side; every production has the form of type 0. Which is the largest t such that every production has the form of type t (the grammar's Chomsky type)?",
+  'step.flang.split': '{w} splits over the factors of r',
+  'step.flang.noMatch': '{w} does not match r',
+  'step.flang.list': 'The matched strings of length {n}',
+  'step.flang.derive': 'Step {i}: production ({r}) on the leftmost nonterminal',
+  'step.flang.cyk': 'CYK: the nonterminals that derive {w}',
+  'step.flang.regular': 'Language {i} is regular: an equivalent regular expression',
+  'step.flang.contextFree':
+    'Language {i} has a context-free grammar; the pumping lemma for regular languages shows it is not regular',
+  'step.flang.notContextFree':
+    'Language {i}: pumping this string (pumping lemma for context-free languages) leaves the language',
+  'step.flang.ruleType': 'This production has the form of type {t}',
+  'q.prog.precedence':
+    'The program is written in a pseudo-language with integers only. Operator precedence, from strongest to weakest: ⁦*, div, mod⁩, then ⁦+, −⁩; operators of equal precedence are applied from left to right. div is integer division (the quotient rounded down) and mod is the remainder; here they are applied to non-negative numbers only. What does the program print?',
+  'q.prog.shortCircuit':
+    'Pseudo-language: yes(n) adds n to count and returns true; no(n) adds n to count and returns false. Comparisons bind more strongly than not, not more strongly than and, and and more strongly than or. and and or are evaluated from left to right with short-circuit evaluation: the right operand is not evaluated when the left one already decides the result. What does the program print?',
+  'q.prog.blockScope':
+    'Pseudo-language: var declares a new variable in the current scope; it exists from that line to the end of its block. An assignment without var changes the nearest visible variable of that name. Each block: opens a new scope, and an inner variable hides an outer one of the same name. Give the printed values in order.',
+  'q.prog.functionScope':
+    'Pseudo-language: var declares a new variable in the current scope, from that line to the end of its block; an assignment without var changes the nearest visible variable of that name. A function body is a new scope whose parameters are local variables passed by value. Scoping is static: a name in a function that is not local refers to the global variable, wherever the function is called from. Give the printed values in order.',
+  'q.prog.valueVsReference':
+    "Pseudo-language: an assignment changes the nearest visible variable; a function may change a global variable that it does not hide. Fill in the table with the value of each global variable after the call: first column, both parameters passed by value; second column, both passed by reference (ref: the parameter is another name for the caller's variable).",
+  'q.prog.arrayAliasing':
+    "Pseudo-language: an array value is a reference. var b = a makes b refer to the same array as a; an array parameter passed by value receives a copy of the reference, so changes to its elements are seen by the caller, while assigning a new array to the parameter is not. A ref parameter is another name for the caller's variable; other parameters are passed by value. Give the printed values in order.",
+  'q.prog.callCount':
+    'Pseudo-language: div is integer division and mod the remainder; every call has its own parameters. How many times is the function called in total while the program runs, the first call included?',
+  'q.prog.returnValue':
+    'Pseudo-language: div is integer division and mod the remainder; every call has its own parameters. What does the program print?',
+  'q.prog.callOrder':
+    'Pseudo-language: div is integer division; every call has its own parameters and local variables, and operands are evaluated from left to right. Arrange the listed calls in the order in which they start, from first to last.',
+  'q.prog.returnOrder':
+    'Pseudo-language: div is integer division; every call has its own parameters and local variables, and operands are evaluated from left to right. Arrange the listed calls in the order in which they return (finish), from first to last.',
+  'q.prog.typeErrors':
+    'Typing rules: ⁦+ − *⁩ on two ints give int, and on two numbers of which at least one is real give real; / on two numbers gives real; mod needs two ints and gives int; + on two strings gives string (concatenation); < and > compare two numbers or two strings and give bool; and, or, not take bools only; int(x) turns an int or real into an int and str(x) turns an int or real into a string. Every other combination is a type error, and an expression with a type error inside is a type error. Arithmetic binds more strongly than comparisons, and comparisons more strongly than not, and, or. Which expressions are type errors?',
+  'q.prog.expressionTypes':
+    'Typing rules: ⁦+ − *⁩ on two ints give int, and on two numbers of which at least one is real give real; / on two numbers gives real; mod needs two ints and gives int; + on two strings gives string (concatenation); < and > compare two numbers or two strings and give bool; and, or, not take bools only; int(x) turns an int or real into an int and str(x) turns an int or real into a string. Every other combination is a type error, and an expression with a type error inside is a type error. Arithmetic binds more strongly than comparisons, and comparisons more strongly than not, and, or. Match each expression with its type (error: a type error).',
+  'step.prog.parenthesize': 'Brackets by precedence',
+  'step.prog.substitute': 'Substitute the values',
+  'step.prog.apply': 'Next operation',
+  'step.prog.atom': 'Comparison evaluated',
+  'step.prog.callAtom': 'Call made (count updated)',
+  'step.prog.skip': 'Not evaluated (short-circuit)',
+  'step.prog.condition': 'Value of the condition',
+  'step.prog.shadow': 'A new inner variable hides the outer one',
+  'step.prog.output': 'Printed',
+  'step.prog.return': 'The call returns',
+  'step.prog.copies': 'By value: the parameters are copies',
+  'step.prog.valueAfter': 'By value: the globals after the call',
+  'step.prog.aliases': 'By reference: each parameter is another name for a variable',
+  'step.prog.refAfter': 'By reference: the globals after the call',
+  'step.prog.alias': 'Both names refer to the same array',
+  'step.prog.copy': 'Two different arrays',
+  'step.prog.state': 'The variables before printing',
+  'step.prog.count': 'Number of calls made by this call',
+  'step.prog.value': 'Value returned',
+  'step.prog.split': 'Calls made, in order',
+  'step.prog.type': 'Type of expression {e}',
+  'q.design.solidMatch':
+    'Each numbered code sketch violates one SOLID principle. Match each sketch with the principle it violates.',
+  'q.design.solidChoice': 'Which SOLID principle does the code sketch violate?',
+  'q.design.patternMatch':
+    'Each numbered code sketch shows the structure of one design pattern. Match each sketch with its pattern.',
+  'q.design.patternChoice': 'Which design pattern does the code sketch show?',
+  'q.design.couplingOrder':
+    'Arrange these types of coupling between modules from the loosest (most desirable) to the tightest (least desirable).',
+  'q.design.cohesionOrder':
+    'Arrange these types of cohesion within a module from the weakest (least desirable) to the strongest (most desirable).',
+  'q.design.couplingMatch':
+    'Each numbered sketch shows how two modules depend on each other (global declares a variable shared by all modules; private marks a field meant for its own class only). Match each sketch with the type of coupling it shows.',
+  'q.design.classFacts':
+    'The class diagram is listed relation by relation: a plain line is an association, a black diamond ◆ a composition and a white diamond ◇ an aggregation (the diamond is next to the whole), and a line ending in a hollow triangle ▷ leads from a subclass to its superclass. The multiplicity written next to a class is the number of objects of that class linked to one object at the other end. isA(X, Y): X is a subclass of Y, directly or indirectly. owns(X, Y): X is the whole in a composition with Y. min(X, Y) and max(X, Y): the least and the greatest number of Y objects linked to one X object (* = no limit); a subclass inherits the relations of its superclasses. Which statements are true?',
+  'q.design.refactorMatch':
+    'Each numbered code sketch has a code smell. Match each sketch with the refactoring that removes it.',
+  'q.design.refactorChoice': 'Which refactoring removes the code smell in the sketch?',
+  'step.design.srp':
+    'Sketch {i}: one class has several unrelated reasons to change (computing, presenting, storing, sending)',
+  'step.design.ocp': 'Sketch {i}: every new kind means editing a chain of branches in existing code',
+  'step.design.lsp':
+    'Sketch {i}: the subclass cannot stand in for its superclass (it refuses the operation or demands more)',
+  'step.design.isp': 'Sketch {i}: a class is forced to implement interface methods it does not need',
+  'step.design.dip':
+    'Sketch {i}: a high-level class creates a concrete low-level class itself instead of depending on an abstraction',
+  'step.design.strategy': 'Sketch {i}: interchangeable algorithms behind one interface, chosen at run time',
+  'step.design.observer': 'Sketch {i}: subscribers are kept in a list and all notified of a change',
+  'step.design.factoryMethod': 'Sketch {i}: a subclass decides which concrete object the creating method returns',
+  'step.design.adapter': 'Sketch {i}: an existing interface is converted into the one the clients expect',
+  'step.design.decorator': 'Sketch {i}: an object of the same interface is wrapped to add behaviour',
+  'step.design.singleton': 'Sketch {i}: a private constructor and one shared instance',
+  'step.design.composite': 'Sketch {i}: a group is used like a single part and delegates to its children',
+  'step.design.command': 'Sketch {i}: a request is an object with execute and undo',
+  'step.design.coupling.data': 'Sketch {i}: only elementary data items are passed',
+  'step.design.coupling.stamp': 'Sketch {i}: a whole record is passed although only part of it is used',
+  'step.design.coupling.control': 'Sketch {i}: a flag passed in decides what the other module does',
+  'step.design.coupling.common': 'Sketch {i}: the modules share a global variable',
+  'step.design.coupling.content': 'Sketch {i}: one module changes the private data of another',
+  'step.design.couplingScale': 'The scale of coupling, loosest first',
+  'step.design.cohesionScale': 'The scale of cohesion, weakest first',
+  'step.design.fact.isA': '{s}: the chain of superclasses',
+  'step.design.fact.owns': '{s}: the relation between the two classes',
+  'step.design.fact.min': '{s}: the multiplicity next to the second class (inherited along the chain)',
+  'step.design.fact.max': '{s}: the multiplicity next to the second class (inherited along the chain)',
+  'step.design.rExtractMethod':
+    'Sketch {i}: a long function whose commented sections should become functions of their own',
+  'step.design.rMagicNumber': 'Sketch {i}: unexplained literal numbers',
+  'step.design.rPolymorphism': 'Sketch {i}: a switch on a type code',
+  'step.design.rMoveMethod': "Sketch {i}: a method that uses another class's data more than its own (feature envy)",
+  'step.design.rHideDelegate': 'Sketch {i}: a chain of calls through other objects (message chain)',
+  'step.design.rParameterObject': 'Sketch {i}: a group of parameters that always travel together (data clump)',
+  'step.design.rPullUp': 'Sketch {i}: the same method in sibling subclasses',
+  'step.design.rMiddleMan': 'Sketch {i}: a class whose methods only delegate (middle man)',
+  'step.design.rRemoveParameter': 'Sketch {i}: a parameter that is never used',
+  'step.design.rExtractClass': 'Sketch {i}: a class holding separate groups of related fields',
+  'step.design.rGuardClauses': 'Sketch {i}: deeply nested conditions for special cases',
+  'step.design.rConsolidate': 'Sketch {i}: the same statement at the end of both branches',
+  'step.design.rEncapsulate': 'Sketch {i}: a public field changed directly by other code',
+  'q.test.partitionCount':
+    'The function is defined for every integer input as shown. In equivalence partitioning, each maximal interval of inputs treated alike is one partition: each valid range with its own result, and each run of consecutive inputs giving an error (error runs separated by valid inputs are different partitions). How many partitions are there?',
+  'q.test.samePartition':
+    'The function is defined for every integer input as shown. In equivalence partitioning, each maximal interval of inputs treated alike is one partition: each valid range with its own result, and each run of consecutive inputs giving an error. Which pairs of inputs fall in the same partition?',
+  'q.test.boundaryValues':
+    'The function is defined for every integer input as shown; its partitions are the valid ranges and the runs of consecutive inputs giving an error. Two-value boundary value analysis takes, at every boundary between neighbouring partitions, the last value of one and the first value of the next. List all boundary values in increasing order.',
+  'q.test.boundaryPick':
+    'The function is defined for every integer input as shown; its partitions are the valid ranges and the runs of consecutive inputs giving an error. Two-value boundary value analysis takes, at every boundary between neighbouring partitions, the last value of one and the first value of the next. Which of the values are boundary values?',
+  'q.test.statementCoverage':
+    'The numbered lines are the statements (the function header and else: are not). What percentage of the statements do the given tests execute together? Give the exact value (a fraction if needed, such as 200/3).',
+  'q.test.branchCoverage':
+    'Every if and while is a decision with two outcomes, true (T) and false (F); an if without else still has its false outcome. What percentage of all decision outcomes do the given tests exercise together? Give the exact value (a fraction if needed, such as 200/3).',
+  'q.test.minBranchTests':
+    'The inputs x and y are integers from 0 to 9. Every if and while is a decision with two outcomes, true and false. What is the least number of tests (calls f(x, y)) that together take every decision both ways (100% branch coverage)?',
+  'q.test.decisionTable':
+    'Complete the decision table of the code. Each column is a rule: it gives every condition a value, T (true) or F (false). For each rule write the final value of d, and X if free is true or - if it is false.',
+  'q.test.ruleCount':
+    'The conditions of the code are its yes/no variables and its comparisons. Its full decision table has one rule for every combination of condition values (no rules merged). How many rules give the stated outcome?',
+  'q.test.killingTests':
+    'The mutant M1 is f with one line changed. A test kills the mutant when the mutant returns a different value from f for it. Which tests kill M1?',
+  'q.test.mutationScore':
+    'Each mutant is f with one line changed. The inputs x and y are integers from 0 to 9; a mutant returning the same value as f for every such input is equivalent and is left out. A mutant is killed when one of the given tests makes it return a different value from f. Mutation score = killed ÷ (mutants − equivalent) × 100. Give the exact score (a fraction if needed, such as 200/3).',
+  'step.test.validParts': 'The {n} valid partitions (one per range)',
+  'step.test.invalidParts': 'The {n} invalid partitions (runs of inputs giving an error)',
+  'step.test.partitions': 'The partitions from left to right',
+  'step.test.same': '{s}: both inputs are in the same partition',
+  'step.test.different': '{s}: the inputs are in different partitions',
+  'step.test.boundary': 'Boundary between P{i} and P{j}: last value of one, first of the next',
+  'step.test.allOutcomes': 'All {n} decision outcomes',
+  'step.test.witness': 'A test and the outcomes it takes',
+  'step.test.noFewer': 'No {m} tests take every outcome (every combination of inputs 0 to 9 checked)',
+  'step.test.lines': 'Test {t}: the statements executed',
+  'step.test.outcomes': 'Test {t}: the decision outcomes taken',
+  'step.test.coveredLines': 'Together: {k} of the {n} statements',
+  'step.test.coveredOutcomes': 'Together: {k} of the {n} outcomes',
+  'step.test.rule': 'Rule R{r}: run the code with these condition values',
+  'step.test.matching': 'The rules giving the stated outcome',
+  'step.test.kills': '{s}: f and the mutant return different values, so the test kills it',
+  'step.test.survives': '{s}: f and the mutant return the same value',
+  'step.test.equivalent': 'M{m} is equivalent: the same value as f for every input 0 to 9',
+  'step.test.killed': 'M{m} is killed',
+  'step.test.survived': 'M{m} survives every given test',
 } as const;
 
 export type Key = keyof typeof en;
@@ -4125,6 +4635,495 @@ const ar: Record<Key, string> = {
   'step.trig.cosDouble': 'صيغة جيب تمام ضعف الزاوية',
   'step.trig.tanValue': 'الظل: tan θ = sin θ ÷ cos θ',
   'step.trig.tanDouble': 'صيغة ظل ضعف الزاوية',
+  'assess.part.multi': 'اختر كل الخيارات الصحيحة',
+  'assess.part.match': 'طابِق',
+  'assess.part.order': 'رتّب',
+  'assess.part.tok': 'الإجابة',
+  'assess.part.table': 'الجدول',
+  'assess.part.rows': 'نتيجة الاستعلام',
+  'assess.multiNote': 'ضع علامة على كل خيار صحيح (خيار واحد أو أكثر)، ثم تحقق.',
+  'assess.matchNote': 'اختر لكل عنصر الخيار الذي يطابقه. يجوز استخدام الخيار نفسه أكثر من مرة.',
+  'assess.matchRight': 'الخيارات',
+  'assess.matchFor': 'الخيار المطابق لـ {item}',
+  'assess.orderNote': 'رتّب العناصر بالأسهم، والأول في الأعلى.',
+  'assess.orderUp': 'انقل {item} إلى الأعلى',
+  'assess.orderDown': 'انقل {item} إلى الأسفل',
+  'assess.orderKeep': 'هذا الترتيب هو إجابتي',
+  'assess.hint.tok': 'إجابة قصيرة مثل ‎q2‎ أو ‎R3‎ أو ‎B‎ أو ‎∞‎ (‎inf‎)؛ لا يُعتدّ بحالة الأحرف ولا بالمسافات.',
+  'lab.intro':
+    'اكتب عبارة SELECT واحدة للمهمة ونفّذها هنا (على هذا الجهاز، {rows} صفًا و{s} ثوانٍ على الأكثر). تُقارن نتيجتك بالنتيجة المتوقعة: الأعمدة بحسب موضعها، والصفوف بأي ترتيب ما لم تطلب المهمة ترتيبًا، وNULL لا يساوي إلا NULL، و3 يساوي 3.0، والنص حرفيًا.',
+  'lab.run': 'نفّذ استعلامي',
+  'lab.ran': 'نتيجتك: {rows} صف، {cols} عمود',
+  'lab.yours': 'نتيجتك',
+  'lab.missing': 'صفوف متوقعة لا تتضمنها نتيجتك',
+  'lab.extra': 'صفوف في نتيجتك غير متوقعة',
+  'lab.same': 'نتيجتك تطابق النتيجة المتوقعة.',
+  'lab.diff.columns': 'يجب أن تحتوي النتيجة على {cols} عمود.',
+  'lab.diff.rows': 'الصفوف تختلف عن النتيجة المتوقعة.',
+  'lab.diff.order': 'الصفوف صحيحة لكن ترتيبها ليس المطلوب (أول اختلاف في الصف {row}).',
+  'lab.diff.truncated': 'قُطعت النتيجة عند حد الصفوف، فلا يمكن مقارنتها.',
+  'diagram.graph': 'رسم المخطط: {n} رؤوس و{m} حواف (مذكورة في السؤال)',
+  'diagram.fsm': 'مخطط الحالات: {n} حالات و{m} انتقالات (مذكورة في السؤال)',
+  'sandbox.compare': 'قارن باستعلام السؤال',
+  'sandbox.reference': 'نتيجة استعلام السؤال: {n} صف',
+  'q.route.longestPrefix':
+    'يمرّر الموجّه حزمة إلى الوجهة D بمطابقة أطول بادئة في جدول التمرير أدناه (كل مدخل: الشبكة/طول البادئة ← القفزة التالية). أيّ مدخل يُستخدم؟',
+  'q.route.routingTable':
+    'توجيه حالة الوصلة: يحسب الموجّه s أقصر المسارات في الطوبولوجيا (c = تكلفة الوصلة). اكتب لكل وجهة القفزة التالية h والتكلفة d. إذا وُجد أكثر من مسار أقصر فإن h هو الموجّه المجاور لـ s الأصغر رقمًا الذي يبدأ به أحدها.',
+  'q.route.dvUpdate':
+    'توجيه متجه المسافة: للموجّه x الوصلات ⁦c(x, v)⁩ المبيّنة، وقد استقبل للتوّ متجهات المسافة ⁦D_v⁩ من جيرانه (الجدول). باستخدامها وحدها احسب متجهه الجديد ⁦D_x(y) = min_v (c(x, v) + D_v(y))⁩ والقفزة التالية h لكل وجهة (الجار الأصغر رقمًا عند التساوي؛ ∞ و - حيث لا يُعرف مسار بعد).',
+  'q.route.dvRounds':
+    'توجيه متجه المسافة بجولات متزامنة. في البداية لا يعرف كل موجّه إلا تكاليف وصلاته (∞ لغيرها). في كل جولة يستقبل كل موجّه x متجهات جيرانه من الجولة السابقة ويضع ⁦D_x(y) = min_v (c(x, v) + D_v(y))⁩. اكتب متجه كل موجّه بعد k من الجولات (∞ حيث لا يُعرف مسار بعد).',
+  'q.route.dijkstraOrder':
+    'توجيه حالة الوصلة: تعمل خوارزمية دايكسترا في الموجّه s. بأيّ ترتيب تُثبَّت الموجّهات الأخرى (تصبح تكلفتها نهائية)؟ اكتب الأحرف من الأول إلى الأخير.',
+  'q.route.shortestPathTree':
+    'توجيه حالة الوصلة: تعمل خوارزمية دايكسترا في الموجّه s (كل أقصر مسار وحيد). ما الوصلات التي تنتمي إلى شجرة أقصر المسارات من s؟ اختر كل ما ينطبق.',
+  'step.route.match': '⁦/{len}⁩: ناتج D AND القناع يساوي شبكة المدخل — يطابق',
+  'step.route.noMatch': '⁦/{len}⁩: ناتج D AND القناع يختلف عن شبكة المدخل — لا يطابق',
+  'step.route.longest': 'أطول بادئة مطابقة: ⁦/{len}⁩',
+  'step.route.source': 'البداية من المصدر {s}: ⁦d = 0⁩',
+  'step.route.settle': 'تثبيت {r}: التكلفة {d}، القفزة التالية {h}',
+  'step.route.tie': 'أكثر من مسار أقصر إلى {r}: نأخذ القفزة التالية الأصغر رقمًا',
+  'step.route.dvMin': 'الوجهة {y}: التكلفة {d}، القفزة التالية {h}',
+  'step.route.dvStart': 'حالة البداية: الوصلات المباشرة فقط',
+  'step.route.dvRound': 'المدخلات التي تتغيّر في الجولة {k}',
+  'step.route.lsInit': 'تبدأ دايكسترا من {s}: ⁦d = 0⁩',
+  'step.route.lsSettle': 'أصغر تكلفة مؤقتة: تثبيت {r} (التكلفة {d})',
+  'step.route.lsTree': 'يُبلَغ {r} عبر {u}',
+  'q.proto.tcpSegments':
+    'يفتح C (العميل) اتصال TCP مع S (الخادم) ثم يُغلق الاتصال لاحقًا. القطع أدناه (الأعلام، رقم التسلسل seq، رقم الإقرار ack، طول البيانات len) معروضة بغير ترتيبها. رتّبها بحسب ترتيب إرسالها من الأولى إلى الأخيرة.',
+  'q.proto.seqAck':
+    'بعد المصافحة الثلاثية المبيّنة يتبادل C وS القطع في الجدول (len = عدد بايتات البيانات). تصل كل قطعة قبل إرسال التي تليها، وتُقرّ كل قطعة بكل البايتات المستلمة حتى حينه. اكتب seq وack لكل قطعة.',
+  'q.proto.stopAndWait':
+    'التوقف والانتظار: إطارات طولها L بايت على وصلة معدّلها R وزمن ذهابها وإيابها RTT (أهمل زمن إرسال الإقرار والترويسات والأخطاء). اكتب نسبة استغلال المرسل U بدقة في صورة كسر.',
+  'q.proto.windowUtil':
+    'الإرسال المتتابع بنافذة من W إطارات: إطارات طولها L بايت على وصلة معدّلها R وزمن ذهابها وإيابها RTT (أهمل زمن إرسال الإقرار والترويسات والأخطاء). اكتب نسبة استغلال المرسل U بدقة في صورة كسر.',
+  'q.proto.throughput':
+    'الإرسال المتتابع بنافذة من W إطارات: إطارات طولها L بايت على وصلة معدّلها R وزمن ذهابها وإيابها RTT (أهمل زمن إرسال الإقرار والترويسات والأخطاء). اكتب الإنتاجية ⁦U · R⁩ بوحدة Mbit/s بدقة.',
+  'q.proto.dnsResolution':
+    'يسأل المضيف H المحلِّلَ المحلي L عن عنوان اسم (سجل A). يحلّ L الاسم بالاستعلام التكراري (Root وTLD وAuth: خادم الجذر وخادم نطاق المستوى الأعلى والخادم الموثوق) وهو يعرف مسبقًا ما هو مبيّن. رتّب الرسائل من الأولى إلى الأخيرة.',
+  'q.proto.httpStatus': 'طابِق كل رمز حالة HTTP ‏(1.، 2.، …) مع عبارته القياسية (A)، (B)، …. عبارتان لا تُستخدمان.',
+  'q.proto.congestion':
+    'نافذة الازدحام cwnd في TCP بعدد القطع، صفّ لكل جولة (RTT). ما دامت ⁦cwnd < ssthresh⁩ (البداية البطيئة) تكون cwnd التالية ⁦min(2·cwnd, ssthresh)⁩؛ وإلا (تجنّب الازدحام) تكون ⁦cwnd + 1⁩. الفقد المعلَّم في جولة يجعل ⁦ssthresh = max(⌊cwnd/2⌋, 2)⁩، وتبدأ الجولة التالية بـ ⁦cwnd = 1⁩ بعد انتهاء المهلة (timeout)، وبعد ثلاثة إقرارات مكرّرة بـ ⁦cwnd = 1⁩ في Tahoe وبـ ⁦cwnd = ssthresh⁩ في Reno. اكتب cwnd لكل جولة.',
+  'step.proto.open': 'المصافحة: يستهلك كلٌّ من SYN ⁦(seq {x})⁩ و⁦SYN+ACK⁩ ⁦(seq {y})⁩ رقم تسلسل واحدًا',
+  'step.proto.data': 'يرسل {side} عدد {len} بايت: يتقدّم الإقرار بمقدار {len}',
+  'step.proto.close': 'يغلق {side} أولًا؛ يُقرّ الطرف الآخر بالـ FIN ثم يرسل FIN خاصًا به؛ ويستهلك كل FIN رقم تسلسل واحدًا',
+  'step.proto.isn': 'أرقام البايت التالي بعد المصافحة ⁦(ISN + 1)⁩',
+  'step.proto.segment': 'القطعة {i}: ⁦seq⁩ = البايت التالي لدى المرسل، ⁦ack⁩ = البايت التالي المنتظر',
+  'step.proto.pureAck': 'القطعة {i}: الإقرار المجرّد لا يستهلك رقم تسلسل',
+  'step.proto.transTime': 'زمن إرسال إطار واحد',
+  'step.proto.cycle': 'الزمن من بدء إرسال الإطار حتى وصول إقراره',
+  'step.proto.window': 'زمن إرسال النافذة كاملة',
+  'step.proto.util': 'نسبة الاستغلال',
+  'step.proto.dnsCache': 'ما يعرفه L مسبقًا',
+  'step.proto.dnsChain': 'الخوادم التي يجب أن يسألها L من أعلى الهرم إلى أسفله',
+  'step.proto.class2': '⁦2xx⁩: نجاح',
+  'step.proto.class3': '⁦3xx⁩: إعادة توجيه',
+  'step.proto.class4': '⁦4xx⁩: خطأ من العميل',
+  'step.proto.class5': '⁦5xx⁩: خطأ من الخادم',
+  'step.proto.slowStart': 'الجولة {r}: البداية البطيئة',
+  'step.proto.avoidance': 'الجولة {r}: تجنّب الازدحام ⁦(+1)⁩',
+  'step.proto.dupAck': 'الجولة {r}: ثلاثة إقرارات مكرّرة — تنصيف العتبة',
+  'step.proto.timeout': 'الجولة {r}: انتهاء المهلة — تنصيف العتبة والبدء من 1',
+  'q.proc.stateTransitions':
+    'نموذج الحالات الخمس للعملية (New جديدة، Ready جاهزة، Running قيد التنفيذ، Blocked محجوبة، Terminated منتهية). طابِق كل حدث (⁦1–5⁩) مع انتقال الحالة الذي يسببه للعملية المعنية (⁦A–H⁩؛ قد يُستخدم الانتقال أكثر من مرة، وبعض الانتقالات لا يُستخدم أبدًا). admit: يقبل نظام التشغيل عملية جديدة؛ dispatch: يمنحها المجدول المعالج؛ timer_interrupt: تنتهي شريحتها الزمنية؛ preempt: تستولي عملية ذات أولوية أعلى على المعالج؛ ⁦yield()⁩: تتخلى عن المعالج طوعًا؛ ⁦read()⁩ و⁦sleep(5)⁩ و⁦waitpid(child)⁩ و⁦recv(socket)⁩: يجب أن تنتظر (القرص، أو مرور الوقت، أو العملية الابنة، أو البيانات)؛ io_done وsleep_over وdata_arrived: وقع ما كانت تنتظره؛ ⁦exit(0)⁩ و⁦abort()⁩: تنتهي.',
+  'q.proc.forkPrints':
+    'تُنفَّذ الأسطر في الدالة ⁦main()⁩ لبرنامج C على نظام POSIX. تنشئ ⁦fork()⁩ نسخة من العملية المستدعية تتابع التنفيذ بعد الاستدعاء، وتُعيد 0 في العملية الابنة ومعرّف الابنة (⁦> 0⁩) في العملية الأم. لا يُقيَّم الطرف الأيمن من ⁦&&⁩ و⁦||⁩ إلا عند الحاجة، وتُكتب نتيجة كل ⁦printf⁩ فورًا (دون تخزين مؤقت). كم مرة تُطبع hi إجمالًا؟',
+  'q.proc.forkProcesses':
+    'تُنفَّذ الأسطر في الدالة ⁦main()⁩ لبرنامج C على نظام POSIX. تنشئ ⁦fork()⁩ نسخة من العملية المستدعية تتابع التنفيذ بعد الاستدعاء، وتُعيد 0 في العملية الابنة ومعرّف الابنة (⁦> 0⁩) في العملية الأم. لا يُقيَّم الطرف الأيمن من ⁦&&⁩ و⁦||⁩ إلا عند الحاجة، وتُكتب نتيجة كل ⁦printf⁩ فورًا (دون تخزين مؤقت). كم عملية توجد إجمالًا بعد انتهاء الشيفرة، بما فيها العملية الأصلية؟',
+  'q.proc.threadInterleavings':
+    'ينفّذ الخيط الرئيسي العمود main؛ تبدأ ⁦start(T)⁩ الخيط T، وتنتظر ⁦join(T)⁩ حتى ينتهي T. تعمل الخيوط بالتزامن وقد تتداخل بأي ترتيب، وكل print ذرّية تطبع حرفًا واحدًا. أيّ هذه المخرجات يمكن أن يظهر؟ اختر كل مخرج ممكن.',
+  'q.proc.raceValues':
+    'يتشارك الخيطان T1 وT2 المتغير x (قيمته الابتدائية معطاة)، وr1 وr2 سجلّان خاصّان بكل خيط. كل سطر ذرّي، وقد تتداخل أسطر الخيطين بأي ترتيب. ما القيم النهائية الممكنة للمتغير x؟ اخترها جميعًا.',
+  'q.proc.raceMinimum':
+    'يتشارك الخيطان T1 وT2 المتغير x (قيمته الابتدائية معطاة)، وr1 وr2 سجلّان خاصّان بكل خيط. كل سطر ذرّي، وقد تتداخل أسطر الخيطين بأي ترتيب. ما أصغر قيمة نهائية ممكنة للمتغير x؟',
+  'q.proc.raceMaximum':
+    'يتشارك الخيطان T1 وT2 المتغير x (قيمته الابتدائية معطاة)، وr1 وr2 سجلّان خاصّان بكل خيط. كل سطر ذرّي، وقد تتداخل أسطر الخيطين بأي ترتيب. ما أكبر قيمة نهائية ممكنة للمتغير x؟',
+  'q.proc.processStateTable':
+    'معالج واحد وطابور جاهزية من نوع FIFO، ولا توجد أي عملية في البداية. ⁦create(P)⁩: تنضم P إلى آخر طابور الجاهزية؛ timer: تنتقل العملية الجارية إلى آخر طابور الجاهزية؛ ⁦io_request(P)⁩: تُحجب العملية الجارية P؛ ⁦io_done(P)⁩: تنتقل P إلى آخر طابور الجاهزية؛ ⁦exit(P)⁩: تنتهي العملية الجارية P. كلما أصبح المعالج شاغرًا تُرسَل إليه فورًا العملية التي في مقدمة الطابور. بعد آخر حدث، اذكر حالة كل عملية (Ready أو Running أو Blocked أو Terminated) وعدد مرات إرسالها إلى المعالج.',
+  'step.proc.admitted': 'admit: تدخل العملية الجديدة طابور الجاهزية',
+  'step.proc.dispatched': 'dispatch: يمنح المجدول عملية جاهزة المعالج',
+  'step.proc.preempted': 'يُنتزع المعالج من العملية فتعود جاهزة',
+  'step.proc.yields': 'تتخلى العملية عن المعالج طوعًا وتبقى جاهزة',
+  'step.proc.blocks': 'استدعاء حاجب: يجب أن تنتظر العملية الجارية',
+  'step.proc.wakes': 'وقع الحدث المنتظَر: تصبح العملية المحجوبة جاهزة (لا قيد التنفيذ)',
+  'step.proc.exits': 'تنتهي العملية الجارية',
+  'step.proc.fork': 'السطر {line}: تستدعي كل عملية ⁦fork()⁩ فيتضاعف عدد العمليات',
+  'step.proc.loop': 'السطر {line}: تستدعي الحلقة ⁦fork()⁩ عدد {k} مرات، فيتضاعف عدد العمليات في كل مرة',
+  'step.proc.and':
+    'السطر {line}: في ⁦fork() && fork()⁩ يتلقى ابن الاستدعاء الأول 0 فيتوقف، وتستدعي الأم ⁦fork()⁩ مرة أخرى، فتصبح كل عملية ثلاث عمليات',
+  'step.proc.or':
+    'السطر {line}: في ⁦fork() || fork()⁩ تتلقى الأم معرّفًا غير صفري فتتوقف، ويستدعي الابن ⁦fork()⁩ مرة أخرى، فتصبح كل عملية ثلاث عمليات',
+  'step.proc.print': 'عدد العمليات التي تنفّذ السطر {line}',
+  'step.proc.child':
+    'السطر {line}: تستدعي كل عملية من العمليات الـ{n} ⁦fork()⁩؛ فتدخل العمليات الابنة الـ{n} الكتلة (تُعيد ⁦fork()⁩ القيمة 0)، وتتجاوزها العمليات الأم الـ{n}',
+  'step.proc.parent':
+    'السطر {line}: تستدعي كل عملية من العمليات الـ{n} ⁦fork()⁩؛ فتدخل العمليات الأم الـ{n} الكتلة (تُعيد ⁦fork()⁩ معرّف الابن)، وتتجاوزها العمليات الابنة الـ{n}',
+  'step.proc.exit': 'السطر {line}: تنتهي العمليات التي داخل الكتلة، وتبقى التي تجاوزتها',
+  'step.proc.join': 'السطر {line} يغلق الكتلة: تتابع العمليات التي تجاوزتها والتي نفّذتها',
+  'step.proc.rules': 'الترتيبات التي يجب أن يحترمها كل تنفيذ (⁦x ≺ y⁩: تُطبع x قبل y)',
+  'step.proc.possible': 'الخيار ({o}) يحترم كل القواعد، فيمكن أن يظهر',
+  'step.proc.violates': 'الخيار ({o}) يخالف هذه القاعدة، فلا يمكن أن يظهر',
+  'step.proc.serial': 'دون تداخل (خيط بعد الآخر)',
+  'step.proc.reach': 'تُبلغ القيمة ⁦x = {v}⁩ بهذا الترتيب للأسطر (1: سطر من T1، 2: سطر من T2)',
+  'step.proc.all': 'جميع التداخلات الممكنة للأسطر وعددها {n}، والقيم النهائية الناتجة عنها',
+  'step.proc.event': 'بعد الحدث {i}',
+  'q.sync.semaphoreValue':
+    'يبدأ سيمافور العدّ S بالقيمة المعطاة. ⁦wait(S)⁩: إذا كانت ⁦S > 0⁩ تنقص S بمقدار 1، وإلا تُحجب العملية وتنضم إلى آخر طابور S. ⁦signal(S)⁩: إذا كانت هناك عملية محجوبة على S تُوقَظ أولى عمليات الطابور (فتكتمل wait الخاصة بها)، وإلا تزيد S بمقدار 1. تُنفَّذ العمليات بالترتيب المذكور. ما قيمة S في النهاية؟',
+  'q.sync.semaphoreBlocked':
+    'يبدأ سيمافور العدّ S بالقيمة المعطاة. ⁦wait(S)⁩: إذا كانت ⁦S > 0⁩ تنقص S بمقدار 1، وإلا تُحجب العملية وتنضم إلى آخر طابور S. ⁦signal(S)⁩: إذا كانت هناك عملية محجوبة على S تُوقَظ أولى عمليات الطابور (فتكتمل wait الخاصة بها)، وإلا تزيد S بمقدار 1. تُنفَّذ العمليات بالترتيب المذكور. أيّ العمليات محجوبة في النهاية؟ اخترها جميعًا.',
+  'q.sync.criticalSection':
+    'تنفّذ كل عملية Pi هذه الشيفرة حول قسمها الحرج (مع عمليتين يكون ⁦j = 1 − i⁩، والبروتوكول الذي يحسب j بنفسه يستخدمها متغيرًا محليًا). تبدأ المتغيرات المشتركة بالقيمة false أو 0، وكل تعليمة ذرّية، وtest_and_set وcompare_and_swap تعليمتان ذرّيتان. أيّ المتطلبات يحققها البروتوكول: (A) الاستبعاد المتبادل، (B) التقدّم، (C) الانتظار المحدود؟ اختر كل ما يتحقق.',
+  'q.sync.protocolTrace':
+    'تنفّذ العمليتان P0 وP1 الأسطر المرقّمة (i هي العملية و⁦j = 1 − i⁩)؛ تبدأ كلتاهما من السطر 1، والأعلام false، وللمتغير turn القيمة المعطاة. كل عنصر في الجدول σ يسمح لتلك العملية بتنفيذ سطر واحد: يختبر سطر while شرطه مرة واحدة — فإن كان صحيحًا بقيت العملية عند السطر نفسه، وإلا انتقلت إلى السطر التالي — والسطر الأخير يعيدها إلى السطر 1. بعد الجدول، اذكر السطر الذي ستنفّذه كل عملية تاليًا وقيم المتغيرات المشتركة.',
+  'q.sync.deadlockDetection':
+    'مخطط تخصيص الموارد: ⁦P → R⁩ تعني أن العملية P تطلب المورد R، و⁦R → P⁩ تعني أن R محجوز للعملية P. لكل مورد نسخة واحدة، والعملية التي تحصل على كل ما تطلبه تنتهي وتحرر كل ما تحجزه. أيّ العمليات في حالة استعصاء (deadlock)؟ اختر (∅) إن لم توجد أي عملية.',
+  'q.sync.bankersNeed':
+    'خوارزمية المصرفي مع العمليات ⁦P0–P4⁩ وأنواع الموارد A وB وC. احسب مصفوفة الاحتياج (⁦Need = Max − Allocation⁩).',
+  'q.sync.bankersSafety':
+    'خوارزمية المصرفي مع العمليات ⁦P0–P4⁩ وأنواع الموارد A وB وC. هل الحالة آمنة (safe) أم غير آمنة (unsafe)؟',
+  'q.sync.bankersSequence':
+    'خوارزمية المصرفي مع العمليات ⁦P0–P4⁩ وأنواع الموارد A وB وC. الحالة آمنة. نفّذ خوارزمية الأمان واختر في كل خطوة العملية غير المنتهية ذات الرقم الأصغر التي تحقق ⁦Need ≤ Work⁩، ثم رتّب العمليات وفق التسلسل الآمن الناتج.',
+  'q.sync.bankersRequest':
+    'خوارزمية المصرفي مع العمليات ⁦P0–P4⁩ وأنواع الموارد A وB وC. الحالة آمنة، وتطلب العملية المبيّنة الموارد المعطاة. ماذا تفعل خوارزمية المصرفي: (A) تلبّي الطلب الآن (الحالة الجديدة آمنة)، (B) تعلن خطأ (الطلب يتجاوز احتياجها Need)، (C) تجعلها تنتظر (المتاح لا يكفي)، (D) تجعلها تنتظر (الحالة الجديدة ستكون غير آمنة)؟',
+  'step.sync.wait': 'P{p}: ⁦wait(S)⁩ مع ⁦S > 0⁩، فتنقص S',
+  'step.sync.block': 'P{p}: ⁦wait(S)⁩ مع ⁦S = 0⁩، فتُحجب P{p} وتنضم إلى الطابور',
+  'step.sync.signal': 'P{p}: ⁦signal(S)⁩ ولا أحد ينتظر، فتزيد S',
+  'step.sync.wake': 'P{p}: ⁦signal(S)⁩ توقظ P{q}، أولى عمليات الطابور، وتبقى S كما هي',
+  'step.sync.alternationMe':
+    'الاستبعاد المتبادل متحقق: للمتغير turn قيمة واحدة، ولا تغادر حلقة while إلا العملية التي يساوي رقمها turn',
+  'step.sync.alternationProgress':
+    'التقدّم غير متحقق: إذا كانت ⁦turn = j⁩ وبقيت Pj في قسمها المتبقي، فلا تستطيع Pi دخول القسم الحرج الشاغر',
+  'step.sync.alternationBounded':
+    'الانتظار المحدود متحقق: ما إن تنتظر Pi حتى تدخل Pj مرة واحدة على الأكثر قبل أن ينتقل turn إلى Pi',
+  'step.sync.petersonMe': 'الاستبعاد المتبادل متحقق: عندما يكون العلمان true يسمح turn لعملية واحدة فقط بالمرور',
+  'step.sync.petersonProgress': 'التقدّم متحقق: لا تنتظر العملية إلا ما دامت الأخرى تريد الدخول وكان الدور لها',
+  'step.sync.petersonBounded':
+    'الانتظار المحدود متحقق: تضبط Pi القيمة ⁦turn = j⁩، فتدخل العملية الأخرى مرة واحدة على الأكثر قبل Pi',
+  'step.sync.tasMe': 'الاستبعاد المتبادل متحقق: test_and_set ذرّية، فعملية واحدة فقط ترى ⁦lock = false⁩ وتضبطه',
+  'step.sync.tasProgress': 'التقدّم متحقق: عندما يكون القفل حرًا تحصل عليه إحدى العمليات التي تحاول',
+  'step.sync.tasBounded': 'الانتظار المحدود غير متحقق: قد تخسر عملية السباق على القفل مرة بعد مرة',
+  'step.sync.casMe': 'الاستبعاد المتبادل متحقق: compare_and_swap ذرّية، فعملية واحدة فقط تغيّر lock من 0 إلى 1',
+  'step.sync.casProgress': 'التقدّم متحقق: عندما يكون القفل حرًا تحصل عليه إحدى العمليات التي تحاول',
+  'step.sync.casBounded': 'الانتظار المحدود غير متحقق: قد تخسر عملية السباق على القفل مرة بعد مرة',
+  'step.sync.tasArrayMe':
+    'الاستبعاد المتبادل متحقق: لا تدخل العملية إلا إذا أخذت القفل (⁦key = false⁩) أو سُلِّم إليها (⁦waiting[i] = false⁩)، ولا يملك القفل إلا عملية واحدة في كل لحظة',
+  'step.sync.tasArrayProgress': 'التقدّم متحقق: العملية التي تغادر إما أن تحرر القفل وإما أن تسلّمه إلى عملية منتظرة',
+  'step.sync.tasArrayBounded':
+    'الانتظار المحدود متحقق: تفحص العملية المغادرة ⁦i + 1, i + 2, …⁩ دوريًا، فتدخل العملية المنتظرة خلال ⁦n − 1⁩ دورة على الأكثر',
+  'step.sync.run': 'الخطوة {i}: تنفّذ P{p} السطر {line} (سطر P0، سطر P1؛ المتغيرات المشتركة)',
+  'step.sync.spin': 'الخطوة {i}: تختبر P{p} السطر {line}: الشرط صحيح فتبقى منتظرة',
+  'step.sync.pass': 'الخطوة {i}: تختبر P{p} السطر {line}: الشرط خاطئ فتدخل القسم الحرج',
+  'step.sync.reduce': 'تحصل P{p} على كل ما تطلبه، فتنتهي وتحرر ما تحجزه',
+  'step.sync.cycle': 'لا تستطيع أي عملية متبقية أن تنتهي: فهي تنتظر بعضها في دورة (⁦Pi → Pj⁩: تنتظر Pi موردًا تحجزه Pj)',
+  'step.sync.need': 'احتياج P{p}: ⁦Max − Allocation⁩',
+  'step.sync.needAll': 'الاحتياج لكل عملية: ⁦Need = Max − Allocation⁩',
+  'step.sync.work': 'ابدأ خوارزمية الأمان بالقيمة ⁦Work = Available⁩',
+  'step.sync.finish': 'P{p} هي العملية غير المنتهية ذات الرقم الأصغر التي تحقق ⁦Need ≤ Work⁩: فتنتهي وتعيد ما خُصِّص لها',
+  'step.sync.stuck': 'لا توجد عملية متبقية تحقق ⁦Need ≤ Work⁩: فالحالة غير آمنة',
+  'step.sync.reqNeed': 'قارن طلب P{p} باحتياجها Need',
+  'step.sync.reqAvail': 'قارن الطلب بالمتاح Available',
+  'step.sync.pretend': 'افترض تلبية طلب P{p}',
+  'q.er.cardinality':
+    'الزوج ⁦(min,max)⁩ بجانب نوع الكيان: يشارك كل كيان من ذلك النوع في ⁦min⁩ نسخة على الأقل و⁦max⁩ نسخة على الأكثر من الارتباط. طابِق كل ارتباط مع نسبة التعدد فيه (نوع الكيان الأيسر : نوع الكيان الأيمن).',
+  'q.er.participation':
+    'الزوج ⁦(min,max)⁩ بجانب نوع الكيان: يشارك كل كيان من ذلك النوع في ⁦min⁩ نسخة على الأقل و⁦max⁩ نسخة على الأكثر من الارتباط. اختر كل زوج (نوع الكيان، الارتباط) تكون فيه المشاركة كلية.',
+  'q.er.tableCount':
+    'حوِّل مخطط الكيانات والارتباطات إلى جداول بالخوارزمية المعيارية: جدول لكل نوع كيان ولكل نوع كيان ضعيف (مفتاحه الأساسي مفتاح المالك مع المفتاح الجزئي)، ومفتاح أجنبي لكل ارتباط ⁦1:1⁩ (في جدول الطرف ذي المشاركة الكلية) ولكل ارتباط ⁦1:N⁩ (في جدول طرف ⁦N⁩)، وجدول جديد لكل ارتباط ⁦M:N⁩ (مفتاحه الأساسي مفتاحا الطرفين) ولكل سمة متعددة القيم ⁦m⁩ للكيان ⁦E⁩ (الجدول ⁦E_m⁩، مفتاحه الأساسي مفتاح ⁦E⁩ مع ⁦m⁩)؛ وتنتقل سمات الارتباط مع مفتاحه الأجنبي أو إلى جدوله الجديد. كم جدولًا ينتج؟ الترميز: ⁦E(k, a, {…})⁩ نوع كيان مفتاحه ⁦k⁩ (تحته خط) وله سمة متعددة القيم بين القوسين ⁦{…}⁩؛ و⁦W(p, a) ⇐ O⁩ نوع كيان ضعيف يُعرَّف عبر مالكه ⁦O⁩ ومفتاحه الجزئي ⁦p⁩ (تحته خط)؛ و⁦r: E (min,max) ↔ (min,max) F⁩ ارتباط، والزوج ⁦(min,max)⁩ بجانب نوع الكيان يبيّن في كم نسخة من الارتباط ⁦r⁩ يشارك كل كيان من ذلك النوع (الحد الأعلى ⁦1⁩ أو ⁦N⁩)، و⁦[a]⁩ سمات الارتباط نفسه.',
+  'q.er.foreignKey':
+    'حوِّل مخطط الكيانات والارتباطات إلى جداول بالخوارزمية المعيارية: جدول لكل نوع كيان ولكل نوع كيان ضعيف (مفتاحه الأساسي مفتاح المالك مع المفتاح الجزئي)، ومفتاح أجنبي لكل ارتباط ⁦1:1⁩ (في جدول الطرف ذي المشاركة الكلية) ولكل ارتباط ⁦1:N⁩ (في جدول طرف ⁦N⁩)، وجدول جديد لكل ارتباط ⁦M:N⁩ (مفتاحه الأساسي مفتاحا الطرفين) ولكل سمة متعددة القيم ⁦m⁩ للكيان ⁦E⁩ (الجدول ⁦E_m⁩، مفتاحه الأساسي مفتاح ⁦E⁩ مع ⁦m⁩)؛ وتنتقل سمات الارتباط مع مفتاحه الأجنبي أو إلى جدوله الجديد. طابِق كل ارتباط مع الجدول الذي يمثّله: جدول نوع الكيان الذي يستقبل المفتاح الأجنبي، أو الجدول الجديد المسمّى باسم الارتباط. الترميز: ⁦E(k, a, {…})⁩ نوع كيان مفتاحه ⁦k⁩ (تحته خط) وله سمة متعددة القيم بين القوسين ⁦{…}⁩؛ و⁦W(p, a) ⇐ O⁩ نوع كيان ضعيف يُعرَّف عبر مالكه ⁦O⁩ ومفتاحه الجزئي ⁦p⁩ (تحته خط)؛ و⁦r: E (min,max) ↔ (min,max) F⁩ ارتباط، والزوج ⁦(min,max)⁩ بجانب نوع الكيان يبيّن في كم نسخة من الارتباط ⁦r⁩ يشارك كل كيان من ذلك النوع (الحد الأعلى ⁦1⁩ أو ⁦N⁩)، و⁦[a]⁩ سمات الارتباط نفسه.',
+  'q.er.primaryKey':
+    'حوِّل مخطط الكيانات والارتباطات إلى جداول بالخوارزمية المعيارية: جدول لكل نوع كيان ولكل نوع كيان ضعيف (مفتاحه الأساسي مفتاح المالك مع المفتاح الجزئي)، ومفتاح أجنبي لكل ارتباط ⁦1:1⁩ (في جدول الطرف ذي المشاركة الكلية) ولكل ارتباط ⁦1:N⁩ (في جدول طرف ⁦N⁩)، وجدول جديد لكل ارتباط ⁦M:N⁩ (مفتاحه الأساسي مفتاحا الطرفين) ولكل سمة متعددة القيم ⁦m⁩ للكيان ⁦E⁩ (الجدول ⁦E_m⁩، مفتاحه الأساسي مفتاح ⁦E⁩ مع ⁦m⁩)؛ وتنتقل سمات الارتباط مع مفتاحه الأجنبي أو إلى جدوله الجديد. اختر كل سمة من سمات المفتاح الأساسي للجدول المذكور. الترميز: ⁦E(k, a, {…})⁩ نوع كيان مفتاحه ⁦k⁩ (تحته خط) وله سمة متعددة القيم بين القوسين ⁦{…}⁩؛ و⁦W(p, a) ⇐ O⁩ نوع كيان ضعيف يُعرَّف عبر مالكه ⁦O⁩ ومفتاحه الجزئي ⁦p⁩ (تحته خط)؛ و⁦r: E (min,max) ↔ (min,max) F⁩ ارتباط، والزوج ⁦(min,max)⁩ بجانب نوع الكيان يبيّن في كم نسخة من الارتباط ⁦r⁩ يشارك كل كيان من ذلك النوع (الحد الأعلى ⁦1⁩ أو ⁦N⁩)، و⁦[a]⁩ سمات الارتباط نفسه.',
+  'q.er.mappingTable':
+    'حوِّل مخطط الكيانات والارتباطات إلى جداول بالخوارزمية المعيارية: جدول لكل نوع كيان ولكل نوع كيان ضعيف (مفتاحه الأساسي مفتاح المالك مع المفتاح الجزئي)، ومفتاح أجنبي لكل ارتباط ⁦1:1⁩ (في جدول الطرف ذي المشاركة الكلية) ولكل ارتباط ⁦1:N⁩ (في جدول طرف ⁦N⁩)، وجدول جديد لكل ارتباط ⁦M:N⁩ (مفتاحه الأساسي مفتاحا الطرفين) ولكل سمة متعددة القيم ⁦m⁩ للكيان ⁦E⁩ (الجدول ⁦E_m⁩، مفتاحه الأساسي مفتاح ⁦E⁩ مع ⁦m⁩)؛ وتنتقل سمات الارتباط مع مفتاحه الأجنبي أو إلى جدوله الجديد. اكتب لكل جدول عدد سماته، ومفتاحه الأساسي (السمات مفصولة بفواصل وبأي ترتيب)، وعدد سمات المفاتيح الأجنبية فيه. الترميز: ⁦E(k, a, {…})⁩ نوع كيان مفتاحه ⁦k⁩ (تحته خط) وله سمة متعددة القيم بين القوسين ⁦{…}⁩؛ و⁦W(p, a) ⇐ O⁩ نوع كيان ضعيف يُعرَّف عبر مالكه ⁦O⁩ ومفتاحه الجزئي ⁦p⁩ (تحته خط)؛ و⁦r: E (min,max) ↔ (min,max) F⁩ ارتباط، والزوج ⁦(min,max)⁩ بجانب نوع الكيان يبيّن في كم نسخة من الارتباط ⁦r⁩ يشارك كل كيان من ذلك النوع (الحد الأعلى ⁦1⁩ أو ⁦N⁩)، و⁦[a]⁩ سمات الارتباط نفسه.',
+  'step.er.ratio':
+    'اقرأ الحدّين الأعليين: الكيان في أحد الطرفين الذي يرتبط بما يصل إلى ⁦N⁩ من الكيانات يضع ⁦N⁩ في الطرف الآخر من النسبة',
+  'step.er.total': 'الحد الأدنى ⁦1⁩: يشارك كل كيان — مشاركة كلية',
+  'step.er.partial': 'الحد الأدنى ⁦0⁩: قد لا يشارك بعض الكيانات — مشاركة جزئية',
+  'step.er.strong': 'يصبح نوع الكيان {e} جدولًا، ومفتاحه هو المفتاح الأساسي',
+  'step.er.weak': 'يصبح نوع الكيان الضعيف {e} جدولًا، ومفتاحه الأساسي مفتاح مالكه {o} مع مفتاحه الجزئي',
+  'step.er.bridge': 'يصبح الارتباط ⁦M:N⁩ {r} جدولًا جديدًا، ومفتاحه الأساسي مفتاحا الطرفين معًا',
+  'step.er.fk': 'الارتباط ⁦1:N⁩ {r}: يستقبل جدول طرف ⁦N⁩، أي {t}، مفتاح الطرف الآخر مفتاحًا أجنبيًا مع سمات الارتباط',
+  'step.er.fk11': 'الارتباط ⁦1:1⁩ {r}: يستقبل جدول الطرف ذي المشاركة الكلية، أي {t}، مفتاح الطرف الآخر مفتاحًا أجنبيًا',
+  'step.er.multi': 'تصبح السمة متعددة القيم {a} للكيان {e} جدولًا جديدًا يضم مفتاح {e}',
+  'step.er.pk': 'المفتاح الأساسي للجدول',
+  'q.fd.implication': 'اختر كل اعتمادية وظيفية تستلزمها ⁦F⁩ (أي تتحقق في كل علاقة تحقق ⁦F⁩).',
+  'q.fd.minimalCover':
+    'للمجموعة ⁦F⁩ غطاء أصغري واحد فقط (سمة واحدة في كل طرف أيمن، ولا سمة زائدة في أي طرف أيسر، ولا اعتمادية فائضة). اختر كل اعتمادية فيه.',
+  'q.fd.lossless':
+    'تُفكَّك ⁦R⁩ إلى ⁦R₁⁩ و⁦R₂⁩. اختر ⁦(A)⁩ إذا كان التفكيك غير فاقد — أي أن ربط الإسقاطين لأي علاقة ⁦r⁩ تحقق ⁦F⁩ يعيد ⁦r⁩ تمامًا — و⁦(B)⁩ إذا كان فاقدًا.',
+  'q.fd.preserving':
+    'تُفكَّك ⁦R⁩ إلى العلاقات المعروضة؛ و⁦Fᵢ⁩ مجموعة اعتماديات ⁦F⁺⁩ على سمات ⁦Rᵢ⁩. اختر ⁦(A)⁩ إذا كان التفكيك يحفظ الاعتماديات، و⁦(B)⁩ خلاف ذلك.',
+  'q.fd.lostDependencies':
+    'تُفكَّك ⁦R⁩ إلى العلاقات المعروضة؛ و⁦Fᵢ⁩ مجموعة اعتماديات ⁦F⁺⁩ على سمات ⁦Rᵢ⁩. اختر كل اعتمادية من ⁦F⁩ لا تستلزمها ⁦F₁ ∪ … ∪ Fₖ⁩ (الاعتماديات المفقودة).',
+  'q.fd.bcnfDecomposition':
+    'فكِّك ⁦R⁩ إلى الصيغة ⁦BCNF⁩ بهذا الإجراء: جد أول علاقة ⁦S⁩ في القائمة توجد لها اعتمادية ⁦X → Y⁩ من ⁦F⁩ تحقق ⁦X ⊆ S⁩ و⁦X⁺ ∩ S ≠ X⁩ و⁦S ⊄ X⁺⁩؛ ومع أول اعتمادية كهذه بالترتيب المعروض استبدل ⁦S⁩ في موضعها بالعلاقتين ⁦X⁺ ∩ S⁩ و⁦X ∪ (S − X⁺)⁩؛ وكرِّر حتى لا يبقى شيء من ذلك. اختر كل علاقة في النتيجة.',
+  'step.fd.implied': 'منغلق الطرف الأيسر يحوي الطرف الأيمن: ⁦F⁩ تستلزم الاعتمادية',
+  'step.fd.notImplied': 'منغلق الطرف الأيسر لا يحوي الطرف الأيمن كله: ⁦F⁩ لا تستلزمها',
+  'step.fd.split': 'جزِّئ كل طرف أيمن إلى سمات مفردة',
+  'step.fd.extraneous': 'السمة {a} زائدة: بقية الطرف الأيسر تحدد الطرف الأيمن وحدها',
+  'step.fd.duplicate': 'أصبحت هذه الاعتمادية مكررة: أبقِ نسخة واحدة',
+  'step.fd.redundant': 'الاعتماديات الأخرى تستلزم هذه الاعتمادية: احذفها',
+  'step.fd.intersect': 'السمات المشتركة بين ⁦R₁⁩ و⁦R₂⁩',
+  'step.fd.closure': 'منغلق السمات المشتركة',
+  'step.fd.lossless': 'السمات المشتركة تحدد أحد الطرفين كاملًا: التفكيك غير فاقد',
+  'step.fd.lossy': 'السمات المشتركة لا تحدد أيًّا من الطرفين: التفكيك فاقد',
+  'step.fd.preserved':
+    'نمِّ ⁦Z⁩ من الطرف الأيسر عبر كل ⁦Rᵢ⁩ (⁦Z ∪= (Z ∩ Rᵢ)⁺ ∩ Rᵢ⁩): تبلغ ⁦Z⁩ الطرف الأيمن، فالاعتمادية محفوظة',
+  'step.fd.lost':
+    'نمِّ ⁦Z⁩ من الطرف الأيسر عبر كل ⁦Rᵢ⁩ (⁦Z ∪= (Z ∩ Rᵢ)⁺ ∩ Rᵢ⁩): تتوقف ⁦Z⁩ دون الطرف الأيمن، فالاعتمادية مفقودة',
+  'step.fd.decompose': 'تخالف ⁦S⁩ الصيغة ⁦BCNF⁩ بهذه الاعتمادية: استبدلها بـ⁦X⁺ ∩ S⁩ و⁦X ∪ (S − X⁺)⁩',
+  'step.fd.stop': 'لا تخالف أي اعتمادية من ⁦F⁩ الصيغة ⁦BCNF⁩ في أي علاقة: يتوقف الإجراء',
+  'q.sqlw.projectSelect':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي).',
+  'q.sqlw.orderBy':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي). الصفوف المتساوية في مفتاح الترتيب الأول تُرتَّب بالمفتاح الثاني.',
+  'q.sqlw.distinct':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي).',
+  'q.sqlw.groupBy':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي). ⁦γ⁩ بلا أعمدة تجميع تُعيد صفًّا واحدًا للجدول كله.',
+  'q.sqlw.having':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي). ⁦σ⁩ المطبَّقة على ناتج ⁦γ⁩ شرطٌ على المجموعات.',
+  'q.sqlw.innerJoin':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي).',
+  'q.sqlw.leftJoin':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي). ⁦⟕⁩ تُبقي كل صف من الجدول الأيسر وتملؤه بـ⁦NULL⁩ إذا لم يطابقه شيء.',
+  'q.sqlw.nulls':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي). ⁦COUNT(*)⁩ تعدّ الصفوف؛ و⁦COUNT(column)⁩ تعدّ القيم غير ⁦NULL⁩.',
+  'q.sqlw.setOps':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي).',
+  'q.sqlw.aggSubquery':
+    'اكتب عبارة ⁦SELECT⁩ واحدة تُعيد تمامًا العلاقة التي يصفها تعبير الجبر العلائقي، على الجداول المعروضة. العمليات ⁦π, σ, ⋈, ⟕⁩ (الربط الخارجي الأيسر) و⁦×⁩ و⁦γ⁩ (التجميع مع الدوال التجميعية) تُبقي الصفوف المكررة؛ و⁦δ, ∪, ∩, −⁩ تُعيد صفوفًا مختلفة فقط؛ والمقارنة مع ⁦NULL⁩ لا تكون صحيحة أبدًا. لا تهم أسماء الأعمدة بل ترتيبها؛ ولا يهم ترتيب الصفوف إلا إذا بدأ التعبير بـ⁦τ⁩ (⁦↑⁩ تصاعدي، ⁦↓⁩ تنازلي). ⁦×⁩ مع ناتج ⁦γ⁩ ذي الصف الواحد يجعل قيمته متاحة في ⁦σ⁩ (استعلام فرعي قياسي).',
+  'step.sqlw.from': 'FROM: في الجدول {n} صفًّا',
+  'step.sqlw.where': 'WHERE: يحقق الشرطَ {n} صفًّا',
+  'step.sqlw.having': 'HAVING: تحقق الشرطَ {n} مجموعة',
+  'step.sqlw.select': 'SELECT: أبقِ الأعمدة المذكورة ({n} صفًّا، مع المكرر)',
+  'step.sqlw.distinct': 'DISTINCT: يبقى {n} صفًّا مختلفًا',
+  'step.sqlw.order': 'ORDER BY: رتّب الصفوف الـ{n}',
+  'step.sqlw.group': 'GROUP BY مع الدوال التجميعية: {n} صفًّا، صف لكل مجموعة',
+  'step.sqlw.join': 'JOIN … ON: {n} زوجًا متطابقًا من الصفوف',
+  'step.sqlw.leftJoin': 'LEFT JOIN … ON: {n} صفًّا؛ ويُملأ الصف الأيسر الذي لا يطابقه شيء بـ⁦NULL⁩',
+  'step.sqlw.cross': 'كل صف مع صف الدالة التجميعية الوحيد (استعلام فرعي قياسي في WHERE): {n} صفًّا',
+  'step.sqlw.setop': 'UNION / INTERSECT / EXCEPT: {n} صفًّا مختلفًا',
+  'q.galg.bfsOrder':
+    'نفّذ البحث بالعرض أولًا (BFS) على الرسم البياني بدءًا من s، مع أخذ جيران كل رأس بالترتيب الأبجدي. رتّب الرؤوس بحسب ترتيب زيارتها.',
+  'q.galg.bfsTree':
+    'نفّذ البحث بالعرض أولًا (BFS) على الرسم البياني بدءًا من s، مع أخذ جيران كل رأس بالترتيب الأبجدي. أعطِ الأب π لكل رأس آخر في شجرة البحث بالعرض.',
+  'q.galg.dfsOrder':
+    'نفّذ البحث بالعمق أولًا (DFS) تعاوديًا على الرسم البياني بدءًا من s، متجهًا دائمًا إلى أصغر جار غير مزار بالترتيب الأبجدي. رتّب الرؤوس بحسب ترتيب زيارتها أول مرة.',
+  'q.galg.dfsTimes':
+    'نفّذ البحث بالعمق أولًا (DFS) على الرسم البياني الموجّه: ابدأ من A، واتبع الجيران الخارجين بالترتيب الأبجدي، وعندما ينتهي بحثٌ فأعد البدء من أصغر رأس غير مزار أبجديًا. تبدأ الساعة من ⁦1⁩ وتتقدم عند كل اكتشاف وكل انتهاء. أعطِ زمن الاكتشاف d وزمن الانتهاء f لكل رأس.',
+  'q.galg.topoOrder':
+    'رتّب الرسم البياني الموجّه عديم الدورات ترتيبًا طوبولوجيًا بخوارزمية كان (Kahn)، مع إزالة أصغر رأس أبجديًا درجةُ دخوله ⁦= 0⁩ في كل مرة. رتّب الرؤوس بهذا الترتيب.',
+  'q.galg.cycleVertices': 'اختر كل رأس في الرسم البياني الموجّه يقع على دورة موجّهة.',
+  'q.galg.dijkstraTable':
+    'نفّذ خوارزمية دايكسترا بدءًا من s. يبيّن الصف k الرأسَ ⁦u_k⁩ الذي يُثبَّت في الخطوة k والمسافةَ المؤقتة لكل رأس بعد إرخاء حواف ⁦u_k⁩ (⁦∞⁩ حين لا يُعرف مسار بعد). الصف ⁦1⁩ معطى؛ أكمل الجدول.',
+  'q.galg.dijkstraOrder': 'نفّذ خوارزمية دايكسترا بدءًا من s. رتّب الرؤوس بحسب ترتيب تثبيتها (إخراجها من طابور الأولوية).',
+  'q.galg.mstEdges':
+    'لحواف الرسم البياني غير الموجّه المذكورة أوزانٌ مختلفة. اختر حواف شجرة الامتداد الصغرى له (بخوارزمية كروسكال مثلًا).',
+  'q.galg.bellmanFord':
+    'نفّذ خوارزمية بلمان-فورد بدءًا من s لعدد k من الجولات. في كل جولة تُرخى كل حافة مرة واحدة بالترتيب المذكور، ويسري كل تحسين فورًا. أعطِ المسافات بعد كل جولة (⁦∞⁩ ما دام الرأس لم يُبلغ)؛ الصف ⁦0⁩ هو البداية.',
+  'step.galg.dequeue': 'أخرج {v} من الطابور وأدخل جيرانه غير المزارين بالترتيب الأبجدي',
+  'step.galg.tree': 'من {u} انتقل إلى أصغر جيرانه غير المزارين {v} (بعد التراجع عند الحاجة)',
+  'step.galg.discover': 'اكتشاف {v} في الزمن {t}',
+  'step.galg.finish': 'انتهاء {v} في الزمن {t}',
+  'step.galg.indegree': 'درجات الدخول',
+  'step.galg.take': 'الرؤوس التي درجة دخولها ⁦0⁩؛ أزل أصغرها {v}',
+  'step.galg.cycle': 'دورة تمر بالرأس {v}',
+  'step.galg.noCycle': 'لا يعود أي مسار إلى هذه الرؤوس',
+  'step.galg.settle': 'ثبّت {v} (المسافة {d}) وأرخِ حوافه',
+  'step.galg.accept': 'الحافة {e} (الوزن {w}) تصل مكوّنين: خذها',
+  'step.galg.reject': 'الحافة {e} (الوزن {w}) تُغلق دورة: تجاوزها',
+  'step.galg.round': 'الجولة {r}: التحسينات بترتيب الحواف',
+  'q.aut.nfaStates':
+    'يعطي الجدول أوتوماتًا منتهيًا غير حتمي (يشير → إلى حالة البداية و* إلى حالات القبول، وكل خانة هي مجموعة الحالات التالية). اختر كل حالة يمكن أن يكون فيها الأوتوماتا بعد قراءة w.',
+  'q.aut.nfaAccept':
+    'يعطي الجدول أوتوماتًا منتهيًا غير حتمي (يشير → إلى حالة البداية و* إلى حالات القبول، وكل خانة هي مجموعة الحالات التالية). L لغته. هل تُقبل w؟',
+  'q.aut.epsClosure':
+    'يعطي الجدول أوتوماتًا غير حتمي بحركات ε. اختر كل حالة في الانغلاق ⁦E(T)⁩ للمجموعة المعطاة T: الحالات التي يمكن بلوغها من T بحركات ε وحدها، ومنها حالات T نفسها.',
+  'q.aut.epsRun':
+    'يعطي الجدول أوتوماتًا غير حتمي بحركات ε (يشير → إلى حالة البداية). اختر كل حالة يمكن أن يكون فيها بعد قراءة w، مع احتساب حركات ε.',
+  'q.aut.subsetTable':
+    'طبّق إنشاء المجموعات الجزئية على الأوتوماتا غير الحتمي بدءًا من ⁦{q0}⁩. الصفوف هي حالات الأوتوماتا الحتمي القابلة للبلوغ بترتيب اكتشافها؛ أعطِ لكل منها الحالة التالية عند a وعند b. اكتب المجموعة هكذا ⁦{q0,q2}⁩ بحالات مرتبة تصاعديًا، و⁦{}⁩ (أو ⁦∅⁩) للمجموعة الخالية.',
+  'q.aut.subsetCount':
+    'طبّق إنشاء المجموعات الجزئية على الأوتوماتا غير الحتمي بدءًا من ⁦{q0}⁩. كم حالة من حالات الأوتوماتا الحتمي يمكن بلوغها؟ احسب ⁦∅⁩ أيضًا إن أمكن بلوغها.',
+  'q.aut.pdaAccept':
+    'يبدأ أوتوماتا مكدس حتمي في الحالة q0 وعلى مكدسه Z. تعني ⁦δ(q, x, X) = (p, γ)⁩: في الحالة q، عند قراءة x (ε: دون قراءة) و X في القمة، يُخرج X ويدفع γ (أول رموزها في القمة) وينتقل إلى p. تُنفَّذ حركة ε كلما أمكنت. يقبل w إذا قرأها كلها وتوقف في حالة من F. هل تُقبل w (L لغته)؟',
+  'q.aut.pdaStack':
+    'يبدأ أوتوماتا مكدس حتمي في الحالة q0 وعلى مكدسه Z. تعني ⁦δ(q, x, X) = (p, γ)⁩: في الحالة q، عند قراءة x (ε: دون قراءة) و X في القمة، يُخرج X ويدفع γ (أول رموزها في القمة) وينتقل إلى p. تُنفَّذ حركة ε كلما أمكنت. أعطِ محتوى المكدس بعد k حركة، من القمة إلى القاع (مثل AAZ).',
+  'q.aut.tmConfig':
+    'تبدأ آلة تورنغ في الحالة q0 ورأسها على أول رمز من w (الخانة ⁦0⁩)؛ والرمز ⊔ هو الفراغ. تعني ⁦δ(q, x) = (p, y, D)⁩: عند قراءة x في الحالة q تكتب y وتتحرك يسارًا (L) أو يمينًا (R) وتنتقل إلى p. بعد k حركة أعطِ q الحالة (بالشكل q0، q1، …)، و p موضع الرأس، و T الشريط من أول خانة غير فارغة إلى آخرها (والفراغ داخله يُكتب _).',
+  'q.aut.tmHalt':
+    'تبدأ آلة تورنغ في الحالة q0 ورأسها على أول رمز من w (الخانة ⁦0⁩)؛ والرمز ⊔ هو الفراغ. تعني ⁦δ(q, x) = (p, y, D)⁩: عند قراءة x في الحالة q تكتب y وتتحرك يسارًا (L) أو يمينًا (R) وتنتقل إلى p. شغّلها حتى تتوقف (في qh أو qa أو qr). أعطِ q حالة التوقف، و p موضع الرأس، و T الشريط من أول خانة غير فارغة إلى آخرها، و n عدد الحركات.',
+  'step.aut.start': 'البداية',
+  'step.aut.read': 'قراءة الرمز {i}، وهو {c}',
+  'step.aut.final': 'حالات القبول التي بُلغت',
+  'step.aut.eps': 'حركة ε تضيف حالة',
+  'step.aut.readEps': 'قراءة الرمز {i}، وهو {c}، ثم اتباع حركات ε',
+  'step.aut.subset': 'الحالات التالية لحالة في الأوتوماتا الحتمي',
+  'step.aut.newState': 'حالة الأوتوماتا الحتمي رقم {i}',
+  'step.aut.config': 'الهيئة بعد {i} حركة (الحالة، المدخل المتبقي، المكدس)',
+  'step.aut.tm': 'الهيئة بعد {i} حركة (خانة الرأس مسطّرة)',
+  'q.flang.regexMatch':
+    'r تعبير نمطي على الأبجدية ⁦{a, b}⁩: التجاور يعني الضم (التسلسل)، و| الاتحاد، و* التكرار صفر مرة أو أكثر، و+ مرة أو أكثر، و? اختياري. اختر كل سلسلة يطابقها r (ε السلسلة الخالية).',
+  'q.flang.regexCount':
+    'r تعبير نمطي على الأبجدية ⁦{a, b}⁩: التجاور يعني الضم (التسلسل)، و| الاتحاد، و* التكرار صفر مرة أو أكثر، و+ مرة أو أكثر، و? اختياري. كم سلسلة طولها n يطابقها r؟',
+  'q.flang.derivation':
+    'في القواعد، الحروف الكبيرة رموز غير طرفية، والطرف الأيسر للقاعدة ⁦(1)⁩ هو رمز البداية. أعطِ الصيغة الجملية بعد k خطوة من الاشتقاق الأيسر للسلسلة w (كل خطوة تعيد كتابة أقصى رمز غير طرفي إلى اليسار).',
+  'q.flang.derivationOrder':
+    'في القواعد، الحروف الكبيرة رموز غير طرفية، والطرف الأيسر للقاعدة ⁦(1)⁩ هو رمز البداية. رتّب الصيغ الجملية بحسب ظهورها في الاشتقاق الأيسر للسلسلة w.',
+  'q.flang.cfgMember':
+    'القواعد الخالية من السياق مكتوبة بصيغة تشومسكي الطبيعية ورمز البداية S (الحروف الكبيرة رموز غير طرفية). اختر كل سلسلة تولّدها.',
+  'q.flang.languageClass':
+    'صِل كل لغة بصنفها: REG لغة منتظمة؛ ⁦CFL ∖ REG⁩ خالية من السياق وليست منتظمة؛ CFL مع الخط العلوي: ليست خالية من السياق.',
+  'q.flang.grammarType':
+    'الحروف الكبيرة رموز غير طرفية. تكون القاعدة على شكل النوع ⁦3⁩ إذا كانت ⁦A → aB⁩ أو ⁦A → a⁩، وعلى شكل النوع ⁦2⁩ إذا كان طرفها الأيسر رمزًا غير طرفي واحدًا، وعلى شكل النوع ⁦1⁩ إذا لم يكن طرفها الأيسر أطول من الأيمن، وكل قاعدة على شكل النوع ⁦0⁩. ما أكبر t بحيث تكون كل قاعدة على شكل النوع t (نوع القواعد في تصنيف تشومسكي)؟',
+  'step.flang.split': 'تنقسم {w} على عوامل r',
+  'step.flang.noMatch': 'لا يطابق r السلسلة {w}',
+  'step.flang.list': 'السلاسل المطابقة التي طولها {n}',
+  'step.flang.derive': 'الخطوة {i}: القاعدة ({r}) على أقصى رمز غير طرفي إلى اليسار',
+  'step.flang.cyk': 'خوارزمية CYK: الرموز غير الطرفية التي تشتق {w}',
+  'step.flang.regular': 'اللغة {i} منتظمة: تعبير نمطي مكافئ',
+  'step.flang.contextFree': 'للغة {i} قواعد خالية من السياق، وتثبت مبرهنة الضخ للغات المنتظمة أنها ليست منتظمة',
+  'step.flang.notContextFree': 'اللغة {i}: ضخّ هذه السلسلة (مبرهنة الضخ للغات الخالية من السياق) يُخرجها من اللغة',
+  'step.flang.ruleType': 'هذه القاعدة على شكل النوع {t}',
+  'q.prog.precedence':
+    'البرنامج مكتوب بلغة شبه برمجية لا تتعامل إلا مع الأعداد الصحيحة. أولوية العمليات من الأقوى إلى الأضعف: ⁦*, div, mod⁩ ثم ⁦+, −⁩، وتُنفَّذ العمليات المتساوية في الأولوية من اليسار إلى اليمين. ‏div هي القسمة الصحيحة (خارج القسمة مقرَّبًا إلى الأسفل) و‏mod هي باقي القسمة، ولا تُطبَّقان هنا إلا على أعداد غير سالبة. ماذا يطبع البرنامج؟',
+  'q.prog.shortCircuit':
+    'في اللغة شبه البرمجية: ⁦yes(n)⁩ تضيف n إلى count وتعيد true، و⁦no(n)⁩ تضيف n إلى count وتعيد false. المقارنات أقوى ارتباطًا من not، و‏not أقوى من and، و‏and أقوى من or. تُقيَّم and و‏or من اليسار إلى اليمين تقييمًا مختصرًا (short-circuit): لا يُقيَّم المعامل الأيمن إذا كان الأيسر قد حسم النتيجة. ماذا يطبع البرنامج؟',
+  'q.prog.blockScope':
+    'في اللغة شبه البرمجية: ‏var تعلن متغيرًا جديدًا في النطاق الحالي، ويوجد من ذلك السطر حتى نهاية كتلته. الإسناد من دون var يغيّر أقرب متغير مرئي بذلك الاسم. كل block: يفتح نطاقًا جديدًا، والمتغير الداخلي يحجب المتغير الخارجي الذي يحمل الاسم نفسه. اكتب القيم المطبوعة بالترتيب.',
+  'q.prog.functionScope':
+    'في اللغة شبه البرمجية: ‏var تعلن متغيرًا جديدًا في النطاق الحالي من ذلك السطر حتى نهاية كتلته، والإسناد من دون var يغيّر أقرب متغير مرئي بذلك الاسم. جسم الدالة نطاق جديد، ومعاملاتها متغيرات محلية تُمرَّر بالقيمة. النطاق ثابت (static scoping): الاسم غير المحلي داخل الدالة يشير إلى المتغير العام، أيًّا كان موضع استدعائها. اكتب القيم المطبوعة بالترتيب.',
+  'q.prog.valueVsReference':
+    'في اللغة شبه البرمجية: الإسناد يغيّر أقرب متغير مرئي، ويمكن للدالة أن تغيّر متغيرًا عامًا لا تحجبه. املأ الجدول بقيمة كل متغير عام بعد الاستدعاء: العمود الأول عند تمرير المعاملين كليهما بالقيمة، والعمود الثاني عند تمريرهما بالمرجع (ref: المعامل اسم آخر لمتغير المستدعي).',
+  'q.prog.arrayAliasing':
+    'في اللغة شبه البرمجية: قيمة المصفوفة مرجع. ‏⁦var b = a⁩ تجعل b يشير إلى المصفوفة نفسها التي يشير إليها a؛ والمعامل المصفوفي الممرَّر بالقيمة يتلقى نسخة من المرجع، فيرى المستدعي تغييرات عناصرها، أما إسناد مصفوفة جديدة إلى المعامل فلا يراه. معامل ref اسم آخر لمتغير المستدعي، وتُمرَّر المعاملات الأخرى بالقيمة. اكتب القيم المطبوعة بالترتيب.',
+  'q.prog.callCount':
+    'في اللغة شبه البرمجية: ‏div هي القسمة الصحيحة و‏mod باقي القسمة، ولكل استدعاء معاملاته الخاصة. كم مرة تُستدعى الدالة إجمالًا أثناء تنفيذ البرنامج، بما في ذلك الاستدعاء الأول؟',
+  'q.prog.returnValue':
+    'في اللغة شبه البرمجية: ‏div هي القسمة الصحيحة و‏mod باقي القسمة، ولكل استدعاء معاملاته الخاصة. ماذا يطبع البرنامج؟',
+  'q.prog.callOrder':
+    'في اللغة شبه البرمجية: ‏div هي القسمة الصحيحة، ولكل استدعاء معاملاته ومتغيراته المحلية الخاصة، وتُقيَّم المعاملات من اليسار إلى اليمين. رتّب الاستدعاءات المذكورة بحسب ترتيب بدئها، من الأول إلى الأخير.',
+  'q.prog.returnOrder':
+    'في اللغة شبه البرمجية: ‏div هي القسمة الصحيحة، ولكل استدعاء معاملاته ومتغيراته المحلية الخاصة، وتُقيَّم المعاملات من اليسار إلى اليمين. رتّب الاستدعاءات المذكورة بحسب ترتيب انتهائها (عودتها)، من الأول إلى الأخير.',
+  'q.prog.typeErrors':
+    'قواعد الأنواع: ⁦+ − *⁩ على عددين من نوع int تعطي int، وعلى عددين أحدهما على الأقل real تعطي real؛ و⁦/⁩ على عددين تعطي real؛ و‏mod تتطلب عددين من نوع int وتعطي int؛ و+ على سلسلتين نصيتين تعطي string (الضم)؛ و⁦<⁩ و⁦>⁩ تقارنان عددين أو سلسلتين وتعطيان bool؛ و‏and و‏or و‏not لا تقبل إلا قيمًا من نوع bool؛ و⁦int(x)⁩ تحوّل int أو real إلى int، و⁦str(x)⁩ تحوّل int أو real إلى string. أي تركيب آخر خطأ نوع، وأي تعبير يحوي خطأ نوع فهو خطأ نوع. العمليات الحسابية أقوى ارتباطًا من المقارنات، والمقارنات أقوى من not و‏and و‏or. أي التعابير أخطاء نوع؟',
+  'q.prog.expressionTypes':
+    'قواعد الأنواع: ⁦+ − *⁩ على عددين من نوع int تعطي int، وعلى عددين أحدهما على الأقل real تعطي real؛ و⁦/⁩ على عددين تعطي real؛ و‏mod تتطلب عددين من نوع int وتعطي int؛ و+ على سلسلتين نصيتين تعطي string (الضم)؛ و⁦<⁩ و⁦>⁩ تقارنان عددين أو سلسلتين وتعطيان bool؛ و‏and و‏or و‏not لا تقبل إلا قيمًا من نوع bool؛ و⁦int(x)⁩ تحوّل int أو real إلى int، و⁦str(x)⁩ تحوّل int أو real إلى string. أي تركيب آخر خطأ نوع، وأي تعبير يحوي خطأ نوع فهو خطأ نوع. العمليات الحسابية أقوى ارتباطًا من المقارنات، والمقارنات أقوى من not و‏and و‏or. طابق كل تعبير مع نوعه (error: خطأ نوع).',
+  'step.prog.parenthesize': 'الأقواس بحسب الأولوية',
+  'step.prog.substitute': 'التعويض بالقيم',
+  'step.prog.apply': 'العملية التالية',
+  'step.prog.atom': 'تقييم المقارنة',
+  'step.prog.callAtom': 'تنفيذ الاستدعاء (تحديث count)',
+  'step.prog.skip': 'لا يُقيَّم (تقييم مختصر)',
+  'step.prog.condition': 'قيمة الشرط',
+  'step.prog.shadow': 'متغير داخلي جديد يحجب المتغير الخارجي',
+  'step.prog.output': 'يُطبع',
+  'step.prog.return': 'يعود الاستدعاء بالقيمة',
+  'step.prog.copies': 'بالقيمة: المعاملات نُسخ',
+  'step.prog.valueAfter': 'بالقيمة: المتغيرات العامة بعد الاستدعاء',
+  'step.prog.aliases': 'بالمرجع: كل معامل اسم آخر لمتغير',
+  'step.prog.refAfter': 'بالمرجع: المتغيرات العامة بعد الاستدعاء',
+  'step.prog.alias': 'الاسمان يشيران إلى المصفوفة نفسها',
+  'step.prog.copy': 'مصفوفتان مختلفتان',
+  'step.prog.state': 'المتغيرات قبل الطباعة',
+  'step.prog.count': 'عدد الاستدعاءات الناتجة عن هذا الاستدعاء',
+  'step.prog.value': 'القيمة المعادة',
+  'step.prog.split': 'الاستدعاءات الناتجة بالترتيب',
+  'step.prog.type': 'نوع التعبير {e}',
+  'q.design.solidMatch': 'كل مقطع شيفرة مرقَّم يخالف مبدأً واحدًا من مبادئ SOLID. طابق كل مقطع مع المبدأ الذي يخالفه.',
+  'q.design.solidChoice': 'أي مبادئ SOLID يخالفه مقطع الشيفرة؟',
+  'q.design.patternMatch': 'كل مقطع شيفرة مرقَّم يُظهر بنية نمط تصميم واحد. طابق كل مقطع مع نمطه.',
+  'q.design.patternChoice': 'أي نمط تصميم يُظهره مقطع الشيفرة؟',
+  'q.design.couplingOrder': 'رتّب أنواع الاقتران (coupling) هذه بين الوحدات من الأضعف (الأفضل) إلى الأشد (الأسوأ).',
+  'q.design.cohesionOrder': 'رتّب أنواع التماسك (cohesion) هذه داخل الوحدة من الأضعف (الأسوأ) إلى الأقوى (الأفضل).',
+  'q.design.couplingMatch':
+    'كل مقطع مرقَّم يُظهر كيف تعتمد وحدتان إحداهما على الأخرى (⁦global⁩ تعلن متغيرًا تتشاركه كل الوحدات، و⁦private⁩ تعني أن الحقل مخصص لصنفه وحده). طابق كل مقطع مع نوع الاقتران الذي يُظهره.',
+  'q.design.classFacts':
+    'مخطط الأصناف معروض علاقةً علاقة: الخط البسيط ارتباط (association)، والمعيَّن الأسود ◆ تركيب (composition)، والمعيَّن الأبيض ◇ تجميع (aggregation)، ويكون المعيَّن بجوار الكل؛ والخط المنتهي بمثلث أجوف ▷ يمتد من الصنف الفرعي إلى صنفه الأب. التعددية المكتوبة بجوار صنف هي عدد كائنات ذلك الصنف المرتبطة بكائن واحد في الطرف الآخر. ⁦isA(X, Y)⁩: ⁦X⁩ صنف فرعي من ⁦Y⁩ مباشرةً أو بصورة غير مباشرة. ⁦owns(X, Y)⁩: ⁦X⁩ هو الكل في علاقة تركيب مع ⁦Y⁩. ⁦min(X, Y)⁩ و⁦max(X, Y)⁩: أقل وأكبر عدد من كائنات ⁦Y⁩ يرتبط بكائن واحد من ⁦X⁩ (⁦*⁩ تعني بلا حد)، ويرث الصنف الفرعي علاقات أصنافه الآباء. أي العبارات صحيحة؟',
+  'q.design.refactorMatch':
+    'في كل مقطع شيفرة مرقَّم رائحة شيفرة (code smell). طابق كل مقطع مع إعادة الهيكلة (refactoring) التي تزيلها.',
+  'q.design.refactorChoice': 'أي إعادة هيكلة (refactoring) تزيل رائحة الشيفرة في المقطع؟',
+  'step.design.srp': 'المقطع {i}: لصنف واحد عدة أسباب للتغيير لا رابط بينها (الحساب والعرض والتخزين والإرسال)',
+  'step.design.ocp': 'المقطع {i}: كل نوع جديد يتطلب تعديل سلسلة تفرعات في شيفرة قائمة',
+  'step.design.lsp': 'المقطع {i}: لا يمكن للصنف الفرعي أن يحل محل صنفه الأب (يرفض العملية أو يشترط أكثر)',
+  'step.design.isp': 'المقطع {i}: صنف مُجبَر على تنفيذ دوال واجهة لا يحتاج إليها',
+  'step.design.dip': 'المقطع {i}: صنف عالي المستوى ينشئ بنفسه صنفًا ملموسًا منخفض المستوى بدل الاعتماد على تجريد',
+  'step.design.strategy': 'المقطع {i}: خوارزميات قابلة للتبديل خلف واجهة واحدة يُختار منها أثناء التشغيل',
+  'step.design.observer': 'المقطع {i}: يُحفظ المشتركون في قائمة ويُبلَّغون جميعًا بالتغيير',
+  'step.design.factoryMethod': 'المقطع {i}: الصنف الفرعي يقرر أي كائن ملموس تعيده دالة الإنشاء',
+  'step.design.adapter': 'المقطع {i}: تحويل واجهة قائمة إلى الواجهة التي يتوقعها العملاء',
+  'step.design.decorator': 'المقطع {i}: تغليف كائن له الواجهة نفسها لإضافة سلوك',
+  'step.design.singleton': 'المقطع {i}: باني خاص ونسخة واحدة مشتركة',
+  'step.design.composite': 'المقطع {i}: تُعامَل المجموعة كجزء مفرد وتفوّض العمل إلى أبنائها',
+  'step.design.command': 'المقطع {i}: الطلب كائن له ⁦execute⁩ و⁦undo⁩',
+  'step.design.coupling.data': 'المقطع {i}: لا تُمرَّر إلا عناصر بيانات بسيطة',
+  'step.design.coupling.stamp': 'المقطع {i}: يُمرَّر سجل كامل مع أن جزءًا منه فقط يُستخدم',
+  'step.design.coupling.control': 'المقطع {i}: علَم ممرَّر يحدد ما تفعله الوحدة الأخرى',
+  'step.design.coupling.common': 'المقطع {i}: الوحدتان تتشاركان متغيرًا عامًا',
+  'step.design.coupling.content': 'المقطع {i}: وحدة تغيّر البيانات الخاصة بوحدة أخرى',
+  'step.design.couplingScale': 'سلّم الاقتران، من الأضعف',
+  'step.design.cohesionScale': 'سلّم التماسك، من الأضعف',
+  'step.design.fact.isA': '{s}: سلسلة الأصناف الآباء',
+  'step.design.fact.owns': '{s}: العلاقة بين الصنفين',
+  'step.design.fact.min': '{s}: التعددية بجوار الصنف الثاني (موروثة عبر السلسلة)',
+  'step.design.fact.max': '{s}: التعددية بجوار الصنف الثاني (موروثة عبر السلسلة)',
+  'step.design.rExtractMethod': 'المقطع {i}: دالة طويلة ينبغي أن تصبح أقسامها المعلَّق عليها دوالَّ مستقلة',
+  'step.design.rMagicNumber': 'المقطع {i}: أعداد حرفية بلا تفسير',
+  'step.design.rPolymorphism': 'المقطع {i}: تفرّع (switch) على رمز نوع',
+  'step.design.rMoveMethod': 'المقطع {i}: دالة تستخدم بيانات صنف آخر أكثر من بيانات صنفها (feature envy)',
+  'step.design.rHideDelegate': 'المقطع {i}: سلسلة استدعاءات عبر كائنات أخرى (message chain)',
+  'step.design.rParameterObject': 'المقطع {i}: مجموعة معاملات تُمرَّر معًا دائمًا (data clump)',
+  'step.design.rPullUp': 'المقطع {i}: الدالة نفسها في صنفين فرعيين شقيقين',
+  'step.design.rMiddleMan': 'المقطع {i}: صنف لا تفعل دواله إلا التفويض (middle man)',
+  'step.design.rRemoveParameter': 'المقطع {i}: معامل لا يُستخدم أبدًا',
+  'step.design.rExtractClass': 'المقطع {i}: صنف يحمل مجموعات منفصلة من الحقول المترابطة',
+  'step.design.rGuardClauses': 'المقطع {i}: شروط متداخلة بعمق لمعالجة الحالات الخاصة',
+  'step.design.rConsolidate': 'المقطع {i}: العبارة نفسها في نهاية الفرعين',
+  'step.design.rEncapsulate': 'المقطع {i}: حقل عام تغيّره شيفرة أخرى مباشرة',
+  'q.test.partitionCount':
+    'الدالة معرَّفة لكل مُدخل صحيح كما هو مبيَّن. في تقسيم التكافؤ (equivalence partitioning) تكون كل فترة عظمى من المدخلات التي تُعامَل بالطريقة نفسها قسمًا واحدًا: كل مدى صالح بنتيجته، وكل تتابع من المدخلات المتتالية التي تعطي خطأ (تتابعات الخطأ التي تفصلها مدخلات صالحة أقسام مختلفة). كم عدد الأقسام؟',
+  'q.test.samePartition':
+    'الدالة معرَّفة لكل مُدخل صحيح كما هو مبيَّن. في تقسيم التكافؤ تكون كل فترة عظمى من المدخلات التي تُعامَل بالطريقة نفسها قسمًا واحدًا: كل مدى صالح بنتيجته، وكل تتابع من المدخلات المتتالية التي تعطي خطأ. أي أزواج المدخلات تقع في القسم نفسه؟',
+  'q.test.boundaryValues':
+    'الدالة معرَّفة لكل مُدخل صحيح كما هو مبيَّن، وأقسامها هي المديات الصالحة وتتابعات المدخلات المتتالية التي تعطي خطأ. يأخذ تحليل القيم الحدّية ثنائي القيمة (two-value boundary value analysis) عند كل حد بين قسمين متجاورين آخر قيمة في الأول وأول قيمة في الثاني. اكتب جميع القيم الحدّية بترتيب تصاعدي.',
+  'q.test.boundaryPick':
+    'الدالة معرَّفة لكل مُدخل صحيح كما هو مبيَّن، وأقسامها هي المديات الصالحة وتتابعات المدخلات المتتالية التي تعطي خطأ. يأخذ تحليل القيم الحدّية ثنائي القيمة عند كل حد بين قسمين متجاورين آخر قيمة في الأول وأول قيمة في الثاني. أيّ القيم قيم حدّية؟',
+  'q.test.statementCoverage':
+    'الأسطر المرقَّمة هي العبارات (سطر رأس الدالة و⁦else:⁩ ليسا عبارتين). ما النسبة المئوية للعبارات التي تنفّذها الاختبارات المعطاة مجتمعةً؟ اكتب القيمة الدقيقة (كسرًا عند الحاجة مثل ⁦200/3⁩).',
+  'q.test.branchCoverage':
+    'كل ⁦if⁩ و⁦while⁩ قرار له نتيجتان: صحيح (T) وخطأ (F)، ولـ⁦if⁩ بلا ⁦else⁩ نتيجة الخطأ أيضًا. ما النسبة المئوية لنتائج القرارات كلها التي تمرّ بها الاختبارات المعطاة مجتمعةً؟ اكتب القيمة الدقيقة (كسرًا عند الحاجة مثل ⁦200/3⁩).',
+  'q.test.minBranchTests':
+    'المدخلان ⁦x⁩ و⁦y⁩ عددان صحيحان من 0 إلى 9. كل ⁦if⁩ و⁦while⁩ قرار له نتيجتان: صحيح وخطأ. ما أقل عدد من الاختبارات (استدعاءات ⁦f(x, y)⁩) تمرّ مجتمعةً بنتيجتي كل قرار (تغطية فروع 100%)؟',
+  'q.test.decisionTable':
+    'أكمل جدول القرار (decision table) للشيفرة. كل عمود قاعدة تعطي كل شرط قيمة: ‏T (صحيح) أو F (خطأ). اكتب لكل قاعدة القيمة النهائية لـ⁦d⁩، و⁦X⁩ إذا كانت ⁦free⁩ صحيحة أو ⁦-⁩ إذا كانت خاطئة.',
+  'q.test.ruleCount':
+    'شروط الشيفرة هي متغيراتها المنطقية ومقارناتها. لجدول القرار الكامل قاعدة لكل تركيبة من قيم الشروط (من غير دمج قواعد). كم قاعدة تعطي النتيجة المذكورة؟',
+  'q.test.killingTests':
+    'الطافرة ⁦M_1⁩ هي ⁦f⁩ بعد تغيير سطر واحد. يقتل الاختبار الطافرة إذا أعادت له قيمة تختلف عمّا تعيده ⁦f⁩. أي الاختبارات تقتل ⁦M_1⁩؟',
+  'q.test.mutationScore':
+    'كل طافرة (mutant) هي ⁦f⁩ بعد تغيير سطر واحد. المدخلان ⁦x⁩ و⁦y⁩ عددان صحيحان من 0 إلى 9، والطافرة التي تعيد القيمة نفسها التي تعيدها ⁦f⁩ لكل هذه المدخلات مكافئة (equivalent) وتُستبعد. تُقتل الطافرة إذا جعلها أحد الاختبارات المعطاة تعيد قيمة تختلف عن ⁦f⁩. درجة الطفرات = المقتولة ÷ (الطافرات − المكافئة) × 100. اكتب الدرجة الدقيقة (كسرًا عند الحاجة مثل ⁦200/3⁩).',
+  'step.test.validParts': 'الأقسام الصالحة وعددها {n} (قسم لكل مدى)',
+  'step.test.invalidParts': 'الأقسام غير الصالحة وعددها {n} (تتابعات المدخلات التي تعطي خطأ)',
+  'step.test.partitions': 'الأقسام من اليسار إلى اليمين على خط الأعداد',
+  'step.test.same': '{s}: المدخلان في القسم نفسه',
+  'step.test.different': '{s}: المدخلان في قسمين مختلفين',
+  'step.test.boundary': 'الحد بين P{i} وP{j}: آخر قيمة في الأول وأول قيمة في الثاني',
+  'step.test.allOutcomes': 'نتائج القرارات كلها وعددها {n}',
+  'step.test.witness': 'اختبار والنتائج التي يمرّ بها',
+  'step.test.noFewer': 'لا يوجد {m} من الاختبارات تمرّ بكل النتائج (فُحصت كل التركيبات للمدخلات من 0 إلى 9)',
+  'step.test.lines': 'الاختبار {t}: العبارات المنفَّذة',
+  'step.test.outcomes': 'الاختبار {t}: نتائج القرارات التي يمرّ بها',
+  'step.test.coveredLines': 'مجتمعةً: {k} من {n} عبارة',
+  'step.test.coveredOutcomes': 'مجتمعةً: {k} من {n} نتيجة',
+  'step.test.rule': 'القاعدة R{r}: تشغيل الشيفرة بقيم الشروط هذه',
+  'step.test.matching': 'القواعد التي تعطي النتيجة المذكورة',
+  'step.test.kills': '{s}: تعيد f والطافرة قيمتين مختلفتين، فالاختبار يقتلها',
+  'step.test.survives': '{s}: تعيد f والطافرة القيمة نفسها',
+  'step.test.equivalent': 'الطافرة M{m} مكافئة: القيمة نفسها التي تعيدها f لكل مدخل من 0 إلى 9',
+  'step.test.killed': 'الطافرة M{m} مقتولة',
+  'step.test.survived': 'الطافرة M{m} تنجو من كل الاختبارات المعطاة',
 };
 
 export const STRINGS: Record<Lang, Record<Key, string>> = { en, ar };

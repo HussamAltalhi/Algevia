@@ -5,6 +5,7 @@ import { loadById } from '../../data/corpus.ts';
 import { regenerate } from '../../engines/math/registry.ts';
 import { toggleFavorite, useFavorites } from '../../settings/store.ts';
 import { Card, IconBtn, LevelBadge, MathTex, Steps, useT } from '../kit.tsx';
+import { QuestionTex } from '../Diagram.tsx';
 
 export default function Favorites() {
   const t = useT();
@@ -46,7 +47,7 @@ export default function Favorites() {
               </IconBtn>
             </div>
             <p className="text-xs text-sub">{t(ex.question.instructionKey)}</p>
-            <MathTex tex={ex.question.latex} display />
+            <QuestionTex ex={ex} display />
             <button
               className="text-sm text-accent underline"
               onClick={() =>

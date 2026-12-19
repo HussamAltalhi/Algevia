@@ -19,7 +19,7 @@
 // A shape this module does not recognise is reported "unassessable" and never scored.
 import { Rat } from '../core/rational.ts';
 import type { Exercise } from '../core/types.ts';
-import { assessField, fieldCount, formText, readForm, type Form } from './forms.ts';
+import { assessField, fieldCount, formTyped, readForm, type Form } from './forms.ts';
 
 export type Expected =
   | { kind: 'exact'; value: Rat }
@@ -35,7 +35,7 @@ export interface AnswerPart {
   /** caption parameters, e.g. {k: 3} */
   labelParams?: Record<string, string | number>;
   /** 'text': one wide field read by the expression parser, with a preview (answer forms, D-72) */
-  layout: 'fields' | 'vector' | 'matrix' | 'text' | 'choice';
+  layout: 'fields' | 'vector' | 'matrix' | 'text' | 'choice' | 'multi' | 'match' | 'order' | 'table' | 'sql';
   rows: number;
   cols: number;
   /** per field: its name (unknowns) or null, row-major */
@@ -90,6 +90,22 @@ const FORM_LABEL: Record<Form['t'], string> = {
   tuple: 'assess.part.tuple',
   expr: 'assess.part.expr',
   choice: 'assess.part.choice',
+  multi: 'assess.part.multi',
+  match: 'assess.part.match',
+  order: 'assess.part.order',
+  tok: 'assess.part.tok',
+  table: 'assess.part.table',
+  rows: 'assess.part.rows',
+};
+/** Release P (D-78): the widget of each form; every form not listed is one text field */
+const FORM_LAYOUT: Partial<Record<Form['t'], AnswerPart['layout']>> = {
+  tuple: 'vector',
+  choice: 'choice',
+  multi: 'multi',
+  match: 'match',
+  order: 'order',
+  table: 'table',
+  rows: 'sql',
 };
 
 /** The answer form for an exercise, or the reason it cannot be assessed automatically. */
@@ -110,7 +126,7 @@ export function answerSpec(ex: Pick<Exercise, 'answer' | 'category'>): Spec {
         {
           id: 'form',
           labelKey: FORM_LABEL[form.t],
-          layout: form.t === 'tuple' ? 'vector' : form.t === 'choice' ? 'choice' : 'text',
+          layout: FORM_LAYOUT[form.t] ?? 'text',
           rows: 1,
           cols: n,
           names: Array.from({ length: n }, () => null),
@@ -346,9 +362,7 @@ export function expectedAnswer(spec: AnswerSpec): TypedAnswer {
   for (const p of spec.parts)
     out[p.id] = p.expected.map((e) =>
       e.kind === 'form'
-        ? e.form.t === 'choice'
-          ? String(e.form.k) // the typed value of a choice is the option's index (shown as "(B) …")
-          : formText(e.form)[e.index]
+        ? formTyped(e.form)[e.index] // a choice types the option's index (shown as "(B) …"), an order "2,0,1", …
         : e.kind === 'exact'
           ? e.value.toString()
           : (Number(e.value.n) / Number(e.value.d)).toFixed(4),

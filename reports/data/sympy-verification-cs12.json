@@ -1,0 +1,153 @@
+{
+ "tool": "sympy 1.14.0",
+ "date": "2026-12-19 18:11:20",
+ "sampleEvery": 1,
+ "categories": [
+  {
+   "id": "CS17",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS18",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS19",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS20",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS21",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS22",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS23",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS24",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS25",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS26",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS27",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS28",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  },
+  {
+   "id": "CS29",
+   "records": 1000,
+   "manifestCount": 1000,
+   "checked": 1000,
+   "failed": 0,
+   "failures": [],
+   "checksumMismatches": [],
+   "passed": true
+  }
+ ],
+ "duplicates": {
+  "duplicateIds": [],
+  "duplicateFingerprints": 0,
+  "duplicateCrossFingerprints": 0
+ },
+ "totals": {
+  "records": 13000,
+  "checked": 13000,
+  "failed": 0,
+  "seconds": 5.8
+ },
+ "passed": true,
+ "dataset": {
+  "root": "cs-12/manifest.json",
+  "version": "1.2.0"
+ }
+}

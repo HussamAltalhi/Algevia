@@ -1,0 +1,142 @@
+{
+ "datasetId": "algevia-cs-12-synchronisation",
+ "categoryId": "CS22",
+ "slug": "synchronisation",
+ "nameEn": "Synchronisation and Deadlock",
+ "nameAr": "التزامن والاستعصاء",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS22@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "semaphoreBlocked",
+  "semaphoreValue",
+  "protocolTrace",
+  "criticalSection",
+  "deadlockDetection",
+  "bankersSafety",
+  "bankersNeed",
+  "bankersRequest",
+  "bankersSequence"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 206,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 6,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 271,
+   "rejectedDuplicates": 23,
+   "rejectedInvalid": 48,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 224,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 24,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 210,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 10,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 371261,
+   "sha256": "cc582ddd999d408e0521021b1d501ccf8a3fa1a6127f770a2fd008bc102b92aa",
+   "firstId": "CS22-L1-000001",
+   "lastId": "CS22-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 592075,
+   "sha256": "3404e314fc5cf019437641fdd3884015d4e7c1ee99b5be83c8d8874dc61a406b",
+   "firstId": "CS22-L2-000001",
+   "lastId": "CS22-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 387455,
+   "sha256": "147b0d78d683c53d72a56e0f11f0e76da710d5278002dd3297969102ae498b7e",
+   "firstId": "CS22-L3-000001",
+   "lastId": "CS22-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 505825,
+   "sha256": "d25da59f01b7e94c3d8d44785b86634595c106d5ce43a6f1ff777e7bcdee0cf5",
+   "firstId": "CS22-L4-000001",
+   "lastId": "CS22-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 515567,
+   "sha256": "10400aa2af46228aa8d417ca3ece31fa204f61e25eb5a0a08868c2c8de04ff9c",
+   "firstId": "CS22-L5-000001",
+   "lastId": "CS22-L5-000200"
+  }
+ ]
+}

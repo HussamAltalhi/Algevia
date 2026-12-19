@@ -45,11 +45,11 @@ test('dashboard reports actual verified counts (Arabic, light + dark)', async ({
   await expect(page.getByTestId('verified-split')).toContainText('6,000');
   await expect(page.getByTestId('dataset-badge')).toHaveCount(22); // + 13 categories of dataset 3.2.0 (Release O)
   // Computer Science 1.0.0 (Release D, D-66) is shown apart and never added to the mathematics count above
-  await expect(page.getByTestId('cs-verified')).toHaveText('16,000'); // CS 1.0.0 + 1.1.0 (Release K)
-  await expect(page.getByTestId('cs-badge')).toHaveCount(16);
+  await expect(page.getByTestId('cs-verified')).toHaveText('29,000'); // CS 1.0.0 + 1.1.0 (Release K) + 1.2.0 (Release P)
+  await expect(page.getByTestId('cs-badge')).toHaveCount(29);
   // every mathematics dataset version is named, not only the first extension (live 3.2.0 showed 2.1.0 + 3.0.0)
   await expect(page.getByTestId('dash-versions')).toContainText('2.1.0 + 3.0.0 + 3.1.0');
-  await expect(page.getByTestId('dash-versions')).toContainText('1.0.0 + 1.1.0');
+  await expect(page.getByTestId('dash-versions')).toContainText('1.0.0 + 1.1.0 + 1.2.0'); // CS (Release P)
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.screenshot({ path: SHOTS + 'dashboard-ar-light.png', fullPage: true });
   await page.evaluate(() => {
@@ -744,7 +744,7 @@ test('offline-datasets list fits phones and keeps names readable (R-019)', async
       await page.setViewportSize({ width, height: 800 });
       await page.goto('./#/settings');
       await page.reload();
-      await expect(page.locator('main li:has(code)')).toHaveCount(53); // 37 mathematics + 16 computer science (Releases D, J, K, O)
+      await expect(page.locator('main li:has(code)')).toHaveCount(66); // 37 mathematics + 29 computer science (Releases D, J, K, O, P)
       const r = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         const rows = [...document.querySelectorAll<HTMLElement>('main li:has(code)')];
@@ -1075,7 +1075,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     await page.getByTestId('smart-count').fill('6');
     await expect(page.getByTestId('smart-slot')).toHaveCount(6);
     await expect(page.getByTestId('smart-plan').getByTestId('reason').first()).toHaveText('Balanced selection');
-    await expect(page.getByTestId('mastery-row')).toHaveCount(53); // 37 mathematics + 16 computer science
+    await expect(page.getByTestId('mastery-row')).toHaveCount(66); // 37 mathematics + 29 computer science
     await expect(page.getByTestId('mastery-overall').first()).toHaveAttribute('data-level', 'none');
     await page.getByTestId('smart-start').click();
     await expect(page).toHaveURL(/#\/math/);
@@ -1149,7 +1149,7 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await page.goto('./#/performance');
     await expect(page.getByTestId('ins-tests')).toContainText('Speed drill');
     await expect(page.getByTestId('calib-sure')).toContainText('0%');
-    await expect(page.getByTestId('ins-map-row')).toHaveCount(53); // 37 mathematics + 16 computer science
+    await expect(page.getByTestId('ins-map-row')).toHaveCount(66); // 37 mathematics + 29 computer science
   });
 
   test('diagnostic test: two questions per category and a placement for each', async ({ page }) => {
@@ -1333,9 +1333,10 @@ test.describe('new verified mathematics (Release C, D-65)', () => {
 /** The published answer of a Computer Science exercise, read from the dataset files the app serves. */
 const publishedCsAnswer = (page: Page, id: string) =>
   page.evaluate(async (id) => {
-    // CS01–CS09 are in cs/ (1.0.0), CS10–CS16 in cs-11/ (1.1.0, Release K)
+    // CS01–CS09 are in cs/ (1.0.0), CS10–CS16 in cs-11/ (1.1.0, Release K), CS17–CS29 in cs-12/ (1.2.0, Release P)
+    const n = Number(id.slice(2, 4));
     const root = await (
-      await fetch(Number(id.slice(2, 4)) >= 10 ? 'data/cs-11/manifest.json' : 'data/cs/manifest.json')
+      await fetch(n >= 17 ? 'data/cs-12/manifest.json' : n >= 10 ? 'data/cs-11/manifest.json' : 'data/cs/manifest.json')
     ).json();
     const c = root.categories.find((x: { id: string }) => x.id === id.split('-L')[0]);
     const man = await (await fetch(`data/${c.manifest}`)).json();
@@ -1364,7 +1365,7 @@ test.describe('Computer Science (Release D, D-66)', () => {
     await setLocal(page, { language: 'en' });
     await loadCs(page, 'CS04');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Computer Science');
-    await expect(page.locator('select').first().locator('option')).toHaveCount(16); // CS01–CS16 (Releases D, K)
+    await expect(page.locator('select').first().locator('option')).toHaveCount(29); // CS01–CS29 (Releases D, K, P)
     expect(await page.getByTestId('exercise').first().getAttribute('data-id')).toMatch(/^CS04-L[1-5]-\d{6}$/);
     await expect(page.getByTestId('exercise').first().locator('.katex').first()).toBeVisible();
     await page.getByRole('radio', { name: 'Practice' }).click();
@@ -1465,6 +1466,139 @@ test.describe('Computer Science 1.1.0 (Release K, D-73)', () => {
     await input.fill('SELECT COUNT(*) AS n FROM emp');
     await box.getByTestId('sql-run').click();
     await expect(result).toContainText('Result: 1 row(s)');
+  });
+});
+
+// ---------------------------------------------------------------- Algevia 3.5 Release P (D-78)
+
+type CsForm =
+  | { t: 'multi'; ks: number[] }
+  | { t: 'match'; map: number[] }
+  | { t: 'order'; order: number[] }
+  | { t: 'table'; cells: ({ g: string } | { a: { t: 'num'; c: string[] } | { t: 'tok'; v: string } })[][] }
+  | { t: 'rows' };
+
+/** The published records of CS 1.2.0 with these ids (answer form and data), read from the files the app serves. */
+const publishedCs12 = (page: Page, ids: string[]) =>
+  page.evaluate(async (ids) => {
+    const root = await (await fetch('data/cs-12/manifest.json')).json();
+    const out: Record<string, { form: unknown; data: Record<string, unknown> }> = {};
+    for (const id of ids) {
+      const c = root.categories.find((x: { id: string }) => x.id === id.split('-L')[0]);
+      const man = await (await fetch(`data/${c.manifest}`)).json();
+      const f = man.files.find((x: { firstId: string; lastId: string }) => x.firstId <= id && id <= x.lastId);
+      const doc = await (await fetch(`data/${c.manifest.replace('manifest.json', '')}${f.path}`)).json();
+      const e = doc.exercises.find((x: { id: string }) => x.id === id);
+      out[id] = { form: e.answer.value.form, data: e.data };
+    }
+    return out;
+  }, ids);
+
+/** Load a practice batch of 10 and return the first item whose published answer has the wanted form. */
+async function practiceItemWith(page: Page, category: string, level: string, form: CsForm['t']) {
+  await page.goto('./#/cs');
+  await page.reload();
+  await page.locator('select').first().selectOption(category);
+  await page.locator('select').nth(1).selectOption(level);
+  await page.locator('select').nth(2).selectOption('10');
+  await page.getByRole('button', { name: /New batch|دفعة جديدة/ }).click();
+  await expect(page.getByTestId('exercise').first()).toBeVisible();
+  await page.getByRole('radio', { name: /^(Practice|تدريب)$/ }).click();
+  const items = page.getByTestId('practice-item');
+  await expect(items).toHaveCount(10);
+  const ids = await items.evaluateAll((els) => els.map((e) => e.getAttribute('data-id')!));
+  const recs = await publishedCs12(page, ids);
+  const i = ids.findIndex((id) => (recs[id].form as CsForm | undefined)?.t === form);
+  expect(i, `${category} L${level}: no ${form} answer in the batch`).toBeGreaterThanOrEqual(0);
+  return { item: items.nth(i), id: ids[i], form: recs[ids[i]].form as CsForm, data: recs[ids[i]].data };
+}
+
+test.describe('Computer Science 1.2.0 (Release P, D-78)', () => {
+  test('multiple selection, matching and ordering: a wrong answer is incorrect, the published one correct', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    // multiple selection (CS18 L1 implied dependencies)
+    {
+      const { item, id, form } = await practiceItemWith(page, 'CS18', '1', 'multi');
+      const ks = (form as Extract<CsForm, { t: 'multi' }>).ks;
+      const boxes = item.getByTestId(`ans-${id}-multi`).getByRole('checkbox');
+      await boxes.nth(ks[0]).check();
+      if (ks.length === 1) await boxes.nth(ks[0] === 0 ? 1 : 0).check();
+      await item.getByTestId('check').click();
+      await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'incorrect');
+      const n = await boxes.count();
+      for (let k = 0; k < n; k++) await boxes.nth(k).setChecked(ks.includes(k));
+      await item.getByTestId('check').click();
+      await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+    }
+    // matching (CS21 L1 events → transitions)
+    {
+      const { item, id, form } = await practiceItemWith(page, 'CS21', '1', 'match');
+      const map = (form as Extract<CsForm, { t: 'match' }>).map;
+      for (const [i, k] of map.entries()) await item.getByTestId(`ans-${id}-match-${i}`).selectOption(String(k));
+      await item.getByTestId('check').click();
+      await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+    }
+    // ordering with the move buttons (CS20 L1 BFS order); the graph is drawn under the question
+    {
+      const { item, id, form } = await practiceItemWith(page, 'CS20', '1', 'order');
+      await expect(item.getByTestId('question-diagram')).toBeVisible();
+      const order = (form as Extract<CsForm, { t: 'order' }>).order;
+      const shown = () =>
+        item
+          .getByTestId(`ans-${id}-order-item`)
+          .evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-item'))));
+      for (let j = 0; j < order.length; j++) {
+        let p = (await shown()).indexOf(order[j]);
+        while (p > j) await item.getByTestId(`ans-${id}-order-up-${p--}`).click();
+      }
+      expect(await shown()).toEqual(order);
+      await item.getByTestId('check').click();
+      await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+    }
+  });
+
+  test('SQL lab: a written query is run locally and assessed by its result', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    const { item, id, data, form } = await practiceItemWith(page, 'CS19', '1', 'rows');
+    const table = (data.tables as { name: string }[])[0].name;
+    const cols = (form as unknown as { cols: number }).cols;
+    const lab = item.getByTestId(`ans-${id}-sql`);
+    const query = lab.getByTestId(`ans-${id}-sql-query`);
+    // a SELECT with one column too many: run, then the difference is named
+    await query.fill(`SELECT ${Array.from({ length: cols + 1 }, (_, i) => i).join(', ')} FROM ${table}`);
+    await lab.getByTestId(`ans-${id}-sql-run`).click();
+    await expect(lab).toContainText(/Your result: \d+ row\(s\)/); // the worker has answered
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'incorrect');
+    await expect(lab.getByTestId(`ans-${id}-sql-diff`)).toHaveAttribute('data-reason', 'columns');
+    // a statement that is not a SELECT never runs
+    await query.fill('DELETE FROM emp');
+    await lab.getByTestId(`ans-${id}-sql-run`).click();
+    await expect(lab.getByTestId(`ans-${id}-sql-error`)).toBeVisible();
+    // the reference query of the record gives the expected rows
+    await query.fill(String(data.ref));
+    await lab.getByTestId(`ans-${id}-sql-run`).click();
+    await expect(lab).toContainText(/Your result: \d+ row\(s\)/); // the worker has answered
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+  });
+
+  test('Arabic RTL: a table answer (Banker’s Need) is assessed; diagrams and tables fit the page', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    const { item, id, form } = await practiceItemWith(page, 'CS22', '4', 'table');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    const cells = (form as Extract<CsForm, { t: 'table' }>).cells.flat().flatMap((c) => ('a' in c ? [c.a] : []));
+    const inputs = item.getByTestId(`ans-${id}-table`).locator('input');
+    await expect(inputs).toHaveCount(cells.length);
+    for (const [j, a] of cells.entries()) await inputs.nth(j).fill(a.t === 'num' ? a.c[0] : a.v);
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+    await practiceItemWith(page, 'CS25', '3', 'table');
+    await expect(page.getByTestId('question-diagram').first()).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 });
 

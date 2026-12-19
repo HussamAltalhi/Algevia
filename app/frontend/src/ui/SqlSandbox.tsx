@@ -2,41 +2,19 @@
 // SELECT against the exercise's synthetic tables; the query runs in a throw-away in-memory database in a worker and
 // never touches the device's results, the private cloud database or the network. It is a tool to explore, not an
 // answer check: the answer field stays the only assessed input.
+// Algevia 3.5 Release P (D-78): "Compare with the question's query" runs the question's own query too and shows how
+// the learner's result differs (columns, missing/extra rows, order when the query sorts) by the rules of
+// src/sandbox/compare.ts — still exploration only, never recorded.
 import { useState } from 'react';
 import type { Exercise } from '../core/types.ts';
 import { runSandbox, type SandboxOutcome } from '../sandbox/client.ts';
-import { MAX_ROWS, sandboxStarter, sandboxTables, TIME_LIMIT_MS, type SandboxTable } from '../sandbox/sql.ts';
+import { compareRows, type CompareResult } from '../sandbox/compare.ts';
+import { MAX_ROWS, sandboxStarter, sandboxTables, skeleton, TIME_LIMIT_MS, type SandboxTable } from '../sandbox/sql.ts';
+import { RowsGrid as Grid } from './assessment.tsx';
 import { Btn, useT } from './kit.tsx';
 
-function Grid({ columns, rows, caption }: { columns: string[]; rows: (number | string | null)[][]; caption: string }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="code mt-1 border-collapse text-xs" dir="ltr">
-        <caption className="text-start text-xs text-sub">{caption}</caption>
-        <thead>
-          <tr>
-            {columns.map((c, i) => (
-              <th key={i} className="border border-line px-2 py-0.5 text-start font-semibold">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i}>
-              {r.map((v, j) => (
-                <td key={j} className="border border-line px-2 py-0.5">
-                  {v === null ? 'NULL' : String(v)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+/** The question's query sorts its result when its outermost statement has ORDER BY. */
+const sorts = (sql: string) => /\border\s+by\b/i.test(skeleton(sql));
 
 export function SqlSandbox({ ex }: { ex: Exercise }) {
   const t = useT();
@@ -44,10 +22,30 @@ export function SqlSandbox({ ex }: { ex: Exercise }) {
   const [sql, setSql] = useState(() => sandboxStarter(ex.data));
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<SandboxOutcome | null>(null);
+  const [cmp, setCmp] = useState<{ ref: SandboxOutcome; diff: CompareResult | null } | null>(null);
   if (!tables) return null;
+  const reference = sandboxStarter(ex.data);
   const run = async () => {
     setBusy(true);
+    setCmp(null);
     setOut(await runSandbox(tables, sql));
+    setBusy(false);
+  };
+  const compare = async () => {
+    setBusy(true);
+    const mine = await runSandbox(tables, sql);
+    const ref = await runSandbox(tables, reference);
+    setOut(mine);
+    setCmp({
+      ref,
+      diff:
+        mine.ok && ref.ok
+          ? compareRows(
+              { cols: ref.result.columns.length, rows: ref.result.rows, ordered: sorts(reference) },
+              mine.result,
+            )
+          : null,
+    });
     setBusy(false);
   };
   return (
@@ -80,11 +78,17 @@ export function SqlSandbox({ ex }: { ex: Exercise }) {
           onClick={() => {
             setSql(sandboxStarter(ex.data));
             setOut(null);
+            setCmp(null);
           }}
           disabled={busy}
         >
           {t('sandbox.reset')}
         </Btn>
+        {reference && (
+          <Btn onClick={compare} disabled={busy} data-testid="sql-compare">
+            {t('sandbox.compare')}
+          </Btn>
+        )}
       </div>
       <div className="mt-2" aria-live="polite" data-testid="sql-result">
         {out?.ok === true && (
@@ -106,6 +110,42 @@ export function SqlSandbox({ ex }: { ex: Exercise }) {
               </code>
             )}
           </p>
+        )}
+        {cmp && (
+          <div className="mt-2" data-testid="sql-compare-result" data-reason={cmp.diff?.reason ?? ''}>
+            {cmp.ref.ok ? (
+              <Grid
+                columns={cmp.ref.result.columns}
+                rows={cmp.ref.result.rows}
+                caption={t('sandbox.reference', { n: cmp.ref.result.rows.length })}
+              />
+            ) : (
+              <p className="text-sm text-sub">{t(`sandbox.err.${cmp.ref.code}`, { s: TIME_LIMIT_MS / 1000 })}</p>
+            )}
+            {cmp.diff &&
+              (cmp.diff.ok ? (
+                <p className="mt-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">{t('lab.same')}</p>
+              ) : (
+                <>
+                  <p className="mt-1 text-sm font-medium">
+                    {t(`lab.diff.${cmp.diff.reason}`, {
+                      cols: cmp.ref.ok ? cmp.ref.result.columns.length : 0,
+                      row: cmp.diff.firstDiff + 1,
+                    })}
+                  </p>
+                  {cmp.diff.missing.length > 0 && (
+                    <Grid
+                      columns={cmp.ref.ok ? cmp.ref.result.columns : []}
+                      rows={cmp.diff.missing}
+                      caption={t('lab.missing')}
+                    />
+                  )}
+                  {cmp.diff.extra.length > 0 && out?.ok && (
+                    <Grid columns={out.result.columns} rows={cmp.diff.extra} caption={t('lab.extra')} />
+                  )}
+                </>
+              ))}
+          </div>
         )}
       </div>
     </details>

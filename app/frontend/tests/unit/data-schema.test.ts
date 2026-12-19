@@ -52,12 +52,24 @@ describe('AUD-017 JSON Schema validation of the published data', () => {
   it('the published data passes: every manifest, chunk, record and dictionary', () => {
     const r = validateData(DATA);
     expect(r.errors).toEqual([]);
-    expect(r.records).toBe(51000 + 10500 + 6000 + 32500 + 9000 + 7000); // baseline + extensions 3.0.0, 3.1.0 (Release J), 3.2.0 (Release O) + computer science 1.0.0 and 1.1.0 (Release K)
+    expect(r.records).toBe(51000 + 10500 + 6000 + 32500 + 9000 + 7000 + 13000); // baseline + extensions 3.0.0, 3.1.0 (Release J), 3.2.0 (Release O) + computer science 1.0.0, 1.1.0 (Release K) and 1.2.0 (Release P)
     // baseline: root manifest, 15 category manifests, 220 chunks, dictionary manifest + 4 dictionaries (2.0 frozen and
     // 3.0, D-69), levels; extension: root, 6 category manifests, 55 chunks; computer science: root, 9 manifests, 45 chunks;
-    // then 3.1.0, CS 1.1.0 and 3.2.0 (Release O: root, 13 manifests, 130 chunks)
+    // then 3.1.0, CS 1.1.0, 3.2.0 (Release O: root, 13 manifests, 130 chunks) and CS 1.2.0 (Release P: root, 13
+    // manifests, 65 chunks)
     expect(r.files).toBe(
-      1 + 15 + 220 + 1 + 4 + 1 + (1 + 6 + 55) + (1 + 9 + 45) + (1 + 3 + 30) + (1 + 7 + 35) + (1 + 13 + 130),
+      1 +
+        15 +
+        220 +
+        1 +
+        4 +
+        1 +
+        (1 + 6 + 55) +
+        (1 + 9 + 45) +
+        (1 + 3 + 30) +
+        (1 + 7 + 35) +
+        (1 + 13 + 130) +
+        (1 + 13 + 65),
     );
   });
 

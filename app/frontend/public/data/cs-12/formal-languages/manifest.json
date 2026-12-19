@@ -1,0 +1,140 @@
+{
+ "datasetId": "algevia-cs-12-formal-languages",
+ "categoryId": "CS26",
+ "slug": "formal-languages",
+ "nameEn": "Formal Languages",
+ "nameAr": "اللغات الصورية",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS26@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "regexMatch",
+  "regexCount",
+  "derivationOrder",
+  "derivation",
+  "cfgMember",
+  "grammarType",
+  "languageClass"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 218,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 18,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 249,
+   "rejectedDuplicates": 36,
+   "rejectedInvalid": 13,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 694,
+   "rejectedDuplicates": 443,
+   "rejectedInvalid": 51,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 361,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 161,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 395078,
+   "sha256": "0dfb8efc316f9a9b078e5abf19e524419091e26964335c7e79c0ff4b03fcc7ce",
+   "firstId": "CS26-L1-000001",
+   "lastId": "CS26-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 170419,
+   "sha256": "5ec6e6fe1a9549d28bee3ee4a13b5f09fc69fa549aed29b4b178c247713c7c61",
+   "firstId": "CS26-L2-000001",
+   "lastId": "CS26-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 333605,
+   "sha256": "b4ba3f753a99046e7eff40c1f0cd5e559b0707bbb08e67c72dc33f133d6b508d",
+   "firstId": "CS26-L3-000001",
+   "lastId": "CS26-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 448642,
+   "sha256": "45f929abf09ac7aa290f8618b46ae82d286ab1755ed70f849ac61ac83453af1e",
+   "firstId": "CS26-L4-000001",
+   "lastId": "CS26-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 492246,
+   "sha256": "dfdd2e7849fe7297e7c5445007e05954e01923a285a69c9639f090ec720692b2",
+   "firstId": "CS26-L5-000001",
+   "lastId": "CS26-L5-000200"
+  }
+ ]
+}

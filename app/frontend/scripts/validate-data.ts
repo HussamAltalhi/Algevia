@@ -87,6 +87,7 @@ export function validateData(dataDir: string): DataReport {
     join(dataDir, 'mathematics-32', 'manifest.json'), // mathematics extension 3.2.0 (Algevia 3.5 Release O, D-77)
     join(dataDir, 'cs', 'manifest.json'),
     join(dataDir, 'cs-11', 'manifest.json'), // Computer Science dataset 1.1.0 (Release K, D-73)
+    join(dataDir, 'cs-12', 'manifest.json'), // Computer Science dataset 1.2.0 (Algevia 3.5 Release P, D-78)
   ].filter((p, i) => i === 0 || existsSync(p));
   for (const rootPath of roots) {
     const root = read(rootPath) as { categories?: { id: string; manifest: string }[] } | undefined;

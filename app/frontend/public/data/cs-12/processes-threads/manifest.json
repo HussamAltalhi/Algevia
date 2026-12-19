@@ -1,0 +1,141 @@
+{
+ "datasetId": "algevia-cs-12-processes-threads",
+ "categoryId": "CS21",
+ "slug": "processes-threads",
+ "nameEn": "Processes and Threads",
+ "nameAr": "العمليات والخيوط",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS21@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "stateTransitions",
+  "forkPrints",
+  "forkProcesses",
+  "threadInterleavings",
+  "raceValues",
+  "raceMinimum",
+  "raceMaximum",
+  "processStateTable"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 218,
+   "rejectedDuplicates": 17,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 216,
+   "rejectedDuplicates": 15,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 201,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 226,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 26,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 202,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 2,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 822763,
+   "sha256": "ec3c954856c8d0818e601451811992cded4766b800e1bd25d6e2ab4ec3034326",
+   "firstId": "CS21-L1-000001",
+   "lastId": "CS21-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 275902,
+   "sha256": "5c579e6faa494ae06abd5fd338f8f0a5e0e8c55674fadf9e0314af5ca1612981",
+   "firstId": "CS21-L2-000001",
+   "lastId": "CS21-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 471813,
+   "sha256": "8d5a81ab7c9a2fa381d4c008502999e603c62322e404087d2fc38b575a2a768d",
+   "firstId": "CS21-L3-000001",
+   "lastId": "CS21-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 352437,
+   "sha256": "c4a28e674bb9f7a1213f599a6ced4bdbe27172ce8c1f2abd593d6449c4448757",
+   "firstId": "CS21-L4-000001",
+   "lastId": "CS21-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 752394,
+   "sha256": "5d84ab1154ac8bf14262a7d42a9aa35a20a85f6958cf585b926915d797fffdd1",
+   "firstId": "CS21-L5-000001",
+   "lastId": "CS21-L5-000200"
+  }
+ ]
+}

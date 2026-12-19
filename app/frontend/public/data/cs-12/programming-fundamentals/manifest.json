@@ -1,0 +1,145 @@
+{
+ "datasetId": "algevia-cs-12-programming-fundamentals",
+ "categoryId": "CS27",
+ "slug": "programming-fundamentals",
+ "nameEn": "Programming Fundamentals",
+ "nameAr": "أساسيات البرمجة",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS27@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "shortCircuit",
+  "precedence",
+  "functionScope",
+  "blockScope",
+  "arrayAliasing",
+  "valueVsReference",
+  "returnValue",
+  "callOrder",
+  "callCount",
+  "returnOrder",
+  "typeErrors",
+  "expressionTypes"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 322,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 122,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 290,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 90,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 270,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 70,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 268,
+   "rejectedDuplicates": 3,
+   "rejectedInvalid": 65,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 325,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 125,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 287225,
+   "sha256": "3e95481a0a8aaa71d14e84c31d0fc567c112d39bcdf2580c3b7217d2a6e1f8f0",
+   "firstId": "CS27-L1-000001",
+   "lastId": "CS27-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 320108,
+   "sha256": "f0b93d72fdfdc14605bc12029e92e7e01a9a5c03cb9d9b5f292d870914f8db9f",
+   "firstId": "CS27-L2-000001",
+   "lastId": "CS27-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 440693,
+   "sha256": "56b374a1b4642c386544f4e54abc4885c7e190932c4a8d6e96aa5fcf3d3ad3fc",
+   "firstId": "CS27-L3-000001",
+   "lastId": "CS27-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 366876,
+   "sha256": "46efd7ac9fe43d14f3dda38b28570be992498dad417374a712522a421ee37a08",
+   "firstId": "CS27-L4-000001",
+   "lastId": "CS27-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 626222,
+   "sha256": "e9a7c8bfde5b1a86705c1ff597119c8eeae6ac0ed8662e260c141ea0015705c5",
+   "firstId": "CS27-L5-000001",
+   "lastId": "CS27-L5-000200"
+  }
+ ]
+}

@@ -206,6 +206,15 @@ const EXTRA = [
     total: 7000,
     version: '1.1.0',
   },
+  // Algevia 3.5 Release P (D-78): the third Computer Science dataset, the formats of Release P
+  {
+    label: 'computer science 1.2',
+    path: 'cs-12/manifest.json',
+    kind: 'domain',
+    categories: 13,
+    total: 13000,
+    version: '1.2.0',
+  },
 ];
 for (const X of EXTRA) {
   const rm = await get(`data/${X.path}`);
