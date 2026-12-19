@@ -19,11 +19,15 @@ const load = (id: string) =>
   fontkit.create(
     readFileSync(resolve(FRONT, `node_modules/@fontsource/${id}/files/${id}-arabic-400-normal.woff`)),
   ) as unknown as Font;
-const entries = (
-  JSON.parse(readFileSync(resolve(FRONT, 'public/data/dictionaries/ar.json'), 'utf8')) as {
-    entries: { word: string; clue: string }[];
-  }
-).entries;
+// dictionary 2.0 (frozen, replays) and 3.0 (new puzzles, D-69): both are printed
+const entries = ['ar.json', 'ar-3.json'].flatMap(
+  (f) =>
+    (
+      JSON.parse(readFileSync(resolve(FRONT, `public/data/dictionaries/${f}`), 'utf8')) as {
+        entries: { word: string; clue: string }[];
+      }
+    ).entries,
+);
 // what the crossword PDF shapes with the Arabic font: clue words, headings, and every answer letter alone (grid cells)
 const WORDS = [
   ...new Set([

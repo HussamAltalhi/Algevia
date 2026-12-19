@@ -14,7 +14,7 @@
    - تغيير طريقة العرض (تمرين واحد، الأسئلة فقط، الحلول المفصلة) لا يغيّر التمارين ولا ترتيبها.
 4. اختصارات: Alt+A إظهار الكل، Alt+H إخفاء الكل، Alt+E توسيع الحلول، Alt+C طي الحلول، Alt+N دفعة جديدة، Alt+S نسخ المحدد، `/` للتصفية، Alt+T الخطوط.
 5. **النسخ:** اختر «الأسئلة فقط» حتى لا تُنسخ الإجابات، وصيغة نص/Markdown/LaTeX/JSON.
-6. **سودوكو** و**الكلمات المتقاطعة**: توليد فوري مع إظهار/إخفاء الحل. **منشئ الكراسات** يُنشئ ملف PDF للسودوكو والكلمات المتقاطعة فقط.
+6. **سودوكو** و**الكلمات المتقاطعة**: توليد فوري مع إظهار/إخفاء الحل. **منشئ الكراسات** يُنشئ ملف PDF للألغاز فقط (السودوكو والكلمات المتقاطعة والبحث عن الكلمات والألغاز المنطقية الستة)، بأقسام مختلطة وغلاف وفهرس ومفاتيح حل. «توفير الحبر» يطبع الخانات المظللة بالرمادي، و«التباعد» يضبط المسافة بين الألغاز. احفظ إعداداتك كـ«قالب» باسم، وتجد آخر الكراسات في «أُنشئت مؤخرًا»: «أعد الإنشاء» يصنع الكراسة نفسها من بذرتها. القواميس في الإصدار 3.0 (930 مدخلًا عربيًا و437 إنجليزيًا) بعد مراجعة كل التلميحات.
 7. **الخطوط:** صفحة «الخطوط» لاختيار الخط العربي (منها رقعة عارف، رقعة عارف إنك، بالو بهيجان 2) والإنجليزي وخط البرمجة بشكل مستقل، مع معاينة حية.
 8. **العمل دون اتصال:** من الإعدادات نزّل التصنيفات التي تريدها. صدّر الإعدادات والمفضلة إلى ملف JSON للاحتفاظ بنسخة؛ قد يمسح المتصفح بياناته.
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
@@ -36,6 +36,12 @@ puzzle has exactly one solution and is generated on your device from a seed; its
 same one. Play with the mouse, touch or keyboard (arrows, digits, Backspace; Space and X in picture logic, where a
 drag shades a whole line), with Check, Hint, Reveal solution, Restart and a timer of active time. Results appear in
 History and Performance as completion rates, apart from mathematics scores.
+
+**Workbook Builder** (menu): PDF workbooks of puzzles only — Sudoku, crosswords, word search and the six logic
+puzzles — in mixed sections with a cover and contents and answer keys (compact, standard or full). *Ink saving* prints
+shaded cells in light grey; *Spacing* sets the gap between boards. Save the settings as a named *template*; *Recently
+built* lists the last 10 workbooks, and *Rebuild* makes the same one again from its seed. Crosswords and word search
+use the reviewed dictionaries 3.0 (930 Arabic, 437 English entries).
 
 Same flow: Mathematics → choose category/level/quantity → New batch. The verified collection holds 61,500 exercises:
 51,000 in dataset 2.1.0 and 10,500 in the new categories C15–C20 (dataset 3.0.0: number bases, modular arithmetic,

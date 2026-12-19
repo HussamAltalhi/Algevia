@@ -1,17 +1,28 @@
 ---
 name: algevia-pdf
 description: >-
-  Maintains and validates Algevia's authorised PDF workbooks — Sudoku, crosswords and word search (D-62) only — built in the browser with
+  Maintains and validates Algevia's authorised PDF workbooks — puzzles only: Sudoku, crosswords, word search (D-62) and the
+  logic puzzles (D-63, D-69: sum grid, picture logic, arithmetic cages, inequality grid, magic square, letter sums) — built in the browser with
   pdf-lib + fontkit: layouts (A4/Letter, portrait/landscape, Sudoku 1–9 per page, 0–30 mm margins), pagination, answer keys, font embedding as glyph outlines,
-  correct Arabic shaping/RTL for crossword clues, and puzzle correctness (unique Sudoku solutions, valid grids). Use
-  for any change to app/frontend/src/pdf, the Workbook page or the Sudoku/crossword engines, and for any request to
+  correct Arabic shaping/RTL for crossword clues, puzzle correctness (unique Sudoku solutions, valid grids), templates,
+  build history and exact rebuild, and the versioned crossword dictionaries (2.0 frozen, 3.0 current). Use
+  for any change to app/frontend/src/pdf, the Workbook page, the dictionaries or the Sudoku/crossword engines, and for any request to
   print or export exercises — including requests to add PDF export for other categories, which need owner approval.
 ---
 
-# Algevia PDF workbooks (Sudoku, crosswords and word search only)
+# Algevia PDF workbooks (puzzles only: Sudoku, crosswords, word search, logic puzzles)
 
 **Scope is an owner decision (O-02 in `docs/DECISION_LOG.md`, restated in `docs/PDF_GENERATION_POLICY.md`):** PDF
-export exists for Sudoku, crosswords and (since D-62, owner feedback FB-03) word search. Mathematics exercises are shown on screen with answers and worked solutions.
+export exists for Sudoku, crosswords, (since D-62, owner feedback FB-03) word search and (since D-63/D-69, "new printable
+puzzle types") the six logic puzzles of D-68. Mathematics exercises are shown on screen with answers and worked solutions.
+
+**Release G (D-69) rules:** `src/pdf/logic.ts` draws a logic board in units; `logicDims(p)` must contain everything it
+draws (`app/frontend/tests/unit/pdf-logic.test.ts` checks every kind and level) — change both together. Dictionaries: never edit
+`public/data/dictionaries/ar.json`/`en.json` (2.0, frozen: stored puzzles rebuild from them; their SHA-256 is pinned in
+`app/frontend/tests/unit/dictionaries.test.ts`); change 3.0 only through `data/source/dictionaries/` (`corrections-3.json` by id with
+a reason, or the `*-3.additions.source.json` files) and `python -I scripts/data/build_dictionaries.py`, which refuses a
+clue that contains its own answer. A generator change that alters output needs a new generator version, and the old
+path kept for stored puzzles (crossword 2.0.0 → 2.1.0). Workbook templates and history are LocalStorage settings only.
 If asked to add PDF for any other category, do not implement it — explain that it needs the owner to change O-02, note
 that `workbook.ts` has no math/matrix renderer (it would be new work, not a button), and offer what already exists on
 the Mathematics page (`app/frontend/src/ui/pages/Practice.tsx`, helpers in `app/frontend/src/data/io.ts`):
@@ -27,7 +38,9 @@ for those categories without approval.
 |---|---|
 | Workbook generation, layout, fonts | `app/frontend/src/pdf/workbook.ts`, `app/frontend/src/pdf/layout.ts`, `app/frontend/src/pdf/fonts.ts` |
 | UI | `app/frontend/src/ui/pages/Workbook.tsx` (lazy chunk, ~1.2 MB with pdf-lib) |
-| Puzzle engines | `app/frontend/src/engines/puzzles/sudoku.ts`, `app/frontend/src/engines/puzzles/crossword.ts`, `app/frontend/src/engines/puzzles/arabic.ts` |
+| Puzzle engines | `app/frontend/src/engines/puzzles/sudoku.ts`, `app/frontend/src/engines/puzzles/crossword.ts`, `app/frontend/src/engines/puzzles/arabic.ts`; logic puzzles `app/frontend/src/engines/logic/` |
+| Logic-puzzle drawing | `app/frontend/src/pdf/logic.ts` (`logicDims`, `logicArrangement`, `drawLogic`) |
+| Dictionaries | `app/frontend/public/data/dictionaries/` (2.0 `ar.json`/`en.json` frozen; 3.0 `ar-3.json`/`en-3.json`), loader `app/frontend/src/data/dictionaries.ts` (`DICT_VERSION`, `dictVersionOf`), sources `data/source/dictionaries/`, builder `scripts/data/build_dictionaries.py` |
 | Policies/specs | `docs/PDF_GENERATION_POLICY.md`, `docs/SUDOKU_SPECIFICATION.md`, `docs/CROSSWORD_SPECIFICATION.md` |
 | Tests | `app/frontend/tests/unit/puzzles.test.ts` (uniqueness by two solvers), PDF tests in `app/frontend/tests/e2e/app.spec.ts` |
 

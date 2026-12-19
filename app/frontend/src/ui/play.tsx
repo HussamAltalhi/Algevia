@@ -8,6 +8,7 @@ import type { Crossword } from '../engines/puzzles/crossword.ts';
 import { normalizeArabic, normalizeEnglish } from '../engines/puzzles/arabic.ts';
 import { BOX, type SudokuPuzzle } from '../engines/puzzles/sudoku.ts';
 import { lineCells, matchSelection, wordCells, type WordSearch } from '../engines/puzzles/wordsearch.ts';
+import { DICT_VERSION } from '../data/dictionaries.ts';
 import { newSession } from '../learning/record.ts';
 import { saveSession } from '../learning/store.ts';
 import { useActiveClock } from '../learning/timer.ts';
@@ -80,7 +81,13 @@ export function wordSearchRef(ws: WordSearch): PuzzleRef {
     generatorVersion: ws.generatorVersion,
     seed: ws.seed,
     language: ws.language,
-    params: { size: ws.size, difficulty: ws.difficulty, theme: ws.theme, words: ws.requestedWords },
+    params: {
+      size: ws.size,
+      difficulty: ws.difficulty,
+      theme: ws.theme,
+      words: ws.requestedWords,
+      dict: ws.dict ?? DICT_VERSION,
+    },
   };
 }
 
@@ -451,7 +458,7 @@ export function CrosswordPlay({ cw }: { cw: Crossword }) {
       generatorVersion: cw.generatorVersion,
       seed: cw.seed,
       language: cw.language,
-      params: { level: cw.difficulty, theme: cw.theme },
+      params: { level: cw.difficulty, theme: cw.theme, dict: cw.dict ?? DICT_VERSION },
     }),
     [cw],
   );

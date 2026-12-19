@@ -19,11 +19,15 @@ const load = (id: string) => {
   guardNullAnchors(f);
   return f as unknown as Font;
 };
-const entries = (
-  JSON.parse(readFileSync(resolve(FRONT, 'public/data/dictionaries/ar.json'), 'utf8')) as {
-    entries: { word: string; clue: string }[];
-  }
-).entries;
+// dictionary 2.0 (frozen, replays) and 3.0 (new puzzles, D-69): both are printed
+const entries = ['ar.json', 'ar-3.json'].flatMap(
+  (f) =>
+    (
+      JSON.parse(readFileSync(resolve(FRONT, `public/data/dictionaries/${f}`), 'utf8')) as {
+        entries: { word: string; clue: string }[];
+      }
+    ).entries,
+);
 // answers (grid letters and joined forms), clue words and the labels printed on Arabic pages, Arabic letters only
 const WORDS = [
   ...new Set([

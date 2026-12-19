@@ -2,6 +2,45 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.0 Release G: Workbook Builder and dictionaries (D-63, D-69)
+
+- **Release F released (REAL):** PR #14 merged as `953b1e3` (tree identical to the CI-tested `6cb441a`; CI 6/6
+  green). Staging: migration 0007 applied, Worker `3a2ad048` (schema 7, mode off), smoke 17/17, table and index
+  present with 0 rows. Production: export `production-2026-12-19-pre-0007.sql` verified (SHA-256 recorded in its
+  manifest), isolated local restore passed (meta revision 15, epoch 1); migration 0007 applied; Worker `028a7ede`,
+  health `{"ok":true,"api":1,"schema":7,"mode":"on"}`, smoke 21/21; row counts after: learning_sessions 2,
+  puzzle_sessions 0, favorites 2, revision 15 (no owner data changed). Pages run 50434372929 succeeded; live
+  `verify-deployment` 21 PASS (157 shell files). Live in-app check: `#/logic?k=kakuro&l=2&s=live1` shows
+  "Logic Puzzles" and id `KAK-L2-D419AC63`, the same id Node generates from that seed; nothing entered.
+- **Implemented** on branch `release-g-workbook` (design D-69): logic-puzzle sections in PDF workbooks
+  (`src/pdf/logic.ts`: all six kinds drawn as vectors and glyph outlines, `logicDims` box contract, legible
+  arrangements of 1/2/4/6 per page, compact/standard/full keys, givens bold, *mixed* levels 1–5); ink saving (grey
+  blocks and shading, black text); spacing (8/14/24 pt) for Sudoku and logic sections; named templates (20) and a
+  build history (10) in LocalStorage with *Rebuild* by seed and dictionary version; 15 new strings per language (2 updated).
+  Dictionaries 3.0 (`ar-3.json` 930, `en-3.json` 437; 2.0 byte-identical) from versioned sources with 76 reviewed
+  corrections and 375 new original entries; loader versioning (`DICT_VERSION`, `dictVersionOf`), the version recorded
+  in new crossword and word-search references, History rebuilding with the recorded version.
+- **Defect found and fixed (REAL):** the crossword generator's random sort comparator made a seed give different
+  crosswords in different JavaScript engines (measured: the same comparator called 960 times in Node 24 and 949 times
+  in Chrome 156 on the same input; the 2.0 crossword for seed `before-d69` is `ae519f70…` in Node and `2b0ae2b4…` in
+  the browser). Generator 2.1.0 draws the jitter before sorting; 2.0.0 kept for stored crosswords.
+- **Clue review (REAL):** all 992 entries reviewed by a subagent (85 findings) and every finding checked by hand;
+  76 applied, the rest rejected with reasons (D-69). The build refuses any 3.0 clue containing its own answer.
+- **Visual check (REAL, dev server):** a 28-page workbook with all six logic kinds rendered with pdf.js — Kakuro
+  clues, nonogram clues, cage outlines and labels, Futoshiki chevrons, magic-square header, cryptarithm columns;
+  compact keys legible at 260 % (every Kakuro clue of one key checked by hand); ink saving on Kakuro; a rebuild from
+  history gave a file of the same size differing in 5 bytes (the dates).
+- **Local checks (REAL, this machine) before the gate:** typecheck, ESLint, Prettier; vitest **621/621** (new
+  `pdf-logic.test.ts` 10 and `dictionaries.test.ts` 11; PDF font tests now cover both dictionary versions; data-schema
+  file count 359); `validate-data` PASSED (359 files, 70,500 records); the three new E2E tests **3/3**.
+- **Regression gate `--full --run` (REAL, this machine), verdict SAFE (21/21):** typecheck, ESLint, Prettier;
+  vitest **621/621**; inventory; schema; SymPy and steps for all three datasets, 0 failures; pytest **108/108**;
+  build; public audit; licences; E2E **80/80**; cloud E2E **33/33**; Worker typecheck, format, **121/121**, hygiene,
+  licences; clean tree. The skill lint first failed on two test paths in the `algevia-pdf` skill written without
+  `app/frontend/`; fixed and re-run: PASSED (11 skills).
+- **Not run yet:** CI, merge, Pages deployment and live checks; physical devices (waived). No cloud step: G changes
+  no Worker, schema or migration.
+
 ## 2026-12-19 — Algevia 3.0 Release F: logic puzzles, group A (D-63, D-68)
 
 - **Release E released (REAL):** PR #13 merged as `c89211f` (tree identical to the CI-tested `911c46b`; CI 6/6

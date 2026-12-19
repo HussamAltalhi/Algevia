@@ -1,12 +1,28 @@
 import type { DictEntry, Lang } from '../engines/puzzles/crossword.ts';
 import { dataUrl } from './corpus.ts';
 
-const cache = new Map<Lang, Promise<DictEntry[]>>();
-export function loadDictionary(lang: Lang): Promise<DictEntry[]> {
-  if (!cache.has(lang))
+/**
+ * Dictionary versions (D-69). 2.0 (`ar.json`, `en.json`) is frozen: a stored crossword or word search regenerates only
+ * from the entries it was made from, so History replays use the version recorded in the puzzle (none recorded = 2.0).
+ * New puzzles use DICT_VERSION.
+ */
+export const DICT_VERSIONS = ['2.0', '3.0'] as const;
+export type DictVersion = (typeof DICT_VERSIONS)[number];
+export const DICT_VERSION: DictVersion = '3.0';
+/** The version a stored puzzle was made from: its recorded `dict` param, or 2.0 for puzzles made before D-69. */
+export function dictVersionOf(v: unknown): DictVersion | null {
+  if (v === undefined || v === null) return '2.0';
+  return (DICT_VERSIONS as readonly unknown[]).includes(v) ? (v as DictVersion) : null;
+}
+const file = (lang: Lang, v: DictVersion) => (v === '2.0' ? `${lang}.json` : `${lang}-3.json`);
+
+const cache = new Map<string, Promise<DictEntry[]>>();
+export function loadDictionary(lang: Lang, version: DictVersion = DICT_VERSION): Promise<DictEntry[]> {
+  const key = `${lang}@${version}`;
+  if (!cache.has(key))
     cache.set(
-      lang,
-      fetch(dataUrl(`dictionaries/${lang}.json`))
+      key,
+      fetch(dataUrl(`dictionaries/${file(lang, version)}`))
         .then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
@@ -15,7 +31,7 @@ export function loadDictionary(lang: Lang): Promise<DictEntry[]> {
           d.entries.filter((e) => typeof e.normalized === 'string' && typeof e.clue === 'string'),
         ),
     );
-  return cache.get(lang)!;
+  return cache.get(key)!;
 }
 export async function dictionaryThemes(lang: Lang) {
   const entries = await loadDictionary(lang);

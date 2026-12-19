@@ -73,6 +73,8 @@ export interface WsWord {
 
 export interface WordSearch {
   id: string;
+  /** dictionary version it was made from (D-69); set by the app, not part of the fingerprint */
+  dict?: string;
   kind: 'wordsearch';
   language: Lang;
   size: WsSize;

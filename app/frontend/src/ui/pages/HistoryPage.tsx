@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Download, RotateCcw, Trash2 } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
-import { generateCrossword, type Crossword } from '../../engines/puzzles/crossword.ts';
+import { CROSSWORD_LEGACY_VERSION, generateCrossword, type Crossword } from '../../engines/puzzles/crossword.ts';
 import {
   generateWordSearch,
   type WordSearch,
@@ -17,7 +17,7 @@ import {
   type WsSize,
 } from '../../engines/puzzles/wordsearch.ts';
 import type { SudokuPuzzle } from '../../engines/puzzles/sudoku.ts';
-import { loadDictionary } from '../../data/dictionaries.ts';
+import { dictVersionOf, loadDictionary } from '../../data/dictionaries.ts';
 import { download } from '../../data/io.ts';
 import { answerSpec } from '../../learning/assess.ts';
 import { setLaunch } from '../../learning/launch.ts';
@@ -469,18 +469,23 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
           generatorVersion: it.ref.generatorVersion,
           fingerprint: it.ref.fingerprint,
         } as SudokuPuzzle);
-      } else if (it.kind === 'crossword' && it.ref.language) {
-        const entries = await loadDictionary(it.ref.language);
+      } else if (it.kind === 'crossword' && it.ref.language && dictVersionOf(it.ref.params.dict)) {
+        // the dictionary version it was made from (none recorded = 2.0, before D-69)
+        const dict = dictVersionOf(it.ref.params.dict)!;
+        const entries = await loadDictionary(it.ref.language, dict);
         const c = generateCrossword(
           entries,
           it.ref.language,
           Number(it.ref.params.level) as 1,
           it.ref.seed,
           (it.ref.params.theme as string | null) ?? null,
+          undefined,
+          it.ref.generatorVersion === CROSSWORD_LEGACY_VERSION, // recorded before D-69: the old candidate order
         );
-        setPuzzle(c && c.fingerprint === it.ref.fingerprint ? c : 'failed');
-      } else if (it.kind === 'wordsearch' && it.ref.language) {
-        const entries = await loadDictionary(it.ref.language);
+        setPuzzle(c && c.fingerprint === it.ref.fingerprint ? { ...c, dict } : 'failed');
+      } else if (it.kind === 'wordsearch' && it.ref.language && dictVersionOf(it.ref.params.dict)) {
+        const dict = dictVersionOf(it.ref.params.dict)!;
+        const entries = await loadDictionary(it.ref.language, dict);
         const w = generateWordSearch(entries, {
           language: it.ref.language,
           size: Number(it.ref.params.size) as WsSize,
@@ -489,7 +494,7 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
           theme: (it.ref.params.theme as string | null) ?? null,
           seed: it.ref.seed,
         });
-        setPuzzle(w && w.fingerprint === it.ref.fingerprint ? w : 'failed');
+        setPuzzle(w && w.fingerprint === it.ref.fingerprint ? { ...w, dict } : 'failed');
       } else if ((LOGIC_KINDS as readonly string[]).includes(it.kind)) {
         // Release F: regenerate from kind, level and seed; the fingerprint proves it is the same puzzle
         const g = generateLogic(it.kind as LogicKind, Number(it.ref.params.level) as Difficulty, it.ref.seed);

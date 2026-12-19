@@ -1,5 +1,29 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.0, Release G: Workbook Builder and dictionaries (D-63, D-69)
+
+### New
+- **Logic puzzles in PDF workbooks:** add a *Logic Puzzles* section and choose the puzzle (sum grid, picture logic,
+  arithmetic cages, inequality grid, magic square, letter sums), a level or *Mixed* (levels 1 to 5 in turn), the
+  quantity and 1, 2, 4 or 6 boards per page. Answer keys print in the chosen key layout. Mathematics exercises are
+  still never exported as PDF.
+- **Ink saving:** prints Kakuro blocks, picture-logic shading and crossword blocks in light grey instead of black.
+- **Spacing:** compact, standard or wide gaps between boards.
+- **Templates:** save the sections and print options under a name and reuse them with *Use*.
+- **Recently built:** the last 10 workbooks with their seed; *Rebuild* makes exactly the same workbook again.
+- **Larger, reviewed dictionaries (version 3.0):** 930 Arabic and 437 English entries. All 992 earlier clues were
+  reviewed: 76 corrected (clues that gave away their answer, ambiguous synonyms, missing hamzas, a few definitions),
+  one duplicate removed. New themes: Arabic computer science, education, nature and vocabulary; English geography,
+  animals, nature, history, education, technology and vocabulary.
+
+### Fixed
+- A crossword could come out differently in another browser or after a browser update, so History could fail to
+  rebuild it. New crosswords are now the same everywhere.
+
+### Unchanged
+- Crosswords and word searches saved before this release still rebuild from the dictionary they were made from.
+- No change to the mathematics or computer-science exercises, the cloud service or your data.
+
 ## 2026-12-19 — Algevia 3.0, Release F: logic puzzles (D-63, D-68)
 
 ### New
