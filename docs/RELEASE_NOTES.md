@@ -1,5 +1,26 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.1, Release L: puzzle groups B and C (D-74)
+
+### New
+- **Eight more original logic puzzles**, each in five levels, on the Logic Puzzles page in three groups:
+  - **Group B, numbers and reasoning:** number paths with diagonals (Hidato-style) and without (Numbrix-style),
+    number search (from level 4 the list shows calculations to work out first), a logic grid (seats, items and clues)
+    and number patterns (find the missing term; the rule is shown once solved).
+  - **Group C, games:** mine detection (numbers count the mines around them; no guessing is ever needed), sliding
+    tiles (3×3 levels state the fewest possible moves) and memory pairs (match a calculation with its value).
+- Every puzzle is generated on the device from its seed, so a link or a saved puzzle reopens the same one, also offline.
+- Each puzzle is checked by its own rules. Path, mine and logic-grid puzzles are proven to have exactly one solution;
+  sliding boards are solvable by construction; number patterns have one answer among the five rule families listed
+  in the instructions.
+- Hints, reveal, restart and the timer work as for the other logic puzzles. Results go to History and Performance as
+  completion rates, apart from mathematics scores, and sync like the others when results sync is on.
+
+### Not yet
+- Printing the new puzzles in the Workbook Builder comes in Release M.
+- Number patterns are number sequences only (no shapes), and the 4×4 sliding levels state a known solution length,
+  not the proven minimum.
+
 ## 2026-12-19 — Algevia 3.1, Release K: Computer Science 1.1.0, multiple choice and an SQL sandbox (D-73)
 
 ### New

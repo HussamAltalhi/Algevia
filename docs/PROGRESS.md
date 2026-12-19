@@ -2,6 +2,42 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.1 Release L: puzzle groups B and C (D-74)
+
+- **Release K released (REAL):** PR #21 was merged as `423d2ec` (tree identical to the CI-tested branch; CI 6/6).
+  Pages run 50463436356 passed, including its post-deployment smoke check.
+  - Live: `verify-deployment` 27/27, including CS 1.1.0 (7 categories, 7,000, chunks checked against the manifest).
+  - Edge offline check of the live site: 36/36.
+  - In the live app: the Dashboard shows 16,000 Computer Science exercises. The SQL sandbox ran a CS10 query
+    (result 245) and refused `DELETE`.
+  - Found live: the Dashboard's version line named only the first mathematics extension ("2.1.0 + 3.0.0"). Fixed in
+    L, with an E2E assertion.
+- **Eight new puzzle kinds** (`src/engines/logic/`): number paths with and without diagonals, number search, logic
+  grid, number patterns, mine detection, sliding tiles and memory pairs, each in five levels. Each has a rule checker
+  and either a uniqueness solver or a replayed solution. The Logic page groups the fourteen kinds as A, B, C. App
+  version 3.3.0.
+- **Engine checks (REAL):**
+  - Scratch runs of 10–50 seeds per kind and level: every puzzle passes its checker. Path, mine and logic-grid
+    puzzles are unique by an unbudgeted solve. 3×3 sliding hints take exactly the optimal number of moves.
+  - 8,000 random-seed generations (8 kinds × 5 levels × 200): none missing, none slower than 1.5 s.
+- **Defect found and fixed during L:** repeated E2E runs (random seeds) found about 1 in 60 sides-only 7×7 seeds
+  with no puzzle; the random path search had run out of steps. It now restarts from another cell. Seeds that worked
+  before give the same puzzle. A unit test keeps the five failing seeds.
+- **Worker:** `PUZZLE_ACTIVITIES` lists the eight kinds; no migration (0007's CHECK already allows them). Worker tests
+  121/121 on local D1, with the sync test pushing every kind. **Not yet deployed:** the Worker deploy needs the
+  owner's release shell (CL-005).
+- **Tests (REAL):**
+  - Unit 719/719, with 19 new in `logic-l.test.ts`: brute force sharing no code with the solvers, and mutations.
+  - E2E 92/92, with 5 new.
+  - The Release L E2E group was repeated 5 times; this found the defect above.
+- **Full regression gate** (`reports/local/gate-l2.txt`): 21/21, verdict SAFE (E2E 92, cloud E2E 33, SymPy and steps
+  on all five datasets, the Worker). An earlier run (`gate-l.txt`) failed one new E2E test on a race in the test
+  itself: it read the previous puzzle after a hash change. The test now waits for the new puzzle's id.
+- **Not done in L:**
+  - Printing the new kinds in the Workbook (Release M).
+  - Number patterns are number sequences only; their uniqueness holds within the five declared rule families.
+  - 4×4 sliding levels state a known solution length, not the proven minimum.
+
 ## 2026-12-19 — Algevia 3.1 Release K: Computer Science 1.1.0 and the SQL sandbox (D-73)
 
 - **Release J released (REAL):** PR #20 was merged as `d08cf9c` (tree identical to the CI-tested branch; CI 6/6).

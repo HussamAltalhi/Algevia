@@ -1,7 +1,7 @@
 # Algevia · ألجيفيا
 
 **Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning platform for
-mathematics, Computer Science, graphing and puzzles (app version 3.2.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
+mathematics, Computer Science, graphing and puzzles (app version 3.3.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
 synchronises personal records. Open-source stack, zero running cost. Roadmap: Algevia 3.0 (`docs/ROADMAP.md`, D-63).
 
 **Live site:** https://hussamaltalhi.github.io/Algevia/
@@ -38,6 +38,10 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   (cryptarithms). Each is generated from a seed on the device, proved to have exactly one solution and checked by its
   own rules; play with mouse, touch or keyboard, with hints, reveal and a timer; links and saved puzzles reopen the
   same puzzle; results go to History and Performance as completion rates, apart from mathematics scores.
+- **Puzzle groups B and C (Algevia 3.1 Release L):** eight more original puzzles in the same five levels — number
+  paths with and without diagonals (Hidato- and Numbrix-style), number search (calculations from level 4), a logic grid
+  with seats and clues, number patterns, mine detection (no guessing needed), sliding tiles (exact fewest moves on 3×3)
+  and memory pairs (a calculation and its value). Same checks, hints, reveal, restart, timer, links and results.
 - **Workbook Builder (Algevia 3.0 Release G):** PDF workbooks of Sudoku, crosswords, word search and the six logic
   puzzle types, in mixed sections with a cover and contents, answer keys, ink saving, spacing, named templates and a
   build history whose *Rebuild* reproduces a workbook from its seed. Crosswords and word search draw on reviewed
@@ -95,10 +99,10 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 700 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 719 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 83 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles, logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 92 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/license-report.mjs` | dependency licence check |
 | `npx playwright test --config tests/cloud/cloud.config.ts` | 33 cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |
@@ -122,7 +126,7 @@ app/frontend/            React + TypeScript + Vite static app
   src/engines/math       21 category generators + independent verifiers (15 baseline, 6 extension), generation options
   src/engines/cs         Computer Science generators + independent verifiers (CS01–CS09)
   src/engines/puzzles    Sudoku, crossword, word search, Arabic normalisation
-  src/engines/logic      six logic puzzles: generators, rule checkers, uniqueness solvers
+  src/engines/logic      fourteen logic puzzles (groups A, B, C): generators, rule checkers, uniqueness solvers
   src/viz                Graphing & Visualisation: bounded expression parser, numerics, models
   src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice, tests, workspace, insights, feedback notebook
   src/cloud              optional owner sign-in and offline-first sync (IndexedDB outbox)
