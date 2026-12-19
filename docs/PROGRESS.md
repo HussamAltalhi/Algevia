@@ -2,6 +2,23 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.0 complete: Release H released (D-63, D-70)
+
+- **Release H released (REAL):** PR #17 (`324eebb` code, `82a1469` docs; CI 6/6) merged as `e3a48b6`, with a tree
+  identical to the CI-tested head. Pages run 50447443714 succeeded; its validation gate re-ran the full CI.
+- **Live checks (REAL):**
+  - `verify-deployment`: 21 PASS (161 shell files).
+  - The menu shows the five groups with 19 links, and Home shows *Sections*.
+  - The footer reads "Application version: 3.0.0 · Dataset version: 2.1.0 + 3.0.0 · Computer Science 1.0.0".
+  - `#/feedback` shows the notebook with its privacy note and the menu item marked current.
+  - The Release F deep link `#/logic?k=kakuro&l=2&s=live1` still opens `KAK-L2-D419AC63`.
+  - Nothing was entered on the live site.
+- **Not verified:** service-worker registration in the built-in browser pane (it fails there with "An unknown error
+  occurred when fetching the script", as at Release G; `sw.js` is unchanged). The offline E2E tests in Edge and in
+  CI's Chromium cover it.
+- **Algevia 3.0 (D-63) releases A–H are all done.** Open items needing owner decisions are unchanged: logic-puzzle
+  groups B/C, AUD-011, AUD-016, R-002, R-005, R-007.
+
 ## 2026-12-19 — Algevia 3.0 Release H: feedback notebook, navigation and documentation (D-63, D-70)
 
 - **Release G released (REAL):** PR #15 (`9f9ed7e` code, `b210dec` docs, `f0d7633` test fix) merged as `5677c07`
