@@ -14,6 +14,8 @@ import {
   samplePoints,
   type Node,
 } from '../core/expr.ts';
+import { compareRows, readTypedRows } from '../sandbox/compare.ts';
+import type { SandboxTable, SqlValue } from '../sandbox/sql.ts';
 
 export type Form =
   | { t: 'num'; d: number; c: [string, string, string, string] }
@@ -21,14 +23,64 @@ export type Form =
   | { t: 'set' | 'multiset' | 'tuple'; items: Form[] }
   | { t: 'expr'; v: string; vars: string[]; domain?: [number, number] }
   /** Release K (D-73): one option of several, chosen by index; options carry TeX for display and plain text */
-  | { t: 'choice'; options: ChoiceOption[]; k: number };
+  | { t: 'choice'; options: ChoiceOption[]; k: number }
+  // Algevia 3.5 Release P (D-78): Computer Science formats (docs/ANSWER_FORMS.md §Release P)
+  /** every correct option of several (multiple selection); ks ascending, at least one */
+  | { t: 'multi'; options: ChoiceOption[]; ks: number[] }
+  /** each left item to one right item (map[i] is the right index for left item i; a right item may repeat) */
+  | { t: 'match'; left: ChoiceOption[]; right: ChoiceOption[]; map: number[] }
+  /** the items (shown in this order) arranged correctly: order lists item indices first to last */
+  | { t: 'order'; items: ChoiceOption[]; order: number[] }
+  /** a short exact token (a state, a router, a key, ∞), compared after normalisation; alts are equal spellings */
+  | { t: 'tok'; v: string; alts?: string[] }
+  /** a table with given cells (TeX) and asked cells (a num or tok form each), header TeX per column and row */
+  | { t: 'table'; cols: string[]; rows: string[]; cells: TableCell[][] }
+  /** the result set a query must return, on the synthetic tables given (the SQL lab, src/sandbox/compare.ts) */
+  | { t: 'rows'; tables: SandboxTable[]; cols: number; rows: SqlValue[][]; ordered: boolean };
 export interface ChoiceOption {
   tex: string;
   text: string;
 }
+export type TableCell = { g: string } | { a: Extract<Form, { t: 'num' } | { t: 'tok' }> };
 export const CHOICE_LETTERS = 'ABCDEF';
+/** multiple selection, matching and ordering show up to eight lettered options */
+export const LIST_LETTERS = 'ABCDEFGH';
 
 export type FieldResult = 'correct' | 'incorrect' | 'malformed';
+
+const isOption = (x: unknown): x is ChoiceOption => {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return false;
+  const o = x as Record<string, unknown>;
+  return (
+    typeof o.tex === 'string' &&
+    typeof o.text === 'string' &&
+    o.tex.length > 0 &&
+    o.text.length > 0 &&
+    o.tex.length <= 400 &&
+    o.text.length <= 200 &&
+    Object.keys(o).length === 2
+  );
+};
+/** 2–max options, each {tex, text}, plain texts distinct */
+function readOptions(raw: unknown, max: number): ChoiceOption[] | null {
+  if (!Array.isArray(raw) || raw.length < 2 || raw.length > max || !raw.every(isOption)) return null;
+  if (new Set(raw.map((x) => x.text)).size !== raw.length) return null;
+  return raw.map((x) => ({ tex: x.tex, text: x.text }));
+}
+const isIndex = (x: unknown, n: number): x is number =>
+  Number.isSafeInteger(x) && (x as number) >= 0 && (x as number) < n;
+/** 1–40 characters, none a control character */
+const TOK = { test: (v: string) => v.length >= 1 && v.length <= 40 && [...v].every((ch) => ch.charCodeAt(0) >= 32) };
+const SQLV = (v: unknown) => v === null || (typeof v === 'string' && v.length <= 200) || Number.isFinite(v);
+const IDENT = /^[a-z_][a-z0-9_]{0,30}$/;
+
+/** A token as compared: NFKC, trimmed, inner spaces removed, lower case, one spelling of infinity and of a dash. */
+export function normTok(s: string): string {
+  const t = s.normalize('NFKC').trim().replace(/\s+/g, '').toLowerCase();
+  if (t === '∞' || t === 'inf' || t === 'infinity' || t === '+∞') return '∞';
+  if (t === '-' || t === '–' || t === '—') return '-';
+  return t;
+}
 
 const RAT = /^-?\d{1,40}(\/\d{1,40})?$/;
 const DEC = /^-?\d{1,20}(\.\d{1,20})?$/;
@@ -76,6 +128,95 @@ export function readForm(raw: unknown, depth = 0): Form | null {
       if (!Number.isSafeInteger(o.k) || (o.k as number) < 0 || (o.k as number) >= opts.length) return null;
       return { t: 'choice', options: opts.map((x) => ({ tex: x.tex, text: x.text })), k: o.k as number };
     }
+    if (o.t === 'multi') {
+      const options = readOptions(o.options, LIST_LETTERS.length);
+      const ks = o.ks;
+      if (!options || !Array.isArray(ks) || ks.length < 1 || !ks.every((k) => isIndex(k, options.length))) return null;
+      if (ks.some((k, i) => i > 0 && k <= ks[i - 1])) return null; // ascending, distinct
+      return { t: 'multi', options, ks: [...ks] };
+    }
+    if (o.t === 'match') {
+      const left = readOptions(o.left, LIST_LETTERS.length);
+      const right = readOptions(o.right, LIST_LETTERS.length);
+      const map = o.map;
+      if (!left || !right || !Array.isArray(map) || map.length !== left.length) return null;
+      if (!map.every((k) => isIndex(k, right.length))) return null;
+      return { t: 'match', left, right, map: [...map] };
+    }
+    if (o.t === 'order') {
+      const items = readOptions(o.items, LIST_LETTERS.length);
+      const order = o.order;
+      if (!items || !Array.isArray(order) || order.length !== items.length) return null;
+      if (!order.every((k) => isIndex(k, items.length)) || new Set(order).size !== items.length) return null;
+      if (order.every((k, i) => k === i)) return null; // the shown order is never already the answer
+      return { t: 'order', items, order: [...order] };
+    }
+    if (o.t === 'tok') {
+      if (typeof o.v !== 'string' || !TOK.test(o.v)) return null;
+      const alts = o.alts;
+      if (
+        alts !== undefined &&
+        (!Array.isArray(alts) || alts.length > 6 || !alts.every((a) => typeof a === 'string' && TOK.test(a)))
+      )
+        return null;
+      return { t: 'tok', v: o.v, ...(alts ? { alts: [...(alts as string[])] } : {}) };
+    }
+    if (o.t === 'table') {
+      const { cols, rows, cells } = o;
+      if (!Array.isArray(cols) || cols.length < 1 || cols.length > 8) return null;
+      if (!cols.every((c) => typeof c === 'string' && c.length <= 200)) return null;
+      if (!Array.isArray(cells) || cells.length < 1 || cells.length > 16) return null;
+      if (!Array.isArray(rows) || (rows.length !== 0 && rows.length !== cells.length)) return null;
+      if (!rows.every((c) => typeof c === 'string' && c.length > 0 && c.length <= 200)) return null;
+      const out: TableCell[][] = [];
+      let asked = 0;
+      for (const row of cells) {
+        if (!Array.isArray(row) || row.length !== cols.length) return null;
+        const r: TableCell[] = [];
+        for (const c of row) {
+          if (!c || typeof c !== 'object' || Array.isArray(c) || Object.keys(c).length !== 1) return null;
+          const cell = c as Record<string, unknown>;
+          if ('g' in cell) {
+            if (typeof cell.g !== 'string' || cell.g.length > 200) return null;
+            r.push({ g: cell.g });
+          } else {
+            const a = readForm(cell.a, depth + 1);
+            if (!a || (a.t !== 'num' && a.t !== 'tok')) return null;
+            r.push({ a });
+            asked++;
+          }
+        }
+        out.push(r);
+      }
+      if (asked < 1 || asked > 40) return null;
+      return { t: 'table', cols: [...(cols as string[])], rows: [...(rows as string[])], cells: out };
+    }
+    if (o.t === 'rows') {
+      const { tables, cols, rows, ordered } = o;
+      if (typeof ordered !== 'boolean' || !Number.isSafeInteger(cols) || (cols as number) < 1 || (cols as number) > 8)
+        return null;
+      if (!Array.isArray(rows) || rows.length > 100) return null;
+      if (!rows.every((r) => Array.isArray(r) && r.length === cols && r.every(SQLV))) return null;
+      if (!Array.isArray(tables) || tables.length < 1 || tables.length > 4) return null;
+      const ts: SandboxTable[] = [];
+      for (const tb of tables) {
+        if (!tb || typeof tb !== 'object') return null;
+        const { name, columns, rows: trs } = tb as Record<string, unknown>;
+        if (typeof name !== 'string' || !IDENT.test(name)) return null;
+        if (!Array.isArray(columns) || columns.length < 1 || columns.length > 8) return null;
+        if (!columns.every((c) => typeof c === 'string' && IDENT.test(c))) return null;
+        if (!Array.isArray(trs) || trs.length < 1 || trs.length > 30) return null;
+        if (!trs.every((r) => Array.isArray(r) && r.length === columns.length && r.every(SQLV))) return null;
+        ts.push({ name, columns: [...(columns as string[])], rows: (trs as SqlValue[][]).map((r) => [...r]) });
+      }
+      return {
+        t: 'rows',
+        tables: ts,
+        cols: cols as number,
+        rows: (rows as SqlValue[][]).map((r) => [...r]),
+        ordered,
+      };
+    }
     if (o.t === 'expr') {
       if (
         typeof o.v !== 'string' ||
@@ -96,8 +237,24 @@ export function readForm(raw: unknown, depth = 0): Form | null {
   return null;
 }
 
-/** How many typed fields a form takes: a tuple one per item, everything else one. */
-export const fieldCount = (f: Form) => (f.t === 'tuple' ? f.items.length : 1);
+/** The asked cells of a table, row-major: field j of a table form is the j-th of these. */
+export const askedCells = (f: Extract<Form, { t: 'table' }>) =>
+  f.cells.flatMap((row, r) =>
+    row.flatMap((c, k) => ('a' in c ? [{ r, c: k, form: c.a as Extract<Form, { t: 'num' } | { t: 'tok' }> }] : [])),
+  );
+
+/** How many typed fields a form takes: a tuple one per item, a match one per left item, a table one per asked cell,
+ * everything else one. */
+export const fieldCount = (f: Form) =>
+  f.t === 'tuple' ? f.items.length : f.t === 'match' ? f.left.length : f.t === 'table' ? askedCells(f).length : 1;
+
+/** "2,0,1" → [2, 0, 1] when every entry is an index below n and none repeats; null otherwise. */
+function readIndexList(typed: string, n: number): number[] | null {
+  const parts = typed.split(',').map((x) => x.trim());
+  if (!parts.length || parts.some((x) => !/^\d$/.test(x) || Number(x) >= n)) return null;
+  const xs = parts.map(Number);
+  return new Set(xs).size === xs.length ? xs : null;
+}
 
 const numOf = (f: Extract<Form, { t: 'num' }>) => QN.fromJSON(f);
 
@@ -166,6 +323,35 @@ export function assessField(f: Form, typed: string, index = 0): FieldResult {
       return Number(s) === f.k ? 'correct' : 'incorrect';
     }
     if (f.t === 'tuple') return assessField(f.items[index], typed);
+    if (f.t === 'multi') {
+      const xs = readIndexList(typed, f.options.length);
+      if (!xs) return 'malformed';
+      return xs.length === f.ks.length && xs.every((x) => f.ks.includes(x)) ? 'correct' : 'incorrect';
+    }
+    if (f.t === 'match') {
+      const s = typed.trim();
+      if (!/^\d$/.test(s) || Number(s) >= f.right.length) return 'malformed';
+      return Number(s) === f.map[index] ? 'correct' : 'incorrect';
+    }
+    if (f.t === 'order') {
+      const xs = readIndexList(typed, f.items.length);
+      if (!xs || xs.length !== f.items.length) return 'malformed';
+      return xs.every((x, i) => x === f.order[i]) ? 'correct' : 'incorrect';
+    }
+    if (f.t === 'tok') {
+      const got = normTok(typed);
+      if (!got) return 'malformed';
+      return [f.v, ...(f.alts ?? [])].some((w) => normTok(w) === got) ? 'correct' : 'incorrect';
+    }
+    if (f.t === 'table') {
+      const cell = askedCells(f)[index];
+      return cell ? assessField(cell.form, typed) : 'malformed';
+    }
+    if (f.t === 'rows') {
+      const got = readTypedRows(typed);
+      if (!got) return 'malformed';
+      return compareRows(f, got).ok ? 'correct' : 'incorrect';
+    }
     if (f.t === 'set' || f.t === 'multiset') {
       const parts = splitList(typed);
       if (parts.some((p) => !p)) return 'malformed';
@@ -219,6 +405,8 @@ function matchExpr(got: Node, f: Extract<Form, { t: 'expr' }>): boolean {
 /** Display text the parser reads back to an equal answer (shown after checking, used by the round-trip test). */
 export function formText(f: Form): string[] {
   if (f.t === 'num') return [numOf(f).toText()];
+  if (f.t === 'multi' || f.t === 'match' || f.t === 'order' || f.t === 'table' || f.t === 'rows') return formTyped(f);
+  if (f.t === 'tok') return [f.v];
   if (f.t === 'choice') return [choiceText(f, f.k)];
   if (f.t === 'approx') return [f.v];
   if (f.t === 'expr') return [f.v];
@@ -226,8 +414,73 @@ export function formText(f: Form): string[] {
   return [`{${f.items.map((x) => formText(x)[0]).join(', ')}}`];
 }
 
+/** The expected answer as typed values, one per field (what the answer widgets write for the right answer). */
+export function formTyped(f: Form): string[] {
+  if (f.t === 'choice') return [String(f.k)];
+  if (f.t === 'multi') return [f.ks.join(',')];
+  if (f.t === 'match') return f.map.map(String);
+  if (f.t === 'order') return [f.order.join(',')];
+  if (f.t === 'table') return askedCells(f).map((c) => formTyped(c.form)[0]);
+  if (f.t === 'rows')
+    return [
+      JSON.stringify({
+        sql: '',
+        columns: Array.from({ length: f.cols }, (_, i) => `c${i + 1}`),
+        rows: f.rows,
+        truncated: false,
+      }),
+    ];
+  return formText(f);
+}
+
+/** A typed value as a reader sees it: options by letter and text, an order with arrows; null when not readable. */
+export function typedText(f: Form, raw: string, index = 0): string | null {
+  const s = raw.trim();
+  if (f.t === 'choice') return /^\d$/.test(s) && Number(s) < f.options.length ? choiceText(f, Number(s)) : null;
+  if (f.t === 'multi') {
+    const xs = readIndexList(s, f.options.length);
+    return xs
+      ? [...xs]
+          .sort((a, b) => a - b)
+          .map((i) => `(${LIST_LETTERS[i]}) ${f.options[i].text}`)
+          .join('; ')
+      : null;
+  }
+  if (f.t === 'match') {
+    if (!/^\d$/.test(s) || Number(s) >= f.right.length) return null;
+    return `${f.left[index].text} → (${LIST_LETTERS[Number(s)]}) ${f.right[Number(s)].text}`;
+  }
+  if (f.t === 'order') {
+    const xs = readIndexList(s, f.items.length);
+    return xs ? xs.map((i) => f.items[i].text).join(' → ') : null;
+  }
+  if (f.t === 'rows') {
+    const r = readTypedRows(s);
+    return r ? `${r.rows.length} × ${r.columns.length}` : null;
+  }
+  return s || null;
+}
+
 /** LaTeX of the expected answer. */
 export function formTex(f: Form): string {
+  if (f.t === 'multi') return f.ks.map((k) => `\\mathrm{(${LIST_LETTERS[k]})}\\; ${f.options[k].tex}`).join(',\\quad ');
+  if (f.t === 'match')
+    return `\\begin{array}{ll}${f.left.map((l, i) => `${l.tex} & \\to\\ \\mathrm{(${LIST_LETTERS[f.map[i]]})}\\; ${f.right[f.map[i]].tex}`).join(' \\\\ ')}\\end{array}`;
+  if (f.t === 'order') return f.order.map((i) => f.items[i].tex).join(' \\to ');
+  if (f.t === 'tok') return `\\texttt{${f.v.replace(/[\\{}_%#&$^~]/g, (c) => `\\${c}`)}}`;
+  if (f.t === 'table') {
+    const head = f.rows.length ? ['', ...f.cols] : f.cols;
+    const body = f.cells.map((row, r) => {
+      const cells = row.map((c) => ('g' in c ? c.g : `\\boxed{${formTex(c.a)}}`));
+      return (f.rows.length ? [f.rows[r], ...cells] : cells).join(' & ');
+    });
+    return `\\begin{array}{${'c'.repeat(head.length)}}${[head.join(' & '), ...body].join(' \\\\ ')}\\end{array}`;
+  }
+  if (f.t === 'rows') {
+    const cell = (v: SqlValue) =>
+      v === null ? '\\mathrm{NULL}' : typeof v === 'number' ? String(v) : `\\text{${v.replace(/[\\{}_%#&$^~]/g, '')}}`;
+    return `\\begin{array}{${'l'.repeat(f.cols)}}${f.rows.map((r) => r.map(cell).join(' & ')).join(' \\\\ ')}\\end{array}`;
+  }
   if (f.t === 'num') return numOf(f).tex();
   if (f.t === 'choice') return `\\mathrm{(${CHOICE_LETTERS[f.k]})}\\; ${f.options[f.k].tex}`;
   if (f.t === 'approx') return `\\approx ${f.v}`;

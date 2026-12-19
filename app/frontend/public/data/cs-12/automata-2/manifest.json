@@ -1,0 +1,143 @@
+{
+ "datasetId": "algevia-cs-12-automata-2",
+ "categoryId": "CS25",
+ "slug": "automata-2",
+ "nameEn": "Automata II: NFAs, Pushdown and Turing Machines",
+ "nameAr": "الأوتوماتا 2: الأوتوماتا غير الحتمية وأوتوماتا المكدس وآلات تورنغ",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS25@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "nfaStates",
+  "nfaAccept",
+  "epsRun",
+  "epsClosure",
+  "subsetCount",
+  "subsetTable",
+  "pdaAccept",
+  "pdaStack",
+  "tmHalt",
+  "tmConfig"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 357,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 157,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 482,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 282,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 300,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 100,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 291,
+   "rejectedDuplicates": 73,
+   "rejectedInvalid": 18,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 237,
+   "rejectedDuplicates": 37,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 412955,
+   "sha256": "e5f1ba6e57a49e04437ed3cffe5e146309c4a96a3ebd7ffcb80d0a4c538ce02a",
+   "firstId": "CS25-L1-000001",
+   "lastId": "CS25-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 435308,
+   "sha256": "3128ee4238c2a7283aea89c915901fdbece5c183aaf36dc765e79f972563cd94",
+   "firstId": "CS25-L2-000001",
+   "lastId": "CS25-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 472414,
+   "sha256": "4655bc85cb8a29aee0f226a5dd0cc9f816bbe0bb1b041cd462faeabb6f830f95",
+   "firstId": "CS25-L3-000001",
+   "lastId": "CS25-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 398775,
+   "sha256": "5cc2beb02fa74f6ac18df3b4b88947469fd0e164587a8d88ca9aef64c5325e18",
+   "firstId": "CS25-L4-000001",
+   "lastId": "CS25-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 447861,
+   "sha256": "103dcaefb5ab349067967272076d32f87b9d27158219b04ea1de8981668e1022",
+   "firstId": "CS25-L5-000001",
+   "lastId": "CS25-L5-000200"
+  }
+ ]
+}

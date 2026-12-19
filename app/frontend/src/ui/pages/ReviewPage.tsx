@@ -23,6 +23,7 @@ import { AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
 import { catName, fmtDay, startPractice, useLearning } from '../learning.tsx';
 import { Stat } from './MathAssess.tsx';
+import { QuestionTex } from '../Diagram.tsx';
 
 type StatusFilter =
   'active' | 'due' | 'overdue' | 'upcoming' | 'learning' | 'reviewing' | 'mastered' | 'flagged' | 'removed';
@@ -457,7 +458,7 @@ function EntryDetails({ e, now, practise }: { e: ReviewEntry; now: number; pract
         <>
           {'changed' in r && r.changed && <p className="text-xs text-sub">{t('history.changed')}</p>}
           <p className="text-xs text-sub">{t(ex.question.instructionKey)}</p>
-          <MathTex tex={ex.question.latex} display />
+          <QuestionTex ex={ex} display />
           {first && spec?.assessable && (
             <p className="text-sm">
               <span className="text-sub">

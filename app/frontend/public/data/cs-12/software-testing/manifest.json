@@ -1,0 +1,144 @@
+{
+ "datasetId": "algevia-cs-12-software-testing",
+ "categoryId": "CS29",
+ "slug": "software-testing",
+ "nameEn": "Software Testing",
+ "nameAr": "اختبار البرمجيات",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS29@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "samePartition",
+  "partitionCount",
+  "boundaryPick",
+  "boundaryValues",
+  "branchCoverage",
+  "minBranchTests",
+  "statementCoverage",
+  "ruleCount",
+  "decisionTable",
+  "killingTests",
+  "mutationScore"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 202,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 2,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 224,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 24,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 233,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 33,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 222,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 22,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 287,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 87,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 368192,
+   "sha256": "3ba9eeb77997af18b0773f735083c370cf724a3d0cd1881ef3b529abce084516",
+   "firstId": "CS29-L1-000001",
+   "lastId": "CS29-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 358393,
+   "sha256": "7117fd1c5fa58b318c61b38071517398e69d1a1ad8350c9dc884c59ad4f14f49",
+   "firstId": "CS29-L2-000001",
+   "lastId": "CS29-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 429736,
+   "sha256": "d108ca767c995148f4f11a0f2df4e8c2c4bd628810d29a0c4c18aee82181fff3",
+   "firstId": "CS29-L3-000001",
+   "lastId": "CS29-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 681599,
+   "sha256": "cc1071ebe2eb5ea8d1d61692582dc4a72c2df61dae2abfae6641c2a78a8172c3",
+   "firstId": "CS29-L4-000001",
+   "lastId": "CS29-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 483441,
+   "sha256": "77b5f259686ac1740abfbed0337518a244056286944b97e8519ce0a215ba77c4",
+   "firstId": "CS29-L5-000001",
+   "lastId": "CS29-L5-000200"
+  }
+ ]
+}

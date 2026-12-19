@@ -1,0 +1,139 @@
+{
+ "datasetId": "algevia-cs-12-er-modelling",
+ "categoryId": "CS17",
+ "slug": "er-modelling",
+ "nameEn": "ER Modelling",
+ "nameAr": "نمذجة الكيانات والارتباطات",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS17@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "cardinality",
+  "participation",
+  "tableCount",
+  "foreignKey",
+  "primaryKey",
+  "mappingTable"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 216,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 16,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 272,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 72,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 376,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 176,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 245,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 45,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 268,
+   "rejectedDuplicates": 3,
+   "rejectedInvalid": 65,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 789886,
+   "sha256": "54321aa5d8af36333e7d228f0061630991646eb3c62b0438c7519c7019fde397",
+   "firstId": "CS17-L1-000001",
+   "lastId": "CS17-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 649654,
+   "sha256": "9e89b5691e33767da67a1526bc844215058475fceb6ebb8b8442984cac17b556",
+   "firstId": "CS17-L2-000001",
+   "lastId": "CS17-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 1004092,
+   "sha256": "550b76e8aa54126e896f0ff4269e3ae11fa47886274d291211a01e6cfee8c73f",
+   "firstId": "CS17-L3-000001",
+   "lastId": "CS17-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 505643,
+   "sha256": "05ee74f75f6567d789129fb22b803f946f1e002fbb0e1733e93199e2894aeae3",
+   "firstId": "CS17-L4-000001",
+   "lastId": "CS17-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 955764,
+   "sha256": "21a96c676420619a6fa3beb3d905863bd8ab73f7deed43610418b373e8090b70",
+   "firstId": "CS17-L5-000001",
+   "lastId": "CS17-L5-000200"
+  }
+ ]
+}

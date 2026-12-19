@@ -184,8 +184,8 @@ never in D1, puzzle-only PDFs, memory-only credentials). Identifiers: `V31-<rele
 | Release | Scope | Status |
 |---|---|---|
 | **N** | Personal learning experience: Performance Dashboard 3.0 (N1), My Workspace hub (N2), Tests page with distributions and comparison (N3), Smart Practice subject and length, session continuity (N4) | **released** 2026-12-19 (PR #24 → `42c6b8a`, E2E fix PR #25 → `407500b`, deploy run #57, live smoke 27/27, offline 36/36); app 3.5.0 |
-| **O** | Mathematics library to 100,000: dataset 3.2.0 (C24–C36, 32,500; `docs/MATH_DATASET_32.md`); generation options (input constraints vs answer filters, impossible options named) | **implemented** on `release-o-math` (D-77) |
-| **P** | Computer Science completion; new answer formats (multiple selection, matching, ordering, tables, graph, state machine); SQL lab | planned |
+| **O** | Mathematics library to 100,000: dataset 3.2.0 (C24–C36, 32,500; `docs/MATH_DATASET_32.md`); generation options (input constraints vs answer filters, impossible options named) | **released** 2026-12-19 (PR #26 → `7c3b02a`, deploy run #58, live smoke 30/30, offline 36/36; D-77) |
+| **P** | Computer Science completion: dataset 1.2.0 (CS17–CS29, 13,000; `docs/CS_DATASET_12.md`); answer formats multiple selection, matching, ordering, tokens, tables and query results, with graph and state-machine diagrams (`docs/ANSWER_FORMS.md` §6); SQL lab (written queries assessed by result comparison; compare button in the CS03/CS10 sandbox) | **implemented** on `release-p-cs` (D-78) |
 | **Q** | Visualization (equations, domain/range, 3D vectors, transforms, distributions, circuits, graphs); UI review; puzzle and printing regression; final consolidated matrix and report | planned |
 
 After Q: stop and wait for the owner's practical feedback (no new expansion programme).

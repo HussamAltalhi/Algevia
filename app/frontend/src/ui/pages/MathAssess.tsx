@@ -47,6 +47,7 @@ import { leaveStatus, MAX_RESUME } from '../../learning/continuity.ts';
 import { AnswerForm, AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
 import { catName } from '../learning.tsx';
+import { QuestionTex } from '../Diagram.tsx';
 
 const blankFor = (ex: Exercise): TypedAnswer => {
   const s = answerSpec(ex);
@@ -241,7 +242,7 @@ export function PracticeRunner({
         </div>
         <p className="mb-1 text-xs text-sub">{t(ex.question.instructionKey)}</p>
         <div className="py-2">
-          <MathTex tex={ex.question.latex} display />
+          <QuestionTex ex={ex} display />
         </div>
         {spec.assessable ? (
           <>
@@ -890,7 +891,7 @@ export function TestRunner({
                 <LevelBadge level={ex.difficulty} />
                 <OutcomeBadge outcome={o === 'unassessable' ? 'unassessable' : o} />
               </div>
-              <MathTex tex={ex.question.latex} display />
+              <QuestionTex ex={ex} display />
               {spec.assessable && (
                 <p className="mt-1 text-sm">
                   <span className="text-sub">{t('assess.yourAnswer')}: </span>
@@ -996,7 +997,7 @@ export function TestRunner({
         </div>
         <p className="mb-1 text-xs text-sub">{t(ex.question.instructionKey)}</p>
         <div className="py-2">
-          <MathTex tex={ex.question.latex} display />
+          <QuestionTex ex={ex} display />
         </div>
         {spec.assessable ? (
           <AnswerForm

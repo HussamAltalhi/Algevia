@@ -775,9 +775,36 @@ Status values: **Completed**, **Partial**, **Not impl.**, **Different** (impleme
 | N4 | Continue supported puzzle sessions | Partial | the 12 logic board kinds | Sudoku, crosswords, word search, number search, sliding tiles and memory pairs are not resumable (completed on leaving, as before) |
 | N4 | Explicit timer and interruption semantics; never finalise silently or count twice | Completed | ASSESSMENT §19 | |
 | O1–O6 | Mathematics toward 100,000 (missing subjects); generation options | Fully (Release O, D-77) | dataset 3.2.0, C24–C36, 32,500 → 100,000; `options.ts` `optionProblem`/`contradictoryFilters`/`formNumbers`; `GenOptions.tsx` inputs vs answer filters | All 14 subjects of the brief; quadratic equations, probability and complex numbers stay as listed in 8.1 |
-| P1 | CS subjects | Partial (Release P) | CS01–CS16 | ER modelling, functional dependencies and normalisation, graph algorithms, processes and synchronisation, routing and protocols, automata beyond DFAs, programming and software engineering topics |
-| P2 | Multiple selection, matching, ordering, tables, graph-based, state-machine formats | Partial (Release P) | multiple choice (Release K) | |
-| P3 | SQL lab (editable query, expected vs actual, NULLs, duplicates, order) | Partial (Release P) | in-memory sql.js sandbox (Release K) | No graded query exercises |
+| P1 | CS subjects | Completed (Release P, D-78) | dataset 1.2.0, CS17–CS29 (`src/engines/cs/p/`, `docs/CS_DATASET_12.md`): ER modelling, functional dependencies and decomposition, writing SQL, graph algorithms, processes and threads, synchronisation and deadlock, routing, network protocols, NFAs/pushdown/Turing machines, formal languages, programming fundamentals, design principles, software testing | Normalisation keys and normal forms stay in CS12, debugging in CS16; conceptual topics (design principles) are rule-table exercises over fixed templates, not free text |
+| P2 | Multiple selection, matching, ordering, tables, graph-based, state-machine formats | Completed (Release P, D-78) | `learning/forms.ts` `multi`, `match`, `order`, `tok`, `table`, `rows`; widgets in `ui/assessment.tsx`; `core/diagram.ts` + `ui/Diagram.tsx` (`data.diagram`, graph and fsm); `unit/cs-forms.test.ts` | Graph and state-machine questions are answered through these formats (orders, tables, selections), with the diagram drawn from the record; no free drawing |
+| P3 | SQL lab (editable query, expected vs actual, NULLs, duplicates, order) | Completed (Release P, D-78) | CS19 `rows` form, `SqlField`; `sandbox/compare.ts` (columns by position, multiset rows, order only under τ, NULL = NULL only, numbers numerically, text exactly, truncated never accepted); "Compare with the question's query" in the CS03/CS10 sandbox | Runs only in the in-memory worker (never D1, never the results database); one SELECT, 2,000 characters, 100 rows, 3 s |
 | Q1 | Visualization: equations, domain and range, 3D vectors, matrix transforms, distributions, logic circuits, graphs/state machines | Partial (Release Q) | existing Graphing & Visualisation page | |
 | Q2–Q4 | UI review, puzzle/printing regression, final matrix | Not impl. (Release Q) | | |
 | §2 | Waived: physical devices, second account, backup programme, monitoring | Deferred (waived by the owner) | earlier decisions | Not reopened |
+
+## Status after Release P (D-78, 2026-12-19)
+
+Release P adds the Computer Science dataset 1.2.0 (CS17–CS29, 13,000 exercises), six answer formats, graph and
+state-machine diagrams and the SQL lab. Rows of §9 that change (the original rows above keep the Release I state):
+
+| Ref | Was | Now | Evidence |
+|---|---|---|---|
+| 9.s4 Relational database design | Partial (K: CS12 keys and closures) | Fully | + CS17 ER modelling and its mapping to relations (`p/er.ts`) |
+| 9.s5 Database normalisation | Partial (K: CS12 normal forms) | Fully | + CS18 minimal cover, lossless join, dependency preservation, BCNF decomposition (`p/fd.ts`) |
+| 9.s6 Algorithms | Partial | Fully | + CS20 BFS, DFS, topological order, Dijkstra, Kruskal, Bellman–Ford (`p/graphalg.ts`) |
+| 9.s9 Operating systems | Partial (K: CS06, CS13) | Fully | + CS21 processes and threads, CS22 synchronisation and deadlock |
+| 9.s12 Networking | Partial (K: CS07, CS15) | Fully | + CS23 routing, CS24 TCP, DNS, HTTP, congestion control |
+| 9.s15 Automata theory | Partial | Fully | + CS25 NFAs, ε-closure, subset construction, pushdown automata, Turing machines |
+| 9.s16 Formal languages | Partial | Fully | + CS26 regular expressions, derivations, CYK, Chomsky hierarchy |
+| 9.s17 Software engineering | Partial (K: CS16) | Fully | + CS28 design principles, CS29 software testing |
+| 9.s20 Debugging and error identification | Partial (K: CS16) | Fully | + CS27 L5 type errors, CS29 L5 mutants and the tests that kill them |
+| 9.s18 Programming fundamentals | Partial | Fully | + CS27 precedence, short-circuit, scope, parameter passing, recursion, types |
+| 9.f2 Structured answers | Partial (K: lists, `choice`) | Fully | `table` form (cells as numbers or tokens), `rows` (query results) |
+| 9.f4 Multiple selection | Not impl. | Fully | `multi` form |
+| 9.f5 Ordering | Different | Fully | `order` form with move-up/down controls |
+| 9.f6 Matching | Not impl. | Fully | `match` form |
+| 9.f10 Graph and state-machine questions | Partial | Fully | CS20, CS22, CS23, CS25, CS28 with `data.diagram` |
+| 9.sql Writing queries | — (K: prediction and a free sandbox) | Fully | CS19: the owner writes the SELECT; graded by result |
+| 9.sql Query-result comparison | Different | Fully | `sandbox/compare.ts`; CS19 assessment and the sandbox compare button |
+| 9.p Conceptual programming exercises | Not impl. | Fully | CS27 scope, parameter passing, types; CS28 |
+| 9 Curated reviewed banks for conceptual questions | Not impl. | Different | CS28 uses 59 reviewed code-sketch templates × 8 domains with an exhaustive uniqueness check, not a hand-written bank |

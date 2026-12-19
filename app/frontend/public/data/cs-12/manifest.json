@@ -1,0 +1,146 @@
+{
+ "schemaVersion": "2.0",
+ "datasetId": "algevia-cs-12",
+ "datasetVersion": "1.2.0",
+ "kind": "domain",
+ "domain": "cs",
+ "answerForms": true,
+ "created": "2026-12-19T15:10:56.534Z",
+ "categories": [
+  {
+   "id": "CS17",
+   "slug": "er-modelling",
+   "nameEn": "ER Modelling",
+   "nameAr": "نمذجة الكيانات والارتباطات",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/er-modelling/manifest.json",
+   "bytes": 3905039
+  },
+  {
+   "id": "CS18",
+   "slug": "functional-dependencies",
+   "nameEn": "Functional Dependencies",
+   "nameAr": "الاعتماديات الوظيفية",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/functional-dependencies/manifest.json",
+   "bytes": 1861400
+  },
+  {
+   "id": "CS19",
+   "slug": "sql-writing",
+   "nameEn": "SQL Lab: Writing Queries",
+   "nameAr": "مختبر SQL: كتابة الاستعلامات",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/sql-writing/manifest.json",
+   "bytes": 3500362
+  },
+  {
+   "id": "CS20",
+   "slug": "graph-algorithms",
+   "nameEn": "Graph Algorithms",
+   "nameAr": "خوارزميات الرسوم البيانية",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/graph-algorithms/manifest.json",
+   "bytes": 3131316
+  },
+  {
+   "id": "CS21",
+   "slug": "processes-threads",
+   "nameEn": "Processes and Threads",
+   "nameAr": "العمليات والخيوط",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/processes-threads/manifest.json",
+   "bytes": 2675309
+  },
+  {
+   "id": "CS22",
+   "slug": "synchronisation",
+   "nameEn": "Synchronisation and Deadlock",
+   "nameAr": "التزامن والاستعصاء",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/synchronisation/manifest.json",
+   "bytes": 2372183
+  },
+  {
+   "id": "CS23",
+   "slug": "routing",
+   "nameEn": "Routing",
+   "nameAr": "التوجيه",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/routing/manifest.json",
+   "bytes": 3102860
+  },
+  {
+   "id": "CS24",
+   "slug": "network-protocols",
+   "nameEn": "Network Protocols",
+   "nameAr": "بروتوكولات الشبكات",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/network-protocols/manifest.json",
+   "bytes": 3409824
+  },
+  {
+   "id": "CS25",
+   "slug": "automata-2",
+   "nameEn": "Automata II: NFAs, Pushdown and Turing Machines",
+   "nameAr": "الأوتوماتا 2: الأوتوماتا غير الحتمية وأوتوماتا المكدس وآلات تورنغ",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/automata-2/manifest.json",
+   "bytes": 2167313
+  },
+  {
+   "id": "CS26",
+   "slug": "formal-languages",
+   "nameEn": "Formal Languages",
+   "nameAr": "اللغات الصورية",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/formal-languages/manifest.json",
+   "bytes": 1839990
+  },
+  {
+   "id": "CS27",
+   "slug": "programming-fundamentals",
+   "nameEn": "Programming Fundamentals",
+   "nameAr": "أساسيات البرمجة",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/programming-fundamentals/manifest.json",
+   "bytes": 2041124
+  },
+  {
+   "id": "CS28",
+   "slug": "design-principles",
+   "nameEn": "Software Design Principles",
+   "nameAr": "مبادئ تصميم البرمجيات",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/design-principles/manifest.json",
+   "bytes": 3707263
+  },
+  {
+   "id": "CS29",
+   "slug": "software-testing",
+   "nameEn": "Software Testing",
+   "nameAr": "اختبار البرمجيات",
+   "target": 1000,
+   "count": 1000,
+   "manifest": "cs-12/software-testing/manifest.json",
+   "bytes": 2321361
+  }
+ ],
+ "totals": {
+  "target": 13000,
+  "count": 13000,
+  "bytes": 36035344
+ }
+}

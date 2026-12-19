@@ -46,12 +46,14 @@ describe('registry: CS 1.1.0 is a second Computer Science dataset, never mathema
       expect(extraDatasetOf(c.id)?.version).toBe('1.1.0');
     }
   });
-  it('the Computer Science domain lists all 16 categories; mathematics is unchanged (24)', () => {
+  it('the Computer Science domain lists 1.0.0 and 1.1.0 first (then 1.2.0, Release P); mathematics is unchanged', () => {
     expect(CS_CATEGORIES).toHaveLength(9);
-    expect(CS_DOMAIN_CATEGORIES.map((c) => c.id)).toEqual([...CS_CATEGORIES, ...CS11_CATEGORIES].map((c) => c.id));
+    expect(CS_DOMAIN_CATEGORIES.map((c) => c.id).slice(0, 16)).toEqual(
+      [...CS_CATEGORIES, ...CS11_CATEGORIES].map((c) => c.id),
+    );
     expect(MATH_CATEGORIES).toHaveLength(37); // + C24–C36 of dataset 3.2.0 (Release O, D-77)
     expect(MATH_CATEGORIES.some((c) => isCsCategory(c.id))).toBe(false);
-    expect(ALL_CATEGORIES).toHaveLength(53); // 37 mathematics (Release O) + 16 computer science
+    expect(ALL_CATEGORIES).toHaveLength(66); // 37 mathematics (Release O) + 29 computer science (Release P)
   });
   it('every category has names and step labels in both languages', () => {
     for (const c of CS11_CATEGORIES) {

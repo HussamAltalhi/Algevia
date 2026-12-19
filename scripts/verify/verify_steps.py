@@ -35,6 +35,7 @@ from steps_ext import ExtFail, families as ext_families  # noqa: E402
 from steps_cs import CsFail, families as cs_families  # noqa: E402
 from steps_cs11 import families as cs11_families  # noqa: E402
 from steps_m32 import families as m32_families  # noqa: E402
+from steps_cs12 import families as cs12_families  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "app", "frontend", "public", "data")
@@ -1012,6 +1013,7 @@ FAMILIES = {
     **cs_families(),  # CS01–CS09, Computer Science dataset 1.0.0 (Release D, D-66)
     **cs11_families(),  # CS10–CS16, Computer Science dataset 1.1.0 (Release K, D-73)
     **m32_families(),  # C24 onwards, mathematics extension 3.2.0 (Algevia 3.5 Release O, D-77)
+    **cs12_families(),  # CS17 onwards, Computer Science dataset 1.2.0 (Algevia 3.5 Release P, D-78)
 }
 ERRORS = (ExtFail, CsFail, StepFail, TexError, AssertionError, ValueError, KeyError, IndexError, ZeroDivisionError, TypeError, AttributeError)
 

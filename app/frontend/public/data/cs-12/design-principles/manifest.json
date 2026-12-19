@@ -1,0 +1,143 @@
+{
+ "datasetId": "algevia-cs-12-design-principles",
+ "categoryId": "CS28",
+ "slug": "design-principles",
+ "nameEn": "Software Design Principles",
+ "nameAr": "مبادئ تصميم البرمجيات",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS28@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "solidMatch",
+  "solidChoice",
+  "patternMatch",
+  "patternChoice",
+  "couplingMatch",
+  "couplingOrder",
+  "cohesionOrder",
+  "classFacts",
+  "refactorChoice",
+  "refactorMatch"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 213,
+   "rejectedDuplicates": 13,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 201,
+   "rejectedDuplicates": 1,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 264,
+   "rejectedDuplicates": 63,
+   "rejectedInvalid": 1,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 216,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 16,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 232,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 32,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 772426,
+   "sha256": "66ebd4d088d3ffa2e1d4354aa31c220d1a33b83df07582684d0a90600a835f2c",
+   "firstId": "CS28-L1-000001",
+   "lastId": "CS28-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 792940,
+   "sha256": "02466b486582efd1ce3e5ac190d578e4404e5314562266a4508982f924ce23c4",
+   "firstId": "CS28-L2-000001",
+   "lastId": "CS28-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 648858,
+   "sha256": "111f42b2f086be85d880c192778f06275a80f3f3d875b8ba0cc827bc7cc1ed08",
+   "firstId": "CS28-L3-000001",
+   "lastId": "CS28-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 738853,
+   "sha256": "05a2cc883c5f2dea6e62b63fe8dde68d0c232c6c5d593a1299de374381994031",
+   "firstId": "CS28-L4-000001",
+   "lastId": "CS28-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 754186,
+   "sha256": "3b4c16d84701b27f0e9696c9451aeadeb5fba128994e85a03f7ce2c2f0fcefb7",
+   "firstId": "CS28-L5-000001",
+   "lastId": "CS28-L5-000200"
+  }
+ ]
+}

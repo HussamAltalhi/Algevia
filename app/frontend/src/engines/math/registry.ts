@@ -17,6 +17,7 @@ import { combEngine, eigEngine, setsEngine } from './discrete.ts';
 import { cxEngine, quadEngine } from './algebra.ts';
 import { probEngine } from './probability.ts';
 import { M32_ENGINES } from './m32/index.ts';
+import { CS12_ENGINES } from '../cs/p/index.ts';
 import { bitsEngine, logicEngine, netEngine } from '../cs/systems.ts';
 import { sqlEngine } from '../cs/sql.ts';
 import { algoEngine, dsEngine, schedEngine } from '../cs/algorithms.ts';
@@ -61,7 +62,7 @@ export interface CategoryInfo {
   engine: CategoryEngine;
   /** set for categories of an extension dataset (Release C) or the Computer Science dataset (Release D); absent for
    * the baseline dataset 2.1.0 */
-  dataset?: 'ext' | 'cs' | 'm31' | 'cs11' | 'm32';
+  dataset?: 'ext' | 'cs' | 'm31' | 'cs11' | 'm32' | 'cs12';
 }
 
 const EVEN: CategoryInfo['distribution'] = [20, 20, 20, 20, 20];
@@ -421,8 +422,31 @@ export const CS11_CATEGORIES: CategoryInfo[] = [
   ),
 ];
 export const CS11_TOTAL_TARGET = CS11_CATEGORIES.reduce((s, c) => s + c.target, 0); // 7,000
-/** The Computer Science domain: datasets 1.0.0 and 1.1.0 (never counted as mathematics). */
-export const CS_DOMAIN_CATEGORIES: CategoryInfo[] = [...CS_CATEGORIES, ...CS11_CATEGORIES];
+
+/** Algevia 3.5 Release P (D-78): the third Computer Science dataset — CS17 onwards (src/engines/cs/p/index.ts), with
+ * the formats of Release P (multiple selection, matching, ordering, tables, query results). 1.0.0 and 1.1.0 are never
+ * touched. */
+export const CS12_DATASET = {
+  id: 'algevia-cs-12',
+  version: '1.2.0',
+  root: 'cs-12/manifest.json',
+  dir: 'cs-12',
+} as const;
+export const CS12_CATEGORIES: CategoryInfo[] = CS12_ENGINES.map((e) => ({
+  id: e.engine.id,
+  slug: e.slug,
+  group: e.group,
+  nameEn: e.nameEn,
+  nameAr: e.nameAr,
+  target: e.target,
+  distribution: EVEN,
+  engine: e.engine,
+  dataset: 'cs12' as const,
+}));
+export const CS12_TOTAL_TARGET = CS12_CATEGORIES.reduce((s, c) => s + c.target, 0);
+const isCs12Category = (id: string) => CS12_CATEGORIES.some((c) => c.id === id);
+/** The Computer Science domain: datasets 1.0.0, 1.1.0 and 1.2.0 (never counted as mathematics). */
+export const CS_DOMAIN_CATEGORIES: CategoryInfo[] = [...CS_CATEGORIES, ...CS11_CATEGORIES, ...CS12_CATEGORIES];
 export const isCsCategory = (id: string) => CS_DOMAIN_CATEGORIES.some((c) => c.id === id);
 const isCs11Category = (id: string) => CS11_CATEGORIES.some((c) => c.id === id);
 /** Every category the app knows: mathematics first, then Computer Science. */
@@ -437,9 +461,11 @@ export const extraDatasetOf = (id: string) =>
         ? M32_DATASET
         : isCs11Category(id)
           ? CS11_DATASET
-          : isCsCategory(id)
-            ? CS_DATASET
-            : undefined;
+          : isCs12Category(id)
+            ? CS12_DATASET
+            : isCsCategory(id)
+              ? CS_DATASET
+              : undefined;
 
 export const byId = (id: string) => {
   const c = ALL_CATEGORIES.find((x) => x.id === id);

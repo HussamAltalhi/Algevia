@@ -2,6 +2,47 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.5 Release P: Computer Science 1.2.0, answer formats, diagrams and the SQL lab (D-78)
+
+- **Release O released (REAL):** PR #26 merged as `7c3b02a` (CI 6/6); Pages run #58 passed; live `verify-deployment`
+  30/30, Edge offline check 36/36.
+- **Built:** dataset `algevia-cs-12` 1.2.0, CS17–CS29, 13 × 1,000 = 13,000 (`docs/CS_DATASET_12.md`); engines in
+  `src/engines/cs/p/`; answer forms multi, match, order, tok, table, rows with widgets; graph and state-machine
+  diagrams (`src/core/diagram.ts`, `src/ui/Diagram.tsx`); the SQL lab (CS19) and "Compare with the question's query"
+  in the CS03/CS10 sandbox (`src/sandbox/compare.ts`); Python checkers `scripts/verify/cs12/csNN.py`.
+- **Verification (REAL):** deterministic build 13,000/13,000 (every level 200/200, 36.0 MB, 65 chunks); SymPy pass
+  13,000 checked, 0 failed, 0 duplicate ids or fingerprints (stamped, `reports/data/sympy-verification-cs12.json`);
+  steps 13,000 records / 77,761 steps, 0 failures; `validate-data` 659 files / 129,000 records, 0 violations; corpus
+  inventory 0 failures (the new forms checked by the app's own `readForm`, written back unchanged); KaTeX parses all
+  171,290 TeX strings of the dataset (questions, answers, steps, options, table headers and cells), 0 errors; option
+  table re-measured (existing entries unchanged, 13 added); mathematics and CS 1.0.0/1.1.0 data unchanged.
+- **Defects found and fixed while building and testing:**
+  - verifier names with digits or `+` broke the schema pattern (CS21, CS22, CS27–CS29 renamed);
+  - CS26 generated regular expressions with a redundant alternative such as `(a|a)` or `b*|b` (122 in 600; now
+    filtered, 0);
+  - the SQL sandbox typed columns from the first row, so a NULL there made a number column TEXT and returned its
+    numbers as text — found by an E2E run where a record's own reference query was marked wrong; no CS03/CS10
+    record has a NULL (2,000 checked), so nothing live was affected. Columns now take the type of their first
+    non-NULL value (`src/sandbox/run.ts`); a unit test runs all 1,000 CS19 reference queries in sql.js and compares
+    them (it fails with the old typing on CS19-L1-000007);
+  - Arabic notes inside the left-to-right answer form (also the Release K "choose one" note) ran left to right; they
+    now use `dir="auto"`.
+  - CI (PR #27, REAL) timed out the generation-options property test for CS11 at 120 s (locally 0.3–96 s across
+    earlier runs, by fast-check's seed): the test set "no negatives / no zero" on levels whose answers are a choice,
+    which never meets an answer filter (D-77), so each such batch spent its whole 3,000-attempt budget. The test now
+    draws only what the panel offers (`applicable`, as `GenOptionsPanel` does); all 66 property cases take about
+    13 s. A test defect, present since Release O; no app change.
+- **Gate (REAL, `reports/local/gate-p1.txt`):** EXIT 0, every row PASS — typecheck, lint, format; 892 unit tests (new:
+  `cs-12.test.ts`, `cs-forms.test.ts`, the sql.js check); corpus inventory; data validation; SymPy and step
+  verification of all seven datasets (0 failures); pytest 108; build; public audit; licences; 104 E2E (3 new:
+  multiple selection, matching and ordering; the SQL lab; an Arabic table answer with diagrams and no overflow); 33
+  cloud E2E; Worker 121; skills; clean tree.
+- **Browser review (REAL, dev server, Arabic):** 65 batches of 50 published exercises (every CS17–CS29 level) with 0
+  KaTeX errors and diagrams on the graph and automaton levels; the order widget, the CS20 graph and the SQL lab
+  checked by screenshot.
+- **Not verified:** a native speaker's review of the new Arabic strings; every subcategory on screen (all checked as
+  data and by tests).
+
 ## 2026-12-19 — Algevia 3.5 Release O: mathematics dataset 3.2.0 (100,000) and generation options (D-77)
 
 - **Release N released (REAL):** PR #24 merged as `42c6b8a`; Pages run #56 failed on a flaky word-search E2E (two words

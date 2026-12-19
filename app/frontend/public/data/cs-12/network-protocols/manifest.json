@@ -1,0 +1,141 @@
+{
+ "datasetId": "algevia-cs-12-network-protocols",
+ "categoryId": "CS24",
+ "slug": "network-protocols",
+ "nameEn": "Network Protocols",
+ "nameAr": "بروتوكولات الشبكات",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS24@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "tcpSegments",
+  "seqAck",
+  "windowUtil",
+  "stopAndWait",
+  "throughput",
+  "dnsResolution",
+  "httpStatus",
+  "congestion"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 224,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 24,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 237,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 37,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 201,
+   "rejectedDuplicates": 1,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 224,
+   "rejectedDuplicates": 2,
+   "rejectedInvalid": 22,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 1088715,
+   "sha256": "f7c11af02f8faac9e73d318fc3b25dccca351f25f653d48aa68c7bb3f1d55be8",
+   "firstId": "CS24-L1-000001",
+   "lastId": "CS24-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 787552,
+   "sha256": "2b690035fadc8cb913d1ab6206aec494b21c69796d70c95b93cf37b7b1d42e24",
+   "firstId": "CS24-L2-000001",
+   "lastId": "CS24-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 242585,
+   "sha256": "e6d4c36f120faf6f0396155741e267fe2cb1f4fd0f2e3d37b5e051c36445d0b9",
+   "firstId": "CS24-L3-000001",
+   "lastId": "CS24-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 638039,
+   "sha256": "babc14a4aaade4905e34187592a5f001654e1587191bc597491f0bc2574c97a1",
+   "firstId": "CS24-L4-000001",
+   "lastId": "CS24-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 652933,
+   "sha256": "ef339aee67f2b5d10ad47eb976df58a1b7e133d976e72b5eaa699d5a674667cf",
+   "firstId": "CS24-L5-000001",
+   "lastId": "CS24-L5-000200"
+  }
+ ]
+}

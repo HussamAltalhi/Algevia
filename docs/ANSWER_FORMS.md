@@ -103,3 +103,53 @@ checking. `formTex` and `QN.tex()` give LaTeX:
 - `\frac{1 + 3\sqrt{5}}{2}`;
 - `-3 + 2i`;
 - `\frac{\sqrt{7}}{2}\,i`.
+
+## 6. Release P formats (Algevia 3.5, D-78)
+
+Release P adds six forms for the Computer Science dataset 1.2.0 (`algevia-cs-12`, CS17 onwards). They are read
+strictly by `readForm` in `app/frontend/src/learning/forms.ts` (anything outside the limits makes the record unreadable)
+and validated by the JSON Schema definitions `multiForm`, `matchForm`, `orderForm`, `tokForm`, `tableForm` and
+`rowsForm` in `schemas/exercise.schema.json`. Options are `{tex, text}` pairs: 2–8 options, distinct plain texts,
+TeX at most 400 and text at most 200 characters.
+
+| Form | Stored value | What the learner does | Correct when |
+|---|---|---|---|
+| `multi` | `{options, ks}`, `ks` ascending, at least one | ticks every option that applies | the ticked set equals `ks` exactly |
+| `match` | `{left, right, map}` | picks a right item for each left item | each left item, assessed as its own field, has `map[i]` |
+| `order` | `{items, order}`; `order` never the shown order | moves items up and down, then confirms the order | the confirmed order equals `order` |
+| `tok` | `{v, alts?}`, 1–40 characters | types a short token (a state, a router, a key, ∞) | the normalised text equals `v` or one of `alts` |
+| `table` | `{cols, rows, cells}`; a cell is `{g: TeX}` (given) or `{a: num \| tok}` (asked) | fills the asked cells | each asked cell, assessed as its own field |
+| `rows` | `{tables, cols, rows, ordered}` | writes one SELECT and runs it in the local sandbox | the result set equals `rows` (rules below) |
+
+Token normalisation (`normTok`): Unicode NFKC, outer spaces removed, inner spaces removed, lower case; `∞`, `inf`
+and `infinity` are the same token; the Unicode dashes are a hyphen-minus. Control characters make the input
+malformed. A table has at most 8 columns and 16 rows and 1–40 asked cells; a matching or table answer is partly
+correct when some of its fields are.
+
+### SQL lab: comparing query results (`app/frontend/src/sandbox/compare.ts`)
+
+The learner's query runs in the same throw-away, in-memory SQLite worker as the CS03/CS10 sandbox (`sql.js`, never
+the device's results, never the cloud database, no network; one SELECT or WITH … SELECT; 2,000 characters, 100
+result rows and 3 seconds at most). Only the result travels to the answer: `{sql, columns, rows, truncated}` as JSON.
+It is compared with the expected rows as follows.
+
+- **Columns** are compared by count and position; their names do not matter (`AS` aliases are free).
+- **Rows** are compared as a multiset: duplicates count, so a missing `DISTINCT` or a doubled join row is a
+  difference. Row order matters only when the task asks for an order (`ordered`, a τ in the task); then the first
+  differing position is reported.
+- **NULL** equals only NULL.
+- **Numbers** are equal when they agree to a relative tolerance of 10⁻⁹ (SQLite's integer 3 equals the real 3.0 an
+  `AVG` returns); a number never equals text, so `'3'` is not `3`.
+- **Text** is compared exactly (case and spaces count).
+- A result **cut at the row limit** is never accepted.
+
+After checking, the learner sees up to ten expected rows their result lacks and up to ten extra rows. The same
+comparison backs "Compare with the question's query" in the CS03/CS10 sandbox, which stays exploration only.
+
+### Verification
+
+Every CS 1.2.0 record is re-derived in Python from its `data` with the standard library only (sqlite3 `:memory:`
+for SQL): `scripts/verify/cs12/csNN.py` rebuilds the question TeX, the whole answer value and every step, and its
+`chk` checks the answer by an independent route. `steps_cs12.py` and `cs12_checks.py` attach them to
+`verify_steps.py` and `verify_corpus_sympy.py` (`--root cs-12/manifest.json`). `tests/unit/cs-forms.test.ts` tests the
+forms and the comparison rules (including a property test); `tests/unit/cs-12.test.ts` tests the dataset.

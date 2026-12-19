@@ -47,6 +47,7 @@ import {
 import { takeLaunch, type Launch } from '../../learning/launch.ts';
 import { PracticeRunner, TestRunner } from './MathAssess.tsx';
 import { estimateRowPx } from '../rowEstimate.ts';
+import { QuestionTex } from '../Diagram.tsx';
 const QUANTITIES = [10, 20, 50, 100, 500, 1000, 5000];
 const PAGE_SIZES = [25, 50, 100, 250];
 const newSeed = () => Math.random().toString(36).slice(2, 10);
@@ -853,7 +854,7 @@ function BatchList({
             >
               <Header ex={ex} n={offset + i + 1} selected={selected} toggleSelect={toggleSelect} {...r} />
               <Instruction ex={ex} />
-              <MathTex tex={ex.question.latex} display />
+              <QuestionTex ex={ex} display />
               <div className="mt-1 text-sm">
                 <span className="text-sub">{t('practice.col.answer')}: </span>
                 <MathTex tex={ex.answer.latex} />
@@ -944,7 +945,7 @@ function BatchList({
                       </IconBtn>
                     </div>
                     {!shared && <Instruction ex={ex} />}
-                    <MathTex tex={ex.question.latex} />
+                    <QuestionTex ex={ex} />
                   </div>
                   <div role="cell" className="cell batch-a border-s border-dashed border-line">
                     {mode === 'questions' && !ansShown ? (
@@ -1086,7 +1087,7 @@ function SingleView(
       </div>
       <Instruction ex={ex} />
       <div className="py-3">
-        <MathTex tex={ex.question.latex} display />
+        <QuestionTex ex={ex} display />
       </div>
       <AnswerCell ex={ex} shown={shown} toggle={() => p.toggleAnswer(ex.id)} />
       <SqlSandbox key={ex.id} ex={ex} />

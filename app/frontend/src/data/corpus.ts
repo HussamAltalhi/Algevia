@@ -124,18 +124,21 @@ export const loadM32Manifest = () => getManifest<RootManifest>(M32_ROOT_MANIFEST
 /** Algevia 3.1 Release K (D-73): the Computer Science dataset 1.1.0 — CS10–CS16, a second CS dataset (not mathematics). */
 export const CS11_ROOT_MANIFEST = 'cs-11/manifest.json';
 export const loadCs11Manifest = () => getManifest<RootManifest>(CS11_ROOT_MANIFEST);
+export const CS12_ROOT_MANIFEST = 'cs-12/manifest.json';
+export const loadCs12Manifest = () => getManifest<RootManifest>(CS12_ROOT_MANIFEST);
 /** Every published dataset: the baseline first, then the extension when it can be read (offline and never downloaded,
  * it is simply left out). */
 export async function loadAllRoots(): Promise<RootManifest[]> {
-  const [base, ext, m31, m32, cs, cs11] = await Promise.all([
+  const [base, ext, m31, m32, cs, cs11, cs12] = await Promise.all([
     loadRootManifest(),
     loadExtManifest().catch(() => null),
     loadM31Manifest().catch(() => null),
     loadM32Manifest().catch(() => null),
     loadCsManifest().catch(() => null),
     loadCs11Manifest().catch(() => null),
+    loadCs12Manifest().catch(() => null),
   ]);
-  return [base, ext, m31, m32, cs, cs11].filter((r): r is RootManifest => r !== null);
+  return [base, ext, m31, m32, cs, cs11, cs12].filter((r): r is RootManifest => r !== null);
 }
 /** A category's entry and the root manifest that lists it (baseline first, then the extension). */
 async function categoryLocation(catId: string): Promise<{ entry: RootManifest['categories'][number]; root: string }> {
@@ -146,6 +149,7 @@ async function categoryLocation(catId: string): Promise<{ entry: RootManifest['c
     [M32_ROOT_MANIFEST, loadM32Manifest],
     [CS_ROOT_MANIFEST, loadCsManifest],
     [CS11_ROOT_MANIFEST, loadCs11Manifest],
+    [CS12_ROOT_MANIFEST, loadCs12Manifest],
   ] as const) {
     const r = await load().catch((e: unknown) => {
       if (path === ROOT_MANIFEST) throw e;

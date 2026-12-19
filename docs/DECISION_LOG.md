@@ -614,6 +614,41 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - No Worker, database or UI-layout change beyond the options panel. The app version stays 3.5.0 (the Algevia 3.5
     programme); the new data carries its own dataset version, 3.2.0.
 
+- **D-78** 2026-12-19 · **Algevia 3.5 Release P: Computer Science dataset 1.2.0, six answer formats, diagrams and
+  the SQL lab.** Under D-76. New dataset `algevia-cs-12` 1.2.0 in `public/data/cs-12/` (own root manifest, answer
+  forms): thirteen categories CS17–CS29, 1,000 each (200 per level), 13,000 in total, bringing Computer Science to
+  29,000. Datasets 1.0.0 and 1.1.0 and every mathematics dataset are not touched.
+  - **Subjects:** ER modelling (CS17), functional dependencies and decomposition (CS18), writing SQL (CS19), graph
+    algorithms (CS20), processes and threads (CS21), synchronisation and deadlock (CS22), routing (CS23), network
+    protocols (CS24), NFAs, pushdown automata and Turing machines (CS25), formal languages (CS26), programming
+    fundamentals (CS27), design principles (CS28), software testing (CS29). Levels, conventions and the independent
+    checks of each are in `docs/CS_DATASET_12.md`.
+  - **Answer formats** (`docs/ANSWER_FORMS.md` §6): multiple selection (`multi`: exactly the right set), matching
+    (`match`: every pair), ordering (`order`), short tokens (`tok`: case, spaces and quotes normalised), tables
+    (`table`: only the asked cells) and query results (`rows`). Each has a widget in both languages; fields are
+    marked one by one, but an exercise is correct only when every field is (no partial credit).
+  - **Graph and state-machine questions** carry `data.diagram` (a graph or an automaton), drawn as SVG under the
+    question with the same labels as the text; the text still lists every vertex, edge and transition, so the
+    diagram is an aid, never the only source.
+  - **SQL lab:** CS19 asks the owner to write a SELECT; it runs only in the existing in-memory sql.js worker (never
+    D1, never the results database; one statement, 2,000 characters, 100 rows, 3 s) and is assessed by comparing its
+    result with the expected rows: columns by position (names ignored), rows as a multiset, order only when the task
+    sorts, NULL equals only NULL, numbers by value (1e-9 relative), text exactly, a truncated result never accepted.
+    The sandbox of CS03/CS10 gains "Compare with the question's query" under the same rules.
+  - **Sandbox column types (latent defect fixed):** the worker typed each column from the first row, so a NULL there
+    made a number column TEXT and its numbers came back as text (number ≠ text, so a right query was marked wrong).
+    No CS03/CS10 record has a NULL, so it never showed; CS19 has NULLs and an E2E run found it. A column now takes
+    its type from its first non-NULL value (`src/sandbox/run.ts`, shared by the worker and a unit test that runs all
+    1,000 CS19 reference queries in sql.js and compares them).
+  - **Verification:** every record is checked by a second TypeScript algorithm before it is written; Python (standard
+    library, `scripts/verify/cs12/csNN.py`) rebuilds the question, the whole answer and every step from the data and
+    checks the answer by a third route. Mutation tests during development: every wrong option, swap, toggle and
+    changed cell was rejected.
+  - **Design choices:** BCNF and minimal-cover questions are generated only when the stated procedure gives a unique
+    answer; regular expressions with a redundant alternative are not generated; conceptual categories (CS28) use
+    reviewed templates with an exhaustive check that no other option also fits.
+  - No Worker, database or cloud change. The app version stays 3.5.0; the new data carries its own version, 1.2.0.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

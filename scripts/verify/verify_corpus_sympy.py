@@ -482,6 +482,17 @@ def chk_cs11(ex):
 
 
 import m32_sympy  # noqa: E402
+import cs12_checks  # noqa: E402
+import steps_cs12  # noqa: E402
+
+
+def chk_cs12(ex):
+    """CS 1.2.0 (Algevia 3.5 Release P, D-78): the stored answer equals the re-derivation from data, and the category's
+    independent check accepts it."""
+    _, v, _ = steps_cs12.EXPECT[ex["category"]](ex)
+    assert ex["answer"]["value"] == v, "answer differs from the re-derivation"
+    cs12_checks.CHECKS[ex["category"]](ex)
+
 
 CS11_IDS = ["CS10", "CS11", "CS12", "CS13", "CS14", "CS15", "CS16"]
 CHECKS = {**{c: chk_cs for c in CS_IDS}, **{c: chk_cs11 for c in CS11_IDS},
@@ -491,6 +502,7 @@ CHECKS = {**{c: chk_cs for c in CS_IDS}, **{c: chk_cs11 for c in CS11_IDS},
     "C15": chk_base, "C16": chk_mod, "C17": chk_gcd, "C18": chk_comb, "C19": chk_eig, "C20": chk_sets,
     "C21": chk_quad, "C22": chk_cx, "C23": chk_prob,
     **m32_sympy.CHECKS,  # C24 onwards, extension dataset 3.2.0 (Algevia 3.5 Release O, D-77)
+    **{c: chk_cs12 for c in cs12_checks.CHECKS},  # CS17 onwards, CS dataset 1.2.0 (Algevia 3.5 Release P, D-78)
 }
 
 
@@ -582,7 +594,8 @@ def main():
     name = {"manifest.json": "sympy-verification.json", "cs/manifest.json": "sympy-verification-cs.json",
             "mathematics-31/manifest.json": "sympy-verification-31.json",
             "mathematics-32/manifest.json": "sympy-verification-32.json",
-            "cs-11/manifest.json": "sympy-verification-cs11.json"}.get(root_rel, "sympy-verification-ext.json")
+            "cs-11/manifest.json": "sympy-verification-cs11.json",
+            "cs-12/manifest.json": "sympy-verification-cs12.json"}.get(root_rel, "sympy-verification-ext.json")
     out_path = os.path.join(out_dir, name)
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)

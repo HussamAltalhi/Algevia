@@ -1,5 +1,29 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.5, Release P: Computer Science completed, new answer types, SQL lab (D-78)
+
+### New
+- **13,000 new Computer Science exercises in thirteen subjects** (dataset 1.2.0): ER modelling, functional
+  dependencies and decomposition, writing SQL, graph algorithms, processes and threads, synchronisation and deadlock,
+  routing, network protocols, NFAs, pushdown and Turing machines, formal languages, programming fundamentals, design
+  principles and software testing. Five levels each, every answer and worked step checked. Computer Science now holds
+  **29,000** exercises.
+- **New ways to answer:** tick every correct option, match items, put items in order with arrow buttons, fill in the
+  cells of a table, and write a query. Each field is marked; an exercise counts as correct only when all of it is.
+- **Graphs and automata are drawn** under the question (the text still lists every edge and transition).
+- **SQL lab:** write a SELECT for the task; it runs on this device only and your result is compared with the expected
+  one, naming the difference (columns, rows or order) and showing missing and extra rows. The SQL sandbox of the
+  earlier SQL categories can compare your query with the question's.
+
+### Fixed
+- In the SQL sandbox, a column whose first value was empty (NULL) returned its numbers as text. No earlier exercise
+  had such a column, so nothing published was affected.
+- Arabic notes beside an answer (for example "choose one") are now laid out right to left.
+
+### Not changed
+- The 100,000 mathematics exercises and the earlier 16,000 Computer Science exercises, their ids and fingerprints;
+  scoring; what is synchronised.
+
 ## 2026-12-19 — Algevia 3.5, Release O: 100,000 mathematics exercises (D-77)
 
 ### New

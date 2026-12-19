@@ -1,0 +1,143 @@
+{
+ "datasetId": "algevia-cs-12-sql-writing",
+ "categoryId": "CS19",
+ "slug": "sql-writing",
+ "nameEn": "SQL Lab: Writing Queries",
+ "nameAr": "مختبر SQL: كتابة الاستعلامات",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS19@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "projectSelect",
+  "orderBy",
+  "distinct",
+  "having",
+  "groupBy",
+  "leftJoin",
+  "innerJoin",
+  "setOps",
+  "aggSubquery",
+  "nulls"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 239,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 39,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 537,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 337,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 367,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 167,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 242,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 42,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 352,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 152,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 673838,
+   "sha256": "da92922349d5c93f790a6ea49eb5a1a187c8f91b235d793f6dbf1a0c68043e21",
+   "firstId": "CS19-L1-000001",
+   "lastId": "CS19-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 678667,
+   "sha256": "97176a4655fbf6065ad81b20f305b17083ce20526dbb696579888e13ed3825b1",
+   "firstId": "CS19-L2-000001",
+   "lastId": "CS19-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 655001,
+   "sha256": "757ac32bef2dbbef23a13842a9f996c27361d761a30f6ac3b82c4d6d7eb5c3f3",
+   "firstId": "CS19-L3-000001",
+   "lastId": "CS19-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 785613,
+   "sha256": "c165b1b5bc8200b407f02e05bd0117d9486baf8f9cfa8bfc9c35a3558d9f4ef6",
+   "firstId": "CS19-L4-000001",
+   "lastId": "CS19-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 707243,
+   "sha256": "1c0d87d3c5aa288a3ea686039585ec6052fd4a986a61a0ae5a2c170ec9712b75",
+   "firstId": "CS19-L5-000001",
+   "lastId": "CS19-L5-000200"
+  }
+ ]
+}

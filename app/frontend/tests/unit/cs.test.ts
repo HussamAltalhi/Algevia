@@ -51,8 +51,8 @@ describe('registry: Computer Science is a domain of its own', () => {
     expect(MATH_CATEGORIES).toHaveLength(37); // + C24–C36 of dataset 3.2.0 (Release O, D-77)
     expect(MATH_CATEGORIES.some((c) => isCsCategory(c.id))).toBe(false);
     expect(CS_CATEGORIES.some((c) => isExtCategory(c.id))).toBe(false);
-    expect(ALL_CATEGORIES).toHaveLength(53); // + 7 computer science 1.1.0 (Release K) + 13 mathematics 3.2.0 (Release O)
-    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(53);
+    expect(ALL_CATEGORIES).toHaveLength(66); // + 7 CS 1.1.0 (Release K) + 13 mathematics 3.2.0 (Release O) + 13 CS 1.2.0 (Release P)
+    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(66);
     expect(CS_CATEGORIES.every((c) => c.group.startsWith('cs-'))).toBe(true);
     expect(extraDatasetOf('CS05')).toBe(CS_DATASET);
     expect(extraDatasetOf('C04')).toBeUndefined();

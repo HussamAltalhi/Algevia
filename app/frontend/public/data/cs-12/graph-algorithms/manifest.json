@@ -1,0 +1,143 @@
+{
+ "datasetId": "algevia-cs-12-graph-algorithms",
+ "categoryId": "CS20",
+ "slug": "graph-algorithms",
+ "nameEn": "Graph Algorithms",
+ "nameAr": "خوارزميات الرسوم البيانية",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS20@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "bfsOrder",
+  "bfsTree",
+  "dfsTimes",
+  "dfsOrder",
+  "topoOrder",
+  "cycleVertices",
+  "dijkstraOrder",
+  "dijkstraTable",
+  "mstEdges",
+  "bellmanFord"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 201,
+   "rejectedDuplicates": 1,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 292,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 92,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 356,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 156,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 312,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 112,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 540275,
+   "sha256": "b3933df82f7c2b31191700c50f6b464edf2e27abbe49cfb6f80a6630dc155ca2",
+   "firstId": "CS20-L1-000001",
+   "lastId": "CS20-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 583434,
+   "sha256": "28d8a1397fe7f3483563023b4f534a6185fd0d04e3760ddd3c63a6b9d79649b1",
+   "firstId": "CS20-L2-000001",
+   "lastId": "CS20-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 579349,
+   "sha256": "e748dfabbeb34db1625b911a0a98ddb1f4a8a3bd7c92fe7ae0726ad6b97f9cfa",
+   "firstId": "CS20-L3-000001",
+   "lastId": "CS20-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 796986,
+   "sha256": "8629f61e289a317513aabe078a60ec1f8702985862a428b626b375501c0bc468",
+   "firstId": "CS20-L4-000001",
+   "lastId": "CS20-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 631272,
+   "sha256": "dfed18bed44fa626e410772d56593b980783cf1f9b4b2fd912e9c05b1bbdc930",
+   "firstId": "CS20-L5-000001",
+   "lastId": "CS20-L5-000200"
+  }
+ ]
+}

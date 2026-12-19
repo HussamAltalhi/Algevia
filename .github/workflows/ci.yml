@@ -150,6 +150,10 @@ jobs:
         run: |
           python -I scripts/verify/verify_corpus_sympy.py --root cs-11/manifest.json
           python -I scripts/verify/verify_steps.py --root cs-11/manifest.json
+      - name: Computer Science dataset 1.2.0 (Algevia 3.5 Release P) — answers re-derived (standard library, sqlite3 in memory) and every step
+        run: |
+          python -I scripts/verify/verify_corpus_sympy.py --root cs-12/manifest.json
+          python -I scripts/verify/verify_steps.py --root cs-12/manifest.json
       - name: Python tooling tests
         run: python -m pytest -q tests/python -p no:cacheprovider
       - name: Checks left the working tree unchanged (results go to the ignored reports/local/latest/, AUD-018)

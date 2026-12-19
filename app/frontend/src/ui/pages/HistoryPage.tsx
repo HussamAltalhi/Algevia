@@ -31,6 +31,7 @@ import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../k
 import { CrosswordPlay, SudokuPlay, WordSearchPlay } from '../play.tsx';
 import { FilterBar, useHistoryFilters } from './PerformancePage.tsx';
 import { fmtDuration } from './MathAssess.tsx';
+import { QuestionTex } from '../Diagram.tsx';
 
 type Sort = 'new' | 'old' | 'best' | 'worst' | 'long';
 const PAGE = 20;
@@ -427,7 +428,7 @@ function MathItemReview({ n, it, r, mode }: { n: number; it: MathItem; r: Resolv
       ) : (
         <>
           {'changed' in r && r.changed && <p className="mt-1 text-xs text-sub">{t('history.changed')}</p>}
-          <MathTex tex={ex.question.latex} display />
+          <QuestionTex ex={ex} display />
           {spec?.assessable &&
             attempts.map((a, i) => (
               <p key={i} className="text-sm">

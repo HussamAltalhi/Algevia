@@ -19,6 +19,8 @@ import {
   CS_CATEGORIES,
   CS11_CATEGORIES,
   CS11_DATASET,
+  CS12_CATEGORIES,
+  CS12_DATASET,
   CS_DATASET,
   EXT_CATEGORIES,
   EXT_DATASET,
@@ -42,24 +44,57 @@ const OUT = resolve(
   args.includes('--out') ? args[args.indexOf('--out') + 1] : 'public/data',
 );
 const WHICH = args.includes('--dataset') ? args[args.indexOf('--dataset') + 1] : 'ext';
-if (!['ext', 'cs', 'm31', 'm32', 'cs11'].includes(WHICH))
-  throw new Error(`--dataset ${WHICH}: expected ext, cs, m31, m32 or cs11`);
+if (!['ext', 'cs', 'm31', 'm32', 'cs11', 'cs12'].includes(WHICH))
+  throw new Error(`--dataset ${WHICH}: expected ext, cs, m31, m32, cs11 or cs12`);
+const CS12 = WHICH === 'cs12';
 const CS11 = WHICH === 'cs11';
-const CS = WHICH === 'cs' || CS11;
+const CS = WHICH === 'cs' || CS11 || CS12;
 const M31 = WHICH === 'm31';
 const M32 = WHICH === 'm32';
-const DATASET = CS11 ? CS11_DATASET : CS ? CS_DATASET : M32 ? M32_DATASET : M31 ? M31_DATASET : EXT_DATASET;
-const CATS = CS11 ? CS11_CATEGORIES : CS ? CS_CATEGORIES : M32 ? M32_CATEGORIES : M31 ? M31_CATEGORIES : EXT_CATEGORIES;
-const SEED = CS11 ? 'corpus-cs-11' : CS ? 'corpus-cs' : M32 ? 'corpus-32' : M31 ? 'corpus-31' : 'corpus-ext';
-const LOG = CS11
-  ? 'cs11-build-log'
-  : CS
-    ? 'cs-build-log'
-    : M32
-      ? 'm32-build-log'
-      : M31
-        ? 'm31-build-log'
-        : 'ext-build-log';
+const DATASET = CS12
+  ? CS12_DATASET
+  : CS11
+    ? CS11_DATASET
+    : CS
+      ? CS_DATASET
+      : M32
+        ? M32_DATASET
+        : M31
+          ? M31_DATASET
+          : EXT_DATASET;
+const CATS = CS12
+  ? CS12_CATEGORIES
+  : CS11
+    ? CS11_CATEGORIES
+    : CS
+      ? CS_CATEGORIES
+      : M32
+        ? M32_CATEGORIES
+        : M31
+          ? M31_CATEGORIES
+          : EXT_CATEGORIES;
+const SEED = CS12
+  ? 'corpus-cs-12'
+  : CS11
+    ? 'corpus-cs-11'
+    : CS
+      ? 'corpus-cs'
+      : M32
+        ? 'corpus-32'
+        : M31
+          ? 'corpus-31'
+          : 'corpus-ext';
+const LOG = CS12
+  ? 'cs12-build-log'
+  : CS11
+    ? 'cs11-build-log'
+    : CS
+      ? 'cs-build-log'
+      : M32
+        ? 'm32-build-log'
+        : M31
+          ? 'm31-build-log'
+          : 'ext-build-log';
 const CHUNK = 250;
 const created = new Date().toISOString();
 const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
@@ -195,7 +230,7 @@ function main() {
     // Science dataset is a domain of its own, never counted as mathematics (D-66)
     // D-72: 3.1.0 is a second extension next to 3.0.0; its answers are answer forms (docs/ANSWER_FORMS.md)
     // D-73: CS 1.1.0 is a second Computer Science dataset; its multiple-choice answers are answer forms
-    ...(CS11
+    ...(CS11 || CS12
       ? { kind: 'domain', domain: 'cs', answerForms: true }
       : CS
         ? { kind: 'domain', domain: 'cs' }

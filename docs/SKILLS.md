@@ -35,6 +35,10 @@ Validate them after any edit: `node .claude/skills/regression-gate/scripts/lint-
   `steps_cs.py`); Graphing & Visualisation and the grouped navigation are UI work under `algevia-ux` (the parser's
   no-eval rule is restated in `docs/ARCHITECTURE.md`); the logic puzzles' play and results sit under
   `algevia-learning` and their PDFs under `algevia-pdf`.
+- **Algevia 3.5 (D-76):** no new skill. CS 1.2.0 (Release P, D-78) sits under `math-integrity` (`src/engines/cs/p`,
+  `build-ext.ts --dataset cs12`, one checker module per category in `scripts/verify/cs12/`); the SQL lab under
+  `offline-architecture` (the D-73 sandbox, now with `src/sandbox/run.ts`) and `algevia-learning` (assessment of the
+  new answer formats); the answer widgets and diagrams under `algevia-ux`.
 - **Scripts over prose:** checks that must give the same answer every time (corpus invariants, check selection,
   skill/workflow lint, live-site smoke test) are scripts; skills describe judgement and procedure.
 

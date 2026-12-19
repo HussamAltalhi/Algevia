@@ -36,18 +36,22 @@ describe('generation options: every category (property)', () => {
           fc.boolean(),
           (L, a, b, s, neg, zero) => {
             const space = probe(c.id, L);
-            const opts: GenConstraints = {};
-            if (a % 3 === 0) opts.subcategory = space.subcategories[a % space.subcategories.length];
+            const drawn: GenConstraints = {};
+            if (a % 3 === 0) drawn.subcategory = space.subcategories[a % space.subcategories.length];
             if (space.dimensions.length > 1 && b % 2 === 0)
-              opts.dimension = space.dimensions[b % space.dimensions.length];
-            if (space.unknowns.length > 1 && s % 2 === 1) opts.unknowns = space.unknowns[s % space.unknowns.length];
+              drawn.dimension = space.dimensions[b % space.dimensions.length];
+            if (space.unknowns.length > 1 && s % 2 === 1) drawn.unknowns = space.unknowns[s % space.unknowns.length];
             if (space.answer && b % 3 === 1) {
               const [lo, hi] = space.answer;
-              opts.answerMin = lo + Math.floor(((hi - lo) * (a % 40)) / 100);
-              opts.answerMax = hi - Math.floor(((hi - lo) * (s % 40)) / 100);
+              drawn.answerMin = lo + Math.floor(((hi - lo) * (a % 40)) / 100);
+              drawn.answerMax = hi - Math.floor(((hi - lo) * (s % 40)) / 100);
             }
-            if (!neg) opts.allowNegative = false;
-            if (!zero) opts.allowZero = false;
+            if (!neg) drawn.allowNegative = false;
+            if (!zero) drawn.allowZero = false;
+            // only what the panel offers for this space (as GenOptionsPanel does): "no negatives" / "no zero" are not
+            // offered where no answer has one — a choice answer never meets an answer filter (D-77), so a batch with
+            // one would only spend its whole attempt budget (11 s at CS11 level 4) before reporting it exhausted
+            const opts = applicable(drawn, space);
             const r = generateBatch({
               categoryId: c.id,
               difficulty: L,

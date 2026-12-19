@@ -1,0 +1,139 @@
+{
+ "datasetId": "algevia-cs-12-functional-dependencies",
+ "categoryId": "CS18",
+ "slug": "functional-dependencies",
+ "nameEn": "Functional Dependencies",
+ "nameAr": "الاعتماديات الوظيفية",
+ "schemaVersion": "2.0",
+ "version": "1.2.0",
+ "generatorVersion": "CS18@1.0.0",
+ "created": "2026-12-19T15:10:56.534Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "implication",
+  "minimalCover",
+  "lossless",
+  "preserving",
+  "lostDependencies",
+  "bcnfDecomposition"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 688,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 488,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 864,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 664,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 532,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 332,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 715,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 515,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 269,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 69,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 18:11:20, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 381796,
+   "sha256": "9ead57c925fd8d5ee18a4ecb5012ed73f80ac63137a83df5218ff2f6ce4c8760",
+   "firstId": "CS18-L1-000001",
+   "lastId": "CS18-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 416953,
+   "sha256": "23157d84698dd90d0c6580d883da4ea9f7bfb67965234ba7376d5631eb189972",
+   "firstId": "CS18-L2-000001",
+   "lastId": "CS18-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 346509,
+   "sha256": "da250498480861249a3a7a23eb24b41466b3f791dcc8f30585852be940599851",
+   "firstId": "CS18-L3-000001",
+   "lastId": "CS18-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 321720,
+   "sha256": "44f3ce83755fc18e33ab280c63c19a3441124d1233c306bf9b0d632d969144f7",
+   "firstId": "CS18-L4-000001",
+   "lastId": "CS18-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 394422,
+   "sha256": "4a6ee263c2abc7e568469db868d2a5353a6561969b4c4dd4884b4429d0d43b1a",
+   "firstId": "CS18-L5-000001",
+   "lastId": "CS18-L5-000200"
+  }
+ ]
+}
