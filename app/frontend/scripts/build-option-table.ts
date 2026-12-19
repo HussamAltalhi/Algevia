@@ -54,7 +54,8 @@ for (const c of ALL_CATEGORIES) {
       subs: sorted,
       dims: [...dims].sort((a, b) => a - b),
       unknowns: [...unk].sort((a, b) => a - b),
-      answer: lo <= hi ? [lo, hi] : null,
+      // answers may be fractions or real surds (D-77): round outwards to the integers the panel shows
+      answer: lo <= hi ? [Math.floor(lo), Math.ceil(hi)] : null,
     };
   }
   table[c.id] = { version: c.engine.version, levels };

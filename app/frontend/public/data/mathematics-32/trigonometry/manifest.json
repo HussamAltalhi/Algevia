@@ -1,0 +1,184 @@
+{
+ "datasetId": "algevia-math-32-trigonometry",
+ "categoryId": "C29",
+ "slug": "trigonometry",
+ "nameEn": "Trigonometry",
+ "nameAr": "حساب المثلثات",
+ "schemaVersion": "2.0",
+ "version": "3.2.0",
+ "generatorVersion": "C29@1.0.0",
+ "created": "2026-12-19T12:47:22.009Z",
+ "target": 2500,
+ "exerciseCount": 2500,
+ "subcategories": [
+  "rightTriangle",
+  "specialDeg",
+  "specialRad",
+  "expression",
+  "equation",
+  "doubleAngle"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 567,
+   "rejectedDuplicates": 67,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 621,
+   "rejectedDuplicates": 121,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 624,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 124,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 586,
+   "rejectedDuplicates": 86,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 500,
+   "count": 500,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 500,
+   "attempts": 789,
+   "rejectedDuplicates": 289,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 15:48:06, sympy 1.14.0, checked 2500/2500)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 240144,
+   "sha256": "ea42db2526e5fcb61ce4a323962bc0e341294488228246902d2ea142ea307f8e",
+   "firstId": "C29-L1-000001",
+   "lastId": "C29-L1-000250"
+  },
+  {
+   "path": "level-1/part-002.json",
+   "difficulty": 1,
+   "count": 250,
+   "bytes": 238600,
+   "sha256": "c4fe44a16fcccee11367e8e5f38da9278e97cfd2c835774621d53089e8d0e2ea",
+   "firstId": "C29-L1-000251",
+   "lastId": "C29-L1-000500"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 284662,
+   "sha256": "fe7b1f5dacec71750b4150e69724158e1d51fc0311e2022570c6d5654509da38",
+   "firstId": "C29-L2-000001",
+   "lastId": "C29-L2-000250"
+  },
+  {
+   "path": "level-2/part-002.json",
+   "difficulty": 2,
+   "count": 250,
+   "bytes": 286668,
+   "sha256": "eb6efc5192c159eb956cbce65a2d84d7fcc6280beb9d0a7acf9cc22dac709b7d",
+   "firstId": "C29-L2-000251",
+   "lastId": "C29-L2-000500"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 327633,
+   "sha256": "80946bf713464e71f3b480a9e5ec1680fbc6a9416ac25e1d8ac5aa118ef17e0e",
+   "firstId": "C29-L3-000001",
+   "lastId": "C29-L3-000250"
+  },
+  {
+   "path": "level-3/part-002.json",
+   "difficulty": 3,
+   "count": 250,
+   "bytes": 327176,
+   "sha256": "0e1bf52b07f18926ed46cabef7680bc5dba6d43d963633d69e0cf5834d52753b",
+   "firstId": "C29-L3-000251",
+   "lastId": "C29-L3-000500"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 363267,
+   "sha256": "21407e8612ae8ab2277a47a3d7f157682b40bb50bdeb9deec96da30a83c7cd2e",
+   "firstId": "C29-L4-000001",
+   "lastId": "C29-L4-000250"
+  },
+  {
+   "path": "level-4/part-002.json",
+   "difficulty": 4,
+   "count": 250,
+   "bytes": 369286,
+   "sha256": "3bbe05b6cfa237160993bbcc2b90682ab4d2e2fd813a972f96612878646f5628",
+   "firstId": "C29-L4-000251",
+   "lastId": "C29-L4-000500"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 340110,
+   "sha256": "9718f408bc3bce9477c12245418d10c786d93c8611938218c8fa6f6cefeea481",
+   "firstId": "C29-L5-000001",
+   "lastId": "C29-L5-000250"
+  },
+  {
+   "path": "level-5/part-002.json",
+   "difficulty": 5,
+   "count": 250,
+   "bytes": 342199,
+   "sha256": "2bdc8a8050add512275e7b374366a4f6c6252d92c851d5f5a0b019a444f81ffe",
+   "firstId": "C29-L5-000251",
+   "lastId": "C29-L5-000500"
+  }
+ ]
+}

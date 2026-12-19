@@ -6,8 +6,11 @@ import type { Difficulty } from '../../src/core/types.ts';
 import { ALL_CATEGORIES, generateBatch, regenerate } from '../../src/engines/math/registry.ts';
 import {
   answerEntries,
+  contradictoryFilters,
   dimensionOf,
+  formNumbers,
   hasConstraints,
+  optionProblem,
   optionSpace,
   satisfies,
   unknownsOf,
@@ -84,8 +87,8 @@ describe('generation options: no relaxation, no leaks', () => {
       seed: 'none',
       constraints: { answerMin: 5, answerMax: 4 },
     });
-    expect(r).toMatchObject({ produced: 0, exhausted: true });
-    expect(r.rejectedByOptions).toBeGreaterThan(0);
+    // D-77 (O6): contradictory filters are refused before anything is drawn
+    expect(r).toMatchObject({ produced: 0, exhausted: true, attempts: 0 });
   });
   it('a size or unknown count asked of a category without one accepts nothing', () => {
     const r = generateBatch({
@@ -174,5 +177,70 @@ describe('generation-options table (D-75)', () => {
   it('"mixed" offers the union of the five levels', () => {
     const mixed = spaceOf('C13', 'mixed');
     for (const L of LEVELS) for (const s of spaceOf('C13', L).subcategories) expect(mixed.subcategories).toContain(s);
+  });
+});
+
+// Algevia 3.5 Release O (D-77, O6): input constraints (the question) and answer filters (the answer's real numbers)
+// are separate; an answer form contributes the numbers it stands for, never its internal fields; options that
+// cannot all hold are named before generation.
+describe('generation options: answer forms and impossible options (D-77)', () => {
+  it('an answer form contributes its real numbers, not its surd index or a choice index', () => {
+    expect(formNumbers({ t: 'num', d: 1, c: ['7/2', '0', '0', '0'] })).toEqual([3.5]);
+    expect(formNumbers({ t: 'num', d: 2, c: ['1', '1', '0', '0'] })).toEqual([1 + Math.SQRT2]);
+    expect(formNumbers({ t: 'num', d: 1, c: ['1', '0', '2', '0'] })).toEqual([]); // 1 + 2i is not real
+    expect(
+      formNumbers({
+        t: 'set',
+        items: [
+          { t: 'num', d: 1, c: ['-2', '0', '0', '0'] },
+          { t: 'num', d: 1, c: ['5', '0', '0', '0'] },
+        ],
+      }),
+    ).toEqual([-2, 5]);
+    expect(formNumbers({ t: 'choice', options: [{ tex: 'A', text: 'A' }], k: 0 })).toEqual([]);
+    const p = generateBatch({ categoryId: 'C23', difficulty: 1, quantity: 5, seed: 'forms' }).exercises;
+    for (const e of p) {
+      const [v] = answerEntries(e);
+      expect(v).toBeGreaterThan(0);
+      expect(v).toBeLessThan(1); // a probability, not the surd index 1
+    }
+  });
+  it('filters on an answer without real numbers are not met; a range filter works on fractions', () => {
+    const p = generateBatch({
+      categoryId: 'C23',
+      difficulty: 1,
+      quantity: 6,
+      seed: 'f',
+      constraints: { answerMax: 0 },
+    });
+    expect(p.produced).toBe(0); // every probability is > 0
+    const q = generateBatch({
+      categoryId: 'C23',
+      difficulty: 1,
+      quantity: 6,
+      seed: 'f',
+      constraints: { answerMax: 1 },
+    });
+    expect(q.produced).toBe(6);
+  });
+  it('options that cannot all hold are named, and the batch is refused at once', () => {
+    const space = probe('C04', 2);
+    expect(optionProblem({ answerMin: 5, answerMax: 4 }, space)).toBe('range');
+    expect(optionProblem({ answerMin: space.answer![1] + 1 }, space)).toBe('outside');
+    expect(optionProblem({ answerMax: -1, allowNegative: false }, space)).toBe('sign');
+    expect(optionProblem({ answerMin: 0, answerMax: 0, allowZero: false }, space)).toBe('zero');
+    expect(optionProblem({ answerMin: 0 }, { ...space, answer: null })).toBe('noNumbers');
+    expect(optionProblem({ subcategory: space.subcategories[0] }, space)).toBeNull();
+    expect(contradictoryFilters({ answerMax: -3, allowNegative: false })).toBe('sign');
+    const t0 = performance.now();
+    const r = generateBatch({
+      categoryId: 'C13',
+      difficulty: 5,
+      quantity: 100,
+      seed: 'fast',
+      constraints: { answerMin: 0, answerMax: 0, allowZero: false },
+    });
+    expect(r).toMatchObject({ produced: 0, exhausted: true, attempts: 0 });
+    expect(performance.now() - t0).toBeLessThan(50);
   });
 });

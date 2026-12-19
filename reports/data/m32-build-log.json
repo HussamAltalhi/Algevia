@@ -1,0 +1,948 @@
+{
+ "created": "2026-12-19T12:47:22.009Z",
+ "dataset": {
+  "id": "algevia-math-32",
+  "version": "3.2.0",
+  "root": "mathematics-32/manifest.json",
+  "dir": "mathematics-32"
+ },
+ "summary": [
+  {
+   "id": "C24",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C25",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 765,
+     "rejectedDuplicates": 80,
+     "rejectedInvalid": 185,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 632,
+     "rejectedDuplicates": 132,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 526,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 26,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 671,
+     "rejectedDuplicates": 29,
+     "rejectedInvalid": 142,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 582,
+     "rejectedDuplicates": 82,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C26",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 504,
+     "rejectedDuplicates": 4,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 503,
+     "rejectedDuplicates": 3,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 525,
+     "rejectedDuplicates": 14,
+     "rejectedInvalid": 11,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 524,
+     "rejectedDuplicates": 24,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 595,
+     "rejectedDuplicates": 53,
+     "rejectedInvalid": 42,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C27",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 509,
+     "rejectedDuplicates": 1,
+     "rejectedInvalid": 8,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 502,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 2,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 532,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 32,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 811,
+     "rejectedDuplicates": 16,
+     "rejectedInvalid": 295,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C28",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 510,
+     "rejectedDuplicates": 7,
+     "rejectedInvalid": 3,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 501,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 1,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 565,
+     "rejectedDuplicates": 6,
+     "rejectedInvalid": 59,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 608,
+     "rejectedDuplicates": 53,
+     "rejectedInvalid": 55,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 506,
+     "rejectedDuplicates": 3,
+     "rejectedInvalid": 3,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C29",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 567,
+     "rejectedDuplicates": 67,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 621,
+     "rejectedDuplicates": 121,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 624,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 124,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 586,
+     "rejectedDuplicates": 86,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 789,
+     "rejectedDuplicates": 289,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C30",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 535,
+     "rejectedDuplicates": 35,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 513,
+     "rejectedDuplicates": 13,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 538,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 38,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 540,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 40,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 618,
+     "rejectedDuplicates": 118,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C31",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 746,
+     "rejectedDuplicates": 41,
+     "rejectedInvalid": 205,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 996,
+     "rejectedDuplicates": 149,
+     "rejectedInvalid": 347,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 789,
+     "rejectedDuplicates": 145,
+     "rejectedInvalid": 144,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 504,
+     "rejectedDuplicates": 4,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 501,
+     "rejectedDuplicates": 1,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C32",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 502,
+     "rejectedDuplicates": 2,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 538,
+     "rejectedDuplicates": 21,
+     "rejectedInvalid": 17,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 502,
+     "rejectedDuplicates": 2,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 502,
+     "rejectedDuplicates": 2,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 537,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 37,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C33",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 564,
+     "rejectedDuplicates": 64,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 625,
+     "rejectedDuplicates": 125,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 502,
+     "rejectedDuplicates": 2,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 508,
+     "rejectedDuplicates": 8,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C34",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 514,
+     "rejectedDuplicates": 14,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 500,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C35",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 517,
+     "rejectedDuplicates": 1,
+     "rejectedInvalid": 16,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 628,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 128,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 514,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 14,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 1645,
+     "rejectedDuplicates": 1145,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 581,
+     "rejectedDuplicates": 43,
+     "rejectedInvalid": 38,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "C36",
+   "target": 2500,
+   "count": 2500,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 692,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 192,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 706,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 206,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 588,
+     "rejectedDuplicates": 41,
+     "rejectedInvalid": 47,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 525,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 25,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 500,
+     "count": 500,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 500,
+     "attempts": 663,
+     "rejectedDuplicates": 16,
+     "rejectedInvalid": 147,
+     "exhausted": false
+    }
+   ]
+  }
+ ],
+ "seconds": 1.979
+}

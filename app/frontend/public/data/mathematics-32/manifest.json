@@ -1,0 +1,146 @@
+{
+ "schemaVersion": "2.0",
+ "datasetId": "algevia-math-32",
+ "datasetVersion": "3.2.0",
+ "kind": "extension",
+ "baseline": "2.1.0",
+ "answerForms": true,
+ "created": "2026-12-19T12:47:22.009Z",
+ "categories": [
+  {
+   "id": "C24",
+   "slug": "descriptive-statistics",
+   "nameEn": "Descriptive Statistics",
+   "nameAr": "الإحصاء الوصفي",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/descriptive-statistics/manifest.json",
+   "bytes": 2557786
+  },
+  {
+   "id": "C25",
+   "slug": "exponents-logarithms",
+   "nameEn": "Exponents and Logarithms",
+   "nameAr": "الأسس واللوغاريتمات",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/exponents-logarithms/manifest.json",
+   "bytes": 2678415
+  },
+  {
+   "id": "C26",
+   "slug": "sequences-series",
+   "nameEn": "Sequences and Series",
+   "nameAr": "المتتاليات والمتسلسلات",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/sequences-series/manifest.json",
+   "bytes": 2668233
+  },
+  {
+   "id": "C27",
+   "slug": "differential-calculus",
+   "nameEn": "Differential Calculus",
+   "nameAr": "حساب التفاضل",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/differential-calculus/manifest.json",
+   "bytes": 2770573
+  },
+  {
+   "id": "C28",
+   "slug": "integral-calculus",
+   "nameEn": "Integral Calculus",
+   "nameAr": "حساب التكامل",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/integral-calculus/manifest.json",
+   "bytes": 2871479
+  },
+  {
+   "id": "C29",
+   "slug": "trigonometry",
+   "nameEn": "Trigonometry",
+   "nameAr": "حساب المثلثات",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/trigonometry/manifest.json",
+   "bytes": 3119745
+  },
+  {
+   "id": "C30",
+   "slug": "optimisation-linear-programming",
+   "nameEn": "Optimisation and Linear Programming",
+   "nameAr": "الأمثلية والبرمجة الخطية",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/optimisation-linear-programming/manifest.json",
+   "bytes": 3013676
+  },
+  {
+   "id": "C31",
+   "slug": "numerical-methods",
+   "nameEn": "Numerical Methods",
+   "nameAr": "الطرق العددية",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/numerical-methods/manifest.json",
+   "bytes": 3407014
+  },
+  {
+   "id": "C32",
+   "slug": "propositional-logic",
+   "nameEn": "Propositional Logic",
+   "nameAr": "منطق القضايا",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/propositional-logic/manifest.json",
+   "bytes": 4012951
+  },
+  {
+   "id": "C33",
+   "slug": "boolean-algebra",
+   "nameEn": "Boolean Algebra",
+   "nameAr": "الجبر البولياني",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/boolean-algebra/manifest.json",
+   "bytes": 3627915
+  },
+  {
+   "id": "C34",
+   "slug": "set-operations",
+   "nameEn": "Set Operations",
+   "nameAr": "العمليات على المجموعات",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/set-operations/manifest.json",
+   "bytes": 3682280
+  },
+  {
+   "id": "C35",
+   "slug": "graph-theory",
+   "nameEn": "Graph Theory",
+   "nameAr": "نظرية المخططات",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/graph-theory/manifest.json",
+   "bytes": 3595179
+  },
+  {
+   "id": "C36",
+   "slug": "linear-algebra-extended",
+   "nameEn": "Linear Algebra II",
+   "nameAr": "الجبر الخطي ٢",
+   "target": 2500,
+   "count": 2500,
+   "manifest": "mathematics-32/linear-algebra-extended/manifest.json",
+   "bytes": 3323096
+  }
+ ],
+ "totals": {
+  "target": 32500,
+  "count": 32500,
+  "bytes": 41328342
+ }
+}

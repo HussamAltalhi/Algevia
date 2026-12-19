@@ -85,7 +85,7 @@ test.describe('AUD-008 robustness', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       // navigating away and back also clears the error
       await page.goto('./#/dashboard');
-      await expect(page.getByTestId('verified-count')).toHaveText('67,500');
+      await expect(page.getByTestId('verified-count')).toHaveText('100,000');
     }
   });
 });

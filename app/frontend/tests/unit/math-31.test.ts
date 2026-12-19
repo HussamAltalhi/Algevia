@@ -41,7 +41,7 @@ describe('registry: dataset 3.1.0 stays apart from 2.1.0 and 3.0.0', () => {
     expect(M31_DATASET).toMatchObject({ id: 'algevia-math-31', version: '3.1.0', dir: 'mathematics-31' });
     expect(CATEGORIES).toHaveLength(15);
     expect(EXT_CATEGORIES).toHaveLength(6);
-    expect(MATH_CATEGORIES).toHaveLength(24);
+    expect(MATH_CATEGORIES).toHaveLength(37); // + C24–C36 of dataset 3.2.0 (Release O, D-77)
     expect(M31_CATEGORIES.every((c) => c.dataset === 'm31' && isM31Category(c.id) && !isExtCategory(c.id))).toBe(true);
     expect(extraDatasetOf('C22')).toBe(M31_DATASET);
   });

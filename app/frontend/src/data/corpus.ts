@@ -118,20 +118,24 @@ export const loadCsManifest = () => getManifest<RootManifest>(CS_ROOT_MANIFEST);
 /** Algevia 3.1 Release J (D-72): the mathematics extension 3.1.0 — C21–C23, answers as answer forms. */
 export const M31_ROOT_MANIFEST = 'mathematics-31/manifest.json';
 export const loadM31Manifest = () => getManifest<RootManifest>(M31_ROOT_MANIFEST);
+/** Algevia 3.5 Release O (D-77): the mathematics extension 3.2.0 — C24 onwards, answers as answer forms. */
+export const M32_ROOT_MANIFEST = 'mathematics-32/manifest.json';
+export const loadM32Manifest = () => getManifest<RootManifest>(M32_ROOT_MANIFEST);
 /** Algevia 3.1 Release K (D-73): the Computer Science dataset 1.1.0 — CS10–CS16, a second CS dataset (not mathematics). */
 export const CS11_ROOT_MANIFEST = 'cs-11/manifest.json';
 export const loadCs11Manifest = () => getManifest<RootManifest>(CS11_ROOT_MANIFEST);
 /** Every published dataset: the baseline first, then the extension when it can be read (offline and never downloaded,
  * it is simply left out). */
 export async function loadAllRoots(): Promise<RootManifest[]> {
-  const [base, ext, m31, cs, cs11] = await Promise.all([
+  const [base, ext, m31, m32, cs, cs11] = await Promise.all([
     loadRootManifest(),
     loadExtManifest().catch(() => null),
     loadM31Manifest().catch(() => null),
+    loadM32Manifest().catch(() => null),
     loadCsManifest().catch(() => null),
     loadCs11Manifest().catch(() => null),
   ]);
-  return [base, ext, m31, cs, cs11].filter((r): r is RootManifest => r !== null);
+  return [base, ext, m31, m32, cs, cs11].filter((r): r is RootManifest => r !== null);
 }
 /** A category's entry and the root manifest that lists it (baseline first, then the extension). */
 async function categoryLocation(catId: string): Promise<{ entry: RootManifest['categories'][number]; root: string }> {
@@ -139,6 +143,7 @@ async function categoryLocation(catId: string): Promise<{ entry: RootManifest['c
     [ROOT_MANIFEST, loadRootManifest],
     [EXT_ROOT_MANIFEST, loadExtManifest],
     [M31_ROOT_MANIFEST, loadM31Manifest],
+    [M32_ROOT_MANIFEST, loadM32Manifest],
     [CS_ROOT_MANIFEST, loadCsManifest],
     [CS11_ROOT_MANIFEST, loadCs11Manifest],
   ] as const) {

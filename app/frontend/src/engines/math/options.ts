@@ -5,7 +5,13 @@
 // accepted exercise therefore regenerates exactly from its stored seed (favourites, results, sync references), and
 // nothing is relaxed: when the options are too narrow the batch stops short and says so (BatchResult.exhausted).
 import type { Exercise } from '../../core/types.ts';
+import type { Form } from '../../learning/forms.ts';
 
+// Algevia 3.5 Release O (D-77, O6): the options are of two kinds and the panel shows them apart —
+//   input constraints describe the question (subcategory, matrix size, number of unknowns);
+//   answer filters describe the final answer (range, negatives, zero) and apply to its real numbers only.
+// Options that cannot all hold are reported before anything is generated (optionProblem), and generateBatch returns
+// at once when the filters contradict each other; otherwise its attempt budget stays bounded as before.
 export interface GenConstraints {
   subcategory?: string;
   /** inclusive bounds for every integer entry of the final answer */
@@ -21,10 +27,25 @@ export interface GenConstraints {
   unknowns?: number;
 }
 
-/** The integer entries of the final answer (Gauss–Seidel: the exact solution; a determinant's `singular` flag is
- * not an entry). */
+/** The real numbers an answer form stands for: a rational or real a + b√d (as a number, for range filters only),
+ * the items of a set, multiset or tuple; nothing for a complex number, a choice (its index is not an answer value),
+ * an expression or an approximation. Never the form's internal fields (D-77). */
+export function formNumbers(f: Form): number[] {
+  if (f.t === 'set' || f.t === 'multiset' || f.t === 'tuple') return f.items.flatMap(formNumbers);
+  if (f.t !== 'num') return [];
+  const [a, b, c, e] = f.c.map((x) => {
+    const [n, d = '1'] = x.split('/');
+    return Number(n) / Number(d);
+  });
+  if (c !== 0 || e !== 0) return [];
+  return [b === 0 ? a : a + b * Math.sqrt(f.d)];
+}
+
+/** The real entries of the final answer (Gauss–Seidel: the exact solution; a determinant's `singular` flag is not an
+ * entry; an answer form: formNumbers). */
 export function answerEntries(ex: Exercise): number[] {
   const v = ex.answer.value as Record<string, unknown>;
+  if (v && typeof v === 'object' && 'form' in v) return formNumbers(v.form as Form);
   const out: number[] = [];
   const walk = (x: unknown) => {
     if (typeof x === 'number') out.push(x);
@@ -50,6 +71,36 @@ export function unknownsOf(ex: Exercise): number | null {
   return Array.isArray(vars) ? vars.length : null;
 }
 
+export const hasAnswerFilter = (c: GenConstraints) =>
+  c.answerMin !== undefined || c.answerMax !== undefined || c.allowNegative === false || c.allowZero === false;
+
+export type OptionProblem = 'range' | 'outside' | 'sign' | 'zero' | 'noNumbers';
+
+/** Filters that no answer can meet whatever the category (checked by generateBatch before it draws anything). */
+export function contradictoryFilters(c: GenConstraints): OptionProblem | null {
+  const lo = c.answerMin;
+  const hi = c.answerMax;
+  if (lo !== undefined && hi !== undefined && lo > hi) return 'range';
+  if (c.allowNegative === false && hi !== undefined && hi < 0) return 'sign';
+  if (c.allowZero === false && lo === 0 && hi === 0) return 'zero';
+  return null;
+}
+
+/** Why the options cannot be met by the category and level whose option space is given — or null. Input constraints
+ * the space does not offer are dropped by the panel (applicable); this covers the answer filters. */
+export function optionProblem(c: GenConstraints, space: OptionSpace): OptionProblem | null {
+  const own = contradictoryFilters(c);
+  if (own) return own;
+  if (!hasAnswerFilter(c)) return null;
+  if (!space.answer) return 'noNumbers';
+  const [lo, hi] = space.answer;
+  if ((c.answerMin !== undefined && c.answerMin > hi) || (c.answerMax !== undefined && c.answerMax < lo))
+    return 'outside';
+  if (c.allowNegative === false && hi < 0) return 'sign';
+  if (c.allowZero === false && lo === 0 && hi === 0) return 'zero';
+  return null;
+}
+
 export const hasConstraints = (c?: GenConstraints): c is GenConstraints =>
   !!c &&
   (!!c.subcategory ||
@@ -67,6 +118,8 @@ export function satisfies(ex: Exercise, c: GenConstraints): boolean {
   if (c.dimension !== undefined && dimensionOf(ex) !== c.dimension) return false;
   if (c.unknowns !== undefined && unknownsOf(ex) !== c.unknowns) return false;
   const v = answerEntries(ex);
+  // an answer filter cannot be judged on an answer without real numbers (a choice, a complex number): not met
+  if (hasAnswerFilter(c) && v.length === 0) return false;
   if (c.answerMin !== undefined && v.some((x) => x < c.answerMin!)) return false;
   if (c.answerMax !== undefined && v.some((x) => x > c.answerMax!)) return false;
   if (c.allowNegative === false && v.some((x) => x < 0)) return false;
@@ -104,6 +157,9 @@ export function optionSpace(sample: Exercise[]): OptionSpace {
       hi = Math.max(hi, x);
     }
   }
+  // the bounds are shown and typed as integers: round outwards so every seen answer lies inside them
+  lo = Math.floor(lo);
+  hi = Math.ceil(hi);
   const asc = (a: number, b: number) => a - b;
   return {
     subcategories: [...subs].sort(),

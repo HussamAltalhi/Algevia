@@ -39,11 +39,11 @@ test('dashboard reports actual verified counts (Arabic, light + dark)', async ({
   await page.goto('./#/dashboard');
   // baseline 2.1.0 (51,000) + extension 3.0.0 (10,500, Release C) + extension 3.1.0 (6,000, Algevia 3.1 Release J),
   // each counted from its own SymPy-stamped manifests
-  await expect(page.getByTestId('verified-count')).toHaveText('67,500');
+  await expect(page.getByTestId('verified-count')).toHaveText('100,000');
   await expect(page.getByTestId('verified-split')).toContainText('51,000');
   await expect(page.getByTestId('verified-split')).toContainText('10,500');
   await expect(page.getByTestId('verified-split')).toContainText('6,000');
-  await expect(page.getByTestId('dataset-badge')).toHaveCount(9);
+  await expect(page.getByTestId('dataset-badge')).toHaveCount(22); // + 13 categories of dataset 3.2.0 (Release O)
   // Computer Science 1.0.0 (Release D, D-66) is shown apart and never added to the mathematics count above
   await expect(page.getByTestId('cs-verified')).toHaveText('16,000'); // CS 1.0.0 + 1.1.0 (Release K)
   await expect(page.getByTestId('cs-badge')).toHaveCount(16);
@@ -744,7 +744,7 @@ test('offline-datasets list fits phones and keeps names readable (R-019)', async
       await page.setViewportSize({ width, height: 800 });
       await page.goto('./#/settings');
       await page.reload();
-      await expect(page.locator('main li:has(code)')).toHaveCount(40); // 24 mathematics + 16 computer science (Releases D, J, K)
+      await expect(page.locator('main li:has(code)')).toHaveCount(53); // 37 mathematics + 16 computer science (Releases D, J, K, O)
       const r = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         const rows = [...document.querySelectorAll<HTMLElement>('main li:has(code)')];
@@ -795,7 +795,7 @@ test('cloud features are off by default: unchanged CSP, no IndexedDB database, n
   page.on('request', (r) => requests.push(r.url()));
   await setLocal(page, { language: 'en' });
   await page.goto('./#/dashboard');
-  await expect(page.getByTestId('verified-count')).toHaveText('67,500');
+  await expect(page.getByTestId('verified-count')).toHaveText('100,000');
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("connect-src 'self' blob:;");
   await loadBatch(page, { category: 'C13' });
@@ -1075,7 +1075,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     await page.getByTestId('smart-count').fill('6');
     await expect(page.getByTestId('smart-slot')).toHaveCount(6);
     await expect(page.getByTestId('smart-plan').getByTestId('reason').first()).toHaveText('Balanced selection');
-    await expect(page.getByTestId('mastery-row')).toHaveCount(40); // 24 mathematics + 16 computer science
+    await expect(page.getByTestId('mastery-row')).toHaveCount(53); // 37 mathematics + 16 computer science
     await expect(page.getByTestId('mastery-overall').first()).toHaveAttribute('data-level', 'none');
     await page.getByTestId('smart-start').click();
     await expect(page).toHaveURL(/#\/math/);
@@ -1149,7 +1149,7 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await page.goto('./#/performance');
     await expect(page.getByTestId('ins-tests')).toContainText('Speed drill');
     await expect(page.getByTestId('calib-sure')).toContainText('0%');
-    await expect(page.getByTestId('ins-map-row')).toHaveCount(40); // 24 mathematics + 16 computer science
+    await expect(page.getByTestId('ins-map-row')).toHaveCount(53); // 37 mathematics + 16 computer science
   });
 
   test('diagnostic test: two questions per category and a placement for each', async ({ page }) => {
@@ -1318,8 +1318,11 @@ test.describe('new verified mathematics (Release C, D-65)', () => {
     await page.getByLabel('Filter (ID or text)').fill('');
     await page.getByTestId('gen-min').fill('5');
     await page.getByTestId('gen-max').fill('4');
+    // impossible options are named before anything is generated (Release O, D-77)
+    await expect(page.getByTestId('gen-problem')).toBeVisible();
     await page.getByRole('button', { name: 'New batch' }).click();
-    await expect(page.getByText(/Only 0 of 10 unique exercises/)).toBeVisible();
+    await expect(page.getByTestId('gen-problem')).toBeVisible();
+    await expect(page.getByTestId('exercise')).toHaveCount(10); // the previous batch is kept, nothing new generated
     await page.getByTestId('gen-reset').click();
     await expect(page.getByTestId('gen-active')).toHaveCount(0);
   });
@@ -1375,7 +1378,7 @@ test.describe('Computer Science (Release D, D-66)', () => {
     await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
     await page.goto('./#/math');
     await expect(page.locator('select').first().locator('option[value^="CS"]')).toHaveCount(0);
-    await expect(page.locator('select').first().locator('option')).toHaveCount(24);
+    await expect(page.locator('select').first().locator('option')).toHaveCount(37);
   });
 
   test('Arabic RTL: an IPv4 answer is four fields; code and tables render without overflow', async ({ page }) => {
@@ -1797,7 +1800,7 @@ test.describe('refinements (Release M, D-75)', () => {
     await page.goto('./#/performance');
     await expect(page.getByTestId('perf-puzzles')).toContainText('Magic square');
     await page.goto('./#/dashboard');
-    await expect(page.getByTestId('verified-count')).toHaveText('67,500');
+    await expect(page.getByTestId('verified-count')).toHaveText('100,000');
     expect(errors).toEqual([]);
   });
 
@@ -2278,7 +2281,7 @@ test.describe('personal learning experience (Algevia 3.5 Release N, D-76)', () =
     await page.getByTestId('prog-grain').selectOption('month');
     await expect(page.getByTestId('prog-trends').locator('tbody tr')).toHaveCount(1);
     await expect(page.getByTestId('prog-calendar').locator('[data-active]')).toHaveCount(1);
-    await expect(page.getByTestId('prog-coverage')).toContainText('1 / 24');
+    await expect(page.getByTestId('prog-coverage')).toContainText('1 / 37');
     await page.getByTestId('filter-domain').selectOption('cs');
     await expect(page.getByTestId('prog-first')).toContainText('— (0/0)');
     await page.setViewportSize({ width: 375, height: 800 });

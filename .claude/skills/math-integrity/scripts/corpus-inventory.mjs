@@ -2,7 +2,7 @@
 // Read-only integrity inventory of the published Algevia corpus. Imports no project code (independent check).
 // Usage (from the repository root):
 //   node .claude/skills/math-integrity/scripts/corpus-inventory.mjs [--data app/frontend/public/data] [--json out.json] [--only C02,C13]
-//        [--root manifest.json | mathematics-ext/manifest.json | mathematics-31/manifest.json | cs/manifest.json | cs-11/manifest.json]
+//        [--root manifest.json | mathematics-ext/manifest.json | mathematics-31/manifest.json | mathematics-32/manifest.json | cs/manifest.json | cs-11/manifest.json]
 //        (default: every published dataset)
 // Exit code 0 = every invariant holds; 1 = at least one invariant failed; 2 = usage/IO error.
 // Invariants (per category and overall): stored == manifest count == target; per-level count == quota;
@@ -26,6 +26,7 @@ const APPROVED = {
   'manifest.json': 51000,
   'mathematics-ext/manifest.json': 10500,
   'mathematics-31/manifest.json': 6000,
+  'mathematics-32/manifest.json': 32500,
   'cs/manifest.json': 9000,
   'cs-11/manifest.json': 7000, // Computer Science 1.1.0 (Algevia 3.1 Release K, D-73)
 };
@@ -117,7 +118,9 @@ for (const c of root.categories) {
       bump(fps, ex.fingerprint);
       if (ex.crossFingerprint) bump(cross, ex.crossFingerprint);
       bump(dataH, sha(JSON.stringify(ex.data)));
-      bump(qTex, ex.question?.latex);
+      // the question a learner sees is the instruction and the TeX together: the same data under another
+      // instruction (a maximum vs a minimum, a wall vs a field, 3 vs 4 variables) is a different question (D-77)
+      bump(qTex, `${ex.question?.instructionKey ?? ""}|${ex.question?.latex}`);
     }
   }
   st.duplicateFingerprints = dupCount(fps);
