@@ -19,7 +19,11 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
 - **6,000 more with exact non-integer answers** (Algevia 3.1, dataset 3.1.0): quadratic equations (roots with square
   roots or complex numbers), complex numbers and probability (exact fractions). Answers are typed as expressions —
   `(1 + √5)/2`, `3 - 2i`, `5/12` — read by a safe parser and compared exactly (`docs/ANSWER_FORMS.md`).
-  **67,500 verified exercises** in all.
+- **32,500 more in thirteen subjects** (Algevia 3.5, dataset 3.2.0, `docs/MATH_DATASET_32.md`): statistics, exponents
+  and logarithms, sequences and series, differential and integral calculus, trigonometry, optimisation and linear
+  programming, numerical methods, propositional logic, Boolean algebra, set operations, graph theory and further
+  linear algebra — exact answers (fractions, surds, sets, tuples), every step re-derived and every answer checked
+  again by SymPy. **100,000 verified exercises** in all.
 - **Computer Science (علوم الحاسب), 16,000 verified exercises** in two datasets of its own (`algevia-cs` 1.0.0,
   Release D, and 1.1.0, Release K) and on its own page: binary arithmetic, logic circuits, SQL queries, sorting and
   searching, data structures, CPU scheduling, IP subnetting, finite automata, code tracing, advanced SQL (joins,
@@ -99,7 +103,7 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 793 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 840 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
 | `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 92 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |

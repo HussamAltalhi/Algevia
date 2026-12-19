@@ -1,5 +1,26 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.5, Release O: 100,000 mathematics exercises (D-77)
+
+### New
+- **32,500 new exercises in thirteen subjects** (dataset 3.2.0): descriptive statistics, exponents and logarithms,
+  sequences and series, differential calculus, integral calculus, trigonometry, optimisation and linear programming,
+  numerical methods, propositional logic, Boolean algebra, set operations, graph theory and further linear algebra
+  (rank, inverses, eigenvectors, projections, powers). Five levels each; answers are exact — fractions, numbers with
+  square roots, sets, ordered lists or one choice — and every worked step is checked. The library now holds
+  **100,000** verified mathematics exercises.
+- **Generation options in two groups:** what the question looks like (inputs) and what the answer may be (answer
+  filters). Options that cannot all hold — an empty range, a range no answer reaches, excluding every possible value —
+  are named before anything is generated.
+
+### Fixed
+- Answer-range filters for quadratic equations, complex numbers and probability looked at the wrong number; they now
+  filter on the answer itself. Categories whose answers are a choice or a complex number no longer offer filters that
+  could not apply.
+
+### Not changed
+- The earlier 67,500 exercises, their ids and fingerprints; scoring; what is synchronised.
+
 ## 2026-12-19 — Algevia 3.5, Release N: your learning in one place (D-76)
 
 ### New
