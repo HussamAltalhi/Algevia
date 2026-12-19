@@ -2,6 +2,43 @@
 
 Last update: 2026-12-19. Evidence links point to `reports/`.
 
+## 2026-12-19 — Algevia 3.1 Release K: Computer Science 1.1.0 and the SQL sandbox (D-73)
+
+- **Release J released (REAL):** PR #20 was merged as `d08cf9c` (tree identical to the CI-tested branch; CI 6/6).
+  Pages run 50460174526 passed, including its post-deployment smoke check.
+  - Live: `verify-deployment` 24/24 (with main's script), and the Edge offline check of the live site 36/36.
+  - The live Dashboard shows 67,500 verified mathematics exercises and 9,000 Computer Science exercises.
+- **Dataset `algevia-cs-11` 1.1.0** (`node scripts/build-ext.ts --dataset cs11`, `public/data/cs-11/`): CS10–CS16
+  (advanced SQL, Big-O, database design and normalisation, memory, cryptography mathematics, networking, software
+  engineering and debugging), each 5 levels × 200 = 1,000, so 7,000 records in 43 files.
+  - Every older dataset is unchanged (`git status`).
+  - A new answer form, `choice` (multiple choice: the typed value is the option index).
+  - Computer Science now has 16,000 records, still counted apart from mathematics.
+- **SQL sandbox:** sql.js 1.17.0 (MIT) in a dedicated worker.
+  - Each run gets a fresh in-memory database with the exercise's synthetic tables, then `PRAGMA query_only`.
+  - Only one SELECT or WITH statement is accepted, up to 2,000 characters.
+  - Results stop at 100 rows; a run is stopped after 3 s.
+  - It never touches D1 or any stored data.
+- **Verification (REAL):**
+  - SymPy `--root cs-11/manifest.json --stamp`: 7,000/7,000, 0 duplicate ids or fingerprints.
+  - `verify_steps.py`: 22,106 steps, 0 failures.
+  - Mutation check: 30 records per category; every changed answer, step and question is caught.
+  - Corpus inventory: 0 failures.
+  - `validate-data`: 436 files, 83,500 records, 0 violations.
+- **Tests (REAL):**
+  - Unit: 700/700, with 15 new in `cs-11.test.ts`.
+  - 2 new E2E tests: multiple choice, and the sandbox refusing writes, a second statement, and an endless query (stopped
+    at 3 s).
+  - Dev-server check of the sandbox: the exercise query returns the 4 rows computed by hand.
+- **Full regression gate** (`reports/local/gate-k.txt`): 18 of 21 checks passed, including E2E 87/87, cloud E2E
+  33/33, SymPy and steps on all five datasets, and the Worker tests.
+  - Both public-artifact audits (`dist/`, `dist-cloud/`) refused the new `sql-wasm-browser-*.wasm`. The allowlist now
+    names exactly that file, and both audits then passed. Lint, format and licences were re-run and passed.
+  - The clean-tree row flagged only that script, which I edited during the run.
+- **Not done in K:** multiple-selection and matching formats. Database design, networking, software engineering and
+  debugging are covered only in part (see `docs/REQUIREMENTS_RECONCILIATION_3.md`). The sandbox does not compare
+  the learner's result with the expected one automatically.
+
 ## 2026-12-19 — Algevia 3.1 Release J: answer forms and dataset 3.1.0 (D-72)
 
 - **Release I released (REAL):** PR #19 was merged as `2008cc4` after CI passed 6/6, and the Pages run 50455314306

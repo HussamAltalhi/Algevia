@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-cs-11-complexity",
+ "categoryId": "CS11",
+ "slug": "complexity",
+ "nameEn": "Complexity and Big-O",
+ "nameAr": "التعقيد ورمز O الكبير",
+ "schemaVersion": "2.0",
+ "version": "1.1.0",
+ "generatorVersion": "CS11@1.0.0",
+ "created": "2026-12-19T07:25:05.825Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "singleLoop",
+  "nestedLoops",
+  "logarithmicLoops",
+  "bigO",
+  "geometricHarmonic"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 207,
+   "rejectedDuplicates": 7,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 327,
+   "rejectedDuplicates": 127,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 333,
+   "rejectedDuplicates": 117,
+   "rejectedInvalid": 16,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 364,
+   "rejectedDuplicates": 164,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 10:25:34, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 194609,
+   "sha256": "354510ad37fa8001997bf3067034375c545e98ce267ff592e31ad9557f9c375c",
+   "firstId": "CS11-L1-000001",
+   "lastId": "CS11-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 208597,
+   "sha256": "03bff94dd4ac48c3a8923ddb75cdef5903c0a34093c4f0710e693391fa48ff8a",
+   "firstId": "CS11-L2-000001",
+   "lastId": "CS11-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 202101,
+   "sha256": "21b13a5f8a9d5832d9e9aa80499d27f73f5c740990f3be7f020ff7c120bac2ec",
+   "firstId": "CS11-L3-000001",
+   "lastId": "CS11-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 322230,
+   "sha256": "04691341d23a55bbdda508fc87f348d09daed214c101978fa9abdd3d9a537a31",
+   "firstId": "CS11-L4-000001",
+   "lastId": "CS11-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 225809,
+   "sha256": "bd0d58457cb5d2c34d8aff67ed2b767620b4d39996147f05910e01e6a90a43d8",
+   "firstId": "CS11-L5-000001",
+   "lastId": "CS11-L5-000200"
+  }
+ ]
+}

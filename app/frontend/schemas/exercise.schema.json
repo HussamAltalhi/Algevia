@@ -267,10 +267,36 @@
             "comb.permFormula",
             "comb.substitute",
             "comb.values",
+            "cplx.inner",
+            "cplx.values",
+            "cplx.why.constant",
+            "cplx.why.doubling",
+            "cplx.why.halving",
+            "cplx.why.linearLog",
+            "cplx.why.linearStep",
+            "cplx.why.nestedConst",
+            "cplx.why.seq",
+            "cplx.why.triangular",
+            "cplx.why.triple",
+            "cplx.why.twoLoops",
             "cramer.main",
             "cramer.nonzero",
             "cramer.ratios",
             "cramer.replace",
+            "cry.bezout",
+            "cry.binary",
+            "cry.check",
+            "cry.combine",
+            "cry.crtModulus",
+            "cry.crtTerm",
+            "cry.decrypt",
+            "cry.encrypt",
+            "cry.euclid",
+            "cry.modulus",
+            "cry.phi",
+            "cry.public",
+            "cry.shared",
+            "cry.squares",
             "cx.conjugate",
             "cx.cube",
             "cx.denominator",
@@ -281,6 +307,18 @@
             "cx.modulus",
             "cx.numerator",
             "cx.square",
+            "db.allSuperkeys",
+            "db.apply",
+            "db.closure",
+            "db.keys",
+            "db.minimal",
+            "db.prime",
+            "db.violates2",
+            "db.violates3",
+            "db.violatesB",
+            "dbg.expected",
+            "dbg.test",
+            "dbg.trace",
             "det.singular",
             "det2.formula",
             "det2.products",
@@ -359,6 +397,9 @@
             "me.outerDivide",
             "me.rightMultiply",
             "me.transpose",
+            "mem.lookup",
+            "mem.split",
+            "mem.trace",
             "mod.bezout",
             "mod.check",
             "mod.combine",
@@ -375,12 +416,21 @@
             "mq.entrywise",
             "mq.solveEach",
             "net.and",
+            "net.append",
+            "net.check",
+            "net.countOnes",
+            "net.divide",
+            "net.firstPass",
             "net.lastHost",
             "net.mask",
             "net.octet",
             "net.or",
+            "net.parity",
             "net.range",
+            "net.resend",
             "net.split",
+            "net.syndrome",
+            "net.xor",
             "poly.define",
             "poly.power",
             "poly.sum",
@@ -407,15 +457,26 @@
             "result",
             "sched.gantt",
             "sched.wait",
+            "se.branches",
+            "se.decisions",
+            "se.operators",
             "sets.complement",
             "sets.floor",
             "sets.formula",
             "sets.substitute",
             "sql.avg",
             "sql.count",
+            "sql.cte",
             "sql.group",
+            "sql.groupCounts",
+            "sql.groupSums",
+            "sql.joinRows",
+            "sql.leftJoin",
             "sql.max",
             "sql.min",
+            "sql.order",
+            "sql.rank",
+            "sql.running",
             "sql.sum",
             "sql.where",
             "sys.rearrange",
@@ -617,6 +678,65 @@
       },
       "required": ["form"],
       "additionalProperties": false
+    },
+    "choiceForm": {
+      "type": "object",
+      "description": "Algevia 3.1 Release K (D-73): one option of several, chosen by index (docs/ANSWER_FORMS.md)",
+      "properties": {
+        "t": {
+          "const": "choice"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "tex": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": ["tex", "text"],
+            "additionalProperties": false
+          }
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": ["t", "options", "k"],
+      "additionalProperties": false
+    },
+    "csValue": {
+      "description": "Computer Science dataset 1.1.0: an exact integer, an ordered list of integers, or a choice form",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intValue"
+        },
+        {
+          "$ref": "#/$defs/intSequence"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "form": {
+              "$ref": "#/$defs/choiceForm"
+            }
+          },
+          "required": ["form"],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "type": "object",
@@ -641,7 +761,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^(C(0[1-9]|1[0-9]|2[0-3])(-[AB])?|CS0[1-9])-L[1-5]-[0-9]{6}$"
+      "pattern": "^(C(0[1-9]|1[0-9]|2[0-3])(-[AB])?|CS(0[1-9]|1[0-6]))-L[1-5]-[0-9]{6}$"
     },
     "schemaVersion": {
       "const": "2.0"
@@ -680,7 +800,14 @@
         "CS06",
         "CS07",
         "CS08",
-        "CS09"
+        "CS09",
+        "CS10",
+        "CS11",
+        "CS12",
+        "CS13",
+        "CS14",
+        "CS15",
+        "CS16"
       ]
     },
     "subcategory": {
@@ -708,7 +835,7 @@
         },
         "instructionKey": {
           "type": "string",
-          "pattern": "^q\\.[a-z]+\\.[A-Za-z]+$"
+          "pattern": "^q\\.[a-z][a-z0-9]*(\\.[A-Za-z]+){1,2}$"
         }
       },
       "required": ["latex", "plainText", "instructionKey"],
@@ -771,7 +898,7 @@
     },
     "generatorVersion": {
       "type": "string",
-      "pattern": "^(C(0[1-9]|1[0-9]|2[0-3])(-[AB])?|CS0[1-9])@[0-9]+\\.[0-9]+\\.[0-9]+$"
+      "pattern": "^(C(0[1-9]|1[0-9]|2[0-3])(-[AB])?|CS(0[1-9]|1[0-6]))@[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "fingerprint": {
       "type": "string",
@@ -2419,6 +2546,237 @@
           "generatorVersion": {
             "type": "string",
             "pattern": "^C23@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS10"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/csValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS10@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS11"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/csValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS11@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS12"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/csValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS12@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS13"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/csValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS13@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS14"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/csValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS14@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS15"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/csValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS15@"
+          },
+          "crossFingerprint": false
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "const": "CS16"
+          }
+        },
+        "required": ["category"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["kind"]
+          },
+          "answer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/csValue"
+              }
+            }
+          },
+          "generatorVersion": {
+            "type": "string",
+            "pattern": "^CS16@"
           },
           "crossFingerprint": false
         }

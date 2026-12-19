@@ -1,0 +1,138 @@
+{
+ "datasetId": "algevia-cs-11-memory-management",
+ "categoryId": "CS13",
+ "slug": "memory-management",
+ "nameEn": "Memory Management",
+ "nameAr": "إدارة الذاكرة",
+ "schemaVersion": "2.0",
+ "version": "1.1.0",
+ "generatorVersion": "CS13@1.0.0",
+ "created": "2026-12-19T07:25:05.825Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "pageOffset",
+  "addressTranslation",
+  "fifoReplacement",
+  "lruReplacement",
+  "optimalReplacement"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 200,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 0,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 1855,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1655,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 1479,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1279,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 2053,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1853,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 10:25:34, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 141002,
+   "sha256": "c7c4a32c88d203df2e35510e8668e4ee12fa080f7b41f98d0f24b49ef5f1db7c",
+   "firstId": "CS13-L1-000001",
+   "lastId": "CS13-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 214563,
+   "sha256": "e659de4aace13669e1853f827a5c631b68da6f15c9087991e7fa638fdcff8b23",
+   "firstId": "CS13-L2-000001",
+   "lastId": "CS13-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 237084,
+   "sha256": "b0208934106494f5d3380088c8b69f879ea2be3cadbe2725a2d30000b3ef0246",
+   "firstId": "CS13-L3-000001",
+   "lastId": "CS13-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 236337,
+   "sha256": "b2cf0aa1cb0d7c4832ff242fb1b418e477ea88be04dc3f1cb9f1cc28474b4187",
+   "firstId": "CS13-L4-000001",
+   "lastId": "CS13-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 235178,
+   "sha256": "53e921544b5df7eeb589c0dfc0ecef1e906341f3bc5d9eb2b15a589947fb1b67",
+   "firstId": "CS13-L5-000001",
+   "lastId": "CS13-L5-000200"
+  }
+ ]
+}

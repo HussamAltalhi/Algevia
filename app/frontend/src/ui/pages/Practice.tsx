@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SqlSandbox } from '../SqlSandbox.tsx';
 import {
   ChevronDown,
   ChevronUp,
@@ -16,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
-import { ALL_CATEGORIES, CS_CATEGORIES, MATH_CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES, CS_DOMAIN_CATEGORIES, MATH_CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
 import { Rng } from '../../core/rng.ts';
 import { loadById, loadFromCorpus } from '../../data/corpus.ts';
 import { reverifyImported, withCurrentVersions } from '../../data/importCheck.ts';
@@ -94,7 +95,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
   const favs = useFavorites();
   // Release D (D-66): Computer Science has its own page and categories; Mathematics and Mixed Practice list only
   // mathematics, so CS is never counted or mixed in as mathematics
-  const domainCats = domain === 'cs' ? CS_CATEGORIES : MATH_CATEGORIES;
+  const domainCats = domain === 'cs' ? CS_DOMAIN_CATEGORIES : MATH_CATEGORIES;
   // AUD-013: start from the state this page had when the user left it (kept in memory for the open tab)
   const sessionKey = domain === 'cs' ? 'cs' : mixed ? 'mixed' : 'math';
   const [saved] = useState(() => practiceSession(sessionKey));
@@ -1076,6 +1077,7 @@ function SingleView(
         <MathTex tex={ex.question.latex} display />
       </div>
       <AnswerCell ex={ex} shown={shown} toggle={() => p.toggleAnswer(ex.id)} />
+      <SqlSandbox key={ex.id} ex={ex} />
       <Btn variant="ghost" className="mt-2" aria-expanded={sol} onClick={() => p.toggleSolution(ex.id)}>
         {sol ? <ChevronUp size={14} /> : <ChevronDown size={14} />}{' '}
         {sol ? t('practice.hideSolution') : t('practice.showSolution')}

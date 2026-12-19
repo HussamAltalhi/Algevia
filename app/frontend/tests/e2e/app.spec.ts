@@ -42,8 +42,8 @@ test('dashboard reports actual verified counts (Arabic, light + dark)', async ({
   await expect(page.getByTestId('verified-split')).toContainText('6,000');
   await expect(page.getByTestId('dataset-badge')).toHaveCount(9);
   // Computer Science 1.0.0 (Release D, D-66) is shown apart and never added to the mathematics count above
-  await expect(page.getByTestId('cs-verified')).toHaveText('9,000');
-  await expect(page.getByTestId('cs-badge')).toHaveCount(9);
+  await expect(page.getByTestId('cs-verified')).toHaveText('16,000'); // CS 1.0.0 + 1.1.0 (Release K)
+  await expect(page.getByTestId('cs-badge')).toHaveCount(16);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.screenshot({ path: SHOTS + 'dashboard-ar-light.png', fullPage: true });
   await page.evaluate(() => {
@@ -738,7 +738,7 @@ test('offline-datasets list fits phones and keeps names readable (R-019)', async
       await page.setViewportSize({ width, height: 800 });
       await page.goto('./#/settings');
       await page.reload();
-      await expect(page.locator('main li:has(code)')).toHaveCount(33); // 24 mathematics + 9 computer science (Releases D, J)
+      await expect(page.locator('main li:has(code)')).toHaveCount(40); // 24 mathematics + 16 computer science (Releases D, J, K)
       const r = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
         const rows = [...document.querySelectorAll<HTMLElement>('main li:has(code)')];
@@ -1065,7 +1065,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     await page.getByTestId('smart-count').fill('6');
     await expect(page.getByTestId('smart-slot')).toHaveCount(6);
     await expect(page.getByTestId('smart-plan').getByTestId('reason').first()).toHaveText('Balanced selection');
-    await expect(page.getByTestId('mastery-row')).toHaveCount(33); // 24 mathematics + 9 computer science
+    await expect(page.getByTestId('mastery-row')).toHaveCount(40); // 24 mathematics + 16 computer science
     await expect(page.getByTestId('mastery-overall').first()).toHaveAttribute('data-level', 'none');
     await page.getByTestId('smart-start').click();
     await expect(page).toHaveURL(/#\/math/);
@@ -1139,7 +1139,7 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await page.goto('./#/performance');
     await expect(page.getByTestId('ins-tests')).toContainText('Speed drill');
     await expect(page.getByTestId('calib-sure')).toContainText('0%');
-    await expect(page.getByTestId('ins-map-row')).toHaveCount(33); // 24 mathematics + 9 computer science
+    await expect(page.getByTestId('ins-map-row')).toHaveCount(40); // 24 mathematics + 16 computer science
   });
 
   test('diagnostic test: two questions per category and a placement for each', async ({ page }) => {
@@ -1320,7 +1320,10 @@ test.describe('new verified mathematics (Release C, D-65)', () => {
 /** The published answer of a Computer Science exercise, read from the dataset files the app serves. */
 const publishedCsAnswer = (page: Page, id: string) =>
   page.evaluate(async (id) => {
-    const root = await (await fetch('data/cs/manifest.json')).json();
+    // CS01–CS09 are in cs/ (1.0.0), CS10–CS16 in cs-11/ (1.1.0, Release K)
+    const root = await (
+      await fetch(Number(id.slice(2, 4)) >= 10 ? 'data/cs-11/manifest.json' : 'data/cs/manifest.json')
+    ).json();
     const c = root.categories.find((x: { id: string }) => x.id === id.split('-L')[0]);
     const man = await (await fetch(`data/${c.manifest}`)).json();
     const f = man.files.find((x: { firstId: string; lastId: string }) => x.firstId <= id && id <= x.lastId);
@@ -1328,6 +1331,7 @@ const publishedCsAnswer = (page: Page, id: string) =>
     return doc.exercises.find((e: { id: string }) => e.id === id).answer.value as {
       value?: number;
       sequence?: number[];
+      form?: { t: 'choice'; k: number; options: unknown[] };
     };
   }, id);
 
@@ -1347,7 +1351,7 @@ test.describe('Computer Science (Release D, D-66)', () => {
     await setLocal(page, { language: 'en' });
     await loadCs(page, 'CS04');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Computer Science');
-    await expect(page.locator('select').first().locator('option')).toHaveCount(9);
+    await expect(page.locator('select').first().locator('option')).toHaveCount(16); // CS01–CS16 (Releases D, K)
     expect(await page.getByTestId('exercise').first().getAttribute('data-id')).toMatch(/^CS04-L[1-5]-\d{6}$/);
     await expect(page.getByTestId('exercise').first().locator('.katex').first()).toBeVisible();
     await page.getByRole('radio', { name: 'Practice' }).click();
@@ -1382,6 +1386,72 @@ test.describe('Computer Science (Release D, D-66)', () => {
     await expect(page.getByTestId('exercise').first().locator('.katex').first()).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
+  });
+});
+
+// ---------------------------------------------------------------- Algevia 3.1 Release K (D-73)
+
+test.describe('Computer Science 1.1.0 (Release K, D-73)', () => {
+  test('a multiple-choice question: a wrong option is incorrect, the published one is correct', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/cs');
+    await page.reload();
+    await page.locator('select').first().selectOption('CS11');
+    await page.locator('select').nth(1).selectOption('4');
+    await page.locator('select').nth(2).selectOption('10');
+    await page.getByRole('button', { name: 'New batch' }).click();
+    await expect(page.getByTestId('exercise').first()).toBeVisible();
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const item = page.getByTestId('practice-item').first();
+    const id = (await item.getAttribute('data-id'))!;
+    expect(id).toMatch(/^CS11-L4-\d{6}$/);
+    const ans = await publishedCsAnswer(page, id);
+    expect(ans.form?.t).toBe('choice');
+    const group = item.getByRole('radiogroup', { name: 'Choose one' });
+    await expect(group.getByRole('radio')).toHaveCount(ans.form!.options.length);
+    await group
+      .getByRole('radio')
+      .nth((ans.form!.k + 1) % ans.form!.options.length)
+      .check();
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'incorrect');
+    await group.getByRole('radio').nth(ans.form!.k).check();
+    await item.getByTestId('check').click();
+    await expect(item.getByTestId('outcome')).toHaveAttribute('data-outcome', 'correct');
+  });
+
+  test('the SQL sandbox runs the exercise query locally, read-only, one SELECT, with a time limit', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/cs');
+    await page.reload();
+    await page.locator('select').first().selectOption('CS10');
+    await page.locator('select').nth(1).selectOption('1');
+    await page.getByRole('combobox', { name: 'Display' }).selectOption('single');
+    await page.getByRole('button', { name: 'New batch' }).click();
+    const box = page.getByTestId('sql-sandbox');
+    await box.locator('summary').click();
+    const input = box.getByTestId('sql-input');
+    await expect(input).toHaveValue(/^SELECT/);
+    const result = box.getByTestId('sql-result');
+    await box.getByTestId('sql-run').click();
+    await expect(result).toContainText(/Result: \d+ row\(s\)/);
+    await input.fill('DELETE FROM emp');
+    await box.getByTestId('sql-run').click();
+    await expect(result).toHaveText('Only SELECT queries (optionally starting with WITH) can run here.');
+    await input.fill('WITH x AS (SELECT 1) DELETE FROM emp');
+    await box.getByTestId('sql-run').click();
+    await expect(result).toContainText('The sandbox is read-only');
+    await input.fill('SELECT 1; SELECT 2');
+    await box.getByTestId('sql-run').click();
+    await expect(result).toHaveText('Run one statement at a time.');
+    await input.fill('WITH RECURSIVE r(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM r) SELECT count(*) FROM r');
+    await box.getByTestId('sql-run').click();
+    await expect(result).toHaveText('Stopped after 3 s.', { timeout: 8000 });
+    await input.fill('SELECT COUNT(*) AS n FROM emp');
+    await box.getByTestId('sql-run').click();
+    await expect(result).toContainText('Result: 1 row(s)');
   });
 });
 

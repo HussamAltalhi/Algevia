@@ -19,6 +19,7 @@ never scored.
 | `multiset` | values with multiplicity, order free | `{"t":"multiset","items":[F,…]}` | one field: `1, 1, -2` |
 | `tuple` | ordered values of known length | `{"t":"tuple","items":[F,…]}` | one field per item |
 | `expr` | a symbolic expression in declared variables | `{"t":"expr","v":"3x^2 - 2x","vars":["x"]}` | one field, an expression in those variables |
+| `choice` | one option of 2–6 (Release K, D-73; CS 1.1.0) | `{"t":"choice","options":[{"tex":"O(n)","text":"O(n)"},…],"k":1}`: options in a fixed order, `k` the index of the right one | a radio group; the typed value is the option's index (`"1"`), anything else is malformed |
 
 Release J publishes `num` (C22, C23) and `set` of `num` (C21). The comparison rules for `approx`, `multiset`, `tuple`
 and `expr` are implemented and unit-tested, but no published dataset uses them yet.
@@ -92,6 +93,9 @@ Unit tests (`tests/unit/answer-forms.test.ts` and `tests/unit/math-31.test.ts`) 
 - that every published answer's display text is assessed as correct and that a changed answer fails verification.
 
 ## 5. Display
+
+A `choice` is shown as "(B) O(n)": the letter of its position and the option text. The question repeats the
+lettered options, so a printed or exported question is complete without the answer field.
 
 `formText` gives plain text that the parser reads back to an equal value; it is shown as "the expected answer" after
 checking. `formTex` and `QN.tex()` give LaTeX:

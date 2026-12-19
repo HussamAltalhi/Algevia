@@ -36,8 +36,8 @@ describe('registry: the extension stays apart from the baseline', () => {
     expect(EXT_CATEGORIES.map((c) => c.id)).toEqual(['C15', 'C16', 'C17', 'C18', 'C19', 'C20']);
     expect(EXT_TOTAL_TARGET).toBe(10500);
     expect(new Set(MATH_CATEGORIES.map((c) => c.id)).size).toBe(24); // + C21–C23 of dataset 3.1.0 (Release J, D-72)
-    expect(new Set(ALL_CATEGORIES.map((c) => c.id)).size).toBe(33); // + 9 computer science (Release D)
-    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(33);
+    expect(new Set(ALL_CATEGORIES.map((c) => c.id)).size).toBe(40); // + 9 + 7 computer science (Release D, K)
+    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(40);
     expect(EXT_CATEGORIES.every((c) => c.dataset === 'ext' && isExtCategory(c.id))).toBe(true);
     expect(CATEGORIES.some((c) => isExtCategory(c.id))).toBe(false);
     expect(byId('C19').engine.id).toBe('C19');

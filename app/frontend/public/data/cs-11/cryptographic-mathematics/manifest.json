@@ -1,0 +1,139 @@
+{
+ "datasetId": "algevia-cs-11-cryptographic-mathematics",
+ "categoryId": "CS14",
+ "slug": "cryptographic-mathematics",
+ "nameEn": "Cryptographic Mathematics",
+ "nameAr": "رياضيات التشفير",
+ "schemaVersion": "2.0",
+ "version": "1.1.0",
+ "generatorVersion": "CS14@1.0.0",
+ "created": "2026-12-19T07:25:05.825Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "modularPower",
+  "modularInverse",
+  "rsaKeys",
+  "rsaMessages",
+  "diffieHellman",
+  "chineseRemainder"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 394,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 194,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 354,
+   "rejectedDuplicates": 5,
+   "rejectedInvalid": 149,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 313,
+   "rejectedDuplicates": 18,
+   "rejectedInvalid": 95,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 338,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 138,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 568,
+   "rejectedDuplicates": 1,
+   "rejectedInvalid": 367,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 10:25:34, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 187446,
+   "sha256": "40f489255a1b5a1779eed03dade505383f898e0e66601cbacff2c8e5e29a1bf4",
+   "firstId": "CS14-L1-000001",
+   "lastId": "CS14-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 191869,
+   "sha256": "057d5c10c7a2612557e2d45fbad3e7fb6f236d2837e5da4055a3894f580866e7",
+   "firstId": "CS14-L2-000001",
+   "lastId": "CS14-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 219242,
+   "sha256": "69d928469bbd024efd6e669cbb0a95872eb67529252025ca355449bd6c9b62c6",
+   "firstId": "CS14-L3-000001",
+   "lastId": "CS14-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 216822,
+   "sha256": "f64bb75956ff89357461ceefd5e61d5bb699b5b3fd33989a37a9628c4f36d3ce",
+   "firstId": "CS14-L4-000001",
+   "lastId": "CS14-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 190339,
+   "sha256": "577cb630d12244a1c639f445c379bbe74f4f39002ba728f19997cb25016481d0",
+   "firstId": "CS14-L5-000001",
+   "lastId": "CS14-L5-000200"
+  }
+ ]
+}

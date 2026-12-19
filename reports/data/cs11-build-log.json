@@ -1,0 +1,516 @@
+{
+ "created": "2026-12-19T07:25:05.825Z",
+ "dataset": {
+  "id": "algevia-cs-11",
+  "version": "1.1.0",
+  "root": "cs-11/manifest.json",
+  "dir": "cs-11"
+ },
+ "summary": [
+  {
+   "id": "CS10",
+   "target": 1000,
+   "count": 1000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 809,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 609,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 351,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 151,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 200,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 200,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 209,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 9,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "CS11",
+   "target": 1000,
+   "count": 1000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 207,
+     "rejectedDuplicates": 7,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 327,
+     "rejectedDuplicates": 127,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 200,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 333,
+     "rejectedDuplicates": 117,
+     "rejectedInvalid": 16,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 364,
+     "rejectedDuplicates": 164,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "CS12",
+   "target": 1000,
+   "count": 1000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 3307,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 3107,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 1289,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 1089,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 706,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 506,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 1334,
+     "rejectedDuplicates": 1,
+     "rejectedInvalid": 1133,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 724,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 524,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "CS13",
+   "target": 1000,
+   "count": 1000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 200,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 200,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 1855,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 1655,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 1479,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 1279,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 2053,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 1853,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "CS14",
+   "target": 1000,
+   "count": 1000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 394,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 194,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 354,
+     "rejectedDuplicates": 5,
+     "rejectedInvalid": 149,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 313,
+     "rejectedDuplicates": 18,
+     "rejectedInvalid": 95,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 338,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 138,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 568,
+     "rejectedDuplicates": 1,
+     "rejectedInvalid": 367,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "CS15",
+   "target": 1000,
+   "count": 1000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 420,
+     "rejectedDuplicates": 1,
+     "rejectedInvalid": 219,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 364,
+     "rejectedDuplicates": 164,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 208,
+     "rejectedDuplicates": 8,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 237,
+     "rejectedDuplicates": 16,
+     "rejectedInvalid": 21,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 288,
+     "rejectedDuplicates": 72,
+     "rejectedInvalid": 16,
+     "exhausted": false
+    }
+   ]
+  },
+  {
+   "id": "CS16",
+   "target": 1000,
+   "count": 1000,
+   "levels": [
+    {
+     "level": 1,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 200,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 2,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 407,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 207,
+     "exhausted": false
+    },
+    {
+     "level": 3,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 200,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 0,
+     "exhausted": false
+    },
+    {
+     "level": 4,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 322,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 122,
+     "exhausted": false
+    },
+    {
+     "level": 5,
+     "quota": 200,
+     "count": 200,
+     "imported": 0,
+     "legacyDuplicates": 0,
+     "legacyFailedVerification": 0,
+     "generated": 200,
+     "attempts": 282,
+     "rejectedDuplicates": 0,
+     "rejectedInvalid": 82,
+     "exhausted": false
+    }
+   ]
+  }
+ ],
+ "seconds": 4.529
+}

@@ -1,0 +1,137 @@
+{
+ "datasetId": "algevia-cs-11-normalisation",
+ "categoryId": "CS12",
+ "slug": "normalisation",
+ "nameEn": "Normalisation and Keys",
+ "nameAr": "التطبيع والمفاتيح",
+ "schemaVersion": "2.0",
+ "version": "1.1.0",
+ "generatorVersion": "CS12@1.0.0",
+ "created": "2026-12-19T07:25:05.825Z",
+ "target": 1000,
+ "exerciseCount": 1000,
+ "subcategories": [
+  "attributeClosure",
+  "candidateKeys",
+  "normalForms",
+  "primeAttributes"
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 3307,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 3107,
+   "exhausted": false
+  },
+  {
+   "level": 2,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 1289,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 1089,
+   "exhausted": false
+  },
+  {
+   "level": 3,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 706,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 506,
+   "exhausted": false
+  },
+  {
+   "level": 4,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 1334,
+   "rejectedDuplicates": 1,
+   "rejectedInvalid": 1133,
+   "exhausted": false
+  },
+  {
+   "level": 5,
+   "quota": 200,
+   "count": 200,
+   "imported": 0,
+   "legacyDuplicates": 0,
+   "legacyFailedVerification": 0,
+   "generated": 200,
+   "attempts": 724,
+   "rejectedDuplicates": 0,
+   "rejectedInvalid": 524,
+   "exhausted": false
+  }
+ ],
+ "validation": {
+  "typescriptIndependent": "passed (every record; failing records are never written)",
+  "sympy": "passed (2026-12-19 10:25:34, sympy 1.14.0, checked 1000/1000)"
+ },
+ "files": [
+  {
+   "path": "level-1/part-001.json",
+   "difficulty": 1,
+   "count": 200,
+   "bytes": 284968,
+   "sha256": "cd2c6729868d2f63a7faeb202b7e3c99997eac98ee3419dfcbf9df77a06ebda5",
+   "firstId": "CS12-L1-000001",
+   "lastId": "CS12-L1-000200"
+  },
+  {
+   "path": "level-2/part-001.json",
+   "difficulty": 2,
+   "count": 200,
+   "bytes": 176422,
+   "sha256": "4c780c916fc8d8a3a38a899154644a987778b655b752c03d5695430178422ece",
+   "firstId": "CS12-L2-000001",
+   "lastId": "CS12-L2-000200"
+  },
+  {
+   "path": "level-3/part-001.json",
+   "difficulty": 3,
+   "count": 200,
+   "bytes": 290494,
+   "sha256": "c0b2648206b6afda1e7e78f211e6405bf002517fe3b59fa51ef099aa13c3a595",
+   "firstId": "CS12-L3-000001",
+   "lastId": "CS12-L3-000200"
+  },
+  {
+   "path": "level-4/part-001.json",
+   "difficulty": 4,
+   "count": 200,
+   "bytes": 262090,
+   "sha256": "99bee91bf84bc8a481e5ff63c5d7fd65aa6b4bdd8b4029a7f3be409ee72b1bdf",
+   "firstId": "CS12-L4-000001",
+   "lastId": "CS12-L4-000200"
+  },
+  {
+   "path": "level-5/part-001.json",
+   "difficulty": 5,
+   "count": 200,
+   "bytes": 173014,
+   "sha256": "1f651c7d8787fe3bd4d5d145fa3751eb713e381e642d0e934702bedb40dc3f7b",
+   "firstId": "CS12-L5-000001",
+   "lastId": "CS12-L5-000200"
+  }
+ ]
+}

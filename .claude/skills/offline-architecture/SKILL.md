@@ -6,7 +6,8 @@ description: >-
   for small settings, Cache API only for assets/datasets, relative paths under the GitHub Pages /Algevia/ sub-path, no
   CDN, no paid services. Two narrow IndexedDB uses are approved: the device's results database algevia-results
   (learning and puzzle sessions, personal items incl. local-only feedback notes; src/learning/store.ts, D-62/D-63) and,
-  under O-09, an optional private Worker + D1 with the opt-in sync store algevia-personal (src/cloud, cloud/worker). Use for changes to public/sw.js, vite.config.ts,
+  under O-09, an optional private Worker + D1 with the opt-in sync store algevia-personal (src/cloud, cloud/worker). One
+  in-memory, never-persisted SQLite is approved for the SQL sandbox (sql.js in src/workers/sql.worker.ts, D-73). Use for changes to public/sw.js, vite.config.ts,
   src/data, src/workers, settings storage or dependencies, and whenever someone proposes a database, IndexedDB,
   SQLite, a backend, an API call, analytics or an external service.
 ---
@@ -17,6 +18,12 @@ description: >-
 
 - **The corpus and the static app stay database-free**: exercises, dictionaries and manifests are JSON files; no
   SQLite/sql.js, Dexie/idb/localForage, PouchDB, ORM, Firebase or Supabase anywhere in `app/frontend`.
+- **D-73 exception (2026-12-19, the owner's 3.1 brief §6 "a local SQL sandbox on synthetic data"), and only this:**
+  sql.js (SQLite as WebAssembly) may run in the dedicated worker `src/workers/sql.worker.ts`, building a fresh
+  in-memory database from one exercise's synthetic tables for each run, `PRAGMA query_only = ON`, one SELECT/WITH
+  statement, 100 rows, terminated after 3 s. It is never persisted (no IndexedDB, no OPFS, no Cache API writes), never
+  holds corpus or personal data, has no network access beyond loading its own precached WebAssembly file, and is never
+  connected to D1. The corpus stays JSON.
 - **O-09 exception (2026-12-09), and only this:** private learning records may live in an opt-in IndexedDB database
   `algevia-personal` written only by the cloud module (`app/frontend/src/cloud/`, loaded lazily), and in Cloudflare D1
   behind the owner's Worker (`cloud/worker`). Off by default; practice without sign-in never touches either. Apply
@@ -82,8 +89,10 @@ A network failure is detected with `isNetworkFailure` (`src/data/io.ts`), not `n
 ## Checklist for a change
 
 1. From the repository root, grep the diff and the lockfile for forbidden technologies:
-   `git diff -- . ':!app/frontend/src/cloud' ':!cloud' | grep -iE "indexeddb|sqlite|sql\.js|dexie|localforage|firebase|supabase|fetch\(\s*['\"]https?:"` and
-   `grep -iE "\"(sql\.js|dexie|idb|localforage|pouchdb|better-sqlite3|firebase)\"" app/frontend/package-lock.json`.
+   `git diff -- . ':!app/frontend/src/cloud' ':!cloud' ':!app/frontend/src/workers/sql.worker.ts' ':!app/frontend/src/sandbox' ':!app/frontend/src/types/sql-js.d.ts' | grep -iE "indexeddb|sqlite|sql\.js|dexie|localforage|firebase|supabase|fetch\(\s*['\"]https?:"` and
+   `grep -iE "\"(dexie|idb|localforage|pouchdb|better-sqlite3|firebase)\"" app/frontend/package-lock.json` (sql.js is
+   allowed only for the D-73 sandbox worker; `grep -rn "sql.js" app/frontend/src` must list only that worker and its
+   type declaration).
    Inside the cloud module IndexedDB is allowed (plain API, no library — the lockfile check above applies to the cloud
    module too); everything else stays forbidden. With cloud features off, no IndexedDB database may exist after a
    session (E2E `app.spec.ts` "cloud features are off by default", which also checks the CSP and cross-origin requests).

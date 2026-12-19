@@ -51,8 +51,8 @@ describe('registry: Computer Science is a domain of its own', () => {
     expect(MATH_CATEGORIES).toHaveLength(24);
     expect(MATH_CATEGORIES.some((c) => isCsCategory(c.id))).toBe(false);
     expect(CS_CATEGORIES.some((c) => isExtCategory(c.id))).toBe(false);
-    expect(ALL_CATEGORIES).toHaveLength(33);
-    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(33);
+    expect(ALL_CATEGORIES).toHaveLength(40); // + 7 computer science 1.1.0 (Release K)
+    expect(new Set(ALL_CATEGORIES.map((c) => c.slug)).size).toBe(40);
     expect(CS_CATEGORIES.every((c) => c.group.startsWith('cs-'))).toBe(true);
     expect(extraDatasetOf('CS05')).toBe(CS_DATASET);
     expect(extraDatasetOf('C04')).toBeUndefined();

@@ -27,3 +27,19 @@ export const valOf = (ex: Exercise): number => (ex.answer.value as { value: numb
 export const sameSeq = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((x, i) => x === b[i]);
 export const list = (xs: readonly (number | string)[]) => xs.join(',');
+
+// Algevia 3.1 Release K (D-73): multiple choice as an answer form ({form: {t: 'choice', options, k}}). The options
+// are also shown with the question, lettered (A)–(F), so a printed or browsed question carries them.
+export interface ChoiceOption {
+  tex: string;
+  text: string;
+}
+const LETTERS = 'ABCDEF';
+export const optionsTex = (opts: ChoiceOption[]) =>
+  `\\begin{array}{l}${opts.map((o, i) => `\\mathrm{(${LETTERS[i]})}\\; ${o.tex}`).join(' \\\\ ')}\\end{array}`;
+export const choice = (options: ChoiceOption[], k: number) => ({
+  latex: `\\mathrm{(${LETTERS[k]})}\\; ${options[k].tex}`,
+  plainText: `(${LETTERS[k]}) ${options[k].text}`,
+  value: { form: { t: 'choice' as const, options, k } },
+});
+export const choiceOf = (ex: Exercise): number => (ex.answer.value as { form: { k: number } }).form.k;

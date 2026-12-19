@@ -1,5 +1,35 @@
 # Release notes
 
+## 2026-12-19 — Algevia 3.1, Release K: Computer Science 1.1.0, multiple choice and an SQL sandbox (D-73)
+
+### New
+- **7,000 new Computer Science exercises** in seven new categories, in dataset **1.1.0** beside 1.0.0:
+  - **CS10 Advanced SQL:** JOIN and LEFT JOIN, GROUP BY … HAVING, ORDER BY … LIMIT, common table expressions, RANK()
+    and running totals.
+  - **CS11 Complexity and Big-O:** how many times a statement runs, and the Big-O class of a loop nest (multiple
+    choice).
+  - **CS12 Normalisation and keys:** attribute closures, candidate keys, prime attributes, the highest normal form.
+  - **CS13 Memory management:** page and offset, page tables, FIFO, LRU and optimal page replacement.
+  - **CS14 Cryptographic mathematics:** modular powers and inverses, RSA, Diffie–Hellman, the Chinese remainder
+    theorem — with small numbers, for learning only (such keys protect nothing).
+  - **CS15 Networking and error detection:** Hamming distance and codes, CRC, Go-Back-N.
+  - **CS16 Software engineering and debugging:** cyclomatic complexity, independent paths, the output of a buggy
+    function and the test that exposes it.
+
+  Computer Science now has **16 categories and 16,000 verified exercises**, still never counted as mathematics. Every
+  exercise is checked twice and every worked step is re-derived.
+- **Multiple choice.** Some questions now offer options (A)–(D); pick one and check it. The options are also printed
+  in the question.
+- **SQL sandbox.** Under an SQL exercise (single-exercise view), open "SQL sandbox" to run your own SELECT against
+  that exercise's tables. It runs on this device in a throw-away database, cannot change anything, stops after 3
+  seconds and shows at most 100 rows. It is for exploring; only the answer field is checked.
+- **Performance** shows Computer Science in its own card, apart from mathematics.
+- App version **3.2.0**.
+
+### Unchanged
+- Datasets 2.1.0, 3.0.0, 3.1.0 and CS 1.0.0; every earlier answer, result and score; the Worker, the database
+  (schema 7) and personal data.
+
 ## 2026-12-19 — Algevia 3.1, Release J: exact answers beyond integers, 6,000 new exercises (D-72)
 
 ### New

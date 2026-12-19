@@ -20,6 +20,13 @@ import { bitsEngine, logicEngine, netEngine } from '../cs/systems.ts';
 import { sqlEngine } from '../cs/sql.ts';
 import { algoEngine, dsEngine, schedEngine } from '../cs/algorithms.ts';
 import { dfaEngine, traceEngine } from '../cs/theory.ts';
+import { advSqlEngine } from '../cs/advsql.ts';
+import { complexityEngine } from '../cs/complexity.ts';
+import { dbDesignEngine } from '../cs/dbdesign.ts';
+import { memoryEngine } from '../cs/memory.ts';
+import { cryptoEngine } from '../cs/crypto.ts';
+import { networkEngine } from '../cs/network.ts';
+import { softwareEngineeringEngine } from '../cs/software.ts';
 import { hasConstraints, satisfies, type GenConstraints } from './options.ts';
 
 export interface CategoryInfo {
@@ -47,7 +54,7 @@ export interface CategoryInfo {
   engine: CategoryEngine;
   /** set for categories of an extension dataset (Release C) or the Computer Science dataset (Release D); absent for
    * the baseline dataset 2.1.0 */
-  dataset?: 'ext' | 'cs' | 'm31';
+  dataset?: 'ext' | 'cs' | 'm31' | 'cs11';
 }
 
 const EVEN: CategoryInfo['distribution'] = [20, 20, 20, 20, 20];
@@ -343,12 +350,65 @@ export const CS_CATEGORIES: CategoryInfo[] = [
   cs('CS09', 'code-tracing', 'cs-algorithms', 'Code Tracing', 'تتبع الشيفرة', traceEngine),
 ];
 export const CS_TOTAL_TARGET = CS_CATEGORIES.reduce((s, c) => s + c.target, 0); // 9,000
-export const isCsCategory = (id: string) => CS_CATEGORIES.some((c) => c.id === id);
+
+/** Algevia 3.1 Release K (D-73): the second Computer Science dataset — complexity, normalisation, memory, cryptographic
+ * mathematics, error detection, software engineering and advanced SQL, with multiple-choice answers (answer form
+ * `choice`). Dataset 1.0.0 (CS01–CS09) is never touched. */
+export const CS11_DATASET = {
+  id: 'algevia-cs-11',
+  version: '1.1.0',
+  root: 'cs-11/manifest.json',
+  dir: 'cs-11',
+} as const;
+const cs11 = (
+  id: string,
+  slug: string,
+  group: CategoryInfo['group'],
+  nameEn: string,
+  nameAr: string,
+  engine: CategoryEngine,
+): CategoryInfo => ({ ...cs(id, slug, group, nameEn, nameAr, engine), dataset: 'cs11' });
+export const CS11_CATEGORIES: CategoryInfo[] = [
+  cs11('CS10', 'advanced-sql', 'cs-data', 'Advanced SQL', 'SQL المتقدم', advSqlEngine),
+  cs11('CS11', 'complexity', 'cs-algorithms', 'Complexity and Big-O', 'التعقيد ورمز O الكبير', complexityEngine),
+  cs11('CS12', 'normalisation', 'cs-data', 'Normalisation and Keys', 'التطبيع والمفاتيح', dbDesignEngine),
+  cs11('CS13', 'memory-management', 'cs-systems', 'Memory Management', 'إدارة الذاكرة', memoryEngine),
+  cs11('CS14', 'cryptographic-mathematics', 'cs-theory', 'Cryptographic Mathematics', 'رياضيات التشفير', cryptoEngine),
+  cs11(
+    'CS15',
+    'error-detection',
+    'cs-systems',
+    'Networking and Error Detection',
+    'الشبكات واكتشاف الأخطاء',
+    networkEngine,
+  ),
+  cs11(
+    'CS16',
+    'software-engineering',
+    'cs-algorithms',
+    'Software Engineering and Debugging',
+    'هندسة البرمجيات وتصحيح الأخطاء',
+    softwareEngineeringEngine,
+  ),
+];
+export const CS11_TOTAL_TARGET = CS11_CATEGORIES.reduce((s, c) => s + c.target, 0); // 7,000
+/** The Computer Science domain: datasets 1.0.0 and 1.1.0 (never counted as mathematics). */
+export const CS_DOMAIN_CATEGORIES: CategoryInfo[] = [...CS_CATEGORIES, ...CS11_CATEGORIES];
+export const isCsCategory = (id: string) => CS_DOMAIN_CATEGORIES.some((c) => c.id === id);
+const isCs11Category = (id: string) => CS11_CATEGORIES.some((c) => c.id === id);
 /** Every category the app knows: mathematics first, then Computer Science. */
-export const ALL_CATEGORIES: CategoryInfo[] = [...MATH_CATEGORIES, ...CS_CATEGORIES];
+export const ALL_CATEGORIES: CategoryInfo[] = [...MATH_CATEGORIES, ...CS_DOMAIN_CATEGORIES];
 /** The published dataset a category belongs to, when it is not the baseline 2.1.0. */
 export const extraDatasetOf = (id: string) =>
-  isExtCategory(id) ? EXT_DATASET : isM31Category(id) ? M31_DATASET : isCsCategory(id) ? CS_DATASET : undefined;
+  isExtCategory(id)
+    ? EXT_DATASET
+    : isM31Category(id)
+      ? M31_DATASET
+      : isCs11Category(id)
+        ? CS11_DATASET
+        : isCsCategory(id)
+          ? CS_DATASET
+          : undefined;
 
 export const byId = (id: string) => {
   const c = ALL_CATEGORIES.find((x) => x.id === id);

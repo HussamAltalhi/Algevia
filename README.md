@@ -1,7 +1,7 @@
 # Algevia · ألجيفيا
 
 **Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning platform for
-mathematics, Computer Science, graphing and puzzles (app version 3.1.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
+mathematics, Computer Science, graphing and puzzles (app version 3.2.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
 synchronises personal records. Open-source stack, zero running cost. Roadmap: Algevia 3.0 (`docs/ROADMAP.md`, D-63).
 
 **Live site:** https://hussamaltalhi.github.io/Algevia/
@@ -20,10 +20,14 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   roots or complex numbers), complex numbers and probability (exact fractions). Answers are typed as expressions —
   `(1 + √5)/2`, `3 - 2i`, `5/12` — read by a safe parser and compared exactly (`docs/ANSWER_FORMS.md`).
   **67,500 verified exercises** in all.
-- **Computer Science (علوم الحاسب), 9,000 verified exercises** in its own dataset (`algevia-cs` 1.0.0, Release D) and
-  on its own page: binary arithmetic, logic circuits, SQL queries, sorting and searching, data structures, CPU
-  scheduling, IP subnetting, finite automata and code tracing. Never counted as mathematics; no code or SQL is ever
-  run in the app (SQL answers are checked offline against an in-memory SQLite database).
+- **Computer Science (علوم الحاسب), 16,000 verified exercises** in two datasets of its own (`algevia-cs` 1.0.0,
+  Release D, and 1.1.0, Release K) and on its own page: binary arithmetic, logic circuits, SQL queries, sorting and
+  searching, data structures, CPU scheduling, IP subnetting, finite automata, code tracing, advanced SQL (joins,
+  HAVING, CTEs, window functions), complexity and Big-O, normalisation and keys, memory management, cryptographic
+  mathematics, networking and error detection, software engineering and debugging — with typed and multiple-choice
+  answers. Never counted as mathematics. A local **SQL sandbox** runs one read-only SELECT on an exercise's synthetic
+  tables in a throw-away in-memory SQLite database (sql.js in a Web Worker, 3 s limit); it never touches results, the
+  cloud or the network. No other code runs in the app.
 - **Graphing & Visualisation (Algevia 3.0 Release E):** a function plotter with parameters, roots and
   intersections; calculus (symbolic derivative, tangent and secant, limit tables, Riemann sums, trapezoid and Simpson
   with a reference value); 2×2 linear transformations with determinant and eigenvectors; dice and coin simulations
@@ -91,7 +95,7 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 678 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | 700 unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
 | `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 83 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles, logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
@@ -101,7 +105,7 @@ From `app/frontend`:
 | `cd cloud/worker && npm run check` | Worker typecheck, format, 121 tests on local D1, hygiene, licences |
 
 From the repository root: `python -I scripts/verify/verify_corpus_sympy.py` (SymPy verification of all 51,000
-exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0 and `--root cs/manifest.json` for the 9,000 Computer Science exercises) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
+exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0 `--root cs/manifest.json` for the 9,000 Computer Science exercises of 1.0.0 and `--root cs-11/manifest.json` for the 7,000 of 1.1.0) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
 `node .claude/skills/regression-gate/scripts/affected-checks.mjs --run`.
 Details: [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 
