@@ -66,6 +66,14 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
     items, `activeMs`); never complete a session silently, never start a second one for a resume, never mark
     untried questions correct. A test distribution (`TestConfig.distribution`) must sum to the question count or it
     is ignored; scoring stays in `scoring.ts`.
+15. **Resumable puzzles (3.5.1, D-80).** Sudoku, crosswords, word search, number search, sliding and memory keep a
+    local-only play record (`store.ts` `savePlay`, IndexedDB `algevia-results` v3 store `play`, keyed by the session
+    id; shapes and `checkPlay` in `src/learning/puzzleplay.ts`, `PLAY_SCHEMA`). Never pass play records to the sync
+    hook; never repair or regenerate a record that fails `checkPlay` (explain, keep, offer discard); bump
+    `PLAY_SCHEMA` and keep old shapes readable when a state shape changes. A paused puzzle is listed only when its
+    play record exists; discard = `abandoned`, restart = end the attempt and open a new one; completion keeps the
+    session id (one result). Hidden Password scoring: total = words + 1, the password counts once; a shown password
+    is a hint. Rules in `docs/ASSESSMENT.md` §7.1 and §22.
 
 ## Procedure for a change
 

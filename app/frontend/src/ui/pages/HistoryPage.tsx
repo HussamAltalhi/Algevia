@@ -17,6 +17,7 @@ import {
   type WsDifficulty,
   type WsSize,
 } from '../../engines/puzzles/wordsearch.ts';
+import { generatePasswordWordSearch } from '../../engines/puzzles/wordsearch-password.ts';
 import type { SudokuPuzzle } from '../../engines/puzzles/sudoku.ts';
 import { dictVersionOf, loadDictionary } from '../../data/dictionaries.ts';
 import { download } from '../../data/io.ts';
@@ -509,14 +510,25 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
       } else if (it.kind === 'wordsearch' && it.ref.language && dictVersionOf(it.ref.params.dict)) {
         const dict = dictVersionOf(it.ref.params.dict)!;
         const entries = await loadDictionary(it.ref.language, dict);
-        const w = generateWordSearch(entries, {
-          language: it.ref.language,
-          size: Number(it.ref.params.size) as WsSize,
-          difficulty: it.ref.params.difficulty as WsDifficulty,
-          words: Number(it.ref.params.words),
-          theme: (it.ref.params.theme as string | null) ?? null,
-          seed: it.ref.seed,
-        });
+        // Hidden Password (3.5.1, D-80): regenerated with its own generator; a classic record stays classic
+        const w =
+          it.ref.params.mode === 'password'
+            ? generatePasswordWordSearch(entries, {
+                language: it.ref.language,
+                size: Number(it.ref.params.size) as WsSize,
+                difficulty: it.ref.params.difficulty as WsDifficulty,
+                theme: (it.ref.params.theme as string | null) ?? null,
+                length: it.ref.params.pwlen == null ? null : Number(it.ref.params.pwlen),
+                seed: it.ref.seed,
+              }).puzzle
+            : generateWordSearch(entries, {
+                language: it.ref.language,
+                size: Number(it.ref.params.size) as WsSize,
+                difficulty: it.ref.params.difficulty as WsDifficulty,
+                words: Number(it.ref.params.words),
+                theme: (it.ref.params.theme as string | null) ?? null,
+                seed: it.ref.seed,
+              });
         const r = same(w);
         setPuzzle(r === 'failed' ? r : { ...r, dict });
       } else if (isLogicKind(it.kind)) {

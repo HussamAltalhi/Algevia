@@ -236,7 +236,7 @@ describe('session continuity (Release N, D-76)', () => {
     expect(leaveStatus({ ...paused, batch: undefined })).toBe('completed');
   });
 
-  it('only unsolved, unrevealed logic boards with a stored board are resumable', () => {
+  it('only unsolved, unrevealed puzzles with stored progress are resumable', () => {
     const board = (over: Partial<PuzzleItem>, activity = 'kakuro') =>
       ({
         ...puzzle(D(2026, 11, 20), 1000, false),
@@ -261,8 +261,19 @@ describe('session continuity (Release N, D-76)', () => {
     expect(puzzleUnfinished(board({ completed: true }))).toBe(false);
     expect(puzzleUnfinished(board({ revealed: true }))).toBe(false);
     expect(puzzleUnfinished(board({ progress: undefined }))).toBe(false);
-    expect(puzzleUnfinished(board({}, 'memory'))).toBe(false); // not a board
-    expect(puzzleUnfinished(board({}, 'sudoku'))).toBe(false); // not a logic puzzle
+    // 3.5.1 (D-80): every puzzle type is resumable; the six with a play record are listed only when it is on the device
+    expect(puzzleUnfinished(board({}, 'memory'))).toBe(true);
+    expect(puzzleUnfinished(board({}, 'sudoku'))).toBe(true);
+    const sudoku = { ...board({}, 'sudoku'), id: 'S1' };
+    const kakuro = { ...board({}), id: 'K1' };
+    expect(unfinishedSessions([sudoku, kakuro]).map((u) => u.session.id)).toEqual(['K1']);
+    expect(
+      unfinishedSessions([sudoku, kakuro], 6, new Set(['S1']))
+        .map((u) => u.session.id)
+        .sort(),
+    ).toEqual(['K1', 'S1']);
+    // a puzzle of these kinds recorded before 3.5.1 (no play record) is left as it was: not listed, not changed
+    expect(unfinishedSessions([sudoku], 6, new Set())).toEqual([]);
   });
 
   it('lists tests and paused sessions once, newest first; End completes without inventing answers', () => {

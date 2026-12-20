@@ -6,11 +6,12 @@
 import { useEffect, useState } from 'react';
 import { Bookmark, BookmarkX, Dices, Link2, Play } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
-import { takePuzzleResume } from '../../learning/launch.ts';
+import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import { LOGIC_GROUPS, LOGIC_KINDS, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
 import { LogicPlay } from '../logic/LogicPlay.tsx';
+import { ResumeOffer } from '../resume.tsx';
 
 const LAST = 'algevia.logic.last';
 const SAVED = 'algevia.logic.saved';
@@ -68,20 +69,28 @@ export default function LogicPage() {
     };
   });
   const [puzzle, setPuzzle] = useState<LogicPuzzle | null>(null);
-  // Release N: "Continue" hands over a paused session of the puzzle named by the address
-  const [resume] = useState(() => takePuzzleResume());
+  // Release N: "Continue" hands over a paused session of the puzzle named by the address; 3.5.1: with the exact
+  // puzzle for number search, sliding tiles and memory pairs (no regeneration needed)
+  const [resume, setResume] = useState<PuzzleHandover | null>(() => takePuzzleResume(LOGIC_KINDS));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState<Config[]>(() => read<Config[]>(SAVED, []).filter(valid).slice(0, MAX_SAVED));
   const [copied, setCopied] = useState(false);
 
-  const generate = async (c: Config) => {
+  const generate = async (c: Config, h: PuzzleHandover | null = null) => {
     setCfg(c);
-    setBusy(true);
+    setResume(h);
     setNote('');
     setCopied(false);
     write(LAST, { kind: c.kind, level: c.level });
     history.replaceState(null, '', linkOf(c));
+    const kept = h?.puzzle as LogicPuzzle | undefined;
+    if (kept && kept.kind === c.kind && kept.seed === c.seed) {
+      // the puzzle as it was played, never regenerated (3.5.1)
+      setPuzzle(kept);
+      return;
+    }
+    setBusy(true);
     const job = runInWorker<LogicPuzzle | null>({ type: 'logic', kind: c.kind, level: c.level, seed: c.seed });
     try {
       const { result, ms } = await job.promise;
@@ -100,7 +109,7 @@ export default function LogicPage() {
   };
   // open the puzzle named by the address, and follow later identity links
   useEffect(() => {
-    const first = window.setTimeout(() => void generate(cfg), 0);
+    const first = window.setTimeout(() => void generate(cfg, resume), 0);
     const on = () => {
       const h = fromHash();
       if (h) void generate(h);
@@ -131,10 +140,19 @@ export default function LogicPage() {
     }
   };
   const current = puzzle && { kind: puzzle.kind, level: puzzle.level, seed: puzzle.seed };
+  const openHandover = (h: PuzzleHandover) => {
+    const ref = h.session?.items[0];
+    const p = h.puzzle as LogicPuzzle | undefined;
+    const kind = (p?.kind ?? h.kind) as LogicKind;
+    const level = Number(p?.level ?? (ref && ref.kind !== 'math' ? ref.ref.params.level : 1)) as Difficulty;
+    const seed = p?.seed ?? (ref && ref.kind !== 'math' ? ref.ref.seed : newSeed());
+    void generate({ kind, level, seed }, h);
+  };
 
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{t('nav.logic')}</h1>
+      <ResumeOffer kinds={LOGIC_KINDS} onResume={openHandover} hidden={!!resume?.session} />
       <div className="flex flex-col gap-2 border-b border-line pb-1" data-testid="logic-tabs">
         {LOGIC_GROUPS.map((g) => (
           <div key={g.id} className="flex flex-wrap items-center gap-x-1 gap-y-1">
@@ -230,7 +248,7 @@ export default function LogicPage() {
       </Card>
       {puzzle && (
         <Card>
-          <LogicPlay key={puzzle.id} p={puzzle} resume={resume} />
+          <LogicPlay key={`${puzzle.id}|${resume?.session?.id ?? ''}`} p={puzzle} resume={resume} />
         </Card>
       )}
       {saved.length > 0 && (

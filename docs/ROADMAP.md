@@ -191,6 +191,21 @@ never in D1, puzzle-only PDFs, memory-only credentials). Identifiers: `V31-<rele
 After Q: stop and wait for the owner's practical feedback (no new expansion programme). The programme is complete:
 verdict PASS WITH CONDITIONS (`docs/ALGEVIA_3_5_FINAL_REPORT.md`).
 
+## Algevia 3.5.1 — Hidden Password word search and resumable puzzles (D-80, 2026-12-20)
+
+| ID | Requirement | Status |
+|---|---|---|
+| FB-10 | Hidden Password word search (game, generator, verifier, measured configurations, play, scoring, PDF and Workbook) | done |
+| FB-11 | Resumable Sudoku (digits, pencil marks, checks, givens protected, timer) | done |
+| FB-12 | Resumable crosswords (exact snapshot, letters, clue numbering) | done |
+| FB-13 | Resumable word search (both games: found words and paths, password attempts) | done |
+| FB-14 | Resumable number search | done |
+| FB-15 | Resumable sliding tiles (exact board, moves; impossible boards rejected) | done |
+| FB-16 | Resumable memory pairs (matched pairs, turns; interrupted turn face down) | done |
+| FB-17 | Unified unfinished puzzles (Home, My Workspace, page offer; restart, discard) | done |
+
+Release status and evidence: `docs/PROGRESS.md`. After 3.5.1: stop and wait for the owner's feedback.
+
 ## Recommended next task
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and

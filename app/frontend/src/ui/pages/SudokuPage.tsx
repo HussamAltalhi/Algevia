@@ -6,22 +6,43 @@ import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
 import { SudokuGrid } from '../puzzles.tsx';
 import { SudokuPlay } from '../play.tsx';
+import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import type { PuzzleResume, SudokuState } from '../../learning/puzzleplay.ts';
+import { pausedFor, ResumeOffer } from '../resume.tsx';
 
 /** Levels honestly achievable per grid size (see docs/SUDOKU_SPECIFICATION.md). */
 export const SUDOKU_LEVELS: Record<SudokuSize, Difficulty[]> = { 4: [1, 2], 6: [1, 2, 3, 4, 5], 9: [1, 2, 3, 4, 5] };
 
+const SUDOKU_KIND = ['sudoku'] as const;
+
 export default function SudokuPage() {
   const t = useT();
+  // 3.5.1 (D-80): a hand-over from Home or My Workspace (taken once, when the page opens)
+  const [init] = useState(() => takePuzzleResume(SUDOKU_KIND));
+  const initP = init?.puzzle as SudokuPuzzle | undefined;
   const [size, setSize] = useState<SudokuSize>(9);
   const [level, setLevel] = useState<Difficulty | 'mixed'>(2);
   const [qty, setQty] = useState(4);
   const [seed, setSeed] = useState(() => Math.random().toString(36).slice(2, 8));
-  const [list, setList] = useState<SudokuPuzzle[]>([]);
+  const [list, setList] = useState<SudokuPuzzle[]>(() => (initP ? [initP] : []));
   const [shown, setShown] = useState<Set<string>>(new Set());
   // FB-06: the puzzle being solved on screen (one at a time; its result is recorded)
-  const [playing, setPlaying] = useState<string | null>(null);
+  const [playing, setPlaying] = useState<string | null>(() => initP?.id ?? null);
   const [busy, setBusy] = useState<{ n: number; cancel: () => void } | null>(null);
   const [note, setNote] = useState('');
+  // 3.5.1 (D-80): a paused Sudoku continues exactly where it was left (its own puzzle, digits and pencil marks)
+  const [resume, setResume] = useState<PuzzleResume<SudokuPuzzle, SudokuState> | null>(() =>
+    init?.session && initP ? (init as unknown as PuzzleResume<SudokuPuzzle, SudokuState>) : null,
+  );
+  const openHandover = (h: PuzzleHandover) => {
+    const p = h.puzzle as SudokuPuzzle | undefined;
+    if (!p) return;
+    setList([p]);
+    setShown(new Set());
+    setPlaying(p.id);
+    setResume(h.session ? (h as unknown as PuzzleResume<SudokuPuzzle, SudokuState>) : null);
+    setNote('');
+  };
 
   const gen = async () => {
     setNote('');
@@ -35,6 +56,7 @@ export default function SudokuPage() {
       setList(result.puzzles);
       setShown(new Set());
       setPlaying(null);
+      setResume(null);
       setNote(
         `${result.produced}/${result.requested} · ${Math.round(ms)} ms` +
           (result.produced < result.requested
@@ -51,6 +73,7 @@ export default function SudokuPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{t('sudoku.title')}</h1>
+      <ResumeOffer kinds={SUDOKU_KIND} onResume={openHandover} hidden={playing !== null} />
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <Field label={t('sudoku.size')}>
@@ -146,7 +169,12 @@ export default function SudokuPage() {
                 <LevelBadge level={p.difficulty} />
               </div>
               {playing === p.id ? (
-                <SudokuPlay p={p} cell={p.size === 9 ? 2 : 2.4} />
+                <SudokuPlay
+                  key={`${p.id}|${resume?.puzzle.id === p.id ? resume.session.id : ''}`}
+                  p={p}
+                  cell={p.size === 9 ? 2 : 2.4}
+                  resume={resume?.puzzle.id === p.id ? resume : null}
+                />
               ) : (
                 <SudokuGrid p={p} showSolution={s} cell={p.size === 9 ? 1.9 : 2.4} />
               )}
@@ -158,7 +186,14 @@ export default function SudokuPage() {
                 variant="ghost"
                 className="mt-1"
                 aria-pressed={playing === p.id}
-                onClick={() => setPlaying((x) => (x === p.id ? null : p.id))}
+                onClick={() => {
+                  if (playing === p.id) return setPlaying(null);
+                  // the same puzzle opened again continues its paused play, if there is one
+                  void pausedFor('sudoku', p.id).then((h) => {
+                    setResume(h?.session ? (h as unknown as PuzzleResume<SudokuPuzzle, SudokuState>) : null);
+                    setPlaying(p.id);
+                  });
+                }}
                 data-testid="sudoku-solve"
               >
                 <PencilLine size={14} /> {playing === p.id ? t('play.stop') : t('play.solveHere')}

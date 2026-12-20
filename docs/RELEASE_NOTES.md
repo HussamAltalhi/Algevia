@@ -1,5 +1,26 @@
 # Release notes
 
+## 2026-12-20 — Algevia 3.5.1: Hidden Password word search, puzzles that wait for you (D-80)
+
+### New
+- **Word search with a hidden password** (the new default game): every letter belongs to a listed word except the
+  letters of a secret word. Cross out all the words, then read the remaining letters in order — left to right in
+  English, right to left in Arabic, top to bottom — and type the password. There are no filler letters. Choose the
+  password length or leave it automatic, show or hide its clue. The classic game is still there.
+- **Print it:** the Workbook Builder prints Hidden Password puzzles with empty boxes for the password and the
+  reading instruction; the answer key circles the password letters and gives the password.
+- **Every puzzle waits for you:** Sudoku, crosswords, word search, number search, sliding tiles and memory pairs now
+  continue exactly where you left them — after leaving the page, refreshing, closing the browser or going offline.
+  (The other eleven logic puzzles already did.)
+- **Pencil marks in Sudoku** (Pencil button), kept when you come back.
+- **Unfinished puzzles** in My Workspace: filter by type, sort by last played, resume, restart or discard (each asks
+  first). Home shows them under "Continue learning", and each puzzle page offers to resume.
+- Each puzzle shows whether its progress is saved on this device.
+
+### Not changed
+- The 129,000 exercises, classic word-search puzzles, other puzzle PDFs, scoring of other activities, sign-in and
+  synchronisation. Saved puzzle progress stays on this device.
+
 ## 2026-12-19 — Algevia 3.5, Release Q: more to see, checked everywhere (D-79)
 
 ### New

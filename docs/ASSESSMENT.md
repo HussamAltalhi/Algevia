@@ -205,6 +205,58 @@ the reference implementation. Each rule below names the module that holds it; th
   - The progress line is announced to screen readers.
 - **Print.** Use the Workbook. The answer key shows the solution lines.
 
+### 7.1 Hidden Password (3.5.1, FB-10, D-80) — `src/engines/puzzles/wordsearch-password.ts`
+
+- **Two games.** *Hidden Password* («البحث عن الكلمات مع كلمة السر», the default for new puzzles and new Workbook
+  sections) and *Classic* («البحث عن الكلمات التقليدي», unchanged: same generator, ids and fingerprints; classic
+  fingerprints are pinned by a test). Workbook configurations and templates saved before 3.5.1 have no `mode` and stay
+  classic; a classic result is never reinterpreted as a Hidden Password puzzle.
+- **Guarantees** (each puzzle is checked by `verifyPasswordWordSearch`, independent of the generator, before it is
+  returned): (1) every listed word reads its letters at its recorded start and direction; (2) its direction belongs to
+  the difficulty; (3) overlapping words agree on shared letters; (4) no listed word covers a password cell; (5) every
+  other cell is covered by at least one listed word — there are **no filler letters**; (6) the uncovered cells, read in
+  reading order, spell exactly the normalized password; (7) unambiguous: every listed word occurs exactly once in all 8
+  directions, none contains another, none is a palindrome, none is the password; (8) reproducible: the seed and options
+  regenerate the same fingerprint (checked by `checkPasswordReproducible`). The password is a single word of the same
+  dictionary (version 3.0), from the chosen theme when one is chosen; its letters are never shuffled.
+- **Reading order.** Logical coordinates count columns from the start side of the language, so row-major logical
+  order is left→right, top→bottom in English and right→left, top→bottom in Arabic. The screen, the answer
+  explanation and the PDF all use the same coordinates.
+- **Algorithm.** Draw the password (seeded) of length L; reserve one password cell on each of L distinct seeded rows
+  (rejecting reservations that leave a free cell without a straight free run of ≥ 3 in an allowed direction); cover
+  the free cells by a bounded depth-first search that always takes the free cell with the fewest candidate placements,
+  prefers overlaps, and rejects any placement that makes a listed word occur twice. Limits: max(400, n²) nodes and
+  1.5 M slot evaluations per attempt, at most 6 attempts, 4 M evaluations per puzzle. On failure it returns a reason
+  (`length`, `theme`, `exhausted`) — it never inserts filler. Generation runs in the Web Worker (`gen.worker.ts`
+  job `wspassword`), so the page never freezes.
+- **Configurations (measured).** `WS_PASSWORD_SUPPORT` lists, per language, theme (or none), size and difficulty, the
+  password lengths that succeeded on 100 of 100 seeds (no theme; ≥ 99 % required) or, with a theme, on all 50 seeds of
+  every length in the row. Without a theme every size 8/10/12/15/20 × easy/medium/hard is supported in both languages:
+  Arabic lengths 3–8 on 8×8 and 3–10 above; English 3–8 on 8×8, 3–10 on 10×10, 3–11 on 12×12 and above. With a theme:
+  Arabic 17 themes (118 rows), English 4 themes (16 rows), none at 20×20. Only supported combinations are offered;
+  others show a bilingual explanation and the Generate button is disabled. Length is *Automatic* (prefers ≥ 5 letters)
+  or one of the measured lengths. The number of words follows from covering every cell (about 22 on 10×10, about 90 on
+  20×20) and is not configurable in this game.
+- **Sweep** (`node scripts/sweep-wordsearch-password.ts`, 2026-12-20, dictionary 3.0): 3,765 combinations, 95,750
+  puzzles attempted, 93,516 generated (all 2,234 failures `exhausted` and all in combinations marked unsupported);
+  supported combinations: 1,211, 72,400 attempted, 72,400 generated (0 % failure), mean 32.8 ms, worst 485 ms
+  (parallel load); duplicates 0; verifier failures (invalid or ambiguous) 0; reproducibility 9,631 of 9,631.
+- **Play.** The page shows the game, the password length, the optional clue (the password's dictionary clue; can be
+  hidden), the answer field, "Check password", feedback and the number of attempts. Finding every word does not end
+  the puzzle and never shows the password. Completion needs every word **and** the correct password (compared after
+  the same Arabic normalisation as the grid). "Show the password" reveals it and counts as assistance. After solving
+  (or showing), the password cells are numbered on the grid and an explanation shows how the remaining letters,
+  in reading order, spell it.
+- **Scoring.** Total = words + 1; correct = words found + (1 if the password was entered correctly). Completed when
+  all words are found and the password is solved. Hints, a revealed solution and a shown password make the result
+  assisted (as for every puzzle). At most 50 password attempts are kept (time, answer, correct).
+- **Print.** The question page shows the grid, the word list, the instruction in the puzzle's own language (Arabic:
+  «بعد العثور على جميع الكلمات وشطبها، اقرأ الحروف المتبقية بالترتيب من اليمين إلى اليسار ومن الأعلى إلى الأسفل
+  لاكتشاف كلمة السر.»; English: "After crossing out all the listed words, read the remaining letters from left to right
+  and top to bottom to discover the hidden password."), the optional clue and one empty box per letter — never the
+  password. The answer key (compact or full) shows the word lines, circles the password cells and prints the password
+  after the puzzle number.
+
 ## 8. Printing and the Workbook Builder (FB-01, FB-02, FB-04) — `src/pdf/layout.ts`, `src/pdf/workbook.ts`
 
 - **Sudoku pages.**
@@ -434,9 +486,10 @@ a phone.
   `MAX_RESUME` = 50 references, which keeps the session far below the Worker's 60 KB limit) when it starts. When the
   page, the batch or the activity changes before every exercise of the batch was tried, the session stays `active`
   (paused). With every exercise tried, a larger batch, or a session from before 3.5 (no batch) it is completed as before.
-- **Logic boards.** The twelve board kinds record the board in `progress`; an unsolved, unrevealed board stays
-  `active` when left. Number search, sliding tiles, memory pairs, Sudoku, crosswords and word search are completed on
-  leaving, as before (not resumable).
+- **Logic boards.** The eleven board kinds (kakuro, futoshiki, magic square, cages, cryptarithm, number path,
+  consecutive, logic grid, pattern, mines, nonogram) record the board in `progress`; an unsolved, unrevealed board
+  stays `active` when left. (Earlier versions of this section said "twelve"; the code has always had eleven.) Since
+  3.5.1 (D-80) the other six puzzle types are resumable too — see §22.
 - **Tests** were already resumable (Release A) and stay `active` until submitted.
 - **Continue learning** (Home, up to 3; My Workspace, up to 6) lists tests, paused practice and paused boards, newest
   activity first. Continuing hands over the same session: same id, items, answers, hints, reveals and active time;
@@ -475,3 +528,57 @@ a phone.
   `cleanLink`; any other shape is dropped). Existing notes and their exercise references are unchanged. A link is
   part of the note document, which syncs only under the existing "Also sync my workspace" opt-in — no new category of
   personal data is uploaded.
+
+## 22. Resumable puzzles (3.5.1, FB-11 … FB-17, D-80) — `src/learning/puzzleplay.ts`, `src/ui/play.tsx`, `src/ui/resume.tsx`
+
+- **All 17 puzzle types resume** where they were left: the eleven logic boards (since Release N, through the session's
+  `progress`) and, since 3.5.1, Sudoku, crosswords, word search (both games), number search, sliding tiles and memory
+  pairs. Leaving the page, refreshing, closing and reopening the browser, and working offline all keep the puzzle.
+- **Model.** The learning session (`LearningSession`, unchanged shape and `SESSION_SCHEMA` 1) stays the record of the
+  attempt: stable id, puzzle reference (id, fingerprint, generator version, seed, language, parameters including the
+  dictionary version and difficulty), progress, hints, reveal, active time, created/updated and status. For the six
+  new types a **play record** (IndexedDB `algevia-results` version 3, store `play`, keyed by the session id; added by an
+  additive upgrade that touches no existing store) holds the exact puzzle snapshot and its play state, versioned by
+  `PLAY_SCHEMA` = 1:
+  - Sudoku: digits, pencil marks (a bit mask per cell), checks, the selected cell;
+  - crossword: letters per cell, checks, the selected cell (the snapshot carries grid, words and clue numbering, so a
+    later dictionary change never alters a paused crossword — it is never regenerated);
+  - word search: found words with their paths, hinted words, hints, and for Hidden Password the password attempts and
+    whether the password was shown;
+  - number search: found targets and hints; sliding tiles: the board, moves and hints; memory pairs: matched pairs,
+    turns and hints.
+- **Autosave.** The session is saved after every meaningful action (a digit, a note, a letter, a found word, a move,
+  a turn, a hint, a check, a password attempt), as one IndexedDB write of the session followed by one write of the play
+  record; there is no debounce window, so at most the action in flight is lost. Leaving the page, `pagehide` and the
+  tab becoming hidden save the active time as well. The puzzle shows "Saving…", "Saved on this device" or "Unable to
+  save on this device — progress is kept only while this page is open" (storage disabled or full); progress is never
+  dropped silently.
+- **Validation on resume** (`checkPlay`): the play record must have a known schema, belong to the session's puzzle
+  (id and fingerprint) and fit the puzzle — Sudoku givens unchanged and digits in range, the crossword shape
+  unchanged, word-search paths spelling their words, password attempts only on a Hidden Password puzzle, number-search
+  targets existing, a sliding board that is a permutation **reachable** from the start (permutation parity = parity of
+  the blank's Manhattan distance; a swapped pair is rejected), memory pairs that are partners with turns ≥ pairs. A
+  record that fails is never repaired, regenerated or reset: the owner sees a bilingual explanation and may discard it
+  (after confirmation); until then it is kept.
+- **Interrupted turns.** A memory card turned over when the puzzle was left is face down again on resume (only matched
+  pairs are shown; the turn was not counted). A sliding puzzle resumes on its exact board, never reshuffled.
+- **Timer.** Active time only (§19): the clock resumes from the stored `activeMs`; time while the app is closed, the
+  tab hidden or the owner idle is never added, and nothing is counted twice. Exam deadlines are unchanged.
+- **Completion.** Completing keeps the same session id: one result, never a duplicate; the play record is deleted.
+  Autosaves are not attempts. A revealed solution or a shown password is assisted (as before). Abandoned sessions are
+  never counted as completed.
+- **Several puzzles.** Starting a new puzzle never ends a paused one. Home "Continue learning" lists unfinished
+  puzzles with type, difficulty, language, progress, active time and last played. My Workspace → "Unfinished puzzles"
+  lists them all, filtered by type and sorted by last played, with Resume, Restart (confirmation; ends the attempt with
+  what it holds and opens the same puzzle as a new attempt — the existing new-attempt semantics) and Discard
+  (confirmation; the session becomes `abandoned`, kept in history but not counted; its play record is deleted). Each
+  puzzle page offers "Resume puzzle / Start a new puzzle / Manage unfinished puzzles" when it has paused puzzles, and
+  lets the owner choose when there are several. Generating a puzzle that is already paused continues it.
+- **Local and cloud.** Play records are local to this device and never uploaded; the interface says "Saved on this
+  device". The session itself syncs exactly as before, only under the owner's "Also sync my learning results" opt-in
+  (an active session was already synced since Release N); no new D1 table, migration or Worker change, no write per
+  move (sync stays debounced). Another device therefore sees a paused puzzle in history but can resume it only on the
+  device that holds its play record.
+- **Compatibility.** Sessions from before 3.5.1 have no play record: they are not offered for resuming and are shown,
+  completed or not, exactly as before. Puzzle ids, seeds, configurations, templates and results are unchanged.
+

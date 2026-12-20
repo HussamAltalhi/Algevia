@@ -1,6 +1,25 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-19. Evidence links point to `reports/`.
+Last update: 2026-12-20. Evidence links point to `reports/`.
+
+## 2026-12-20 — Algevia 3.5.1: Hidden Password word search and resumable puzzles (D-80)
+
+- **Built:** Hidden Password word search (FB-10; engine, verifier, support table and sweep written by a subagent from
+  one brief and reviewed here; page, Web Worker job, History, Workbook and PDF here) and resumable Sudoku, crosswords,
+  word search, number search, sliding tiles and memory pairs with unified management (FB-11 … FB-17). App 3.5.1.
+- **Sweep (REAL, `scripts/sweep-wordsearch-password.ts`, dictionary 3.0, 8 threads, 662 s, run twice with the same
+  counts):** 3,765 combinations, 95,750 attempted, 93,516 generated; supported combinations 1,211 — 72,400 of 72,400
+  generated (0 % failure), mean 32.8 ms, worst 485 ms; duplicates 0; verifier failures 0; reproducibility 9,631 of
+  9,631. Details in `docs/ASSESSMENT.md` §7.1.
+- **Regression gate (REAL, local, Edge):** typecheck, lint, unit 992/992 (was 939), schema, build, audit, licences,
+  E2E 129/129 (was 115; +10 resumable puzzles incl. close/reopen with a persistent profile offline, restart/discard,
+  damaged state, storage failure, Arabic pencil marks; +3 Hidden Password play en/ar and assistance; +1 Hidden
+  Password workbook), cloud E2E 33/33, skills, clean tree. Format failed once (4 files) and passed after
+  `prettier --write` (whitespace only; typecheck and lint re-run).
+- **Review (REAL, dev server):** Word Search in Arabic, dark, 375 px (game, length, clue, password boxes, no
+  overflow); My Workspace "Unfinished puzzles" in English, light, desktop; the Hidden Password PDF pages (Arabic and
+  English question pages, compact key with circled password cells and the password) inspected. One defect found and
+  fixed: an Arabic password in an English workbook key was laid out right to left (".No 1").
 
 ## 2026-12-19 — Algevia 3.5 complete: Release Q released, final report (D-79)
 

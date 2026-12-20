@@ -7,18 +7,43 @@ import { isNetworkFailure } from '../../data/io.ts';
 import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
 import { CrosswordView } from '../puzzles.tsx';
 import { CrosswordPlay } from '../play.tsx';
+import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import type { CrosswordState, PuzzleResume } from '../../learning/puzzleplay.ts';
+import { pausedFor, ResumeOffer } from '../resume.tsx';
+
+const CROSSWORD_KIND = ['crossword'] as const;
 
 export default function CrosswordPage() {
   const t = useT();
-  const [lang, setLang] = useState<Lang>(t.lang);
-  const [level, setLevel] = useState<Difficulty>(2);
-  const [theme, setTheme] = useState<string>('');
+  // 3.5.1 (D-80): a hand-over from Home or My Workspace (taken once, when the page opens)
+  const [init] = useState(() => takePuzzleResume(CROSSWORD_KIND));
+  const initC = init?.puzzle as Crossword | undefined;
+  const [lang, setLang] = useState<Lang>(initC?.language ?? t.lang);
+  const [level, setLevel] = useState<Difficulty>(initC?.difficulty ?? 2);
+  const [theme, setTheme] = useState<string>(initC?.theme ?? '');
   const [themes, setThemes] = useState<{ id: string; label: string; n: number }[]>([]);
-  const [seed, setSeed] = useState(() => Math.random().toString(36).slice(2, 8));
-  const [cw, setCw] = useState<Crossword | null>(null);
+  const [seed, setSeed] = useState(() => initC?.seed ?? Math.random().toString(36).slice(2, 8));
+  const [cw, setCw] = useState<Crossword | null>(initC ?? null);
   const [show, setShow] = useState(false);
-  const [play, setPlay] = useState(false);
+  const [play, setPlay] = useState(!!initC);
   const [err, setErr] = useState('');
+  // 3.5.1 (D-80): a paused crossword continues exactly as it was left (its own grid, clues and letters)
+  const [resume, setResume] = useState<PuzzleResume<Crossword, CrosswordState> | null>(() =>
+    init?.session && initC ? (init as unknown as PuzzleResume<Crossword, CrosswordState>) : null,
+  );
+  const openHandover = (h: PuzzleHandover) => {
+    const c = h.puzzle as Crossword | undefined;
+    if (!c) return;
+    setLang(c.language);
+    setLevel(c.difficulty);
+    setTheme(c.theme ?? '');
+    setSeed(c.seed);
+    setErr('');
+    setCw(c);
+    setShow(false);
+    setPlay(true);
+    setResume(h.session ? (h as unknown as PuzzleResume<Crossword, CrosswordState>) : null);
+  };
   useEffect(() => {
     void dictionaryThemes(lang).then(setThemes);
   }, [lang]);
@@ -41,10 +66,12 @@ export default function CrosswordPage() {
     setCw(c);
     setShow(false);
     setPlay(false);
+    setResume(null);
   };
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{t('cw.title')}</h1>
+      <ResumeOffer kinds={CROSSWORD_KIND} onResume={openHandover} hidden={play} />
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <Field label={t('cw.language')}>
@@ -89,7 +116,18 @@ export default function CrosswordPage() {
             <Printer size={14} /> {t('cw.print')}
           </a>
           {cw && (
-            <Btn aria-pressed={play} onClick={() => setPlay((p) => !p)} data-testid="cw-solve">
+            <Btn
+              aria-pressed={play}
+              onClick={() => {
+                if (play) return setPlay(false);
+                // the same crossword opened again continues its paused play, if there is one
+                void pausedFor('crossword', cw.id).then((h) => {
+                  setResume(h?.session ? (h as unknown as PuzzleResume<Crossword, CrosswordState>) : null);
+                  setPlay(true);
+                });
+              }}
+              data-testid="cw-solve"
+            >
               <PencilLine size={14} /> {play ? t('play.stop') : t('play.solveHere')}
             </Btn>
           )}
@@ -116,7 +154,13 @@ export default function CrosswordPage() {
             </span>
           }
         >
-          {play && <CrosswordPlay cw={cw} />}
+          {play && (
+            <CrosswordPlay
+              key={`${cw.id}|${resume?.puzzle.id === cw.id ? resume.session.id : ''}`}
+              cw={cw}
+              resume={resume?.puzzle.id === cw.id ? resume : null}
+            />
+          )}
           <CrosswordView cw={cw} showSolution={show && !play} gridHidden={play} />
           <p className="mt-3 text-xs text-sub">✓ {t('cw.structural')}</p>
         </Card>

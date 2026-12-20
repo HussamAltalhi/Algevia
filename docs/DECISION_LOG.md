@@ -684,6 +684,22 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - **Q4:** the final consolidated matrix is in `docs/REQUIREMENTS_RECONCILIATION_3.md` ("Final consolidated matrix").
   - No dataset, Worker, D1 or sync change; app version stays 3.5.0. Tests: unit 892 → 939, E2E 105 → 115.
 
+- **D-80** 2026-12-20 · **Algevia 3.5.1: Hidden Password word search and resumable puzzles** (owner brief
+  "Algevia 3.5.1 — Word Search Hidden Password and Puzzle Persistence"; requirements FB-10 … FB-17, no ID conflict).
+  - *FB-10:* a second word-search game, Hidden Password, default for new puzzles and new Workbook sections; classic
+    unchanged and kept for every saved configuration without a mode. Separate generator
+    `wordsearch-password@1.0.0` (ids `WSP-…`), independent verifier with 8 checks, measured support table; only
+    supported combinations are offered. Scoring: total = words + 1 (the password). Details: `docs/ASSESSMENT.md` §7.1.
+  - *FB-11 … FB-16:* Sudoku (with new pencil marks), crosswords, word search (both games), number search, sliding
+    tiles and memory pairs resume exactly. The session keeps its shape; a new local-only `play` store (IndexedDB
+    `algevia-results` version 3, additive) holds the puzzle snapshot and play state per session. It is never passed
+    to synchronisation: no new data category leaves the device, no D1 migration, no Worker change.
+  - *FB-17:* "Unfinished puzzles" in My Workspace (filter, sort, resume, restart and discard with confirmation), puzzles
+    in Home "Continue learning", and a resume offer on each puzzle page. Discard = status `abandoned` (kept, never
+    counted); restart = the existing new-attempt semantics.
+  - Corrupted or unsupported saved state is explained and kept until discarded; it is never repaired or regenerated.
+  - App version 3.5.1. Datasets, exercise engines and the cloud are unchanged. Model: `docs/ASSESSMENT.md` §22.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

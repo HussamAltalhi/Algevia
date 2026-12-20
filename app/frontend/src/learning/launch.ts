@@ -25,11 +25,22 @@ export function takeLaunch(): Launch | null {
   return l;
 }
 
-/** Release N (D-76): a paused logic puzzle to continue on the Logic page (memory only, consumed once). */
-let puzzle: LearningSession | null = null;
-export const setPuzzleResume = (s: LearningSession) => void (puzzle = s);
-export function takePuzzleResume(): LearningSession | null {
-  const s = puzzle;
+/** Release N (D-76): a paused logic puzzle to continue on the Logic page (memory only, consumed once).
+ *  3.5.1 (D-80): any puzzle. `session` = the paused session to continue (absent = open this exact puzzle as a new
+ *  play, e.g. "Restart"); `puzzle` and `state` = its checked play record (learning/puzzleplay.ts), absent for the
+ *  twelve logic boards, which resume from the session's `progress`. */
+export interface PuzzleHandover {
+  kind: string;
+  session?: LearningSession;
+  puzzle?: unknown;
+  state?: unknown;
+}
+let puzzle: PuzzleHandover | null = null;
+export const setPuzzleResume = (h: PuzzleHandover) => void (puzzle = h);
+/** The hand-over, if it is for one of `kinds` (it is then consumed; otherwise it stays for the right page). */
+export function takePuzzleResume(kinds?: readonly string[]): PuzzleHandover | null {
+  const h = puzzle;
+  if (!h || (kinds && !kinds.includes(h.kind))) return null;
   puzzle = null;
-  return s;
+  return h;
 }
