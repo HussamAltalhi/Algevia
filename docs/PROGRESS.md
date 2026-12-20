@@ -2,6 +2,18 @@
 
 Last update: 2026-12-20. Evidence links point to `reports/`.
 
+## 2026-12-20 — Algevia 3.5.1 released, final report (D-80)
+
+- **Released (REAL):** PR #31 merged as `0a2af1c` (CI runs #135/#136, 6/6 green; tree identical to the tested
+  branch); Pages run #63 passed (shell `082d503a6ac8`). Live `verify-deployment` 33/33; Edge offline check of the live
+  site 36/36.
+- **Live feature check (REAL, Edge, fresh temporary profile, synthetic data):** Hidden Password is the default game
+  and generated in the worker (`WSP-EN-10-E-7279a12d`); a wrong attempt and a Sudoku pencil mark were saved; after
+  closing and reopening the browser offline both puzzles were listed and resumed exactly; showing the password
+  worked. 8/8 feature checks passed. The script's version line failed because it read the page before the Dashboard
+  rendered; the live Dashboard shows "Application version: 3.5.1".
+- **Final report:** `docs/ALGEVIA_3_5_1_REPORT.md` (the 25 items of §33), verdict PASS WITH CONDITIONS.
+
 ## 2026-12-20 — Algevia 3.5.1: Hidden Password word search and resumable puzzles (D-80)
 
 - **Built:** Hidden Password word search (FB-10; engine, verifier, support table and sweep written by a subagent from

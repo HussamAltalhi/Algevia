@@ -204,7 +204,8 @@ verdict PASS WITH CONDITIONS (`docs/ALGEVIA_3_5_FINAL_REPORT.md`).
 | FB-16 | Resumable memory pairs (matched pairs, turns; interrupted turn face down) | done |
 | FB-17 | Unified unfinished puzzles (Home, My Workspace, page offer; restart, discard) | done |
 
-Release status and evidence: `docs/PROGRESS.md`. After 3.5.1: stop and wait for the owner's feedback.
+**Released** 2026-12-20 (PR #31 → `0a2af1c`, deploy run #63, live 33/33, offline 36/36). Final report:
+`docs/ALGEVIA_3_5_1_REPORT.md` (PASS WITH CONDITIONS). After 3.5.1: stop and wait for the owner's feedback.
 
 ## Recommended next task
 
