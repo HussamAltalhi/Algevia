@@ -18,6 +18,8 @@ import { checkPath } from '../../engines/logic/numberpath.ts';
 import { Btn, useT } from '../kit.tsx';
 import { usePuzzleSession } from '../play.tsx';
 import type { LearningSession } from '../../learning/types.ts';
+import type { PuzzleHandover } from '../../learning/launch.ts';
+import type { PuzzleResume } from '../../learning/puzzleplay.ts';
 import {
   LogicGridBoard,
   MemoryPlay,
@@ -35,16 +37,21 @@ export { logicRef } from './shared.tsx';
 
 /** Release L (D-74): number search, sliding tiles and memory pairs have their own players; the rest share one model. */
 type GridPuzzle = Exclude<LogicPuzzle, { kind: 'numsearch' | 'sliding' | 'memory' }>;
-export function LogicPlay({ p, resume }: { p: LogicPuzzle; resume?: LearningSession | null }) {
+export function LogicPlay({ p, resume }: { p: LogicPuzzle; resume?: PuzzleHandover | null }) {
+  // 3.5.1 (D-80): number search, sliding tiles and memory pairs resume from their checked play record
+  const r =
+    resume?.session && resume.state !== undefined && (resume.puzzle as { id?: string } | undefined)?.id === p.id
+      ? (resume as unknown as PuzzleResume<never, never>)
+      : null;
   switch (p.kind) {
     case 'numsearch':
-      return <NumberSearchPlay key={p.id} p={p} />;
+      return <NumberSearchPlay key={p.id} p={p} resume={r} />;
     case 'sliding':
-      return <SlidingPlay key={p.id} p={p} />;
+      return <SlidingPlay key={p.id} p={p} resume={r} />;
     case 'memory':
-      return <MemoryPlay key={p.id} p={p} />;
+      return <MemoryPlay key={p.id} p={p} resume={r} />;
     default:
-      return <GridPlay p={p} resume={resume} />;
+      return <GridPlay p={p} resume={resume?.session} />;
   }
 }
 

@@ -9,20 +9,23 @@
 //  - A test was already resumable (Release A): `active` until submitted.
 //  - Resuming reuses the same session id, items, answers and active time; the clock continues from the stored
 //    `activeMs`. A session is therefore counted once, wherever it is finished, and a synced copy has the same id.
+//  - Algevia 3.5.1 (D-80): Sudoku, crosswords, word search, number search, sliding tiles and memory pairs are
+//    resumable too. Their exact puzzle and detailed state are kept on this device in a play record
+//    (learning/puzzleplay.ts); such a session is listed as unfinished only when its play record is on this device.
+//    Sessions of these kinds recorded before 3.5.1 have none and are left exactly as they were.
 //  - Time counts only while the page is used (ActiveClock: idle and hidden time are not counted); a pause adds nothing.
 //  - "End" completes a paused session with what it holds (its unanswered questions stay unanswered, never correct).
 //    Nothing is finalised automatically.
 import type { Exercise } from '../core/types.ts';
 import { resolveRef } from './record.ts';
-import { LOGIC_KINDS } from '../engines/logic/common.ts';
-import type { LearningSession, MathItem, MathRef, PuzzleItem } from './types.ts';
+import { isPlayKind } from './puzzleplay.ts';
+import { PUZZLE_KINDS, type LearningSession, type MathItem, type MathRef, type PuzzleItem } from './types.ts';
 
 /** The largest practice batch that is kept for resuming (bounds the stored and synced session). */
 export const MAX_RESUME = 50;
-/** The logic puzzles played on a board (GridPlay records the board in `progress`); the others are not resumable. */
-export const RESUMABLE_PUZZLES: readonly string[] = LOGIC_KINDS.filter(
-  (k) => !['numsearch', 'sliding', 'memory'].includes(k),
-);
+/** Every puzzle type is resumable since 3.5.1: the twelve logic boards from `progress` (Release N), the other six
+ *  from their play record on this device. */
+export const RESUMABLE_PUZZLES: readonly string[] = PUZZLE_KINDS;
 /** How many unfinished sessions Home and My Workspace list. */
 export const MAX_CONTINUE = 6;
 
@@ -60,8 +63,14 @@ export function leaveStatus(s: LearningSession): 'active' | 'completed' {
   return practiceUnfinished(s) || puzzleUnfinished(s) ? 'active' : 'completed';
 }
 
-/** Every session that can be continued, newest activity first (at most `max`). */
-export function unfinishedSessions(sessions: LearningSession[], max = MAX_CONTINUE): Unfinished[] {
+/** Every session that can be continued, newest activity first (at most `max`). `play`: the ids of the sessions with a
+ *  play record on this device (a paused Sudoku, crossword, word search, number search, sliding or memory puzzle is
+ *  listed only with one). */
+export function unfinishedSessions(
+  sessions: LearningSession[],
+  max = MAX_CONTINUE,
+  play: ReadonlySet<string> = new Set(),
+): Unfinished[] {
   const seen = new Set<string>();
   const out: Unfinished[] = [];
   for (const s of [...sessions].sort((a, b) => b.updatedAt - a.updatedAt)) {
@@ -76,7 +85,8 @@ export function unfinishedSessions(sessions: LearningSession[], max = MAX_CONTIN
       });
     else if (practiceUnfinished(s))
       out.push({ kind: 'practice', session: s, tried: tried(s).size, total: s.batch!.length });
-    else if (puzzleUnfinished(s)) out.push({ kind: 'puzzle', session: s, item: s.items[0] as PuzzleItem });
+    else if (puzzleUnfinished(s) && (!isPlayKind(s.items[0].kind) || play.has(s.id)))
+      out.push({ kind: 'puzzle', session: s, item: s.items[0] as PuzzleItem });
     if (out.length >= max) break;
   }
   return out;
@@ -106,6 +116,14 @@ export function lastAnswers(s: LearningSession): Map<string, MathItem> {
   for (const it of s.items) if (it.kind === 'math') m.set(it.ref.id, it);
   return m;
 }
+
+/** "Discard" (3.5.1): an unfinished puzzle set aside — kept in the history as abandoned, never counted. */
+export const discarded = (s: LearningSession, now = Date.now()): LearningSession => ({
+  ...s,
+  status: 'abandoned',
+  endedAt: now,
+  updatedAt: now,
+});
 
 /** "End": the paused session, completed with what it holds. */
 export const ended = (s: LearningSession, now = Date.now()): LearningSession => ({

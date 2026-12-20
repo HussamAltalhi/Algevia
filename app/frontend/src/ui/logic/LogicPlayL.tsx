@@ -2,7 +2,7 @@
 // pattern recognition are cell puzzles and use the shared game model of LogicPlay (values, check, hint, reveal,
 // restart, completion by the independent rule checker); their boards are here. Number search, sliding tiles and memory
 // pairs are not cell puzzles and have their own players below, with the same controls and the same result record
-// (completion rates, never grades).
+// (completion rates, never grades). 3.5.1 (D-80): all three can be left and resumed exactly (learning/puzzleplay.ts).
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Eye, Flag, Lightbulb, RotateCcw } from 'lucide-react';
 import type { LogicGridPuzzle } from '../../engines/logic/logicgrid.ts';
@@ -14,7 +14,8 @@ import type { NumberSearchPuzzle } from '../../engines/logic/numsearch.ts';
 import type { PatternPuzzle } from '../../engines/logic/pattern.ts';
 import { bestMove, goalOf, isGoal, movable, slide, type SlidingPuzzle } from '../../engines/logic/sliding.ts';
 import { Btn, MathTex, useT } from '../kit.tsx';
-import { usePuzzleSession } from '../play.tsx';
+import { SaveNote, usePuzzleSession, type SaveState } from '../play.tsx';
+import type { MemoryState, NumSearchState, PuzzleResume, SlidingState } from '../../learning/puzzleplay.ts';
 import { Clock, cellClass, cellSize, logicRef, type CellProps } from './shared.tsx';
 
 interface BoardProps<P> {
@@ -251,6 +252,7 @@ function GameFrame({
   board,
   status,
   ms,
+  saveState,
   locked,
   onHint,
   onReveal,
@@ -261,6 +263,7 @@ function GameFrame({
   board: ReactNode;
   status: ReactNode;
   ms: () => number;
+  saveState: SaveState;
   locked: boolean;
   onHint: () => void;
   onReveal: () => void;
@@ -279,6 +282,7 @@ function GameFrame({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" role="status" data-testid="logic-status">
         {status}
         <Clock ms={ms} />
+        <SaveNote state={saveState} />
       </div>
       <div className="flex flex-wrap gap-2">
         <Btn onClick={onHint} disabled={locked} data-testid="logic-hint">
@@ -300,15 +304,26 @@ function GameFrame({
 const cellsOf = (r: number, c: number, dr: number, dc: number, len: number) =>
   Array.from({ length: len }, (_, k) => (r + dr * k) * 1000 + (c + dc * k));
 
-export function NumberSearchPlay({ p }: { p: NumberSearchPuzzle }) {
+export function NumberSearchPlay({
+  p,
+  resume,
+}: {
+  p: NumberSearchPuzzle;
+  resume?: PuzzleResume<NumberSearchPuzzle, NumSearchState> | null;
+}) {
   const t = useT();
   const ref = useMemo(() => logicRef(p), [p]);
   const total = p.targets.length;
-  const { update: record, clock } = usePuzzleSession('numsearch', ref, total, t.lang);
-  const [found, setFound] = useState<number[]>([]);
+  const [saved] = useState(() => resume ?? null);
+  const {
+    update: record,
+    clock,
+    saveState,
+  } = usePuzzleSession<NumSearchState>('numsearch', ref, total, t.lang, saved?.session, p);
+  const [found, setFound] = useState<number[]>(() => saved?.state.found.slice() ?? []);
   const [start, setStart] = useState<number | null>(null);
   const [cursor, setCursor] = useState(0);
-  const [hints, setHints] = useState(0);
+  const [hints, setHints] = useState(() => saved?.state.hints ?? 0);
   const [hintAt, setHintAt] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [miss, setMiss] = useState(false);
@@ -322,6 +337,7 @@ export function NumberSearchPlay({ p }: { p: NumberSearchPuzzle }) {
     record(
       { correct: f.length, completed: f.length === total, hints: h, revealed: rev, progress: f.join(',') },
       f.length === total || rev,
+      { found: f, hints: h },
     );
 
   const choose = (i: number) => {
@@ -385,8 +401,9 @@ export function NumberSearchPlay({ p }: { p: NumberSearchPuzzle }) {
     setFound([]);
     setStart(null);
     setHintAt(null);
-    setRevealed(false);
     setMiss(false);
+    if (!locked) save([], hints, false);
+    setRevealed(false);
   };
   const size = cellSize(n, 2.2);
   const COLORS = [
@@ -452,6 +469,7 @@ export function NumberSearchPlay({ p }: { p: NumberSearchPuzzle }) {
       id={p.id}
       board={board}
       ms={() => clock.ms()}
+      saveState={saveState}
       locked={locked}
       onHint={hint}
       onReveal={reveal}
@@ -471,25 +489,37 @@ export function NumberSearchPlay({ p }: { p: NumberSearchPuzzle }) {
 
 // ---------------------------------------------------------------- sliding tiles
 
-export function SlidingPlay({ p }: { p: SlidingPuzzle }) {
+export function SlidingPlay({
+  p,
+  resume,
+}: {
+  p: SlidingPuzzle;
+  resume?: PuzzleResume<SlidingPuzzle, SlidingState> | null;
+}) {
   const t = useT();
   const ref = useMemo(() => logicRef(p), [p]);
   const n = p.n;
   const total = n * n - 1;
-  const { update: record, clock } = usePuzzleSession('sliding', ref, total, t.lang);
-  const [board, setBoard] = useState(() => p.start.slice());
-  const [moves, setMoves] = useState(0);
-  const [hints, setHints] = useState(0);
+  const [saved] = useState(() => resume ?? null);
+  const {
+    update: record,
+    clock,
+    saveState,
+  } = usePuzzleSession<SlidingState>('sliding', ref, total, t.lang, saved?.session, p);
+  const [board, setBoard] = useState(() => saved?.state.board.slice() ?? p.start.slice());
+  const [moves, setMoves] = useState(() => saved?.state.moves ?? 0);
+  const [hints, setHints] = useState(() => saved?.state.hints ?? 0);
   const [hintTile, setHintTile] = useState<number | null>(null);
   const [noHint, setNoHint] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const done = isGoal(board);
   const locked = done || revealed;
   const inPlace = (b: number[]) => b.filter((v, i) => v !== 0 && v === i + 1).length;
-  const save = (b: number[], h: number, rev: boolean) =>
+  const save = (b: number[], h: number, rev: boolean, m = moves) =>
     record(
       { correct: inPlace(b), completed: isGoal(b) && !rev, hints: h, revealed: rev, progress: b.join(',') },
       isGoal(b) || rev,
+      { board: b, moves: m, hints: h },
     );
   const move = (tile: number) => {
     if (locked) return;
@@ -499,7 +529,7 @@ export function SlidingPlay({ p }: { p: SlidingPuzzle }) {
     setMoves(moves + 1);
     setHintTile(null);
     setNoHint(false);
-    save(next, hints, false);
+    save(next, hints, false, moves + 1);
   };
   const onKey = (e: KeyboardEvent) => {
     const z = board.indexOf(0);
@@ -537,6 +567,7 @@ export function SlidingPlay({ p }: { p: SlidingPuzzle }) {
     setMoves(0);
     setHintTile(null);
     setNoHint(false);
+    if (!locked) save(p.start.slice(), hints, false, 0);
     setRevealed(false);
   };
   const size = cellSize(n, 4);
@@ -580,6 +611,7 @@ export function SlidingPlay({ p }: { p: SlidingPuzzle }) {
       id={p.id}
       board={view}
       ms={() => clock.ms()}
+      saveState={saveState}
       locked={locked}
       onHint={hint}
       onReveal={reveal}
@@ -604,21 +636,34 @@ export function SlidingPlay({ p }: { p: SlidingPuzzle }) {
 
 // ---------------------------------------------------------------- memory pairs
 
-export function MemoryPlay({ p }: { p: MemoryPuzzle }) {
+export function MemoryPlay({
+  p,
+  resume,
+}: {
+  p: MemoryPuzzle;
+  resume?: PuzzleResume<MemoryPuzzle, MemoryState> | null;
+}) {
   const t = useT();
   const ref = useMemo(() => logicRef(p), [p]);
   const total = p.cards.length / 2;
-  const { update: record, clock } = usePuzzleSession('memory', ref, total, t.lang);
+  const [saved] = useState(() => resume ?? null);
+  const {
+    update: record,
+    clock,
+    saveState,
+  } = usePuzzleSession<MemoryState>('memory', ref, total, t.lang, saved?.session, p);
+  // a resumed table shows only the matched pairs: a card that was turned over when the puzzle was left is face down
+  // again (an interrupted turn is not restored, and the cards are never shuffled)
   const [open, setOpen] = useState<number[]>([]);
-  const [matched, setMatched] = useState<number[]>([]);
-  const [moves, setMoves] = useState(0);
-  const [hints, setHints] = useState(0);
+  const [matched, setMatched] = useState<number[]>(() => saved?.state.matched.slice() ?? []);
+  const [moves, setMoves] = useState(() => saved?.state.moves ?? 0);
+  const [hints, setHints] = useState(() => saved?.state.hints ?? 0);
   const [peek, setPeek] = useState<number[]>([]);
   const [revealed, setRevealed] = useState(false);
   const pairs = matched.length / 2;
   const done = pairs === total;
   const locked = done || revealed;
-  const save = (m: number[], h: number, rev: boolean) =>
+  const save = (m: number[], h: number, rev: boolean, mv = moves) =>
     record(
       {
         correct: m.length / 2,
@@ -628,6 +673,7 @@ export function MemoryPlay({ p }: { p: MemoryPuzzle }) {
         progress: m.join(','),
       },
       m.length / 2 === total || rev,
+      { matched: m, moves: mv, hints: h },
     );
   // a mismatched pair turns back after a moment (or at the next turn)
   useEffect(() => {
@@ -650,8 +696,11 @@ export function MemoryPlay({ p }: { p: MemoryPuzzle }) {
       const m = [...matched, a, i];
       setMatched(m);
       setOpen([]);
-      save(m, hints, false);
-    } else setOpen([a, i]);
+      save(m, hints, false, moves + 1);
+    } else {
+      setOpen([a, i]);
+      save(matched, hints, false, moves + 1);
+    }
   };
   const hint = () => {
     const first = open.length === 1 ? open[0] : p.cards.findIndex((_, i) => !matched.includes(i));
@@ -669,6 +718,7 @@ export function MemoryPlay({ p }: { p: MemoryPuzzle }) {
     setMatched([]);
     setMoves(0);
     setPeek([]);
+    if (!locked) save([], hints, false, 0);
     setRevealed(false);
   };
   const view = (
@@ -716,6 +766,7 @@ export function MemoryPlay({ p }: { p: MemoryPuzzle }) {
       id={p.id}
       board={view}
       ms={() => clock.ms()}
+      saveState={saveState}
       locked={locked}
       onHint={hint}
       onReveal={reveal}

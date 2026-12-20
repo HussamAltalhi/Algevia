@@ -1,5 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { test, expect, chromium, type Page } from '@playwright/test';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { outputDir } from '../../scripts/evidence.ts';
@@ -7,6 +8,8 @@ import { generateCrossword, type DictEntry } from '../../src/engines/puzzles/cro
 import { generateMemory } from '../../src/engines/logic/memory.ts';
 import { generateNumberSearch } from '../../src/engines/logic/numsearch.ts';
 import { generateSliding } from '../../src/engines/logic/sliding.ts';
+import { generateSudokuBatch } from '../../src/engines/puzzles/sudoku.ts';
+import { generatePasswordWordSearch } from '../../src/engines/puzzles/wordsearch-password.ts';
 
 // reports/local/latest/{screenshots,pdf-samples}/ (git-ignored); ALGEVIA_EVIDENCE=1: the tracked reports/… (AUD-018)
 const SHOTS = outputDir('screenshots');
@@ -671,6 +674,7 @@ test('workbook with Sudoku, crossword and word-search sections, reordered, with 
   await wbSet(page, 0, 'Language', 'en');
   await wbSection(page, 0).getByRole('spinbutton', { name: 'Custom' }).fill('2'); // any count via "Custom"
   await wbSet(page, 1, 'Language', 'en');
+  await wbSection(page, 1).getByTestId('wb-ws-mode').selectOption('classic'); // the classic game still prints
   await wbSection(page, 1).getByRole('spinbutton', { name: 'Custom' }).fill('3');
   await wbSection(page, 1).getByTestId('wb-per-page').selectOption('1');
   await page.getByRole('checkbox', { name: 'Cover page with contents' }).check();
@@ -966,6 +970,7 @@ test.describe('learning results (FB-05–FB-09)', () => {
   test('word search: find every word by dragging, completion recorded as a puzzle (not a score)', async ({ page }) => {
     await setLocal(page, { language: 'en' });
     await page.goto('./#/wordsearch');
+    await page.getByTestId('ws-mode').selectOption('classic'); // 3.5.1: Hidden Password is the default game
     await page.getByRole('combobox', { name: 'Language' }).selectOption('en');
     await page.getByRole('combobox', { name: 'Difficulty' }).selectOption('hard');
     await page.getByTestId('ws-generate').click();
@@ -2671,4 +2676,512 @@ test.describe('visualisation completion (Release Q1, D-79)', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
+});
+
+// ------------------------------------------------------------------------------------------------ 3.5.1 (D-80)
+
+/** Every learning session in this browser's results database (read directly, as the app stores them). */
+const dbSessions = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ id: string; activity: string; status: string; activeMs: number }[]>((resolve) => {
+        const r = indexedDB.open('algevia-results');
+        r.onsuccess = () => {
+          const db = r.result;
+          if (!db.objectStoreNames.contains('sessions')) return resolve([]);
+          const q = db.transaction('sessions').objectStore('sessions').getAll();
+          q.onsuccess = () => {
+            resolve(q.result);
+            db.close();
+          };
+        };
+        r.onerror = () => resolve([]);
+      }),
+  );
+
+interface ResumeCase {
+  kind: string;
+  /** opens the page and shows a puzzle ready to play */
+  open: (page: Page) => Promise<void>;
+  /** some progress (a few moves, a hint or pencil marks) */
+  progress: (page: Page) => Promise<void>;
+  /** the visible state that must come back exactly */
+  sig: (page: Page) => Promise<string>;
+  /** solves the rest of the puzzle */
+  finish: (page: Page) => Promise<void>;
+}
+
+const sudokuP = generateSudokuBatch(4, 2, 1, 'r1').puzzles[0];
+const cwDict = JSON.parse(readFileSync('public/data/dictionaries/en-3.json', 'utf8')).entries as DictEntry[];
+const cwP = generateCrossword(cwDict, 'en', 1, 'r1')!;
+const nsP = generateNumberSearch(1, 'r1')!;
+const slP = generateSliding(1, 'r1')!;
+const memP = generateMemory(1, 'r1')!;
+
+const RESUME_CASES: ResumeCase[] = [
+  {
+    kind: 'sudoku',
+    open: async (page) => {
+      await page.goto('./#/sudoku');
+      await page.locator('select').first().selectOption('4');
+      await page.locator('input[type=number]').fill('1');
+      await page.locator('input.code').fill('r1');
+      await page.getByRole('button', { name: 'Generate' }).click();
+      await page.getByTestId('sudoku-solve').click();
+      await expect(page.getByTestId('sudoku-play')).toBeVisible();
+    },
+    progress: async (page) => {
+      const empty = sudokuP.puzzle.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+      const cell = (i: number) => page.getByTestId('sudoku-play').locator(`input[data-cell="${i}"]`);
+      await cell(empty[0]).fill(String(sudokuP.solution[empty[0]]));
+      await page.getByTestId('sudoku-pencil').click();
+      await cell(empty[1]).fill('1');
+      await cell(empty[1]).fill('3');
+      await page.getByTestId('sudoku-pencil').click();
+      await expect(page.locator(`[data-notes="1,3"]`)).toHaveCount(1); // pencil marks are drawn
+    },
+    sig: (page) =>
+      page
+        .getByTestId('sudoku-play')
+        .evaluate((g) =>
+          [...g.querySelectorAll('input')]
+            .map((i, k) => `${i.value}${(g.children[k] as HTMLElement).dataset.notes ?? ''}`)
+            .join('|'),
+        ),
+    finish: async (page) => {
+      const cells = page.getByTestId('sudoku-play').locator('input');
+      for (let i = 0; i < sudokuP.solution.length; i++)
+        if (!sudokuP.puzzle[i] && (await cells.nth(i).inputValue()) !== String(sudokuP.solution[i]))
+          await cells.nth(i).fill(String(sudokuP.solution[i]));
+      await expect(page.getByTestId('sudoku-progress')).toContainText('Solved');
+    },
+  },
+  {
+    kind: 'crossword',
+    open: async (page) => {
+      await page.goto('./#/crosswords');
+      await page.locator('select').nth(1).selectOption('1');
+      await page.locator('input.code').fill('r1');
+      await page.getByRole('button', { name: 'Generate' }).click();
+      await page.getByTestId('cw-solve').click();
+      await expect(page.getByTestId('crossword-play')).toBeVisible();
+    },
+    progress: async (page) => {
+      const w = cwP.words[0];
+      for (let k = 0; k < [...w.norm].length; k++)
+        await page
+          .locator(`[data-rc="${w.r + (w.dir === 'D' ? k : 0)},${w.c + (w.dir === 'A' ? k : 0)}"]`)
+          .fill([...w.norm][k]);
+      await expect(page.getByTestId('cw-progress')).toContainText(`1 of ${cwP.words.length}`);
+    },
+    sig: (page) =>
+      page
+        .getByTestId('crossword-play')
+        .evaluate((g) => [...g.querySelectorAll('input')].map((i) => i.value || '.').join('')),
+    finish: async (page) => {
+      for (let r = 0; r < cwP.rows; r++)
+        for (let c = 0; c < cwP.cols; c++) {
+          const ch = cwP.grid[r][c];
+          if (ch === null) continue;
+          const el = page.locator(`[data-rc="${r},${c}"]`);
+          if ((await el.inputValue()) !== ch) await el.fill(ch);
+        }
+      await expect(page.getByTestId('cw-progress')).toContainText('Solved');
+    },
+  },
+  {
+    kind: 'numsearch',
+    open: async (page) => {
+      await page.goto('./#/logic?k=numsearch&l=1&s=r1');
+      await expect(page.getByTestId('logic-id')).toHaveText(nsP.id);
+    },
+    progress: async (page) => {
+      const cell = (r: number, c: number) =>
+        page.getByTestId('numsearch-grid').locator(`[data-cell="${r * nsP.n + c}"]`);
+      for (const x of nsP.targets.slice(0, 2)) {
+        const L = x.digits.length - 1;
+        await cell(x.r, x.c).click();
+        await cell(x.r + x.dr * L, x.c + x.dc * L).click();
+      }
+      await page.getByTestId('logic-hint').click();
+      await expect(page.getByTestId('logic-status')).toContainText(`2 of ${nsP.targets.length} correct`);
+    },
+    sig: async (page) =>
+      (
+        await page
+          .getByTestId('numsearch-list')
+          .locator('li')
+          .evaluateAll((l) => l.map((e) => e.className))
+      ).join('|') +
+      (await page.getByTestId('numsearch-grid').evaluate((g) => g.querySelectorAll('[class*="bg-"]').length)),
+    finish: async (page) => {
+      const cell = (r: number, c: number) =>
+        page.getByTestId('numsearch-grid').locator(`[data-cell="${r * nsP.n + c}"]`);
+      for (const x of nsP.targets.slice(2)) {
+        const L = x.digits.length - 1;
+        await cell(x.r, x.c).click();
+        await cell(x.r + x.dr * L, x.c + x.dc * L).click();
+      }
+      await expect(page.getByTestId('logic-status')).toContainText('Solved');
+    },
+  },
+  {
+    kind: 'sliding',
+    open: async (page) => {
+      await page.goto('./#/logic?k=sliding&l=1&s=r1');
+      await expect(page.getByTestId('logic-id')).toHaveText(slP.id);
+    },
+    progress: async (page) => {
+      for (const tile of slP.solution.slice(0, 2))
+        await page.getByTestId('sliding-board').locator(`[data-tile="${tile}"]`).click();
+      await expect(page.getByTestId('sliding-moves')).toContainText('moves: 2');
+    },
+    sig: async (page) =>
+      (await page.getByTestId('sliding-board').evaluate((b) => [...b.children].map((e) => e.textContent).join(','))) +
+      (await page.getByTestId('sliding-moves').innerText()).split('·')[1],
+    finish: async (page) => {
+      for (const tile of slP.solution.slice(2))
+        await page.getByTestId('sliding-board').locator(`[data-tile="${tile}"]`).click();
+      await expect(page.getByTestId('logic-status')).toContainText('Solved');
+    },
+  },
+  {
+    kind: 'memory',
+    open: async (page) => {
+      await page.goto('./#/logic?k=memory&l=1&s=r1');
+      await expect(page.getByTestId('logic-id')).toHaveText(memP.id);
+    },
+    progress: async (page) => {
+      const card = (i: number) => page.getByTestId('memory-board').locator(`[data-card="${i}"]`);
+      await card(0).click();
+      await card(memP.partner[0]).click(); // one pair matched
+      const other = memP.cards.findIndex((_, i) => i !== 0 && i !== memP.partner[0]);
+      await card(other).click(); // an interrupted turn: one card face up when the puzzle is left
+      await expect(page.getByTestId('memory-moves')).toContainText('1 of');
+    },
+    sig: async (page) =>
+      (
+        await page
+          .getByTestId('memory-board')
+          .locator('[data-card]')
+          .evaluateAll((l) => l.map((e) => (e.className.includes('emerald') ? 'M' : '-')))
+      ).join('') + (await page.getByTestId('memory-moves').innerText()),
+    finish: async (page) => {
+      const card = (i: number) => page.getByTestId('memory-board').locator(`[data-card="${i}"]`);
+      const done = new Set([0, memP.partner[0]]);
+      for (let i = 0; i < memP.cards.length; i++) {
+        if (done.has(i)) continue;
+        await card(i).click();
+        await card(memP.partner[i]).click();
+        done.add(i).add(memP.partner[i]);
+      }
+      await expect(page.getByTestId('logic-status')).toContainText('Solved');
+    },
+  },
+];
+
+test.describe('resumable puzzles (3.5.1, D-80)', () => {
+  for (const c of RESUME_CASES)
+    test(`${c.kind}: leave, resume from Home, refresh, resume on its page, complete once`, async ({ page }) => {
+      await setLocal(page, { language: 'en' });
+      await c.open(page);
+      await c.progress(page);
+      await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+      const before = await c.sig(page);
+      const msBefore = (await dbSessions(page))[0].activeMs;
+      // 3. leave its page — 4. resume from Home — 5. exact state
+      await page.goto('./#/dashboard');
+      await page.waitForTimeout(2500); // time away from the puzzle is never counted
+      const item = page.getByTestId('continue-item');
+      await expect(item).toHaveCount(1);
+      await expect(item).toHaveAttribute('data-kind', 'puzzle');
+      await expect(item).toContainText('Paused puzzle');
+      await item.getByTestId('continue-resume').click();
+      await expect.poll(() => c.sig(page)).toBe(before);
+      // 6. refresh — 7. the page offers the puzzle again and restores it exactly
+      await page.reload();
+      await expect(page.getByTestId('resume-offer')).toBeVisible();
+      await expect(page.getByTestId('resume-label')).toContainText('Paused puzzle');
+      await page.getByTestId('resume-go').click();
+      await expect.poll(() => c.sig(page)).toBe(before);
+      const sessions = await dbSessions(page);
+      expect(sessions).toHaveLength(1); // one session throughout, never a copy
+      expect(sessions[0].activeMs).toBeGreaterThanOrEqual(msBefore);
+      expect(sessions[0].activeMs - msBefore).toBeLessThan(2000); // the 2.5 s away were not added
+      // 11. complete it — 12. exactly one completed result
+      await c.finish(page);
+      await expect.poll(async () => (await dbSessions(page)).map((s) => s.status)).toEqual(['completed']);
+      await page.goto('./#/history');
+      await expect(page.getByTestId('history-row')).toHaveCount(1);
+      await page.goto('./#/dashboard');
+      await expect(page.getByTestId('continue-item')).toHaveCount(0);
+    });
+
+  test('closing and reopening the browser (persistent profile), offline: every puzzle resumes exactly', async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const dir = mkdtempSync(join(tmpdir(), 'algevia-profile-'));
+    const base = (info.project.use.baseURL as string) ?? 'http://127.0.0.1:4173/';
+    const launch = () =>
+      chromium.launchPersistentContext(dir, {
+        channel: info.project.use.channel,
+        headless: true,
+        viewport: { width: 1366, height: 900 },
+      });
+    void browser;
+    let ctx = await launch();
+    let page = ctx.pages()[0] ?? (await ctx.newPage());
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('algevia:v2:settings'))
+        localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' }));
+    });
+    await page.goto(base + '#/dashboard');
+    await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
+    await page.reload();
+    const sigs: Record<string, string> = {};
+    for (const c of RESUME_CASES) {
+      await c.open(page);
+      await c.progress(page);
+      await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+      sigs[c.kind] = await c.sig(page);
+    }
+    await page.goto(base + '#/dashboard');
+    await ctx.close(); // 8. the browser is closed
+    ctx = await launch();
+    await ctx.setOffline(true); // 10. and reopened without a connection
+    page = ctx.pages()[0] ?? (await ctx.newPage());
+    await page.goto(base + '#/workspace');
+    const list = page.getByTestId('unfinished-item');
+    await expect(list).toHaveCount(RESUME_CASES.length);
+    for (const c of RESUME_CASES) {
+      await page.goto(base + '#/workspace');
+      await page.getByTestId('unfinished-filter').selectOption(c.kind);
+      await expect(list).toHaveCount(1);
+      await list.getByTestId('unfinished-resume').click();
+      await expect.poll(() => c.sig(page), { message: c.kind }).toBe(sigs[c.kind]); // 9. restored exactly
+    }
+    // completed offline: one result, and the list no longer offers it
+    const sliding = RESUME_CASES.find((c) => c.kind === 'sliding')!;
+    await page.goto(base + '#/workspace');
+    await page.getByTestId('unfinished-filter').selectOption('sliding');
+    await list.getByTestId('unfinished-resume').click();
+    await expect.poll(() => sliding.sig(page)).toBe(sigs.sliding);
+    await sliding.finish(page);
+    await page.goto(base + '#/workspace');
+    await expect(list).toHaveCount(RESUME_CASES.length - 1);
+    expect((await dbSessions(page)).filter((s) => s.activity === 'sliding').map((s) => s.status)).toEqual([
+      'completed',
+    ]);
+    await ctx.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test('several unfinished puzzles: filter, sort, restart and discard after confirmation', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    for (const s of ['m1', 'm2']) {
+      const p = generateSliding(1, s)!;
+      await page.goto(`./#/logic?k=sliding&l=1&s=${s}`);
+      await expect(page.getByTestId('logic-id')).toHaveText(p.id);
+      await page.getByTestId('sliding-board').locator(`[data-tile="${p.solution[0]}"]`).click();
+      await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+    }
+    // a new puzzle never replaced the first one
+    await page.goto('./#/workspace');
+    const list = page.getByTestId('unfinished-item');
+    await expect(list).toHaveCount(2);
+    await page.getByTestId('unfinished-sort').selectOption('old');
+    await expect(list.first()).toContainText('Sliding');
+    // discard asks first; the session stays in the history as abandoned
+    await list.first().getByTestId('unfinished-discard').click();
+    await expect(list).toHaveCount(2);
+    await list.first().getByTestId('unfinished-discard-confirm').click();
+    await expect(list).toHaveCount(1);
+    // restart asks first; the attempt is ended (kept), and the same puzzle opens as a new attempt
+    await list.first().getByTestId('unfinished-restart').click();
+    await list.first().getByTestId('unfinished-restart-confirm').click();
+    await expect(page).toHaveURL(/#\/logic\?k=sliding/);
+    await expect(page.getByTestId('sliding-moves')).toContainText('moves: 0');
+    const st = (await dbSessions(page)).map((s) => s.status).sort();
+    expect(st).toEqual(['abandoned', 'completed']);
+    await page.goto('./#/history');
+    await expect(page.getByTestId('history-row')).toHaveCount(1); // abandoned sessions are not listed as results
+  });
+
+  test('damaged saved progress is explained, never repaired; it can be discarded', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/logic?k=sliding&l=1&s=r1');
+    await page.getByTestId('sliding-board').locator(`[data-tile="${slP.solution[0]}"]`).click();
+    await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+    // an impossible arrangement (two tiles swapped) written into the play record
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const r = indexedDB.open('algevia-results');
+          r.onsuccess = () => {
+            const st = r.result.transaction('play', 'readwrite').objectStore('play');
+            const g = st.getAll();
+            g.onsuccess = () => {
+              const rec = g.result[0];
+              const b = rec.state.board as number[];
+              const i = b.findIndex((v) => v !== 0);
+              const j = b.findIndex((v, k) => v !== 0 && k > i);
+              [b[i], b[j]] = [b[j], b[i]];
+              st.put(rec).onsuccess = () => resolve();
+            };
+          };
+        }),
+    );
+    await page.goto('./#/workspace');
+    await page.getByTestId('unfinished-resume').click();
+    await expect(page.getByTestId('resume-problem')).toContainText('damaged or incomplete');
+    await expect(page).toHaveURL(/#\/workspace/);
+    await page.getByTestId('resume-problem-discard').click();
+    await page.getByTestId('resume-problem-discard-confirm').click();
+    await expect(page.getByTestId('unfinished-item')).toHaveCount(0);
+  });
+
+  test('when the device cannot store data, the puzzle says so instead of losing progress silently', async ({
+    page,
+  }) => {
+    await setLocal(page, { language: 'en' });
+    await page.addInitScript(() => {
+      indexedDB.open = () => {
+        throw new Error('storage disabled');
+      };
+    });
+    await page.goto('./#/logic?k=sliding&l=1&s=r1');
+    await page.getByTestId('sliding-board').locator(`[data-tile="${slP.solution[0]}"]`).click();
+    await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'memory');
+    await expect(page.getByTestId('save-state')).toContainText('Unable to save on this device');
+  });
+
+  test('Arabic: Sudoku pencil marks and the resume offer read right to left', async ({ page }) => {
+    await setLocal(page, { language: 'ar' });
+    await page.goto('./#/sudoku');
+    await page.locator('select').first().selectOption('4');
+    await page.locator('input[type=number]').fill('1');
+    await page.locator('input.code').fill('r1');
+    await page.getByRole('button', { name: 'توليد' }).click();
+    await page.getByTestId('sudoku-solve').click();
+    await RESUME_CASES[0].progress(page);
+    await expect(page.getByTestId('save-state')).toHaveText('محفوظ على هذا الجهاز');
+    await page.reload();
+    await expect(page.getByTestId('resume-offer')).toContainText('استئناف اللعبة');
+    await expect(page.getByTestId('resume-offer')).toContainText('بدء لعبة جديدة');
+    await expect(page.getByTestId('resume-offer')).toContainText('إدارة الألعاب غير المكتملة');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.getByTestId('resume-go').click();
+    await expect(page.locator('[data-notes="1,3"]')).toHaveCount(1);
+  });
+});
+
+test.describe('Hidden Password word search (3.5.1, FB-10)', () => {
+  const dictOf = (l: 'en' | 'ar') =>
+    JSON.parse(readFileSync(`public/data/dictionaries/${l}-3.json`, 'utf8')).entries as DictEntry[];
+  /** drags across one listed word, from its first to its last letter (logical coordinates) */
+  const drag = async (page: Page, w: { r: number; c: number; dr: number; dc: number; norm: string }) => {
+    const grid = page.getByTestId('ws-grid');
+    const n = [...w.norm].length - 1;
+    await grid.locator(`[data-r="${w.r}"][data-c="${w.c}"]`).hover();
+    await page.mouse.down();
+    await grid.locator(`[data-r="${w.r + w.dr * n}"][data-c="${w.c + w.dc * n}"]`).hover();
+    await page.mouse.up();
+  };
+  const open = async (page: Page, lang: 'en' | 'ar', seed: string) => {
+    await page.goto('./#/wordsearch');
+    await expect(page.getByTestId('ws-mode')).toHaveValue('password'); // the default game
+    await page.locator('select').nth(1).selectOption(lang);
+    await page.locator('select').nth(2).selectOption('8');
+    await page.locator('select').nth(3).selectOption('easy');
+    await page.locator('input.code').fill(seed);
+    await page.getByTestId('ws-generate').click();
+    await expect(page.getByTestId('ws-grid')).toBeVisible();
+  };
+
+  for (const lang of ['en', 'ar'] as const)
+    test(`${lang}: words, then the password; a wrong guess is kept on resume; one result; explained after solving`, async ({
+      page,
+    }) => {
+      const p = generatePasswordWordSearch(dictOf(lang), {
+        language: lang,
+        size: 8,
+        difficulty: 'easy',
+        theme: null,
+        seed: `e2e-${lang}`,
+      }).puzzle!;
+      const pw = p.password!;
+      await setLocal(page, { language: lang });
+      await open(page, lang, `e2e-${lang}`);
+      await expect(page.getByTestId('ws-pw-mode')).toBeVisible();
+      await expect(page.getByTestId('ws-pw')).toContainText(String([...pw.norm].length));
+      // the password is not on the page before it is solved
+      expect(await page.locator('body').innerText()).not.toContain(pw.word);
+      for (const w of p.words.slice(0, 2)) await drag(page, w);
+      await page.getByTestId('ws-pw-input').fill('x'.repeat([...pw.norm].length));
+      await page.getByTestId('ws-pw-check').click();
+      await expect(page.getByTestId('ws-pw-feedback')).toBeVisible();
+      await expect(page.getByTestId('ws-pw-attempts')).toContainText('1');
+      await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+      // refresh: the page offers the paused puzzle; found words and the attempt come back, the password does not
+      await page.reload();
+      await page.getByTestId('resume-go').click();
+      await expect(page.getByTestId('ws-words').locator('li[data-found="true"]')).toHaveCount(2);
+      await expect(page.getByTestId('ws-pw-attempts')).toContainText('1');
+      expect(await page.locator('body').innerText()).not.toContain(pw.word);
+      for (const w of p.words.slice(2)) await drag(page, w);
+      await expect(page.getByTestId('ws-words').locator('li[data-found="false"]')).toHaveCount(0);
+      // every word found is not completion: the password is never revealed automatically
+      expect(await page.locator('body').innerText()).not.toContain(pw.word);
+      expect((await dbSessions(page)).map((s) => s.status)).toEqual(['active']);
+      await page.getByTestId('ws-pw-input').fill(pw.word);
+      await page.getByTestId('ws-pw-check').click();
+      await expect(page.getByTestId('ws-pw-result')).toContainText(pw.word);
+      await expect(page.getByTestId('ws-pw-explain')).toBeVisible();
+      await expect(page.getByTestId('ws-grid').locator('[data-pw]')).toHaveCount([...pw.norm].length);
+      await expect.poll(async () => (await dbSessions(page)).map((s) => s.status)).toEqual(['completed']);
+      await page.goto('./#/history');
+      await expect(page.getByTestId('history-row')).toHaveCount(1);
+    });
+
+  test('showing the password counts as assistance; combinations without support explain why', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await open(page, 'en', 'e2e-show');
+    await page.getByTestId('ws-pw-show').click();
+    await expect(page.getByTestId('ws-pw-result')).toBeVisible();
+    await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+    await page.goto('./#/wordsearch');
+    await page.locator('select').nth(2).selectOption('20');
+    await page.locator('select').nth(3).selectOption('hard');
+    const note = page.getByTestId('ws-pw-unsupported');
+    if (await note.count()) await expect(page.getByTestId('ws-generate')).toBeDisabled();
+  });
+});
+
+test('Hidden Password workbook: Arabic and English question pages with empty boxes, keys with the password', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/workbook');
+  await page.getByRole('button', { name: 'Word Search', exact: true }).click();
+  await page.getByRole('button', { name: 'Word Search', exact: true }).click();
+  await wbSection(page, 0).getByRole('button', { name: 'Remove section' }).click();
+  await expect(page.getByTestId('wb-section')).toHaveCount(2);
+  for (const [i, lang] of [
+    [0, 'en'],
+    [1, 'ar'],
+  ] as const) {
+    await wbSet(page, i, 'Language', lang);
+    await expect(wbSection(page, i).getByTestId('wb-ws-mode')).toHaveValue('password'); // new sections: Hidden Password
+    await expect(wbSection(page, i).getByTestId('wb-ws-pwlen')).toBeVisible();
+    await wbSection(page, i).getByRole('spinbutton', { name: 'Custom' }).fill('2');
+    await wbSection(page, i).getByTestId('wb-per-page').selectOption('1');
+  }
+  await wbSection(page, 1).getByTestId('wb-ws-clue').uncheck();
+  const bytes = await buildPdf(page, 'workbook-hidden-password');
+  const sizes = await pageSizes(bytes);
+  expect(sizes.length).toBeGreaterThanOrEqual(4 + 1); // 4 puzzle pages and at least one key page
+  const { count } = await renderPdf(page, bytes, 'workbook-hidden-password', [1, 3, sizes.length]);
+  expect(count).toBe(sizes.length);
 });

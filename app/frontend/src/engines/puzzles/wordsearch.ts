@@ -88,6 +88,25 @@ export interface WordSearch {
   generatorVersion: string;
   fingerprint: string;
   verification: WsVerification;
+  /** 'password' for the hidden-password mode (wordsearch-password.ts); absent means a classic puzzle */
+  mode?: 'classic' | 'password';
+  /** the hidden password of a 'password' puzzle */
+  password?: WsPassword;
+  /** the `length` option of a 'password' puzzle exactly as requested (null = automatic); absent on classic puzzles */
+  requestedLength?: number | null;
+}
+
+/** Hidden password of a 'password' puzzle: the cells no listed word covers, read in logical row-major order. */
+export interface WsPassword {
+  /** dictionary spelling */
+  word: string;
+  /** grid letters, in reading order */
+  norm: string;
+  entryId: string;
+  /** the dictionary clue of the password word (optional hint) */
+  clue: string | null;
+  /** logical cells, row-major = reading order */
+  cells: [number, number][];
 }
 
 export interface WsVerification {

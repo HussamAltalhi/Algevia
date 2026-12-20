@@ -4,10 +4,11 @@
 import { useState } from 'react';
 import { Play } from 'lucide-react';
 import { ended, resolveBatch, unfinishedSessions, type Unfinished } from '../learning/continuity.ts';
-import { setLaunch, setPuzzleResume } from '../learning/launch.ts';
-import { saveSession } from '../learning/store.ts';
-import type { LearningSession, PuzzleItem } from '../learning/types.ts';
+import { setLaunch } from '../learning/launch.ts';
+import { deletePlay, saveSession, useSessionsWithPlay } from '../learning/store.ts';
+import type { LearningSession } from '../learning/types.ts';
 import { Btn, useT } from './kit.tsx';
+import { openPuzzle, puzzleLabel, resumeOf } from './resume.tsx';
 
 type T = ReturnType<typeof useT>;
 
@@ -65,19 +66,14 @@ export function unfinishedLabel(t: T, u: Unfinished): string {
       when,
       origin: u.session.origin ? ` · ${t(`cont.origin.${u.session.origin.kind}`)}` : '',
     });
-  const it = u.item as PuzzleItem;
-  return t('cont.puzzle', {
-    kind: t(`logic.kind.${it.kind}`),
-    level: String(it.ref.params.level ?? ''),
-    a: it.correct,
-    n: it.total,
-    when,
-  });
+  return puzzleLabel(t, u.session);
 }
 
 export function ContinueList({ sessions, max }: { sessions: LearningSession[]; max?: number }) {
   const t = useT();
-  const list = unfinishedSessions(sessions, max);
+  // 3.5.1: a paused Sudoku, crossword, word search, number search, sliding or memory puzzle needs its play record
+  const play = useSessionsWithPlay()?.play;
+  const list = unfinishedSessions(sessions, max, play);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   if (!list.length) return null;
@@ -91,9 +87,12 @@ export function ContinueList({ sessions, max }: { sessions: LearningSession[]; m
       return;
     }
     if (u.kind === 'puzzle') {
-      const p = u.item.ref;
-      setPuzzleResume(s);
-      go(`#/logic?k=${u.item.kind}&l=${String(p.params.level)}&s=${encodeURIComponent(p.seed)}`);
+      const r = await resumeOf(s);
+      if (!r.ok) {
+        setNotice(t(`resume.problem.${r.problem}`));
+        return;
+      }
+      openPuzzle(r.h, u.item);
       return;
     }
     setBusy(s.id);
@@ -127,7 +126,11 @@ export function ContinueList({ sessions, max }: { sessions: LearningSession[]; m
               <Play size={14} aria-hidden /> {t(u.kind === 'test' ? 'home.resume' : 'cont.resume')}
             </Btn>
             {u.kind !== 'test' && (
-              <Btn variant="ghost" onClick={() => void saveSession(ended(u.session))} data-testid="continue-end">
+              <Btn
+                variant="ghost"
+                onClick={() => void saveSession(ended(u.session)).then(() => deletePlay(u.session.id))}
+                data-testid="continue-end"
+              >
                 {t('cont.end')}
               </Btn>
             )}

@@ -1,54 +1,100 @@
 // FB-03/FB-06 (owner feedback, D-62): interactive puzzle play — Word Search, Sudoku and Crossword — with results
 // recorded as learning sessions (activity = the puzzle type, mode "play"). A session starts on the first move and is
-// completed when the puzzle is solved, revealed, or replaced by a new puzzle. Puzzle results are completion rates,
-// never exam grades.
+// completed when the puzzle is solved or revealed. Puzzle results are completion rates, never exam grades.
+// 3.5.1 (D-80): an unsolved puzzle that is left (another puzzle, another page, a refresh, closing the browser) stays
+// paused and can be resumed exactly — Sudoku with its pencil marks, crosswords with every letter, word search with
+// its found words (learning/puzzleplay.ts).
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { Eye, Lightbulb, ListChecks, RotateCcw } from 'lucide-react';
+import { Eye, Lightbulb, ListChecks, PencilLine, RotateCcw } from 'lucide-react';
 import type { Crossword } from '../engines/puzzles/crossword.ts';
 import { normalizeArabic, normalizeEnglish } from '../engines/puzzles/arabic.ts';
 import { BOX, type SudokuPuzzle } from '../engines/puzzles/sudoku.ts';
-import { lineCells, matchSelection, wordCells, type WordSearch } from '../engines/puzzles/wordsearch.ts';
+import { lineCells, matchSelection, normalizeWord, wordCells, type WordSearch } from '../engines/puzzles/wordsearch.ts';
 import { DICT_VERSION } from '../data/dictionaries.ts';
 import { newSession } from '../learning/record.ts';
-import { saveSession } from '../learning/store.ts';
+import { deletePlay, resultsMemoryOnly, savePlay, saveSession } from '../learning/store.ts';
+import {
+  isPlayKind,
+  noteDigits,
+  PLAY_SCHEMA,
+  toggleNote,
+  type CrosswordState,
+  type PasswordAttempt,
+  type PuzzleResume,
+  type SudokuState,
+  type WordSearchState,
+} from '../learning/puzzleplay.ts';
 import { useActiveClock } from '../learning/timer.ts';
 import { leaveStatus } from '../learning/continuity.ts';
 import type { LearningSession, PuzzleItem, PuzzleRef } from '../learning/types.ts';
 import { Btn, useT } from './kit.tsx';
+import { Clock } from './logic/shared.tsx';
 
 type Kind = PuzzleItem['kind'];
 
-/** Records one puzzle's play as a learning session (created on the first move, completed at the end). */
-export function usePuzzleRecorder(kind: Kind, ref: PuzzleRef, total: number, language: 'ar' | 'en') {
-  return usePuzzleSession(kind, ref, total, language).update;
-}
+/** How the last save of a puzzle went (3.5.1): shown beside the puzzle as a small status line. */
+export type SaveState = 'idle' | 'saving' | 'saved' | 'memory';
 
-/** The recorder and its active-time clock (Release F shows the clock while a logic puzzle is played). */
-export function usePuzzleSession(
+/** The recorder and its active-time clock (Release F shows the clock while a logic puzzle is played).
+ *  3.5.1 (D-80): with `snapshot` (the generated puzzle), every recorded move also writes the play record — the exact
+ *  puzzle and the state passed to `update` — so the puzzle can be resumed after leaving the page, a refresh or a
+ *  restart of the browser. The record stays on this device; it is removed when the session is completed. */
+export function usePuzzleSession<S = unknown>(
   kind: Kind,
   ref: PuzzleRef,
   total: number,
   language: 'ar' | 'en',
   /** Release N (D-76): a paused session of this very puzzle, continued as the same session */
   resume?: LearningSession | null,
+  snapshot?: unknown,
 ) {
   const clock = useActiveClock();
   const session = useRef<LearningSession | null>(null);
   const last = useRef<Omit<PuzzleItem, 'kind' | 'ref' | 'total' | 'activeMs'> | null>(null);
+  const [saveState, setSaveState] = useState<SaveState>('idle');
+  const keeps = !!snapshot && isPlayKind(kind);
   const finish = useCallback(() => {
     const s = session.current;
     session.current = null;
     if (s && s.status === 'active') {
-      // an unsolved logic board stays paused (active) so it can be continued (learning/continuity.ts)
+      // an unsolved puzzle stays paused (active) so it can be continued (learning/continuity.ts)
       const status = leaveStatus(s);
+      const ms = clock.ms();
       void saveSession({
         ...s,
         status,
         updatedAt: Date.now(),
-        activeMs: clock.ms(),
+        activeMs: ms,
+        items: s.items.map((i) => ({ ...i, activeMs: ms })),
         ...(status === 'completed' ? { endedAt: Date.now() } : {}),
       });
+      if (status === 'completed') void deletePlay(s.id);
     }
+  }, [clock]);
+  // the active time is saved whenever the page is hidden or unloaded, not only on the next move (3.5.1)
+  useEffect(() => {
+    const flush = () => {
+      const s = session.current;
+      if (!s || s.status !== 'active') return;
+      const ms = clock.ms();
+      const n: LearningSession = {
+        ...s,
+        updatedAt: Date.now(),
+        activeMs: ms,
+        items: s.items.map((i) => ({ ...i, activeMs: ms })),
+      };
+      session.current = n;
+      void saveSession(n);
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [clock]);
   // a new puzzle (or leaving the page) completes or pauses the previous puzzle's session
   const resumeId =
@@ -68,26 +114,72 @@ export function usePuzzleSession(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the resumed session is read once, when its puzzle opens
   }, [ref.id, clock, finish, resumeId]);
   const update = useCallback(
-    (p: Omit<PuzzleItem, 'kind' | 'ref' | 'total' | 'activeMs'>, done = false) => {
+    (p: Omit<PuzzleItem, 'kind' | 'ref' | 'total' | 'activeMs'>, done = false, state?: S) => {
       last.current = p;
-      const item: PuzzleItem = { kind, ref, total, activeMs: clock.ms(), ...p };
+      const ms = clock.ms();
+      const item: PuzzleItem = { kind, ref, total, activeMs: ms, ...p };
       const base = session.current ?? newSession(kind, 'play', language, [item]);
       const s: LearningSession = {
         ...base,
         items: [item],
         updatedAt: Date.now(),
-        activeMs: clock.ms(),
+        activeMs: ms,
         ...(done ? { status: 'completed', endedAt: Date.now() } : {}),
       };
       session.current = done ? null : s;
-      void saveSession(s).then((saved) => {
+      if (keeps) setSaveState('saving');
+      const saving = saveSession(s).then((saved) => {
         if (!done && session.current?.id === saved.id) session.current = saved;
+        return saved;
       });
+      if (!keeps) return;
+      void saving
+        .then(async (saved) => {
+          if (done || saved.status !== 'active') {
+            await deletePlay(s.id);
+            return !resultsMemoryOnly();
+          }
+          if (state === undefined) return !resultsMemoryOnly();
+          return savePlay({
+            id: s.id,
+            schema: PLAY_SCHEMA,
+            kind,
+            puzzleId: ref.id,
+            updatedAt: s.updatedAt,
+            puzzle: snapshot,
+            state,
+          });
+        })
+        .then((ok) => setSaveState(ok ? 'saved' : 'memory'))
+        .catch(() => setSaveState('memory'));
     },
-    [kind, ref, total, language, clock],
+    [kind, ref, total, language, clock, keeps, snapshot],
   );
-  return { update, clock };
+  return { update, clock, saveState };
 }
+
+/** Records one puzzle's play as a learning session (created on the first move, completed at the end). */
+export function usePuzzleRecorder(kind: Kind, ref: PuzzleRef, total: number, language: 'ar' | 'en') {
+  return usePuzzleSession(kind, ref, total, language).update;
+}
+
+/** "Saving… / Saved on this device / Unable to save" beside a resumable puzzle (3.5.1). */
+export function SaveNote({ state }: { state: SaveState }) {
+  const t = useT();
+  if (state === 'idle') return null;
+  return (
+    <span
+      className={`text-xs ${state === 'memory' ? 'font-semibold text-red-700 dark:text-red-400' : 'text-sub'}`}
+      data-testid="save-state"
+      data-state={state}
+    >
+      {t(`save.${state}`)}
+    </span>
+  );
+}
+
+/** Hidden Password: the password attempts kept with a play (the oldest are dropped beyond this). */
+const MAX_PW_ATTEMPTS = 50;
 
 const FOUND_COLORS = [
   'bg-amber-300/70',
@@ -115,15 +207,37 @@ export function wordSearchRef(ws: WordSearch): PuzzleRef {
       theme: ws.theme,
       words: ws.requestedWords,
       dict: ws.dict ?? DICT_VERSION,
+      // Hidden Password (3.5.1): the mode and the requested password length (null = automatic) regenerate it
+      ...(ws.mode === 'password' ? { mode: 'password', pwlen: ws.requestedLength ?? null } : {}),
     },
   };
 }
 
-export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => void }) {
+export function WordSearchPlay({
+  ws,
+  onNew,
+  resume,
+  showClue = true,
+}: {
+  ws: WordSearch;
+  onNew?: () => void;
+  /** 3.5.1: a paused session of this puzzle and its checked state */
+  resume?: PuzzleResume<WordSearch, WordSearchState> | null;
+  /** Hidden Password: show the password's clue (an option of the page; the puzzle is the same either way) */
+  showClue?: boolean;
+}) {
   const t = useT();
   const ref = useMemo(() => wordSearchRef(ws), [ws]);
-  const record = usePuzzleRecorder('wordsearch', ref, ws.words.length, ws.language);
-  const [found, setFound] = useState<Set<string>>(new Set());
+  const pw = ws.mode === 'password' && ws.password ? ws.password : null;
+  // Hidden Password (FB-10): the password counts as one more item to find (docs/ASSESSMENT.md §7)
+  const total = ws.words.length + (pw ? 1 : 0);
+  const [saved] = useState(() => (resume && resume.puzzle.id === ws.id ? resume : null));
+  const {
+    update: record,
+    clock,
+    saveState,
+  } = usePuzzleSession<WordSearchState>('wordsearch', ref, total, ws.language, saved?.session, ws);
+  const [found, setFound] = useState<Set<string>>(() => new Set(saved?.state.found ?? []));
   const [anchor, setAnchor] = useState<[number, number] | null>(null);
   const [hover, setHover] = useState<[number, number] | null>(null);
   const anchorRef = useRef<[number, number] | null>(null);
@@ -134,9 +248,13 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
     setAnchor(a);
     setHover(h);
   };
-  const foundRef = useRef<Set<string>>(new Set());
-  const [hints, setHints] = useState(0);
-  const [hinted, setHinted] = useState<Set<string>>(new Set());
+  const foundRef = useRef<Set<string>>(new Set(saved?.state.found ?? []));
+  const [hints, setHints] = useState(() => saved?.state.hints ?? 0);
+  const [hinted, setHinted] = useState<Set<string>>(() => new Set(saved?.state.hinted ?? []));
+  const [attempts, setAttempts] = useState<PasswordAttempt[]>(() => saved?.state.attempts ?? []);
+  const [shownPw, setShownPw] = useState(() => saved?.state.passwordShown ?? false);
+  const [guess, setGuess] = useState('');
+  const [pwMsg, setPwMsg] = useState<'right' | 'wrong' | 'short' | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const dragging = useRef(false);
@@ -159,24 +277,41 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
     return new Set(cells.map(([r, c]) => `${r},${c}`));
   }, [anchor, hover]);
 
-  const complete = found.size === ws.words.length;
+  const pwSolved = !!pw && (shownPw || attempts.some((a) => a.correct));
+  const allFound = found.size === ws.words.length;
+  const complete = allFound && (!pw || pwSolved);
+  const correctOf = (f: Set<string>, solved: boolean) => f.size + (pw && solved ? 1 : 0);
+  /** Saves the play; completed when every word is found and (Hidden Password) the password was entered. */
+  const save = (
+    f: Set<string>,
+    o: { hints?: number; hinted?: Set<string>; attempts?: PasswordAttempt[]; shown?: boolean } = {},
+  ) => {
+    const h = o.hints ?? hints;
+    const at = o.attempts ?? attempts;
+    const shown = o.shown ?? shownPw;
+    const solved = !!pw && (shown || at.some((a) => a.correct));
+    const done = f.size === ws.words.length && (!pw || solved);
+    record({ correct: correctOf(f, solved), completed: done, hints: h, revealed, progress: [...f].join(',') }, done, {
+      found: [...f],
+      hinted: [...(o.hinted ?? hinted)],
+      hints: h,
+      ...(pw ? { attempts: at, passwordShown: shown } : {}),
+    });
+    return done;
+  };
   const select = (a: [number, number], b: [number, number]) => {
     const w = matchSelection(ws, a, b);
     if (w && !foundRef.current.has(w.norm)) {
       const next = new Set(foundRef.current).add(w.norm);
       foundRef.current = next;
       setFound(next);
-      const done = next.size === ws.words.length;
-      setMsg(done ? t('ws.complete') : t('ws.foundWord', { w: w.word }));
-      record(
-        {
-          correct: next.size,
-          completed: done,
-          hints,
-          revealed,
-          progress: [...next].join(','),
-        },
-        done,
+      const done = save(next);
+      setMsg(
+        done
+          ? t('ws.complete')
+          : pw && next.size === ws.words.length
+            ? t('ws.pw.allFound')
+            : t('ws.foundWord', { w: w.word }),
       );
     } else if (!(a[0] === b[0] && a[1] === b[1])) setMsg(w ? t('ws.already') : t('ws.notWord'));
   };
@@ -185,9 +320,10 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
     if (!el || !gridRef.current?.contains(el)) return null;
     return [Number(el.dataset.r), Number(el.dataset.c)];
   };
+  const locked = revealed || allFound;
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     const anchor = anchorRef.current;
-    if (revealed || complete) return;
+    if (locked) return;
     const c = cellAt(e.clientX, e.clientY);
     if (!c) return;
     e.preventDefault();
@@ -243,7 +379,7 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
     }
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (revealed || complete) return;
+      if (locked) return;
       if (!anchor) {
         mark([r, c], [r, c]);
       } else {
@@ -258,33 +394,87 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
   const hint = () => {
     const w = ws.words.find((x) => !found.has(x.norm) && !hinted.has(x.norm));
     if (!w) return;
-    setHinted((h) => new Set(h).add(w.norm));
+    const nh = new Set(hinted).add(w.norm);
+    setHinted(nh);
     const h = hints + 1;
     setHints(h);
-    record({ correct: found.size, completed: false, hints: h, revealed, progress: [...found].join(',') });
+    save(found, { hints: h, hinted: nh });
   };
   const reveal = () => {
     setRevealed(true);
     mark(null, null);
-    record({ correct: found.size, completed: false, hints, revealed: true, progress: [...found].join(',') }, true);
+    record(
+      {
+        correct: correctOf(found, pwSolved),
+        completed: false,
+        hints,
+        revealed: true,
+        progress: [...found].join(','),
+      },
+      true,
+    );
   };
+  // restart clears the board; within an unfinished session the hints already used stay counted (the session keeps its
+  // assistance); after a reveal or a completion the next move starts a new session, so everything starts afresh
   const restart = () => {
     foundRef.current = new Set();
     mark(null, null);
     setFound(new Set());
     setHinted(new Set());
-    setHints(0);
-    setRevealed(false);
     setMsg(null);
+    setPwMsg(null);
+    setGuess('');
+    if (revealed || complete) {
+      setHints(0);
+      setAttempts([]);
+      setShownPw(false);
+      setRevealed(false);
+    } else save(new Set(), { hinted: new Set() });
+  };
+  const submitPw = () => {
+    if (!pw || pwSolved || revealed) return;
+    const answer = normalizeWord(guess.trim(), ws.language);
+    if ([...answer].length !== [...pw.norm].length) {
+      setPwMsg('short');
+      return;
+    }
+    const ok = answer === pw.norm;
+    const at = [...attempts, { at: Date.now(), answer, correct: ok }].slice(-MAX_PW_ATTEMPTS);
+    setAttempts(at);
+    setPwMsg(ok ? 'right' : 'wrong');
+    const done = save(found, { attempts: at });
+    if (done) setMsg(t('ws.complete'));
+  };
+  const showPw = () => {
+    if (!pw || pwSolved || revealed) return;
+    setShownPw(true);
+    const h = hints + 1;
+    setHints(h);
+    setGuess(pw.word);
+    const done = save(found, { shown: true, hints: h });
+    if (done) setMsg(t('ws.complete'));
   };
   const hintStart = new Set(
     ws.words.filter((w) => hinted.has(w.norm) && !found.has(w.norm)).map((w) => `${w.r},${w.c}`),
   );
+  // once solved (or shown), the password cells are marked and numbered in reading order
+  const pwOrder = new Map<string, number>(
+    pw && (complete || revealed) ? pw.cells.map(([r, c], k) => [`${r},${c}`, k + 1] as const) : [],
+  );
   const cellSize = `min(2.4rem, calc((100vw - 3rem) / ${N}))`;
+  const pwLen = pw ? [...pw.norm].length : 0;
 
   return (
     <div className="flex flex-col gap-4 lg:flex-row" lang={ws.language} dir={rtl ? 'rtl' : 'ltr'}>
       <div>
+        {pw && (
+          <p className="mb-2 text-sm" data-testid="ws-pw-mode">
+            <span className="rounded bg-accent/10 px-1.5 py-0.5 font-semibold text-accent">
+              {t('ws.mode.password')}
+            </span>{' '}
+            {t('ws.pw.length', { n: pwLen })}
+          </p>
+        )}
         <div
           ref={gridRef}
           role="grid"
@@ -306,6 +496,7 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
                 const k = `${r},${c}`;
                 const wi = cellWord.get(k);
                 const sel = preview.has(k);
+                const po = pwOrder.get(k);
                 return (
                   <button
                     key={k}
@@ -313,25 +504,35 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
                     role="gridcell"
                     data-r={r}
                     data-c={c}
+                    data-pw={po}
                     tabIndex={r === 0 && c === 0 ? 0 : -1}
                     aria-selected={sel || wi !== undefined}
                     onKeyDown={(e) => onKey(e, r, c)}
-                    className={`focus-ring flex items-center justify-center border border-line/60 font-semibold ${sel ? 'bg-accent text-accent-ink' : wi !== undefined ? FOUND_COLORS[wi % FOUND_COLORS.length] : ''} ${hintStart.has(k) ? 'ring-2 ring-inset ring-accent' : ''}`}
+                    className={`focus-ring relative flex items-center justify-center border border-line/60 font-semibold ${sel ? 'bg-accent text-accent-ink' : wi !== undefined ? FOUND_COLORS[wi % FOUND_COLORS.length] : ''} ${hintStart.has(k) ? 'ring-2 ring-inset ring-accent' : ''} ${po ? 'bg-accent/15 ring-2 ring-inset ring-accent' : ''}`}
                     style={{ height: cellSize, fontSize: `calc(${cellSize} * 0.5)` }}
                   >
                     {ch}
+                    {po && (
+                      <span className="absolute end-0.5 top-0 text-[0.55rem] leading-none text-accent" dir="ltr">
+                        {po}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
           ))}
         </div>
-        <p className="mt-2 text-sm" role="status" data-testid="ws-progress">
-          {t('ws.progress', { n: found.size, total: ws.words.length })}
-          {msg ? ` — ${msg}` : ''}
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm" role="status" data-testid="ws-progress">
+          <span>
+            {t('ws.progress', { n: found.size, total: ws.words.length })}
+            {msg ? ` — ${msg}` : ''}
+          </span>
+          <Clock ms={() => clock.ms()} />
+          <SaveNote state={saveState} />
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <Btn onClick={hint} disabled={revealed || complete}>
+          <Btn onClick={hint} disabled={locked}>
             <Lightbulb size={14} /> {t('ws.hint')}
           </Btn>
           <Btn onClick={reveal} disabled={revealed || complete} data-testid="ws-reveal">
@@ -347,19 +548,100 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
           )}
         </div>
       </div>
-      <div className="min-w-48">
-        <h3 className="mb-1 font-semibold">{t('ws.words')}</h3>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm" data-testid="ws-words">
-          {ws.words.map((w) => {
-            const f = found.has(w.norm);
-            return (
-              <li key={w.norm} className={f ? 'text-sub line-through' : revealed ? 'text-accent' : ''} data-found={f}>
-                {w.word}
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-2 text-xs text-sub">{t('ws.howTo')}</p>
+      <div className="flex min-w-48 flex-col gap-3">
+        <div>
+          <h3 className="mb-1 font-semibold">{t('ws.words')}</h3>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm" data-testid="ws-words">
+            {ws.words.map((w) => {
+              const f = found.has(w.norm);
+              return (
+                <li key={w.norm} className={f ? 'text-sub line-through' : revealed ? 'text-accent' : ''} data-found={f}>
+                  {w.word}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-2 text-xs text-sub">{t(pw ? 'ws.pw.howTo' : 'ws.howTo')}</p>
+        </div>
+        {pw && (
+          <div className="flex flex-col gap-2 rounded-md border border-line p-3" data-testid="ws-pw">
+            <h3 className="font-semibold">{t('ws.pw.title')}</h3>
+            {showClue && pw.clue && (
+              <p className="text-sm" data-testid="ws-pw-clue">
+                {t('ws.pw.clue')}: {pw.clue}
+              </p>
+            )}
+            <div className="flex gap-1" aria-hidden="true" dir={rtl ? 'rtl' : 'ltr'}>
+              {Array.from({ length: pwLen }, (_, k) => (
+                <span
+                  key={k}
+                  className="flex h-8 w-8 items-center justify-center rounded border border-control bg-surface font-semibold"
+                >
+                  {pwSolved || revealed ? [...pw.norm][k] : ([...normalizeWord(guess, ws.language)][k] ?? '')}
+                </span>
+              ))}
+            </div>
+            {pwSolved || revealed ? (
+              <p className="text-sm" data-testid="ws-pw-result">
+                {revealed && !pwSolved
+                  ? t('ws.pw.was', { w: pw.word })
+                  : shownPw
+                    ? t('ws.pw.shownNote', { w: pw.word })
+                    : t('ws.pw.right', { w: pw.word })}
+              </p>
+            ) : (
+              <form
+                className="flex flex-wrap items-end gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submitPw();
+                }}
+              >
+                <label className="flex flex-col text-xs text-sub">
+                  {t('ws.pw.input', { n: pwLen })}
+                  <input
+                    value={guess}
+                    onChange={(e) => {
+                      setGuess(e.target.value);
+                      setPwMsg(null);
+                    }}
+                    maxLength={pwLen * 3}
+                    autoComplete="off"
+                    spellCheck={false}
+                    lang={ws.language}
+                    dir={rtl ? 'rtl' : 'ltr'}
+                    className="focus-ring mt-1 h-9 w-40 rounded-md border border-control bg-surface px-2 text-base text-ink"
+                    data-testid="ws-pw-input"
+                  />
+                </label>
+                <Btn type="submit" variant="primary" data-testid="ws-pw-check">
+                  {t('ws.pw.check')}
+                </Btn>
+                <Btn variant="ghost" onClick={showPw} data-testid="ws-pw-show">
+                  {t('ws.pw.show')}
+                </Btn>
+              </form>
+            )}
+            {pwMsg && !pwSolved && (
+              <p className="text-sm" role="status" data-testid="ws-pw-feedback">
+                {t(pwMsg === 'wrong' ? 'ws.pw.wrong' : 'ws.pw.short', { n: pwLen })}
+              </p>
+            )}
+            {attempts.length > 0 && (
+              <p className="text-xs text-sub" data-testid="ws-pw-attempts">
+                {t('ws.pw.attempts', { n: attempts.length })}
+              </p>
+            )}
+            {complete && (
+              <p className="text-sm" data-testid="ws-pw-explain">
+                {t(rtl ? 'ws.pw.explainAr' : 'ws.pw.explainEn')}{' '}
+                <span dir={rtl ? 'rtl' : 'ltr'} className="font-semibold">
+                  {[...pw.norm].join(' · ')} → {pw.word}
+                </span>
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -367,7 +649,16 @@ export function WordSearchPlay({ ws, onNew }: { ws: WordSearch; onNew?: () => vo
 
 // ------------------------------------------------------------------------------------------------ sudoku
 
-export function SudokuPlay({ p, cell = 2.4 }: { p: SudokuPuzzle; cell?: number }) {
+export function SudokuPlay({
+  p,
+  cell = 2.4,
+  resume,
+}: {
+  p: SudokuPuzzle;
+  cell?: number;
+  /** 3.5.1: a paused session of this puzzle and its checked state (learning/puzzleplay.ts) */
+  resume?: PuzzleResume<SudokuPuzzle, SudokuState> | null;
+}) {
   const t = useT();
   const N = p.size;
   const [br, bc] = BOX[N];
@@ -383,41 +674,82 @@ export function SudokuPlay({ p, cell = 2.4 }: { p: SudokuPuzzle; cell?: number }
     [p],
   );
   const empty = p.puzzle.filter((v) => !v).length;
-  const record = usePuzzleRecorder('sudoku', ref, empty, t.lang);
-  const [vals, setVals] = useState<number[]>(() => p.puzzle.slice());
-  const [checked, setChecked] = useState(false);
-  const [checks, setChecks] = useState(0);
+  const [saved] = useState(() => (resume && resume.puzzle.id === p.id ? resume : null));
+  const {
+    update: record,
+    clock,
+    saveState,
+  } = usePuzzleSession<SudokuState>('sudoku', ref, empty, t.lang, saved?.session, p);
+  const [vals, setVals] = useState<number[]>(() => saved?.state.vals.slice() ?? p.puzzle.slice());
+  const [notes, setNotes] = useState<number[]>(() => saved?.state.notes.slice() ?? new Array<number>(N * N).fill(0));
+  const [checked, setChecked] = useState(() => saved?.state.checked ?? false);
+  const [checks, setChecks] = useState(() => saved?.state.checks ?? 0);
+  const [sel, setSel] = useState(() => saved?.state.sel ?? -1);
+  const [pencil, setPencil] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [shownP, setShownP] = useState(p);
   if (shownP !== p) {
     setShownP(p);
     setVals(p.puzzle.slice());
+    setNotes(new Array<number>(N * N).fill(0));
     setChecked(false);
     setChecks(0);
+    setSel(-1);
     setRevealed(false);
   }
   const correctCount = (v: number[]) => v.filter((x, i) => !p.puzzle[i] && x === p.solution[i]).length;
   const complete = vals.every((x, i) => x === p.solution[i]);
-  const set = (i: number, raw: string) => {
+  const state = (v: number[], n: number[], c: number, ch: boolean, s = sel): SudokuState => ({
+    vals: v,
+    notes: n,
+    checks: c,
+    checked: ch,
+    sel: s,
+  });
+  const digitOf = (raw: string) => {
     const d = Number(
       raw
         .replace(/[^0-9٠-٩]/g, '')
         .replace(/[٠-٩]/g, (x) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(x)))
         .slice(-1),
     );
-    const v = d >= 1 && d <= N ? d : 0;
+    return d >= 1 && d <= N ? d : 0;
+  };
+  const set = (i: number, raw: string) => {
+    const d = digitOf(raw);
+    if (pencil) {
+      // pencil mode: a digit toggles the cell's candidate; the cell's own digit is not changed
+      if (!d || vals[i]) return;
+      const nextNotes = notes.slice();
+      nextNotes[i] = toggleNote(nextNotes[i], d);
+      setNotes(nextNotes);
+      record(
+        { correct: correctCount(vals), completed: false, hints: checks, revealed, progress: vals.join('') },
+        false,
+        state(vals, nextNotes, checks, checked, i),
+      );
+      return;
+    }
     const next = vals.slice();
-    next[i] = v;
+    next[i] = d;
     setVals(next);
     setChecked(false);
     const done = next.every((x, k) => x === p.solution[k]);
-    record({ correct: correctCount(next), completed: done, hints: checks, revealed, progress: next.join('') }, done);
+    record(
+      { correct: correctCount(next), completed: done, hints: checks, revealed, progress: next.join('') },
+      done,
+      state(next, notes, checks, false, i),
+    );
   };
   const check = () => {
     setChecked(true);
     const c = checks + 1;
     setChecks(c);
-    record({ correct: correctCount(vals), completed: complete, hints: c, revealed, progress: vals.join('') });
+    record(
+      { correct: correctCount(vals), completed: complete, hints: c, revealed, progress: vals.join('') },
+      false,
+      state(vals, notes, c, true),
+    );
   };
   const reveal = () => {
     setRevealed(true);
@@ -427,6 +759,7 @@ export function SudokuPlay({ p, cell = 2.4 }: { p: SudokuPuzzle; cell?: number }
       true,
     );
   };
+  const noteCols = N === 4 ? 2 : 3;
   return (
     <div className="flex flex-col gap-2">
       <div
@@ -444,25 +777,62 @@ export function SudokuPlay({ p, cell = 2.4 }: { p: SudokuPuzzle; cell?: number }
           const thickB = (r + 1) % br === 0 && r < N - 1;
           const given = !!p.puzzle[i];
           const wrong = checked && !given && v !== 0 && v !== p.solution[i];
+          const marks = !v && !revealed ? noteDigits(notes[i], N) : [];
           return (
-            <input
+            <div
               key={i}
-              value={v || ''}
-              readOnly={given || revealed}
-              onChange={(e) => set(i, e.target.value)}
-              inputMode="numeric"
-              aria-label={t('sudoku.cell', { r: r + 1, c: c + 1 })}
-              aria-invalid={wrong || undefined}
-              className={`focus-ring border-line text-center ${thickR ? 'border-e-2 border-e-ink' : 'border-e'} ${thickB ? 'border-b-2 border-b-ink' : 'border-b'} ${given ? 'bg-muted font-bold' : 'bg-surface text-accent'} ${wrong ? 'bg-red-100 text-red-700 dark:bg-red-950/50' : ''}`}
-              style={{ height: `${cell}rem`, width: `${cell}rem`, fontSize: `${cell * 0.5}rem` }}
-            />
+              className={`relative border-line ${thickR ? 'border-e-2 border-e-ink' : 'border-e'} ${thickB ? 'border-b-2 border-b-ink' : 'border-b'} ${given ? 'bg-muted' : wrong ? 'bg-red-100 dark:bg-red-950/50' : 'bg-surface'}`}
+              style={{ height: `${cell}rem`, width: `${cell}rem` }}
+              data-notes={marks.join(',') || undefined}
+            >
+              {marks.length > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 grid p-px text-sub"
+                  style={{ gridTemplateColumns: `repeat(${noteCols}, 1fr)`, fontSize: `${cell * 0.24}rem` }}
+                >
+                  {Array.from({ length: N }, (_, k) => (
+                    <span key={k} className="flex items-center justify-center leading-none">
+                      {marks.includes(k + 1) ? k + 1 : ''}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <input
+                value={v || ''}
+                readOnly={given || revealed}
+                onChange={(e) => set(i, e.target.value)}
+                onFocus={() => setSel(i)}
+                inputMode="numeric"
+                aria-label={
+                  t('sudoku.cell', { r: r + 1, c: c + 1 }) +
+                  (marks.length ? ` · ${t('sudoku.notesOf', { d: marks.join(' ') })}` : '')
+                }
+                aria-invalid={wrong || undefined}
+                data-cell={i}
+                className={`focus-ring absolute inset-0 h-full w-full bg-transparent text-center ${given ? 'font-bold' : wrong ? 'text-red-700' : 'text-accent'}`}
+                style={{ fontSize: `${cell * 0.5}rem` }}
+              />
+            </div>
           );
         })}
       </div>
-      <p className="text-sm" role="status" data-testid="sudoku-progress">
-        {complete && !revealed ? t('sudoku.solved') : t('sudoku.progress', { n: correctCount(vals), total: empty })}
+      <p className="flex flex-wrap items-center gap-x-3 text-sm" role="status" data-testid="sudoku-progress">
+        <span>
+          {complete && !revealed ? t('sudoku.solved') : t('sudoku.progress', { n: correctCount(vals), total: empty })}
+        </span>
+        <Clock ms={() => clock.ms()} />
+        <SaveNote state={saveState} />
       </p>
       <div className="flex flex-wrap gap-2">
+        <Btn
+          onClick={() => setPencil((x) => !x)}
+          aria-pressed={pencil}
+          disabled={revealed || complete}
+          data-testid="sudoku-pencil"
+        >
+          <PencilLine size={14} /> {pencil ? t('sudoku.pencilOn') : t('sudoku.pencil')}
+        </Btn>
         <Btn onClick={check} disabled={revealed || complete}>
           <ListChecks size={14} /> {t('assess.check')}
         </Btn>
@@ -470,13 +840,21 @@ export function SudokuPlay({ p, cell = 2.4 }: { p: SudokuPuzzle; cell?: number }
           <Eye size={14} /> {t('sudoku.showSolution')}
         </Btn>
       </div>
+      {pencil && <p className="text-xs text-sub">{t('sudoku.pencilHelp')}</p>}
     </div>
   );
 }
 
 // ------------------------------------------------------------------------------------------------ crossword
 
-export function CrosswordPlay({ cw }: { cw: Crossword }) {
+export function CrosswordPlay({
+  cw,
+  resume,
+}: {
+  cw: Crossword;
+  /** 3.5.1: a paused session of this crossword and its checked state */
+  resume?: PuzzleResume<Crossword, CrosswordState> | null;
+}) {
   const t = useT();
   const rtl = cw.language === 'ar';
   const ref = useMemo<PuzzleRef>(
@@ -490,11 +868,17 @@ export function CrosswordPlay({ cw }: { cw: Crossword }) {
     }),
     [cw],
   );
-  const record = usePuzzleRecorder('crossword', ref, cw.words.length, cw.language);
+  const [saved] = useState(() => (resume && resume.puzzle.id === cw.id ? resume : null));
+  const {
+    update: record,
+    clock,
+    saveState,
+  } = usePuzzleSession<CrosswordState>('crossword', ref, cw.words.length, cw.language, saved?.session, cw);
   const blank = () => cw.grid.map((row) => row.map((ch) => (ch === null ? null : '')));
-  const [vals, setVals] = useState<(string | null)[][]>(blank);
-  const [checked, setChecked] = useState(false);
-  const [checks, setChecks] = useState(0);
+  const [vals, setVals] = useState<(string | null)[][]>(() => saved?.state.vals.map((r) => r.slice()) ?? blank());
+  const [checked, setChecked] = useState(() => saved?.state.checked ?? false);
+  const [checks, setChecks] = useState(() => saved?.state.checks ?? 0);
+  const [sel, setSel] = useState(() => saved?.state.sel ?? -1);
   const [revealed, setRevealed] = useState(false);
   const [shownCw, setShownCw] = useState(cw);
   if (shownCw !== cw) {
@@ -502,6 +886,7 @@ export function CrosswordPlay({ cw }: { cw: Crossword }) {
     setVals(blank());
     setChecked(false);
     setChecks(0);
+    setSel(-1);
     setRevealed(false);
   }
   const wordsCorrect = (v: (string | null)[][]) =>
@@ -509,6 +894,8 @@ export function CrosswordPlay({ cw }: { cw: Crossword }) {
       [...w.norm].every((ch, k) => v[w.r + (w.dir === 'D' ? k : 0)]?.[w.c + (w.dir === 'A' ? k : 0)] === ch),
     ).length;
   const complete = cw.grid.every((row, r) => row.every((ch, c) => ch === null || vals[r][c] === ch));
+  const progressOf = (v: (string | null)[][]) =>
+    v.map((x) => x.map((y) => y || (y === null ? '#' : '.')).join('')).join('/');
   const norm = (s: string) => {
     const last = [...s].pop() ?? '';
     return rtl ? normalizeArabic(last) : normalizeEnglish(last);
@@ -525,20 +912,28 @@ export function CrosswordPlay({ cw }: { cw: Crossword }) {
         completed: done,
         hints: checks,
         revealed,
-        progress: next.map((x) => x.map((y) => y ?? '#').join('')).join('/'),
+        progress: progressOf(next),
       },
       done,
+      { vals: next, checks, checked: false, sel: r * cw.cols + c },
     );
   };
   const check = () => {
     setChecked(true);
     const c = checks + 1;
     setChecks(c);
-    record({ correct: wordsCorrect(vals), completed: complete, hints: c, revealed });
+    record(
+      { correct: wordsCorrect(vals), completed: complete, hints: c, revealed, progress: progressOf(vals) },
+      false,
+      { vals, checks: c, checked: true, sel },
+    );
   };
   const reveal = () => {
     setRevealed(true);
-    record({ correct: wordsCorrect(vals), completed: false, hints: checks, revealed: true }, true);
+    record(
+      { correct: wordsCorrect(vals), completed: false, hints: checks, revealed: true, progress: progressOf(vals) },
+      true,
+    );
     setVals(cw.grid.map((row) => row.slice()));
   };
   const cell = 2.2;
@@ -557,6 +952,7 @@ export function CrosswordPlay({ cw }: { cw: Crossword }) {
             if (ch === null) return <div key={`${r}-${c}`} className="bg-ink" style={{ height: `${cell}rem` }} />;
             const v = vals[r][c] ?? '';
             const wrong = checked && v !== '' && v !== ch;
+            const here = sel === r * cw.cols + c;
             return (
               <div key={`${r}-${c}`} className="relative" style={{ height: `${cell}rem` }}>
                 {cw.numbers[r][c] !== null && (
@@ -571,17 +967,23 @@ export function CrosswordPlay({ cw }: { cw: Crossword }) {
                   value={v}
                   readOnly={revealed}
                   onChange={(e) => set(r, c, e.target.value)}
+                  onFocus={() => setSel(r * cw.cols + c)}
                   aria-label={t('cw.cell', { r: r + 1, c: c + 1 })}
                   aria-invalid={wrong || undefined}
-                  className={`focus-ring h-full w-full border border-line bg-surface text-center text-lg font-semibold ${wrong ? 'bg-red-100 text-red-700 dark:bg-red-950/50' : ''}`}
+                  data-rc={`${r},${c}`}
+                  className={`focus-ring h-full w-full border border-line text-center text-lg font-semibold ${wrong ? 'bg-red-100 text-red-700 dark:bg-red-950/50' : here ? 'bg-accent/10' : 'bg-surface'}`}
                 />
               </div>
             );
           }),
         )}
       </div>
-      <p className="text-sm" role="status" data-testid="cw-progress">
-        {complete && !revealed ? t('cw.solved') : t('cw.progress', { n: wordsCorrect(vals), total: cw.words.length })}
+      <p className="flex flex-wrap items-center gap-x-3 text-sm" role="status" data-testid="cw-progress">
+        <span>
+          {complete && !revealed ? t('cw.solved') : t('cw.progress', { n: wordsCorrect(vals), total: cw.words.length })}
+        </span>
+        <Clock ms={() => clock.ms()} />
+        <SaveNote state={saveState} />
       </p>
       <div className="flex flex-wrap gap-2">
         <Btn onClick={check} disabled={revealed || complete}>

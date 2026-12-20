@@ -144,9 +144,9 @@ class Ink {
       }
     }
   }
-  centered(page: PDFPage, text: string, cx: number, y: number, size: number, bold = false) {
+  /** `rtl` defaults to the text's own direction; pass the page's when a label mixes languages (3.5.1). */
+  centered(page: PDFPage, text: string, cx: number, y: number, size: number, bold = false, rtl = AR.test(text)) {
     const words = text.split(/\s+/).filter(Boolean);
-    const rtl = AR.test(text);
     const space = this.width(' ', size) || size * 0.3;
     const total = words.reduce((s, w) => s + this.width(w, size, bold, rtl), 0) + space * (words.length - 1);
     this.line(page, words, cx - total / 2, cx + total / 2, y, size, rtl, bold);
@@ -192,6 +192,7 @@ import {
   sudokuLayoutFits,
   wordSearchArrangement,
   wsListLayout,
+  WS_PW_BOX,
   type Box,
   type KeyLayout,
   type WorkbookOptions,
@@ -584,6 +585,16 @@ function drawWordSearchGrid(
         lineCap: LineCapStyle.Round,
       });
     }
+  // answer key of a Hidden Password puzzle: its password cells are circled (3.5.1, D-80)
+  if (solution && ws.password)
+    for (const [r, c] of ws.password.cells)
+      page.drawCircle({
+        x: vx(c) + cell / 2,
+        y: yTop - (r + 0.5) * cell,
+        size: cell * 0.42,
+        borderColor: rgb(0, 0, 0),
+        borderWidth: Math.max(0.6, cell * 0.06),
+      });
   const size = cell * Math.min(0.62, Math.max(0.42, o.fontSize));
   for (let r = 0; r < N; r++)
     for (let c = 0; c < N; c++) {
@@ -605,7 +616,8 @@ function drawWordSearchGrid(
 async function wordSearchSection(cx: Ctx, title: string, list: WordSearch[], perPage: number, tick: () => void) {
   const { o, box, ink } = cx;
   const maxWords = Math.max(...list.map((w) => w.words.length));
-  const a = wordSearchArrangement(perPage, box, list[0].size, maxWords, o.clueSize);
+  const hasPw = list.some((w) => !!w.password);
+  const a = wordSearchArrangement(perPage, box, list[0].size, maxWords, o.clueSize, hasPw);
   if (!a) throw new Error('word search layout not legible');
   const slotW = (box.x1 - box.x0 - (a.cols - 1) * GAP_PT) / a.cols;
   const slotH = (box.y1 - box.y0 - (a.rows - 1) * GAP_PT) / a.rows;
@@ -633,11 +645,53 @@ async function wordSearchSection(cx: Ctx, title: string, list: WordSearch[], per
         const left = rtl ? sx + slotW - (lc + 1) * colWidth : sx + lc * colWidth;
         ink.line(page, [w.word], left + 4, left + colWidth - 4, y - lr * sz * 1.5, sz, rtl);
       });
+      if (ws.password) drawPasswordBlock(cx, page, ws, sx, slotW, y - L.rows * sz * 1.5 + sz * 0.3);
       tick();
     });
     await yieldUi();
   }
 }
+
+/**
+ * Question-page block of a Hidden Password puzzle (FB-10): the reading instruction in the puzzle's language, its
+ * optional clue and one empty box per password letter, laid out in reading order. The password itself is never
+ * printed here — only in the answer key.
+ */
+function drawPasswordBlock(cx: Ctx, page: PDFPage, ws: WordSearch, sx: number, slotW: number, yTop: number) {
+  const { ink, o } = cx;
+  const pw = ws.password!;
+  const rtl = ws.language === 'ar';
+  const text = o.labels.password?.[ws.language];
+  const sz = o.clueSize * 0.9;
+  let y = yTop - sz * 1.35;
+  if (text) {
+    for (const words of ink.wrap(text.instructions, slotW - 8, sz, rtl).slice(0, 3)) {
+      ink.line(page, words, sx + 4, sx + slotW - 4, y, sz, rtl);
+      y -= sz * 1.35;
+    }
+    if (pw.clue) {
+      const words = `${text.clue}: ${pw.clue}`.split(/\s+/);
+      ink.line(page, words, sx + 4, sx + slotW - 4, y, sz, rtl);
+      y -= sz * 1.35;
+    }
+  }
+  const n = [...pw.norm].length;
+  const b = Math.min(WS_PW_BOX, (slotW - 8) / n);
+  const x0 = sx + (slotW - n * b) / 2;
+  const top = y + sz * 0.6;
+  for (let k = 0; k < n; k++)
+    page.drawRectangle({
+      x: x0 + k * b,
+      y: top - b,
+      width: b,
+      height: b,
+      borderColor: rgb(0, 0, 0),
+      borderWidth: Math.min(o.gridLine, 0.8),
+    });
+}
+
+/** Answer-key label: the puzzle number, and for a Hidden Password puzzle its password. */
+const keyLabel = (base: string, ws: WordSearch) => (ws.password ? `${base} — ${ws.password.word}` : base);
 
 async function wordSearchKeys(cx: Ctx, title: string, list: WordSearch[], perPage: number) {
   const { o, box } = cx;
@@ -657,7 +711,15 @@ async function wordSearchKeys(cx: Ctx, title: string, list: WordSearch[], perPag
         const x = box.x0 + col * (slotW + GAP_PT) + (slotW - gridW) / 2;
         const yTop = box.y1 - rr * (slotH + GAP_PT) - (slotH - gridW - LABEL_PT) / 2;
         drawWordSearchGrid(page, cx.gridInk, ws, x, yTop, cell, o, true);
-        cx.ink.centered(page, itemLabel(o, i + j + 1, ws.id, ws.difficulty), x + gridW / 2, yTop - gridW - 10, 8);
+        cx.ink.centered(
+          page,
+          keyLabel(itemLabel(o, i + j + 1, ws.id, ws.difficulty), ws),
+          x + gridW / 2,
+          yTop - gridW - 10,
+          8,
+          false,
+          o.language === 'ar',
+        );
       });
       await yieldUi();
     }
@@ -686,10 +748,12 @@ async function wordSearchKeys(cx: Ctx, title: string, list: WordSearch[], perPag
     );
     cx.ink.centered(
       pages[pl.page],
-      `${o.labels.number ?? '#'} ${i + 1}`,
+      keyLabel(`${o.labels.number ?? '#'} ${i + 1}`, ws),
       pl.x + (ws.size * cell) / 2,
       pl.yTop - ws.size * cell - 9,
       7,
+      false,
+      o.language === 'ar',
     );
   });
   await yieldUi();

@@ -41,6 +41,9 @@ export interface WorkbookOptions {
     words?: string;
     /** magic-square header, with {m} for the magic sum */
     magic?: string;
+    /** Hidden Password word search (3.5.1, D-80): instructions and the clue label, in the PUZZLE's language (its
+     * reading direction is part of the instruction) */
+    password?: Record<'ar' | 'en', { instructions: string; clue: string }>;
   };
 }
 export const PAGE = { A4: [595.28, 841.89], Letter: [612, 792] } as const;
@@ -174,8 +177,21 @@ export function wsListLayout(ws: { words: unknown[] }, width: number, sz: number
   return { cols, rows, height: sz * 1.5 * (rows + 1) };
 }
 
-/** Best arrangement of n word-search puzzles (grid + word list) per page; null when not legible. */
-export function wordSearchArrangement(n: number, box: Box, size: number, words: number, clueSize: number) {
+/** Height under a Hidden Password puzzle's word list: up to three lines of instructions, a clue line and the row of
+ * empty password boxes (3.5.1, D-80). */
+export const wsPasswordExtra = (clueSize: number) => clueSize * 1.35 * 4 + WS_PW_BOX + 8;
+/** Side of one empty password box, pt (smaller when the slot is narrow). */
+export const WS_PW_BOX = 18;
+
+/** Best arrangement of n word-search puzzles (grid + word list [+ password block]) per page; null when not legible. */
+export function wordSearchArrangement(
+  n: number,
+  box: Box,
+  size: number,
+  words: number,
+  clueSize: number,
+  password = false,
+) {
   let best: { cols: number; rows: number; cell: number } | null = null;
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols);
@@ -183,7 +199,8 @@ export function wordSearchArrangement(n: number, box: Box, size: number, words: 
     const slotH = (box.y1 - box.y0 - (rows - 1) * GAP_PT) / rows;
     const listCols = Math.max(1, Math.min(4, Math.floor(slotW / WS_LIST_COL)));
     const listH = clueSize * 1.5 * (Math.ceil(words / listCols) + 1);
-    const cell = Math.min(slotW / size, (slotH - listH - LABEL_PT - 6) / size, 30);
+    const extra = password ? wsPasswordExtra(clueSize) : 0;
+    const cell = Math.min(slotW / size, (slotH - listH - extra - LABEL_PT - 6) / size, 30);
     if (!best || cell > best.cell) best = { cols, rows, cell };
   }
   return best && best.cell >= MIN_CELL_PT ? best : null;

@@ -12,6 +12,7 @@ import {
   type WsDifficulty,
   type WsSize,
 } from '../../engines/puzzles/wordsearch.ts';
+import { passwordLengths, type WsPasswordResult } from '../../engines/puzzles/wordsearch-password.ts';
 import {
   DICT_VERSION,
   dictionaryThemes,
@@ -73,6 +74,13 @@ type SectionCfg =
       theme: string;
       qty: number;
       perPage: number;
+      /** 3.5.1 (FB-10, D-80): Hidden Password (new sections) or classic; absent in configurations saved before 3.5.1,
+       * which therefore stay classic */
+      mode?: 'password' | 'classic';
+      /** exact password length; null/absent = automatic */
+      pwlen?: number | null;
+      /** print the password's dictionary clue under the puzzle (default yes) */
+      clue?: boolean;
     }
   | { key: string; type: 'logic'; kind: LogicKind; level: Difficulty | 'mixed'; qty: number; perPage: number };
 type SectionType = SectionCfg['type'];
@@ -161,7 +169,61 @@ function newSection(type: SectionType, lang: Lang): SectionCfg {
   if (type === 'sudoku') return { key, type, size: 9, level: 2, qty: 10, perPage: 4 };
   if (type === 'crossword') return { key, type, lang, level: 2, theme: '', qty: 5, perPage: 1 };
   if (type === 'logic') return { key, type, kind: 'futoshiki', level: 2, qty: 10, perPage: 2 };
-  return { key, type, lang, size: 12, difficulty: 'medium', words: WS_WORDS[12].def, theme: '', qty: 5, perPage: 1 };
+  return {
+    key,
+    type,
+    lang,
+    size: 10,
+    difficulty: 'easy',
+    words: WS_WORDS[10].def,
+    theme: '',
+    qty: 5,
+    perPage: 1,
+    mode: 'password',
+    pwlen: null,
+    clue: true,
+  };
+}
+
+type WsSection = Extract<SectionCfg, { type: 'wordsearch' }>;
+/** Hidden Password options of a word-search section: only the measured supported lengths are offered (FB-10). */
+function WsPasswordFields({ sec, onChange }: { sec: WsSection; onChange: (p: Partial<WsSection>) => void }) {
+  const t = useT();
+  const lengths = passwordLengths(sec.lang, sec.size, sec.difficulty, sec.theme || null);
+  if (!lengths.length)
+    return (
+      <p className="max-w-md text-xs text-sub" role="status" data-testid="wb-ws-unsupported">
+        {t('ws.pw.unsupported')}
+      </p>
+    );
+  const len = sec.pwlen != null && lengths.includes(sec.pwlen) ? sec.pwlen : null;
+  return (
+    <>
+      <Field label={t('ws.pw.lengthLabel')}>
+        <Select
+          value={len === null ? '' : String(len)}
+          onChange={(e) => onChange({ pwlen: e.target.value ? Number(e.target.value) : null })}
+          data-testid="wb-ws-pwlen"
+        >
+          <option value="">{t('ws.pw.auto')}</option>
+          {lengths.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <label className="flex items-center gap-2 py-1.5 text-sm">
+        <input
+          type="checkbox"
+          checked={sec.clue !== false}
+          onChange={(e) => onChange({ clue: e.target.checked })}
+          data-testid="wb-ws-clue"
+        />
+        {t('ws.pw.showClue')}
+      </label>
+    </>
+  );
 }
 
 const TYPE_LABEL: Record<SectionType, string> = {
@@ -293,7 +355,9 @@ export default function Workbook() {
       return LOGIC_PER_PAGE.filter((n) => logicArrangement(n, box, d.w, d.h, geometry.gapPt, 12).unit >= MIN_CELL_PT);
     }
     const box = contentBox(geometry);
-    return WS_PER_PAGE.filter((n) => wordSearchArrangement(n, box, sec.size, sec.words, s.pdf.clueSize) !== null);
+    const pw = sec.mode === 'password';
+    const words = pw ? WS_WORDS[sec.size].max : sec.words;
+    return WS_PER_PAGE.filter((n) => wordSearchArrangement(n, box, sec.size, words, s.pdf.clueSize, pw) !== null);
   };
   const perPageOf = (sec: SectionCfg) => {
     const ls = layoutsFor(sec);
@@ -352,6 +416,11 @@ export default function Workbook() {
         number: L('wb.no'),
         words: L('ws.words'),
         magic: L('wb.magicSum'),
+        // Hidden Password: printed in each puzzle's own language (its reading direction is part of the instruction)
+        password: {
+          ar: { instructions: translate('ar', 'ws.pw.print'), clue: translate('ar', 'ws.pw.clue') },
+          en: { instructions: translate('en', 'ws.pw.print'), clue: translate('en', 'ws.pw.clue') },
+        },
       },
     };
     try {
@@ -404,7 +473,37 @@ export default function Workbook() {
           const entries = await loadDictionary(sec.lang, dict);
           const list: WordSearch[] = [];
           const seen = new Set<string>();
+          const pwMode = sec.mode === 'password';
+          if (pwMode && !passwordLengths(sec.lang, sec.size, sec.difficulty, sec.theme || null).length)
+            throw new Error(t('ws.pw.unsupported'));
           for (let i = 0; list.length < sec.qty && i < sec.qty * 3; i++) {
+            if (pwMode) {
+              // generated in the Web Worker, one puzzle at a time, so the page stays responsive
+              const pwlen = sec.pwlen ?? null;
+              const { result } = await runInWorker<WsPasswordResult>({
+                type: 'wspassword',
+                entries,
+                options: {
+                  language: sec.lang,
+                  size: sec.size,
+                  difficulty: sec.difficulty,
+                  theme: sec.theme || null,
+                  length:
+                    pwlen !== null &&
+                    passwordLengths(sec.lang, sec.size, sec.difficulty, sec.theme || null).includes(pwlen)
+                      ? pwlen
+                      : null,
+                  seed: `${seed}/${si}/${i}`,
+                },
+              }).promise;
+              const w = result.puzzle;
+              if (w && w.password && !seen.has(w.fingerprint)) {
+                seen.add(w.fingerprint);
+                list.push(sec.clue === false ? { ...w, password: { ...w.password, clue: null } } : w);
+              }
+              setBusy(t('practice.generating', { n: produced + list.length }));
+              continue;
+            }
             const w = generateWordSearch(entries, {
               language: sec.lang,
               size: sec.size,
@@ -581,6 +680,18 @@ export default function Workbook() {
                     </Field>
                   )}
                   {sec.type === 'wordsearch' && (
+                    <Field label={t('ws.mode')}>
+                      <Select
+                        value={sec.mode ?? 'classic'}
+                        onChange={(e) => update(sec.key, { mode: e.target.value as 'password' | 'classic' })}
+                        data-testid="wb-ws-mode"
+                      >
+                        <option value="password">{t('ws.mode.passwordLong')}</option>
+                        <option value="classic">{t('ws.mode.classic')}</option>
+                      </Select>
+                    </Field>
+                  )}
+                  {sec.type === 'wordsearch' && (
                     <Field label={t('ws.gridSize')}>
                       <Select
                         value={sec.size}
@@ -645,7 +756,10 @@ export default function Workbook() {
                       </Select>
                     </Field>
                   )}
-                  {sec.type === 'wordsearch' && (
+                  {sec.type === 'wordsearch' && sec.mode === 'password' && (
+                    <WsPasswordFields sec={sec} onChange={(patch) => update(sec.key, patch)} />
+                  )}
+                  {sec.type === 'wordsearch' && sec.mode !== 'password' && (
                     <Field label={t('ws.wordCount')}>
                       <input
                         type="number"

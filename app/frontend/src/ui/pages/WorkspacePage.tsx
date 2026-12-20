@@ -33,6 +33,7 @@ import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { queueCounts } from '../../learning/review.ts';
 import { useFavorites } from '../../settings/store.ts';
 import { activityName, ContinueList, sessionLine } from '../continue.tsx';
+import { UnfinishedPuzzles } from '../resume.tsx';
 import { useLearning } from '../learning.tsx';
 import { GOALS_ID, normalizeGoals, type Goals } from '../../learning/daily.ts';
 import { Btn, Card, DeleteButton, LevelBadge, useT } from '../kit.tsx';
@@ -338,6 +339,9 @@ function Overview({ cols, notes, templates }: { cols: number; notes: number; tem
           {data && !data.sessions.some((s) => s.status === 'active') && (
             <p className="text-sm text-sub">{t('ws.continue.none')}</p>
           )}
+        </Card>
+        <Card title={t('resume.title')} className="lg:col-span-2">
+          <UnfinishedPuzzles />
         </Card>
         <Card title={t('ws.recent')}>
           {recent.length === 0 ? (

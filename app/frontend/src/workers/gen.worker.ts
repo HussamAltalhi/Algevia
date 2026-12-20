@@ -5,6 +5,8 @@ import { generateSudokuBatch, type SudokuSize } from '../engines/puzzles/sudoku.
 import type { Difficulty } from '../core/types.ts';
 import type { GenConstraints } from '../engines/math/options.ts';
 import { generateLogic, type LogicKind } from '../engines/logic/index.ts';
+import { generatePasswordWordSearch, type WsPasswordOptions } from '../engines/puzzles/wordsearch-password.ts';
+import type { DictEntry } from '../engines/puzzles/crossword.ts';
 
 export type WorkerRequest =
   | {
@@ -19,7 +21,9 @@ export type WorkerRequest =
     }
   | { type: 'mixed'; categories: string[]; difficulty: Difficulty | 'mixed'; quantity: number; seed: string }
   | { type: 'sudoku'; size: SudokuSize; difficulty: Difficulty | 'mixed'; quantity: number; seed: string }
-  | { type: 'logic'; kind: LogicKind; level: Difficulty; seed: string };
+  | { type: 'logic'; kind: LogicKind; level: Difficulty; seed: string }
+  // 3.5.1 (D-80): the Hidden Password search is bounded but can take a moment on large grids
+  | { type: 'wspassword'; entries: DictEntry[]; options: WsPasswordOptions };
 
 const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 
@@ -65,6 +69,8 @@ self.onmessage = (ev: MessageEvent<WorkerRequest>) => {
         },
         ms: performance.now() - t0,
       });
+    } else if (r.type === 'wspassword') {
+      post({ type: 'done', result: generatePasswordWordSearch(r.entries, r.options), ms: performance.now() - t0 });
     } else if (r.type === 'logic') {
       post({ type: 'done', result: generateLogic(r.kind, r.level, r.seed), ms: performance.now() - t0 });
     } else {

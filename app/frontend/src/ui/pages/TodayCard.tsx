@@ -24,6 +24,7 @@ import {
   type Goals,
 } from '../../learning/daily.ts';
 import { unfinishedSessions } from '../../learning/continuity.ts';
+import { useSessionsWithPlay } from '../../learning/store.ts';
 import { ContinueList } from '../continue.tsx';
 import { masteryOf } from '../../learning/mastery.ts';
 import { dueEntries, queueCounts } from '../../learning/review.ts';
@@ -37,6 +38,8 @@ const ALL = ALL_CATEGORIES.map((c) => c.id);
 export function TodayCard() {
   const t = useT();
   const data = useLearning();
+  // 3.5.1: paused printable and game puzzles are listed only with their play record on this device
+  const playIds = useSessionsWithPlay()?.play;
   const [now] = useState(() => Date.now());
   const [goals, setGoals] = useState<Goals | null>(null);
   const [editing, setEditing] = useState(false);
@@ -56,14 +59,14 @@ export function TodayCard() {
     const counts = queueCounts(data.bank, now);
     const daily = dailyStatus(data.sessions, today);
     const prog = progress(data.sessions, now);
-    const unfinished = unfinishedSessions(data.sessions, 3).length > 0;
+    const unfinished = unfinishedSessions(data.sessions, 3, playIds).length > 0;
     // recommendation: the category that needs practice most (weight, then lower accuracy, then registry order)
     const rec = ALL_CATEGORIES.map((c, i) => ({ c: c.id, i, need: categoryNeed(data.mastery, c.id) }))
       .map((x) => ({ ...x, acc: masteryOf(data.mastery, x.c).accuracy ?? 101 }))
       .sort((a, b) => b.need.weight - a.need.weight || a.acc - b.acc || a.i - b.i)[0];
     const recent = data.sessions.filter((s) => s.status !== 'abandoned').slice(0, 3);
     return { counts, daily, prog, unfinished, rec, recent };
-  }, [data, now, today]);
+  }, [data, now, today, playIds]);
 
   const run = async (label: string, fn: () => Promise<void>) => {
     setBusy(label);
