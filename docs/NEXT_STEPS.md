@@ -1,5 +1,10 @@
 # Next Steps
 
+**2026-12-20 (D-80):** Algevia 3.5.1 (Hidden Password word search, resumable puzzles) is the current release. Wait
+for the owner's feedback. Known limits: the Hidden Password support table is tied to dictionary 3.0 (re-run
+`scripts/sweep-wordsearch-password.ts` after a dictionary change); most English themes are too small for Hidden
+Password; paused puzzle state is local to the device that played it.
+
 **2026-12-10 (D-61):** the cloud layer is live in production. Development is now feedback-driven: the owner uses Algevia and reports issues. A Feedback module is a possible future enhancement, not planned. CL-006–CL-010 are started only on request.
 
 The prioritised task list with acceptance criteria is in `docs/ROADMAP.md`. Short version (2026-12-01):

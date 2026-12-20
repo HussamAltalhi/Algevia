@@ -1,7 +1,7 @@
 # Algevia · ألجيفيا
 
 **Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning platform for
-mathematics, Computer Science, graphing and puzzles (app version 3.5.0). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
+mathematics, Computer Science, graphing and puzzles (app version 3.5.1). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
 synchronises personal records. Open-source stack, zero running cost. Roadmap: Algevia 3.0 (`docs/ROADMAP.md`, D-63).
 
 **Live site:** https://hussamaltalhi.github.io/Algevia/
@@ -80,6 +80,9 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
 - **Puzzles:** **Sudoku** (4×4, 6×6, 9×9; uniqueness proven by two solvers), **crosswords** and **word search** in
   Arabic (RTL) and English, playable on screen and printable as **PDF workbooks** (1–9 Sudoku per page, 0–30 mm
   margins, compact/standard/full answer keys, cover page). PDF is offered for puzzles only.
+  Word search has two games: **Hidden Password** (no filler letters — the letters left after crossing out every word
+  spell a secret word) and the classic one (3.5.1). Every puzzle (all 17 types) **resumes** where it was left, also
+  after closing the browser or offline; unfinished puzzles are managed in My Workspace.
 - **Typography:** independent Arabic, English, code and math settings; Aref Ruqaa, Aref Ruqaa Ink and Baloo
   Bhaijaan 2 included; every font is self-hosted.
 - **Offline (PWA)** after the first visit; datasets are downloaded per category only on request. Learning results

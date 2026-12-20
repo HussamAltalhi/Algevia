@@ -44,6 +44,7 @@ for those categories without approval.
 | Workbook generation, layout, fonts | `app/frontend/src/pdf/workbook.ts`, `app/frontend/src/pdf/layout.ts`, `app/frontend/src/pdf/fonts.ts` |
 | UI | `app/frontend/src/ui/pages/Workbook.tsx` (lazy chunk, ~1.2 MB with pdf-lib) |
 | Puzzle engines | `app/frontend/src/engines/puzzles/sudoku.ts`, `app/frontend/src/engines/puzzles/crossword.ts`, `app/frontend/src/engines/puzzles/arabic.ts`; logic puzzles `app/frontend/src/engines/logic/` |
+| Hidden Password word search (3.5.1, D-80) | engine `app/frontend/src/engines/puzzles/wordsearch-password.ts` (verifier, `WS_PASSWORD_SUPPORT` measured by `app/frontend/scripts/sweep-wordsearch-password.ts` — re-run after any dictionary change); question page `drawPasswordBlock` (instruction in the puzzle's language from `labels.password`, clue, empty boxes, never the password), key circles password cells and prints the password; sections without `mode` stay classic |
 | Logic-puzzle drawing | `app/frontend/src/pdf/logic.ts` (`logicDims`, `logicArrangement`, `drawLogic`) |
 | Dictionaries | `app/frontend/public/data/dictionaries/` (2.0 `ar.json`/`en.json` frozen; 3.0 `ar-3.json`/`en-3.json`), loader `app/frontend/src/data/dictionaries.ts` (`DICT_VERSION`, `dictVersionOf`), sources `data/source/dictionaries/`, builder `scripts/data/build_dictionaries.py` |
 | Policies/specs | `docs/PDF_GENERATION_POLICY.md`, `docs/SUDOKU_SPECIFICATION.md`, `docs/CROSSWORD_SPECIFICATION.md` |

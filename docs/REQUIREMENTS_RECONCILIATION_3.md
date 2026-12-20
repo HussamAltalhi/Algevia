@@ -854,3 +854,33 @@ Final report: `docs/ALGEVIA_3_5_FINAL_REPORT.md`.
 
 **Summary:** 18 rows: 16 Completed (one of them with a Different item), 1 Partial (N4 puzzle continuation), 1 Deferred
 by the owner's waiver, 0 Not impl.
+
+## Algevia 3.5.1 — FB-10 … FB-17 (D-80, 2026-12-20)
+
+IDs FB-10 … FB-17 follow FB-01 … FB-09 (D-62); no conflict.
+
+| ID | Requirement | Status | Evidence |
+|---|---|---|---|
+| FB-10 | Hidden Password word search | Implemented | `wordsearch-password.ts`, 44 unit tests, sweep (ASSESSMENT §7.1), E2E Arabic + English play, PDF workbook E2E |
+| FB-11 | Resumable Sudoku | Implemented | E2E leave/Home/refresh/complete, persistent profile + offline, Arabic pencil marks |
+| FB-12 | Resumable crosswords | Implemented | same E2E set; snapshot never regenerated |
+| FB-13 | Resumable word search | Implemented | Hidden Password E2E (found words and attempts after refresh, password not exposed) |
+| FB-14 | Resumable number search | Implemented | same E2E set as FB-11 |
+| FB-15 | Resumable sliding tiles | Implemented | same E2E set; reachability property test (200 runs); damaged board E2E |
+| FB-16 | Resumable memory pairs | Implemented | same E2E set (interrupted turn) |
+| FB-17 | Unified unfinished puzzles | Implemented | Workspace filter/sort/restart/discard E2E; Home Continue; page offer |
+
+### Resumability matrix (17 puzzle types)
+
+| Type | Resumes since | Stored in | Exact state |
+|---|---|---|---|
+| Sudoku | 3.5.1 | play record | digits, pencil marks, checks, selected cell; givens verified |
+| Crossword | 3.5.1 | play record | snapshot (grid, clues, numbering) + letters, checks |
+| Word search (classic and Hidden Password) | 3.5.1 | play record | found words with paths, hints, password attempts |
+| Number search | 3.5.1 | play record | found targets, hints |
+| Sliding tiles | 3.5.1 | play record | board (reachability verified), moves, hints |
+| Memory pairs | 3.5.1 | play record | matched pairs, turns, hints (open card turned back) |
+| Kakuro, futoshiki, magic square, arithmetic cages, letter sums, number path, consecutive, logic grid, pattern, mines, nonogram (11) | Release N (D-76) | session `progress` | board |
+
+Printable types stay 15 (sliding tiles and memory pairs are screen-only); Hidden Password is a game of the word-search
+type, not a new type.
