@@ -1,0 +1,5 @@
+- id: pth-first-determinants
+  title: { en: First steps with determinants, ar: الخطوات الأولى مع المحددات }
+  summary: { en: From reading a matrix to its determinant., ar: من قراءة المصفوفة إلى محددها. }
+  level: beginner
+  lessons: [les-matrix-notation, les-det-2x2]

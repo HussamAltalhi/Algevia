@@ -88,7 +88,7 @@ const RULES = [
   { re: /^app\/frontend\/src\/engines\/(puzzles|logic)\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'puzzle engine: apply algevia-puzzle-integrity (identity, independent checker, uniqueness, generator version and reproducibility fixture)' },
   { re: /^app\/frontend\/src\/learning\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'learning logic: apply algevia-learning (evidence rules, denominators, docs/ASSESSMENT.md)' },
   { re: /^app\/frontend\/src\/(viz|sandbox)\/|^app\/frontend\/src\/ui\/viz\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'laboratory or tool: apply algevia-visualization (safe parser, limits, exact or approximate stated)' },
-  { re: /^data\/source\/learn\/|^app\/frontend\/(schemas|scripts|tests\/fixtures)\/learn\/|^app\/frontend\/scripts\/validate-content\.ts$/, checks: ['content', 'lessons', 'unit'], note: 'educational content: apply algevia-curriculum (structure), algevia-lesson-authoring (text) and algevia-content-verification (examples)' },
+  { re: /^data\/source\/learn\/|^app\/frontend\/(schemas|scripts|tests\/fixtures)\/learn(-trial)?\/|^app\/frontend\/scripts\/validate-content\.ts$/, checks: ['content', 'lessons', 'unit', 'pytest'], note: 'educational content: apply algevia-curriculum (structure), algevia-lesson-authoring (text) and algevia-content-verification (examples)' },
   { re: /^scripts\/verify\/(verify_lessons\.py|learn\/)/, checks: ['lessons', 'pytest'] },
   { re: /^docs\/ALGEVIA_4_REQUIREMENTS\.md$/, checks: ['requirements'] },
   { re: /^(CLAUDE|README)\.md$|^docs\/SKILLS\.md$/, checks: ['facts', 'skills'] },

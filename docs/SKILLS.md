@@ -87,7 +87,8 @@ New skills were created only for a responsibility that is distinct and repeats:
   planted 29 mistakes. The lesson passed on the fourth run. The trial exposed gaps, now closed: the shown problem was not
   compared with the checked data; only the first value of a list answer was tested; the conclusion of a program example
   was not compared with its output; inline calculations were not read; intermediate values could not be checked; schema
-  errors came one at a time without a hint. Of the 29 mistakes, 24 are now reported; the other five (a number written as a
+  errors came one at a time without a hint. The full list is in `docs/CONTENT_ERROR_TRIAL.md` and is repeated by
+  `tests/python/test_planted_errors.py`. Of the 29 mistakes, 24 are now reported; the other five (a number written as a
   word, a wrong number in a sentence, two wrong symbolic formulas, a reversed Arabic definition) need a reader, which the
   specification and the verification skill say.
 - **Seeded defects:** `test-skills.mjs` breaks copies of the skills, the facts and the matrix in 17 ways; each is refused.

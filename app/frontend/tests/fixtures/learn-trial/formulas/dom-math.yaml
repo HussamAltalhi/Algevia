@@ -1,0 +1,53 @@
+- id: fml-det-2x2
+  name: { en: Determinant of a 2×2 matrix, ar: محدد مصفوفة 2×2 }
+  tex: \det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc
+  variables:
+    - { tex: 'a, b, c, d', means: { en: the entries of the matrix, ar: عناصر المصفوفة } }
+  conditions:
+    - { en: The matrix is square with two rows., ar: المصفوفة مربعة ولها صفان. }
+  example:
+    id: ex-fml-det-2x2
+    title: { en: Direct use, ar: تطبيق مباشر }
+    problem:
+      - p:
+          en: 'Find the determinant of $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.'
+          ar: 'أوجد محدد المصفوفة $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.'
+    given: { A: [[4, 1], [2, 3]] }
+    steps:
+      - text: { en: Multiply along the diagonals and subtract., ar: اضرب على القطرين ثم اطرح. }
+        math: 4 \cdot 3 - 1 \cdot 2 = 12 - 2 = 10
+    result: { en: The determinant is $10$., ar: المحدد يساوي $10$. }
+    answer: 10
+    check: { by: claims, claims: ['Matrix(given.A).det() == answer'] }
+- id: fml-precision-recall
+  name: { en: Precision and recall, ar: الدقة الإيجابية والاستدعاء }
+  tex: P = \frac{TP}{TP + FP}, \qquad R = \frac{TP}{TP + FN}
+  variables:
+    - { tex: P, means: { en: precision, ar: الدقة الإيجابية } }
+    - { tex: R, means: { en: recall, ar: الاستدعاء } }
+    - { tex: TP, means: { en: number of true positives, ar: عدد الإيجابيات الصحيحة } }
+    - { tex: FP, means: { en: number of false positives, ar: عدد الإيجابيات الخاطئة } }
+    - { tex: FN, means: { en: number of false negatives, ar: عدد السلبيات الخاطئة } }
+  conditions:
+    - { en: 'Precision needs $TP + FP > 0$.', ar: 'تُعرَّف الدقة الإيجابية عندما $TP + FP > 0$.' }
+    - { en: 'Recall needs $TP + FN > 0$.', ar: 'يُعرَّف الاستدعاء عندما $TP + FN > 0$.' }
+  example:
+    id: ex-fml-precision-recall
+    title: { en: From three counts, ar: من ثلاثة أعداد }
+    problem:
+      - p:
+          en: 'Find $P$ and $R$ for $TP = 6$, $FP = 2$ and $FN = 4$.'
+          ar: 'أوجد $P$ و$R$ عندما $TP = 6$ و$FP = 2$ و$FN = 4$.'
+    given: { tp: 6, fp: 2, fn: 4 }
+    steps:
+      - text: { en: Divide by all cases predicted positive., ar: اقسم على جميع الحالات المتنبأ بأنها إيجابية. }
+        math: P = \frac{6}{6 + 2} = \frac{6}{8} = \frac{3}{4}
+      - text: { en: Divide by all cases that are positive., ar: اقسم على جميع الحالات الإيجابية فعلًا. }
+        math: R = \frac{6}{6 + 4} = \frac{6}{10} = \frac{3}{5}
+    result: { en: 'Precision is $\frac{3}{4}$ and recall is $\frac{3}{5}$.', ar: 'الدقة الإيجابية $\frac{3}{4}$ والاستدعاء $\frac{3}{5}$.' }
+    answer: ['3/4', '3/5']
+    check:
+      by: claims
+      claims:
+        - '1 / answer[0] == 1 + given.fp / given.tp'
+        - '1 / answer[1] == 1 + given.fn / given.tp'
