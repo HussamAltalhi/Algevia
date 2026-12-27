@@ -1,0 +1,221 @@
+id: les-sql-select
+version: 1
+level: beginner
+minutes: 25
+title: { en: 'Asking a database: SQL queries', ar: 'سؤال قاعدة البيانات: استعلامات SQL' }
+teaches: [con-sql-filter, con-sql-group, con-sql-join]
+intro:
+  - p:
+      en: 'A library wants to know which books are out on loan, how many books each reader took, and who never borrowed anything. The answers are already in its tables. A query says what is wanted; the database finds the way.'
+      ar: 'تريد مكتبة أن تعرف الكتب المعارة، وعدد الكتب التي أخذها كل قارئ، ومن لم يستعر شيئًا قط. الإجابات موجودة في جداولها. يصف الاستعلام المطلوب، وتتولى قاعدة البيانات إيجاد الطريق.'
+objectives:
+  - { en: 'Choose rows and columns with `SELECT` and `WHERE`.', ar: 'اختيار الصفوف والأعمدة باستعمال `SELECT` و`WHERE`.' }
+  - { en: 'Summarise groups with `GROUP BY` and filter them with `HAVING`.', ar: 'تلخيص المجموعات باستعمال `GROUP BY` وترشيحها باستعمال `HAVING`.' }
+  - { en: 'Join two tables and keep rows without a partner when they matter.', ar: 'ربط جدولين والاحتفاظ بالصفوف التي لا مقابل لها عند الحاجة.' }
+definitions: [trm-query, trm-null, trm-aggregate-function, trm-join, trm-foreign-key]
+theory:
+  - title: { en: 'The parts of a query and their order', ar: 'أجزاء الاستعلام وترتيبها' }
+    body:
+      - p:
+          en: 'A query is written in one order and evaluated in another. The meaning becomes clear when you follow the evaluation:'
+          ar: 'يُكتب الاستعلام بترتيب ويُنفّذ بترتيب آخر. يتضح المعنى عندما تتبع ترتيب التنفيذ:'
+      - table:
+          caption: { en: 'Order of evaluation', ar: 'ترتيب التنفيذ' }
+          head:
+            - { en: 'Step', ar: 'الخطوة' }
+            - { en: 'Part', ar: 'الجزء' }
+            - { en: 'What it does', ar: 'ماذا يفعل' }
+          rows:
+            - [ 1, '`FROM`, `JOIN`', { en: 'brings the rows together', ar: 'يجمع الصفوف' } ]
+            - [ 2, '`WHERE`', { en: 'keeps the rows that meet a condition', ar: 'يُبقي الصفوف التي تحقق شرطًا' } ]
+            - [ 3, '`GROUP BY`', { en: 'puts rows with equal values into one group', ar: 'يضع الصفوف متساوية القيم في مجموعة واحدة' } ]
+            - [ 4, '`HAVING`', { en: 'keeps the groups that meet a condition', ar: 'يُبقي المجموعات التي تحقق شرطًا' } ]
+            - [ 5, '`SELECT`', { en: 'calculates the columns of the answer', ar: 'يحسب أعمدة الإجابة' } ]
+            - [ 6, '`ORDER BY`, `LIMIT`', { en: 'sorts and cuts off', ar: 'يرتّب ويقتطع' } ]
+  - title: { en: 'Missing values', ar: 'القيم المفقودة' }
+    body:
+      - p:
+          en: '`NULL` means "not known". A comparison with it is neither true nor false, and `WHERE` keeps only rows whose condition is true. That is why a missing value is tested with `IS NULL`, never with `= NULL`.'
+          ar: 'تعني `NULL` «غير معروف». المقارنة بها ليست صائبة ولا خاطئة، و`WHERE` لا يُبقي إلا الصفوف التي شرطها صائب. لذلك تُفحص القيمة المفقودة باستعمال `IS NULL` لا `= NULL`.'
+  - title: { en: 'Two kinds of join', ar: 'نوعان من الربط' }
+    body:
+      - p:
+          en: '`JOIN` returns only pairs that meet the condition. `LEFT JOIN` also keeps every row of the left table that found no partner, and fills the missing columns with `NULL`.'
+          ar: 'يعيد `JOIN` الأزواج التي تحقق الشرط فقط. أما `LEFT JOIN` فيُبقي أيضًا كل صف من الجدول الأيسر لم يجد مقابلًا، ويملأ الأعمدة المفقودة بالقيمة `NULL`.'
+examples:
+  - id: ex-sql-where
+    title: { en: 'Choosing rows and columns', ar: 'اختيار الصفوف والأعمدة' }
+    problem:
+      - p: { en: 'List title and year of all books published after 2010, newest first.', ar: 'اعرض عنوان كل كتاب صدر بعد 2010 وسنته، والأحدث أولًا.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE books(id INTEGER PRIMARY KEY, title TEXT, year INTEGER, shelf TEXT);
+            INSERT INTO books VALUES
+              (1, 'Quiet Rivers', 2008, 'A'),
+              (2, 'The Glass Road', 2015, 'B'),
+              (3, 'Salt and Iron', 2021, 'A'),
+              (4, 'Night Garden', 2012, NULL);
+          src: |
+            SELECT title, year
+            FROM books
+            WHERE year > 2010
+            ORDER BY year DESC;
+          out: |
+            title | year
+            Salt and Iron | 2021
+            The Glass Road | 2015
+            Night Garden | 2012
+    steps:
+      - text: { en: '`WHERE` removes the book from 2008.', ar: 'يستبعد `WHERE` كتاب 2008.' }
+      - text: { en: '`SELECT` keeps two of the four columns.', ar: 'يُبقي `SELECT` عمودين من أربعة.' }
+      - text: { en: '`DESC` sorts from large to small. Without `ORDER BY` the order would not be guaranteed.', ar: 'ترتّب `DESC` من الأكبر إلى الأصغر. ودون `ORDER BY` لا يكون الترتيب مضمونًا.' }
+    result: { en: 'Three books; the newest is from $2021$.', ar: 'ثلاثة كتب، وأحدثها من $2021$.' }
+    check: { by: code }
+  - id: ex-sql-null
+    title: { en: 'The book without a shelf', ar: 'الكتاب الذي لا رف له' }
+    problem:
+      - p: { en: 'How many books are not on shelf A? Compare two conditions.', ar: 'كم كتابًا ليس على الرف A؟ قارن بين شرطين.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE books(id INTEGER PRIMARY KEY, title TEXT, shelf TEXT);
+            INSERT INTO books VALUES
+              (1, 'Quiet Rivers', 'A'),
+              (2, 'The Glass Road', 'B'),
+              (3, 'Salt and Iron', 'A'),
+              (4, 'Night Garden', NULL);
+          src: |
+            SELECT
+              (SELECT COUNT(*) FROM books WHERE shelf <> 'A') AS simple,
+              (SELECT COUNT(*) FROM books WHERE shelf <> 'A' OR shelf IS NULL) AS complete;
+          out: |
+            simple | complete
+            1 | 2
+    steps:
+      - text: { en: 'For Night Garden the shelf is not known. The comparison with `A` has no truth value, so the first condition drops the row.', ar: 'رف كتاب Night Garden غير معروف. المقارنة مع `A` لا قيمة صواب لها، فيستبعد الشرط الأول هذا الصف.' }
+      - text: { en: 'The second condition asks for the missing value explicitly.', ar: 'يسأل الشرط الثاني عن القيمة المفقودة صراحة.' }
+    result: { en: 'The simple condition finds $1$ book, the complete one $2$.', ar: 'يجد الشرط البسيط $1$، ويجد الشرط الكامل $2$.' }
+    check: { by: code }
+  - id: ex-sql-group
+    title: { en: 'Counting per reader', ar: 'العدّ لكل قارئ' }
+    problem:
+      - p: { en: 'Which readers borrowed at least two books, and how many?', ar: 'أي القراء استعاروا كتابين على الأقل، وكم كتابًا؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE loans(reader TEXT, book INTEGER, days INTEGER);
+            INSERT INTO loans VALUES
+              ('Mira', 1, 10), ('Mira', 3, 14), ('Omar', 2, 7),
+              ('Lina', 1, 21), ('Mira', 2, 3), ('Lina', 4, 9);
+          src: |
+            SELECT reader, COUNT(*) AS books, SUM(days) AS days
+            FROM loans
+            GROUP BY reader
+            HAVING COUNT(*) >= 2
+            ORDER BY books DESC;
+          out: |
+            reader | books | days
+            Mira | 3 | 27
+            Lina | 2 | 30
+    steps:
+      - text: { en: '`GROUP BY` makes one group per reader: three groups.', ar: 'يكوّن `GROUP BY` مجموعة لكل قارئ: ثلاث مجموعات.' }
+      - text: { en: '`COUNT` and `SUM` turn each group into one row.', ar: 'يحوّل `COUNT` و`SUM` كل مجموعة إلى صف واحد.' }
+      - text: { en: '`HAVING` looks at the finished groups. `WHERE` could not do this, because it runs before the counting.', ar: 'ينظر `HAVING` إلى المجموعات المكتملة. لا يستطيع `WHERE` ذلك لأنه يعمل قبل العدّ.' }
+    result: { en: 'Mira with $3$ books and Lina with $2$.', ar: 'Mira ولها $3$ كتب، وLina ولها $2$.' }
+    check: { by: code }
+  - id: ex-sql-join
+    title: { en: 'Titles instead of numbers', ar: 'عناوين بدل الأرقام' }
+    problem:
+      - p: { en: 'A loan stores only the number of the book. Show who has which title.', ar: 'لا تخزّن الإعارة إلا رقم الكتاب. اعرض من لديه أي عنوان.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE books(id INTEGER PRIMARY KEY, title TEXT);
+            CREATE TABLE loans(reader TEXT, book INTEGER REFERENCES books(id));
+            INSERT INTO books VALUES (1, 'Quiet Rivers'), (2, 'The Glass Road'), (3, 'Salt and Iron');
+            INSERT INTO loans VALUES ('Omar', 2), ('Mira', 1), ('Lina', 2);
+          src: |
+            SELECT l.reader, b.title
+            FROM loans AS l
+            JOIN books AS b ON b.id = l.book
+            ORDER BY l.reader;
+          out: |
+            reader | title
+            Lina | The Glass Road
+            Mira | Quiet Rivers
+            Omar | The Glass Road
+    steps:
+      - text: { en: 'The column `book` is a foreign key: its values are numbers of rows in `books`.', ar: 'العمود `book` مفتاح أجنبي: قيمه أرقام صفوف في `books`.' }
+      - text: { en: 'The condition after `ON` pairs each loan with its book. One book may appear in several pairs.', ar: 'الشرط بعد `ON` يقرن كل إعارة بكتابها. وقد يظهر الكتاب الواحد في عدة أزواج.' }
+      - text: { en: 'Salt and Iron does not appear, because no loan points to it.', ar: 'لا يظهر Salt and Iron لأنه لا توجد إعارة تشير إليه.' }
+    result: { en: 'Three pairs, one for each loan.', ar: 'ثلاثة أزواج، واحد لكل إعارة.' }
+    check: { by: code }
+  - id: ex-sql-left-join
+    title: { en: 'Books that nobody borrowed', ar: 'كتب لم يستعرها أحد' }
+    problem:
+      - p: { en: 'Count the loans of every book, including those with none.', ar: 'عُدّ إعارات كل كتاب، ومنها الكتب التي لم تُعَر.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE books(id INTEGER PRIMARY KEY, title TEXT);
+            CREATE TABLE loans(reader TEXT, book INTEGER REFERENCES books(id));
+            INSERT INTO books VALUES (1, 'Quiet Rivers'), (2, 'The Glass Road'), (3, 'Salt and Iron');
+            INSERT INTO loans VALUES ('Omar', 2), ('Mira', 1), ('Lina', 2);
+          src: |
+            SELECT b.title, COUNT(l.reader) AS loans
+            FROM books AS b
+            LEFT JOIN loans AS l ON l.book = b.id
+            GROUP BY b.id, b.title
+            ORDER BY b.id;
+          out: |
+            title | loans
+            Quiet Rivers | 1
+            The Glass Road | 2
+            Salt and Iron | 0
+    steps:
+      - text: { en: '`LEFT JOIN` keeps Salt and Iron, with `NULL` in the columns of the loan.', ar: 'يُبقي `LEFT JOIN` كتاب Salt and Iron مع `NULL` في أعمدة الإعارة.' }
+      - text: { en: '`COUNT(l.reader)` counts only values that are not `NULL`. `COUNT(*)` would count the row itself and report 1.', ar: 'يعدّ `COUNT(l.reader)` القيم التي ليست `NULL` فقط. أما `COUNT(*)` فيعدّ الصف نفسه ويعطي 1.' }
+    result: { en: 'The Glass Road was borrowed $2$ times, Salt and Iron $0$ times.', ar: 'أُعير The Glass Road عدد $2$ من المرات، وSalt and Iron عدد $0$.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Reports in shops, hospitals and schools are mostly built from these parts: filter, join, group, sort. The data in this lesson are invented.'
+      ar: 'تُبنى معظم التقارير في المتاجر والمستشفيات والمدارس من هذه الأجزاء: ترشيح وربط وتجميع وترتيب. البيانات في هذا الدرس مختلقة للتوضيح.'
+mistakes:
+  - wrong: { en: 'Testing for a missing value with `shelf = NULL`.', ar: 'فحص القيمة المفقودة باستعمال `shelf = NULL`.' }
+    right: { en: 'This is never true. Write `shelf IS NULL`.', ar: 'هذا الشرط لا يكون صائبًا أبدًا. اكتب `shelf IS NULL`.' }
+  - wrong: { en: 'Putting a condition on a count into `WHERE`.', ar: 'وضع شرط على العدد في `WHERE`.' }
+    right: { en: 'Conditions on groups belong in `HAVING`, conditions on single rows in `WHERE`.', ar: 'شروط المجموعات مكانها `HAVING`، وشروط الصفوف المفردة مكانها `WHERE`.' }
+  - wrong: { en: 'Forgetting the condition after a join.', ar: 'نسيان الشرط بعد الربط.' }
+    right: { en: 'Without `ON`, every row is paired with every row of the other table.', ar: 'دون `ON` يُقرن كل صف بكل صف من الجدول الآخر.' }
+summary:
+  - { en: '`WHERE` filters rows, `HAVING` filters groups.', ar: 'يرشّح `WHERE` الصفوف، ويرشّح `HAVING` المجموعات.' }
+  - { en: 'An aggregate function gives one value per group.', ar: 'تعطي الدالة التجميعية قيمة واحدة لكل مجموعة.' }
+  - { en: '`JOIN` keeps only pairs, `LEFT JOIN` also keeps rows without a partner.', ar: 'يُبقي `JOIN` الأزواج فقط، ويُبقي `LEFT JOIN` أيضًا الصفوف التي لا مقابل لها.' }
+  - { en: '`NULL` is tested with `IS NULL`.', ar: 'تُفحص `NULL` باستعمال `IS NULL`.' }
+checks:
+  - id: chk-sql-count
+    ask:
+      - p: { en: 'A table `t` has the column `x` with the values 4, `NULL`, 7, `NULL`, 1. What does `SELECT COUNT(x) FROM t` return?', ar: 'في الجدول `t` عمود `x` قيمه 4 ثم `NULL` ثم 7 ثم `NULL` ثم 1. ماذا يعيد `SELECT COUNT(x) FROM t`؟' }
+    form: { t: num, d: 1, c: ['3', '0', '0', '0'] }
+    given: { x: [4, null, 7, null, 1] }
+    explain:
+      en: '`COUNT(x)` counts the values that are present. `COUNT(*)` would return 5.'
+      ar: 'يعدّ `COUNT(x)` القيم الموجودة. أما `COUNT(*)` فيعيد 5.'
+    check: { by: claims, claims: ['sum(1 for v in given.x if v is not None) == answer and len(given.x) == 5'] }
+  - id: chk-sql-having
+    ask:
+      - p: { en: 'You want the cities with more than 100 customers. Where does the condition `COUNT(*) > 100` belong?', ar: 'تريد المدن التي فيها أكثر من 100 عميل. أين يوضع الشرط `COUNT(*) > 100`؟' }
+    options:
+      - { en: 'in `WHERE`', ar: 'في `WHERE`' }
+      - { en: 'in `HAVING`', ar: 'في `HAVING`' }
+      - { en: 'in `ORDER BY`', ar: 'في `ORDER BY`' }
+    correct: [1]
+    explain:
+      en: 'The number of customers exists only after grouping, and `HAVING` is the filter that runs after grouping.'
+      ar: 'لا يُعرف عدد العملاء إلا بعد التجميع، و`HAVING` هو الترشيح الذي يعمل بعد التجميع.'
+    check: { by: review, why: 'A question about the rules of the language; there is nothing to compute.' }
+practice: { categories: [CS03] }
+related: [les-propositional-logic]
+provenance: { text: original, data: synthetic }

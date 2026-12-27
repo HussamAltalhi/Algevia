@@ -4,10 +4,13 @@
 // JSON file in the data folder escapes validation. Structure only: the mathematics is checked by the engines'
 // verifiers, SymPy and verify_steps.py; counts, quotas and checksums by corpus-inventory.mjs.
 // Usage: node scripts/validate-data.ts [--data <folder>]   (default public/data; exit 1 on any violation)
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
+import { domainFiles } from '../src/learn/files.ts';
+import type { LearnIndex } from '../src/learn/types.ts';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const SCHEMAS = resolve(HERE, '../schemas');
@@ -150,6 +153,24 @@ export function validateData(dataDir: string): DataReport {
     }
   const levelsPath = join(dataDir, 'difficulty-levels.json');
   check('difficulty-levels', levelsPath, read(levelsPath));
+
+  // The Learning Center (D-83): its shape is checked in the source (schemas/learn) and `build-learn.ts --check` compares
+  // the published files with that source; here every file must be listed in the index with its size and digest.
+  const learnDir = join(dataDir, 'learn');
+  if (existsSync(learnDir)) {
+    const indexPath = join(learnDir, 'manifest.json');
+    const x = read(indexPath) as LearnIndex | undefined;
+    if (x && (x.format !== 'algevia-learn' || x.schemaVersion !== 1 || !Array.isArray(x.domains)))
+      errors.push(`${rel(indexPath)}: not an index of the Learning Center (format, schemaVersion, domains)`);
+    else if (x)
+      for (const [file, stamp] of x.domains.flatMap(domainFiles)) {
+        const p = join(learnDir, file);
+        if (read(p) === undefined) continue;
+        const buf = readFileSync(p);
+        if (buf.length !== stamp.b || !createHash('sha256').update(buf).digest('hex').startsWith(stamp.h))
+          errors.push(`${rel(p)}: size or digest differs from the index`);
+      }
+  }
 
   // a JSON file nobody lists (a stray chunk, a new data file) would be published without validation
   const walk = (d: string): string[] =>

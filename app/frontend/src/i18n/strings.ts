@@ -9,6 +9,16 @@ const en = {
   'nav.home': 'Home',
   'nav.collapse': 'Collapse the menu',
   'nav.expand': 'Expand the menu',
+  'navg.learn': 'Learn',
+  'nav.learn': 'Learning Center',
+  'nav.paths': 'Learning paths',
+  'nav.formulas': 'Formula library',
+  'nav.glossary': 'Glossary',
+  'nav.cards': 'Flashcards',
+  'nav.concepts': 'Concept map',
+  'nav.tutor': 'Step-by-step tutor',
+  'learnlink.lesson': 'Lesson:',
+  'learnlink.subject': 'In the Learning Center:',
   'navg.labs': 'Laboratories',
   'navg.assessment': 'Assessment',
   'perf.col.day': 'Day',
@@ -2793,6 +2803,16 @@ const ar: Record<Key, string> = {
   'nav.home': 'الرئيسية',
   'nav.collapse': 'طي القائمة',
   'nav.expand': 'توسيع القائمة',
+  'navg.learn': 'التعلّم',
+  'nav.learn': 'مركز التعلّم',
+  'nav.paths': 'المسارات التعليمية',
+  'nav.formulas': 'مكتبة القوانين',
+  'nav.glossary': 'المصطلحات',
+  'nav.cards': 'البطاقات التعليمية',
+  'nav.concepts': 'خريطة المفاهيم',
+  'nav.tutor': 'المعلّم خطوة بخطوة',
+  'learnlink.lesson': 'الدرس:',
+  'learnlink.subject': 'في مركز التعلم:',
   'navg.labs': 'المختبرات',
   'navg.assessment': 'التقييم',
   'perf.col.day': 'اليوم',
@@ -5491,6 +5511,13 @@ const ar: Record<Key, string> = {
 };
 
 export const STRINGS: Record<Lang, Record<Key, string>> = { en, ar };
+
+/** Texts of a part of the application that is loaded later join the table when that part is loaded, so that the first
+ *  download stays small (budgets.json). Keys are unique over all resources (tests/unit/app.test.ts). */
+export function addStrings(more: Record<Lang, Record<string, string>>) {
+  Object.assign(STRINGS.en, more.en);
+  Object.assign(STRINGS.ar, more.ar);
+}
 
 export function translate(lang: Lang, key: string, params?: Record<string, string | number>): string {
   const table = STRINGS[lang] as Record<string, string>;

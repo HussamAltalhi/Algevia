@@ -1,0 +1,142 @@
+- id: trm-equation
+  term: { en: 'equation', ar: 'معادلة' }
+  definition:
+    en: 'A statement that two expressions have the same value.'
+    ar: 'عبارة تقول إن لتعبيرين القيمة نفسها.'
+  domains: [dom-math]
+  related: [trm-solution, trm-unknown]
+- id: trm-unknown
+  term: { en: 'unknown', ar: 'مجهول' }
+  definition:
+    en: 'A letter that stands for a number to be found.'
+    ar: 'حرف يمثّل عددًا نبحث عنه.'
+  domains: [dom-math]
+- id: trm-solution
+  term: { en: 'solution', ar: 'حل' }
+  definition:
+    en: 'A value, or one value for each unknown, that makes every equation of the problem true.'
+    ar: 'قيمة، أو قيمة لكل مجهول، تجعل كل معادلات المسألة صحيحة.'
+  domains: [dom-math]
+  related: [trm-equation]
+- id: trm-coefficient
+  term: { en: 'coefficient', ar: 'معامل' }
+  definition:
+    en: 'The number that multiplies an unknown.'
+    ar: 'العدد المضروب في المجهول.'
+  context:
+    en: 'In $-3x + 5$ the coefficient of $x$ is $-3$: the sign belongs to it.'
+    ar: 'في $-3x + 5$ معامل $x$ هو $-3$: الإشارة جزء منه.'
+  domains: [dom-math]
+- id: trm-constant-term
+  term: { en: 'constant term', ar: 'حد ثابت' }
+  definition:
+    en: 'A term without an unknown.'
+    ar: 'حد لا يحتوي على مجهول.'
+  domains: [dom-math]
+  related: [trm-coefficient]
+- id: trm-linear-system
+  term: { en: 'system of linear equations', ar: 'نظام معادلات خطية' }
+  definition:
+    en: 'Several first-degree equations that must hold for the same values of the unknowns.'
+    ar: 'عدة معادلات من الدرجة الأولى يجب أن تصحّ معًا للقيم نفسها للمجاهيل.'
+  domains: [dom-math]
+  related: [trm-solution, trm-elimination]
+- id: trm-elimination
+  term: { en: 'elimination', ar: 'حذف' }
+  definition:
+    en: 'Combining two equations so that one unknown disappears.'
+    ar: 'الجمع بين معادلتين بحيث يختفي أحد المجاهيل.'
+  domains: [dom-math]
+  related: [trm-linear-system]
+- id: trm-matrix
+  term: { en: 'matrix', ar: 'مصفوفة' }
+  definition:
+    en: 'A rectangular arrangement of numbers in rows and columns.'
+    ar: 'ترتيب مستطيل من الأعداد في صفوف وأعمدة.'
+  domains: [dom-math]
+  related: [trm-matrix-entry, trm-square-matrix]
+- id: trm-matrix-entry
+  term: { en: 'entry', ar: 'عنصر المصفوفة' }
+  definition:
+    en: 'One number of a matrix, named by its row and its column.'
+    ar: 'عدد واحد من المصفوفة يُسمّى برقم صفه ورقم عموده.'
+  domains: [dom-math]
+- id: trm-square-matrix
+  term: { en: 'square matrix', ar: 'مصفوفة مربعة' }
+  definition:
+    en: 'A matrix with as many rows as columns.'
+    ar: 'مصفوفة عدد صفوفها يساوي عدد أعمدتها.'
+  domains: [dom-math]
+- id: trm-augmented-matrix
+  term: { en: 'augmented matrix', ar: 'مصفوفة موسعة' }
+  definition:
+    en: 'The coefficients of a linear system with the right-hand sides as one more column.'
+    ar: 'معاملات النظام الخطي مضافًا إليها الأطراف اليمنى في عمود أخير.'
+  domains: [dom-math]
+  related: [trm-linear-system, trm-matrix]
+- id: trm-determinant
+  term: { en: 'determinant', ar: 'محدد' }
+  abbr: det
+  definition:
+    en: 'A number computed from a square matrix. It is zero exactly when the matrix has no inverse.'
+    ar: 'عدد يُحسب من مصفوفة مربعة، ويساوي صفرًا إذا لم يكن للمصفوفة معكوس، وفي هذه الحالة فقط.'
+  domains: [dom-math]
+  related: [trm-square-matrix, trm-inverse-matrix]
+- id: trm-inverse-matrix
+  term: { en: 'inverse matrix', ar: 'معكوس المصفوفة' }
+  definition:
+    en: 'The matrix that undoes the multiplication by a square matrix. Not every square matrix has one.'
+    ar: 'المصفوفة التي تلغي أثر الضرب في مصفوفة مربعة. ليس لكل مصفوفة مربعة معكوس.'
+  domains: [dom-math]
+- id: trm-proposition
+  term: { en: 'proposition', ar: 'قضية' }
+  definition:
+    en: 'A statement that is either true or false, but not both.'
+    ar: 'عبارة إما صائبة وإما خاطئة، ولا تكون الاثنتين معًا.'
+  domains: [dom-math]
+  related: [trm-truth-table]
+- id: trm-truth-table
+  term: { en: 'truth table', ar: 'جدول الصواب' }
+  definition:
+    en: 'A table with one row for every combination of truth values of the variables.'
+    ar: 'جدول فيه صف لكل تركيبة من قيم صواب المتغيرات.'
+  domains: [dom-math]
+- id: trm-implication
+  term: { en: 'implication', ar: 'استلزام' }
+  definition:
+    en: 'The statement "if p, then q". It is false only when p is true and q is false.'
+    ar: 'العبارة «إذا p فإن q». تكون خاطئة فقط عندما تكون p صائبة وq خاطئة.'
+  domains: [dom-math]
+  related: [trm-contrapositive]
+- id: trm-contrapositive
+  term: { en: 'contrapositive', ar: 'المعاكس الإيجابي' }
+  definition:
+    en: 'The statement "if not q, then not p". It always has the same truth value as "if p, then q".'
+    ar: 'العبارة «إذا لم تكن q فلا تكون p». لها دائمًا قيمة صواب العبارة «إذا p فإن q».'
+  domains: [dom-math]
+- id: trm-tautology
+  term: { en: 'tautology', ar: 'تحصيل حاصل' }
+  definition:
+    en: 'A compound statement that is true in every row of its truth table.'
+    ar: 'عبارة مركبة صائبة في كل صف من جدول صوابها.'
+  domains: [dom-math]
+- id: trm-logical-equivalence
+  term: { en: 'logical equivalence', ar: 'تكافؤ منطقي' }
+  definition:
+    en: 'Two statements are equivalent when their columns in the truth table are identical.'
+    ar: 'تتكافأ عبارتان عندما يتطابق عموداهما في جدول الصواب.'
+  domains: [dom-math]
+- id: trm-base
+  term: { en: 'base', ar: 'أساس نظام العد' }
+  definition:
+    en: 'The number of different digits of a positional number system; each place is worth that many times the place to its right.'
+    ar: 'عدد الأرقام المختلفة في نظام عد موضعي، وكل منزلة تساوي هذا العدد من أمثال المنزلة التي على يمينها.'
+  domains: [dom-math]
+  related: [trm-hexadecimal]
+- id: trm-hexadecimal
+  term: { en: 'hexadecimal', ar: 'نظام العد الست عشري' }
+  abbr: hex
+  definition:
+    en: 'The number system with base 16. The digits after 9 are written A to F.'
+    ar: 'نظام العد ذو الأساس 16. تُكتب الأرقام بعد 9 بالحروف من A إلى F.'
+  domains: [dom-math]

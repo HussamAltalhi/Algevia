@@ -12,13 +12,16 @@ describe('menu groups', () => {
   // the 20 routes of version 3.5.1: links and bookmarks to them are permanent
   const V351 =
     'dashboard math mixed cs viz smart tests review sudoku crosswords wordsearch logic workbook performance history workspace favorites feedback typography settings';
-  it('every earlier route exists exactly once', () => {
-    expect([...ROUTES].sort()).toEqual(V351.split(' ').sort());
+  // added by Algevia 4.0
+  const V4 = 'learn paths formulas glossary cards concepts tutor';
+  it('every earlier route exists exactly once, next to the new ones', () => {
+    expect([...ROUTES].sort()).toEqual(`${V351} ${V4}`.split(' ').sort());
     for (const r of ROUTES) expect(groupOf(r)).toBeDefined();
   });
   it('the groups stand in the order of the brief, and none is empty', () => {
     expect(NAV_GROUPS.map((g) => (g.title ? STRINGS.en[g.title as 'nav.cs'] : 'Home'))).toEqual([
       'Home',
+      'Learn',
       'Mathematics',
       'Computer Science',
       'Laboratories',

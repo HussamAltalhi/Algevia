@@ -5,7 +5,8 @@
 // Checks: index.html (CSP, root element, asset URLs inside the base path), every precached shell file,
 // service worker, web manifest, root + category dataset manifests (counts vs targets, total 51,000),
 // one chunk per category (or every chunk with --all-chunks) against its SHA-256 and record count,
-// crossword dictionaries. Exit code 0 = all checks passed.
+// crossword dictionaries, the index of the Learning Center and its files (one per domain, or every one) against their
+// digests. Exit code 0 = all checks passed.
 import { createHash } from 'node:crypto';
 
 const arg = process.argv[2];
@@ -254,6 +255,26 @@ for (const lang of ['ar', 'en']) {
   const d = await get(`data/dictionaries/${lang}.json`);
   if (d.body && JSON.parse(d.body).entries?.length > 0) ok(`crossword dictionary ${lang}`);
   else fail(`crossword dictionary ${lang}`, d.error ?? 'no entries');
+}
+
+{
+  const r = await get('data/learn/manifest.json');
+  const index = r.body ? JSON.parse(r.body) : null;
+  if (index?.format !== 'algevia-learn') fail('Learning Center index', r.error ?? 'unknown format');
+  else {
+    const files = index.domains.flatMap((d) => {
+      const lessons = d.subjects.flatMap((s) => s.topics.flatMap((t) => t.lessons));
+      return [
+        [`${d.id}/reference.json`, d.reference],
+        ...(ALL_CHUNKS ? lessons : lessons.slice(0, 1)).map((l) => [`${d.id}/${l.id}.json`, l]),
+      ];
+    });
+    const got = await pool(files, 6, async ([p, f]) => ({ p, f, r: await get(`data/learn/${p}`, { binary: true }) }));
+    const bad = got.filter((x) => !x.r.body || !createHash('sha256').update(x.r.body).digest('hex').startsWith(x.f.h));
+    if (bad.length) fail('Learning Center files', bad.map((x) => x.p).join(', '));
+    else
+      ok('Learning Center files verified against the index', `content ${index.contentVersion}, ${got.length} file(s)`);
+  }
 }
 
 const summary = {

@@ -1,0 +1,123 @@
+- id: fml-linear-equation
+  name: { en: 'Solution of a first-degree equation', ar: 'حل معادلة الدرجة الأولى' }
+  tex: 'ax + b = c \;\Rightarrow\; x = \frac{c - b}{a}'
+  variables:
+    - { tex: 'x', means: { en: 'the unknown', ar: 'المجهول' } }
+    - { tex: 'a', means: { en: 'the coefficient of the unknown', ar: 'معامل المجهول' } }
+    - { tex: 'b,\; c', means: { en: 'the plain numbers', ar: 'العددان الثابتان' } }
+  conditions:
+    - { en: 'Only for $a \neq 0$. For $a = 0$ there is either no solution or every number is one.', ar: 'فقط عندما $a \neq 0$. وإذا كان $a = 0$ فإما لا حل وإما كل عدد حل.' }
+  example:
+    id: ex-fml-linear-equation
+    title: { en: 'Using the formula', ar: 'استعمال القانون' }
+    problem:
+      - p: { en: 'Solve $4x + 9 = 1$.', ar: 'حل المعادلة $4x + 9 = 1$.' }
+    given: { a: 4, b: 9, c: 1 }
+    steps:
+      - text: { en: 'Insert $a$, $b$ and $c$.', ar: 'عوّض بقيم $a$ و$b$ و$c$.' }
+        math: 'x = \frac{1 - 9}{4} = -2'
+    result: { en: '$x = -2$.', ar: '$x = -2$.' }
+    answer: -2
+    check: { by: claims, claims: ['given.a * answer + given.b == given.c'] }
+- id: fml-det-2x2
+  name: { en: 'Determinant of a 2×2 matrix', ar: 'محدد مصفوفة 2×2' }
+  tex: '\det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc'
+  variables:
+    - { tex: 'a, b, c, d', means: { en: 'the entries of the matrix', ar: 'عناصر المصفوفة' } }
+  conditions:
+    - { en: 'The matrix has two rows and two columns.', ar: 'للمصفوفة صفان وعمودان.' }
+  example:
+    id: ex-fml-det-2x2
+    title: { en: 'Direct use', ar: 'تطبيق مباشر' }
+    problem:
+      - p: { en: 'Find the determinant of $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.', ar: 'أوجد محدد المصفوفة $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.' }
+    given: { A: [[4, 1], [2, 3]] }
+    steps:
+      - text: { en: 'Multiply along both diagonals and subtract.', ar: 'اضرب على القطرين ثم اطرح.' }
+        math: '4 \cdot 3 - 1 \cdot 2 = 12 - 2 = 10'
+    result: { en: 'The determinant is $10$.', ar: 'المحدد يساوي $10$.' }
+    answer: 10
+    check: { by: claims, claims: ['Matrix(given.A).det() == answer'] }
+- id: fml-cramer
+  name: { en: "Cramer's rule for two unknowns", ar: 'قاعدة كرامر لمجهولين' }
+  tex: 'x = \frac{pd - bq}{ad - bc}, \quad y = \frac{aq - pc}{ad - bc}'
+  variables:
+    - { tex: 'a, b, c, d', means: { en: 'the coefficients in $ax + by = p$ and $cx + dy = q$', ar: 'المعاملات في $ax + by = p$ و$cx + dy = q$' } }
+    - { tex: 'p,\; q', means: { en: 'the right-hand sides', ar: 'الطرفان الأيمنان' } }
+  conditions:
+    - { en: 'The determinant $ad - bc$ is not $0$.', ar: 'المحدد $ad - bc$ لا يساوي $0$.' }
+  example:
+    id: ex-fml-cramer
+    title: { en: 'Both unknowns at once', ar: 'المجهولان معًا' }
+    problem:
+      - p: { en: 'Solve $x + 2y = 1$ and $3x + 5y = 4$.', ar: 'حل $x + 2y = 1$ و$3x + 5y = 4$.' }
+    given: { A: [[1, 2], [3, 5]], b: [1, 4] }
+    stated: [A]
+    steps:
+      - text: { en: 'The denominator is $1 \cdot 5 - 2 \cdot 3 = -1$.', ar: 'المقام هو $1 \cdot 5 - 2 \cdot 3 = -1$.' }
+      - text: { en: 'Insert the right-hand sides.', ar: 'عوّض بالطرفين الأيمنين.' }
+        math: 'x = \frac{1 \cdot 5 - 2 \cdot 4}{-1} = 3, \quad y = \frac{1 \cdot 4 - 1 \cdot 3}{-1} = -1'
+    result: { en: '$x = 3$ and $y = -1$.', ar: '$x = 3$ و$y = -1$.' }
+    answer: [3, -1]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix(given.b)'] }
+- id: fml-implication
+  name: { en: 'Implication without the arrow', ar: 'الاستلزام دون السهم' }
+  tex: 'p \rightarrow q \;\equiv\; \lnot p \lor q \;\equiv\; \lnot q \rightarrow \lnot p'
+  variables:
+    - { tex: 'p', means: { en: 'the condition', ar: 'الشرط' } }
+    - { tex: 'q', means: { en: 'the consequence', ar: 'النتيجة' } }
+  conditions:
+    - { en: 'Holds for all propositions $p$ and $q$.', ar: 'يصحّ لكل القضايا $p$ و$q$.' }
+  example:
+    id: ex-fml-implication
+    title: { en: 'Counting the rows', ar: 'عدّ الصفوف' }
+    problem:
+      - p: { en: 'In how many of the $4$ rows is $p \rightarrow q$ true?', ar: 'في كم صف من الصفوف $4$ تكون $p \rightarrow q$ صائبة؟' }
+    given: { rows: 4 }
+    steps:
+      - text: { en: 'The form $\lnot p \lor q$ is false only for $p = 1$ and $q = 0$. That is one row.', ar: 'الصيغة $\lnot p \lor q$ خاطئة فقط عندما $p = 1$ و$q = 0$. وهذا صف واحد.' }
+        math: '4 - 1 = 3'
+    result: { en: 'In $3$ rows.', ar: 'في $3$ صفوف.' }
+    answer: 3
+    check: { by: claims, claims: ['sum(1 for p in (0, 1) for q in (0, 1) if (not p) or q) == answer and given.rows == 4'] }
+- id: fml-de-morgan
+  name: { en: "De Morgan's laws", ar: 'قانونا دي مورغان' }
+  tex: '\lnot(p \land q) \equiv \lnot p \lor \lnot q, \quad \lnot(p \lor q) \equiv \lnot p \land \lnot q'
+  variables:
+    - { tex: 'p,\; q', means: { en: 'any propositions', ar: 'أي قضيتين' } }
+  conditions:
+    - { en: 'Holds without exception, also for sets and for Boolean circuits.', ar: 'يصحّ دون استثناء، وكذلك للمجموعات وللدوائر المنطقية.' }
+  example:
+    id: ex-fml-de-morgan
+    title: { en: 'Negating a range', ar: 'نفي مجال' }
+    problem:
+      - p: { en: 'Which whole numbers from $1$ to $9$ do not satisfy "$n > 3$ and $n < 7$"?', ar: 'ما الأعداد الصحيحة من $1$ إلى $9$ التي لا تحقق «$n > 3$ و$n < 7$»؟' }
+    given: { from: 1, to: 9, low: 3, high: 7 }
+    steps:
+      - text: { en: 'The negation of "and" is "or" of the negations: $n \le 3$ or $n \ge 7$.', ar: 'نفي «و» هو «أو» بين النفيين: $n \le 3$ أو $n \ge 7$.' }
+    result: { en: 'The numbers $1, 2, 3, 7, 8, 9$.', ar: 'الأعداد $1, 2, 3, 7, 8, 9$.' }
+    answer: [1, 2, 3, 7, 8, 9]
+    check:
+      by: claims
+      claims: ['[n for n in range(int(given["from"]), int(given.to) + 1) if not (n > given.low and n < given.high)] == answer']
+- id: fml-place-value
+  name: { en: 'Value of a number in base $b$', ar: 'قيمة العدد في الأساس $b$' }
+  tex: '(d_k \ldots d_1 d_0)_b = d_k b^k + \cdots + d_1 b + d_0'
+  variables:
+    - { tex: 'b', means: { en: 'the base, a whole number of at least 2', ar: 'الأساس، وهو عدد صحيح لا يقل عن 2' } }
+    - { tex: 'd_i', means: { en: 'the digit at place $i$, counted from the right, starting with $0$', ar: 'الرقم في المنزلة $i$ عدًّا من اليمين بدءًا من $0$' } }
+  conditions:
+    - { en: 'Every digit is at least $0$ and less than $b$.', ar: 'كل رقم لا يقل عن $0$ وأصغر من $b$.' }
+  example:
+    id: ex-fml-place-value
+    title: { en: 'A number in base 5', ar: 'عدد في الأساس 5' }
+    problem:
+      - p: { en: 'Write $(342)_5$ in decimal.', ar: 'اكتب $(342)_5$ بالنظام العشري.' }
+    given: { digits: [3, 4, 2], base: 5 }
+    stated: [digits]
+    steps:
+      - text: { en: 'The places are worth 25, 5 and 1.', ar: 'قيم المنازل 25 و5 و1.' }
+        math: '3 \cdot 25 + 4 \cdot 5 + 2 = 97'
+    result: { en: 'The number is $97$.', ar: 'العدد هو $97$.' }
+    answer: 97
+    check: { by: claims, claims: ['int("".join([str(d) for d in given.digits]), int(given.base)) == answer'] }

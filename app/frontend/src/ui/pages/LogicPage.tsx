@@ -10,6 +10,7 @@ import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts'
 import { LOGIC_GROUPS, LOGIC_KINDS, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader, Tabs } from '../parts.tsx';
 import { LogicPlay } from '../logic/LogicPlay.tsx';
 import { ResumeOffer } from '../resume.tsx';
@@ -153,6 +154,7 @@ export default function LogicPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="logic" title={t('nav.logic')} />
+      <LessonLink covers={cfg.kind} />
       <ResumeOffer kinds={LOGIC_KINDS} onResume={openHandover} hidden={!!resume?.session} />
       <div className="flex flex-col gap-2" data-testid="logic-tabs">
         {LOGIC_GROUPS.map((g) => (

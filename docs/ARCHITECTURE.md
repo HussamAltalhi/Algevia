@@ -7,6 +7,7 @@ Browser (static files only)
  │    math (C01–C36), cs (CS01–CS29), puzzles (Sudoku, crossword, word search), logic (fourteen kinds)
  ├─ viz                                              — Graphing & Visualisation: bounded expression parser (no eval), numerics, SVG plots
  ├─ learning                                         — sessions, scoring, Mistake Bank, Smart Practice, tests, workspace, feedback notebook
+ ├─ learn (4.0, D-83)                                — Learning Center: index in the shell, lessons on demand, step tutor, flashcards
  ├─ data access (fetch)                              — manifests → only the needed 250-record chunks
  ├─ KaTeX (trust: math-sys)                          — math rendering, LTR-isolated
  ├─ typography                                       — lazy Fontsource CSS per face
@@ -15,9 +16,9 @@ Browser (static files only)
  ├─ LocalStorage (settings, favorite ids, workbook templates/history) — namespaced, versioned, sanitized
  ├─ IndexedDB algevia-results                        — learning sessions and personal items, incl. local-only feedback notes (D-62/D-63)
  ├─ IndexedDB algevia-personal + cloud (opt-in)      — sync outbox and checkpoints for the private Worker + D1 (O-09, D-61)
- └─ Service worker (Cache API)                       — shell, fonts, explicitly downloaded datasets
+ └─ Service worker (Cache API)                       — shell, fonts, explicitly downloaded datasets, lessons that were read
 Offline developer tooling (never deployed)
- ├─ Node: scripts/build-corpus.ts, benchmark, audit-public, license-report
+ ├─ Node: scripts/build-corpus.ts, build-learn.ts (YAML lessons → JSON), benchmark, audit-public, license-report
  ├─ Python/SymPy: verify_corpus_sympy.py; migrate/export_sqlite.py; library catalog tools
  └─ PowerShell wrappers: scripts/windows/*.ps1
 ```

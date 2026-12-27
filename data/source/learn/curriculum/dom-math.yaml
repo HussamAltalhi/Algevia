@@ -1,0 +1,247 @@
+id: dom-math
+title: { en: 'Mathematics', ar: 'الرياضيات' }
+summary: { en: 'From first-degree equations to linear algebra, calculus, statistics and discrete mathematics.', ar: 'من معادلات الدرجة الأولى إلى الجبر الخطي والتفاضل والتكامل والإحصاء والرياضيات المتقطعة.' }
+subjects:
+  - id: sub-algebra
+    title: { en: 'Algebra', ar: 'الجبر' }
+    objectives:
+      - { en: 'Solve equations of the first and second degree and check every solution.', ar: 'حل معادلات الدرجتين الأولى والثانية والتحقق من كل حل.' }
+      - { en: 'Decide how many solutions an equation has.', ar: 'تحديد عدد حلول المعادلة.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-linear-equations
+        title: { en: 'First-degree equations', ar: 'معادلات الدرجة الأولى' }
+        covers: [C04]
+        lessons:
+          - { id: les-linear-equation, status: published }
+      - id: top-linear-equations-fractions
+        title: { en: 'Equations with fractions', ar: 'معادلات بالكسور' }
+        covers: [C05]
+        lessons:
+          - { id: les-linear-equation-fractions, status: planned }
+      - id: top-linear-equations-brackets
+        title: { en: 'Equations with nested brackets', ar: 'معادلات الأقواس المتداخلة' }
+        covers: [C06]
+        lessons:
+          - { id: les-linear-equation-brackets, status: planned }
+      - id: top-quadratic-equations
+        title: { en: 'Quadratic equations', ar: 'المعادلات التربيعية' }
+        covers: [C21]
+        lessons:
+          - { id: les-quadratic-equation, status: planned }
+      - id: top-complex-numbers
+        title: { en: 'Complex numbers', ar: 'الأعداد المركبة' }
+        covers: [C22]
+        lessons:
+          - { id: les-complex-numbers, status: planned }
+      - id: top-exponents-logarithms
+        title: { en: 'Exponents and logarithms', ar: 'الأسس واللوغاريتمات' }
+        covers: [C25]
+        lessons:
+          - { id: les-exponents-logarithms, status: planned }
+      - id: top-sequences-series
+        title: { en: 'Sequences and series', ar: 'المتتاليات والمتسلسلات' }
+        covers: [C26]
+        lessons:
+          - { id: les-sequences-series, status: planned }
+  - id: sub-linear-algebra
+    title: { en: 'Linear algebra', ar: 'الجبر الخطي' }
+    objectives:
+      - { en: 'Solve systems of linear equations with several methods and choose a suitable one.', ar: 'حل أنظمة المعادلات الخطية بعدة طرق واختيار الأنسب.' }
+      - { en: 'Compute determinants and explain what a zero determinant means.', ar: 'حساب المحددات وتفسير معنى المحدد الصفري.' }
+      - { en: 'Calculate with matrices and find their eigenvalues.', ar: 'إجراء العمليات على المصفوفات وإيجاد قيمها الذاتية.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-linear-systems
+        title: { en: 'Systems of linear equations', ar: 'أنظمة المعادلات الخطية' }
+        covers: [C03]
+        lessons:
+          - { id: les-linear-system, status: published }
+      - id: top-matrices
+        title: { en: 'Matrices', ar: 'المصفوفات' }
+        covers: [C14]
+        lessons:
+          - { id: les-matrix-notation, status: published }
+          - { id: les-matrix-equality, status: planned }
+      - id: top-determinants-2x2
+        title: { en: 'Determinants of size 2×2', ar: 'محددات 2×2' }
+        covers: [C01-A]
+        lessons:
+          - { id: les-det-2x2, status: published }
+      - id: top-cramer
+        title: { en: 'Cramer''s rule', ar: 'قاعدة كرامر' }
+        covers: [C02]
+        lessons:
+          - { id: les-cramer, status: published }
+      - id: top-determinants-3x3
+        title: { en: 'Determinants of size 3×3', ar: 'محددات 3×3' }
+        covers: [C01-B]
+        lessons:
+          - { id: les-det-3x3, status: planned }
+      - id: top-gaussian-elimination
+        title: { en: 'Gaussian elimination', ar: 'حذف غاوس' }
+        covers: [C08]
+        lessons:
+          - { id: les-gaussian-elimination, status: planned }
+      - id: top-gauss-jordan
+        title: { en: 'Gauss-Jordan elimination', ar: 'حذف غاوس-جوردان' }
+        covers: [C07]
+        lessons:
+          - { id: les-gauss-jordan, status: planned }
+      - id: top-cofactors
+        title: { en: 'Cofactor matrix', ar: 'مصفوفة العوامل المرافقة' }
+        covers: [C10]
+        lessons:
+          - { id: les-cofactor-matrix, status: planned }
+      - id: top-matrix-equations
+        title: { en: 'Matrix equations', ar: 'معادلات المصفوفات' }
+        covers: [C13]
+        lessons:
+          - { id: les-matrix-equation, status: planned }
+      - id: top-matrix-polynomials
+        title: { en: 'Matrix polynomials', ar: 'كثيرات حدود المصفوفات' }
+        covers: [C09]
+        lessons:
+          - { id: les-matrix-polynomial, status: planned }
+      - id: top-eigenvalues
+        title: { en: 'Eigenvalues', ar: 'القيم الذاتية' }
+        covers: [C19]
+        lessons:
+          - { id: les-eigenvalues, status: planned }
+      - id: top-vector-products
+        title: { en: 'Products of vectors', ar: 'ضرب المتجهات' }
+        covers: [C11]
+        lessons:
+          - { id: les-vector-triple-product, status: planned }
+      - id: top-linear-algebra-2
+        title: { en: 'Rank, bases and orthogonality', ar: 'الرتبة والأساس والتعامد' }
+        covers: [C36]
+        lessons:
+          - { id: les-rank-basis-orthogonality, status: planned }
+  - id: sub-number-theory
+    title: { en: 'Number theory', ar: 'نظرية الأعداد' }
+    objectives:
+      - { en: 'Convert whole numbers between bases.', ar: 'تحويل الأعداد الصحيحة بين أنظمة العد.' }
+      - { en: 'Calculate with remainders and common divisors.', ar: 'الحساب بالبواقي والقواسم المشتركة.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-number-bases
+        title: { en: 'Number bases', ar: 'أنظمة العد' }
+        covers: [C15]
+        lessons:
+          - { id: les-number-bases, status: published }
+      - id: top-gcd-lcm
+        title: { en: 'Common divisors and multiples', ar: 'القواسم والمضاعفات المشتركة' }
+        covers: [C17]
+        lessons:
+          - { id: les-euclid-gcd-lcm, status: planned }
+      - id: top-modular-arithmetic
+        title: { en: 'Modular arithmetic', ar: 'الحساب المعياري' }
+        covers: [C16]
+        lessons:
+          - { id: les-modular-arithmetic, status: planned }
+  - id: sub-discrete-mathematics
+    title: { en: 'Discrete mathematics', ar: 'الرياضيات المتقطعة' }
+    objectives:
+      - { en: 'Decide with a truth table whether two statements are equivalent.', ar: 'تحديد تكافؤ عبارتين بجدول الصواب.' }
+      - { en: 'Count selections, sets and paths without listing them.', ar: 'عدّ الاختيارات والمجموعات والمسارات دون سردها.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-propositional-logic
+        title: { en: 'Propositional logic', ar: 'منطق القضايا' }
+        covers: [C32]
+        lessons:
+          - { id: les-propositional-logic, status: published }
+      - id: top-boolean-algebra
+        title: { en: 'Boolean algebra', ar: 'الجبر البولياني' }
+        covers: [C33]
+        lessons:
+          - { id: les-boolean-algebra, status: planned }
+      - id: top-sets
+        title: { en: 'Set operations', ar: 'العمليات على المجموعات' }
+        covers: [C34]
+        lessons:
+          - { id: les-set-operations, status: planned }
+      - id: top-inclusion-exclusion
+        title: { en: 'Inclusion–exclusion', ar: 'الاحتواء والاستبعاد' }
+        covers: [C20]
+        lessons:
+          - { id: les-inclusion-exclusion, status: planned }
+      - id: top-combinatorics
+        title: { en: 'Combinatorics', ar: 'التوافيق والتباديل' }
+        covers: [C18]
+        lessons:
+          - { id: les-combinatorics, status: planned }
+      - id: top-graph-theory
+        title: { en: 'Graph theory', ar: 'نظرية المخططات' }
+        covers: [C35]
+        lessons:
+          - { id: les-graph-theory, status: planned }
+  - id: sub-calculus
+    title: { en: 'Calculus and trigonometry', ar: 'حساب التفاضل والتكامل والمثلثات' }
+    objectives:
+      - { en: 'Differentiate and integrate elementary functions and interpret the result.', ar: 'اشتقاق الدوال الأولية ومكاملتها وتفسير النتيجة.' }
+      - { en: 'Solve triangles and trigonometric equations.', ar: 'حل المثلثات والمعادلات المثلثية.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-trigonometry
+        title: { en: 'Trigonometry', ar: 'حساب المثلثات' }
+        covers: [C29]
+        lessons:
+          - { id: les-trigonometry, status: planned }
+      - id: top-differential-calculus
+        title: { en: 'Differential calculus', ar: 'حساب التفاضل' }
+        covers: [C27]
+        lessons:
+          - { id: les-derivative, status: planned }
+      - id: top-integral-calculus
+        title: { en: 'Integral calculus', ar: 'حساب التكامل' }
+        covers: [C28]
+        lessons:
+          - { id: les-integral, status: planned }
+  - id: sub-probability-statistics
+    title: { en: 'Probability and statistics', ar: 'الاحتمالات والإحصاء' }
+    objectives:
+      - { en: 'Compute probabilities, also when information is given.', ar: 'حساب الاحتمالات، ومنها الشرطية.' }
+      - { en: 'Describe data with measures of centre and spread.', ar: 'وصف البيانات بمقاييس النزعة المركزية والتشتت.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-probability
+        title: { en: 'Probability', ar: 'الاحتمالات' }
+        covers: [C23]
+        lessons:
+          - { id: les-probability, status: planned }
+      - id: top-descriptive-statistics
+        title: { en: 'Descriptive statistics', ar: 'الإحصاء الوصفي' }
+        covers: [C24]
+        lessons:
+          - { id: les-descriptive-statistics, status: planned }
+  - id: sub-numerical-optimisation
+    title: { en: 'Numerical methods and optimisation', ar: 'الطرق العددية والأمثلية' }
+    objectives:
+      - { en: 'Approximate a solution step by step and state the error.', ar: 'تقريب الحل خطوة خطوة وبيان الخطأ.' }
+      - { en: 'Find the best value under constraints.', ar: 'إيجاد القيمة المثلى تحت قيود.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-gauss-seidel
+        title: { en: 'Gauss-Seidel method', ar: 'طريقة غاوس-سايدل' }
+        covers: [C12]
+        lessons:
+          - { id: les-gauss-seidel, status: planned }
+      - id: top-numerical-methods
+        title: { en: 'Numerical methods', ar: 'الطرق العددية' }
+        covers: [C31]
+        lessons:
+          - { id: les-numerical-methods, status: planned }
+      - id: top-linear-programming
+        title: { en: 'Optimisation and linear programming', ar: 'الأمثلية والبرمجة الخطية' }
+        covers: [C30]
+        lessons:
+          - { id: les-linear-programming, status: planned }

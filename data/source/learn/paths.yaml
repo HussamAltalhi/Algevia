@@ -1,0 +1,15 @@
+- id: pth-linear-algebra-start
+  title: { en: "From one equation to Cramer's rule", ar: 'من معادلة واحدة إلى قاعدة كرامر' }
+  summary: { en: 'Solve an equation, then a system, then read the answer from determinants.', ar: 'حل معادلة، ثم نظامًا، ثم اقرأ الحل من المحددات.' }
+  level: beginner
+  lessons: [les-linear-equation, les-linear-system, les-matrix-notation, les-det-2x2, les-cramer]
+- id: pth-computer-numbers
+  title: { en: 'How a computer stores whole numbers', ar: 'كيف يخزّن الحاسوب الأعداد الصحيحة' }
+  summary: { en: 'From place value to negative numbers and overflow.', ar: 'من القيمة المنزلية إلى الأعداد السالبة والفيض.' }
+  level: beginner
+  lessons: [les-number-bases, les-binary-arithmetic]
+- id: pth-logic-to-queries
+  title: { en: 'From logic to database queries', ar: 'من المنطق إلى استعلامات قواعد البيانات' }
+  summary: { en: 'Learn to state a condition exactly, then use it to filter, group and join tables.', ar: 'تعلّم صياغة الشرط بدقة، ثم استعمله لترشيح الجداول وتجميعها وربطها.' }
+  level: beginner
+  lessons: [les-propositional-logic, les-sql-select]

@@ -116,7 +116,7 @@ export function ContinueList({ sessions, max }: { sessions: LearningSession[]; m
             data-testid="continue-item"
             data-kind={u.kind}
           >
-            <span className="min-w-0 flex-1">{unfinishedLabel(t, u)}</span>
+            <span className="min-w-0 flex-1 basis-40">{unfinishedLabel(t, u)}</span>
             <Btn
               variant="primary"
               onClick={() => void open(u)}

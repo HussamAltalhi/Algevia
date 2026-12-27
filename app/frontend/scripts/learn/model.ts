@@ -13,150 +13,27 @@ import { ALL_CATEGORIES } from '../../src/engines/math/registry.ts';
 import { PUZZLE_KINDS } from '../../src/learning/types.ts';
 import { readForm } from '../../src/learning/forms.ts';
 import { readDiagram } from '../../src/core/diagram.ts';
+import { segments } from '../../src/learn/inline.ts';
+import { TOOL_NAMES, readTool } from '../../src/learn/tools.ts';
+import { TUTOR_KINDS } from '../../src/learn/tutor.ts';
+import { VIZ_TOOLS } from '../../src/ui/viz/tools.ts';
+import type {
+  Bi,
+  Code,
+  Concept,
+  Content,
+  Domain,
+  Formula,
+  Lesson,
+  Path,
+  Reference,
+  Term,
+} from '../../src/learn/types.ts';
+
+export type * from '../../src/learn/types.ts';
 
 const SCHEMA = fileURLToPath(new URL('../../schemas/learn/source.schema.json', import.meta.url));
 
-export interface Bi {
-  en: string;
-  ar: string;
-}
-export type Check =
-  { by: 'claims'; claims: string[] } | { by: 'script' } | { by: 'code' } | { by: 'review'; why: string };
-export interface Code {
-  lang: string;
-  src: string;
-  setup?: string;
-  out?: string;
-}
-export type Block = {
-  p?: Bi;
-  list?: Bi[];
-  ordered?: boolean;
-  math?: string;
-  code?: Code;
-  table?: { caption?: Bi; head: Bi[]; rows: (string | number | Bi)[][] };
-  note?: Bi;
-  tone?: 'info' | 'warning';
-  diagram?: unknown;
-  alt?: Bi;
-  tool?: string;
-  preset?: string;
-  caption?: Bi;
-};
-export interface Example {
-  id: string;
-  title: Bi;
-  problem: Block[];
-  given?: Record<string, unknown>;
-  /** keys of `given` that the problem states in another way than with their digits */
-  stated?: string[];
-  steps: { text: Bi; math?: string; code?: Code }[];
-  /** intermediate quantities the steps name, with the expression that recomputes them */
-  values?: Record<string, string>;
-  result: Bi;
-  answer?: unknown;
-  check: Check;
-}
-export interface KnowledgeCheck {
-  id: string;
-  ask: Block[];
-  options?: Bi[];
-  correct?: number[];
-  form?: unknown;
-  given?: Record<string, unknown>;
-  stated?: string[];
-  explain: Bi;
-  check: Check;
-}
-export interface Lesson {
-  id: string;
-  version: number;
-  level: 'beginner' | 'intermediate' | 'advanced';
-  minutes: number;
-  title: Bi;
-  teaches: string[];
-  intro: Block[];
-  objectives: Bi[];
-  definitions?: string[];
-  theory: { title: Bi; body: Block[] }[];
-  formulas?: string[];
-  examples: Example[];
-  applications?: Block[];
-  mistakes?: { wrong: Bi; right: Bi }[];
-  summary: Bi[];
-  checks: KnowledgeCheck[];
-  practice?: { categories?: string[]; tool?: string; puzzle?: string };
-  related?: string[];
-  references?: string[];
-  provenance: { text: 'original'; data: 'none' | 'synthetic' | 'referenced' };
-}
-export interface Concept {
-  id: string;
-  name: Bi;
-  requires: string[];
-  assumed?: true;
-  evidence?: string[];
-}
-export interface Term {
-  id: string;
-  term: Bi;
-  abbr?: string;
-  definition: Bi;
-  context?: Bi;
-  domains: string[];
-  related?: string[];
-  variantOf?: string;
-}
-export interface Formula {
-  id: string;
-  name: Bi;
-  tex: string;
-  variables: { tex: string; means: Bi }[];
-  assumptions?: Bi[];
-  conditions: Bi[];
-  example: Example;
-}
-export interface Domain {
-  id: string;
-  title: Bi;
-  summary: Bi;
-  subjects: {
-    id: string;
-    title: Bi;
-    objectives: Bi[];
-    assessment: Bi[];
-    topics: { id: string; title: Bi; covers?: string[]; lessons: { id: string; status: 'planned' | 'published' }[] }[];
-  }[];
-}
-export interface Reference {
-  id: string;
-  kind: string;
-  title: string;
-  by: string;
-  year: number;
-  version?: string;
-  url?: string;
-  accessed?: string;
-}
-export interface Path {
-  id: string;
-  title: Bi;
-  summary: Bi;
-  level: Lesson['level'];
-  lessons: string[];
-}
-export interface Content {
-  meta: { format: string; schemaVersion: number; contentVersion: string };
-  domains: Domain[];
-  concepts: Concept[];
-  glossary: Term[];
-  formulas: Formula[];
-  references: Reference[];
-  paths: Path[];
-  lessons: Lesson[];
-  /** lessons whose file exists but was left out because of a structural error */
-  broken?: string[];
-}
 export interface ContentReport {
   errors: string[];
   counts: Record<string, number>;
@@ -275,6 +152,8 @@ export function loadContent(dir: string): { content: Content; errors: string[] }
     // files are grouped by domain, so that a term or lesson is found where its curriculum is
     const owner = /^(?:concepts|glossary|formulas|curriculum)\/([\w-]+)\.yaml$|^lessons\/([\w-]+)\//.exec(name);
     if (owner) owners.push([name, owner[1] ?? owner[2]]);
+    if (owner?.[1] && part !== 'curriculum')
+      for (const x of doc as { id: string }[]) (content.home ??= {})[x.id] = owner[1];
     if (part === 'meta') content.meta = doc as Content['meta'];
     else if (part === 'curriculum') content.domains.push(doc as Domain);
     else if (part === 'concepts') content.concepts.push(...(doc as Concept[]));
@@ -289,6 +168,13 @@ export function loadContent(dir: string): { content: Content; errors: string[] }
     }
   }
   const domains = new Set(content.domains.map((d) => d.id));
+  // the order of the domains is a decision (meta.yaml), not the alphabet
+  const order = content.meta.domains;
+  if (order) {
+    for (const d of order) if (!domains.has(d)) errors.push(`meta.yaml: domain ${d} has no curriculum`);
+    for (const d of domains) if (!order.includes(d)) errors.push(`meta.yaml: domain ${d} is missing in domains`);
+    content.domains.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  }
   if (domains.size)
     for (const [name, d] of owners)
       if (!domains.has(d))
@@ -327,25 +213,12 @@ const ARABIC = /[\u0600-\u06FF]/;
 const EASTERN_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/;
 /** Splits inline markup: $math$, `code` and the plain rest. Unbalanced markers give null. */
 export function inline(s: string): { math: string[]; code: string[]; plain: string } | null {
-  const math: string[] = [];
-  const code: string[] = [];
-  let plain = '';
-  for (let i = 0; i < s.length;) {
-    const ch = s[i];
-    if (ch === '\\' && s[i + 1] === '$') {
-      plain += '$';
-      i += 2;
-    } else if (ch === '$' || ch === '`') {
-      const j = s.indexOf(ch, i + 1);
-      if (j < 0 || j === i + 1) return null;
-      (ch === '$' ? math : code).push(s.slice(i + 1, j));
-      plain += ' ';
-      i = j + 1;
-    } else {
-      plain += ch;
-      i++;
-    }
-  }
+  const parts = segments(s);
+  if (!parts) return null;
+  const of = (k: string) => parts.filter((x) => x.k === k).map((x) => x.s);
+  const math = of('math');
+  const code = of('code');
+  const plain = parts.map((x) => (x.k === 'text' ? x.s : ' ')).join('');
   return { math, code, plain };
 }
 /** Words inside \text{} may be translated; everything else in a formula must be the same in both languages. */
@@ -560,6 +433,10 @@ export function validateContent(c: Content): ContentReport {
       else if (!placed.has(x)) err(l.id, `related lesson ${x} does not exist`);
     }
     for (const x of l.practice?.categories ?? []) category(l.id, x);
+    const lab = l.practice?.tool;
+    if (lab && !(VIZ_TOOLS as readonly string[]).includes(lab)) err(l.id, `${lab} is no laboratory`);
+    const tutor = l.practice?.tutor;
+    if (tutor && !(TUTOR_KINDS as readonly string[]).includes(tutor)) err(l.id, `${tutor} is no kind of the tutor`);
     if (l.practice?.puzzle && !kinds.has(l.practice.puzzle)) err(l.id, `${l.practice.puzzle} is no puzzle kind`);
     if (l.provenance.data === 'referenced' && !l.references?.length)
       err(l.id, 'uses referenced data without a reference');
@@ -610,6 +487,10 @@ export function validateContent(c: Content): ContentReport {
     }
     for (const d of diagramsOf(x))
       if (!readDiagram({ diagram: d })) err(id, 'a diagram is not valid (core/diagram.ts)');
+    for (const b of toolsOf(x))
+      if (!(TOOL_NAMES as readonly string[]).includes(b.tool))
+        err(id, `${b.tool} is not an interactive example (src/learn/tools.ts: ${TOOL_NAMES.join(', ')})`);
+      else if (!readTool(b.tool, b.preset ?? '')) err(id, `the preset "${b.preset ?? ''}" of ${b.tool} is not valid`);
   }
 
   const checked = [...examples.map(([, e]) => e.check), ...c.lessons.flatMap((l) => l.checks.map((k) => k.check))];
@@ -646,4 +527,18 @@ function* diagramsOf(x: unknown): Generator<unknown> {
       if (k === 'diagram') yield v;
       else yield* diagramsOf(v);
     }
+}
+function* toolsOf(x: unknown): Generator<{ tool: string; preset?: string }> {
+  if (Array.isArray(x)) for (const v of x) yield* toolsOf(v);
+  else if (x && typeof x === 'object') {
+    // a block, not the laboratory a lesson links to (practice.tool)
+    if (
+      'tool' in x &&
+      !('categories' in x) &&
+      !('puzzle' in x) &&
+      Object.keys(x).every((k) => /^(tool|preset|caption)$/.test(k))
+    )
+      yield x as { tool: string; preset?: string };
+    else for (const [k, v] of Object.entries(x)) if (k !== 'practice') yield* toolsOf(v);
+  }
 }

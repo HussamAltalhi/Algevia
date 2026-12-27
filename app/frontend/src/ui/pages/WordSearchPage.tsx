@@ -23,6 +23,7 @@ import { runInWorker } from '../../workers/client.ts';
 import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import type { PuzzleResume, WordSearchState } from '../../learning/puzzleplay.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader } from '../parts.tsx';
 import { WordSearchPlay } from '../play.tsx';
 import { ResumeOffer, pausedFor } from '../resume.tsx';
@@ -125,6 +126,7 @@ export default function WordSearchPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="wordsearch" title={t('nav.wordsearch')} />
+      <LessonLink covers="wordsearch" />
       <ResumeOffer kinds={WS_KIND} onResume={openHandover} hidden={!!ws} />
       <Card>
         <div className="flex flex-wrap items-end gap-3">

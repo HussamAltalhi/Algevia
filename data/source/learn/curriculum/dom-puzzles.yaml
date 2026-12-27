@@ -1,0 +1,110 @@
+id: dom-puzzles
+title: { en: 'Puzzle Academy', ar: 'أكاديمية الألغاز' }
+summary: { en: 'Rules, strategies and worked examples for every puzzle type.', ar: 'قواعد واستراتيجيات وأمثلة محلولة لكل نوع من الألغاز.' }
+subjects:
+  - id: sub-number-puzzles
+    title: { en: 'Number puzzles', ar: 'ألغاز الأعداد' }
+    objectives:
+      - { en: 'Place numbers by reasoning, without guessing.', ar: 'وضع الأعداد بالاستنتاج دون تخمين.' }
+    assessment:
+      - { en: 'Playing the puzzles without hints, and the knowledge checks of the lessons.', ar: 'حل الألغاز دون تلميحات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-puzzle-sudoku
+        title: { en: 'Sudoku', ar: 'سودوكو' }
+        covers: [sudoku]
+        lessons:
+          - { id: les-puzzle-sudoku, status: planned }
+      - id: top-puzzle-kakuro
+        title: { en: 'Sum grid', ar: 'شبكة المجاميع' }
+        covers: [kakuro]
+        lessons:
+          - { id: les-puzzle-kakuro, status: planned }
+      - id: top-puzzle-cages
+        title: { en: 'Arithmetic cages', ar: 'الأقفاص الحسابية' }
+        covers: [cages]
+        lessons:
+          - { id: les-puzzle-cages, status: planned }
+      - id: top-puzzle-futoshiki
+        title: { en: 'Inequality grid', ar: 'شبكة المتباينات' }
+        covers: [futoshiki]
+        lessons:
+          - { id: les-puzzle-futoshiki, status: planned }
+      - id: top-puzzle-magic
+        title: { en: 'Magic square', ar: 'المربع السحري' }
+        covers: [magic]
+        lessons:
+          - { id: les-puzzle-magic, status: planned }
+      - id: top-puzzle-cryptarithm
+        title: { en: 'Letter sums', ar: 'جمع الحروف' }
+        covers: [cryptarithm]
+        lessons:
+          - { id: les-puzzle-cryptarithm, status: planned }
+      - id: top-puzzle-numberpath
+        title: { en: 'Number path (diagonals)', ar: 'مسار الأعداد (مع الأقطار)' }
+        covers: [numberpath]
+        lessons:
+          - { id: les-puzzle-numberpath, status: planned }
+      - id: top-puzzle-consecutive
+        title: { en: 'Number path (sides only)', ar: 'مسار الأعداد (بالأضلاع فقط)' }
+        covers: [consecutive]
+        lessons:
+          - { id: les-puzzle-consecutive, status: planned }
+      - id: top-puzzle-numsearch
+        title: { en: 'Number search', ar: 'البحث عن الأعداد' }
+        covers: [numsearch]
+        lessons:
+          - { id: les-puzzle-numsearch, status: planned }
+  - id: sub-word-puzzles
+    title: { en: 'Word puzzles', ar: 'ألغاز الكلمات' }
+    objectives:
+      - { en: 'Use crossing letters to decide between candidate words.', ar: 'استعمال الحروف المتقاطعة للاختيار بين الكلمات.' }
+    assessment:
+      - { en: 'Playing the puzzles without hints, and the knowledge checks of the lessons.', ar: 'حل الألغاز دون تلميحات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-puzzle-crossword
+        title: { en: 'Crossword', ar: 'الكلمات المتقاطعة' }
+        covers: [crossword]
+        lessons:
+          - { id: les-puzzle-crossword, status: planned }
+      - id: top-puzzle-wordsearch
+        title: { en: 'Word search', ar: 'البحث عن الكلمات' }
+        covers: [wordsearch]
+        lessons:
+          - { id: les-puzzle-wordsearch, status: planned }
+  - id: sub-logic-puzzles
+    title: { en: 'Logic puzzles', ar: 'ألغاز المنطق' }
+    objectives:
+      - { en: 'Combine clues and state what follows from them.', ar: 'الجمع بين القرائن وبيان ما ينتج عنها.' }
+    assessment:
+      - { en: 'Playing the puzzles without hints, and the knowledge checks of the lessons.', ar: 'حل الألغاز دون تلميحات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-puzzle-nonogram
+        title: { en: 'Picture logic', ar: 'الصورة المنطقية' }
+        covers: [nonogram]
+        lessons:
+          - { id: les-puzzle-nonogram, status: planned }
+      - id: top-puzzle-logicgrid
+        title: { en: 'Logic grid', ar: 'شبكة الاستنتاج' }
+        covers: [logicgrid]
+        lessons:
+          - { id: les-puzzle-logicgrid, status: planned }
+      - id: top-puzzle-pattern
+        title: { en: 'Number patterns', ar: 'أنماط الأعداد' }
+        covers: [pattern]
+        lessons:
+          - { id: les-puzzle-pattern, status: planned }
+      - id: top-puzzle-mines
+        title: { en: 'Mine detection', ar: 'كشف الألغام' }
+        covers: [mines]
+        lessons:
+          - { id: les-puzzle-mines, status: planned }
+      - id: top-puzzle-sliding
+        title: { en: 'Sliding tiles', ar: 'البلاطات المنزلقة' }
+        covers: [sliding]
+        lessons:
+          - { id: les-puzzle-sliding, status: planned }
+      - id: top-puzzle-memory
+        title: { en: 'Memory pairs', ar: 'أزواج الذاكرة' }
+        covers: [memory]
+        lessons:
+          - { id: les-puzzle-memory, status: planned }

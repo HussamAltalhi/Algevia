@@ -5,6 +5,7 @@ import { generateCrossword, isStructurallyValid, type Crossword, type Lang } fro
 import { dictionaryThemes, loadDictionary } from '../../data/dictionaries.ts';
 import { isNetworkFailure } from '../../data/io.ts';
 import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
+import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader } from '../parts.tsx';
 import { CrosswordView } from '../puzzles.tsx';
 import { CrosswordPlay } from '../play.tsx';
@@ -72,6 +73,7 @@ export default function CrosswordPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="crosswords" title={t('cw.title')} />
+      <LessonLink covers="crossword" />
       <ResumeOffer kinds={CROSSWORD_KIND} onResume={openHandover} hidden={play} />
       <Card>
         <div className="flex flex-wrap items-end gap-3">

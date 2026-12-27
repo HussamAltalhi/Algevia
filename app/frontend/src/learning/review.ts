@@ -136,6 +136,24 @@ export function intervalFor(box: number, lapses: number, difficulty: Difficulty 
   return Math.max(1, Math.round(base * f));
 }
 
+/** The state of one schedule; `due` is a local midnight. */
+export interface Leitner {
+  box: number;
+  lapses: number;
+  interval: number;
+  due: number;
+}
+/** One event on the day `day` (rules above). Shared by the Mistake Bank and the flashcards (A06), whose events stay apart. */
+export function advance(s: Leitner, result: EventResult, day: number, difficulty: Difficulty | number): Leitner {
+  if (result === 'incorrect') return { box: 0, lapses: s.lapses + 1, interval: 1, due: addDays(day, 1) };
+  if (result === 'assisted') return { ...s, due: addDays(day, 1) };
+  // too early to show retention: before half of the current interval has passed
+  if (day < addDays(s.due, -Math.floor(s.interval / 2))) return s;
+  const box = Math.min(MAX_BOX, s.box + 1);
+  const interval = intervalFor(box, s.lapses, difficulty);
+  return { ...s, box, interval, due: addDays(day, interval) };
+}
+
 const statusOf = (box: number): ReviewStatus =>
   box >= MASTERED_BOX ? 'mastered' : box >= 3 ? 'reviewing' : 'learning';
 
@@ -144,10 +162,7 @@ export function scheduleEntry(key: string, events: ReviewEvent[], mark?: ReviewM
   const start = events.findIndex((e) => e.result === 'incorrect');
   if (start < 0 && !mark?.flaggedAt) return null;
   const ref = (events[events.length - 1] ?? undefined)?.ref ?? mark!.ref;
-  let box = 0;
-  let lapses = 0;
-  let interval = 1;
-  let due = dayOf(mark?.flaggedAt ?? 0);
+  let s: Leitner = { box: 0, lapses: 0, interval: 1, due: dayOf(mark?.flaggedAt ?? 0) };
   let lastReviewedAt: number | null = null;
   const reviews: ReviewEvent[] = [];
   // the replay starts at the first mistake; an exercise that is only flagged starts at its flag (box 0, due that day)
@@ -159,21 +174,10 @@ export function scheduleEntry(key: string, events: ReviewEvent[], mark?: ReviewM
       reviews.push(e);
       lastReviewedAt = e.at;
     }
-    if (e.result === 'incorrect') {
-      box = 0;
-      lapses++;
-      interval = 1;
-      due = addDays(day, 1);
-    } else if (e.result === 'assisted') {
-      due = addDays(day, 1);
-    } else {
-      // too early to show retention: before half of the current interval has passed
-      if (day < addDays(due, -Math.floor(interval / 2))) continue;
-      box = Math.min(MAX_BOX, box + 1);
-      interval = intervalFor(box, lapses, e.ref.difficulty);
-      due = addDays(day, interval);
-    }
+    s = advance(s, e.result, day, e.ref.difficulty);
   }
+  const { box, lapses, interval, due: computed } = s;
+  let due = computed;
   const lastEventAt = events.length ? events[events.length - 1].at : 0;
   const lastMistakeAt = start >= 0 ? Math.max(...events.filter((e) => e.result === 'incorrect').map((e) => e.at)) : 0;
   const flagged = !!mark?.flaggedAt;

@@ -1,0 +1,50 @@
+# Concepts of Mathematics. `requires` names only what is needed directly; `assumed` is school knowledge without a lesson.
+- id: con-integer-arithmetic
+  name: { en: 'Arithmetic with integers', ar: 'الحساب بالأعداد الصحيحة' }
+  requires: []
+  assumed: true
+- id: con-fractions
+  name: { en: 'Arithmetic with fractions', ar: 'الحساب بالكسور' }
+  requires: []
+  assumed: true
+- id: con-linear-equation
+  name: { en: 'Solving a first-degree equation', ar: 'حل معادلة من الدرجة الأولى' }
+  requires: [con-integer-arithmetic, con-fractions]
+  evidence: [C04]
+- id: con-linear-system
+  name: { en: 'Elimination in a system of two equations', ar: 'الحذف في نظام من معادلتين' }
+  requires: [con-linear-equation]
+  evidence: [C03]
+- id: con-number-of-solutions
+  name: { en: 'Number of solutions of a linear system', ar: 'عدد حلول النظام الخطي' }
+  requires: [con-linear-equation]
+- id: con-matrix-entry
+  name: { en: 'Entries and size of a matrix', ar: 'عناصر المصفوفة ورتبتها' }
+  requires: [con-integer-arithmetic]
+- id: con-augmented-matrix
+  name: { en: 'Augmented matrix of a system', ar: 'المصفوفة الموسعة لنظام' }
+  requires: [con-matrix-entry, con-linear-system]
+- id: con-det-2x2
+  name: { en: 'Determinant of a 2×2 matrix', ar: 'محدد مصفوفة 2×2' }
+  requires: [con-matrix-entry, con-integer-arithmetic]
+  evidence: [C01-A]
+- id: con-cramer
+  name: { en: "Cramer's rule", ar: 'قاعدة كرامر' }
+  requires: [con-det-2x2, con-augmented-matrix, con-number-of-solutions]
+  evidence: [C02]
+- id: con-truth-table
+  name: { en: 'Truth value of a compound statement', ar: 'قيمة الصواب لعبارة مركبة' }
+  requires: []
+  evidence: [C32]
+- id: con-logical-equivalence
+  name: { en: 'Logical equivalence', ar: 'التكافؤ المنطقي' }
+  requires: [con-truth-table]
+  evidence: [C32]
+- id: con-place-value
+  name: { en: 'Place value in any base', ar: 'القيمة المنزلية في أي أساس' }
+  requires: [con-integer-arithmetic]
+  evidence: [C15]
+- id: con-base-conversion
+  name: { en: 'Conversion between bases', ar: 'التحويل بين أنظمة العد' }
+  requires: [con-place-value]
+  evidence: [C15]

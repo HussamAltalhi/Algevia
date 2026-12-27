@@ -1,0 +1,24 @@
+# Concepts of Computer Science. Prerequisites may stand in another domain; they are not taught twice.
+- id: con-binary-addition
+  name: { en: 'Binary addition with carry', ar: 'الجمع الثنائي مع الحمل' }
+  requires: [con-place-value]
+  evidence: [CS01]
+- id: con-twos-complement
+  name: { en: "Two's complement", ar: 'المتمم الثنائي' }
+  requires: [con-binary-addition, con-base-conversion]
+  evidence: [CS01]
+- id: con-overflow
+  name: { en: 'Overflow', ar: 'الفيض' }
+  requires: [con-twos-complement]
+- id: con-sql-filter
+  name: { en: 'Choosing rows and columns with SQL', ar: 'اختيار الصفوف والأعمدة في SQL' }
+  requires: [con-truth-table]
+  evidence: [CS03]
+- id: con-sql-group
+  name: { en: 'Grouping and aggregate functions', ar: 'التجميع والدوال التجميعية' }
+  requires: [con-sql-filter]
+  evidence: [CS03]
+- id: con-sql-join
+  name: { en: 'Joining two tables', ar: 'ربط جدولين' }
+  requires: [con-sql-filter]
+  evidence: [CS03]

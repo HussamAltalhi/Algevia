@@ -1,6 +1,6 @@
 // AUD-017: every published data file is validated against its JSON Schema (app/frontend/schemas). The published data
 // must pass; a small copy of it, mutated one way at a time, must fail with a message naming the file and the record.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -57,6 +57,8 @@ describe('AUD-017 JSON Schema validation of the published data', () => {
     // 3.0, D-69), levels; extension: root, 6 category manifests, 55 chunks; computer science: root, 9 manifests, 45 chunks;
     // then 3.1.0, CS 1.1.0, 3.2.0 (Release O: root, 13 manifests, 130 chunks) and CS 1.2.0 (Release P: root, 13
     // manifests, 65 chunks)
+    // the Learning Center (D-83): the index, a reference per domain and the lessons; their number grows with the content
+    const learn = readdirSync(join(DATA, 'learn'), { recursive: true }).filter((f) => String(f).endsWith('.json'));
     expect(r.files).toBe(
       1 +
         15 +
@@ -69,7 +71,8 @@ describe('AUD-017 JSON Schema validation of the published data', () => {
         (1 + 3 + 30) +
         (1 + 7 + 35) +
         (1 + 13 + 130) +
-        (1 + 13 + 65),
+        (1 + 13 + 65) +
+        learn.length,
     );
   });
 
@@ -187,6 +190,20 @@ describe('AUD-017 JSON Schema validation of the published data', () => {
     expect(validateData(dir).errors).toEqual([
       'mathematics/determinants-2x2/level-1/part-999.json: not listed by any manifest, so no schema validates it',
     ]);
+  });
+
+  it('checks the files of the Learning Center against their index', () => {
+    const dir = smallTree();
+    cpSync(join(DATA, 'learn'), join(dir, 'learn'), { recursive: true });
+    expect(validateData(dir).errors).toEqual([]);
+    mutate(dir, 'learn/dom-cs/reference.json', (d) => (d.terms = []));
+    writeFileSync(join(dir, 'learn/dom-cs/les-stray.json'), '{}');
+    expect(validateData(dir).errors).toEqual([
+      'learn/dom-cs/reference.json: size or digest differs from the index',
+      'learn/dom-cs/les-stray.json: not listed by any manifest, so no schema validates it',
+    ]);
+    mutate(dir, 'learn/manifest.json', (d) => (d.schemaVersion = 2));
+    expect(validateData(dir).errors[0]).toMatch(/learn\/manifest\.json: not an index of the Learning Center/);
   });
 
   it('fails on a file that is not JSON', () => {

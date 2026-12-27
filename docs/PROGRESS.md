@@ -2,6 +2,39 @@
 
 Last update: 2026-12-28. Evidence links point to `reports/`.
 
+## 2026-12-28 — Algevia 4.0 Release T: Learning Center (D-83), on `release-t-learn`
+
+- **Built:** seven pages (Learning Center, paths, step tutor, flashcards, formulas, glossary, concept map), the publication
+  of lessons as static files with an index, offline reading, links from exercise and puzzle pages. A01–A12 with evidence in
+  `docs/ALGEVIA_4_REQUIREMENTS.md`. No dataset, engine, Worker, D1 or sync change.
+- **Content (REAL counts):** nine lessons with 45 worked examples, 7 formulas with their examples, 31 terms, 19 concepts,
+  3 paths. Of 70 examples and checks 69 were executed (61 claims, 8 programs), one is an editorial review. Lessons for all
+  categories and puzzle types are Release U.
+- **Defects found and fixed before release:** the lesson page crashed in newer browsers (a scroll call returns a promise);
+  arrows of the concept map ran behind boxes; the next flashcard review showed a number instead of a date.
+- **Regression gate (REAL, local, Edge, `--full --run`, 619 s):** 24 of 25 checks and the clean tree passed — unit 1204,
+  Python 180, Worker 121, cloud E2E, SymPy and steps on all seven datasets. E2E: 158 of 159. The failing test was wrong, not
+  the app: Smart Practice chooses by date, that day's first question asked for an order, and the test could only type. It now
+  picks a typed question and also passed on 16 other simulated dates.
+- **A second test fault found by running E2E again:** the search for cut-off formula ink reported a cut where the arrow of
+  the breadcrumb, inside the examined strip since Release S, differed by 1 of 255 in five pixels. The strip no longer
+  contains page content (20 of 20 under load), and the test now proves that a real cut is found. After both
+  corrections all 159 E2E tests passed; types and lint were run again. The app itself did not change after the gate.
+- **Size:** first load 204.4 KB gzip (limit 230), shell precache 5,309 KB (6,200), lesson index 18.1 KB (64).
+- **Not done here:** no person other than the author has read the lessons; no screen-reader review.
+
+## 2026-12-28 — Algevia 4.0 Release S released (D-82)
+
+- **Released (REAL):** PR #34 merged with the owner's approval as `733f1f2` (tree identical to the tested `c5d76e6`, CI
+  6/6); Pages run 52174392015 passed (shell `64d908f579f4`). Live `verify-deployment --all-chunks` passed with every chunk
+  of the seven datasets; Edge offline check of the live site 36/36. Rollback target: `b21298e`.
+- **The offline check itself was corrected:** its first run reported two failures (Smart Practice, History). The app was
+  right: the day's first question asks for an order, and the script could only fill typed fields. It now answers options
+  and orders too, requires an answer judged incorrect, and its Mistake Bank step, which passed on any text, counts the
+  listed mistakes. It exits with an error when a step fails.
+- **Seen on the live Home page and fixed on `release-t-learn`:** the text of an unfinished session was squeezed to one word
+  per line beside its button in a narrow card.
+
 ## 2026-12-28 — Algevia 4.0 Release S: Design System 2.0 (D-82), on `release-s-design`
 
 - **Built:** tokens and shared components, grouped and collapsible menu with icon rail and phone drawer, breadcrumbs,

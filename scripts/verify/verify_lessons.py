@@ -173,7 +173,9 @@ def find(text, v, start=0):
         before = text[: start + m.start()].rstrip()
         inside = m.group().count("-")
         # a minus sign belongs to the number unless something to subtract from stands before it: 7 - 5 shows 5
-        sign = before.endswith("-") and not re.search(r"[\w)}\]]$", before[:-1].rstrip().removesuffix("$"))
+        # (the Arabic "and", written directly before a formula, is not something to subtract from)
+        left = re.sub(r"(?<!\w)\u0648\$$", "", before[:-1].rstrip())
+        sign = before.endswith("-") and not re.search(r"[\w)}\]]$", left.removesuffix("$"))
         if (sign + inside) % 2 == s.startswith("-"):
             return start + m.end()
     return -1

@@ -1,0 +1,170 @@
+id: les-linear-system
+version: 1
+level: beginner
+minutes: 20
+title: { en: 'Systems of two linear equations', ar: 'أنظمة من معادلتين خطيتين' }
+teaches: [con-linear-system, con-number-of-solutions]
+intro:
+  - p:
+      en: 'One equation with two unknowns has endless solutions: $x + y = 10$ is true for 3 and 7, for 4 and 6, and so on. A second condition narrows the choice. Usually exactly one pair is left.'
+      ar: 'للمعادلة الواحدة بمجهولين حلول لا تنتهي: تتحقق $x + y = 10$ عند 3 و7، وعند 4 و6، وهكذا. الشرط الثاني يضيّق الاختيار، وغالبًا يبقى زوج واحد فقط.'
+objectives:
+  - { en: 'Solve a system of two linear equations by elimination.', ar: 'حل نظام من معادلتين خطيتين بالحذف.' }
+  - { en: 'Decide whether a system has one solution, none, or infinitely many.', ar: 'تحديد ما إذا كان للنظام حل واحد أو لا حل له أو له حلول لا نهائية.' }
+  - { en: 'Turn a short description into two equations.', ar: 'تحويل وصف قصير إلى معادلتين.' }
+definitions: [trm-linear-system, trm-elimination, trm-unknown]
+theory:
+  - title: { en: 'Elimination', ar: 'الحذف' }
+    body:
+      - p:
+          en: 'If two equations are true, then their sum is true, and so is any multiple of them. Choose the multiples so that one unknown cancels:'
+          ar: 'إذا صحّت معادلتان صحّ مجموعهما وصحّت كل مضاعفاتهما. اختر المضاعفات بحيث يُختصر أحد المجهولين:'
+      - list:
+          - { en: 'Multiply one or both equations until the coefficients of one unknown have the same size.', ar: 'اضرب إحدى المعادلتين أو كلتيهما حتى يتساوى مقدار معاملي أحد المجهولين.' }
+          - { en: 'Add or subtract the equations. One unknown is gone.', ar: 'اجمع المعادلتين أو اطرحهما، فيختفي أحد المجهولين.' }
+          - { en: 'Solve what is left, and put the value into one of the original equations.', ar: 'حل المعادلة الباقية ثم عوّض بالقيمة في إحدى المعادلتين الأصليتين.' }
+        ordered: true
+  - title: { en: 'Two lines in the plane', ar: 'مستقيمان في المستوى' }
+    body:
+      - p:
+          en: 'Each equation describes a line, and a solution is a point on both lines.'
+          ar: 'تصف كل معادلة مستقيمًا، والحل نقطة تقع على المستقيمين معًا.'
+      - table:
+          caption: { en: 'What elimination ends with', ar: 'بماذا ينتهي الحذف' }
+          head:
+            - { en: 'Last line', ar: 'السطر الأخير' }
+            - { en: 'The lines', ar: 'المستقيمان' }
+            - { en: 'Solutions', ar: 'الحلول' }
+          rows:
+            - [ { en: 'a value for one unknown', ar: 'قيمة لأحد المجهولين' }, { en: 'cross', ar: 'متقاطعان' }, { en: 'one', ar: 'حل واحد' } ]
+            - [ { en: 'a false statement: $0$ on the left, $2$ on the right', ar: 'عبارة خاطئة: $0$ في اليسار و$2$ في اليمين' }, { en: 'are parallel', ar: 'متوازيان' }, { en: 'none', ar: 'لا حل' } ]
+            - [ '$0 = 0$', { en: 'are the same line', ar: 'متطابقان' }, { en: 'infinitely many', ar: 'عدد لا نهائي' } ]
+examples:
+  - id: ex-linear-system-add
+    title: { en: 'Adding is enough', ar: 'يكفي الجمع' }
+    problem:
+      - p: { en: 'Solve the system.', ar: 'حل النظام.' }
+      - math: '\begin{aligned} 2x + y &= 7 \\ x - y &= 2 \end{aligned}'
+    given: { A: [[2, 1], [1, -1]], b: [7, 2] }
+    stated: [A]
+    steps:
+      - text: { en: 'The terms $y$ and $-y$ cancel when the equations are added.', ar: 'يُختصر الحدان $y$ و$-y$ عند جمع المعادلتين.' }
+        math: '3x = 9, \quad x = 3'
+      - text: { en: 'Put $x = 3$ into the second equation.', ar: 'عوّض $x = 3$ في المعادلة الثانية.' }
+        math: '3 - y = 2, \quad y = 1'
+      - text: { en: 'Check with the first equation, which was not used in the last step.', ar: 'تحقّق بالمعادلة الأولى التي لم تُستعمل في الخطوة الأخيرة.' }
+        math: '2 \cdot 3 + 1 = 7'
+    result: { en: '$x = 3$ and $y = 1$.', ar: '$x = 3$ و$y = 1$.' }
+    answer: [3, 1]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix(given.b)'] }
+  - id: ex-linear-system-multiply
+    title: { en: 'Multiplying first', ar: 'الضرب أولًا' }
+    problem:
+      - p: { en: 'Solve the system.', ar: 'حل النظام.' }
+      - math: '\begin{aligned} 3x + 2y &= 12 \\ 2x + 5y &= 19 \end{aligned}'
+    given: { A: [[3, 2], [2, 5]], b: [12, 19] }
+    steps:
+      - text: { en: 'To remove $x$, bring both coefficients to 6: multiply the first equation by 2 and the second by 3.', ar: 'لحذف $x$ اجعل المعاملين 6: اضرب المعادلة الأولى في 2 والثانية في 3.' }
+        math: '\begin{aligned} 6x + 4y &= 24 \\ 6x + 15y &= 57 \end{aligned}'
+      - text: { en: 'Subtract the first line from the second.', ar: 'اطرح السطر الأول من الثاني.' }
+        math: '11y = 33, \quad y = 3'
+      - text: { en: 'Put $y = 3$ into the first original equation.', ar: 'عوّض $y = 3$ في المعادلة الأصلية الأولى.' }
+        math: '3x + 6 = 12, \quad x = 2'
+    result: { en: '$x = 2$ and $y = 3$.', ar: '$x = 2$ و$y = 3$.' }
+    answer: [2, 3]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix(given.b)'] }
+  - id: ex-linear-system-none
+    title: { en: 'Parallel lines', ar: 'مستقيمان متوازيان' }
+    problem:
+      - p: { en: 'How many solutions does this system have?', ar: 'كم حلًا لهذا النظام؟' }
+      - math: '\begin{aligned} x + 2y &= 4 \\ 2x + 4y &= 10 \end{aligned}'
+    given: { A: [[1, 2], [2, 4]], b: [4, 10] }
+    stated: [A]
+    steps:
+      - text: { en: 'Multiply the first equation by 2, so that the coefficients of $x$ agree.', ar: 'اضرب المعادلة الأولى في 2 ليتساوى معاملا $x$.' }
+        math: '2x + 4y = 8'
+      - text: { en: 'The left side now equals the left side of the second equation, but the right sides differ: 8 and 10.', ar: 'أصبح الطرف الأيسر مطابقًا لنظيره في المعادلة الثانية، لكن الطرفين الأيمنين مختلفان: 8 و10.' }
+      - text: { en: 'Subtracting leaves $0$ on the left and $2$ on the right. No pair of numbers can make this true.', ar: 'بالطرح يبقى $0$ في اليسار و$2$ في اليمين. لا يوجد زوج من الأعداد يجعل ذلك صحيحًا.' }
+    result: { en: 'The system has $0$ solutions.', ar: 'عدد حلول النظام $0$.' }
+    answer: 0
+    check:
+      by: claims
+      claims: ['len(linsolve((Matrix(given.A), Matrix(given.b)), *symbols("x y"))) == answer']
+  - id: ex-linear-system-infinite
+    title: { en: 'The same line twice', ar: 'المستقيم نفسه مرتين' }
+    problem:
+      - p: { en: 'Describe all solutions of the system. What is $x$ when $y = 4$?', ar: 'صف كل حلول النظام. ما قيمة $x$ عندما $y = 4$؟' }
+      - math: '\begin{aligned} x - 3y &= 2 \\ 2x - 6y &= 4 \end{aligned}'
+    given: { A: [[1, -3], [2, -6]], b: [2, 4], y: 4 }
+    stated: [A]
+    steps:
+      - text: { en: 'Twice the first equation is exactly the second one. It adds no new condition, and elimination ends with $0 = 0$.', ar: 'ضعف المعادلة الأولى هو المعادلة الثانية نفسها. فهي لا تضيف شرطًا جديدًا، وينتهي الحذف بالعبارة $0 = 0$.' }
+      - text: { en: 'So $y$ can be chosen freely, and $x$ follows from the first equation.', ar: 'لذلك يمكن اختيار $y$ بحرية، ثم تتحدد $x$ من المعادلة الأولى.' }
+        math: 'x = 2 + 3y'
+      - text: { en: 'For $y = 4$:', ar: 'عندما $y = 4$:' }
+        math: 'x = 2 + 3 \cdot 4 = 14'
+    result: { en: 'Infinitely many solutions, all of the form $x = 2 + 3y$; for the given $y$ the value is $x = 14$.', ar: 'عدد لا نهائي من الحلول، كلها بالصورة $x = 2 + 3y$؛ وعند قيمة $y$ المعطاة يكون $x = 14$.' }
+    answer: 14
+    check:
+      by: claims
+      claims: ['Matrix(given.A) * Matrix([answer, given.y]) == Matrix(given.b)', 'Matrix(given.A).rank() == 1 and answer == given.b[0] + 3 * given.y']
+  - id: ex-linear-system-tickets
+    title: { en: 'Two invoices, two prices', ar: 'فاتورتان وسعران' }
+    problem:
+      - p:
+          en: 'Invented prices: 3 adult tickets and 2 child tickets cost 31. One adult ticket and 4 child tickets cost 17. What does each ticket cost?'
+          ar: 'أسعار مختلقة للتوضيح: تكلفة 3 تذاكر للكبار و2 من تذاكر الأطفال هي 31. وتكلفة تذكرة واحدة للكبار و4 تذاكر للأطفال هي 17. ما سعر كل تذكرة؟'
+    given: { A: [[3, 2], [1, 4]], b: [31, 17] }
+    stated: [A]
+    steps:
+      - text: { en: 'Name the unknown prices $a$ and $c$, and write one equation per invoice.', ar: 'سمِّ السعرين المجهولين $a$ و$c$، واكتب معادلة لكل فاتورة.' }
+        math: '\begin{aligned} 3a + 2c &= 31 \\ a + 4c &= 17 \end{aligned}'
+      - text: { en: 'Doubling the first equation makes the terms with $c$ equal.', ar: 'مضاعفة المعادلة الأولى تجعل حدّي $c$ متساويين.' }
+        math: '6a + 4c = 62'
+      - text: { en: 'Subtract the second equation.', ar: 'اطرح المعادلة الثانية.' }
+        math: '5a = 45, \quad a = 9'
+      - text: { en: 'The second invoice gives the other price.', ar: 'تعطي الفاتورة الثانية السعر الآخر.' }
+        math: '9 + 4c = 17, \quad c = 2'
+    result: { en: 'An adult ticket costs $9$ and a child ticket costs $2$.', ar: 'سعر تذكرة الكبار $9$ وسعر تذكرة الأطفال $2$.' }
+    answer: [9, 2]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix(given.b)'] }
+mistakes:
+  - wrong: { en: 'Multiplying the left side of an equation and leaving the right side as it was.', ar: 'ضرب الطرف الأيسر من المعادلة وترك الطرف الأيمن كما هو.' }
+    right: { en: 'A multiple of an equation multiplies every term, the right side included.', ar: 'مضاعفة المعادلة تعني ضرب كل حد فيها، ومنه الطرف الأيمن.' }
+  - wrong: { en: 'Reading $0 = 0$ as "no solution".', ar: 'قراءة $0 = 0$ على أنها «لا حل».' }
+    right: { en: '$0 = 0$ is true, so nothing is excluded: the second equation repeats the first.', ar: '$0 = 0$ عبارة صائبة، فهي لا تستبعد شيئًا: المعادلة الثانية تكرار للأولى.' }
+  - wrong: { en: 'Checking the pair in one equation only.', ar: 'التحقق من الزوج في معادلة واحدة فقط.' }
+    right: { en: 'A solution must satisfy both equations.', ar: 'يجب أن يحقق الحل المعادلتين معًا.' }
+summary:
+  - { en: 'Make the coefficients of one unknown equal in size, then add or subtract.', ar: 'ساوِ مقدار معاملي أحد المجهولين ثم اجمع أو اطرح.' }
+  - { en: 'Put the first value back to find the second.', ar: 'عوّض بالقيمة الأولى لتجد الثانية.' }
+  - { en: 'A false last line means no solution; $0 = 0$ means infinitely many.', ar: 'السطر الأخير الخاطئ يعني أنه لا حل، أما $0 = 0$ فتعني عددًا لا نهائيًا من الحلول.' }
+checks:
+  - id: chk-linear-system-solve
+    ask:
+      - p: { en: 'Solve $x + y = 9$ and $x - y = 3$. What is $x$?', ar: 'حل $x + y = 9$ و$x - y = 3$. ما قيمة $x$؟' }
+    form: { t: num, d: 1, c: ['6', '0', '0', '0'] }
+    given: { sum: 9, difference: 3 }
+    explain:
+      en: 'Adding the equations gives $2x = 12$, so $x = 6$ and $y = 3$.'
+      ar: 'بجمع المعادلتين نحصل على $2x = 12$، إذن $x = 6$ و$y = 3$.'
+    check: { by: claims, claims: ['answer + (given.sum - answer) == given.sum and answer - (given.sum - answer) == given.difference'] }
+  - id: chk-linear-system-count
+    ask:
+      - p: { en: 'Which equation, together with $x + 2y = 5$, gives a system without a solution?', ar: 'أي معادلة تكوّن مع $x + 2y = 5$ نظامًا لا حل له؟' }
+    options:
+      - { en: '$3x + 6y = 15$', ar: '$3x + 6y = 15$' }
+      - { en: '$2x + y = 5$', ar: '$2x + y = 5$' }
+      - { en: '$2x + 4y = 7$', ar: '$2x + 4y = 7$' }
+    correct: [2]
+    given: { first: [1, 2, 5], options: [[3, 6, 15], [2, 1, 5], [2, 4, 7]] }
+    stated: [first, options]
+    explain:
+      en: 'Its left side is twice $x + 2y$, but $7$ is not twice $5$. The first option repeats the given equation, and the second crosses it.'
+      ar: 'طرفها الأيسر ضعف $x + 2y$، لكن $7$ ليس ضعف $5$. الخيار الأول يكرر المعادلة المعطاة، والثاني يقطعها.'
+    check:
+      by: claims
+      claims: ['[i for i, o in enumerate(given.options) if Matrix([given.first[:2], o[:2]]).rank() < Matrix([given.first, o]).rank()] == [answer]']
+practice: { categories: [C03], tutor: system }
+related: [les-linear-equation, les-cramer]
+provenance: { text: original, data: synthetic }

@@ -19,7 +19,10 @@ export function Alert({
   children,
   className = '',
   testId,
+  still = false,
 }: {
+  /** part of the text from the start, so nothing is announced */
+  still?: boolean;
   tone?: Tone;
   children: ReactNode;
   className?: string;
@@ -28,7 +31,7 @@ export function Alert({
   const { icon: Icon, cls, ink } = TONE[tone];
   return (
     <div
-      role={tone === 'danger' ? 'alert' : 'status'}
+      role={still ? 'note' : tone === 'danger' ? 'alert' : 'status'}
       data-testid={testId}
       className={`flex items-start gap-2 rounded-md border px-3 py-2 text-sm text-ink ${cls} ${className}`}
     >
@@ -301,7 +304,10 @@ export function PageHeader({
   title,
   intro,
   actions,
+  trail,
 }: {
+  /** the places between the page and what it shows now, e.g. the page itself and a subject */
+  trail?: { label: string; href: string }[];
   route: Route;
   title: string;
   intro?: ReactNode;
@@ -346,6 +352,14 @@ export function PageHeader({
                 )}
               </li>
             )}
+            {trail?.map((c) => (
+              <li key={c.href} className="flex items-center gap-1">
+                <Sep size={12} aria-hidden />
+                <a href={c.href} className="focus-ring rounded hover:text-ink hover:underline">
+                  {c.label}
+                </a>
+              </li>
+            ))}
             {(!same || group.items.length === 1) && (
               <li className="flex items-center gap-1" aria-current="page">
                 <Sep size={12} aria-hidden />
@@ -368,7 +382,7 @@ export function PageHeader({
 /** A wide table scrolls inside its own frame, which the keyboard can reach; the page never scrolls sideways. */
 export function TableFrame({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="focus-ring overflow-x-auto rounded">
+    <div role="region" aria-label={label} tabIndex={0} className="focus-ring overflow-x-auto overflow-y-hidden rounded">
       {children}
     </div>
   );

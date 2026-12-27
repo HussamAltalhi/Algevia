@@ -1,6 +1,7 @@
 // Algevia 3.0 Release H (D-63, D-70): the routes and their navigation groups. Every route of earlier releases is kept
 // with the same hash (#/<route>), so links, bookmarks and stored launches keep working; only the menu is grouped.
 import {
+  BookA,
   BookOpen,
   Brain,
   Calculator,
@@ -10,22 +11,35 @@ import {
   ClipboardCheck,
   Cpu,
   FolderOpen,
+  GraduationCap,
   Grid3x3,
   History,
+  Layers,
   LayoutDashboard,
+  ListChecks,
   MessageSquareText,
   Printer,
   Puzzle,
+  Route as RouteIcon,
   Search,
   Settings as SettingsIcon,
   Shuffle,
+  Sigma,
   Star,
   Type,
+  Waypoints,
   type LucideIcon,
 } from 'lucide-react';
 
 export type Route =
   | 'dashboard'
+  | 'learn'
+  | 'paths'
+  | 'formulas'
+  | 'glossary'
+  | 'cards'
+  | 'concepts'
+  | 'tutor'
   | 'math'
   | 'mixed'
   | 'cs'
@@ -58,11 +72,23 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-// Algevia 4.0 Release S (H02): the owner's groups, in the owner's order. A group appears once it has a page: Learn, Data &
+// Algevia 4.0 Release S (H02): the owner's groups, in the owner's order. A group appears once it has a page: Data &
 // AI Academy and Research & Professional Knowledge follow with their content. A group whose only page has the
 // group's own name is a plain link.
 export const NAV_GROUPS: NavGroup[] = [
   { title: null, items: [{ r: 'dashboard', icon: LayoutDashboard, label: 'nav.dashboard' }] },
+  {
+    title: 'navg.learn',
+    items: [
+      { r: 'learn', icon: GraduationCap, label: 'nav.learn' },
+      { r: 'paths', icon: RouteIcon, label: 'nav.paths' },
+      { r: 'tutor', icon: ListChecks, label: 'nav.tutor' },
+      { r: 'cards', icon: Layers, label: 'nav.cards' },
+      { r: 'formulas', icon: Sigma, label: 'nav.formulas' },
+      { r: 'glossary', icon: BookA, label: 'nav.glossary' },
+      { r: 'concepts', icon: Waypoints, label: 'nav.concepts' },
+    ],
+  },
   {
     title: 'nav.mathematics',
     items: [

@@ -178,6 +178,9 @@ test.describe('AUD-006 batch presentation', () => {
     const cut = await inkOutside(page, '#math-fixture .math, [data-probe-row] .math');
     expect(cut.checked).toBeGreaterThan(20);
     expect(cut.cut).toEqual([]);
+    // the probe sees a real cut: the last formula of the fixture without its room above and below
+    await page.addStyleTag({ content: '#math-fixture p:last-child .math{padding-block:0;height:0.8em}' });
+    expect((await inkOutside(page, '#math-fixture p:last-child .math')).cut).toHaveLength(1);
   });
 
   test('a genuinely wide formula scrolls inside its own box and can be reached from the keyboard', async ({
