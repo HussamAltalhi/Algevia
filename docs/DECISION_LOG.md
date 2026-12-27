@@ -699,6 +699,24 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     counted); restart = the existing new-attempt semantics.
   - Corrupted or unsupported saved state is explained and kept until discarded; it is never repaired or regenerated.
   - App version 3.5.1. Datasets, exercise engines and the cloud are unchanged. Model: `docs/ASSESSMENT.md` §22.
+- **D-81** 2026-12-27 · **Algevia 4.0 "Personal Learning Academy" and Engineering Skills 2.0** (owner brief of
+  2026-12-27: 87 functional and 12 design requirements; Releases R to AA; then stop and wait for feedback).
+  - *Traceability:* `docs/ALGEVIA_4_REQUIREMENTS.md`, one row per requirement; `check-requirements.mjs` refuses a
+    missing or doubled id, an unknown status and "Fully implemented" without evidence.
+  - *Skills:* all 11 kept and brought to one standard form; five added (`algevia-curriculum`,
+    `algevia-lesson-authoring`, `algevia-content-verification`, `algevia-puzzle-integrity`, `algevia-visualization`);
+    three candidates merged. Audit and reasons: `docs/SKILLS.md`. `pages-release` stays owner-only, now enforced by lint.
+  - *Educational content* is authored as YAML in `data/source/learn/` and compiled to static JSON packs; prerequisites
+    exist only between concepts; identifiers do not depend on the place in the curriculum
+    (`docs/EDUCATIONAL_CONTENT_SPEC.md`). Alternatives: Markdown/MDX (would need HTML or executable content and could
+    not be checked field by field), hand-written JSON (unreadable for long bilingual text).
+  - *"Verified" means executed:* claims, scripts and programs are run by `verify_lessons.py`, which refuses a check that
+    also passes with a wrong answer; everything else is counted as editorial review.
+  - *Budgets:* `app/frontend/budgets.json` limits first load (230 KB gzip; 196 KB in 3.5.1), largest script (760 KB;
+    721), shell precache (6,200 KB; 5,150) and the precached learning index (64 KB). Raised only by a decision.
+  - *Gate:* independent checks run at the same time; each check and its pass condition are unchanged.
+  - *Dependency:* `yaml` 2.9.1 (ISC) becomes a direct development dependency; it was already installed transitively
+    and is not part of the app.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

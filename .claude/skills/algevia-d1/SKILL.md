@@ -1,11 +1,12 @@
 ---
 name: algevia-d1
 description: >-
-  Designs and checks Algevia's private Cloudflare D1 database (owner decision O-09): normalised minimal schema for
-  personal learning records, forward-only migrations in cloud/worker/migrations, prepared SQL, indexes, row-read and
-  row-write budgets on the Free plan, exercise references by id + fingerprint + generator/dataset version, tombstones,
-  export and restore integrity. Use for any new table, column, index, migration, SQL query, data retention or archival
-  rule, and whenever someone asks to store something in D1 or to put corpus data into a database.
+  Designs and checks Algevia's private Cloudflare D1 database (owner decision O-09): minimal schema for
+  personal learning records, forward-only migrations in cloud/worker/migrations, prepared SQL, indexes against
+  the Free plan's row budgets, exercise references, tombstones, export and restore. Use for any new table,
+  column, index, migration, SQL query, item kind, retention or archival rule in the Worker, and whenever
+  someone asks to store something in D1 or to put exercises, lessons or other published content into a
+  database. The learner's SQL sandbox is not this database.
 ---
 
 # Algevia D1 (schema, migrations, SQL integrity)
@@ -14,34 +15,25 @@ description: >-
 
 Keep the private database small, correct and restorable. Design of record: `docs/cloud/DATABASE_DESIGN.md`; budgets:
 `docs/cloud/COST_AND_CAPACITY.md`; sync columns and rules: `docs/cloud/OFFLINE_SYNC.md`; restore:
-`docs/cloud/BACKUP_AND_RESTORE.md`.
+`docs/cloud/BACKUP_AND_RESTORE.md`. Applied migrations: [references/migrations.md](references/migrations.md).
 
-Applied locally and in production (CL-002–CL-005, D-61; 0005 by D-62; 0006 by Release B; 0007 by Release F): `0001_foundation.sql` (`meta`), `0002_auth.sql` (`sessions`,
-`login_handoffs`), `0003_personal_core.sql` (`exercise_refs`, `favorites`, `preferences`), `0004_memory_sessions.sql` (D-56: drops and
-recreates `sessions` without `key_jwk`, with `prev_refresh_hash`; the only reviewed `DROP TABLE`, allowed by name in
-`test/migrations.test.ts`; no personal data lived there), `0005_learning_results.sql` (D-62: `learning_sessions`, one JSON session document per row
-(≤ 60 KiB), final once completed), `0006_personal_items.sql` (D-63 Release B, D-64: `personal_items`, one JSON item
-document per row (≤ 32 KiB), kinds `review`/`pref`/`collection`/`note`/`test-template` by `CHECK`; schema 6), `0007_puzzle_sessions.sql` (D-68
-Release F: `puzzle_sessions`, the logic-puzzle sessions, same columns and finality guard as `learning_sessions`;
-`activity` any lowercase name except the four of `learning_sessions`, `mode` `play`; the Worker routes by activity
-(`sessionTable` in `entities.ts`); schema 7). The next migration is `0008`; a new item kind needs one. Backups:
-`cloud/worker/scripts/backup.mjs` (manifest with SHA-256, verify, restore into an isolated local D1 with `PRAGMA quick_check` —
-D1 refuses `integrity_check`); drill `test/backup.test.ts`. Sync SQL lives in
-`cloud/worker/src/sync.ts`: one read batch, one write batch per push (rev allocation + guarded upsert per mutation),
-then one read batch; the change feed is one batch of per-table `rev` queries (`_LIVE` variants for snapshots).
-
-## Activation
+## When to use
 
 Any file under `cloud/worker/migrations`, any SQL string in `cloud/worker`, any change to the entity list, indexes,
 retention (tombstones 180 days, recorded in `meta.horizon_rev`/`meta.horizon_time`), restore (`meta.epoch`) or archival; questions about database size, quotas, or "can we
 keep X in D1".
 
-## Required inputs
+Works with: `algevia-cloud` (Worker boundaries, auth), `algevia-sync` (what clients send), `math-integrity` (meaning of ids,
+fingerprints, versions), `regression-gate`.
+
+## Inputs
 
 The CL task; the current schema (applied migrations); the query that needs a new index or column; measured or
 estimated row counts.
 
-## Mandatory constraints
+- `docs/cloud/DATABASE_DESIGN.md`, `docs/cloud/COST_AND_CAPACITY.md`, [references/migrations.md](references/migrations.md).
+
+## Constraints
 
 1. **No corpus in D1.** Exercises are referenced through `exercise_refs` with `(exercise_id, fingerprint,
    generator_version)` unique, plus `dataset_version` (corpus) or `seed` (generated). Never store questions, answers or
@@ -61,6 +53,17 @@ estimated row counts.
 7. **Migrations are forward-only**; never edit an applied file; destructive steps only after an export and owner
    approval.
 8. **Prepared statements only**; identifiers never from input; `exec()` only in migrations/maintenance.
+9. **Educational content never enters D1 either** (lessons, glossary, formulas, search index): it is published as files.
+   D1 may hold only personal records about it, by stable content id.
+10. **Unfinished puzzles (G06):** bounded rows (one live snapshot per session plus conflict copies), size cap per
+    snapshot, removed when the session ends. Reuse `personal_items` or `puzzle_sessions` if their rules fit; an
+    additive migration only if they do not, with the reason written down.
+
+### Prohibited
+
+Importing the published corpus or the legacy SQLite databases into D1; ORMs or query builders; dynamic SQL from user
+input; editing applied migrations; dropping or rewriting data without a fresh export and owner approval; committing
+`.sql` exports or Wrangler state; running remote commands (they also count against quotas) without approval.
 
 ## Workflow
 
@@ -73,7 +76,9 @@ estimated row counts.
 4. Recompute the row-write/read and storage estimates for the change in `docs/cloud/COST_AND_CAPACITY.md`, labelled
    estimate or measured.
 
-## Verification
+## Validation
+
+`cd cloud/worker && npm run check` (type check, format, tests on local D1, hygiene, licences).
 
 Local D1 only: in `cloud/worker`, `npm test` applies every migration through Wrangler (`--local --persist-to` a
 temporary folder) twice and compares the schema, checks constraints, batch transactions and injection resistance, and
@@ -82,18 +87,23 @@ rebuilds the local development database. Export → drop → re-create → impor
 identical row counts and max `rev` (restore drill). `PRAGMA integrity_check` returns `ok`. No `--remote` command
 without owner approval.
 
-## Definition of Done
+## Output
 
 Migration + docs + tests in one change; query plans checked; budgets updated; restore drill still passes; no real
 personal data in fixtures or in the repository.
 
-## Prohibited
+## Failure conditions
 
-Importing the published corpus or the legacy SQLite databases into D1; ORMs or query builders; dynamic SQL from user
-input; editing applied migrations; dropping or rewriting data without a fresh export and owner approval; committing
-`.sql` exports or Wrangler state; running remote commands (they also count against quotas) without approval.
+- A migration edited after it was applied, or one that drops or rewrites data without an export and owner approval.
+- A query that scans a table on every sync, or an index no query uses.
+- SQL built from input, a `--remote` command, or a real record in a fixture, without approval.
+- An estimate of daily rows above the Free plan, or presented as a measurement.
+- A schema change without its row in `docs/cloud/DATABASE_DESIGN.md`.
 
-## Depends on
+## Examples
 
-`algevia-cloud` (Worker boundaries, auth), `algevia-sync` (what clients send), `math-integrity` (meaning of ids,
-fingerprints, versions), `regression-gate`.
+- **Right:** "Sync lesson bookmarks" → check whether `personal_items` with a new kind is enough, migration `0008` only for
+  the `CHECK` list, estimate rows, test upgrade from the previous schema with synthetic rows.
+- **Right:** "Which index does this query use?" → `EXPLAIN QUERY PLAN` on local D1, with the result.
+- **Wrong:** loading the glossary into D1 to search it with `LIKE`.
+- **Wrong:** editing `0006_personal_items.sql` to add a kind.

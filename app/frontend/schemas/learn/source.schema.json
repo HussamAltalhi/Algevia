@@ -1,0 +1,459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:algevia:learn-source",
+  "title": "Algevia educational content, authored source (docs/EDUCATIONAL_CONTENT_SPEC.md)",
+  "$defs": {
+    "bi": {
+      "type": "object",
+      "required": ["en", "ar"],
+      "additionalProperties": false,
+      "properties": { "en": { "type": "string", "minLength": 1 }, "ar": { "type": "string", "minLength": 1 } }
+    },
+    "biList": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/bi" } },
+    "tex": { "type": "string", "minLength": 1, "maxLength": 1500 },
+    "domId": { "type": "string", "pattern": "^dom-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "subId": { "type": "string", "pattern": "^sub-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "topId": { "type": "string", "pattern": "^top-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "lesId": { "type": "string", "pattern": "^les-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "conId": { "type": "string", "pattern": "^con-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "exId": { "type": "string", "pattern": "^ex-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "chkId": { "type": "string", "pattern": "^chk-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "fmlId": { "type": "string", "pattern": "^fml-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "trmId": { "type": "string", "pattern": "^trm-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "pthId": { "type": "string", "pattern": "^pth-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "refId": { "type": "string", "pattern": "^ref-[a-z0-9]+(-[a-z0-9]+)*$" },
+    "level": { "enum": ["beginner", "intermediate", "advanced"] },
+    "check": {
+      "description": "How the claim is verified. Everything except review is executed by scripts/verify/verify_lessons.py.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["by", "claims"],
+          "additionalProperties": false,
+          "properties": {
+            "by": { "const": "claims" },
+            "claims": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 3 } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["by"],
+          "additionalProperties": false,
+          "properties": { "by": { "const": "script" } }
+        },
+        {
+          "type": "object",
+          "required": ["by"],
+          "additionalProperties": false,
+          "properties": { "by": { "const": "code" } }
+        },
+        {
+          "type": "object",
+          "required": ["by", "why"],
+          "additionalProperties": false,
+          "properties": { "by": { "const": "review" }, "why": { "type": "string", "minLength": 20 } }
+        }
+      ]
+    },
+    "block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["p"],
+          "additionalProperties": false,
+          "properties": { "p": { "$ref": "#/$defs/bi" } }
+        },
+        {
+          "type": "object",
+          "required": ["list"],
+          "additionalProperties": false,
+          "properties": { "list": { "$ref": "#/$defs/biList" }, "ordered": { "type": "boolean" } }
+        },
+        {
+          "type": "object",
+          "required": ["math"],
+          "additionalProperties": false,
+          "properties": { "math": { "$ref": "#/$defs/tex" } }
+        },
+        {
+          "type": "object",
+          "required": ["code"],
+          "additionalProperties": false,
+          "properties": { "code": { "$ref": "#/$defs/code" } }
+        },
+        {
+          "type": "object",
+          "required": ["table"],
+          "additionalProperties": false,
+          "properties": {
+            "table": {
+              "type": "object",
+              "required": ["head", "rows"],
+              "additionalProperties": false,
+              "properties": {
+                "caption": { "$ref": "#/$defs/bi" },
+                "head": { "$ref": "#/$defs/biList" },
+                "rows": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 30,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "oneOf": [{ "type": ["string", "number"] }, { "$ref": "#/$defs/bi" }] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["note"],
+          "additionalProperties": false,
+          "properties": { "note": { "$ref": "#/$defs/bi" }, "tone": { "enum": ["info", "warning"] } }
+        },
+        {
+          "type": "object",
+          "required": ["diagram", "alt"],
+          "additionalProperties": false,
+          "properties": { "diagram": { "type": "object" }, "alt": { "$ref": "#/$defs/bi" } }
+        },
+        {
+          "type": "object",
+          "required": ["tool"],
+          "additionalProperties": false,
+          "properties": {
+            "tool": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+            "preset": { "type": "string" },
+            "caption": { "$ref": "#/$defs/bi" }
+          }
+        }
+      ]
+    },
+    "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/block" } },
+    "code": {
+      "type": "object",
+      "required": ["lang", "src"],
+      "additionalProperties": false,
+      "properties": {
+        "lang": { "enum": ["python", "csharp", "javascript", "typescript", "sql", "pseudocode", "text"] },
+        "src": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "setup": { "type": "string", "maxLength": 6000, "description": "SQL only: the synthetic tables" },
+        "out": { "type": "string", "maxLength": 4000, "description": "exact expected output" }
+      }
+    },
+    "example": {
+      "type": "object",
+      "required": ["id", "title", "problem", "steps", "result", "check"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/exId" },
+        "title": { "$ref": "#/$defs/bi" },
+        "problem": { "$ref": "#/$defs/blocks" },
+        "given": { "type": "object", "description": "machine-readable data the check recomputes from" },
+        "stated": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "description": "keys of given that the problem states in words or by position instead of with their digits"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["text"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "$ref": "#/$defs/bi" },
+              "math": { "$ref": "#/$defs/tex" },
+              "code": { "$ref": "#/$defs/code" }
+            }
+          }
+        },
+        "values": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 3 },
+          "description": "intermediate quantities named in the steps (TeX name) and the expression over given that recomputes them"
+        },
+        "result": { "$ref": "#/$defs/bi" },
+        "answer": { "description": "machine-readable final answer compared by the check" },
+        "check": { "$ref": "#/$defs/check" }
+      }
+    },
+    "knowledgeCheck": {
+      "type": "object",
+      "required": ["id", "ask", "explain", "check"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/chkId" },
+        "ask": { "$ref": "#/$defs/blocks" },
+        "options": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/bi" } },
+        "correct": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "form": { "type": "object", "description": "an answer form of docs/ANSWER_FORMS.md" },
+        "given": { "type": "object" },
+        "stated": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "description": "keys of given that the problem states in words or by position instead of with their digits"
+        },
+        "explain": { "$ref": "#/$defs/bi" },
+        "check": { "$ref": "#/$defs/check" }
+      },
+      "oneOf": [{ "required": ["options", "correct"] }, { "required": ["form"] }]
+    },
+    "meta": {
+      "type": "object",
+      "required": ["format", "schemaVersion", "contentVersion"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "const": "algevia-learn" },
+        "schemaVersion": { "const": 1 },
+        "contentVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" }
+      }
+    },
+    "curriculum": {
+      "type": "object",
+      "required": ["id", "title", "summary", "subjects"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/domId" },
+        "title": { "$ref": "#/$defs/bi" },
+        "summary": { "$ref": "#/$defs/bi" },
+        "subjects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "objectives", "assessment", "topics"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/subId" },
+              "title": { "$ref": "#/$defs/bi" },
+              "objectives": { "$ref": "#/$defs/biList" },
+              "assessment": { "$ref": "#/$defs/biList" },
+              "topics": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["id", "title", "lessons"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "$ref": "#/$defs/topId" },
+                    "title": { "$ref": "#/$defs/bi" },
+                    "covers": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": { "type": "string" },
+                      "description": "exercise categories (C07, CS03) or puzzle kinds this topic explains"
+                    },
+                    "lessons": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "status"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": { "$ref": "#/$defs/lesId" },
+                          "status": { "enum": ["planned", "published"] }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "concepts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "requires"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/conId" },
+          "name": { "$ref": "#/$defs/bi" },
+          "requires": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/conId" } },
+          "assumed": { "const": true, "description": "basic knowledge no lesson teaches" },
+          "evidence": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string" },
+            "description": "exercise categories whose independent answers are evidence for this concept"
+          }
+        }
+      }
+    },
+    "glossary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "term", "definition", "domains"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/trmId" },
+          "term": { "$ref": "#/$defs/bi" },
+          "abbr": { "type": "string" },
+          "definition": { "$ref": "#/$defs/bi" },
+          "context": { "$ref": "#/$defs/bi" },
+          "domains": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/domId" } },
+          "related": { "type": "array", "items": { "$ref": "#/$defs/trmId" } },
+          "variantOf": {
+            "type": "string",
+            "minLength": 10,
+            "description": "why this English term has another Arabic equivalent elsewhere"
+          }
+        }
+      }
+    },
+    "formulas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "tex", "variables", "conditions", "example"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/fmlId" },
+          "name": { "$ref": "#/$defs/bi" },
+          "tex": { "$ref": "#/$defs/tex" },
+          "variables": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["tex", "means"],
+              "additionalProperties": false,
+              "properties": { "tex": { "$ref": "#/$defs/tex" }, "means": { "$ref": "#/$defs/bi" } }
+            }
+          },
+          "assumptions": { "$ref": "#/$defs/biList" },
+          "conditions": { "$ref": "#/$defs/biList" },
+          "example": { "$ref": "#/$defs/example" }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "title", "by", "year"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/refId" },
+          "kind": { "enum": ["book", "article", "standard", "law", "documentation", "dataset"] },
+          "title": { "type": "string", "minLength": 3 },
+          "by": { "type": "string", "minLength": 2 },
+          "year": { "type": "integer", "minimum": 1500, "maximum": 2100 },
+          "version": { "type": "string" },
+          "url": { "type": "string", "pattern": "^https://" },
+          "accessed": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        }
+      }
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "summary", "level", "lessons"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/pthId" },
+          "title": { "$ref": "#/$defs/bi" },
+          "summary": { "$ref": "#/$defs/bi" },
+          "level": { "$ref": "#/$defs/level" },
+          "lessons": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/lesId" } }
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "level",
+        "minutes",
+        "title",
+        "teaches",
+        "intro",
+        "objectives",
+        "theory",
+        "examples",
+        "summary",
+        "checks",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/lesId" },
+        "version": { "type": "integer", "minimum": 1 },
+        "level": { "$ref": "#/$defs/level" },
+        "minutes": { "type": "integer", "minimum": 3, "maximum": 45 },
+        "title": { "$ref": "#/$defs/bi" },
+        "teaches": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/conId" } },
+        "intro": { "$ref": "#/$defs/blocks" },
+        "objectives": { "$ref": "#/$defs/biList" },
+        "definitions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/trmId" } },
+        "theory": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["title", "body"],
+            "additionalProperties": false,
+            "properties": { "title": { "$ref": "#/$defs/bi" }, "body": { "$ref": "#/$defs/blocks" } }
+          }
+        },
+        "formulas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/fmlId" } },
+        "examples": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/example" } },
+        "applications": { "$ref": "#/$defs/blocks" },
+        "mistakes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["wrong", "right"],
+            "additionalProperties": false,
+            "properties": { "wrong": { "$ref": "#/$defs/bi" }, "right": { "$ref": "#/$defs/bi" } }
+          }
+        },
+        "summary": { "$ref": "#/$defs/biList" },
+        "checks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/knowledgeCheck" } },
+        "practice": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "categories": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "tool": { "type": "string" },
+            "puzzle": { "type": "string" }
+          }
+        },
+        "related": { "type": "array", "items": { "$ref": "#/$defs/lesId" } },
+        "references": { "type": "array", "items": { "$ref": "#/$defs/refId" } },
+        "provenance": {
+          "type": "object",
+          "required": ["text", "data"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "const": "original" },
+            "data": { "enum": ["none", "synthetic", "referenced"] }
+          }
+        }
+      }
+    }
+  }
+}

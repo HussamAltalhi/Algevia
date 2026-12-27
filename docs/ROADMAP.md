@@ -207,7 +207,26 @@ verdict PASS WITH CONDITIONS (`docs/ALGEVIA_3_5_FINAL_REPORT.md`).
 **Released** 2026-12-20 (PR #31 → `0a2af1c`, deploy run #63, live 33/33, offline 36/36). Final report:
 `docs/ALGEVIA_3_5_1_REPORT.md` (PASS WITH CONDITIONS). After 3.5.1: stop and wait for the owner's feedback.
 
+## Algevia 4.0 — Personal Learning Academy (D-81, 2026-12-27)
+
+Requirements, acceptance criteria, statuses and evidence: `docs/ALGEVIA_4_REQUIREMENTS.md`.
+
+| Release | Content | Requirements | Status |
+|---|---|---|---|
+| R | Engineering Skills 2.0: skills, content format, validators, budgets, gate | brief §4 | in progress |
+| S | Design System 2.0 | H01–H12 | open |
+| T | Learning Center foundation | A01–A12 | open |
+| U | Mathematics, Computer Science and Puzzle Academy content | brief §15–19, F01 | open |
+| V | Data, AI, research and professional domains | C01–C18 | open |
+| W | Laboratories and tools | B01–B15, E01–E12 | open |
+| X | Personal learning | D01–D10 | open |
+| Y | Puzzles | F02–F10 | open |
+| Z | Workspace, search, offline packs, synchronisation | G01–G10 | open |
+| AA | Integration, regression, final report; then stop and wait for the owner | brief §44–50 | open |
+
 ## Recommended next task
+
+**Current (2026-12-27):** Algevia 4.0, in the order above. The paragraphs below are history.
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and
 AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017, R-006, AUD-023, AUD-022/AUD-024/AUD-025/AUD-026 and R-009 are

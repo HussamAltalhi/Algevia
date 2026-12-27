@@ -1,12 +1,12 @@
 ---
 name: algevia-cloud
 description: >-
-  Guards the optional, single-owner Cloudflare layer approved by owner decision O-09: the Worker API (cloud/worker,
-  TypeScript, /v1), its trust boundaries, GitHub-OAuth owner sign-in and bearer sessions, CORS/CSP for the GitHub Pages
-  origin, secrets, free-tier limits, monitoring, backups, restore and cloud-disable. Use for any change under
-  cloud/worker or app/frontend/src/cloud, for sign-in, session, API-origin or CSP connect-src changes, for Cloudflare
-  account, Wrangler, deployment or cost questions, and whenever someone proposes a backend feature, a new endpoint,
-  storing data in the cloud, or provisioning anything.
+  Guards the optional single-owner Cloudflare layer (O-09): the Worker API in cloud/worker, its trust
+  boundaries, GitHub OAuth owner sign-in with memory-only sessions, CORS and CSP for the GitHub Pages origin,
+  secrets, Free-plan limits, Worker staging and production releases, backups and cloud-disable. Use for any
+  change under cloud/worker or the sign-in and API client in app/frontend/src/cloud, for sign-in, session,
+  API-origin or CSP connect-src changes, for Cloudflare, Wrangler, Worker deployment or cloud cost questions,
+  and whenever someone proposes a new endpoint or cloud resource. Publishing the site is pages-release.
 ---
 
 # Algevia cloud (Worker API, owner sign-in, operations)
@@ -20,32 +20,27 @@ Keep the cloud track private, optional, free and reversible. The design of recor
 rotation and revocation steps are in `docs/cloud/GITHUB_OAUTH_SETUP.md`; staging/production release, secrets table,
 smoke checks, rollback and emergency disable in `docs/cloud/CL-005_RELEASE_GUIDE.md`.
 
-Deployed to production 2026-12-10 (D-61): the Worker `algevia-personal-api-production` (`CLOUD_MODE` on), D1 `algevia-personal`, the OAuth App "Algevia personal" and the Pages variable `ALGEVIA_API_ORIGIN`. Staging (`-staging`) is kept separate with `CLOUD_MODE` off. Any change to production (deploy, secret, migration, `CLOUD_MODE`) needs the owner's approval. Implemented: CL-002 foundation, CL-003 sign-in, CL-004 sync with the D-56 security
-closure (memory-only sessions, migration `0004_memory_sessions.sql`) and the CL-005 release tooling (`cloud/worker/scripts/preflight.mjs`,
-`verify-worker.mjs`, `backup.mjs`, `new-key.mjs`, template `deploy/wrangler.deploy.example.jsonc`; tests
-`test/release.test.ts`, `test/backup.test.ts`). CL-004 sync (`src/sync.ts`,
-`src/entities.ts`, migration `0003_personal_core.sql`, `test/sync.test.ts`; browser side under `algevia-sync`). Worker: `cloud/worker/src/signin.ts`
-(start, callback, hand-off → session, refresh, logout, sessions), `auth.ts` (access tokens, `requireOwner`),
-`github.ts` (OAuth calls, token revocation), `crypto.ts`, `config.ts` (fails closed), migration `0002_auth.sql`;
-tests `test/auth.test.ts` with `test/fake-github.ts`. Browser: `app/frontend/src/cloud/config.ts` and `session.ts`,
-Settings card `app/frontend/src/ui/pages/CloudSection.tsx`, CSP in `app/frontend/vite.config.ts` (`apiOrigin()`), audit checks in
-`app/frontend/scripts/audit-public.ts`, E2E `app/frontend/tests/cloud/` (gate check `ecloud`: sign-in against a mocked Worker, sync against the real Worker on
-an in-memory local D1 — `app/frontend/tests/cloud/real-worker.ts` — both on the reserved `https://api.algevia.test`; GitHub is
-faked and any request to the real one fails the test).
+Deployed to production 2026-12-10 (D-61): the Worker `algevia-personal-api-production` (`CLOUD_MODE` on), D1 `algevia-personal`, the OAuth App "Algevia personal" and the Pages variable `ALGEVIA_API_ORIGIN`. Staging (`-staging`) is kept separate with `CLOUD_MODE` off. Any change to production (deploy, secret, migration, `CLOUD_MODE`) needs the owner's approval. What is implemented and where:
+[references/implementation.md](references/implementation.md).
 
-## Activation
+## When to use
 
 Changes to the Worker package (`cloud/worker`), the frontend cloud module (`app/frontend/src/cloud/`), the
 `ALGEVIA_API_ORIGIN` build variable or CSP in `app/frontend/vite.config.ts`, deploy workflows for the Worker, or any
 request involving Cloudflare, sign-in, sessions, quotas, backups of personal data or "add a server endpoint".
 Schema/SQL work also uses `algevia-d1`; IndexedDB and sync work also uses `algevia-sync`.
 
-## Required inputs
+Works with: `algevia-d1` (schema, migrations, SQL), `algevia-sync` (browser side), `offline-architecture` (the static app stays
+offline-first), `regression-gate` (before every commit), `algevia-ux` (any UI string or settings screen), `pages-release`
+(owner-only Pages release).
+
+## Inputs
 
 The CL task id and its acceptance criteria (`docs/ROADMAP.md`); the current `docs/cloud/*.md` sections it touches;
 for operations, explicit owner approval in chat for each provisioning, secret or deployment step.
+- [references/implementation.md](references/implementation.md) for the current modules and tests.
 
-## Mandatory constraints
+## Constraints
 
 1. **Optional and default off.** No build without `ALGEVIA_API_ORIGIN` may reach the network beyond its own origin;
    anonymous offline practice never loads the cloud module. Existing E2E must pass with the API unreachable.
@@ -73,9 +68,18 @@ for operations, explicit owner approval in chat for each provisioning, secret or
 8. **Corpus untouched.** The Worker never stores or serves exercises; it stores references (`algevia-d1`).
 9. **Bounded requests**: 256 KB body (sign-in routes 4 KB), 50 mutations (D-59: each D1 statement and round trip costs Worker CPU — keep pushes set-based and the owner check inside the first batch), prepared statements, no unauthenticated
    database writes (the callback writes only after GitHub confirmed the owner's id).
+10. **R-002 stays separate**: D1 is never a backup destination for the legacy archive or private folders.
 11. **GitHub tokens are never kept**: exchanged server-side, used once for `GET /user`, then revoked; no scope is
     requested; nothing from GitHub reaches the browser, logs or D1.
-10. **R-002 stays separate**: D1 is never a backup destination for the legacy archive or private folders.
+12. **No processing that the browser can do.** Search, recommendations, grading, puzzle generation and lesson content
+    stay in the app; the Worker stores and returns the owner's records and nothing else. No external AI service.
+
+### Prohibited
+
+Creating Cloudflare resources, setting real secrets, deploying a Worker, enabling a Pages variable, buying a domain,
+enabling paid features, adding analytics/telemetry, storing tokens in LocalStorage, logging request bodies, sharing
+the deploy token with pull-request CI, uploading private folders or books, touching Siravio or any other project's
+infrastructure, merging to `main` without the owner.
 
 ## Workflow
 
@@ -88,7 +92,7 @@ for operations, explicit owner approval in chat for each provisioning, secret or
    reused refresh token, wrong refresh token (no effect), non-owner, forged `Origin`, replayed hand-off code, oversized body.
 5. Run the checks below, then `regression-gate`, then update docs (PROGRESS, DECISION_LOG, ROADMAP, docs/cloud).
 
-## Verification
+## Validation
 
 - `npm run check` in `cloud/worker` (typecheck, format, Vitest on local D1, hygiene, licences) and the full existing
   gate (`wtypecheck`, `wformat`, `wtest`, `whygiene`, `wlicenses` run for any `cloud/worker` change); `git status`
@@ -102,21 +106,25 @@ for operations, explicit owner approval in chat for each provisioning, secret or
   test/backup.test.ts` (backup drill on isolated local databases); `node scripts/verify-worker.mjs <url>` after a
   deployment (read-only). Record commands and results.
 
-## Definition of Done
+## Output
 
 Acceptance criteria of the CL task met and verified by tests that ran; negative auth tests present; docs updated with
 facts labelled measured vs. estimated; no secret or personal identifier in the diff; nothing provisioned, deployed or changed in production
 without the owner's explicit approval; owner told what changed, what was verified and what was not.
 
-## Prohibited
+## Failure conditions
 
-Creating Cloudflare resources, setting real secrets, deploying a Worker, enabling a Pages variable, buying a domain,
-enabling paid features, adding analytics/telemetry, storing tokens in LocalStorage, logging request bodies, sharing
-the deploy token with pull-request CI, uploading private folders or books, touching Siravio or any other project's
-infrastructure, merging to `main` without the owner.
+- A private route that answers without a verified owner token, or an error that reveals why sign-in failed.
+- A credential in any browser storage, log, URL, test output or commit.
+- A default build that differs because the cloud code exists (CSP, IndexedDB, network).
+- A remote command, deployment, secret or `CLOUD_MODE` change without the owner's approval in this conversation.
+- A feature that needs a paid plan, a card, or more than the measured daily budget.
+- Simulated or local results reported as staging or production results.
 
-## Depends on
+## Examples
 
-`algevia-d1` (schema, migrations, SQL), `algevia-sync` (browser side), `offline-architecture` (the static app stays
-offline-first), `regression-gate` (before every commit), `algevia-ux` (any UI string or settings screen), `pages-release`
-(owner-only Pages release).
+- **Right:** "Add an endpoint that lists my weak categories" → compute it in the browser from local results; no endpoint.
+- **Right:** "Release the Worker change" → local checks, ask, staging with synthetic data, ask, production, smoke test
+  with `verify-worker.mjs`, then the Pages release that needs it.
+- **Wrong:** keeping a refresh token in IndexedDB so that a reload stays signed in (rejected in D-56).
+- **Wrong:** `wrangler deploy` "to see whether it works".

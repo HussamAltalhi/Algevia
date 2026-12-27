@@ -1,0 +1,57 @@
+id: les-matrix-notation
+version: 1
+level: beginner
+minutes: 6
+title: { en: Reading a matrix, ar: قراءة المصفوفة }
+teaches: [con-matrix-entry]
+intro:
+  - p:
+      en: A matrix keeps numbers in a fixed place, so a position is enough to name each number.
+      ar: تضع المصفوفة كل عدد في موضع ثابت، فيكفي الموضع لتسمية العدد.
+objectives:
+  - { en: Name the entry in a given row and column., ar: تسمية العنصر الواقع في صف وعمود محددين. }
+definitions: [trm-matrix]
+theory:
+  - title: { en: Rows first, ar: الصف أولًا }
+    body:
+      - p:
+          en: 'The entry $a_{ij}$ stands in row $i$ and column $j$.'
+          ar: 'يقع العنصر $a_{ij}$ في الصف $i$ والعمود $j$.'
+      - code:
+          lang: python
+          src: |
+            A = [[4, 1], [2, 3]]
+            print(A[1][0])
+          out: '2'
+examples:
+  - id: ex-matrix-entry
+    title: { en: Reading one entry, ar: قراءة عنصر واحد }
+    problem:
+      - p:
+          en: 'Find $a_{21}$ in $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.'
+          ar: 'أوجد $a_{21}$ في $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.'
+    given: { A: [[4, 1], [2, 3]], row: 2, column: 1 }
+    stated: [row, column]
+    steps:
+      - text: { en: Go to the second row and take its first number., ar: انتقل إلى الصف الثاني وخذ عدده الأول. }
+        math: a_{21} = 2
+    result: { en: 'The entry is $2$.', ar: 'العنصر هو $2$.' }
+    answer: 2
+    check: { by: claims, claims: ['given.A[int(given.row) - 1][int(given.column) - 1] == answer'] }
+summary:
+  - { en: The row index comes before the column index., ar: يأتي رقم الصف قبل رقم العمود. }
+checks:
+  - id: chk-matrix-entry
+    ask:
+      - p:
+          en: 'In $\begin{bmatrix} 5 & 8 \\ 6 & 7 \end{bmatrix}$, which number is $a_{12}$?'
+          ar: 'في $\begin{bmatrix} 5 & 8 \\ 6 & 7 \end{bmatrix}$، ما العدد $a_{12}$؟'
+    form: { t: num, d: 1, c: ['8', '0', '0', '0'] }
+    given: { A: [[5, 8], [6, 7]] }
+    explain:
+      en: The first row holds the entry, in its second column.
+      ar: يقع العنصر في الصف الأول، في عموده الثاني.
+    check: { by: claims, claims: ['given.A[0][1] == answer'] }
+related: [les-det-2x2]
+references: [ref-python-reference]
+provenance: { text: original, data: none }

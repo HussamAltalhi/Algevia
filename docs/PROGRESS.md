@@ -1,6 +1,20 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-20. Evidence links point to `reports/`.
+Last update: 2026-12-27. Evidence links point to `reports/`.
+
+## 2026-12-27 — Algevia 4.0 Release R: Engineering Skills 2.0 (D-81)
+
+- **Baseline (REAL):** production = `main` `8230ea6`, live `verify-deployment` 33/33, 129,000 exercises stored = target.
+- **Built:** 11 skills rewritten to one standard form, five new skills, the 99-row requirements matrix, the educational
+  content format with validator and independent verifier, size budgets, checkers for skills, facts and matrix, parallel
+  regression gate, CI steps for all of them. No application feature, dataset, Worker or production change.
+- **Skill tests (REAL):** a fresh reader chose the expected skill for 25 of 25 requests; a fresh agent wrote a lesson with
+  the skills alone and planted 29 mistakes, which led to six improvements of the checkers; 24 of the 29 are now reported,
+  five need a reader (`docs/SKILLS.md`). `test-skills.mjs`: 173 assertions, 17 seeded defects refused.
+- **Regression gate (REAL, local, Edge, `--full --run`, 558 s):** 25 of 25 checks and the clean tree passed — unit
+  1018, Python 145, E2E 129, cloud E2E 33, Worker 121, SymPy and steps on all seven datasets.
+- **Budgets (REAL, build of this state):** first load 196.1 KB gzip, largest script 721 KB, shell precache 5,149.5 KB.
+- **Not done here:** no lesson content exists yet; the Arabic wording rules were not reviewed by a second person.
 
 ## 2026-12-20 — Algevia 3.5.1 released, final report (D-80)
 

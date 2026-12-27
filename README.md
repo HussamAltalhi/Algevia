@@ -112,17 +112,19 @@ From `app/frontend`:
 | `npx tsc --noEmit -p .` | type check |
 | `npx eslint .` | lint (ESLint) |
 | `npx prettier --check .` | format check (Prettier); `npx prettier --write .` formats |
-| `npx vitest run` | 939 unit, property (fast-check) and data-integrity tests |
+| `npx vitest run` | unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | 115 end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts` | end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
+| `node scripts/check-budgets.ts` | size limits of the build (`budgets.json`) |
+| `node scripts/validate-content.ts` | educational content source (from Algevia 4.0) |
 | `node scripts/license-report.mjs` | dependency licence check |
-| `npx playwright test --config tests/cloud/cloud.config.ts` | 33 cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |
-| `cd cloud/worker && npm run check` | Worker typecheck, format, 121 tests on local D1, hygiene, licences |
+| `npx playwright test --config tests/cloud/cloud.config.ts` | cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |
+| `cd cloud/worker && npm run check` | Worker typecheck, format, tests on local D1, hygiene, licences |
 
 From the repository root: `python -I scripts/verify/verify_corpus_sympy.py` (SymPy verification of all 51,000
-exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0 `--root cs/manifest.json` for the 9,000 Computer Science exercises of 1.0.0 `--root cs-11/manifest.json` for the 7,000 of 1.1.0 and `--root cs-12/manifest.json` for the 13,000 of 1.2.0) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
+exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0, `--root mathematics-31/manifest.json` and `--root mathematics-32/manifest.json` for 3.1.0 and 3.2.0, `--root cs/manifest.json` for the 9,000 Computer Science exercises of 1.0.0, `--root cs-11/manifest.json` for the 7,000 of 1.1.0 and `--root cs-12/manifest.json` for the 13,000 of 1.2.0) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
 `node .claude/skills/regression-gate/scripts/affected-checks.mjs --run`.
 Details: [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 

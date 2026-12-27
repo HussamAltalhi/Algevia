@@ -1,0 +1,20 @@
+id: dom-math
+title: { en: Mathematics, ar: الرياضيات }
+summary: { en: Core university mathematics., ar: أساسيات الرياضيات الجامعية. }
+subjects:
+  - id: sub-linear-algebra
+    title: { en: Linear algebra, ar: الجبر الخطي }
+    objectives:
+      - { en: Compute and interpret determinants., ar: حساب المحددات وتفسيرها. }
+    assessment:
+      - { en: Verified exercises and knowledge checks., ar: تمارين متحقق منها وأسئلة فهم. }
+    topics:
+      - id: top-matrices
+        title: { en: Matrices, ar: المصفوفات }
+        lessons: [{ id: les-matrix-notation, status: published }]
+      - id: top-determinants
+        title: { en: Determinants, ar: المحددات }
+        covers: [C01-A]
+        lessons:
+          - { id: les-det-2x2, status: published }
+          - { id: les-det-3x3, status: planned }

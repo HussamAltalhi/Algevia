@@ -1,0 +1,21 @@
+- id: fml-det-2x2
+  name: { en: Determinant of a 2×2 matrix, ar: محدد مصفوفة 2×2 }
+  tex: \det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc
+  variables:
+    - { tex: 'a, b, c, d', means: { en: the entries of the matrix, ar: عناصر المصفوفة } }
+  conditions:
+    - { en: The matrix is square with two rows., ar: المصفوفة مربعة ولها صفان. }
+  example:
+    id: ex-fml-det-2x2
+    title: { en: Direct use, ar: تطبيق مباشر }
+    problem:
+      - p:
+          en: 'Find the determinant of $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.'
+          ar: 'أوجد محدد المصفوفة $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.'
+    given: { A: [[4, 1], [2, 3]] }
+    steps:
+      - text: { en: Multiply along the diagonals and subtract., ar: اضرب على القطرين ثم اطرح. }
+        math: 4 \cdot 3 - 1 \cdot 2 = 12 - 2 = 10
+    result: { en: The determinant is $10$., ar: المحدد يساوي $10$. }
+    answer: 10
+    check: { by: claims, claims: ['Matrix(given.A).det() == answer'] }

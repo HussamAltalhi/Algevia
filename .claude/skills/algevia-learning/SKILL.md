@@ -1,14 +1,13 @@
 ---
 name: algevia-learning
 description: >-
-  Guards Algevia's learning logic built on the recorded learning sessions: answer assessment and scoring (FB-05/06),
-  dashboard metrics, the Mistake Bank and its spaced-repetition schedule, the mastery estimate, Smart Practice
-  (adaptive, explained selection), the Daily Challenge, goals and streak (Algevia 3.0 Release A, D-63), advanced
-  tests, confidence, Dashboard 2.0 insights and My Workspace (Release B, D-64), logic-puzzle results (D-68), the
-  local-only feedback notebook (src/learning/feedback.ts, D-70), Performance 3.0, session continuity, the Tests page and
-  the Workspace hub (Release N, D-76) and the learning analytics of later releases. Use for any change to app/frontend/src/learning, to the Practice/Test runners,
-  History, Performance, Mistake Bank, Smart Practice or Home learning cards, and whenever someone asks how a score,
-  a due date, a mastery level or a recommendation is computed.
+  Guards Algevia's learning logic on recorded evidence: answer assessment and scoring, dashboard metrics,
+  Mistake Bank and spaced repetition, mastery, Smart Practice, tests and exam simulation, diagnostic, study
+  planner, goals, flashcard evidence, reading progress, reports, puzzle results and sessions resumed on the same
+  device, the feedback notebook and My Workspace. Use for any change to app/frontend/src/learning, the Practice,
+  Test, History, Performance, Review, Smart Practice, Workspace or Home learning views, and whenever someone
+  asks how a score, due date, mastery level or personal recommendation is computed. The general order of lessons
+  belongs to algevia-curriculum.
 ---
 
 # Algevia learning logic
@@ -21,7 +20,23 @@ assessment, scoring, metrics, storage; §11 Mistake Bank and schedule; §12 mast
 learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Workspace). Decisions: D-62 (results), D-63
 (Algevia 3.0), D-64 (Release B).
 
-## Invariants (never break)
+## When to use
+
+- A change under `app/frontend/src/learning` or to a runner or page that records or shows results.
+- A question or bug report about a score, an accuracy, a due date, a mastery level, a streak or a recommendation.
+- A new evidence kind, activity, goal, report figure or achievement.
+
+Not for: whether an exercise or its answer is right (`math-integrity`), whether a puzzle is valid or unique
+(`algevia-puzzle-integrity`), what a lesson says (`algevia-lesson-authoring`), or how results travel (`algevia-sync`).
+
+## Inputs
+
+- The section of `docs/ASSESSMENT.md` that states the current rule, and the decision-log entry it cites.
+- The session shape in `app/frontend/src/learning/types.ts` and the module that computes the number.
+- For 4.0 work, the row of `docs/ALGEVIA_4_REQUIREMENTS.md` (group D, or A06, A08, A10, G02–G04).
+- One worked case on paper: the evidence, the rule, the expected number.
+
+## Constraints
 
 1. **Sessions are the only evidence.** `LearningSession` documents (`src/learning/types.ts`) are written by the runners
    and never rewritten once completed (`saveSession` ignores a later save; the Worker refuses it). Derived views —
@@ -68,14 +83,23 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
     is ignored; scoring stays in `scoring.ts`.
 15. **Resumable puzzles (3.5.1, D-80).** Sudoku, crosswords, word search, number search, sliding and memory keep a
     local-only play record (`store.ts` `savePlay`, IndexedDB `algevia-results` v3 store `play`, keyed by the session
-    id; shapes and `checkPlay` in `src/learning/puzzleplay.ts`, `PLAY_SCHEMA`). Never pass play records to the sync
-    hook; never repair or regenerate a record that fails `checkPlay` (explain, keep, offer discard); bump
+    id; shapes and `checkPlay` in `src/learning/puzzleplay.ts`, `PLAY_SCHEMA`). Never pass play records to the
+    results sync hook (cross-device resume, G06, is a separate opt-in of Release Z designed with `algevia-sync`); never repair or regenerate a record that fails `checkPlay` (explain, keep, offer discard); bump
     `PLAY_SCHEMA` and keep old shapes readable when a state shape changes. A paused puzzle is listed only when its
     play record exists; discard = `abandoned`, restart = end the attempt and open a new one; completion keeps the
     session id (one result). Hidden Password scoring: total = words + 1, the password counts once; a shown password
     is a hint. Rules in `docs/ASSESSMENT.md` §7.1 and §22.
+16. **Reading is not evidence (4.0).** Opening, reading or completing a lesson, revealing an answer, following a tutor
+    to the end or finishing a path is progress, never mastery. Reading progress, flashcard reviews, knowledge checks
+    and exercises are separate evidence kinds with separate numbers; a figure that mixes them is a defect.
+17. **Flashcards reuse the schedule, not the history.** They may use the spaced-repetition rule of `review.ts` with
+    their own records; a card review never changes accuracy, the Mistake Bank or exercise mastery.
+18. **Recommendations carry their reason.** Diagnostic, study plan, adaptive path, weakness and revision suggestions
+    are pure functions of recorded evidence, the concept graph (`algevia-curriculum`), settings and the day; each one
+    shows the rule that produced it, and says "not enough evidence" below the documented minimum.
+19. **Achievements are recomputable** from history and reflect demonstrated understanding, never page views.
 
-## Procedure for a change
+## Workflow
 
 1. Read the relevant `docs/ASSESSMENT.md` section; decide whether the rule itself changes. A rule change needs a
    decision-log entry and an update of that section in the same change.
@@ -89,7 +113,15 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
 5. Run `regression-gate`. For sync-related changes also follow `algevia-sync` (opt-in, never upload a new category of
    personal data because another sync is on).
 
-## Acceptance checklist
+## Validation
+
+```
+cd app/frontend
+npx vitest run tests/unit/learning.test.ts tests/unit/learning-review.test.ts tests/unit/learning-workspace.test.ts tests/unit/progress.test.ts tests/unit/puzzle-sessions.test.ts
+npx playwright test app.spec.ts -g "learning"     # needs `npx vite build`
+```
+
+Acceptance checklist:
 
 - [ ] Same history + settings + seed + day → same output (unit test).
 - [ ] Insufficient evidence is reported as such, never as a level.
@@ -99,10 +131,24 @@ learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Worksp
 - [ ] Arabic and English, RTL/LTR, 360 px without sideways scroll (E2E).
 - [ ] `docs/ASSESSMENT.md` matches the code.
 
-## Validation
+## Output
 
-```
-cd app/frontend
-npx vitest run tests/unit/learning.test.ts tests/unit/learning-review.test.ts
-npx playwright test app.spec.ts -g "learning"     # needs `npx vite build`
-```
+The rule in one sentence, the section of `docs/ASSESSMENT.md` that states it, the hand-counted case with its result,
+the tests added and run, and whether any stored shape changed (with proof that older records still read).
+
+## Failure conditions
+
+Stop and fix, or ask the owner, when:
+- the same history gives two numbers on two pages, or a number changes when a session is stored twice;
+- the change would alter a score, status or summary already recorded;
+- a rate has no stated denominator, or a level is shown below the minimum evidence;
+- a result can only be produced by reading as evidence, by randomness without a seed, or by a network call;
+- a new activity or item kind reaches a release before the Worker that accepts it.
+
+## Examples
+
+- **Right:** "Show accuracy per concept." → map concept to categories through the curriculum, count first checks and
+  submitted tests only, null below `MIN_RATE`, state the denominator in `docs/ASSESSMENT.md`, hand-counted unit case.
+- **Right:** "Why is this exercise due today?" → read the bank entry's events, name the interval rule, show the dates.
+- **Wrong:** marking a concept "proficient" because its lesson was read, or averaging card recall with test scores.
+- **Wrong:** rewriting completed sessions to add a new field; the field must be optional and derived when absent.

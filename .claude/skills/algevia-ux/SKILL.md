@@ -1,21 +1,43 @@
 ---
 name: algevia-ux
 description: >-
-  Guides changes to Algevia's educational interface: Arabic RTL and English LTR, independent Arabic/English/code/math
-  font settings (Aref Ruqaa, Aref Ruqaa Ink, Baloo Bhaijaan 2 required, self-hosted), KaTeX formula readability,
-  batch mode with answers beside questions, single-exercise mode, show/hide of answers and worked solutions,
-  responsive layout and accessibility, and the grouped navigation and Home sections (src/ui/nav.ts, D-70). Use for
-  any edit to app/frontend/src/ui, App.tsx, index.css, i18n strings, typography or settings; for bug reports about layout, fonts, RTL, translations, dark mode or visibility controls;
-  and to verify formula glyphs and fonts, clipped or hidden math, scrollbars, zoom and batch rendering speed with
-  measured before/after evidence.
+  Guides Algevia's interface: Design System 2.0 (tokens, shared components, navigation groups, page frames),
+  Arabic RTL and English LTR, independent Arabic, English, code and math fonts (Aref Ruqaa, Aref Ruqaa Ink,
+  Baloo Bhaijaan 2 required), KaTeX readability, batch and single views, show and hide of answers, light and
+  dark themes, responsive layout, accessibility and loading behaviour. Use for any edit to app/frontend/src/ui,
+  App.tsx, index.css, tailwind.config.js, i18n strings or typography, for layout, font, translation, contrast
+  or dark-mode reports, and to measure formula glyphs, clipping, zoom and rendering speed before and after a
+  change.
 ---
 
-# Algevia UX (bilingual, RTL, typography, practice views)
+# Algevia UX (bilingual, RTL, design system, practice views)
+
+## Purpose
 
 The owner solves exercises on paper, so the screen must make questions, answers and worked solutions easy to read,
 in both languages. Preserve the existing interaction model; improve it, do not replace it.
 
-## Requirements that must keep holding
+## When to use
+
+- Any visible change: component, page, string, colour, spacing, icon, menu, dialog, chart frame.
+- A report about layout, fonts, right-to-left order, translation, contrast, focus, zoom, or slow rendering.
+- A new page kind (lesson, laboratory, tool, search): it takes the shared page frame, not its own layout.
+
+Not for: what a number means (`algevia-learning`), chart mathematics (`algevia-visualization`), lesson wording
+(`algevia-lesson-authoring`), PDF pages (`algevia-pdf`).
+
+## Inputs
+
+- The component, its strings in `app/frontend/src/i18n/strings.ts`, and the views, languages and themes it appears in.
+- Tokens in `app/frontend/src/index.css` and `app/frontend/tailwind.config.js`; components in
+  `app/frontend/src/ui/kit.tsx`; routes and groups in `app/frontend/src/ui/nav.ts`.
+- [references/visual-verification.md](references/visual-verification.md) for CSS, `MathTex` or practice-view changes.
+- For 4.0 work, rows H01–H12 of `docs/ALGEVIA_4_REQUIREMENTS.md`.
+
+Open defect, owner decides (check before "discovering" it again): AUD-011, "Hide all answers" has no effect in
+detailed-solutions mode (`app/frontend/src/ui/pages/Practice.tsx`). A screen-reader pass has not been done.
+
+## Constraints
 
 - **Practice views:** batch (primary — final answer beside each question), single exercise, questions only, detailed
   solutions, mixed practice. Per-exercise and global show/hide for answers and solutions; toggling visibility never
@@ -36,7 +58,22 @@ in both languages. Preserve the existing interaction model; improve it, do not r
 - **Static constraints:** hash routing, no server calls (except the opt-in cloud module of O-09, which must never
   block a page), works under the `/Algevia/` sub-path.
 
-## Fixed — keep them fixed
+### Design System 2.0 (Release S)
+
+- **Tokens only.** Colours, radii, shadows, spacing steps, motion and chart colours come from tokens; a page never
+  hard-codes a colour. Each token has a light and a dark value, and text pairs meet WCAG AA (4.5:1), controls and
+  chart marks 3:1. Compute contrast; never judge it by eye.
+- **Shared components first.** Extend `kit.tsx` (or its successor) instead of a second button, dialog, table, tab or
+  empty state. Dialogs and drawers trap focus, close with Escape and return focus.
+- **Direction-neutral CSS:** logical properties (`ms-`, `pe-`, `start-`), never `left`/`right` for layout; directional
+  icons flip in Arabic.
+- **Routes are permanent.** The menu may be regrouped; an existing hash route, link or bookmark never breaks, and one
+  function never gets two pages.
+- **Quiet pages:** no decorative label, badge or explanatory sentence that does not help the next action.
+- **Staged migration:** page by page behind the same behaviour, with before and after evidence; no rewrite.
+- Motion respects `prefers-reduced-motion`; loading states keep the layout stable.
+
+### Fixed — keep them fixed
 
 - **AUD-005** (fixed 2026-11-30): UI fonts must reach formulas through nothing. Language-island rules use
   `[lang|='ar']` / `[lang|='en']`, never `:lang()` (which matched KaTeX's inner spans and drew digits, operators and
@@ -56,16 +93,7 @@ in both languages. Preserve the existing interaction model; improve it, do not r
   zoom and batch performance, and how to produce before/after evidence:
   [references/visual-verification.md](references/visual-verification.md).
 
-## Known open defects (from the 2026-11-26 audit — check before "discovering" them again)
-
-| ID | Problem | Where |
-|---|---|---|
-| AUD-011 | "Hide all answers" has no effect in detailed-solutions mode **[owner decides the behaviour]** | `app/frontend/src/ui/pages/Practice.tsx` |
-
-Fixed since: AUD-010, AUD-013, AUD-019 (D-34), AUD-023 (D-38), AUD-022/024/025/026 (D-39). A screen-reader pass
-has not been done.
-
-## Procedure
+## Workflow
 
 1. Read the component and its strings; identify which views/languages/themes are affected.
 2. Make the change with Tailwind tokens already in use (`app/frontend/tailwind.config.js`); keep components accessible
@@ -80,7 +108,34 @@ has not been done.
    routing, math fonts, batch layout, clipping) and add an E2E assertion for the defect you fixed — make sure it fails
    on the old build first. Then use the regression-gate skill before committing.
 
+## Validation
+
+- `cd app/frontend && npx playwright test app.spec.ts math-layout.spec.ts --fully-parallel --workers=4` after a build.
+- `npx vitest run tests/unit/i18n-coverage.test.ts tests/unit/row-estimate.test.ts tests/unit/math-fit.test.ts`.
+- Visual evidence before and after, on the same data:
+  `VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts`.
+- `node scripts/check-budgets.ts` after a build: the first load must not grow unnoticed.
+- Then `regression-gate`.
+
 ## Output
 
 What changed, which views/languages/widths were verified (with screenshots if taken), test results, and any
 remaining visual issue. Owner-facing summaries in the language the owner uses.
+
+## Failure conditions
+
+Not acceptable, whatever the reason:
+- a string in one language only, a mirrored formula, or a UI font inside KaTeX;
+- sideways page scroll between 360 and 1920 px, clipped ink, a focus ring that disappears, a pointer-only control;
+- contrast below the limits in either theme, or meaning carried by colour alone;
+- a lost route, a changed show/hide or batch behaviour, or a slower first load without a decision;
+- "looks fine" without naming the languages, themes and widths actually checked.
+
+## Examples
+
+- **Right:** "Add a confirm step to Delete" → the shared dialog, both languages, Escape and focus return tested, 360 px
+  and desktop, Arabic and English, light and dark.
+- **Right:** "The Arabic batch view cuts off the augmented matrix" → reproduce at the reported width, write the failing
+  assertion in `math-layout.spec.ts`, fix the rule, compare `metrics.json` before and after.
+- **Wrong:** `text-[#1e40af]` on one page because it looks better there; `margin-left` in a card used in Arabic.
+- **Wrong:** a second "Statistics" page because the new menu has a group for it; link the existing page instead.
