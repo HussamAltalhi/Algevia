@@ -1,0 +1,167 @@
+# Educational content specification (Algevia 4.0, D-81)
+
+How lessons, concepts, terms, formulas, references and learning paths are written, named, checked and published. The
+rules marked **[checked]** are enforced by a script; the others need a reader. Skills: `algevia-curriculum` (structure),
+`algevia-lesson-authoring` (text), `algevia-content-verification` (correctness).
+
+Status: the format, the validator and the verifier exist since Release R. The published packs, their loader and the
+Learning Center are Release T; until then `data/source/learn/` does not exist and both tools report "no content".
+
+## 1. Files
+
+```
+data/source/learn/
+  meta.yaml                         format, schemaVersion 1, contentVersion (x.y.z)
+  curriculum/<domain>.yaml          one domain: subjects → topics → lessons (planned or published)
+  concepts/<domain>.yaml            concepts with their prerequisites and evidence
+  glossary/<domain>.yaml            terms and definitions
+  formulas/<domain>.yaml            formula entries, each with a checked example
+  references.yaml                   everything the content cites
+  paths.yaml                        learning paths
+  lessons/<domain>/<lesson id>.yaml one lesson per file, named after its id
+```
+
+A file anywhere else is reported, because nothing would read it **[checked]**. Structure: JSON Schema
+`app/frontend/schemas/learn/source.schema.json` **[checked]**. A complete small example:
+`app/frontend/tests/fixtures/learn/`.
+
+Files and lesson folders are named after a domain id **[checked]**.
+
+YAML is the authored form because long bilingual text, formulas and programs stay readable without escapes. It is
+compiled to JSON (`node scripts/validate-content.ts --compile <file>`); the app never reads YAML.
+
+Quote every text that holds a comma, a colon, `#`, `$`, `` ` `` or a backslash, with single quotes: `en: 'Precision, recall'`.
+Inside `{ en: …, ar: … }` an unquoted comma ends the text.
+
+## 2. Identifiers
+
+| Prefix | Item | Prefix | Item |
+|---|---|---|---|
+| `dom-` | domain | `chk-` | knowledge check |
+| `sub-` | subject | `trm-` | glossary term |
+| `top-` | topic | `fml-` | formula |
+| `les-` | lesson | `ref-` | reference |
+| `con-` | concept | `pth-` | learning path |
+| `ex-` | worked example | | |
+
+Lower-case letters, digits and hyphens; unique over the whole content **[checked]**; independent of the place in the
+curriculum, so moving a lesson changes no identifier. Bookmarks, notes, progress and synchronised records refer to
+them: a published identifier is never changed or reused.
+
+## 3. Curriculum and prerequisites
+
+- Every subject has objectives and says how they are assessed. Every lesson has exactly one place **[checked]**.
+- `planned` lessons have no file, `published` lessons have one **[checked]**. Only published lessons count as content.
+- `covers` names exercise categories (`C07`, `CS03`) or puzzle kinds; the validator lists those without a published
+  lesson (`--coverage`).
+- Prerequisites are stated once, between concepts (`requires`). A concept is taught by exactly one lesson, or marked
+  `assumed: true` (school knowledge no lesson teaches) **[checked]**. A lesson's prerequisites are the lessons that teach
+  what its concepts require; they are derived, never written.
+- Neither concepts nor lessons may form a cycle, and a path never lists a lesson before its prerequisite **[checked]**.
+- `evidence` names the exercise categories whose independent answers test the concept.
+
+## 4. A lesson
+
+The 18 parts of the owner's brief and where they come from:
+
+| Part | Source | Required |
+|---|---|---|
+| 1 Title and subject | `title`, curriculum place | yes |
+| 2 Introduction | `intro` | yes |
+| 3 Learning objectives | `objectives` | yes |
+| 4 Prerequisites | derived from `teaches` | automatic |
+| 5 Definitions | `definitions` (term ids) | when terms are introduced |
+| 6 Core theory | `theory` sections | yes |
+| 7 Formulas or rules | `formulas` (formula ids) | when there are any |
+| 8 Worked examples | `examples` | yes |
+| 9 Interactive example | a `tool` block | where it helps |
+| 10 Applications | `applications` | where real ones exist |
+| 11 Common mistakes | `mistakes` (`wrong`, `right`) | where typical ones exist |
+| 12 Summary | `summary` | yes |
+| 13 Knowledge check | `checks` | yes |
+| 14–16 Exercises, laboratory, test | `practice` | where they exist |
+| 17 Related lessons | `related` | where useful |
+| 18 References and provenance | `references`, `provenance` | provenance always |
+
+An optional part with nothing to say is left out. Target for a major subject or classification: at least five worked
+examples with different purposes, where that is educationally meaningful; the number is never reached with near copies.
+`version` rises when the meaning of a lesson changes, not for a corrected typing error.
+
+**Blocks** (used by introduction, theory, problems, questions, applications): `p`, `list` (`ordered`), `math`, `code`
+(`lang`, `src`, `out`, for SQL `setup`), `table`, `note` (`tone`), `diagram` with `alt` (shapes: `app/frontend/src/core/diagram.ts`), `tool` with `preset`.
+Tool and preset names get their list, and their check, with the lesson page in Release T; until then use no `tool` block.
+Inline markup is `$formula$` and `` `code` `` only; `\$` is a dollar sign. No HTML and no web address in text **[checked]**.
+
+## 5. Two languages
+
+Every text has `en` and `ar`. **[checked]**: both present; balanced markup; the same formulas (words inside `\text{}` may
+differ), code and numbers in both; no Arabic letters in English plain text; digits 0–9 only; TeX renders with the app's
+own settings; one Arabic equivalent per English term unless `variantOf` explains the exception; no long sentence used
+twice. Meaning, naturalness and level need a reader. Terminology rules:
+`.claude/skills/algevia-lesson-authoring/references/bilingual-terminology.md`.
+
+## 6. Verification policy
+
+Every worked example, formula example and knowledge check carries `check`:
+
+| `by` | Meaning | Executed |
+|---|---|---|
+| `claims` | exact SymPy statements over `given` and `answer`, by another route than the text | yes |
+| `script` | a function in `scripts/verify/learn/` that recomputes the answer from `given` | yes |
+| `code` | the shown program is run and its output compared with the shown output | yes |
+| `review` | cannot be computed; `why` says so | **no** — counted apart, never called verified |
+
+`scripts/verify/verify_lessons.py` also repeats each check with a wrong answer (one that still passes is refused),
+requires the shown problem to hold the numbers of `given`, requires the result to state the checked answer in the same
+order and with its sign, recomputes every numeric chain of equalities it can read (displayed or inline), and runs every
+program that shows an output. A missing interpreter is a failure, not a skip. Programs run only at
+development time.
+
+Writing a check:
+
+- `given` is the data of the shown problem, in any structure. A key the problem states in words or by position is listed
+  in `stated`; the verifier cannot compare it, so a reader does. `answer` is the result: a number, `'3/4'`, `'0.25'`
+  (both exact), a word, or a list whose order is the order in the result text.
+- A knowledge check has no `answer`: with `options` it is the position of the correct option (from 0; a list if there are
+  several), with `form` the value of the answer form (`docs/ANSWER_FORMS.md`). For options with data, put one entry per
+  option into `given.options`.
+- **Claims** are single Python expressions that must be true. Available: `given` (`given.A`, `given.options[1]`), `answer`,
+  `eq(a, b)` for exact equality, ordinary arithmetic, comparisons and comprehensions, `abs all any dict enumerate len list
+  max min range round set sorted str sum tuple zip int`, and the SymPy names in `SYMPY_NAMES` of `verify_lessons.py`
+  (`Matrix`, `Rational`, `symbols`, `diff`, `integrate`, `solve`, `binomial`, …). No `lambda`, import or private name. At least
+  one claim uses `given`; the position in `answer` for options is written `int(answer)`.
+- **`values`** (optional, wanted wherever steps name intermediate results): `{ FP: 'expression over given' }`. Every
+  statement `FP = … = number` in the steps or the result is compared with it.
+- **`code`:** the program stands in the example's problem or steps with `out`. The numbers in the result must be printed
+  by it or stated in the problem; `given` and `answer` are optional.
+
+What no tool sees, and a reader must check: plain statements (`TP = 3`) without an entry in `values`, numbers written as words, symbolic formulas,
+definitions, and whether the sentence around a right number is true. `--unread` lists the formulas that were not read.
+
+## 7. Provenance
+
+Text and examples are original (`provenance.text: original`). `data` is `none`, `synthetic` (labelled as such in the text)
+or `referenced` (needs a reference **[checked]**). A reference is added only after it was opened; online sources carry
+the date of access, standards and laws their version or date. Nothing is quoted from books, courses, examinations or
+certification material.
+
+## 8. Publication (Release T)
+
+- Packs per domain under `app/frontend/public/data/learn/` with a manifest, SHA-256 checksums and `contentVersion`.
+  Published content is static files; it never enters D1.
+- Only the small index may be part of the offline shell (`learnPrecache` in `app/frontend/budgets.json`); lessons load on
+  demand, and complete packs are stored when the learner downloads them.
+- Lessons, examples and knowledge checks are never counted as published exercises.
+
+## 9. Commands
+
+```
+cd app/frontend
+node scripts/validate-content.ts --coverage                 # structure, links, languages, coverage
+npx vitest run tests/unit/learn-content.test.ts             # the validator against broken content
+# repository root:
+runtime\python312\python.exe -I -B scripts/verify/verify_lessons.py
+runtime\python312\python.exe -I -B -m pytest -q tests/python/test_verify_lessons.py -p no:cacheprovider
+```
+
+Both tools accept `--source <folder>`; add `--unread` to the verifier for the review list.

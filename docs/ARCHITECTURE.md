@@ -1,16 +1,16 @@
-# Architecture — Algevia 3.0
+# Architecture — Algevia
 
 ```
 Browser (static files only)
  ├─ index.html + Vite bundle (React 19, TS)          — hash router, pages lazy-loaded
  ├─ engines (TS, exact BigInt rationals)             — generators + independent verifiers (also run in a Web Worker):
- │    math (C01–C20), cs (CS01–CS09), puzzles (Sudoku, crossword, word search), logic (six logic puzzles)
+ │    math (C01–C36), cs (CS01–CS29), puzzles (Sudoku, crossword, word search), logic (fourteen kinds)
  ├─ viz                                              — Graphing & Visualisation: bounded expression parser (no eval), numerics, SVG plots
  ├─ learning                                         — sessions, scoring, Mistake Bank, Smart Practice, tests, workspace, feedback notebook
  ├─ data access (fetch)                              — manifests → only the needed 250-record chunks
  ├─ KaTeX (trust: math-sys)                          — math rendering, LTR-isolated
  ├─ typography                                       — lazy Fontsource CSS per face
- ├─ pdf (lazy chunk: pdf-lib + fontkit)              — puzzle PDFs only (Sudoku, crossword, word search, six logic puzzles), glyph-outline text
+ ├─ pdf (lazy chunk: pdf-lib + fontkit)              — puzzle PDFs only (15 printable types), glyph-outline text
  ├─ ui/nav.ts                                        — routes and the grouped menu (Release H)
  ├─ LocalStorage (settings, favorite ids, workbook templates/history) — namespaced, versioned, sanitized
  ├─ IndexedDB algevia-results                        — learning sessions and personal items, incl. local-only feedback notes (D-62/D-63)
