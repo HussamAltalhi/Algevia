@@ -330,6 +330,37 @@ pre,
   content-visibility: auto;
   contain-intrinsic-size: auto 9rem;
 }
+/* H10: the browser's <dialog>; its own maximum sizes are too small for a drawer */
+.dialog {
+  max-width: none;
+  border-width: 0;
+}
+.dialog::backdrop {
+  background: rgb(8 14 26 / 0.5);
+}
+.dialog-center {
+  border-width: 1px;
+  width: min(34rem, calc(100vw - 1.5rem));
+  max-height: min(42rem, calc(100dvh - 3rem));
+}
+.dialog-start {
+  margin: 0;
+  inset-block: 0;
+  inset-inline: 0 auto;
+  width: min(18rem, 88vw);
+  height: 100dvh;
+  max-height: 100dvh;
+}
+/* H12: the place of something that is still loading */
+.skeleton {
+  @apply block bg-line/70;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+@keyframes skeleton {
+  50% {
+    opacity: 0.45;
+  }
+}
 /* H12: short transitions of colour and shadow; none for people who ask their system for less motion */
 a,
 button,

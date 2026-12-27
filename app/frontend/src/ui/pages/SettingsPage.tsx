@@ -20,6 +20,8 @@ import {
 } from '../../data/corpus.ts';
 import { download, readFileText, safeParse } from '../../data/io.ts';
 import { Btn, Card, Field, Select, Toggle, formatBytes, useT } from '../kit.tsx';
+import { PageHeader } from '../parts.tsx';
+import { askConfirm, notify } from '../overlay.tsx';
 import { API_ORIGIN } from '../../cloud/config.ts';
 // a constant: in a default build this is null and the cloud chunk is never emitted
 const CloudSection = API_ORIGIN ? lazy(() => import('./CloudSection.tsx')) : null;
@@ -76,7 +78,7 @@ export default function SettingsPage() {
   const QTY = [10, 20, 50, 100, 500, 1000, 5000];
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('set.title')}</h1>
+      <PageHeader route="settings" title={t('set.title')} />
       <Card title={t('set.general')}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={t('set.language')}>
@@ -162,6 +164,7 @@ export default function SettingsPage() {
               ['Alt+S', 'shortcut.copySelected'],
               ['/', 'shortcut.search'],
               ['Alt+T', 'shortcut.typography'],
+              ['Ctrl+K', 'search.open'],
             ].map(([k, l]) => (
               <li key={k} className="flex gap-2">
                 <kbd className="code rounded border border-line px-1">{k}</kbd>
@@ -181,12 +184,19 @@ export default function SettingsPage() {
           </Btn>
           <Btn
             variant="ghost"
-            onClick={() => {
+            onClick={() =>
               // AUD-025: ask first; the interface language is kept
-              if (!confirm(t('set.resetConfirm'))) return;
-              resetSettings();
-              setMsg({ key: 'set.resetDone' });
-            }}
+              void askConfirm({
+                title: t('set.reset'),
+                body: t('set.resetConfirm'),
+                action: t('set.reset'),
+              }).then((yes) => {
+                if (!yes) return;
+                resetSettings();
+                notify(t('set.resetDone'));
+              })
+            }
+            data-testid="settings-reset"
           >
             {t('common.reset')}
           </Btn>

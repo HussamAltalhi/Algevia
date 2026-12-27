@@ -11,6 +11,7 @@ import {
 import { resetSettings, setSettings, useSettings, type Settings, type TypoBlock } from '../../settings/store.ts';
 import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS, pdfFontSubstituted } from '../../pdf/fonts.ts';
 import { Btn, Card, Field, MathTex, Select, Toggle, useT } from '../kit.tsx';
+import { CodeBlock, PageHeader } from '../parts.tsx';
 
 const SIZES = [12, 14, 16, 18, 20, 22, 24];
 const AR_PREVIEW = [
@@ -183,7 +184,7 @@ export default function Typography() {
   };
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('typo.title')}</h1>
+      <PageHeader route="typography" title={t('typo.title')} />
       <FontBlock
         title={t('typo.arabic')}
         script="arabic"
@@ -222,9 +223,9 @@ export default function Typography() {
               onChange={(v) => setSettings((x) => ({ code: { ...x.code, ligatures: v } }))}
               label={`${t('typo.ligatures')}${fontById(s.code.family)?.ligatures ? '' : ' —'}`}
             />
-            <pre className="mt-2 overflow-x-auto rounded bg-muted p-3" dir="ltr" data-testid="preview-code">
-              <code>{CODE_PREVIEW}</code>
-            </pre>
+            <div className="mt-2">
+              <CodeBlock code={CODE_PREVIEW} label={t('typo.code')} testId="preview-code" />
+            </div>
             <p className="text-sm text-sub">{t('typo.codeOutput')}</p>
           </div>
         }

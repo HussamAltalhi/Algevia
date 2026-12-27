@@ -1,5 +1,6 @@
 // FB-05: the answer form generated from an exercise's answer shape (src/learning/assess.ts). Mathematics stays
 // left-to-right inside Arabic pages (dir="ltr" on the form), like every formula in Algevia.
+import { FieldError } from './parts.tsx';
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 import type { AnswerPart, AnswerSpec, FieldResult, Outcome, TypedAnswer } from '../learning/assess.ts';
@@ -564,11 +565,7 @@ function SqlField({
           </span>
         )}
       </div>
-      {error && (
-        <p role="alert" className="text-sm text-danger" data-testid={`ans-${idPrefix}-sql-error`}>
-          {error}
-        </p>
-      )}
+      {error && <FieldError testId={`ans-${idPrefix}-sql-error`}>{error}</FieldError>}
       {typed && <RowsGrid columns={typed.columns} rows={typed.rows} caption={t('lab.yours')} />}
       {cmp && !cmp.ok && (
         <div className="text-sm" data-testid={`ans-${idPrefix}-sql-diff`} data-reason={cmp.reason}>

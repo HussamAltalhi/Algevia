@@ -72,6 +72,10 @@ A4 and Letter, 0–30 mm margins, compact, standard and full keys, Arabic and En
 rules, and the rebuild of older workbooks. A screen-only game stays screen-only unless it has a sensible paper form;
 the Workbook page names which types are printable.
 
+**Page designs (D-82):** `WorkbookOptions.design` is 2 for new workbooks and 1 for a stored one without a value. What
+design 1 draws is frozen: `app/frontend/tests/e2e/workbook-design.spec.ts` compares page contents with hashes taken from
+the released 3.5.1. A new look is a new design number with the same geometry.
+
 ## Workflow
 
 1. State the scope: puzzle type, option, or a request outside the puzzles (then answer from Constraints, change nothing).

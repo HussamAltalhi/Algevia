@@ -1,6 +1,7 @@
 // Algevia 3.5 Release Q1: named probability distributions (binomial, geometric, discrete uniform, Poisson, normal).
 // The chart draws the pmf (bars) or the density (curve), shades P(a ≤ X ≤ b) and prints it — exact fractions for
 // binomial, geometric and uniform, decimals marked "≈" for Poisson and normal. Model: src/viz/distributions.ts.
+import { FieldError } from '../parts.tsx';
 import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Btn, Card, Field, MathTex, Select, useT } from '../kit.tsx';
 import { SERIES } from './Plot.tsx';
@@ -420,11 +421,7 @@ export default function Distributions() {
           <MathTex tex={FORMULAS[kind].pmf} />
         </p>
 
-        {err !== null && (
-          <p role="alert" className="text-sm text-danger" data-testid="dist-error">
-            {errText[err]}
-          </p>
-        )}
+        {err !== null && <FieldError testId="dist-error">{errText[err]}</FieldError>}
 
         {ok && (
           <>
@@ -476,11 +473,7 @@ export default function Distributions() {
                     )
                   )}
                 </div>
-                {!rangeValid && (
-                  <p role="alert" className="text-sm text-danger" data-testid="dist-range-error">
-                    {t('viz.dist.err.range')}
-                  </p>
-                )}
+                {!rangeValid && <FieldError testId="dist-range-error">{t('viz.dist.err.range')}</FieldError>}
                 {rangeValid && a > b && <p className="mt-1 text-xs text-sub">{t('viz.dist.empty')}</p>}
               </div>
 

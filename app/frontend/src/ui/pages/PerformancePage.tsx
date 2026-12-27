@@ -8,6 +8,7 @@ import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { ALL_FILTERS, computeMetrics, dayOf, lastDays, type Bucket, type Filters } from '../../learning/metrics.ts';
 import { resultsMemoryOnly, useSessions } from '../../learning/store.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
+import { ChartFrame, EmptyState, Loading, PageHeader, TableFrame } from '../parts.tsx';
 import { Stat, fmtDuration } from './MathAssess.tsx';
 import { LearningInsights } from './Insights.tsx';
 import { ProgressReport } from './Progress.tsx';
@@ -157,30 +158,32 @@ function Bars({ rows, label }: { rows: { name: string; b: Bucket }[]; label: str
   const t = useT();
   if (!rows.length) return <p className="text-sm text-sub">{t('perf.noData')}</p>;
   return (
-    <table className="w-full text-sm" aria-label={label}>
-      <thead className="text-xs text-sub">
-        <tr>
-          <th className="py-1 text-start font-normal">{t('perf.col.group')}</th>
-          <th className="py-1 text-start font-normal">{t('perf.accuracy')}</th>
-          <th className="py-1 text-end font-normal">{t('perf.col.counts')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ name, b }) => (
-          <tr key={b.key} title={`${name}: ${b.correct}/${b.answered} (${b.accuracy ?? 0}%)`}>
-            <td className="max-w-40 truncate py-1 pe-2">{name}</td>
-            <td className="w-1/2 py-1">
-              <div className="h-3 w-full rounded-sm bg-muted" aria-hidden="true">
-                <div className="h-3 rounded-e-[4px] bg-accent" style={{ width: `${b.accuracy ?? 0}%` }} />
-              </div>
-            </td>
-            <td className="py-1 ps-2 text-end tabular-nums" dir="ltr">
-              {`${b.accuracy ?? 0}% · ${b.correct}/${b.answered}`}
-            </td>
+    <TableFrame label={label}>
+      <table className="w-full text-sm" aria-label={label}>
+        <thead className="text-xs text-sub">
+          <tr>
+            <th className="py-1 text-start font-normal">{t('perf.col.group')}</th>
+            <th className="py-1 text-start font-normal">{t('perf.accuracy')}</th>
+            <th className="py-1 text-end font-normal">{t('perf.col.counts')}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map(({ name, b }) => (
+            <tr key={b.key} title={`${name}: ${b.correct}/${b.answered} (${b.accuracy ?? 0}%)`}>
+              <td className="max-w-40 truncate py-1 pe-2">{name}</td>
+              <td className="w-1/2 py-1">
+                <div className="h-3 w-full rounded-sm bg-muted" aria-hidden="true">
+                  <div className="h-3 rounded-e-[4px] bg-accent" style={{ width: `${b.accuracy ?? 0}%` }} />
+                </div>
+              </td>
+              <td className="py-1 ps-2 text-end tabular-nums" dir="ltr">
+                {`${b.accuracy ?? 0}% · ${b.correct}/${b.answered}`}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableFrame>
   );
 }
 
@@ -196,29 +199,37 @@ function Timeline({ days }: { days: { day: number; answered: number; correct: nu
   const fmt = (ms: number) =>
     new Date(ms).toLocaleDateString(t.lang === 'ar' ? 'ar' : 'en', { month: 'short', day: 'numeric' });
   return (
-    <div className="overflow-x-auto" dir="ltr">
-      <svg width={W} height={H + 18} role="img" aria-label={t('perf.overTime')} className="text-accent">
-        <line x1={0} x2={W} y1={H} y2={H} className="stroke-line" strokeWidth={1} />
-        {shown.map((d, i) => {
-          const h = Math.max(2, (d.answered / max) * (H - 6));
-          return (
-            <g key={d.day}>
-              <title>{`${fmt(d.day)}: ${d.answered} · ${d.accuracy ?? 0}%`}</title>
-              <rect x={i * 14 + 3} y={H - h} width={8} height={h + 4} rx={4} fill="currentColor" />
-              <rect x={i * 14} y={0} width={14} height={H} fill="transparent" />
-            </g>
-          );
-        })}
-        <text x={0} y={H + 14} className="fill-current text-[10px] text-sub">
-          {fmt(shown[0].day)}
-        </text>
-        {shown.length > 1 && (
-          <text x={W} y={H + 14} textAnchor="end" className="fill-current text-[10px] text-sub">
-            {fmt(shown[shown.length - 1].day)}
+    <ChartFrame
+      label={t('perf.overTime')}
+      table={() => ({
+        head: [t('perf.col.day'), t('perf.answered'), t('perf.accuracy')],
+        rows: shown.map((d) => [fmt(d.day), d.answered, d.accuracy === null ? '—' : `${d.accuracy}%`]),
+      })}
+    >
+      <div className="overflow-x-auto" dir="ltr">
+        <svg width={W} height={H + 18} role="img" aria-label={t('perf.overTime')} className="text-accent">
+          <line x1={0} x2={W} y1={H} y2={H} className="stroke-line" strokeWidth={1} />
+          {shown.map((d, i) => {
+            const h = Math.max(2, (d.answered / max) * (H - 6));
+            return (
+              <g key={d.day}>
+                <title>{`${fmt(d.day)}: ${d.answered} · ${d.accuracy ?? 0}%`}</title>
+                <rect x={i * 14 + 3} y={H - h} width={8} height={h + 4} rx={4} fill="currentColor" />
+                <rect x={i * 14} y={0} width={14} height={H} fill="transparent" />
+              </g>
+            );
+          })}
+          <text x={0} y={H + 14} className="fill-current text-[11px] text-sub">
+            {fmt(shown[0].day)}
           </text>
-        )}
-      </svg>
-    </div>
+          {shown.length > 1 && (
+            <text x={W} y={H + 14} textAnchor="end" className="fill-current text-[11px] text-sub">
+              {fmt(shown[shown.length - 1].day)}
+            </text>
+          )}
+        </svg>
+      </div>
+    </ChartFrame>
   );
 }
 
@@ -244,20 +255,17 @@ export default function PerformancePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('nav.performance')}</h1>
-      <p className="text-sm text-sub">{t('perf.intro')}</p>
+      <PageHeader route="performance" title={t('nav.performance')} intro={t('perf.intro')} />
       {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
       <Card>
         <FilterBar f={f} />
       </Card>
       {!m ? (
-        <p className="text-sub">{t('common.loading')}</p>
+        <Loading lines={4} />
       ) : m.sessions === 0 ? (
-        <Card>
-          <p className="text-sub" data-testid="perf-empty">
-            {t('perf.empty')}
-          </p>
-        </Card>
+        <EmptyState testId="perf-empty" action={{ href: '#/smart', label: t('nav.smart') }}>
+          {t('perf.empty')}
+        </EmptyState>
       ) : (
         <>
           {f.filters.domain !== 'cs' && (
@@ -358,41 +366,43 @@ export default function PerformancePage() {
           </div>
           <LearningInsights filters={f.filters} />
           <Card title={t('perf.puzzles')}>
-            <table className="w-full text-sm" data-testid="perf-puzzles">
-              <thead className="text-xs text-sub">
-                <tr>
-                  <th className="py-1 text-start font-normal">{t('perf.col.puzzle')}</th>
-                  <th className="py-1 text-end font-normal">{t('perf.played')}</th>
-                  <th className="py-1 text-end font-normal">{t('perf.completed')}</th>
-                  <th className="py-1 text-end font-normal">{t('perf.completionRate')}</th>
-                  <th className="py-1 text-end font-normal">{t('perf.avgProgress')}</th>
-                  <th className="py-1 text-end font-normal">{t('perf.assisted')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PUZZLE_KINDS.filter((k) => !LOGIC.includes(k) || m.puzzles[k].played > 0).map((k) => {
-                  const p = m.puzzles[k];
-                  return (
-                    <tr key={k}>
-                      <td className="py-1">
-                        {k === 'sudoku' || k === 'crossword' || k === 'wordsearch'
-                          ? t(k === 'sudoku' ? 'nav.sudoku' : k === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch')
-                          : t(`logic.kind.${k}`)}
-                      </td>
-                      <td className="py-1 text-end tabular-nums">{p.played}</td>
-                      <td className="py-1 text-end tabular-nums">{p.completed}</td>
-                      <td className="py-1 text-end tabular-nums" dir="ltr">
-                        {p.played ? `${Math.round((p.completed / p.played) * 1000) / 10}%` : '—'}
-                      </td>
-                      <td className="py-1 text-end tabular-nums" dir="ltr">
-                        {pct(p.avgPercent)}
-                      </td>
-                      <td className="py-1 text-end tabular-nums">{p.assisted}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <TableFrame label={t('perf.puzzles')}>
+              <table className="w-full text-sm" data-testid="perf-puzzles">
+                <thead className="text-xs text-sub">
+                  <tr>
+                    <th className="py-1 text-start font-normal">{t('perf.col.puzzle')}</th>
+                    <th className="py-1 text-end font-normal">{t('perf.played')}</th>
+                    <th className="py-1 text-end font-normal">{t('perf.completed')}</th>
+                    <th className="py-1 text-end font-normal">{t('perf.completionRate')}</th>
+                    <th className="py-1 text-end font-normal">{t('perf.avgProgress')}</th>
+                    <th className="py-1 text-end font-normal">{t('perf.assisted')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PUZZLE_KINDS.filter((k) => !LOGIC.includes(k) || m.puzzles[k].played > 0).map((k) => {
+                    const p = m.puzzles[k];
+                    return (
+                      <tr key={k}>
+                        <td className="py-1">
+                          {k === 'sudoku' || k === 'crossword' || k === 'wordsearch'
+                            ? t(k === 'sudoku' ? 'nav.sudoku' : k === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch')
+                            : t(`logic.kind.${k}`)}
+                        </td>
+                        <td className="py-1 text-end tabular-nums">{p.played}</td>
+                        <td className="py-1 text-end tabular-nums">{p.completed}</td>
+                        <td className="py-1 text-end tabular-nums" dir="ltr">
+                          {p.played ? `${Math.round((p.completed / p.played) * 1000) / 10}%` : '—'}
+                        </td>
+                        <td className="py-1 text-end tabular-nums" dir="ltr">
+                          {pct(p.avgPercent)}
+                        </td>
+                        <td className="py-1 text-end tabular-nums">{p.assisted}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </TableFrame>
             <p className="mt-2 text-xs text-sub">{t('perf.puzzleNote')}</p>
           </Card>
         </>

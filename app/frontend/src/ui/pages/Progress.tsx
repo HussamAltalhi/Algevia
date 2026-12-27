@@ -2,6 +2,7 @@
 // Release B insights: accuracy split, trends by day/week/month, learning calendar, study time, coverage, personal
 // records and test history (learning/progress.ts has every definition and denominator). Charts are small inline SVG
 // and CSS, single series, each with a text or table equivalent; nothing is fetched, so everything works offline.
+import { TableFrame } from '../parts.tsx';
 import { useMemo, useState } from 'react';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import type { Filters } from '../../learning/metrics.ts';
@@ -86,7 +87,7 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
         {series.length === 0 ? (
           <p className="text-sm text-sub">{t('perf.noData')}</p>
         ) : (
-          <div className="max-w-full overflow-x-auto">
+          <TableFrame label={t('prog.trends')}>
             <table className="w-full min-w-[34rem] text-sm" data-testid="prog-trends">
               <caption className="sr-only">{t('prog.trends')}</caption>
               <thead className="text-xs text-sub">
@@ -127,7 +128,7 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableFrame>
         )}
         <p className="mt-2 text-xs text-sub">{t('prog.trendsNote', { n: MIN_RATE })}</p>
       </Card>
@@ -234,7 +235,7 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
         {tests.length === 0 ? (
           <p className="text-sm text-sub">{t('prog.noTests')}</p>
         ) : (
-          <div className="max-w-full overflow-x-auto">
+          <TableFrame label={t('prog.tests')}>
             <table className="w-full min-w-[30rem] text-sm" data-testid="prog-tests">
               <caption className="sr-only">{t('prog.tests')}</caption>
               <thead className="text-xs text-sub">
@@ -262,7 +263,7 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableFrame>
         )}
         <p className="mt-2 text-xs text-sub">{t('prog.testsNote')}</p>
       </Card>

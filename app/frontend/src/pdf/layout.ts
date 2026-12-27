@@ -5,6 +5,9 @@ export type Orientation = 'portrait' | 'landscape';
 /** Answer-key size: compact (recommended, many small grids per page), standard (medium) or full (puzzle size). */
 export type KeyLayout = 'compact' | 'standard' | 'full';
 
+export type PrintDesign = 1 | 2;
+export const PRINT_DESIGN: PrintDesign = 2;
+
 export interface WorkbookOptions {
   pageSize: 'A4' | 'Letter';
   orientation?: Orientation; // default portrait
@@ -29,6 +32,9 @@ export interface WorkbookOptions {
   inkSaving?: boolean;
   /** Release G (D-69): space between puzzles on a page, pt (Sudoku and logic sections); default GAP_PT */
   gapPt?: number;
+  /** Page design (H11): 1 = up to version 3.5.1, 2 = refined header, labels and cover. Absent = 1, because a workbook
+   * stored before design 2 existed must rebuild exactly. */
+  design?: PrintDesign;
   labels: {
     title: string;
     answers: string;

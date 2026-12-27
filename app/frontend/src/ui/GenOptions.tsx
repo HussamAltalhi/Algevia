@@ -5,6 +5,7 @@
 // engine changed since the table was built falls back to a sample of 60. Algevia 3.5 Release O (D-77, O6): the
 // options are shown in two groups — the question (input constraints) and the answer (filters on its real numbers) —
 // and options that cannot all hold are named before anything is generated.
+import { FieldError } from './parts.tsx';
 import { useMemo } from 'react';
 import type { Difficulty } from '../core/types.ts';
 import { byId, generateBatch } from '../engines/math/registry.ts';
@@ -183,11 +184,7 @@ export function GenOptionsPanel({
           {t('gen.noFilters')}
         </p>
       )}
-      {problem && (
-        <p role="alert" className="mt-2 text-sm text-danger" data-testid="gen-problem">
-          {t(`gen.problem.${problem}`)}
-        </p>
-      )}
+      {problem && <FieldError testId="gen-problem">{t(`gen.problem.${problem}`)}</FieldError>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <p className="text-xs text-sub">
           {space.answer && `${t('gen.seen', { lo: space.answer[0], hi: space.answer[1] })} · `}

@@ -30,6 +30,7 @@ import { masteryOf } from '../../learning/mastery.ts';
 import { dueEntries, queueCounts } from '../../learning/review.ts';
 import { getItem, putItem } from '../../learning/store.ts';
 import { Btn, Card, useT } from '../kit.tsx';
+import { Loading, ProgressBar } from '../parts.tsx';
 import { catName, reasonText, startPractice, useLearning } from '../learning.tsx';
 import { reviewExercises } from '../../learning/adaptive.ts';
 
@@ -109,7 +110,16 @@ export function TodayCard() {
       });
     });
 
-  if (!data || !derived || !goals) return null;
+  if (!data || !derived || !goals)
+    return (
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Card key={i} className="min-h-[10.3rem]">
+            <Loading lines={4} />
+          </Card>
+        ))}
+      </div>
+    );
   const { counts, prog, unfinished, rec, recent } = derived;
   const due = counts.overdue + counts.today;
   const minutes = Math.round(prog.weekMs / 60000);
@@ -187,8 +197,14 @@ export function TodayCard() {
             </p>
             {goals.enabled ? (
               <ul className="text-sm" data-testid="home-goals">
-                <li>{t('home.goalToday', { n: prog.questionsToday, g: goals.dailyQuestions })}</li>
-                <li>{t('home.goalWeek', { n: minutes, g: goals.weeklyMinutes })}</li>
+                <li className="mb-1.5">
+                  {t('home.goalToday', { n: prog.questionsToday, g: goals.dailyQuestions })}
+                  <ProgressBar value={prog.questionsToday} max={goals.dailyQuestions} label={t('home.goalDaily')} />
+                </li>
+                <li className="mb-1.5">
+                  {t('home.goalWeek', { n: minutes, g: goals.weeklyMinutes })}
+                  <ProgressBar value={minutes} max={goals.weeklyMinutes} label={t('home.goalWeekly')} />
+                </li>
                 {goals.streak && <li data-testid="home-streak">{t('home.streak', { n: prog.streak })}</li>}
               </ul>
             ) : (
@@ -242,27 +258,19 @@ export function TodayCard() {
           <p className="mt-2 text-xs text-sub">{t('home.goalsNote')}</p>
         </Card>
       )}
-      {busy && <p className="text-sm text-sub">{t('common.loading')}</p>}
+      {busy && <Loading lines={1} />}
       {notice && (
         <p className="text-sm text-sub" role="status">
           {notice}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span className="text-sub">{t('home.quick')}</span>
-        {(['math', 'smart', 'sudoku', 'crosswords', 'wordsearch', 'logic'] as const).map((r) => (
-          <a key={r} href={`#/${r}`} className="focus-ring underline">
-            {t(`nav.${r === 'math' ? 'mathematics' : r}`)}
-          </a>
-        ))}
-        {recent.length > 0 && (
-          <a href="#/history" className="focus-ring ms-auto text-sub underline" data-testid="home-recent">
-            {t('home.recent', {
-              when: new Date(recent[0].updatedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en'),
-            })}
-          </a>
-        )}
-      </div>
+      {recent.length > 0 && (
+        <a href="#/history" className="focus-ring self-end text-sm text-sub underline" data-testid="home-recent">
+          {t('home.recent', {
+            when: new Date(recent[0].updatedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en'),
+          })}
+        </a>
+      )}
     </section>
   );
 }

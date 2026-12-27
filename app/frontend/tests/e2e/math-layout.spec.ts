@@ -292,21 +292,30 @@ test.describe('R-010 systems on phones', () => {
 test.describe('R-017 wide formulas on phones', () => {
   const fitted = (page: Page) =>
     page.evaluate(async () => {
-      // every row laid out once (content-visibility), so each formula has been measured
+      // Every row is brought on screen (content-visibility) and its overflow read there, once no font is loading: a
+      // formula fitted before a math font arrived is fitted again when it comes back near the screen, so a reading
+      // taken off screen reports formulas that nobody can see (3.5.1 behaves the same when fonts are slow).
+      const wide = new Map<Element, string>();
       for (let y = 0; y < document.body.scrollHeight; y += 500) {
         scrollTo(0, y);
         await new Promise((r) => setTimeout(r, 25));
+        await document.fonts.ready;
+        await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+        for (const m of document.querySelectorAll<HTMLElement>('[data-testid=exercise] .batch-q .math')) {
+          const b = m.getBoundingClientRect();
+          if (b.bottom <= 0 || b.top >= innerHeight) continue;
+          if (m.scrollWidth > m.clientWidth)
+            wide.set(m, `${m.scrollWidth - m.clientWidth} px at ${m.style.getPropertyValue('--fit') || 'unfitted'}`);
+          else wide.delete(m);
+        }
       }
-      await new Promise((r) => setTimeout(r, 200));
       const ms = [...document.querySelectorAll<HTMLElement>('[data-testid=exercise] .batch-q .math')];
       const fits = ms.map((m) => parseFloat(m.style.getPropertyValue('--fit') || '1'));
       return {
         n: ms.length,
         // each overflow with the formula's --fit at that moment ("unfitted" = never measured near the screen), so an
         // intermittent failure says whether fitting was skipped or fell short (CL-002 closure, PROGRESS 2026-12-09)
-        over: ms
-          .filter((m) => m.scrollWidth > m.clientWidth)
-          .map((m) => `${m.scrollWidth - m.clientWidth} px at ${m.style.getPropertyValue('--fit') || 'unfitted'}`),
+        over: [...wide.values()],
         smaller: fits.filter((f) => f < 1).length,
         min: Math.min(...fits),
         page: document.documentElement.scrollWidth - innerWidth,

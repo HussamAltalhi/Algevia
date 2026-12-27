@@ -37,6 +37,7 @@ import { GenOptionsPanel, applicable, useOptionSpace } from '../GenOptions.tsx';
 import { optionProblem, type GenConstraints } from '../../engines/math/options.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
 import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
+import { EmptyState, PageHeader, Pager } from '../parts.tsx';
 import {
   practiceSession,
   savePracticeSession,
@@ -44,6 +45,7 @@ import {
   type PracticeMode as Mode,
   type PracticeSession,
 } from '../practiceSession.ts';
+import { useHashChoice } from '../useHashParam.ts';
 import { takeLaunch, type Launch } from '../../learning/launch.ts';
 import { PracticeRunner, TestRunner } from './MathAssess.tsx';
 import { estimateRowPx } from '../rowEstimate.ts';
@@ -101,6 +103,15 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
   const sessionKey = domain === 'cs' ? 'cs' : mixed ? 'mixed' : 'math';
   const [saved] = useState(() => practiceSession(sessionKey));
   const [category, setCategory] = useState(saved?.category ?? (domain === 'cs' ? domainCats[0] : domainCats[4]).id);
+  useHashChoice(
+    'c',
+    useCallback(
+      (id) => {
+        if (domainCats.some((c) => c.id === id)) setCategory(id);
+      },
+      [domainCats],
+    ),
+  );
   const [cats, setCats] = useState<string[]>(saved?.cats ?? ['C01-A', 'C04', 'C13']);
   const [level, setLevel] = useState<Difficulty | 'mixed'>(saved?.level ?? (s.defaultLevel as Difficulty | 'mixed'));
   const [qtyChoice, setQtyChoice] = useState<number | 'custom'>(
@@ -382,31 +393,32 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">
-          {domain === 'cs' ? t('nav.cs') : mixed ? t('nav.mixed') : t('nav.mathematics')}
-        </h1>
-        <div
-          role="radiogroup"
-          aria-label={t('assess.activity')}
-          className="ms-auto inline-flex rounded-md border border-control p-0.5"
-          data-testid="activity"
-        >
-          {(['browse', 'practice', 'test'] as const).map((a) => (
-            <button
-              key={a}
-              type="button"
-              role="radio"
-              aria-checked={activity === a}
-              onClick={() => setActivity(a)}
-              className={`focus-ring rounded px-3 py-1 text-sm ${activity === a ? 'bg-accent text-accent-ink' : 'hover:bg-muted'}`}
-            >
-              {t(`assess.activity.${a}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-      {activity !== 'browse' && <p className="text-sm text-sub">{t(`assess.activity.${activity}.note`)}</p>}
+      <PageHeader
+        route={domain === 'cs' ? 'cs' : mixed ? 'mixed' : 'math'}
+        title={domain === 'cs' ? t('nav.cs') : mixed ? t('nav.mixed') : t('nav.mathematics')}
+        intro={activity !== 'browse' ? t(`assess.activity.${activity}.note`) : undefined}
+        actions={
+          <div
+            role="radiogroup"
+            aria-label={t('assess.activity')}
+            className="inline-flex rounded-md border border-control bg-surface p-0.5"
+            data-testid="activity"
+          >
+            {(['browse', 'practice', 'test'] as const).map((a) => (
+              <button
+                key={a}
+                type="button"
+                role="radio"
+                aria-checked={activity === a}
+                onClick={() => setActivity(a)}
+                className={`focus-ring rounded px-3 py-1 text-sm ${activity === a ? 'bg-accent text-accent-ink' : 'hover:bg-muted'}`}
+              >
+                {t(`assess.activity.${a}`)}
+              </button>
+            ))}
+          </div>
+        }
+      />
       <Card>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {mixed ? (
@@ -690,7 +702,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
       )}
 
       {activity !== 'browse' ? null : b.items.length === 0 ? (
-        <p className="text-sub">{t('practice.empty')}</p>
+        <EmptyState>{t('practice.empty')}</EmptyState>
       ) : mode === 'single' ? (
         <SingleView
           ex={visible[Math.min(single, visible.length - 1)]}
@@ -750,14 +762,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
             fav={fav}
             isFav={isFav}
           />
-          <div className="no-print flex flex-wrap items-center gap-2 text-sm">
-            <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
-              {t('common.prev')}
-            </Btn>
-            <span>{`${t('common.page')} ${page + 1} ${t('common.of')} ${pages}`}</span>
-            <Btn onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1}>
-              {t('common.next')}
-            </Btn>
+          <Pager page={page} pages={pages} onPage={(p) => setPage(p)}>
             <span className="text-sub">{t('practice.generated', { n: visible.length })}</span>
             <Field label={t('practice.pageSize')} className="!flex-row items-center gap-2">
               <Select
@@ -774,7 +779,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
                 ))}
               </Select>
             </Field>
-          </div>
+          </Pager>
         </>
       )}
       <p className="text-xs text-sub">{t('practice.noteSecurity')}</p>

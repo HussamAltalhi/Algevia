@@ -11,6 +11,8 @@ export default {
     extend: {
       colors: Object.fromEntries(TOKENS.split(' ').map((t) => [t, `rgb(var(--${t}) / <alpha-value>)`])),
       borderRadius: { md: 'var(--radius-control)', lg: 'var(--radius-card)' },
+      // H09: one step above body text for page titles; it follows the learner's own text size
+      fontSize: { title: ['1.5rem', { lineHeight: '2rem' }] },
       boxShadow: { card: 'var(--shadow-card)', pop: 'var(--shadow-pop)' },
     },
   },

@@ -213,8 +213,8 @@ Requirements, acceptance criteria, statuses and evidence: `docs/ALGEVIA_4_REQUIR
 
 | Release | Content | Requirements | Status |
 |---|---|---|---|
-| R | Engineering Skills 2.0: skills, content format, validators, budgets, gate | brief §4 | in progress |
-| S | Design System 2.0 | H01–H12 | open |
+| R | Engineering Skills 2.0: skills, content format, validators, budgets, gate | brief §4 | **released** 2026-12-27 (PR #33 → `b21298e`, deploy run 52164057287, live 33/33, offline 36/36) |
+| S | Design System 2.0 | H01–H12 | in progress |
 | T | Learning Center foundation | A01–A12 | open |
 | U | Mathematics, Computer Science and Puzzle Academy content | brief §15–19, F01 | open |
 | V | Data, AI, research and professional domains | C01–C18 | open |

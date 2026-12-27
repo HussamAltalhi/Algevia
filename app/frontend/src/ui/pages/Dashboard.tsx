@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   categoryCacheStatus,
   loadAllRoots,
@@ -9,10 +9,15 @@ import {
 } from '../../data/corpus.ts';
 import { loadDictionary } from '../../data/dictionaries.ts';
 import { getRecent, useFavorites } from '../../settings/store.ts';
-import { ALL_CATEGORIES, MATH_CATEGORIES } from '../../engines/math/registry.ts';
-import { Card, useT } from '../kit.tsx';
+import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { useLayout, type Widget } from '../../settings/layout.ts';
+import { LOGIC_KINDS } from '../../engines/logic/common.ts';
+import { LayoutGrid } from 'lucide-react';
+import { Btn, Card, useT } from '../kit.tsx';
+import { Alert, PageHeader, TableFrame } from '../parts.tsx';
+import { HomeLayout } from './HomeLayout.tsx';
 import { TodayCard } from './TodayCard.tsx';
-import { NAV_GROUPS } from '../nav.ts';
+import { NAV_GROUPS, plainLink, type NavItem } from '../nav.ts';
 
 // Algevia 3.0 (D-63): releases A–H complete; keep in step with package.json
 const APP_VERSION = '3.5.1';
@@ -71,6 +76,8 @@ export default function Dashboard() {
   const [err, setErr] = useState('');
   const [online, setOnline] = useState(navigator.onLine);
   const shell = useOfflineShell();
+  const { order, hidden } = useLayout();
+  const [arranging, setArranging] = useState(false);
   useEffect(() => {
     loadAllRoots()
       .then(async (rs) => {
@@ -105,103 +112,115 @@ export default function Dashboard() {
       : 0;
   const verifiedOf = (r: RootManifest | null) => (r ? r.categories.reduce((s, c) => s + validated(mans[c.id]), 0) : 0);
 
-  return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('dash.title')}</h1>
-      <TodayCard />
-      {/* Release H (D-70): Home shows every section of the app, grouped as in the menu */}
-      <nav aria-label={t('home.sections')} data-testid="home-sections">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          {NAV_GROUPS.filter((g) => g.title).map((g) => (
-            <li key={g.title} className="rounded-lg border border-line bg-surface p-3">
-              <h2 className="text-sm font-semibold">{t(g.title!)}</h2>
-              <p className="mb-2 text-xs text-sub">{t(g.blurb!)}</p>
-              <ul className="flex flex-col gap-0.5">
-                {g.items.map(({ r, icon: Icon, label }) => (
-                  <li key={r}>
-                    <a
-                      href={`#/${r}`}
-                      className="focus-ring -mx-1 flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted"
-                    >
-                      <Icon size={14} aria-hidden className="shrink-0 text-sub" /> {t(label)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+  const link = ({ r, icon: Icon, label }: NavItem, strong = false) => (
+    <a
+      href={`#/${r}`}
+      className={`focus-ring -mx-1 flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted ${strong ? 'font-semibold' : ''}`}
+    >
+      <Icon size={15} aria-hidden className="shrink-0 text-accent" /> {t(label)}
+    </a>
+  );
+  const stat = (label: string, value: string, more?: ReactNode, testId?: string) => (
+    <div className="min-w-0">
+      <p className="text-sm text-sub">{label}</p>
+      <p className="text-2xl font-semibold tabular-nums" data-testid={testId}>
+        {value}
+      </p>
+      {more}
+    </div>
+  );
+  const groups = NAV_GROUPS.filter((g) => g.title);
+  const widgets: Record<Widget, () => ReactNode> = {
+    today: () => <TodayCard />,
+    // every section of the application, grouped as in the menu (D-70); the one-page groups share one card
+    sections: () => (
+      <nav aria-label={t('home.sections')}>
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          {groups
+            .filter((g) => !plainLink(g))
+            .map((g) => (
+              <li key={g.title} className="rounded-lg border border-line bg-surface p-3 shadow-card">
+                <h2 className="mb-1 text-sm font-semibold">{t(g.title!)}</h2>
+                <ul className="flex flex-col gap-0.5">
+                  {g.items.map((i) => (
+                    <li key={i.r}>{link(i)}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          <li className="rounded-lg border border-line bg-surface p-3 shadow-card">
+            <ul className="flex flex-col gap-1.5">
+              {groups.map((g) => {
+                const only = plainLink(g);
+                return only && <li key={only.r}>{link(only, true)}</li>;
+              })}
+            </ul>
+          </li>
         </ul>
       </nav>
-      {err && (
-        <p className="text-sm text-danger" role="alert">
-          {err}
-        </p>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <p className="text-sm text-sub">{t('dash.verified')}</p>
-          <p className="text-2xl font-semibold" data-testid="verified-count">
-            {root && mathRoots ? fmt(mathRoots.reduce((s, r) => s + verifiedOf(r), 0)) : '…'}
-          </p>
-          {root && ext && (
-            <p className="text-xs text-sub" data-testid="verified-split">
-              {t('dash.verifiedSplit', {
-                base: fmt(verifiedOf(root)),
-                bv: root.datasetVersion,
-                ext: fmt(verifiedOf(ext)),
-                ev: ext.datasetVersion,
-              })}
-              {exts
-                .slice(1)
-                .map((r) => ` ${t('dash.verifiedMore', { ext: fmt(verifiedOf(r)), ev: r.datasetVersion })}`)}
-            </p>
+    ),
+    library: () => (
+      <Card title={t('home.widget.library')}>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
+          {stat(
+            t('dash.verified'),
+            root && mathRoots ? fmt(mathRoots.reduce((s, r) => s + verifiedOf(r), 0)) : '…',
+            root && ext && (
+              <p className="text-xs text-sub" data-testid="verified-split">
+                {t('dash.verifiedSplit', {
+                  base: fmt(verifiedOf(root)),
+                  bv: root.datasetVersion,
+                  ext: fmt(verifiedOf(ext)),
+                  ev: ext.datasetVersion,
+                })}
+                {exts
+                  .slice(1)
+                  .map((r) => ` ${t('dash.verifiedMore', { ext: fmt(verifiedOf(r)), ev: r.datasetVersion })}`)}
+              </p>
+            ),
+            'verified-count',
           )}
-        </Card>
-        <Card>
-          <p className="text-sm text-sub">{t('dash.target')}</p>
-          <p className="text-2xl font-semibold">
-            {mathRoots ? fmt(mathRoots.reduce((s, r) => s + r.totals.target, 0)) : '…'}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-sm text-sub">
-            {t('dash.categories')} · {t('dash.levels')}
-          </p>
-          <p className="text-2xl font-semibold">{`${MATH_CATEGORIES.length} · 5`}</p>
-        </Card>
-        {csRoot && (
-          <Card>
-            <p className="text-sm text-sub">{t('dash.csVerified')}</p>
-            <p className="text-2xl font-semibold" data-testid="cs-verified">
-              {fmt(csRoots.reduce((s, r) => s + verifiedOf(r), 0))}
+          {stat(
+            t('dash.csVerified'),
+            csRoot ? fmt(csRoots.reduce((s, r) => s + verifiedOf(r), 0)) : '…',
+            csRoot && <p className="text-xs text-sub">{t('dash.csNote', { n: csCategoryCount, v: csVersions })}</p>,
+            'cs-verified',
+          )}
+          {/* Sudoku, crosswords and word search beside the logic puzzles */}
+          {stat(
+            t('dash.puzzleTypes'),
+            fmt(LOGIC_KINDS.length + 3),
+            dict && (
+              <p className="text-xs text-sub">{t('dash.crosswordsAvail', { ar: fmt(dict.ar), en: fmt(dict.en) })}</p>
+            ),
+          )}
+          <div className="min-w-0">
+            <p className="text-sm text-sub">{t('dash.offline')}</p>
+            <p className="text-lg font-semibold">{online ? t('dash.online') : t('dash.offlineNow')}</p>
+            <p className="text-xs text-sub" data-testid="offline-status">
+              {t(SHELL_TEXT[shell])}
             </p>
-            <p className="text-xs text-sub">{t('dash.csNote', { n: csCategoryCount, v: csVersions })}</p>
-          </Card>
-        )}
-        <Card>
-          <p className="text-sm text-sub">{t('dash.offline')}</p>
-          <p className="font-semibold">{online ? t('dash.online') : t('dash.offlineNow')}</p>
-          <p className="text-xs text-sub" data-testid="offline-status">
-            {t(SHELL_TEXT[shell])}
-          </p>
-        </Card>
-      </div>
-      <div className="grid gap-3 lg:grid-cols-3">
-        <Card>
-          <p className="text-sm text-sub">{t('dash.generators')}</p>
-          <p className="text-sm">{t('dash.generatorsReady')}</p>
-        </Card>
-        <Card>
-          <p className="text-sm text-sub">{t('dash.sudoku')}</p>
-          <p className="text-sm">{t('dash.sudokuAvail')}</p>
-        </Card>
-        <Card>
-          <p className="text-sm text-sub">{t('dash.crosswords')}</p>
-          <p className="text-sm">{dict ? t('dash.crosswordsAvail', { ar: dict.ar, en: dict.en }) : '…'}</p>
-        </Card>
-      </div>
+          </div>
+        </div>
+      </Card>
+    ),
+    recent: () => (
+      <Card title={t('home.widget.recent')}>
+        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-sub">{t('dash.recent')}</dt>
+            <dd>{recent.length ? recent.map(name).join(' · ') : t('common.none')}</dd>
+          </div>
+          <div>
+            <dt className="text-sub">{t('dash.favorites')}</dt>
+            <dd className="tabular-nums">{favs.length}</dd>
+          </div>
+        </dl>
+      </Card>
+    ),
+    datasets: () => (
       <Card title={t('dash.statusTable')}>
-        <div className="overflow-x-auto">
+        <TableFrame label={t('dash.statusTable')}>
           <table className="w-full text-sm">
             <thead className="text-sub">
               <tr className="border-b border-line text-start">
@@ -267,16 +286,31 @@ export default function Dashboard() {
               })}
             </tbody>
           </table>
-        </div>
+        </TableFrame>
       </Card>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Card title={t('dash.favorites')}>
-          <p className="text-2xl font-semibold">{favs.length}</p>
-        </Card>
-        <Card title={t('dash.recent')}>
-          <p className="text-sm">{recent.length ? recent.map(name).join(' · ') : t('common.none')}</p>
-        </Card>
-      </div>
+    ),
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        route="dashboard"
+        title={t('dash.title')}
+        actions={
+          <Btn onClick={() => setArranging(true)} data-testid="home-arrange">
+            <LayoutGrid size={14} aria-hidden /> {t('home.arrange')}
+          </Btn>
+        }
+      />
+      <HomeLayout open={arranging} onClose={() => setArranging(false)} />
+      {err && <Alert tone="danger">{err}</Alert>}
+      {order
+        .filter((w) => !hidden.includes(w))
+        .map((w) => (
+          <div key={w} data-testid={`home-${w}`}>
+            {widgets[w]()}
+          </div>
+        ))}
       <p
         className="text-xs text-sub"
         data-testid="dash-versions"

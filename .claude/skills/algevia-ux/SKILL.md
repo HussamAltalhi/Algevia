@@ -30,7 +30,9 @@ Not for: what a number means (`algevia-learning`), chart mathematics (`algevia-v
 
 - The component, its strings in `app/frontend/src/i18n/strings.ts`, and the views, languages and themes it appears in.
 - Tokens in `app/frontend/src/index.css` and `app/frontend/tailwind.config.js`; components in
-  `app/frontend/src/ui/kit.tsx`; routes and groups in `app/frontend/src/ui/nav.ts`.
+  `app/frontend/src/ui/kit.tsx`, `app/frontend/src/ui/parts.tsx` (page header, tabs, pager, tables, charts, code, states)
+  and `app/frontend/src/ui/overlay.tsx` (dialog, drawer, confirm, notice); routes and groups in
+  `app/frontend/src/ui/nav.ts`. Catalogue: `docs/DESIGN_SYSTEM.md`.
 - [references/visual-verification.md](references/visual-verification.md) for CSS, `MathTex` or practice-view changes.
 - For 4.0 work, rows H01–H12 of `docs/ALGEVIA_4_REQUIREMENTS.md`.
 
@@ -58,12 +60,12 @@ detailed-solutions mode (`app/frontend/src/ui/pages/Practice.tsx`). A screen-rea
 - **Static constraints:** hash routing, no server calls (except the opt-in cloud module of O-09, which must never
   block a page), works under the `/Algevia/` sub-path.
 
-### Design System 2.0 (Release S)
+### Design System 2.0 (Release S, D-82)
 
 - **Tokens only.** Colours, radii, shadows, spacing steps, motion and chart colours come from tokens; a page never
   hard-codes a colour. Each token has a light and a dark value, and text pairs meet WCAG AA (4.5:1), controls and
   chart marks 3:1. Compute contrast; never judge it by eye.
-- **Shared components first.** Extend `kit.tsx` (or its successor) instead of a second button, dialog, table, tab or
+- **Shared components first.** Extend `kit.tsx`, `parts.tsx` or `overlay.tsx` instead of a second button, dialog, table, tab or
   empty state. Dialogs and drawers trap focus, close with Escape and return focus.
 - **Direction-neutral CSS:** logical properties (`ms-`, `pe-`, `start-`), never `left`/`right` for layout; directional
   icons flip in Arabic.
@@ -104,7 +106,7 @@ detailed-solutions mode (`app/frontend/src/ui/pages/Practice.tsx`). A screen-rea
    Typography do not alter formula digits; show/hide per exercise and globally. For any change to CSS, `MathTex` or
    the practice views, run the evidence tool before and after the change and compare `metrics.json`
    (references/visual-verification.md) — screenshots alone miss 2 px scrollbars and clipped ink.
-4. Run `cd app/frontend && npx playwright test app.spec.ts math-layout.spec.ts` (RTL, fonts, visibility, responsive,
+4. Run `cd app/frontend && npx playwright test app.spec.ts math-layout.spec.ts design-system.spec.ts` (RTL, fonts, visibility, responsive,
    routing, math fonts, batch layout, clipping) and add an E2E assertion for the defect you fixed — make sure it fails
    on the old build first. Then use the regression-gate skill before committing.
 

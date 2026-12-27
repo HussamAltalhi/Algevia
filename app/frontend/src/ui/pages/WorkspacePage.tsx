@@ -37,6 +37,7 @@ import { UnfinishedPuzzles } from '../resume.tsx';
 import { useLearning } from '../learning.tsx';
 import { GOALS_ID, normalizeGoals, type Goals } from '../../learning/daily.ts';
 import { Btn, Card, DeleteButton, LevelBadge, useT } from '../kit.tsx';
+import { PageHeader } from '../parts.tsx';
 import { catName, fmtDay, startPractice } from '../learning.tsx';
 
 /** Exercises of a list of references (those that cannot be read now are counted, not shown). */
@@ -392,8 +393,7 @@ export default function WorkspacePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('nav.workspace')}</h1>
-      <p className="text-sm text-sub">{t('ws.intro')}</p>
+      <PageHeader route="workspace" title={t('nav.workspace')} intro={t('ws.intro')} />
       <Overview cols={cols.length} notes={notes.length} templates={tpls.length} />
 
       <Card title={t('ws.collections')} id="ws-collections">

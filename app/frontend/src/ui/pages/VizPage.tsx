@@ -3,8 +3,9 @@
 // expression, derivatives are symbolic, integrals show exactly the rectangles they sum, probabilities are exact
 // fractions beside a seeded simulation, and graph/logic/automaton results come from the algorithms themselves.
 // Nothing typed is ever executed as code (src/viz/expr.ts). Everything works offline.
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Btn, Card, Field, MathTex, Select, useT } from '../kit.tsx';
+import { ChartFrame, FieldError, PageHeader, Tabs } from '../parts.tsx';
 import { ExprError, compile, derivative, parse, toTex, type Node } from '../../viz/expr.ts';
 import {
   adaptiveSimpson,
@@ -52,9 +53,9 @@ import { DASHES, Legend, Plot, SERIES, type Arrow, type Curve, type Dot, type Vi
 import Circuit from '../viz/Circuit.tsx';
 import Distributions from '../viz/Distributions.tsx';
 import Vectors3D from '../viz/Vectors3D.tsx';
+import { VIZ_TOOLS, type VizTool } from '../viz/tools.ts';
+import { useHashChoice } from '../useHashParam.ts';
 
-type Tool = 'functions' | 'calculus' | 'linear' | 'vectors' | 'probability' | 'discrete';
-const TOOLS: Tool[] = ['functions', 'calculus', 'linear', 'vectors', 'probability', 'discrete'];
 const PARAMS = ['a', 'b', 'c'] as const;
 const X_ONLY = ['x'];
 
@@ -158,11 +159,7 @@ function ExprInput({
           className={`focus-ring w-full min-w-0 rounded-md border bg-surface px-2 py-1.5 font-mono text-sm ${error ? 'border-danger' : 'border-control'}`}
         />
       </span>
-      {error && (
-        <span className="text-xs text-danger" role="alert" data-testid={`${testid}-error`}>
-          {error}
-        </span>
-      )}
+      {error && <FieldError testId={`${testid}-error`}>{error}</FieldError>}
     </Field>
   );
 }
@@ -864,56 +861,70 @@ function ProbabilityTool() {
           </Btn>
         </div>
       </div>
-      <div dir="ltr" className="relative">
-        <svg
-          viewBox={`0 0 ${W} ${H + 24}`}
-          className="h-auto w-full rounded-md border border-line bg-surface"
-          role="img"
-          aria-label={t('viz.prob.histogram')}
-          data-testid="histogram"
-        >
-          <line x1={30} x2={W - 10} y1={H} y2={H} stroke="rgb(var(--sub))" />
-          {dist.values.map((v, i) => {
-            const x = 30 + i * bw;
-            const ph = (observed[i] / trials / maxP) * (H - 20);
-            const ex = (dist.counts[i] / dist.total / maxP) * (H - 20);
-            return (
-              <g key={v} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
-                <rect x={x} y={0} width={bw} height={H} fill="transparent" />
-                <rect
-                  x={x + 1}
-                  y={H - ph}
-                  width={Math.max(1, bw - 2)}
-                  height={ph}
-                  rx={Math.min(4, bw / 4)}
-                  fill={SERIES[0]}
-                  opacity={hover === null || hover === i ? 0.85 : 0.45}
-                />
-                <line x1={x + 2} x2={x + bw - 2} y1={H - ex} y2={H - ex} stroke={SERIES[1]} strokeWidth={2.5} />
-                {(dist.values.length <= 25 || i % Math.ceil(dist.values.length / 20) === 0) && (
-                  <text x={x + bw / 2} y={H + 16} textAnchor="middle" fontSize={11} fill="rgb(var(--sub))">
-                    {v}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
-        {hover !== null && (
-          <div className="pointer-events-none absolute end-2 top-2 rounded-md border border-line bg-surface/95 px-2 py-1 text-xs tabular-nums shadow-sm">
-            <div>
-              {t('viz.prob.value')} = {dist.values[hover]}
+      <ChartFrame
+        label={t('viz.prob.histogram')}
+        table={() => ({
+          head: [t('viz.prob.value'), t('viz.prob.observedShort'), '%', t('viz.prob.exactShort'), '%'],
+          rows: dist.values.map((v, i) => [
+            v,
+            observed[i],
+            fmt((observed[i] / trials) * 100, 4),
+            `${dist.counts[i]}/${dist.total}`,
+            fmt((dist.counts[i] / dist.total) * 100, 4),
+          ]),
+        })}
+      >
+        <div dir="ltr" className="relative">
+          <svg
+            viewBox={`0 0 ${W} ${H + 24}`}
+            className="h-auto w-full rounded-md border border-line bg-surface"
+            role="img"
+            aria-label={t('viz.prob.histogram')}
+            data-testid="histogram"
+          >
+            <line x1={30} x2={W - 10} y1={H} y2={H} stroke="rgb(var(--sub))" />
+            {dist.values.map((v, i) => {
+              const x = 30 + i * bw;
+              const ph = (observed[i] / trials / maxP) * (H - 20);
+              const ex = (dist.counts[i] / dist.total / maxP) * (H - 20);
+              return (
+                <g key={v} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
+                  <rect x={x} y={0} width={bw} height={H} fill="transparent" />
+                  <rect
+                    x={x + 1}
+                    y={H - ph}
+                    width={Math.max(1, bw - 2)}
+                    height={ph}
+                    rx={Math.min(4, bw / 4)}
+                    fill={SERIES[0]}
+                    opacity={hover === null || hover === i ? 0.85 : 0.45}
+                  />
+                  <line x1={x + 2} x2={x + bw - 2} y1={H - ex} y2={H - ex} stroke={SERIES[1]} strokeWidth={2.5} />
+                  {(dist.values.length <= 25 || i % Math.ceil(dist.values.length / 20) === 0) && (
+                    <text x={x + bw / 2} y={H + 16} textAnchor="middle" fontSize={11} fill="rgb(var(--sub))">
+                      {v}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+          {hover !== null && (
+            <div className="pointer-events-none absolute end-2 top-2 rounded-md border border-line bg-surface/95 px-2 py-1 text-xs tabular-nums shadow-sm">
+              <div>
+                {t('viz.prob.value')} = {dist.values[hover]}
+              </div>
+              <div>
+                {t('viz.prob.observedShort')}: {observed[hover]} ({fmt((observed[hover] / trials) * 100, 4)}%)
+              </div>
+              <div>
+                {t('viz.prob.exactShort')}: {dist.counts[hover]}/{dist.total} (
+                {fmt((dist.counts[hover] / dist.total) * 100, 4)}%)
+              </div>
             </div>
-            <div>
-              {t('viz.prob.observedShort')}: {observed[hover]} ({fmt((observed[hover] / trials) * 100, 4)}%)
-            </div>
-            <div>
-              {t('viz.prob.exactShort')}: {dist.counts[hover]}/{dist.total} (
-              {fmt((dist.counts[hover] / dist.total) * 100, 4)}%)
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </ChartFrame>
       <Legend
         items={[
           { label: t('viz.prob.observed', { n: trials.toLocaleString('en') }), color: SERIES[0] },
@@ -1142,11 +1153,7 @@ function GraphTool() {
           data-testid="graph-edges"
           className={`focus-ring rounded-md border bg-surface px-2 py-1.5 font-mono text-sm ${parsed.error ? 'border-danger' : 'border-control'}`}
         />
-        {parsed.error && (
-          <span className="text-xs text-danger" role="alert">
-            {parsed.error}
-          </span>
-        )}
+        {parsed.error && <FieldError>{parsed.error}</FieldError>}
       </Field>
       <Note>{t('viz.disc.graphSyntax')}</Note>
       {g && (
@@ -1486,29 +1493,23 @@ function AutomatonTool() {
 
 export default function VizPage() {
   const t = useT();
-  const [tool, setTool] = useState<Tool>('functions');
+  const [tool, setTool] = useState<VizTool>('functions');
+  useHashChoice(
+    't',
+    useCallback((x) => {
+      if ((VIZ_TOOLS as readonly string[]).includes(x)) setTool(x as VizTool);
+    }, []),
+  );
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('nav.viz')}</h1>
-      <div
-        role="tablist"
-        aria-label={t('nav.viz')}
-        className="flex flex-wrap gap-1 border-b border-line"
-        data-testid="viz-tabs"
-      >
-        {TOOLS.map((x) => (
-          <button
-            key={x}
-            type="button"
-            role="tab"
-            aria-selected={tool === x}
-            onClick={() => setTool(x)}
-            className={`focus-ring -mb-px rounded-t-md border-b-2 px-3 py-2 text-sm ${tool === x ? 'border-accent font-semibold' : 'border-transparent text-sub hover:text-ink'}`}
-          >
-            {t(`viz.tool.${x}`)}
-          </button>
-        ))}
-      </div>
+      <PageHeader route="viz" title={t('nav.viz')} />
+      <Tabs
+        label={t('nav.viz')}
+        testId="viz-tabs"
+        value={tool}
+        onChange={setTool}
+        items={VIZ_TOOLS.map((id) => ({ id, label: t(`viz.tool.${id}`) }))}
+      />
       <Card>
         {tool === 'functions' && <FunctionsTool />}
         {tool === 'calculus' && <CalculusTool />}

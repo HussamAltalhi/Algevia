@@ -60,7 +60,7 @@ jobs:
       - name: Install Chromium for E2E
         run: npx playwright install --with-deps chromium
       - name: E2E (Arabic RTL, fonts, visibility, routing, Sudoku/crossword PDF, offline, math typography + batch layout, robustness, mixed difficulty)
-        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts
+        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts
         env:
           PLAYWRIGHT_CHANNEL: chromium
       - name: Worker dependencies for the sync E2E (Miniflare runs the real Worker on an in-memory local D1; CL-004)
