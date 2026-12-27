@@ -180,7 +180,7 @@ export function Card({
   id?: string;
 }) {
   return (
-    <section id={id} className={`scroll-mt-16 rounded-lg border border-line bg-surface p-4 ${className}`}>
+    <section id={id} className={`scroll-mt-16 rounded-lg border border-line bg-surface p-4 shadow-card ${className}`}>
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-base font-semibold">{title}</h2>}

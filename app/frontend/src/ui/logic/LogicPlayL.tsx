@@ -223,7 +223,7 @@ export function PatternBoard({
                     const n = parse(s);
                     setCell(i, n);
                   }}
-                  className={`focus-ring h-10 w-20 rounded-md border px-2 text-center text-base ${wrong(i) ? 'border-red-600 bg-red-100 text-red-700 dark:bg-red-950/50' : 'border-control bg-surface text-accent'}`}
+                  className={`focus-ring h-10 w-20 rounded-md border px-2 text-center text-base ${wrong(i) ? 'border-danger bg-danger-soft text-danger' : 'border-control bg-surface text-accent'}`}
                 />
               ) : (
                 <span key={k} className="min-w-8 rounded-md bg-muted px-2 py-1.5 text-center">
@@ -406,14 +406,7 @@ export function NumberSearchPlay({
     setRevealed(false);
   };
   const size = cellSize(n, 2.2);
-  const COLORS = [
-    'bg-amber-300/70',
-    'bg-sky-300/70',
-    'bg-emerald-300/70',
-    'bg-rose-300/70',
-    'bg-violet-300/70',
-    'bg-lime-300/70',
-  ];
+  const COLORS = ['bg-mark-1/70', 'bg-mark-2/70', 'bg-mark-3/70', 'bg-mark-4/70', 'bg-mark-5/70', 'bg-mark-8/70'];
   const board = (
     <div className="flex flex-wrap items-start gap-4">
       <div
@@ -442,7 +435,7 @@ export function NumberSearchPlay({
                 onFocus={() => setCursor(i)}
                 className={`focus-ring flex cursor-pointer select-none items-center justify-center tabular-nums ${
                   k !== undefined ? `${COLORS[k % COLORS.length]} text-ink` : 'bg-surface'
-                } ${i === start ? 'ring-2 ring-accent ring-inset' : ''} ${i === hintAt ? 'outline outline-2 -outline-offset-2 outline-amber-600' : ''} ${i === cursor ? 'underline' : ''}`}
+                } ${i === start ? 'ring-2 ring-accent ring-inset' : ''} ${i === hintAt ? 'outline outline-2 -outline-offset-2 outline-warning' : ''} ${i === cursor ? 'underline' : ''}`}
                 style={{ height: size, fontSize: `calc(${size} * 0.5)` }}
               >
                 {d}
@@ -594,9 +587,10 @@ export function SlidingPlay({
             onClick={() => move(v)}
             aria-label={t('logic.sl.tile', { n: v })}
             data-tile={v}
-            className={`flex items-center justify-center rounded-md border text-xl font-semibold tabular-nums ${
-              v === i + 1 ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'border-control bg-surface'
-            } ${v === hintTile ? 'ring-4 ring-amber-500' : ''} ${can.has(v) && !locked ? 'cursor-pointer' : ''}`}
+            data-tile={v}
+            data-hinted={v === hintTile || undefined}
+              v === i + 1 ? 'border-success bg-success-soft' : 'border-control bg-surface'
+            } ${v === hintTile ? 'ring-4 ring-warning' : ''} ${can.has(v) && !locked ? 'cursor-pointer' : ''}`}
             style={{ height: size }}
           >
             {v}
@@ -740,9 +734,9 @@ export function MemoryPlay({
             data-card={i}
             className={`focus-ring flex h-16 items-center justify-center rounded-md border text-base ${
               matched.includes(i)
-                ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40'
+                ? 'border-success bg-success-soft'
                 : peek.includes(i)
-                  ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40'
+                  ? 'border-warning bg-warning-soft'
                   : up
                     ? 'border-accent bg-surface'
                     : 'border-control bg-muted'

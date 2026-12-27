@@ -20,7 +20,7 @@ export const cellSize = (cols: number, rem: number) => `min(${rem}rem, calc((100
 export const cellClass = (selected: boolean, wrong: boolean, given: boolean) =>
   `focus-ring relative flex select-none items-center justify-center tabular-nums outline-none ${
     selected ? 'z-10 ring-2 ring-accent ring-inset' : ''
-  } ${wrong ? 'bg-red-100 text-red-700 dark:bg-red-950/50' : given ? 'bg-muted font-bold' : 'bg-surface text-accent'}`;
+  } ${wrong ? 'bg-danger-soft text-danger' : given ? 'bg-muted font-bold' : 'bg-surface text-accent'}`;
 
 export const fmtTime = (ms: number) => {
   const s = Math.floor(ms / 1000);

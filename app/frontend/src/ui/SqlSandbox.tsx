@@ -102,7 +102,7 @@ export function SqlSandbox({ ex }: { ex: Exercise }) {
           </>
         )}
         {out?.ok === false && (
-          <p className="text-sm text-red-700 dark:text-red-400" role="alert">
+          <p className="text-sm text-danger" role="alert">
             {t(`sandbox.err.${out.code}`, { s: TIME_LIMIT_MS / 1000 })}
             {out.message && (
               <code className="ms-1 text-xs" dir="ltr">
@@ -124,7 +124,7 @@ export function SqlSandbox({ ex }: { ex: Exercise }) {
             )}
             {cmp.diff &&
               (cmp.diff.ok ? (
-                <p className="mt-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">{t('lab.same')}</p>
+                <p className="mt-1 text-sm font-medium text-success">{t('lab.same')}</p>
               ) : (
                 <>
                   <p className="mt-1 text-sm font-medium">

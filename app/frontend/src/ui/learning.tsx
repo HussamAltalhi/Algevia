@@ -49,9 +49,9 @@ export function ReasonChip({ reason }: { reason: Reason }) {
 export const MASTERY_CLS: Record<Mastery['level'], string> = {
   none: 'text-sub',
   insufficient: 'text-sub',
-  developing: 'text-red-700 dark:text-red-400',
+  developing: 'text-danger',
   proficient: 'text-ink',
-  strong: 'text-green-700 dark:text-green-400',
+  strong: 'text-success',
 };
 export function MasteryLabel({ m, testId }: { m: Mastery; testId?: string }) {
   const t = useT();

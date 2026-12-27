@@ -1855,7 +1855,7 @@ test.describe('puzzle groups B and C (Release L, D-74)', () => {
     await page.getByTestId('logic-restart').click();
     await expect(page.getByTestId('sliding-moves')).toContainText('moves: 0');
     await page.getByTestId('logic-hint').click();
-    await expect(page.getByTestId('sliding-board').locator('.ring-amber-500')).toHaveCount(1);
+    await expect(page.getByTestId('sliding-board').locator('[data-hinted]')).toHaveCount(1);
   });
 
   test('memory pairs: matching partners are found; the result is recorded', async ({ page }) => {

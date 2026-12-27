@@ -556,7 +556,7 @@ function KakuroBoard({ p, vals, sel, wrong, cellProps }: BoardProps<Extract<Logi
           return (
             <div
               key={i}
-              className="relative border border-zinc-500 bg-zinc-600 text-[0.62em] text-white"
+              className="relative border border-control bg-sub text-[0.62em] text-surface"
               style={{ height: size }}
               aria-hidden={!p.across[i] && !p.down[i]}
               aria-label={
@@ -709,7 +709,7 @@ function MagicBoard({ p, vals, sel, wrong, cellProps }: BoardProps<Extract<Logic
     return (
       <div
         key={key}
-        className={`flex items-center justify-center text-[0.8em] tabular-nums ${done ? (s === p.magic ? 'font-semibold text-emerald-700 dark:text-emerald-400' : 'font-semibold text-red-700 dark:text-red-400') : 'text-sub'}`}
+        className={`flex items-center justify-center text-[0.8em] tabular-nums ${done ? (s === p.magic ? 'font-semibold text-success' : 'font-semibold text-danger') : 'text-sub'}`}
         style={{ height: size }}
       >
         {s || ''}
@@ -814,7 +814,7 @@ function NonogramBoard({ p, vals, sel, wrong, cellProps }: BoardProps<Extract<Lo
                       i,
                       `${t('sudoku.cell', { r: r + 1, c: c + 1 })}: ${v === 1 ? t('logic.fill') : v === 2 ? t('logic.markEmpty') : '—'}`,
                     )}
-                    className={`cursor-pointer border border-line p-0 text-center ${(c + 1) % 5 === 0 && c < n - 1 ? 'border-e-2 border-e-ink/70' : ''} ${(r + 1) % 5 === 0 && r < n - 1 ? 'border-b-2 border-b-ink/70' : ''} ${i === sel ? 'outline outline-2 -outline-offset-2 outline-accent' : ''} ${wrong(i) ? 'bg-red-200 dark:bg-red-900/60' : v === 1 ? 'bg-ink' : 'bg-surface'}`}
+                    className={`cursor-pointer border border-line p-0 text-center ${(c + 1) % 5 === 0 && c < n - 1 ? 'border-e-2 border-e-ink/70' : ''} ${(r + 1) % 5 === 0 && r < n - 1 ? 'border-b-2 border-b-ink/70' : ''} ${i === sel ? 'outline outline-2 -outline-offset-2 outline-accent' : ''} ${wrong(i) ? 'bg-danger-soft' : v === 1 ? 'bg-ink' : 'bg-surface'}`}
                     style={{ width: size, height: size }}
                   >
                     {v === 2 ? <span className="text-sub">×</span> : null}

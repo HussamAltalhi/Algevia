@@ -155,11 +155,11 @@ function ExprInput({
           data-testid={testid}
           aria-invalid={!!error}
           onChange={(e) => onChange(e.target.value)}
-          className={`focus-ring w-full min-w-0 rounded-md border bg-surface px-2 py-1.5 font-mono text-sm ${error ? 'border-red-600' : 'border-control'}`}
+          className={`focus-ring w-full min-w-0 rounded-md border bg-surface px-2 py-1.5 font-mono text-sm ${error ? 'border-danger' : 'border-control'}`}
         />
       </span>
       {error && (
-        <span className="text-xs text-red-600" role="alert" data-testid={`${testid}-error`}>
+        <span className="text-xs text-danger" role="alert" data-testid={`${testid}-error`}>
           {error}
         </span>
       )}
@@ -1140,10 +1140,10 @@ function GraphTool() {
           maxLength={600}
           onChange={(e) => setSrc(e.target.value)}
           data-testid="graph-edges"
-          className={`focus-ring rounded-md border bg-surface px-2 py-1.5 font-mono text-sm ${parsed.error ? 'border-red-600' : 'border-control'}`}
+          className={`focus-ring rounded-md border bg-surface px-2 py-1.5 font-mono text-sm ${parsed.error ? 'border-danger' : 'border-control'}`}
         />
         {parsed.error && (
-          <span className="text-xs text-red-600" role="alert">
+          <span className="text-xs text-danger" role="alert">
             {parsed.error}
           </span>
         )}

@@ -421,7 +421,7 @@ export default function Distributions() {
         </p>
 
         {err !== null && (
-          <p role="alert" className="text-sm text-red-700 dark:text-red-400" data-testid="dist-error">
+          <p role="alert" className="text-sm text-danger" data-testid="dist-error">
             {errText[err]}
           </p>
         )}
@@ -477,7 +477,7 @@ export default function Distributions() {
                   )}
                 </div>
                 {!rangeValid && (
-                  <p role="alert" className="text-sm text-red-700 dark:text-red-400" data-testid="dist-range-error">
+                  <p role="alert" className="text-sm text-danger" data-testid="dist-range-error">
                     {t('viz.dist.err.range')}
                   </p>
                 )}

@@ -979,7 +979,7 @@ export default function Workbook() {
           </p>
         )}
         {err && (
-          <p className="mt-2 text-sm text-red-600" role="alert">
+          <p className="mt-2 text-sm text-danger" role="alert">
             {err}
           </p>
         )}

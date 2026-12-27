@@ -184,7 +184,7 @@ export function GenOptionsPanel({
         </p>
       )}
       {problem && (
-        <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400" data-testid="gen-problem">
+        <p role="alert" className="mt-2 text-sm text-danger" data-testid="gen-problem">
           {t(`gen.problem.${problem}`)}
         </p>
       )}

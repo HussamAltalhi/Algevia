@@ -354,9 +354,7 @@ export default function FeedbackPage() {
                     {n.data.priority !== 'normal' && (
                       <span
                         className={`rounded px-1.5 py-0.5 font-medium ${
-                          n.data.priority === 'high'
-                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
-                            : 'bg-muted'
+                          n.data.priority === 'high' ? 'bg-warning-soft text-warning' : 'bg-muted'
                         }`}
                         data-testid="fb-note-priority"
                       >

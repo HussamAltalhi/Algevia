@@ -312,7 +312,7 @@ function DueText({ e, now }: { e: ReviewEntry; now: number }) {
   const t = useT();
   if (e.removed) return <span className="text-sub">{t('review.filter.removed')}</span>;
   const d = dueState(e, now);
-  const cls = d === 'overdue' ? 'text-red-700 dark:text-red-400' : d === 'today' ? 'font-semibold' : 'text-sub';
+  const cls = d === 'overdue' ? 'text-danger' : d === 'today' ? 'font-semibold' : 'text-sub';
   return (
     <span className={cls} data-testid="entry-due" data-due={d}>
       {d === 'today'

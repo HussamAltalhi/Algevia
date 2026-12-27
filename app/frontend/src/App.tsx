@@ -160,7 +160,7 @@ export default function App() {
       >
         {t('a11y.skip')}
       </a>
-      <header className="no-print sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur">
+      <header className="on-bar no-print sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-bar bg-bar px-3 text-bar-ink dark:border-line">
         <button
           className="focus-ring rounded p-1 lg:hidden"
           aria-label={t('nav.menu')}
@@ -169,14 +169,14 @@ export default function App() {
         >
           {menu ? <X size={20} /> : <Menu size={20} />}
         </button>
-        <a href="#/dashboard" className="flex items-center gap-2 font-semibold">
+        <a href="#/dashboard" className="focus-ring flex items-center gap-2 rounded font-semibold">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-6 w-6" />
           <span>{t('app.name')}</span>
-          <span className="hidden text-xs font-normal text-sub sm:inline">{t('app.tagline')}</span>
+          <span className="hidden text-xs font-normal text-bar-sub sm:inline">{t('app.tagline')}</span>
         </a>
         <div className="ms-auto flex items-center gap-1">
           <button
-            className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-sm hover:bg-muted"
+            className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-sm hover:bg-bar-ink/10"
             onClick={() => setSettings({ language: s.language === 'ar' ? 'en' : 'ar' })}
             aria-label={t('set.language')}
           >
@@ -184,7 +184,7 @@ export default function App() {
             <span lang={s.language === 'ar' ? 'en' : 'ar'}>{s.language === 'ar' ? 'English' : 'العربية'}</span>
           </button>
           <button
-            className="focus-ring rounded p-1.5 hover:bg-muted"
+            className="focus-ring rounded p-1.5 hover:bg-bar-ink/10"
             aria-label={t('set.theme')}
             onClick={() => setSettings({ theme: dark ? 'light' : 'dark' })}
           >
