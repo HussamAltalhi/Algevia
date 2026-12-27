@@ -587,8 +587,8 @@ export function SlidingPlay({
             onClick={() => move(v)}
             aria-label={t('logic.sl.tile', { n: v })}
             data-tile={v}
-            data-tile={v}
             data-hinted={v === hintTile || undefined}
+            className={`flex items-center justify-center rounded-md border text-xl font-semibold tabular-nums ${
               v === i + 1 ? 'border-success bg-success-soft' : 'border-control bg-surface'
             } ${v === hintTile ? 'ring-4 ring-warning' : ''} ${can.has(v) && !locked ? 'cursor-pointer' : ''}`}
             style={{ height: size }}
