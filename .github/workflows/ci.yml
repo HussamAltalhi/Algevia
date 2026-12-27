@@ -40,10 +40,21 @@ jobs:
         run: npx vitest run
       - name: JSON Schema validation of every published data file (AUD-017)
         run: node scripts/validate-data.ts
+      - name: Educational content — structure, links, prerequisites, terminology, language parity (D-81)
+        run: node scripts/validate-content.ts --coverage
+      - name: Skills, project facts and the Algevia 4.0 requirements matrix (D-81)
+        working-directory: .
+        run: |
+          node .claude/skills/regression-gate/scripts/lint-skills.mjs
+          node .claude/skills/regression-gate/scripts/test-skills.mjs
+          node .claude/skills/regression-gate/scripts/project-facts.mjs --check
+          node .claude/skills/regression-gate/scripts/check-requirements.mjs
       - name: Production build (relative base, used by the E2E preview server)
         run: npx vite build
       - name: Public artifact safety audit
         run: node scripts/audit-public.ts
+      - name: Size budgets of the build (budgets.json, D-81)
+        run: node scripts/check-budgets.ts
       - name: Licence check (fails on unreviewed licences)
         run: node scripts/license-report.mjs
       - name: Install Chromium for E2E
@@ -126,6 +137,16 @@ jobs:
           python-version: '3.12'
       - name: Install pinned verification tooling
         run: python -m pip install sympy==1.14.0 pytest==9.2.0 "hypothesis==6.139.3" pypdf==7.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/frontend/package-lock.json
+      - name: Lesson compiler dependencies (the lesson verifier compiles the YAML source first)
+        working-directory: app/frontend
+        run: npm ci --no-audit --no-fund
+      - name: Lesson examples, displayed calculations and programs (D-81)
+        run: python -I scripts/verify/verify_lessons.py
       - name: SymPy verification of all published exercises (no --stamp)
         run: python -I scripts/verify/verify_corpus_sympy.py
       - name: Independent verification of every worked-solution step (406k steps)

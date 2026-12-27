@@ -1,22 +1,52 @@
 ---
 name: algevia-pdf
 description: >-
-  Maintains and validates Algevia's authorised PDF workbooks — puzzles only: Sudoku, crosswords, word search (D-62) and the
-  logic puzzles (D-63, D-69: sum grid, picture logic, arithmetic cages, inequality grid, magic square, letter sums) — built in the browser with
-  pdf-lib + fontkit: layouts (A4/Letter, portrait/landscape, Sudoku 1–9 per page, 0–30 mm margins), pagination, answer keys, font embedding as glyph outlines,
-  correct Arabic shaping/RTL for crossword clues, puzzle correctness (unique Sudoku solutions, valid grids), templates,
-  build history and exact rebuild, and the versioned crossword dictionaries (2.0 frozen, 3.0 current). Use
-  for any change to app/frontend/src/pdf, the Workbook page, the dictionaries or the Sudoku/crossword engines, and for any request to
-  print or export exercises — including requests to add PDF export for other categories, which need owner approval.
+  Maintains Algevia's PDF workbooks, which exist for puzzles only: Sudoku, crosswords, word search and the
+  printable logic boards, built in the browser with pdf-lib and fontkit — page formats, orientations, 0–30 mm
+  margins, 1–9 Sudoku per page, answer keys, glyph-outline fonts, Arabic shaping, templates, build history and
+  exact rebuild, and the versioned word dictionaries. Use for any change to app/frontend/src/pdf, the Workbook
+  page or the dictionaries, for adding a printable puzzle type, and for any request to print or export
+  exercises, including requests for PDF of other categories, which need an owner decision.
 ---
 
-# Algevia PDF workbooks (puzzles only: Sudoku, crosswords, word search, logic puzzles)
+# Algevia PDF workbooks (puzzles only)
+
+## Purpose
+
+Produce puzzle workbooks that print correctly in Arabic and English, whose keys match their puzzles, and that rebuild
+identically from a stored history entry. Keep the scope the owner set.
+
+## When to use
+
+- Any change to `app/frontend/src/pdf`, `app/frontend/src/ui/pages/Workbook.tsx` or the dictionaries.
+- Making a puzzle type printable, or changing a print option, template or stored workbook.
+- Any request to print, export or "save as PDF".
+
+Not for: whether a puzzle is valid (`algevia-puzzle-integrity`) or on-screen layout (`algevia-ux`).
+
+## Inputs
+
+| What | Where |
+|---|---|
+| Workbook generation, layout, fonts | `app/frontend/src/pdf/workbook.ts`, `app/frontend/src/pdf/layout.ts`, `app/frontend/src/pdf/fonts.ts` |
+| UI | `app/frontend/src/ui/pages/Workbook.tsx` (lazy chunk, ~1.2 MB with pdf-lib) |
+| Puzzle engines | `app/frontend/src/engines/puzzles/sudoku.ts`, `app/frontend/src/engines/puzzles/crossword.ts`, `app/frontend/src/engines/puzzles/arabic.ts`; logic puzzles `app/frontend/src/engines/logic/` |
+| Hidden Password word search (3.5.1, D-80) | engine `app/frontend/src/engines/puzzles/wordsearch-password.ts` (verifier, `WS_PASSWORD_SUPPORT` measured by `app/frontend/scripts/sweep-wordsearch-password.ts` — re-run after any dictionary change); question page `drawPasswordBlock` (instruction in the puzzle's language from `labels.password`, clue, empty boxes, never the password), key circles password cells and prints the password; sections without `mode` stay classic |
+| Logic-puzzle drawing | `app/frontend/src/pdf/logic.ts` (`logicDims`, `logicArrangement`, `drawLogic`) |
+| Dictionaries | `app/frontend/public/data/dictionaries/` (2.0 `ar.json`/`en.json` frozen; 3.0 `ar-3.json`/`en-3.json`), loader `app/frontend/src/data/dictionaries.ts` (`DICT_VERSION`, `dictVersionOf`), sources `data/source/dictionaries/`, builder `scripts/data/build_dictionaries.py` |
+| Policies/specs | `docs/PDF_GENERATION_POLICY.md`, `docs/SUDOKU_SPECIFICATION.md`, `docs/CROSSWORD_SPECIFICATION.md` |
+| Tests | `app/frontend/tests/unit/puzzles.test.ts` (uniqueness by two solvers), PDF tests in `app/frontend/tests/e2e/app.spec.ts` |
+
+Design decision D-08 (`docs/DECISION_LOG.md`): text is drawn as **glyph outlines** with fontkit shaping + GPOS
+positions, because pdf-lib text embedding drops mark positioning and breaks Arabic dots. Consequence: PDF text is not
+selectable/searchable — accepted trade-off. Keep it unless the owner decides otherwise.
+
+## Constraints
 
 **Scope is an owner decision (O-02 in `docs/DECISION_LOG.md`, restated in `docs/PDF_GENERATION_POLICY.md`):** PDF
-export exists for Sudoku, crosswords, (since D-62, owner feedback FB-03) word search and (since D-63/D-69, "new printable
-puzzle types") the six logic puzzles of D-68. Mathematics exercises are shown on screen with answers and worked solutions.
-The Workbook offers only `PRINTABLE_KINDS` (`src/engines/logic/common.ts`): the six Release F kinds and, since D-75,
-six Release L kinds (number paths, number search, logic grid, number patterns, mine detection). Sliding tiles and
+export exists for Sudoku, crosswords, (since D-62, owner feedback FB-03) word search and (since D-63/D-69 and D-75) the logic boards in
+`PRINTABLE_KINDS`: 15 printable puzzle types in all. Mathematics exercises are shown on screen with answers and worked solutions.
+The Workbook offers only `PRINTABLE_KINDS` (`src/engines/logic/common.ts`). Sliding tiles and
 memory pairs are screen-only. `logicDims(p, key)` may be smaller for a key (logic-grid clues and the number-search
 list are left out); text that varies in length (logic-grid clues, shared with the screen through
 `engines/logic/logicgrid-text.ts`) is wrapped and shrunk inside its reserved lines, never measured outside the box.
@@ -37,24 +67,21 @@ questions-only and detailed-solutions views. Pointing the owner to the browser's
 (a print stylesheet hides navigation and `.no-print` toolbars), but say it is untested and do not build a PDF feature
 for those categories without approval.
 
-## Where things are
+**Kept by every change (4.0, H11 and §36):** the 15 printable puzzle types, Sudoku 1–9 per page, both orientations,
+A4 and Letter, 0–30 mm margins, compact, standard and full keys, Arabic and English layouts, the Hidden Password
+rules, and the rebuild of older workbooks. A screen-only game stays screen-only unless it has a sensible paper form;
+the Workbook page names which types are printable.
 
-| What | Where |
-|---|---|
-| Workbook generation, layout, fonts | `app/frontend/src/pdf/workbook.ts`, `app/frontend/src/pdf/layout.ts`, `app/frontend/src/pdf/fonts.ts` |
-| UI | `app/frontend/src/ui/pages/Workbook.tsx` (lazy chunk, ~1.2 MB with pdf-lib) |
-| Puzzle engines | `app/frontend/src/engines/puzzles/sudoku.ts`, `app/frontend/src/engines/puzzles/crossword.ts`, `app/frontend/src/engines/puzzles/arabic.ts`; logic puzzles `app/frontend/src/engines/logic/` |
-| Hidden Password word search (3.5.1, D-80) | engine `app/frontend/src/engines/puzzles/wordsearch-password.ts` (verifier, `WS_PASSWORD_SUPPORT` measured by `app/frontend/scripts/sweep-wordsearch-password.ts` — re-run after any dictionary change); question page `drawPasswordBlock` (instruction in the puzzle's language from `labels.password`, clue, empty boxes, never the password), key circles password cells and prints the password; sections without `mode` stay classic |
-| Logic-puzzle drawing | `app/frontend/src/pdf/logic.ts` (`logicDims`, `logicArrangement`, `drawLogic`) |
-| Dictionaries | `app/frontend/public/data/dictionaries/` (2.0 `ar.json`/`en.json` frozen; 3.0 `ar-3.json`/`en-3.json`), loader `app/frontend/src/data/dictionaries.ts` (`DICT_VERSION`, `dictVersionOf`), sources `data/source/dictionaries/`, builder `scripts/data/build_dictionaries.py` |
-| Policies/specs | `docs/PDF_GENERATION_POLICY.md`, `docs/SUDOKU_SPECIFICATION.md`, `docs/CROSSWORD_SPECIFICATION.md` |
-| Tests | `app/frontend/tests/unit/puzzles.test.ts` (uniqueness by two solvers), PDF tests in `app/frontend/tests/e2e/app.spec.ts` |
+## Workflow
 
-Design decision D-08 (`docs/DECISION_LOG.md`): text is drawn as **glyph outlines** with fontkit shaping + GPOS
-positions, because pdf-lib text embedding drops mark positioning and breaks Arabic dots. Consequence: PDF text is not
-selectable/searchable — accepted trade-off. Keep it unless the owner decides otherwise.
+1. State the scope: puzzle type, option, or a request outside the puzzles (then answer from Constraints, change nothing).
+2. Read the drawing code and its dimension function together; for a new type add `logicDims` and the drawing in one step.
+3. Generate a sample before the change (`ALGEVIA_EVIDENCE` unset) to compare with.
+4. Implement; keep option defaults and stored template fields readable, new fields optional.
+5. Run the checks below, open the sample pages, and compare them with the ones made before.
+6. Update `docs/PDF_GENERATION_POLICY.md` when a rule changes.
 
-## Validation checklist
+## Validation
 
 1. **Puzzle correctness:** every Sudoku has exactly one solution (two independent solvers agree); 4×4 offers only
    levels 1–2 (D-12); crossword grids are connected, words intersect correctly, numbering is right-to-left for Arabic.
@@ -69,7 +96,7 @@ selectable/searchable — accepted trade-off. Keep it unless the owner decides o
    draw it with Aref Ruqaa outlines (D-43, `app/frontend/src/pdf/fonts.ts`), and the pages say so.
 5. **Fonts embedded** from local packages; no network access during generation (works offline).
 
-## How to verify
+Commands:
 
 - `cd app/frontend && npx vitest run tests/unit/puzzles.test.ts --reporter=default`
 - `cd app/frontend && npx vite build && npx playwright test app.spec.ts -g "PDF"` — renders the generated PDFs with
@@ -80,9 +107,25 @@ selectable/searchable — accepted trade-off. Keep it unless the owner decides o
 
 ## Output
 
-- **Change to puzzle PDFs:** scope confirmation (Sudoku/crossword only), checks run with results, sample files
+- **Change to puzzle PDFs:** scope confirmation (puzzles only), checks run with results, sample files
   inspected, open issues.
 - **Out-of-scope request (PDF for other categories):** a short decline citing O-02, the existing alternatives above,
   and what the owner would need to approve to proceed — no code changes.
 
 Reply to the owner in the language they use (identifiers in English).
+
+## Failure conditions
+
+- A clipped cell, a clue without a glyph, a key that differs from its puzzle, or a page number that skips.
+- A stored workbook that rebuilds into a different puzzle: a generator changed without a new version.
+- A network request during generation.
+- A dictionary file of version 2.0 changed, or a clue that contains its answer.
+- PDF of mathematics or Computer Science exercises, in any form, without a new owner decision.
+
+## Examples
+
+- **Right:** "Print arithmetic crosswords" → checker and uniqueness first (`algevia-puzzle-integrity`), then `logicDims`
+  and drawing, `PRINTABLE_KINDS`, key, both languages, 30 mm margin, `pdf-logic.test.ts`.
+- **Right:** "Add PDF export for determinants" → decline citing O-02, offer the existing copy and save options.
+- **Wrong:** shrinking the default margin to fit one more board, or measuring text after the box is drawn.
+- **Wrong:** correcting a typo in `ar.json`; dictionary 2.0 is frozen, corrections go into 3.0 through the builder.

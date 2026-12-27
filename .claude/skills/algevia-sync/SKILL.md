@@ -1,12 +1,12 @@
 ---
 name: algevia-sync
 description: >-
-  Guards Algevia's offline-first personal data on the device and its synchronisation with the private Worker (owner
-  decision O-09): the opt-in IndexedDB database algevia-personal, transactional writes with a durable outbox, mutation
-  ids and idempotency, checkpoints, conflict and deletion rules, retries and backoff, storage persistence and quota
-  errors, multi-device and multi-tab behaviour, personal-data export, and the explicit migration of existing
-  LocalStorage settings and favourites. Use for any change to app/frontend/src/cloud, to how favourites or settings
-  are stored, to anything that writes personal history, and when someone asks how offline sync or conflicts work.
+  Guards Algevia's offline-first personal data and its optional synchronisation with the private Worker (O-09):
+  the opt-in IndexedDB database algevia-personal, durable outbox, idempotent mutations, conflicts and
+  tombstones, retries, quota errors, several tabs and devices, consent per data category, export, migration of
+  LocalStorage data, and cross-device puzzle resume. Use for any change to the store, outbox and synchronisation
+  in app/frontend/src/cloud, to how favourites, settings or personal items are stored, to any new synchronised
+  category, and when someone asks why something did not sync, appeared twice or conflicts.
 ---
 
 # Algevia sync (IndexedDB, outbox, migration)
@@ -16,47 +16,26 @@ description: >-
 Personal records must survive being offline, signed out, duplicated, reordered and evicted — without ever silently
 losing or overwriting the owner's data, and without changing how the app behaves when cloud features are off. Design
 of record: `docs/cloud/OFFLINE_SYNC.md`; API contracts: `docs/cloud/API_DESIGN.md`; schema:
-`docs/cloud/DATABASE_DESIGN.md`.
+`docs/cloud/DATABASE_DESIGN.md`. What is implemented and where: [references/implementation.md](references/implementation.md).
 
-Implemented (CL-003, revised by the D-56 security closure, local only): `app/frontend/src/cloud/config.ts` (build
-constant `API_ORIGIN`, opt-in flag `algevia:v2:cloud`) and `session.ts` — the session (id, refresh token, access
-token, label) lives **only in the memory of the tab that signed in**; other tabs borrow access tokens over
-`BroadcastChannel('algevia-cloud-session')` and only the holder refreshes; the PKCE verifier sits in `sessionStorage`
-until redeemed; no key exists. IndexedDB version 3 deletes the CL-003 `auth` store; `purgeLegacyCredentials()` runs
-when the session module loads. Reload, restart or 12 hours → sign in again; the outbox waits.
-
-Implemented in CL-004 (local only, D-55; refinements of the design in `docs/cloud/OFFLINE_SYNC.md` §13):
-`idb.ts` (version 2: `records`, `outbox`, `attention`, `meta`; version 3 (D-56) only deletes `auth`; `StorageError` with
-`quota`/`unavailable`/`version`/`aborted`), `local.ts` (queueing with coalescing, settling push results, applying
-pages, snapshots, epoch re-queue, attention items, trash, export), `sync.ts` (mirror of LocalStorage, preview/adopt,
-push-until-empty then pull, backoff, status), `service.ts` (start-up, triggers, tabs), `resolve.ts` (favourite →
-reference), `protocol.ts`, `ulid.ts`; UI `ui/pages/SyncPanel.tsx`. Tests: `cloud/worker/test/sync.test.ts` and
-`app/frontend/tests/cloud/sync.spec.ts` (the real Worker on local D1 via `app/frontend/tests/cloud/real-worker.ts`). Future
-entities (CL-006/008/010) reuse the `records` store (key `<entity>:<key>`) and need no IndexedDB upgrade.
-Learning results (D-62): entity `practice_session` (key = session id) mirrors the separate results database
-`algevia-results` (`src/learning/store.ts`) only when `SyncConfig.results` is on (the owner's separate opt-in). Without
-it nothing is uploaded and `applyPage` skips session changes; turning it on takes a snapshot. Uploads never send an older
-copy over a newer one or a deletion the owner did not make in Results History; pushes stay under 200 KiB; a completed
-session is final on the server (superseded otherwise). Rules: `docs/ASSESSMENT.md` §5.
-
-Personal items (Release B, D-64): entity `personal_item` (key = item id) mirrors the `items` store of `algevia-results`
-(review marks, preferences, collections, notes, test templates) only when `SyncConfig.items` is on — its own opt-in,
-never implied by favourites, settings or results. Items ≤ 32 KiB (`too_large` otherwise, kept local). No resurrection:
-a tombstoned item is uploaded again only if `updatedAt > changed_at` of the deletion. Remote effects are written with
-`remote: true` so they never re-queue. Rules: `docs/cloud/OFFLINE_SYNC.md` §16.
-
-## Activation
+## When to use
 
 Changes under `app/frontend/src/cloud/`; changes to `app/frontend/src/settings/store.ts` (favourites, settings,
 LocalStorage keys) or `app/frontend/public/sw.js` that could affect personal data or API traffic; new synced entities
 (CL-006, CL-008, CL-010); bug reports about lost favourites, duplicates, conflicts or sync never finishing.
 
-## Required inputs
+Works with: `algevia-cloud` (auth, API, CORS), `algevia-d1` (server rules and columns), `offline-architecture` (service worker,
+offline guarantees), `algevia-ux` (both languages, RTL, accessible states), `regression-gate`.
+
+## Inputs
 
 The entity and its server rule (`docs/cloud/OFFLINE_SYNC.md` §4); the CL task; whether the change touches existing
 LocalStorage data.
 
-## Mandatory constraints
+- `docs/cloud/OFFLINE_SYNC.md`, `docs/cloud/API_DESIGN.md`, `docs/cloud/DATABASE_DESIGN.md`, `docs/cloud/COST_AND_CAPACITY.md`.
+- [references/implementation.md](references/implementation.md) for the current modules, entities and stores.
+
+## Constraints
 
 1. **IndexedDB only inside the cloud module**, only database `algevia-personal`, created only after the owner opts in.
    With cloud features off, `indexedDB.databases()` stays empty (E2E guard in `app.spec.ts`, "cloud features are off
@@ -88,6 +67,28 @@ LocalStorage data.
 8. **No storage library** (idb, Dexie, localForage …): the plain IndexedDB API is enough at this size, and the
    `offline-architecture` lockfile check forbids them in `app/frontend`. Changing this needs an owner decision that
    updates both skills.
+9. **Every category has its own consent.** Favourites and settings, learning results, workspace items and unfinished
+   puzzles (G06) are separate opt-ins; turning one on never uploads another, and a new kind starts switched off.
+
+### Cross-device puzzle resume (G06, Release Z — design rules, not built yet)
+
+- Play records stay local-first and complete without the cloud. After the separate opt-in, a **snapshot** is queued on
+  leaving, hiding or pausing a puzzle and at most once per bounded interval while playing; never per move.
+- A snapshot carries the session id, puzzle identity, generator and dictionary version, `PLAY_SCHEMA`, state, active
+  time, hints, and the revision it is based on. The server checks type, size and base revision; it never merges boards.
+- **Divergence is shown, not resolved silently.** Two snapshots from the same base that both advanced are kept, and the
+  owner chooses; the other one stays recoverable. A completed or abandoned session always wins over an active snapshot
+  and deletes it; a snapshot never reopens a finished puzzle or writes a second result.
+- The received state passes `checkPlay` like a local one; a newer schema or unknown kind is kept and explained.
+- The status shown is one of: saved locally, pending, synchronised (confirmed by the server only), conflict, failed.
+- Measure rows and requests per day for heavy use against the Free plan before choosing the interval
+  (`docs/cloud/COST_AND_CAPACITY.md`); if it does not fit, change the design, not the plan.
+
+### Prohibited
+
+Clearing or rewriting LocalStorage favourites/settings during migration; storing tokens outside the cloud module;
+background sync that runs while the app is closed; caching API responses; syncing device-only settings without an
+owner decision; merging data across different owner ids; deleting local records because the server lacks them.
 
 ## Workflow
 
@@ -101,26 +102,38 @@ LocalStorage data.
    an in-memory local D1 (`app/frontend/tests/cloud/real-worker.ts`) — never against a deployed Worker or the real GitHub.
 4. Update docs and run `regression-gate`.
 
-## Verification
+## Validation
+
+- `cd app/frontend && npx vitest run tests/unit/cloud-sync-protocol.test.ts`
+- `npx playwright test --config tests/cloud/cloud.config.ts --fully-parallel --workers=4` (real Worker on local D1)
+- `cd cloud/worker && npm test`
+- `node .claude/skills/regression-gate/scripts/project-facts.mjs --check` (item and puzzle kinds equal on both sides)
 
 All tests above actually run; existing E2E (including `offline.spec.ts`) pass with cloud off and with the API
 unreachable; the personal-data export contains every local record and no credential, and the settings export
 (`algevia-settings.json`) imported on a syncing device is picked up by the mirror (a personal-export import is not
 implemented yet).
 
-## Definition of Done
+## Output
 
 Rules, payloads and tests agree; no path deletes or overwrites local data without a visible copy; docs updated;
 owner told which failure cases were tested and which were not (for example a real iOS device, a deployed Worker, an
 outbox of 2,000 favourites — CL-004 tested a 100-mutation push and a 250-change pull).
 
-## Prohibited
+## Failure conditions
 
-Clearing or rewriting LocalStorage favourites/settings during migration; storing tokens outside the cloud module;
-background sync that runs while the app is closed; caching API responses; syncing device-only settings without an
-owner decision; merging data across different owner ids; deleting local records because the server lacks them.
+- Any path where a local record disappears or is overwritten without a visible copy.
+- Data of one category uploaded because another category is on, or anything queued before consent.
+- "Synchronised" shown before the server confirmed it, or an error hidden behind it.
+- A mutation that is not idempotent when replayed, or an order that changes the result.
+- A release of the app that sends a kind the deployed Worker refuses: the Worker goes first, with owner approval.
+- A test that needs a deployed Worker or real personal data.
 
-## Depends on
+## Examples
 
-`algevia-cloud` (auth, API, CORS), `algevia-d1` (server rules and columns), `offline-architecture` (service worker,
-offline guarantees), `algevia-ux` (both languages, RTL, accessible states), `regression-gate`.
+- **Right:** "Sync reading progress" → new kind with its own consent, rule and payload documented first, Worker accepts
+  it before the app sends it, two devices offline and replay tested on local D1.
+- **Right:** "My puzzle moved on differently on two devices" → keep both snapshots, show both times and progress, let the
+  owner choose, keep the other for recovery.
+- **Wrong:** newest snapshot wins, because "it is only a puzzle".
+- **Wrong:** saving the board to the Worker on every move, or adding play records to the results sync hook.

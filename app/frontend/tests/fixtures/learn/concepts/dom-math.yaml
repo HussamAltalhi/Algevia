@@ -1,0 +1,11 @@
+- id: con-integer-arithmetic
+  name: { en: Integer arithmetic, ar: حساب الأعداد الصحيحة }
+  requires: []
+  assumed: true
+- id: con-matrix-entry
+  name: { en: Matrix entries, ar: عناصر المصفوفة }
+  requires: [con-integer-arithmetic]
+- id: con-det-2x2
+  name: { en: Determinant of a 2×2 matrix, ar: محدد مصفوفة 2×2 }
+  requires: [con-matrix-entry, con-integer-arithmetic]
+  evidence: [C01-A]

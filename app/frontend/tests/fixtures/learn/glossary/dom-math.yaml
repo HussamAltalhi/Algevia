@@ -1,0 +1,14 @@
+- id: trm-matrix
+  term: { en: matrix, ar: مصفوفة }
+  definition:
+    en: A rectangular array of numbers arranged in rows and columns.
+    ar: ترتيب مستطيل من الأعداد في صفوف وأعمدة.
+  domains: [dom-math]
+- id: trm-determinant
+  term: { en: determinant, ar: محدد }
+  abbr: det
+  definition:
+    en: A number computed from a square matrix; it is zero exactly when the matrix has no inverse.
+    ar: عدد يُحسب من مصفوفة مربعة، ويساوي صفرًا عندما لا يكون للمصفوفة معكوس، وفقط عندئذ.
+  domains: [dom-math]
+  related: [trm-matrix]

@@ -1,0 +1,75 @@
+id: les-det-2x2
+version: 1
+level: beginner
+minutes: 10
+title: { en: The 2×2 determinant, ar: محدد مصفوفة 2×2 }
+teaches: [con-det-2x2]
+intro:
+  - p:
+      en: One number tells whether a 2×2 system has a single solution.
+      ar: عدد واحد يبيّن هل لنظام 2×2 حل وحيد.
+objectives:
+  - { en: Compute the determinant from the four entries., ar: حساب المحدد من العناصر الأربعة. }
+  - { en: Decide whether the matrix has an inverse., ar: تحديد وجود معكوس للمصفوفة. }
+definitions: [trm-determinant]
+theory:
+  - title: { en: The rule, ar: القاعدة }
+    body:
+      - math: \det A = ad - bc
+      - p:
+          en: 'The matrix has an inverse exactly when $\det A \neq 0$.'
+          ar: 'للمصفوفة معكوس عندما يكون $\det A \neq 0$، وفقط عندئذ.'
+formulas: [fml-det-2x2]
+examples:
+  - id: ex-det-2x2-singular
+    title: { en: A matrix without an inverse, ar: مصفوفة بلا معكوس }
+    problem:
+      - p:
+          en: 'Does $\begin{bmatrix} 6 & 4 \\ 3 & 2 \end{bmatrix}$ have an inverse?'
+          ar: 'هل للمصفوفة $\begin{bmatrix} 6 & 4 \\ 3 & 2 \end{bmatrix}$ معكوس؟'
+    given: { A: [[6, 4], [3, 2]] }
+    steps:
+      - text: { en: Compute the determinant., ar: احسب المحدد. }
+        math: 6 \cdot 2 - 4 \cdot 3 = 12 - 12 = 0
+      - text: { en: A zero determinant means the rows are proportional., ar: المحدد الصفري يعني أن الصفين متناسبان. }
+    result: { en: 'No: the determinant is $0$.', ar: 'لا: المحدد يساوي $0$.' }
+    answer: 0
+    check: { by: claims, claims: ['Matrix(given.A).det() == answer'] }
+  - id: ex-det-2x2-area
+    title: { en: Area of a parallelogram, ar: مساحة متوازي أضلاع }
+    problem:
+      - p:
+          en: 'Find the area of the parallelogram spanned by $(3, 1)$ and $(1, 2)$.'
+          ar: 'أوجد مساحة متوازي الأضلاع المولَّد من $(3, 1)$ و$(1, 2)$.'
+    given: { u: [3, 1], v: [1, 2] }
+    steps:
+      - text: { en: Write the vectors as rows and take the absolute value of the determinant., ar: اكتب المتجهين صفين وخذ القيمة المطلقة للمحدد. }
+        math: \left|3 \cdot 2 - 1 \cdot 1\right| = 5
+    result: { en: 'The area is $5$ square units.', ar: 'المساحة $5$ وحدات مربعة.' }
+    answer: 5
+    check:
+      by: claims
+      claims: ['abs(Matrix([given.u, given.v]).det()) == answer']
+mistakes:
+  - wrong: { en: 'Computing $ad + bc$.', ar: 'حساب $ad + bc$.' }
+    right: { en: 'The second product is subtracted: $ad - bc$.', ar: 'يُطرح حاصل الضرب الثاني: $ad - bc$.' }
+summary:
+  - { en: 'Main diagonal minus the other: $ad - bc$.', ar: 'القطر الرئيس ناقص الآخر: $ad - bc$.' }
+checks:
+  - id: chk-det-2x2-inverse
+    ask:
+      - p: { en: Which matrix has no inverse?, ar: أي المصفوفات ليس لها معكوس؟ }
+    options:
+      - { en: '$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$', ar: '$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$' }
+      - { en: '$\begin{bmatrix} 2 & 4 \\ 1 & 2 \end{bmatrix}$', ar: '$\begin{bmatrix} 2 & 4 \\ 1 & 2 \end{bmatrix}$' }
+    correct: [1]
+    given: { options: [[[1, 2], [3, 4]], [[2, 4], [1, 2]]] }
+    explain:
+      en: The second matrix has proportional rows, so its determinant is zero.
+      ar: صفا المصفوفة الثانية متناسبان، فمحددها صفر.
+    check:
+      by: claims
+      claims: ['[i for i, m in enumerate(given.options) if Matrix(m).det() == 0] == [answer]']
+practice: { categories: [C01-A] }
+related: [les-matrix-notation]
+provenance: { text: original, data: none }
