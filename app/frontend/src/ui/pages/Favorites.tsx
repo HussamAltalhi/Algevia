@@ -5,6 +5,7 @@ import { loadById } from '../../data/corpus.ts';
 import { regenerate } from '../../engines/math/registry.ts';
 import { toggleFavorite, useFavorites } from '../../settings/store.ts';
 import { Card, IconBtn, LevelBadge, MathTex, Steps, useT } from '../kit.tsx';
+import { EmptyState, Loading, PageHeader } from '../parts.tsx';
 import { QuestionTex } from '../Diagram.tsx';
 
 export default function Favorites() {
@@ -30,8 +31,10 @@ export default function Favorites() {
   }, [favs]);
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="text-xl font-semibold">{t('fav.title')}</h1>
-      {favs.length === 0 && <p className="text-sub">{t('fav.empty')}</p>}
+      <PageHeader route="favorites" title={t('fav.title')} />
+      {favs.length === 0 && (
+        <EmptyState action={{ href: '#/math', label: t('nav.mathematics') }}>{t('fav.empty')}</EmptyState>
+      )}
       {items.map((ex, i) =>
         ex ? (
           <Card key={ex.id}>
@@ -70,7 +73,8 @@ export default function Favorites() {
           </Card>
         ) : (
           <Card key={favs[i]?.id ?? i}>
-            <code>{favs[i]?.id}</code> — {t('common.loading')}
+            <code>{favs[i]?.id}</code>
+            <Loading lines={2} />
           </Card>
         ),
       )}

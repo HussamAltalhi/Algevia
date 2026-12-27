@@ -4,6 +4,7 @@ import type { Difficulty } from '../../core/types.ts';
 import type { SudokuPuzzle, SudokuSize } from '../../engines/puzzles/sudoku.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
+import { PageHeader } from '../parts.tsx';
 import { SudokuGrid } from '../puzzles.tsx';
 import { SudokuPlay } from '../play.tsx';
 import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
@@ -72,7 +73,7 @@ export default function SudokuPage() {
   const levels = SUDOKU_LEVELS[size];
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('sudoku.title')}</h1>
+      <PageHeader route="sudoku" title={t('sudoku.title')} />
       <ResumeOffer kinds={SUDOKU_KIND} onResume={openHandover} hidden={playing !== null} />
       <Card>
         <div className="flex flex-wrap items-end gap-3">

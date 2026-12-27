@@ -19,6 +19,7 @@ import { dateKey } from '../../learning/daily.ts';
 import { masteryOf } from '../../learning/mastery.ts';
 import { getItem, putItem } from '../../learning/store.ts';
 import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
+import { Loading, PageHeader, PageSkeleton, TableFrame } from '../parts.tsx';
 import { catName, MasteryLabel, ReasonChip, startPractice, useLearning } from '../learning.tsx';
 
 export const SMART_ID = 'smart';
@@ -64,12 +65,11 @@ export default function SmartPage() {
     }
   };
 
-  if (!data || !cfg || !plan) return <p className="text-sub">{t('common.loading')}</p>;
+  if (!data || !cfg || !plan) return <PageSkeleton />;
   const chosen = cfg.categories.length ? cfg.categories : ALL;
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('nav.smart')}</h1>
-      <p className="text-sm text-sub">{t('smart.intro')}</p>
+      <PageHeader route="smart" title={t('nav.smart')} intro={t('smart.intro')} />
       <Card title={t('smart.settings')}>
         <div className="flex flex-wrap items-end gap-3">
           <Field label={t('perf.domain')}>
@@ -209,7 +209,7 @@ export default function SmartPage() {
             n: plan.slots.filter((s) => s.kind === 'new').length,
           })}
         </p>
-        {busy && <p className="text-sm text-sub">{t('common.loading')}</p>}
+        {busy && <Loading lines={1} />}
         {notice && (
           <p className="text-sm text-sub" role="status">
             {notice}
@@ -232,7 +232,7 @@ export default function SmartPage() {
       </Card>
       <Card title={t('mastery.title')}>
         <p className="mb-2 text-sm text-sub">{t('mastery.intro')}</p>
-        <div className="overflow-x-auto">
+        <TableFrame label={t('mastery.title')}>
           <table className="w-full min-w-[36rem] text-sm" data-testid="mastery-table">
             <thead>
               <tr className="text-start text-xs text-sub">
@@ -264,7 +264,7 @@ export default function SmartPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableFrame>
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer font-medium">{t('mastery.how')}</summary>
           <ul className="mt-1 list-disc ps-5 text-sub">

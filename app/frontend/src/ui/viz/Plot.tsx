@@ -1,5 +1,6 @@
 // Algevia 3.0 Release E (D-67): one SVG coordinate plane for every graphing tool. Mathematical coordinates are
 // mapped to a fixed viewBox, so the drawing scales with the page; the plane is always left-to-right (also in Arabic).
+import { ChartFrame } from '../parts.tsx';
 import { useRef, useState, type ReactNode } from 'react';
 import type { Pt } from '../../viz/numeric.ts';
 import { fmt, ticks } from '../../viz/numeric.ts';
@@ -104,7 +105,7 @@ export function Plot({
   const axisX = y0 <= 0 && y1 >= 0 ? Y(0) : null;
   const axisY = x0 <= 0 && x1 >= 0 ? X(0) : null;
   const id = `clip-${label.replace(/\W/g, '')}`;
-  return (
+  const plot = (
     <div className="relative" dir="ltr">
       <svg
         ref={ref}
@@ -246,6 +247,23 @@ export function Plot({
         </div>
       )}
     </div>
+  );
+  if (!hover) return plot;
+  // the values a mouse shows at the crosshair, at every grid line of x
+  return (
+    <ChartFrame
+      label={label}
+      table={() => {
+        const at = xt.map((x) => ({ x, rows: hover(x) }));
+        const names = [...new Set(at.flatMap((a) => a.rows.map((r) => r.label)))];
+        return {
+          head: ['x', ...names],
+          rows: at.map((a) => [fmt(a.x, 5), ...names.map((n) => a.rows.find((r) => r.label === n)?.value ?? '—')]),
+        };
+      }}
+    >
+      {plot}
+    </ChartFrame>
   );
 }
 

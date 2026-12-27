@@ -5,6 +5,7 @@
 // Algevia 3.5 Release P (D-78): "Compare with the question's query" runs the question's own query too and shows how
 // the learner's result differs (columns, missing/extra rows, order when the query sorts) by the rules of
 // src/sandbox/compare.ts — still exploration only, never recorded.
+import { FieldError } from './parts.tsx';
 import { useState } from 'react';
 import type { Exercise } from '../core/types.ts';
 import { runSandbox, type SandboxOutcome } from '../sandbox/client.ts';
@@ -102,14 +103,14 @@ export function SqlSandbox({ ex }: { ex: Exercise }) {
           </>
         )}
         {out?.ok === false && (
-          <p className="text-sm text-red-700 dark:text-red-400" role="alert">
+          <FieldError>
             {t(`sandbox.err.${out.code}`, { s: TIME_LIMIT_MS / 1000 })}
             {out.message && (
               <code className="ms-1 text-xs" dir="ltr">
                 {out.message}
               </code>
             )}
-          </p>
+          </FieldError>
         )}
         {cmp && (
           <div className="mt-2" data-testid="sql-compare-result" data-reason={cmp.diff?.reason ?? ''}>
@@ -124,7 +125,7 @@ export function SqlSandbox({ ex }: { ex: Exercise }) {
             )}
             {cmp.diff &&
               (cmp.diff.ok ? (
-                <p className="mt-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">{t('lab.same')}</p>
+                <p className="mt-1 text-sm font-medium text-success">{t('lab.same')}</p>
               ) : (
                 <>
                   <p className="mt-1 text-sm font-medium">

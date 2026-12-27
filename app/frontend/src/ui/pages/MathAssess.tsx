@@ -46,6 +46,7 @@ import { ReasonChip } from '../learning.tsx';
 import { leaveStatus, MAX_RESUME } from '../../learning/continuity.ts';
 import { AnswerForm, AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
+import { Pager, TableFrame } from '../parts.tsx';
 import { catName } from '../learning.tsx';
 import { QuestionTex } from '../Diagram.tsx';
 
@@ -356,15 +357,7 @@ export function PracticeRunner({
       {planLine}
       {pauseNote}
       {items.slice(page * PAGE, (page + 1) * PAGE).map((ex, k) => card(ex, page * PAGE + k + 1))}
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
-          {t('common.prev')}
-        </Btn>
-        <span>{`${t('common.page')} ${page + 1} ${t('common.of')} ${pages}`}</span>
-        <Btn onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1}>
-          {t('common.next')}
-        </Btn>
-      </div>
+      <Pager page={page} pages={pages} onPage={(p) => setPage(p)} />
     </div>
   );
 }
@@ -837,26 +830,28 @@ export function TestRunner({
             </p>
           )}
           {diag.length > 0 && (
-            <table className="mt-3 w-full text-sm" data-testid="diagnostic-report">
-              <thead>
-                <tr className="text-start text-xs text-sub">
-                  <th className="text-start">{t('test.diag.category')}</th>
-                  <th className="text-start">{t('test.diag.results')}</th>
-                  <th className="text-start">{t('test.diag.placement')}</th>
-                  <th className="text-start">{t('test.diag.next')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {diag.map((r) => (
-                  <tr key={r.category} className="border-t border-line" data-testid="diagnostic-row">
-                    <td className="py-1">{catName(t, r.category)}</td>
-                    <td>{r.results.map((x) => `L${x.level}: ${t(`assess.outcome.${x.outcome}`)}`).join(' · ')}</td>
-                    <td>{t(`test.diag.${r.placement}`)}</td>
-                    <td dir="ltr">{`L${r.suggestedLevel}`}</td>
+            <TableFrame label={t('test.kind.diagnostic')}>
+              <table className="mt-3 w-full text-sm" data-testid="diagnostic-report">
+                <thead>
+                  <tr className="text-start text-xs text-sub">
+                    <th className="text-start">{t('test.diag.category')}</th>
+                    <th className="text-start">{t('test.diag.results')}</th>
+                    <th className="text-start">{t('test.diag.placement')}</th>
+                    <th className="text-start">{t('test.diag.next')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {diag.map((r) => (
+                    <tr key={r.category} className="border-t border-line" data-testid="diagnostic-row">
+                      <td className="py-1">{catName(t, r.category)}</td>
+                      <td>{r.results.map((x) => `L${x.level}: ${t(`assess.outcome.${x.outcome}`)}`).join(' · ')}</td>
+                      <td>{t(`test.diag.${r.placement}`)}</td>
+                      <td dir="ltr">{`L${r.suggestedLevel}`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableFrame>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
             <Btn onClick={() => void begin(exercises, session.config ?? config, session.id)} data-testid="retake">

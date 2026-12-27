@@ -2,22 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design System 2.0 (Algevia 4.0 Release S, H01/H06; docs/DESIGN_SYSTEM.md). Colours are RGB triplets, so that Tailwind can
+   add opacity. tests/unit/design-tokens.test.ts computes the contrast of every pair that is used together, in both
+   themes, and refuses fixed palette colours in the pages. */
 :root {
-  --bg: 248 250 249;
+  /* surfaces: neutral grey with a little blue */
+  --bg: 245 247 250;
   --surface: 255 255 255;
-  --muted: 241 245 243;
-  --line: 222 228 225;
+  --muted: 235 240 246;
+  --line: 213 221 231;
   /* AUD-022: borders of form controls and bordered buttons, at least 3:1 against surface and bg (WCAG 1.4.11) */
-  --control: 128 140 135;
-  --ink: 17 24 22;
-  --sub: 82 96 91;
-  --accent: 4 120 87;
+  --control: 113 126 146;
+  --ink: 15 27 45;
+  --sub: 75 88 108;
+  /* primary: academic blue; actions, links and the current place */
+  --accent: 29 78 158;
   --accent-ink: 255 255 255;
+  /* the application bar: deep navy */
+  --bar: 16 32 62;
+  --bar-ink: 241 245 250;
+  --bar-sub: 178 192 214;
+  /* status: always with a word or an icon, never by colour alone */
+  --success: 4 120 87;
+  --success-soft: 229 245 239;
+  --warning: 146 64 14;
+  --warning-soft: 254 243 214;
+  --danger: 185 28 28;
+  --danger-soft: 254 230 230;
+  --info: 3 98 151;
+  --info-soft: 226 241 252;
+  /* highlighter marks of the word puzzles (used at 70 % under text) */
+  --mark-1: 252 211 77;
+  --mark-2: 125 211 252;
+  --mark-3: 110 231 183;
+  --mark-4: 253 164 175;
+  --mark-5: 196 181 253;
+  --mark-6: 94 234 212;
+  --mark-7: 253 186 116;
+  --mark-8: 190 242 100;
+  --mark-9: 249 168 212;
   /* Release E (D-67): graph series — blue, orange, magenta (distinct for colour-blind readers; each also has its own
      dash pattern and a legend, so colour is never the only cue) */
   --viz-1: 37 99 235;
   --viz-2: 194 65 12;
   --viz-3: 162 28 175;
+  /* shape, elevation, motion */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(15 27 45 / 0.05);
+  --shadow-pop: 0 8px 28px rgb(15 27 45 / 0.18), 0 1px 3px rgb(15 27 45 / 0.12);
+  --motion: 140ms;
   --font-ar: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
   --font-en: 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, Consolas, monospace;
@@ -35,15 +69,37 @@
   color-scheme: light;
 }
 .dark {
-  --bg: 13 17 16;
-  --surface: 22 28 26;
-  --muted: 30 38 35;
-  --line: 46 56 52;
-  --control: 106 122 116;
-  --ink: 232 238 235;
-  --sub: 160 175 168;
-  --accent: 52 211 153;
-  --accent-ink: 6 30 22;
+  --bg: 11 17 28;
+  --surface: 19 27 42;
+  --muted: 29 39 58;
+  --line: 45 57 79;
+  --control: 108 123 149;
+  --ink: 231 236 244;
+  --sub: 160 173 194;
+  --accent: 125 174 248;
+  --accent-ink: 9 20 40;
+  --bar: 14 23 40;
+  --bar-ink: 231 236 244;
+  --bar-sub: 160 173 194;
+  --success: 74 212 160;
+  --success-soft: 12 48 40;
+  --warning: 251 191 96;
+  --warning-soft: 60 41 12;
+  --danger: 252 145 145;
+  --danger-soft: 70 26 32;
+  --info: 125 200 250;
+  --info-soft: 14 46 74;
+  --mark-1: 146 84 12;
+  --mark-2: 7 89 133;
+  --mark-3: 6 95 70;
+  --mark-4: 159 18 57;
+  --mark-5: 91 33 182;
+  --mark-6: 17 94 89;
+  --mark-7: 154 52 18;
+  --mark-8: 63 98 18;
+  --mark-9: 157 23 77;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(45 57 79);
   --viz-1: 96 165 250;
   --viz-2: 251 146 60;
   --viz-3: 232 121 249;
@@ -216,6 +272,9 @@ pre,
 .focus-ring {
   @apply outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 ring-offset-bg;
 }
+.on-bar .focus-ring {
+  @apply focus-visible:ring-bar-ink ring-offset-bar;
+}
 /* AUD-022: off screen until it receives the keyboard focus, then above the header */
 .skip-link {
   @apply absolute z-50 rounded-md border border-control bg-surface px-3 py-2 text-sm font-medium text-ink;
@@ -270,6 +329,61 @@ pre,
 .exercise-item {
   content-visibility: auto;
   contain-intrinsic-size: auto 9rem;
+}
+/* H10: the browser's <dialog>; its own maximum sizes are too small for a drawer */
+.dialog {
+  max-width: none;
+  border-width: 0;
+}
+.dialog::backdrop {
+  background: rgb(8 14 26 / 0.5);
+}
+.dialog-center {
+  border-width: 1px;
+  width: min(34rem, calc(100vw - 1.5rem));
+  max-height: min(42rem, calc(100dvh - 3rem));
+}
+.dialog-start {
+  margin: 0;
+  inset-block: 0;
+  inset-inline: 0 auto;
+  width: min(18rem, 88vw);
+  height: 100dvh;
+  max-height: 100dvh;
+}
+/* H12: the place of something that is still loading */
+.skeleton {
+  @apply block bg-line/70;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+@keyframes skeleton {
+  50% {
+    opacity: 0.45;
+  }
+}
+/* H12: short transitions of colour and shadow; none for people who ask their system for less motion */
+a,
+button,
+select,
+input,
+textarea {
+  transition:
+    color var(--motion),
+    background-color var(--motion),
+    border-color var(--motion),
+    box-shadow var(--motion);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 @media print {
   nav,

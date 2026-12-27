@@ -46,14 +46,14 @@ const CHECKS = {
   requirements: { title: 'Algevia 4.0 requirements matrix: 99 ids, statuses, evidence, skills', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/check-requirements.mjs' },
   facts: { title: 'Project facts: numbers and lists stated in CLAUDE.md, README and the skills equal the source', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/project-facts.mjs --check' },
   licenses: { title: 'Dependency licence check (fails on a licence outside the allow-list)', cwd: FRONT, cmd: 'node scripts/license-report.mjs' },
-  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts --reporter=list --fully-parallel --workers=4', after: ['build'], load: 7 },
+  e2e: { title: 'Playwright E2E (RTL, fonts, visibility, routing, PDF, offline, math typography, batch layout, error recovery, import re-verification, mixed difficulty)', cwd: FRONT, cmd: 'npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts --reporter=list --fully-parallel --workers=4', after: ['build'], load: 7 },
   // O-09 / CL-003: a build with ALGEVIA_API_ORIGIN (dist-cloud/, git-ignored) and a strict mock of the Worker inside
   // the browser test; then the public audit of that build (exactly one extra CSP origin, no Worker files)
   ecloud: { title: 'Cloud E2E on a configured build (sign-in with a mock Worker; sync with the real Worker on local D1: migration, two devices, offline, replays, conflicts, quota, RTL) + its artifact audit', cwd: FRONT, cmd: 'npx playwright test --config tests/cloud/cloud.config.ts --reporter=list --fully-parallel --workers=4 && node scripts/audit-public.ts', env: { AUDIT_DIST: 'dist-cloud', ALGEVIA_API_ORIGIN: 'https://api.algevia.test' }, after: ['build'], load: 7 },
   // O-09 / CL-002: the optional private Worker (local workerd + local D1 only; needs `npm ci` in cloud/worker once)
   wtypecheck: { title: 'Worker type check (source; tests and scripts)', cwd: WORKER, cmd: 'npm run typecheck' },
   wformat: { title: 'Worker Prettier format check', cwd: WORKER, cmd: 'npm run format' },
-  wtest: { title: 'Worker tests on local D1 (routing, default deny, CORS, validation, constraints, transactions, injection, migrations, design schema)', cwd: WORKER, cmd: 'npm test', load: 4 },
+  wtest: { title: 'Worker tests on local D1 (routing, default deny, CORS, validation, constraints, transactions, injection, migrations, design schema)', cwd: WORKER, cmd: 'npm test', load: 6 },
   whygiene: { title: 'Cloud repository hygiene (no secrets, local state or exports tracked; wrangler.jsonc local-only)', cwd: WORKER, cmd: 'npm run hygiene' },
   wlicenses: { title: 'Worker dependency licence check', cwd: WORKER, cmd: 'npm run licenses' },
   skills: { title: 'Skill + workflow lint, skill scenario tests', cwd: ROOT, cmd: 'node .claude/skills/regression-gate/scripts/lint-skills.mjs && node .claude/skills/regression-gate/scripts/test-skills.mjs' },
@@ -88,7 +88,7 @@ const RULES = [
   { re: /^app\/frontend\/src\/engines\/(puzzles|logic)\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'puzzle engine: apply algevia-puzzle-integrity (identity, independent checker, uniqueness, generator version and reproducibility fixture)' },
   { re: /^app\/frontend\/src\/learning\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'learning logic: apply algevia-learning (evidence rules, denominators, docs/ASSESSMENT.md)' },
   { re: /^app\/frontend\/src\/(viz|sandbox)\/|^app\/frontend\/src\/ui\/viz\//, checks: ['typecheck', 'unit', 'build', 'e2e'], note: 'laboratory or tool: apply algevia-visualization (safe parser, limits, exact or approximate stated)' },
-  { re: /^data\/source\/learn\/|^app\/frontend\/(schemas|scripts|tests\/fixtures)\/learn\/|^app\/frontend\/scripts\/validate-content\.ts$/, checks: ['content', 'lessons', 'unit'], note: 'educational content: apply algevia-curriculum (structure), algevia-lesson-authoring (text) and algevia-content-verification (examples)' },
+  { re: /^data\/source\/learn\/|^app\/frontend\/(schemas|scripts|tests\/fixtures)\/learn(-trial)?\/|^app\/frontend\/scripts\/validate-content\.ts$/, checks: ['content', 'lessons', 'unit', 'pytest'], note: 'educational content: apply algevia-curriculum (structure), algevia-lesson-authoring (text) and algevia-content-verification (examples)' },
   { re: /^scripts\/verify\/(verify_lessons\.py|learn\/)/, checks: ['lessons', 'pytest'] },
   { re: /^docs\/ALGEVIA_4_REQUIREMENTS\.md$/, checks: ['requirements'] },
   { re: /^(CLAUDE|README)\.md$|^docs\/SKILLS\.md$/, checks: ['facts', 'skills'] },

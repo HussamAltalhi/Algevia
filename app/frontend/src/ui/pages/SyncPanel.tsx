@@ -1,6 +1,7 @@
 // O-09 / CL-004: personal-data sync inside the cloud card (Settings). Loaded only in a build with an API origin after
 // the owner turned cloud sign-in on. Minimal on purpose: one status line, the actions that apply to it, the explicit
 // opt-in migration (preview → optional export → consent) and the "needs attention" list when there is one.
+import { Loading } from '../parts.tsx';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { download } from '../../data/io.ts';
@@ -77,7 +78,7 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
     }
   };
 
-  if (!m || !status) return <p className="text-sm text-sub">{t('common.loading')}</p>;
+  if (!m || !status) return <Loading lines={3} />;
 
   const openPreview = (withDisplay = display) =>
     act(async () => {

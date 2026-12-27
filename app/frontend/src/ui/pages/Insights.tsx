@@ -2,6 +2,7 @@
 // map, the Mistake Bank workload and retention, confidence calibration and test results by kind
 // (docs/ASSESSMENT.md §16). The period filter applies to calibration, tests and retention; the mastery map and the
 // workload describe the present.
+import { TableFrame } from '../parts.tsx';
 import { useMemo } from 'react';
 import { calibration } from '../../learning/tests.ts';
 import { masteryMap, reviewInsight, testBreakdown } from '../../learning/insights.ts';
@@ -43,28 +44,30 @@ export function LearningInsights({ filters }: { filters: Filters }) {
           <p className="mt-2 text-xs text-sub">{t('ins.retentionNote')}</p>
         </Card>
         <Card title={t('ins.calibration')}>
-          <table className="w-full text-sm" data-testid="ins-calibration">
-            <thead className="text-xs text-sub">
-              <tr>
-                <th className="py-1 text-start font-normal">{t('ins.confidence')}</th>
-                <th className="py-1 text-end font-normal">{t('ins.answers')}</th>
-                <th className="py-1 text-end font-normal">{t('assess.outcome.correct')}</th>
-                <th className="py-1 text-end font-normal">{t('perf.accuracy')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {calib.map((r) => (
-                <tr key={r.confidence} className="border-t border-line" data-testid={`calib-${r.confidence}`}>
-                  <td className="py-1">{t(`conf.${r.confidence}`)}</td>
-                  <td className="py-1 text-end tabular-nums">{r.n}</td>
-                  <td className="py-1 text-end tabular-nums">{r.correct}</td>
-                  <td className="py-1 text-end tabular-nums" dir="ltr">
-                    {pct(r.percent)}
-                  </td>
+          <TableFrame label={t('ins.calibration')}>
+            <table className="w-full text-sm" data-testid="ins-calibration">
+              <thead className="text-xs text-sub">
+                <tr>
+                  <th className="py-1 text-start font-normal">{t('ins.confidence')}</th>
+                  <th className="py-1 text-end font-normal">{t('ins.answers')}</th>
+                  <th className="py-1 text-end font-normal">{t('assess.outcome.correct')}</th>
+                  <th className="py-1 text-end font-normal">{t('perf.accuracy')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {calib.map((r) => (
+                  <tr key={r.confidence} className="border-t border-line" data-testid={`calib-${r.confidence}`}>
+                    <td className="py-1">{t(`conf.${r.confidence}`)}</td>
+                    <td className="py-1 text-end tabular-nums">{r.n}</td>
+                    <td className="py-1 text-end tabular-nums">{r.correct}</td>
+                    <td className="py-1 text-end tabular-nums" dir="ltr">
+                      {pct(r.percent)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableFrame>
           <p className="mt-2 text-xs text-sub">{t('ins.calibrationNote')}</p>
         </Card>
       </div>
@@ -72,39 +75,41 @@ export function LearningInsights({ filters }: { filters: Filters }) {
         {tests.length === 0 ? (
           <p className="text-sm text-sub">{t('ins.noTests')}</p>
         ) : (
-          <table className="w-full text-sm" data-testid="ins-tests">
-            <thead className="text-xs text-sub">
-              <tr>
-                <th className="py-1 text-start font-normal">{t('test.kind')}</th>
-                <th className="py-1 text-start font-normal">{t('test.timeLimit')}</th>
-                <th className="py-1 text-end font-normal">{t('perf.testsCompleted')}</th>
-                <th className="py-1 text-end font-normal">{t('perf.averageScore')}</th>
-                <th className="py-1 text-end font-normal">{t('test.perMinute')}</th>
-                <th className="py-1 text-end font-normal">{t('ins.timeUp')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tests.map((r) => (
-                <tr key={`${r.kind}|${r.timed}`} className="border-t border-line">
-                  <td className="py-1">{t(`test.kind.${r.kind}`)}</td>
-                  <td className="py-1">{t(r.timed ? 'ins.timed' : 'test.untimed')}</td>
-                  <td className="py-1 text-end tabular-nums">{r.tests}</td>
-                  <td className="py-1 text-end tabular-nums" dir="ltr">
-                    {pct(r.meanPercent)}
-                  </td>
-                  <td className="py-1 text-end tabular-nums" dir="ltr">
-                    {r.perMinute ?? '—'}
-                  </td>
-                  <td className="py-1 text-end tabular-nums">{r.timeUp}</td>
+          <TableFrame label={t('ins.tests')}>
+            <table className="w-full text-sm" data-testid="ins-tests">
+              <thead className="text-xs text-sub">
+                <tr>
+                  <th className="py-1 text-start font-normal">{t('test.kind')}</th>
+                  <th className="py-1 text-start font-normal">{t('test.timeLimit')}</th>
+                  <th className="py-1 text-end font-normal">{t('perf.testsCompleted')}</th>
+                  <th className="py-1 text-end font-normal">{t('perf.averageScore')}</th>
+                  <th className="py-1 text-end font-normal">{t('test.perMinute')}</th>
+                  <th className="py-1 text-end font-normal">{t('ins.timeUp')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {tests.map((r) => (
+                  <tr key={`${r.kind}|${r.timed}`} className="border-t border-line">
+                    <td className="py-1">{t(`test.kind.${r.kind}`)}</td>
+                    <td className="py-1">{t(r.timed ? 'ins.timed' : 'test.untimed')}</td>
+                    <td className="py-1 text-end tabular-nums">{r.tests}</td>
+                    <td className="py-1 text-end tabular-nums" dir="ltr">
+                      {pct(r.meanPercent)}
+                    </td>
+                    <td className="py-1 text-end tabular-nums" dir="ltr">
+                      {r.perMinute ?? '—'}
+                    </td>
+                    <td className="py-1 text-end tabular-nums">{r.timeUp}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableFrame>
         )}
         <p className="mt-2 text-xs text-sub">{t('ins.testsNote')}</p>
       </Card>
       <Card title={t('ins.map')}>
-        <div className="overflow-x-auto">
+        <TableFrame label={t('ins.map')}>
           <table className="w-full min-w-[28rem] text-xs" data-testid="ins-map">
             <thead className="text-sub">
               <tr>
@@ -136,7 +141,7 @@ export function LearningInsights({ filters }: { filters: Filters }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableFrame>
         <p className="mt-2 text-xs text-sub">{t('ins.mapNote')}</p>
       </Card>
     </section>

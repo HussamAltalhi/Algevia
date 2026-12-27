@@ -29,6 +29,7 @@ import { deleteSession, resultsMemoryOnly, useSessions } from '../../learning/st
 import type { LearningSession, MathItem, PuzzleItem } from '../../learning/types.ts';
 import { AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
+import { EmptyState, Loading, PageHeader, Pager } from '../parts.tsx';
 import { CrosswordPlay, SudokuPlay, WordSearchPlay } from '../play.tsx';
 import { FilterBar, useHistoryFilters } from './PerformancePage.tsx';
 import { fmtDuration } from './MathAssess.tsx';
@@ -166,8 +167,7 @@ export default function HistoryPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('nav.history')}</h1>
-      <p className="text-sm text-sub">{t('history.intro')}</p>
+      <PageHeader route="history" title={t('nav.history')} intro={t('history.intro')} />
       {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
       <Card>
         <FilterBar f={f} />
@@ -199,13 +199,14 @@ export default function HistoryPage() {
         </div>
       </Card>
       {!sessions ? (
-        <p className="text-sub">{t('common.loading')}</p>
+        <Loading lines={4} />
       ) : !list.length ? (
-        <Card>
-          <p className="text-sub" data-testid="history-empty">
-            {sessions.length ? t('history.noMatch') : t('history.empty')}
-          </p>
-        </Card>
+        <EmptyState
+          testId="history-empty"
+          action={sessions.length ? undefined : { href: '#/smart', label: t('nav.smart') }}
+        >
+          {sessions.length ? t('history.noMatch') : t('history.empty')}
+        </EmptyState>
       ) : (
         <>
           <p className="text-sm text-sub" role="status">
@@ -222,15 +223,7 @@ export default function HistoryPage() {
               />
             ))}
           </ol>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
-              {t('common.prev')}
-            </Btn>
-            <span>{`${t('common.page')} ${page + 1} ${t('common.of')} ${pages}`}</span>
-            <Btn onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1}>
-              {t('common.next')}
-            </Btn>
-          </div>
+          <Pager page={page} pages={pages} onPage={(p) => setPage(() => p)} />
         </>
       )}
     </div>
@@ -383,7 +376,7 @@ function SessionDetails({ s }: { s: LearningSession }) {
       </div>
       {math.length > 0 ? (
         !resolved ? (
-          <p className="text-sm text-sub">{t('common.loading')}</p>
+          <Loading lines={2} />
         ) : (
           <ol className="flex flex-col gap-3">
             {math.map((it, k) =>

@@ -1,5 +1,6 @@
 // FB-05: the answer form generated from an exercise's answer shape (src/learning/assess.ts). Mathematics stays
 // left-to-right inside Arabic pages (dir="ltr" on the form), like every formula in Algevia.
+import { FieldError } from './parts.tsx';
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 import type { AnswerPart, AnswerSpec, FieldResult, Outcome, TypedAnswer } from '../learning/assess.ts';
@@ -68,9 +69,9 @@ function previewTex(p: AnswerPart, raw: string): string | null {
 }
 
 const RESULT_CLASS: Record<FieldResult, string> = {
-  correct: 'border-green-600 bg-green-50 dark:bg-green-950/40',
-  incorrect: 'border-red-600 bg-red-50 dark:bg-red-950/40',
-  malformed: 'border-amber-600',
+  correct: 'border-success bg-success-soft',
+  incorrect: 'border-danger bg-danger-soft',
+  malformed: 'border-warning',
   empty: 'border-control',
 };
 
@@ -471,12 +472,7 @@ export function AnswerForm({
 export function OutcomeBadge({ outcome }: { outcome: Outcome | 'correct' | 'incorrect' | 'unanswered' }) {
   const t = useT();
   const Icon = outcome === 'correct' ? CheckCircle2 : outcome === 'incorrect' ? XCircle : CircleHelp;
-  const cls =
-    outcome === 'correct'
-      ? 'text-green-700 dark:text-green-400'
-      : outcome === 'incorrect'
-        ? 'text-red-700 dark:text-red-400'
-        : 'text-sub';
+  const cls = outcome === 'correct' ? 'text-success' : outcome === 'incorrect' ? 'text-danger' : 'text-sub';
   return (
     <span
       className={`inline-flex items-center gap-1 text-sm font-medium ${cls}`}
@@ -569,15 +565,11 @@ function SqlField({
           </span>
         )}
       </div>
-      {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400" data-testid={`ans-${idPrefix}-sql-error`}>
-          {error}
-        </p>
-      )}
+      {error && <FieldError testId={`ans-${idPrefix}-sql-error`}>{error}</FieldError>}
       {typed && <RowsGrid columns={typed.columns} rows={typed.rows} caption={t('lab.yours')} />}
       {cmp && !cmp.ok && (
         <div className="text-sm" data-testid={`ans-${idPrefix}-sql-diff`} data-reason={cmp.reason}>
-          <p className="text-red-700 dark:text-red-400" dir="auto">
+          <p className="text-danger" dir="auto">
             {t(`lab.diff.${cmp.reason}`, { cols: f.cols, row: cmp.firstDiff + 1 })}
           </p>
           {cmp.missing.length > 0 && (
@@ -587,7 +579,7 @@ function SqlField({
         </div>
       )}
       {cmp?.ok && (
-        <p className="text-sm text-green-700 dark:text-green-400" dir="auto">
+        <p className="text-sm text-success" dir="auto">
           {t('lab.same')}
         </p>
       )}

@@ -28,6 +28,7 @@ import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS, pdfFontSubstituted } from '../../pdf
 import {
   CROSSWORD_LAYOUTS,
   MARGIN_RANGE,
+  PRINT_DESIGN,
   SUDOKU_PER_PAGE,
   clampMargin,
   contentBox,
@@ -35,10 +36,12 @@ import {
   wordSearchArrangement,
   type KeyLayout,
   type Orientation,
+  type PrintDesign,
   type WorkbookOptions,
 } from '../../pdf/layout.ts';
 import type { WorkbookSection } from '../../pdf/workbook.ts';
 import { Btn, Card, Field, IconBtn, Select, Toggle, formatBytes, useT } from '../kit.tsx';
+import { Alert, PageHeader } from '../parts.tsx';
 import { SUDOKU_LEVELS } from './SudokuPage.tsx';
 import {
   PRINTABLE_KINDS,
@@ -104,6 +107,8 @@ interface WorkbookConfig {
   coverTitle: string;
   inkSaving: boolean;
   spacing: Spacing;
+  /** page design; absent in a configuration stored before design 2 (H11) */
+  design?: PrintDesign;
 }
 interface HistoryEntry {
   at: number;
@@ -263,6 +268,7 @@ export default function Workbook() {
   const [preview, setPreview] = useState<string | null>(null);
   const [inkSaving, setInkSaving] = useState(false);
   const [spacing, setSpacing] = useState<Spacing>('standard');
+  const [design, setDesign] = useState<PrintDesign>(PRINT_DESIGN);
   const [templates, setTemplates] = useState(() =>
     readList<{ name: string; config: WorkbookConfig }>(TEMPLATES).filter(
       (x) => typeof x.name === 'string' && validConfig(x.config),
@@ -292,8 +298,11 @@ export default function Workbook() {
     coverTitle,
     inkSaving,
     spacing,
+    design,
   });
-  const apply = (c: WorkbookConfig) => {
+  /** `stored`: a workbook to rebuild keeps the design it was built with; a template is for new workbooks. */
+  const apply = (c: WorkbookConfig, stored = false) => {
+    setDesign(c.design === 1 || c.design === 2 ? c.design : stored ? 1 : PRINT_DESIGN);
     setSections(c.sections.map((x) => ({ ...x, key: `s${nextKey++}` }) as SectionCfg));
     setPageSize(c.pageSize);
     setOrientation(c.orientation);
@@ -407,9 +416,10 @@ export default function Workbook() {
       gridFont: PDF_LATIN_FONTS.includes(s.pdf.gridFont) ? s.pdf.gridFont : enFont,
       inkSaving,
       gapPt: SPACING[spacing],
+      design,
       labels: {
         title: `Algevia — ${L(TYPE_LABEL[sections[0]?.type ?? 'sudoku'])}`,
-        answers: `Algevia — ${L('wb.title.answers')}`,
+        answers: `${design === 1 ? 'Algevia — ' : ''}${L('wb.title.answers')}`,
         across: L('cw.across'),
         down: L('cw.down'),
         page: L('common.page'),
@@ -430,7 +440,8 @@ export default function Workbook() {
       let requested = 0;
       for (const [si, sec] of sections.entries()) {
         requested += sec.qty;
-        const title = `${sec.type === 'logic' ? L(`logic.kind.${sec.kind}`) : L(TYPE_LABEL[sec.type])}${sections.length > 1 ? ` (${si + 1})` : ''}`;
+        const label = sec.type === 'logic' ? L(`logic.kind.${sec.kind}`) : L(TYPE_LABEL[sec.type]);
+        const title = sections.length < 2 ? label : design === 1 ? `${label} (${si + 1})` : `${si + 1}. ${label}`;
         const perPage = perPageOf(sec);
         if (sec.type === 'sudoku') {
           setBusy(t('practice.generating', { n: produced }));
@@ -577,8 +588,7 @@ export default function Workbook() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('wb.title')}</h1>
-      <p className="text-sm text-sub">{t('wb.scope')}</p>
+      <PageHeader route="workbook" title={t('nav.workbook')} intro={t('wb.scope')} />
       <Card title={t('wb.sections')}>
         <ol className="flex flex-col gap-3" data-testid="wb-sections">
           {sections.map((sec, i) => {
@@ -952,6 +962,17 @@ export default function Workbook() {
               ))}
             </Select>
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            {t('wb.design')}
+            <Select
+              value={design}
+              onChange={(e) => setDesign(Number(e.target.value) as PrintDesign)}
+              data-testid="wb-design"
+            >
+              <option value={2}>{t('wb.design.2')}</option>
+              <option value={1}>{t('wb.design.1')}</option>
+            </Select>
+          </label>
           <Toggle checked={cover} onChange={setCover} label={t('wb.cover')} />
           {cover && (
             <input
@@ -979,9 +1000,9 @@ export default function Workbook() {
           </p>
         )}
         {err && (
-          <p className="mt-2 text-sm text-red-600" role="alert">
+          <Alert tone="danger" className="mt-2">
             {err}
-          </p>
+          </Alert>
         )}
       </Card>
       <Card title={t('wb.templates')}>
@@ -1038,7 +1059,7 @@ export default function Workbook() {
                     variant="ghost"
                     disabled={!!busy}
                     onClick={() => {
-                      apply(h.config);
+                      apply(h.config, true);
                       setPendingRebuild({ seed: h.seed, dict: dictVersionOf(h.dict) ?? DICT_VERSION });
                     }}
                   >

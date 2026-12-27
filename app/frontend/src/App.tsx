@@ -1,30 +1,53 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Menu, X, Languages, Sun, Moon } from 'lucide-react';
-import { NAV_GROUPS, ROUTES, type Route } from './ui/nav.ts';
+import { Menu, Search, Languages, Sun, Moon } from 'lucide-react';
+import { ROUTES, type Route } from './ui/nav.ts';
+import { SideNav } from './ui/SideNav.tsx';
+import { Dialog, Overlays } from './ui/overlay.tsx';
+import { useLayout } from './settings/layout.ts';
 import { API_ORIGIN, cloudEnabled } from './cloud/config.ts';
 import { useSettings, setSettings } from './settings/store.ts';
 import { familyStack, loadFont } from './typography/fonts.ts';
 import { useT } from './ui/i18n.ts';
+import { PageSkeleton } from './ui/parts.tsx';
 import { PageErrorBoundary } from './ui/PageErrorBoundary.tsx';
 
-const Dashboard = lazy(() => import('./ui/pages/Dashboard.tsx'));
-const Practice = lazy(() => import('./ui/pages/Practice.tsx'));
-const SudokuPage = lazy(() => import('./ui/pages/SudokuPage.tsx'));
-const CrosswordPage = lazy(() => import('./ui/pages/CrosswordPage.tsx'));
-const Workbook = lazy(() => import('./ui/pages/Workbook.tsx'));
-const Favorites = lazy(() => import('./ui/pages/Favorites.tsx'));
-const SettingsPage = lazy(() => import('./ui/pages/SettingsPage.tsx'));
-const Typography = lazy(() => import('./ui/pages/Typography.tsx'));
-const WordSearchPage = lazy(() => import('./ui/pages/WordSearchPage.tsx'));
-const PerformancePage = lazy(() => import('./ui/pages/PerformancePage.tsx'));
-const VizPage = lazy(() => import('./ui/pages/VizPage.tsx'));
-const LogicPage = lazy(() => import('./ui/pages/LogicPage.tsx'));
-const HistoryPage = lazy(() => import('./ui/pages/HistoryPage.tsx'));
-const ReviewPage = lazy(() => import('./ui/pages/ReviewPage.tsx'));
-const SmartPage = lazy(() => import('./ui/pages/SmartPage.tsx'));
-const TestsPage = lazy(() => import('./ui/pages/TestsPage.tsx'));
-const WorkspacePage = lazy(() => import('./ui/pages/WorkspacePage.tsx'));
-const FeedbackPage = lazy(() => import('./ui/pages/FeedbackPage.tsx'));
+const loadDashboard = () => import('./ui/pages/Dashboard.tsx');
+const loadPractice = () => import('./ui/pages/Practice.tsx');
+const loadSudokuPage = () => import('./ui/pages/SudokuPage.tsx');
+const loadCrosswordPage = () => import('./ui/pages/CrosswordPage.tsx');
+const loadWorkbook = () => import('./ui/pages/Workbook.tsx');
+const loadFavorites = () => import('./ui/pages/Favorites.tsx');
+const loadSettingsPage = () => import('./ui/pages/SettingsPage.tsx');
+const loadTypography = () => import('./ui/pages/Typography.tsx');
+const loadWordSearchPage = () => import('./ui/pages/WordSearchPage.tsx');
+const loadPerformancePage = () => import('./ui/pages/PerformancePage.tsx');
+const loadVizPage = () => import('./ui/pages/VizPage.tsx');
+const loadLogicPage = () => import('./ui/pages/LogicPage.tsx');
+const loadHistoryPage = () => import('./ui/pages/HistoryPage.tsx');
+const loadReviewPage = () => import('./ui/pages/ReviewPage.tsx');
+const loadSmartPage = () => import('./ui/pages/SmartPage.tsx');
+const loadTestsPage = () => import('./ui/pages/TestsPage.tsx');
+const loadWorkspacePage = () => import('./ui/pages/WorkspacePage.tsx');
+const loadFeedbackPage = () => import('./ui/pages/FeedbackPage.tsx');
+const Dashboard = lazy(loadDashboard);
+const Practice = lazy(loadPractice);
+const SudokuPage = lazy(loadSudokuPage);
+const CrosswordPage = lazy(loadCrosswordPage);
+const Workbook = lazy(loadWorkbook);
+const Favorites = lazy(loadFavorites);
+const SettingsPage = lazy(loadSettingsPage);
+const Typography = lazy(loadTypography);
+const WordSearchPage = lazy(loadWordSearchPage);
+const PerformancePage = lazy(loadPerformancePage);
+const VizPage = lazy(loadVizPage);
+const LogicPage = lazy(loadLogicPage);
+const HistoryPage = lazy(loadHistoryPage);
+const ReviewPage = lazy(loadReviewPage);
+const SmartPage = lazy(loadSmartPage);
+const TestsPage = lazy(loadTestsPage);
+const WorkspacePage = lazy(loadWorkspacePage);
+const FeedbackPage = lazy(loadFeedbackPage);
+const SearchDialog = lazy(() => import('./ui/SearchDialog.tsx'));
 
 // O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
 // API origin contains it (API_ORIGIN is the constant "" otherwise, and the bundler drops this import).
@@ -41,6 +64,30 @@ function parseHash(): Route {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0] as Route;
   return ROUTES.includes(h) ? h : 'dashboard';
 }
+const PAGE_CODE: Record<Route, () => Promise<unknown>> = {
+  dashboard: loadDashboard,
+  math: loadPractice,
+  mixed: loadPractice,
+  cs: loadPractice,
+  viz: loadVizPage,
+  smart: loadSmartPage,
+  tests: loadTestsPage,
+  review: loadReviewPage,
+  workspace: loadWorkspacePage,
+  sudoku: loadSudokuPage,
+  crosswords: loadCrosswordPage,
+  wordsearch: loadWordSearchPage,
+  logic: loadLogicPage,
+  performance: loadPerformancePage,
+  history: loadHistoryPage,
+  workbook: loadWorkbook,
+  favorites: loadFavorites,
+  feedback: loadFeedbackPage,
+  settings: loadSettingsPage,
+  typography: loadTypography,
+};
+/** The code of the page to open first, requested before the first render (H12). A failed load is reported by the page. */
+void PAGE_CODE[parseHash()]().catch(() => {});
 export const navigate = (r: Route) => {
   location.hash = `#/${r}`;
 };
@@ -123,6 +170,8 @@ export default function App() {
   const t = useT();
   const [route, setRoute] = useState<Route>(parseHash());
   const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
+  const { rail } = useLayout();
   const update = useServiceWorker();
   useEffect(() => {
     const on = () => {
@@ -134,7 +183,14 @@ export default function App() {
   }, []);
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (!s.shortcuts || !e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!s.shortcuts) return;
+      // H08: Ctrl+K (⌘K) opens the search from anywhere, also from a field
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK') {
+        e.preventDefault();
+        setSearch(true);
+        return;
+      }
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
       const el = e.target as HTMLElement;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       if (e.code === 'KeyT') {
@@ -160,23 +216,36 @@ export default function App() {
       >
         {t('a11y.skip')}
       </a>
-      <header className="no-print sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-line bg-surface/95 px-3 backdrop-blur">
+      <header className="on-bar no-print sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-bar bg-bar px-3 text-bar-ink dark:border-line">
         <button
+          type="button"
           className="focus-ring rounded p-1 lg:hidden"
           aria-label={t('nav.menu')}
+          aria-haspopup="dialog"
           aria-expanded={menu}
-          onClick={() => setMenu((m) => !m)}
+          onClick={() => setMenu(true)}
         >
-          {menu ? <X size={20} /> : <Menu size={20} />}
+          <Menu size={20} aria-hidden />
         </button>
-        <a href="#/dashboard" className="flex items-center gap-2 font-semibold">
+        <a href="#/dashboard" className="focus-ring flex items-center gap-2 rounded font-semibold">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-6 w-6" />
           <span>{t('app.name')}</span>
-          <span className="hidden text-xs font-normal text-sub sm:inline">{t('app.tagline')}</span>
+          <span className="hidden text-xs font-normal text-bar-sub sm:inline">{t('app.tagline')}</span>
         </a>
         <div className="ms-auto flex items-center gap-1">
           <button
-            className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-sm hover:bg-muted"
+            type="button"
+            className="focus-ring inline-flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-bar-ink/10 md:border md:border-bar-sub/60"
+            aria-label={t('search.open')}
+            aria-haspopup="dialog"
+            onClick={() => setSearch(true)}
+            data-testid="search-open"
+          >
+            <Search size={16} aria-hidden />
+            <span className="hidden text-bar-sub md:inline md:w-36 md:text-start">{t('search.open')}</span>
+          </button>
+          <button
+            className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-sm hover:bg-bar-ink/10"
             onClick={() => setSettings({ language: s.language === 'ar' ? 'en' : 'ar' })}
             aria-label={t('set.language')}
           >
@@ -184,7 +253,7 @@ export default function App() {
             <span lang={s.language === 'ar' ? 'en' : 'ar'}>{s.language === 'ar' ? 'English' : 'العربية'}</span>
           </button>
           <button
-            className="focus-ring rounded p-1.5 hover:bg-muted"
+            className="focus-ring rounded p-1.5 hover:bg-bar-ink/10"
             aria-label={t('set.theme')}
             onClick={() => setSettings({ theme: dark ? 'light' : 'dark' })}
           >
@@ -212,36 +281,26 @@ export default function App() {
       <div className="flex">
         <nav
           aria-label={t('nav.menu')}
-          className={`no-print fixed inset-y-12 start-0 z-10 w-56 shrink-0 overflow-y-auto border-e border-line bg-surface p-2 lg:sticky lg:top-12 lg:block lg:h-[calc(100vh-3rem)] ${menu ? 'block' : 'hidden'}`}
+          className={`no-print sticky top-12 hidden h-[calc(100vh-3rem)] shrink-0 overflow-y-auto border-e border-line bg-surface p-2 lg:block ${rail ? 'w-14' : 'w-60'}`}
         >
-          {/* Release H (D-70): the same routes, grouped; a group heading is text, not a control (nothing to open) */}
-          {NAV_GROUPS.map((g, gi) => (
-            <div key={g.title ?? 'home'} className={gi ? 'mt-3' : ''}>
-              {g.title && (
-                <h2
-                  id={`navg-${gi}`}
-                  className="px-2.5 pb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-sub"
-                >
-                  {t(g.title)}
-                </h2>
-              )}
-              <ul className="flex flex-col gap-0.5" aria-labelledby={g.title ? `navg-${gi}` : undefined}>
-                {g.items.map(({ r, icon: Icon, label }) => (
-                  <li key={r}>
-                    <a
-                      href={`#/${r}`}
-                      aria-current={route === r ? 'page' : undefined}
-                      className={`focus-ring flex items-center gap-2 rounded-md px-2.5 py-2 text-sm ${route === r ? 'bg-accent/10 font-semibold text-accent' : 'hover:bg-muted'}`}
-                    >
-                      <Icon size={16} aria-hidden /> {t(label)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <SideNav route={route} rail={rail} railToggle />
         </nav>
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-3 outline-none sm:p-5">
+        {/* phones and small tablets: the same menu in a drawer that keeps the focus and closes with Escape */}
+        <Dialog open={menu} onClose={() => setMenu(false)} title={t('nav.menu')} side="start" testId="drawer">
+          <nav aria-label={t('nav.menu')} className="-mx-2">
+            <SideNav route={route} rail={false} />
+          </nav>
+        </Dialog>
+        {search && (
+          <Suspense fallback={null}>
+            <SearchDialog onClose={() => setSearch(false)} />
+          </Suspense>
+        )}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto min-w-0 max-w-[90rem] flex-1 p-3 outline-none sm:p-5 lg:px-7"
+        >
           <PageErrorBoundary
             resetKey={route}
             labels={{
@@ -252,7 +311,7 @@ export default function App() {
               details: t('error.page.details'),
             }}
           >
-            <Suspense fallback={<p className="text-sub">{t('common.loading')}</p>}>
+            <Suspense fallback={<PageSkeleton />}>
               {route === 'dashboard' && <Dashboard />}
               {route === 'math' && <Practice mixed={false} />}
               {route === 'mixed' && <Practice mixed />}
@@ -277,6 +336,7 @@ export default function App() {
           </PageErrorBoundary>
         </main>
       </div>
+      <Overlays />
     </div>
   );
 }

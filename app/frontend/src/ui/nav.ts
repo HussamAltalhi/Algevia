@@ -53,28 +53,27 @@ export interface NavItem {
   label: string;
 }
 export interface NavGroup {
-  /** i18n key of the group heading (null: no heading, for Home) */
+  /** i18n key of the group's name (null: Home, which stands alone) */
   title: string | null;
-  /** i18n key of the one-line description shown on Home */
-  blurb: string | null;
   items: NavItem[];
 }
 
+// Algevia 4.0 Release S (H02): the owner's groups, in the owner's order. A group appears once it has a page: Learn, Data &
+// AI Academy and Research & Professional Knowledge follow with their content. A group whose only page has the
+// group's own name is a plain link.
 export const NAV_GROUPS: NavGroup[] = [
-  { title: null, blurb: null, items: [{ r: 'dashboard', icon: LayoutDashboard, label: 'nav.dashboard' }] },
+  { title: null, items: [{ r: 'dashboard', icon: LayoutDashboard, label: 'nav.dashboard' }] },
   {
-    title: 'navg.learn',
-    blurb: 'navg.learn.blurb',
+    title: 'nav.mathematics',
     items: [
       { r: 'math', icon: Calculator, label: 'nav.mathematics' },
       { r: 'mixed', icon: Shuffle, label: 'nav.mixed' },
-      { r: 'cs', icon: Cpu, label: 'nav.cs' },
-      { r: 'viz', icon: ChartSpline, label: 'nav.viz' },
     ],
   },
+  { title: 'nav.cs', items: [{ r: 'cs', icon: Cpu, label: 'nav.cs' }] },
+  { title: 'navg.labs', items: [{ r: 'viz', icon: ChartSpline, label: 'nav.viz' }] },
   {
-    title: 'navg.coach',
-    blurb: 'navg.coach.blurb',
+    title: 'navg.assessment',
     items: [
       { r: 'smart', icon: Brain, label: 'nav.smart' },
       { r: 'tests', icon: ClipboardCheck, label: 'nav.tests' },
@@ -82,36 +81,41 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    title: 'nav.performance',
+    items: [
+      { r: 'performance', icon: ChartColumn, label: 'nav.performance' },
+      { r: 'history', icon: History, label: 'nav.history' },
+    ],
+  },
+  {
     title: 'navg.puzzles',
-    blurb: 'navg.puzzles.blurb',
     items: [
       { r: 'sudoku', icon: Grid3x3, label: 'nav.sudoku' },
       { r: 'crosswords', icon: BookOpen, label: 'nav.crosswords' },
       { r: 'wordsearch', icon: Search, label: 'nav.wordsearch' },
       { r: 'logic', icon: Puzzle, label: 'nav.logic' },
-      { r: 'workbook', icon: Printer, label: 'nav.workbook' },
     ],
   },
+  { title: 'nav.workbook', items: [{ r: 'workbook', icon: Printer, label: 'nav.workbook' }] },
   {
-    title: 'navg.progress',
-    blurb: 'navg.progress.blurb',
+    title: 'nav.workspace',
     items: [
-      { r: 'performance', icon: ChartColumn, label: 'nav.performance' },
-      { r: 'history', icon: History, label: 'nav.history' },
       { r: 'workspace', icon: FolderOpen, label: 'nav.workspace' },
       { r: 'favorites', icon: Star, label: 'nav.favorites' },
     ],
   },
+  { title: 'nav.feedback', items: [{ r: 'feedback', icon: MessageSquareText, label: 'nav.feedback' }] },
   {
-    title: 'navg.app',
-    blurb: 'navg.app.blurb',
+    title: 'nav.settings',
     items: [
-      { r: 'feedback', icon: MessageSquareText, label: 'nav.feedback' },
-      { r: 'typography', icon: Type, label: 'nav.typography' },
       { r: 'settings', icon: SettingsIcon, label: 'nav.settings' },
+      { r: 'typography', icon: Type, label: 'nav.typography' },
     ],
   },
 ];
+/** The only page of a group that carries the group's own name, or Home: shown as a link without a heading. */
+export const plainLink = (g: NavGroup): NavItem | null =>
+  g.items.length === 1 && (g.title === null || g.title === g.items[0].label) ? g.items[0] : null;
 
 export const ROUTES: Route[] = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.r));
 

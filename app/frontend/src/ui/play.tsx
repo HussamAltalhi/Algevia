@@ -169,7 +169,7 @@ export function SaveNote({ state }: { state: SaveState }) {
   if (state === 'idle') return null;
   return (
     <span
-      className={`text-xs ${state === 'memory' ? 'font-semibold text-red-700 dark:text-red-400' : 'text-sub'}`}
+      className={`text-xs ${state === 'memory' ? 'font-semibold text-danger' : 'text-sub'}`}
       data-testid="save-state"
       data-state={state}
     >
@@ -182,14 +182,14 @@ export function SaveNote({ state }: { state: SaveState }) {
 const MAX_PW_ATTEMPTS = 50;
 
 const FOUND_COLORS = [
-  'bg-amber-300/70',
-  'bg-sky-300/70',
-  'bg-lime-300/70',
-  'bg-pink-300/70',
-  'bg-violet-300/70',
-  'bg-teal-300/70',
-  'bg-orange-300/70',
-  'bg-emerald-300/70',
+  'bg-mark-1/70',
+  'bg-mark-2/70',
+  'bg-mark-8/70',
+  'bg-mark-9/70',
+  'bg-mark-5/70',
+  'bg-mark-6/70',
+  'bg-mark-7/70',
+  'bg-mark-3/70',
 ];
 
 // ------------------------------------------------------------------------------------------------ word search
@@ -781,7 +781,7 @@ export function SudokuPlay({
           return (
             <div
               key={i}
-              className={`relative border-line ${thickR ? 'border-e-2 border-e-ink' : 'border-e'} ${thickB ? 'border-b-2 border-b-ink' : 'border-b'} ${given ? 'bg-muted' : wrong ? 'bg-red-100 dark:bg-red-950/50' : 'bg-surface'}`}
+              className={`relative border-line ${thickR ? 'border-e-2 border-e-ink' : 'border-e'} ${thickB ? 'border-b-2 border-b-ink' : 'border-b'} ${given ? 'bg-muted' : wrong ? 'bg-danger-soft' : 'bg-surface'}`}
               style={{ height: `${cell}rem`, width: `${cell}rem` }}
               data-notes={marks.join(',') || undefined}
             >
@@ -810,7 +810,7 @@ export function SudokuPlay({
                 }
                 aria-invalid={wrong || undefined}
                 data-cell={i}
-                className={`focus-ring absolute inset-0 h-full w-full bg-transparent text-center ${given ? 'font-bold' : wrong ? 'text-red-700' : 'text-accent'}`}
+                className={`focus-ring absolute inset-0 h-full w-full bg-transparent text-center ${given ? 'font-bold' : wrong ? 'text-danger' : 'text-accent'}`}
                 style={{ fontSize: `${cell * 0.5}rem` }}
               />
             </div>
@@ -971,7 +971,7 @@ export function CrosswordPlay({
                   aria-label={t('cw.cell', { r: r + 1, c: c + 1 })}
                   aria-invalid={wrong || undefined}
                   data-rc={`${r},${c}`}
-                  className={`focus-ring h-full w-full border border-line text-center text-lg font-semibold ${wrong ? 'bg-red-100 text-red-700 dark:bg-red-950/50' : here ? 'bg-accent/10' : 'bg-surface'}`}
+                  className={`focus-ring h-full w-full border border-line text-center text-lg font-semibold ${wrong ? 'bg-danger-soft text-danger' : here ? 'bg-accent/10' : 'bg-surface'}`}
                 />
               </div>
             );

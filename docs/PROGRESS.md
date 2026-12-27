@@ -1,6 +1,35 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-27. Evidence links point to `reports/`.
+Last update: 2026-12-28. Evidence links point to `reports/`.
+
+## 2026-12-28 — Algevia 4.0 Release S: Design System 2.0 (D-82), on `release-s-design`
+
+- **Built:** tokens and shared components, grouped and collapsible menu with icon rail and phone drawer, breadcrumbs,
+  search entry, configurable Home, one page frame for all 20 pages, dialogs and notices, chart tables, a second page design
+  for puzzle PDFs. H01–H12 with evidence in `docs/ALGEVIA_4_REQUIREMENTS.md`. No dataset, engine, Worker or sync change.
+- **Before and after (REAL, same machine, 20 pages × 6 combinations):** median time to the heading 352–376 ms → 266–358 ms;
+  no sideways scroll, no text below AA contrast and no console error in either run. Processor time until a page stands
+  (12 loads each): Home 240 → 190 ms, Settings 194 → 169 ms. Layout shift on Home 0.221 → 0.002. First load 196.1 →
+  202 KB gzip (limit 230), shell precache 5,149.5 → 5,174 KB (limit 6,200). On a processor slowed four times the first
+  paint came up to 44 ms later in single comparisons and the heading between 22 ms earlier and 71 ms later.
+- **Printed pages (REAL):** two workbooks (11 and 4 pages, English and Arabic) built by the live 3.5.1 site and by this
+  branch have identical page contents with the classic design; the refined pages were looked at in both languages.
+- **Defects found by the new tests and fixed:** the search field did not receive the focus; the first Escape only emptied
+  it; an exact name in the other language ranked below a longer title.
+- **Regression gate (REAL, local, Edge, `--full --run`, 808 s):** 24 of 25 checks and the clean tree passed — unit 1134,
+  Python 178, E2E 145, cloud E2E, SymPy and steps on all seven datasets. The Worker tests failed once: the backup drill hit
+  its 60 s limit beside other heavy checks. Run alone, without a change, they passed 121 of 121. The gate now gives that
+  check more of the machine; its limit is unchanged.
+- **Not done here:** no person reviewed the pages with a screen reader; the refined PDF was not printed on paper.
+
+## 2026-12-27 — Algevia 4.0 Release R released (D-81)
+
+- **Released (REAL):** PR #33 merged with the owner's approval as `b21298e` (tree identical to the tested `0159ff1`, CI
+  6/6); Pages run 52164057287 passed (shell `082d503a6ac8`). Live `verify-deployment --all-chunks` 33/33; Edge offline
+  check of the live site 36/36. Seen in the in-app browser: Settings, and Logic Puzzles at 375 px without sideways scroll.
+  That browser refuses service workers, as recorded on 2026-12-19; Edge registers it. Rollback target: `8230ea6`.
+- **Planted errors reconciled:** all 29 in `docs/CONTENT_ERROR_TRIAL.md`. 24 are reported by the checks and five need a
+  reader; no record supports an earlier figure of 26. Two of the 24 are found only when the author declares `values`.
 
 ## 2026-12-27 — Algevia 4.0 Release R: Engineering Skills 2.0 (D-81)
 

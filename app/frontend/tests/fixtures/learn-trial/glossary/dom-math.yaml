@@ -1,0 +1,50 @@
+- id: trm-matrix
+  term: { en: matrix, ar: مصفوفة }
+  definition:
+    en: A rectangular array of numbers arranged in rows and columns.
+    ar: ترتيب مستطيل من الأعداد في صفوف وأعمدة.
+  domains: [dom-math]
+- id: trm-determinant
+  term: { en: determinant, ar: محدد }
+  abbr: det
+  definition:
+    en: A number computed from a square matrix; it is zero exactly when the matrix has no inverse.
+    ar: عدد يُحسب من مصفوفة مربعة، ويساوي صفرًا عندما لا يكون للمصفوفة معكوس، وفقط عندئذ.
+  domains: [dom-math]
+  related: [trm-matrix]
+- id: trm-true-positive
+  term: { en: true positive, ar: إيجابي صحيح }
+  abbr: TP
+  definition:
+    en: A case predicted positive that is positive.
+    ar: حالة تنبأ المصنِّف بأنها إيجابية وهي إيجابية فعلًا.
+  domains: [dom-math]
+  related: [trm-false-positive, trm-false-negative]
+- id: trm-false-positive
+  term: { en: false positive, ar: إيجابي خاطئ }
+  abbr: FP
+  definition:
+    en: A case predicted positive that is negative.
+    ar: حالة تنبأ المصنِّف بأنها إيجابية وهي سلبية.
+  domains: [dom-math]
+- id: trm-false-negative
+  term: { en: false negative, ar: سلبي خاطئ }
+  abbr: FN
+  definition:
+    en: A case predicted negative that is positive.
+    ar: حالة تنبأ المصنِّف بأنها سلبية وهي إيجابية.
+  domains: [dom-math]
+- id: trm-precision
+  term: { en: precision, ar: الدقة الإيجابية }
+  definition:
+    en: The share of the cases predicted positive that are positive.
+    ar: نسبة الحالات الإيجابية فعلًا بين الحالات التي تنبأ المصنِّف بأنها إيجابية.
+  domains: [dom-math]
+  related: [trm-recall, trm-true-positive, trm-false-positive]
+- id: trm-recall
+  term: { en: recall, ar: الاستدعاء }
+  definition:
+    en: The share of the positive cases that were predicted positive.
+    ar: نسبة الحالات التي تنبأ المصنِّف بأنها إيجابية بين جميع الحالات الإيجابية فعلًا.
+  domains: [dom-math]
+  related: [trm-precision, trm-true-positive, trm-false-negative]

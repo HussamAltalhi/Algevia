@@ -27,6 +27,7 @@ import {
   type TestTemplate,
 } from '../../learning/workspace.ts';
 import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
+import { Loading, PageHeader, TableFrame } from '../parts.tsx';
 import { catName } from '../learning.tsx';
 import { fmtDuration } from './MathAssess.tsx';
 
@@ -126,8 +127,7 @@ export default function TestsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('nav.tests')}</h1>
-      <p className="text-sm text-sub">{t('tests.intro')}</p>
+      <PageHeader route="tests" title={t('nav.tests')} intro={t('tests.intro')} />
 
       <Card title={t('tests.build')}>
         <div className="flex flex-wrap items-end gap-3">
@@ -313,7 +313,7 @@ export default function TestsPage() {
             <Save size={14} aria-hidden /> {t('test.templateSave')}
           </Btn>
         </div>
-        {busy && <p className="mt-2 text-sm text-sub">{t('common.loading')}</p>}
+        {busy && <Loading lines={1} className="mt-2" />}
         {msg && (
           <p className="mt-2 text-sm text-sub" role="status">
             {msg}
@@ -360,7 +360,7 @@ export default function TestsPage() {
                 ))}
               </Select>
             </Field>
-            <div className="mt-2 max-w-full overflow-x-auto">
+            <TableFrame label={t('tests.compare')}>
               <table className="w-full min-w-[36rem] text-sm" data-testid="tests-compare">
                 <caption className="sr-only">{t('tests.compare')}</caption>
                 <thead className="text-xs text-sub">
@@ -397,7 +397,7 @@ export default function TestsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableFrame>
           </>
         )}
         <p className="mt-2 text-xs text-sub">{t('tests.compareNote')}</p>

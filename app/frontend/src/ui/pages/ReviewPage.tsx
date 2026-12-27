@@ -21,6 +21,7 @@ import {
 import { resultsMemoryOnly } from '../../learning/store.ts';
 import { AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
+import { Loading, PageHeader, Pager } from '../parts.tsx';
 import { catName, fmtDay, startPractice, useLearning } from '../learning.tsx';
 import { Stat } from './MathAssess.tsx';
 import { QuestionTex } from '../Diagram.tsx';
@@ -105,11 +106,10 @@ export default function ReviewPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('nav.review')}</h1>
-      <p className="text-sm text-sub">{t('review.intro')}</p>
+      <PageHeader route="review" title={t('nav.review')} intro={t('review.intro')} />
       {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
       {!data ? (
-        <p className="text-sub">{t('common.loading')}</p>
+        <Loading lines={4} />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -259,15 +259,7 @@ export default function ReviewPage() {
                   />
                 ))}
               </ol>
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Btn onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0}>
-                  {t('common.prev')}
-                </Btn>
-                <span>{`${t('common.page')} ${page + 1} ${t('common.of')} ${pages}`}</span>
-                <Btn onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1}>
-                  {t('common.next')}
-                </Btn>
-              </div>
+              <Pager page={page} pages={pages} onPage={setPage} />
             </>
           )}
           <Card title={t('review.recent')}>
@@ -312,7 +304,7 @@ function DueText({ e, now }: { e: ReviewEntry; now: number }) {
   const t = useT();
   if (e.removed) return <span className="text-sub">{t('review.filter.removed')}</span>;
   const d = dueState(e, now);
-  const cls = d === 'overdue' ? 'text-red-700 dark:text-red-400' : d === 'today' ? 'font-semibold' : 'text-sub';
+  const cls = d === 'overdue' ? 'text-danger' : d === 'today' ? 'font-semibold' : 'text-sub';
   return (
     <span className={cls} data-testid="entry-due" data-due={d}>
       {d === 'today'
@@ -449,7 +441,7 @@ function EntryDetails({ e, now, practise }: { e: ReviewEntry; now: number; pract
         {e.overridden && ` · ${t('review.overridden')}`}
       </p>
       {!r ? (
-        <p className="text-sm text-sub">{t('common.loading')}</p>
+        <Loading lines={2} />
       ) : !ex ? (
         <p className="text-sm text-sub">
           {t(r.ex === null && r.reason === 'offline' ? 'history.offline' : 'history.missing')}

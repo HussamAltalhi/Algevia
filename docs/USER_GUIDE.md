@@ -17,8 +17,8 @@
 6. **سودوكو** و**الكلمات المتقاطعة** و**البحث عن الكلمات**: توليد فوري مع إظهار/إخفاء الحل واللعب على الشاشة. **منشئ الكراسات** يُنشئ ملف PDF للألغاز فقط (السودوكو والكلمات المتقاطعة والبحث عن الكلمات والألغاز المنطقية الستة)، بأقسام مختلطة وغلاف وفهرس ومفاتيح حل. «توفير الحبر» يطبع الخانات المظللة بالرمادي، و«التباعد» يضبط المسافة بين الألغاز. احفظ إعداداتك كـ«قالب» باسم، وتجد آخر الكراسات في «أُنشئت مؤخرًا»: «أعد الإنشاء» يصنع الكراسة نفسها من بذرتها. القواميس في الإصدار 3.0 (930 مدخلًا عربيًا و437 إنجليزيًا) بعد مراجعة كل التلميحات.
 7. **الخطوط:** صفحة «الخطوط» لاختيار الخط العربي (منها رقعة عارف، رقعة عارف إنك، بالو بهيجان 2) والإنجليزي وخط البرمجة بشكل مستقل، مع معاينة حية.
 8. **العمل دون اتصال:** من الإعدادات نزّل التصنيفات التي تريدها. صدّر الإعدادات والمفضلة إلى ملف JSON للاحتفاظ بنسخة؛ قد يمسح المتصفح بياناته.
-9. **القائمة** مقسّمة إلى مجموعات: التعلّم، تدرّب بذكاء، الألغاز، تقدّمك، التطبيق؛ وتعرض الصفحة الرئيسية كل الأقسام بوصف قصير. الروابط القديمة ما زالت تعمل.
-10. **دفتر الملاحظات** (مجموعة «التطبيق»): اكتب ملاحظاتك عن التطبيق (مشكلة، فكرة، محتوى، أخرى) واربطها بصفحة. تبقى على هذا الجهاز ولا تُزامَن ولا تُرسَل؛ علّم الملاحظة «منجزة» أو احذفها، وصدّر الدفتر بصيغة JSON أو Markdown.
+9. **القائمة** مقسّمة إلى مجموعات تُطوى وتُفتح (الرياضيات، المختبرات، التقييم، الأداء، الألغاز، مساحة عملي، الإعدادات). زر **بحث** في الأعلى أو Ctrl+K يفتح أي صفحة أو تصنيف أو مختبر أو لغز بالاسم العربي أو الإنجليزي أو بالمعرّف. زر **ترتيب** في الصفحة الرئيسية يُخفي أجزاءها أو يغيّر ترتيبها على هذا الجهاز. الروابط القديمة ما زالت تعمل.
+10. **دفتر الملاحظات** (في القائمة): اكتب ملاحظاتك عن التطبيق (مشكلة، فكرة، محتوى، أخرى) واربطها بصفحة. تبقى على هذا الجهاز ولا تُزامَن ولا تُرسَل؛ علّم الملاحظة «منجزة» أو احذفها، وصدّر الدفتر بصيغة JSON أو Markdown.
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
 
 ## English
@@ -41,14 +41,17 @@ History and Performance as completion rates, apart from mathematics scores.
 
 **Workbook Builder** (menu): PDF workbooks of puzzles only — Sudoku, crosswords, word search and the six logic
 puzzles — in mixed sections with a cover and contents and answer keys (compact, standard or full). *Ink saving* prints
-shaded cells in light grey; *Spacing* sets the gap between boards. Save the settings as a named *template*; *Recently
+shaded cells in light grey; *Spacing* sets the gap between boards; *Page design* offers the refined pages
+or the classic ones of earlier versions. Save the settings as a named *template*; *Recently
 built* lists the last 10 workbooks, and *Rebuild* makes the same one again from its seed. Crosswords and word search
 use the reviewed dictionaries 3.0 (930 Arabic, 437 English entries).
 
-**Menu and Home:** the menu is grouped — Learn, Practise smarter, Puzzles, Your progress and App — and Home lists
-every section with a one-line description. Earlier links and bookmarks still open the same pages.
+**Menu, search and Home:** the menu groups (Mathematics, Laboratories, Assessment, Performance, Puzzles, My Workspace,
+Settings) open and close, and on a wide screen the menu can shrink to icons. *Search* in the bar, or Ctrl+K, opens any
+page, exercise category, laboratory or puzzle type by its English or Arabic name or its identifier. *Arrange* on Home
+hides parts or changes their order on this device. Earlier links and bookmarks still open the same pages.
 
-**Feedback notebook** (App group): write notes about the app — a problem, an idea, content, or other — optionally tied
+**Feedback notebook** (menu): write notes about the app — a problem, an idea, content, or other — optionally tied
 to a page. Notes stay on this device: they are never synchronised or sent anywhere, even with sync on. Mark a note
 *Done* (or *Reopen* it), delete it (asked twice), and export the notebook as JSON or Markdown when you want to keep or
 share it.

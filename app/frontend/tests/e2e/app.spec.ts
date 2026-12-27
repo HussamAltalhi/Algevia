@@ -426,21 +426,16 @@ test.describe('interface polish (AUD-022, AUD-024, AUD-025, AUD-026)', () => {
   test('"Reset to defaults" asks first and keeps the interface language (AUD-025)', async ({ page }) => {
     await setLocal(page, { language: 'en', theme: 'dark', density: 'comfortable' });
     await page.goto('./#/settings');
-    const dialogs: string[] = [];
-    let answer = false;
-    page.on('dialog', (d) => {
-      dialogs.push(d.message());
-      void (answer ? d.accept() : d.dismiss());
-    });
+    const ask = page.getByTestId('confirm');
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('algevia:v2:settings')!));
     await page.getByRole('button', { name: 'Reset to defaults' }).click();
-    await expect.poll(() => dialogs.length).toBe(1);
-    expect(dialogs[0]).toMatch(/Reset all settings/);
+    await expect(ask).toContainText('Reset all settings');
+    await ask.getByRole('button', { name: 'Cancel' }).click();
+    await expect(ask).toBeHidden();
     expect((await stored()).theme).toBe('dark'); // dismissed: nothing changed
-    answer = true;
     await page.getByRole('button', { name: 'Reset to defaults' }).click();
+    await page.getByTestId('confirm-yes').click();
     await expect.poll(async () => (await stored()).theme).toBe('system');
-    expect(dialogs.length).toBe(2);
     const s = await stored();
     expect(s.language).toBe('en');
     expect(s.density).toBe('compact'); // the default again
@@ -1855,7 +1850,7 @@ test.describe('puzzle groups B and C (Release L, D-74)', () => {
     await page.getByTestId('logic-restart').click();
     await expect(page.getByTestId('sliding-moves')).toContainText('moves: 0');
     await page.getByTestId('logic-hint').click();
-    await expect(page.getByTestId('sliding-board').locator('.ring-amber-500')).toHaveCount(1);
+    await expect(page.getByTestId('sliding-board').locator('[data-hinted]')).toHaveCount(1);
   });
 
   test('memory pairs: matching partners are found; the result is recorded', async ({ page }) => {
@@ -2169,10 +2164,10 @@ test.describe('navigation, Home and the feedback notebook (Release H, D-70)', ()
     await setLocal(page, { language: 'en' });
     await page.goto('./#/dashboard');
     const menu = page.getByRole('navigation', { name: 'Menu' }).first();
-    for (const g of ['Learn', 'Practise smarter', 'Puzzles', 'Your progress', 'App'])
-      await expect(menu.getByRole('heading', { name: g, exact: true })).toBeVisible();
+    for (const g of ['Mathematics', 'Laboratories', 'Assessment', 'Performance', 'Puzzles', 'My Workspace', 'Settings'])
+      await expect(menu.getByRole('button', { name: g, exact: true })).toHaveAttribute('aria-expanded', 'true');
     // each group is a labelled list, so a screen reader announces the group with its pages
-    await expect(menu.getByRole('list', { name: 'Puzzles' }).getByRole('link')).toHaveCount(5);
+    await expect(menu.getByRole('list', { name: 'Puzzles' }).getByRole('link')).toHaveCount(4);
     const sections = page.getByTestId('home-sections');
     const routes = [
       'math',

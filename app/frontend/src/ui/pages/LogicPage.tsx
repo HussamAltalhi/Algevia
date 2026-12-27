@@ -10,6 +10,7 @@ import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts'
 import { LOGIC_GROUPS, LOGIC_KINDS, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { PageHeader, Tabs } from '../parts.tsx';
 import { LogicPlay } from '../logic/LogicPlay.tsx';
 import { ResumeOffer } from '../resume.tsx';
 
@@ -151,29 +152,21 @@ export default function LogicPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('nav.logic')}</h1>
+      <PageHeader route="logic" title={t('nav.logic')} />
       <ResumeOffer kinds={LOGIC_KINDS} onResume={openHandover} hidden={!!resume?.session} />
-      <div className="flex flex-col gap-2 border-b border-line pb-1" data-testid="logic-tabs">
+      <div className="flex flex-col gap-2" data-testid="logic-tabs">
         {LOGIC_GROUPS.map((g) => (
           <div key={g.id} className="flex flex-wrap items-center gap-x-1 gap-y-1">
             <span className="w-full text-xs font-semibold text-sub" id={`logic-group-${g.id}`}>
               {t(`logic.group.${g.id}`)}
             </span>
-            <div role="tablist" aria-labelledby={`logic-group-${g.id}`} className="flex flex-wrap gap-1">
-              {g.kinds.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={cfg.kind === k}
-                  disabled={busy}
-                  onClick={() => void generate({ kind: k, level: cfg.level, seed: newSeed() })}
-                  className={`focus-ring -mb-px rounded-t-md border-b-2 px-3 py-1.5 text-sm ${cfg.kind === k ? 'border-accent font-semibold' : 'border-transparent text-sub hover:text-ink'}`}
-                >
-                  {t(`logic.kind.${k}`)}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              labelledBy={`logic-group-${g.id}`}
+              value={g.kinds.includes(cfg.kind) ? cfg.kind : null}
+              disabled={busy}
+              onChange={(kind) => void generate({ kind, level: cfg.level, seed: newSeed() })}
+              items={g.kinds.map((id) => ({ id, label: t(`logic.kind.${id}`) }))}
+            />
           </div>
         ))}
       </div>

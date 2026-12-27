@@ -717,6 +717,18 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *Gate:* independent checks run at the same time; each check and its pass condition are unchanged.
   - *Dependency:* `yaml` 2.9.1 (ISC) becomes a direct development dependency; it was already installed transitively
     and is not part of the app.
+- **D-82** 2026-12-27 · **Design System 2.0** (Algevia 4.0 Release S, H01–H12).
+  - *Look:* academic blue for actions, a navy bar, emerald kept for the mark and for success. All colours are tokens with a
+    computed contrast in both themes.
+  - *Menu:* the groups of the brief, collapsible, with an icon rail on wide screens and a drawer on phones. A group appears
+    only with content. No route changed. The arrangement of menu and Home stays on the device and is not synchronised.
+  - *Dialogs* use the browser's `<dialog>` and add no dependency.
+  - *Search* covers names the application already holds; the index of lessons and personal items stays in Release Z (G01).
+  - *Printed pages:* a second page design with the geometry of the first, default for new workbooks and offered beside the
+    classic one. A stored workbook without a design rebuilds with the classic one; its page contents equal those of 3.5.1.
+  - *Tests changed on purpose:* the wide-formula test reads each formula while it is on screen. With slow fonts it also
+    reported off-screen formulas, in 3.5.1 as well; with fitting switched off it still fails.
+  - No dataset, engine, Worker, D1 or synchronisation change; no new dependency.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

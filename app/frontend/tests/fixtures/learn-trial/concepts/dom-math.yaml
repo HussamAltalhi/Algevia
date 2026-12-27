@@ -1,0 +1,24 @@
+- id: con-integer-arithmetic
+  name: { en: Integer arithmetic, ar: حساب الأعداد الصحيحة }
+  requires: []
+  assumed: true
+- id: con-matrix-entry
+  name: { en: Matrix entries, ar: عناصر المصفوفة }
+  requires: [con-integer-arithmetic]
+- id: con-det-2x2
+  name: { en: Determinant of a 2×2 matrix, ar: محدد مصفوفة 2×2 }
+  requires: [con-matrix-entry, con-integer-arithmetic]
+  evidence: [C01-A]
+- id: con-ratio
+  name: { en: Ratios and fractions, ar: النسب والكسور }
+  requires: []
+  assumed: true
+- id: con-confusion-counts
+  name: { en: Counts of correct and wrong predictions, ar: أعداد التنبؤات الصحيحة والخاطئة }
+  requires: [con-integer-arithmetic]
+- id: con-precision
+  name: { en: Precision, ar: الدقة الإيجابية }
+  requires: [con-confusion-counts, con-ratio]
+- id: con-recall
+  name: { en: Recall, ar: الاستدعاء }
+  requires: [con-confusion-counts, con-ratio]

@@ -27,6 +27,7 @@ import {
 } from '../../learning/feedback.ts';
 import { NAV_GROUPS } from '../nav.ts';
 import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
+import { Loading, PageHeader } from '../parts.tsx';
 
 type Filter = FeedbackStatus | 'all';
 type Draft = Pick<FeedbackNote, 'type' | 'area' | 'title' | 'text' | 'priority' | 'status'>;
@@ -185,7 +186,7 @@ export default function FeedbackPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{t('fb.title')}</h1>
+      <PageHeader route="feedback" title={t('fb.title')} />
       <p className="flex items-start gap-2 text-sm text-sub" data-testid="fb-privacy">
         <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden /> {t('fb.privacy')}
       </p>
@@ -309,7 +310,7 @@ export default function FeedbackPage() {
           </Field>
         </div>
         {notes === null ? (
-          <p className="text-sub">{t('common.loading')}</p>
+          <Loading lines={4} />
         ) : !shown.length ? (
           <p className="text-sm text-sub" data-testid="fb-empty">
             {t('fb.none')}
@@ -354,9 +355,7 @@ export default function FeedbackPage() {
                     {n.data.priority !== 'normal' && (
                       <span
                         className={`rounded px-1.5 py-0.5 font-medium ${
-                          n.data.priority === 'high'
-                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
-                            : 'bg-muted'
+                          n.data.priority === 'high' ? 'bg-warning-soft text-warning' : 'bg-muted'
                         }`}
                         data-testid="fb-note-priority"
                       >

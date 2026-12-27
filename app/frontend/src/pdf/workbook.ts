@@ -127,6 +127,7 @@ class Ink {
     size: number,
     rtl: boolean,
     bold = false,
+    color = rgb(0, 0, 0),
   ) {
     const space = this.width(' ', size) || size * 0.3;
     if (rtl) {
@@ -134,13 +135,13 @@ class Ink {
       for (const w of words) {
         const ww = this.width(w, size, bold, true);
         x -= ww;
-        this.draw(page, w, x, y, size, bold, true);
+        this.draw(page, w, x, y, size, bold, true, color);
         x -= space;
       }
     } else {
       let x = xStart;
       for (const w of words) {
-        x += this.draw(page, w, x, y, size, bold) + space;
+        x += this.draw(page, w, x, y, size, bold, undefined, color) + space;
       }
     }
   }
@@ -229,9 +230,26 @@ interface Ctx {
   unnumbered: Set<PDFPage>;
 }
 
+const GREY = rgb(0.35, 0.35, 0.35); // secondary text: identifiers and page numbers (7:1 on white)
+const RULE = rgb(0.6, 0.6, 0.6);
+/** Page design 2 (Algevia 4.0, H11): same geometry as design 1, so every layout that fitted still fits. */
+const refined = (o: WorkbookOptions) => (o.design ?? 1) >= 2;
+const textWidth = (ink: Ink, text: string, size: number, rtl: boolean, bold = false) =>
+  text
+    .split(/\s+/)
+    .reduce((s, w, i) => s + (i ? ink.width(' ', size) || size * 0.3 : 0) + ink.width(w, size, bold, rtl), 0);
+
 function addPage(cx: Ctx, title: string): PDFPage {
   const page = cx.doc.addPage([cx.W, cx.H]);
   const m = mm(cx.o.marginMm);
+  if (refined(cx.o)) {
+    // title at the reading start with a rule under it, inside the title band that contentBox reserves
+    const { x0, x1, y1 } = cx.box;
+    const size = cx.o.titleSize;
+    cx.ink.line(page, title.split(/\s+/), x0, x1, cx.H - m - size * 0.8, size, cx.o.language === 'ar', true);
+    page.drawLine({ start: { x: x0, y: y1 + 7 }, end: { x: x1, y: y1 + 7 }, thickness: 0.8, color: RULE });
+    return page;
+  }
   cx.ink.centered(page, title, cx.W / 2, cx.H - m - cx.o.titleSize, cx.o.titleSize, true);
   return page;
 }
@@ -240,8 +258,14 @@ function addPage(cx: Ctx, title: string): PDFPage {
 function numberPages(cx: Ctx) {
   if (!cx.o.pageNumbers) return;
   const m = mm(cx.o.marginMm);
-  cx.doc.getPages().forEach((p, i) => {
-    if (!cx.unnumbered.has(p)) cx.ink.centered(p, `${cx.o.labels.page} ${i + 1}`, cx.W / 2, m + 3, 9);
+  const pages = cx.doc.getPages();
+  pages.forEach((p, i) => {
+    if (cx.unnumbered.has(p)) return;
+    if (refined(cx.o)) {
+      const text = `${i + 1} / ${pages.length}`;
+      const w = textWidth(cx.ink, text, 9, false);
+      cx.ink.line(p, text.split(' '), (cx.W - w) / 2, (cx.W + w) / 2, m + 3, 9, false, false, GREY);
+    } else cx.ink.centered(p, `${cx.o.labels.page} ${i + 1}`, cx.W / 2, m + 3, 9);
   });
 }
 
@@ -250,6 +274,39 @@ const yieldUi = () => new Promise((r) => setTimeout(r, 0));
 /** "No. 3 · S9-… · L2": the number is always printed (FB-02: it links a puzzle to its answer key). */
 function itemLabel(o: WorkbookOptions, n: number, id: string, level: string) {
   return `${o.labels.number ?? '#'} ${n}${o.showIds ? ` · ${id} · ${level}` : ''}`;
+}
+interface Label {
+  n: number;
+  /** identifier and level; left out on the small keys */
+  id?: string;
+  level?: string;
+  /** printed after the number (the password on a key) */
+  extra?: string;
+}
+/**
+ * The line under a puzzle, `w` points wide around `mid`. Design 1 centres one string; design 2 puts the number (bold)
+ * at the reading start and the identifier and level, in grey, at the end, and falls back to the centred string where
+ * the grid is too narrow for both.
+ */
+function drawLabel(cx: Ctx, page: PDFPage, l: Label, mid: number, w: number, y: number, size: number, rtl?: boolean) {
+  const { ink, o } = cx;
+  const base = l.id === undefined ? `${o.labels.number ?? '#'} ${l.n}` : itemLabel(o, l.n, l.id, l.level ?? '');
+  const text = l.extra ? `${base} — ${l.extra}` : base;
+  if (!refined(o)) return ink.centered(page, text, mid, y, size, false, rtl);
+  const ar = o.language === 'ar';
+  const num = `${o.labels.number ?? '#'} ${l.n}${l.extra ? ` — ${l.extra}` : ''}`;
+  const info = l.id !== undefined && o.showIds ? `${l.id} · ${l.level}` : '';
+  const numW = textWidth(ink, num, size + 1, ar, true);
+  const infoW = info ? textWidth(ink, info, size - 1, false) : 0;
+  if (numW + (info ? infoW + 8 : 0) > w) return ink.centered(page, text, mid, y, size, false, ar);
+  const x0 = mid - w / 2;
+  if (!info) {
+    ink.line(page, num.split(' '), mid - numW / 2, mid + numW / 2, y, size + 1, ar, true);
+    return;
+  }
+  ink.line(page, num.split(' '), x0, x0 + w, y, size + 1, ar, true);
+  const ix = ar ? x0 : x0 + w - infoW;
+  ink.line(page, info.split(' '), ix, ix + infoW, y, size - 1, false, false, GREY);
 }
 
 // ---------------------------------------------------------------- sudoku
@@ -319,7 +376,15 @@ async function sudokuSection(cx: Ctx, title: string, puzzles: SudokuPuzzle[], pe
       const x = box.x0 + col * (slotW + gap) + (slotW - gridW) / 2;
       const yTop = box.y1 - rr * (slotH + gap) - (slotH - gridW - LABEL_PT) / 2;
       drawSudoku(page, cx.gridInk, p, x, yTop, a.cell, o, false);
-      cx.ink.centered(page, itemLabel(o, i + j + 1, p.id, `L${p.difficulty}`), x + gridW / 2, yTop - gridW - 10, 8);
+      drawLabel(
+        cx,
+        page,
+        { n: i + j + 1, id: p.id, level: `L${p.difficulty}` },
+        x + gridW / 2,
+        gridW,
+        yTop - gridW - 10,
+        8,
+      );
       tick();
     });
     await yieldUi();
@@ -351,7 +416,15 @@ async function sudokuKeys(cx: Ctx, title: string, puzzles: SudokuPuzzle[], perPa
         const x = box.x0 + col * (slotW + gap) + (slotW - gridW) / 2;
         const yTop = box.y1 - rr * (slotH + gap) - (slotH - gridW - LABEL_PT) / 2;
         drawSudoku(page, cx.gridInk, p, x, yTop, a.cell, o, true);
-        cx.ink.centered(page, itemLabel(o, i + j + 1, p.id, `L${p.difficulty}`), x + gridW / 2, yTop - gridW - 10, 8);
+        drawLabel(
+          cx,
+          page,
+          { n: i + j + 1, id: p.id, level: `L${p.difficulty}` },
+          x + gridW / 2,
+          gridW,
+          yTop - gridW - 10,
+          8,
+        );
       });
       await yieldUi();
     }
@@ -369,7 +442,7 @@ async function sudokuKeys(cx: Ctx, title: string, puzzles: SudokuPuzzle[], perPa
     const pl = places[i];
     pages[pl.page] ??= addPage(cx, title);
     drawSudoku(pages[pl.page], cx.gridInk, p, pl.x, pl.yTop, cell, { ...o, gridLine: Math.min(o.gridLine, 0.5) }, true);
-    cx.ink.centered(pages[pl.page], `${o.labels.number ?? '#'} ${i + 1}`, pl.x + w / 2, pl.yTop - w - 9, 7);
+    drawLabel(cx, pages[pl.page], { n: i + 1 }, pl.x + w / 2, w, pl.yTop - w - 9, 7);
   });
   await yieldUi();
 }
@@ -488,7 +561,7 @@ async function crosswordSection(
     if (cell < MIN_CELL_PT) throw new Error(`crossword grid not legible (${cell.toFixed(1)}pt)`);
     drawCrosswordGrid(page, cx.gridInk, cw, midX - (cw.cols * cell) / 2, gTop, cell, o, solutions);
     let y = gTop - cw.rows * cell - 14;
-    ink.centered(page, itemLabel(o, i + 1, cw.id, `L${cw.difficulty}`), W / 2, y, 8);
+    drawLabel(cx, page, { n: i + 1, id: cw.id, level: `L${cw.difficulty}` }, W / 2, cw.cols * cell, y, 8);
     y -= idH;
     if (!solutions) {
       // RTL pages put "Across" on the right; on a full page the clues may continue on further pages
@@ -546,13 +619,8 @@ async function crosswordKeys(cx: Ctx, title: string, list: Crossword[], perPage:
       true,
       false,
     );
-    cx.ink.centered(
-      pages[pl.page],
-      `${o.labels.number ?? '#'} ${i + 1}`,
-      pl.x + (cw.cols * cell) / 2,
-      pl.yTop - cw.rows * cell - 9,
-      7,
-    );
+    const w = cw.cols * cell;
+    drawLabel(cx, pages[pl.page], { n: i + 1 }, pl.x + w / 2, w, pl.yTop - cw.rows * cell - 9, 7);
   });
   await yieldUi();
 }
@@ -635,7 +703,7 @@ async function wordSearchSection(cx: Ctx, title: string, list: WordSearch[], per
       const yTop = box.y1 - rr * (slotH + GAP_PT);
       drawWordSearchGrid(page, cx.gridInk, ws, x, yTop, a.cell, o, false);
       let y = yTop - gridW - 10;
-      ink.centered(page, itemLabel(o, i + j + 1, ws.id, ws.difficulty), sx + slotW / 2, y, 8);
+      drawLabel(cx, page, { n: i + j + 1, id: ws.id, level: ws.difficulty }, sx + slotW / 2, gridW, y, 8);
       y -= LABEL_PT + 2;
       const L = wsListLayout(ws, slotW, sz);
       const colWidth = slotW / L.cols;
@@ -691,8 +759,6 @@ function drawPasswordBlock(cx: Ctx, page: PDFPage, ws: WordSearch, sx: number, s
 }
 
 /** Answer-key label: the puzzle number, and for a Hidden Password puzzle its password. */
-const keyLabel = (base: string, ws: WordSearch) => (ws.password ? `${base} — ${ws.password.word}` : base);
-
 async function wordSearchKeys(cx: Ctx, title: string, list: WordSearch[], perPage: number) {
   const { o, box } = cx;
   const layout = o.keyLayout ?? 'compact';
@@ -711,15 +777,8 @@ async function wordSearchKeys(cx: Ctx, title: string, list: WordSearch[], perPag
         const x = box.x0 + col * (slotW + GAP_PT) + (slotW - gridW) / 2;
         const yTop = box.y1 - rr * (slotH + GAP_PT) - (slotH - gridW - LABEL_PT) / 2;
         drawWordSearchGrid(page, cx.gridInk, ws, x, yTop, cell, o, true);
-        cx.ink.centered(
-          page,
-          keyLabel(itemLabel(o, i + j + 1, ws.id, ws.difficulty), ws),
-          x + gridW / 2,
-          yTop - gridW - 10,
-          8,
-          false,
-          o.language === 'ar',
-        );
+        const label = { n: i + j + 1, id: ws.id, level: ws.difficulty, extra: ws.password?.word };
+        drawLabel(cx, page, label, x + gridW / 2, gridW, yTop - gridW - 10, 8, o.language === 'ar');
       });
       await yieldUi();
     }
@@ -746,15 +805,9 @@ async function wordSearchKeys(cx: Ctx, title: string, list: WordSearch[], perPag
       { ...o, gridLine: Math.min(o.gridLine, 0.5) },
       true,
     );
-    cx.ink.centered(
-      pages[pl.page],
-      keyLabel(`${o.labels.number ?? '#'} ${i + 1}`, ws),
-      pl.x + (ws.size * cell) / 2,
-      pl.yTop - ws.size * cell - 9,
-      7,
-      false,
-      o.language === 'ar',
-    );
+    const w = ws.size * cell;
+    const label = { n: i + 1, extra: ws.password?.word };
+    drawLabel(cx, pages[pl.page], label, pl.x + w / 2, w, pl.yTop - w - 9, 7, o.language === 'ar');
   });
   await yieldUi();
 }
@@ -814,7 +867,15 @@ async function logicPages(
       const x = box.x0 + col * (slotW + gap) + (slotW - d.w * u) / 2;
       const yTop = box.y1 - rr * (slotH + gap) - (slotH - d.h * u - LABEL_PT) / 2;
       drawLogic(page, cx.gridInk, p, x, yTop, u, lo, solution);
-      cx.ink.centered(page, itemLabel(o, i + j + 1, p.id, `L${p.level}`), x + (d.w * u) / 2, yTop - d.h * u - 10, 8);
+      drawLabel(
+        cx,
+        page,
+        { n: i + j + 1, id: p.id, level: `L${p.level}` },
+        x + (d.w * u) / 2,
+        d.w * u,
+        yTop - d.h * u - 10,
+        8,
+      );
       tick?.();
     });
     await yieldUi();
@@ -847,13 +908,7 @@ async function logicKeys(cx: Ctx, title: string, list: LogicPuzzle[], perPage: n
     const u = unitOf(p);
     pages[pl.page] ??= addPage(cx, title);
     drawLogic(pages[pl.page], cx.gridInk, p, pl.x, pl.yTop, u, lo, true);
-    cx.ink.centered(
-      pages[pl.page],
-      `${o.labels.number ?? '#'} ${i + 1}`,
-      pl.x + (d.w * u) / 2,
-      pl.yTop - d.h * u - 9,
-      7,
-    );
+    drawLabel(cx, pages[pl.page], { n: i + 1 }, pl.x + (d.w * u) / 2, d.w * u, pl.yTop - d.h * u - 9, 7);
   });
   await yieldUi();
 }
@@ -944,19 +999,42 @@ export async function buildWorkbookPdf(
   if (cover && opts.cover) {
     const m = mm(o.marginMm);
     const rtl = o.language === 'ar';
+    const fine = refined(o);
     ink.centered(cover, opts.cover.title, W / 2, H * 0.62, Math.max(24, o.titleSize * 1.8), true);
+    if (fine)
+      cover.drawLine({
+        start: { x: W * 0.4, y: H * 0.62 - 18 },
+        end: { x: W * 0.6, y: H * 0.62 - 18 },
+        thickness: 1.2,
+        color: RULE,
+      });
     if (opts.cover.subtitle) ink.centered(cover, opts.cover.subtitle, W / 2, H * 0.62 - 40, o.titleSize);
     if (opts.cover.contents) {
       let y = H * 0.45;
-      ink.centered(cover, opts.cover.contentsLabel, W / 2, y, o.clueSize + 2, true);
+      const left = Math.max(m, W * 0.25);
+      const right = W - left;
+      if (fine) ink.line(cover, opts.cover.contentsLabel.split(/\s+/), left, right, y, o.clueSize + 2, rtl, true);
+      else ink.centered(cover, opts.cover.contentsLabel, W / 2, y, o.clueSize + 2, true);
       y -= 24;
       const rows = used.map((s, i) => [`${s.title} (${s.puzzles.length})`, String(starts[i])]);
       if (o.answerKey === 'appended') rows.push([o.labels.answers, String(starts[used.length])]);
-      const left = Math.max(m, W * 0.25);
-      const right = W - left;
       for (const [label, pg] of rows) {
         const lw = ink.width(label, o.clueSize, false, rtl);
         const pw = ink.width(pg, o.clueSize);
+        if (fine) {
+          // dotted leader between the section and its page
+          const tw = textWidth(ink, label, o.clueSize, rtl) + 6;
+          const from = rtl ? left + pw + 6 : left + tw;
+          const to = rtl ? right - tw : right - pw - 6;
+          if (to > from)
+            cover.drawLine({
+              start: { x: from, y: y + 1 },
+              end: { x: to, y: y + 1 },
+              thickness: 0.8,
+              color: RULE,
+              dashArray: [0.8, 3],
+            });
+        }
         if (rtl) {
           ink.line(cover, label.split(/\s+/), right - lw, right, y, o.clueSize, true);
           ink.draw(cover, pg, left, y, o.clueSize);

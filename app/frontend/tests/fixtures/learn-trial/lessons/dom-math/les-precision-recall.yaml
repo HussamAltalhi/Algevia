@@ -1,0 +1,163 @@
+id: les-precision-recall
+version: 1
+level: beginner
+minutes: 20
+title: { en: Precision and recall, ar: الدقة الإيجابية والاستدعاء }
+teaches: [con-confusion-counts, con-precision, con-recall]
+intro:
+  - p:
+      en: A filter moves messages to the spam folder. Two questions judge it, and they can have different answers. How much of that folder is really spam? How much of all spam landed there?
+      ar: ينقل مرشِّح الرسائل بعضها إلى مجلد الرسائل المزعجة. يُحكم عليه بسؤالين قد تختلف إجابتاهما. كم في المجلد من رسائل مزعجة فعلًا؟ وكم وصل إليه من مجموع الرسائل المزعجة؟
+objectives:
+  - { en: 'Count true positives, false positives and false negatives in a list of predictions.', ar: عدّ الإيجابيات الصحيحة والإيجابيات الخاطئة والسلبيات الخاطئة في قائمة تنبؤات. }
+  - { en: Compute precision and recall as fractions., ar: حساب الدقة الإيجابية والاستدعاء كسرين. }
+  - { en: Decide which measure matters more when the two errors have different costs., ar: تحديد المقياس الأهم عندما تختلف كلفة الخطأين. }
+definitions: [trm-true-positive, trm-false-positive, trm-false-negative, trm-precision, trm-recall]
+theory:
+  - title: { en: Two ways to be wrong, ar: نوعان من الخطأ }
+    body:
+      - p:
+          en: Call the class we look for positive. A classifier can raise a false alarm or miss a positive case. These two errors are counted separately.
+          ar: لنسمِّ الفئة التي نبحث عنها إيجابية. قد يطلق المصنِّف إنذارًا كاذبًا، وقد تفوته حالة إيجابية. يُعدّ كل خطأ من هذين على حدة.
+      - table:
+          caption: { en: The four outcomes, ar: النتائج الأربع }
+          head:
+            - { en: Case, ar: الحالة }
+            - { en: Predicted positive, ar: تنبؤ إيجابي }
+            - { en: Predicted negative, ar: تنبؤ سلبي }
+          rows:
+            - [{ en: Positive, ar: إيجابية }, { en: 'true positive, $TP$', ar: 'إيجابي صحيح (true positive)، $TP$' }, { en: 'false negative, $FN$', ar: 'سلبي خاطئ (false negative)، $FN$' }]
+            - [{ en: Negative, ar: سلبية }, { en: 'false positive, $FP$', ar: 'إيجابي خاطئ (false positive)، $FP$' }, { en: 'true negative, $TN$', ar: 'سلبي صحيح (true negative)، $TN$' }]
+  - title: { en: 'Same numerator, different denominators', ar: بسط واحد ومقامان مختلفان }
+    body:
+      - p:
+          en: 'Precision divides $TP$ by everything predicted positive, so false alarms lower it. Recall divides $TP$ by everything that is positive, so missed cases lower it.'
+          ar: 'تقسم الدقة الإيجابية (precision) العدد $TP$ على كل ما كان التنبؤ به إيجابيًا، فتخفضها الإنذارات الكاذبة. ويقسم الاستدعاء (recall) العدد $TP$ على كل ما هو إيجابي فعلًا، فتخفضه الحالات الفائتة.'
+      - math: P = \frac{TP}{TP + FP}, \qquad R = \frac{TP}{TP + FN}
+      - note:
+          en: 'With no positive prediction at all, $TP + FP = 0$ and precision is undefined.'
+          ar: 'إذا لم يوجد أي تنبؤ إيجابي كان $TP + FP = 0$ وكانت الدقة الإيجابية غير معرَّفة.'
+        tone: warning
+formulas: [fml-precision-recall]
+examples:
+  - id: ex-pr-count
+    title: { en: Counting from a list, ar: العدّ من قائمة }
+    problem:
+      - p:
+          en: 'Ten invented messages, with $1$ for spam. Find precision and recall.'
+          ar: 'عشر رسائل مصطنعة، والعدد $1$ يعني رسالة مزعجة. أوجد الدقة الإيجابية والاستدعاء.'
+      - table:
+          head: [{ en: Row, ar: السطر }, { en: Values, ar: القيم }]
+          rows:
+            - [{ en: Actual, ar: الفعلي }, '1 1 1 1 1 0 0 0 0 0']
+            - [{ en: Predicted, ar: المتنبأ به }, '1 1 1 0 0 1 0 0 0 0']
+    given:
+      actual: [1, 1, 1, 1, 1, 0, 0, 0, 0, 0]
+      predicted: [1, 1, 1, 0, 0, 1, 0, 0, 0, 0]
+    values:
+      TP: 'sum(a * p for a, p in zip(given.actual, given.predicted))'
+      FP: 'sum((1 - a) * p for a, p in zip(given.actual, given.predicted))'
+      FN: 'sum(a * (1 - p) for a, p in zip(given.actual, given.predicted))'
+      P: 'answer[0]'
+      R: 'answer[1]'
+    steps:
+      - text: { en: Count the pairs of ones and the two kinds of mismatch., ar: عُدّ أزواج الواحدات ونوعي الاختلاف. }
+        math: TP = 3, \quad FP = 1, \quad FN = 2
+      - text: { en: Divide by the predicted positives., ar: اقسم على عدد التنبؤات الإيجابية. }
+        math: P = \frac{3}{3 + 1} = \frac{3}{4}
+      - text: { en: Divide by the actual positives., ar: اقسم على عدد الحالات الإيجابية فعلًا. }
+        math: R = \frac{3}{3 + 2} = \frac{3}{5}
+    result: { en: 'Precision is $\frac{3}{4}$ and recall is $\frac{3}{5}$.', ar: 'الدقة الإيجابية $\frac{3}{4}$ والاستدعاء $\frac{3}{5}$.' }
+    answer: ['3/4', '3/5']
+    check:
+      by: claims
+      claims:
+        - 'sum(a * p for a, p in zip(given.actual, given.predicted)) == answer[0] * sum(given.predicted)'
+        - 'sum(a * p for a, p in zip(given.actual, given.predicted)) == answer[1] * sum(given.actual)'
+  - id: ex-pr-rare
+    title: { en: 'High accuracy, low recall', ar: نسبة صواب عالية واستدعاء منخفض }
+    problem:
+      - p:
+          en: 'In an invented set of $1000$ parts, $10$ are faulty. A detector reports $2$ parts, both faulty. Find its recall.'
+          ar: 'في مجموعة مصطنعة من $1000$ قطعة توجد $10$ قطع معيبة. أبلغ كاشف عن $2$ من القطع، وكلتاهما معيبة. أوجد الاستدعاء.'
+    given: { total: 1000, faulty: 10, reported: 2, reportedFaulty: 2 }
+    stated: [reportedFaulty]
+    steps:
+      - text: { en: The missed parts are the false negatives., ar: القطع الفائتة هي السلبيات الخاطئة. }
+        math: FN = 10 - 2 = 8
+      - text: { en: The share of correct decisions looks excellent., ar: تبدو نسبة القرارات الصحيحة ممتازة. }
+        math: \frac{1000 - 8}{1000} = \frac{992}{1000} = \frac{124}{125}
+      - text: { en: Recall shows what that share hides., ar: يكشف الاستدعاء ما تخفيه تلك النسبة. }
+        math: R = \frac{2}{2 + 8} = \frac{1}{5}
+    result: { en: 'Recall is only $\frac{1}{5}$.', ar: 'الاستدعاء $\frac{1}{5}$ فقط.' }
+    answer: '1/5'
+    check:
+      by: claims
+      claims: ['1 - answer == (given.faulty - given.reportedFaulty) / given.faulty']
+  - id: ex-pr-threshold
+    title: { en: Moving the threshold, ar: تغيير العتبة }
+    problem:
+      - p:
+          en: 'A model gives each of six invented cases a score. A case is predicted positive when its score reaches the threshold. Compute precision and recall for the thresholds $50$ and $80$.'
+          ar: 'يعطي نموذج كل حالة من ست حالات مصطنعة درجة. يكون التنبؤ إيجابيًا عندما تبلغ الدرجة العتبة. احسب الدقة الإيجابية والاستدعاء للعتبتين $50$ و$80$.'
+    steps:
+      - text: { en: Count for each threshold and print exact fractions., ar: عُدّ لكل عتبة واطبع كسورًا مضبوطة. }
+        code:
+          lang: python
+          src: |
+            from fractions import Fraction
+
+            scores = [90, 80, 70, 60, 40, 20]
+            actual = [1, 1, 0, 1, 1, 0]
+            for threshold in (50, 80):
+                predicted = [int(s >= threshold) for s in scores]
+                tp = sum(a * p for a, p in zip(actual, predicted))
+                print(threshold, Fraction(tp, sum(predicted)), Fraction(tp, sum(actual)))
+          out: |
+            50 3/4 3/4
+            80 1 1/2
+    result:
+      en: 'Raising the threshold from $50$ to $80$ raises precision from $\frac{3}{4}$ to $1$ and lowers recall from $\frac{3}{4}$ to $\frac{1}{2}$.'
+      ar: 'رفع العتبة من $50$ إلى $80$ يرفع الدقة الإيجابية من $\frac{3}{4}$ إلى $1$ ويخفض الاستدعاء من $\frac{3}{4}$ إلى $\frac{1}{2}$.'
+    check: { by: code }
+applications:
+  - list:
+      - { en: 'Screening for a serious illness favours recall, because a missed case is the costly error.', ar: يُقدَّم الاستدعاء في الفحص المبكر عن مرض خطير، لأن الحالة الفائتة هي الخطأ الأعلى كلفة. }
+      - { en: 'Blocking messages automatically favours precision, because a lost genuine message is the costly error.', ar: تُقدَّم الدقة الإيجابية في الحجب الآلي للرسائل، لأن ضياع رسالة سليمة هو الخطأ الأعلى كلفة. }
+mistakes:
+  - wrong: { en: 'Dividing $TP$ by the number of all cases.', ar: 'قسمة $TP$ على عدد الحالات كلها.' }
+    right: { en: 'Precision divides by $TP + FP$, recall by $TP + FN$.', ar: 'مقام الدقة الإيجابية $TP + FP$ ومقام الاستدعاء $TP + FN$.' }
+summary:
+  - { en: 'Precision: of the predicted positives, the share that is positive.', ar: 'الدقة الإيجابية: ما نسبة الصحيح بين التنبؤات الإيجابية؟' }
+  - { en: 'Recall: of the actual positives, the share that was found.', ar: 'الاستدعاء: ما نسبة ما عُثر عليه بين الحالات الإيجابية فعلًا؟' }
+  - { en: A higher threshold never raises recall., ar: رفع العتبة لا يزيد الاستدعاء أبدًا. }
+checks:
+  - id: chk-pr-recall
+    ask:
+      - p:
+          en: 'A classifier has $TP = 12$, $FP = 8$ and $FN = 4$. What is its recall?'
+          ar: 'لمصنِّف $TP = 12$ و$FP = 8$ و$FN = 4$. ما استدعاؤه؟'
+    form: { t: num, d: 1, c: ['3/4', '0', '0', '0'] }
+    given: { tp: 12, fp: 8, fn: 4 }
+    explain:
+      en: 'Of the $16$ positive cases, $12$ were found: $\frac{12}{16} = \frac{3}{4}$.'
+      ar: 'من بين $16$ حالة إيجابية عُثر على $12$: $\frac{12}{16} = \frac{3}{4}$.'
+    check: { by: claims, claims: ['1 - answer == given.fn / (given.tp + given.fn)'] }
+  - id: chk-pr-choose
+    ask:
+      - p:
+          en: 'Every missed case is very costly and a false alarm is cheap. Which classifier do you choose?'
+          ar: 'كل حالة فائتة باهظة الكلفة، والإنذار الكاذب رخيص. أي مصنِّف تختار؟'
+    options:
+      - { en: '$TP = 9$, $FP = 0$, $FN = 11$', ar: '$TP = 9$، $FP = 0$، $FN = 11$' }
+      - { en: '$TP = 19$, $FP = 19$, $FN = 1$', ar: '$TP = 19$، $FP = 19$، $FN = 1$' }
+      - { en: '$TP = 15$, $FP = 1$, $FN = 5$', ar: '$TP = 15$، $FP = 1$، $FN = 5$' }
+    correct: [1]
+    given: { options: [[9, 0, 11], [19, 19, 1], [15, 1, 5]] }
+    explain:
+      en: 'Its recall $\frac{19}{20}$ is the highest; its low precision costs little here.'
+      ar: 'استدعاؤه $\frac{19}{20}$ هو الأعلى، ودقته الإيجابية المنخفضة قليلة الكلفة هنا.'
+    check:
+      by: claims
+      claims: ['[i for i, o in enumerate(given.options) if o[0] / (o[0] + o[2]) == max(q[0] / (q[0] + q[2]) for q in given.options)] == [answer]']
+provenance: { text: original, data: synthetic }
