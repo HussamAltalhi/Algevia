@@ -1,0 +1,140 @@
+- id: fml-usable-hosts
+  name: { en: 'Usable hosts of a subnet', ar: 'عدد عناوين المضيفين في شبكة فرعية' }
+  tex: 'N = 2^{32 - p} - 2'
+  variables:
+    - { tex: 'N', means: { en: 'the number of addresses that can be given to hosts', ar: 'عدد العناوين التي يمكن إعطاؤها للمضيفين' } }
+    - { tex: 'p', means: { en: 'the prefix length: the number of network bits', ar: 'طول البادئة: عدد بتات الشبكة' } }
+  conditions:
+    - { en: 'IPv4 with $p \le 30$. The two missing addresses are the network address and the broadcast address.', ar: 'في IPv4 عندما $p \le 30$. العنوانان الناقصان هما عنوان الشبكة وعنوان البث.' }
+    - { en: 'Not for `/31` (a link between two devices, both addresses usable) and `/32` (a single address).', ar: 'لا تصح للبادئة `/31` (وصلة بين جهازين، والعنوانان صالحان) ولا للبادئة `/32` (عنوان واحد).' }
+  example:
+    id: ex-fml-usable-hosts
+    title: { en: 'A larger network', ar: 'شبكة أكبر' }
+    problem:
+      - p: { en: 'How many hosts fit into a `/20` network?', ar: 'كم مضيفًا تتسع له شبكة بادئتها `/20`؟' }
+    given: { p: 20 }
+    steps:
+      - text: { en: 'Count the host bits.', ar: 'احسب عدد بتات المضيف.' }
+        math: '32 - 20 = 12'
+      - text: { en: 'Twelve bits give this many patterns, and two of them are reserved.', ar: 'تعطي اثنا عشر بتًا هذا العدد من الأنماط، ومنها نمطان محجوزان.' }
+        math: '2^{12} - 2 = 4096 - 2 = 4094'
+    result: { en: 'There is room for $4094$ hosts.', ar: 'تتسع الشبكة لعدد $4094$ من المضيفين.' }
+    answer: 4094
+    check:
+      by: claims
+      claims: ['answer == sum(2 ** i for i in range(int(32 - given.p))) - 1']
+- id: fml-hamming-detect
+  name: { en: 'Detecting and correcting errors', ar: 'اكتشاف الأخطاء وتصحيحها' }
+  tex: 'e = d_{\min} - 1, \qquad t = \left\lfloor \frac{d_{\min} - 1}{2} \right\rfloor'
+  variables:
+    - { tex: 'd_{\min}', means: { en: 'the smallest Hamming distance between two different words of the code', ar: 'أصغر مسافة هامنغ بين كلمتين مختلفتين من الشيفرة' } }
+    - { tex: 'e', means: { en: 'the largest number of wrong bits that is certainly detected', ar: 'أكبر عدد من البتات الخاطئة يُكتشف حتمًا' } }
+    - { tex: 't', means: { en: 'the largest number of wrong bits that is certainly corrected', ar: 'أكبر عدد من البتات الخاطئة يُصحَّح حتمًا' } }
+  conditions:
+    - { en: 'Bits are flipped, not lost or added, and the code has at least two words.', ar: 'تنقلب البتات ولا تضيع ولا تُضاف، وفي الشيفرة كلمتان على الأقل.' }
+    - { en: 'The two values are alternatives: a receiver that corrects $t$ errors no longer detects all patterns of $e$ errors.', ar: 'القيمتان بديلتان: المستقبل الذي يصحح $t$ من الأخطاء لا يعود يكتشف كل أنماط $e$ من الأخطاء.' }
+  example:
+    id: ex-fml-hamming-detect
+    title: { en: 'A code with minimum distance four', ar: 'شيفرة أصغر مسافة فيها أربعة' }
+    problem:
+      - p: { en: 'What can a code with $d_{\min} = 4$ guarantee?', ar: 'ماذا تضمن شيفرة فيها $d_{\min} = 4$؟' }
+    given: { d: 4 }
+    steps:
+      - text: { en: 'Used only for detection:', ar: 'إذا استُعملت للاكتشاف فقط:' }
+        math: 'e = 4 - 1 = 3'
+      - text: { en: 'Used for correction: half of 3, rounded down.', ar: 'وإذا استُعملت للتصحيح: نصف 3 مع التقريب إلى أسفل.' }
+        math: 't = \left\lfloor \frac{3}{2} \right\rfloor = 1'
+      - text: { en: 'With two errors a word may lie exactly in the middle between two code words, so correction stops at one.', ar: 'مع خطأين قد تقع الكلمة في المنتصف تمامًا بين كلمتي شيفرة، ولذلك يتوقف التصحيح عند خطأ واحد.' }
+    values: { e: 'given.d - 1', t: 'max(k for k in range(9) if 2 * k < given.d)' }
+    result: { en: 'It detects up to $3$ errors, or it corrects $1$.', ar: 'تكتشف حتى $3$ أخطاء، أو تصحح $1$.' }
+    answer: [3, 1]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == max(k for k in range(9) if k < given.d)'
+        - 'answer[1] == max(k for k in range(9) if 2 * k < given.d)'
+- id: fml-distance-vector
+  name: { en: 'Distance-vector update', ar: 'تحديث متجه المسافة' }
+  tex: 'D_x(y) = \min_{v \in N(x)} \bigl( c(x, v) + D_v(y) \bigr)'
+  variables:
+    - { tex: 'D_x(y)', means: { en: 'the cost from router $x$ to destination $y$, as far as $x$ knows', ar: 'التكلفة من الموجِّه $x$ إلى الوجهة $y$ بحسب ما يعرفه $x$' } }
+    - { tex: 'N(x)', means: { en: 'the neighbours of $x$', ar: 'جيران $x$' } }
+    - { tex: 'c(x, v)', means: { en: 'the cost of the link from $x$ to its neighbour $v$', ar: 'تكلفة الوصلة من $x$ إلى جاره $v$' } }
+    - { tex: 'D_v(y)', means: { en: 'the cost that neighbour $v$ last reported', ar: 'آخر تكلفة أعلنها الجار $v$' } }
+  conditions:
+    - { en: 'For $y \ne x$, and $D_x(x) = 0$. An unknown way counts as $\infty$.', ar: 'عندما $y \ne x$، ويكون $D_x(x) = 0$. ويُحسب الطريق المجهول $\infty$.' }
+    - { en: 'All link costs are positive.', ar: 'تكاليف الوصلات كلها موجبة.' }
+  example:
+    id: ex-fml-distance-vector
+    title: { en: 'The dearer neighbour wins', ar: 'الجار الأعلى تكلفة يفوز' }
+    problem:
+      - p: { en: 'Router R1 reaches R2 at cost $1$ and R3 at cost $4$. R2 reports the cost $9$ to R5, and R3 reports $3$. What does R1 enter for R5?', ar: 'يصل الموجِّه R1 إلى R2 بتكلفة $1$ وإلى R3 بتكلفة $4$. يعلن R2 تكلفة $9$ إلى R5، ويعلن R3 تكلفة $3$. ماذا يسجل R1 للوجهة R5؟' }
+    given: { c: [1, 4], D: [9, 3] }
+    steps:
+      - text: { en: 'Through R2:', ar: 'عبر R2:' }
+        math: '1 + 9 = 10'
+      - text: { en: 'Through R3:', ar: 'عبر R3:' }
+        math: '4 + 3 = 7'
+      - text: { en: 'The link to R3 costs more, but the whole way through it costs less.', ar: 'الوصلة إلى R3 أعلى تكلفة، لكن الطريق كله عبرها أقل تكلفة.' }
+    result: { en: 'Cost $7$, next hop R3.', ar: 'التكلفة $7$، والقفزة التالية R3.' }
+    answer: 7
+    check:
+      by: claims
+      claims:
+        - 'answer in [a + b for a, b in zip(given.c, given.D)] and all(answer <= a + b for a, b in zip(given.c, given.D))'
+- id: fml-stop-and-wait
+  name: { en: 'Utilisation of stop-and-wait', ar: 'نسبة استغلال الوصلة مع التوقف والانتظار' }
+  tex: 'U = \frac{t}{t + \mathit{RTT}}, \qquad t = \frac{8L}{R}'
+  variables:
+    - { tex: 'U', means: { en: 'the share of time in which the sender is sending', ar: 'نسبة الزمن الذي يرسل فيه المرسل' } }
+    - { tex: 't', means: { en: 'the transmission time of one frame', ar: 'زمن إرسال إطار واحد' } }
+    - { tex: 'L', means: { en: 'the length of a frame in bytes', ar: 'طول الإطار بالبايت' } }
+    - { tex: 'R', means: { en: 'the rate of the link in bits per second', ar: 'معدل الوصلة بالبت في الثانية' } }
+    - { tex: '\mathit{RTT}', means: { en: 'the round-trip time, in the same unit as $t$', ar: 'زمن الذهاب والإياب بوحدة $t$ نفسها' } }
+  conditions:
+    - { en: 'Nothing is lost, and the time for sending the short acknowledgement is ignored.', ar: 'لا يضيع شيء، ويُهمل زمن إرسال الإشعار القصير.' }
+  example:
+    id: ex-fml-stop-and-wait
+    title: { en: 'A slow line', ar: 'خط بطيء' }
+    problem:
+      - p: { en: 'Frames of $500$ bytes are sent at $2$ Mbit/s, and the round-trip time is $18$ ms. How well is the link used?', ar: 'تُرسل إطارات طولها $500$ بايت بمعدل $2$ Mbit/s، وزمن الذهاب والإياب $18$ ms. ما نسبة استغلال الوصلة؟' }
+    given: { L: 500, R: 2, RTT: 18 }
+    steps:
+      - text: { en: 'Change bytes into bits and divide by the rate; 2 Mbit/s are 2000 bits per millisecond.', ar: 'حوّل البايتات إلى بتات واقسم على المعدل؛ فالمعدل 2 Mbit/s يساوي 2000 بت في كل ميلي ثانية.' }
+        math: 't = \frac{8 \cdot 500}{2000} = 2'
+      - text: { en: 'The sender works for 2 ms and then waits for 18 ms.', ar: 'يعمل المرسل 2 ms ثم ينتظر 18 ms.' }
+        math: 'U = \frac{2}{2 + 18} = \frac{1}{10}'
+    values: { t: '8 * given.L / (1000 * given.R)', U: '8 * given.L / (8 * given.L + 1000 * given.R * given.RTT)' }
+    result: { en: 'The link is used for $\frac{1}{10}$ of the time.', ar: 'تُستغل الوصلة $\frac{1}{10}$ من الزمن.' }
+    answer: '1/10'
+    check:
+      by: claims
+      claims: ['answer * (8 * given.L + 1000 * given.R * given.RTT) == 8 * given.L']
+- id: fml-window-throughput
+  name: { en: 'Throughput with a window', ar: 'الإنتاجية مع نافذة' }
+  tex: 'D = R \cdot \min\left(1,\ \frac{W\,t}{t + \mathit{RTT}}\right)'
+  variables:
+    - { tex: 'D', means: { en: 'the throughput, in the unit of $R$', ar: 'الإنتاجية بوحدة $R$' } }
+    - { tex: 'R', means: { en: 'the rate of the link', ar: 'معدل الوصلة' } }
+    - { tex: 'W', means: { en: 'the window: how many frames may be on the way without acknowledgement', ar: 'النافذة: عدد الإطارات التي يجوز أن تكون في الطريق قبل وصول إشعار استلامها' } }
+    - { tex: 't', means: { en: 'the transmission time of one frame', ar: 'زمن إرسال إطار واحد' } }
+    - { tex: '\mathit{RTT}', means: { en: 'the round-trip time', ar: 'زمن الذهاب والإياب' } }
+  conditions:
+    - { en: 'Nothing is lost; headers and the time for sending acknowledgements are ignored.', ar: 'لا يضيع شيء، وتُهمل الترويسات وزمن إرسال الإشعارات.' }
+    - { en: 'With $W = 1$ this is stop-and-wait.', ar: 'عندما $W = 1$ تكون هذه طريقة التوقف والانتظار.' }
+  example:
+    id: ex-fml-window-throughput
+    title: { en: 'A window that is large enough', ar: 'نافذة كبيرة بما يكفي' }
+    problem:
+      - p: { en: 'A link has the rate $8$ Mbit/s. A frame takes $1$ ms to send, the round-trip time is $9$ ms, and the window is $12$ frames. What is the throughput?', ar: 'معدل وصلة $8$ Mbit/s. يستغرق إرسال الإطار $1$ ms، وزمن الذهاب والإياب $9$ ms، والنافذة $12$ إطارًا. ما الإنتاجية؟' }
+    given: { R: 8, t: 1, RTT: 9, W: 12 }
+    steps:
+      - text: { en: 'The first acknowledgement arrives after', ar: 'يصل أول إشعار بعد' }
+        math: '1 + 9 = 10'
+      - text: { en: 'Until then the window allows 12 ms of work. So the sender never has to stop.', ar: 'حتى ذلك الحين تسمح النافذة بعمل مدته 12 ms، فلا يضطر المرسل إلى التوقف أبدًا.' }
+      - text: { en: 'The quotient $\frac{12}{10}$ is larger than 1. No sender can be busy for more than all the time, so 1 is used.', ar: 'خارج القسمة $\frac{12}{10}$ أكبر من 1. ولا يمكن أن ينشغل المرسل أكثر من الزمن كله، فيؤخذ 1.' }
+    result: { en: 'The throughput is $8$ Mbit/s, the full rate.', ar: 'الإنتاجية $8$ Mbit/s، أي المعدل الكامل.' }
+    answer: 8
+    check:
+      by: claims
+      claims: ['answer == given.R * Min(1, given.W * given.t / (given.t + given.RTT))']

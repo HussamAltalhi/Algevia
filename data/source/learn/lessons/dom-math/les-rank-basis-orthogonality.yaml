@@ -1,0 +1,308 @@
+id: les-rank-basis-orthogonality
+version: 1
+level: advanced
+minutes: 35
+title: { en: 'Rank, bases, eigenvectors and projections', ar: 'الرتبة والقاعدة والمتجهات الذاتية والإسقاط' }
+teaches: [con-rank, con-eigenvector, con-projection]
+intro:
+  - p:
+      en: 'Three equations look like three pieces of information. If the third is twice the first minus the second, it says nothing new, and only two are left. How do you find out how much of a matrix is really new? The same question of dependent and independent directions leads to eigenvectors and to the shortest way from a point to a line.'
+      ar: 'تبدو ثلاث معادلات كأنها ثلاث معلومات. فإذا كانت الثالثة ضعف الأولى ناقص الثانية فإنها لا تضيف جديدًا، ولا يبقى إلا اثنتان. كيف نعرف مقدار الجديد حقًا في مصفوفة؟ والسؤال نفسه عن الاتجاهات المرتبطة والمستقلة يقود إلى المتجهات الذاتية وإلى أقصر طريق من نقطة إلى مستقيم.'
+objectives:
+  - { en: 'Find the rank of a matrix and decide whether vectors are independent or form a basis.', ar: 'إيجاد رتبة المصفوفة والحكم على استقلال المتجهات أو تكوينها قاعدة.' }
+  - { en: 'Find an eigenvector for a given eigenvalue.', ar: 'إيجاد متجه ذاتي لقيمة ذاتية معطاة.' }
+  - { en: 'Split a vector into a part along a given direction and a part orthogonal to it.', ar: 'تفكيك متجه إلى جزء على امتداد اتجاه معطى وجزء متعامد معه.' }
+  - { en: 'Compute one entry of an inverse matrix or a high power without unnecessary work.', ar: 'حساب عنصر واحد من معكوس المصفوفة أو قوة عالية دون عمل زائد.' }
+definitions: [trm-rank, trm-linear-independence, trm-basis, trm-orthogonal, trm-eigenvector]
+theory:
+  - title: { en: 'Independent vectors and the rank', ar: 'المتجهات المستقلة والرتبة' }
+    body:
+      - p:
+          en: 'Vectors are linearly independent if none of them can be built from the others by multiplying and adding. Put as an equation: $c_1 v_1 + c_2 v_2 + \cdots + c_k v_k = 0$ holds only for $c_1 = c_2 = \cdots = c_k = 0$. As soon as the zero vector is among them, they are dependent.'
+          ar: 'تكون المتجهات مستقلة خطيًا (linearly independent) إذا تعذّر تكوين أي منها من البقية بالضرب في أعداد والجمع. وبصيغة معادلة: لا تتحقق $c_1 v_1 + c_2 v_2 + \cdots + c_k v_k = 0$ إلا عندما $c_1 = c_2 = \cdots = c_k = 0$. ومتى كان المتجه الصفري بينها فهي مرتبطة.'
+      - p:
+          en: 'The rank of a matrix is the largest number of independent rows. You cannot see it directly, but elementary row operations do not change it, and in row echelon form it is visible. The pivot is the first entry of a row that is not zero: every row with a pivot adds something new, every zero row adds nothing. So the rank is the number of pivots.'
+          ar: 'رتبة المصفوفة (rank) هي أكبر عدد من الصفوف المستقلة. لا تظهر الرتبة مباشرة، لكن العمليات الصفية الأولية لا تغيّرها، وفي الصيغة الدرجية الصفية تصبح ظاهرة. المحور (pivot) هو أول عنصر غير صفري في الصف: كل صف له محور يضيف جديدًا، وكل صف صفري لا يضيف شيئًا. فالرتبة هي عدد المحاور.'
+      - p:
+          en: 'Counting independent columns gives the same number. Hence the rank is at most the number of rows and at most the number of columns.'
+          ar: 'وعدّ الأعمدة المستقلة يعطي العدد نفسه. لذلك لا تتجاوز الرتبة عدد الصفوف ولا عدد الأعمدة.'
+      - note:
+          en: 'Some Arabic texts use one word for the rank and for the size $m \times n$ of a matrix. In this lesson it always means the number of pivots.'
+          ar: 'تستعمل بعض النصوص العربية كلمة «الرتبة» لأبعاد المصفوفة $m \times n$ أيضًا. أما في هذا الدرس فهي دائمًا عدد المحاور.'
+  - title: { en: 'Basis: enough, and nothing superfluous', ar: 'القاعدة: ما يكفي دون زيادة' }
+    body:
+      - p:
+          en: 'A basis of a space is a set of independent vectors from which every vector of the space can be built. "Enough" makes the construction possible, "independent" makes it unique: each vector has exactly one set of coordinates.'
+          ar: 'قاعدة الفضاء (basis) مجموعة متجهات مستقلة يمكن أن يتكوّن منها كل متجه في الفضاء. كونها كافية يجعل التكوين ممكنًا، وكونها مستقلة يجعله وحيدًا: لكل متجه مجموعة إحداثيات واحدة فقط.'
+      - p:
+          en: 'Three vectors form a basis of three-dimensional space exactly when the matrix with these rows has rank 3, that is when its determinant is not $0$. For $n$ vectors with $n$ components the same holds with rank $n$.'
+          ar: 'تكوّن ثلاثة متجهات قاعدة للفضاء ثلاثي الأبعاد إذا كانت رتبة المصفوفة التي هي صفوفها 3، وفي هذه الحالة فقط، أي عندما لا يساوي محددها $0$. ويصحّ ذلك أيضًا لعدد $n$ من المتجهات ذات $n$ من المركّبات والرتبة $n$.'
+  - title: { en: 'The eigenvector for a known eigenvalue', ar: 'المتجه الذاتي لقيمة ذاتية معروفة' }
+    body:
+      - p:
+          en: 'For an eigenvalue $\lambda$ the matrix $A - \lambda I$ has no inverse, so the rank of $A - \lambda I$ is too small and the system $(A - \lambda I)v = 0$ has solutions other than zero. For a 2×2 matrix $A$ that is not itself a multiple of $I$, this rank is 1: the two rows carry one and the same equation, and one row that is not zero is enough.'
+          ar: 'إذا كانت $\lambda$ قيمة ذاتية فليس للمصفوفة $A - \lambda I$ معكوس، فرتبة $A - \lambda I$ ناقصة، وللنظام $(A - \lambda I)v = 0$ حلول غير الصفر. وإذا كانت $A$ مصفوفة 2×2 وليست مضاعفًا للمصفوفة $I$ كانت هذه الرتبة 1: يحمل الصفان معادلة واحدة، ويكفي صف واحد غير صفري.'
+      - p:
+          en: 'This one equation fixes only the direction. If $v$ is an eigenvector, so is every multiple of it except zero. To have one answer, the exercises scale it so that its first component that is not zero is $1$.'
+          ar: 'وهذه المعادلة الواحدة تحدد الاتجاه فقط. فإذا كان $v$ متجهًا ذاتيًا كان كل مضاعف له عدا الصفر متجهًا ذاتيًا أيضًا. ولكي يكون الجواب واحدًا تشترط التمارين أن تكون أول مركّبة غير صفرية $1$.'
+  - title: { en: 'Orthogonal projection', ar: 'الإسقاط العمودي' }
+    body:
+      - p:
+          en: 'Two vectors are orthogonal if their dot product is $0$. Let $v \neq 0$ be a direction and $u$ any vector. Which multiple $tv$ comes closest to $u$? The one for which the rest $u - tv$ is orthogonal to $v$, because by the theorem of Pythagoras every other multiple is farther away. The condition fixes $t$:'
+          ar: 'يكون متجهان متعامدين (orthogonal) إذا كان ضربهما القياسي $0$. ليكن $v \neq 0$ اتجاهًا و$u$ أي متجه. أي مضاعف $tv$ هو الأقرب إلى $u$؟ إنه المضاعف الذي يكون معه الباقي $u - tv$ متعامدًا مع $v$، لأن كل مضاعف آخر أبعد بحسب نظرية فيثاغورس. وهذا الشرط يحدد $t$:'
+      - math: '(u - tv)\cdot v = 0 \;\Rightarrow\; t = \frac{u\cdot v}{v\cdot v}'
+      - p:
+          en: 'The projection is $tv$, and the length of $u - tv$ is the distance from the point $u$ to the line through the origin with direction $v$.'
+          ar: 'الإسقاط هو $tv$، وطول $u - tv$ هو بُعد النقطة $u$ عن المستقيم المار بنقطة الأصل في اتجاه $v$.'
+  - title: { en: 'One entry, one power', ar: 'عنصر واحد وقوة واحدة' }
+    body:
+      - p:
+          en: 'If only one entry of $A^{-1}$ is wanted, the whole inverse is not needed. With the cofactors $C_{ij}$ of $A$:'
+          ar: 'إذا كان المطلوب عنصرًا واحدًا من $A^{-1}$ فلا حاجة إلى المعكوس كله. باستعمال العوامل المرافقة $C_{ij}$ للمصفوفة $A$:'
+      - math: '(A^{-1})_{ij} = \frac{C_{ji}}{\det A}'
+      - p:
+          en: 'The indices are exchanged. For a high power, square repeatedly: $A^2$, $A^4 = A^2 A^2$, and so on. Then multiply the powers whose exponents add up to the one you want. For $A^{13} = A^8 A^4 A$ five products are enough instead of twelve.'
+          ar: 'لاحظ أن الدليلين متبادلان. وللحصول على قوة عالية كرّر التربيع: $A^2$ ثم $A^4 = A^2 A^2$ وهكذا، ثم اضرب القوى التي مجموع أسسها هو الأس المطلوب. فللقوة $A^{13} = A^8 A^4 A$ تكفي خمس عمليات ضرب بدل اثنتي عشرة.'
+formulas: [fml-projection]
+examples:
+  - id: ex-rank-elimination
+    title: { en: 'The rank by elimination', ar: 'الرتبة بالحذف' }
+    problem:
+      - p: { en: 'Find the rank of $A = \begin{bmatrix} 1 & 2 & -1 \\ 2 & 4 & 1 \\ 3 & 6 & 0 \end{bmatrix}$.', ar: 'أوجد رتبة المصفوفة $A = \begin{bmatrix} 1 & 2 & -1 \\ 2 & 4 & 1 \\ 3 & 6 & 0 \end{bmatrix}$.' }
+    given: { A: [[1, 2, -1], [2, 4, 1], [3, 6, 0]] }
+    steps:
+      - text: { en: 'Clear the first column below the pivot. The second column vanishes as well.', ar: 'اجعل ما تحت المحور في العمود الأول أصفارًا. ينعدم العمود الثاني معه.' }
+        math: 'R_2 \to R_2 - 2R_1,\; R_3 \to R_3 - 3R_1: \quad \begin{bmatrix} 1 & 2 & -1 \\ 0 & 0 & 3 \\ 0 & 0 & 3 \end{bmatrix}'
+      - text: { en: 'The next pivot is the $3$ in the third column. Clear the entry below it.', ar: 'المحور التالي هو $3$ في العمود الثالث. احذف ما تحته.' }
+        math: 'R_3 \to R_3 - R_2: \quad \begin{bmatrix} 1 & 2 & -1 \\ 0 & 0 & 3 \\ 0 & 0 & 0 \end{bmatrix}'
+      - text: { en: 'Two rows have a pivot. No row of $A$ was zero at the start: only elimination shows the dependence.', ar: 'يبقى صفان لكل منهما محور. لم يكن أي صف في $A$ صفريًا في البداية، والحذف وحده يُظهر الارتباط.' }
+    result: { en: 'The rank is $2$.', ar: 'الرتبة $2$.' }
+    answer: 2
+    check:
+      by: claims
+      claims:
+        - 'Matrix(given.A).det() == 0'
+        - 'max(k for k in (1, 2, 3) if (k == 3 and Matrix(given.A).det() != 0) or (k == 2 and any(Matrix(given.A).minor(i, j) != 0 for i in range(3) for j in range(3))) or k == 1) == answer'
+  - id: ex-rank-superfluous-row
+    title: { en: 'A row that adds nothing', ar: 'صف لا يضيف شيئًا' }
+    problem:
+      - p:
+          en: 'The rows $r_1, r_2, r_3$ of this matrix are three measurements with four values each (invented). Find the rank and write $r_3$ in terms of the other two.'
+          ar: 'الصفوف $r_1, r_2, r_3$ في هذه المصفوفة ثلاثة قياسات في كل منها أربع قيم (مختلقة للتوضيح). أوجد الرتبة واكتب $r_3$ بدلالة الصفين الآخرين.'
+      - math: '\begin{bmatrix} 1 & 0 & 2 & 1 \\ 2 & 1 & 3 & 0 \\ -1 & -2 & 0 & 3 \end{bmatrix}'
+    given: { A: [[1, 0, 2, 1], [2, 1, 3, 0], [-1, -2, 0, 3]] }
+    steps:
+      - text: { en: 'Eliminate in the first column with $R_2 - 2R_1$ and $R_3 + R_1$.', ar: 'احذف في العمود الأول باستعمال $R_2 - 2R_1$ و$R_3 + R_1$.' }
+        math: '\begin{bmatrix} 1 & 0 & 2 & 1 \\ 0 & 1 & -1 & -2 \\ 0 & -2 & 2 & 4 \end{bmatrix}'
+      - text: { en: 'The new third row is $-2$ times the new second one, so it becomes a zero row. Two pivots remain.', ar: 'الصف الثالث الجديد يساوي $-2$ في الصف الثاني الجديد، فيصبح صفًا صفريًا. ويبقى محوران.' }
+      - text: { en: 'Read the operations backwards.', ar: 'اقرأ العمليات بالعكس.' }
+        math: 'r_3 + r_1 = -2(r_2 - 2r_1), \quad r_3 = 3r_1 - 2r_2'
+    result: { en: 'The rank is $2$, and $r_3 = 3r_1 - 2r_2$. The third measurement could have been predicted from the first two.', ar: 'الرتبة $2$، و$r_3 = 3r_1 - 2r_2$. كان يمكن توقّع القياس الثالث من الأولين.' }
+    answer: [2, 3, 2]
+    check:
+      by: claims
+      claims:
+        - 'Matrix(given.A).rank() == answer[0]'
+        - 'all(given.A[2][j] == answer[1] * given.A[0][j] - answer[2] * given.A[1][j] for j in range(4))'
+  - id: ex-rank-basis
+    title: { en: 'Coordinates in another basis', ar: 'إحداثيات في قاعدة أخرى' }
+    problem:
+      - p:
+          en: 'Do $v_1 = (1, 1, 0)$, $v_2 = (0, 1, 1)$ and $v_3 = (1, 0, 1)$ form a basis of three-dimensional space? If so, find the coordinates of $w = (3, 5, 4)$ in it.'
+          ar: 'هل تكوّن المتجهات $v_1 = (1, 1, 0)$ و$v_2 = (0, 1, 1)$ و$v_3 = (1, 0, 1)$ قاعدة للفضاء ثلاثي الأبعاد؟ إذا كان الأمر كذلك فأوجد إحداثيات $w = (3, 5, 4)$ فيها.'
+    given: { V: [[1, 1, 0], [0, 1, 1], [1, 0, 1]], w: [3, 5, 4] }
+    steps:
+      - text: { en: 'The determinant of the matrix with these rows, expanded along the first row:', ar: 'محدد المصفوفة التي هذه صفوفها، منشورًا وفق الصف الأول:' }
+        math: '1 \cdot (1 \cdot 1 - 1 \cdot 0) - 1 \cdot (0 \cdot 1 - 1 \cdot 1) + 0 = 2'
+      - text: { en: 'It is not $0$, so the rank is 3 and the vectors form a basis. Now solve $c_1 v_1 + c_2 v_2 + c_3 v_3 = w$, one equation per component.', ar: 'المحدد لا يساوي $0$، فالرتبة 3 والمتجهات قاعدة. حل الآن $c_1 v_1 + c_2 v_2 + c_3 v_3 = w$ بمعادلة لكل مركّبة.' }
+        math: 'c_1 + c_3 = 3, \quad c_1 + c_2 = 5, \quad c_2 + c_3 = 4'
+      - text: { en: 'The sum of all three equations is $2(c_1 + c_2 + c_3) = 12$, so the three coordinates add up to $6$. Subtract each equation from that.', ar: 'مجموع المعادلات الثلاث $2(c_1 + c_2 + c_3) = 12$، فمجموع الإحداثيات الثلاثة $6$. اطرح كل معادلة منه.' }
+        math: 'c_2 = 6 - 3 = 3, \quad c_3 = 6 - 5 = 1, \quad c_1 = 6 - 4 = 2'
+    values:
+      c_1: '(Matrix(given.V).T.inv() * Matrix(given.w))[0]'
+      c_2: '(Matrix(given.V).T.inv() * Matrix(given.w))[1]'
+      c_3: '(Matrix(given.V).T.inv() * Matrix(given.w))[2]'
+    result: { en: 'Yes. The coordinates are $(2, 3, 1)$, that is $w = 2v_1 + 3v_2 + v_3$.', ar: 'نعم. الإحداثيات هي $(2, 3, 1)$، أي $w = 2v_1 + 3v_2 + v_3$.' }
+    answer: [2, 3, 1]
+    check:
+      by: claims
+      claims:
+        - 'Matrix(given.V).rank() == 3'
+        - 'all(sum(answer[i] * given.V[i][j] for i in range(3)) == given.w[j] for j in range(3))'
+  - id: ex-rank-eigenvector
+    title: { en: 'From the eigenvalue to its direction', ar: 'من القيمة الذاتية إلى اتجاهها' }
+    problem:
+      - p: { en: '$\lambda = 3$ is an eigenvalue of $A = \begin{bmatrix} 4 & -2 \\ 1 & 1 \end{bmatrix}$. Find the eigenvector $(x, y)$ whose first nonzero component is $1$.', ar: 'العدد $\lambda = 3$ قيمة ذاتية للمصفوفة $A = \begin{bmatrix} 4 & -2 \\ 1 & 1 \end{bmatrix}$. أوجد المتجه الذاتي $(x, y)$ الذي أول مركّبة غير صفرية فيه $1$.' }
+    given: { A: [[4, -2], [1, 1]], l: 3 }
+    steps:
+      - text: { en: 'Subtract $3$ on the main diagonal.', ar: 'اطرح $3$ من عنصري القطر الرئيس.' }
+        math: 'A - 3I = \begin{bmatrix} 1 & -2 \\ 1 & -2 \end{bmatrix}'
+      - text: { en: 'Both rows say the same.', ar: 'يقول الصفان الشيء نفسه.' }
+        math: 'x - 2y = 0'
+      - text: { en: 'Put $x = 1$, then $y = \frac{1}{2}$. Check with $A$:', ar: 'ضع $x = 1$ فيكون $y = \frac{1}{2}$. تحقّق بالمصفوفة $A$:' }
+        math: '4 \cdot 1 - 2 \cdot \frac{1}{2} = 3, \quad 1 \cdot 1 + 1 \cdot \frac{1}{2} = \frac{3}{2} = 3 \cdot \frac{1}{2}'
+    result: { en: 'The eigenvector is $\left(1, \frac{1}{2}\right)$. The longer $(2, 1)$ has the same direction.', ar: 'المتجه الذاتي هو $\left(1, \frac{1}{2}\right)$. وللمتجه الأطول $(2, 1)$ الاتجاه نفسه.' }
+    answer: [1, '1/2']
+    check:
+      by: claims
+      claims: ['Matrix(given.A) * Matrix(answer) == given.l * Matrix(answer)', 'answer[0] == 1']
+  - id: ex-rank-eigenvector-axis
+    title: { en: 'When the first component is zero', ar: 'عندما تكون المركّبة الأولى صفرًا' }
+    problem:
+      - p: { en: '$\lambda = -1$ is an eigenvalue of $A = \begin{bmatrix} 5 & 0 \\ 2 & -1 \end{bmatrix}$. Find the eigenvector whose first nonzero component is $1$.', ar: 'العدد $\lambda = -1$ قيمة ذاتية للمصفوفة $A = \begin{bmatrix} 5 & 0 \\ 2 & -1 \end{bmatrix}$. أوجد المتجه الذاتي الذي أول مركّبة غير صفرية فيه $1$.' }
+    given: { A: [[5, 0], [2, -1]], l: -1, one: 1 }
+    steps:
+      - text: { en: 'Subtracting $-1$ means adding $1$.', ar: 'طرح $-1$ يعني إضافة $1$.' }
+        math: 'A + I = \begin{bmatrix} 6 & 0 \\ 2 & 0 \end{bmatrix}'
+      - text: { en: 'The first row gives $6x = 0$, so $x = 0$. Nothing is said about $y$: it is free.', ar: 'يعطي الصف الأول $6x = 0$، إذن $x = 0$. ولا شرط على $y$، فهو حر.' }
+      - text: { en: 'Setting $x = 1$ out of habit would be wrong here. The first component that is not zero is $y$, so $y = 1$.', ar: 'وضع $x = 1$ بحكم العادة خطأ هنا. أول مركّبة غير صفرية هي $y$، إذن $y = 1$.' }
+    result: { en: 'The eigenvector is $(0, 1)$: the matrix turns it into $(0, -1)$.', ar: 'المتجه الذاتي هو $(0, 1)$، وتحوّله المصفوفة إلى $(0, -1)$.' }
+    answer: [0, 1]
+    check:
+      by: claims
+      claims: ['Matrix(given.A) * Matrix(answer) == given.l * Matrix(answer)', 'answer[1] == given.one']
+  - id: ex-rank-projection
+    title: { en: 'Projection with a negative factor', ar: 'إسقاط بعامل سالب' }
+    problem:
+      - p: { en: 'Project $u = (2, 1, -2)$ onto $v = (1, -1, 2)$.', ar: 'أوجد إسقاط $u = (2, 1, -2)$ على $v = (1, -1, 2)$.' }
+    given: { u: [2, 1, -2], v: [1, -1, 2] }
+    steps:
+      - text: { en: 'Two dot products:', ar: 'ضربان قياسيان:' }
+        math: 'u\cdot v = 2 \cdot 1 + 1 \cdot (-1) + (-2) \cdot 2 = -3, \quad v\cdot v = 1^2 + (-1)^2 + 2^2 = 6'
+      - text: { en: 'The factor is negative, so the projection points against $v$: the angle between $u$ and $v$ is larger than 90°.', ar: 'العامل سالب، فالإسقاط يشير عكس $v$: الزاوية بين $u$ و$v$ أكبر من 90°.' }
+        math: 't = \frac{-3}{6} = -\frac{1}{2}'
+      - text: { en: 'The rest $u - tv = \left(\frac{5}{2}, \frac{1}{2}, -1\right)$ must be orthogonal to $v$.', ar: 'يجب أن يكون الباقي $u - tv = \left(\frac{5}{2}, \frac{1}{2}, -1\right)$ متعامدًا مع $v$.' }
+        math: '\frac{5}{2} \cdot 1 + \frac{1}{2} \cdot (-1) + (-1) \cdot 2 = 0'
+    values: { t: 'Matrix(given.u).dot(Matrix(given.v)) / Matrix(given.v).dot(Matrix(given.v))' }
+    result: { en: 'The projection is $\left(-\frac{1}{2}, \frac{1}{2}, -1\right)$.', ar: 'الإسقاط هو $\left(-\frac{1}{2}, \frac{1}{2}, -1\right)$.' }
+    answer: ['-1/2', '1/2', -1]
+    check:
+      by: claims
+      claims:
+        - '(Matrix(given.u) - Matrix(answer)).dot(Matrix(given.v)) == 0'
+        - 'Matrix(answer).cross(Matrix(given.v)) == Matrix([0, 0, 0])'
+  - id: ex-rank-distance
+    title: { en: 'The shortest connection to a cable', ar: 'أقصر وصلة إلى كابل' }
+    problem:
+      - p:
+          en: 'On a plan a cable runs straight from the origin in the direction $(3, 4)$. A house stands at $(10, 5)$; one unit is ten metres. At which point is the shortest connection made, and how long is it in units?'
+          ar: 'على مخطط يمتد كابل مستقيم من نقطة الأصل في الاتجاه $(3, 4)$. يقع منزل عند $(10, 5)$، والوحدة عشرة أمتار. عند أي نقطة تكون أقصر وصلة، وكم طولها بالوحدات؟'
+    given: { v: [3, 4], u: [10, 5] }
+    steps:
+      - text: { en: 'The shortest connection meets the cable at a right angle, so its foot is the projection.', ar: 'تلتقي أقصر وصلة بالكابل بزاوية قائمة، فموضعها هو الإسقاط.' }
+        math: 't = \frac{10 \cdot 3 + 5 \cdot 4}{3^2 + 4^2} = \frac{50}{25} = 2'
+      - text: { en: 'The foot is $2 \cdot (3, 4) = (6, 8)$. From there to the house:', ar: 'موضع الوصلة $2 \cdot (3, 4) = (6, 8)$. ومنه إلى المنزل:' }
+        math: '(10, 5) - (6, 8) = (4, -3), \quad \sqrt{4^2 + (-3)^2} = 5'
+    values: { t: 'Matrix(given.u).dot(Matrix(given.v)) / Matrix(given.v).dot(Matrix(given.v))' }
+    result: { en: 'At the point $(6, 8)$, with a length of $5$ units, that is 50 metres.', ar: 'عند النقطة $(6, 8)$، وطولها $5$ وحدات، أي 50 مترًا.' }
+    answer: [[6, 8], 5]
+    check:
+      by: claims
+      claims:
+        - '(Matrix(given.u) - Matrix(answer[0])).dot(Matrix(given.v)) == 0 and answer[0][0] * given.v[1] == answer[0][1] * given.v[0]'
+        - 'answer[1] == (Matrix(given.u) - Matrix(answer[0])).norm()'
+        - 'answer[1] * Matrix(given.v).norm() == abs(given.u[0] * given.v[1] - given.u[1] * given.v[0])'
+  - id: ex-rank-inverse-entry
+    title: { en: 'A single entry of the inverse', ar: 'عنصر واحد من المعكوس' }
+    problem:
+      - p: { en: 'Find the entry of $A^{-1}$ in row 1, column 3 for $A = \begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 2 & 0 & 1 \end{bmatrix}$.', ar: 'أوجد العنصر الواقع في الصف 1 والعمود 3 من $A^{-1}$ حيث $A = \begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 2 & 0 & 1 \end{bmatrix}$.' }
+    given: { A: [[1, 2, 0], [0, 1, 3], [2, 0, 1]], i: 1, j: 3 }
+    steps:
+      - text: { en: 'The determinant, expanded along the first row:', ar: 'المحدد منشورًا وفق الصف الأول:' }
+        math: '\det A = 1 \cdot (1 \cdot 1 - 3 \cdot 0) - 2 \cdot (0 \cdot 1 - 3 \cdot 2) + 0 = 13'
+      - text: { en: 'Row 1, column 3 of the inverse needs the cofactor $C_{31}$: delete row 3 and column 1 of $A$.', ar: 'يحتاج الصف 1 والعمود 3 من المعكوس إلى العامل المرافق $C_{31}$: احذف الصف 3 والعمود 1 من $A$.' }
+        math: 'C_{31} = (-1)^4 \cdot (2 \cdot 3 - 0 \cdot 1) = 6'
+      - text: { en: 'The cofactor with the indices not exchanged would be $C_{13} = -2$ and lead to a wrong entry.', ar: 'أما العامل المرافق دون تبديل الدليلين فهو $C_{13} = -2$، ويؤدي إلى عنصر خاطئ.' }
+    values: { '\det A': 'Matrix(given.A).det()', 'C_{31}': 'Matrix(given.A).cofactor(2, 0)', 'C_{13}': 'Matrix(given.A).cofactor(0, 2)' }
+    result: { en: 'The entry is $\frac{6}{13}$.', ar: 'العنصر هو $\frac{6}{13}$.' }
+    answer: '6/13'
+    check: { by: claims, claims: ['Matrix(given.A).inv(method="GE")[int(given.i) - 1, int(given.j) - 1] == answer'] }
+  - id: ex-rank-power
+    title: { en: 'The sixth power in three products', ar: 'القوة السادسة بثلاث عمليات ضرب' }
+    problem:
+      - p: { en: 'Compute $A^6$ for $A = \begin{bmatrix} 1 & 1 \\ 2 & 0 \end{bmatrix}$.', ar: 'احسب $A^6$ حيث $A = \begin{bmatrix} 1 & 1 \\ 2 & 0 \end{bmatrix}$.' }
+    given: { A: [[1, 1], [2, 0]], k: 6 }
+    steps:
+      - text: { en: 'Because $6 = 4 + 2$, the powers $A^2$ and $A^4$ are enough.', ar: 'بما أن $6 = 4 + 2$ فتكفي القوتان $A^2$ و$A^4$.' }
+        math: 'A^2 = \begin{bmatrix} 3 & 1 \\ 2 & 2 \end{bmatrix}, \quad A^4 = A^2 A^2 = \begin{bmatrix} 11 & 5 \\ 10 & 6 \end{bmatrix}'
+      - text: { en: 'Multiply the two.', ar: 'اضرب إحداهما في الأخرى.' }
+        math: '\begin{bmatrix} 11 & 5 \\ 10 & 6 \end{bmatrix} \begin{bmatrix} 3 & 1 \\ 2 & 2 \end{bmatrix} = \begin{bmatrix} 43 & 21 \\ 42 & 22 \end{bmatrix}'
+      - text: { en: 'A check with eigenvalues: those of $A$ are $2$ and $-1$, so those of $A^6$ are $2^6$ and $(-1)^6$. Their sum must be the trace.', ar: 'تحقّق بالقيم الذاتية: قيمتا $A$ هما $2$ و$-1$، فقيمتا $A^6$ هما $2^6$ و$(-1)^6$، ويجب أن يساوي مجموعهما الأثر.' }
+        math: '2^6 + (-1)^6 = 65 = 43 + 22'
+    result: { en: '$A^6 = \begin{bmatrix} 43 & 21 \\ 42 & 22 \end{bmatrix}$.', ar: '$A^6 = \begin{bmatrix} 43 & 21 \\ 42 & 22 \end{bmatrix}$.' }
+    answer: [[43, 21], [42, 22]]
+    check: { by: claims, claims: ['Matrix(given.A)**int(given.k) == Matrix(answer)'] }
+applications:
+  - p:
+      en: 'Projection is the core of fitting a line to measured data: the best values are those for which the remaining errors are orthogonal to the model. The rank tells beforehand whether the measurements determine all unknowns at all.'
+      ar: 'الإسقاط هو جوهر ملاءمة مستقيم لبيانات مقيسة: أفضل القيم هي التي تكون معها الأخطاء الباقية متعامدة مع النموذج. وتبيّن الرتبة مسبقًا هل تكفي القياسات أصلًا لتحديد كل المجاهيل.'
+mistakes:
+  - wrong: { en: 'Counting the nonzero rows of the original matrix.', ar: 'عدّ الصفوف غير الصفرية في المصفوفة الأصلية.' }
+    right: { en: 'Count only after elimination, in row echelon form.', ar: 'لا يكون العدّ إلا بعد الحذف، في الصيغة الدرجية الصفية.' }
+  - wrong: { en: 'Calling three vectors independent because no two of them are parallel.', ar: 'الحكم على ثلاثة متجهات بأنها مستقلة لأنه لا يوجد بينها متجهان متوازيان.' }
+    right: { en: 'One of them can still be a sum of the other two, as $(1, 1, 2) = (1, 0, 1) + (0, 1, 1)$ shows.', ar: 'قد يكون أحدها مجموع الآخرين، كما في $(1, 1, 2) = (1, 0, 1) + (0, 1, 1)$.' }
+  - wrong: { en: 'Dividing by the length of $v$ in the projection.', ar: 'القسمة على طول $v$ عند حساب الإسقاط.' }
+    right: { en: 'In front of $v$ stands $u\cdot v$ divided by $v\cdot v$, the square of the length.', ar: 'العدد المضروب في $v$ هو $u\cdot v$ مقسومًا على $v\cdot v$، أي على مربع الطول.' }
+summary:
+  - { en: 'The rank is the number of pivots, and so of independent rows and of independent columns.', ar: 'الرتبة هي عدد المحاور، أي عدد الصفوف المستقلة وعدد الأعمدة المستقلة.' }
+  - { en: 'A basis is independent and large enough; it gives every vector exactly one set of coordinates.', ar: 'القاعدة مستقلة وكافية، وتعطي كل متجه مجموعة إحداثيات واحدة فقط.' }
+  - { en: 'An eigenvector is a solution $v \neq 0$ of $(A - \lambda I)v = 0$, and every multiple of it except zero is one too.', ar: 'المتجه الذاتي حل $v \neq 0$ للنظام $(A - \lambda I)v = 0$، وكل مضاعف له عدا الصفر متجه ذاتي كذلك.' }
+  - { en: 'The projection of $u$ onto $v$ is $\frac{u\cdot v}{v\cdot v}\,v$, and the rest is orthogonal to $v$.', ar: 'إسقاط $u$ على $v$ هو $\frac{u\cdot v}{v\cdot v}\,v$، والباقي متعامد مع $v$.' }
+checks:
+  - id: chk-rank-one
+    ask:
+      - p: { en: 'What is the rank of $\begin{bmatrix} 1 & -2 & 3 \\ 2 & -4 & 6 \\ -1 & 2 & -3 \end{bmatrix}$?', ar: 'ما رتبة المصفوفة $\begin{bmatrix} 1 & -2 & 3 \\ 2 & -4 & 6 \\ -1 & 2 & -3 \end{bmatrix}$؟' }
+    form: { t: num, d: 1, c: ['1', '0', '0', '0'] }
+    given: { A: [[1, -2, 3], [2, -4, 6], [-1, 2, -3]] }
+    explain:
+      en: 'Both lower rows are multiples of the first, with the factors $2$ and $-1$. Elimination leaves one row that is not zero.'
+      ar: 'الصفان السفليان مضاعفان للأول بالعاملين $2$ و$-1$. ويُبقي الحذف صفًا واحدًا غير صفري.'
+    check: { by: claims, claims: ['Matrix(given.A).rank() == answer'] }
+  - id: chk-rank-independent
+    ask:
+      - p: { en: 'Which vectors are linearly independent?', ar: 'أي المتجهات مستقلة خطيًا؟' }
+    options:
+      - { en: '$(1, 2)$ and $(-2, -4)$', ar: '$(1, 2)$ و$(-2, -4)$' }
+      - { en: '$(1, 0, 1)$, $(0, 1, 1)$ and $(1, 1, 2)$', ar: '$(1, 0, 1)$ و$(0, 1, 1)$ و$(1, 1, 2)$' }
+      - { en: '$(1, 1)$ and $(1, -1)$', ar: '$(1, 1)$ و$(1, -1)$' }
+      - { en: '$(0, 0)$ and $(1, 3)$', ar: '$(0, 0)$ و$(1, 3)$' }
+    correct: [2]
+    given: { options: [[[1, 2], [-2, -4]], [[1, 0, 1], [0, 1, 1], [1, 1, 2]], [[1, 1], [1, -1]], [[0, 0], [1, 3]]] }
+    explain:
+      en: 'The determinant $1 \cdot (-1) - 1 \cdot 1 = -2$ is not $0$. In the first set one vector is a multiple of the other, in the second the third vector is the sum of the first two, and a set with the zero vector is always dependent.'
+      ar: 'المحدد $1 \cdot (-1) - 1 \cdot 1 = -2$ لا يساوي $0$. في المجموعة الأولى أحد المتجهين مضاعف للآخر، وفي الثانية المتجه الثالث مجموع الأولين، وكل مجموعة فيها المتجه الصفري مرتبطة دائمًا.'
+    check:
+      by: claims
+      claims: ['[i for i, m in enumerate(given.options) if Matrix(m).rank() == len(m)] == [answer]']
+  - id: chk-rank-eigenvectors
+    ask:
+      - p: { en: 'Choose all eigenvectors of $\begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}$ for the eigenvalue $3$.', ar: 'اختر كل المتجهات الذاتية للمصفوفة $\begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}$ التي قيمتها الذاتية $3$.' }
+    options:
+      - { en: '$(1, 1)$', ar: '$(1, 1)$' }
+      - { en: '$(1, 0)$', ar: '$(1, 0)$' }
+      - { en: '$(-2, -2)$', ar: '$(-2, -2)$' }
+      - { en: '$(0, 0)$', ar: '$(0, 0)$' }
+    correct: [0, 2]
+    given: { A: [[2, 1], [0, 3]], l: 3, options: [[1, 1], [1, 0], [-2, -2], [0, 0]] }
+    explain:
+      en: 'The first row of $A - 3I$ gives $-x + y = 0$, so $x = y$. Every multiple of $(1, 1)$ fits except the zero vector. $(1, 0)$ is an eigenvector for the eigenvalue $2$.'
+      ar: 'يعطي الصف الأول من $A - 3I$ المعادلة $-x + y = 0$، إذن $x = y$. ويصلح كل مضاعف للمتجه $(1, 1)$ عدا المتجه الصفري. أما $(1, 0)$ فمتجه ذاتي للقيمة الذاتية $2$.'
+    check:
+      by: claims
+      claims:
+        - '[i for i, v in enumerate(given.options) if any(x != 0 for x in v) and Matrix(given.A) * Matrix(v) == given.l * Matrix(v)] == answer'
+  - id: chk-rank-projection
+    ask:
+      - p: { en: 'Project $u = (4, 3)$ onto $v = (2, 0)$. Give both components.', ar: 'أوجد إسقاط $u = (4, 3)$ على $v = (2, 0)$. اكتب المركّبتين.' }
+    form: { t: tuple, items: [{ t: num, d: 1, c: ['4', '0', '0', '0'] }, { t: num, d: 1, c: ['0', '0', '0', '0'] }] }
+    given: { u: [4, 3], v: [2, 0] }
+    explain:
+      en: '$\frac{u\cdot v}{v\cdot v} = \frac{8}{4} = 2$, and $2 \cdot (2, 0) = (4, 0)$. The length of $v$ has no influence on the projection: only its direction counts.'
+      ar: '$\frac{u\cdot v}{v\cdot v} = \frac{8}{4} = 2$، و$2 \cdot (2, 0) = (4, 0)$. لا يؤثر طول $v$ في الإسقاط، فالمهم اتجاهه وحده.'
+    check:
+      by: claims
+      claims:
+        - 'answer == dict(t="tuple", items=[dict(t="num", d=1, c=[x, 0, 0, 0]) for x in Matrix(given.u).project(Matrix(given.v))])'
+practice: { categories: [C36], tool: vectors }
+related: [les-gauss-jordan, les-eigenvalues, les-vector-triple-product, les-cofactor-matrix]
+provenance: { text: original, data: synthetic }

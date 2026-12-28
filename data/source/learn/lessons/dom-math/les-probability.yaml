@@ -1,0 +1,275 @@
+id: les-probability
+version: 1
+level: beginner
+minutes: 40
+title: { en: 'Probability: events, conditions, repeated trials', ar: 'الاحتمالات: الأحداث والشروط والتجارب المكررة' }
+teaches: [con-probability, con-conditional-probability, con-binomial-distribution]
+intro:
+  - p:
+      en: 'A test for a rare illness is positive. How likely is it that the person is really ill? The first guess is often far too high. Three questions lead to the right answer: what can happen at all, what do we already know, and does one event tell us anything about another?'
+      ar: 'جاءت نتيجة فحص لمرض نادر إيجابية. ما احتمال أن يكون الشخص مريضًا فعلًا؟ كثيرًا ما يكون التخمين الأول أكبر بكثير من الصحيح. ثلاثة أسئلة تقود إلى الجواب الصحيح: ما الذي يمكن أن يحدث أصلًا؟ وماذا نعرف سلفًا؟ وهل يخبرنا حدث بشيء عن حدث آخر؟'
+objectives:
+  - { en: 'Find the probability of an event by counting equally likely outcomes.', ar: 'إيجاد احتمال حدث بعدّ النواتج المتساوية الاحتمال.' }
+  - { en: 'Use the complement, and decide whether two events are independent.', ar: 'استعمال الحدث المتمم وتحديد استقلال حدثين.' }
+  - { en: 'Compute conditional probabilities, also in the reverse direction.', ar: 'حساب الاحتمالات الشرطية، وفي الاتجاه المعاكس أيضًا.' }
+  - { en: 'Recognise a binomial distribution and compute with it.', ar: 'تمييز توزيع ذي الحدين والحساب به.' }
+definitions: [trm-sample-space, trm-event, trm-conditional-probability, trm-independent-events]
+theory:
+  - title: { en: 'Counting outcomes', ar: 'عدّ النواتج' }
+    body:
+      - p:
+          en: 'List everything that can happen. This list is the sample space $\Omega$ (say "omega"). An event is a part of it: the outcomes we are interested in. If all outcomes are equally likely, only counting is left. Here $|A|$ is the number of outcomes in $A$:'
+          ar: 'اكتب كل ما يمكن أن يحدث. هذه القائمة هي فضاء العينة $\Omega$ (ويُقرأ «أوميغا»). والحدث جزء منها: النواتج التي تهمّنا. إذا كانت كل النواتج متساوية الاحتمال فلا يبقى إلا العدّ. وهنا $|A|$ هو عدد النواتج في $A$:'
+      - math: 'P(A) = \frac{|A|}{|\Omega|}'
+      - p:
+          en: 'A probability lies between $0$ (impossible) and $1$ (certain). The condition "equally likely" matters. With two dice, take the $36$ ordered pairs as outcomes, not the eleven possible sums: the sum $7$ comes from six pairs, the sum $2$ from one.'
+          ar: 'يقع الاحتمال بين $0$ (مستحيل) و$1$ (مؤكد). وشرط «متساوية الاحتمال» مهم. عند رمي حجري نرد خذ الأزواج المرتبة نواتجَ، وعددها $36$، لا المجاميع الممكنة وهي أحد عشر: المجموع $7$ يأتي من ستة أزواج، والمجموع $2$ من زوج واحد.'
+      - p:
+          en: 'Often the opposite is easier to count. "At least one" is the opposite of "none", and the two probabilities add up to $1$.'
+          ar: 'كثيرًا ما يكون عدّ العكس أسهل. فعكس «واحد على الأقل» هو «لا شيء»، ومجموع الاحتمالين $1$.'
+  - title: { en: 'What a piece of information changes', ar: 'ماذا تغيّر المعلومة' }
+    body:
+      - p:
+          en: 'Suppose we learn that $B$ has happened. Then only the outcomes in $B$ are still possible, and $B$ becomes the new sample space. The conditional probability $P(A \mid B)$ is the share of $A$ inside $B$. Read it as "probability of $A$, given $B$".'
+          ar: 'لنفترض أننا علمنا أن $B$ قد حدث. عندئذ لا تبقى ممكنة إلا النواتج التي في $B$، ويصبح $B$ فضاء العينة الجديد. الاحتمال الشرطي $P(A \mid B)$ هو نصيب $A$ داخل $B$. ويُقرأ «احتمال $A$ بشرط $B$».'
+      - p:
+          en: 'Write $A \cap B$ for "both happen". Two events are independent when the information changes nothing: $P(A \mid B) = P(A)$. For $P(B) > 0$ this is the same as $P(A \cap B) = P(A) \cdot P(B)$. Only then may you simply multiply. In general the second factor is the conditional one: $P(A \cap B) = P(B) \cdot P(A \mid B)$.'
+          ar: 'نكتب $A \cap B$ للدلالة على وقوع الحدثين معًا. يكون الحدثان مستقلين عندما لا تغيّر المعلومة شيئًا: $P(A \mid B) = P(A)$. وهذا يكافئ، عندما $P(B) > 0$، أن $P(A \cap B) = P(A) \cdot P(B)$. في هذه الحالة فقط يجوز الضرب المباشر. أما عمومًا فالعامل الثاني هو الاحتمال الشرطي: $P(A \cap B) = P(B) \cdot P(A \mid B)$.'
+      - note:
+          en: 'Independent does not mean mutually exclusive. Events that exclude each other cannot happen together: once one has happened, the other is impossible. So the information changes a great deal. Two mutually exclusive events with positive probabilities are never independent.'
+          ar: 'الاستقلال ليس هو التنافي. الحدثان المتنافيان لا يقعان معًا: إذا وقع أحدهما صار الآخر مستحيلًا، فالمعلومة تغيّر الكثير. والحدثان المتنافيان اللذان احتمال كل منهما موجب ليسا مستقلين أبدًا.'
+        tone: warning
+  - title: { en: 'Turning the condition around', ar: 'عكس الشرط' }
+    body:
+      - p:
+          en: 'A good test finds most ill people: $P(\text{positive} \mid \text{ill})$ is large. The patient asks for something else: $P(\text{ill} \mid \text{positive})$. Bayes'' theorem connects the two. It also needs the base rate, the share of ill people before the test. If the illness is rare, the few false alarms among the many healthy people can outnumber the real cases.'
+          ar: 'الفحص الجيد يكشف معظم المرضى: $P(\text{إيجابي} \mid \text{مريض})$ كبير. لكن المريض يسأل عن شيء آخر: $P(\text{مريض} \mid \text{إيجابي})$. تربط مبرهنة بايز (Bayes) بينهما، وتحتاج أيضًا إلى المعدل الأساسي، أي نسبة المرضى قبل الفحص. إذا كان المرض نادرًا فقد تفوق الإنذارات الكاذبة القليلة بين الأصحاء الكثيرين عدد الحالات الحقيقية.'
+      - p:
+          en: 'In the graph, $x$ is the base rate and the height is $P(\text{ill} \mid \text{positive})$. The share of ill people whom the test finds is $a$, the share of healthy people with a false alarm is $b$. Look at the left edge: what does a small $b$ do there?'
+          ar: 'في الرسم $x$ هو المعدل الأساسي والارتفاع هو $P(\text{مريض} \mid \text{إيجابي})$. نسبة المرضى الذين يكشفهم الفحص هي $a$، ونسبة الأصحاء الذين يصيبهم إنذار كاذب هي $b$. انظر إلى الطرف الأيسر: ماذا يفعل $b$ الصغير هناك؟'
+      - tool: plot
+        preset: 'a*x/(a*x + b*(1 - x)); a=0.9 0:1; b=0.05 0:0.4; x 0:1; y 0:1'
+  - title: { en: 'Repeating the same trial', ar: 'تكرار التجربة نفسها' }
+    body:
+      - p:
+          en: 'Repeat an experiment $n$ times independently. Each time it succeeds with the same probability $p$. How likely are exactly $k$ successes? One fixed order, for example first all successes and then all failures, has the probability $p^k(1 - p)^{n-k}$. Every other order has the same one, and there are $\binom{n}{k}$ orders. The number of successes has a binomial distribution.'
+          ar: 'كرّر تجربة $n$ مرة بصورة مستقلة، وفي كل مرة تنجح بالاحتمال نفسه $p$. ما احتمال $k$ نجاحًا بالضبط؟ احتمال ترتيب واحد محدد، كأن تأتي النجاحات أولًا ثم الإخفاقات، هو $p^k(1 - p)^{n-k}$. ولكل ترتيب آخر الاحتمال نفسه، وعدد الترتيبات $\binom{n}{k}$. ويتبع عدد النجاحات توزيع ذي الحدين (binomial distribution).'
+formulas: [fml-complement-rule, fml-conditional-probability, fml-bayes, fml-binomial]
+examples:
+  - id: ex-prob-dice
+    title: { en: 'Two different dice', ar: 'حجرا نرد مختلفان' }
+    problem:
+      - p: { en: 'A fair die with $4$ faces and a fair die with $6$ faces are rolled. How likely is a sum of at least $9$?', ar: 'يُرمى حجر نرد منتظم له $4$ أوجه وآخر منتظم له $6$ أوجه. ما احتمال أن يكون المجموع $9$ على الأقل؟' }
+    given: { m: 4, n: 6, s: 9 }
+    steps:
+      - text: { en: 'The outcomes are ordered pairs, all equally likely.', ar: 'النواتج أزواج مرتبة، وكلها متساوية الاحتمال.' }
+        math: '4 \cdot 6 = 24'
+      - text: { en: 'List the pairs with a sum of at least $9$: $(3, 6)$, $(4, 5)$ and $(4, 6)$. "At least" includes the $9$ itself.', ar: 'اكتب الأزواج التي مجموعها $9$ على الأقل: $(3, 6)$ و$(4, 5)$ و$(4, 6)$. عبارة «على الأقل» تشمل $9$ نفسها.' }
+      - text: { en: 'Divide.', ar: 'اقسم.' }
+        math: '\frac{3}{24} = \frac{1}{8}'
+    result: { en: 'The probability is $\frac{1}{8}$.', ar: 'الاحتمال $\frac{1}{8}$.' }
+    answer: '1/8'
+    check: { by: claims, claims: ['sum(Rational(1, 24) for x in range(1, int(given.m) + 1) for y in range(1, int(given.n) + 1) if x + y >= given.s) == answer'] }
+  - id: ex-prob-at-least-one
+    title: { en: 'At least one six', ar: 'ستة واحدة على الأقل' }
+    problem:
+      - p: { en: 'A fair die with $6$ faces is rolled $4$ times. How likely is at least one six?', ar: 'يُرمى حجر نرد منتظم له $6$ أوجه $4$ مرات. ما احتمال ظهور ستة واحدة على الأقل؟' }
+    given: { faces: 6, n: 4 }
+    steps:
+      - text: { en: 'Do not add one, two, three or four sixes. The opposite is a single case: no six at all. The rolls are independent, so multiply.', ar: 'لا تجمع حالات ستة واحدة أو اثنتين أو ثلاث أو أربع. العكس حالة واحدة: لا ستة إطلاقًا. الرميات مستقلة، فاضرب.' }
+        math: '\left(\frac{5}{6}\right)^4 = \frac{625}{1296}'
+      - text: { en: 'Subtract from $1$.', ar: 'اطرح من $1$.' }
+        math: '1 - \frac{625}{1296} = \frac{671}{1296}'
+    result: { en: 'The probability is $\frac{671}{1296} \approx 0.518$. The guess $4 \cdot \frac{1}{6}$ is wrong: with $7$ rolls it would even exceed $1$.', ar: 'الاحتمال $\frac{671}{1296} \approx 0.518$. أما التخمين $4 \cdot \frac{1}{6}$ فخاطئ: مع $7$ رميات يتجاوز $1$.' }
+    answer: '671/1296'
+    check: { by: claims, claims: ['sum(1 for i in range(int(given.faces)**int(given.n)) if any((i // int(given.faces)**j) % int(given.faces) == 5 for j in range(int(given.n)))) == answer * given.faces**given.n'] }
+  - id: ex-prob-two-draws
+    title: { en: 'Two balls without putting back', ar: 'كرتان دون إرجاع' }
+    problem:
+      - p: { en: 'A bag holds $5$ red, $3$ green and $2$ blue balls. Two balls are drawn without replacement. How likely are one red and one green ball, in any order?', ar: 'في كيس كرات حمراء عددها $5$ وخضراء عددها $3$ وزرقاء عددها $2$. تُسحب كرتان دون إرجاع. ما احتمال كرة حمراء وأخرى خضراء بأي ترتيب؟' }
+    given: { r: 5, g: 3, b: 2 }
+    steps:
+      - text: { en: 'There are $10$ balls at first and $9$ after the first draw. The second draw depends on the first.', ar: 'في البداية $10$ كرات، وبعد السحب الأول $9$. فالسحب الثاني يتوقف على الأول.' }
+      - text: { en: 'Red first, then green:', ar: 'حمراء أولًا ثم خضراء:' }
+        math: '\frac{5}{10} \cdot \frac{3}{9} = \frac{1}{6}'
+      - text: { en: 'Green first, then red:', ar: 'خضراء أولًا ثم حمراء:' }
+        math: '\frac{3}{10} \cdot \frac{5}{9} = \frac{1}{6}'
+      - text: { en: 'The two orders exclude each other, so their probabilities are added.', ar: 'الترتيبان متنافيان، فيُجمع احتمالاهما.' }
+        math: '\frac{1}{6} + \frac{1}{6} = \frac{1}{3}'
+    result: { en: 'The probability is $\frac{1}{3}$.', ar: 'الاحتمال $\frac{1}{3}$.' }
+    answer: '1/3'
+    check: { by: claims, claims: ['given.r * given.g / binomial(given.r + given.g + given.b, 2) == answer'] }
+  - id: ex-prob-independent
+    title: { en: 'Independent or not?', ar: 'مستقلان أم لا؟' }
+    problem:
+      - p:
+          en: 'A fair die with $6$ faces is rolled. Let $A$ be "even", $B$ "at least $5$" and $C$ "at most $3$". Which of $B$ and $C$ is independent of $A$?'
+          ar: 'يُرمى حجر نرد منتظم له $6$ أوجه. ليكن $A$ «عدد زوجي» و$B$ «$5$ على الأقل» و$C$ «$3$ على الأكثر». أي من $B$ و$C$ مستقل عن $A$؟'
+    given: { faces: 6, low: 5, top: 3 }
+    steps:
+      - text: { en: '$A = \{2, 4, 6\}$ and $B = \{5, 6\}$ share only the $6$. Compare with the product.', ar: 'تشترك $A = \{2, 4, 6\}$ و$B = \{5, 6\}$ في $6$ فقط. قارن بحاصل الضرب.' }
+        math: 'P(A \cap B) = \frac{1}{6}, \quad P(A) \cdot P(B) = \frac{1}{2} \cdot \frac{1}{3} = \frac{1}{6}'
+      - text: { en: 'Knowing $B$ does not change the chance of an even number: it is still one half.', ar: 'معرفة $B$ لا تغيّر فرصة العدد الزوجي: تبقى النصف.' }
+      - text: { en: '$C = \{1, 2, 3\}$ shares only the $2$ with $A$.', ar: 'تشترك $C = \{1, 2, 3\}$ مع $A$ في $2$ فقط.' }
+        math: 'P(A \cap C) = \frac{1}{6}, \quad P(A) \cdot P(C) = \frac{1}{2} \cdot \frac{1}{2} = \frac{1}{4}'
+    values:
+      'P(A\capB)': 'Rational(len([x for x in range(1, int(given.faces) + 1) if x % 2 == 0 and x >= given.low]), 6)'
+      'P(A\capC)': 'Rational(len([x for x in range(1, int(given.faces) + 1) if x % 2 == 0 and x <= given.top]), 6)'
+    result: { en: '$B$ is independent of $A$, $C$ is not. Independence shows in the numbers; a common outcome does not rule it out.', ar: 'الحدث $B$ مستقل عن $A$، والحدث $C$ غير مستقل عنه. الاستقلال يظهر في الأعداد، ووجود ناتج مشترك لا ينفيه.' }
+    answer: ['B', 'C']
+    check:
+      by: claims
+      claims:
+        - '[k for k, s in (("B", [5, 6]), ("C", [1, 2, 3])) if 6 * len([x for x in s if x % 2 == 0]) == 3 * len(s) and s == [x for x in range(1, 7) if x >= given.low]] == answer[:1]'
+        - '[k for k, s in (("B", [5, 6]), ("C", [1, 2, 3])) if 6 * len([x for x in s if x % 2 == 0]) != 3 * len(s) and s == [x for x in range(1, 7) if x <= given.top]] == answer[1:]'
+  - id: ex-prob-sensors
+    title: { en: 'Two alarm sensors', ar: 'حساسا إنذار' }
+    problem:
+      - p: { en: 'Two sensors work independently of each other. The first one reports a fire with probability $\frac{4}{5}$, the second with $\frac{3}{4}$. How likely is it that at least one of them reports it?', ar: 'يعمل حساسان مستقلين أحدهما عن الآخر. يبلّغ الأول عن حريق باحتمال $\frac{4}{5}$، والثاني باحتمال $\frac{3}{4}$. ما احتمال أن يبلّغ عنه أحدهما على الأقل؟' }
+    given: { p: '4/5', q: '3/4' }
+    steps:
+      - text: { en: 'Adding counts the case "both" twice. So subtract it once.', ar: 'الجمع يحسب حالة «كلاهما» مرتين، فاطرحها مرة واحدة.' }
+        math: 'P(A \cup B) = P(A) + P(B) - P(A \cap B)'
+      - text: { en: 'Because of the independence, the last term is a product.', ar: 'بسبب الاستقلال يكون الحد الأخير حاصل ضرب.' }
+        math: '\frac{4}{5} + \frac{3}{4} - \frac{4}{5} \cdot \frac{3}{4} = \frac{19}{20}'
+    result: { en: 'At least one sensor reports the fire with probability $\frac{19}{20}$.', ar: 'يبلّغ حساس واحد على الأقل باحتمال $\frac{19}{20}$.' }
+    answer: '19/20'
+    check: { by: claims, claims: ['1 - (1 - given.p) * (1 - given.q) == answer'] }
+  - id: ex-prob-conditional-table
+    title: { en: 'The condition has a direction', ar: 'للشرط اتجاه' }
+    problem:
+      - p:
+          en: 'In a synthetic record of $100$ purchases, $60$ contain bread, $24$ contain butter and $18$ contain both. Let $B$ be "bread" and $U$ be "butter". Find $P(U \mid B)$ and $P(B \mid U)$.'
+          ar: 'في سجل مصطنع لـ $100$ عملية شراء احتوت $60$ منها على خبز و$24$ على زبدة و$18$ على كليهما. ليكن $B$ «خبز» و$U$ «زبدة». أوجد $P(U \mid B)$ و$P(B \mid U)$.'
+    given: { all: 100, bread: 60, butter: 24, both: 18 }
+    steps:
+      - text: { en: 'Given bread, only the $60$ purchases with bread count.', ar: 'بشرط الخبز لا تُحسب إلا عمليات الشراء التي فيها خبز وعددها $60$.' }
+        math: 'P(U \mid B) = \frac{18}{60} = \frac{3}{10}'
+      - text: { en: 'Given butter, the same $18$ are compared with $24$ purchases.', ar: 'وبشرط الزبدة تُقارن العمليات نفسها، وعددها $18$، بـ $24$ عملية.' }
+        math: 'P(B \mid U) = \frac{18}{24} = \frac{3}{4}'
+    result: { en: '$P(U \mid B) = \frac{3}{10}$, but $P(B \mid U) = \frac{3}{4}$. Whoever swaps them answers another question.', ar: 'لدينا $P(U \mid B) = \frac{3}{10}$ لكن $P(B \mid U) = \frac{3}{4}$. ومن يبدّل بينهما يجيب عن سؤال آخر.' }
+    answer: ['3/10', '3/4']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * (given.bread / given.all) == given.both / given.all'
+        - 'answer[1] * (given.butter / given.all) == given.both / given.all'
+  - id: ex-prob-bayes
+    title: { en: 'A positive test for a rare illness', ar: 'نتيجة إيجابية لمرض نادر' }
+    problem:
+      - p:
+          en: 'Invented numbers: 1 % of the people in a region are ill. The test is positive for 90 % of the ill and, wrongly, for 5 % of the healthy. A randomly chosen person tests positive. How likely is the illness?'
+          ar: 'أعداد مفترضة: 1 % من سكان منطقة مرضى. يعطي الفحص نتيجة إيجابية لدى 90 % من المرضى، ويعطيها خطأً لدى 5 % من الأصحاء. اختير شخص عشوائيًا فكانت نتيجته إيجابية. ما احتمال أن يكون مريضًا؟'
+    given: { base: 1, hit: 90, alarm: 5 }
+    steps:
+      - text: { en: 'Think of $10000$ people. Ill are $100$ of them, healthy $9900$.', ar: 'تخيّل $10000$ شخص. المرضى منهم $100$ والأصحاء $9900$.' }
+      - text: { en: 'Positive results among the ill and among the healthy:', ar: 'النتائج الإيجابية بين المرضى وبين الأصحاء:' }
+        math: '0.9 \cdot 100 = 90, \quad 0.05 \cdot 9900 = 495'
+      - text: { en: 'Among all positive people, look for the ill ones.', ar: 'من بين كل أصحاب النتائج الإيجابية ابحث عن المرضى.' }
+        math: '\frac{90}{90 + 495} = \frac{90}{585} = \frac{2}{13}'
+    result: { en: 'The probability is $\frac{2}{13}$, about 15 %. The test is not bad: it raised the probability from 1 % to 15 %. But the false alarms come from a group that is $99$ times as large.', ar: 'الاحتمال $\frac{2}{13}$، أي نحو 15 %. الفحص ليس سيئًا: فقد رفع الاحتمال من 1 % إلى 15 %. لكن الإنذارات الكاذبة تأتي من مجموعة عددها يساوي عدد المرضى مضروبًا في $99$.' }
+    answer: '2/13'
+    check:
+      by: claims
+      claims:
+        - 'answer / (1 - answer) == given.base / (100 - given.base) * given.hit / given.alarm'
+        - '100 - given.base == 99 and answer > 0'
+  - id: ex-prob-binomial
+    title: { en: 'Exactly two successes', ar: 'نجاحان بالضبط' }
+    problem:
+      - p: { en: 'A trial succeeds with probability $\frac{1}{3}$ and is repeated $5$ times independently. How likely are exactly $2$ successes?', ar: 'تنجح تجربة باحتمال $\frac{1}{3}$ وتُكرَّر $5$ مرات بصورة مستقلة. ما احتمال أن يكون عدد النجاحات $2$ بالضبط؟' }
+    given: { p: '1/3', n: 5, k: 2 }
+    steps:
+      - text: { en: 'In how many places can the two successes stand?', ar: 'في كم موضعًا يمكن أن يقع النجاحان؟' }
+        math: '\frac{5 \cdot 4}{2} = 10'
+      - text: { en: 'One such order has two successes and three failures.', ar: 'في الترتيب الواحد نجاحان وثلاثة إخفاقات.' }
+        math: '\left(\frac{1}{3}\right)^2 \cdot \left(\frac{2}{3}\right)^3 = \frac{1}{9} \cdot \frac{8}{27} = \frac{8}{243}'
+      - text: { en: 'Multiply by the number of orders.', ar: 'اضرب في عدد الترتيبات.' }
+        math: '10 \cdot \frac{8}{243} = \frac{80}{243}'
+    result: { en: 'The probability is $\frac{80}{243} \approx 0.329$.', ar: 'الاحتمال $\frac{80}{243} \approx 0.329$.' }
+    answer: '80/243'
+    check: { by: claims, claims: ['expand((1 - given.p + given.p * symbols("t"))**int(given.n)).coeff(symbols("t"), int(given.k)) == answer'] }
+applications:
+  - p:
+      en: 'Judging a medical test, a spam filter or a fraud alarm always needs the base rate, not only the quality of the test. Engineers put two independent components side by side, because both must fail before the function is lost. The gain disappears when a common cause, such as one power supply, makes them dependent.'
+      ar: 'الحكم على فحص طبي أو مرشّح رسائل مزعجة أو إنذار احتيال يحتاج دائمًا إلى المعدل الأساسي، لا إلى جودة الفحص وحدها. ويضع المهندسون مكوّنين مستقلين جنبًا إلى جنب، لأن الوظيفة لا تتوقف إلا إذا تعطل كلاهما. ويضيع هذا المكسب إذا ربط بينهما سبب مشترك، مثل مصدر كهرباء واحد.'
+mistakes:
+  - wrong: { en: 'Adding probabilities of events that can happen together.', ar: 'جمع احتمالي حدثين يمكن أن يقعا معًا.' }
+    right: { en: 'Subtract $P(A \cap B)$, or use the complement.', ar: 'اطرح $P(A \cap B)$، أو استعمل الحدث المتمم.' }
+  - wrong: { en: 'Multiplying $P(A) \cdot P(B)$ without asking whether the events are independent.', ar: 'ضرب $P(A) \cdot P(B)$ دون السؤال عن استقلال الحدثين.' }
+    right: { en: 'Use $P(B) \cdot P(A \mid B)$. After a draw without replacement the second factor changes.', ar: 'استعمل $P(B) \cdot P(A \mid B)$. فبعد السحب دون إرجاع يتغير العامل الثاني.' }
+  - wrong: { en: 'After five heads in a row, tails is due.', ar: 'بعد خمس صور متتالية «حان دور» الكتابة.' }
+    right: { en: 'The coin has no memory. The next toss is independent of the earlier ones.', ar: 'قطعة النقد لا ذاكرة لها. والرمية التالية مستقلة عن سابقاتها.' }
+  - wrong: { en: 'Using the binomial formula for draws without replacement.', ar: 'استعمال صيغة ذي الحدين في السحب دون إرجاع.' }
+    right: { en: 'The probability must stay the same in every trial. Without replacement it changes from draw to draw.', ar: 'يجب أن يبقى الاحتمال نفسه في كل تجربة. ودون إرجاع يتغير من سحب إلى آخر.' }
+summary:
+  - { en: 'With equally likely outcomes: favourable outcomes divided by all outcomes.', ar: 'عند تساوي احتمال النواتج: عدد النواتج المطلوبة مقسومًا على عددها كلها.' }
+  - { en: '"At least one" is $1$ minus "none".', ar: 'احتمال «واحد على الأقل» هو $1$ ناقص احتمال «لا شيء».' }
+  - { en: '$P(A \mid B)$ and $P(B \mid A)$ are different questions; the base rate links them.', ar: 'الاحتمالان $P(A \mid B)$ و$P(B \mid A)$ سؤالان مختلفان، ويربط بينهما المعدل الأساسي.' }
+  - { en: 'Independent means: the information changes nothing. It is not the same as mutually exclusive.', ar: 'الاستقلال يعني أن المعلومة لا تغيّر شيئًا. وهو غير التنافي.' }
+  - { en: 'Binomial: fixed number of independent trials with the same probability of success.', ar: 'ذو الحدين: عدد ثابت من التجارب المستقلة باحتمال النجاح نفسه.' }
+checks:
+  - id: chk-prob-sum
+    ask:
+      - p: { en: 'Two fair dice with $6$ faces are rolled. What is the probability of the sum $7$?', ar: 'يُرمى حجرا نرد منتظمان لكل منهما $6$ أوجه. ما احتمال أن يكون المجموع $7$؟' }
+    options:
+      - { en: '$\frac{1}{11}$', ar: '$\frac{1}{11}$' }
+      - { en: '$\frac{1}{6}$', ar: '$\frac{1}{6}$' }
+      - { en: '$\frac{1}{12}$', ar: '$\frac{1}{12}$' }
+      - { en: '$\frac{7}{36}$', ar: '$\frac{7}{36}$' }
+    correct: [1]
+    given: { faces: 6, s: 7, options: ['1/11', '1/6', '1/12', '7/36'] }
+    explain:
+      en: 'Six of the $36$ ordered pairs have the sum $7$: $\frac{6}{36} = \frac{1}{6}$. The eleven sums are not equally likely, and $(3, 4)$ and $(4, 3)$ are two different outcomes.'
+      ar: 'ستة من الأزواج المرتبة وعددها $36$ مجموعها $7$: $\frac{6}{36} = \frac{1}{6}$. والمجاميع الأحد عشر ليست متساوية الاحتمال، كما أن $(3, 4)$ و$(4, 3)$ ناتجان مختلفان.'
+    check: { by: claims, claims: ['given.options[int(answer)] == Rational(len([1 for x in range(1, 7) for y in range(1, 7) if x + y == given.s]), 36) and given.faces == 6'] }
+  - id: chk-prob-at-least-one
+    ask:
+      - p: { en: 'A trial succeeds with probability $\frac{1}{4}$. It is done $2$ times independently. Find the probability of at least one success.', ar: 'تنجح تجربة باحتمال $\frac{1}{4}$، ونجريها بصورة مستقلة، وعدد المرات $2$. أوجد احتمال نجاح واحد على الأقل.' }
+    form: { t: num, d: 1, c: ['7/16', '0', '0', '0'] }
+    given: { p: '1/4', n: 2 }
+    explain:
+      en: 'No success: $\frac{3}{4} \cdot \frac{3}{4} = \frac{9}{16}$. So the answer is $1 - \frac{9}{16} = \frac{7}{16}$. The sum $\frac{1}{4} + \frac{1}{4}$ counts the double success twice.'
+      ar: 'احتمال عدم النجاح إطلاقًا: $\frac{3}{4} \cdot \frac{3}{4} = \frac{9}{16}$. فالجواب $1 - \frac{9}{16} = \frac{7}{16}$. أما المجموع $\frac{1}{4} + \frac{1}{4}$ فيحسب النجاح المزدوج مرتين.'
+    check: { by: claims, claims: ['given.n * given.p * (1 - given.p) + given.p**given.n == answer'] }
+  - id: chk-prob-exclusive
+    ask:
+      - p: { en: 'The events $A$ and $B$ exclude each other, with $P(A) = \frac{1}{4}$ and $P(B) = \frac{1}{3}$. Are they independent?', ar: 'الحدثان $A$ و$B$ متنافيان، و$P(A) = \frac{1}{4}$ و$P(B) = \frac{1}{3}$. هل هما مستقلان؟' }
+    options:
+      - { en: 'Yes, because they have nothing in common.', ar: 'نعم، لأنه لا شيء مشترك بينهما.' }
+      - { en: 'No, because $P(A \cap B) = 0$ and not $\frac{1}{12}$.', ar: 'لا، لأن $P(A \cap B) = 0$ وليس $\frac{1}{12}$.' }
+      - { en: 'This cannot be decided from the data.', ar: 'لا يمكن الحكم من هذه المعطيات.' }
+    correct: [1]
+    given: { p: '1/4', q: '1/3' }
+    explain:
+      en: 'Independence would need $P(A \cap B) = \frac{1}{4} \cdot \frac{1}{3} = \frac{1}{12}$. If $A$ happens, $B$ is impossible: $A$ tells us a great deal about $B$.'
+      ar: 'يتطلب الاستقلال أن يكون $P(A \cap B) = \frac{1}{4} \cdot \frac{1}{3} = \frac{1}{12}$. لكن إذا وقع $A$ صار $B$ مستحيلًا، فالحدث $A$ يخبرنا بالكثير عن $B$.'
+    check: { by: claims, claims: ['answer == (0 if given.p * given.q == 0 else 1)', 'given.p * given.q == Rational(1, 12)'] }
+  - id: chk-prob-filter
+    ask:
+      - p:
+          en: 'Of $1000$ messages (invented numbers) $200$ are unwanted. A filter marks 90 % of the unwanted ones and 10 % of the others. A message is marked. How likely is it that it is unwanted?'
+          ar: 'من بين $1000$ رسالة (أعداد مفترضة) هناك $200$ رسالة مزعجة. يضع المرشّح علامة على 90 % من الرسائل المزعجة وعلى 10 % من غيرها. وُضعت علامة على رسالة. ما احتمال أن تكون مزعجة؟'
+    options:
+      - { en: '$\frac{9}{10}$', ar: '$\frac{9}{10}$' }
+      - { en: '$\frac{9}{50}$', ar: '$\frac{9}{50}$' }
+      - { en: '$\frac{1}{5}$', ar: '$\frac{1}{5}$' }
+      - { en: '$\frac{9}{13}$', ar: '$\frac{9}{13}$' }
+    correct: [3]
+    given: { all: 1000, bad: 200, hit: 90, alarm: 10, options: ['9/10', '9/50', '1/5', '9/13'] }
+    explain:
+      en: 'Marked are $180$ unwanted messages and $80$ others: $\frac{180}{260} = \frac{9}{13}$. The value $\frac{9}{10}$ answers the reverse question.'
+      ar: 'وُضعت العلامة على $180$ رسالة مزعجة و$80$ من غيرها: $\frac{180}{260} = \frac{9}{13}$. أما $\frac{9}{10}$ فتجيب عن السؤال المعاكس.'
+    check: { by: claims, claims: ['given.options[int(answer)] / (1 - given.options[int(answer)]) == given.bad * given.hit / ((given.all - given.bad) * given.alarm)'] }
+  - id: chk-prob-coins
+    ask:
+      - p: { en: 'A fair coin is tossed $4$ times. What is the probability of exactly $2$ heads?', ar: 'تُرمى قطعة نقد متوازنة $4$ مرات. ما احتمال أن يكون عدد الصور $2$ بالضبط؟' }
+    form: { t: num, d: 1, c: ['3/8', '0', '0', '0'] }
+    given: { n: 4, k: 2 }
+    explain:
+      en: 'There are $6$ orders with two heads among $16$ equally likely ones: $\frac{6}{16} = \frac{3}{8}$. Two heads are the most likely result, but not one half.'
+      ar: 'هناك $6$ ترتيبات فيها صورتان من بين $16$ ترتيبًا متساوي الاحتمال: $\frac{6}{16} = \frac{3}{8}$. الصورتان هما النتيجة الأرجح، لكن احتمالها ليس النصف.'
+    check: { by: claims, claims: ['Rational(len([m for m in range(2**int(given.n)) if sum((m // 2**j) % 2 for j in range(int(given.n))) == given.k]), 16) == answer'] }
+practice: { categories: [C23], tool: probability }
+related: [les-combinatorics, les-set-operations, les-descriptive-statistics]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,289 @@
+id: les-logic-circuits
+version: 1
+level: beginner
+minutes: 30
+title: { en: 'Logic gates and circuits', ar: 'البوابات والدوائر المنطقية' }
+teaches: [con-logic-gate]
+intro:
+  - p:
+      en: 'A processor knows only two states of a wire: 0 and 1. It still adds, compares and decides. All of this is built from a few tiny circuits, each of which answers one simple question about its inputs.'
+      ar: 'لا يعرف المعالج إلا حالتين للسلك: 0 و1. ومع ذلك فهو يجمع ويقارن ويقرر. كل هذا مبني من دوائر صغيرة قليلة الأنواع، تجيب كل واحدة منها عن سؤال بسيط واحد عن مدخلاتها.'
+objectives:
+  - { en: 'Work out the output of a circuit for given inputs.', ar: 'حساب مخرج دائرة لمدخلات معطاة.' }
+  - { en: 'Write the output column of a circuit in the usual order of rows, and count its ones.', ar: 'كتابة عمود مخرج الدائرة بالترتيب المعتاد للصفوف، وعدّ الآحاد فيه.' }
+  - { en: 'Explain how gates add binary numbers.', ar: 'شرح كيف تجمع البوابات الأعداد الثنائية.' }
+definitions: [trm-logic-gate, trm-truth-table, trm-half-adder, trm-carry]
+theory:
+  - title: { en: 'Six gates', ar: 'ست بوابات' }
+    body:
+      - p:
+          en: 'A gate in this lesson has one or two inputs and one output, and the output depends only on the inputs. The simplest is NOT: it turns 0 into 1 and 1 into 0, and is written as a bar, $\overline{A}$. The five gates with two inputs are fixed by this table:'
+          ar: 'للبوابة في هذا الدرس مدخل واحد أو مدخلان ومخرج واحد، ولا يتوقف المخرج إلا على المدخلات. أبسطها NOT: تحوّل 0 إلى 1 و1 إلى 0، وتُكتب خطًا فوق الرمز: $\overline{A}$. أما البوابات الخمس ذات المدخلين فيحددها هذا الجدول:'
+      - table:
+          caption: { en: 'Gates with two inputs', ar: 'البوابات ذات المدخلين' }
+          head:
+            - { en: '$A$', ar: '$A$' }
+            - { en: '$B$', ar: '$B$' }
+            - { en: 'AND: $A \cdot B$', ar: 'AND: $A \cdot B$' }
+            - { en: 'OR: $A + B$', ar: 'OR: $A + B$' }
+            - { en: 'XOR: $A \oplus B$', ar: 'XOR: $A \oplus B$' }
+            - { en: 'NAND: $\overline{A \cdot B}$', ar: 'NAND: $\overline{A \cdot B}$' }
+            - { en: 'NOR: $\overline{A + B}$', ar: 'NOR: $\overline{A + B}$' }
+          rows:
+            - [0, 0, 0, 0, 0, 1, 1]
+            - [0, 1, 0, 1, 1, 1, 0]
+            - [1, 0, 0, 1, 1, 1, 0]
+            - [1, 1, 1, 1, 0, 0, 0]
+      - p:
+          en: 'AND, OR and NOT are the connectives $\land$, $\lor$ and $\lnot$ of propositional logic in another notation. In this notation $+$ is not addition: when both inputs are 1, OR gives 1. XOR gives 1 when exactly one input is 1.'
+          ar: 'البوابات AND وOR وNOT هي أدوات الربط $\land$ و$\lor$ و$\lnot$ من منطق القضايا بكتابة أخرى. والعلامة $+$ هنا ليست جمعًا: إذا كان المدخلان كلاهما 1 أعطت OR القيمة 1. وتعطي XOR القيمة 1 إذا كان مدخل واحد فقط يساوي 1.'
+  - title: { en: 'Reading a circuit', ar: 'قراءة دائرة' }
+    body:
+      - p:
+          en: 'In a circuit the output of one gate is an input of the next. A formula shows the same thing: work from the inside out. A bar acts like a pair of brackets, so everything under it comes first. Where there are no brackets, $\cdot$ is applied before $+$.'
+          ar: 'في الدائرة يكون مخرج بوابة مدخلًا للبوابة التالية. وتبيّن الصيغة الشيء نفسه: احسب من الداخل إلى الخارج. يعمل الخط العلوي عمل القوسين، فيُحسب كل ما تحته أولًا. وعند غياب الأقواس تُطبّق $\cdot$ قبل $+$.'
+      - p:
+          en: 'Different circuits can do the same job. Compare XOR with a circuit that uses only OR, AND and NOT:'
+          ar: 'قد تؤدي دوائر مختلفة العمل نفسه. قارن XOR بدائرة لا تستعمل إلا OR وAND وNOT:'
+      - tool: truth
+        preset: 'A ^ B; (A | B) & !(A & B); !(A ^ B)'
+        caption: { en: 'The first two columns are equal; the third is their negation.', ar: 'العمودان الأولان متساويان، والثالث نفيهما.' }
+  - title: { en: 'The order of the rows', ar: 'ترتيب الصفوف' }
+    body:
+      - p:
+          en: 'With $n$ inputs a table has $2^n$ rows. So that everybody writes the same column, the inputs of a row are read as a binary number, the first variable being the highest place: 000, 001, 010, 011 and so on. The numbering starts at 0, so row 101 is row number 5, because $4 + 1 = 5$.'
+          ar: 'للجدول ذي $n$ من المدخلات $2^n$ من الصفوف. وحتى يكتب الجميع العمود نفسه، تُقرأ مدخلات الصف عددًا ثنائيًا يكون المتغير الأول فيه أعلى منزلة: 000 ثم 001 ثم 010 ثم 011 وهكذا. يبدأ الترقيم من 0، فالصف 101 هو الصف رقم 5، لأن $4 + 1 = 5$.'
+  - title: { en: 'Adding with gates', ar: 'الجمع بالبوابات' }
+    body:
+      - p:
+          en: 'Add two bits and look at the results 00, 01, 01, 10 as two separate columns. The right digit is $0, 1, 1, 0$: that is XOR. The left digit, the carry, is $0, 0, 0, 1$: that is AND. These two gates together are a half adder.'
+          ar: 'اجمع بتين وانظر إلى النواتج 00 و01 و01 و10 على أنها عمودان منفصلان. الرقم الأيمن هو $0, 1, 1, 0$: وهذه XOR. والرقم الأيسر، أي الحمل، هو $0, 0, 0, 1$: وهذه AND. تُسمّى هاتان البوابتان معًا نصف جامع (half adder).'
+      - p:
+          en: 'From the second place on, a carry comes in as well, so three bits must be added. Two half adders do that: the first adds the two digits, the second adds the incoming carry. At most one of them produces a carry, so an OR gate can join the two. This is a full adder.'
+          ar: 'ابتداءً من المنزلة الثانية يصل حمل أيضًا، فيلزم جمع ثلاثة بتات. يقوم بذلك نصفا جامع: يجمع الأول الرقمين، ويضيف الثاني الحمل القادم. ولا يُنتج الحمل إلا واحد منهما على الأكثر، فتكفي بوابة OR لضم الحملين. هذا هو الجامع الكامل (full adder).'
+formulas: [fml-xor]
+examples:
+  - id: ex-gate-evaluate
+    title: { en: 'One output, step by step', ar: 'مخرج واحد خطوة خطوة' }
+    problem:
+      - p: { en: 'Find $F = \overline{A \cdot B} \oplus (\overline{C} + B)$ for $A = 1$, $B = 0$, $C = 1$.', ar: 'أوجد $F = \overline{A \cdot B} \oplus (\overline{C} + B)$ عندما $A = 1$ و$B = 0$ و$C = 1$.' }
+    given: { A: 1, B: 0, C: 1 }
+    steps:
+      - text: { en: 'The left gate is a NAND. The AND under the bar is 0, and the bar turns it over.', ar: 'البوابة اليسرى هي NAND. قيمة AND تحت الخط 0، ثم يقلبها الخط.' }
+        math: '\overline{A \cdot B} = \overline{1 \cdot 0} = 1'
+      - text: { en: 'In the bracket, the bar covers only $C$.', ar: 'داخل القوس لا يغطي الخط إلا $C$.' }
+        math: '\overline{C} + B = 0 + 0 = 0'
+      - text: { en: 'XOR compares the two results. They differ.', ar: 'تقارن XOR الناتجين، وهما مختلفان.' }
+        math: 'F = 1 \oplus 0 = 1'
+    values:
+      '\overline{A \cdot B}': '1 - given.A * given.B'
+      '\overline{C} + B': 'max(1 - given.C, given.B)'
+      F: '((1 - given.A * given.B) + max(1 - given.C, given.B)) % 2'
+    result: { en: 'The output is $1$.', ar: 'المخرج هو $1$.' }
+    answer: 1
+    check: { by: claims, claims: ['(not (given.A == 1 and given.B == 1)) != (given.C == 0 or given.B == 1) and answer == 1'] }
+  - id: ex-gate-column
+    title: { en: 'A whole column', ar: 'عمود كامل' }
+    problem:
+      - p: { en: 'Write the column of $F = (A + B) \cdot \overline{A \cdot B}$, rows in the order 00, 01, 10, 11.', ar: 'اكتب عمود $F = (A + B) \cdot \overline{A \cdot B}$، والصفوف بالترتيب 00 ثم 01 ثم 10 ثم 11.' }
+    given: { rows: [[0, 0], [0, 1], [1, 0], [1, 1]] }
+    stated: [rows]
+    steps:
+      - text: { en: 'One gate at a time keeps the work readable. The column of $A + B$ is $0, 1, 1, 1$.', ar: 'العمل بوابة بعد بوابة يبقيه واضحًا. عمود $A + B$ هو $0, 1, 1, 1$.' }
+      - text: { en: 'The column of $\overline{A \cdot B}$ is $1, 1, 1, 0$.', ar: 'عمود $\overline{A \cdot B}$ هو $1, 1, 1, 0$.' }
+      - text: { en: 'The last gate is an AND: a 1 appears only where both columns have a 1, in the two middle rows.', ar: 'البوابة الأخيرة AND: يظهر 1 فقط حيث يكون في العمودين 1، أي في الصفين الأوسطين.' }
+    result: { en: 'The column is $0, 1, 1, 0$. The circuit is an XOR built from other gates.', ar: 'العمود هو $0, 1, 1, 0$. فالدائرة هي XOR مبنية من بوابات أخرى.' }
+    answer: [0, 1, 1, 0]
+    check: { by: claims, claims: ['[max(a, b) * (1 - min(a, b)) for a, b in given.rows] == answer', '[(a + b) % 2 for a, b in given.rows] == answer'] }
+  - id: ex-gate-bar
+    title: { en: 'One long bar or two short ones', ar: 'خط طويل واحد أم خطان قصيران' }
+    problem:
+      - p: { en: 'Compare $\overline{A \cdot B}$ and $\overline{A} \cdot \overline{B}$ for $A = 1$, $B = 0$.', ar: 'قارن $\overline{A \cdot B}$ و$\overline{A} \cdot \overline{B}$ عندما $A = 1$ و$B = 0$.' }
+    given: { A: 1, B: 0 }
+    steps:
+      - text: { en: 'Long bar: AND first, then NOT.', ar: 'الخط الطويل: AND أولًا ثم NOT.' }
+        math: '\overline{A \cdot B} = \overline{1 \cdot 0} = 1'
+      - text: { en: 'Short bars: turn over each input first, then apply AND.', ar: 'الخطان القصيران: اقلب كل مدخل أولًا ثم طبّق AND.' }
+        math: '\overline{A} \cdot \overline{B} = 0 \cdot 1 = 0'
+      - text: { en: 'A bar may be split only if the gate under it changes too, as in the law of De Morgan:', ar: 'لا يجوز تقسيم الخط إلا إذا تغيّرت البوابة التي تحته أيضًا، كما في قانون دي مورغان:' }
+        math: '\overline{A \cdot B} = \overline{A} + \overline{B}'
+    values:
+      '\overline{A \cdot B}': '1 - given.A * given.B'
+      '\overline{A} \cdot \overline{B}': '(1 - given.A) * (1 - given.B)'
+    result: { en: 'The outputs are $1$ and $0$, so these are two different circuits.', ar: 'المخرجان هما $1$ و$0$، إذن هما دائرتان مختلفتان.' }
+    answer: [1, 0]
+    check: { by: claims, claims: ['answer == [max(1 - given.A, 1 - given.B), 1 - max(given.A, given.B)]'] }
+  - id: ex-gate-count
+    title: { en: 'Counting without sixteen rows', ar: 'العدّ دون كتابة ستة عشر صفًا' }
+    problem:
+      - p: { en: 'For how many combinations of $A, B, C, D$ is $F = A \cdot B + C \cdot D$ equal to 1?', ar: 'في كم تركيبة من $A, B, C, D$ تكون قيمة $F = A \cdot B + C \cdot D$ هي 1؟' }
+    given: { bits: [0, 1] }
+    stated: [bits]
+    steps:
+      - text: { en: '$A \cdot B$ is 1 when $A$ and $B$ are both 1; $C$ and $D$ are free. These are the four rows 12, 13, 14 and 15.', ar: 'قيمة $A \cdot B$ هي 1 عندما يكون $A$ و$B$ كلاهما 1، ويبقى $C$ و$D$ حرين. هذه هي الصفوف الأربعة 12 و13 و14 و15.' }
+      - text: { en: '$C \cdot D$ is 1 in the four rows 3, 7, 11 and 15.', ar: 'قيمة $C \cdot D$ هي 1 في الصفوف الأربعة 3 و7 و11 و15.' }
+      - text: { en: 'Row 15 stands in both lists and may be counted only once.', ar: 'الصف 15 موجود في القائمتين، ولا يجوز عدّه إلا مرة واحدة.' }
+        math: '4 + 4 - 1 = 7'
+    result: { en: '$F = 1$ in $7$ of the $16$ rows.', ar: 'تكون $F = 1$ في $7$ صفوف من أصل $16$.' }
+    answer: 7
+    check:
+      by: claims
+      claims:
+        - 'sum(1 for a in given.bits for b in given.bits for c in given.bits for d in given.bits if a * b == 1 or c * d == 1) == answer'
+        - '[r for r in range(16) if (r // 8) % 2 * (r // 4 % 2) == 1] == [12, 13, 14, 15] and [r for r in range(16) if (r // 2 % 2) * (r % 2) == 1] == [3, 7, 11, 15] and answer < 16'
+  - id: ex-gate-nand
+    title: { en: 'One kind of gate is enough', ar: 'نوع واحد من البوابات يكفي' }
+    problem:
+      - p: { en: 'Build NOT, AND and OR from NAND gates only. The program tests the circuits on all rows and prints A, B, then NOT A, A AND B, A OR B.', ar: 'ابنِ NOT وAND وOR من بوابات NAND فقط. يختبر البرنامج الدوائر على كل الصفوف، ويطبع A ثم B، ثم نواتج NOT A وA AND B وA OR B.' }
+      - code:
+          lang: javascript
+          src: |
+            const nand = (a, b) => 1 - (a & b);
+            const not = (a) => nand(a, a);
+            const and = (a, b) => not(nand(a, b));
+            const or = (a, b) => nand(not(a), not(b));
+
+            for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
+              console.log(a, b, '|', not(a), and(a, b), or(a, b));
+            }
+          out: |
+            0 0 | 1 0 0
+            0 1 | 1 0 1
+            1 0 | 0 0 1
+            1 1 | 0 1 1
+    steps:
+      - text: { en: 'NOT: connect both inputs of a NAND to the same wire. $A \cdot A$ is $A$, and the bar turns it over.', ar: 'NOT: صِل مدخلي NAND بالسلك نفسه. قيمة $A \cdot A$ هي $A$، ثم يقلبها الخط.' }
+      - text: { en: 'AND: a NAND followed by a NOT; the two negations cancel.', ar: 'AND: بوابة NAND تليها NOT، فيلغي النفيان أحدهما الآخر.' }
+      - text: { en: 'OR: turn over both inputs, then apply NAND. De Morgan gives', ar: 'OR: اقلب المدخلين ثم طبّق NAND. ويعطي قانون دي مورغان:' }
+        math: '\overline{\overline{A} \cdot \overline{B}} = A + B'
+    result: { en: 'NOT needs one NAND gate, AND needs two, OR needs three. The printed columns agree with the table of the gates.', ar: 'تحتاج NOT إلى بوابة NAND واحدة، وتحتاج AND إلى اثنتين، وOR إلى ثلاث. والأعمدة المطبوعة تطابق جدول البوابات.' }
+    check: { by: code }
+  - id: ex-gate-full-adder
+    title: { en: 'Three ones in one place', ar: 'ثلاثة آحاد في منزلة واحدة' }
+    problem:
+      - p: { en: 'In one place of an addition stand $A = 1$ and $B = 1$, and the carry $K = 1$ comes in. What do the two half adders of a full adder produce?', ar: 'في منزلة واحدة من عملية جمع لدينا $A = 1$ و$B = 1$، ويصل إليها الحمل $K = 1$. ماذا يُنتج نصفا الجامع داخل الجامع الكامل؟' }
+    given: { A: 1, B: 1, K: 1 }
+    steps:
+      - text: { en: 'The first half adder adds $A$ and $B$: sum digit 0, carry 1.', ar: 'يجمع نصف الجامع الأول $A$ و$B$: رقم المجموع 0 والحمل 1.' }
+        math: 'S_1 = 1 \oplus 1 = 0, \quad C_1 = 1 \cdot 1 = 1'
+      - text: { en: 'The second one adds the incoming carry to $S_1$.', ar: 'يضيف الثاني الحمل القادم إلى $S_1$.' }
+        math: 'S = 0 \oplus 1 = 1, \quad C_2 = 0 \cdot 1 = 0'
+      - text: { en: 'OR joins the two carries.', ar: 'تضم OR الحملين.' }
+        math: 'C = C_1 + C_2 = 1 + 0 = 1'
+    values:
+      S_1: '(given.A + given.B) % 2'
+      C_1: 'given.A * given.B'
+      S: '(given.A + given.B + given.K) % 2'
+      C_2: '((given.A + given.B) % 2) * given.K'
+      C: '(given.A + given.B + given.K) // 2'
+    result: { en: 'The carry is $1$ and the sum digit is $1$: binary 11, which is three.', ar: 'الحمل $1$ ورقم المجموع $1$: أي 11 بالثنائي، وهو ثلاثة.' }
+    answer: [1, 1]
+    check: { by: claims, claims: ['2 * answer[0] + answer[1] == given.A + given.B + given.K'] }
+  - id: ex-gate-adder-program
+    title: { en: 'A chain of full adders', ar: 'سلسلة من دوائر الجامع الكامل' }
+    problem:
+      - p: { en: 'Add 0111 and 0110 with four full adders, one for each place. The program imitates the gates with the bit operators `^`, `&` and `|`.', ar: 'اجمع 0111 و0110 بأربع دوائر من نوع الجامع الكامل، واحدة لكل منزلة. يحاكي البرنامج البوابات بعمليات البتات `^` و`&` و`|`.' }
+      - code:
+          lang: csharp
+          src: |
+            int a = 0b0111, b = 0b0110;
+            int carry = 0, sum = 0;
+            for (int place = 0; place < 4; place++)
+            {
+                int x = (a >> place) & 1;
+                int y = (b >> place) & 1;
+                int s1 = x ^ y, c1 = x & y;           // first half adder
+                int s = s1 ^ carry, c2 = s1 & carry;  // second half adder
+                carry = c1 | c2;
+                sum |= s << place;
+                Console.WriteLine($"{x} {y} -> digit {s}, carry {carry}");
+            }
+            Console.WriteLine($"{Convert.ToString(sum, 2)} = {sum}");
+          out: |
+            1 0 -> digit 1, carry 0
+            1 1 -> digit 0, carry 1
+            1 1 -> digit 1, carry 1
+            0 0 -> digit 1, carry 0
+            1101 = 13
+    steps:
+      - text: { en: 'The lowest place comes first, because every other place waits for the carry of the one before it.', ar: 'تأتي أدنى منزلة أولًا، لأن كل منزلة أخرى تنتظر الحمل من التي قبلها.' }
+      - text: { en: 'In the third place all three inputs are 1. That is the case of the previous example.', ar: 'في المنزلة الثالثة تكون المدخلات الثلاثة كلها 1. وهذه هي حالة المثال السابق.' }
+      - text: { en: 'Check in decimal:', ar: 'تحقّق بالنظام العشري:' }
+        math: '7 + 6 = 13'
+    result: { en: 'The sum is $1101$, that is $13$.', ar: 'المجموع هو $1101$، أي $13$.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'The adder of a processor is such a chain, usually with extra gates that work out the carries earlier. AND with a fixed pattern cuts bits out of a number, for example the network part of an IP address. XOR over all bits of a message tells whether the number of ones is odd. If the sender adds this result as an extra bit, a single flipped bit is noticed.'
+      ar: 'دائرة الجمع في المعالج سلسلة كهذه، وتُضاف إليها عادة بوابات تحسب الحمل مبكرًا. وتقتطع AND مع نمط ثابت بتات من العدد، مثل جزء الشبكة من عنوان IP. وتبيّن XOR على كل بتات الرسالة هل عدد الآحاد فردي. وإذا أضاف المرسِل هذه النتيجة بتًا إضافيًا انكشف أي بت واحد انقلبت قيمته.'
+mistakes:
+  - wrong: { en: 'Reading $+$ as addition and expecting 2 when both inputs are 1.', ar: 'قراءة $+$ على أنها جمع، وتوقّع 2 عندما يكون المدخلان 1.' }
+    right: { en: 'Here $+$ means OR. Its output is 0 or 1 and nothing else.', ar: 'تعني $+$ هنا OR. ومخرجها 0 أو 1 لا غير.' }
+  - wrong: { en: 'Splitting a long bar: $\overline{A + B} = \overline{A} + \overline{B}$.', ar: 'تقسيم الخط الطويل: $\overline{A + B} = \overline{A} + \overline{B}$.' }
+    right: { en: 'The gate changes with the split: $\overline{A + B} = \overline{A} \cdot \overline{B}$.', ar: 'تتغير البوابة مع التقسيم: $\overline{A + B} = \overline{A} \cdot \overline{B}$.' }
+  - wrong: { en: 'Confusing OR and XOR.', ar: 'الخلط بين OR وXOR.' }
+    right: { en: 'They differ only when both inputs are 1: OR gives 1, XOR gives 0.', ar: 'لا تختلفان إلا عندما يكون المدخلان 1: تعطي OR القيمة 1، وتعطي XOR القيمة 0.' }
+summary:
+  - { en: 'A formula is evaluated from the inside out; a bar binds like brackets.', ar: 'تُحسب الصيغة من الداخل إلى الخارج، ويعمل الخط العلوي عمل القوسين.' }
+  - { en: 'The rows are counted in binary, with the first variable as the highest place.', ar: 'تُرقّم الصفوف بالثنائي، والمتغير الأول هو أعلى منزلة.' }
+  - { en: 'NOT, AND and OR, and with them every truth table, can be built from NAND gates alone.', ar: 'يمكن بناء NOT وAND وOR من بوابات NAND وحدها، ومنها دائرة لأي جدول صواب.' }
+  - { en: 'XOR gives the sum digit, AND the carry: together a half adder.', ar: 'تعطي XOR رقم المجموع، وتعطي AND الحمل: وهما معًا نصف جامع.' }
+checks:
+  - id: chk-gate-count
+    ask:
+      - p: { en: 'In how many of the 8 rows of its table is $A \cdot \overline{B} + C$ equal to 1?', ar: 'في كم صف من صفوف الجدول، وعددها 8، تكون قيمة $A \cdot \overline{B} + C$ هي 1؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { rows: 8 }
+    explain:
+      en: '$C = 1$ alone gives four rows. Among the rows with $C = 0$ only $A = 1$, $B = 0$ adds one more.'
+      ar: 'يعطي $C = 1$ وحده أربعة صفوف. ومن الصفوف التي فيها $C = 0$ لا يضيف صفًا آخر إلا $A = 1$ و$B = 0$.'
+    check: { by: claims, claims: ['sum(1 for r in range(given.rows) if (r // 4 == 1 and r // 2 % 2 == 0) or r % 2 == 1) == answer'] }
+  - id: chk-gate-nor
+    ask:
+      - p: { en: 'Which circuit always has the same output as $\overline{A + B}$?', ar: 'أي دائرة لها دائمًا مخرج $\overline{A + B}$ نفسه؟' }
+    options:
+      - { en: '$\overline{A} + \overline{B}$', ar: '$\overline{A} + \overline{B}$' }
+      - { en: '$\overline{A} \cdot \overline{B}$', ar: '$\overline{A} \cdot \overline{B}$' }
+      - { en: '$\overline{A \cdot B}$', ar: '$\overline{A \cdot B}$' }
+    correct: [1]
+    given: { rows: [[0, 0], [0, 1], [1, 0], [1, 1]] }
+    stated: [rows]
+    explain:
+      en: 'NOR is 1 only when neither input is 1, so both $\overline{A}$ and $\overline{B}$ must be 1. The other two are 1 in three rows.'
+      ar: 'قيمة NOR هي 1 فقط عندما لا يكون أي مدخل 1، فيجب أن يكون $\overline{A}$ و$\overline{B}$ كلاهما 1. أما الدائرتان الأخريان فقيمتهما 1 في ثلاثة صفوف.'
+    check:
+      by: claims
+      claims: ['[i for i in range(3) if all([max(1 - a, 1 - b), (1 - a) * (1 - b), 1 - a * b][i] == 1 - max(a, b) for a, b in given.rows)] == [answer]']
+  - id: chk-gate-column
+    ask:
+      - p: { en: 'Which column belongs to $A \cdot \overline{B}$ when the rows stand in the order 00, 01, 10, 11?', ar: 'أي عمود يخص $A \cdot \overline{B}$ عندما تكون الصفوف بالترتيب 00 ثم 01 ثم 10 ثم 11؟' }
+    options:
+      - { en: '$0, 1, 0, 0$', ar: '$0, 1, 0, 0$' }
+      - { en: '$1, 0, 1, 1$', ar: '$1, 0, 1, 1$' }
+      - { en: '$0, 0, 1, 0$', ar: '$0, 0, 1, 0$' }
+    correct: [2]
+    given: { options: [[0, 1, 0, 0], [1, 0, 1, 1], [0, 0, 1, 0]] }
+    explain:
+      en: 'The output is 1 only for $A = 1$, $B = 0$. That is row 10, the third one. The first option belongs to $\overline{A} \cdot B$.'
+      ar: 'المخرج 1 فقط عندما $A = 1$ و$B = 0$. وهذا هو الصف 10، أي الثالث. أما الخيار الأول فيخص $\overline{A} \cdot B$.'
+    check:
+      by: claims
+      claims: ['[i for i, c in enumerate(given.options) if c == [a * (1 - b) for a in (0, 1) for b in (0, 1)]] == [answer]']
+  - id: chk-gate-half-adder
+    ask:
+      - p: { en: 'Both inputs of a half adder are 1. What are its sum digit $S$ and its carry $C$?', ar: 'مدخلا نصف جامع كلاهما 1. ما رقم المجموع $S$ وما الحمل $C$؟' }
+    options:
+      - { en: '$S = 1$, $C = 1$', ar: '$S = 1$، $C = 1$' }
+      - { en: '$S = 0$, $C = 1$', ar: '$S = 0$، $C = 1$' }
+      - { en: '$S = 1$, $C = 0$', ar: '$S = 1$، $C = 0$' }
+    correct: [1]
+    given: { input: 1, options: [[1, 1], [0, 1], [1, 0]] }
+    explain:
+      en: 'One and one make two, in binary 10: the digit 0 stays, 1 is carried. The first option would come from an OR gate in place of the XOR.'
+      ar: 'واحد زائد واحد يساوي اثنين، أي 10 بالثنائي: يبقى الرقم 0 ويُحمل 1. أما الخيار الأول فينتج إذا وُضعت بوابة OR مكان XOR.'
+    check:
+      by: claims
+      claims: ['[i for i, o in enumerate(given.options) if o[0] + 2 * o[1] == 2 * given.input] == [answer]']
+practice: { categories: [CS02], tool: discrete, tutor: table }
+related: [les-propositional-logic, les-boolean-algebra, les-binary-arithmetic]
+provenance: { text: original, data: none }

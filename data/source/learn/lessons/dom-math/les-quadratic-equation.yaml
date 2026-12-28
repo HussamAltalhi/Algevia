@@ -1,0 +1,258 @@
+id: les-quadratic-equation
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Quadratic equations', ar: 'المعادلات التربيعية' }
+teaches: [con-quadratic-solution, con-discriminant]
+intro:
+  - p:
+      en: 'A flower bed is to be $3$ metres longer than it is wide and to cover $40$ square metres. With the width $x$ this says $x(x + 3) = 40$. The unknown is multiplied by itself, and no amount of moving terms will leave a lone $x$ on one side. We need a new idea.'
+      ar: 'نريد حوض زهور طوله أكبر من عرضه بمقدار $3$ أمتار ومساحته $40$ مترًا مربعًا. إذا كان العرض $x$ فإن $x(x + 3) = 40$. المجهول مضروب في نفسه، ونقل الحدود وحده لن يترك $x$ منفردًا في طرف. نحتاج إلى فكرة جديدة.'
+objectives:
+  - { en: 'Solve a quadratic equation by factorisation or with the formula.', ar: 'حل معادلة تربيعية بالتحليل إلى عوامل أو بالقانون العام.' }
+  - { en: 'Read the number and kind of solutions from the discriminant.', ar: 'معرفة عدد الحلول ونوعها من المميز.' }
+  - { en: 'Keep every solution, and reject candidates that do not fit the original question.', ar: 'عدم إضاعة أي حل، ورفض القيم المرشحة التي لا تحقق المسألة الأصلية.' }
+definitions: [trm-quadratic-equation, trm-factorisation, trm-discriminant]
+theory:
+  - title: { en: 'A product that is zero', ar: 'حاصل ضرب يساوي صفرًا' }
+    body:
+      - p:
+          en: 'If a product is $0$, at least one factor is $0$. No other number has this property: a product of $6$ says nothing definite about its factors. So bring everything to one side, write that side as a product, and each factor gives a first-degree equation:'
+          ar: 'إذا كان حاصل ضرب يساوي $0$ فإن أحد عوامله على الأقل يساوي $0$. لا يملك أي عدد آخر هذه الخاصية: فإذا كان الناتج $6$ لم نعرف شيئًا مؤكدًا عن العوامل. لذلك انقل كل الحدود إلى طرف واحد واكتبه على صورة حاصل ضرب، فيعطي كل عامل معادلة من الدرجة الأولى:'
+      - math: '(x + 4)(x - 3) = 0 \;\Rightarrow\; x_1 = -4,\; x_2 = 3'
+      - p:
+          en: 'Finding the product is called factorisation. For $x^2 + px + q$ look for two numbers with the sum $p$ and the product $q$; multiplying out $(x + u)(x + v)$ shows why.'
+          ar: 'إيجاد حاصل الضرب هذا يُسمّى التحليل إلى عوامل (factorisation). في $x^2 + px + q$ ابحث عن عددين مجموعهما $p$ وحاصل ضربهما $q$، ويتضح السبب عند فك $(x + u)(x + v)$.'
+  - title: { en: 'Where the formula comes from', ar: 'من أين يأتي القانون العام' }
+    body:
+      - p:
+          en: 'Suitable numbers are often hard to guess. Then make a perfect square. Multiply $ax^2 + bx + c = 0$ by $4a$, which is allowed because $a \neq 0$, and add $b^2$ to both sides:'
+          ar: 'كثيرًا ما يصعب تخمين العددين المناسبين. عندئذ نكوّن مربعًا كاملًا. اضرب $ax^2 + bx + c = 0$ في $4a$، وهذا جائز لأن $a \neq 0$، ثم أضف $b^2$ إلى الطرفين:'
+      - math: '4a^2x^2 + 4abx + b^2 = b^2 - 4ac'
+      - p:
+          en: 'The left side is $(2ax + b)^2$. The right side is a known number, the discriminant $\Delta$. Taking the square root gives two cases, and solving each for $x$ gives the formula:'
+          ar: 'الطرف الأيسر هو $(2ax + b)^2$. والطرف الأيمن عدد معروف هو المميز (discriminant) $\Delta$. أخذ الجذر التربيعي يعطي حالتين، وحل كل منهما بالنسبة إلى $x$ يعطي القانون العام:'
+      - math: '2ax + b = \pm\sqrt{\Delta} \;\Rightarrow\; x = \frac{-b \pm \sqrt{\Delta}}{2a}'
+  - title: { en: 'What the discriminant tells', ar: 'ماذا يخبرنا المميز' }
+    body:
+      - table:
+          caption: { en: 'Solutions for real coefficients', ar: 'الحلول عندما تكون المعاملات حقيقية' }
+          head:
+            - { en: 'Discriminant', ar: 'المميز' }
+            - { en: 'Solutions', ar: 'الحلول' }
+            - { en: 'Curve $y = ax^2 + bx + c$', ar: 'المنحنى $y = ax^2 + bx + c$' }
+          rows:
+            - [ '$\Delta > 0$', { en: 'two different real ones', ar: 'حلان حقيقيان مختلفان' }, { en: 'crosses the horizontal axis twice', ar: 'يقطع المحور الأفقي مرتين' } ]
+            - [ '$\Delta = 0$', { en: 'one real one, $-\frac{b}{2a}$', ar: 'حل حقيقي واحد هو $-\frac{b}{2a}$' }, { en: 'touches the axis', ar: 'يمسّ المحور' } ]
+            - [ '$\Delta < 0$', { en: 'no real one, two complex ones', ar: 'لا حل حقيقي، بل حلان مركبان' }, { en: 'does not meet the axis', ar: 'لا يلتقي بالمحور' } ]
+      - p:
+          en: 'Raise $c$ slowly from $-3$: the two crossing points move together, meet at $c = 1$, and vanish.'
+          ar: 'زد $c$ ببطء ابتداءً من $-3$: تقترب نقطتا التقاطع إحداهما من الأخرى، وتلتقيان عند $c = 1$، ثم تختفيان.'
+      - tool: plot
+        preset: 'a*x^2 + b*x + c; a=1 -2:2; b=-2 -4:4; c=-3 -4:4; x -6:6; y -8:8'
+      - p:
+          en: 'For $\Delta < 0$ there is still an answer if we admit a number $i$ with $i^2 = -1$. Then $\sqrt{-16}$ is written $4i$, and the formula works as before. If $-\Delta$ is not a perfect square, simplify the root as usual: $\sqrt{-12} = 2\sqrt{3}\,i$. The lesson on complex numbers explains how to calculate with $i$.'
+          ar: 'عندما $\Delta < 0$ يبقى هناك جواب إذا قبلنا عددًا $i$ يحقق $i^2 = -1$. عندئذ نكتب $\sqrt{-16}$ على الصورة $4i$ ويعمل القانون كما هو. وإذا لم يكن $-\Delta$ مربعًا كاملًا فبسّط الجذر كالمعتاد: $\sqrt{-12} = 2\sqrt{3}\,i$. ويشرح درس الأعداد المركبة كيف نحسب باستعمال $i$.'
+formulas: [fml-quadratic, fml-vieta]
+examples:
+  - id: ex-quadratic-factor
+    title: { en: 'Two numbers with a given sum and product', ar: 'عددان معلوم مجموعهما وحاصل ضربهما' }
+    problem:
+      - p: { en: 'Solve $x^2 - 5x - 14 = 0$.', ar: 'حل المعادلة $x^2 - 5x - 14 = 0$.' }
+    given: { b: 5, c: 14 }
+    steps:
+      - text: { en: 'The product $-14$ is negative, so the numbers have different signs. The sum is $-5$: this fits $2$ and $-7$.', ar: 'حاصل الضرب $-14$ سالب، إذن للعددين إشارتان مختلفتان. والمجموع $-5$، وهذا يناسب $2$ و$-7$.' }
+        math: 'x^2 - 5x - 14 = (x + 2)(x - 7)'
+      - text: { en: 'Set each factor equal to $0$.', ar: 'ساوِ كل عامل بالعدد $0$.' }
+        math: 'x + 2 = 0, \quad x - 7 = 0'
+    result: { en: '$x = -2$ or $x = 7$. The solutions have the opposite signs of the numbers in the brackets.', ar: '$x = -2$ أو $x = 7$. إشارتا الحلين عكس إشارتي العددين داخل القوسين.' }
+    answer: [-2, 7]
+    check: { by: claims, claims: ['all(r**2 - given.b * r - given.c == 0 for r in answer)', 'answer[0] < answer[1]'] }
+  - id: ex-quadratic-lost-solution
+    title: { en: 'A solution that gets lost', ar: 'حل يضيع في الطريق' }
+    problem:
+      - p: { en: 'Solve $3x^2 = 12x$. Is it allowed to divide by $x$?', ar: 'حل المعادلة $3x^2 = 12x$. هل تجوز القسمة على $x$؟' }
+    given: { a: 3, b: 12 }
+    steps:
+      - text: { en: 'Dividing by $x$ is a division by an unknown number. It would be wrong for $x = 0$, and exactly this value is a solution.', ar: 'القسمة على $x$ قسمة على عدد مجهول. وهي غير جائزة عندما $x = 0$، وهذه القيمة بالذات حل.' }
+      - text: { en: 'Subtract $12x$ and take out the common factor instead.', ar: 'بدل ذلك اطرح $12x$ وأخرج العامل المشترك.' }
+        math: '3x^2 - 12x = 0, \quad 3x(x - 4) = 0'
+      - text: { en: 'Either $3x = 0$ or $x - 4 = 0$.', ar: 'إما $3x = 0$ وإما $x - 4 = 0$.' }
+    result: { en: '$x = 0$ or $x = 4$. Division by $x$ would have left only $4$.', ar: '$x = 0$ أو $x = 4$. لو قسمنا على $x$ لما بقي إلا $4$.' }
+    answer: [0, 4]
+    check: { by: claims, claims: ['all(given.a * r**2 == given.b * r for r in answer)', 'answer[0] < answer[1]'] }
+  - id: ex-quadratic-rational
+    title: { en: 'The formula, with a fraction as a solution', ar: 'القانون العام وحل كسري' }
+    problem:
+      - p: { en: 'Solve $2x^2 + x - 6 = 0$.', ar: 'حل المعادلة $2x^2 + x - 6 = 0$.' }
+    given: { a: 2, b: 1, c: -6 }
+    stated: [b]
+    steps:
+      - text: { en: 'Read off the coefficients with their signs: $a = 2$, $b = 1$, $c = -6$.', ar: 'اقرأ المعاملات مع إشاراتها: $a = 2$ و$b = 1$ و$c = -6$.' }
+        math: '\Delta = 1^2 - 4 \cdot 2 \cdot (-6) = 1 + 48 = 49'
+      - text: { en: '$49$ is a perfect square, $\sqrt{49} = 7$. With whole coefficients this means that each solution is a fraction or a whole number.', ar: 'العدد $49$ مربع كامل، $\sqrt{49} = 7$. وعندما تكون المعاملات أعدادًا صحيحة يعني ذلك أن كل حل منهما كسر أو عدد صحيح.' }
+        math: 'x_1 = \frac{-1 - 7}{4} = -2, \quad x_2 = \frac{-1 + 7}{4} = \frac{3}{2}'
+    values: { '\Delta': 'given.b**2 - 4*given.a*given.c' }
+    result: { en: '$x = -2$ or $x = \frac{3}{2}$.', ar: '$x = -2$ أو $x = \frac{3}{2}$.' }
+    answer: [-2, '3/2']
+    check: { by: claims, claims: ['all(given.a * r**2 + given.b * r + given.c == 0 for r in answer)', 'answer[0] < answer[1]'] }
+  - id: ex-quadratic-irrational
+    title: { en: 'A root that stays', ar: 'جذر يبقى في الناتج' }
+    problem:
+      - p: { en: 'Solve $x^2 - 6x + 7 = 0$ exactly.', ar: 'حل المعادلة $x^2 - 6x + 7 = 0$ حلًا دقيقًا.' }
+    given: { b: 6, c: 7 }
+    steps:
+      - text: { en: 'Here $b = -6$, so $-b = 6$ and $b^2 = 36$.', ar: 'هنا $b = -6$، إذن $-b = 6$ و$b^2 = 36$.' }
+        math: '\Delta = (-6)^2 - 4 \cdot 1 \cdot 7 = 8'
+      - text: { en: '$8 = 4 \cdot 2$, so the root can be simplified.', ar: 'بما أن $8 = 4 \cdot 2$ يمكن تبسيط الجذر.' }
+        math: '\sqrt{8} = 2\sqrt{2}'
+      - text: { en: 'Divide both terms of the numerator by $2$.', ar: 'اقسم حدَّي البسط كليهما على $2$.' }
+        math: 'x = \frac{6 \pm 2\sqrt{2}}{2} = 3 \pm \sqrt{2}'
+    values: { '\Delta': 'given.b**2 - 4*given.c' }
+    result: { en: '$x = 3 \pm \sqrt{2}$, that is two solutions. A decimal number would only be an approximation.', ar: '$x = 3 \pm \sqrt{2}$، أي حلان. وأي عدد عشري هنا تقريب فقط.' }
+    answer: [3, 2]
+    check:
+      by: claims
+      claims: ['all(eq((answer[0] + s * sqrt(answer[1]))**2 - given.b * (answer[0] + s * sqrt(answer[1])) + given.c, 0) for s in (1, -1))']
+  - id: ex-quadratic-double
+    title: { en: 'Rearranging first, then one solution', ar: 'إعادة الترتيب أولًا ثم حل واحد' }
+    problem:
+      - p: { en: 'Solve $4x^2 + 3x + 5 = 15x - 4$.', ar: 'حل المعادلة $4x^2 + 3x + 5 = 15x - 4$.' }
+    given: { p: 4, q: 3, r: 5, s: 15, t: 4 }
+    steps:
+      - text: { en: 'The formula needs $0$ on one side. Subtract $15x$ and add $4$.', ar: 'يتطلب القانون العام أن يكون أحد الطرفين $0$. اطرح $15x$ وأضف $4$.' }
+        math: '4x^2 - 12x + 9 = 0'
+      - text: { en: 'The discriminant is $0$, so $\pm$ makes no difference.', ar: 'المميز يساوي $0$، فلا أثر للإشارة $\pm$.' }
+        math: '\Delta = (-12)^2 - 4 \cdot 4 \cdot 9 = 144 - 144 = 0'
+      - text: { en: 'Only $-\frac{b}{2a}$ is left.', ar: 'لا يبقى إلا $-\frac{b}{2a}$.' }
+        math: 'x = \frac{12}{8} = \frac{3}{2}'
+    values: { '\Delta': '(given.q - given.s)**2 - 4*given.p*(given.r + given.t)' }
+    result: { en: 'The only solution is $x = \frac{3}{2}$. Indeed $4x^2 - 12x + 9 = (2x - 3)^2$.', ar: 'الحل الوحيد هو $x = \frac{3}{2}$. وبالفعل $4x^2 - 12x + 9 = (2x - 3)^2$.' }
+    answer: '3/2'
+    check:
+      by: claims
+      claims:
+        - 'given.p * answer**2 + given.q * answer + given.r == given.s * answer - given.t'
+        - 'len(solve(given.p*Symbol("x")**2 + given.q*Symbol("x") + given.r - given.s*Symbol("x") + given.t, Symbol("x"))) == 1'
+  - id: ex-quadratic-complex
+    title: { en: 'A negative discriminant', ar: 'مميز سالب' }
+    problem:
+      - p: { en: 'Solve $x^2 + 2x + 5 = 0$, first in the real numbers, then with $i$.', ar: 'حل المعادلة $x^2 + 2x + 5 = 0$ في الأعداد الحقيقية أولًا، ثم باستعمال $i$.' }
+    given: { b: 2, c: 5 }
+    steps:
+      - text: { en: 'Compute the discriminant.', ar: 'احسب المميز.' }
+        math: '\Delta = 2^2 - 4 \cdot 1 \cdot 5 = -16'
+      - text: { en: 'No real number has a negative square, so there is no real solution. With $i^2 = -1$ the square root of $-16$ is written $4i$, because $(4i)^2 = -16$.', ar: 'لا يوجد عدد حقيقي مربعه سالب، إذن لا حل حقيقي. وعندما $i^2 = -1$ نكتب الجذر التربيعي للعدد $-16$ على الصورة $4i$، لأن $(4i)^2 = -16$.' }
+        math: 'x = \frac{-2 \pm 4i}{2} = -1 \pm 2i'
+      - text: { en: 'Check with the sum and the product of the solutions: the sum must be $-2$ and the product $5$.', ar: 'تحقّق بمجموع الحلين وحاصل ضربهما: يجب أن يكون المجموع $-2$ وحاصل الضرب $5$.' }
+        math: '(-1 + 2i)(-1 - 2i) = 1 - 4i^2 = 5'
+    values: { '\Delta': 'given.b**2 - 4*given.c' }
+    result: { en: 'No real solution; the complex solutions are $x = -1 \pm 2i$.', ar: 'لا حل حقيقي، والحلان المركبان هما $x = -1 \pm 2i$.' }
+    answer: [-1, 2]
+    check:
+      by: claims
+      claims: ['all(eq((answer[0] + s * answer[1] * I)**2 + given.b * (answer[0] + s * answer[1] * I) + given.c, 0) for s in (1, -1))']
+  - id: ex-quadratic-garden
+    title: { en: 'The flower bed', ar: 'حوض الزهور' }
+    problem:
+      - p: { en: 'A rectangular bed is $3$ m longer than it is wide and covers $40$ square metres. Find its sides.', ar: 'حوض زهور مستطيل طوله أكبر من عرضه بمقدار $3$ أمتار، ومساحته $40$ مترًا مربعًا. أوجد بُعديه.' }
+    given: { d: 3, area: 40 }
+    steps:
+      - text: { en: 'Let $x$ be the width in metres. Multiply out and bring all terms to one side.', ar: 'ليكن $x$ العرض بالأمتار. فُكّ القوس وانقل كل الحدود إلى طرف واحد.' }
+        math: 'x(x + 3) = 40, \quad x^2 + 3x - 40 = 0'
+      - text: { en: 'The numbers $8$ and $-5$ have the sum $3$ and the product $-40$.', ar: 'مجموع العددين $8$ و$-5$ هو $3$، وحاصل ضربهما $-40$.' }
+        math: '(x + 8)(x - 5) = 0'
+      - text: { en: 'The equation has the solutions $-8$ and $5$. A width cannot be negative, so the question itself rejects $-8$.', ar: 'حلّا المعادلة هما $-8$ و$5$. لا يمكن أن يكون العرض سالبًا، فالمسألة نفسها ترفض $-8$.' }
+    result: { en: 'The bed is $5$ m wide and $8$ m long.', ar: 'عرض الحوض $5$ أمتار وطوله $8$ أمتار.' }
+    answer: [5, 8]
+    check: { by: claims, claims: ['answer[0] * answer[1] == given.area', 'answer[1] - answer[0] == given.d', 'answer[0] > 0'] }
+  - id: ex-quadratic-parameter
+    title: { en: 'Exactly one solution', ar: 'حل واحد فقط' }
+    problem:
+      - p: { en: 'For which real numbers $k$ does $x^2 + kx + 9 = 0$ have exactly one solution?', ar: 'ما قيم $k$ الحقيقية التي يكون عندها للمعادلة $x^2 + kx + 9 = 0$ حل واحد فقط؟' }
+    given: { c: 9 }
+    steps:
+      - text: { en: 'The equation need not be solved. One solution means $\Delta = 0$.', ar: 'لا حاجة إلى حل المعادلة. وجود حل واحد يعني أن $\Delta = 0$.' }
+        math: '\Delta = k^2 - 4 \cdot 1 \cdot 9 = k^2 - 36'
+      - text: { en: '$k^2 = 36$ holds for two numbers.', ar: 'المساواة $k^2 = 36$ يحققها عددان.' }
+    result: { en: 'For $k = -6$ and for $k = 6$. Between them there is no real solution, outside there are two.', ar: 'عندما $k = -6$ وعندما $k = 6$. وبين هاتين القيمتين لا يوجد حل حقيقي، وخارجهما حلان.' }
+    answer: [-6, 6]
+    check:
+      by: claims
+      claims:
+        - '[k for k in range(-20, 21) if len(roots(Symbol("x")**2 + k * Symbol("x") + given.c, Symbol("x"))) == 1] == answer'
+mistakes:
+  - wrong: { en: 'From $x^2 = 9$ to $x = 3$.', ar: 'الانتقال من $x^2 = 9$ إلى $x = 3$.' }
+    right: { en: '$(-3)^2$ is $9$ as well: $x = \pm 3$.', ar: '$(-3)^2$ يساوي $9$ أيضًا: $x = \pm 3$.' }
+  - wrong: { en: 'Splitting a product that is not $0$: from $x(x - 2) = 3$ to $x = 3$ or $x - 2 = 3$.', ar: 'تجزئة حاصل ضرب لا يساوي $0$: من $x(x - 2) = 3$ إلى $x = 3$ أو $x - 2 = 3$.' }
+    right: { en: 'First $x^2 - 2x - 3 = 0$, then $(x + 1)(x - 3) = 0$. The solutions are $-1$ and $3$.', ar: 'أولًا $x^2 - 2x - 3 = 0$ ثم $(x + 1)(x - 3) = 0$. الحلان هما $-1$ و$3$.' }
+  - wrong: { en: 'Dividing only the root by $2a$: $x = -b \pm \frac{\sqrt{\Delta}}{2a}$.', ar: 'قسمة الجذر وحده على $2a$: $x = -b \pm \frac{\sqrt{\Delta}}{2a}$.' }
+    right: { en: 'The whole numerator $-b \pm \sqrt{\Delta}$ is divided by $2a$.', ar: 'يُقسم البسط كله $-b \pm \sqrt{\Delta}$ على $2a$.' }
+  - wrong: { en: 'Squaring a negative $b$ without a bracket: $-6^2 = -36$.', ar: 'تربيع $b$ السالب دون قوسين: $-6^2 = -36$.' }
+    right: { en: '$b^2$ means $(-6)^2 = 36$; it is never negative for a real $b$.', ar: 'المقصود بالرمز $b^2$ هو $(-6)^2 = 36$، ولا يكون سالبًا أبدًا إذا كان $b$ حقيقيًا.' }
+summary:
+  - { en: 'Bring all terms to one side; then factorise or use the formula.', ar: 'انقل كل الحدود إلى طرف واحد، ثم حلّل إلى عوامل أو استعمل القانون العام.' }
+  - { en: 'The sign of $\Delta = b^2 - 4ac$ decides between two, one and no real solutions.', ar: 'تحدد إشارة $\Delta = b^2 - 4ac$ هل للمعادلة حلان حقيقيان أم حل واحد أم لا حل حقيقي.' }
+  - { en: 'For $\Delta < 0$ the two solutions are complex and differ only in the sign of the part with $i$.', ar: 'عندما $\Delta < 0$ يكون الحلان مركبين ولا يختلفان إلا في إشارة الجزء الذي فيه $i$.' }
+  - { en: 'Never divide by an expression that can be $0$; take it out as a factor.', ar: 'لا تقسم أبدًا على تعبير قد يساوي $0$، بل أخرجه عاملًا مشتركًا.' }
+checks:
+  - id: chk-quadratic-solve
+    ask:
+      - p: { en: 'Solve $3x^2 - 5x - 2 = 0$. Give all solutions.', ar: 'حل المعادلة $3x^2 - 5x - 2 = 0$ واكتب كل الحلول.' }
+    form: { t: set, items: [{ t: num, d: 1, c: ['-1/3', '0', '0', '0'] }, { t: num, d: 1, c: ['2', '0', '0', '0'] }] }
+    given: { a: 3, b: 5, c: 2 }
+    explain:
+      en: '$\Delta = 25 + 24 = 49$, so $x = \frac{5 \pm 7}{6}$. This gives $2$ and $-\frac{1}{3}$.'
+      ar: '$\Delta = 25 + 24 = 49$، إذن $x = \frac{5 \pm 7}{6}$. ومنه الحلان $2$ و$-\frac{1}{3}$.'
+    check:
+      by: claims
+      claims:
+        - 'answer["t"] == "set" and all(r["t"] == "num" and r["d"] == 1 and r["c"][1:] == [0, 0, 0] for r in answer["items"])'
+        - 'sorted(r["c"][0] for r in answer["items"]) == sorted(solve(given.a*Symbol("x")**2 - given.b*Symbol("x") - given.c, Symbol("x")))'
+  - id: chk-quadratic-no-real
+    ask:
+      - p: { en: 'Which equation has no real solution?', ar: 'أي معادلة ليس لها حل حقيقي؟' }
+    options:
+      - { en: '$x^2 - 4x + 4 = 0$', ar: '$x^2 - 4x + 4 = 0$' }
+      - { en: '$2x^2 + 3x - 1 = 0$', ar: '$2x^2 + 3x - 1 = 0$' }
+      - { en: '$x^2 - 7 = 0$', ar: '$x^2 - 7 = 0$' }
+      - { en: '$x^2 - 2x + 5 = 0$', ar: '$x^2 - 2x + 5 = 0$' }
+    correct: [3]
+    given: { options: [[1, -4, 4], [2, 3, -1], [1, 0, -7], [1, -2, 5]] }
+    stated: [options]
+    explain:
+      en: '$(-2)^2 - 4 \cdot 5 = -16$ is negative. The first equation has $\Delta = 0$ and one solution. When $a$ and $c$ have different signs, as in the second and third, $\Delta$ is always positive.'
+      ar: 'المقدار $(-2)^2 - 4 \cdot 5 = -16$ سالب. في المعادلة الأولى $\Delta = 0$ ولها حل واحد. وعندما تختلف إشارتا $a$ و$c$ كما في الثانية والثالثة يكون $\Delta$ موجبًا دائمًا.'
+    check:
+      by: claims
+      claims: ['[i for i, (a, b, c) in enumerate(given.options) if all(im(r) != 0 for r in solve(a*Symbol("x")**2 + b*Symbol("x") + c, Symbol("x")))] == [answer]']
+  - id: chk-quadratic-squaring
+    ask:
+      - p: { en: 'Squaring $\sqrt{x + 6} = x$ gives $x^2 - x - 6 = 0$ with the solutions $-2$ and $3$. Which of them solve the original equation?', ar: 'بتربيع طرفي $\sqrt{x + 6} = x$ نحصل على $x^2 - x - 6 = 0$ وحلّاها $-2$ و$3$. أيهما يحل المعادلة الأصلية؟' }
+    options:
+      - { en: 'both', ar: 'كلاهما' }
+      - { en: 'only $3$', ar: '$3$ فقط' }
+      - { en: 'only $-2$', ar: '$-2$ فقط' }
+    correct: [1]
+    given: { b: 6, options: [[-2, 3], [3], [-2]] }
+    stated: [options]
+    explain:
+      en: 'For $x = -2$ the left side is $\sqrt{4} = 2$, not $-2$. Squaring turns the different numbers $2$ and $-2$ into the same number $4$, so it can add candidates that must be tested in the original equation.'
+      ar: 'عندما $x = -2$ يساوي الطرف الأيسر $\sqrt{4} = 2$ لا $-2$. التربيع يجعل من العددين المختلفين $2$ و$-2$ عددًا واحدًا هو $4$، فقد يضيف قيمًا مرشحة يجب اختبارها في المعادلة الأصلية.'
+    check:
+      by: claims
+      claims: ['[i for i, o in enumerate(given.options) if o == [r for r in range(-6, 50) if sqrt(r + given.b) == r]] == [answer]']
+  - id: chk-quadratic-vieta
+    ask:
+      - p: { en: 'One solution of $x^2 - 9x + c = 0$ is $4$. What is the other one?', ar: 'أحد حلّي المعادلة $x^2 - 9x + c = 0$ هو $4$. ما الحل الآخر؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { b: 9, r: 4 }
+    explain:
+      en: 'The sum of the solutions is $9$, so the other one is $5$. The number $c$ is not needed; it would be $4 \cdot 5 = 20$.'
+      ar: 'مجموع الحلين $9$، إذن الحل الآخر $5$. لا حاجة إلى معرفة $c$، وقيمته $4 \cdot 5 = 20$.'
+    check:
+      by: claims
+      claims: ['answer != given.r and answer**2 - given.b * answer == given.r**2 - given.b * given.r']
+practice: { categories: [C21], tool: functions }
+related: [les-linear-equation-brackets, les-complex-numbers, les-exponents-logarithms]
+provenance: { text: original, data: synthetic }

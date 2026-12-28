@@ -19,7 +19,7 @@ subjects:
         title: { en: 'Logic circuits', ar: 'الدوائر المنطقية' }
         covers: [CS02]
         lessons:
-          - { id: les-logic-circuits, status: planned }
+          - { id: les-logic-circuits, status: published }
   - id: sub-databases
     title: { en: 'Databases', ar: 'قواعد البيانات' }
     objectives:
@@ -37,27 +37,27 @@ subjects:
         title: { en: 'Writing queries', ar: 'كتابة الاستعلامات' }
         covers: [CS19]
         lessons:
-          - { id: les-sql-writing-queries, status: planned }
+          - { id: les-sql-writing-queries, status: published }
       - id: top-sql-advanced
         title: { en: 'Advanced SQL', ar: 'SQL المتقدم' }
         covers: [CS10]
         lessons:
-          - { id: les-sql-advanced, status: planned }
+          - { id: les-sql-advanced, status: published }
       - id: top-er-modelling
         title: { en: 'Entity-relationship modelling', ar: 'نمذجة الكيانات والارتباطات' }
         covers: [CS17]
         lessons:
-          - { id: les-er-model, status: planned }
+          - { id: les-er-model, status: published }
       - id: top-functional-dependencies
         title: { en: 'Functional dependencies', ar: 'الاعتماديات الوظيفية' }
         covers: [CS18]
         lessons:
-          - { id: les-functional-dependencies, status: planned }
+          - { id: les-functional-dependencies, status: published }
       - id: top-normalisation
         title: { en: 'Normalisation and keys', ar: 'التطبيع والمفاتيح' }
         covers: [CS12]
         lessons:
-          - { id: les-normalisation, status: planned }
+          - { id: les-normalisation, status: published }
   - id: sub-algorithms
     title: { en: 'Algorithms and data structures', ar: 'الخوارزميات وهياكل البيانات' }
     objectives:
@@ -70,22 +70,22 @@ subjects:
         title: { en: 'Sorting and searching', ar: 'الفرز والبحث' }
         covers: [CS04]
         lessons:
-          - { id: les-sorting-searching, status: planned }
+          - { id: les-sorting-searching, status: published }
       - id: top-data-structures
         title: { en: 'Data structures', ar: 'هياكل البيانات' }
         covers: [CS05]
         lessons:
-          - { id: les-data-structures, status: planned }
+          - { id: les-data-structures, status: published }
       - id: top-complexity
         title: { en: 'Complexity', ar: 'التعقيد' }
         covers: [CS11]
         lessons:
-          - { id: les-complexity, status: planned }
+          - { id: les-complexity, status: published }
       - id: top-graph-algorithms
         title: { en: 'Graph algorithms', ar: 'خوارزميات الرسوم البيانية' }
         covers: [CS20]
         lessons:
-          - { id: les-graph-algorithms, status: planned }
+          - { id: les-graph-algorithms, status: published }
   - id: sub-operating-systems
     title: { en: 'Operating systems', ar: 'أنظمة التشغيل' }
     objectives:
@@ -98,22 +98,22 @@ subjects:
         title: { en: 'CPU scheduling', ar: 'جدولة المعالج' }
         covers: [CS06]
         lessons:
-          - { id: les-cpu-scheduling, status: planned }
+          - { id: les-cpu-scheduling, status: published }
       - id: top-memory-management
         title: { en: 'Memory management', ar: 'إدارة الذاكرة' }
         covers: [CS13]
         lessons:
-          - { id: les-memory-management, status: planned }
+          - { id: les-memory-management, status: published }
       - id: top-processes-threads
         title: { en: 'Processes and threads', ar: 'العمليات والخيوط' }
         covers: [CS21]
         lessons:
-          - { id: les-processes-threads, status: planned }
+          - { id: les-processes-threads, status: published }
       - id: top-synchronisation
         title: { en: 'Synchronisation and deadlock', ar: 'التزامن والاستعصاء' }
         covers: [CS22]
         lessons:
-          - { id: les-synchronisation-deadlock, status: planned }
+          - { id: les-synchronisation-deadlock, status: published }
   - id: sub-networks
     title: { en: 'Computer networks', ar: 'شبكات الحاسوب' }
     objectives:
@@ -126,22 +126,22 @@ subjects:
         title: { en: 'IP subnetting', ar: 'تقسيم الشبكات الفرعية' }
         covers: [CS07]
         lessons:
-          - { id: les-subnetting, status: planned }
+          - { id: les-subnetting, status: published }
       - id: top-error-detection
         title: { en: 'Error detection', ar: 'اكتشاف الأخطاء' }
         covers: [CS15]
         lessons:
-          - { id: les-error-detection, status: planned }
+          - { id: les-error-detection, status: published }
       - id: top-routing
         title: { en: 'Routing', ar: 'التوجيه' }
         covers: [CS23]
         lessons:
-          - { id: les-routing, status: planned }
+          - { id: les-routing, status: published }
       - id: top-protocols
         title: { en: 'Network protocols', ar: 'بروتوكولات الشبكات' }
         covers: [CS24]
         lessons:
-          - { id: les-network-protocols, status: planned }
+          - { id: les-network-protocols, status: published }
   - id: sub-security
     title: { en: 'Cryptography', ar: 'التشفير' }
     objectives:
@@ -154,7 +154,7 @@ subjects:
         title: { en: 'Cryptographic mathematics', ar: 'رياضيات التشفير' }
         covers: [CS14]
         lessons:
-          - { id: les-cryptographic-mathematics, status: planned }
+          - { id: les-cryptographic-mathematics, status: published }
   - id: sub-theory
     title: { en: 'Theory of computation', ar: 'نظرية الحوسبة' }
     objectives:
@@ -164,20 +164,20 @@ subjects:
       - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
     topics:
       - id: top-finite-automata
-        title: { en: 'Finite automata', ar: 'الآلات المنتهية' }
+        title: { en: 'Finite automata', ar: 'الأوتوماتا المنتهي' }
         covers: [CS08]
         lessons:
-          - { id: les-finite-automata, status: planned }
+          - { id: les-finite-automata, status: published }
       - id: top-automata-2
         title: { en: 'Pushdown automata and Turing machines', ar: 'أوتوماتا المكدس وآلات تورنغ' }
         covers: [CS25]
         lessons:
-          - { id: les-pushdown-turing, status: planned }
+          - { id: les-pushdown-turing, status: published }
       - id: top-formal-languages
         title: { en: 'Formal languages', ar: 'اللغات الصورية' }
         covers: [CS26]
         lessons:
-          - { id: les-formal-languages, status: planned }
+          - { id: les-formal-languages, status: published }
   - id: sub-programming
     title: { en: 'Programming', ar: 'البرمجة' }
     objectives:
@@ -190,12 +190,12 @@ subjects:
         title: { en: 'Programming fundamentals', ar: 'أساسيات البرمجة' }
         covers: [CS27]
         lessons:
-          - { id: les-programming-fundamentals, status: planned }
+          - { id: les-programming-fundamentals, status: published }
       - id: top-code-tracing
         title: { en: 'Code tracing', ar: 'تتبع الشيفرة' }
         covers: [CS09]
         lessons:
-          - { id: les-code-tracing, status: planned }
+          - { id: les-code-tracing, status: published }
   - id: sub-software-engineering
     title: { en: 'Software engineering', ar: 'هندسة البرمجيات' }
     objectives:
@@ -208,14 +208,14 @@ subjects:
         title: { en: 'Software processes and debugging', ar: 'عمليات البرمجيات وتصحيح الأخطاء' }
         covers: [CS16]
         lessons:
-          - { id: les-debugging, status: planned }
+          - { id: les-debugging, status: published }
       - id: top-design-principles
         title: { en: 'Design principles', ar: 'مبادئ التصميم' }
         covers: [CS28]
         lessons:
-          - { id: les-design-principles, status: planned }
+          - { id: les-design-principles, status: published }
       - id: top-software-testing
         title: { en: 'Software testing', ar: 'اختبار البرمجيات' }
         covers: [CS29]
         lessons:
-          - { id: les-software-testing, status: planned }
+          - { id: les-software-testing, status: published }

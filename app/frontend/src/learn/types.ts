@@ -1,5 +1,7 @@
 // Algevia 4.0 Release T (D-83): the shapes of the educational content (docs/EDUCATIONAL_CONTENT_SPEC.md). The authored
 // form is read by scripts/learn/model.ts; the published form is written by scripts/build-learn.ts and read by content.ts.
+import type { BoardSource } from './board.ts';
+
 export interface Bi {
   en: string;
   ar: string;
@@ -26,6 +28,8 @@ export type Block = {
   tool?: string;
   preset?: string;
   caption?: Bi;
+  /** a puzzle board (board.ts) */
+  board?: BoardSource;
 };
 export interface Example {
   id: string;
@@ -34,7 +38,7 @@ export interface Example {
   given?: Record<string, unknown>;
   /** keys of `given` that the problem states in another way than with their digits */
   stated?: string[];
-  steps: { text: Bi; math?: string; code?: Code }[];
+  steps: { text: Bi; math?: string; code?: Code; board?: BoardSource }[];
   /** intermediate quantities the steps name, with the expression that recomputes them */
   values?: Record<string, string>;
   result: Bi;

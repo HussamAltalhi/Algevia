@@ -1,0 +1,54 @@
+- id: trm-magic-constant
+  term: { en: 'magic constant', ar: 'ثابت سحري' }
+  definition:
+    en: 'The common sum of every row, every column and both main diagonals of a magic square.'
+    ar: 'المجموع المشترك لكل صف ولكل عمود وللقطرين الرئيسين في المربع السحري.'
+  context:
+    en: 'A $3 \times 3$ square with the numbers $1$ to $9$ has the magic constant $15$.'
+    ar: 'الثابت السحري لمربع $3 \times 3$ بالأعداد من $1$ إلى $9$ هو $15$.'
+  domains: [dom-puzzles]
+- id: trm-cryptarithm
+  term: { en: 'cryptarithm', ar: 'لغز جمع الحروف' }
+  definition:
+    en: 'A calculation in which letters stand for the digits: each letter for one digit, different letters for different digits.'
+    ar: 'عملية حسابية تحل فيها الحروف محل الأرقام: لكل حرف رقم واحد، وللحروف المختلفة أرقام مختلفة.'
+  context:
+    en: 'In $AB + AB = CA$ the letter $A$ has the same value in all three places.'
+    ar: 'في $AB + AB = CA$ للحرف $A$ القيمة نفسها في المواضع الثلاثة.'
+  domains: [dom-puzzles]
+- id: trm-neighbour-cell
+  term: { en: 'neighbouring cell', ar: 'خانة مجاورة' }
+  definition:
+    en: 'A cell that touches another one. Each puzzle says what counts as touching: only a common side, or also a common corner.'
+    ar: 'خانة تلامس خانة أخرى. ويحدد كل لغز معنى التلامس: ضلع مشترك فقط، أو زاوية مشتركة أيضًا.'
+  context:
+    en: 'If diagonals count, a corner cell has three neighbouring cells and a cell inside the grid has eight.'
+    ar: 'إذا حُسبت الأقطار فلخانة الزاوية ثلاث خانات مجاورة، وللخانة الداخلية ثماني خانات.'
+  domains: [dom-puzzles]
+- id: trm-parity
+  term: { en: 'parity', ar: 'زوجية العدد' }
+  definition:
+    en: 'The property of a whole number of being even or odd.'
+    ar: 'صفة العدد الصحيح من حيث كونه زوجيًا أو فرديًا.'
+  context:
+    en: 'Adding $1$ always changes the parity; adding $2$ never does.'
+    ar: 'إضافة $1$ تغيّر زوجية العدد دائمًا، وإضافة $2$ لا تغيّرها أبدًا.'
+  domains: [dom-puzzles, dom-math]
+- id: trm-scanning
+  term: { en: 'scanning', ar: 'مسح الشبكة' }
+  definition:
+    en: 'Looking through all cells of a grid in a fixed order for one chosen feature, so that none is missed and none is checked twice.'
+    ar: 'المرور على كل خانات الشبكة بترتيب ثابت بحثًا عن علامة واحدة مختارة، فلا تُنسى خانة ولا تُفحص مرتين.'
+  context:
+    en: 'To find $4907$, scan row by row for the digit $9$ if it is rarer in the grid than the others.'
+    ar: 'لإيجاد $4907$ امسح الشبكة صفًا بعد صف بحثًا عن الرقم $9$ إذا كان أندر من غيره فيها.'
+  domains: [dom-puzzles]
+- id: trm-difference-table
+  term: { en: 'difference table', ar: 'جدول الفروق' }
+  definition:
+    en: 'A sequence with the differences of neighbouring terms written below it, and below these their own differences, as far as needed.'
+    ar: 'متتالية تُكتب تحتها الفروق بين كل حدين متجاورين، ثم تحت هذه الفروق فروقها، بقدر الحاجة.'
+  context:
+    en: 'Under $1, 4, 9, 16$ stand $3, 5, 7$, and under these $2, 2$.'
+    ar: 'تحت $1, 4, 9, 16$ تقع $3, 5, 7$، وتحت هذه $2, 2$.'
+  domains: [dom-puzzles, dom-math]

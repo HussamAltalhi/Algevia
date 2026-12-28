@@ -8,7 +8,9 @@ import type { Bi, Block, Code } from '../../learn/types.ts';
 import { readDiagram } from '../../core/diagram.ts';
 import { READING, setLayout, useLayout, type Reading } from '../../settings/layout.ts';
 import type { Lang } from '../../i18n/strings.ts';
+import { readBoard } from '../../learn/board.ts';
 import { DiagramView } from '../Diagram.tsx';
+import { BoardView } from './BoardView.tsx';
 import { Btn, Field, MathTex, Select, useT } from '../kit.tsx';
 import { Alert, CodeBlock, Loading, TableFrame } from '../parts.tsx';
 import type { Loaded } from '../../learn/content.ts';
@@ -213,6 +215,19 @@ export function Blocks({ list }: { list: Block[] }) {
               <figcaption className="text-sm text-sub">
                 <Txt b={b.alt!} as="div" />
               </figcaption>
+            </figure>
+          ) : null;
+        }
+        if (b.board) {
+          const d = readBoard(b.board);
+          return d ? (
+            <figure key={i} className="flex min-w-0 flex-col gap-1">
+              <BoardView b={d} label={b.caption?.[t.lang]} />
+              {b.caption && (
+                <figcaption className="text-sm text-sub">
+                  <Txt b={b.caption} as="div" />
+                </figcaption>
+              )}
             </figure>
           ) : null;
         }

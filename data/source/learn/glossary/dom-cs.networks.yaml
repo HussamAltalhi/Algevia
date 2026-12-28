@@ -1,0 +1,100 @@
+- id: trm-ip-address
+  term: { en: 'IP address', ar: 'عنوان IP' }
+  definition:
+    en: 'The number by which the Internet Protocol finds a network connection. In IPv4 it has 32 bits and is written as four numbers from 0 to 255.'
+    ar: 'العدد الذي يعثر به بروتوكول الإنترنت على وصلة جهاز بالشبكة. يتكوّن في IPv4 من 32 بتًا، ويُكتب في صورة أربعة أعداد من 0 إلى 255.'
+  domains: [dom-cs]
+  related: [trm-subnet-mask]
+- id: trm-subnet-mask
+  term: { en: 'subnet mask', ar: 'قناع الشبكة الفرعية' }
+  definition:
+    en: 'A pattern as long as the address, with a 1 for every bit of the network part and a 0 for every bit of the host part.'
+    ar: 'نمط بطول العنوان فيه 1 لكل بت من جزء الشبكة و0 لكل بت من جزء المضيف. ويُسمى اختصارًا قناع الشبكة.'
+  domains: [dom-cs]
+  related: [trm-ip-address, trm-broadcast-address]
+- id: trm-broadcast-address
+  term: { en: 'broadcast address', ar: 'عنوان البث' }
+  definition:
+    en: 'The last address of a subnet, with every host bit 1. It means all hosts of the subnet and is given to none of them.'
+    ar: 'آخر عنوان في الشبكة الفرعية، وكل بتات المضيف فيه 1. يدل على جميع مضيفي الشبكة الفرعية، ولا يُعطى لأي منهم.'
+  domains: [dom-cs]
+- id: trm-parity-bit
+  term: { en: 'parity bit', ar: 'بت التكافؤ' }
+  definition:
+    en: 'An added bit that makes the number of ones in a group of bits even (even parity) or odd (odd parity).'
+    ar: 'بت مضاف يجعل عدد الآحاد في مجموعة من البتات زوجيًا (تكافؤ زوجي) أو فرديًا (تكافؤ فردي).'
+  domains: [dom-cs]
+  related: [trm-bit]
+- id: trm-hamming-distance
+  term: { en: 'Hamming distance', ar: 'مسافة هامنغ' }
+  definition:
+    en: 'The number of positions in which two words of equal length differ.'
+    ar: 'عدد المواضع التي تختلف فيها كلمتان متساويتا الطول.'
+  domains: [dom-cs]
+- id: trm-checksum
+  term: { en: 'checksum', ar: 'مجموع اختباري' }
+  definition:
+    en: 'A short value that is calculated from the data and sent along with them, so that the receiver can calculate it again and compare.'
+    ar: 'قيمة قصيرة تُحسب من البيانات وتُرسل معها، ليعيد المستقبل حسابها ويقارن.'
+  domains: [dom-cs]
+  related: [trm-parity-bit]
+- id: trm-syndrome
+  term: { en: 'syndrome', ar: 'متلازمة' }
+  definition:
+    en: 'The results of all parity checks of a received word, read as one number. In a Hamming code a single wrong bit stands at exactly this position; 0 means that no check failed.'
+    ar: 'نتائج فحوص التكافؤ كلها لكلمة مستقبَلة، مقروءة عددًا واحدًا. في شيفرة هامنغ يقع البت الخاطئ الوحيد في هذا الموضع بالضبط، ويعني 0 أن كل الفحوص نجحت.'
+  domains: [dom-cs]
+  related: [trm-parity-bit]
+- id: trm-router
+  term: { en: 'router', ar: 'موجِّه' }
+  definition:
+    en: 'A device that joins networks and passes each packet on towards its destination.'
+    ar: 'جهاز يصل بين الشبكات ويمرّر كل حزمة باتجاه وجهتها.'
+  domains: [dom-cs]
+  related: [trm-routing-table]
+- id: trm-routing-table
+  term: { en: 'routing table', ar: 'جدول التوجيه' }
+  definition:
+    en: 'The table in which a router looks up where to send a packet. Each entry names a network with its prefix length and the next hop.'
+    ar: 'الجدول الذي يبحث فيه الموجِّه عن الجهة التي يرسل إليها الحزمة. يذكر كل مدخل شبكة مع طول بادئتها والقفزة التالية.'
+  domains: [dom-cs]
+  related: [trm-router, trm-next-hop]
+- id: trm-next-hop
+  term: { en: 'next hop', ar: 'القفزة التالية' }
+  definition:
+    en: 'The neighbouring router to which a packet is handed over next.'
+    ar: 'الموجِّه المجاور الذي تُسلَّم إليه الحزمة في الخطوة التالية.'
+  domains: [dom-cs]
+- id: trm-protocol
+  term: { en: 'protocol', ar: 'بروتوكول' }
+  definition:
+    en: 'An agreement between programs or devices on the form, the order and the meaning of their messages.'
+    ar: 'اتفاق بين البرامج أو الأجهزة على شكل الرسائل وترتيبها ومعناها.'
+  domains: [dom-cs]
+- id: trm-segment
+  term: { en: 'segment', ar: 'قطعة TCP' }
+  definition:
+    en: 'The unit that TCP sends: a header with sequence and acknowledgement numbers, followed by some bytes of data or by none.'
+    ar: 'الوحدة التي يرسلها TCP: ترويسة فيها رقم التسلسل ورقم الإقرار، تليها بايتات من البيانات أو لا شيء. وتُسمى أيضًا مقطعًا.'
+  domains: [dom-cs]
+  related: [trm-protocol, trm-byte]
+- id: trm-round-trip-time
+  term: { en: 'round-trip time', ar: 'زمن الذهاب والإياب' }
+  definition:
+    en: 'The time a signal needs to the other side and back (RTT). The time for putting a frame on the line is counted separately here.'
+    ar: 'الزمن الذي تحتاجه الإشارة لتصل إلى الطرف الآخر وتعود (RTT). ويُحسب هنا زمن وضع الإطار على الخط على حدة.'
+  domains: [dom-cs]
+  related: [trm-throughput]
+- id: trm-throughput
+  term: { en: 'throughput', ar: 'الإنتاجية' }
+  definition:
+    en: 'The amount of data that is really delivered per unit of time. It is never larger than the rate of the link.'
+    ar: 'كمية البيانات التي تُنقل فعلًا في وحدة الزمن. ولا تزيد أبدًا على معدل الوصلة. وتُسمى أيضًا معدل النقل الفعلي.'
+  domains: [dom-cs]
+- id: trm-congestion-window
+  term: { en: 'congestion window', ar: 'نافذة الازدحام' }
+  definition:
+    en: 'The limit a TCP sender sets for itself on unacknowledged data, so that it does not overload the network. It grows with success and shrinks after a loss.'
+    ar: 'الحد الذي يضعه مرسل TCP لنفسه للبيانات التي لم يصل إقرار استلامها، حتى لا يُثقل على الشبكة. يكبر مع النجاح ويصغر بعد الفقد.'
+  domains: [dom-cs]
+  related: [trm-segment]

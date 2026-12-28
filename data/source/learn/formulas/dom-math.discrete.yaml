@@ -1,0 +1,277 @@
+- id: fml-euclid-step
+  name: { en: "Step of Euclid's algorithm", ar: 'خطوة خوارزمية إقليدس' }
+  tex: 'a = q \cdot b + r, \quad 0 \le r < b \;\Rightarrow\; \gcd(a, b) = \gcd(b, r)'
+  variables:
+    - { tex: 'a,\; b', means: { en: 'the two numbers', ar: 'العددان' } }
+    - { tex: 'q', means: { en: 'the whole quotient of $a$ divided by $b$', ar: 'خارج القسمة الصحيح للعدد $a$ على $b$' } }
+    - { tex: 'r', means: { en: 'the remainder', ar: 'باقي القسمة' } }
+  conditions:
+    - { en: '$a$ and $b$ are whole numbers with $a \ge 0$ and $b > 0$.', ar: 'العددان $a$ و$b$ صحيحان، مع $a \ge 0$ و$b > 0$.' }
+    - { en: 'The steps end when the remainder is $0$, because $\gcd(b, 0) = b$.', ar: 'تنتهي الخطوات عندما يصبح الباقي $0$، لأن $\gcd(b, 0) = b$.' }
+  example:
+    id: ex-fml-euclid-step
+    title: { en: 'One step', ar: 'خطوة واحدة' }
+    problem:
+      - p: { en: 'Which smaller pair has the same greatest common divisor as $130$ and $48$?', ar: 'أي زوج أصغر له القاسم المشترك الأكبر نفسه للعددين $130$ و$48$؟' }
+    given: { a: 130, b: 48 }
+    steps:
+      - text: { en: 'Divide the larger number by the smaller one and note the remainder.', ar: 'اقسم العدد الأكبر على الأصغر وسجّل الباقي.' }
+        math: '130 = 2 \cdot 48 + 34'
+      - text: { en: 'The divisor and the remainder form the new pair.', ar: 'المقسوم عليه والباقي هما الزوج الجديد.' }
+        math: '\gcd(130, 48) = \gcd(48, 34)'
+    result: { en: 'The pair $48$ and $34$.', ar: 'الزوج $48$ و$34$.' }
+    answer: [48, 34]
+    check:
+      by: claims
+      claims:
+        - 'gcd(given.a, given.b) == gcd(answer[0], answer[1])'
+        - 'answer[0] == given.b and 0 <= answer[1] < given.b and (given.a - answer[1]) % given.b == 0'
+- id: fml-gcd-lcm
+  name: { en: 'Product of gcd and lcm', ar: 'حاصل ضرب القاسم المشترك الأكبر والمضاعف المشترك الأصغر' }
+  tex: '\gcd(a, b) \cdot \operatorname{lcm}(a, b) = a \cdot b'
+  variables:
+    - { tex: 'a,\; b', means: { en: 'the two numbers', ar: 'العددان' } }
+    - { tex: '\gcd(a, b)', means: { en: 'their greatest common divisor', ar: 'القاسم المشترك الأكبر لهما' } }
+    - { tex: '\operatorname{lcm}(a, b)', means: { en: 'their least common multiple', ar: 'المضاعف المشترك الأصغر لهما' } }
+  conditions:
+    - { en: '$a$ and $b$ are positive whole numbers.', ar: 'العددان $a$ و$b$ صحيحان موجبان.' }
+    - { en: 'Only for two numbers. With three numbers, work with two at a time.', ar: 'لعددين فقط. ومع ثلاثة أعداد اعمل على عددين في كل مرة.' }
+  example:
+    id: ex-fml-gcd-lcm
+    title: { en: 'From the gcd to the lcm', ar: 'من القاسم إلى المضاعف' }
+    problem:
+      - p: { en: 'The greatest common divisor of $16$ and $36$ is $4$. Find their least common multiple.', ar: 'القاسم المشترك الأكبر للعددين $16$ و$36$ هو $4$. أوجد المضاعف المشترك الأصغر لهما.' }
+    given: { a: 16, b: 36, g: 4 }
+    steps:
+      - text: { en: 'Divide the product by the greatest common divisor.', ar: 'اقسم حاصل ضرب العددين على القاسم المشترك الأكبر.' }
+        math: '\frac{16 \cdot 36}{4} = \frac{576}{4} = 144'
+    result: { en: 'The least common multiple is $144$.', ar: 'المضاعف المشترك الأصغر هو $144$.' }
+    answer: 144
+    check:
+      by: claims
+      claims:
+        - 'gcd(given.a, given.b) == given.g and min([k for k in range(1, int(given.a * given.b) + 1) if k % given.a == 0 and k % given.b == 0]) == answer'
+- id: fml-modular-rules
+  name: { en: 'Rules for remainders', ar: 'قواعد البواقي' }
+  tex: 'a \equiv c,\; b \equiv d \pmod{n} \;\Rightarrow\; a + b \equiv c + d,\quad a - b \equiv c - d,\quad a \cdot b \equiv c \cdot d \pmod{n}'
+  variables:
+    - { tex: 'n', means: { en: 'the modulus', ar: 'المقياس' } }
+    - { tex: 'a,\; b', means: { en: 'whole numbers', ar: 'عددان صحيحان' } }
+    - { tex: 'c,\; d', means: { en: 'numbers congruent to them, usually their remainders', ar: 'عددان مطابقان لهما، وغالبًا باقياهما' } }
+  conditions:
+    - { en: '$n$ is a whole number with $n \ge 2$.', ar: '$n$ عدد صحيح مع $n \ge 2$.' }
+    - { en: 'Division is not among the rules, and an exponent must not be replaced by its remainder modulo $n$.', ar: 'القسمة ليست من هذه القواعد، ولا يجوز استبدال الأس بباقيه بمقياس $n$.' }
+  example:
+    id: ex-fml-modular-rules
+    title: { en: 'The last digit', ar: 'رقم الآحاد' }
+    problem:
+      - p: { en: 'What is the last digit of $47 \cdot 83 + 29$?', ar: 'ما رقم آحاد $47 \cdot 83 + 29$؟' }
+    given: { a: 47, b: 83, c: 29 }
+    steps:
+      - text: { en: 'The last digit is the remainder modulo $10$. Replace every number by its last digit.', ar: 'رقم الآحاد هو الباقي بمقياس $10$. ضع مكان كل عدد رقم آحاده.' }
+        math: '47 \cdot 83 + 29 \equiv 7 \cdot 3 + 9 = 30 \equiv 0 \pmod{10}'
+    result: { en: 'The last digit is $0$.', ar: 'رقم الآحاد هو $0$.' }
+    answer: 0
+    check: { by: claims, claims: ['(given.a * given.b + given.c) % 10 == answer'] }
+- id: fml-fermat-little
+  name: { en: "Fermat's little theorem", ar: 'مبرهنة فيرما الصغرى' }
+  tex: 'a^{p-1} \equiv 1 \pmod{p}'
+  variables:
+    - { tex: 'p', means: { en: 'the modulus, a prime number', ar: 'المقياس، وهو عدد أولي' } }
+    - { tex: 'a', means: { en: 'the base, a whole number', ar: 'الأساس، وهو عدد صحيح' } }
+  conditions:
+    - { en: '$p$ is prime.', ar: '$p$ عدد أولي.' }
+    - { en: '$p$ does not divide $a$. Otherwise every power with a positive exponent leaves the remainder $0$.', ar: '$p$ لا يقسم $a$. وإلا فإن كل قوة ذات أس موجب باقيها $0$.' }
+  example:
+    id: ex-fml-fermat-little
+    title: { en: 'A shorter exponent', ar: 'أس أقصر' }
+    problem:
+      - p: { en: 'Find $5^{20} \bmod 19$.', ar: 'أوجد $5^{20} \bmod 19$.' }
+    given: { a: 5, k: 20, p: 19 }
+    steps:
+      - text: { en: '$19$ is prime and does not divide $5$, so $5^{18} \equiv 1 \pmod{19}$. Only two factors remain.', ar: '$19$ عدد أولي لا يقسم $5$، إذن $5^{18} \equiv 1 \pmod{19}$. ويبقى عاملان فقط.' }
+        math: '5^{20} = 5^{18} \cdot 5^{2} \equiv 1 \cdot 25 \equiv 6 \pmod{19}'
+    result: { en: 'The remainder is $6$.', ar: 'الباقي هو $6$.' }
+    answer: 6
+    check: { by: claims, claims: ['given.a ** given.k % given.p == answer and isprime(given.p)'] }
+- id: fml-boolean-laws
+  name: { en: 'Laws of Boolean algebra', ar: 'قوانين الجبر البولياني' }
+  tex: '\begin{aligned} A + 0 &= A & A \cdot 1 &= A \\ A + 1 &= 1 & A \cdot 0 &= 0 \\ A + \overline{A} &= 1 & A \cdot \overline{A} &= 0 \\ A + A &= A & A \cdot A &= A \\ A(B + C) &= AB + AC & A + BC &= (A + B)(A + C) \\ A + AB &= A & A(A + B) &= A \end{aligned}'
+  variables:
+    - { tex: 'A,\; B,\; C', means: { en: 'variables or whole expressions with the values 0 and 1', ar: 'متغيرات أو تعابير كاملة قيمها 0 و1' } }
+    - { tex: '+,\; \cdot', means: { en: '"or" and "and"', ar: '«أو» و«و»' } }
+    - { tex: '\overline{A}', means: { en: 'the complement: "not A"', ar: 'المتمم: «ليس A»' } }
+  conditions:
+    - { en: 'Holds for all values of the variables. There is no subtraction and no division: a term must not be cancelled on both sides of an equation.', ar: 'تصحّ لكل قيم المتغيرات. ولا يوجد طرح ولا قسمة: فلا يجوز حذف حد من طرفي مساواة.' }
+  example:
+    id: ex-fml-boolean-laws
+    title: { en: 'A hidden zero', ar: 'صفر مخفي' }
+    problem:
+      - p: { en: 'In how many of the $4$ rows does $A(\overline{A} + B)$ have the value $1$?', ar: 'في كم صف من الصفوف $4$ تكون قيمة $A(\overline{A} + B)$ هي $1$؟' }
+    given: { rows: 4 }
+    steps:
+      - text: { en: 'Multiply out. The first product is always $0$.', ar: 'فُكّ القوس. حاصل الضرب الأول يساوي $0$ دائمًا.' }
+        math: 'A(\overline{A} + B) = A\overline{A} + AB = 0 + AB = AB'
+      - text: { en: 'The product $AB$ needs both variables to be $1$.', ar: 'يتطلب حاصل الضرب $AB$ أن تكون قيمة كل من المتغيرين $1$.' }
+    result: { en: 'In $1$ row, for $A = B = 1$.', ar: 'في صف واحد، أي $1$، وذلك عندما $A = B = 1$.' }
+    answer: 1
+    check: { by: claims, claims: ['sum([1 for a in (0, 1) for b in (0, 1) if a and ((not a) or b)]) == answer and given.rows == 4'] }
+- id: fml-power-set
+  name: { en: 'Number of subsets', ar: 'عدد المجموعات الجزئية' }
+  tex: '|\mathcal{P}(A)| = 2^{|A|}'
+  variables:
+    - { tex: 'A', means: { en: 'a finite set', ar: 'مجموعة منتهية' } }
+    - { tex: '|A|', means: { en: 'the number of its elements', ar: 'عدد عناصرها' } }
+    - { tex: '\mathcal{P}(A)', means: { en: 'the power set: the set of all subsets of $A$', ar: 'مجموعة القوى: مجموعة كل المجموعات الجزئية من $A$' } }
+  conditions:
+    - { en: 'The count includes the empty set and $A$ itself. For the empty set the formula gives $2^0 = 1$.', ar: 'يشمل العدد المجموعة الخالية و$A$ نفسها. وللمجموعة الخالية يعطي القانون $2^0 = 1$.' }
+  example:
+    id: ex-fml-power-set
+    title: { en: 'Four extras', ar: 'أربع إضافات' }
+    problem:
+      - p: { en: 'A pizza can be ordered with any choice of $4$ extras, including none. How many different pizzas are possible?', ar: 'يمكن طلب بيتزا مع أي اختيار من $4$ إضافات، ويجوز ألا تُختار أي إضافة. كم بيتزا مختلفة ممكنة؟' }
+    given: { n: 4 }
+    steps:
+      - text: { en: 'A choice is a subset of the set of extras. Each extra is in or out, independently of the others.', ar: 'الاختيار مجموعة جزئية من مجموعة الإضافات. وكل إضافة إما داخلة وإما خارجة، بصرف النظر عن غيرها.' }
+        math: '2^4 = 2 \cdot 2 \cdot 2 \cdot 2 = 16'
+    result: { en: '$16$ pizzas.', ar: 'العدد $16$ بيتزا.' }
+    answer: 16
+    check: { by: claims, claims: ['sum([binomial(given.n, k) for k in range(int(given.n) + 1)]) == answer'] }
+- id: fml-inclusion-exclusion-2
+  name: { en: 'Union of two sets', ar: 'اتحاد مجموعتين' }
+  tex: '|A \cup B| = |A| + |B| - |A \cap B|'
+  variables:
+    - { tex: '|A|,\; |B|', means: { en: 'the numbers of elements of the two sets', ar: 'عددا عناصر المجموعتين' } }
+    - { tex: '|A \cap B|', means: { en: 'the number of common elements', ar: 'عدد العناصر المشتركة' } }
+    - { tex: '|A \cup B|', means: { en: 'the number of elements in at least one of the sets', ar: 'عدد العناصر الموجودة في واحدة على الأقل من المجموعتين' } }
+  conditions:
+    - { en: 'Both sets are finite. For disjoint sets the last number is $0$ and the sizes are simply added.', ar: 'المجموعتان منتهيتان. وإذا كانتا منفصلتين فالعدد الأخير $0$ ويكفي جمع عددي العناصر.' }
+  example:
+    id: ex-fml-inclusion-exclusion-2
+    title: { en: 'Three known, one wanted', ar: 'ثلاثة أعداد معلومة وواحد مطلوب' }
+    problem:
+      - p: { en: 'Let $|A| = 15$, $|B| = 9$ and $|A \cap B| = 4$. Find $|A \cup B|$.', ar: 'ليكن $|A| = 15$ و$|B| = 9$ و$|A \cap B| = 4$. أوجد $|A \cup B|$.' }
+    given: { A: 15, B: 9, AB: 4 }
+    steps:
+      - text: { en: 'The $4$ common elements stand in both numbers, so remove them once.', ar: 'العناصر المشتركة وعددها $4$ محسوبة في العددين، فاحذفها مرة واحدة.' }
+        math: '15 + 9 - 4 = 20'
+    result: { en: 'The union has $20$ elements.', ar: 'عدد عناصر الاتحاد $20$.' }
+    answer: 20
+    check: { by: claims, claims: ['(given.A - given.AB) + (given.B - given.AB) + given.AB == answer'] }
+- id: fml-inclusion-exclusion-3
+  name: { en: 'Union of three sets', ar: 'اتحاد ثلاث مجموعات' }
+  tex: '|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|'
+  variables:
+    - { tex: '|A|,\; |B|,\; |C|', means: { en: 'the sizes of the three sets', ar: 'أعداد عناصر المجموعات الثلاث' } }
+    - { tex: '|A \cap B|', means: { en: 'the number of elements in both $A$ and $B$, including those that are also in $C$', ar: 'عدد العناصر الموجودة في $A$ وفي $B$، ومنها الموجودة أيضًا في $C$' } }
+    - { tex: '|A \cap B \cap C|', means: { en: 'the number of elements in all three sets', ar: 'عدد العناصر الموجودة في المجموعات الثلاث كلها' } }
+  conditions:
+    - { en: 'All three sets are finite.', ar: 'المجموعات الثلاث منتهية.' }
+  example:
+    id: ex-fml-inclusion-exclusion-3
+    title: { en: 'Seven given numbers', ar: 'سبعة أعداد معطاة' }
+    problem:
+      - p: { en: 'Let $|A| = 20$, $|B| = 18$, $|C| = 15$, $|A \cap B| = 7$, $|A \cap C| = 6$, $|B \cap C| = 5$ and $|A \cap B \cap C| = 2$. Find $|A \cup B \cup C|$.', ar: 'ليكن $|A| = 20$ و$|B| = 18$ و$|C| = 15$ و$|A \cap B| = 7$ و$|A \cap C| = 6$ و$|B \cap C| = 5$ و$|A \cap B \cap C| = 2$. أوجد $|A \cup B \cup C|$.' }
+    given: { A: 20, B: 18, C: 15, AB: 7, AC: 6, BC: 5, ABC: 2 }
+    steps:
+      - text: { en: 'Add the single sets, subtract the pairs, add the triple.', ar: 'اجمع المجموعات المفردة، واطرح الأزواج، وأضف الثلاثية.' }
+        math: '20 + 18 + 15 - 7 - 6 - 5 + 2 = 37'
+    result: { en: 'The union has $37$ elements.', ar: 'عدد عناصر الاتحاد $37$.' }
+    answer: 37
+    check:
+      by: claims
+      claims:
+        - '(given.A - given.AB - given.AC + given.ABC) + (given.B - given.AB - given.BC + given.ABC) + (given.C - given.AC - given.BC + given.ABC) + (given.AB - given.ABC) + (given.AC - given.ABC) + (given.BC - given.ABC) + given.ABC == answer'
+- id: fml-permutation
+  name: { en: 'Number of permutations', ar: 'عدد التباديل' }
+  tex: 'P(n, r) = \frac{n!}{(n - r)!} = n \cdot (n - 1) \cdots (n - r + 1)'
+  variables:
+    - { tex: 'n', means: { en: 'the number of different objects', ar: 'عدد الأشياء المختلفة' } }
+    - { tex: 'r', means: { en: 'the number of places to fill', ar: 'عدد المواضع التي نملؤها' } }
+  conditions:
+    - { en: 'Whole numbers with $0 \le r \le n$. For $r = 0$ the value is $1$.', ar: 'عددان صحيحان مع $0 \le r \le n$. وعندما $r = 0$ تكون القيمة $1$.' }
+    - { en: 'The order matters and no object is used twice.', ar: 'الترتيب مهم، ولا يُستعمل أي شيء مرتين.' }
+  example:
+    id: ex-fml-permutation
+    title: { en: 'Chair and deputy', ar: 'رئيس ونائب' }
+    problem:
+      - p: { en: 'In how many ways can a chair and a deputy be chosen from $7$ people?', ar: 'بكم طريقة يمكن اختيار رئيس ونائب له من $7$ أشخاص؟' }
+    given: { n: 7, roles: 2 }
+    stated: [roles]
+    steps:
+      - text: { en: 'The two places are different, so the order matters. There are $7$ choices for the first place and $6$ for the second.', ar: 'الموضعان مختلفان، فالترتيب مهم. للموضع الأول $7$ اختيارات وللثاني $6$.' }
+        math: 'P(7, 2) = 7 \cdot 6 = 42'
+    result: { en: 'In $42$ ways.', ar: 'عدد الطرق $42$.' }
+    answer: 42
+    check:
+      by: claims
+      claims: ['len([1 for a in range(int(given.n)) for b in range(int(given.n)) if a != b]) == answer and given.roles == 2']
+- id: fml-combination
+  name: { en: 'Binomial coefficient', ar: 'معامل ذات الحدين' }
+  tex: '\binom{n}{r} = \frac{n!}{r!\,(n - r)!} = \binom{n}{n - r}'
+  variables:
+    - { tex: 'n', means: { en: 'the number of different objects', ar: 'عدد الأشياء المختلفة' } }
+    - { tex: 'r', means: { en: 'the number of objects chosen', ar: 'عدد الأشياء المختارة' } }
+  conditions:
+    - { en: 'Whole numbers with $0 \le r \le n$. For $r > n$ there is no selection, and the value is set to $0$.', ar: 'عددان صحيحان مع $0 \le r \le n$. وعندما $r > n$ لا يوجد أي اختيار، فتُعدّ القيمة $0$.' }
+    - { en: 'The order does not matter and no object is chosen twice.', ar: 'الترتيب غير مهم، ولا يُختار أي شيء مرتين.' }
+  example:
+    id: ex-fml-combination
+    title: { en: 'Three questions out of eight', ar: 'ثلاثة أسئلة من ثمانية' }
+    problem:
+      - p: { en: 'An examination offers $8$ questions, and $3$ of them are to be answered. How many selections are possible?', ar: 'في امتحان $8$ أسئلة، والمطلوب الإجابة عن $3$ منها. كم اختيارًا ممكنًا؟' }
+    given: { n: 8, r: 3 }
+    steps:
+      - text: { en: 'Only the selected questions count, not their order.', ar: 'المهم هو الأسئلة المختارة لا ترتيبها.' }
+        math: '\frac{8 \cdot 7 \cdot 6}{3 \cdot 2 \cdot 1} = \frac{336}{6} = 56'
+    result: { en: 'There are $56$ selections.', ar: 'عدد الاختيارات $56$.' }
+    answer: 56
+    check:
+      by: claims
+      claims: ['len([1 for a in range(8) for b in range(a) for c in range(b)]) == answer and given.n == 8 and given.r == 3']
+- id: fml-handshake
+  name: { en: 'Sum of the degrees', ar: 'مجموع الدرجات' }
+  tex: '\sum_{v \in V} \deg(v) = 2\,|E|'
+  variables:
+    - { tex: 'V', means: { en: 'the set of vertices', ar: 'مجموعة الرؤوس' } }
+    - { tex: '|E|', means: { en: 'the number of edges', ar: 'عدد الحواف' } }
+    - { tex: '\deg(v)', means: { en: 'the degree of the vertex $v$', ar: 'درجة الرأس $v$' } }
+  conditions:
+    - { en: 'For every finite graph with undirected edges, also with several edges between two vertices. A loop adds $2$ to the degree of its vertex.', ar: 'لكل مخطط منتهٍ حوافه غير موجّهة، حتى لو وصل بين رأسين أكثر من حافة. وتضيف العروة $2$ إلى درجة رأسها.' }
+  example:
+    id: ex-fml-handshake
+    title: { en: 'Six vertices, three edges at each', ar: 'ستة رؤوس، عند كل منها ثلاث حواف' }
+    problem:
+      - p: { en: 'A graph has $6$ vertices, each of degree $3$. How many edges does it have?', ar: 'لمخطط $6$ رؤوس، درجة كل منها $3$. كم حافة فيه؟' }
+    given: { n: 6, d: 3 }
+    steps:
+      - text: { en: 'The sum of the degrees counts every edge at both ends, so halve it.', ar: 'يعدّ مجموع الدرجات كل حافة عند طرفيها، فخذ نصفه.' }
+        math: '\frac{6 \cdot 3}{2} = 9'
+    result: { en: 'It has $9$ edges.', ar: 'فيه $9$ حواف.' }
+    answer: 9
+    check:
+      by: claims
+      claims: ['2 * answer == given.n * given.d and len([1 for a in range(6) for b in range(a) if (a - b) in (1, 3, 5)]) == answer']
+- id: fml-cayley-trees
+  name: { en: 'Number of spanning trees of a complete graph', ar: 'عدد أشجار الامتداد لمخطط تام' }
+  tex: '\tau(K_n) = n^{n - 2}'
+  variables:
+    - { tex: 'K_n', means: { en: 'the complete graph: $n$ vertices, every two of them joined by one edge', ar: 'المخطط التام: $n$ من الرؤوس، تصل بين كل رأسين منها حافة واحدة' } }
+    - { tex: '\tau(K_n)', means: { en: 'the number of its spanning trees', ar: 'عدد أشجار الامتداد فيه' } }
+  conditions:
+    - { en: 'Only for complete graphs with $n \ge 2$. For other graphs use the determinant of the matrix-tree theorem.', ar: 'فقط للمخططات التامة مع $n \ge 2$. وللمخططات الأخرى استعمل محدد مبرهنة المصفوفة والشجرة.' }
+    - { en: 'Trees with different edges are counted separately, even if they have the same shape.', ar: 'تُعدّ الأشجار ذات الحواف المختلفة منفصلة حتى لو كان لها الشكل نفسه.' }
+  example:
+    id: ex-fml-cayley-trees
+    title: { en: 'Five computers', ar: 'خمسة حواسيب' }
+    problem:
+      - p: { en: 'Any two of $5$ computers can be connected by a cable. In how many ways can all be connected with as few cables as possible?', ar: 'يمكن وصل أي حاسوبين من $5$ حواسيب بكابل. بكم طريقة يمكن وصلها كلها بأقل عدد من الكابلات؟' }
+    given: { n: 5 }
+    steps:
+      - text: { en: 'The fewest cables form a spanning tree of the complete graph.', ar: 'أقل عدد من الكابلات يشكّل شجرة امتداد للمخطط التام.' }
+        math: '5^{5-2} = 5^3 = 125'
+    result: { en: 'In $125$ ways, each with four cables.', ar: 'عدد الطرق $125$، وفي كل منها أربعة كابلات.' }
+    answer: 125
+    check:
+      by: claims
+      claims: ['Matrix([[given.n - 1 if i == j else -1 for j in range(int(given.n) - 1)] for i in range(int(given.n) - 1)]).det() == answer']

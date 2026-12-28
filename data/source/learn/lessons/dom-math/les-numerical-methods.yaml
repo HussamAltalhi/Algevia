@@ -1,0 +1,310 @@
+id: les-numerical-methods
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'Numerical methods for zeros and integrals', ar: 'الطرق العددية لإيجاد الأصفار والتكاملات' }
+teaches: [con-root-finding, con-numerical-integration]
+intro:
+  - p:
+      en: 'Where does $x^3 + x = 4$ hold? There is a solution between 1 and 2, but no simple formula leads to it. And how far did a car go if you only know its speed every ten seconds? In both cases a number is wanted that is close enough to the true one, together with an idea of how close.'
+      ar: 'متى تتحقق $x^3 + x = 4$؟ يوجد حل بين 1 و2، لكن لا قانون بسيطًا يوصل إليه. وكم قطعت سيارة إذا كنت لا تعرف سرعتها إلا كل عشر ثوانٍ؟ في الحالتين نريد عددًا قريبًا بما يكفي من القيمة الصحيحة، مع معرفة مدى قربه.'
+objectives:
+  - { en: 'Enclose a zero by bisection and bound the error.', ar: 'حصر صفر الدالة بطريقة التنصيف وتحديد سقف للخطأ.' }
+  - { en: 'Carry out steps of the Newton and the secant method and recognise when Newton fails.', ar: 'تنفيذ خطوات طريقة نيوتن وطريقة القاطع ومعرفة متى تفشل طريقة نيوتن.' }
+  - { en: 'Approximate an integral with the trapezoidal rule and with Simpson''s rule.', ar: 'تقريب تكامل بقاعدة شبه المنحرف وبقاعدة سمبسون.' }
+definitions: [trm-approximation, trm-bisection, trm-iteration, trm-tolerance]
+theory:
+  - title: { en: 'An approximation has an error', ar: 'لكل تقريب خطأ' }
+    body:
+      - p:
+          en: 'A numerical method produces an approximation. It is useful only with a statement about its error. The sign $\approx$ marks rounded values: $\sqrt{3} \approx 1.7321$ is true, $\sqrt{3} = 1.7321$ is not.'
+          ar: 'تُنتج الطريقة العددية تقريبًا (approximation)، ولا يفيد التقريب إلا مع بيان خطئه. وتدل العلامة $\approx$ على القيم المقرّبة: $\sqrt{3} \approx 1.7321$ عبارة صائبة، أما $\sqrt{3} = 1.7321$ فخاطئة.'
+      - p:
+          en: 'The exercises ask for exactly what the method yields after a few steps. This is a fraction such as $\frac{13}{8}$ and is not rounded, although it is itself only close to the zero.'
+          ar: 'تطلب التمارين ما تعطيه الطريقة بالضبط بعد خطوات قليلة. وهو كسر مثل $\frac{13}{8}$ لا يُقرَّب، مع أنه هو نفسه قريب من صفر الدالة فحسب.'
+  - title: { en: 'Bisection: slow and safe', ar: 'التنصيف: بطيء ومأمون' }
+    body:
+      - p:
+          en: 'If $f$ is continuous on $[a, b]$ and $f(a)$ and $f(b)$ have opposite signs, the graph must cross the axis in between. Look at the midpoint. If $f$ is $0$ there, a zero is found. Otherwise the signs at the ends still differ in one of the two halves. Keep that half and repeat.'
+          ar: 'إذا كانت $f$ متصلة على $[a, b]$ وكانت إشارتا $f(a)$ و$f(b)$ متعاكستين فلا بد أن يقطع المنحنى المحور بينهما. انظر إلى نقطة المنتصف. إذا كانت قيمة $f$ عندها $0$ فقد وجدنا صفرًا. وإلا بقيت الإشارتان عند طرفي أحد النصفين مختلفتين. احتفظ بهذا النصف وكرّر.'
+      - p:
+          en: 'Each step halves the interval. The $n$-th midpoint is therefore at most $\frac{b - a}{2^n}$ away from a zero.'
+          ar: 'تقسم كل خطوة الفترة إلى نصفين. لذلك لا تبعد نقطة المنتصف رقم $n$ عن أحد الأصفار أكثر من $\frac{b - a}{2^n}$.'
+      - p:
+          en: 'Both conditions matter. The function $\frac{1}{x}$ has opposite signs at $-1$ and $1$, but no zero: it is not continuous at $0$. The function $x^2$ has a zero at $0$, but no change of sign, so nothing tells bisection which half to keep.'
+          ar: 'والشرطان كلاهما مهم. للدالة $\frac{1}{x}$ إشارتان متعاكستان عند $-1$ و$1$ ولا صفر لها، لأنها غير متصلة عند $0$. وللدالة $x^2$ صفر عند $0$، لكن إشارتها لا تتغيّر، فلا شيء يدل التنصيف على النصف الذي يحتفظ به.'
+  - title: { en: 'Newton and secant: fast, but without a guarantee', ar: 'نيوتن والقاطع: سرعة دون ضمان' }
+    body:
+      - p:
+          en: 'Near a point $x_n$ a smooth curve looks like its tangent. So look for the zero of the tangent instead of the zero of $f$:'
+          ar: 'قرب نقطة $x_n$ يشبه المنحنى الأملس مماسه. فابحث عن صفر المماس بدل صفر $f$:'
+      - math: 'f(x_n) + f''(x_n)(x - x_n) = 0 \;\Rightarrow\; x_{n+1} = x_n - \frac{f(x_n)}{f''(x_n)}'
+      - p:
+          en: 'Close to a zero at which $f''$ is not $0$, the number of correct decimals roughly doubles with each step. Far away anything can happen. Where $f''(x_n) = 0$ the tangent is horizontal and there is no next step; other starts lead away from the zero or in a circle.'
+          ar: 'بالقرب من صفر لا تساوي عنده $f''$ العدد $0$ يتضاعف عدد المنازل الصحيحة تقريبًا في كل خطوة. أما بعيدًا عنه فكل شيء ممكن. فإذا كان $f''(x_n) = 0$ كان المماس أفقيًا ولا توجد خطوة تالية، وقد تقود بدايات أخرى بعيدًا عن الصفر أو في حلقة مغلقة.'
+      - tool: plot
+        preset: 'x^3 - 2*x + a; a=2 -3:3; x -3:3; y -5:6'
+        caption: { en: 'For $a = 2$ the only zero lies near $-1.77$. A tangent drawn at $0$ meets the axis at $1$, and the tangent at $1$ leads back to $0$.', ar: 'عندما $a = 2$ يقع الصفر الوحيد قرب $-1.77$. يقطع المماس عند $0$ المحور في $1$، ويعيد المماس عند $1$ إلى $0$.' }
+      - p:
+          en: 'If the derivative is not at hand, draw the straight line through the last two points of the curve. This is the secant method. It needs two starting values with different values of $f$:'
+          ar: 'إذا لم تتوفر المشتقة فارسم المستقيم المار بآخر نقطتين على المنحنى. هذه هي طريقة القاطع، وتحتاج إلى قيمتي بداية تختلف عندهما قيمة $f$:'
+      - math: 'x_{n+1} = x_n - f(x_n)\,\frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})}'
+  - title: { en: 'Areas from a few values', ar: 'مساحات من قيم قليلة' }
+    body:
+      - p:
+          en: 'Divide $[a, b]$ into $n$ equal parts of width $h = \frac{b - a}{n}$ and use only the values $f(x_0), \ldots, f(x_n)$ at the division points. The trapezoidal rule joins neighbouring points by straight lines. Every inner point belongs to two trapezoids, so its value counts twice. The exercises call the parts subintervals and speak of the composite rule when there are several.'
+          ar: 'قسّم $[a, b]$ إلى $n$ من الأجزاء المتساوية عرض كل منها $h = \frac{b - a}{n}$، واستعمل القيم $f(x_0), \ldots, f(x_n)$ عند نقاط التقسيم وحدها. تصل قاعدة شبه المنحرف بين النقاط المتجاورة بقطع مستقيمة. وكل نقطة داخلية تنتمي إلى شبهي منحرف، فتُحسب قيمتها مرتين. وتسمّي التمارين هذه الأجزاء فترات جزئية، وتصف القاعدة عند تعددها بأنها مركّبة.'
+      - p:
+          en: 'Simpson''s rule puts a parabola through three neighbouring points. That uses the parts in pairs, so $n$ must be even, and gives the weights 1, 4, 2, 4, …, 4, 1. It is exact for all polynomials up to degree 3.'
+          ar: 'أما قاعدة سمبسون فتمرّر قطعًا مكافئًا بثلاث نقاط متجاورة. فهي تستعمل الأجزاء أزواجًا، ولذلك يجب أن يكون $n$ زوجيًا، وتنتج الأوزان 1، 4، 2، 4، …، 4، 1. وهي دقيقة تمامًا لكل كثيرات الحدود حتى الدرجة 3.'
+      - p:
+          en: 'For smooth functions and small $h$, doubling $n$ divides the error of the trapezoidal rule by about 4 and that of Simpson''s rule by about 16.'
+          ar: 'في الدوال الملساء وعند $h$ صغير تؤدي مضاعفة $n$ إلى قسمة خطأ قاعدة شبه المنحرف على 4 تقريبًا، وخطأ قاعدة سمبسون على 16 تقريبًا.'
+formulas: [fml-newton, fml-trapezoid, fml-simpson]
+examples:
+  - id: ex-numerical-bisection
+    title: { en: 'Three midpoints', ar: 'ثلاث نقاط منتصف' }
+    problem:
+      - p: { en: 'Apply bisection to $f(x) = x^2 - 3$ on $[1, 2]$ and give the third midpoint.', ar: 'طبّق طريقة التنصيف على $f(x) = x^2 - 3$ في الفترة $[1, 2]$ وأعطِ نقطة المنتصف الثالثة.' }
+    given: { c: 3, a: 1, b: 2 }
+    steps:
+      - text: { en: 'The signs at the ends differ, and a polynomial is continuous.', ar: 'الإشارتان عند الطرفين مختلفتان، وكثيرة الحدود دالة متصلة.' }
+        math: 'f(1) = 1 - 3 = -2, \quad f(2) = 4 - 3 = 1'
+      - text: { en: 'The value at the first midpoint is negative, as at $1$. The change of sign lies on the right: $\left[\frac{3}{2}, 2\right]$.', ar: 'القيمة عند نقطة المنتصف الأولى سالبة كما عند $1$. فتغيّر الإشارة في الجهة اليمنى: $\left[\frac{3}{2}, 2\right]$.' }
+        math: 'm_1 = \frac{1 + 2}{2} = \frac{3}{2}, \quad f(m_1) = \frac{9}{4} - 3 = -\frac{3}{4}'
+      - text: { en: 'Now the value is positive, as at $2$. Keep the left half $\left[\frac{3}{2}, \frac{7}{4}\right]$.', ar: 'القيمة الآن موجبة كما عند $2$. احتفظ بالنصف الأيسر $\left[\frac{3}{2}, \frac{7}{4}\right]$.' }
+        math: 'm_2 = \frac{1}{2} \cdot \left(\frac{3}{2} + 2\right) = \frac{7}{4}, \quad f(m_2) = \frac{49}{16} - 3 = \frac{1}{16}'
+      - text: { en: 'The third midpoint:', ar: 'نقطة المنتصف الثالثة:' }
+        math: 'm_3 = \frac{1}{2} \cdot \left(\frac{3}{2} + \frac{7}{4}\right) = \frac{13}{8}'
+    values: { m_1: '(given.a + given.b) / 2', m_2: 'given.b - (given.b - given.a) / 4', 'f(m_1)': '((given.a + given.b) / 2)**2 - given.c', 'f(m_2)': '(given.b - (given.b - given.a) / 4)**2 - given.c' }
+    result: { en: '$m_3 = \frac{13}{8}$. It is at most $\frac{1}{8}$ away from $\sqrt{3} \approx 1.7321$.', ar: '$m_3 = \frac{13}{8}$. ولا تبعد عن $\sqrt{3} \approx 1.7321$ أكثر من $\frac{1}{8}$.' }
+    answer: '13/8'
+    check:
+      by: claims
+      claims:
+        - '[(p + q) / 2 for p, q in [(given.a + (given.b - given.a) * k / 4, given.a + (given.b - given.a) * (k + 1) / 4) for k in range(4)] if (p**2 - given.c) * (q**2 - given.c) < 0] == [answer]'
+        - '(answer - Rational(1, 8))**2 < given.c < (answer + Rational(1, 8))**2'
+  - id: ex-numerical-steps
+    title: { en: 'Planning the number of steps', ar: 'التخطيط لعدد الخطوات' }
+    problem:
+      - p: { en: 'A zero lies between $3$ and $4$. After how many midpoints is the error certain to be below $0.001$?', ar: 'يقع صفر دالة بين $3$ و$4$. بعد كم نقطة منتصف يكون الخطأ أصغر من $0.001$ بالتأكيد؟' }
+    given: { a: 3, b: 4, tol: '0.001' }
+    steps:
+      - text: { en: 'The error of the $n$-th midpoint is at most the length of the interval divided by $2^n$.', ar: 'لا يتجاوز خطأ نقطة المنتصف رقم $n$ طول الفترة مقسومًا على $2^n$.' }
+        math: '\frac{4 - 3}{2^n} < 0.001, \quad 2^n > 1000'
+      - text: { en: 'Try powers of two.', ar: 'جرّب قوى العدد اثنين.' }
+        math: '2^9 = 512, \quad 2^{10} = 1024'
+      - text: { en: 'The function itself was not needed. Ten more steps would make the bound about a thousand times smaller.', ar: 'لم نحتج إلى الدالة نفسها. وعشر خطوات أخرى تجعل هذا السقف أصغر بنحو ألف مرة.' }
+    result: { en: 'After $10$ midpoints.', ar: 'بعد $10$ من نقاط المنتصف.' }
+    answer: 10
+    check: { by: claims, claims: ['[n for n in range(1, 40) if (given.b - given.a) / 2**n < given.tol][0] == answer'] }
+  - id: ex-numerical-newton
+    title: { en: 'Two Newton steps', ar: 'خطوتان بطريقة نيوتن' }
+    problem:
+      - p: { en: 'Compute $x_2$ with Newton''s method for $f(x) = x^2 - 5$ and $x_0 = 2$.', ar: 'احسب $x_2$ بطريقة نيوتن للدالة $f(x) = x^2 - 5$ حيث $x_0 = 2$.' }
+    given: { c: 5, x0: 2 }
+    steps:
+      - text: { en: 'The derivative is $2x$. At $x_0 = 2$ the function has the value $-1$ and the derivative the value $4$.', ar: 'المشتقة هي $2x$. عند $x_0 = 2$ قيمة الدالة $-1$ وقيمة المشتقة $4$.' }
+        math: 'x_1 = 2 - \frac{-1}{4} = \frac{9}{4}'
+      - text: { en: 'The second step starts at $\frac{9}{4}$.', ar: 'تبدأ الخطوة الثانية من $\frac{9}{4}$.' }
+        math: 'f(x_1) = \frac{81}{16} - 5 = \frac{1}{16}, \quad 2 \cdot \frac{9}{4} = \frac{9}{2}'
+      - text: { en: 'Dividing by $\frac{9}{2}$ means multiplying by $\frac{2}{9}$.', ar: 'القسمة على $\frac{9}{2}$ تعني الضرب في $\frac{2}{9}$.' }
+        math: 'x_2 = \frac{9}{4} - \frac{1}{16} \cdot \frac{2}{9} = \frac{9}{4} - \frac{1}{72} = \frac{161}{72}'
+    values: { x_1: '(given.x0**2 + given.c) / (2 * given.x0)', 'f(x_1)': '((given.x0**2 + given.c) / (2 * given.x0))**2 - given.c' }
+    result: { en: '$x_2 = \frac{161}{72} \approx 2.23611$, while $\sqrt{5} \approx 2.23607$. Two steps give four correct decimals after rounding.', ar: '$x_2 = \frac{161}{72} \approx 2.23611$ بينما $\sqrt{5} \approx 2.23607$. تعطي خطوتان أربع منازل عشرية صحيحة بعد التقريب.' }
+    answer: '161/72'
+    check:
+      by: claims
+      claims:
+        - '[(u**2 + given.c) / (2 * u) for u in [(given.x0**2 + given.c) / (2 * given.x0)]] == [answer]'
+        - 'round(answer * 10**5) == 223611 and round(sqrt(given.c) * 10**5) == 223607 and round(answer * 10**4) == round(sqrt(given.c) * 10**4)'
+  - id: ex-numerical-newton-cycle
+    title: { en: 'Newton in a circle', ar: 'نيوتن في حلقة مغلقة' }
+    problem:
+      - p: { en: 'Compute $x_1$ and $x_2$ for $f(x) = x^3 - 2x + 2$ and $x_0 = 0$. What happens after that?', ar: 'احسب $x_1$ و$x_2$ للدالة $f(x) = x^3 - 2x + 2$ حيث $x_0 = 0$. ماذا يحدث بعد ذلك؟' }
+    given: { x0: 0 }
+    steps:
+      - text: { en: 'The derivative is $3x^2 - 2$. At $0$ the function has the value $2$ and the derivative the value $-2$.', ar: 'المشتقة هي $3x^2 - 2$. عند $0$ قيمة الدالة $2$ وقيمة المشتقة $-2$.' }
+        math: 'x_1 = 0 - \frac{2}{-2} = 1'
+      - text: { en: 'At $1$ both values are $1$.', ar: 'وعند $1$ كلتا القيمتين $1$.' }
+        math: 'x_2 = 1 - \frac{1}{1} = 0'
+      - text: { en: 'That is the start again, and the same two values will alternate for ever. The function does have a zero: $f(-2) = -2$ and $f(-1) = 3$ have opposite signs. Bisection on $[-2, -1]$ finds it, and so does Newton''s method from $x_0 = -2$.', ar: 'عدنا إلى البداية، وستتناوب القيمتان نفسهما إلى ما لا نهاية. ومع ذلك للدالة صفر: إشارتا $f(-2) = -2$ و$f(-1) = 3$ متعاكستان. يجده التنصيف في الفترة $[-2, -1]$، وتجده طريقة نيوتن أيضًا بدءًا من $x_0 = -2$.' }
+    result: { en: '$x_1 = 1$ and $x_2 = 0$. From this start the method never reaches the zero.', ar: '$x_1 = 1$ و$x_2 = 0$. ومن هذه البداية لا تصل الطريقة إلى الصفر أبدًا.' }
+    answer: [1, 0]
+    check:
+      by: claims
+      claims:
+        - 'all((u**3 - 2 * u + 2) + (3 * u**2 - 2) * (w - u) == 0 for u, w in zip([given.x0, answer[0]], answer))'
+        - 'answer[1] == given.x0'
+  - id: ex-numerical-secant
+    title: { en: 'Without a derivative', ar: 'دون مشتقة' }
+    problem:
+      - p: { en: 'Carry out two steps of the secant method for $f(x) = x^2 - x - 1$ with $x_0 = 1$ and $x_1 = 2$.', ar: 'نفّذ خطوتين من طريقة القاطع للدالة $f(x) = x^2 - x - 1$ حيث $x_0 = 1$ و$x_1 = 2$.' }
+    given: { x0: 1, x1: 2 }
+    steps:
+      - text: { en: 'The values are $f(1) = -1$ and $f(2) = 1$.', ar: 'القيمتان هما $f(1) = -1$ و$f(2) = 1$.' }
+        math: 'x_2 = 2 - 1 \cdot \frac{2 - 1}{1 - (-1)} = \frac{3}{2}'
+      - text: { en: 'A new value of $f$ at $\frac{3}{2}$:', ar: 'قيمة جديدة للدالة $f$ عند $\frac{3}{2}$:' }
+        math: 'f(x_2) = \frac{9}{4} - \frac{3}{2} - 1 = -\frac{1}{4}'
+      - text: { en: 'The next line goes through the points at $2$ and at $\frac{3}{2}$. The oldest value is dropped.', ar: 'يمر المستقيم التالي بالنقطتين عند $2$ وعند $\frac{3}{2}$، وتُترك أقدم قيمة.' }
+        math: 'x_3 = \frac{3}{2} + \frac{1}{4} \cdot \frac{\frac{3}{2} - 2}{-\frac{1}{4} - 1} = \frac{3}{2} + \frac{1}{4} \cdot \frac{2}{5} = \frac{8}{5}'
+    values: { x_2: '(given.x0 * given.x1 + 1) / (given.x0 + given.x1 - 1)' }
+    result: { en: '$x_3 = \frac{8}{5}$. The true zero is about $1.6180$.', ar: '$x_3 = \frac{8}{5}$. والصفر الحقيقي قريب من $1.6180$.' }
+    answer: '8/5'
+    check:
+      by: claims
+      claims:
+        - '[(given.x1 * u + 1) / (given.x1 + u - 1) for u in [(given.x0 * given.x1 + 1) / (given.x0 + given.x1 - 1)]] == [answer]'
+        - 'round((given.x0 + sqrt(5)) / 2 * 10**4) == 16180'
+  - id: ex-numerical-trapezoid
+    title: { en: 'Trapezoids under a parabola', ar: 'أشباه منحرف تحت قطع مكافئ' }
+    problem:
+      - p: { en: 'Approximate $\int_0^2 (x^2 + 1)\,dx$ by the trapezoidal rule with $n = 4$. How large is the error?', ar: 'قرّب $\int_0^2 (x^2 + 1)\,dx$ بقاعدة شبه المنحرف حيث $n = 4$. ما مقدار الخطأ؟' }
+    given: { a: 0, b: 2, n: 4 }
+    steps:
+      - text: { en: 'The width is $h = \frac{2 - 0}{4} = \frac{1}{2}$. The values at $0, \frac{1}{2}, 1, \frac{3}{2}, 2$ are $1, \frac{5}{4}, 2, \frac{13}{4}, 5$.', ar: 'عرض الجزء $h = \frac{2 - 0}{4} = \frac{1}{2}$. والقيم عند $0, \frac{1}{2}, 1, \frac{3}{2}, 2$ هي $1, \frac{5}{4}, 2, \frac{13}{4}, 5$.' }
+      - text: { en: 'Add the inner values; they count twice.', ar: 'اجمع القيم الداخلية، فهي تُحسب مرتين.' }
+        math: '\frac{5}{4} + 2 + \frac{13}{4} = \frac{13}{2}'
+      - text: { en: 'Apply the rule.', ar: 'طبّق القاعدة.' }
+        math: 'T_4 = \frac{1}{4} \cdot \left(1 + 2 \cdot \frac{13}{2} + 5\right) = \frac{19}{4}'
+      - text: { en: 'The exact integral is $\frac{8}{3} + 2 = \frac{14}{3}$. The curve bends upwards, so the straight lines run above it and the result is too large.', ar: 'التكامل الدقيق $\frac{8}{3} + 2 = \frac{14}{3}$. ينحني المنحنى إلى أعلى، فتمر القطع المستقيمة فوقه ويكون الناتج أكبر من الصحيح.' }
+        math: '\frac{19}{4} - \frac{14}{3} = \frac{1}{12}'
+    result: { en: '$T_4 = \frac{19}{4}$, too large by $\frac{1}{12}$.', ar: '$T_4 = \frac{19}{4}$، وهو أكبر من الصحيح بمقدار $\frac{1}{12}$.' }
+    answer: ['19/4', '1/12']
+    check:
+      by: claims
+      claims:
+        - 'sum(((given.a + k * (given.b - given.a) / given.n)**2 + 1 + (given.a + (k + 1) * (given.b - given.a) / given.n)**2 + 1) / 2 * (given.b - given.a) / given.n for k in range(4)) == answer[0]'
+        - '[answer[0] - integrate(x**2 + 1, (x, given.a, given.b)) for x in [symbols("x")]] == [answer[1]]'
+  - id: ex-numerical-speed
+    title: { en: 'A distance from measured speeds', ar: 'مسافة من سرعات مقيسة' }
+    problem:
+      - p: { en: 'A car starts from rest. Invented readings of its speed every $10$ seconds:', ar: 'تنطلق سيارة من السكون. قراءات مختلقة لسرعتها كل $10$ ثوانٍ:' }
+      - table:
+          head:
+            - { en: 'Time in s', ar: 'الزمن بالثانية' }
+            - { en: 'Speed in m/s', ar: 'السرعة بالمتر في الثانية' }
+          rows:
+            - [ 0, 0 ]
+            - [ 10, 12 ]
+            - [ 20, 18 ]
+            - [ 30, 20 ]
+            - [ 40, 16 ]
+      - p: { en: 'Estimate the distance with Simpson''s rule.', ar: 'قدّر المسافة بقاعدة سمبسون.' }
+    given: { h: 10, v: [0, 12, 18, 20, 16] }
+    steps:
+      - text: { en: 'The distance is the integral of the speed. There are four parts, an even number, so the rule applies.', ar: 'المسافة هي تكامل السرعة. عدد الأجزاء أربعة، وهو زوجي، فالقاعدة صالحة.' }
+      - text: { en: 'Number the readings from $v_0$ to $v_4$. Those with an odd number, $v_1$ and $v_3$, get the weight 4; the inner one with an even number, $v_2$, gets the weight 2.', ar: 'رقّم القراءات من $v_0$ إلى $v_4$. القراءتان ذواتا الترتيب الفردي $v_1$ و$v_3$ وزن كل منهما 4، والقراءة الداخلية ذات الترتيب الزوجي $v_2$ وزنها 2.' }
+        math: '0 + 4 \cdot (12 + 20) + 2 \cdot 18 + 16 = 180'
+      - text: { en: 'Multiply by $\frac{h}{3}$.', ar: 'اضرب في $\frac{h}{3}$.' }
+        math: '\frac{10}{3} \cdot 180 = 600'
+    result: { en: 'About $600$ metres. The true distance depends on the speed between the readings, which nobody recorded.', ar: 'نحو $600$ متر. وتتوقف المسافة الحقيقية على السرعة بين القراءات، ولم يسجلها أحد.' }
+    answer: 600
+    check:
+      by: claims
+      claims: ['sum(given.h * ((given.v[i] - 2 * given.v[i + 1] + given.v[i + 2]) / 3 + 2 * given.v[i + 1]) for i in (0, 2)) == answer']
+  - id: ex-numerical-simpson-refine
+    title: { en: 'Twice as many parts', ar: 'ضعف عدد الأجزاء' }
+    problem:
+      - p: { en: 'For $\int_0^2 x^4\,dx$ compare Simpson''s rule with $n = 2$ and with $n = 4$. The exact value is $\frac{32}{5}$.', ar: 'قارن في $\int_0^2 x^4\,dx$ بين قاعدة سمبسون حيث $n = 2$ وحيث $n = 4$. القيمة الدقيقة $\frac{32}{5}$.' }
+    given: { a: 0, b: 2, exact: '32/5', n: [2, 4] }
+    steps:
+      - text: { en: 'With $n = 2$ the width is $1$ and the values are $0, 1, 16$.', ar: 'عندما $n = 2$ يكون العرض $1$ والقيم $0, 1, 16$.' }
+        math: 'S_2 = \frac{1}{3} \cdot (0 + 4 \cdot 1 + 16) = \frac{20}{3}, \quad \frac{20}{3} - \frac{32}{5} = \frac{4}{15}'
+      - text: { en: 'With $n = 4$ the width is $\frac{1}{2}$. The new values are $\frac{1}{16}$ and $\frac{81}{16}$, both with the weight 4. The value $1$ in the middle now has the weight 2.', ar: 'عندما $n = 4$ يكون العرض $\frac{1}{2}$. القيمتان الجديدتان $\frac{1}{16}$ و$\frac{81}{16}$ ووزن كل منهما 4. أما القيمة $1$ في الوسط فأصبح وزنها 2.' }
+        math: 'S_4 = \frac{1}{6} \cdot \left(0 + 4 \cdot \left(\frac{1}{16} + \frac{81}{16}\right) + 2 \cdot 1 + 16\right) = \frac{77}{12}, \quad \frac{77}{12} - \frac{32}{5} = \frac{1}{60}'
+      - text: { en: 'The error became smaller by the factor', ar: 'أصبح الخطأ أصغر بالعامل' }
+        math: '\frac{4}{15} : \frac{1}{60} = 16'
+    result: { en: '$S_2 = \frac{20}{3}$ and $S_4 = \frac{77}{12}$. Degree 4 is the first for which the rule is not exact, and doubling $n$ divides the error by $16$ here.', ar: '$S_2 = \frac{20}{3}$ و$S_4 = \frac{77}{12}$. الدرجة 4 هي أول درجة لا تكون القاعدة دقيقة عندها، ومضاعفة $n$ تقسم الخطأ هنا على $16$.' }
+    answer: ['20/3', '77/12', 16]
+    check:
+      by: claims
+      claims:
+        - '[given.exact + (given.b - given.a) * ((given.b - given.a) / k)**4 * 24 / 180 for k in given.n] == answer[:2]'
+        - '[integrate(x**4, (x, given.a, given.b)) for x in [symbols("x")]] == [given.exact]'
+        - '(answer[0] - given.exact) / (answer[1] - given.exact) == answer[2]'
+applications:
+  - p:
+      en: 'A calculator can find square roots by steps like those of Newton''s method, and engineers integrate measured curves for which no formula exists. In practice the methods are combined: a few bisections lead safely into the neighbourhood of a zero, then a fast method takes over.'
+      ar: 'يمكن للحاسبات إيجاد الجذور التربيعية بخطوات كخطوات طريقة نيوتن، ويكامل المهندسون منحنيات مقيسة لا قانون لها. وتُجمع الطرق في التطبيق: تقود بضع خطوات تنصيف بأمان إلى جوار الصفر، ثم تتولى الأمر طريقة سريعة.'
+mistakes:
+  - wrong: { en: 'Keeping the half in which the value of $f$ is smaller.', ar: 'الاحتفاظ بالنصف الذي تكون فيه قيمة $f$ أصغر.' }
+    right: { en: 'Only the signs decide: keep the half whose ends have opposite signs.', ar: 'الإشارات وحدها هي التي تحسم: احتفظ بالنصف الذي إشارتا طرفيه متعاكستان.' }
+  - wrong: { en: 'Turning the fraction in Newton''s method upside down.', ar: 'قلب الكسر في طريقة نيوتن.' }
+    right: { en: 'The value of $f$ stands on top and the derivative below.', ar: 'قيمة $f$ في البسط والمشتقة في المقام.' }
+  - wrong: { en: 'Using Simpson''s rule with an odd number of parts.', ar: 'استعمال قاعدة سمبسون مع عدد فردي من الأجزاء.' }
+    right: { en: 'Each parabola covers two parts, so $n$ must be even.', ar: 'يغطي كل قطع مكافئ جزأين، لذلك يجب أن يكون $n$ زوجيًا.' }
+summary:
+  - { en: 'Bisection needs a continuous function and a change of sign; each step halves the bound for the error.', ar: 'يحتاج التنصيف إلى دالة متصلة وتغيّر في الإشارة، وتنصّف كل خطوة سقف الخطأ.' }
+  - { en: 'Newton follows the tangent and is fast near a zero, but it can fail; the secant method replaces the derivative by a slope between two points.', ar: 'تتبع طريقة نيوتن المماس وهي سريعة قرب الصفر لكنها قد تفشل، وتستبدل طريقة القاطع بالمشتقة ميلًا بين نقطتين.' }
+  - { en: 'Trapezoidal rule: weights 1, 2, …, 2, 1 and the factor $\frac{h}{2}$.', ar: 'قاعدة شبه المنحرف: الأوزان 1، 2، …، 2، 1 والعامل $\frac{h}{2}$.' }
+  - { en: 'Simpson''s rule: weights 1, 4, 2, …, 4, 1 and the factor $\frac{h}{3}$, only for even $n$.', ar: 'قاعدة سمبسون: الأوزان 1، 4، 2، …، 4، 1 والعامل $\frac{h}{3}$، ولعدد زوجي $n$ فقط.' }
+checks:
+  - id: chk-numerical-midpoint
+    ask:
+      - p: { en: 'Apply bisection to $f(x) = x^3 + x - 4$ on $[1, 2]$. What is the second midpoint?', ar: 'طبّق طريقة التنصيف على $f(x) = x^3 + x - 4$ في الفترة $[1, 2]$. ما نقطة المنتصف الثانية؟' }
+    form: { t: num, d: 1, c: ['5/4', '0', '0', '0'] }
+    given: { a: 1, b: 2 }
+    explain:
+      en: 'We have $f(1) = -2$ and $f(2) = 6$. At $\frac{3}{2}$ the value $\frac{7}{8}$ is positive, so the zero lies in $\left[1, \frac{3}{2}\right]$, and the midpoint of that interval is $\frac{5}{4}$.'
+      ar: 'لدينا $f(1) = -2$ و$f(2) = 6$. عند $\frac{3}{2}$ القيمة $\frac{7}{8}$ موجبة، فيقع الصفر في $\left[1, \frac{3}{2}\right]$، ومنتصف هذه الفترة $\frac{5}{4}$.'
+    check:
+      by: claims
+      claims:
+        - '[(p + q) / 2 for p, q in [(given.a, (given.a + given.b) / 2), ((given.a + given.b) / 2, given.b)] if (p**3 + p - 4) * (q**3 + q - 4) < 0] == [answer]'
+  - id: chk-numerical-conditions
+    ask:
+      - p: { en: 'For which function and interval is bisection certain to find a zero?', ar: 'لأي دالة وفترة يكون من المؤكد أن يجد التنصيف صفرًا؟' }
+    options:
+      - { en: '$\frac{1}{x}$ on $[-1, 1]$', ar: '$\frac{1}{x}$ في $[-1, 1]$' }
+      - { en: '$x^2 - 4x + 4$ on $[1, 4]$', ar: '$x^2 - 4x + 4$ في $[1, 4]$' }
+      - { en: '$x^3 - 5$ on $[1, 2]$', ar: '$x^3 - 5$ في $[1, 2]$' }
+      - { en: '$x^2 + 1$ on $[-2, 2]$', ar: '$x^2 + 1$ في $[-2, 2]$' }
+    correct: [2]
+    given: { options: [[-1, 1], [1, 4], [1, 2], [-2, 2]] }
+    explain:
+      en: '$x^3 - 5$ is continuous and has the values $-4$ and $3$ at the ends. The first function is not continuous at $0$. The second is a square with the zero $2$, but it never becomes negative, and the last one has no zero.'
+      ar: 'الدالة $x^3 - 5$ متصلة وقيمتاها عند الطرفين $-4$ و$3$. الدالة الأولى غير متصلة عند $0$. والثانية مربع كامل صفره $2$ لكنها لا تصبح سالبة أبدًا، والأخيرة لا صفر لها.'
+    check:
+      by: claims
+      claims:
+        - '[i for x in [symbols("x")] for i, (f, (p, q)) in enumerate(zip([1 / x, x**2 - 4 * x + 4, x**3 - 5, x**2 + 1], given.options)) if f.is_polynomial(x) and f.subs(x, p) * f.subs(x, q) < 0] == [answer]'
+  - id: chk-numerical-newton
+    ask:
+      - p: { en: 'One Newton step for $f(x) = x^2 - 7$ from $x_0 = 3$: what is $x_1$?', ar: 'خطوة واحدة بطريقة نيوتن للدالة $f(x) = x^2 - 7$ بدءًا من $x_0 = 3$: ما قيمة $x_1$؟' }
+    form: { t: num, d: 1, c: ['8/3', '0', '0', '0'] }
+    given: { c: 7, x0: 3 }
+    explain:
+      en: '$f(3) = 2$, the derivative at $3$ is $6$, and $3 - \frac{2}{6} = \frac{8}{3}$. Turning the fraction upside down would give $3 - \frac{6}{2} = 0$.'
+      ar: '$f(3) = 2$ والمشتقة عند $3$ هي $6$، و$3 - \frac{2}{6} = \frac{8}{3}$. أما قلب الكسر فيعطي $3 - \frac{6}{2} = 0$.'
+    check: { by: claims, claims: ['(given.x0**2 - given.c) + 2 * given.x0 * (answer - given.x0) == 0'] }
+  - id: chk-numerical-chords
+    ask:
+      - p: { en: 'The trapezoidal rule with $n = 2$ is applied to $\int_0^2 (4 - x^2)\,dx$. Is the result smaller or larger than the exact integral, or equal to it?', ar: 'تُطبَّق قاعدة شبه المنحرف حيث $n = 2$ على $\int_0^2 (4 - x^2)\,dx$. هل الناتج أصغر من التكامل الدقيق أم أكبر منه أم يساويه؟' }
+    options:
+      - { en: 'It is smaller.', ar: 'أصغر منه.' }
+      - { en: 'It is equal.', ar: 'يساويه تمامًا.' }
+      - { en: 'It is larger.', ar: 'أكبر منه.' }
+    correct: [0]
+    given: { a: 0, b: 2, n: 2, c: 4 }
+    explain:
+      en: 'This curve bends downwards, so the straight lines run below it. The rule gives $\frac{1}{2} \cdot (4 + 2 \cdot 3 + 0) = 5$, the exact value is $8 - \frac{8}{3} = \frac{16}{3}$.'
+      ar: 'ينحني هذا المنحنى إلى أسفل، فتمر القطع المستقيمة تحته. تعطي القاعدة $\frac{1}{2} \cdot (4 + 2 \cdot 3 + 0) = 5$، والقيمة الدقيقة $8 - \frac{8}{3} = \frac{16}{3}$.'
+    check:
+      by: claims
+      claims:
+        - '[[t < e, t == e, t > e].index(True) for x in [symbols("x")] for e in [integrate(given.c - x**2, (x, given.a, given.b))] for t in [sum((2 * given.c - k**2 - (k + 1)**2) / 2 for k in range(int(given.n)))]] == [answer]'
+  - id: chk-numerical-weights
+    ask:
+      - p: { en: 'At five points with distance $\frac{1}{2}$ a function has the values $1, 3, 2, 3, 1$. Which value does Simpson''s rule give for the integral?', ar: 'لدالة عند خمس نقاط المسافة بين كل نقطتين متجاورتين منها $\frac{1}{2}$ القيم $1, 3, 2, 3, 1$. ما القيمة التي تعطيها قاعدة سمبسون للتكامل؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { h: '1/2', v: [1, 3, 2, 3, 1] }
+    explain:
+      en: '$\frac{1}{6} \cdot (1 + 4 \cdot (3 + 3) + 2 \cdot 2 + 1) = \frac{30}{6} = 5$. The trapezoidal rule would give $\frac{1}{4} \cdot (1 + 2 \cdot 8 + 1) = 4.5$.'
+      ar: '$\frac{1}{6} \cdot (1 + 4 \cdot (3 + 3) + 2 \cdot 2 + 1) = \frac{30}{6} = 5$. أما قاعدة شبه المنحرف فتعطي $\frac{1}{4} \cdot (1 + 2 \cdot 8 + 1) = 4.5$.'
+    check:
+      by: claims
+      claims: ['sum(given.h * ((given.v[i] - 2 * given.v[i + 1] + given.v[i + 2]) / 3 + 2 * given.v[i + 1]) for i in (0, 2)) == answer']
+practice: { categories: [C31], tool: calculus }
+related: [les-gauss-seidel, les-derivative, les-integral]
+provenance: { text: original, data: synthetic }

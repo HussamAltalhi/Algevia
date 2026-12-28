@@ -1,0 +1,287 @@
+id: les-graph-theory
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'Graph theory', ar: 'نظرية المخططات' }
+teaches: [con-graph, con-shortest-path, con-adjacency-matrix]
+intro:
+  - p:
+      en: 'Some villages are joined by roads. Which route from one village to another is the shortest? Which roads must be cleared of snow so that every village can be reached with as little work as possible? How many trips with exactly three stages lead from here to there? For none of these questions does the exact position on the map matter. What matters is which villages are joined, and by what length. This reduced picture is a graph.'
+      ar: 'ترتبط بعض القرى بطرق. ما أقصر طريق من قرية إلى أخرى؟ وأي الطرق يجب إزالة الثلج عنها حتى يمكن الوصول إلى كل القرى بأقل عمل ممكن؟ وكم رحلة من ثلاث مراحل بالضبط تقود من هنا إلى هناك؟ لا يهم الموقع الدقيق على الخريطة في أي من هذه الأسئلة. المهم هو أي القرى متصلة بعضها ببعض، وما طول الطريق بينها. هذه الصورة المختصرة هي المخطط (graph)، ويُسمّى أيضًا الرسم البياني.'
+objectives:
+  - { en: 'Read a graph from its list of edges and work with degrees.', ar: 'قراءة مخطط من قائمة حوافه والتعامل مع الدرجات.' }
+  - { en: "Find a shortest path with Dijkstra's algorithm.", ar: 'إيجاد أقصر مسار بخوارزمية دايكسترا.' }
+  - { en: "Find a minimum spanning tree with Kruskal's algorithm and count all spanning trees with a determinant.", ar: 'إيجاد شجرة امتداد صغرى بخوارزمية كروسكال وعدّ كل أشجار الامتداد بمحدد.' }
+  - { en: 'Count walks of a given length with powers of the adjacency matrix.', ar: 'عدّ الممرات ذات الطول المعطى بقوى مصفوفة التجاور.' }
+definitions: [trm-graph, trm-vertex, trm-edge, trm-degree, trm-spanning-tree, trm-determinant]
+theory:
+  - title: { en: 'Vertices, edges and degrees', ar: 'الرؤوس والحواف والدرجات' }
+    body:
+      - p:
+          en: 'A graph has a set $V$ of vertices and a set $E$ of edges. The edge $\{1, 2\}$ joins the vertices $1$ and $2$; it has no direction. This is the graph with $V = \{1, 2, 3, 4\}$ and $E = \{\{1,2\}, \{1,3\}, \{2,3\}, \{2,4\}, \{3,4\}\}$:'
+          ar: 'للمخطط مجموعة رؤوس $V$ ومجموعة حواف $E$. تصل الحافة $\{1, 2\}$ بين الرأسين $1$ و$2$، وليس لها اتجاه. وهذا هو المخطط الذي فيه $V = \{1, 2, 3, 4\}$ و$E = \{\{1,2\}, \{1,3\}, \{2,3\}, \{2,4\}, \{3,4\}\}$:'
+      - diagram: { kind: graph, directed: false, nodes: ['1', '2', '4', '3'], edges: [[0, 1], [0, 3], [1, 3], [1, 2], [3, 2]] }
+        alt:
+          en: 'Graph with four vertices. Vertex 1 is joined to 2 and 3, vertex 4 is joined to 2 and 3, and 2 is joined to 3. Vertices 1 and 4 are not joined.'
+          ar: 'مخطط من أربعة رؤوس. الرأس 1 متصل بالرأسين 2 و3، والرأس 4 متصل بالرأسين 2 و3، والرأس 2 متصل بالرأس 3. ولا حافة بين الرأسين 1 و4.'
+      - p:
+          en: 'The degree of a vertex is the number of edge ends there. Here the degrees of the vertices $1$ to $4$ are $2, 3, 3, 2$. Every edge has two ends, so the sum of all degrees is twice the number of edges. This is called the handshake lemma: in every handshake two hands take part.'
+          ar: 'درجة الرأس هي عدد نهايات الحواف عنده. ودرجات الرؤوس من $1$ إلى $4$ هنا هي $2, 3, 3, 2$. لكل حافة نهايتان، فمجموع كل الدرجات يساوي ضعف عدد الحواف. وتُسمّى هذه الحقيقة مبرهنة المصافحة، لأن في كل مصافحة يدين.'
+      - math: '2 + 3 + 3 + 2 = 2 \cdot 5'
+      - p:
+          en: 'The drawing is only an aid. Moving the vertices or bending the edges gives another drawing of the same graph.'
+          ar: 'الرسم وسيلة مساعدة فقط. فتحريك الرؤوس أو ثني الحواف يعطي رسمًا آخر للمخطط نفسه.'
+      - note:
+          en: 'The exercises use simple graphs: no edge from a vertex to itself (loop), and at most one edge between two vertices. Then no degree can exceed $|V| - 1$. In a graph with several edges, for example two roads between the same two towns, this limit does not hold, but the handshake lemma does.'
+          ar: 'تستعمل التمارين مخططات بسيطة: لا حافة من رأس إلى نفسه (عروة)، ولا أكثر من حافة واحدة بين رأسين. وعندئذ لا تزيد أي درجة على $|V| - 1$. أما المخطط الذي تصل فيه أكثر من حافة بين رأسين، كطريقين بين المدينتين نفسيهما، فلا يصح فيه هذا الحد، لكن مبرهنة المصافحة تبقى صحيحة.'
+  - title: { en: 'Walks, paths, cycles and trees', ar: 'الممرات والمسارات والدورات والأشجار' }
+    body:
+      - list:
+          - { en: 'A walk goes from vertex to vertex along edges. It may repeat vertices and edges. Its length is the number of its edges.', ar: 'الممر (walk) ينتقل من رأس إلى رأس عبر الحواف. ويجوز أن يكرر الرؤوس والحواف. وطوله هو عدد حوافه.' }
+          - { en: 'A path is a walk without a repeated vertex.', ar: 'المسار (path) ممر لا يتكرر فيه أي رأس.' }
+          - { en: 'A cycle returns to its start and repeats nothing else. In a simple graph it has at least three edges.', ar: 'الدورة (cycle) تعود إلى بدايتها ولا تكرر شيئًا آخر. وفي المخطط البسيط لها ثلاث حواف على الأقل.' }
+          - { en: 'A graph is connected when a path leads from every vertex to every other one.', ar: 'يكون المخطط مترابطًا (connected) إذا وُجد مسار من كل رأس إلى كل رأس آخر.' }
+          - { en: 'A tree is a connected graph without a cycle. With $n$ vertices it has exactly $n - 1$ edges.', ar: 'الشجرة (tree) مخطط مترابط لا دورة فيه. وإذا كان عدد رؤوسها $n$ فعدد حوافها $n - 1$ بالضبط.' }
+  - title: { en: 'The shortest path: Dijkstra', ar: 'أقصر مسار: دايكسترا' }
+    body:
+      - p:
+          en: 'Now every edge $\{u, v\}$ has a weight $w(u, v)$, and the length of a path is the sum of its weights. Trying all paths takes too long in a large graph. Dijkstra''s algorithm settles one vertex after the other:'
+          ar: 'لكل حافة $\{u, v\}$ الآن وزن $w(u, v)$، وطول المسار هو مجموع أوزانه. تجربة كل المسارات تستغرق وقتًا طويلًا في مخطط كبير. أما خوارزمية دايكسترا (وتُكتب أيضًا ديكسترا) فتثبّت الرؤوس واحدًا بعد الآخر:'
+      - list:
+          - { en: 'Give the start the distance $0$. All other vertices have no distance yet.', ar: 'أعطِ البداية المسافة $0$. وليس لبقية الرؤوس مسافة بعد.' }
+          - { en: 'Among the vertices that are not settled, settle the one with the smallest tentative distance.', ar: 'من بين الرؤوس غير المثبتة ثبّت الرأس ذا أصغر مسافة مؤقتة.' }
+          - { en: 'For each neighbour that is not settled, check whether the way through this vertex is shorter, and note the smaller value.', ar: 'لكل جار غير مثبت افحص هل الطريق عبر هذا الرأس أقصر، وسجّل القيمة الأصغر.' }
+          - { en: 'Repeat until the target is settled.', ar: 'كرّر ذلك حتى تثبيت الهدف.' }
+        ordered: true
+      - p:
+          en: 'Why is a settled distance final? Any other way to this vertex first leaves the settled part at some unsettled vertex, whose tentative distance is at least as large. No weight is negative, so the rest of the way cannot make it shorter. With negative weights this argument fails, and so may the algorithm.'
+          ar: 'لماذا تكون المسافة المثبتة نهائية؟ كل طريق آخر إلى هذا الرأس يخرج أولًا من الجزء المثبت إلى رأس غير مثبت، ومسافته المؤقتة ليست أصغر. ولا يوجد وزن سالب، فلا يمكن لبقية الطريق أن تجعله أقصر. ومع الأوزان السالبة تسقط هذه الحجة، وقد تخطئ الخوارزمية.'
+  - title: { en: 'The cheapest connection: spanning trees', ar: 'أرخص وصل: أشجار الامتداد' }
+    body:
+      - p:
+          en: 'To connect all vertices as cheaply as possible, cycles are a waste: an edge of a cycle can be left out, and everything stays connected. What remains is a spanning tree. Kruskal''s algorithm finds one with the smallest total weight: go through the edges from the lightest to the heaviest and take each edge unless it closes a cycle with those already taken. Stop after $|V| - 1$ edges. A graph that is not connected has no spanning tree.'
+          ar: 'لوصل كل الرؤوس بأقل كلفة تكون الدورات إسرافًا: إذ يمكن حذف حافة من الدورة ويبقى كل شيء متصلًا. وما يبقى هو شجرة امتداد (spanning tree). تجد خوارزمية كروسكال شجرة مجموع أوزانها أصغر ما يمكن: مرّ على الحواف من الأخف إلى الأثقل، وخذ كل حافة إلا إذا أغلقت دورة مع الحواف المأخوذة. وتوقف بعد أخذ $|V| - 1$ من الحواف. وليس للمخطط غير المترابط شجرة امتداد.'
+      - p:
+          en: 'How many spanning trees does a graph have at all? For a simple graph the matrix-tree theorem, also called Kirchhoff''s theorem, answers with a determinant. Put the degrees on the diagonal of a matrix, and $-1$ wherever two vertices are joined, $0$ elsewhere. This is the Laplacian matrix $L$. Delete one row and the column with the same number. The determinant of the rest is the number of spanning trees. For the complete graph, in which every two of the $n$ vertices are joined, it always gives $n^{n-2}$.'
+          ar: 'وكم شجرة امتداد للمخطط أصلًا؟ إذا كان المخطط بسيطًا أجابت مبرهنة المصفوفة والشجرة، وتُسمّى أيضًا مبرهنة كيرشوف، بمحدد. ضع الدرجات على قطر مصفوفة، وضع $-1$ حيث يتصل رأسان، و$0$ في غير ذلك. وهذه هي مصفوفة لابلاس $L$. ثم احذف صفًا والعمود الذي له الرقم نفسه. محدد ما يبقى هو عدد أشجار الامتداد. وللمخطط التام، الذي يتصل فيه كل رأسين من الرؤوس التي عددها $n$، يعطي المحدد دائمًا $n^{n-2}$.'
+  - title: { en: 'The adjacency matrix counts walks', ar: 'مصفوفة التجاور تعدّ الممرات' }
+    body:
+      - p:
+          en: 'A computer stores a graph as a table. In the adjacency matrix $A$ the entry in row $i$ and column $j$ is the number of edges between $i$ and $j$; in a simple graph this is $1$ or $0$. For the graph above:'
+          ar: 'يخزّن الحاسوب المخطط جدولًا. في مصفوفة التجاور (adjacency matrix) $A$ يكون العنصر في الصف $i$ والعمود $j$ هو عدد الحواف بين $i$ و$j$، وهو في المخطط البسيط $1$ أو $0$. وللمخطط المرسوم أعلاه:'
+      - math: 'A = \begin{bmatrix} 0 & 1 & 1 & 0 \\ 1 & 0 & 1 & 1 \\ 1 & 1 & 0 & 1 \\ 0 & 1 & 1 & 0 \end{bmatrix}'
+      - p:
+          en: 'A walk of length $2$ from $i$ to $j$ goes through some vertex $m$. It exists when $A_{i,m} \cdot A_{m,j} = 1$. Adding over all $m$ gives the entry of the matrix product $A \cdot A$. In the same way a walk of length $k$ is a walk of length $k - 1$ and one more edge. So for every $k \ge 1$ the entry of $A^k$ in row $i$ and column $j$ is the number of walks of length $k$ from $i$ to $j$.'
+          ar: 'كل ممر طوله $2$ من $i$ إلى $j$ يمر برأس ما $m$. ويوجد هذا الممر عندما $A_{i,m} \cdot A_{m,j} = 1$. والجمع على كل $m$ يعطي عنصر حاصل ضرب المصفوفتين $A \cdot A$. وبالطريقة نفسها فإن الممر الذي طوله $k$ هو ممر طوله $k - 1$ تليه حافة أخرى. إذن لكل $k \ge 1$ يكون عنصر $A^k$ في الصف $i$ والعمود $j$ هو عدد الممرات التي طولها $k$ من $i$ إلى $j$.'
+formulas: [fml-handshake, fml-cayley-trees]
+examples:
+  - id: ex-graphth-handshake
+    title: { en: 'A missing degree', ar: 'درجة مفقودة' }
+    problem:
+      - p: { en: 'A simple graph has $8$ edges. Its degrees are $3, 2, 4, 1, d, 3$. Find $d$.', ar: 'لمخطط بسيط $8$ حواف، ودرجاته $3, 2, 4, 1, d, 3$. أوجد $d$.' }
+    given: { m: 8, known: [3, 2, 4, 1, 3] }
+    steps:
+      - text: { en: 'The sum of all degrees is twice the number of edges.', ar: 'مجموع كل الدرجات ضعف عدد الحواف.' }
+        math: '2 \cdot 8 = 16'
+      - text: { en: 'Subtract the known degrees.', ar: 'اطرح الدرجات المعلومة.' }
+        math: '16 - (3 + 2 + 4 + 1 + 3) = 16 - 13 = 3'
+      - text: { en: 'The value fits: with six vertices a degree is at most $5$.', ar: 'القيمة معقولة: فمع ستة رؤوس لا تزيد الدرجة على $5$.' }
+    result: { en: '$d = 3$.', ar: '$d = 3$.' }
+    answer: 3
+    check: { by: claims, claims: ['(sum(given.known) + answer) / 2 == given.m'] }
+  - id: ex-graphth-degrees
+    title: { en: 'Degrees that cannot occur', ar: 'درجات لا يمكن أن توجد' }
+    problem:
+      - p: { en: 'Which of these lists are the degrees of a simple graph with five vertices?', ar: 'أي هذه القوائم درجاتٌ لمخطط بسيط من خمسة رؤوس؟' }
+      - list:
+          - { en: 'List 1: $3, 3, 3, 3, 3$', ar: 'القائمة 1: $3, 3, 3, 3, 3$' }
+          - { en: 'List 2: $4, 4, 2, 1, 1$', ar: 'القائمة 2: $4, 4, 2, 1, 1$' }
+          - { en: 'List 3: $3, 3, 2, 2, 2$', ar: 'القائمة 3: $3, 3, 2, 2, 2$' }
+    given: { sequences: [[3, 3, 3, 3, 3], [4, 4, 2, 1, 1], [3, 3, 2, 2, 2]] }
+    steps:
+      - text: { en: 'List 1 has the sum $15$. An odd sum is impossible, because it must be twice the number of edges.', ar: 'مجموع القائمة 1 هو $15$. والمجموع الفردي مستحيل لأنه يجب أن يساوي ضعف عدد الحواف.' }
+      - text: { en: 'List 2 has the even sum $12$. But a vertex of degree $4$ is joined to all the others. With two such vertices every remaining vertex has at least degree $2$, so the degree $1$ cannot occur.', ar: 'مجموع القائمة 2 هو $12$ وهو زوجي. لكن الرأس الذي درجته $4$ متصل بكل الرؤوس الأخرى. ومع رأسين كهذين تكون درجة كل رأس باقٍ $2$ على الأقل، فلا يمكن أن توجد الدرجة $1$.' }
+      - text: { en: 'With several edges allowed between two vertices, list 2 is possible: the edges $\{1,2\}$ twice, $\{1,3\}$, $\{1,4\}$, $\{2,3\}$ and $\{2,5\}$. An even sum is therefore necessary, but not enough for a simple graph.', ar: 'وإذا سُمح بأكثر من حافة بين رأسين صارت القائمة 2 ممكنة: الحافة $\{1,2\}$ مرتين، ثم $\{1,3\}$ و$\{1,4\}$ و$\{2,3\}$ و$\{2,5\}$. فالمجموع الزوجي شرط لازم، لكنه لا يكفي للمخطط البسيط.' }
+      - text: { en: 'List 3 is possible: take a cycle through all five vertices, where every degree is $2$, and add one edge between two vertices that are not neighbours.', ar: 'القائمة 3 ممكنة: خذ دورة تمر بالرؤوس الخمسة كلها، وفيها كل درجة $2$، وأضف حافة بين رأسين غير متجاورين.' }
+    result: { en: 'Only list $3$.', ar: 'القائمة $3$ فقط.' }
+    answer: 3
+    check: { by: script }
+  - id: ex-graphth-dijkstra
+    title: { en: 'More edges, but shorter', ar: 'حواف أكثر وطول أقل' }
+    problem:
+      - p:
+          en: 'Find the length of a shortest path from $1$ to $5$. The edges with their weights are $\{1,2\}{:}\,4$, $\{1,3\}{:}\,1$, $\{2,3\}{:}\,2$, $\{2,4\}{:}\,5$, $\{3,4\}{:}\,8$, $\{3,5\}{:}\,12$ and $\{4,5\}{:}\,3$.'
+          ar: 'أوجد طول أقصر مسار من $1$ إلى $5$. الحواف مع أوزانها هي $\{1,2\}{:}\,4$ و$\{1,3\}{:}\,1$ و$\{2,3\}{:}\,2$ و$\{2,4\}{:}\,5$ و$\{3,4\}{:}\,8$ و$\{3,5\}{:}\,12$ و$\{4,5\}{:}\,3$.'
+      - diagram: { kind: graph, directed: false, nodes: ['1', '2', '4', '5', '3'], edges: [[0, 1, '4'], [0, 4, '1'], [1, 4, '2'], [1, 2, '5'], [4, 2, '8'], [4, 3, '12'], [2, 3, '3']] }
+        alt:
+          en: 'Weighted graph with the five vertices and seven edges listed in the text.'
+          ar: 'مخطط موزون فيه الرؤوس الخمسة والحواف السبع المذكورة في النص.'
+    given: { s: 1, t: 5, edges: [[1, 2, 4], [1, 3, 1], [2, 3, 2], [2, 4, 5], [3, 4, 8], [3, 5, 12], [4, 5, 3]] }
+    steps:
+      - text: { en: 'Start: $d(1) = 0$. The neighbours get the tentative distances $4$ for vertex $2$ and $1$ for vertex $3$. The smallest one is settled.', ar: 'البداية: $d(1) = 0$. يحصل الجاران على مسافتين مؤقتتين: $4$ للرأس $2$ و$1$ للرأس $3$. نثبّت الأصغر.' }
+        math: 'd(3) = d(1) + w(1,3) = 0 + 1 = 1'
+      - text: { en: 'From $3$: vertex $2$ is reached with $1 + 2 = 3$, better than $4$. Vertex $4$ gets $1 + 8 = 9$ and vertex $5$ gets $1 + 12 = 13$. Settle vertex $2$.', ar: 'من الرأس $3$: نصل إلى الرأس $2$ بمسافة $1 + 2 = 3$، وهي أفضل من $4$. ويحصل الرأس $4$ على $1 + 8 = 9$ والرأس $5$ على $1 + 12 = 13$. نثبّت الرأس $2$.' }
+        math: 'd(2) = d(3) + w(3,2) = 1 + 2 = 3'
+      - text: { en: 'From $2$: vertex $4$ improves from $9$ to $8$. Settle it.', ar: 'من الرأس $2$: تتحسن مسافة الرأس $4$ من $9$ إلى $8$. نثبّته.' }
+        math: 'd(4) = d(2) + w(2,4) = 3 + 5 = 8'
+      - text: { en: 'From $4$: vertex $5$ improves from $13$ to $11$. It is the target.', ar: 'من الرأس $4$: تتحسن مسافة الرأس $5$ من $13$ إلى $11$. وهو الهدف.' }
+        math: 'd(5) = d(4) + w(4,5) = 8 + 3 = 11'
+      - text: { en: 'The path is $1, 3, 2, 4, 5$. It uses four edges, while the path $1, 3, 5$ with only two edges has the length $13$.', ar: 'المسار هو $1, 3, 2, 4, 5$. وفيه أربع حواف، في حين أن المسار $1, 3, 5$ ذا الحافتين فقط طوله $13$.' }
+    result: { en: 'The shortest path has the length $11$.', ar: 'طول أقصر مسار $11$.' }
+    answer: 11
+    check: { by: script }
+  - id: ex-graphth-kruskal
+    title: { en: 'The cheapest cable network', ar: 'أرخص شبكة كابلات' }
+    problem:
+      - p:
+          en: 'Six buildings are to be connected by cables. The possible lines and their costs are $\{1,2\}{:}\,7$, $\{1,3\}{:}\,3$, $\{2,3\}{:}\,5$, $\{2,4\}{:}\,9$, $\{3,4\}{:}\,11$, $\{3,5\}{:}\,8$, $\{4,5\}{:}\,4$, $\{4,6\}{:}\,6$ and $\{5,6\}{:}\,2$. What is the smallest total cost?'
+          ar: 'نريد وصل ستة مبانٍ بكابلات. الخطوط الممكنة وكلفها هي $\{1,2\}{:}\,7$ و$\{1,3\}{:}\,3$ و$\{2,3\}{:}\,5$ و$\{2,4\}{:}\,9$ و$\{3,4\}{:}\,11$ و$\{3,5\}{:}\,8$ و$\{4,5\}{:}\,4$ و$\{4,6\}{:}\,6$ و$\{5,6\}{:}\,2$. ما أصغر كلفة كلية؟'
+      - diagram: { kind: graph, directed: false, nodes: ['1', '2', '4', '6', '5', '3'], edges: [[0, 1, '7'], [0, 5, '3'], [1, 5, '5'], [1, 2, '9'], [5, 2, '11'], [5, 4, '8'], [2, 4, '4'], [2, 3, '6'], [4, 3, '2']] }
+        alt:
+          en: 'Weighted graph with the six vertices and nine edges listed in the text.'
+          ar: 'مخطط موزون فيه الرؤوس الستة والحواف التسع المذكورة في النص.'
+    given: { edges: [[1, 2, 7], [1, 3, 3], [2, 3, 5], [2, 4, 9], [3, 4, 11], [3, 5, 8], [4, 5, 4], [4, 6, 6], [5, 6, 2]] }
+    steps:
+      - text: { en: 'Six vertices need five edges. Take the edges in the order of their weights: $\{5,6\}$ with $2$, $\{1,3\}$ with $3$, $\{4,5\}$ with $4$ and $\{2,3\}$ with $5$ close no cycle.', ar: 'ستة رؤوس تحتاج إلى خمس حواف. خذ الحواف بترتيب أوزانها: $\{5,6\}$ بوزن $2$ و$\{1,3\}$ بوزن $3$ و$\{4,5\}$ بوزن $4$ و$\{2,3\}$ بوزن $5$، ولا تغلق أي منها دورة.' }
+      - text: { en: 'The edge $\{4,6\}$ with $6$ would close the cycle through $4, 5, 6$. The edge $\{1,2\}$ with $7$ would close the cycle through $1, 2, 3$. Skip both.', ar: 'الحافة $\{4,6\}$ بوزن $6$ تغلق الدورة المارة بالرؤوس $4, 5, 6$. والحافة $\{1,2\}$ بوزن $7$ تغلق الدورة المارة بالرؤوس $1, 2, 3$. تجاوز كلتيهما.' }
+      - text: { en: 'The edge $\{3,5\}$ with $8$ joins the two parts. That is the fifth edge.', ar: 'الحافة $\{3,5\}$ بوزن $8$ تصل بين الجزأين. وهي الحافة الخامسة.' }
+        math: '2 + 3 + 4 + 5 + 8 = 22'
+    result: { en: 'The smallest total cost is $22$.', ar: 'أصغر كلفة كلية هي $22$.' }
+    answer: 22
+    check: { by: script }
+  - id: ex-graphth-matrix-tree
+    title: { en: 'Counting spanning trees', ar: 'عدّ أشجار الامتداد' }
+    problem:
+      - p: { en: 'How many spanning trees does the graph with $V = \{1, 2, 3, 4\}$ and $E = \{\{1,2\}, \{1,3\}, \{2,3\}, \{2,4\}, \{3,4\}\}$ have?', ar: 'كم شجرة امتداد للمخطط الذي فيه $V = \{1, 2, 3, 4\}$ و$E = \{\{1,2\}, \{1,3\}, \{2,3\}, \{2,4\}, \{3,4\}\}$؟' }
+    given: { V: [1, 2, 3, 4], E: [[1, 2], [1, 3], [2, 3], [2, 4], [3, 4]] }
+    steps:
+      - text: { en: 'Degrees on the diagonal, $-1$ for each edge.', ar: 'الدرجات على القطر، و$-1$ لكل حافة.' }
+        math: 'L = \begin{bmatrix} 2 & -1 & -1 & 0 \\ -1 & 3 & -1 & -1 \\ -1 & -1 & 3 & -1 \\ 0 & -1 & -1 & 2 \end{bmatrix}'
+      - text: { en: 'Every row has the sum $0$: a quick check. Now delete the last row and the last column and expand along the first row.', ar: 'مجموع كل صف $0$: وهذا تحقق سريع. احذف الآن الصف الأخير والعمود الأخير وانشر المحدد وفق الصف الأول.' }
+        math: '\begin{vmatrix} 2 & -1 & -1 \\ -1 & 3 & -1 \\ -1 & -1 & 3 \end{vmatrix} = 2 \cdot 8 + 1 \cdot (-4) - 1 \cdot 4 = 8'
+      - text: { en: 'Check by hand: a spanning tree has $3$ of the $5$ edges. There are $10$ such choices, and only the two triangles $1, 2, 3$ and $2, 3, 4$ are not trees.', ar: 'تحقق يدويًا: لشجرة الامتداد $3$ من الحواف وعددها $5$. وعدد هذه الاختيارات $10$، ولا يُستبعد منها سوى المثلثين $1, 2, 3$ و$2, 3, 4$ لأنهما ليسا شجرتين.' }
+        math: '10 - 2 = 8'
+    result: { en: 'The graph has $8$ spanning trees.', ar: 'للمخطط $8$ أشجار امتداد.' }
+    answer: 8
+    check:
+      by: claims
+      claims:
+        - 'len([1 for i in range(5) for j in range(i) for k in range(j) if len(set([*given.E[i], *given.E[j], *given.E[k]])) == 4]) == answer'
+        - 'Matrix([[sum([1 for e in given.E if i in e]) if i == j else (-1 if [i, j] in given.E or [j, i] in given.E else 0) for j in (2, 3, 4)] for i in (2, 3, 4)]).det() == answer'
+  - id: ex-graphth-walks
+    title: { en: 'Walks with three edges', ar: 'ممرات من ثلاث حواف' }
+    problem:
+      - p: { en: 'In the graph with the edges $\{1,2\}, \{1,3\}, \{2,3\}, \{2,4\}, \{3,4\}$, how many walks of length $3$ lead from vertex $1$ to vertex $2$?', ar: 'في المخطط الذي حوافه $\{1,2\}, \{1,3\}, \{2,3\}, \{2,4\}, \{3,4\}$، كم ممرًا طوله $3$ يقود من الرأس $1$ إلى الرأس $2$؟' }
+    given: { E: [[1, 2], [1, 3], [2, 3], [2, 4], [3, 4]], k: 3, u: 1, v: 2 }
+    steps:
+      - text: { en: 'Multiply the adjacency matrix by itself. Only its first row is needed: the number of walks of length $2$ that start at $1$.', ar: 'اضرب مصفوفة التجاور في نفسها. ونحتاج إلى الصف الأول فقط: أعداد الممرات التي طولها $2$ وتبدأ من $1$.' }
+        math: '\begin{bmatrix} 0 & 1 & 1 & 0 \end{bmatrix} \cdot \begin{bmatrix} 0 & 1 & 1 & 0 \\ 1 & 0 & 1 & 1 \\ 1 & 1 & 0 & 1 \\ 0 & 1 & 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 1 & 1 & 2 \end{bmatrix}'
+      - text: { en: 'Multiply this row by the second column of $A$, whose entries are $1, 0, 1, 1$.', ar: 'اضرب هذا الصف في العمود الثاني من $A$، وعناصره $1, 0, 1, 1$.' }
+        math: '2 \cdot 1 + 1 \cdot 0 + 1 \cdot 1 + 2 \cdot 1 = 5'
+      - text: { en: 'The five walks: $1, 2, 1, 2$ and $1, 3, 1, 2$ and $1, 2, 3, 2$ and $1, 2, 4, 2$ and $1, 3, 4, 2$. Only the last one repeats no vertex, so only it is a path.', ar: 'الممرات الخمسة: $1, 2, 1, 2$ و$1, 3, 1, 2$ و$1, 2, 3, 2$ و$1, 2, 4, 2$ و$1, 3, 4, 2$. والأخير وحده لا يكرر أي رأس، فهو وحده مسار.' }
+    result: { en: 'There are $5$ walks.', ar: 'عدد الممرات $5$.' }
+    answer: 5
+    check:
+      by: claims
+      claims:
+        - 'len([1 for a in range(1, 5) for b in range(1, 5) if all([[x, y] in given.E or [y, x] in given.E for x, y in ((given.u, a), (a, b), (b, given.v))])]) == answer and given.k == 3'
+  - id: ex-graphth-multigraph
+    title: { en: 'Two roads between the same towns', ar: 'طريقان بين المدينتين نفسيهما' }
+    problem:
+      - p: { en: 'The towns $1$ and $2$ are joined by two roads, the towns $2$ and $3$ by one road. Find the three degrees and the number of walks of length $2$ from $1$ to $3$.', ar: 'يصل طريقان بين المدينتين $1$ و$2$، ويصل طريق واحد بين المدينتين $2$ و$3$. أوجد الدرجات الثلاث وعدد الممرات التي طولها $2$ من $1$ إلى $3$.' }
+    given: { A: [[0, 2, 0], [2, 0, 1], [0, 1, 0]] }
+    stated: [A]
+    steps:
+      - text: { en: 'This graph is not simple, so the matrix contains the number of edges, not only $0$ and $1$.', ar: 'هذا المخطط ليس بسيطًا، فتحتوي المصفوفة على عدد الحواف وليس على $0$ و$1$ فقط.' }
+        math: 'A = \begin{bmatrix} 0 & 2 & 0 \\ 2 & 0 & 1 \\ 0 & 1 & 0 \end{bmatrix}'
+      - text: { en: 'The degrees are the sums of the rows. Together they are twice the number of roads.', ar: 'الدرجات هي مجاميع الصفوف. ومجموعها معًا ضعف عدد الطرق.' }
+        math: '2 + 3 + 1 = 6 = 2 \cdot 3'
+      - text: { en: 'A walk of length $2$ from $1$ to $3$ goes through $2$. The first road can be chosen in two ways.', ar: 'الممر الذي طوله $2$ من $1$ إلى $3$ يمر بالمدينة $2$. ويمكن اختيار الطريق الأول بطريقتين.' }
+        math: '0 \cdot 0 + 2 \cdot 1 + 0 \cdot 0 = 2'
+    result: { en: 'The degrees are $2$, $3$ and $1$, and there are $2$ walks.', ar: 'الدرجات هي $2$ و$3$ و$1$، وعدد الممرات $2$.' }
+    answer: [2, 3, 1, 2]
+    check:
+      by: claims
+      claims:
+        - '[sum(r) for r in given.A] == [answer[0], answer[1], answer[2]]'
+        - '(Matrix(given.A) ** 2)[0, 2] == answer[3]'
+applications:
+  - p:
+      en: 'Navigation systems look for shortest paths, where the weight can be a distance, a time or a price. Routers use the same idea for data packets. Minimum spanning trees plan pipes and cables. In a project plan the vertices are tasks and the edges say which task must wait for which; there the edges have a direction.'
+      ar: 'تبحث أنظمة الملاحة عن أقصر المسارات، وقد يكون الوزن مسافة أو زمنًا أو سعرًا. وتستعمل الموجّهات الفكرة نفسها لحزم البيانات. وتفيد أشجار الامتداد الصغرى في تخطيط الأنابيب والكابلات. وفي خطة المشروع يمثّل كل رأس مهمة، وتبيّن الحواف أي مهمة تنتظر أخرى، وللحواف هناك اتجاه.'
+mistakes:
+  - wrong: { en: 'Setting the sum of the degrees equal to the number of edges.', ar: 'مساواة مجموع الدرجات بعدد الحواف.' }
+    right: { en: 'Every edge is counted at both of its ends, so the sum is $2|E|$.', ar: 'كل حافة تُحسب عند طرفيها، فالمجموع $2|E|$.' }
+  - wrong: { en: 'Always going to the nearest neighbour to find a shortest path.', ar: 'الانتقال دائمًا إلى أقرب جار لإيجاد أقصر مسار.' }
+    right: { en: 'Dijkstra compares distances from the start over all vertices that are not settled, not only from the current vertex.', ar: 'تقارن خوارزمية دايكسترا المسافات من البداية لكل الرؤوس غير المثبتة، لا من الرأس الحالي فقط.' }
+  - wrong: { en: 'Expecting a minimum spanning tree to contain the shortest path between any two vertices.', ar: 'توقّع أن تحتوي شجرة الامتداد الصغرى على أقصر مسار بين كل رأسين.' }
+    right: { en: 'The tree makes the total cost small, not each single route. With the weights $2$, $2$ and $3$ in a triangle the tree leaves out the edge $3$, and the way around it has the length $4$.', ar: 'الشجرة تصغّر الكلفة الكلية لا كل طريق على حدة. ففي مثلث أوزانه $2$ و$2$ و$3$ تترك الشجرة الحافة ذات الوزن $3$، وطول الطريق البديل عنها $4$.' }
+  - wrong: { en: 'Reading the entries of $A^k$ as numbers of paths.', ar: 'قراءة عناصر $A^k$ على أنها أعداد مسارات.' }
+    right: { en: 'They count walks, in which vertices and edges may be repeated.', ar: 'إنها تعدّ الممرات، ويجوز فيها تكرار الرؤوس والحواف.' }
+summary:
+  - { en: 'The sum of the degrees is twice the number of edges, so it is always even.', ar: 'مجموع الدرجات ضعف عدد الحواف، فهو زوجي دائمًا.' }
+  - { en: 'Dijkstra settles the vertex with the smallest tentative distance; no weight may be negative.', ar: 'تثبّت خوارزمية دايكسترا الرأس ذا أصغر مسافة مؤقتة، ولا يجوز أن يكون أي وزن سالبًا.' }
+  - { en: 'Kruskal takes the lightest edge that closes no cycle until $n - 1$ edges connect all $n$ vertices.', ar: 'تأخذ خوارزمية كروسكال أخف حافة لا تغلق دورة، حتى تصل $n - 1$ من الحواف بين كل الرؤوس وعددها $n$.' }
+  - { en: 'The powers $A^k$ of the adjacency matrix count walks with $k$ edges, not paths.', ar: 'تعدّ القوى $A^k$ لمصفوفة التجاور الممرات ذات $k$ من الحواف، لا المسارات.' }
+checks:
+  - id: chk-graphth-handshake
+    ask:
+      - p: { en: 'A graph with $7$ edges has the degrees $2, 3, 3, 2, d$. Find $d$.', ar: 'مخطط عدد حوافه $7$ ودرجاته $2, 3, 3, 2, d$. أوجد $d$.' }
+    form: { t: num, d: 1, c: ['4', '0', '0', '0'] }
+    given: { m: 7, known: [2, 3, 3, 2] }
+    explain:
+      en: 'The degrees add up to $2 \cdot 7 = 14$. The known ones give $10$, so $4$ is missing.'
+      ar: 'مجموع الدرجات $2 \cdot 7 = 14$. ومجموع المعلومة منها $10$، فالناقص $4$.'
+    check: { by: claims, claims: ['(sum(given.known) + answer) / 2 == given.m'] }
+  - id: chk-graphth-dijkstra
+    ask:
+      - p:
+          en: 'Find the length of a shortest path from $1$ to $4$. The edges with their weights are $\{1,2\}{:}\,2$, $\{1,3\}{:}\,6$, $\{2,3\}{:}\,3$, $\{2,4\}{:}\,8$ and $\{3,4\}{:}\,2$.'
+          ar: 'أوجد طول أقصر مسار من $1$ إلى $4$. الحواف مع أوزانها هي $\{1,2\}{:}\,2$ و$\{1,3\}{:}\,6$ و$\{2,3\}{:}\,3$ و$\{2,4\}{:}\,8$ و$\{3,4\}{:}\,2$.'
+      - diagram: { kind: graph, directed: false, nodes: ['1', '2', '4', '3'], edges: [[0, 1, '2'], [0, 3, '6'], [1, 3, '3'], [1, 2, '8'], [3, 2, '2']] }
+        alt:
+          en: 'Weighted graph with the four vertices and five edges listed in the text.'
+          ar: 'مخطط موزون فيه الرؤوس الأربعة والحواف الخمس المذكورة في النص.'
+    form: { t: num, d: 1, c: ['7', '0', '0', '0'] }
+    given: { s: 1, t: 4, edges: [[1, 2, 2], [1, 3, 6], [2, 3, 3], [2, 4, 8], [3, 4, 2]] }
+    explain:
+      en: 'Vertex $3$ is reached through $2$ with $2 + 3 = 5$ instead of $6$. Then $5 + 2 = 7$. The paths $1, 3, 4$ and $1, 2, 4$ have the lengths $8$ and $10$.'
+      ar: 'نصل إلى الرأس $3$ عبر $2$ بمسافة $2 + 3 = 5$ بدل $6$. ثم $5 + 2 = 7$. أما المساران $1, 3, 4$ و$1, 2, 4$ فطولاهما $8$ و$10$.'
+    check: { by: script }
+  - id: chk-graphth-kruskal
+    ask:
+      - p: { en: 'Kruskal has already taken edges that connect the vertices $1, 2, 3$ with each other and the vertices $4, 5$ with each other. Three edges are left. Which one is taken next?', ar: 'أخذت خوارزمية كروسكال حواف تصل الرؤوس $1, 2, 3$ بعضها ببعض، وتصل الرأسين $4, 5$ أحدهما بالآخر. بقيت ثلاث حواف. أيها تؤخذ بعد ذلك؟' }
+    options:
+      - { en: '$\{1,3\}$ with the weight $5$', ar: '$\{1,3\}$ بوزن $5$' }
+      - { en: '$\{2,5\}$ with the weight $6$', ar: '$\{2,5\}$ بوزن $6$' }
+      - { en: '$\{3,4\}$ with the weight $8$', ar: '$\{3,4\}$ بوزن $8$' }
+    correct: [1]
+    given: { parts: [[1, 2, 3], [4, 5]], options: [[1, 3, 5], [2, 5, 6], [3, 4, 8]] }
+    explain:
+      en: 'The edge $\{1,3\}$ is lighter, but $1$ and $3$ are already connected, so it would close a cycle. The next edge joins the two parts and is taken. After it the edge $\{3,4\}$ would close a cycle as well.'
+      ar: 'الحافة $\{1,3\}$ أخف، لكن $1$ و$3$ متصلان من قبل، فهي تغلق دورة. والحافة التي تليها تصل بين الجزأين فتؤخذ. وبعدها تغلق الحافة $\{3,4\}$ دورة أيضًا.'
+    check:
+      by: claims
+      claims: ['min([[o[2], i] for i, o in enumerate(given.options) if not any([o[0] in p and o[1] in p for p in given.parts])])[1] == answer']
+  - id: chk-graphth-square-diagonal
+    ask:
+      - p: { en: 'In a simple graph with the adjacency matrix $A$, vertex $1$ has degree $4$. What is the entry of $A^2$ in row $1$ and column $1$?', ar: 'في مخطط بسيط مصفوفة تجاوره $A$ درجة الرأس $1$ هي $4$. ما عنصر $A^2$ في الصف $1$ والعمود $1$؟' }
+    options:
+      - { en: '$0$, because there are no loops', ar: '$0$ لأنه لا توجد عروات' }
+      - { en: '$1$', ar: '$1$' }
+      - { en: '$4$', ar: '$4$' }
+      - { en: '$8$', ar: '$8$' }
+      - { en: 'It depends on the other edges.', ar: 'يتوقف ذلك على الحواف الأخرى.' }
+    correct: [2]
+    given: { deg: 4, entries: [0, 1, 4, 8] }
+    stated: [entries]
+    explain:
+      en: 'A walk of length $2$ from a vertex back to itself goes to a neighbour and returns on the same edge. There is one such walk for each of the $4$ neighbours. The entry $0$ on the diagonal belongs to $A$, not to $A^2$.'
+      ar: 'الممر الذي طوله $2$ من الرأس إلى نفسه يذهب إلى جار ويعود على الحافة نفسها. ولكل جار من الجيران وعددهم $4$ ممر واحد كهذا. أما القيمة $0$ على القطر فتخص $A$ لا $A^2$.'
+    check:
+      by: claims
+      claims:
+        - '[i for i, v in enumerate(given.entries) if v == (Matrix([[0] + [1] * int(given.deg)] + [[1] + [0] * int(given.deg) for i in range(int(given.deg))]) ** 2)[0, 0]] == [answer]'
+practice: { categories: [C35], tool: discrete }
+related: [les-graph-algorithms, les-routing, les-matrix-equation, les-det-3x3, les-combinatorics]
+provenance: { text: original, data: synthetic }

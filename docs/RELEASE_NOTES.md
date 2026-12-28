@@ -1,5 +1,17 @@
 # Release notes
 
+## 2026-12-28 — Algevia 4.0 in progress: design, Learning Center, lessons (D-82 … D-84)
+
+- **A new look:** one design for all pages, a menu in groups that fold, search with Ctrl+K, a Home page you arrange
+  yourself, and a second page design for puzzle PDFs.
+- **Learning Center:** lessons in Arabic, English or both side by side; worked examples that open step by step; short
+  questions; learning paths; a step tutor; flashcards; formulas; glossary; concept map; study guides.
+- **A lesson for every exercise category and a tutorial for every puzzle type:** 84 lessons with 584 worked examples. Each
+  exercise and puzzle page links to its lesson. The Sudoku tutorial goes from the first single to the X-Wing.
+- **Filter by subject** in formulas, glossary, flashcards and concept map.
+- **Clearer drawings** of graphs and state machines, also in the exercises: no label is cut off or covered.
+- **Unchanged:** all 129,000 exercises, your results, saved puzzles and settings. Reading a lesson never changes mastery.
+
 ## 2026-12-20 — Algevia 3.5.1: Hidden Password word search, puzzles that wait for you (D-80)
 
 ### New

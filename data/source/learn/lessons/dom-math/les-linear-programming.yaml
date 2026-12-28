@@ -1,0 +1,253 @@
+id: les-linear-programming
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'Extreme values and linear programming', ar: 'القيم القصوى والبرمجة الخطية' }
+teaches: [con-extreme-value, con-linear-programming]
+intro:
+  - p:
+      en: 'Which fence encloses the most land? Which mix of products brings the highest profit? Both questions look for the best value of a quantity, but the best place is found in different ways. A curve can be highest where its slope is $0$. A tilted plane has no such place; there the constraints decide.'
+      ar: 'أي سياج يحيط بأكبر أرض؟ وأي خليط من المنتجات يحقق أعلى ربح؟ يبحث السؤالان عن أفضل قيمة لمقدار ما، لكن موضعها يُعثر عليه بطريقتين مختلفتين. قد يبلغ المنحنى أعلاه حيث ميله $0$. أما المستوى المائل فلا موضع فيه كهذا، والقيود هي التي تحسم.'
+objectives:
+  - { en: 'Find the largest and the smallest value of a function on an interval, with a complete list of candidates.', ar: 'إيجاد أكبر قيمة وأصغر قيمة لدالة على فترة باستعمال قائمة كاملة من المواضع المرشحة.' }
+  - { en: 'Turn a word problem into a function of one variable with its domain.', ar: 'تحويل مسألة لفظية إلى دالة في متغير واحد مع مجالها.' }
+  - { en: 'Solve a linear programme with two variables at the corners of the feasible region.', ar: 'حل برنامج خطي بمتغيرين عند رؤوس منطقة الحلول الممكنة.' }
+  - { en: 'Recognise when no optimum exists and when there are many.', ar: 'تمييز الحالة التي لا يوجد فيها حل أمثل والحالة التي تتعدد فيها الحلول المثلى.' }
+definitions: [trm-critical-point, trm-objective-function, trm-constraint, trm-feasible-region]
+theory:
+  - title: { en: 'Where can a largest value be?', ar: 'أين يمكن أن تقع أكبر قيمة؟' }
+    body:
+      - p:
+          en: 'The largest value of a function is also called its maximum, the smallest its minimum; both are extreme values. Let $f$ have a derivative. If $f''(x) > 0$ at a point inside the interval, one small step to the right gives a larger value; if $f''(x) < 0$, one step to the left does. So inside the interval, a largest or smallest value is possible only where $f''(x) = 0$, at a critical point. At an end of the interval this argument fails, because a step in one direction is forbidden. That gives the full list of candidates:'
+          ar: 'تسمى أكبر قيمة للدالة قيمتها العظمى، وأصغرها قيمتها الصغرى، وكلتاهما قيمة قصوى. لتكن للدالة $f$ مشتقة. إذا كان $f''(x) > 0$ عند نقطة داخل الفترة فإن خطوة صغيرة إلى اليمين تعطي قيمة أكبر، وإذا كان $f''(x) < 0$ فخطوة إلى اليسار تعطي ذلك. إذن لا يمكن أن تقع أكبر قيمة أو أصغر قيمة داخل الفترة إلا حيث $f''(x) = 0$، أي عند نقطة حرجة. أما عند طرف الفترة فلا تصلح هذه الحجة لأن الخطوة في أحد الاتجاهين ممنوعة. وهكذا تكتمل قائمة المواضع المرشحة:'
+      - list:
+          - { en: 'the points inside the interval with $f''(x) = 0$,', ar: 'النقاط داخل الفترة التي عندها $f''(x) = 0$،' }
+          - { en: 'both ends of the interval,', ar: 'طرفا الفترة،' }
+          - { en: 'points inside the interval where $f$ has no derivative, if there are any; they are called critical points too.', ar: 'النقاط داخل الفترة التي لا مشتقة للدالة $f$ عندها إن وُجدت، وتسمى هي أيضًا نقاطًا حرجة.' }
+      - p:
+          en: 'A continuous function on a closed interval $[p, q]$ always has a largest and a smallest value. So compute $f$ at every candidate and compare; no further test is needed. Without the ends there may be none: on $0 < x < 2$ the function $x^2$ comes as close to $4$ as we like but never reaches it.'
+          ar: 'للدالة المتصلة على فترة مغلقة $[p, q]$ دائمًا أكبر قيمة وأصغر قيمة. فاحسب $f$ عند كل موضع مرشح وقارن، ولا حاجة إلى اختبار آخر. ودون الطرفين قد لا توجد: على $0 < x < 2$ تقترب الدالة $x^2$ من $4$ بقدر ما نريد لكنها لا تبلغه أبدًا.'
+      - p:
+          en: 'If the domain is the whole line, the second derivative helps. Where $f''(x) = 0$ and $f''''(x) < 0$, the curve bends downwards and the point is higher than its neighbours. For a parabola this is already the largest value of all. For other functions it may be only a local one.'
+          ar: 'إذا كان المجال هو الخط كله أفادت المشتقة الثانية. فحيث $f''(x) = 0$ و$f''''(x) < 0$ ينحني المنحنى إلى أسفل وتكون النقطة أعلى من جاراتها. وفي القطع المكافئ هذه هي أكبر قيمة على الإطلاق. أما في الدوال الأخرى فقد تكون قيمة محلية فقط.'
+  - title: { en: 'Linear programmes: constraints instead of slopes', ar: 'البرامج الخطية: القيود بدل الميل' }
+    body:
+      - p:
+          en: 'In a linear programme the quantity to optimise, the objective function $z = px + qy$, has the same slope everywhere. The constraints are linear inequalities, and usually $x \ge 0$ and $y \ge 0$ are among them. All points that meet every constraint form the feasible region, a shape with straight edges. Because the signs are $\le$ and $\ge$, the edges belong to it.'
+          ar: 'في البرنامج الخطي يكون للمقدار المطلوب تحسينه، أي دالة الهدف $z = px + qy$، الميل نفسه في كل مكان. والقيود متباينات خطية، ومنها في العادة $x \ge 0$ و$y \ge 0$. وتكوّن النقاط التي تحقق كل القيود منطقة الحلول الممكنة، وهي شكل حوافه مستقيمة. ولأن الإشارات هي $\le$ و$\ge$ فالحواف تنتمي إليها.'
+      - p:
+          en: 'All points with the same $z$ lie on a straight line. Move this line in parallel, towards larger $z$. The last contact with the region is a corner, or a whole edge with the corners at its ends. So if an optimum exists and the region has a corner, at least one corner is optimal, and it is enough to compare the corners.'
+          ar: 'كل النقاط التي لها قيمة $z$ نفسها تقع على مستقيم واحد. حرّك هذا المستقيم موازيًا لنفسه نحو قيم $z$ أكبر. آخر ما يلامسه من المنطقة رأس واحد، أو حافة كاملة مع الرؤوس التي عند طرفيها. إذن إذا وُجد حل أمثل وكان للمنطقة رأس، فإن رأسًا واحدًا على الأقل أمثل، وتكفي المقارنة بين الرؤوس.'
+      - note:
+          en: 'Check first that an optimum exists. If the feasible region is unbounded in the direction in which $z$ grows, there is no largest value, whatever the corners say. If the constraints contradict each other, the region is empty and there is no solution at all.'
+          ar: 'تحقّق أولًا من وجود حل أمثل. إذا كانت المنطقة غير محدودة في الاتجاه الذي تزداد فيه $z$ فلا توجد أكبر قيمة مهما قالت الرؤوس. وإذا تناقضت القيود كانت المنطقة خالية ولا حل إطلاقًا.'
+        tone: warning
+      - p:
+          en: 'The graph belongs to the workshop in the examples below. It shows $z = ax + by$ along the upper edge of the region, for $x$ from $0$ to $\frac{17}{3}$. The curve consists of straight pieces, so its highest point is a kink or an end. Change $a$ and $b$: which corner wins, and when are two equally good?'
+          ar: 'الرسم خاص بالورشة المذكورة في الأمثلة أدناه. وهو يبيّن $z = ax + by$ على الحافة العليا للمنطقة، حيث $x$ من $0$ إلى $\frac{17}{3}$. يتكوّن المنحنى من قطع مستقيمة، فأعلى نقطة فيه انكسار أو طرف. غيّر $a$ و$b$: أي رأس يفوز؟ ومتى يتساوى رأسان؟'
+      - tool: plot
+        preset: 'a*x + b*((7 - x/2) + (17 - 3*x) - abs((7 - x/2) - (17 - 3*x)))/2; a=3 0:8; b=4 0:8; x 0:5.66; y 0:75'
+formulas: [fml-parabola-vertex]
+examples:
+  - id: ex-opt-vertex
+    title: { en: 'The highest point of a parabola', ar: 'أعلى نقطة في قطع مكافئ' }
+    problem:
+      - p: { en: 'Find the largest value of $f(x) = -2x^2 + 12x - 11$ for all real $x$.', ar: 'أوجد أكبر قيمة للدالة $f(x) = -2x^2 + 12x - 11$ لكل $x$ حقيقي.' }
+    given: { f: [-2, 12, -11] }
+    stated: [f]
+    steps:
+      - text: { en: 'Set the derivative equal to $0$.', ar: 'ساوِ المشتقة بـ $0$.' }
+        math: 'f''(x) = -4x + 12 = 0, \quad x = 3'
+      - text: { en: 'The second derivative is $-4$, so the parabola opens downwards and the point is the highest.', ar: 'المشتقة الثانية $-4$، فالقطع المكافئ مفتوح إلى أسفل والنقطة هي الأعلى.' }
+      - text: { en: 'The question asks for the value, not for the place. Insert $3$ into $f$.', ar: 'السؤال عن القيمة لا عن الموضع. عوّض بالعدد $3$ في $f$.' }
+        math: '-2 \cdot 3^2 + 12 \cdot 3 - 11 = -18 + 36 - 11 = 7'
+    result: { en: 'The largest value is $7$, taken at $x = 3$.', ar: 'أكبر قيمة هي $7$ عند $x = 3$.' }
+    answer: [7, 3]
+    check: { by: claims, claims: ['expand(answer[0] + given.f[0] * (symbols("x") - answer[1])**2 - (given.f[0]*symbols("x")**2 + given.f[1]*symbols("x") + given.f[2])) == 0', 'given.f[0] < 0'] }
+  - id: ex-opt-interval
+    title: { en: 'The winner stands at the end', ar: 'الفائز يقف عند الطرف' }
+    problem:
+      - p: { en: 'Find the largest and the smallest value of $f(x) = x^3 - 3x^2 + 2$ on $[-1, 4]$.', ar: 'أوجد أكبر قيمة وأصغر قيمة للدالة $f(x) = x^3 - 3x^2 + 2$ على $[-1, 4]$.' }
+    given: { f: [1, -3, 0, 2], p: -1, q: 4 }
+    stated: [f]
+    steps:
+      - text: { en: 'Find the critical points. Both lie inside the interval.', ar: 'أوجد النقاط الحرجة. كلتاهما داخل الفترة.' }
+        math: 'f''(x) = 3x^2 - 6x = 3x(x - 2) = 0, \quad x = 0, \quad x = 2'
+      - text: { en: 'Compute $f$ at the critical points and at the ends.', ar: 'احسب $f$ عند النقطتين الحرجتين وعند الطرفين.' }
+        math: 'f(-1) = -1 - 3 + 2 = -2, \quad f(0) = 2, \quad f(2) = 8 - 12 + 2 = -2, \quad f(4) = 64 - 48 + 2 = 18'
+      - text: { en: 'At $x = 0$ the curve is higher than on both sides, but only locally. The end $x = 4$ is far higher.', ar: 'عند $x = 0$ يكون المنحنى أعلى مما على جانبيه، لكن محليًا فقط. أما الطرف $x = 4$ فأعلى بكثير.' }
+    result: { en: 'The largest value is $18$ at the end $x = 4$. The smallest is $-2$; it is taken twice, at $x = -1$ and at $x = 2$.', ar: 'أكبر قيمة $18$ عند الطرف $x = 4$. وأصغر قيمة $-2$، وتتحقق مرتين: عند $x = -1$ وعند $x = 2$.' }
+    answer: [18, 4, -2, -1, 2]
+    check: { by: script }
+  - id: ex-opt-fence
+    title: { en: 'Pens against a wall', ar: 'حظائر بجانب جدار' }
+    problem:
+      - p:
+          en: 'A rectangular area lies against a wall, which needs no fence. A fence at right angles to the wall divides it into two equal pens. There are $60$ m of fence. How large can the total area become?'
+          ar: 'مساحة مستطيلة تستند إلى جدار لا يحتاج إلى سياج، ويقسمها سياج عمودي على الجدار إلى حظيرتين متساويتين. يتوفر $60$ م من السياج. ما أكبر مساحة كلية ممكنة؟'
+    given: { pens: 2, L: 60 }
+    stated: [pens]
+    steps:
+      - text: { en: 'Let $x$ be the length of each fence at right angles to the wall. There are three of them: left, middle, right. The side parallel to the wall gets the rest.', ar: 'ليكن $x$ طول كل سياج عمودي على الجدار. وعددها ثلاثة: أيسر وأوسط وأيمن. والضلع الموازي للجدار يأخذ الباقي.' }
+        math: '3x + y = 60, \quad y = 60 - 3x'
+      - text: { en: 'Write the area with one variable only. Lengths are not negative, so $0 \le x \le 20$.', ar: 'اكتب المساحة بمتغير واحد فقط. الأطوال ليست سالبة، إذن $0 \le x \le 20$.' }
+        math: 'A(x) = x(60 - 3x) = 60x - 3x^2'
+      - text: { en: 'Critical point:', ar: 'النقطة الحرجة:' }
+        math: 'A''(x) = 60 - 6x = 0, \quad x = 10'
+      - text: { en: 'At both ends of the domain the area is $0$. So the critical point gives the largest value.', ar: 'عند طرفي المجال تكون المساحة $0$. إذن تعطي النقطة الحرجة أكبر قيمة.' }
+        math: '10 \cdot (60 - 30) = 300'
+    result: { en: 'The area is at most $300$ square metres, with $x = 10$ and $y = 30$.', ar: 'لا تزيد المساحة على $300$ متر مربع، وتتحقق عند $x = 10$ و$y = 30$.' }
+    answer: [300, 10, 30]
+    check: { by: claims, claims: ['answer[0] == given.L**2 / (4 * (given.pens + 1))', 'answer[1] * answer[2] == answer[0]', '(given.pens + 1) * answer[1] + answer[2] == given.L'] }
+  - id: ex-opt-box
+    title: { en: 'A critical point that cannot be built', ar: 'نقطة حرجة لا يمكن بناؤها' }
+    problem:
+      - p:
+          en: 'Equal squares of side $x$ are cut from the corners of a sheet of $24$ cm by $9$ cm. The sides are folded up into an open box. Which $x$ gives the largest volume?'
+          ar: 'تُقطع مربعات متساوية طول ضلعها $x$ من أركان صفيحة بُعداها $24$ سم و$9$ سم، ثم تُثنى الجوانب إلى أعلى لتكوين صندوق مفتوح. أي قيمة $x$ تعطي أكبر حجم؟'
+    given: { a: 24, b: 9 }
+    steps:
+      - text: { en: 'Two squares fit into the shorter side only if $0 < x < 4.5$.', ar: 'لا يتسع الضلع الأقصر لمربعين إلا إذا كان $0 < x < 4.5$.' }
+        math: 'V(x) = x(24 - 2x)(9 - 2x) = 4x^3 - 66x^2 + 216x'
+      - text: { en: 'Differentiate and factorise.', ar: 'اشتق وحلّل إلى عوامل.' }
+        math: 'V''(x) = 12x^2 - 132x + 216 = 12(x - 2)(x - 9)'
+      - text: { en: 'The solution $x = 9$ lies outside the domain. Only $x = 2$ remains, and the volume is $0$ at both limits of the domain.', ar: 'الحل $x = 9$ خارج المجال. فلا يبقى إلا $x = 2$، والحجم يساوي $0$ عند حدّي المجال.' }
+        math: '2 \cdot 20 \cdot 5 = 200'
+    result: { en: 'For $x = 2$ cm the box has the largest volume, $200$ cubic centimetres.', ar: 'عندما $x = 2$ سم يكون للصندوق أكبر حجم، وهو $200$ سنتيمتر مكعب.' }
+    answer: [2, 200]
+    check:
+      by: claims
+      claims:
+        - 'roots(Poly(expand(symbols("x") * (given.a - 2*symbols("x")) * (given.b - 2*symbols("x")) - answer[1]), symbols("x"))).get(answer[0]) == 2'
+        - 'all(k * (given.a - 2*k) * (given.b - 2*k) <= answer[1] for k in [Rational(j, 16) for j in range(0, 73)])'
+  - id: ex-opt-lp-max
+    title: { en: 'A workshop with two scarce goods', ar: 'ورشة بمَورِدين محدودين' }
+    problem:
+      - p: { en: 'A workshop makes tables and shelves. How many of each give the highest profit?', ar: 'تصنع ورشة طاولات ورفوفًا. كم تصنع من كل منهما لتحقق أعلى ربح؟' }
+      - table:
+          caption: { en: 'What one piece needs and earns (invented data)', ar: 'ما تحتاج إليه القطعة الواحدة وما تربحه (بيانات مصطنعة)' }
+          head:
+            - { en: 'Piece', ar: 'القطعة' }
+            - { en: 'Wood', ar: 'الخشب' }
+            - { en: 'Hours', ar: 'الساعات' }
+            - { en: 'Profit', ar: 'الربح' }
+          rows:
+            - [{ en: 'Table', ar: 'طاولة' }, 1, 3, 3]
+            - [{ en: 'Shelf', ar: 'رف' }, 2, 1, 4]
+            - [{ en: 'Available', ar: 'المتوفر' }, 14, 17, '']
+    given: { cons: [[1, 2, 14], [3, 1, 17]], obj: [3, 4], sense: 'max' }
+    stated: [sense]
+    steps:
+      - text: { en: 'Let $x$ be the number of tables, $y$ the number of shelves. Write objective and constraints.', ar: 'ليكن $x$ عدد الطاولات و$y$ عدد الرفوف. اكتب دالة الهدف والقيود.' }
+        math: '\begin{aligned} \max\; z &= 3x + 4y \\ x + 2y &\le 14 \\ 3x + y &\le 17 \\ x,\; y &\ge 0 \end{aligned}'
+      - text: { en: 'The two boundary lines cross where both goods are used up. Solve the system.', ar: 'يتقاطع المستقيمان الحدّيان حيث يُستنفد الموردان معًا. حل النظام.' }
+        math: 'x + 2y = 14, \quad 3x + y = 17, \quad x = 4, \quad y = 5'
+      - text: { en: 'On each axis the stricter constraint counts: $\min(14, \frac{17}{3})$ on the $x$ axis, $\min(7, 17)$ on the $y$ axis. The corners are $(0, 0)$, $(\frac{17}{3}, 0)$, $(4, 5)$ and $(0, 7)$.', ar: 'على كل محور يُؤخذ القيد الأشد: $\min(14, \frac{17}{3})$ على محور $x$ و$\min(7, 17)$ على محور $y$. والرؤوس هي $(0, 0)$ و$(\frac{17}{3}, 0)$ و$(4, 5)$ و$(0, 7)$.' }
+      - text: { en: 'Compare $z$ at the corners. The region is bounded, so an optimum exists.', ar: 'قارن $z$ عند الرؤوس. المنطقة محدودة، فيوجد حل أمثل.' }
+        math: 'z(0, 0) = 0, \quad z(\frac{17}{3}, 0) = 17, \quad z(4, 5) = 12 + 20 = 32, \quad z(0, 7) = 28'
+    result: { en: 'Best are $4$ tables and $5$ shelves with a profit of $32$. If the best corner had not been whole, rounding it could miss the best whole plan; that needs integer programming.', ar: 'الأفضل $4$ طاولات و$5$ رفوف بربح $32$. ولو لم يكن الرأس الأفضل عددين صحيحين فقد يضيّع التقريب أفضل خطة بأعداد صحيحة، وتلك مسألة البرمجة الخطية بأعداد صحيحة.' }
+    answer: [4, 5, 32]
+    check: { by: script }
+  - id: ex-opt-lp-min
+    title: { en: 'The cheapest mixture', ar: 'أرخص خليط' }
+    problem:
+      - p:
+          en: 'Minimise $z = 5x + 4y$ subject to $2x + y \ge 8$, $x + 3y \ge 9$, $x \ge 0$, $y \ge 0$. (One can read $x$ and $y$ as amounts of two kinds of feed, $z$ as their price.)'
+          ar: 'أوجد أصغر قيمة لـ $z = 5x + 4y$ في ظل القيود $2x + y \ge 8$ و$x + 3y \ge 9$ و$x \ge 0$ و$y \ge 0$. (يمكن فهم $x$ و$y$ على أنهما كميتان من نوعين من العلف، و$z$ على أنها ثمنهما.)'
+    given: { cons: [[2, 1, 8], [1, 3, 9]], obj: [5, 4], sense: 'min' }
+    stated: [cons, sense]
+    steps:
+      - text: { en: 'The region lies above both lines and is unbounded. An optimum exists all the same: both prices are positive, so $z$ only grows with larger amounts.', ar: 'تقع المنطقة فوق المستقيمين وهي غير محدودة. ومع ذلك يوجد حل أمثل: الثمنان موجبان، فلا تؤدي زيادة الكميات إلا إلى زيادة $z$.' }
+      - text: { en: 'On the axes now the larger intercept counts, because both constraints must hold: $(0, 8)$ and $(9, 0)$. The lines cross at $(3, 2)$.', ar: 'على المحورين يُؤخذ الآن المقطع الأكبر لأن القيدين يجب أن يتحققا معًا: $(0, 8)$ و$(9, 0)$. ويتقاطع المستقيمان عند $(3, 2)$.' }
+        math: '2 \cdot 3 + 2 = 8, \quad 3 + 3 \cdot 2 = 9'
+      - text: { en: 'Compare the corners.', ar: 'قارن بين الرؤوس.' }
+        math: 'z(0, 8) = 32, \quad z(3, 2) = 15 + 8 = 23, \quad z(9, 0) = 45'
+    result: { en: 'The smallest value is taken at $x = 3$, $y = 2$ and is $23$.', ar: 'تتحقق أصغر قيمة عند $x = 3$ و$y = 2$ وهي $23$.' }
+    answer: [3, 2, 23]
+    check: { by: script }
+  - id: ex-opt-lp-unbounded
+    title: { en: 'Corners alone can deceive', ar: 'الرؤوس وحدها قد تخدع' }
+    problem:
+      - p: { en: 'Maximise $z = x + y$ subject to $-x + y \le 2$, $x \ge 0$, $y \ge 0$. Test the point $(100, 0)$ as well.', ar: 'أوجد أكبر قيمة لـ $z = x + y$ في ظل القيود $-x + y \le 2$ و$x \ge 0$ و$y \ge 0$. وجرّب أيضًا النقطة $(100, 0)$.' }
+    given: { cons: [[-1, 1, 2]], obj: [1, 1], sense: 'max', far: [100, 0] }
+    stated: [cons, obj, sense]
+    steps:
+      - text: { en: 'The corners are $(0, 0)$ and $(0, 2)$, with $z = 0$ and $z = 2$. So $2$ looks like the largest value.', ar: 'الرأسان هما $(0, 0)$ و$(0, 2)$، وفيهما $z = 0$ و$z = 2$. فيبدو أن $2$ هي أكبر قيمة.' }
+      - text: { en: 'But $(100, 0)$ is allowed, because $-100 + 0 \le 2$, and there $z = 100$.', ar: 'لكن $(100, 0)$ مسموح بها لأن $-100 + 0 \le 2$، وعندها $z = 100$.' }
+      - text: { en: 'One can go to the right as far as one likes. Every value of $z$ is exceeded.', ar: 'يمكن السير إلى اليمين بقدر ما نريد، فتُتجاوز كل قيمة للمقدار $z$.' }
+    result: { en: 'There is no largest value. The best corner gives $2$, the point $(100, 0)$ already $100$.', ar: 'لا توجد أكبر قيمة. أفضل رأس يعطي $2$، والنقطة $(100, 0)$ تعطي $100$.' }
+    answer: [2, 100, 0, 100]
+    check: { by: script }
+applications:
+  - p:
+      en: 'Linear programmes plan deliveries, rosters, mixtures and energy networks, often with thousands of variables. Then nobody draws a region; a method such as the simplex algorithm walks from corner to corner. Extreme values of curves appear in the design of packaging and in fitting a model to data, where the error is to become as small as possible.'
+      ar: 'تُستعمل البرامج الخطية في تخطيط التوصيل وجداول المناوبة والخلائط وشبكات الطاقة، وفيها كثيرًا ما تكون المتغيرات بالآلاف. عندئذ لا يرسم أحد منطقة، بل تنتقل طريقة مثل خوارزمية السمبلكس (simplex) من رأس إلى رأس. أما القيم القصوى للمنحنيات فتظهر في تصميم العبوات وفي ملاءمة نموذج للبيانات، حيث نريد أن يصغر الخطأ ما أمكن.'
+mistakes:
+  - wrong: { en: 'Solving $f''(x) = 0$ and taking the result as the answer.', ar: 'حل $f''(x) = 0$ واعتبار الناتج هو الجواب.' }
+    right: { en: 'The ends of the interval are candidates too. Compare the values of $f$, not of $f''$.', ar: 'طرفا الفترة مرشحان أيضًا. قارن قيم $f$ لا قيم $f''$.' }
+  - wrong: { en: 'Keeping critical points outside the domain.', ar: 'الإبقاء على نقاط حرجة خارج المجال.' }
+    right: { en: 'Write down the domain before differentiating and discard what lies outside.', ar: 'اكتب المجال قبل الاشتقاق، واستبعد ما يقع خارجه.' }
+  - wrong: { en: 'Using the crossing point of two lines without checking the other constraints.', ar: 'استعمال نقطة تقاطع مستقيمين دون التحقق من بقية القيود.' }
+    right: { en: 'A crossing point is a corner only when it meets all constraints.', ar: 'لا تكون نقطة التقاطع رأسًا إلا إذا حققت كل القيود.' }
+  - wrong: { en: 'Believing that the optimum always lies at the crossing of the two lines.', ar: 'الاعتقاد أن الحل الأمثل يقع دائمًا عند تقاطع المستقيمين.' }
+    right: { en: 'With other profits, a corner on an axis can win. In the workshop, a table profit of $1$ instead of $3$ makes $(0, 7)$ the best corner.', ar: 'مع أرباح أخرى قد يفوز رأس على أحد المحورين. ففي مثال الورشة يصبح $(0, 7)$ أفضل رأس إذا كان ربح الطاولة $1$ بدل $3$.' }
+summary:
+  - { en: 'Candidates on a closed interval: both ends and the critical points inside, where the derivative is $0$ or missing.', ar: 'المواضع المرشحة على فترة مغلقة: الطرفان والنقاط الحرجة داخلها، حيث المشتقة $0$ أو غير موجودة.' }
+  - { en: 'In word problems: one variable, its domain, then the derivative.', ar: 'في المسائل اللفظية: متغير واحد، ثم مجاله، ثم المشتقة.' }
+  - { en: 'If a linear programme has an optimum and its region a corner, some corner is optimal.', ar: 'إذا كان للبرنامج الخطي حل أمثل وكان لمنطقته رأس، فأحد الرؤوس أمثل.' }
+  - { en: 'An unbounded region may have no optimum, an empty one has no solution, and if a whole edge is optimal, there are infinitely many solutions.', ar: 'قد لا يكون للمنطقة غير المحدودة حل أمثل، ولا حل للمنطقة الخالية، وإذا كانت حافة كاملة مثلى فعدد الحلول لا نهائي.' }
+checks:
+  - id: chk-opt-minimum
+    ask:
+      - p: { en: 'What is the smallest value of $f(x) = x^2 - 6x + 11$ for all real $x$?', ar: 'ما أصغر قيمة للدالة $f(x) = x^2 - 6x + 11$ لكل $x$ حقيقي؟' }
+    form: { t: num, d: 1, c: ['2', '0', '0', '0'] }
+    given: { b: 6, c: 11 }
+    explain:
+      en: 'From $2x - 6 = 0$ follows $x = 3$. The value there is $9 - 18 + 11 = 2$. The number $3$ is the place, not the smallest value.'
+      ar: 'من $2x - 6 = 0$ ينتج $x = 3$. والقيمة هناك $9 - 18 + 11 = 2$. أما العدد $3$ فهو الموضع لا أصغر قيمة.'
+    check: { by: claims, claims: ['expand((symbols("x") - given.b / 2)**2 + answer - (symbols("x")**2 - given.b*symbols("x") + given.c)) == 0'] }
+  - id: chk-opt-ends
+    ask:
+      - p: { en: 'Where does $f(x) = x^3 - 3x$ take its largest value on $[0, 3]$?', ar: 'أين تبلغ الدالة $f(x) = x^3 - 3x$ أكبر قيمة على $[0, 3]$؟' }
+    options:
+      - { en: 'at $x = 1$, where the derivative is $0$', ar: 'عند $x = 1$ حيث المشتقة $0$' }
+      - { en: 'at $x = 0$', ar: 'عند $x = 0$' }
+      - { en: 'at $x = 3$', ar: 'عند $x = 3$' }
+      - { en: 'nowhere', ar: 'لا يوجد موضع كهذا' }
+    correct: [2]
+    given: { m: 3, a: 0, b: 3, options: [1, 0, 3, []] }
+    explain:
+      en: 'The candidates give $f(0) = 0$, $f(1) = -2$ and $f(3) = 27 - 9 = 18$. The critical point $x = 1$ is even the lowest place of the interval.'
+      ar: 'تعطي المواضع المرشحة $f(0) = 0$ و$f(1) = -2$ و$f(3) = 27 - 9 = 18$. بل إن النقطة الحرجة $x = 1$ هي أخفض موضع في الفترة.'
+    check: { by: claims, claims: ['given.options[int(answer)] == max([(k**3 - given.m*k, k) for k in [Rational(j, 8) for j in range(8 * int(given.a), 8 * int(given.b) + 1)]])[1]'] }
+  - id: chk-opt-lp-value
+    ask:
+      - p: { en: 'Find the largest value of $z = 5x + 2y$ subject to $x + y \le 6$, $x \le 4$, $x \ge 0$, $y \ge 0$.', ar: 'أوجد أكبر قيمة لـ $z = 5x + 2y$ في ظل القيود $x + y \le 6$ و$x \le 4$ و$x \ge 0$ و$y \ge 0$.' }
+    form: { t: num, d: 1, c: ['24', '0', '0', '0'] }
+    given: { cons: [[1, 1, 6], [1, 0, 4]], obj: [5, 2], sense: 'max' }
+    stated: [cons, sense]
+    explain:
+      en: 'The corners are $(0, 0)$, $(4, 0)$, $(4, 2)$ and $(0, 6)$ with the values $0$, $20$, $24$ and $12$. The point $(6, 0)$ would give $30$, but it breaks $x \le 4$.'
+      ar: 'الرؤوس هي $(0, 0)$ و$(4, 0)$ و$(4, 2)$ و$(0, 6)$ وقيمها $0$ و$20$ و$24$ و$12$. أما النقطة $(6, 0)$ فتعطي $30$ لكنها تخالف $x \le 4$.'
+    check: { by: script }
+  - id: chk-opt-edge
+    ask:
+      - p: { en: 'The workshop has the corners $(0, 0)$, $(\frac{17}{3}, 0)$, $(4, 5)$ and $(0, 7)$. Now $z = x + 2y$ is to be as large as possible. How many optimal points are there, if fractions are allowed?', ar: 'رؤوس منطقة الورشة هي $(0, 0)$ و$(\frac{17}{3}, 0)$ و$(4, 5)$ و$(0, 7)$. والآن نريد أكبر قيمة لـ $z = x + 2y$. كم حلًا أمثل يوجد إذا سُمح بالكسور؟' }
+    options:
+      - { en: 'exactly one', ar: 'واحد بالضبط' }
+      - { en: 'exactly two, both of them corners', ar: 'اثنان بالضبط، وكلاهما رأس' }
+      - { en: 'infinitely many', ar: 'عدد لا نهائي' }
+      - { en: 'none', ar: 'لا يوجد' }
+    correct: [2]
+    given: { corners: [[0, 0], ['17/3', 0], [4, 5], [0, 7]], obj: [1, 2] }
+    stated: [obj]
+    explain:
+      en: 'Both $(4, 5)$ and $(0, 7)$ give $14$. The edge between them lies on the line $x + 2y = 14$, so every point of this edge is optimal.'
+      ar: 'تعطي كل من $(4, 5)$ و$(0, 7)$ القيمة $14$. والحافة بينهما تقع على المستقيم $x + 2y = 14$، فكل نقطة منها حل أمثل.'
+    check:
+      by: claims
+      claims:
+        - 'answer == (0 if len([c for c in given.corners if c[0]*given.obj[0] + c[1]*given.obj[1] == max(d[0]*given.obj[0] + d[1]*given.obj[1] for d in given.corners)]) == 1 else 2)'
+practice: { categories: [C30], tool: calculus }
+related: [les-linear-system, les-derivative, les-quadratic-equation]
+provenance: { text: original, data: synthetic }

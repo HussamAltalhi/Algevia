@@ -1,0 +1,279 @@
+- id: fml-clear-denominators
+  name: { en: 'Clearing denominators', ar: 'التخلص من المقامات' }
+  tex: '\frac{A}{m} + \frac{B}{n} = C \;\Leftrightarrow\; \frac{M}{m}\,A + \frac{M}{n}\,B = M \cdot C'
+  variables:
+    - { tex: 'A,\; B,\; C', means: { en: 'numbers or expressions with the unknown', ar: 'أعداد أو تعابير فيها المجهول' } }
+    - { tex: 'm,\; n', means: { en: 'the denominators', ar: 'المقامان' } }
+    - { tex: 'M', means: { en: 'a common multiple of $m$ and $n$, best the least common multiple', ar: 'مضاعف مشترك للعددين $m$ و$n$، والأفضل المضاعف المشترك الأصغر' } }
+  conditions:
+    - { en: 'The denominators are numbers other than $0$, and $M \neq 0$.', ar: 'المقامان عددان لا يساويان $0$، و$M \neq 0$.' }
+    - { en: 'Every term of both sides is multiplied, including terms without a fraction.', ar: 'يُضرب كل حد في الطرفين، ومنها الحدود التي لا كسر فيها.' }
+  example:
+    id: ex-fml-clear-denominators
+    title: { en: 'Two denominators', ar: 'مقامان' }
+    problem:
+      - p: { en: 'Solve $\frac{x}{4} + \frac{x}{6} = 5$.', ar: 'حل المعادلة $\frac{x}{4} + \frac{x}{6} = 5$.' }
+    given: { m: 4, n: 6, c: 5 }
+    steps:
+      - text: { en: 'The least common multiple of $4$ and $6$ is $12$. Multiply every term by it.', ar: 'المضاعف المشترك الأصغر للعددين $4$ و$6$ هو $12$. اضرب كل حد فيه.' }
+        math: '3x + 2x = 60'
+      - text: { en: 'Collect and divide by $5$.', ar: 'اجمع الحدود المتشابهة ثم اقسم على $5$.' }
+        math: '5x = 60, \quad x = 12'
+    result: { en: '$x = 12$.', ar: '$x = 12$.' }
+    answer: 12
+    check: { by: claims, claims: ['answer / given.m + answer / given.n == given.c'] }
+- id: fml-distributive-law
+  name: { en: 'Distributive law', ar: 'خاصية التوزيع' }
+  tex: 'a(b + c) = ab + ac, \quad a(b - c) = ab - ac'
+  variables:
+    - { tex: 'a', means: { en: 'the factor in front of the bracket, with its sign', ar: 'العامل قبل القوس مع إشارته' } }
+    - { tex: 'b,\; c', means: { en: 'the terms inside the bracket', ar: 'الحدان داخل القوس' } }
+  conditions:
+    - { en: 'Holds for all numbers and for expressions that stand for numbers. The bracket holds a sum or a difference, not a product.', ar: 'تصحّ لكل الأعداد وللتعابير التي تمثّل أعدادًا. ما داخل القوس مجموع أو فرق، لا حاصل ضرب.' }
+  example:
+    id: ex-fml-distributive-law
+    title: { en: 'A negative factor', ar: 'عامل سالب' }
+    problem:
+      - p: { en: 'Write $-3(2x - 5)$ without a bracket.', ar: 'اكتب $-3(2x - 5)$ دون قوس.' }
+    given: { k: -3, a: 2, b: 5 }
+    steps:
+      - text: { en: 'The factor $-3$ multiplies both terms.', ar: 'يُضرب العامل $-3$ في الحدين.' }
+        math: '-3 \cdot 2x = -6x, \quad -3 \cdot (-5) = 15'
+    result: { en: 'The result is $-6x + 15$.', ar: 'الناتج هو $-6x + 15$.' }
+    answer: [-6, 15]
+    check: { by: claims, claims: ['eq(given.k * (given.a * Symbol("x") - given.b), answer[0] * Symbol("x") + answer[1])'] }
+- id: fml-quadratic
+  name: { en: 'Quadratic formula', ar: 'القانون العام لحل المعادلة التربيعية' }
+  tex: 'x = \frac{-b \pm \sqrt{\Delta}}{2a}, \quad \Delta = b^2 - 4ac'
+  variables:
+    - { tex: 'a,\; b,\; c', means: { en: 'the coefficients in $ax^2 + bx + c = 0$, with their signs', ar: 'المعاملات في $ax^2 + bx + c = 0$ مع إشاراتها' } }
+    - { tex: '\Delta', means: { en: 'the discriminant', ar: 'المميز' } }
+  assumptions:
+    - { en: 'All terms stand on one side and $0$ on the other.', ar: 'كل الحدود في طرف واحد، وفي الطرف الآخر $0$.' }
+  conditions:
+    - { en: 'Only for $a \neq 0$; for $a = 0$ the equation is not quadratic.', ar: 'فقط عندما $a \neq 0$؛ وإذا كان $a = 0$ فالمعادلة ليست تربيعية.' }
+    - { en: 'For real $a$, $b$, $c$ and $\Delta < 0$ there is no real solution; the formula then gives two complex ones.', ar: 'إذا كانت $a$ و$b$ و$c$ حقيقية وكان $\Delta < 0$ فلا يوجد حل حقيقي، ويعطي القانون عندئذ حلين مركبين.' }
+  example:
+    id: ex-fml-quadratic
+    title: { en: 'Two fractions as solutions', ar: 'حلان كسريان' }
+    problem:
+      - p: { en: 'Solve $6x^2 + x - 1 = 0$.', ar: 'حل المعادلة $6x^2 + x - 1 = 0$.' }
+    given: { a: 6, b: 1, c: -1 }
+    stated: [b]
+    steps:
+      - text: { en: 'The discriminant with $a = 6$, $b = 1$, $c = -1$:', ar: 'المميز عندما $a = 6$ و$b = 1$ و$c = -1$:' }
+        math: '\Delta = 1^2 - 4 \cdot 6 \cdot (-1) = 25'
+      - text: { en: 'Insert it; $\sqrt{25} = 5$.', ar: 'عوّض به؛ $\sqrt{25} = 5$.' }
+        math: 'x_1 = \frac{-1 - 5}{12} = -\frac{1}{2}, \quad x_2 = \frac{-1 + 5}{12} = \frac{1}{3}'
+    values: { '\Delta': 'given.b**2 - 4*given.a*given.c' }
+    result: { en: '$x = -\frac{1}{2}$ or $x = \frac{1}{3}$.', ar: '$x = -\frac{1}{2}$ أو $x = \frac{1}{3}$.' }
+    answer: ['-1/2', '1/3']
+    check: { by: claims, claims: ['all(given.a * r**2 + given.b * r + given.c == 0 for r in answer)', 'answer[0] < answer[1]'] }
+- id: fml-vieta
+  name: { en: 'Sum and product of the roots', ar: 'مجموع الجذرين وحاصل ضربهما' }
+  tex: 'x_1 + x_2 = -\frac{b}{a}, \quad x_1 \cdot x_2 = \frac{c}{a}'
+  variables:
+    - { tex: 'x_1,\; x_2', means: { en: 'the two solutions (roots) of $ax^2 + bx + c = 0$', ar: 'حلّا المعادلة $ax^2 + bx + c = 0$، ويسمّيان جذريها' } }
+    - { tex: 'a,\; b,\; c', means: { en: 'the coefficients', ar: 'المعاملات' } }
+  conditions:
+    - { en: '$a \neq 0$.', ar: '$a \neq 0$.' }
+    - { en: 'For $\Delta = 0$ the single solution counts twice. The rule also holds for complex solutions.', ar: 'عندما $\Delta = 0$ يُحسب الحل الوحيد مرتين. وتصحّ القاعدة أيضًا للحلول المركبة.' }
+  example:
+    id: ex-fml-vieta
+    title: { en: 'Without solving the equation', ar: 'دون حل المعادلة' }
+    problem:
+      - p: { en: 'Find the sum and the product of the roots of $2x^2 - 10x + 3 = 0$.', ar: 'أوجد مجموع جذري المعادلة $2x^2 - 10x + 3 = 0$ وحاصل ضربهما.' }
+    given: { a: 2, b: -10, c: 3 }
+    steps:
+      - text: { en: 'The sum is $-\frac{b}{a}$ with $b = -10$.', ar: 'المجموع هو $-\frac{b}{a}$ حيث $b = -10$.' }
+        math: 'x_1 + x_2 = \frac{10}{2} = 5'
+      - text: { en: 'The product is $\frac{c}{a}$.', ar: 'وحاصل الضرب هو $\frac{c}{a}$.' }
+        math: 'x_1 \cdot x_2 = \frac{3}{2}'
+    result: { en: 'The sum is $5$ and the product is $\frac{3}{2}$.', ar: 'المجموع $5$ وحاصل الضرب $\frac{3}{2}$.' }
+    answer: [5, '3/2']
+    check:
+      by: claims
+      claims:
+        - 'eq(sum(solve(given.a*Symbol("x")**2 + given.b*Symbol("x") + given.c, Symbol("x"))), answer[0])'
+        - 'eq(solve(given.a*Symbol("x")**2 + given.b*Symbol("x") + given.c, Symbol("x"))[0] * solve(given.a*Symbol("x")**2 + given.b*Symbol("x") + given.c, Symbol("x"))[1], answer[1])'
+- id: fml-complex-division
+  name: { en: 'Division of complex numbers', ar: 'قسمة الأعداد المركبة' }
+  tex: '\frac{a + bi}{c + di} = \frac{(a + bi)(c - di)}{c^2 + d^2}'
+  variables:
+    - { tex: 'a,\; b,\; c,\; d', means: { en: 'real numbers', ar: 'أعداد حقيقية' } }
+    - { tex: 'c - di', means: { en: 'the conjugate of the denominator', ar: 'مرافق المقام' } }
+  conditions:
+    - { en: 'The denominator $c + di$ is not $0$, so $c$ and $d$ are not both $0$.', ar: 'المقام $c + di$ لا يساوي $0$، أي إن $c$ و$d$ لا يساويان $0$ معًا.' }
+  example:
+    id: ex-fml-complex-division
+    title: { en: 'A quotient with fractions', ar: 'ناتج فيه كسور' }
+    problem:
+      - p: { en: 'Write $\frac{1 + 2i}{3 + 4i}$ in the form $a + bi$.', ar: 'اكتب $\frac{1 + 2i}{3 + 4i}$ على الصورة $a + bi$.' }
+    given: { z: [1, 2], w: [3, 4] }
+    steps:
+      - text: { en: 'Multiply the numerator by the conjugate $3 - 4i$.', ar: 'اضرب البسط في المرافق $3 - 4i$.' }
+        math: '(1 + 2i)(3 - 4i) = 3 - 4i + 6i - 8i^2 = 11 + 2i'
+      - text: { en: 'The new denominator is real.', ar: 'المقام الجديد عدد حقيقي.' }
+        math: '3^2 + 4^2 = 25'
+    result: { en: 'The quotient is $\frac{11}{25} + \frac{2}{25}i$.', ar: 'ناتج القسمة هو $\frac{11}{25} + \frac{2}{25}i$.' }
+    answer: ['11/25', '2/25']
+    check:
+      by: claims
+      claims: ['eq(expand((answer[0] + answer[1]*I) * (given.w[0] + given.w[1]*I)), given.z[0] + given.z[1]*I)']
+- id: fml-complex-modulus
+  name: { en: 'Modulus of a complex number', ar: 'مقياس العدد المركب' }
+  tex: '|a + bi| = \sqrt{a^2 + b^2}, \quad |zw| = |z||w|, \quad \left|\frac{z}{w}\right| = \frac{|z|}{|w|}'
+  variables:
+    - { tex: 'a,\; b', means: { en: 'the real and the imaginary part, both real numbers', ar: 'الجزء الحقيقي والجزء التخيلي، وهما عددان حقيقيان' } }
+    - { tex: 'z,\; w', means: { en: 'complex numbers', ar: 'عددان مركبان' } }
+  conditions:
+    - { en: 'The first two rules hold for all complex numbers, the third one for $w \neq 0$.', ar: 'تصحّ القاعدتان الأولى والثانية لكل الأعداد المركبة، والثالثة عندما $w \neq 0$.' }
+  example:
+    id: ex-fml-complex-modulus
+    title: { en: 'Distance from the origin', ar: 'البعد عن نقطة الأصل' }
+    problem:
+      - p: { en: 'Find $|-8 + 15i|$.', ar: 'أوجد $|-8 + 15i|$.' }
+    given: { z: [-8, 15] }
+    steps:
+      - text: { en: 'Square both parts and add. The letter $i$ is not squared.', ar: 'ربّع الجزأين ثم اجمع. الرمز $i$ لا يُربّع هنا.' }
+        math: '(-8)^2 + 15^2 = 64 + 225 = 289'
+      - text: { en: 'The modulus is the square root, and $17^2 = 289$.', ar: 'المقياس هو الجذر التربيعي، و$17^2 = 289$.' }
+    result: { en: 'The modulus is $17$.', ar: 'المقياس يساوي $17$.' }
+    answer: 17
+    check: { by: claims, claims: ['Abs(given.z[0] + given.z[1]*I) == answer'] }
+- id: fml-exponent-laws
+  name: { en: 'Laws of exponents', ar: 'قوانين الأسس' }
+  tex: '\begin{gathered} a^m \cdot a^n = a^{m+n}, \quad \frac{a^m}{a^n} = a^{m-n}, \quad (a^m)^n = a^{mn} \\ a^{-n} = \frac{1}{a^n}, \quad a^{p/q} = \left(\sqrt[q]{a}\right)^p \end{gathered}'
+  variables:
+    - { tex: 'a', means: { en: 'the base', ar: 'الأساس' } }
+    - { tex: 'm,\; n', means: { en: 'the exponents', ar: 'الأسّان' } }
+    - { tex: 'p,\; q', means: { en: 'whole numbers with $q \ge 2$; $q$ names the root', ar: 'عددان صحيحان حيث $q \ge 2$، و$q$ هو دليل الجذر' } }
+  conditions:
+    - { en: 'For $a > 0$ the laws hold for all real exponents.', ar: 'عندما $a > 0$ تصحّ القوانين لكل الأسس الحقيقية.' }
+    - { en: 'With whole exponents a negative base is allowed too. The base $0$ is excluded as soon as an exponent is $0$ or negative or a power of $a$ stands in a denominator.', ar: 'إذا كانت الأسس أعدادًا صحيحة جاز أن يكون الأساس سالبًا أيضًا. ويُستبعد الأساس $0$ متى كان أحد الأسس $0$ أو سالبًا، أو وقعت قوة للعدد $a$ في مقام.' }
+  example:
+    id: ex-fml-exponent-laws
+    title: { en: 'Three powers of the same base', ar: 'ثلاث قوى للأساس نفسه' }
+    problem:
+      - p: { en: 'Simplify $\frac{2^5 \cdot 2^{-2}}{2^4}$.', ar: 'بسّط $\frac{2^5 \cdot 2^{-2}}{2^4}$.' }
+    given: { b: 2, m: 5, n: -2, k: 4 }
+    steps:
+      - text: { en: 'Add the exponents of the product, subtract the one below the bar.', ar: 'اجمع أسّي حاصل الضرب، ثم اطرح الأس الذي في المقام.' }
+        math: '5 + (-2) - 4 = -1'
+      - text: { en: 'The exponent $-1$ gives the reciprocal of the base.', ar: 'الأس $-1$ يعطي مقلوب الأساس.' }
+        math: '2^{-1} = \frac{1}{2}'
+    result: { en: 'The value is $\frac{1}{2}$.', ar: 'القيمة هي $\frac{1}{2}$.' }
+    answer: '1/2'
+    check: { by: claims, claims: ['given.b**given.m * given.b**given.n == answer * given.b**given.k'] }
+- id: fml-log-laws
+  name: { en: 'Laws of logarithms', ar: 'قوانين اللوغاريتمات' }
+  tex: '\begin{gathered} \log_b (xy) = \log_b x + \log_b y, \quad \log_b \frac{x}{y} = \log_b x - \log_b y \\ \log_b (x^k) = k \log_b x \end{gathered}'
+  variables:
+    - { tex: 'b', means: { en: 'the base of the logarithm', ar: 'أساس اللوغاريتم' } }
+    - { tex: 'x,\; y', means: { en: 'positive numbers', ar: 'عددان موجبان' } }
+    - { tex: 'k', means: { en: 'any real number', ar: 'أي عدد حقيقي' } }
+  conditions:
+    - { en: '$b > 0$ and $b \neq 1$.', ar: '$b > 0$ و$b \neq 1$.' }
+    - { en: '$x > 0$ and $y > 0$. It is not enough that the product $xy$ is positive.', ar: '$x > 0$ و$y > 0$. ولا يكفي أن يكون حاصل الضرب $xy$ موجبًا.' }
+  example:
+    id: ex-fml-log-laws
+    title: { en: 'A difference that becomes simple', ar: 'فرق يصبح بسيطًا' }
+    problem:
+      - p: { en: 'Calculate $\log_2 40 - \log_2 5$.', ar: 'احسب $\log_2 40 - \log_2 5$.' }
+    given: { b: 2, x: 40, y: 5 }
+    steps:
+      - text: { en: 'A difference of logarithms is the logarithm of the quotient.', ar: 'الفرق بين لوغاريتمين هو لوغاريتم ناتج القسمة.' }
+        math: '\log_2 \frac{40}{5} = \log_2 8'
+      - text: { en: '$8 = 2^3$.', ar: '$8 = 2^3$.' }
+    result: { en: 'The value is $3$, although neither of the two logarithms is a whole number.', ar: 'القيمة هي $3$، مع أن كلًّا من اللوغاريتمين ليس عددًا صحيحًا.' }
+    answer: 3
+    check: { by: claims, claims: ['given.b**answer * given.y == given.x'] }
+- id: fml-change-of-base
+  name: { en: 'Change of base', ar: 'تغيير أساس اللوغاريتم' }
+  tex: '\log_b x = \frac{\log_c x}{\log_c b}'
+  variables:
+    - { tex: 'b', means: { en: 'the given base', ar: 'الأساس المعطى' } }
+    - { tex: 'c', means: { en: 'the new base, chosen freely', ar: 'الأساس الجديد، ونختاره كما نشاء' } }
+    - { tex: 'x', means: { en: 'a positive number', ar: 'عدد موجب' } }
+  conditions:
+    - { en: '$x > 0$; both $b$ and $c$ are positive and different from $1$.', ar: '$x > 0$، وكل من $b$ و$c$ موجب ولا يساوي $1$.' }
+  example:
+    id: ex-fml-change-of-base
+    title: { en: 'A base smaller than 1', ar: 'أساس أصغر من 1' }
+    problem:
+      - p: { en: 'Find $\log_{\frac{1}{4}} 32$ with logarithms to the base $2$.', ar: 'أوجد $\log_{\frac{1}{4}} 32$ باستعمال لوغاريتمات أساسها $2$.' }
+    given: { b: '1/4', x: 32, c: 2 }
+    steps:
+      - text: { en: 'Both numbers are powers of $2$: $32 = 2^5$ and $\frac{1}{4} = 2^{-2}$.', ar: 'كلا العددين من قوى العدد $2$: $32 = 2^5$ و$\frac{1}{4} = 2^{-2}$.' }
+        math: '\frac{\log_2 32}{\log_2 \frac{1}{4}} = \frac{5}{-2}'
+    result: { en: 'The value is $-\frac{5}{2}$.', ar: 'القيمة هي $-\frac{5}{2}$.' }
+    answer: '-5/2'
+    check: { by: claims, claims: ['given.b**answer == given.x'] }
+- id: fml-arithmetic-sum
+  name: { en: 'Sum of an arithmetic sequence', ar: 'مجموع المتتالية الحسابية' }
+  tex: 'a_n = a_1 + (n - 1)d, \quad S_n = \frac{n}{2}\,(a_1 + a_n)'
+  variables:
+    - { tex: 'a_1,\; a_n', means: { en: 'the first and the last term of the sum', ar: 'الحد الأول والحد الأخير في المجموع' } }
+    - { tex: 'd', means: { en: 'the common difference of neighbouring terms', ar: 'الفرق المشترك بين كل حدين متتاليين' } }
+    - { tex: 'n', means: { en: 'the number of terms', ar: 'عدد الحدود' } }
+  conditions:
+    - { en: '$n$ is a positive whole number, and the difference $d$ is the same everywhere. It may be negative or $0$.', ar: '$n$ عدد صحيح موجب، والفرق $d$ ثابت في المتتالية كلها، ويجوز أن يكون سالبًا أو $0$.' }
+  example:
+    id: ex-fml-arithmetic-sum
+    title: { en: 'A falling sequence', ar: 'متتالية متناقصة' }
+    problem:
+      - p: { en: 'Add the first $8$ terms of $10, 7, 4, \ldots$', ar: 'اجمع أول $8$ حدود من المتتالية $10, 7, 4, \ldots$' }
+    given: { t: [10, 7, 4], n: 8 }
+    steps:
+      - text: { en: 'The difference is $-3$. From the first to the eighth term there are $7$ steps.', ar: 'الفرق المشترك هو $-3$. ومن الحد الأول إلى الثامن $7$ خطوات.' }
+        math: 'a_8 = 10 + 7 \cdot (-3) = -11'
+      - text: { en: 'Insert the first and the last term.', ar: 'عوّض بالحد الأول والحد الأخير.' }
+        math: 'S_8 = \frac{8}{2}(10 - 11) = -4'
+    values: { 'a_8': 'given.t[0] + 7 * (given.t[1] - given.t[0])' }
+    result: { en: 'The sum is $-4$.', ar: 'المجموع هو $-4$.' }
+    answer: -4
+    check: { by: claims, claims: ['sum(given.t[0] + k * (given.t[1] - given.t[0]) for k in range(int(given.n))) == answer'] }
+- id: fml-geometric-sum
+  name: { en: 'Sum of a geometric sequence', ar: 'مجموع المتتالية الهندسية' }
+  tex: 'a_n = a_1 r^{n-1}, \quad S_n = a_1\,\frac{1 - r^n}{1 - r}'
+  variables:
+    - { tex: 'a_1', means: { en: 'the first term', ar: 'الحد الأول' } }
+    - { tex: 'r', means: { en: 'the common ratio: each term divided by the one before it', ar: 'النسبة المشتركة: ناتج قسمة كل حد على الحد الذي قبله' } }
+    - { tex: 'n', means: { en: 'the number of terms', ar: 'عدد الحدود' } }
+  conditions:
+    - { en: 'The formula for the sum needs $r \neq 1$. For $r = 1$ all terms are equal and $S_n = n \cdot a_1$.', ar: 'يشترط قانون المجموع أن $r \neq 1$. وعندما $r = 1$ تتساوى كل الحدود ويكون $S_n = n \cdot a_1$.' }
+    - { en: '$n$ is a positive whole number.', ar: '$n$ عدد صحيح موجب.' }
+  example:
+    id: ex-fml-geometric-sum
+    title: { en: 'A ratio below 1', ar: 'نسبة أصغر من 1' }
+    problem:
+      - p: { en: 'Add the first $5$ terms of $81, 27, 9, \ldots$', ar: 'اجمع أول $5$ حدود من المتتالية $81, 27, 9, \ldots$' }
+    given: { t: [81, 27, 9], n: 5 }
+    steps:
+      - text: { en: 'The ratio is $\frac{27}{81} = \frac{1}{3}$.', ar: 'النسبة المشتركة هي $\frac{27}{81} = \frac{1}{3}$.' }
+        math: 'S_5 = 81 \cdot \frac{1 - \frac{1}{243}}{1 - \frac{1}{3}} = 81 \cdot \frac{242}{243} \cdot \frac{3}{2} = 121'
+      - text: { en: 'Direct addition agrees:', ar: 'والجمع المباشر يعطي الناتج نفسه:' }
+        math: '81 + 27 + 9 + 3 + 1 = 121'
+    result: { en: 'The sum is $121$.', ar: 'المجموع هو $121$.' }
+    answer: 121
+    check: { by: claims, claims: ['sum(given.t[0] * (given.t[1] / given.t[0])**k for k in range(int(given.n))) == answer'] }
+- id: fml-geometric-infinite
+  name: { en: 'Infinite geometric series', ar: 'المتسلسلة الهندسية غير المنتهية' }
+  tex: 'a_1 + a_1 r + a_1 r^2 + \cdots = \frac{a_1}{1 - r} \quad (|r| < 1)'
+  variables:
+    - { tex: 'a_1', means: { en: 'the first term', ar: 'الحد الأول' } }
+    - { tex: 'r', means: { en: 'the common ratio', ar: 'النسبة المشتركة' } }
+  conditions:
+    - { en: 'Only for $|r| < 1$. For $|r| \ge 1$ and $a_1 \neq 0$ the series has no sum, even though the fraction can be calculated for $r \neq 1$.', ar: 'فقط عندما $|r| < 1$. وإذا كان $|r| \ge 1$ و$a_1 \neq 0$ فليس للمتسلسلة مجموع، مع أن الكسر يمكن حسابه عندما $r \neq 1$.' }
+  example:
+    id: ex-fml-geometric-infinite
+    title: { en: 'Terms that shrink to a third', ar: 'حدود يصغر كل منها إلى الثلث' }
+    problem:
+      - p: { en: 'Find $6 + 2 + \frac{2}{3} + \cdots$ (geometric series).', ar: 'أوجد $6 + 2 + \frac{2}{3} + \cdots$ (متسلسلة هندسية).' }
+    given: { t: [6, 2, '2/3'] }
+    steps:
+      - text: { en: 'The ratio $\frac{2}{6} = \frac{1}{3}$ is smaller than $1$, so the sum exists.', ar: 'النسبة المشتركة $\frac{2}{6} = \frac{1}{3}$ أصغر من $1$، إذن المجموع موجود.' }
+        math: '\frac{6}{1 - \frac{1}{3}} = 6 \cdot \frac{3}{2} = 9'
+    result: { en: 'The sum is $9$.', ar: 'المجموع هو $9$.' }
+    answer: 9
+    check: { by: claims, claims: ['answer == given.t[0] + given.t[1] / given.t[0] * answer', 'given.t[1] / given.t[0] == given.t[2] / given.t[1]'] }

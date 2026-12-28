@@ -1,0 +1,186 @@
+- id: trm-gcd
+  term: { en: 'greatest common divisor', ar: 'القاسم المشترك الأكبر' }
+  abbr: gcd
+  definition:
+    en: 'The largest whole number that divides all the given numbers without a remainder.'
+    ar: 'أكبر عدد صحيح يقسم كل الأعداد المعطاة دون باقٍ.'
+  context:
+    en: 'The common divisors of $12$ and $18$ are $1, 2, 3, 6$, so $\gcd(12, 18) = 6$.'
+    ar: 'القواسم المشتركة للعددين $12$ و$18$ هي $1, 2, 3, 6$، إذن $\gcd(12, 18) = 6$.'
+  domains: [dom-math]
+  related: [trm-lcm, trm-coprime]
+- id: trm-lcm
+  term: { en: 'least common multiple', ar: 'المضاعف المشترك الأصغر' }
+  abbr: lcm
+  definition:
+    en: 'The smallest positive whole number that is a multiple of all the given numbers.'
+    ar: 'أصغر عدد صحيح موجب يكون مضاعفًا لكل الأعداد المعطاة.'
+  domains: [dom-math]
+  related: [trm-gcd]
+- id: trm-coprime
+  term: { en: 'coprime', ar: 'أوليان فيما بينهما' }
+  definition:
+    en: 'Two whole numbers are coprime when their greatest common divisor is 1. Neither of them has to be a prime number.'
+    ar: 'يكون عددان صحيحان أوليين فيما بينهما عندما يكون القاسم المشترك الأكبر لهما 1. ولا يلزم أن يكون أي منهما عددًا أوليًا.'
+  context:
+    en: '$8$ and $15$ are coprime, although neither is prime.'
+    ar: 'العددان $8$ و$15$ أوليان فيما بينهما، مع أن كلًا منهما ليس أوليًا.'
+  domains: [dom-math]
+  related: [trm-gcd]
+- id: trm-congruence
+  term: { en: 'congruence', ar: 'تطابق عددي' }
+  definition:
+    en: 'The statement that two whole numbers leave the same remainder when divided by a fixed number, the modulus. Equivalently, the modulus divides their difference.'
+    ar: 'عبارة تقول إن لعددين صحيحين الباقي نفسه عند القسمة على عدد ثابت يُسمّى المقياس. وبتعبير مكافئ: المقياس يقسم الفرق بينهما.'
+  context:
+    en: '$17 \equiv 5 \pmod{12}$, because $12$ divides $17 - 5$. The sign $\equiv$ is also used for equivalent statements in logic.'
+    ar: '$17 \equiv 5 \pmod{12}$ لأن $12$ يقسم $17 - 5$. ويُستعمل الرمز $\equiv$ أيضًا للعبارات المتكافئة في المنطق.'
+  domains: [dom-math]
+  related: [trm-modular-inverse]
+- id: trm-modular-inverse
+  term: { en: 'modular inverse', ar: 'المعكوس الضربي بمقياس n' }
+  definition:
+    en: 'For a number a and a modulus n: a number whose product with a leaves the remainder 1 when divided by n. It exists exactly when a and n are coprime.'
+    ar: 'للعدد a والمقياس n: عدد حاصل ضربه في a له الباقي 1 عند القسمة على n. ويوجد إذا كان a وn أوليين فيما بينهما، وفي هذه الحالة فقط.'
+  context:
+    en: 'It is also called the multiplicative inverse modulo n; the exercises use this name.'
+    ar: 'يُسمّى أيضًا المعكوس المعياري، وتسميه التمارين النظير الضربي بمقياس n.'
+  domains: [dom-math]
+  related: [trm-congruence, trm-coprime]
+- id: trm-boolean-expression
+  term: { en: 'Boolean expression', ar: 'تعبير بولياني' }
+  definition:
+    en: 'An expression built from variables with the values 0 and 1 by means of "and", "or" and "not".'
+    ar: 'تعبير يُبنى من متغيرات قيمها 0 و1 بالعمليات «و» و«أو» و«ليس».'
+  domains: [dom-math, dom-cs]
+  related: [trm-truth-table, trm-minterm]
+- id: trm-minterm
+  term: { en: 'minterm', ar: 'حد أصغري' }
+  definition:
+    en: 'A product that contains every variable once, plain or complemented. It has the value 1 in exactly one row of the truth table.'
+    ar: 'حاصل ضرب يحتوي كل متغير مرة واحدة، كما هو أو متممًا. قيمته 1 في صف واحد فقط من جدول الصواب.'
+  context:
+    en: 'With the variables $A, B, C$ the minterm $m_5 = A\overline{B}C$ belongs to the row $101$. The exercises also speak of minterms of a function: the rows in which it has the value $1$.'
+    ar: 'مع المتغيرات $A, B, C$ يعود الحد الأصغري $m_5 = A\overline{B}C$ إلى الصف $101$. وتسميه التمارين الحد الأدنى، وتقصد بالحدود الدنيا للدالة الصفوف التي قيمتها فيها $1$.'
+  domains: [dom-math, dom-cs]
+  related: [trm-maxterm, trm-truth-table]
+- id: trm-maxterm
+  term: { en: 'maxterm', ar: 'حد أعظمي' }
+  definition:
+    en: 'A sum that contains every variable once, plain or complemented. It has the value 0 in exactly one row of the truth table.'
+    ar: 'مجموع يحتوي كل متغير مرة واحدة، كما هو أو متممًا. قيمته 0 في صف واحد فقط من جدول الصواب.'
+  context:
+    en: 'With the variables $A, B, C$ the maxterm $M_2 = A + \overline{B} + C$ belongs to the row $010$. The maxterms of a function are the rows in which it has the value $0$.'
+    ar: 'مع المتغيرات $A, B, C$ يعود الحد الأعظمي $M_2 = A + \overline{B} + C$ إلى الصف $010$. وتسميه التمارين الحد الأعلى، والحدود العليا للدالة هي الصفوف التي قيمتها فيها $0$.'
+  domains: [dom-math, dom-cs]
+  related: [trm-minterm, trm-truth-table]
+- id: trm-set
+  term: { en: 'set', ar: 'مجموعة' }
+  definition:
+    en: 'A collection of distinct objects, its elements. Only membership counts: there is no order and no repetition.'
+    ar: 'تجمّع من أشياء مختلفة تُسمّى عناصر المجموعة. والمهم هو الانتماء وحده: فلا ترتيب ولا تكرار.'
+  domains: [dom-math]
+  related: [trm-subset, trm-union, trm-intersection]
+- id: trm-union
+  term: { en: 'union', ar: 'اتحاد' }
+  definition:
+    en: 'The set of all elements that belong to at least one of the given sets.'
+    ar: 'مجموعة كل العناصر التي تنتمي إلى واحدة على الأقل من المجموعات المعطاة.'
+  domains: [dom-math]
+  related: [trm-intersection]
+- id: trm-intersection
+  term: { en: 'intersection', ar: 'تقاطع' }
+  definition:
+    en: 'The set of all elements that belong to every one of the given sets.'
+    ar: 'مجموعة كل العناصر التي تنتمي إلى المجموعات المعطاة كلها.'
+  domains: [dom-math]
+  related: [trm-union]
+- id: trm-set-complement
+  term: { en: 'complement of a set', ar: 'متممة المجموعة' }
+  definition:
+    en: 'The elements of the universal set that do not belong to the given set. Without a universal set the complement is not defined.'
+    ar: 'عناصر المجموعة الشاملة التي لا تنتمي إلى المجموعة المعطاة. ولا تُعرَّف المتممة دون مجموعة شاملة.'
+  domains: [dom-math]
+  related: [trm-set]
+- id: trm-subset
+  term: { en: 'subset', ar: 'مجموعة جزئية' }
+  definition:
+    en: 'A set all of whose elements also belong to another set. Every set is a subset of itself, and the empty set is a subset of every set.'
+    ar: 'مجموعة تنتمي كل عناصرها أيضًا إلى مجموعة أخرى. كل مجموعة جزئية من نفسها، والمجموعة الخالية جزئية من كل مجموعة.'
+  domains: [dom-math]
+  related: [trm-set]
+- id: trm-inclusion-exclusion
+  term: { en: 'inclusion–exclusion principle', ar: 'مبدأ الاحتواء والاستبعاد' }
+  definition:
+    en: 'A way to count a union: add the sizes of the sets, subtract the sizes of the intersections of two, add those of three, and so on, so that every element is counted once in the end.'
+    ar: 'طريقة لعدّ عناصر الاتحاد: اجمع أعداد عناصر المجموعات، واطرح أعداد عناصر تقاطعات كل مجموعتين، ثم أضف أعداد عناصر تقاطعات كل ثلاث، وهكذا، فيُعدّ كل عنصر في النهاية مرة واحدة.'
+  context:
+    en: 'The same principle counts the rows of a Boolean sum in the exercises on Boolean algebra.'
+    ar: 'المبدأ نفسه يعدّ صفوف المجموع البولياني في تمارين الجبر البولياني. ويُسمّى أيضًا مبدأ التضمين والاستبعاد.'
+  domains: [dom-math]
+  related: [trm-union, trm-intersection]
+- id: trm-factorial
+  term: { en: 'factorial', ar: 'مضروب العدد' }
+  definition:
+    en: 'The product of all whole numbers from 1 to n, written n!. By convention 0! = 1.'
+    ar: 'حاصل ضرب كل الأعداد الصحيحة من 1 إلى n، ويُكتب n!. واصطلاحًا 0! = 1.'
+  domains: [dom-math]
+  related: [trm-permutation, trm-combination]
+- id: trm-permutation
+  term: { en: 'permutation', ar: 'تبديل' }
+  definition:
+    en: 'An ordered selection of different objects: another order counts as another permutation. If all objects are used, it is an arrangement of the whole set.'
+    ar: 'اختيار مرتب لأشياء مختلفة: فتغيير الترتيب يعطي تبديلًا آخر. وإذا استُعملت كل الأشياء فهو ترتيب للمجموعة كلها.'
+  domains: [dom-math]
+  related: [trm-combination, trm-factorial]
+- id: trm-combination
+  term: { en: 'combination', ar: 'توفيق' }
+  definition:
+    en: 'A selection of different objects in which the order does not matter, that is, a subset of a given size.'
+    ar: 'اختيار لأشياء مختلفة لا أهمية فيه للترتيب، أي مجموعة جزئية ذات عدد عناصر محدد.'
+  domains: [dom-math]
+  related: [trm-permutation, trm-subset]
+- id: trm-graph
+  term: { en: 'graph', ar: 'مخطط' }
+  definition:
+    en: 'A set of vertices together with edges, each of which joins two vertices. In a simple graph there are no loops, and two vertices are joined by at most one edge.'
+    ar: 'مجموعة من الرؤوس مع حواف تصل كل منها بين رأسين. في المخطط البسيط لا توجد عروات، وتصل بين كل رأسين حافة واحدة على الأكثر.'
+  context:
+    en: 'The word also names the curve of a function. Here it always means vertices and edges.'
+    ar: 'يُسمّى في مواضع أخرى من التطبيق الرسم البياني، وهو اسم يُطلق أيضًا على منحنى الدالة. أما هنا فالمقصود دائمًا رؤوس وحواف.'
+  domains: [dom-math, dom-cs]
+  related: [trm-vertex, trm-edge]
+- id: trm-vertex
+  term: { en: 'vertex', ar: 'رأس' }
+  definition:
+    en: 'One of the points of a graph. It stands for an object, such as a town or a computer.'
+    ar: 'إحدى نقاط المخطط. وتمثّل شيئًا، مثل مدينة أو حاسوب.'
+  domains: [dom-math, dom-cs]
+  related: [trm-graph, trm-degree]
+- id: trm-edge
+  term: { en: 'edge', ar: 'حافة' }
+  definition:
+    en: 'A connection between two vertices of a graph. It may carry a weight, such as a length or a cost.'
+    ar: 'صلة بين رأسين في مخطط. وقد يكون لها وزن، مثل طول أو كلفة.'
+  context:
+    en: 'An edge from a vertex to itself is called a loop.'
+    ar: 'تُسمّى أيضًا ضلع المخطط. والحافة التي تصل رأسًا بنفسه تُسمّى عروة.'
+  domains: [dom-math, dom-cs]
+  related: [trm-graph, trm-vertex]
+- id: trm-degree
+  term: { en: 'degree of a vertex', ar: 'درجة الرأس' }
+  definition:
+    en: 'The number of edge ends at a vertex. Without loops this is the number of edges that meet there; a loop counts twice.'
+    ar: 'عدد نهايات الحواف عند الرأس. وإذا لم توجد عروات فهو عدد الحواف التي تلتقي فيه، أما العروة فتُحسب مرتين.'
+  domains: [dom-math, dom-cs]
+  related: [trm-vertex, trm-edge]
+- id: trm-spanning-tree
+  term: { en: 'spanning tree', ar: 'شجرة امتداد' }
+  definition:
+    en: 'A choice of edges that connects all vertices of a graph without a cycle. With n vertices it has n − 1 edges.'
+    ar: 'اختيار من الحواف يصل كل رؤوس المخطط بعضها ببعض دون دورة. وإذا كان عدد الرؤوس n فعدد حوافها n − 1.'
+  context:
+    en: 'If the total weight of the edges is as small as possible, it is a minimum spanning tree.'
+    ar: 'إذا كان مجموع أوزان حوافها أصغر ما يمكن فهي شجرة امتداد صغرى. وتُسمّى شجرة الامتداد أيضًا الشجرة الممتدة.'
+  domains: [dom-math, dom-cs]
+  related: [trm-graph, trm-edge]

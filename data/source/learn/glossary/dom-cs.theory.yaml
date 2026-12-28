@@ -1,0 +1,127 @@
+- id: trm-alphabet
+  term: { en: 'alphabet', ar: 'أبجدية' }
+  definition:
+    en: 'A finite, non-empty set of symbols from which words are written, for example $\{\mathtt{a}, \mathtt{b}\}$.'
+    ar: 'مجموعة منتهية غير خالية من الرموز تُكتب منها الكلمات، مثل $\{\mathtt{a}, \mathtt{b}\}$.'
+  domains: [dom-cs]
+  related: [trm-empty-word]
+- id: trm-empty-word
+  term: { en: 'empty word', ar: 'الكلمة الخالية' }
+  definition:
+    en: 'The word without any symbol. Its length is 0, and it is written $\varepsilon$. It is also called the empty string.'
+    ar: 'الكلمة التي لا تحوي أي رمز. طولها 0، وتُكتب $\varepsilon$. وتُسمّى أيضًا السلسلة الخالية.'
+  domains: [dom-cs]
+  related: [trm-alphabet]
+- id: trm-finite-automaton
+  term: { en: 'finite automaton', ar: 'أوتوماتا منتهٍ' }
+  definition:
+    en: 'A machine with finitely many states that reads a word symbol by symbol and then accepts or rejects it. It has no other memory than its current state.'
+    ar: 'آلة لها عدد منتهٍ من الحالات، تقرأ الكلمة رمزًا بعد رمز ثم تقبلها أو ترفضها. لا ذاكرة لها سوى حالتها الحالية. ويُسمّى الأوتوماتا المنتهي أيضًا الآلة المنتهية.'
+  domains: [dom-cs]
+  related: [trm-accepting-state, trm-transition-function, trm-nondeterministic-automaton]
+- id: trm-accepting-state
+  term: { en: 'accepting state', ar: 'حالة قبول' }
+  definition:
+    en: 'A state that means "yes" when the whole word has been read. A machine may have several accepting states, or none.'
+    ar: 'حالة تعني «نعم» إذا كانت الكلمة قد قُرئت كلها. قد يكون للآلة عدة حالات قبول، وقد لا يكون لها أي منها.'
+  domains: [dom-cs]
+  related: [trm-finite-automaton]
+- id: trm-transition-function
+  term: { en: 'transition function', ar: 'دالة الانتقال' }
+  definition:
+    en: 'The rule $\delta$ that gives the next step of a machine from its current state and what it reads.'
+    ar: 'القاعدة $\delta$ التي تعطي الخطوة التالية للآلة من حالتها الحالية ومما تقرؤه.'
+  domains: [dom-cs]
+  related: [trm-finite-automaton]
+- id: trm-nondeterministic-automaton
+  term: { en: 'nondeterministic finite automaton', ar: 'أوتوماتا منتهٍ غير حتمي' }
+  abbr: NFA
+  definition:
+    en: 'A finite automaton that may have several next states for one symbol, or none. It accepts a word when at least one run reads all of it and ends in an accepting state.'
+    ar: 'أوتوماتا منتهٍ قد يكون له عند الرمز الواحد عدة حالات تالية، أو لا شيء. يقبل الكلمة إذا وُجد مسار واحد على الأقل يقرؤها كلها وينتهي في حالة قبول.'
+  domains: [dom-cs]
+  related: [trm-finite-automaton, trm-subset-construction, trm-epsilon-closure]
+- id: trm-epsilon-closure
+  term: { en: 'epsilon closure', ar: 'انغلاق إبسيلون' }
+  definition:
+    en: 'All states that can be reached from a set of states by $\varepsilon$-moves alone. The states of the set itself belong to it.'
+    ar: 'كل الحالات التي يمكن بلوغها من مجموعة حالات بحركات $\varepsilon$ وحدها. وحالات المجموعة نفسها منه.'
+  domains: [dom-cs]
+  related: [trm-nondeterministic-automaton]
+- id: trm-subset-construction
+  term: { en: 'subset construction', ar: 'إنشاء المجموعات الجزئية' }
+  definition:
+    en: 'A method that turns a nondeterministic finite automaton into a deterministic one. Each new state is the set of states in which the old machine can be.'
+    ar: 'طريقة تحوّل أوتوماتا منتهيًا غير حتمي إلى أوتوماتا حتمي. كل حالة جديدة هي مجموعة الحالات التي يمكن أن يكون فيها الأوتوماتا القديم.'
+  domains: [dom-cs]
+  related: [trm-nondeterministic-automaton]
+- id: trm-pushdown-automaton
+  term: { en: 'pushdown automaton', ar: 'أوتوماتا المكدس' }
+  definition:
+    en: 'A finite automaton with a stack of unlimited height. A move depends on the state, the symbol read and the top of the stack.'
+    ar: 'أوتوماتا منتهٍ أضيف إليه مكدس لا حد لارتفاعه. تتوقف الحركة على الحالة والرمز المقروء وقمة المكدس.'
+  domains: [dom-cs]
+  related: [trm-configuration, trm-context-free-grammar]
+- id: trm-turing-machine
+  term: { en: 'Turing machine', ar: 'آلة تورنغ' }
+  definition:
+    en: 'A machine with finitely many states and an unlimited tape. In each move it reads one cell, writes one symbol, and moves its head one cell to the left or right.'
+    ar: 'آلة لها عدد منتهٍ من الحالات وشريط لا حد لطوله. في كل حركة تقرأ خانة واحدة وتكتب رمزًا واحدًا وتحرك رأسها خانة واحدة إلى اليسار أو اليمين.'
+  domains: [dom-cs]
+  related: [trm-configuration]
+- id: trm-configuration
+  term: { en: 'machine configuration', ar: 'هيئة الآلة' }
+  definition:
+    en: 'Everything that decides how a run goes on: the state together with the rest of the input and the stack, or with the tape and the position of the head.'
+    ar: 'كل ما يحدد كيف يستمر المسار: الحالة مع بقية المدخل والمكدس، أو مع الشريط وموضع الرأس.'
+  domains: [dom-cs]
+  related: [trm-pushdown-automaton, trm-turing-machine]
+- id: trm-formal-language
+  term: { en: 'formal language', ar: 'لغة صورية' }
+  definition:
+    en: 'Any set of words over an alphabet. It may be empty, finite or infinite.'
+    ar: 'أي مجموعة من الكلمات على أبجدية ما. قد تكون خالية أو منتهية أو غير منتهية.'
+  domains: [dom-cs]
+  related: [trm-alphabet, trm-empty-word]
+- id: trm-regular-expression
+  term: { en: 'regular expression', ar: 'تعبير نمطي' }
+  definition:
+    en: 'A pattern built from symbols by concatenation, choice and repetition. It describes a regular language, that is, one that a finite automaton recognises.'
+    ar: 'نمط يُبنى من الرموز بالتسلسل والاختيار والتكرار. يصف لغة منتظمة، أي لغة يتعرف عليها أوتوماتا منتهٍ.'
+  domains: [dom-cs]
+  related: [trm-formal-language, trm-finite-automaton]
+- id: trm-context-free-grammar
+  term: { en: 'context-free grammar', ar: 'قواعد خالية من السياق' }
+  definition:
+    en: 'A set of replacement rules with a start symbol, in which every left side is a single nonterminal. The rule may be applied wherever that nonterminal stands.'
+    ar: 'مجموعة من قواعد الاستبدال لها رمز بداية، والطرف الأيسر في كل منها رمز غير طرفي واحد. تُطبَّق القاعدة أينما وقع هذا الرمز.'
+  domains: [dom-cs]
+  related: [trm-nonterminal, trm-derivation]
+- id: trm-nonterminal
+  term: { en: 'nonterminal symbol', ar: 'رمز غير طرفي' }
+  definition:
+    en: 'A symbol of a grammar that still has to be replaced. Finished words contain only the other symbols, the terminals.'
+    ar: 'رمز في القواعد لا يزال يجب استبداله. أما الكلمات المكتملة فلا تحوي إلا الرموز الأخرى، وهي الرموز الطرفية.'
+  domains: [dom-cs]
+  related: [trm-context-free-grammar]
+- id: trm-derivation
+  term: { en: 'derivation', ar: 'اشتقاق كلمة' }
+  definition:
+    en: 'A sequence of replacements that starts with the start symbol and applies one rule of the grammar in each step. In a leftmost derivation each step replaces the leftmost nonterminal.'
+    ar: 'سلسلة من الاستبدالات تبدأ برمز البداية وتطبّق في كل خطوة قاعدة واحدة. وفي الاشتقاق الأيسر تستبدل كل خطوة أقصى رمز غير طرفي إلى اليسار.'
+  domains: [dom-cs]
+  related: [trm-context-free-grammar, trm-nonterminal]
+- id: trm-pumping-lemma
+  term: { en: 'pumping lemma', ar: 'مبرهنة الضخ' }
+  definition:
+    en: 'A property of every regular language: in each sufficiently long word, a non-empty part near the beginning can be left out or repeated any number of times without leaving the language. It serves to show that a language is not regular. Context-free languages have a similar lemma.'
+    ar: 'خاصية لكل لغة منتظمة: في كل كلمة طويلة بما يكفي جزء غير خالٍ قرب البداية يمكن حذفه أو تكراره أي عدد من المرات دون الخروج من اللغة. تُستعمل لإثبات أن لغة ما ليست منتظمة. وللغات الخالية من السياق مبرهنة مشابهة.'
+  domains: [dom-cs]
+  related: [trm-formal-language, trm-finite-automaton]
+- id: trm-chomsky-hierarchy
+  term: { en: 'Chomsky hierarchy', ar: 'تسلسل تشومسكي' }
+  definition:
+    en: 'Four types of grammars, numbered from type 0 to type 3, whose classes of languages are nested. The higher the number, the stricter the form of the rules and the simpler the machine that recognises the language.'
+    ar: 'أربعة أنواع من القواعد، مرقمة من النوع 0 إلى النوع 3، وأصناف لغاتها متداخلة. كلما كبر الرقم كان شكل القواعد أشد تقييدًا، وكانت الآلة التي تتعرف على اللغة أبسط.'
+  domains: [dom-cs]
+  related: [trm-formal-language, trm-context-free-grammar]

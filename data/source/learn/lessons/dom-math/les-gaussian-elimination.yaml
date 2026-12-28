@@ -1,0 +1,292 @@
+id: les-gaussian-elimination
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'Gaussian elimination', ar: 'حذف غاوس' }
+teaches: [con-row-operations, con-back-substitution]
+intro:
+  - p:
+      en: 'With two unknowns, one good subtraction is enough. With three or four, an unknown that has just been removed easily comes back in the next step. Gaussian elimination prevents this with a fixed order: remove the unknowns column by column until the last equation holds only one of them, then collect the values from the bottom up.'
+      ar: 'مع مجهولين تكفي عملية طرح واحدة مناسبة. أما مع ثلاثة مجاهيل أو أربعة فقد يعود في الخطوة التالية مجهول حذفناه قبل قليل. يمنع حذف غاوس ذلك بترتيب ثابت: نحذف المجاهيل عمودًا بعد عمود حتى يبقى في المعادلة الأخيرة مجهول واحد، ثم نجمع القيم من الأسفل إلى الأعلى.'
+objectives:
+  - { en: 'Bring an augmented matrix to row echelon form with elementary row operations.', ar: 'تحويل المصفوفة الموسعة إلى الصيغة الدرجية الصفية بالعمليات الصفية الأولية.' }
+  - { en: 'Find the unknowns by back substitution.', ar: 'إيجاد المجاهيل بالتعويض الخلفي.' }
+  - { en: 'Continue correctly when a pivot is zero.', ar: 'المتابعة بشكل صحيح عندما يكون المحور صفرًا.' }
+  - { en: 'Read from the final form whether there is one solution, none, or infinitely many.', ar: 'الحكم من الشكل النهائي: حل واحد أم لا حل أم عدد لا نهائي من الحلول.' }
+definitions: [trm-augmented-matrix, trm-row-operation, trm-pivot, trm-row-echelon-form]
+theory:
+  - title: { en: 'What you may do with the rows', ar: 'ما يُسمح به مع الصفوف' }
+    body:
+      - p:
+          en: 'Every row of the augmented matrix is an equation. Three steps, the elementary row operations, change the equations but not their common solutions:'
+          ar: 'كل صف في المصفوفة الموسعة معادلة. هناك ثلاث خطوات تغيّر المعادلات ولا تغيّر حلولها المشتركة، وهي العمليات الصفية الأولية (elementary row operations):'
+      - list:
+          - { en: 'Exchange two rows: $R_1 \leftrightarrow R_2$.', ar: 'تبديل صفين: $R_1 \leftrightarrow R_2$.' }
+          - { en: 'Multiply a row by a number $k \neq 0$: $R_2 \leftarrow kR_2$.', ar: 'ضرب صف في عدد $k \neq 0$: $R_2 \leftarrow kR_2$.' }
+          - { en: 'Add a multiple of another row: $R_3 \leftarrow R_3 + kR_1$.', ar: 'إضافة مضاعف صف آخر: $R_3 \leftarrow R_3 + kR_1$.' }
+      - p:
+          en: 'Why are the solutions safe? A solution of the old rows also satisfies the new ones, so none is lost. And each step can be undone by a step of the same kind, so none is gained. Multiplying by $0$ cannot be undone: it would delete an equation.'
+          ar: 'لماذا تبقى الحلول كما هي؟ كل حل للصفوف القديمة يحقق الصفوف الجديدة أيضًا، فلا يضيع حل. وكل خطوة يمكن التراجع عنها بخطوة من النوع نفسه، فلا يظهر حل زائد. أما الضرب في $0$ فلا يمكن التراجع عنه، لأنه يمحو معادلة.'
+      - p:
+          en: 'Two steps are often joined to avoid fractions: $R_2 \leftarrow 2R_2 - 3R_1$ first doubles row 2 and then subtracts three times row 1. This is allowed because the number in front of $R_2$ is not $0$.'
+          ar: 'كثيرًا ما تُدمج خطوتان لتجنب الكسور: $R_2 \leftarrow 2R_2 - 3R_1$ تضاعف الصف 2 أولًا ثم تطرح منه ثلاثة أمثال الصف 1. وهذا جائز لأن العدد المضروب في $R_2$ ليس $0$.'
+  - title: { en: 'Down the stairs', ar: 'النزول على الدرج' }
+    body:
+      - list:
+          - { en: 'Take the first column. Its top entry is the pivot. If it is $0$, exchange the row with a lower one that has a non-zero entry there.', ar: 'ابدأ بالعمود الأول. عنصره الأعلى هو المحور (pivot). إذا كان $0$ فبدّل صفه مع صف أدنى منه عنصره في هذا العمود غير صفري.' }
+          - { en: 'Use the pivot to make every entry below it $0$.', ar: 'استعمل المحور لجعل كل عنصر تحته $0$.' }
+          - { en: 'Leave this row alone from now on, and repeat with the next column and the rows below.', ar: 'اترك هذا الصف كما هو، وكرّر العمل مع العمود التالي والصفوف التي تحته.' }
+          - { en: 'If a column offers no pivot at all in the remaining rows, move one column to the right in the same row.', ar: 'إذا لم يوجد في العمود محور في الصفوف الباقية فانتقل عمودًا إلى اليمين وابقَ في الصف نفسه.' }
+        ordered: true
+      - p:
+          en: 'The result looks like a staircase of zeros and is called row echelon form. With one pivot for each unknown it is a triangle:'
+          ar: 'يشبه الناتج درجًا من الأصفار ويُسمى الصيغة الدرجية الصفية (row echelon form). وإذا كان لكل مجهول محور كان الناتج مثلثًا:'
+      - math: '\left[\begin{array}{ccc|c} p_1 & * & * & * \\ 0 & p_2 & * & * \\ 0 & 0 & p_3 & * \end{array}\right], \qquad p_1, p_2, p_3 \neq 0'
+  - title: { en: 'Back up with the values', ar: 'الصعود بالقيم' }
+    body:
+      - p:
+          en: 'The last row now contains one unknown. Its value goes into the row above, which then also contains only one unknown, and so on up to the first row. This is back substitution, also called backward substitution.'
+          ar: 'في الصف الأخير الآن مجهول واحد. نعوّض بقيمته في الصف الذي فوقه، فيبقى في هذا الصف مجهول واحد أيضًا، وهكذا حتى الصف الأول. هذا هو التعويض الخلفي (back substitution)، ويُسمى أيضًا التعويض العكسي.'
+  - title: { en: 'Reading the last rows', ar: 'قراءة الصفوف الأخيرة' }
+    body:
+      - table:
+          caption: { en: 'What the row echelon form says about the system', ar: 'ماذا تقول الصيغة الدرجية الصفية عن النظام' }
+          head:
+            - { en: 'You see', ar: 'ما تراه' }
+            - { en: 'Solutions', ar: 'الحلول' }
+          rows:
+            - [ { en: 'a row with zeros on the left and a number $c \neq 0$ on the right', ar: 'صف كله أصفار في اليسار وفي يمينه عدد $c \neq 0$' }, { en: 'none', ar: 'لا حل' } ]
+            - [ { en: 'no such row, and a pivot for every unknown', ar: 'لا يوجد صف كهذا، ولكل مجهول محور' }, { en: 'exactly one', ar: 'حل واحد فقط' } ]
+            - [ { en: 'no such row, but an unknown without a pivot', ar: 'لا يوجد صف كهذا، لكن أحد المجاهيل بلا محور' }, { en: 'infinitely many', ar: 'عدد لا نهائي' } ]
+      - p:
+          en: 'Look for the contradictory row first. A row of zeros alone, $0 = 0$, decides nothing: it only says that one equation was superfluous.'
+          ar: 'ابحث أولًا عن الصف المتناقض. أما الصف الذي كله أصفار، أي $0 = 0$، فلا يحسم شيئًا بمفرده: هو يقول فقط إن إحدى المعادلات زائدة.'
+examples:
+  - id: ex-gauss-back
+    title: { en: 'Back substitution alone', ar: 'التعويض الخلفي وحده' }
+    problem:
+      - p: { en: 'The matrix already has row echelon form. Find $x$, $y$ and $z$.', ar: 'المصفوفة في الصيغة الدرجية الصفية بالفعل. أوجد $x$ و$y$ و$z$.' }
+      - math: '\left[\begin{array}{ccc|c} 2 & 1 & -1 & 3 \\ 0 & 3 & 2 & 13 \\ 0 & 0 & 4 & 8 \end{array}\right]'
+    given: { M: [[2, 1, -1, 3], [0, 3, 2, 13], [0, 0, 4, 8]] }
+    steps:
+      - text: { en: 'The last row contains only $z$.', ar: 'في الصف الأخير $z$ وحده.' }
+        math: '4z = 8, \quad z = 2'
+      - text: { en: 'Put $z = 2$ into the second row.', ar: 'عوّض $z = 2$ في الصف الثاني.' }
+        math: '3y + 2 \cdot 2 = 13, \quad y = 3'
+      - text: { en: 'Put both values into the first row.', ar: 'عوّض بالقيمتين في الصف الأول.' }
+        math: '2x + 3 - 2 = 3, \quad x = 1'
+    result: { en: '$x = 1$, $y = 3$ and $z = 2$.', ar: '$x = 1$ و$y = 3$ و$z = 2$.' }
+    answer: [1, 3, 2]
+    check: { by: claims, claims: ['[r[0] * answer[0] + r[1] * answer[1] + r[2] * answer[2] for r in given.M] == [r[3] for r in given.M]'] }
+  - id: ex-gauss-basic
+    title: { en: 'The whole way', ar: 'الطريق كاملًا' }
+    problem:
+      - p: { en: 'Solve the system by Gaussian elimination.', ar: 'حل النظام بحذف غاوس.' }
+      - math: '\begin{aligned} x + 2y + z &= 8 \\ 2x + 5y + 3z &= 21 \\ 3x + 4y + 2z &= 17 \end{aligned}'
+    given: { A: [[1, 2, 1], [2, 5, 3], [3, 4, 2]], b: [8, 21, 17] }
+    stated: [A]
+    steps:
+      - text: { en: 'Write the augmented matrix. The pivot of the first column is 1.', ar: 'اكتب المصفوفة الموسعة. المحور في العمود الأول هو 1.' }
+        math: '\left[\begin{array}{ccc|c} 1 & 2 & 1 & 8 \\ 2 & 5 & 3 & 21 \\ 3 & 4 & 2 & 17 \end{array}\right]'
+      - text: { en: 'Make zeros below it: $R_2 \leftarrow R_2 - 2R_1$ and $R_3 \leftarrow R_3 - 3R_1$.', ar: 'كوّن أصفارًا تحته: $R_2 \leftarrow R_2 - 2R_1$ و$R_3 \leftarrow R_3 - 3R_1$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & 2 & 1 & 8 \\ 0 & 1 & 1 & 5 \\ 0 & -2 & -1 & -7 \end{array}\right]'
+      - text: { en: 'The pivot of the second column is 1 in row 2. Row 1 stays as it is: $R_3 \leftarrow R_3 + 2R_2$.', ar: 'المحور في العمود الثاني هو 1 في الصف 2. يبقى الصف 1 كما هو: $R_3 \leftarrow R_3 + 2R_2$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & 2 & 1 & 8 \\ 0 & 1 & 1 & 5 \\ 0 & 0 & 1 & 3 \end{array}\right]'
+      - text: { en: 'Substitute from the bottom up.', ar: 'عوّض من الأسفل إلى الأعلى.' }
+        math: 'z = 3, \quad y = 5 - 3 = 2, \quad x = 8 - 2 \cdot 2 - 3 = 1'
+      - text: { en: 'Test the values in an original equation, for example the third.', ar: 'اختبر القيم في معادلة أصلية، مثل الثالثة.' }
+        math: '3 \cdot 1 + 4 \cdot 2 + 2 \cdot 3 = 17'
+    result: { en: '$x = 1$, $y = 2$ and $z = 3$.', ar: '$x = 1$ و$y = 2$ و$z = 3$.' }
+    answer: [1, 2, 3]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix(given.b)'] }
+  - id: ex-gauss-no-fractions
+    title: { en: 'Without fractions', ar: 'دون كسور' }
+    problem:
+      - p: { en: 'Solve the system and keep whole numbers in the matrix.', ar: 'حل النظام مع إبقاء عناصر المصفوفة أعدادًا صحيحة.' }
+      - math: '\left[\begin{array}{ccc|c} 2 & 1 & -1 & 2 \\ 3 & 2 & 1 & 5 \\ 5 & -1 & 2 & 13 \end{array}\right]'
+    given: { M: [[2, 1, -1, 2], [3, 2, 1, 5], [5, -1, 2, 13]] }
+    steps:
+      - text: { en: 'To turn 3 into 0 with the pivot 2, bring both to 6: $R_2 \leftarrow 2R_2 - 3R_1$. In the same way $R_3 \leftarrow 2R_3 - 5R_1$.', ar: 'لتحويل 3 إلى 0 بالمحور 2 اجعل كليهما 6: $R_2 \leftarrow 2R_2 - 3R_1$. وبالطريقة نفسها $R_3 \leftarrow 2R_3 - 5R_1$.' }
+        math: '\left[\begin{array}{ccc|c} 2 & 1 & -1 & 2 \\ 0 & 1 & 5 & 4 \\ 0 & -7 & 9 & 16 \end{array}\right]'
+      - text: { en: 'Now the pivot is 1: $R_3 \leftarrow R_3 + 7R_2$.', ar: 'المحور الآن 1: $R_3 \leftarrow R_3 + 7R_2$.' }
+        math: '\left[\begin{array}{ccc|c} 2 & 1 & -1 & 2 \\ 0 & 1 & 5 & 4 \\ 0 & 0 & 44 & 44 \end{array}\right]'
+      - text: { en: 'Back substitution:', ar: 'التعويض الخلفي:' }
+        math: 'z = 1, \quad y = 4 - 5 \cdot 1 = -1, \quad x = \frac{2 - (-1) + 1}{2} = 2'
+    result: { en: '$x = 2$, $y = -1$ and $z = 1$.', ar: '$x = 2$ و$y = -1$ و$z = 1$.' }
+    answer: [2, -1, 1]
+    check: { by: claims, claims: ['[r[0] * answer[0] + r[1] * answer[1] + r[2] * answer[2] for r in given.M] == [r[3] for r in given.M]'] }
+  - id: ex-gauss-zero-pivot
+    title: { en: 'A zero where the pivot should be', ar: 'صفر في موضع المحور' }
+    problem:
+      - p: { en: 'Solve the system. The first equation does not contain $x$.', ar: 'حل النظام. لا تحتوي المعادلة الأولى على $x$.' }
+      - math: '\left[\begin{array}{ccc|c} 0 & 2 & 1 & 0 \\ 1 & -1 & 2 & -2 \\ 2 & 1 & 3 & 1 \end{array}\right]'
+    given: { M: [[0, 2, 1, 0], [1, -1, 2, -2], [2, 1, 3, 1]] }
+    steps:
+      - text: { en: 'No multiple of 0 can remove the 1 below it. Exchange the rows, which only changes the order of the equations: $R_1 \leftrightarrow R_2$.', ar: 'لا يوجد مضاعف للعدد 0 يحذف العدد 1 الذي تحته. بدّل الصفين، فهذا يغيّر ترتيب المعادلات فقط: $R_1 \leftrightarrow R_2$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & -1 & 2 & -2 \\ 0 & 2 & 1 & 0 \\ 2 & 1 & 3 & 1 \end{array}\right]'
+      - text: { en: 'Clear the first column: $R_3 \leftarrow R_3 - 2R_1$.', ar: 'صفّر العمود الأول: $R_3 \leftarrow R_3 - 2R_1$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & -1 & 2 & -2 \\ 0 & 2 & 1 & 0 \\ 0 & 3 & -1 & 5 \end{array}\right]'
+      - text: { en: 'Clear the second column: $R_3 \leftarrow 2R_3 - 3R_2$.', ar: 'صفّر العمود الثاني: $R_3 \leftarrow 2R_3 - 3R_2$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & -1 & 2 & -2 \\ 0 & 2 & 1 & 0 \\ 0 & 0 & -5 & 10 \end{array}\right]'
+      - text: { en: 'The columns kept their places, so the last pivot still belongs to $z$.', ar: 'لم تتغير أماكن الأعمدة، فالمحور الأخير ما زال يخص $z$.' }
+        math: 'z = \frac{10}{-5} = -2, \quad y = \frac{0 - (-2)}{2} = 1, \quad x = -2 + 1 - 2 \cdot (-2) = 3'
+    result: { en: '$x = 3$, $y = 1$ and $z = -2$.', ar: '$x = 3$ و$y = 1$ و$z = -2$.' }
+    answer: [3, 1, -2]
+    check: { by: claims, claims: ['[r[0] * answer[0] + r[1] * answer[1] + r[2] * answer[2] for r in given.M] == [r[3] for r in given.M]'] }
+  - id: ex-gauss-parameter
+    title: { en: 'None or infinitely many', ar: 'لا حل أو عدد لا نهائي' }
+    problem:
+      - p: { en: 'For which $c$ does the system have a solution? In that case, give the solution with $z = 1$.', ar: 'ما قيمة $c$ التي يكون عندها للنظام حل؟ واذكر عندها الحل الذي فيه $z = 1$.' }
+      - math: '\left[\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 1 & 2 & 3 & 7 \\ 2 & 3 & 4 & c \end{array}\right]'
+    given: { A: [[1, 1, 1], [1, 2, 3], [2, 3, 4]], b: [4, 7], z: 1 }
+    steps:
+      - text: { en: 'Make zeros under the first pivot: $R_2 \leftarrow R_2 - R_1$ and $R_3 \leftarrow R_3 - 2R_1$.', ar: 'كوّن أصفارًا تحت المحور الأول: $R_2 \leftarrow R_2 - R_1$ و$R_3 \leftarrow R_3 - 2R_1$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 0 & 1 & 2 & 3 \\ 0 & 1 & 2 & c - 8 \end{array}\right]'
+      - text: { en: 'Second column: $R_3 \leftarrow R_3 - R_2$.', ar: 'العمود الثاني: $R_3 \leftarrow R_3 - R_2$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 0 & 1 & 2 & 3 \\ 0 & 0 & 0 & c - 11 \end{array}\right]'
+      - text: { en: 'The last row demands $0 = c - 11$. For every other $c$ it is a contradiction, and there is no solution.', ar: 'يشترط الصف الأخير أن $0 = c - 11$. ولكل قيمة أخرى للعدد $c$ يكون متناقضًا، فلا حل.' }
+      - text: { en: 'For $c = 11$ the last row says nothing, and $z$ has no pivot. Any value of $z$ is allowed, so there are infinitely many solutions. The value $z = 1$ gives', ar: 'عندما $c = 11$ لا يقول الصف الأخير شيئًا، وليس للمجهول $z$ محور. كل قيمة للمجهول $z$ مسموح بها، فهناك عدد لا نهائي من الحلول. والقيمة $z = 1$ تعطي' }
+        math: 'y = 3 - 2 \cdot 1 = 1, \quad x = 4 - 1 - 1 = 2'
+    result: { en: 'Only for $c = 11$, and then infinitely many. One of them is $x = 2$, $y = 1$, $z = 1$.', ar: 'عندما $c = 11$ فقط، وعندها يوجد عدد لا نهائي من الحلول. أحدها $x = 2$ و$y = 1$ و$z = 1$.' }
+    answer: [11, 2, 1, 1]
+    check:
+      by: claims
+      claims:
+        - 'Matrix(given.A) * Matrix(answer[1:]) == Matrix([*given.b, answer[0]]) and answer[3] == given.z'
+        - 'Matrix(given.A).rank() == 2'
+  - id: ex-gauss-parcels
+    title: { en: 'Three weighings, three weights', ar: 'ثلاث وزنات وثلاثة أوزان' }
+    problem:
+      - p:
+          en: 'Invented data: parcels come in the sizes small, medium and large. One of each weighs 10 kg together. Two small, one medium and three large ones weigh 22 kg. One small, four medium and two large ones weigh 24 kg. How heavy is each size?'
+          ar: 'بيانات مختلقة: طرود بثلاثة أحجام: صغير ومتوسط وكبير. مجموع أوزان طرد واحد من كل حجم 10 كغ. ويزن طردان صغيران وطرد متوسط وثلاثة طرود كبيرة 22 كغ. ويزن طرد صغير وأربعة طرود متوسطة وطردان كبيران 24 كغ. ما وزن كل حجم؟'
+    given: { A: [[1, 1, 1], [2, 1, 3], [1, 4, 2]], b: [10, 22, 24] }
+    stated: [A]
+    steps:
+      - text: { en: 'Each weighing is a row; the columns are small, medium, large.', ar: 'كل وزنة صف، والأعمدة هي الصغير ثم المتوسط ثم الكبير.' }
+        math: '\left[\begin{array}{ccc|c} 1 & 1 & 1 & 10 \\ 2 & 1 & 3 & 22 \\ 1 & 4 & 2 & 24 \end{array}\right]'
+      - text: { en: 'Clear the first column: $R_2 \leftarrow R_2 - 2R_1$ and $R_3 \leftarrow R_3 - R_1$.', ar: 'صفّر العمود الأول: $R_2 \leftarrow R_2 - 2R_1$ و$R_3 \leftarrow R_3 - R_1$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & 1 & 1 & 10 \\ 0 & -1 & 1 & 2 \\ 0 & 3 & 1 & 14 \end{array}\right]'
+      - text: { en: 'Clear the second column: $R_3 \leftarrow R_3 + 3R_2$.', ar: 'صفّر العمود الثاني: $R_3 \leftarrow R_3 + 3R_2$.' }
+        math: '\left[\begin{array}{ccc|c} 1 & 1 & 1 & 10 \\ 0 & -1 & 1 & 2 \\ 0 & 0 & 4 & 20 \end{array}\right]'
+      - text: { en: 'The large parcel comes first, then the medium one, then the small one.', ar: 'نجد وزن الكبير أولًا ثم المتوسط ثم الصغير.' }
+        math: '\frac{20}{4} = 5, \quad 5 - 2 = 3, \quad 10 - 3 - 5 = 2'
+    result: { en: 'Small $2$ kg, medium $3$ kg, large $5$ kg.', ar: 'الصغير $2$ كغ، والمتوسط $3$ كغ، والكبير $5$ كغ.' }
+    answer: [2, 3, 5]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix(given.b)'] }
+  - id: ex-gauss-program
+    title: { en: 'Four unknowns by program', ar: 'أربعة مجاهيل ببرنامج' }
+    problem:
+      - p:
+          en: 'The same steps work for any number of unknowns. This program solves a system with four of them. `Fraction` keeps the arithmetic exact. What does it print?'
+          ar: 'تصلح الخطوات نفسها لأي عدد من المجاهيل. يحل هذا البرنامج نظامًا بأربعة منها، ويحافظ `Fraction` على دقة الحساب. ماذا يطبع؟'
+      - code:
+          lang: python
+          src: |
+            from fractions import Fraction
+            M = [[0, 1, 2, 1, 9],
+                 [1, 2, 0, -1, -8],
+                 [2, 1, 1, 0, 3],
+                 [1, 0, 3, -2, 0]]
+            M = [[Fraction(v) for v in row] for row in M]
+            n = len(M)
+            for c in range(n):
+                p = next(r for r in range(c, n) if M[r][c] != 0)
+                M[c], M[p] = M[p], M[c]
+                for r in range(c + 1, n):
+                    f = M[r][c] / M[c][c]
+                    M[r] = [a - f * b for a, b in zip(M[r], M[c])]
+            x = [0] * n
+            for i in reversed(range(n)):
+                known = sum(M[i][j] * x[j] for j in range(i + 1, n))
+                x[i] = (M[i][n] - known) / M[i][i]
+            print(*x)
+          out: |
+            1 -2 3 5
+    steps:
+      - text: { en: 'The line with `next` looks for the pivot: the first row from `c` downwards whose entry is not 0. The following line exchanges the rows.', ar: 'السطر الذي فيه `next` يبحث عن المحور: أول صف بدءًا من `c` نزولًا عنصره لا يساوي 0. والسطر التالي يبدّل الصفين.' }
+      - text: { en: 'The inner loop makes the zeros below the pivot; the last loop is the back substitution.', ar: 'الحلقة الداخلية تكوّن الأصفار تحت المحور، والحلقة الأخيرة هي التعويض الخلفي.' }
+      - text: { en: 'The program relies on exactly one solution. Without it, `next` finds no pivot in some column and stops with an error.', ar: 'يفترض البرنامج وجود حل واحد فقط. وإلا فلن يجد `next` محورًا في أحد الأعمدة، فيتوقف البرنامج بخطأ.' }
+    result: { en: 'It prints the four values $1, -2, 3, 5$.', ar: 'يطبع القيم الأربع $1, -2, 3, 5$.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Currents in an electrical network, forces in a framework of bars and the coefficients of a curve through given points all lead to linear systems, often with thousands of unknowns. Programs solve many of them with this elimination. Because they calculate with rounded numbers, they exchange rows not only for a zero pivot but also to avoid a very small one.'
+      ar: 'التيارات في شبكة كهربائية، والقوى في هيكل من القضبان، ومعاملات منحنى يمر بنقاط معلومة، كلها تؤدي إلى أنظمة خطية قد تضم آلاف المجاهيل. وتحل البرامج كثيرًا منها بهذا الحذف. ولأنها تحسب بأعداد مقرّبة فهي لا تبدّل الصفوف عند المحور الصفري فقط، بل أيضًا لتجنب محور صغير جدًا.'
+mistakes:
+  - wrong: { en: 'Changing the left part of a row and leaving the right-hand side.', ar: 'تغيير الجزء الأيسر من الصف وترك الطرف الأيمن.' }
+    right: { en: 'The bar in the matrix is only a mark. Every operation runs through the whole row.', ar: 'الخط داخل المصفوفة علامة فقط. كل عملية تشمل الصف كاملًا.' }
+  - wrong: { en: 'Clearing the second column with row 1.', ar: 'تصفير العمود الثاني بالصف 1.' }
+    right: { en: 'That brings back numbers in the first column. Use the row of the current pivot.', ar: 'هذا يعيد الأعداد إلى العمود الأول. استعمل صف المحور الحالي.' }
+  - wrong: { en: 'Changing two rows with each other at the same time, both with their old values.', ar: 'تغيير صفين كل منهما بالآخر في الوقت نفسه وبقيمهما القديمة.' }
+    right: { en: 'Work one step after the other. The second step uses the row that the first one produced.', ar: 'نفّذ خطوة بعد خطوة. الخطوة الثانية تستعمل الصف الذي نتج عن الأولى.' }
+summary:
+  - { en: 'Allowed: exchange rows, multiply a row by a number other than $0$, add a multiple of another row.', ar: 'المسموح: تبديل الصفوف، وضرب صف في عدد غير $0$، وإضافة مضاعف صف آخر.' }
+  - { en: 'Make zeros below each pivot, column by column; exchange rows when the pivot is $0$.', ar: 'كوّن أصفارًا تحت كل محور عمودًا بعد عمود، وبدّل الصفوف إذا كان المحور $0$.' }
+  - { en: 'Then find the unknowns from the bottom row upwards.', ar: 'ثم أوجد المجاهيل من الصف الأخير صعودًا.' }
+  - { en: 'A row of zeros with a number other than $0$ on the right means no solution; an unknown without a pivot means infinitely many, if there is no contradiction.', ar: 'صف من الأصفار يقابله في اليمين عدد غير $0$ يعني أنه لا حل. ومجهول بلا محور يعني عددًا لا نهائيًا من الحلول إذا لم يوجد تناقض.' }
+checks:
+  - id: chk-gauss-back
+    ask:
+      - p: { en: 'What is $x$?', ar: 'ما قيمة $x$؟' }
+      - math: '\left[\begin{array}{ccc|c} 1 & 2 & -1 & 5 \\ 0 & 1 & 3 & 7 \\ 0 & 0 & 2 & 4 \end{array}\right]'
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { M: [[1, 2, -1, 5], [0, 1, 3, 7], [0, 0, 2, 4]] }
+    explain:
+      en: 'From the bottom: $z = 2$, then $y = 7 - 3 \cdot 2 = 1$, then $x = 5 - 2 \cdot 1 + 2 = 5$.'
+      ar: 'من الأسفل: $z = 2$، ثم $y = 7 - 3 \cdot 2 = 1$، ثم $x = 5 - 2 \cdot 1 + 2 = 5$.'
+    check:
+      by: claims
+      claims: ['(Matrix([r[:3] for r in given.M]).inv() * Matrix([r[3] for r in given.M]))[0] == answer']
+  - id: chk-gauss-operation
+    ask:
+      - p: { en: 'Row 1 begins with 4, row 2 begins with 6. Which operation makes the first entry of row 2 zero?', ar: 'يبدأ الصف 1 بالعدد 4 والصف 2 بالعدد 6. أي عملية تجعل العنصر الأول في الصف 2 صفرًا؟' }
+    options:
+      - { en: '$R_2 \leftarrow 3R_2 - 2R_1$', ar: '$R_2 \leftarrow 3R_2 - 2R_1$' }
+      - { en: '$R_2 \leftarrow R_2 - 2R_1$', ar: '$R_2 \leftarrow R_2 - 2R_1$' }
+      - { en: '$R_2 \leftarrow 2R_2 - 3R_1$', ar: '$R_2 \leftarrow 2R_2 - 3R_1$' }
+    correct: [2]
+    given: { first: 4, second: 6, options: [[3, -2], [1, -2], [2, -3]] }
+    stated: [options]
+    explain:
+      en: '$2 \cdot 6 - 3 \cdot 4 = 0$. The two factors cross over: row 2 is multiplied by a number that comes from row 1, and the other way round.'
+      ar: '$2 \cdot 6 - 3 \cdot 4 = 0$. يتبادل العاملان مكانيهما: يُضرب الصف 2 في عدد يأتي من الصف 1، والعكس.'
+    check:
+      by: claims
+      claims: ['[i for i, o in enumerate(given.options) if o[0] * given.second + o[1] * given.first == 0] == [answer]']
+  - id: chk-gauss-last-row
+    ask:
+      - p: { en: 'How many solutions does this system have?', ar: 'كم حلًا لهذا النظام؟' }
+      - math: '\left[\begin{array}{ccc|c} 1 & 2 & 1 & 4 \\ 0 & 3 & 1 & 6 \\ 0 & 0 & 5 & 0 \end{array}\right]'
+    options:
+      - { en: 'None', ar: 'لا حل' }
+      - { en: 'Exactly one', ar: 'حل واحد فقط' }
+      - { en: 'Infinitely many', ar: 'عدد لا نهائي' }
+    correct: [1]
+    given: { M: [[1, 2, 1, 4], [0, 3, 1, 6], [0, 0, 5, 0]] }
+    explain:
+      en: 'The last row says $5z = 0$, so $z = 0$. That is an ordinary value. Each unknown has a pivot, and the only solution is $x = 0$, $y = 2$, $z = 0$. The 0 on the right is no sign of a contradiction or of a free choice; for either of them the pivot 5 would have to be 0.'
+      ar: 'يقول الصف الأخير $5z = 0$، إذن $z = 0$، وهي قيمة عادية. لكل مجهول محور، والحل الوحيد هو $x = 0$ و$y = 2$ و$z = 0$. العدد 0 في اليمين لا يدل على تناقض ولا على حرية الاختيار، فكلاهما يتطلب أن يكون في موضع المحور 5 العدد 0.'
+    check:
+      by: claims
+      claims:
+        - '(0 if Matrix([r[:3] for r in given.M]).rank() < Matrix(given.M).rank() else 1 if Matrix(given.M).rank() == 3 else 2) == answer'
+  - id: chk-gauss-forbidden
+    ask:
+      - p: { en: 'Which step can change the solutions of a system?', ar: 'أي خطوة قد تغيّر حلول النظام؟' }
+    options:
+      - { en: 'Exchange row 1 and row 2.', ar: 'تبديل الصف 1 والصف 2.' }
+      - { en: 'Replace row 1 by row 1 minus row 2, and at the same time row 2 by the old row 2 minus the old row 1.', ar: 'استبدال الصف 1 بالصف 1 ناقص الصف 2، وفي الوقت نفسه استبدال الصف 2 بالصف 2 القديم ناقص الصف 1 القديم.' }
+      - { en: 'Multiply row 2 by $-4$.', ar: 'ضرب الصف 2 في $-4$.' }
+    correct: [1]
+    given: { options: [[[0, 1], [1, 0]], [[1, -1], [-1, 1]], [[1, 0], [0, -4]]] }
+    stated: [options]
+    explain:
+      en: 'Both new rows say the same thing, once with the opposite sign: one equation is lost. Done one after the other, the second step would use the new row 1, and nothing would be lost.'
+      ar: 'يقول الصفان الجديدان الشيء نفسه بإشارة معاكسة، فتضيع معادلة. ولو نُفّذت الخطوتان على التوالي لاستعملت الثانية الصف 1 الجديد ولم يضع شيء.'
+    check:
+      by: claims
+      claims: ['[i for i, m in enumerate(given.options) if Matrix(m).det() == 0] == [answer]']
+practice: { categories: [C08], tutor: system }
+related: [les-linear-system, les-matrix-notation, les-gauss-jordan]
+provenance: { text: original, data: synthetic }

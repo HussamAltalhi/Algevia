@@ -1,0 +1,413 @@
+- id: fml-pythagorean-identity
+  name: { en: 'Pythagorean identity', ar: 'متطابقة فيثاغورس' }
+  tex: '\sin^2\theta + \cos^2\theta = 1'
+  variables:
+    - { tex: '\theta', means: { en: 'any angle, in degrees or in radians', ar: 'أي زاوية، بالدرجات أو بالراديان' } }
+  conditions:
+    - { en: 'Holds for every angle. When one value is computed from the other, the quadrant decides the sign of the root.', ar: 'تصحّ لكل زاوية. وعند حساب إحدى القيمتين من الأخرى يحدد الربع إشارة الجذر.' }
+  example:
+    id: ex-fml-pythagorean-identity
+    title: { en: 'Cosine from sine', ar: 'جيب التمام من الجيب' }
+    problem:
+      - p: { en: 'Let $\sin\theta = \frac{21}{29}$ and $90^{\circ} < \theta < 180^{\circ}$. Find $\cos\theta$.', ar: 'ليكن $\sin\theta = \frac{21}{29}$ و$90^{\circ} < \theta < 180^{\circ}$. أوجد $\cos\theta$.' }
+    given: { s: '21/29', low: 90, high: 180 }
+    steps:
+      - text: { en: 'Solve the identity for the square of the cosine.', ar: 'احسب من المتطابقة مربع جيب التمام.' }
+        math: '\cos^2\theta = 1 - \frac{441}{841} = \frac{400}{841}'
+      - text: { en: 'In the second quadrant the cosine is negative.', ar: 'جيب التمام سالب في الربع الثاني.' }
+    result: { en: '$\cos\theta = -\frac{20}{29}$.', ar: '$\cos\theta = -\frac{20}{29}$.' }
+    answer: '-20/29'
+    check: { by: claims, claims: ['eq(cos(pi - asin(given.s)), answer)', 'given.low == 90 and given.high == 180'] }
+- id: fml-double-angle
+  name: { en: 'Double-angle formulas', ar: 'صيغ ضعف الزاوية' }
+  tex: '\sin 2\theta = 2\sin\theta\cos\theta, \quad \cos 2\theta = \cos^2\theta - \sin^2\theta, \quad \tan 2\theta = \frac{2\tan\theta}{1 - \tan^2\theta}'
+  variables:
+    - { tex: '\theta', means: { en: 'the angle whose values are known', ar: 'الزاوية التي نعرف قيمها' } }
+  conditions:
+    - { en: 'The first two formulas hold for every angle.', ar: 'الصيغتان الأوليان تصحّان لكل زاوية.' }
+    - { en: 'The third one needs $\cos\theta \neq 0$ and $\tan^2\theta \neq 1$; otherwise $\tan\theta$ or $\tan 2\theta$ does not exist.', ar: 'تشترط الثالثة $\cos\theta \neq 0$ و$\tan^2\theta \neq 1$، وإلا فلا وجود لـ $\tan\theta$ أو $\tan 2\theta$.' }
+  example:
+    id: ex-fml-double-angle
+    title: { en: 'Tangent of the double angle', ar: 'ظل ضعف الزاوية' }
+    problem:
+      - p: { en: 'Let $\tan\theta = \frac{1}{3}$. Find $\tan 2\theta$.', ar: 'ليكن $\tan\theta = \frac{1}{3}$. أوجد $\tan 2\theta$.' }
+    given: { slope: '1/3' }
+    steps:
+      - text: { en: 'Numerator and denominator:', ar: 'البسط والمقام:' }
+        math: '2 \cdot \frac{1}{3} = \frac{2}{3}, \quad 1 - \frac{1}{9} = \frac{8}{9}'
+      - text: { en: 'Divide.', ar: 'اقسم.' }
+        math: '\frac{2}{3} \cdot \frac{9}{8} = \frac{3}{4}'
+    result: { en: '$\tan 2\theta = \frac{3}{4}$.', ar: '$\tan 2\theta = \frac{3}{4}$.' }
+    answer: '3/4'
+    check: { by: claims, claims: ['eq(im(expand((1 + I * given.slope)**2)), answer * re(expand((1 + I * given.slope)**2)))'] }
+- id: fml-law-of-cosines
+  name: { en: 'Law of cosines', ar: 'قانون جيب التمام' }
+  tex: 'c^2 = a^2 + b^2 - 2ab\cos\gamma'
+  variables:
+    - { tex: 'a,\; b', means: { en: 'the two sides that form the angle', ar: 'الضلعان اللذان يكوّنان الزاوية' } }
+    - { tex: '\gamma', means: { en: 'the angle between these two sides', ar: 'الزاوية بين هذين الضلعين' } }
+    - { tex: 'c', means: { en: 'the side opposite the angle', ar: 'الضلع المقابل للزاوية' } }
+  conditions:
+    - { en: 'Holds in every triangle. For $\gamma = 90^{\circ}$ it becomes Pythagoras'' theorem.', ar: 'يصحّ في كل مثلث. وعندما $\gamma = 90^{\circ}$ يصبح نظرية فيثاغورس.' }
+  example:
+    id: ex-fml-law-of-cosines
+    title: { en: 'An obtuse angle', ar: 'زاوية منفرجة' }
+    problem:
+      - p: { en: 'Two sides of length $7$ and $8$ form an angle of $120^{\circ}$. How long is the third side?', ar: 'ضلعان طولهما $7$ و$8$ بينهما زاوية $120^{\circ}$. ما طول الضلع الثالث؟' }
+    given: { a: 7, b: 8, angle: 120 }
+    steps:
+      - text: { en: 'The cosine of $120^{\circ}$ is $-\frac{1}{2}$, so the last term is added.', ar: 'جيب تمام $120^{\circ}$ يساوي $-\frac{1}{2}$، فيُضاف الحد الأخير.' }
+        math: 'c^2 = 49 + 64 - 2 \cdot 7 \cdot 8 \cdot \left(-\frac{1}{2}\right) = 113 + 56 = 169'
+    values: { c^2: 'given.a**2 + given.b**2 - 2 * given.a * given.b * cos(given.angle * pi / 180)' }
+    result: { en: 'The third side has the length $13$.', ar: 'طول الضلع الثالث $13$.' }
+    answer: 13
+    check:
+      by: claims
+      claims:
+        - 'eq((given.a - given.b * cos(given.angle * pi / 180))**2 + (given.b * sin(given.angle * pi / 180))**2, answer**2)'
+- id: fml-power-rule
+  name: { en: 'Power rule', ar: 'قاعدة القوة' }
+  tex: '\left(x^n\right)'' = n\,x^{n-1}'
+  variables:
+    - { tex: 'n', means: { en: 'the exponent, a fixed real number', ar: 'الأس، وهو عدد حقيقي ثابت' } }
+    - { tex: 'x', means: { en: 'the variable', ar: 'المتغير' } }
+  conditions:
+    - { en: 'For every real $x$ when $n$ is a positive whole number, with $1$ in place of $x^0$; for $x \neq 0$ when $n$ is a negative whole number.', ar: 'لكل $x$ حقيقي عندما يكون $n$ عددًا صحيحًا موجبًا، مع وضع $1$ مكان $x^0$. وعندما $x \neq 0$ إذا كان $n$ عددًا صحيحًا سالبًا.' }
+    - { en: 'For $x > 0$ when $n$ is any other real number.', ar: 'عندما $x > 0$ إذا كان $n$ أي عدد حقيقي آخر.' }
+  example:
+    id: ex-fml-power-rule
+    title: { en: 'A negative exponent', ar: 'أس سالب' }
+    problem:
+      - p: { en: 'Let $f(x) = x^{-3}$. Find $f''(2)$.', ar: 'لتكن $f(x) = x^{-3}$. أوجد $f''(2)$.' }
+    given: { n: -3, x0: 2 }
+    steps:
+      - text: { en: 'The exponent moves in front and drops by $1$.', ar: 'ينزل الأس إلى الأمام وينقص بمقدار $1$.' }
+        math: 'f''(x) = -3x^{-4}'
+      - text: { en: 'Insert $2$.', ar: 'عوّض بالعدد $2$.' }
+        math: '-3 \cdot \frac{1}{16} = -\frac{3}{16}'
+    result: { en: '$f''(2) = -\frac{3}{16}$.', ar: '$f''(2) = -\frac{3}{16}$.' }
+    answer: '-3/16'
+    check: { by: claims, claims: ['limit(((given.x0 + symbols("h"))**given.n - given.x0**given.n) / symbols("h"), symbols("h"), 0) == answer'] }
+- id: fml-product-rule
+  name: { en: 'Product rule', ar: 'قاعدة الضرب' }
+  tex: '(uv)'' = u''v + uv'''
+  variables:
+    - { tex: 'u,\; v', means: { en: 'two functions of the same variable', ar: 'دالتان في المتغير نفسه' } }
+    - { tex: 'u'',\; v''', means: { en: 'their derivatives', ar: 'مشتقتاهما' } }
+  conditions:
+    - { en: 'Both functions have a derivative at the point.', ar: 'للدالتين مشتقة عند النقطة.' }
+  example:
+    id: ex-fml-product-rule
+    title: { en: 'Product of two brackets', ar: 'حاصل ضرب قوسين' }
+    problem:
+      - p: { en: 'Let $f(x) = (x + 4)(x^2 - 2)$. Find $f''(1)$.', ar: 'لتكن $f(x) = (x + 4)(x^2 - 2)$. أوجد $f''(1)$.' }
+    given: { p: 4, q: 2, x0: 1 }
+    steps:
+      - text: { en: 'At $x = 1$: $u = 5$, $u'' = 1$, $v = -1$ and $v'' = 2$.', ar: 'عند $x = 1$ يكون $u = 5$ و$u'' = 1$ و$v = -1$ و$v'' = 2$.' }
+        math: '1 \cdot (-1) + 5 \cdot 2 = 9'
+    values: { u: 'given.x0 + given.p', v: 'given.x0**2 - given.q', v': '2 * given.x0' }
+    result: { en: '$f''(1) = 9$.', ar: '$f''(1) = 9$.' }
+    answer: 9
+    check: { by: claims, claims: ['diff(expand((symbols("x") + given.p) * (symbols("x")**2 - given.q)), symbols("x")).subs(symbols("x"), given.x0) == answer'] }
+- id: fml-quotient-rule
+  name: { en: 'Quotient rule', ar: 'قاعدة القسمة' }
+  tex: '\left(\frac{u}{v}\right)'' = \frac{u''v - uv''}{v^2}'
+  variables:
+    - { tex: 'u', means: { en: 'the numerator', ar: 'البسط' } }
+    - { tex: 'v', means: { en: 'the denominator', ar: 'المقام' } }
+    - { tex: 'u'',\; v''', means: { en: 'their derivatives', ar: 'مشتقتاهما' } }
+  conditions:
+    - { en: 'Both functions have a derivative at the point, and $v \neq 0$ there.', ar: 'للدالتين مشتقة عند النقطة، و$v \neq 0$ عندها.' }
+  example:
+    id: ex-fml-quotient-rule
+    title: { en: 'A quotient at one point', ar: 'خارج قسمة عند نقطة' }
+    problem:
+      - p: { en: 'Let $f(x) = \frac{x}{2x + 1}$. Find $f''(2)$.', ar: 'لتكن $f(x) = \frac{x}{2x + 1}$. أوجد $f''(2)$.' }
+    given: { c: 2, d: 1, x0: 2 }
+    steps:
+      - text: { en: 'Here $u'' = 1$ and $v'' = 2$. At $x = 2$ the denominator is $5$.', ar: 'هنا $u'' = 1$ و$v'' = 2$. وعند $x = 2$ يساوي المقام $5$.' }
+        math: '\frac{1 \cdot 5 - 2 \cdot 2}{5^2} = \frac{1}{25}'
+    result: { en: '$f''(2) = \frac{1}{25}$.', ar: '$f''(2) = \frac{1}{25}$.' }
+    answer: '1/25'
+    check: { by: claims, claims: ['limit(((given.x0 + symbols("h")) / (given.c * (given.x0 + symbols("h")) + given.d) - given.x0 / (given.c * given.x0 + given.d)) / symbols("h"), symbols("h"), 0) == answer'] }
+- id: fml-chain-rule
+  name: { en: 'Chain rule', ar: 'قاعدة السلسلة' }
+  tex: '\bigl(g(u(x))\bigr)'' = g''(u(x)) \cdot u''(x)'
+  variables:
+    - { tex: 'g', means: { en: 'the outer function', ar: 'الدالة الخارجية' } }
+    - { tex: 'u', means: { en: 'the inner function', ar: 'الدالة الداخلية' } }
+  conditions:
+    - { en: '$u$ has a derivative at $x$, and $g$ has one at the inner value $u(x)$.', ar: 'للدالة $u$ مشتقة عند $x$، وللدالة $g$ مشتقة عند القيمة الداخلية $u(x)$.' }
+  example:
+    id: ex-fml-chain-rule
+    title: { en: 'A root around a square', ar: 'جذر حول مربع' }
+    problem:
+      - p: { en: 'Let $f(x) = \sqrt{x^2 + 9}$. Find $f''(4)$.', ar: 'لتكن $f(x) = \sqrt{x^2 + 9}$. أوجد $f''(4)$.' }
+    given: { c: 9, x0: 4 }
+    steps:
+      - text: { en: 'The outer function $\sqrt{u}$ has the derivative $\frac{1}{2\sqrt{u}}$, the inner one $2x$.', ar: 'مشتقة الدالة الخارجية $\sqrt{u}$ هي $\frac{1}{2\sqrt{u}}$، ومشتقة الداخلية $2x$.' }
+        math: 'f''(x) = \frac{2x}{2\sqrt{x^2 + 9}} = \frac{x}{\sqrt{x^2 + 9}}'
+      - text: { en: 'At $x = 4$ the root is $5$.', ar: 'عند $x = 4$ يساوي الجذر $5$.' }
+    result: { en: '$f''(4) = \frac{4}{5}$.', ar: '$f''(4) = \frac{4}{5}$.' }
+    answer: '4/5'
+    check: { by: claims, claims: ['eq(limit((sqrt(symbols("t")**2 + given.c) - sqrt(given.x0**2 + given.c)) / (symbols("t") - given.x0), symbols("t"), given.x0), answer)'] }
+- id: fml-tangent-line
+  name: { en: 'Tangent line', ar: 'معادلة المماس' }
+  tex: 'y = f(x_0) + f''(x_0)\,(x - x_0)'
+  variables:
+    - { tex: 'x_0', means: { en: 'the place where the line touches the curve', ar: 'الموضع الذي يمس فيه المستقيم المنحنى' } }
+    - { tex: 'f(x_0)', means: { en: 'the height of the curve there', ar: 'ارتفاع المنحنى هناك' } }
+    - { tex: 'f''(x_0)', means: { en: 'the slope of the line', ar: 'ميل المستقيم' } }
+  conditions:
+    - { en: 'The function has a derivative at $x_0$.', ar: 'للدالة مشتقة عند $x_0$.' }
+  example:
+    id: ex-fml-tangent-line
+    title: { en: 'A root without a calculator', ar: 'جذر دون آلة حاسبة' }
+    problem:
+      - p: { en: 'Estimate $\sqrt{26}$ with the tangent line to $f(x) = \sqrt{x}$ at $x_0 = 25$.', ar: 'قدّر $\sqrt{26}$ بمماس منحنى $f(x) = \sqrt{x}$ عند $x_0 = 25$.' }
+    given: { x: 26, x0: 25 }
+    steps:
+      - text: { en: 'The derivative is $\frac{1}{2\sqrt{x}}$; at $25$ this is $\frac{1}{10}$.', ar: 'المشتقة $\frac{1}{2\sqrt{x}}$، وقيمتها عند $25$ هي $\frac{1}{10}$.' }
+        math: '5 + \frac{1}{10} \cdot (26 - 25) = 5.1'
+    result: { en: 'The tangent line gives $5.1$. The square of this is $26.01$, so the estimate is slightly too large.', ar: 'يعطي المماس $5.1$. ومربعه $26.01$، فالتقدير أكبر قليلًا من القيمة الحقيقية.' }
+    answer: ['5.1', '26.01']
+    check:
+      by: claims
+      claims:
+        - 'eq(sqrt(given.x0) + diff(sqrt(symbols("x")), symbols("x")).subs(symbols("x"), given.x0) * (given.x - given.x0), answer[0])'
+        - 'answer[1] == answer[0]**2 and answer[1] > given.x'
+- id: fml-fundamental-theorem
+  name: { en: 'Fundamental theorem of calculus', ar: 'النظرية الأساسية في التفاضل والتكامل' }
+  tex: '\int_a^b f(x)\,dx = F(b) - F(a), \quad F'' = f'
+  variables:
+    - { tex: 'a,\; b', means: { en: 'the lower and the upper limit', ar: 'الحد الأدنى والحد الأعلى' } }
+    - { tex: 'f', means: { en: 'the function to integrate', ar: 'الدالة المراد مكاملتها' } }
+    - { tex: 'F', means: { en: 'any antiderivative of $f$', ar: 'أي دالة أصلية للدالة $f$' } }
+  conditions:
+    - { en: '$f$ is continuous on the whole interval from $a$ to $b$, without a gap or a pole.', ar: 'الدالة $f$ متصلة على الفترة كلها من $a$ إلى $b$، دون فجوة ودون أن تؤول إلى ما لا نهاية.' }
+  example:
+    id: ex-fml-fundamental-theorem
+    title: { en: 'Any antiderivative will do', ar: 'أي دالة أصلية تكفي' }
+    problem:
+      - p: { en: 'Compute $\int_1^4 2x\,dx$ with $F(x) = x^2 + 7$.', ar: 'احسب $\int_1^4 2x\,dx$ باستعمال $F(x) = x^2 + 7$.' }
+    given: { m: 2, a: 1, b: 4, extra: 7 }
+    steps:
+      - text: { en: 'The added $7$ cancels.', ar: 'يُختصر العدد المضاف $7$.' }
+        math: '(16 + 7) - (1 + 7) = 23 - 8 = 15'
+    result: { en: 'The integral is $15$.', ar: 'قيمة التكامل $15$.' }
+    answer: 15
+    check: { by: claims, claims: ['(given.b - given.a) * (given.m * given.a + given.m * given.b) / 2 == answer'] }
+- id: fml-mean-value-integral
+  name: { en: 'Mean value of a function', ar: 'القيمة المتوسطة لدالة' }
+  tex: '\bar{f} = \frac{1}{b - a}\int_a^b f(x)\,dx'
+  variables:
+    - { tex: '\bar{f}', means: { en: 'the mean value: the height of a rectangle over the interval with the same integral', ar: 'القيمة المتوسطة: ارتفاع مستطيل على الفترة له التكامل نفسه' } }
+    - { tex: 'b - a', means: { en: 'the length of the interval', ar: 'طول الفترة' } }
+  conditions:
+    - { en: '$a < b$, and $f$ is continuous on the interval.', ar: 'الشرط $a < b$، وأن تكون $f$ متصلة على الفترة.' }
+  example:
+    id: ex-fml-mean-value-integral
+    title: { en: 'Mean value of a cubic', ar: 'متوسط دالة تكعيبية' }
+    problem:
+      - p: { en: 'Find the mean value of $f(x) = x^3$ on $[0, 2]$.', ar: 'أوجد القيمة المتوسطة للدالة $f(x) = x^3$ على $[0, 2]$.' }
+    given: { n: 3, a: 0, b: 2 }
+    steps:
+      - text: { en: 'The integral is $\frac{2^4}{4} = 4$. Divide by the length $2$.', ar: 'التكامل $\frac{2^4}{4} = 4$. اقسم على الطول $2$.' }
+        math: '\frac{4}{2} = 2'
+    result: { en: 'The mean value is $2$.', ar: 'القيمة المتوسطة $2$.' }
+    answer: 2
+    check: { by: claims, claims: ['sum(w * x**given.n for w, x in ((1, given.a), (4, (given.a + given.b) / 2), (1, given.b))) / 6 == answer'] }
+- id: fml-complement-rule
+  name: { en: 'Complement rule', ar: 'قاعدة الحدث المتمم' }
+  tex: 'P(\overline{A}) = 1 - P(A)'
+  variables:
+    - { tex: 'A', means: { en: 'an event', ar: 'حدث' } }
+    - { tex: '\overline{A}', means: { en: 'the opposite event: $A$ does not happen', ar: 'الحدث المتمم: لا يقع $A$' } }
+  conditions:
+    - { en: 'Holds for every event.', ar: 'تصحّ لكل حدث.' }
+  example:
+    id: ex-fml-complement-rule
+    title: { en: 'Not a multiple of five', ar: 'ليس من مضاعفات خمسة' }
+    problem:
+      - p: { en: 'A number from $1$ to $30$ is drawn at random. How likely is it that it is not divisible by $5$?', ar: 'يُسحب عشوائيًا عدد من $1$ إلى $30$. ما احتمال ألا يقبل القسمة على $5$؟' }
+    given: { from: 1, to: 30, d: 5 }
+    steps:
+      - text: { en: 'Six of the numbers are divisible by $5$.', ar: 'ستة من هذه الأعداد تقبل القسمة على $5$.' }
+        math: '1 - \frac{6}{30} = \frac{4}{5}'
+    result: { en: 'The probability is $\frac{4}{5}$.', ar: 'الاحتمال $\frac{4}{5}$.' }
+    answer: '4/5'
+    check: { by: claims, claims: ['Rational(len([n for n in range(1, int(given.to) + 1) if n % int(given.d) != 0]), 30) == answer'] }
+- id: fml-conditional-probability
+  name: { en: 'Conditional probability', ar: 'الاحتمال الشرطي' }
+  tex: 'P(A \mid B) = \frac{P(A \cap B)}{P(B)}'
+  variables:
+    - { tex: 'A', means: { en: 'the event in question', ar: 'الحدث المطلوب' } }
+    - { tex: 'B', means: { en: 'the event known to have happened', ar: 'الحدث الذي عُلم وقوعه' } }
+    - { tex: 'A \cap B', means: { en: 'both happen', ar: 'وقوع الاثنين معًا' } }
+  conditions:
+    - { en: '$P(B) > 0$.', ar: 'الشرط $P(B) > 0$.' }
+  example:
+    id: ex-fml-conditional-probability
+    title: { en: 'A hint about a die', ar: 'معلومة عن حجر نرد' }
+    problem:
+      - p: { en: 'A fair die with $6$ faces shows an even number. How likely is it that it is greater than $3$?', ar: 'أظهر حجر نرد منتظم له $6$ أوجه عددًا زوجيًا. ما احتمال أن يكون أكبر من $3$؟' }
+    given: { faces: 6, c: 3 }
+    steps:
+      - text: { en: 'Even and greater than $3$ are $4$ and $6$. Even are three of the six numbers.', ar: 'العددان الزوجيان الأكبر من $3$ هما $4$ و$6$. والأعداد الزوجية ثلاثة من ستة.' }
+        math: '\frac{\frac{2}{6}}{\frac{3}{6}} = \frac{2}{3}'
+    result: { en: 'The probability is $\frac{2}{3}$.', ar: 'الاحتمال $\frac{2}{3}$.' }
+    answer: '2/3'
+    check: { by: claims, claims: ['len([x for x in range(2, int(given.faces) + 1, 2) if x > given.c]) == answer * len([x for x in range(2, int(given.faces) + 1, 2)])'] }
+- id: fml-bayes
+  name: { en: 'Bayes'' theorem', ar: 'مبرهنة بايز' }
+  tex: 'P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B \mid A)\,P(A) + P(B \mid \overline{A})\,P(\overline{A})}'
+  variables:
+    - { tex: 'P(A)', means: { en: 'the base rate: probability of $A$ before the information', ar: 'المعدل الأساسي: احتمال $A$ قبل المعلومة' } }
+    - { tex: 'P(B \mid A)', means: { en: 'probability of the observation $B$ when $A$ holds', ar: 'احتمال المشاهدة $B$ عند وقوع $A$' } }
+    - { tex: 'P(B \mid \overline{A})', means: { en: 'probability of the same observation when $A$ does not hold', ar: 'احتمال المشاهدة نفسها عند عدم وقوع $A$' } }
+  conditions:
+    - { en: '$0 < P(A) < 1$ and $P(B) > 0$. The denominator is $P(B)$, split into the two ways in which $B$ can happen.', ar: 'الشرطان $0 < P(A) < 1$ و$P(B) > 0$. والمقام هو $P(B)$ مجزّأً إلى الطريقين اللذين يقع بهما $B$.' }
+  example:
+    id: ex-fml-bayes
+    title: { en: 'Which machine made the faulty part?', ar: 'أي آلة أنتجت القطعة المعيبة؟' }
+    problem:
+      - p:
+          en: 'Machine 1 makes 60 % of the parts, machine 2 makes 40 %. Faulty are 2 % of the parts from machine 1 and 5 % of those from machine 2. A part is faulty. How likely is it that machine 1 made it?'
+          ar: 'تنتج الآلة 1 نسبة 60 % من القطع، وتنتج الآلة 2 نسبة 40 %. القطع المعيبة 2 % من إنتاج الآلة 1 و5 % من إنتاج الآلة 2. وُجدت قطعة معيبة. ما احتمال أن تكون من الآلة 1؟'
+    given: { share: [60, 40], fault: [2, 5] }
+    steps:
+      - text: { en: 'Weight each fault rate with the share of the machine.', ar: 'اضرب نسبة العيب في حصة كل آلة.' }
+        math: '0.6 \cdot 0.02 = 0.012, \quad 0.4 \cdot 0.05 = 0.02'
+      - text: { en: 'Divide the first way by the sum of both ways.', ar: 'اقسم الطريق الأول على مجموع الطريقين.' }
+        math: '\frac{0.012}{0.012 + 0.02} = \frac{12}{32} = \frac{3}{8}'
+    result: { en: 'The probability is $\frac{3}{8}$, although machine 1 makes more parts.', ar: 'الاحتمال $\frac{3}{8}$، مع أن الآلة 1 تنتج قطعًا أكثر.' }
+    answer: '3/8'
+    check: { by: claims, claims: ['answer / (1 - answer) == given.share[0] * given.fault[0] / (given.share[1] * given.fault[1])'] }
+- id: fml-binomial
+  name: { en: 'Binomial probability', ar: 'احتمال ذي الحدين' }
+  tex: 'P(X = k) = \binom{n}{k}\,p^k\,(1 - p)^{n - k}'
+  variables:
+    - { tex: 'n', means: { en: 'the number of trials', ar: 'عدد التجارب' } }
+    - { tex: 'k', means: { en: 'the number of successes, a whole number from $0$ to $n$', ar: 'عدد النجاحات، وهو عدد صحيح من $0$ إلى $n$' } }
+    - { tex: 'p', means: { en: 'the probability of success in one trial', ar: 'احتمال النجاح في تجربة واحدة' } }
+    - { tex: '\binom{n}{k}', means: { en: 'the number of orders with exactly $k$ successes', ar: 'عدد الترتيبات التي فيها $k$ نجاحًا بالضبط' } }
+  conditions:
+    - { en: 'The number of trials is fixed, the trials are independent, and $p$ is the same in all of them.', ar: 'عدد التجارب ثابت، والتجارب مستقلة، و$p$ نفسه فيها جميعًا.' }
+  example:
+    id: ex-fml-binomial
+    title: { en: 'One success in four trials', ar: 'نجاح واحد في أربع تجارب' }
+    problem:
+      - p: { en: 'Let $n = 4$ and $p = \frac{1}{4}$. Find $P(X = 1)$.', ar: 'ليكن $n = 4$ و$p = \frac{1}{4}$. أوجد $P(X = 1)$.' }
+    given: { n: 4, p: '1/4', k: 1 }
+    steps:
+      - text: { en: 'The success can stand in $4$ places.', ar: 'يمكن أن يقع النجاح في $4$ مواضع.' }
+        math: '4 \cdot \frac{1}{4} \cdot \left(\frac{3}{4}\right)^3 = \frac{27}{64}'
+    result: { en: 'The probability is $\frac{27}{64}$.', ar: 'الاحتمال $\frac{27}{64}$.' }
+    answer: '27/64'
+    check: { by: claims, claims: ['expand((1 - given.p + given.p * symbols("t"))**int(given.n)).coeff(symbols("t"), int(given.k)) == answer'] }
+- id: fml-mean
+  name: { en: 'Mean', ar: 'المتوسط الحسابي' }
+  tex: '\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i'
+  variables:
+    - { tex: 'n', means: { en: 'the number of values', ar: 'عدد القيم' } }
+    - { tex: 'x_i', means: { en: 'the single values', ar: 'القيم المفردة' } }
+  conditions:
+    - { en: 'There is at least one value.', ar: 'توجد قيمة واحدة على الأقل.' }
+  example:
+    id: ex-fml-mean
+    title: { en: 'A negative value counts too', ar: 'القيمة السالبة تُحسب أيضًا' }
+    problem:
+      - p: { en: 'Find the mean of $-4, 3, 0, 7$.', ar: 'أوجد متوسط القيم $-4, 3, 0, 7$.' }
+    given: { xs: [-4, 3, 0, 7] }
+    steps:
+      - text: { en: 'There are four values; the $0$ is one of them.', ar: 'القيم أربع، والصفر $0$ واحدة منها.' }
+        math: '\frac{-4 + 3 + 0 + 7}{4} = \frac{6}{4} = \frac{3}{2}'
+    result: { en: 'The mean is $\frac{3}{2}$.', ar: 'المتوسط $\frac{3}{2}$.' }
+    answer: '3/2'
+    check: { by: claims, claims: ['sum(x - answer for x in given.xs) == 0'] }
+- id: fml-weighted-mean
+  name: { en: 'Weighted mean', ar: 'المتوسط المرجّح' }
+  tex: '\bar{x} = \frac{\sum f_i x_i}{\sum f_i}'
+  variables:
+    - { tex: 'x_i', means: { en: 'the different values', ar: 'القيم المختلفة' } }
+    - { tex: 'f_i', means: { en: 'the frequency or the weight of each value', ar: 'تكرار كل قيمة أو وزنها' } }
+  conditions:
+    - { en: 'No weight is negative, and their sum is not $0$.', ar: 'لا وزن سالبًا، ومجموع الأوزان لا يساوي $0$.' }
+  example:
+    id: ex-fml-weighted-mean
+    title: { en: 'An examination that counts double', ar: 'اختبار يُحسب مرتين' }
+    problem:
+      - p: { en: 'Course work with the weight $1$ gave $60$ points, the examination with the weight $2$ gave $75$. Find the weighted mean.', ar: 'حصل طالب في أعمال السنة ووزنها $1$ على $60$ نقطة، وفي الاختبار ووزنه $2$ على $75$. أوجد المتوسط المرجّح.' }
+    given: { f: [1, 2], x: [60, 75] }
+    steps:
+      - text: { en: 'Divide by the sum of the weights, not by the number of marks.', ar: 'اقسم على مجموع الأوزان لا على عدد الدرجات.' }
+        math: '\frac{1 \cdot 60 + 2 \cdot 75}{1 + 2} = \frac{210}{3} = 70'
+    result: { en: 'The weighted mean is $70$ points.', ar: 'المتوسط المرجّح $70$ نقطة.' }
+    answer: 70
+    check: { by: claims, claims: ['sum(w * (x - answer) for x, w in zip(given.x, given.f)) == 0'] }
+- id: fml-population-variance
+  name: { en: 'Variance of a population', ar: 'تباين المجتمع' }
+  tex: '\sigma^2 = \frac{1}{n}\sum_{i=1}^{n} (x_i - \mu)^2'
+  variables:
+    - { tex: '\mu', means: { en: 'the mean of the population', ar: 'متوسط المجتمع' } }
+    - { tex: 'n', means: { en: 'the number of all its values', ar: 'عدد قيمه كلها' } }
+    - { tex: '\sigma', means: { en: 'the standard deviation, the root of the variance', ar: 'الانحراف المعياري، وهو جذر التباين' } }
+  conditions:
+    - { en: 'The data are the whole population that is described.', ar: 'البيانات هي المجتمع الموصوف كله.' }
+  example:
+    id: ex-fml-population-variance
+    title: { en: 'Four values', ar: 'أربع قيم' }
+    problem:
+      - p: { en: 'Find the variance of the population $1, 2, 5, 8$.', ar: 'أوجد تباين المجتمع $1, 2, 5, 8$.' }
+    given: { xs: [1, 2, 5, 8] }
+    steps:
+      - text: { en: 'The mean is $\frac{16}{4} = 4$.', ar: 'المتوسط $\frac{16}{4} = 4$.' }
+        math: '\frac{(-3)^2 + (-2)^2 + 1^2 + 4^2}{4} = \frac{30}{4} = \frac{15}{2}'
+    result: { en: 'The variance is $\frac{15}{2}$.', ar: 'التباين $\frac{15}{2}$.' }
+    answer: '15/2'
+    check: { by: claims, claims: ['sum(x**2 for x in given.xs) / 4 - (sum(given.xs) / 4)**2 == answer'] }
+- id: fml-sample-variance
+  name: { en: 'Variance of a sample', ar: 'تباين العينة' }
+  tex: 's^2 = \frac{1}{n - 1}\sum_{i=1}^{n} (x_i - \bar{x})^2 = \frac{1}{n - 1}\left(\sum_{i=1}^{n} x_i^2 - \frac{1}{n}\left(\sum_{i=1}^{n} x_i\right)^2\right)'
+  variables:
+    - { tex: '\bar{x}', means: { en: 'the mean of the sample', ar: 'متوسط العينة' } }
+    - { tex: 'n', means: { en: 'the number of values in the sample', ar: 'عدد القيم في العينة' } }
+  conditions:
+    - { en: '$n \ge 2$.', ar: 'الشرط $n \ge 2$.' }
+    - { en: 'The sample is used to estimate the variance of a larger population, and the values were drawn independently of each other.', ar: 'تُستعمل العينة لتقدير تباين مجتمع أكبر، وقد سُحبت القيم مستقلة بعضها عن بعض.' }
+  example:
+    id: ex-fml-sample-variance
+    title: { en: 'Three values', ar: 'ثلاث قيم' }
+    problem:
+      - p: { en: 'Find the sample variance of $2, 3, 7$.', ar: 'أوجد تباين العينة $2, 3, 7$.' }
+    given: { xs: [2, 3, 7] }
+    steps:
+      - text: { en: 'The mean is $4$. The three deviations are $-2$, $-1$ and $3$.', ar: 'المتوسط $4$. والانحرافات الثلاثة $-2$ و$-1$ و$3$.' }
+        math: '\frac{4 + 1 + 9}{3 - 1} = \frac{14}{2} = 7'
+    result: { en: 'The sample variance is $7$.', ar: 'تباين العينة $7$.' }
+    answer: 7
+    check: { by: claims, claims: ['(sum(x**2 for x in given.xs) - sum(given.xs)**2 / 3) / 2 == answer'] }
+- id: fml-parabola-vertex
+  name: { en: 'Vertex of a parabola', ar: 'رأس القطع المكافئ' }
+  tex: 'x_v = -\frac{b}{2a}, \quad f(x_v) = c - \frac{b^2}{4a}'
+  variables:
+    - { tex: 'a,\; b,\; c', means: { en: 'the coefficients of $f(x) = ax^2 + bx + c$', ar: 'معاملات $f(x) = ax^2 + bx + c$' } }
+    - { tex: 'x_v', means: { en: 'the place of the vertex', ar: 'موضع الرأس' } }
+    - { tex: 'f(x_v)', means: { en: 'the largest value for $a < 0$, the smallest for $a > 0$', ar: 'أكبر قيمة عندما $a < 0$، وأصغر قيمة عندما $a > 0$' } }
+  conditions:
+    - { en: '$a \neq 0$, and $x$ may be any real number. On an interval, the vertex counts only if it lies inside, and the ends must be compared as well.', ar: 'الشرط $a \neq 0$، ويجوز أن يكون $x$ أي عدد حقيقي. أما على فترة فلا يُحسب الرأس إلا إذا وقع داخلها، وتجب مقارنة الطرفين أيضًا.' }
+  example:
+    id: ex-fml-parabola-vertex
+    title: { en: 'A smallest value', ar: 'أصغر قيمة' }
+    problem:
+      - p: { en: 'Find the smallest value of $f(x) = 2x^2 + 6x + 1$.', ar: 'أوجد أصغر قيمة للدالة $f(x) = 2x^2 + 6x + 1$.' }
+    given: { a: 2, b: 6, c: 1 }
+    steps:
+      - text: { en: 'The place:', ar: 'الموضع:' }
+        math: 'x_v = -\frac{6}{2 \cdot 2} = -\frac{3}{2}'
+      - text: { en: 'The value:', ar: 'القيمة:' }
+        math: '1 - \frac{6^2}{4 \cdot 2} = 1 - \frac{36}{8} = -\frac{7}{2}'
+    values: { x_v: '-given.b / (2 * given.a)' }
+    result: { en: 'The smallest value is $-\frac{7}{2}$.', ar: 'أصغر قيمة هي $-\frac{7}{2}$.' }
+    answer: '-7/2'
+    check: { by: claims, claims: ['(given.a * symbols("x")**2 + given.b * symbols("x") + given.c - answer).as_poly(symbols("x")).discriminant() == 0'] }

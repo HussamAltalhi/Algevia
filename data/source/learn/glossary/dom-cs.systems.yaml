@@ -1,0 +1,143 @@
+- id: trm-process
+  term: { en: 'process', ar: 'عملية' }
+  definition:
+    en: 'A program in execution, together with its memory, its open files and the position it has reached.'
+    ar: 'برنامج قيد التنفيذ، مع ذاكرته وملفاته المفتوحة والموضع الذي بلغه.'
+  domains: [dom-cs]
+  related: [trm-thread]
+- id: trm-turnaround-time
+  term: { en: 'turnaround time', ar: 'الزمن الكلي للعملية' }
+  definition:
+    en: 'The time from the arrival of a process to its completion.'
+    ar: 'الزمن من وصول العملية إلى اكتمالها.'
+  domains: [dom-cs]
+  related: [trm-waiting-time]
+- id: trm-waiting-time
+  term: { en: 'waiting time', ar: 'زمن الانتظار' }
+  definition:
+    en: 'The total time a process spends ready to run while the processor is busy with other processes.'
+    ar: 'مجموع الزمن الذي تكون فيه العملية جاهزة للتنفيذ والمعالج مشغول بغيرها.'
+  domains: [dom-cs]
+  related: [trm-turnaround-time]
+- id: trm-preemption
+  term: { en: 'preemption', ar: 'مقاطعة العملية' }
+  definition:
+    en: 'Taking the processor away from a running process that has not finished, so that another one can run.'
+    ar: 'سحب المعالج من عملية جارية لم تنتهِ بعد لتعمل عملية أخرى. وتُسمّى أيضًا الاستباق.'
+  domains: [dom-cs]
+  related: [trm-time-slice, trm-context-switch]
+- id: trm-time-slice
+  term: { en: 'time slice', ar: 'شريحة زمنية' }
+  definition:
+    en: 'The longest time a process may run in round robin before the next one gets its turn. It is also called the quantum.'
+    ar: 'أطول زمن تعمله العملية في التناوب الدوري قبل أن يأتي دور التالية. وتُسمّى أيضًا الكمّ الزمني.'
+  domains: [dom-cs]
+  related: [trm-preemption]
+- id: trm-context-switch
+  term: { en: 'context switch', ar: 'تبديل السياق' }
+  definition:
+    en: 'Saving the registers of the running process or thread and loading those of the next one.'
+    ar: 'حفظ سجلات العملية الجارية أو الخيط الجاري وتحميل سجلات التالي.'
+  domains: [dom-cs]
+  related: [trm-preemption]
+- id: trm-thread
+  term: { en: 'thread', ar: 'خيط' }
+  definition:
+    en: 'A sequence of instructions within a process. Threads of one process share its memory, but each has its own registers and its own stack.'
+    ar: 'تسلسل تعليمات داخل عملية. تتشارك خيوط العملية الواحدة ذاكرتها، ولكل خيط سجلاته ومكدّسه.'
+  domains: [dom-cs]
+  related: [trm-process]
+- id: trm-page
+  term: { en: 'page', ar: 'صفحة ذاكرة' }
+  definition:
+    en: 'One of the equally large pieces into which the address space of a process is divided.'
+    ar: 'إحدى القطع المتساوية التي يُقسَّم إليها فضاء عناوين العملية.'
+  domains: [dom-cs]
+  related: [trm-page-frame, trm-page-table]
+- id: trm-page-frame
+  term: { en: 'page frame', ar: 'إطار صفحة' }
+  definition:
+    en: 'A piece of the physical memory that is exactly as large as a page and can hold one.'
+    ar: 'قطعة من الذاكرة الفعلية حجمها حجم الصفحة تمامًا وتتسع لصفحة واحدة.'
+  domains: [dom-cs]
+  related: [trm-page]
+- id: trm-page-table
+  term: { en: 'page table', ar: 'جدول الصفحات' }
+  definition:
+    en: 'The table of a process that gives the frame of each page, or says that the page is not in memory.'
+    ar: 'جدول خاص بالعملية يعطي إطار كل صفحة، أو يبيّن أن الصفحة ليست في الذاكرة.'
+  domains: [dom-cs]
+  related: [trm-page, trm-page-frame, trm-page-fault]
+- id: trm-page-fault
+  term: { en: 'page fault', ar: 'خطأ صفحة' }
+  definition:
+    en: 'An access to a page that is not in memory at the moment. The operating system loads the page, and the access is repeated.'
+    ar: 'محاولة الوصول إلى صفحة ليست في الذاكرة في تلك اللحظة. يحمّل نظام التشغيل الصفحة ثم يُعاد الوصول.'
+  context:
+    en: 'Despite its name it is a normal event, not a mistake in the program.'
+    ar: 'هو حدث عادي رغم اسمه، وليس خطأ في البرنامج.'
+  domains: [dom-cs]
+  related: [trm-page-table]
+- id: trm-race-condition
+  term: { en: 'race condition', ar: 'حالة تسابق' }
+  definition:
+    en: 'A fault in which the result depends on the order in which processes or threads happen to access shared data.'
+    ar: 'خلل تتوقف فيه النتيجة على الترتيب الذي يصادف أن تصل به العمليات أو الخيوط إلى بيانات مشتركة.'
+  domains: [dom-cs]
+  related: [trm-thread]
+- id: trm-critical-section
+  term: { en: 'critical section', ar: 'قسم حرج' }
+  definition:
+    en: 'A part of a program that uses shared data and must not be carried out by several processes or threads at the same time.'
+    ar: 'جزء من برنامج يستعمل بيانات مشتركة ولا يجوز أن تنفّذه عدة عمليات أو خيوط في الوقت نفسه. ويُسمّى أيضًا المقطع الحرج.'
+  domains: [dom-cs]
+  related: [trm-mutual-exclusion, trm-race-condition]
+- id: trm-mutual-exclusion
+  term: { en: 'mutual exclusion', ar: 'استبعاد متبادل' }
+  definition:
+    en: 'The guarantee that at most one process or thread is in its critical section at any time.'
+    ar: 'ضمان ألا يكون في القسم الحرج في أي لحظة أكثر من عملية واحدة أو خيط واحد.'
+  domains: [dom-cs]
+  related: [trm-critical-section, trm-semaphore]
+- id: trm-semaphore
+  term: { en: 'semaphore', ar: 'سيمافور' }
+  definition:
+    en: 'A counter with two indivisible operations: `wait` takes a permit or blocks the caller, `signal` returns a permit or wakes a blocked process.'
+    ar: 'عدّاد له عمليتان غير قابلتين للتجزئة: تأخذ `wait` إذنًا أو تحجب المستدعي، وتعيد `signal` إذنًا أو توقظ عملية محجوبة.'
+  domains: [dom-cs]
+  related: [trm-mutual-exclusion]
+- id: trm-deadlock
+  term: { en: 'deadlock', ar: 'استعصاء' }
+  definition:
+    en: 'A situation in which each process of a group waits for something that only another process of the same group can release.'
+    ar: 'وضع تنتظر فيه كل عملية من مجموعة شيئًا لا تستطيع تحريره إلا عملية أخرى من المجموعة نفسها.'
+  domains: [dom-cs]
+  related: [trm-safe-state, trm-semaphore]
+- id: trm-safe-state
+  term: { en: 'safe state', ar: 'حالة آمنة' }
+  definition:
+    en: 'A state in which the processes can be put into an order so that each one can finish with what is free and what the processes before it return, even if all ask for their maximum.'
+    ar: 'حالة يمكن فيها ترتيب العمليات بحيث تستطيع كل منها أن تنتهي بما هو متاح وما تعيده العمليات التي قبلها، حتى لو طلبت كلها حدّها الأقصى.'
+  domains: [dom-cs]
+  related: [trm-deadlock]
+- id: trm-encryption
+  term: { en: 'encryption', ar: 'تشفير' }
+  definition:
+    en: 'Changing a message with a key so that only someone with the right key can recover it.'
+    ar: 'تحويل رسالة بمفتاح بحيث لا يستطيع استعادتها إلا من يملك المفتاح المناسب.'
+  domains: [dom-cs]
+  related: [trm-public-key, trm-private-key]
+- id: trm-public-key
+  term: { en: 'public key', ar: 'مفتاح عام' }
+  definition:
+    en: 'The part of a key pair that everybody may know. Others use it to encrypt messages to the owner.'
+    ar: 'الجزء الذي يجوز أن يعرفه الجميع من زوج المفاتيح. يستعمله الآخرون لتشفير رسائل إلى صاحبه.'
+  domains: [dom-cs]
+  related: [trm-private-key, trm-encryption]
+- id: trm-private-key
+  term: { en: 'private key', ar: 'مفتاح خاص' }
+  definition:
+    en: 'The secret part of a key pair. Only its owner knows it and can decrypt with it.'
+    ar: 'الجزء السري من زوج المفاتيح. لا يعرفه إلا صاحبه، وبه يفك التشفير.'
+  domains: [dom-cs]
+  related: [trm-public-key]

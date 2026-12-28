@@ -1,7 +1,7 @@
 // Algevia 4.0 Release T (A07): the concept map, drawn from the same prerequisite graph the validator checks. The list
 // shows the same facts as text. #/concepts?c=<concept> puts one concept in the middle.
 import { useMemo, useState } from 'react';
-import { loadIndex, loadReferences, useLoaded } from '../../learn/content.ts';
+import { findPlace, loadIndex, loadReferences, useLoaded } from '../../learn/content.ts';
 import { conceptMap, evidenceFor, layoutMap, prerequisitesOf } from '../../learn/graph.ts';
 import type { DomainReference, LearnIndex, PubConcept } from '../../learn/types.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
@@ -14,16 +14,20 @@ const W = 168;
 const H = 56;
 const GAP_X = 20;
 const GAP_Y = 48;
+const ALL = 'all';
 const SIZE = { node: W, lane: 12, gap: GAP_X };
 
 function Drawing({
   m,
   ids,
+  other,
   chosen,
   onChoose,
 }: {
   m: Map<string, PubConcept>;
   ids: string[];
+  /** prerequisites taught in another subject */
+  other: ReadonlySet<string>;
   chosen: string | null;
   onChoose: (id: string) => void;
 }) {
@@ -95,7 +99,7 @@ function Drawing({
               className={`focus-ring absolute flex items-center justify-center rounded-md border px-2 text-center text-xs leading-tight ${
                 chosen === n.id
                   ? 'border-accent bg-accent font-semibold text-accent-ink'
-                  : `${c.assumed ? 'border-dashed' : ''} border-control bg-surface hover:border-accent ${near && !near.has(n.id) ? 'text-sub' : ''}`
+                  : `${c.assumed ? 'border-dashed' : ''} border-control ${other.has(n.id) ? 'bg-muted' : 'bg-surface'} hover:border-accent ${near && !near.has(n.id) ? 'text-sub' : ''}`
               }`}
             >
               {w(c.name)}
@@ -114,21 +118,32 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
   const wanted = useHashValue('c');
   const m = useMemo(() => conceptMap(all), [all]);
   const home = (id: string) => all.find((r) => r.concepts.some((c) => c.id === id))?.id;
+  const subjectOf = (id: string) => {
+    const lesson = m.get(id)?.lesson;
+    return lesson ? findPlace(x, lesson)?.subject.id : undefined;
+  };
+  const subjects = (domain: string) =>
+    x.domains.find((d) => d.id === domain)!.subjects.filter((s) => s.topics.some((q) => q.lessons.length));
   const [domain, setDomain] = useState(all[0]?.id ?? '');
+  const [part, setPart] = useState<string | null>(null);
   const [view, setView] = useState<'map' | 'list'>('map');
   const here = (wanted && home(wanted)) || domain;
-  const ids = useMemo(() => {
-    const own = all.find((r) => r.id === here)?.concepts.map((c) => c.id) ?? [];
-    // prerequisites from other domains belong to the picture
-    return [
-      ...prerequisitesOf(m, own)
-        .map((c) => c.id)
-        .filter((c) => !own.includes(c)),
-      ...own,
-    ];
-  }, [all, m, here]);
+  // one subject at a time, unless the whole domain is asked for: a map of a hundred boxes shows nothing
+  const subject = part ?? (wanted && subjectOf(wanted)) ?? subjects(here)[0]?.id ?? ALL;
+  const { ids, other } = useMemo(() => {
+    const taught = all.find((r) => r.id === here)?.concepts.map((c) => c.id) ?? [];
+    const own = subject === ALL ? taught : taught.filter((id) => subjectOf(id) === subject);
+    // what they need from elsewhere belongs to the picture: all of it for a domain, the direct needs for a subject
+    const before = (
+      subject === ALL ? prerequisitesOf(m, own).map((c) => c.id) : own.flatMap((id) => m.get(id)?.requires ?? [])
+    ).filter((id, i, l) => !own.includes(id) && l.indexOf(id) === i);
+    return { ids: [...before, ...own], other: new Set(before) };
+  }, [all, m, here, subject]); // eslint-disable-line react-hooks/exhaustive-deps
   const c = wanted ? m.get(wanted) : undefined;
-  const choose = (id: string) => void (location.hash = `#/concepts?c=${id}`);
+  const choose = (id: string) => {
+    if (part !== ALL) setPart(null); // the map follows the concept into its own subject
+    location.hash = `#/concepts?c=${id}`;
+  };
   const next = c ? [...m.values()].filter((q) => q.requires.includes(c.id)) : [];
   const names = (list: PubConcept[]) =>
     list.map((q, i) => (
@@ -150,6 +165,7 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
               data-testid="concepts-domain"
               onChange={(e) => {
                 setDomain(e.target.value);
+                setPart(null);
                 location.hash = '#/concepts';
               }}
             >
@@ -161,6 +177,24 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
             </Select>
           </Field>
         )}
+        <Field label={t('learn.subject')} className="me-auto">
+          <Select
+            value={subject}
+            data-testid="concepts-subject"
+            onChange={(e) => {
+              setDomain(here);
+              setPart(e.target.value);
+              location.hash = '#/concepts';
+            }}
+          >
+            {subjects(here).map((s) => (
+              <option key={s.id} value={s.id}>
+                {w(s.title)}
+              </option>
+            ))}
+            <option value={ALL}>{t('learn.subject.all')}</option>
+          </Select>
+        </Field>
         <Tabs
           label={t('nav.concepts')}
           testId="concepts-view"
@@ -195,7 +229,7 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
       )}
       {view === 'map' ? (
         <>
-          <Drawing m={m} ids={ids} chosen={c?.id ?? null} onChoose={choose} />
+          <Drawing m={m} ids={ids} other={other} chosen={c?.id ?? null} onChoose={choose} />
           <p className="text-sm text-sub">{t('concepts.legend')}</p>
         </>
       ) : (
@@ -208,7 +242,9 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
                   <ConceptLine c={q} records={records} />
                   <span>
                     <span className="text-sub">{t('concepts.needs')}</span>{' '}
-                    {q.requires.length ? names(q.requires.flatMap((r) => m.get(r) ?? [])) : t('concepts.nothing')}
+                    {q.requires.some((r) => ids.includes(r))
+                      ? names(q.requires.flatMap((r) => (ids.includes(r) ? (m.get(r) ?? []) : [])))
+                      : t('concepts.nothing')}
                   </span>
                 </li>
               );

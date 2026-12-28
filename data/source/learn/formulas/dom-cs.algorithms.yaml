@@ -1,0 +1,137 @@
+- id: fml-xor
+  name: { en: 'Exclusive or', ar: 'أو الحصرية' }
+  tex: 'A \oplus B = A \cdot \overline{B} + \overline{A} \cdot B'
+  variables:
+    - { tex: 'A, B', means: { en: 'two bits', ar: 'بتّان' } }
+    - { tex: '\oplus', means: { en: 'exclusive or (XOR): 1 when the two bits differ', ar: 'أو الحصرية (XOR): قيمتها 1 عندما يختلف البتّان' } }
+  conditions:
+    - { en: 'Only for the values 0 and 1. Here $\cdot$ means AND, $+$ means OR, and a bar means NOT.', ar: 'للقيمتين 0 و1 فقط. وتعني $\cdot$ هنا AND، وتعني $+$ هنا OR، ويعني الخط العلوي NOT.' }
+  example:
+    id: ex-fml-xor
+    title: { en: 'Two switches, one lamp', ar: 'مفتاحان ومصباح واحد' }
+    problem:
+      - p: { en: 'A lamp on the stairs has the rule $L = A \oplus B$. Both switches are up: $A = 1$, $B = 1$. Is the lamp on?', ar: 'قاعدة مصباح الدرج هي $L = A \oplus B$. المفتاحان مرفوعان: $A = 1$ و$B = 1$. هل المصباح مضاء؟' }
+    given: { A: 1, B: 1 }
+    steps:
+      - text: { en: 'The first product asks for "only $A$".', ar: 'يسأل حاصل الضرب الأول عن «$A$ فقط».' }
+        math: 'A \cdot \overline{B} = 1 \cdot 0 = 0'
+      - text: { en: 'The second asks for "only $B$".', ar: 'ويسأل الثاني عن «$B$ فقط».' }
+        math: '\overline{A} \cdot B = 0 \cdot 1 = 0'
+      - text: { en: 'Neither case holds, so OR gives 0. Moving either switch changes the state of the lamp.', ar: 'لا تتحقق أي من الحالتين، فتعطي OR القيمة 0. وتحريك أي من المفتاحين يغيّر حالة المصباح.' }
+    values:
+      'A \cdot \overline{B}': 'given.A * (1 - given.B)'
+      '\overline{A} \cdot B': '(1 - given.A) * given.B'
+    result: { en: 'No: $L = 0$.', ar: 'لا: $L = 0$.' }
+    answer: 0
+    check: { by: claims, claims: ['(given.A + given.B) % 2 == answer', '(given.A + 1 + given.B) % 2 != answer'] }
+- id: fml-binary-search-steps
+  name: { en: 'Steps of a binary search', ar: 'خطوات البحث الثنائي' }
+  tex: 's_{\max} = \lfloor \log_2 n \rfloor + 1'
+  variables:
+    - { tex: 's_{\max}', means: { en: 'the largest number of steps that can be necessary', ar: 'أكبر عدد من الخطوات قد يلزم' } }
+    - { tex: 'n', means: { en: 'the number of elements', ar: 'عدد العناصر' } }
+    - { tex: '\lfloor x \rfloor', means: { en: '$x$ rounded down to a whole number', ar: '$x$ مقرّبًا إلى الأسفل إلى عدد صحيح' } }
+  conditions:
+    - { en: 'The array is sorted and has at least one element.', ar: 'المصفوفة مرتبة وفيها عنصر واحد على الأقل.' }
+    - { en: 'One step is one look at a middle element. The formula also covers searches that find nothing.', ar: 'الخطوة نظرة واحدة إلى عنصر أوسط. وتشمل الصيغة أيضًا البحث الذي لا يجد شيئًا.' }
+  example:
+    id: ex-fml-binary-search-steps
+    title: { en: 'A thousand elements', ar: 'ألف عنصر' }
+    problem:
+      - p: { en: 'How many steps does a binary search need at most for $n = 1000$ elements?', ar: 'كم خطوة يحتاج البحث الثنائي على الأكثر عندما يكون عدد العناصر $n = 1000$؟' }
+    given: { n: 1000 }
+    steps:
+      - text: { en: 'Find the powers of 2 on both sides of 1000.', ar: 'أوجد قوتي العدد 2 على جانبي 1000.' }
+        math: '2^{9} = 512, \quad 2^{10} = 1024'
+      - text: { en: 'So the logarithm lies between 9 and 10. Rounded down it is 9.', ar: 'إذن يقع اللوغاريتم بين 9 و10. وبعد تقريبه إلى الأسفل يصبح 9.' }
+        math: '9 + 1 = 10'
+    result: { en: 'At most $10$ steps.', ar: '$10$ خطوات على الأكثر.' }
+    answer: 10
+    check: { by: claims, claims: ['sum(1 for k in range(40) if given.n // 2 ** k >= 1) == answer'] }
+- id: fml-heap-index
+  name: { en: 'Positions in a heap', ar: 'المواضع في الكومة' }
+  tex: 'p = \left\lfloor \frac{i - 1}{2} \right\rfloor, \qquad l = 2i + 1, \qquad r = 2i + 2'
+  variables:
+    - { tex: 'i', means: { en: 'the position of a key in the array, counted from 0', ar: 'موضع المفتاح في المصفوفة، والعدّ من 0' } }
+    - { tex: 'p', means: { en: 'the position of its parent', ar: 'موضع أبيه' } }
+    - { tex: 'l, r', means: { en: 'the positions of its left and right child', ar: 'موضعا ابنه الأيسر وابنه الأيمن' } }
+  conditions:
+    - { en: 'Positions start at 0. The root, $i = 0$, has no parent.', ar: 'تبدأ المواضع من 0. وليس للجذر، أي $i = 0$، أب.' }
+    - { en: 'A child exists only if its position is smaller than the number $n$ of keys.', ar: 'لا يوجد الابن إلا إذا كان موضعه أصغر من عدد المفاتيح $n$.' }
+  example:
+    id: ex-fml-heap-index
+    title: { en: 'A node with one child', ar: 'عقدة لها ابن واحد' }
+    problem:
+      - p: { en: 'A heap has $n = 10$ keys. Where are the parent and the children of the key at position $i = 4$?', ar: 'تحوي كومة $n = 10$ مفاتيح. أين يقع أبو المفتاح الذي في الموضع $i = 4$، وأين يقع أبناؤه؟' }
+    given: { n: 10, i: 4 }
+    steps:
+      - text: { en: 'Parent: half of 3 is 1.5, rounded down.', ar: 'الأب: نصف 3 هو 1.5، ويُقرّب إلى الأسفل.' }
+        math: 'p = 1'
+      - text: { en: 'Children:', ar: 'الأبناء:' }
+        math: 'l = 2 \cdot 4 + 1 = 9, \quad r = 2 \cdot 4 + 2 = 10'
+      - text: { en: 'The positions go from 0 to 9, so position 10 does not exist.', ar: 'تمتد المواضع من 0 إلى 9، فلا يوجد الموضع 10.' }
+    values:
+      p: '(given.i - 1) // 2'
+      l: '2 * given.i + 1'
+      r: '2 * given.i + 2'
+    result: { en: 'The parent is at position $1$. There is only a left child, at position $9$.', ar: 'الأب في الموضع $1$. ولا يوجد إلا ابن أيسر في الموضع $9$.' }
+    answer: [1, 9]
+    check:
+      by: claims
+      claims: ['given.i in (2 * answer[0] + 1, 2 * answer[0] + 2)', '[c for c in range(1, given.n) if (c - 1) // 2 == given.i] == [answer[1]]']
+- id: fml-big-o
+  name: { en: 'Definition of big-O', ar: 'تعريف رمز O الكبير' }
+  tex: 'f(n) \in O(g(n)) \iff \exists\, c > 0 \;\; \exists\, n_0 \;\; \forall\, n \ge n_0 : \; f(n) \le c \cdot g(n)'
+  variables:
+    - { tex: 'f, g', means: { en: 'functions of the size $n$, for example numbers of steps', ar: 'دالتان في الحجم $n$، مثل أعداد الخطوات' } }
+    - { tex: 'c', means: { en: 'a constant factor, the same for all $n$', ar: 'عامل ثابت، هو نفسه لكل $n$' } }
+    - { tex: 'n_0', means: { en: 'the size from which the bound holds', ar: 'الحجم الذي يبدأ عنده تحقق الحد' } }
+  conditions:
+    - { en: 'For functions that are never negative.', ar: 'للدوال التي لا تأخذ قيمًا سالبة.' }
+    - { en: 'An upper bound only: $f$ may grow more slowly than $g$. Many texts write $f(n) = O(g(n))$ for the same statement.', ar: 'حد أعلى فقط: قد تنمو $f$ أبطأ من $g$. وتكتب مراجع كثيرة $f(n) = O(g(n))$ للعبارة نفسها.' }
+  example:
+    id: ex-fml-big-o
+    title: { en: 'Finding the starting point', ar: 'إيجاد نقطة البداية' }
+    problem:
+      - p: { en: 'Show that $3n + 10 \in O(n)$ with the factor $c = 4$. What is the smallest possible $n_0$?', ar: 'بيّن أن $3n + 10 \in O(n)$ بالعامل $c = 4$. ما أصغر قيمة ممكنة للعدد $n_0$؟' }
+    given: { a: 3, b: 10, c: 4 }
+    steps:
+      - text: { en: 'Write down what has to hold.', ar: 'اكتب ما يجب أن يتحقق.' }
+        math: '3n + 10 \le 4n'
+      - text: { en: 'Subtract $3n$ from both sides.', ar: 'اطرح $3n$ من الطرفين.' }
+        math: '10 \le n'
+      - text: { en: 'For $n = 9$ it fails, because 37 is more than 36.', ar: 'عندما $n = 9$ لا يتحقق، لأن 37 أكبر من 36.' }
+    result: { en: 'The bound holds from $n_0 = 10$ on.', ar: 'يتحقق الحد ابتداءً من $n_0 = 10$.' }
+    answer: 10
+    check:
+      by: claims
+      claims:
+        - 'given.a * answer + given.b <= given.c * answer and given.a <= given.c'
+        - 'given.a * (answer - 1) + given.b > given.c * (answer - 1)'
+- id: fml-relaxation
+  name: { en: 'Relaxation step', ar: 'خطوة الإرخاء' }
+  tex: 'd(v) \leftarrow \min\bigl(d(v),\; d(u) + w(u, v)\bigr)'
+  variables:
+    - { tex: 'd(v)', means: { en: 'the length of the shortest path to $v$ found so far', ar: 'طول أقصر مسار إلى $v$ وُجد حتى الآن' } }
+    - { tex: 'd(u)', means: { en: 'the same for $u$', ar: 'القيمة نفسها للرأس $u$' } }
+    - { tex: 'w(u, v)', means: { en: 'the weight of the edge from $u$ to $v$', ar: 'وزن الحافة من $u$ إلى $v$' } }
+  conditions:
+    - { en: 'At the start $d$ is $0$ for the starting vertex and $\infty$ for all others.', ar: 'في البداية تكون $d$ مساوية $0$ لرأس البداية و$\infty$ لكل ما سواه.' }
+    - { en: 'An undirected edge is relaxed in both directions.', ar: 'تُرخى الحافة غير الموجَّهة في الاتجاهين.' }
+  example:
+    id: ex-fml-relaxation
+    title: { en: 'Two edges, one improvement', ar: 'حافتان وتحسين واحد' }
+    problem:
+      - p: { en: 'So far $d(u) = 7$, $d(v) = 15$ and $d(x) = 9$. The edge from $u$ to $v$ has weight 4, the edge from $u$ to $x$ has weight 6. Relax both.', ar: 'حتى الآن $d(u) = 7$ و$d(v) = 15$ و$d(x) = 9$. وزن الحافة من $u$ إلى $v$ هو 4، ووزن الحافة من $u$ إلى $x$ هو 6. أرخِ الحافتين.' }
+    given: { u: 7, v: 15, x: 9, wv: 4, wx: 6 }
+    steps:
+      - text: { en: 'To $v$: the new path is shorter than 15, so the value changes.', ar: 'إلى $v$: المسار الجديد أقصر من 15، فتتغير القيمة.' }
+        math: '7 + 4 = 11'
+      - text: { en: 'To $x$: the new path is longer than 9, so the old value stays.', ar: 'إلى $x$: المسار الجديد أطول من 9، فتبقى القيمة القديمة.' }
+        math: '7 + 6 = 13'
+    result: { en: 'Afterwards $d(v) = 11$ and $d(x) = 9$.', ar: 'بعد ذلك $d(v) = 11$ و$d(x) = 9$.' }
+    answer: [11, 9]
+    check:
+      by: claims
+      claims:
+        - 'all(a <= old and a <= given.u + w and a in (old, given.u + w) for a, old, w in zip(answer, (given.v, given.x), (given.wv, given.wx)))'

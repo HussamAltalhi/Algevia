@@ -1,0 +1,221 @@
+id: les-puzzle-logicgrid
+version: 1
+level: beginner
+minutes: 20
+title: { en: 'Logic grid', ar: 'شبكة الاستنتاج' }
+teaches: [con-elimination-reasoning]
+intro:
+  - p:
+      en: 'Who sits where, and who has the cat? No clue answers that directly. But every clue forbids something, and when all possibilities except one are forbidden, that one must be true.'
+      ar: 'من يجلس في أي مقعد، ومن معه القطة؟ لا يجيب أي دليل عن ذلك مباشرة. لكن كل دليل يمنع شيئًا، وحين تُمنع كل الاحتمالات إلا واحدًا يكون هذا الواحد صحيحًا.'
+objectives:
+  - { en: 'Translate each type of clue into seats that are possible or impossible.', ar: 'ترجمة كل نوع من الأدلة إلى مقاعد ممكنة ومقاعد مستبعدة.' }
+  - { en: 'Join clues that speak about the same person or the same item.', ar: 'الربط بين أدلة تتحدث عن الشخص نفسه أو العنصر نفسه.' }
+  - { en: 'Test an assumption and reject it when it leads to a contradiction.', ar: 'اختبار افتراض ورفضه إذا أدى إلى تناقض.' }
+definitions: [trm-contradiction]
+theory:
+  - title: { en: 'The rules', ar: 'القواعد' }
+    body:
+      - p:
+          en: 'The seats stand in a row and are numbered from 1. Each seat holds one person, and each person has exactly one item of every category, for example one hat and one pet. No item occurs twice. The table has one row per category and one column per seat.'
+          ar: 'المقاعد في صف واحد ومرقمة بدءًا من 1. في كل مقعد شخص واحد، ولكل شخص عنصر واحد بالضبط من كل فئة، مثل قبعة واحدة وحيوان واحد. ولا يتكرر أي عنصر. في الجدول صف لكل فئة وعمود لكل مقعد.'
+      - p:
+          en: 'To keep the tables of this tutorial small, letters stand for the names and items. Seat 1 is the left column here; in the Arabic interface of the app the table begins on the right.'
+          ar: 'لتبقى جداول هذا الدرس صغيرة، تقوم حروف لاتينية مقام الأسماء والعناصر. والمقعد 1 هنا هو العمود الأيسر، أما في واجهة التطبيق العربية فيبدأ الجدول من اليمين.'
+      - table:
+          head: [{ en: 'Row', ar: 'الصف' }, { en: 'Letters', ar: 'الحروف' }]
+          rows:
+            - [{ en: '1: names', ar: '1: الأسماء' }, { en: '`S` Sara, `O` Omar, `L` Lina, `A` Adam', ar: '`S` سارة، `O` عمر، `L` لينا، `A` آدم' }]
+            - [{ en: '2: hats', ar: '2: القبعات' }, { en: '`R` red, `B` blue, `G` green, `W` white', ar: '`R` حمراء، `B` زرقاء، `G` خضراء، `W` بيضاء' }]
+            - [{ en: '3: pets', ar: '3: الحيوانات' }, { en: '`c` cat, `d` dog, `f` fish, `t` turtle', ar: '`c` قطة، `d` كلب، `f` سمكة، `t` سلحفاة' }]
+  - title: { en: 'What each clue forbids', ar: 'ماذا يمنع كل دليل' }
+    body:
+      - table:
+          head: [{ en: 'Clue', ar: 'الدليل' }, { en: 'Conclusion', ar: 'النتيجة' }]
+          rows:
+            - [{ en: 'X and Y belong to the same person', ar: 'العنصران مع الشخص نفسه' }, { en: 'Both have the same seat. What is impossible for one is impossible for the other.', ar: 'لهما المقعد نفسه. وما يستحيل لأحدهما يستحيل للآخر.' }]
+            - [{ en: 'X and Y belong to different people', ar: 'العنصران مع شخصين مختلفين' }, { en: 'As soon as one seat is known, it is impossible for the other.', ar: 'متى عُرف مقعد أحدهما استحال على الآخر.' }]
+            - [{ en: 'X sits next to Y', ar: 'مقعد الأول بجوار مقعد الثاني' }, { en: 'Neighbouring seats, in either order.', ar: 'مقعدان متجاوران بأي ترتيب.' }]
+            - [{ en: 'X sits directly before Y', ar: 'مقعد الأول قبل مقعد الثاني مباشرة' }, { en: 'X is not in the last seat, Y not in the first. The distance is exactly 1.', ar: 'ليس الأول في المقعد الأخير، ولا الثاني في المقعد الأول. والفرق 1 بالضبط.' }]
+            - [{ en: 'X sits somewhere before Y', ar: 'مقعد الأول قبل مقعد الثاني، وليس بالضرورة مباشرة' }, { en: 'X has a smaller seat number. There may be people between them.', ar: 'رقم مقعد الأول أصغر. وقد يجلس بينهما آخرون.' }]
+  - title: { en: 'Elimination in both directions', ar: 'الاستبعاد في الاتجاهين' }
+    body:
+      - p:
+          en: 'There are two questions, as in a number grid. Which items can this seat still have? And which seats can this item still have? If either question has one answer left, enter it. The item then disappears from the other seats of its row.'
+          ar: 'هناك سؤالان كما في شبكات الأعداد. ما العناصر الممكنة لهذا المقعد؟ وما المقاعد الممكنة لهذا العنصر؟ إذا بقي لأحد السؤالين جواب واحد فاكتبه. وعندئذ يختفي العنصر من بقية مقاعد صفه.'
+      - p:
+          en: 'If no direct step is left, assume one of two possibilities and follow the clues. If the assumption leads to a contradiction, the other possibility is proved. As long as none appears, nothing is proved.'
+          ar: 'إذا لم تبق خطوة مباشرة فافترض أحد احتمالين واتبع الأدلة. إذا أدى الافتراض إلى تناقض ثبت الاحتمال الآخر. وما دام التناقض لم يظهر فلم يثبت شيء.'
+examples:
+  - id: ex-logicgrid-same
+    title: { en: 'Joining two clues', ar: 'الربط بين دليلين' }
+    problem:
+      - p: { en: 'Sara, Omar and Lina sit in three seats. In which seats?', ar: 'تجلس سارة وعمر ولينا في ثلاثة مقاعد. في أي مقاعد؟' }
+      - list:
+          - { en: 'The owner of the red hat sits in seat 3.', ar: 'مقعد من معه القبعة الحمراء هو المقعد 3.' }
+          - { en: 'Lina has the red hat.', ar: 'القبعة الحمراء مع لينا.' }
+          - { en: 'Omar does not sit in seat 1.', ar: 'مقعد عمر ليس المقعد 1.' }
+        ordered: true
+      - board: { rows: ['...', '...'], axes: true }
+        caption: { en: 'Row 1: names; row 2: hats.', ar: 'الصف 1: الأسماء، والصف 2: القبعات.' }
+    given: { groups: [SOL, RBG], clues: [[at, R, 3], [same, L, R], [notAt, O, 1]], ask: [S, O, L] }
+    steps:
+      - text: { en: 'The first clue enters the red hat.', ar: 'يضع الدليل الأول القبعة الحمراء.' }
+        board: { rows: ['...', '..R'], axes: true, mark: 'r2c3' }
+      - text: { en: 'The second clue joins Lina to this hat, so she has the same seat.', ar: 'يربط الدليل الثاني لينا بهذه القبعة، فلها المقعد نفسه.' }
+        board: { rows: ['..L', '..R'], axes: true, mark: 'r1c3' }
+      - text: { en: 'Seat 1 is forbidden for Omar and seat 3 is taken. Seat 2 is left for him, and seat 1 for Sara.', ar: 'المقعد 1 ممنوع على عمر والمقعد 3 مشغول. يبقى له المقعد 2، ولسارة المقعد 1.' }
+        board: { rows: ['SOL', '..R'], axes: true, mark: 'r1c1-r1c2' }
+    result: { en: 'Sara sits in seat $1$, Omar in seat $2$, Lina in seat $3$. The other two hats stay unknown.', ar: 'تجلس سارة في المقعد $1$ وعمر في المقعد $2$ ولينا في المقعد $3$. أما القبعتان الأخريان فلا تُعرفان.' }
+    answer: [1, 2, 3]
+    check: { by: script }
+  - id: ex-logicgrid-negative
+    title: { en: 'Negative clues add up', ar: 'أدلة النفي تتراكم' }
+    problem:
+      - p: { en: 'Three people, three hats, three pets. Sara sits in seat 1, and the red hat is in seat 2. In which seat is the cat?', ar: 'ثلاثة أشخاص وثلاث قبعات وثلاثة حيوانات. سارة في المقعد 1، والقبعة الحمراء في المقعد 2. في أي مقعد القطة؟' }
+      - list:
+          - { en: 'Sara does not have the cat.', ar: 'صاحب القطة ليس سارة.' }
+          - { en: 'The red hat and the cat belong to different people.', ar: 'القبعة الحمراء والقطة مع شخصين مختلفين.' }
+        ordered: true
+      - board: { rows: ['S . .', '. R .', ':cdf :cdf :cdf'], axes: true }
+        caption: { en: 'Row 3 shows the pets that are still possible.', ar: 'يعرض الصف 3 الحيوانات التي ما زالت ممكنة.' }
+    given: { groups: [SOL, RBG, cdf], clues: [[at, S, 1], [at, R, 2], [not, S, c], [not, R, c]], ask: [c] }
+    steps:
+      - text: { en: 'Sara is not the owner, so the cat is not in seat 1.', ar: 'ليست سارة صاحبة القطة، فالقطة ليست في المقعد 1.' }
+        board: { rows: ['S . .', '. R .', ':df :cdf :cdf'], axes: true, mark: 'r3c1' }
+      - text: { en: 'The owner of the red hat is not the owner either, so the cat is not in seat 2.', ar: 'وليست القطة مع صاحب القبعة الحمراء أيضًا، فهي ليست في المقعد 2.' }
+        board: { rows: ['S . .', '. R .', ':df :df :cdf'], axes: true, mark: 'r3c2' }
+      - text: { en: 'Somebody has the cat, and one seat is left. The other pets disappear from it.', ar: 'لا بد أن تكون القطة مع أحد، ولم يبق إلا مقعد واحد. فيختفي منه الحيوانان الآخران.' }
+        board: { rows: ['S . .', '. R .', ':df :df c'], axes: true, mark: 'r3c3' }
+    result: { en: 'The cat is in seat $3$, although no clue names this seat.', ar: 'القطة في المقعد $3$، ولم يذكر أي دليل هذا المقعد.' }
+    answer: [3]
+    check: { by: script }
+  - id: ex-logicgrid-order
+    title: { en: 'A chain of “before”', ar: 'سلسلة من «قبل»' }
+    problem:
+      - p: { en: 'Four people sit in four seats. Which seats are possible for Omar?', ar: 'أربعة أشخاص في أربعة مقاعد. ما المقاعد الممكنة لعمر؟' }
+      - list:
+          - { en: 'Adam sits somewhere before Omar.', ar: 'مقعد آدم قبل مقعد عمر (وليس بالضرورة مباشرةً).' }
+          - { en: 'Omar sits somewhere before Lina.', ar: 'مقعد عمر قبل مقعد لينا (وليس بالضرورة مباشرةً).' }
+        ordered: true
+      - board: { rows: [':SOLA :SOLA :SOLA :SOLA'], axes: true }
+    given: { groups: [SOLA], clues: [[before, A, O], [before, O, L]], ask: O }
+    steps:
+      - text: { en: 'Somebody sits before Omar, so he is not in seat 1. Lina, too, has somebody before her.', ar: 'يجلس أحد قبل عمر، فليس في المقعد 1. ولينا أيضًا يجلس أحد قبلها.' }
+        board: { rows: [':SA :SOLA :SOLA :SOLA'], axes: true, mark: 'r1c1' }
+      - text: { en: 'Somebody sits after Omar, so he is not in seat 4. The same holds for Adam.', ar: 'ويجلس أحد بعد عمر، فليس في المقعد 4. وينطبق الأمر نفسه على آدم.' }
+        board: { rows: [':SA :SOLA :SOLA :SL'], axes: true, mark: 'r1c4' }
+      - text: { en: 'The chain has three members. Lina has two people before her, so she is not in seat 2; Adam has two after him, so he is not in seat 3.', ar: 'في السلسلة ثلاثة أشخاص. يسبق لينا اثنان فليست في المقعد 2، ويلي آدم اثنان فليس في المقعد 3.' }
+        board: { rows: [':SA :SOA :SOL :SL'], axes: true, mark: 'r1c2-r1c3' }
+    result: { en: 'Seats $2$ and $3$ are possible. Another clue has to decide.', ar: 'المقعدان $2$ و$3$ ممكنان. ولا بد من دليل آخر للحسم.' }
+    answer: [2, 3]
+    check: { by: script }
+  - id: ex-logicgrid-contradiction
+    title: { en: 'An assumption that fails', ar: 'افتراض ينهار' }
+    problem:
+      - p: { en: 'Four people sit in four seats. Where does Omar sit?', ar: 'أربعة أشخاص في أربعة مقاعد. أين يجلس عمر؟' }
+      - list:
+          - { en: 'Sara sits next to Omar.', ar: 'مقعد سارة بجوار مقعد عمر.' }
+          - { en: 'Lina sits next to Omar.', ar: 'مقعد لينا بجوار مقعد عمر.' }
+          - { en: 'Adam sits somewhere before Omar.', ar: 'مقعد آدم قبل مقعد عمر (وليس بالضرورة مباشرةً).' }
+        ordered: true
+      - board: { rows: [':SOLA :SOLA :SOLA :SOLA'], axes: true }
+    given: { groups: [SOLA], clues: [[next, S, O], [next, L, O], [before, A, O]], suppose: [O, 2], broken: 3, ask: [O, A] }
+    stated: [suppose, broken]
+    steps:
+      - text: { en: 'Omar has two neighbours, so he does not sit at an end. Seats 2 and 3 are left.', ar: 'لعمر جاران، فلا يجلس في الطرف. يبقى المقعدان 2 و3.' }
+        board: { rows: [':SLA :SOLA :SOLA :SLA'], axes: true, mark: 'r1c2-r1c3' }
+      - text: { en: 'Assume seat 2. Then Sara and Lina take seats 1 and 3, and only seat 4 is free for Adam.', ar: 'افترض أنه في المقعد 2. عندئذ تأخذ سارة ولينا المقعدين 1 و3، ولا يبقى لآدم إلا المقعد 4.' }
+      - text: { en: 'But Adam must sit before Omar, and 4 is not smaller than 2. That is a contradiction, so the assumption is false.', ar: 'لكن آدم يجب أن يجلس قبل عمر، و4 ليس أصغر من 2. هذا تناقض، فالافتراض خاطئ.' }
+      - text: { en: 'Omar sits in seat 3. Sara and Lina are beside him, and Adam gets seat 1.', ar: 'يجلس عمر في المقعد 3، وسارة ولينا بجانبه، ولآدم المقعد 1.' }
+        board: { rows: ['A :SL O :SL'], axes: true, mark: 'r1c1 r1c3' }
+    result: { en: 'Omar sits in seat $3$ and Adam in seat $1$. The order of Sara and Lina stays open.', ar: 'يجلس عمر في المقعد $3$ وآدم في المقعد $1$. ويبقى ترتيب سارة ولينا مفتوحًا.' }
+    answer: [3, 1]
+    check: { by: script }
+  - id: ex-logicgrid-complete
+    title: { en: 'A complete puzzle', ar: 'لغز كامل' }
+    problem:
+      - p: { en: 'Four people, four hats, four pets. Fill the table.', ar: 'أربعة أشخاص وأربع قبعات وأربعة حيوانات. املأ الجدول.' }
+      - list:
+          - { en: 'Omar has the turtle.', ar: 'السلحفاة مع عمر.' }
+          - { en: 'The owner of the green hat sits directly before the owner of the fish.', ar: 'مقعد من معه القبعة الخضراء قبل مقعد من معه السمكة مباشرةً.' }
+          - { en: 'The owner of the fish sits somewhere before Omar.', ar: 'مقعد من معه السمكة قبل مقعد عمر (وليس بالضرورة مباشرةً).' }
+          - { en: 'The owner of the dog sits directly before the owner of the turtle.', ar: 'مقعد من معه الكلب قبل مقعد من معه السلحفاة مباشرةً.' }
+          - { en: 'The owner of the red hat sits somewhere before Lina.', ar: 'مقعد من معه القبعة الحمراء قبل مقعد لينا (وليس بالضرورة مباشرةً).' }
+          - { en: 'The owner of the white hat does not sit in seat 4.', ar: 'مقعد من معه القبعة البيضاء ليس المقعد 4.' }
+          - { en: 'Adam does not have the fish.', ar: 'صاحب السمكة ليس آدم.' }
+        ordered: true
+      - board: { rows: ['....', '....', '....'], axes: true }
+        caption: { en: 'Row 1: names; row 2: hats; row 3: pets.', ar: 'الصف 1: الأسماء، والصف 2: القبعات، والصف 3: الحيوانات.' }
+    given:
+      groups: [SOLA, RBGW, cdft]
+      clues: [[same, O, t], [right, G, f], [before, f, O], [right, d, t], [before, R, L], [notAt, W, 4], [not, A, f]]
+      ask: [S, O, L, A]
+    steps:
+      - text: { en: 'Clues 1 to 4 speak about the same people. Omar has the turtle, the dog sits directly before him, and the fish also sits before him. So the fish is before the dog.', ar: 'تتحدث الأدلة من 1 إلى 4 عن الأشخاص أنفسهم. مع عمر السلحفاة، والكلب قبله مباشرة، والسمكة قبله أيضًا. إذن السمكة قبل الكلب.' }
+      - text: { en: 'With clue 2 this gives a chain of four: green hat, fish, dog, turtle. There are only four seats, so each one is fixed.', ar: 'مع الدليل 2 تنتج سلسلة من أربعة: القبعة الخضراء، ثم السمكة، ثم الكلب، ثم السلحفاة. ولا يوجد إلا أربعة مقاعد، فكل منها محدد.' }
+        board: { rows: ['...O', 'G...', '.fdt'], axes: true, mark: 'r2c1 r3c2-r3c4 r1c4' }
+      - text: { en: 'One pet is left for seat 1: the cat.', ar: 'يبقى للمقعد 1 حيوان واحد: القطة.' }
+        board: { rows: ['...O', 'G...', 'cfdt'], axes: true, mark: 'r3c1' }
+      - text: { en: 'Clue 5: the red hat is before Lina, and Lina is not in seat 4, because Omar sits there. Seat 1 has the green hat. So the red hat is in seat 2 and Lina in seat 3.', ar: 'الدليل 5: القبعة الحمراء قبل لينا، ولينا ليست في المقعد 4 لأن عمر فيه. وفي المقعد 1 القبعة الخضراء. إذن القبعة الحمراء في المقعد 2 ولينا في المقعد 3.' }
+        board: { rows: ['..LO', 'GR..', 'cfdt'], axes: true, mark: 'r2c2 r1c3' }
+      - text: { en: 'Clue 6 keeps the white hat out of seat 4. It goes to seat 3, the blue one to seat 4.', ar: 'يمنع الدليل 6 القبعة البيضاء من المقعد 4. فهي في المقعد 3، والزرقاء في المقعد 4.' }
+        board: { rows: ['..LO', 'GRWB', 'cfdt'], axes: true, mark: 'r2c3-r2c4' }
+      - text: { en: 'The fish is in seat 2, so by clue 7 Adam is not there. He sits in seat 1 and Sara in seat 2.', ar: 'السمكة في المقعد 2، فليس آدم فيه بحسب الدليل 7. إذن هو في المقعد 1 وسارة في المقعد 2.' }
+        board: { rows: ['ASLO', 'GRWB', 'cfdt'], axes: true, mark: 'r1c1-r1c2' }
+    result: { en: 'Sara sits in seat $2$, Omar in seat $4$, Lina in seat $3$ and Adam in seat $1$. Every clue was needed, and no assumption.', ar: 'تجلس سارة في المقعد $2$ وعمر في المقعد $4$ ولينا في المقعد $3$ وآدم في المقعد $1$. لزمت كل الأدلة ولم يلزم أي افتراض.' }
+    answer: [2, 4, 3, 1]
+    check: { by: script }
+mistakes:
+  - wrong: { en: 'Reading “next to” as “directly before”.', ar: 'قراءة «بجوار» كأنها «قبل مباشرةً».' }
+    right: { en: '“Next to” allows both sides. Note both seats until another clue decides.', ar: '«بجوار» تسمح بالجهتين. دوّن المقعدين حتى يحسم دليل آخر.' }
+  - wrong: { en: 'Reading “somewhere before” as “directly before”.', ar: 'قراءة «قبل» كأنها «قبل مباشرةً».' }
+    right: { en: 'Only the order is fixed. Other people may sit between the two.', ar: 'الترتيب وحده محدد. وقد يجلس بين الاثنين آخرون.' }
+  - wrong: { en: 'Keeping an assumption because no contradiction has appeared yet.', ar: 'الإبقاء على افتراض لأن التناقض لم يظهر بعد.' }
+    right: { en: 'Only a contradiction proves something: the opposite of the assumption. Otherwise return to the last certain table.', ar: 'لا يثبت شيئًا إلا التناقض، وهو يثبت عكس الافتراض. وإلا فارجع إلى آخر جدول مؤكد.' }
+summary:
+  - { en: 'Every clue forbids something. Enter what remains when everything else is forbidden.', ar: 'كل دليل يمنع شيئًا. اكتب ما يبقى حين يُمنع كل ما عداه.' }
+  - { en: 'Begin with clues that share a person or an item and build a chain.', ar: 'ابدأ بالأدلة التي تشترك في شخص أو عنصر وكوّن منها سلسلة.' }
+  - { en: 'In a chain the first members cannot sit at the end, nor the last ones at the beginning.', ar: 'في السلسلة لا يجلس الأوائل في آخر المقاعد ولا الأواخر في أولها.' }
+  - { en: 'An assumption proves its opposite, and only through a contradiction.', ar: 'يثبت الافتراضُ عكسَه، وبالتناقض فقط.' }
+checks:
+  - id: chk-logicgrid-next
+    ask:
+      - p: { en: 'There are four seats. The dog is in seat 2, and the owner of the cat sits next to the owner of the dog. Select every possible seat of the cat.', ar: 'هناك أربعة مقاعد. الكلب في المقعد 2، ومقعد من معه القطة بجوار مقعد من معه الكلب. اختر كل مقعد ممكن للقطة.' }
+    options:
+      - { en: 'seat 1', ar: 'المقعد 1' }
+      - { en: 'seat 2', ar: 'المقعد 2' }
+      - { en: 'seat 3', ar: 'المقعد 3' }
+      - { en: 'seat 4', ar: 'المقعد 4' }
+    correct: [0, 2]
+    given: { groups: [cdft], clues: [[at, d, 2], [next, c, d]], ask: c, seats: [1, 2, 3, 4] }
+    explain:
+      en: 'Both neighbours of seat 2 are possible. Seat 2 itself is taken, because each person has one pet.'
+      ar: 'المقعدان المجاوران للمقعد 2 ممكنان كلاهما. أما المقعد 2 نفسه فمشغول، لأن لكل شخص حيوانًا واحدًا.'
+    check: { by: script }
+  - id: chk-logicgrid-chain
+    ask:
+      - p: { en: 'Five people sit in five seats. Adam sits somewhere before Omar, and Omar sits directly before Lina. Lina sits neither in seat 4 nor in seat 5. In which seat does Lina sit?', ar: 'خمسة أشخاص في خمسة مقاعد. مقعد آدم قبل مقعد عمر (وليس بالضرورة مباشرةً)، ومقعد عمر قبل مقعد لينا مباشرةً. ولينا ليست في المقعد 4 ولا في المقعد 5. في أي مقعد تجلس لينا؟' }
+    form: { t: num, d: 1, c: ['3', '0', '0', '0'] }
+    given: { groups: [SOLAH], clues: [[before, A, O], [right, O, L], [notAt, L, 4], [notAt, L, 5]], ask: [L] }
+    explain:
+      en: 'Two people sit before Lina, so her seat is at least 3. The seats above 3 are forbidden.'
+      ar: 'يسبق لينا شخصان، فمقعدها 3 على الأقل. والمقاعد التي بعد 3 ممنوعة.'
+    check: { by: script }
+  - id: chk-logicgrid-follows
+    ask:
+      - p: { en: 'There are three seats. The red hat and the cat belong to different people, and the cat is in seat 2. What is certain?', ar: 'هناك ثلاثة مقاعد. القبعة الحمراء والقطة مع شخصين مختلفين، والقطة في المقعد 2. ما المؤكد؟' }
+    options:
+      - { en: 'The red hat is in seat 1.', ar: 'القبعة الحمراء في المقعد 1.' }
+      - { en: 'The owner of the red hat sits directly before the owner of the cat.', ar: 'مقعد من معه القبعة الحمراء قبل مقعد من معه القطة مباشرةً.' }
+      - { en: 'The owner of the red hat sits next to the owner of the cat.', ar: 'مقعد من معه القبعة الحمراء بجوار مقعد من معه القطة.' }
+      - { en: 'The blue hat and the cat belong to the same person.', ar: 'القبعة الزرقاء والقطة مع الشخص نفسه.' }
+    correct: [2]
+    given: { groups: [RBG, cdf], clues: [[not, R, c], [at, c, 2]], options: [[at, R, 1], [right, R, c], [next, R, c], [same, B, c]] }
+    explain:
+      en: 'Seats 1 and 3 are left for the red hat, and both are neighbours of seat 2. The owner of the cat may have the blue or the green hat.'
+      ar: 'يبقى للقبعة الحمراء المقعدان 1 و3، وكلاهما مجاور للمقعد 2. وقد يكون مع صاحب القطة القبعة الزرقاء أو الخضراء.'
+    check: { by: script }
+practice: { puzzle: logicgrid }
+related: [les-propositional-logic, les-puzzle-mines]
+provenance: { text: original, data: none }

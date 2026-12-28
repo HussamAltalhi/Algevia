@@ -1,0 +1,300 @@
+id: les-routing
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'How routers find the way', ar: 'كيف تجد الموجِّهات الطريق' }
+teaches: [con-longest-prefix, con-routing-algorithms]
+intro:
+  - p:
+      en: 'A packet reaches a router that has four outgoing links. Of its way the packet knows only the address at the end, which may be ten routers away. The router does not need to know the whole way. It has to answer one question: to which neighbour do I hand this packet?'
+      ar: 'تصل حزمة إلى موجِّه له أربع وصلات خارجة. لا تعرف الحزمة من طريقها إلا عنوان وجهتها، وقد تكون على بعد عشرة موجِّهات. لا يحتاج الموجِّه إلى معرفة الطريق كله، بل عليه أن يجيب عن سؤال واحد: إلى أي جار أسلّم هذه الحزمة؟'
+  - p:
+      en: 'Two things have to be explained: how the answer is looked up in a table, and how the table comes into being without anyone writing it by hand.'
+      ar: 'يلزم إذن شرح أمرين: كيف يُبحث عن الجواب في جدول، وكيف ينشأ هذا الجدول دون أن يكتبه أحد يدويًا.'
+objectives:
+  - { en: 'Choose the right entry of a routing table by the longest matching prefix.', ar: 'اختيار المدخل الصحيح من جدول التوجيه بمطابقة أطول بادئة.' }
+  - { en: "Update a distance vector from the neighbours' vectors and follow the exchange over several rounds.", ar: 'تحديث متجه المسافة من متجهات الجيران وتتبّع التبادل على مدى عدة جولات.' }
+  - { en: "Build a routing table with Dijkstra's algorithm from a map of all links.", ar: 'بناء جدول توجيه بخوارزمية دايكسترا من خريطة فيها كل الوصلات.' }
+  - { en: 'Explain how the two methods react to a broken link.', ar: 'شرح استجابة الطريقتين لانقطاع وصلة.' }
+definitions: [trm-router, trm-routing-table, trm-next-hop, trm-ip-address]
+theory:
+  - title: { en: 'Looking up: the longest prefix wins', ar: 'البحث في الجدول: أطول بادئة تفوز' }
+    body:
+      - p:
+          en: 'A table with one line for every address in the world would be far too long. So an entry names a whole network, for example `10.20.0.0/16`, and the neighbour that comes next on the way there, the next hop. An entry matches when the destination, cut off after the prefix length, gives the network of the entry.'
+          ar: 'جدول فيه سطر لكل عنوان في العالم سيكون طويلًا جدًا. لذلك يذكر المدخل شبكة كاملة، مثل `10.20.0.0/16`، والجار الذي يلي في الطريق إليها، أي القفزة التالية (next hop). يطابق المدخل الوجهة إذا كان اقتطاعها عند طول البادئة يعطي شبكة المدخل.'
+      - p:
+          en: 'Several entries can match, because a large network may contain a smaller one with a way of its own. The most specific entry is used, the one with the longest prefix. The order of the lines does not matter. There is never a tie: two different networks with the same prefix length have no address in common.'
+          ar: 'قد تطابق عدة مدخلات، لأن الشبكة الكبيرة قد تحتوي شبكة أصغر لها طريق خاص بها. يُستعمل المدخل الأكثر تحديدًا، أي ذو البادئة الأطول. ولا أهمية لترتيب الأسطر. ولا يحدث تعادل أبدًا: فالشبكتان المختلفتان ذواتا طول البادئة نفسه لا تشتركان في أي عنوان.'
+      - p:
+          en: 'The entry `0.0.0.0/0` has no network bits and matches every address. It is used only if nothing else fits, and is called the default route. Without it a router drops packets for which it finds no entry. In the exercises the table of this step is called the forwarding table.'
+          ar: 'المدخل `0.0.0.0/0` ليس فيه أي بت للشبكة، فيطابق كل عنوان. ولا يُستعمل إلا إذا لم يناسب غيره، ويُسمى المسار الافتراضي (default route). ودونه يهمل الموجِّه الحزم التي لا يجد لها مدخلًا. يُسمى الجدول المستعمل في هذه الخطوة في التمارين جدول التمرير.'
+  - title: { en: 'Distance vector: asking the neighbours', ar: 'متجه المسافة: سؤال الجيران' }
+    body:
+      - p:
+          en: 'Each link has a cost. In the first method a router knows at the start only its own links. It keeps a list of its costs to all destinations, the distance vector, and sends it to its neighbours. The reasoning on arrival is simple: if the neighbour needs 3 to the destination and I need 2 to the neighbour, I can do it with 5. Among all neighbours the smallest sum is taken, and that neighbour becomes the next hop. If two sums are equal, both ways are equally good; the exercises then name the neighbour with the lower number.'
+          ar: 'لكل وصلة تكلفة. في الطريقة الأولى لا يعرف الموجِّه في البداية إلا وصلاته. يحتفظ بقائمة تكاليفه إلى كل الوجهات، وهي متجه المسافة (distance vector)، ويرسلها إلى جيرانه. والتفكير عند وصولها بسيط: إذا احتاج الجار إلى 3 للوصول إلى الوجهة واحتجتُ إلى 2 للوصول إلى الجار، فإني أصل بتكلفة 5. يؤخذ أصغر مجموع بين كل الجيران، ويصبح صاحبه القفزة التالية. وإذا تساوى مجموعان فالطريقان متكافئان، وتذكر التمارين عندئذ الجار الأصغر رقمًا.'
+      - p:
+          en: 'If all routers exchange their vectors in rounds, knowledge spreads by one link per round. At the start the vectors hold ways of one link, after round $k$ the cheapest ways of at most $k + 1$ links. With $n$ routers and positive costs a cheapest way has at most $n - 1$ links, so after at most $n - 2$ rounds nothing changes any more.'
+          ar: 'إذا تبادلت كل الموجِّهات متجهاتها في جولات انتشرت المعرفة بمقدار وصلة واحدة في كل جولة. في البداية تحوي المتجهات الطرق المكوّنة من وصلة واحدة، وبعد الجولة $k$ تحوي أرخص الطرق التي لا تزيد على $k + 1$ من الوصلات. ومع $n$ من الموجِّهات وتكاليف موجبة لا تزيد وصلات أرخص طريق على $n - 1$، ولذلك لا يتغير شيء بعد $n - 2$ من الجولات على الأكثر.'
+      - p:
+          en: 'Bad news travels slowly. When a link breaks, a neighbour may still report a way that itself led over this link. Two routers then trust each other and raise their costs step by step. This is called counting to infinity. The protocol RIP (RFC 2453) therefore treats the cost 16 as unreachable, so the counting ends. In addition, a router does not offer a way to the very neighbour it learned it from (split horizon), or reports it to that neighbour with the cost 16 (poisoned reverse). This prevents only loops between two routers; three can still mislead one another.'
+          ar: 'أما الأخبار السيئة فتنتشر ببطء. عندما تنقطع وصلة قد يظل جار يعلن طريقًا كان هو نفسه يمر بهذه الوصلة. عندئذ يثق موجِّهان أحدهما بالآخر ويرفعان تكلفتيهما خطوة خطوة، ويُسمى ذلك العدّ إلى اللانهاية (count to infinity). ولهذا يعدّ بروتوكول RIP (RFC 2453) التكلفة 16 تعذّرًا للوصول، فينتهي العد. وفوق ذلك لا يعرض الموجِّه الطريق على الجار الذي تعلّمه منه (split horizon)، أو يعلنه له بالتكلفة 16 (poisoned reverse). ولا يمنع ذلك إلا الحلقات بين موجِّهين؛ أما ثلاثة موجِّهات فقد يضلل بعضها بعضًا مع ذلك.'
+  - title: { en: 'Link state: everyone has the map', ar: 'حالة الوصلة: الخريطة عند الجميع' }
+    body:
+      - p:
+          en: "In the second method a router does not tell its conclusions but its facts: its own links and their costs. This message is passed on to all routers. In the end all of them have the same map, and each one calculates the shortest paths from itself with Dijkstra's algorithm. OSPF (RFC 2328) works in this way; it can also divide a large network into areas, each with a map of its own."
+          ar: 'في الطريقة الثانية لا يعلن الموجِّه استنتاجاته بل حقائقه: وصلاته وتكاليفها. تُمرَّر هذه الرسالة إلى كل الموجِّهات. وفي النهاية تكون لدى الجميع الخريطة نفسها، ويحسب كل منها أقصر المسارات ابتداءً من نفسه بخوارزمية دايكسترا (Dijkstra، ويُكتب الاسم أيضًا ديكسترا). بهذه الطريقة يعمل OSPF (RFC 2328)، ويمكنه أيضًا أن يقسم الشبكة الكبيرة إلى مناطق لكل منها خريطتها.'
+      - diagram: { kind: graph, directed: false, nodes: [R1, R2, R3, R4, R5], edges: [[0, 1, '7'], [0, 2, '2'], [0, 3, '4'], [1, 2, '3'], [1, 3, '2'], [2, 4, '8'], [3, 4, '3']] }
+        alt:
+          en: 'Five routers R1 to R5. Link costs: R1–R2 7, R1–R3 2, R1–R4 4, R2–R3 3, R2–R4 2, R3–R5 8, R4–R5 3.'
+          ar: 'خمسة موجِّهات من R1 إلى R5. تكاليف الوصلات: R1–R2 7، R1–R3 2، R1–R4 4، R2–R3 3، R2–R4 2، R3–R5 8، R4–R5 3.'
+      - table:
+          caption: { en: 'The two methods side by side', ar: 'الطريقتان جنبًا إلى جنب' }
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Distance vector', ar: 'متجه المسافة' }
+            - { en: 'Link state', ar: 'حالة الوصلة' }
+          rows:
+            - [ { en: 'What is sent?', ar: 'ماذا يُرسل؟' }, { en: 'costs to all destinations', ar: 'التكاليف إلى كل الوجهات' }, { en: 'its own links with their costs', ar: 'وصلاته هو مع تكاليفها' } ]
+            - [ { en: 'To whom?', ar: 'إلى من؟' }, { en: 'only to neighbours', ar: 'إلى الجيران فقط' }, { en: 'to all routers', ar: 'إلى كل الموجِّهات' } ]
+            - [ { en: 'What does a router know?', ar: 'ماذا يعرف الموجِّه؟' }, { en: 'cost and next hop', ar: 'التكلفة والقفزة التالية' }, { en: 'the whole map', ar: 'الخريطة كاملة' } ]
+            - [ { en: 'Calculation', ar: 'الحساب' }, { en: 'smallest sum over the neighbours', ar: 'أصغر مجموع بين الجيران' }, { en: "Dijkstra's algorithm", ar: 'خوارزمية دايكسترا' } ]
+      - p:
+          en: 'As long as the network does not change, both methods end with the same costs. The routing table keeps of each path only its first router, the next hop.'
+          ar: 'ما دامت الشبكة لا تتغير تصل الطريقتان إلى التكاليف نفسها. ولا يحتفظ جدول التوجيه من كل مسار إلا بأول موجِّه فيه، وهو القفزة التالية.'
+formulas: [fml-distance-vector]
+examples:
+  - id: ex-route-prefix
+    title: { en: 'Which line is used?', ar: 'أي سطر يُستعمل؟' }
+    problem:
+      - p: { en: 'A packet for `10.20.100.7` arrives. Which entry does the router use?', ar: 'وصلت حزمة وجهتها `10.20.100.7`. أي مدخل يستعمل الموجِّه؟' }
+      - table:
+          head:
+            - { en: 'Network', ar: 'الشبكة' }
+            - { en: 'Next hop', ar: 'القفزة التالية' }
+          rows:
+            - [ '`0.0.0.0/0`', 'R1' ]
+            - [ '`10.0.0.0/8`', 'R2' ]
+            - [ '`10.20.0.0/16`', 'R3' ]
+            - [ '`10.20.64.0/18`', 'R4' ]
+            - [ '`10.20.96.0/22`', 'R5' ]
+    given:
+      dest: '10.20.100.7'
+      table: [['0.0.0.0/0', R1], ['10.0.0.0/8', R2], ['10.20.0.0/16', R3], ['10.20.64.0/18', R4], ['10.20.96.0/22', R5]]
+    steps:
+      - text: { en: 'The first three entries match: no bits, the 10, and the 10 followed by the 20.', ar: 'تطابق المدخلات الثلاثة الأولى: لا بتات مطلقًا، ثم 10، ثم 10 تليها 20.' }
+      - text: { en: '`/18` ends in the third number, where the blocks have the size 64. 100 lies between 64 and 127, so this entry matches.', ar: 'تنتهي `/18` في العدد الثالث، وحجم الكتلة هناك 64. يقع 100 بين 64 و127، فيطابق هذا المدخل.' }
+      - text: { en: '`/22` has blocks of the size 4 there. This one covers 96 to 99 and just misses 100.', ar: 'أما `/22` فحجم الكتلة فيها هناك 4. تشمل هذه الكتلة من 96 إلى 99، فيقع 100 خارجها مباشرة.' }
+      - text: { en: 'Of the matching lengths 0, 8, 16 and 18 the largest decides.', ar: 'من الأطوال المطابقة 0 و8 و16 و18 يحسم الأكبر.' }
+    result: { en: 'The entry `10.20.64.0/18`; the packet goes to R4.', ar: 'المدخل `10.20.64.0/18`، وتذهب الحزمة إلى R4.' }
+    answer: ['10.20.64.0/18', R4]
+    check: { by: script }
+  - id: ex-route-summary
+    title: { en: 'Fewer lines, same way', ar: 'أسطر أقل والطريق نفسه' }
+    problem:
+      - p: { en: 'A table sends `192.168.4.0/24`, `192.168.5.0/24` and `192.168.7.0/24` to R2, but `192.168.6.0/24` to R3. Write the same with two entries.', ar: 'يرسل جدول الشبكات `192.168.4.0/24` و`192.168.5.0/24` و`192.168.7.0/24` إلى R2، ويرسل `192.168.6.0/24` إلى R3. اكتب ذلك بمدخلين اثنين.' }
+    given:
+      table: [['192.168.4.0/24', R2], ['192.168.5.0/24', R2], ['192.168.6.0/24', R3], ['192.168.7.0/24', R2]]
+    steps:
+      - text: { en: 'In binary the third numbers 4, 5, 6 and 7 are `100`, `101`, `110` and `111`. Only their last two bits differ.', ar: 'الأعداد الثالثة 4 و5 و6 و7 هي بالنظام الثنائي `100` و`101` و`110` و`111`. لا تختلف إلا في آخر بتين.' }
+      - text: { en: 'Without these two bits all four networks have one common prefix.', ar: 'بترك هذين البتين تصبح للشبكات الأربع بادئة مشتركة واحدة.' }
+        math: '24 - 2 = 22'
+      - text: { en: 'The large entry goes to R2. The network 6 lies inside it, but its own entry is longer and therefore wins.', ar: 'يتجه المدخل الكبير إلى R2. وتقع الشبكة 6 داخله، لكن مدخلها الخاص أطول ولذلك يفوز.' }
+      - text: { en: 'This works only because the block of four begins at a multiple of 4. The networks 5 to 8 have no common `/22`.', ar: 'ينجح هذا لأن كتلة الشبكات الأربع تبدأ عند مضاعف للعدد 4. أما الشبكات من 5 إلى 8 فلا تجمعها بادئة `/22` واحدة.' }
+    result: { en: '`192.168.4.0/22` to R2 and `192.168.6.0/24` to R3.', ar: '`192.168.4.0/22` إلى R2 و`192.168.6.0/24` إلى R3.' }
+    answer: ['192.168.4.0/22', R2, '192.168.6.0/24', R3]
+    check: { by: script }
+  - id: ex-route-dv-update
+    title: { en: 'News from three neighbours', ar: 'أخبار من ثلاثة جيران' }
+    problem:
+      - p: { en: 'In the network drawn above, R1 has links to R2, R3 and R4 with the costs $7$, $2$ and $4$. At the start each router knows only its own links. Now the vectors of the three neighbours arrive. Calculate the new entries of R1.', ar: 'في الشبكة المرسومة أعلاه يتصل R1 بالموجِّهات R2 وR3 وR4 بالتكاليف $7$ و$2$ و$4$. في البداية لا يعرف كل موجِّه إلا وصلاته. وصلت الآن متجهات الجيران الثلاثة. احسب المدخلات الجديدة في R1.' }
+      - table:
+          head:
+            - { en: 'Vector of', ar: 'متجه' }
+            - { en: 'to R1', ar: 'إلى R1' }
+            - { en: 'to R2', ar: 'إلى R2' }
+            - { en: 'to R3', ar: 'إلى R3' }
+            - { en: 'to R4', ar: 'إلى R4' }
+            - { en: 'to R5', ar: 'إلى R5' }
+          rows:
+            - [ 'R2', 7, 0, 3, 2, '∞' ]
+            - [ 'R3', 2, 3, 0, '∞', 8 ]
+            - [ 'R4', 4, 2, '∞', 0, 3 ]
+    given:
+      links: [[R1, R2, 7], [R1, R3, 2], [R1, R4, 4], [R2, R3, 3], [R2, R4, 2], [R3, R5, 8], [R4, R5, 3]]
+      vectors: { R2: [7, 0, 3, 2, '∞'], R3: [2, 3, 0, '∞', 8], R4: [4, 2, '∞', 0, 3] }
+    stated: [links]
+    steps:
+      - text: { en: 'For each destination add the cost of the link and the entry of the neighbour. To R2:', ar: 'لكل وجهة اجمع تكلفة الوصلة ومدخل الجار. إلى R2:' }
+        math: '\min(7 + 0,\ 2 + 3,\ 4 + 2) = 5'
+      - text: { en: 'To R3:', ar: 'إلى R3:' }
+        math: '\min(7 + 3,\ 2 + 0,\ 4 + \infty) = 2'
+      - text: { en: 'To R4:', ar: 'إلى R4:' }
+        math: '\min(7 + 2,\ 2 + \infty,\ 4 + 0) = 4'
+      - text: { en: 'To R5:', ar: 'إلى R5:' }
+        math: '\min(7 + \infty,\ 2 + 8,\ 4 + 3) = 7'
+      - text: { en: 'The place of the smallest sum names the next hop. R2 is a direct neighbour, and still the way through R3 is cheaper.', ar: 'موضع أصغر مجموع يحدد القفزة التالية. R2 جار مباشر، ومع ذلك فالطريق عبر R3 أرخص.' }
+    result: { en: 'R2: cost $5$ through R3. R3: cost $2$ through R3. R4: cost $4$ through R4. R5: cost $7$ through R4.', ar: 'R2: التكلفة $5$ عبر R3. ‏R3: التكلفة $2$ عبر R3. ‏R4: التكلفة $4$ عبر R4. ‏R5: التكلفة $7$ عبر R4.' }
+    answer: [5, R3, 2, R3, 4, R4, 7, R4]
+    check: { by: script }
+  - id: ex-route-dv-rounds
+    title: { en: 'Knowledge spreads round by round', ar: 'المعرفة تنتشر جولة بعد جولة' }
+    problem:
+      - p: { en: 'Four routers exchange their vectors in rounds. After how many rounds does nothing change any more, and which vector does R1 have then?', ar: 'تتبادل أربعة موجِّهات متجهاتها في جولات. بعد كم جولة لا يتغير شيء، وما متجه R1 عندئذ؟' }
+      - diagram: { kind: graph, directed: false, nodes: [R1, R2, R3, R4], edges: [[0, 1, '1'], [1, 2, '2'], [2, 3, '1'], [0, 3, '9']] }
+        alt:
+          en: 'A ring of four routers. Link costs: R1–R2 1, R2–R3 2, R3–R4 1, R1–R4 9.'
+          ar: 'حلقة من أربعة موجِّهات. تكاليف الوصلات: R1–R2 1، R2–R3 2، R3–R4 1، R1–R4 9.'
+    given: { links: [[R1, R2, 1], [R2, R3, 2], [R3, R4, 1], [R1, R4, 9]] }
+    steps:
+      - text: { en: 'Start: R1 knows its own two links.', ar: 'البداية: يعرف R1 وصلتيه.' }
+        math: 'D_{\mathrm{R1}} = (0, 1, \infty, 9)'
+      - text: { en: 'Round 1: through R2 a way to R3 appears, $1 + 2 = 3$. R2 itself could not reach R4 yet, so nothing better than 9 is known for R4. In the same round R2 learns its way to R4, $2 + 1 = 3$.', ar: 'الجولة 1: يظهر عبر R2 طريق إلى R3، وهو $1 + 2 = 3$. لم يكن R2 نفسه يصل إلى R4 بعد، فلا يُعرف للوجهة R4 أفضل من 9. وفي الجولة نفسها يتعلم R2 طريقه إلى R4، وهو $2 + 1 = 3$.' }
+        math: 'D_{\mathrm{R1}} = (0, 1, 3, 9)'
+      - text: { en: 'Round 2: now R2 reports 3 for R4, and R1 finds $1 + 3 = 4$.', ar: 'الجولة 2: يعلن R2 الآن 3 للوجهة R4، فيجد R1 أن $1 + 3 = 4$.' }
+        math: 'D_{\mathrm{R1}} = (0, 1, 3, 4)'
+      - text: { en: 'This way has three links, the most that are possible with four routers. A third round changes nothing.', ar: 'لهذا الطريق ثلاث وصلات، وهو أقصى ما يمكن مع أربعة موجِّهات. والجولة الثالثة لا تغيّر شيئًا.' }
+    result: { en: 'R1 has $(0, 1, 3, 4)$, and all vectors are final after $2$ rounds.', ar: 'متجه R1 هو $(0, 1, 3, 4)$، وتصبح كل المتجهات نهائية بعد $2$ من الجولات.' }
+    answer: [0, 1, 3, 4, 2]
+    check: { by: script }
+  - id: ex-route-link-state
+    title: { en: 'A routing table from the map', ar: 'جدول توجيه من الخريطة' }
+    problem:
+      - p:
+          en: "R1 knows all links of the five routers: R1–R2 costs 7, R1–R3 costs 2, R1–R4 costs 4, R2–R3 costs 3, R2–R4 costs 2, R3–R5 costs 8 and R4–R5 costs 3. In which order does Dijkstra's algorithm settle the other routers, and what does the table of R1 look like?"
+          ar: 'يعرف R1 كل وصلات الموجِّهات الخمسة: تكلفة R1–R2 هي 7، وR1–R3 هي 2، وR1–R4 هي 4، وR2–R3 هي 3، وR2–R4 هي 2، وR3–R5 هي 8، وR4–R5 هي 3. بأي ترتيب تثبّت خوارزمية دايكسترا الموجِّهات الأخرى، وكيف يبدو جدول R1؟'
+    given: { links: [[R1, R2, 7], [R1, R3, 2], [R1, R4, 4], [R2, R3, 3], [R2, R4, 2], [R3, R5, 8], [R4, R5, 3]] }
+    steps:
+      - text: { en: 'From R1 the candidates are R2 with 7, R3 with 2 and R4 with 4. R3 is the nearest and is settled: with positive costs no detour can make it cheaper.', ar: 'المرشحون من R1 هم R2 بتكلفة 7 وR3 بتكلفة 2 وR4 بتكلفة 4. أقربهم R3 فيُثبَّت: فمع التكاليف الموجبة لا يمكن لأي طريق آخر أن يكون أرخص.' }
+      - text: { en: 'R3 improves R2 and finds R5.', ar: 'يحسّن R3 تكلفة R2 ويكتشف R5.' }
+        math: '2 + 3 = 5, \quad 2 + 8 = 10'
+      - text: { en: 'Next comes R4 with 4. It does not help R2, because 6 is more than 5, but it improves R5.', ar: 'يليه R4 بتكلفة 4. لا يفيد R2 لأن 6 أكبر من 5، لكنه يحسّن R5.' }
+        math: '4 + 2 = 6, \quad 4 + 3 = 7'
+      - text: { en: 'Then R2 is settled with 5 and finally R5 with 7.', ar: 'ثم يُثبَّت R2 بتكلفة 5، وأخيرًا R5 بتكلفة 7.' }
+      - text: { en: 'Follow each path back to its first router: R3 and R4 are reached directly, R2 through R3, and R5 through R4.', ar: 'تتبّع كل مسار رجوعًا إلى أول موجِّه فيه: يُبلغ R3 وR4 مباشرة، وR2 عبر R3، وR5 عبر R4.' }
+    result: { en: 'The order with costs is R3 ($2$), R4 ($4$), R2 ($5$), R5 ($7$). The next hop is R3 for R3 and R2, and R4 for R4 and R5.', ar: 'الترتيب مع التكاليف: R3 ($2$) ثم R4 ($4$) ثم R2 ($5$) ثم R5 ($7$). القفزة التالية هي R3 للوجهتين R3 وR2، وهي R4 للوجهتين R4 وR5.' }
+    answer: [R3, 2, R4, 4, R2, 5, R5, 7]
+    check: { by: script }
+  - id: ex-route-after-failure
+    title: { en: 'A link breaks, the map is redrawn', ar: 'تنقطع وصلة فتُرسم الخريطة من جديد' }
+    problem:
+      - p:
+          en: 'The link R1–R3 fails. These remain: R1–R2 with 7, R1–R4 with 4, R2–R3 with 3, R2–R4 with 2, R3–R5 with 8 and R4–R5 with 3. What are the new costs from R1 to R2, R3, R4 and R5?'
+          ar: 'انقطعت الوصلة R1–R3. وبقيت: R1–R2 بتكلفة 7، وR1–R4 بتكلفة 4، وR2–R3 بتكلفة 3، وR2–R4 بتكلفة 2، وR3–R5 بتكلفة 8، وR4–R5 بتكلفة 3. ما التكاليف الجديدة من R1 إلى R2 وR3 وR4 وR5؟'
+    given: { links: [[R1, R2, 7], [R1, R4, 4], [R2, R3, 3], [R2, R4, 2], [R3, R5, 8], [R4, R5, 3]] }
+    steps:
+      - text: { en: 'R1 and R3 report the lost link, and every router deletes it from its map. Then each calculates again from the beginning.', ar: 'يعلن R1 وR3 فقدان الوصلة، ويحذفها كل موجِّه من خريطته. ثم يعيد كل منها الحساب من البداية.' }
+      - text: { en: 'R4 is now the nearest, with 4. From it come R2 and R5.', ar: 'أصبح R4 هو الأقرب بتكلفة 4. ومنه يُبلغ R2 وR5.' }
+        math: '4 + 2 = 6, \quad 4 + 3 = 7'
+      - text: { en: 'R3 is reached through R2, and not through R5, where it would cost 15.', ar: 'يُبلغ R3 عبر R2 لا عبر R5 الذي تبلغ التكلفة عبره 15.' }
+        math: '6 + 3 = 9'
+      - text: { en: 'All four paths now begin with R4, also the one to R2: the direct link costs 7.', ar: 'تبدأ المسارات الأربعة كلها الآن من R4، ومنها المسار إلى R2: فالوصلة المباشرة تكلفتها 7.' }
+    result: { en: 'The costs are $6$, $9$, $4$ and $7$, all with the next hop R4.', ar: 'التكاليف هي $6$ و$9$ و$4$ و$7$، والقفزة التالية في كلها R4.' }
+    answer: [6, 9, 4, 7]
+    check: { by: script }
+  - id: ex-route-infinity
+    title: { en: 'Two routers mislead each other', ar: 'موجِّهان يضلل أحدهما الآخر' }
+    problem:
+      - p: { en: 'R1, R2 and R3 stand in a line, and each link costs 1. The link between R2 and R3 breaks. R1 still reports the cost 2 to R3, although its way led through R2. How many updates pass until both know that R3 is unreachable, without and with poisoned reverse?', ar: 'تقع R1 وR2 وR3 على خط واحد، وتكلفة كل وصلة 1. انقطعت الوصلة بين R2 وR3. لا يزال R1 يعلن التكلفة 2 إلى R3 مع أن طريقه يمر عبر R2. كم تحديثًا يمر حتى يعرف الاثنان أن R3 لا يمكن بلوغه، دون poisoned reverse ومعه؟' }
+      - code:
+          lang: javascript
+          src: |
+            const INFINITY = 16;
+            function updates(poisoned) {
+              const cost = { R1: 2, R2: INFINITY };
+              const log = [];
+              for (let turn = 0; cost.R1 < INFINITY || cost.R2 < INFINITY; turn++) {
+                const [me, other] = turn % 2 ? ['R1', 'R2'] : ['R2', 'R1'];
+                const told = poisoned && other === 'R1' ? INFINITY : cost[other];
+                cost[me] = Math.min(1 + told, INFINITY);
+                log.push(`${me}=${cost[me]}`);
+              }
+              return log;
+            }
+            for (const poisoned of [false, true]) {
+              const log = updates(poisoned);
+              console.log(`${log.length} updates: ${log.join(' ')}`);
+            }
+          out: |
+            15 updates: R2=3 R1=4 R2=5 R1=6 R2=7 R1=8 R2=9 R1=10 R2=11 R1=12 R2=13 R1=14 R2=15 R1=16 R2=16
+            2 updates: R2=16 R1=16
+    steps:
+      - text: { en: 'R2 believes the report and enters $1 + 2 = 3$. It cannot see that this way leads back to itself.', ar: 'يصدّق R2 الإعلان ويسجل $1 + 2 = 3$. ولا يستطيع أن يرى أن هذا الطريق يعود إليه هو.' }
+      - text: { en: 'R1 follows its next hop R2 and corrects itself to $1 + 3 = 4$. So both climb by turns.', ar: 'يتبع R1 قفزته التالية R2 فيصحح تكلفته إلى $1 + 3 = 4$. وهكذا يصعد الاثنان بالتناوب.' }
+      - text: { en: 'With poisoned reverse R1 reports 16 to R2 from the start, because it sends these packets through R2.', ar: 'مع poisoned reverse يعلن R1 للموجِّه R2 التكلفة 16 منذ البداية، لأنه يرسل هذه الحزم عبر R2 نفسه.' }
+      - text: { en: 'While they count, packets for R3 travel back and forth between the two routers.', ar: 'وأثناء هذا العد تتنقل الحزم المتجهة إلى R3 ذهابًا وإيابًا بين الموجِّهين.' }
+    result: { en: 'It takes $15$ updates without this rule and $2$ with it.', ar: 'يلزم $15$ تحديثًا دون هذه القاعدة، و$2$ معها.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'The same lookup happens in your own computer. It has a small routing table with its own network and a default route to the router. A private connection to a company adds one more entry for the company network, and because this prefix is longer, only that traffic takes the other way.'
+      ar: 'يحدث البحث نفسه في حاسوبك. ففيه جدول توجيه صغير يضم شبكته ومسارًا افتراضيًا إلى الموجِّه. والاتصال الخاص بشركة يضيف مدخلًا لشبكة الشركة، ولأن هذه البادئة أطول لا يسلك الطريق الآخر إلا تلك الحركة.'
+mistakes:
+  - wrong: { en: 'Using the first matching entry of the table.', ar: 'استعمال أول مدخل مطابق في الجدول.' }
+    right: { en: 'Compare all entries and take the longest matching prefix.', ar: 'قارن كل المدخلات وخذ أطول بادئة مطابقة.' }
+  - wrong: { en: 'Taking the longest prefix of the table without checking that it matches.', ar: 'أخذ أطول بادئة في الجدول دون التحقق من مطابقتها.' }
+    right: { en: 'First leave out what does not match; only then compare the lengths.', ar: 'استبعد أولًا ما لا يطابق، ثم قارن الأطوال.' }
+  - wrong: { en: 'Entering the last router before the destination as the next hop.', ar: 'تسجيل آخر موجِّه قبل الوجهة على أنه القفزة التالية.' }
+    right: { en: 'The next hop is the first router of the path, always a direct neighbour.', ar: 'القفزة التالية هي أول موجِّه في المسار، وهو دائمًا جار مباشر.' }
+  - wrong: { en: 'Preferring the direct link because it has fewer steps.', ar: 'تفضيل الوصلة المباشرة لأن خطواتها أقل.' }
+    right: { en: 'The sum of the costs decides, not the number of links.', ar: 'العبرة بمجموع التكاليف لا بعدد الوصلات.' }
+summary:
+  - { en: 'Among the matching entries the longest prefix decides; the default route comes last.', ar: 'بين المدخلات المطابقة تحسم أطول بادئة، ويأتي المسار الافتراضي أخيرًا.' }
+  - { en: 'Distance vector: add the cost of the link to the report of the neighbour and take the smallest sum.', ar: 'متجه المسافة: أضف تكلفة الوصلة إلى ما يعلنه الجار وخذ أصغر مجموع.' }
+  - { en: 'Link state: all routers share one map, and each runs Dijkstra from itself.', ar: 'حالة الوصلة: تشترك كل الموجِّهات في خريطة واحدة، وينفّذ كل منها خوارزمية دايكسترا ابتداءً من نفسه.' }
+  - { en: 'After a failure distance vectors may count to infinity; a small limit and poisoned reverse shorten this.', ar: 'بعد الانقطاع قد تعدّ متجهات المسافة إلى اللانهاية، ويقصّر ذلك حدٌّ صغير وpoisoned reverse.' }
+checks:
+  - id: chk-route-prefix
+    ask:
+      - p: { en: 'The routing table holds the four networks below. Which entry is used for a packet to `172.16.9.200`?', ar: 'في جدول التوجيه الشبكات الأربع أدناه. أي مدخل يُستعمل لحزمة وجهتها `172.16.9.200`؟' }
+    options:
+      - { en: '`0.0.0.0/0`', ar: '`0.0.0.0/0`' }
+      - { en: '`172.16.0.0/16`', ar: '`172.16.0.0/16`' }
+      - { en: '`172.16.8.0/21`', ar: '`172.16.8.0/21`' }
+      - { en: '`172.16.9.0/25`', ar: '`172.16.9.0/25`' }
+    correct: [2]
+    given: { dest: '172.16.9.200', options: ['0.0.0.0/0', '172.16.0.0/16', '172.16.8.0/21', '172.16.9.0/25'] }
+    explain:
+      en: '`/25` ends at `172.16.9.127` and does not contain the address. `/21` covers the third numbers 8 to 15, so it matches and is longer than `/16`.'
+      ar: 'تنتهي `/25` عند `172.16.9.127` فلا تحتوي العنوان. أما `/21` فتشمل الأعداد الثالثة من 8 إلى 15، فتطابق، وهي أطول من `/16`.'
+    check: { by: script }
+  - id: chk-route-vector
+    ask:
+      - p: { en: 'R5 has a link of cost $4$ to R3 and one of cost $1$ to R6. R3 reports the cost $3$ to R1, and R6 reports $8$. Which cost to R1 does R5 enter?', ar: 'للموجِّه R5 وصلة تكلفتها $4$ إلى R3 ووصلة تكلفتها $1$ إلى R6. يعلن R3 تكلفة $3$ إلى R1، ويعلن R6 تكلفة $8$. ما التكلفة التي يسجلها R5 إلى R1؟' }
+    form: { t: num, d: 1, c: ['7', '0', '0', '0'] }
+    given: { c: [4, 1], D: [3, 8] }
+    explain:
+      en: 'Through R3 the way costs $4 + 3 = 7$, through R6 it costs $1 + 8 = 9$. The cheapest link does not begin the cheapest way here.'
+      ar: 'تكلفة الطريق عبر R3 هي $4 + 3 = 7$، وعبر R6 هي $1 + 8 = 9$. لا يبدأ أرخص طريق هنا بأرخص وصلة.'
+    check:
+      by: claims
+      claims: ['answer in [a + b for a, b in zip(given.c, given.D)] and all(answer <= a + b for a, b in zip(given.c, given.D))']
+  - id: chk-route-rounds
+    ask:
+      - p: { en: 'A chain of $6$ routers uses distance vectors, and at the start each knows only its own links. After how many rounds of exchange does the first router know a way to the last?', ar: 'سلسلة من $6$ موجِّهات تستعمل متجهات المسافة، ولا يعرف كل منها في البداية إلا وصلاته. بعد كم جولة من التبادل يعرف الموجِّه الأول طريقًا إلى الأخير؟' }
+    form: { t: num, d: 1, c: ['4', '0', '0', '0'] }
+    given: { n: 6 }
+    explain:
+      en: 'The way has 5 links. One link is known at the start and each round adds one, so $5 - 1 = 4$ rounds are needed.'
+      ar: 'في الطريق 5 وصلات. وصلة واحدة معروفة في البداية، وتضيف كل جولة وصلة، فيلزم $5 - 1 = 4$ جولات.'
+    check: { by: script }
+  - id: chk-route-tree
+    ask:
+      - p: { en: 'R1 calculates the shortest paths in a network with these five links. Which links does it use? Select all that apply.', ar: 'يحسب R1 أقصر المسارات في شبكة وصلاتها هذه الخمس. أي الوصلات يستعمل؟ اختر كل ما ينطبق.' }
+    options:
+      - { en: 'R1–R2 with cost 3', ar: 'R1–R2 بتكلفة 3' }
+      - { en: 'R1–R3 with cost 5', ar: 'R1–R3 بتكلفة 5' }
+      - { en: 'R2–R3 with cost 1', ar: 'R2–R3 بتكلفة 1' }
+      - { en: 'R3–R4 with cost 2', ar: 'R3–R4 بتكلفة 2' }
+      - { en: 'R2–R4 with cost 4', ar: 'R2–R4 بتكلفة 4' }
+    correct: [0, 2, 3]
+    given: { options: [[R1, R2, 3], [R1, R3, 5], [R2, R3, 1], [R3, R4, 2], [R2, R4, 4]] }
+    explain:
+      en: 'R2 costs $3$, R3 costs $3 + 1 = 4$ instead of 5, and R4 costs $4 + 2 = 6$ instead of $3 + 4 = 7$. Three links are enough to reach three routers.'
+      ar: 'تكلفة R2 هي $3$، وتكلفة R3 هي $3 + 1 = 4$ بدل 5، وتكلفة R4 هي $4 + 2 = 6$ بدل $3 + 4 = 7$. تكفي ثلاث وصلات لبلوغ ثلاثة موجِّهات.'
+    check: { by: script }
+practice: { categories: [CS23], tool: discrete }
+related: [les-subnetting, les-graph-algorithms, les-graph-theory, les-network-protocols]
+references: [ref-rfc-2328, ref-rfc-2453, ref-rfc-4632]
+provenance: { text: original, data: synthetic }

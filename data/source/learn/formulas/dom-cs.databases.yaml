@@ -1,0 +1,45 @@
+- id: fml-armstrong
+  name: { en: "Armstrong's axioms", ar: 'مسلّمات أرمسترونغ' }
+  tex: '\begin{array}{l} Y \subseteq X \;\Rightarrow\; X \to Y \\ X \to Y \;\Rightarrow\; XZ \to YZ \\ X \to Y,\;\; Y \to Z \;\Rightarrow\; X \to Z \end{array}'
+  variables:
+    - { tex: 'X, Y, Z', means: { en: 'sets of attributes of one table', ar: 'مجموعات من سمات جدول واحد' } }
+    - { tex: 'XZ', means: { en: 'all attributes of $X$ and $Z$ together', ar: 'كل سمات $X$ و$Z$ معًا' } }
+  conditions:
+    - { en: 'The three rules are called reflexivity, augmentation and transitivity. Repeated use yields exactly those dependencies that hold in every table satisfying the given ones.', ar: 'تسمى القواعد الثلاث الانعكاس والزيادة والتعدي. وتكرار استعمالها يعطي بالضبط الاعتماديات التي تتحقق في كل جدول يحقق الاعتماديات المعطاة.' }
+  example:
+    id: ex-fml-armstrong
+    title: { en: 'Deriving a dependency', ar: 'اشتقاق اعتمادية' }
+    problem:
+      - p: { en: 'Given are $A \to B$ and $BC \to D$. Derive a dependency with the left side $AC$ and the right side $D$.', ar: 'المعطى $A \to B$ و$BC \to D$. اشتق اعتمادية طرفها الأيسر $AC$ وطرفها الأيمن $D$.' }
+    given: { fds: ['A->B', 'BC->D'] }
+    steps:
+      - text: { en: 'Augmentation: add $C$ to both sides of the first dependency.', ar: 'الزيادة: أضف $C$ إلى طرفي الاعتمادية الأولى.' }
+        math: 'A \to B \;\Rightarrow\; AC \to BC'
+      - text: { en: 'Transitivity: link the result with the second dependency.', ar: 'التعدي: صِل الناتج بالاعتمادية الثانية.' }
+        math: 'AC \to BC,\;\; BC \to D \;\Rightarrow\; AC \to D'
+    result: { en: 'So $AC \to D$ holds in every table that satisfies both dependencies.', ar: 'إذن تتحقق $AC \to D$ في كل جدول يحقق الاعتماديتين.' }
+    answer: 'AC \to D'
+    check: { by: script }
+- id: fml-lossless-join
+  name: { en: 'Test for a lossless decomposition', ar: 'اختبار التفكيك غير الفاقد' }
+  tex: '(R_1 \cap R_2)^{+} \supseteq R_1 \;\;\lor\;\; (R_1 \cap R_2)^{+} \supseteq R_2'
+  variables:
+    - { tex: 'R_1,\; R_2', means: { en: 'the attribute sets of the two parts', ar: 'مجموعتا سمات الجزأين' } }
+    - { tex: '(R_1 \cap R_2)^{+}', means: { en: 'the closure of the common attributes under the given dependencies $F$', ar: 'انغلاق السمات المشتركة وفق الاعتماديات المعطاة $F$' } }
+  conditions:
+    - { en: 'There are exactly two parts, and together they contain all attributes of $R$.', ar: 'الأجزاء اثنان بالضبط، ويضمان معًا كل سمات $R$.' }
+    - { en: 'The sign $\lor$ means "or". If neither side is met, there is a table that satisfies $F$ and is not recovered by the join.', ar: 'الرمز $\lor$ يعني «أو». وإذا لم يتحقق أي من الطرفين وُجد جدول يحقق $F$ ولا يستعيده الربط.' }
+  example:
+    id: ex-fml-lossless-join
+    title: { en: 'Which side is determined?', ar: 'أي جزء تحدده السمات المشتركة؟' }
+    problem:
+      - p: { en: '$R(A, B, C, D)$ with $F = \{A \to B,\; C \to AD\}$ is split into $\{A, B\}$ and $\{A, C, D\}$. Is this lossless?', ar: 'فُكّك $R(A, B, C, D)$ مع $F = \{A \to B,\; C \to AD\}$ إلى $\{A, B\}$ و$\{A, C, D\}$. هل هذا التفكيك غير فاقد؟' }
+    given: { attrs: 'ABCD', fds: ['A->B', 'C->AD'], parts: ['AB', 'ACD'] }
+    steps:
+      - text: { en: 'The parts have only $A$ in common.', ar: 'السمة المشتركة بين الجزأين هي $A$ وحدها.' }
+        math: '\{A, B\} \cap \{A, C, D\} = \{A\}'
+      - text: { en: 'Its closure contains the whole first part.', ar: 'ويحوي انغلاقها الجزء الأول كله.' }
+        math: '\{A\}^{+} = \{A, B\}'
+    result: { en: 'Yes: the closure $\{A, B\}$ covers the first part.', ar: 'نعم: الانغلاق $\{A, B\}$ يغطي الجزء الأول.' }
+    answer: '\{A, B\}'
+    check: { by: script }

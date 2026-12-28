@@ -2,13 +2,14 @@
 import { useState } from 'react';
 import { loadReferences, useLoaded, loadIndex, findPlace } from '../../learn/content.ts';
 import type { LearnIndex, PubFormula } from '../../learn/types.ts';
-import { Btn, Card, Field, MathTex, Select, useT } from '../kit.tsx';
+import { Btn, Card, MathTex, useT } from '../kit.tsx';
 import { EmptyState, PageHeader } from '../parts.tsx';
 import { normalizeText } from '../search.ts';
 import { useHashValue } from '../useHashParam.ts';
 import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
 import { ExampleView } from './LessonView.tsx';
 import { lessonHref, MissingNote, SearchField, textLink } from './shared.tsx';
+import { inSubject, SubjectSelect } from './SubjectSelect.tsx';
 
 function Formula({ f, x, open, onToggle }: { f: PubFormula; x: LearnIndex; open: boolean; onToggle: () => void }) {
   const t = useT();
@@ -83,10 +84,9 @@ function Formula({ f, x, open, onToggle }: { f: PubFormula; x: LearnIndex; open:
 
 export default function FormulasPage() {
   const t = useT();
-  const w = useWords();
   const wanted = useHashValue('f');
   const [q, setQ] = useState('');
-  const [domain, setDomain] = useState('');
+  const [subject, setSubject] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const got = useLoaded('refs', () => Promise.all([loadIndex(), loadReferences()]).then(([x, r]) => ({ x, ...r })));
   return (
@@ -95,33 +95,32 @@ export default function FormulasPage() {
       <Show of={got}>
         {({ x, all, missing }) => {
           const key = normalizeText(q);
-          const domains = all.filter((r) => r.formulas.length);
-          const shown = domains
-            .filter((r) => !domain || r.id === domain)
-            .flatMap((r) => r.formulas)
-            .filter((f) =>
-              wanted && !q
-                ? f.id === wanted
-                : normalizeText(
-                    [f.name.en, f.name.ar, ...f.variables.flatMap((v) => [v.means.en, v.means.ar])].join(' '),
-                  ).includes(key),
-            );
+          const entries = all.flatMap((r) => r.formulas.map((f) => ({ ...f, domain: r.id })));
+          const shown = entries.filter((f) =>
+            wanted && !q
+              ? f.id === wanted
+              : inSubject(x, subject, f) &&
+                normalizeText(
+                  [f.name.en, f.name.ar, ...f.variables.flatMap((v) => [v.means.en, v.means.ar])].join(' '),
+                ).includes(key),
+          );
           return (
             <>
               <div className="flex flex-wrap items-end gap-3">
                 <SearchField value={q} onChange={setQ} label={t('formulas.search')} testId="formula-search" />
-                {domains.length > 1 && (
-                  <Field label={t('learn.domain')}>
-                    <Select value={domain} onChange={(e) => setDomain(e.target.value)}>
-                      <option value="">{t('learn.allDomains')}</option>
-                      {domains.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {w(x.domains.find((d) => d.id === r.id)!.title)}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                )}
+                <SubjectSelect
+                  x={x}
+                  value={subject}
+                  onChange={(v) => {
+                    setSubject(v);
+                    if (wanted) location.hash = '#/formulas';
+                  }}
+                  entries={entries}
+                  testId="formula-subject"
+                />
+                <span className="pb-1.5 text-sm text-sub" role="status">
+                  {t('formulas.count', { n: shown.length })}
+                </span>
                 {wanted && !q && (
                   <a href="#/formulas" className={`${textLink} pb-1.5 text-sm`}>
                     {t('formulas.all')}
@@ -130,7 +129,7 @@ export default function FormulasPage() {
               </div>
               <MissingNote x={x} missing={missing} />
               {shown.length ? (
-                <div className="grid items-start gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
                   {shown.map((f) => {
                     const isOpen = open === f.id || (f.id === wanted && open === null);
                     return (

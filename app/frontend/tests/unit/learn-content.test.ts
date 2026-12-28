@@ -52,6 +52,11 @@ describe('educational content validator', () => {
     ['unknown category', (c) => (det(c).practice = { categories: ['C99'] }), /C99 is not an exercise category/],
     ['unplaced lesson', (c) => c.domains[0].subjects[0].topics[0].lessons.pop(), /is not placed in any curriculum/],
     [
+      'a board that cannot be read',
+      (c) => det(c).examples[0].problem.push({ board: { rows: ['12', '1'] } }),
+      /a board is not valid/,
+    ],
+    [
       'published lesson without a file',
       (c) => (c.domains[0].subjects[0].topics[1].lessons[1].status = 'published'),
       /published lesson les-det-3x3 has no file/,
@@ -188,6 +193,29 @@ describe('educational content validator', () => {
       cpSync(FIXTURE, dir, { recursive: true });
       renameSync(join(dir, 'glossary/dom-math.yaml'), join(dir, 'glossary/math.yaml'));
       expect(loadContent(dir).errors).toEqual([expect.stringMatching(/glossary\/math\.yaml: math is not a domain id/)]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('one kind of a domain may be split into part files, and an identifier stays unique across them', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'algevia-learn-'));
+    try {
+      cpSync(FIXTURE, dir, { recursive: true });
+      const whole = readFileSync(join(dir, 'glossary/dom-math.yaml'), 'utf8');
+      const cut = whole.lastIndexOf('\n- id: ') + 1;
+      expect(cut).toBeGreaterThan(0);
+      writeFileSync(join(dir, 'glossary/dom-math.yaml'), whole.slice(0, cut));
+      writeFileSync(join(dir, 'glossary/dom-math.extra.yaml'), whole.slice(cut));
+      const split = loadContent(dir);
+      expect(split.errors).toEqual([]);
+      const { errors, counts } = validateContent(split.content);
+      expect(errors).toEqual([]);
+      expect(counts).toEqual(validateContent(base.content).counts);
+      writeFileSync(join(dir, 'glossary/dom-math.extra.yaml'), whole);
+      expect(validateContent(loadContent(dir).content).errors.join('\n')).toMatch(/duplicate identifier trm-/);
+      renameSync(join(dir, 'glossary/dom-math.extra.yaml'), join(dir, 'glossary/dom-none.extra.yaml'));
+      expect(loadContent(dir).errors).toEqual([expect.stringMatching(/dom-none is not a domain id/)]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

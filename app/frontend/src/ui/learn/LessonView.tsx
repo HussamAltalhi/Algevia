@@ -33,6 +33,7 @@ export function ExampleView({ e, n, open = false }: { e: PubExample; n?: number;
               <Txt b={s.text} as="div" />
               {s.math && <MathTex tex={s.math} display />}
               {s.code && <CodeView code={s.code} />}
+              {s.board && <Blocks list={[{ board: s.board }]} />}
             </li>
           ))}
           {shown >= all && (

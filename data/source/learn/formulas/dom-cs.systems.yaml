@@ -1,0 +1,178 @@
+- id: fml-waiting-time
+  name: { en: 'Turnaround and waiting time', ar: 'الزمن الكلي وزمن الانتظار' }
+  tex: 'T = C - a, \quad W = T - b = C - a - b'
+  variables:
+    - { tex: 'a', means: { en: 'the arrival time', ar: 'وقت الوصول' } }
+    - { tex: 'b', means: { en: 'the running time the process needs on the processor', ar: 'مدة التنفيذ التي تحتاج إليها العملية على المعالج' } }
+    - { tex: 'C', means: { en: 'the completion time', ar: 'وقت الاكتمال' } }
+    - { tex: 'T', means: { en: 'the turnaround time', ar: 'الزمن الكلي للعملية' } }
+    - { tex: 'W', means: { en: 'the waiting time', ar: 'زمن الانتظار' } }
+  conditions:
+    - { en: 'From its arrival to its completion the process is either running or ready; it never waits for a device.', ar: 'العملية من وصولها إلى اكتمالها إما قيد التنفيذ وإما جاهزة، ولا تنتظر أي جهاز.' }
+  example:
+    id: ex-fml-waiting-time
+    title: { en: 'A process that was interrupted', ar: 'عملية قوطعت' }
+    problem:
+      - p: { en: 'A process arrives at time $4$, needs $6$ units of processor time and is complete at time $15$. How long did it wait?', ar: 'تصل عملية في اللحظة $4$ وتحتاج إلى $6$ وحدات من زمن المعالج وتكتمل في اللحظة $15$. كم انتظرت؟' }
+    given: { a: 4, b: 6, C: 15 }
+    steps:
+      - text: { en: 'It was in the system from its arrival to its completion.', ar: 'بقيت في النظام من وصولها إلى اكتمالها.' }
+        math: 'T = 15 - 4 = 11'
+      - text: { en: 'It was running for $6$ of these units. The rest was waiting, however often it was interrupted.', ar: 'كانت قيد التنفيذ $6$ وحدات منها. وما بقي انتظار، مهما كان عدد المقاطعات.' }
+        math: 'W = 11 - 6 = 5'
+    values: { T: 'given.C - given.a', W: 'given.C - given.a - given.b' }
+    result: { en: 'The process waited for $5$ units.', ar: 'انتظرت العملية $5$ وحدات.' }
+    answer: 5
+    check: { by: claims, claims: ['given.a + given.b + answer == given.C'] }
+- id: fml-address-translation
+  name: { en: 'Address translation', ar: 'ترجمة العنوان' }
+  tex: 'A = p \cdot P + d, \quad F = T(p) \cdot P + d'
+  variables:
+    - { tex: 'A', means: { en: 'the logical address', ar: 'العنوان المنطقي' } }
+    - { tex: 'P', means: { en: 'the page size', ar: 'حجم الصفحة' } }
+    - { tex: 'p,\; d', means: { en: 'the page number and the offset within the page', ar: 'رقم الصفحة والإزاحة داخل الصفحة' } }
+    - { tex: 'T(p)', means: { en: 'the frame that the page table gives for page $p$', ar: 'الإطار الذي يعطيه جدول الصفحات للصفحة $p$' } }
+    - { tex: 'F', means: { en: 'the physical address', ar: 'العنوان الفعلي' } }
+  conditions:
+    - { en: 'The offset satisfies $0 \le d < P$; that makes $p$ and $d$ unique.', ar: 'تحقق الإزاحة $0 \le d < P$، وبهذا يكون $p$ و$d$ وحيدين.' }
+    - { en: 'Page $p$ is in memory. Otherwise there is a page fault first.', ar: 'الصفحة $p$ موجودة في الذاكرة. وإلا يقع خطأ صفحة أولًا.' }
+  example:
+    id: ex-fml-address-translation
+    title: { en: 'From the logical to the physical address', ar: 'من العنوان المنطقي إلى العنوان الفعلي' }
+    problem:
+      - p: { en: 'The page size is $2048$ bytes, and page $3$ is in frame $1$. Translate the logical address $6500$.', ar: 'حجم الصفحة $2048$ بايت، والصفحة $3$ في الإطار $1$. ترجم العنوان المنطقي $6500$.' }
+    given: { P: 2048, page: 3, frame: 1, A: 6500 }
+    steps:
+      - text: { en: 'Divide with remainder.', ar: 'اقسم مع باقٍ.' }
+        math: '6500 = 3 \cdot 2048 + 356'
+      - text: { en: 'Replace the page number by the frame number and keep the offset.', ar: 'ضع رقم الإطار مكان رقم الصفحة، وأبقِ الإزاحة كما هي.' }
+        math: 'F = 1 \cdot 2048 + 356 = 2404'
+    values: { F: 'given.frame * given.P + given.A % given.P' }
+    result: { en: 'The physical address is $2404$.', ar: 'العنوان الفعلي هو $2404$.' }
+    answer: 2404
+    check: { by: claims, claims: ['given.A - answer == (given.page - given.frame) * given.P', 'given.A // given.P == given.page'] }
+- id: fml-fork-count
+  name: { en: 'Processes after n forks', ar: 'عدد العمليات بعد n من استدعاءات fork' }
+  tex: 'N = 2^n'
+  variables:
+    - { tex: 'n', means: { en: 'the number of calls of `fork()` that stand one after the other', ar: 'عدد استدعاءات `fork()` المتتالية' } }
+    - { tex: 'N', means: { en: 'the number of processes, the first one included', ar: 'عدد العمليات ومنها العملية الأولى' } }
+  conditions:
+    - { en: 'Every process carries out all calls that follow its creation. A condition or an early end changes the number.', ar: 'تنفّذ كل عملية جميع الاستدعاءات التي تلي إنشاءها. وأي شرط أو إنهاء مبكر يغيّر العدد.' }
+    - { en: 'Every call succeeds.', ar: 'كل استدعاء ينجح.' }
+  example:
+    id: ex-fml-fork-count
+    title: { en: 'Five calls in a row', ar: 'خمسة استدعاءات متتالية' }
+    problem:
+      - p: { en: 'A program calls `fork()` $5$ times in a row, without any condition. How many processes are there, and how many of them are new?', ar: 'يستدعي برنامج `fork()` $5$ مرات متتالية دون أي شرط. كم عملية توجد، وكم منها جديد؟' }
+    given: { n: 5 }
+    steps:
+      - text: { en: 'Each call doubles the number of processes.', ar: 'كل استدعاء يضاعف عدد العمليات.' }
+        math: 'N = 2^5 = 32'
+      - text: { en: 'One of them was there from the beginning.', ar: 'واحدة منها كانت موجودة منذ البداية.' }
+        math: '32 - 1 = 31'
+    values: { N: '2 ** given.n' }
+    result: { en: 'There are $32$ processes, and $31$ of them are new.', ar: 'توجد $32$ عملية، منها $31$ جديدة.' }
+    answer: [32, 31]
+    check: { by: claims, claims: ['answer[1] == sum(2 ** i for i in range(given.n))', 'answer[0] == answer[1] + 1'] }
+- id: fml-interleavings
+  name: { en: 'Number of interleavings', ar: 'عدد التداخلات' }
+  tex: '\binom{m + n}{m} = \frac{(m + n)!}{m!\, n!}'
+  variables:
+    - { tex: 'm,\; n', means: { en: 'the numbers of steps of the two threads', ar: 'عددا خطوات الخيطين' } }
+  conditions:
+    - { en: 'Each step is indivisible, and each thread keeps the order of its own steps.', ar: 'كل خطوة غير قابلة للتجزئة، ويحافظ كل خيط على ترتيب خطواته.' }
+    - { en: 'No thread ever has to wait for the other.', ar: 'لا يضطر أي خيط إلى انتظار الآخر.' }
+  example:
+    id: ex-fml-interleavings
+    title: { en: 'Four steps and three steps', ar: 'أربع خطوات وثلاث خطوات' }
+    problem:
+      - p: { en: 'One thread has $4$ steps, the other $3$. In how many orders can the steps happen?', ar: 'لخيط $4$ خطوات وللآخر $3$. بكم ترتيب يمكن أن تقع الخطوات؟' }
+    given: { m: 4, n: 3 }
+    steps:
+      - text: { en: 'Choose which $4$ of the $7$ places belong to the first thread. The order within each thread is fixed.', ar: 'اختر أي $4$ من المواضع وعددها $7$ تخص الخيط الأول. أما الترتيب داخل كل خيط فثابت.' }
+        math: '\frac{7 \cdot 6 \cdot 5}{3 \cdot 2 \cdot 1} = 35'
+    result: { en: 'There are $35$ interleavings.', ar: 'عدد التداخلات $35$.' }
+    answer: 35
+    check:
+      by: claims
+      claims:
+        - 'answer == sum(1 for k in range(2 ** (given.m + given.n)) if sum(int(k) // 2 ** i % 2 for i in range(given.m + given.n)) == given.m)'
+- id: fml-banker-need
+  name: { en: 'Remaining need', ar: 'الاحتياج المتبقي' }
+  tex: '\mathrm{Need} = \mathrm{Max} - \mathrm{Allocation}'
+  variables:
+    - { tex: '\mathrm{Max}', means: { en: 'the largest amount a process has announced', ar: 'أكبر كمية أعلنت عنها العملية' } }
+    - { tex: '\mathrm{Allocation}', means: { en: 'the amount the process holds now', ar: 'الكمية التي تحجزها العملية الآن' } }
+    - { tex: '\mathrm{Need}', means: { en: 'the amount the process may still ask for', ar: 'الكمية التي يجوز للعملية أن تطلبها بعد' } }
+  conditions:
+    - { en: 'Calculated for each process and each resource type separately.', ar: 'تُحسب لكل عملية ولكل نوع من الموارد على حدة.' }
+    - { en: 'Every process announces its maximum before it starts and never asks for more.', ar: 'تعلن كل عملية حدّها الأقصى قبل أن تبدأ ولا تطلب أكثر منه أبدًا.' }
+  example:
+    id: ex-fml-banker-need
+    title: { en: 'Two resource types', ar: 'نوعان من الموارد' }
+    problem:
+      - p: { en: 'A process has announced at most $7$ units of A and $4$ units of B. It holds $5$ units of A and $4$ of B. What may it still ask for?', ar: 'أعلنت عملية أنها تحتاج على الأكثر إلى $7$ وحدات من A و$4$ وحدات من B. وهي تحجز $5$ وحدات من A و$4$ من B. ماذا يجوز لها أن تطلب بعد؟' }
+    given: { max: [7, 4], held: [5, 4] }
+    steps:
+      - text: { en: 'Subtract type by type.', ar: 'اطرح لكل نوع على حدة.' }
+        math: '7 - 5 = 2, \quad 4 - 4 = 0'
+    result: { en: '$2$ units of A and $0$ units of B.', ar: '$2$ من وحدات A و$0$ من وحدات B.' }
+    answer: [2, 0]
+    check: { by: claims, claims: ['all(h + a == m for h, a, m in zip(given.held, answer, given.max))'] }
+- id: fml-rsa
+  name: { en: 'RSA encryption and decryption', ar: 'التشفير وفك التشفير في RSA' }
+  tex: 'c = m^e \bmod n, \quad m = c^d \bmod n'
+  variables:
+    - { tex: 'm,\; c', means: { en: 'the message and the ciphertext, both as numbers', ar: 'الرسالة والنص المشفّر، وكلاهما عدد' } }
+    - { tex: 'n,\; e', means: { en: 'the public key', ar: 'المفتاح العام' } }
+    - { tex: 'd', means: { en: 'the private exponent', ar: 'الأس الخاص' } }
+  assumptions:
+    - { en: 'This is the textbook form. Without random padding and with small numbers it is not secure.', ar: 'هذه هي الصيغة التعليمية. وهي غير آمنة دون حشو عشوائي ومع أعداد صغيرة.' }
+  conditions:
+    - { en: '$n = pq$ with two different primes $p$ and $q$.', ar: '$n = pq$ حيث $p$ و$q$ عددان أوليان مختلفان.' }
+    - { en: '$e \cdot d \equiv 1 \pmod{(p - 1)(q - 1)}$', ar: '$e \cdot d \equiv 1 \pmod{(p - 1)(q - 1)}$' }
+    - { en: '$0 \le m < n$', ar: '$0 \le m < n$' }
+  example:
+    id: ex-fml-rsa
+    title: { en: 'There and back', ar: 'ذهابًا وإيابًا' }
+    problem:
+      - p: { en: 'Let $n = 33$, $e = 3$ and $d = 7$. Encrypt $m = 5$ and decrypt the result.', ar: 'ليكن $n = 33$ و$e = 3$ و$d = 7$. شفّر $m = 5$ ثم فك تشفير الناتج.' }
+    given: { n: 33, e: 3, d: 7, m: 5 }
+    steps:
+      - text: { en: 'Encrypt with $e$.', ar: 'شفّر باستعمال $e$.' }
+        math: '5^3 = 125 = 3 \cdot 33 + 26'
+      - text: { en: 'Decrypt with $d$. Because $26 - 33 = -7$, one may calculate with the smaller number $-7$.', ar: 'فك التشفير باستعمال $d$. ولأن $26 - 33 = -7$ يمكن الحساب بالعدد الأصغر $-7$.' }
+        math: '(-7)^7 = -823543 = -24956 \cdot 33 + 5'
+    result: { en: 'The ciphertext is $26$, and decryption gives $5$ again.', ar: 'النص المشفّر هو $26$، ويعيد فك التشفير $5$.' }
+    answer: [26, 5]
+    check: { by: claims, claims: ['answer[0] == given.m * given.m * given.m % given.n', 'answer[1] == given.m', 'answer[0] ** given.d % given.n == given.m'] }
+- id: fml-diffie-hellman
+  name: { en: 'Diffie-Hellman key exchange', ar: 'تبادل المفاتيح بطريقة ديفي-هيلمان' }
+  tex: 's = B^a \bmod p = A^b \bmod p = g^{ab} \bmod p'
+  variables:
+    - { tex: 'p,\; g', means: { en: 'the public prime number and the public generator', ar: 'العدد الأولي المعلن والمولّد المعلن' } }
+    - { tex: 'a,\; b', means: { en: 'the secret numbers of the two sides', ar: 'العددان السريان للطرفين' } }
+    - { tex: 'A = g^a \bmod p,\; B = g^b \bmod p', means: { en: 'the values they send to each other', ar: 'القيمتان اللتان يرسلهما كل منهما إلى الآخر' } }
+    - { tex: 's', means: { en: 'the shared secret', ar: 'السر المشترك' } }
+  conditions:
+    - { en: '$p$ is prime, and the powers of $g$ run through all remainders from $1$ to $p - 1$.', ar: '$p$ عدد أولي، وتمرّ قوى $g$ بكل البواقي من $1$ إلى $p - 1$.' }
+    - { en: 'Both sides must be sure who sent $A$ and $B$; the calculation does not check that.', ar: 'يجب أن يتأكد الطرفان ممن أرسل $A$ و$B$، فالحساب لا يتحقق من ذلك.' }
+  example:
+    id: ex-fml-diffie-hellman
+    title: { en: 'Both sides', ar: 'الطرفان' }
+    problem:
+      - p: { en: 'Let $p = 11$ and $g = 2$, with the secrets $a = 3$ and $b = 7$. Find $A$, $B$ and the shared secret.', ar: 'ليكن $p = 11$ و$g = 2$، والسران $a = 3$ و$b = 7$. أوجد $A$ و$B$ والسر المشترك.' }
+    given: { p: 11, g: 2, a: 3, b: 7 }
+    steps:
+      - text: { en: 'The values that are sent.', ar: 'القيمتان المرسلتان.' }
+        math: '2^3 = 8, \quad 2^7 = 128 = 11 \cdot 11 + 7'
+      - text: { en: 'One side raises $B$ to its secret, the other side $A$.', ar: 'يرفع أحد الطرفين $B$ إلى سرّه، ويرفع الآخر $A$ إلى سرّه.' }
+        math: '7^3 = 343 = 31 \cdot 11 + 2, \quad 8^7 = 2097152 = 190650 \cdot 11 + 2'
+    result: { en: '$A = 8$, $B = 7$, and both sides get $2$.', ar: '$A = 8$ و$B = 7$، ويحصل الطرفان على $2$.' }
+    answer: [8, 7, 2]
+    check:
+      by: claims
+      claims:
+        - 'answer == [given.g ** given.a % given.p, given.g ** given.b % given.p, given.g ** (given.a * given.b) % given.p]'
+        - 'sorted(set(given.g ** i % given.p for i in range(1, given.p))) == list(range(1, given.p))'

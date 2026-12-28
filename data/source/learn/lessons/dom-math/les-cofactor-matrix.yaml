@@ -1,0 +1,240 @@
+id: les-cofactor-matrix
+version: 1
+level: intermediate
+minutes: 25
+title: { en: 'Cofactor matrix, adjugate and inverse', ar: 'مصفوفة العوامل المرافقة والمصفوفة المرافقة والمعكوس' }
+teaches: [con-cofactor]
+intro:
+  - p:
+      en: 'The determinant tells us whether a matrix has an inverse, but not what the inverse looks like. Yet the small determinants met on the way already contain the answer. If we compute one for every entry, give each its sign and arrange them properly, only one division is missing.'
+      ar: 'يخبرنا المحدد هل للمصفوفة معكوس، ولا يخبرنا ما هو. لكن المحددات الصغيرة التي نحسبها في الطريق تحمل الجواب. إذا حسبنا واحدًا منها لكل عنصر، وأعطيناه إشارته، ورتبنا النتائج ترتيبًا صحيحًا، لم يبقَ إلا قسمة واحدة.'
+objectives:
+  - { en: 'Compute a cofactor with the right sign.', ar: 'حساب العامل المرافق بإشارته الصحيحة.' }
+  - { en: 'Set up the cofactor matrix and the adjugate, and keep the two apart.', ar: 'تكوين مصفوفة العوامل المرافقة والمصفوفة المرافقة والتمييز بينهما.' }
+  - { en: 'Find the inverse from the adjugate and test it.', ar: 'إيجاد المعكوس من المصفوفة المرافقة واختباره.' }
+definitions: [trm-minor, trm-cofactor, trm-adjugate, trm-inverse-matrix]
+theory:
+  - title: { en: 'Minor plus sign', ar: 'المصغّر مع إشارته' }
+    body:
+      - p:
+          en: 'When a determinant is expanded, every entry is multiplied by its minor and by the sign of its place. Minor and sign always appear together, so they get one name: cofactor.'
+          ar: 'عند نشر المحدد يُضرب كل عنصر في مصغّره وفي إشارة موضعه. ولأن المصغّر والإشارة يظهران معًا دائمًا فلهما اسم واحد: العامل المرافق (cofactor).'
+      - math: 'C_{ij} = (-1)^{i+j} M_{ij}, \qquad \begin{bmatrix} + & - & + \\ - & + & - \\ + & - & + \end{bmatrix}'
+      - p:
+          en: 'The pattern shows the signs of the places, not the signs of the results. If the minor is negative and stands on a minus place, the cofactor is positive. The entry itself is not used: its row and column were removed.'
+          ar: 'يبيّن النمط إشارات المواضع لا إشارات النواتج. إذا كان المصغّر سالبًا في موضع سالب كان العامل المرافق موجبًا. ولا يُستعمل العنصر نفسه، فقد حُذف صفه وعموده.'
+      - p:
+          en: 'All cofactors, each in the place of its entry, form the cofactor matrix $C$. In a 2×2 matrix a single number is left after removing a row and a column, and that number is the minor:'
+          ar: 'تكوّن كل العوامل المرافقة، كل منها في موضع عنصره، مصفوفة العوامل المرافقة $C$. وفي المصفوفة 2×2 يبقى بعد حذف صف وعمود عدد واحد، وهذا العدد هو المصغّر:'
+      - math: 'A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}, \qquad C = \begin{bmatrix} d & -c \\ -b & a \end{bmatrix}'
+  - title: { en: 'Own row, other row', ar: 'الصف نفسه وصف آخر' }
+    body:
+      - p:
+          en: 'Multiply the entries of a row by the cofactors of the same row and add: that is the expansion, and the sum is $\det A$. Now take the cofactors of a different row. The sum is then the determinant of a matrix in which one row occurs twice, and such a determinant is $0$.'
+          ar: 'اضرب عناصر صف في العوامل المرافقة للصف نفسه ثم اجمع: هذا هو النشر، والمجموع هو $\det A$. والآن خذ العوامل المرافقة لصف آخر. عندئذ يكون المجموع محدد مصفوفة يتكرر فيها صف مرتين، ومثل هذا المحدد يساوي $0$.'
+      - p:
+          en: 'This gives a test for every cofactor matrix: a row with its own cofactors gives $\det A$, with those of another row $0$.'
+          ar: 'ينتج من ذلك اختبار لكل مصفوفة عوامل مرافقة: الصف مع عوامله المرافقة يعطي $\det A$، ومع العوامل المرافقة لصف آخر يعطي $0$.'
+  - title: { en: 'Why rows become columns', ar: 'لماذا تصبح الصفوف أعمدة' }
+    body:
+      - p:
+          en: 'A product of two matrices multiplies each row of the first by each column of the second, entry by entry, and adds. To use the sums above, the cofactors of each row must therefore stand in a column. The matrix $C$ is turned over, so that its first row becomes the first column, and so on. The result $C^{T}$, the transpose of $C$, is the adjugate of $A$:'
+          ar: 'في حاصل ضرب مصفوفتين يُضرب كل صف من الأولى في كل عمود من الثانية عنصرًا بعنصر، ثم تُجمع النواتج. ولكي نستفيد من المجاميع السابقة يجب أن تقف العوامل المرافقة لكل صف في عمود. لذلك نقلب المصفوفة $C$ فيصبح صفها الأول العمود الأول، وهكذا. الناتج $C^{T}$، أي منقول $C$، هو المصفوفة المرافقة (adjugate) للمصفوفة $A$:'
+      - math: '\operatorname{adj}(A) = C^{T}, \qquad A \cdot \operatorname{adj}(A) = \begin{bmatrix} \det A & 0 & 0 \\ 0 & \det A & 0 \\ 0 & 0 & \det A \end{bmatrix}'
+      - p:
+          en: 'If $\det A \neq 0$, divide by it. On the right there remain ones on the diagonal and zeros elsewhere, which is exactly what the inverse must achieve. If $\det A = 0$, the division is impossible and $A$ has no inverse.'
+          ar: 'إذا كان $\det A \neq 0$ فاقسم عليه. يبقى في الطرف الأيمن العدد واحد على القطر وأصفار في غيره، وهذا بالضبط ما يجب أن يحققه المعكوس. وإذا كان $\det A = 0$ فالقسمة مستحيلة وليس للمصفوفة $A$ معكوس.'
+      - note:
+          en: 'For a 3×3 matrix this means nine small determinants. From 4×4 on, Gauss-Jordan elimination reaches the inverse with much less work.'
+          ar: 'للمصفوفة 3×3 يعني ذلك تسعة محددات صغيرة. وابتداءً من 4×4 يصل حذف غاوس-جوردان إلى المعكوس بجهد أقل بكثير.'
+        tone: info
+formulas: [fml-cofactor, fml-inverse-adjugate, fml-det-3x3]
+examples:
+  - id: ex-cofactor-single
+    title: { en: 'One cofactor', ar: 'عامل مرافق واحد' }
+    problem:
+      - p: { en: 'Find the cofactor $C_{23}$.', ar: 'أوجد العامل المرافق $C_{23}$.' }
+      - math: 'A = \begin{bmatrix} 2 & 5 & 1 \\ 0 & 3 & 4 \\ 6 & -1 & 7 \end{bmatrix}'
+    given: { A: [[2, 5, 1], [0, 3, 4], [6, -1, 7]] }
+    steps:
+      - text: { en: 'Remove row 2 and column 3. What is left is $\begin{vmatrix} 2 & 5 \\ 6 & -1 \end{vmatrix}$.', ar: 'احذف الصف 2 والعمود 3. يبقى $\begin{vmatrix} 2 & 5 \\ 6 & -1 \end{vmatrix}$.' }
+        math: 'M_{23} = 2 \cdot (-1) - 5 \cdot 6 = -32'
+      - text: { en: 'The sum $2 + 3 = 5$ is odd, so the place carries a minus sign.', ar: 'المجموع $2 + 3 = 5$ فردي، فإشارة الموضع سالبة.' }
+        math: 'C_{23} = -(-32) = 32'
+    result: { en: '$C_{23} = 32$. The entry $4$ was not needed.', ar: '$C_{23} = 32$. لم نحتج إلى العنصر $4$.' }
+    answer: 32
+    values: { 'M_{23}': 'Matrix(given.A).minor(1, 2)', 'C_{23}': 'Matrix(given.A).cofactor(1, 2)' }
+    check: { by: claims, claims: ['Matrix(given.A).cofactor(1, 2) == answer'] }
+  - id: ex-cofactor-2x2
+    title: { en: 'A 2×2 matrix', ar: 'مصفوفة 2×2' }
+    problem:
+      - p: { en: 'Find the cofactor matrix and the adjugate of $\begin{bmatrix} 4 & -3 \\ 2 & 5 \end{bmatrix}$.', ar: 'أوجد مصفوفة العوامل المرافقة والمصفوفة المرافقة للمصفوفة $\begin{bmatrix} 4 & -3 \\ 2 & 5 \end{bmatrix}$.' }
+    given: { A: [[4, -3], [2, 5]] }
+    steps:
+      - text: { en: 'The minor of each entry is the number diagonally opposite.', ar: 'مصغّر كل عنصر هو العدد المقابل له قطريًا.' }
+        math: 'M_{11} = 5, \quad M_{12} = 2, \quad M_{21} = -3, \quad M_{22} = 4'
+      - text: { en: 'The places of $M_{12}$ and $M_{21}$ change the sign.', ar: 'موضعا $M_{12}$ و$M_{21}$ يغيّران الإشارة.' }
+        math: 'C = \begin{bmatrix} 5 & -2 \\ 3 & 4 \end{bmatrix}'
+      - text: { en: 'Write the rows of $C$ as columns.', ar: 'اكتب صفوف $C$ أعمدة.' }
+        math: '\operatorname{adj}(A) = \begin{bmatrix} 5 & 3 \\ -2 & 4 \end{bmatrix}'
+      - text: { en: 'Compared with $A$, the diagonal entries 4 and 5 have changed places and the other two have changed their signs. This shortcut works for 2×2 only.', ar: 'بالمقارنة مع $A$ تبادل عنصرا القطر 4 و5 مكانيهما، وتغيّرت إشارة العنصرين الآخرين. هذا الاختصار يصلح للمصفوفة 2×2 فقط.' }
+    result:
+      en: 'The cofactor matrix is $\begin{bmatrix} 5 & -2 \\ 3 & 4 \end{bmatrix}$, the adjugate $\begin{bmatrix} 5 & 3 \\ -2 & 4 \end{bmatrix}$.'
+      ar: 'مصفوفة العوامل المرافقة هي $\begin{bmatrix} 5 & -2 \\ 3 & 4 \end{bmatrix}$، والمصفوفة المرافقة هي $\begin{bmatrix} 5 & 3 \\ -2 & 4 \end{bmatrix}$.'
+    answer: [[[5, -2], [3, 4]], [[5, 3], [-2, 4]]]
+    values:
+      M_{11}: 'given.A[1][1]'
+      M_{12}: 'given.A[1][0]'
+      M_{21}: 'given.A[0][1]'
+      M_{22}: 'given.A[0][0]'
+    check:
+      by: claims
+      claims: ['Matrix(answer[0]) == Matrix(given.A).cofactor_matrix()', 'Matrix(given.A) * Matrix(answer[1]) == Matrix(given.A).det() * Matrix([[1, 0], [0, 1]])']
+  - id: ex-cofactor-3x3
+    title: { en: 'All nine cofactors, with a test', ar: 'العوامل المرافقة التسعة مع اختبار' }
+    problem:
+      - p: { en: 'Find the cofactor matrix.', ar: 'أوجد مصفوفة العوامل المرافقة.' }
+      - math: 'A = \begin{bmatrix} 1 & 2 & 0 \\ 3 & 1 & 4 \\ 2 & 0 & 1 \end{bmatrix}'
+    given: { A: [[1, 2, 0], [3, 1, 4], [2, 0, 1]] }
+    steps:
+      - text: { en: 'First row, signs plus, minus, plus:', ar: 'الصف الأول، والإشارات موجب ثم سالب ثم موجب:' }
+        math: 'C_{11} = 1 \cdot 1 - 4 \cdot 0 = 1, \quad C_{12} = -(3 \cdot 1 - 4 \cdot 2) = 5, \quad C_{13} = 3 \cdot 0 - 1 \cdot 2 = -2'
+      - text: { en: 'Second row, signs minus, plus, minus:', ar: 'الصف الثاني، والإشارات سالب ثم موجب ثم سالب:' }
+        math: 'C_{21} = -(2 \cdot 1 - 0 \cdot 0) = -2, \quad C_{22} = 1 \cdot 1 - 0 \cdot 2 = 1, \quad C_{23} = -(1 \cdot 0 - 2 \cdot 2) = 4'
+      - text: { en: 'Third row, signs as in the first:', ar: 'الصف الثالث، والإشارات كما في الأول:' }
+        math: 'C_{31} = 2 \cdot 4 - 0 \cdot 1 = 8, \quad C_{32} = -(1 \cdot 4 - 0 \cdot 3) = -4, \quad C_{33} = 1 \cdot 1 - 2 \cdot 3 = -5'
+      - text: { en: 'Test with row 1 of $A$. With its own cofactors it gives the determinant:', ar: 'اختبر بالصف 1 من $A$. مع عوامله المرافقة يعطي المحدد:' }
+        math: '1 \cdot 1 + 2 \cdot 5 + 0 \cdot (-2) = 11'
+      - text: { en: 'With the cofactors of row 2, and with those of row 3, it gives 0.', ar: 'ومع العوامل المرافقة للصف 2، وكذلك للصف 3، يعطي 0.' }
+        math: '1 \cdot (-2) + 2 \cdot 1 + 0 \cdot 4 = 0, \quad 1 \cdot 8 + 2 \cdot (-4) + 0 \cdot (-5) = 0'
+    result: { en: 'The cofactor matrix is $\begin{bmatrix} 1 & 5 & -2 \\ -2 & 1 & 4 \\ 8 & -4 & -5 \end{bmatrix}$.', ar: 'مصفوفة العوامل المرافقة هي $\begin{bmatrix} 1 & 5 & -2 \\ -2 & 1 & 4 \\ 8 & -4 & -5 \end{bmatrix}$.' }
+    answer: [[1, 5, -2], [-2, 1, 4], [8, -4, -5]]
+    values:
+      C_{11}: 'Matrix(given.A).cofactor(0, 0)'
+      C_{12}: 'Matrix(given.A).cofactor(0, 1)'
+      C_{13}: 'Matrix(given.A).cofactor(0, 2)'
+      C_{21}: 'Matrix(given.A).cofactor(1, 0)'
+      C_{22}: 'Matrix(given.A).cofactor(1, 1)'
+      C_{23}: 'Matrix(given.A).cofactor(1, 2)'
+      C_{31}: 'Matrix(given.A).cofactor(2, 0)'
+      C_{32}: 'Matrix(given.A).cofactor(2, 1)'
+      C_{33}: 'Matrix(given.A).cofactor(2, 2)'
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer).T == Matrix(given.A).det() * Matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]])'] }
+  - id: ex-cofactor-inverse
+    title: { en: 'From the adjugate to the inverse', ar: 'من المصفوفة المرافقة إلى المعكوس' }
+    problem:
+      - p: { en: 'Find the inverse with the adjugate.', ar: 'أوجد المعكوس بالمصفوفة المرافقة.' }
+      - math: 'A = \begin{bmatrix} 2 & 1 & 1 \\ 1 & 3 & 2 \\ 1 & 0 & 0 \end{bmatrix}'
+    given: { A: [[2, 1, 1], [1, 3, 2], [1, 0, 0]] }
+    steps:
+      - text: { en: 'The determinant comes first: if it were 0, we could stop. Along the third row only the entry 1 counts, on a plus place.', ar: 'نبدأ بالمحدد: لو كان يساوي 0 لتوقفنا. عند النشر على الصف الثالث لا يبقى إلا العنصر 1 في موضع موجب.' }
+        math: '\det A = 1 \cdot (1 \cdot 2 - 1 \cdot 3) = -1'
+      - text: { en: 'The nine cofactors, each in the place of its entry:', ar: 'العوامل المرافقة التسعة، كل منها في موضع عنصره:' }
+        math: 'C = \begin{bmatrix} 0 & 2 & -3 \\ 0 & -1 & 1 \\ -1 & -3 & 5 \end{bmatrix}'
+      - text: { en: 'Rows become columns.', ar: 'تصبح الصفوف أعمدة.' }
+        math: '\operatorname{adj}(A) = \begin{bmatrix} 0 & 0 & -1 \\ 2 & -1 & -3 \\ -3 & 1 & 5 \end{bmatrix}'
+      - text: { en: 'Dividing by $-1$ changes every sign.', ar: 'القسمة على $-1$ تغيّر كل الإشارات.' }
+        math: 'A^{-1} = \begin{bmatrix} 0 & 0 & 1 \\ -2 & 1 & 3 \\ 3 & -1 & -5 \end{bmatrix}'
+      - text: { en: 'Test one row: row 1 of $A$ times the columns of the result must give 1, 0, 0.', ar: 'اختبر صفًا واحدًا: ضرب الصف 1 من $A$ في أعمدة الناتج يجب أن يعطي 1 ثم 0 ثم 0.' }
+        math: '2 \cdot 0 - 2 + 3 = 1, \quad 2 \cdot 0 + 1 - 1 = 0, \quad 2 \cdot 1 + 3 - 5 = 0'
+    result: { en: 'The inverse is $\begin{bmatrix} 0 & 0 & 1 \\ -2 & 1 & 3 \\ 3 & -1 & -5 \end{bmatrix}$.', ar: 'المعكوس هو $\begin{bmatrix} 0 & 0 & 1 \\ -2 & 1 & 3 \\ 3 & -1 & -5 \end{bmatrix}$.' }
+    answer: [[0, 0, 1], [-2, 1, 3], [3, -1, -5]]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]])'] }
+  - id: ex-cofactor-singular
+    title: { en: 'An adjugate without an inverse', ar: 'المصفوفة المرافقة موجودة ولا معكوس' }
+    problem:
+      - p: { en: 'Compute $A \cdot \operatorname{adj}(A)$ for $A = \begin{bmatrix} 1 & 2 \\ 3 & 6 \end{bmatrix}$. What follows?', ar: 'احسب $A \cdot \operatorname{adj}(A)$ حيث $A = \begin{bmatrix} 1 & 2 \\ 3 & 6 \end{bmatrix}$. ماذا ينتج؟' }
+    given: { A: [[1, 2], [3, 6]] }
+    steps:
+      - text: { en: 'The adjugate can always be written down.', ar: 'يمكن كتابة المصفوفة المرافقة دائمًا.' }
+        math: '\operatorname{adj}(A) = \begin{bmatrix} 6 & -2 \\ -3 & 1 \end{bmatrix}'
+      - text: { en: 'Row 1 times both columns:', ar: 'الصف 1 في العمودين:' }
+        math: '1 \cdot 6 + 2 \cdot (-3) = 0, \quad 1 \cdot (-2) + 2 \cdot 1 = 0'
+      - text: { en: 'Row 2 times both columns:', ar: 'الصف 2 في العمودين:' }
+        math: '3 \cdot 6 + 6 \cdot (-3) = 0, \quad 3 \cdot (-2) + 6 \cdot 1 = 0'
+      - text: { en: 'The diagonal shows the determinant, which is 0 here. There is nothing to divide by.', ar: 'يظهر على القطر المحدد، وهو هنا يساوي 0. لا يوجد ما نقسم عليه.' }
+    result: { en: 'The product is $\begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$, so $A$ has an adjugate but no inverse.', ar: 'حاصل الضرب هو $\begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$، فللمصفوفة $A$ مصفوفة مرافقة وليس لها معكوس.' }
+    answer: [[0, 0], [0, 0]]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(given.A).cofactor_matrix().T == Matrix(answer)'] }
+  - id: ex-cofactor-machines
+    title: { en: 'One inverse, many right-hand sides', ar: 'معكوس واحد وأطراف يمنى كثيرة' }
+    problem:
+      - p:
+          en: 'Invented data: one piece of product P needs two hours on machine 1 and one hour on machine 2; one piece of Q needs three hours on machine 1 and two on machine 2. This week the machines run 12 and 7 hours, next week 19 and 12. How many pieces of P and Q use up the time exactly in each week?'
+          ar: 'بيانات مختلقة: تحتاج القطعة من المنتج P إلى ساعتين على الآلة 1 وساعة واحدة على الآلة 2، وتحتاج القطعة من Q إلى ثلاث ساعات على الآلة 1 وساعتين على الآلة 2. تعمل الآلتان هذا الأسبوع 12 و7 ساعات، والأسبوع القادم 19 و12. كم قطعة من P وQ تستهلك الوقت كله بالضبط في كل أسبوع؟'
+    given: { A: [[2, 3], [1, 2]], first: [12, 7], second: [19, 12] }
+    stated: [A]
+    steps:
+      - text: { en: 'Each machine gives a row. The determinant is $2 \cdot 2 - 3 \cdot 1 = 1$, so the inverse is the adjugate itself.', ar: 'تعطي كل آلة صفًا. المحدد هو $2 \cdot 2 - 3 \cdot 1 = 1$، فالمعكوس هو المصفوفة المرافقة نفسها.' }
+        math: 'A = \begin{bmatrix} 2 & 3 \\ 1 & 2 \end{bmatrix}, \quad A^{-1} = \begin{bmatrix} 2 & -3 \\ -1 & 2 \end{bmatrix}'
+      - text: { en: 'The inverse times the hours gives the numbers of pieces. This week:', ar: 'ضرب المعكوس في الساعات يعطي عدد القطع. هذا الأسبوع:' }
+        math: '2 \cdot 12 - 3 \cdot 7 = 3, \quad -12 + 2 \cdot 7 = 2'
+      - text: { en: 'Next week, without a new elimination:', ar: 'الأسبوع القادم دون حذف جديد:' }
+        math: '2 \cdot 19 - 3 \cdot 12 = 2, \quad -19 + 2 \cdot 12 = 5'
+    result: { en: 'This week $3$ of P and $2$ of Q, next week $2$ of P and $5$ of Q.', ar: 'هذا الأسبوع $3$ من P و$2$ من Q، والأسبوع القادم $2$ من P و$5$ من Q.' }
+    answer: [3, 2, 2, 5]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer[:2]) == Matrix(given.first)', 'Matrix(given.A) * Matrix(answer[2:]) == Matrix(given.second)'] }
+mistakes:
+  - wrong: { en: 'Dividing the cofactor matrix by the determinant without exchanging rows and columns.', ar: 'قسمة مصفوفة العوامل المرافقة على المحدد دون أن تصبح الصفوف أعمدة.' }
+    right: { en: 'First the adjugate, then the division. The mistake stays hidden when $C$ happens to be symmetric, so test the result.', ar: 'المصفوفة المرافقة أولًا ثم القسمة. ويبقى الخطأ خفيًا إذا صادف أن كانت $C$ متماثلة، فاختبر الناتج.' }
+  - wrong: { en: 'Giving a cofactor the sign of its place whatever the minor is: on a minus place the result must be negative.', ar: 'إعطاء العامل المرافق إشارة موضعه أيًّا كان المصغّر: في الموضع السالب يجب أن يكون الناتج سالبًا.' }
+    right: { en: 'The place multiplies the minor by $-1$. A negative minor becomes positive.', ar: 'الموضع السالب يضرب المصغّر في $-1$، فيصبح المصغّر السالب موجبًا.' }
+  - wrong: { en: 'Multiplying the minor by the entry as well.', ar: 'ضرب المصغّر في العنصر أيضًا.' }
+    right: { en: 'That product belongs to the expansion of the determinant, not to the cofactor.', ar: 'هذا الضرب جزء من نشر المحدد وليس من العامل المرافق.' }
+summary:
+  - { en: 'Cofactor: minor times the sign of the place, $C_{ij} = (-1)^{i+j} M_{ij}$.', ar: 'العامل المرافق: المصغّر مضروبًا في إشارة الموضع، $C_{ij} = (-1)^{i+j} M_{ij}$.' }
+  - { en: 'The adjugate is the transpose of the cofactor matrix.', ar: 'المصفوفة المرافقة هي منقول مصفوفة العوامل المرافقة.' }
+  - { en: 'Inverse: adjugate divided by the determinant, provided that this is not $0$.', ar: 'المعكوس: المصفوفة المرافقة مقسومة على المحدد بشرط ألا يساوي $0$.' }
+  - { en: 'Test the result with one row: its own cofactors must give $\det A$, those of another row $0$.', ar: 'اختبر الناتج بصف واحد: عوامله المرافقة يجب أن تعطي $\det A$، والعوامل المرافقة لصف آخر $0$.' }
+checks:
+  - id: chk-cofactor-value
+    ask:
+      - p: { en: 'Compute $C_{32}$.', ar: 'احسب $C_{32}$.' }
+      - math: '\begin{bmatrix} 3 & 1 & -2 \\ 4 & 0 & 5 \\ 1 & 7 & 2 \end{bmatrix}'
+    form: { t: num, d: 1, c: ['-23', '0', '0', '0'] }
+    given: { A: [[3, 1, -2], [4, 0, 5], [1, 7, 2]] }
+    explain:
+      en: 'Without row 3 and column 2 the minor is $3 \cdot 5 - (-2) \cdot 4 = 23$. The place has the odd sum $3 + 2 = 5$, so $C_{32} = -23$.'
+      ar: 'دون الصف 3 والعمود 2 يكون المصغّر $3 \cdot 5 - (-2) \cdot 4 = 23$. مجموع رقمي الموضع فردي $3 + 2 = 5$، إذن $C_{32} = -23$.'
+    check: { by: claims, claims: ['Matrix(given.A).cofactor(2, 1) == answer'] }
+  - id: chk-cofactor-sign
+    ask:
+      - p: { en: 'The entry $a_{21}$ is $-6$, and its minor is $-4$. What is its cofactor?', ar: 'العنصر $a_{21}$ يساوي $-6$، ومصغّره يساوي $-4$. ما عامله المرافق؟' }
+    options:
+      - { en: '$-4$', ar: '$-4$' }
+      - { en: '$-24$', ar: '$-24$' }
+      - { en: '$4$', ar: '$4$' }
+    correct: [2]
+    given: { row: 2, column: 1, entry: -6, minor: -4, options: [-4, -24, 4] }
+    stated: [row, column]
+    explain:
+      en: 'The sum $2 + 1 = 3$ is odd, so the minor changes its sign. The value $-24$ would be the term of the expansion: cofactor times entry.'
+      ar: 'المجموع $2 + 1 = 3$ فردي، فتتغير إشارة المصغّر. أما القيمة $-24$ فهي حد النشر: العامل المرافق مضروبًا في العنصر.'
+    check: { by: claims, claims: ['given.options[int(answer)] == (-1) ** (given.row + given.column) * given.minor'] }
+  - id: chk-cofactor-adjugate
+    ask:
+      - p: { en: 'Which matrix is the adjugate of $\begin{bmatrix} 5 & -2 \\ 4 & 3 \end{bmatrix}$?', ar: 'أي مصفوفة هي المصفوفة المرافقة للمصفوفة $\begin{bmatrix} 5 & -2 \\ 4 & 3 \end{bmatrix}$؟' }
+    options:
+      - { en: '$\begin{bmatrix} 3 & 2 \\ -4 & 5 \end{bmatrix}$', ar: '$\begin{bmatrix} 3 & 2 \\ -4 & 5 \end{bmatrix}$' }
+      - { en: '$\begin{bmatrix} 3 & -4 \\ 2 & 5 \end{bmatrix}$', ar: '$\begin{bmatrix} 3 & -4 \\ 2 & 5 \end{bmatrix}$' }
+      - { en: '$\begin{bmatrix} 3 & -2 \\ 4 & 5 \end{bmatrix}$', ar: '$\begin{bmatrix} 3 & -2 \\ 4 & 5 \end{bmatrix}$' }
+    correct: [0]
+    given: { A: [[5, -2], [4, 3]], options: [[[3, 2], [-4, 5]], [[3, -4], [2, 5]], [[3, -2], [4, 5]]] }
+    explain:
+      en: 'The second matrix is the cofactor matrix; its rows still have to become columns. In the third one the signs were not changed. Test: $5 \cdot 3 + (-2) \cdot (-4) = 23$, the determinant, and $5 \cdot 2 + (-2) \cdot 5 = 0$.'
+      ar: 'المصفوفة الثانية هي مصفوفة العوامل المرافقة، ولم تصبح صفوفها أعمدة بعد. وفي الثالثة لم تتغير الإشارات. الاختبار: $5 \cdot 3 + (-2) \cdot (-4) = 23$ وهو المحدد، و$5 \cdot 2 + (-2) \cdot 5 = 0$.'
+    check:
+      by: claims
+      claims: ['[i for i, m in enumerate(given.options) if Matrix(given.A) * Matrix(m) == Matrix(given.A).det() * Matrix([[1, 0], [0, 1]])] == [answer]']
+  - id: chk-cofactor-determinant
+    ask:
+      - p: { en: 'The first row of a 3×3 matrix is $2, -1, 3$. Its cofactors are $4, 5, 2$ in the same order. What is the determinant?', ar: 'الصف الأول من مصفوفة 3×3 هو $2, -1, 3$، وعوامله المرافقة بالترتيب نفسه هي $4, 5, 2$. ما قيمة المحدد؟' }
+    form: { t: num, d: 1, c: ['9', '0', '0', '0'] }
+    given: { size: [3, 3], row: [2, -1, 3], cofactors: [4, 5, 2] }
+    explain:
+      en: '$2 \cdot 4 + (-1) \cdot 5 + 3 \cdot 2 = 9$. The signs of the places are already contained in the cofactors and must not be applied again.'
+      ar: '$2 \cdot 4 + (-1) \cdot 5 + 3 \cdot 2 = 9$. إشارات المواضع داخلة في العوامل المرافقة، فلا تُطبَّق مرة أخرى.'
+    check: { by: claims, claims: ['sum(a * c for a, c in zip(given.row, given.cofactors)) == answer'] }
+practice: { categories: [C10], tool: linear }
+related: [les-det-3x3, les-gauss-jordan, les-matrix-equation]
+provenance: { text: original, data: synthetic }

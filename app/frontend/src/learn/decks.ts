@@ -12,8 +12,8 @@ export interface Flashcard {
   /** the back: texts, or a formula */
   back: Bi[];
   tex?: string;
-  /** where to read about it */
-  lesson?: string;
+  /** where to read about it: the first is linked, all of them say to which subjects the card belongs */
+  lessons: string[];
 }
 export const cardsOf = (r: DomainReference): Flashcard[] => [
   ...r.terms.map((x): Flashcard => ({
@@ -22,7 +22,7 @@ export const cardsOf = (r: DomainReference): Flashcard[] => [
     domain: r.id,
     front: x.term,
     back: [x.definition],
-    lesson: x.lessons[0],
+    lessons: x.lessons,
   })),
   ...r.formulas.map((x): Flashcard => ({
     id: x.id,
@@ -31,7 +31,7 @@ export const cardsOf = (r: DomainReference): Flashcard[] => [
     front: x.name,
     back: x.conditions,
     tex: x.tex,
-    lesson: x.lessons[0],
+    lessons: x.lessons,
   })),
   ...r.concepts
     .filter((x) => x.recall?.length)
@@ -41,6 +41,6 @@ export const cardsOf = (r: DomainReference): Flashcard[] => [
       domain: r.id,
       front: x.name,
       back: x.recall!,
-      lesson: x.lesson,
+      lessons: x.lesson ? [x.lesson] : [],
     })),
 ];

@@ -1,0 +1,90 @@
+- id: fml-det-3x3
+  name: { en: 'Determinant of a 3×3 matrix', ar: 'محدد مصفوفة 3×3' }
+  tex: '\det\begin{bmatrix} a & b & c \\ d & e & f \\ g & h & i \end{bmatrix} = a(ei - fh) - b(di - fg) + c(dh - eg)'
+  variables:
+    - { tex: 'a, b, c', means: { en: 'the entries of the first row, along which the determinant is expanded', ar: 'عناصر الصف الأول الذي يُنشر عليه المحدد' } }
+    - { tex: 'd, e, f, g, h, i', means: { en: 'the entries of the second and third row', ar: 'عناصر الصفين الثاني والثالث' } }
+  conditions:
+    - { en: 'The matrix has three rows and three columns.', ar: 'للمصفوفة ثلاثة صفوف وثلاثة أعمدة.' }
+  example:
+    id: ex-fml-det-3x3
+    title: { en: 'Along the first row', ar: 'النشر على الصف الأول' }
+    problem:
+      - p: { en: 'Find the determinant of the matrix.', ar: 'أوجد محدد المصفوفة.' }
+      - math: '\begin{bmatrix} 1 & 2 & 4 \\ 3 & 1 & 2 \\ 2 & 5 & 3 \end{bmatrix}'
+    given: { A: [[1, 2, 4], [3, 1, 2], [2, 5, 3]] }
+    steps:
+      - text: { en: 'Insert the entries. The middle term is subtracted.', ar: 'عوّض بالعناصر. الحد الأوسط يُطرح.' }
+        math: '1 \cdot (1 \cdot 3 - 2 \cdot 5) - 2 \cdot (3 \cdot 3 - 2 \cdot 2) + 4 \cdot (3 \cdot 5 - 1 \cdot 2)'
+      - text: { en: 'Work out the brackets, then the sum.', ar: 'احسب الأقواس ثم المجموع.' }
+        math: '1 \cdot (-7) - 2 \cdot 5 + 4 \cdot 13 = -7 - 10 + 52 = 35'
+    result: { en: 'The determinant is $35$.', ar: 'المحدد يساوي $35$.' }
+    answer: 35
+    check: { by: claims, claims: ['Matrix(given.A).det() == answer'] }
+- id: fml-cofactor
+  name: { en: 'Cofactor of an entry', ar: 'العامل المرافق لعنصر' }
+  tex: 'C_{ij} = (-1)^{i+j} M_{ij}'
+  variables:
+    - { tex: 'C_{ij}', means: { en: 'the cofactor of the entry in row $i$ and column $j$', ar: 'العامل المرافق للعنصر في الصف $i$ والعمود $j$' } }
+    - { tex: 'M_{ij}', means: { en: 'the minor: the determinant without row $i$ and column $j$', ar: 'المصغّر: المحدد دون الصف $i$ والعمود $j$' } }
+    - { tex: '(-1)^{i+j}', means: { en: 'the sign of the place: $1$ if $i + j$ is even, $-1$ if it is odd', ar: 'إشارة الموضع: $1$ إذا كان $i + j$ زوجيًا، و$-1$ إذا كان فرديًا' } }
+  conditions:
+    - { en: 'The matrix is square, with at least two rows.', ar: 'المصفوفة مربعة وفيها صفان على الأقل.' }
+  example:
+    id: ex-fml-cofactor
+    title: { en: 'An odd place', ar: 'موضع فردي' }
+    problem:
+      - p: { en: 'Find $C_{12}$.', ar: 'أوجد $C_{12}$.' }
+      - math: '\begin{bmatrix} 7 & 1 & 0 \\ 2 & 5 & 3 \\ 4 & 8 & 9 \end{bmatrix}'
+    given: { A: [[7, 1, 0], [2, 5, 3], [4, 8, 9]] }
+    steps:
+      - text: { en: 'Remove row 1 and column 2 and take the determinant.', ar: 'احذف الصف 1 والعمود 2 واحسب المحدد.' }
+        math: 'M_{12} = 2 \cdot 9 - 3 \cdot 4 = 6'
+      - text: { en: 'The sum $1 + 2 = 3$ is odd, so the sign changes.', ar: 'المجموع $1 + 2 = 3$ فردي، فتتغير الإشارة.' }
+    result: { en: '$C_{12} = -6$.', ar: '$C_{12} = -6$.' }
+    answer: -6
+    values: { 'M_{12}': 'Matrix(given.A).minor(0, 1)', 'C_{12}': 'Matrix(given.A).cofactor(0, 1)' }
+    check: { by: claims, claims: ['Matrix(given.A).cofactor(0, 1) == answer'] }
+- id: fml-inverse-adjugate
+  name: { en: 'Inverse from the adjugate', ar: 'المعكوس من المصفوفة المرافقة' }
+  tex: 'A^{-1} = \frac{1}{\det A}\,\operatorname{adj}(A)'
+  variables:
+    - { tex: 'A', means: { en: 'a square matrix', ar: 'مصفوفة مربعة' } }
+    - { tex: '\operatorname{adj}(A)', means: { en: 'the adjugate: the cofactor matrix with rows and columns exchanged', ar: 'المصفوفة المرافقة: مصفوفة العوامل المرافقة بعد أن تصبح صفوفها أعمدة' } }
+  conditions:
+    - { en: 'Only for $\det A \neq 0$. Otherwise the adjugate exists, but there is no inverse.', ar: 'فقط عندما $\det A \neq 0$. وإلا فالمصفوفة المرافقة موجودة ولا يوجد معكوس.' }
+  example:
+    id: ex-fml-inverse-adjugate
+    title: { en: 'The 2×2 case', ar: 'حالة 2×2' }
+    problem:
+      - p: { en: 'Find the inverse of $\begin{bmatrix} 4 & 3 \\ 2 & 2 \end{bmatrix}$.', ar: 'أوجد معكوس $\begin{bmatrix} 4 & 3 \\ 2 & 2 \end{bmatrix}$.' }
+    given: { A: [[4, 3], [2, 2]] }
+    steps:
+      - text: { en: 'The determinant is $4 \cdot 2 - 3 \cdot 2 = 2$.', ar: 'المحدد هو $4 \cdot 2 - 3 \cdot 2 = 2$.' }
+      - text: { en: 'For the adjugate, exchange the entries on the main diagonal and change the signs of the other two. Then divide by the determinant.', ar: 'للحصول على المصفوفة المرافقة بدّل عنصري القطر الرئيس وغيّر إشارة العنصرين الآخرين، ثم اقسم على المحدد.' }
+        math: '\frac{1}{2}\begin{bmatrix} 2 & -3 \\ -2 & 4 \end{bmatrix} = \begin{bmatrix} 1 & -\frac{3}{2} \\ -1 & 2 \end{bmatrix}'
+    result: { en: 'The inverse is $\begin{bmatrix} 1 & -\frac{3}{2} \\ -1 & 2 \end{bmatrix}$.', ar: 'المعكوس هو $\begin{bmatrix} 1 & -\frac{3}{2} \\ -1 & 2 \end{bmatrix}$.' }
+    answer: [[1, '-3/2'], [-1, 2]]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix([[1, 0], [0, 1]])'] }
+- id: fml-transpose-rules
+  name: { en: 'Rules of the transpose', ar: 'قواعد منقول المصفوفة' }
+  tex: '(A^{T})^{T} = A, \quad (A + B)^{T} = A^{T} + B^{T}, \quad (kA)^{T} = kA^{T}'
+  variables:
+    - { tex: 'A,\; B', means: { en: 'matrices of the same size', ar: 'مصفوفتان لهما الرتبة نفسها' } }
+    - { tex: 'k', means: { en: 'any number', ar: 'أي عدد' } }
+  conditions:
+    - { en: 'The matrices need not be square, but a sum needs equal sizes.', ar: 'لا يُشترط أن تكون المصفوفات مربعة، لكن الجمع يشترط تساوي الرتبتين.' }
+    - { en: 'For a product of two matrices the order is reversed: $(AB)^{T} = B^{T}A^{T}$.', ar: 'في حاصل ضرب مصفوفتين ينعكس الترتيب: $(AB)^{T} = B^{T}A^{T}$.' }
+  example:
+    id: ex-fml-transpose-rules
+    title: { en: 'Transpose of a sum', ar: 'منقول المجموع' }
+    problem:
+      - p: { en: 'Find $(A + 2B)^{T}$ for these matrices.', ar: 'أوجد $(A + 2B)^{T}$ لهاتين المصفوفتين.' }
+      - math: 'A = \begin{bmatrix} 1 & 0 \\ 5 & -2 \end{bmatrix}, \quad B = \begin{bmatrix} 3 & 4 \\ 0 & 1 \end{bmatrix}'
+    given: { A: [[1, 0], [5, -2]], B: [[3, 4], [0, 1]] }
+    steps:
+      - text: { en: 'By the rules this is $A^{T} + 2B^{T}$.', ar: 'بحسب القواعد هذا يساوي $A^{T} + 2B^{T}$.' }
+        math: '\begin{bmatrix} 1 & 5 \\ 0 & -2 \end{bmatrix} + 2\begin{bmatrix} 3 & 0 \\ 4 & 1 \end{bmatrix} = \begin{bmatrix} 7 & 5 \\ 8 & 0 \end{bmatrix}'
+    result: { en: 'The result is $\begin{bmatrix} 7 & 5 \\ 8 & 0 \end{bmatrix}$.', ar: 'الناتج هو $\begin{bmatrix} 7 & 5 \\ 8 & 0 \end{bmatrix}$.' }
+    answer: [[7, 5], [8, 0]]
+    check: { by: claims, claims: ['(Matrix(given.A) + 2 * Matrix(given.B)).T == Matrix(answer)'] }

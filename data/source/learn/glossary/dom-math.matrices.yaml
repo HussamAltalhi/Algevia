@@ -1,0 +1,93 @@
+- id: trm-minor
+  term: { en: 'minor', ar: 'مصغّر' }
+  definition:
+    en: 'The determinant of what is left of a square matrix when the row and the column of one entry are removed.'
+    ar: 'محدد ما يبقى من المصفوفة المربعة بعد حذف الصف والعمود اللذين يقع فيهما أحد عناصرها.'
+  context:
+    en: 'It is also called a minor determinant. $M_{23}$ belongs to the entry in row 2 and column 3.'
+    ar: 'يُسمى أيضًا المحدد الأصغر. المصغّر $M_{23}$ يخص العنصر الواقع في الصف 2 والعمود 3.'
+  domains: [dom-math]
+  related: [trm-determinant, trm-matrix-entry]
+- id: trm-row-operation
+  term: { en: 'elementary row operation', ar: 'عملية صفية أولية' }
+  definition:
+    en: 'One of three steps that keep the solutions of a system: exchange two rows, multiply a row by a number other than 0, add a multiple of one row to another row.'
+    ar: 'واحدة من ثلاث خطوات تحافظ على حلول النظام: تبديل صفين، أو ضرب صف في عدد لا يساوي 0، أو إضافة مضاعف صف إلى صف آخر.'
+  context:
+    en: '$R_2 \leftarrow R_2 - 3R_1$ is read: the new second row is the old one minus three times the first row.'
+    ar: 'تُقرأ $R_2 \leftarrow R_2 - 3R_1$ هكذا: الصف الثاني الجديد هو القديم ناقص ثلاثة أمثال الصف الأول.'
+  domains: [dom-math]
+  related: [trm-augmented-matrix, trm-pivot]
+- id: trm-pivot
+  term: { en: 'pivot', ar: 'محور' }
+  definition:
+    en: 'The first entry of a row that is not 0, once the matrix has row echelon form. During elimination it is the entry used to make zeros in its column.'
+    ar: 'أول عنصر في الصف لا يساوي 0 بعد أن تأخذ المصفوفة الصيغة الدرجية الصفية. وفي أثناء الحذف هو العنصر الذي نكوّن به الأصفار في عموده.'
+  context:
+    en: 'It is also called the pivot element.'
+    ar: 'يُسمى أيضًا العنصر المحوري.'
+  domains: [dom-math]
+  related: [trm-row-echelon-form, trm-row-operation]
+- id: trm-row-echelon-form
+  term: { en: 'row echelon form', ar: 'الصيغة الدرجية الصفية' }
+  definition:
+    en: 'The staircase form of a matrix: the first non-zero entry of each row stands further to the right than that of the row above, and rows that hold only zeros stand at the bottom.'
+    ar: 'صيغة للمصفوفة تشبه الدرج: أول عنصر غير صفري في كل صف يقع إلى يمين نظيره في الصف الذي فوقه، والصفوف التي كلها أصفار تأتي في الأسفل.'
+  context:
+    en: 'It is also called echelon form for short.'
+    ar: 'تُسمى أيضًا الشكل الدرجي.'
+  domains: [dom-math]
+  related: [trm-pivot]
+- id: trm-reduced-row-echelon-form
+  term: { en: 'reduced row echelon form', ar: 'الصيغة الدرجية المختزلة' }
+  abbr: RREF
+  definition:
+    en: 'A row echelon form in which every pivot is 1 and is the only non-zero entry of its column. Each matrix has exactly one.'
+    ar: 'صيغة درجية صفية كل محور فيها يساوي 1 وهو العنصر غير الصفري الوحيد في عموده. لكل مصفوفة صيغة مختزلة واحدة فقط.'
+  domains: [dom-math]
+  related: [trm-row-echelon-form, trm-pivot]
+- id: trm-free-variable
+  term: { en: 'free variable', ar: 'متغير حر' }
+  definition:
+    en: 'An unknown whose column has no pivot. If the system has a solution, its value can be chosen at will, and the other unknowns follow from the choice.'
+    ar: 'مجهول لا يوجد في عموده محور. إذا كان للنظام حل أمكن اختيار قيمته بحرية، ثم تتحدد المجاهيل الأخرى تبعًا لهذا الاختيار.'
+  domains: [dom-math]
+  related: [trm-pivot, trm-solution]
+- id: trm-cofactor
+  term: { en: 'cofactor', ar: 'عامل مرافق' }
+  definition:
+    en: 'The minor of an entry together with the sign of its place: plus when the row number and the column number add up to an even number, otherwise minus.'
+    ar: 'مصغّر العنصر مع إشارة موضعه: موجبة إذا كان مجموع رقمي الصف والعمود زوجيًا، وإلا فسالبة.'
+  context:
+    en: 'The value of the entry itself plays no part in its cofactor.'
+    ar: 'لا تدخل قيمة العنصر نفسه في عامله المرافق.'
+  domains: [dom-math]
+  related: [trm-minor, trm-adjugate]
+- id: trm-adjugate
+  term: { en: 'adjugate matrix', ar: 'مصفوفة مرافقة' }
+  abbr: adj
+  definition:
+    en: 'The cofactor matrix with rows and columns exchanged. Divided by the determinant, if that is not 0, it is the inverse.'
+    ar: 'مصفوفة العوامل المرافقة بعد أن تصبح صفوفها أعمدة. وإذا قُسمت على المحدد، بشرط ألا يكون 0، نتج المعكوس.'
+  context:
+    en: 'It is also called the classical adjoint.'
+    ar: 'تُسمى أيضًا المصفوفة الملحقة أو المصاحبة.'
+  domains: [dom-math]
+  related: [trm-cofactor, trm-inverse-matrix, trm-determinant]
+- id: trm-scalar
+  term: { en: 'scalar', ar: 'عدد قياسي' }
+  definition:
+    en: 'A single number, as opposed to a matrix or a vector. Multiplying a matrix by a scalar multiplies every entry by it.'
+    ar: 'عدد مفرد، تمييزًا له من المصفوفة والمتجه. ضرب المصفوفة في عدد قياسي يعني ضرب كل عناصرها فيه.'
+  domains: [dom-math]
+  related: [trm-matrix]
+- id: trm-transpose
+  term: { en: 'transpose', ar: 'منقول المصفوفة' }
+  definition:
+    en: 'The matrix whose rows are the columns of the given matrix, in the same order.'
+    ar: 'المصفوفة التي صفوفها هي أعمدة المصفوفة المعطاة بالترتيب نفسه.'
+  context:
+    en: 'It is written $A^{T}$. The small T is a mark, not an exponent.'
+    ar: 'يُكتب $A^{T}$. الحرف الصغير T علامة وليس أسًّا.'
+  domains: [dom-math]
+  related: [trm-matrix, trm-matrix-entry]
