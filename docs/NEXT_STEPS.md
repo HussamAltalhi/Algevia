@@ -2,8 +2,9 @@
 
 **2026-12-28 (D-81):** Algevia 4.0 is in progress (`docs/ROADMAP.md`, `docs/ALGEVIA_4_REQUIREMENTS.md`). Releases R
 (engineering skills, educational content format, checks), S (Design System 2.0), T (Learning Center), U (lessons for
-every category and puzzle type), V (data, AI, research and professional domains) and W (laboratories and tools) are
-released. Release X (personal learning) is next, on the branch `release-x-personal`; Release Y (puzzles) follows.
+every category and puzzle type), V (data, AI, research and professional domains), W (laboratories and tools) and X
+(personal learning) are released. Release Y (puzzles) is next, on the branch `release-y-puzzles`; Release Z (workspace,
+offline, sync) follows.
 
 **2026-12-20 (D-80):** Algevia 3.5.1 (Hidden Password word search, resumable puzzles) is the current release. Wait
 for the owner's feedback. Known limits: the Hidden Password support table is tied to dictionary 3.0 (re-run

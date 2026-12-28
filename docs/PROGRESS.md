@@ -2,6 +2,15 @@
 
 Last update: 2026-12-28. Evidence links point to `reports/`.
 
+## 2026-12-28 — Algevia 4.0 Release X released (D-87)
+
+- **Released (REAL):** PR #39 merged with the owner's approval as `12c2d14` (tree identical to the tested `2d87928`), after all six
+  CI checks had passed; Pages run 52379779849 passed. Live `verify-deployment --all-chunks` passed (every dataset chunk, 163
+  Learning Center files, content 1.3.0); the 16 tests of `personal.spec.ts` passed against the live site (Edge, synthetic records).
+  Rollback target: `d4a3e18`.
+- **Offline check extended:** `scripts/live-offline-check.mjs` now opens the pages of Release X and takes an exam without a network,
+  with a reload in between. 47 of 47 passed in Edge, on the local build and on the live site.
+
 ## 2026-12-28 — Algevia 4.0 Release X: personal learning (D-87), on `release-x-personal`
 
 - **Built (REAL):** D01–D10: diagnostic for a learning path, study plan and learning goals, next steps with their reasons, concept
