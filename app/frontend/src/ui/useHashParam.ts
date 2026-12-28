@@ -5,6 +5,9 @@ const subscribe = (f: () => void) => {
   addEventListener('hashchange', f);
   return () => removeEventListener('hashchange', f);
 };
+/** One value of the address, e.g. the lesson in #/learn?l=les-x; null when it is not there. */
+export const useHashValue = (name: string): string | null => useSyncExternalStore(subscribe, () => read(name));
+
 /** A choice the address can name (#/math?c=C07): `apply` runs when the page opens with it and when a link changes it. */
 export function useHashChoice(name: string, apply: (value: string) => void) {
   const value = useSyncExternalStore(subscribe, () => read(name));

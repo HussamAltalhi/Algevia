@@ -729,6 +729,18 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *Tests changed on purpose:* the wide-formula test reads each formula while it is on screen. With slow fonts it also
     reported off-screen formulas, in 3.5.1 as well; with fitting switched off it still fails.
   - No dataset, engine, Worker, D1 or synchronisation change; no new dependency.
+- **D-83** 2026-12-28 · **Learning Center** (Algevia 4.0 Release T, A01–A12).
+  - *One group "Learn" in the menu* with seven pages (`learn`, `paths`, `tutor`, `cards`, `formulas`, `glossary`,
+    `concepts`). Exercise and puzzle pages link to the lesson of their topic; earlier routes are unchanged.
+  - *Published as single files with an index*, not as one pack per domain: opening a lesson costs one small file. Only the
+    index is precached. Lessons are kept once read; a domain is stored on request.
+  - *Reading and flashcards are not evidence of mastery.* They are personal items that write no session and are not
+    synchronised; the rules are in `docs/ASSESSMENT.md` §23.
+  - *The tutor decides or says that it cannot.* Five kinds of problems with an exact decision; no text comparison, no guess.
+  - *First lessons:* nine lessons with 45 worked examples prove the format end to end (linear algebra, logic, number bases,
+    binary arithmetic, SQL). The lessons for all categories and puzzle types are Release U.
+  - *Terms* follow the wording the application already uses (for example "جدول الصواب", "المتمم الثنائي").
+  - No dataset, engine, Worker, D1 or synchronisation change; no new dependency.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

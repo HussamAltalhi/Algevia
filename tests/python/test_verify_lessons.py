@@ -82,6 +82,8 @@ def test_the_result_text_must_state_the_answer():
     [
         ("$x = -5$", 5, False),
         ("$x = 5$", -5, False),
+        ("$3$ \u0648$-1$", -1, True),  # "and" in Arabic is written directly before the formula
+        ("$3$ \u0648$-1$", 1, False),
         ("$7 - 5$", 5, True),
         ("$7 - 5$", -5, False),
         ("is $-5$", -5, True),

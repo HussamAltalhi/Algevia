@@ -19,9 +19,27 @@
 8. **العمل دون اتصال:** من الإعدادات نزّل التصنيفات التي تريدها. صدّر الإعدادات والمفضلة إلى ملف JSON للاحتفاظ بنسخة؛ قد يمسح المتصفح بياناته.
 9. **القائمة** مقسّمة إلى مجموعات تُطوى وتُفتح (الرياضيات، المختبرات، التقييم، الأداء، الألغاز، مساحة عملي، الإعدادات). زر **بحث** في الأعلى أو Ctrl+K يفتح أي صفحة أو تصنيف أو مختبر أو لغز بالاسم العربي أو الإنجليزي أو بالمعرّف. زر **ترتيب** في الصفحة الرئيسية يُخفي أجزاءها أو يغيّر ترتيبها على هذا الجهاز. الروابط القديمة ما زالت تعمل.
 10. **دفتر الملاحظات** (في القائمة): اكتب ملاحظاتك عن التطبيق (مشكلة، فكرة، محتوى، أخرى) واربطها بصفحة. تبقى على هذا الجهاز ولا تُزامَن ولا تُرسَل؛ علّم الملاحظة «منجزة» أو احذفها، وصدّر الدفتر بصيغة JSON أو Markdown.
+11. **التعلّم** (المجموعة الأولى في القائمة):
+   - **مركز التعلّم:** مجال ثم موضوع ثم درس. في الأمثلة المحلولة تفتح الخطوات واحدة بعد أخرى لتجرّب بنفسك أولًا، وفي آخر الدرس أسئلة قصيرة وروابط إلى التمارين. «أنهيت القراءة» تسجّل القراءة فقط ولا تغيّر إتقانك.
+   - **لغة القراءة:** لغة الواجهة أو العربية أو الإنجليزية أو كلتاهما جنبًا إلى جنب.
+   - **المسارات التعليمية** ترتّب الدروس، و«من أين أبدأ؟» يقترح نقطة بداية. لا شيء مقفل.
+   - **المعلّم خطوة بخطوة:** اكتب السطر التالي في الحل، ويُقبل كل سطر صحيح. ما لا يستطيع المعلّم الحكم عليه يصفه بأنه غير مدعوم.
+   - **البطاقات التعليمية** و**مكتبة القوانين** و**المصطلحات** (بالعربية والإنجليزية) و**خريطة المفاهيم**.
+   - الدرس الذي قرأته يبقى متاحًا دون اتصال، و«احفظ للعمل دون اتصال» يحفظ مجالًا كاملًا.
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
 
 ## English
+**Learn** (first group of the menu):
+- *Learning Center:* choose a domain, a subject and a lesson. The steps of a worked example open one by one, so you can try
+  each first. A lesson ends with short questions and links to its exercises. *I finished reading* records reading only; it
+  does not change your mastery.
+- *Reading language:* the interface language, Arabic, English, or both side by side (one below the other on a phone).
+- *Learning paths* put lessons in order; the optional diagnostic suggests where to start. Nothing is locked.
+- *Step-by-step tutor:* write the next line of a solution yourself; every correct line is accepted. What the tutor cannot
+  decide it calls unsupported, not wrong.
+- *Flashcards*, *Formula library*, *Glossary* (Arabic and English) and *Concept map*.
+- A lesson you have read stays available offline; *Keep offline* stores a whole domain.
+
 **Computer Science** (menu) works the same way for nine computer-science categories (9,000 verified exercises,
 kept apart from mathematics): binary arithmetic, logic circuits, SQL queries, sorting and searching, data
 structures, CPU scheduling, IP subnetting, finite automata and code tracing. Answers that are lists (an array, a
@@ -46,7 +64,7 @@ or the classic ones of earlier versions. Save the settings as a named *template*
 built* lists the last 10 workbooks, and *Rebuild* makes the same one again from its seed. Crosswords and word search
 use the reviewed dictionaries 3.0 (930 Arabic, 437 English entries).
 
-**Menu, search and Home:** the menu groups (Mathematics, Laboratories, Assessment, Performance, Puzzles, My Workspace,
+**Menu, search and Home:** the menu groups (Learn, Mathematics, Laboratories, Assessment, Performance, Puzzles, My Workspace,
 Settings) open and close, and on a wide screen the menu can shrink to icons. *Search* in the bar, or Ctrl+K, opens any
 page, exercise category, laboratory or puzzle type by its English or Arabic name or its identifier. *Arrange* on Home
 hides parts or changes their order on this device. Earlier links and bookmarks still open the same pages.

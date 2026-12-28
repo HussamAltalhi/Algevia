@@ -4,8 +4,8 @@ How lessons, concepts, terms, formulas, references and learning paths are writte
 rules marked **[checked]** are enforced by a script; the others need a reader. Skills: `algevia-curriculum` (structure),
 `algevia-lesson-authoring` (text), `algevia-content-verification` (correctness).
 
-Status: the format, the validator and the verifier exist since Release R. The published packs, their loader and the
-Learning Center are Release T; until then `data/source/learn/` does not exist and both tools report "no content".
+Status: the format, the validator and the verifier exist since Release R; the published files, their loader and the
+Learning Center since Release T (D-83). Counts: `node scripts/validate-content.ts`.
 
 ## 1. Files
 
@@ -28,7 +28,7 @@ A file anywhere else is reported, because nothing would read it **[checked]**. S
 Files and lesson folders are named after a domain id **[checked]**.
 
 YAML is the authored form because long bilingual text, formulas and programs stay readable without escapes. It is
-compiled to JSON (`node scripts/validate-content.ts --compile <file>`); the app never reads YAML.
+compiled to JSON (`node scripts/build-learn.ts`, §8); the app never reads YAML.
 
 Quote every text that holds a comma, a colon, `#`, `$`, `` ` `` or a backslash, with single quotes: `en: 'Precision, recall'`.
 Inside `{ en: …, ar: … }` an unquoted comma ends the text.
@@ -89,7 +89,17 @@ examples with different purposes, where that is educationally meaningful; the nu
 
 **Blocks** (used by introduction, theory, problems, questions, applications): `p`, `list` (`ordered`), `math`, `code`
 (`lang`, `src`, `out`, for SQL `setup`), `table`, `note` (`tone`), `diagram` with `alt` (shapes: `app/frontend/src/core/diagram.ts`), `tool` with `preset`.
-Tool and preset names get their list, and their check, with the lesson page in Release T; until then use no `tool` block.
+
+**Tools** in a lesson, read strictly by `app/frontend/src/learn/tools.ts`; a preset it cannot read is refused **[checked]**:
+
+| `tool` | `preset` | Shows |
+|---|---|---|
+| `matrix2` | `2, 1, 1, 3` (rows; whole or decimal, at most 9 in size) | the rows as arrows, their parallelogram, the determinant |
+| `plot` | `a*x^2 + c; a=1 -3:3; c=0 -5:5; x -5:5; y -6:6` | a graph with up to three sliders a, b, c |
+| `truth` | `!(A & B); !A \| !B` (one to four formulas over A–D) | one truth table with switches |
+
+`practice` names exercise `categories`, a laboratory `tool` (a page of Visualisation), a `tutor` kind (`arithmetic`,
+`equation`, `system`, `boolean`, `table`) and a `puzzle` kind; names that do not exist are refused **[checked]**.
 Inline markup is `$formula$` and `` `code` `` only; `\$` is a dollar sign. No HTML and no web address in text **[checked]**.
 
 ## 5. Two languages
@@ -145,12 +155,16 @@ or `referenced` (needs a reference **[checked]**). A reference is added only aft
 the date of access, standards and laws their version or date. Nothing is quoted from books, courses, examinations or
 certification material.
 
-## 8. Publication (Release T)
+## 8. Publication
 
-- Packs per domain under `app/frontend/public/data/learn/` with a manifest, SHA-256 checksums and `contentVersion`.
-  Published content is static files; it never enters D1.
-- Only the small index may be part of the offline shell (`learnPrecache` in `app/frontend/budgets.json`); lessons load on
-  demand, and complete packs are stored when the learner downloads them.
+- `node scripts/build-learn.ts` writes `app/frontend/public/data/learn/`: `manifest.json` (the index: places, titles, paths,
+  size and SHA-256 prefix of every file), `<domain>/reference.json` (concepts, terms, formulas) and one file per lesson.
+  `given`, claims and values stay in the source. The same source gives the same bytes; `--check` (gate, CI) fails when the
+  published files and the source differ. Published content is static files; it never enters D1.
+- Only the index is part of the offline shell (`learnPrecache` in `app/frontend/budgets.json`). A lesson or reference is
+  fetched when it is opened, compared with its digest and kept in the cache `algevia-learn-v1`, so it can be read again
+  offline; "Keep offline" stores a whole domain. When only an earlier edition is stored, it is shown and marked as such.
+- Change a published lesson: raise `version` if its meaning changes, `contentVersion` in every release of content.
 - Lessons, examples and knowledge checks are never counted as published exercises.
 
 ## 9. Commands
@@ -158,6 +172,7 @@ certification material.
 ```
 cd app/frontend
 node scripts/validate-content.ts --coverage                 # structure, links, languages, coverage
+node scripts/build-learn.ts                                 # publish; --check compares only
 npx vitest run tests/unit/learn-content.test.ts             # the validator against broken content
 # repository root:
 runtime\python312\python.exe -I -B scripts/verify/verify_lessons.py

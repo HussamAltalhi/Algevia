@@ -71,6 +71,7 @@ Not for: order and prerequisites (`algevia-curriculum`), proof that an example i
 
 - `cd app/frontend && node scripts/validate-content.ts` — structure, links, TeX, language parity, terminology, repeats.
 - `runtime\python312\python.exe -I -B scripts/verify/verify_lessons.py` (root) — examples, calculations, programs.
+- `node scripts/build-learn.ts` (from `app/frontend`) — publishes; then read the lesson in the app at `#/learn?l=<lesson id>`.
 - By reading, once per language, and stated as an editorial review: correct meaning, natural Arabic, no literal
   translation, level fits, nothing copied.
 

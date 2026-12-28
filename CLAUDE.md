@@ -24,7 +24,7 @@ Application: `algevia-visualization` (laboratories, tools, plots) · `algevia-le
 Platform: `offline-architecture` (static app, database-free content, downloads, budgets; names the O-09 exception) · `algevia-sync` (IndexedDB, outbox, cross-device resume) · `algevia-d1` (schema, migrations, SQL) · `algevia-cloud` (Worker, owner sign-in, secrets, operations)
 Process: `regression-gate` (run before every commit) · `algevia-audit` (read-only assessment) · `/pages-release` (owner-only release)
 
-Educational content (4.0): authored as YAML in `data/source/learn/`, rules in `docs/EDUCATIONAL_CONTENT_SPEC.md`; identifiers are permanent; an example counts as verified only when a check was executed; lessons are never counted as exercises and never enter D1.
+Educational content (4.0): authored as YAML in `data/source/learn/`, rules in `docs/EDUCATIONAL_CONTENT_SPEC.md`; identifiers are permanent; an example counts as verified only when a check was executed; lessons are never counted as exercises and never enter D1. Published by `build-learn.ts` to `public/data/learn/`; reading, flashcards and the tutor never change mastery (D-83, `docs/ASSESSMENT.md` §23).
 
 ## Commands (from `app/frontend` unless noted)
 ```
@@ -35,7 +35,7 @@ npx prettier --check .                            # format check; `npx prettier 
 npx vitest run                                    # unit, property and integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts --fully-parallel --workers=4   # E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts --fully-parallel --workers=4   # E2E (needs a build; Edge locally, Chromium in CI)
 npx playwright test --config tests/cloud/cloud.config.ts   # cloud E2E on a build with ALGEVIA_API_ORIGIN (sign-in with a mock Worker, sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
@@ -50,6 +50,7 @@ node scripts/build-brand-assets.ts                # regenerate the PNG icons and
 node scripts/audit-public.ts                      # public artifact allowlist audit
 node scripts/check-budgets.ts                     # size budgets of the build (budgets.json; raise a limit only by decision)
 node scripts/validate-content.ts --coverage       # educational content: structure, links, prerequisites, languages
+node scripts/build-learn.ts                       # publish the lessons to public/data/learn/ (deterministic; --check only compares)
 node scripts/verify-deployment.mjs <site-url>     # smoke-test a deployed/previewed site
 # cloud/worker (O-09, local only): npm ci · npm run check (typecheck, format, tests on local D1 with a fake GitHub incl. the backup drill, hygiene, licences) · npm run db:reset · npm run dev (creates a git-ignored .dev.vars with synthetic values)
 # repository root:

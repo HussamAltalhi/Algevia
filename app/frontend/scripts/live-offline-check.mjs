@@ -204,14 +204,35 @@ await step('OFFLINE: word search generates', async () => {
 });
 await step('OFFLINE: Smart Practice starts and records an answer', async () => {
   await go('#/smart');
-  await page.getByTestId('smart-count').fill('3');
+  // the selection changes with the day and may hold any kind of answer: typed fields, options, an order. Answer until
+  // one is judged incorrect, which the next two steps need.
+  await page.getByTestId('smart-count').fill('10');
   await page.getByTestId('smart-start').click();
-  const item = page.getByTestId('practice-item').first();
-  await visible(item, 60000);
-  for (const input of await item.locator('input').all()) await input.fill('999999');
-  await item.getByTestId('check').click();
-  await visible(item.getByTestId('outcome'));
-  return `${await page.getByTestId('practice-item').count()} items; outcome ${await item.getByTestId('outcome').innerText()}`;
+  const items = page.getByTestId('practice-item');
+  await visible(items, 60000);
+  const seen = [];
+  for (const item of await items.all()) {
+    const typed = item.locator('input:not([type=radio]):not([type=checkbox])');
+    if (await typed.count()) for (const input of await typed.all()) await input.fill('999999');
+    else {
+      const choice = item.locator('input[type=radio], input[type=checkbox]');
+      if (!(await choice.count())) continue;
+      await choice.first().check();
+    }
+    await item.getByTestId('check').click();
+    const outcome = item.getByTestId('outcome');
+    // an answer that is not complete or not readable shows no outcome: go on with the next exercise
+    if (
+      !(await outcome.waitFor({ timeout: 3000 }).then(
+        () => true,
+        () => false,
+      ))
+    )
+      continue;
+    seen.push(await outcome.innerText());
+    if (seen.at(-1).includes('Incorrect')) return `${await items.count()} items; outcomes ${seen.join(', ')}`;
+  }
+  throw new Error(`no answer was judged incorrect: ${seen.join(', ') || 'nothing was judged'}`);
 });
 await step('OFFLINE: learning record stored and listed in History', async () => {
   await go('#/history');
@@ -220,11 +241,8 @@ await step('OFFLINE: learning record stored and listed in History', async () => 
 });
 await step('OFFLINE: Mistake Bank lists the mistake', async () => {
   await go('#/review');
-  await visible(page.getByRole('heading', { level: 1 }));
-  return page
-    .locator('main')
-    .innerText()
-    .then((t) => (/In review: [1-9]|1 /.test(t) ? 'listed' : t.slice(0, 120)));
+  await visible(page.locator('[data-testid=review-list] > li'));
+  return `${await page.locator('[data-testid=review-list] > li').count()} mistake(s)`;
 });
 await context.setOffline(false);
 await browser.close();
@@ -232,3 +250,4 @@ server?.close();
 for (const r of results)
   console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail !== undefined ? ' — ' + JSON.stringify(r.detail) : ''}`);
 console.log(`\n${results.filter((r) => r.ok).length} passed, ${results.filter((r) => !r.ok).length} failed`);
+process.exitCode = results.some((r) => !r.ok) ? 1 : 0;

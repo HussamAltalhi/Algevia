@@ -41,7 +41,9 @@ jobs:
       - name: JSON Schema validation of every published data file (AUD-017)
         run: node scripts/validate-data.ts
       - name: Educational content — structure, links, prerequisites, terminology, language parity (D-81)
-        run: node scripts/validate-content.ts --coverage
+        run: |
+          node scripts/validate-content.ts --coverage
+          node scripts/build-learn.ts --check
       - name: Skills, project facts and the Algevia 4.0 requirements matrix (D-81)
         working-directory: .
         run: |
@@ -60,7 +62,7 @@ jobs:
       - name: Install Chromium for E2E
         run: npx playwright install --with-deps chromium
       - name: E2E (Arabic RTL, fonts, visibility, routing, Sudoku/crossword PDF, offline, math typography + batch layout, robustness, mixed difficulty)
-        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts
+        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts
         env:
           PLAYWRIGHT_CHANNEL: chromium
       - name: Worker dependencies for the sync E2E (Miniflare runs the real Worker on an in-memory local D1; CL-004)

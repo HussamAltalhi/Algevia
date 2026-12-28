@@ -2,7 +2,8 @@
 // one level, mixed or a custom distribution, size, source, time limit), keep it as a template, start a template and
 // compare repeated tests side by side. The test itself still runs in the Mathematics page's test runner, with the
 // same scoring (scoring.ts); nothing here grades anything.
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useHashChoice } from '../useHashParam.ts';
 import { Play, Save } from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
@@ -53,6 +54,15 @@ export default function TestsPage() {
   );
   const [domain, setDomain] = useState<Domain>('math');
   const [cats, setCats] = useState<string[]>(() => [firstOf('math')]);
+  // a link can choose the category (#/tests?c=C07), as lessons do
+  useHashChoice(
+    'c',
+    useCallback((id) => {
+      if (!ALL_CATEGORIES.some((c) => c.id === id)) return;
+      setDomain(isCs(id) ? 'cs' : 'math');
+      setCats([id]);
+    }, []),
+  );
   const [kind, setKind] = useState<TestKind>('standard');
   const [levelMode, setLevelMode] = useState<LevelMode>('fixed');
   const [level, setLevel] = useState<Difficulty>(2);

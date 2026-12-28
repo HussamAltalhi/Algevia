@@ -67,6 +67,7 @@ Not for: the wording of a lesson (`algevia-lesson-authoring`), whether an exampl
 - `cd app/frontend && node scripts/validate-content.ts --coverage` — identifiers, links, places, cycles, path order; it
   also lists categories and puzzle types without a published lesson.
 - `npx vitest run tests/unit/learn-content.test.ts` — the validator itself, with one broken course per rule.
+- `node scripts/build-learn.ts` — publishes the content; the gate and CI refuse published files that differ from the source.
 - By reading: objectives observable, no concept hidden inside another, no subject that repeats an existing one. The
   script cannot judge this; say who reviewed it.
 

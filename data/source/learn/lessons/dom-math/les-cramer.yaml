@@ -1,0 +1,163 @@
+id: les-cramer
+version: 1
+level: intermediate
+minutes: 15
+title: { en: "Cramer's rule", ar: 'قاعدة كرامر' }
+teaches: [con-cramer]
+intro:
+  - p:
+      en: 'Sometimes only one unknown of a system matters, or the same system is needed for many right-hand sides. A formula that gives each unknown directly is then more useful than a new elimination every time.'
+      ar: 'أحيانًا يهمّنا مجهول واحد فقط من النظام، أو نحتاج إلى النظام نفسه مع أطراف يمنى كثيرة. عندئذ تكون صيغة تعطي كل مجهول مباشرة أنفع من حذف جديد في كل مرة.'
+objectives:
+  - { en: "Solve a 2×2 system with Cramer's rule.", ar: 'حل نظام 2×2 بقاعدة كرامر.' }
+  - { en: 'Recognise when the rule cannot be used, and say what follows.', ar: 'تمييز الحالة التي لا يمكن فيها استعمال القاعدة وبيان ما ينتج عنها.' }
+definitions: [trm-determinant, trm-linear-system]
+theory:
+  - title: { en: 'Replace one column', ar: 'استبدل عمودًا واحدًا' }
+    body:
+      - p:
+          en: 'Write the system in the order $ax + by = p$, $cx + dy = q$. Three determinants are needed: $D$ from the coefficients, $D_x$ with the first column replaced by the right-hand sides, and $D_y$ with the second column replaced.'
+          ar: 'اكتب النظام بالترتيب $ax + by = p$ و$cx + dy = q$. نحتاج إلى ثلاثة محددات: $D$ من المعاملات، و$D_x$ بعد استبدال العمود الأول بالأطراف اليمنى، و$D_y$ بعد استبدال العمود الثاني بها.'
+      - math: 'D = \begin{vmatrix} a & b \\ c & d \end{vmatrix}, \quad D_x = \begin{vmatrix} p & b \\ q & d \end{vmatrix}, \quad D_y = \begin{vmatrix} a & p \\ c & q \end{vmatrix}'
+      - p:
+          en: 'Eliminating $y$ gives $D \cdot x = D_x$, and eliminating $x$ gives $D \cdot y = D_y$. If $D \neq 0$, divide.'
+          ar: 'حذف $y$ يعطي $D \cdot x = D_x$، وحذف $x$ يعطي $D \cdot y = D_y$. إذا كان $D \neq 0$ فاقسم.'
+  - title: { en: 'When $D = 0$', ar: 'عندما $D = 0$' }
+    body:
+      - p:
+          en: 'Then no division is possible, and the system does not have exactly one solution. If $D_x$ or $D_y$ is not $0$, there is none. If both are $0$ and the coefficients are not all $0$, a 2×2 system has infinitely many solutions.'
+          ar: 'عندئذ لا يمكن القسمة، وليس للنظام حل واحد. إذا كان $D_x$ أو $D_y$ لا يساوي $0$ فلا حل. وإذا كان كلاهما $0$ ولم تكن كل المعاملات $0$ فلنظام 2×2 عدد لا نهائي من الحلول.'
+      - note:
+          en: "For large systems the rule costs far more work than elimination. It is a tool for small systems and for formulas."
+          ar: 'في الأنظمة الكبيرة تتطلب القاعدة عملًا أكثر بكثير من الحذف. فهي أداة للأنظمة الصغيرة وللصيغ.'
+formulas: [fml-cramer, fml-det-2x2]
+examples:
+  - id: ex-cramer-basic
+    title: { en: 'Three determinants', ar: 'ثلاثة محددات' }
+    problem:
+      - p: { en: "Solve with Cramer's rule.", ar: 'حل النظام بقاعدة كرامر.' }
+      - math: '\begin{aligned} 2x + 3y &= 8 \\ 4x - y &= 2 \end{aligned}'
+    given: { A: [[2, 3], [4, -1]], b: [8, 2] }
+    stated: [A]
+    steps:
+      - text: { en: 'The coefficients:', ar: 'المعاملات:' }
+        math: 'D = 2 \cdot (-1) - 3 \cdot 4 = -14'
+      - text: { en: 'First column replaced by 8 and 2:', ar: 'العمود الأول مستبدل بالعددين 8 و2:' }
+        math: 'D_x = 8 \cdot (-1) - 3 \cdot 2 = -14'
+      - text: { en: 'Second column replaced:', ar: 'العمود الثاني مستبدل:' }
+        math: 'D_y = 2 \cdot 2 - 8 \cdot 4 = -28'
+      - text: { en: 'Divide by $D$.', ar: 'اقسم على $D$.' }
+        math: 'x = \frac{-14}{-14} = 1, \quad y = \frac{-28}{-14} = 2'
+    values: { D: 'Matrix(given.A).det()', D_x: 'given.b[0] * given.A[1][1] - given.A[0][1] * given.b[1]', D_y: 'given.A[0][0] * given.b[1] - given.b[0] * given.A[1][0]' }
+    result: { en: '$x = 1$ and $y = 2$.', ar: '$x = 1$ و$y = 2$.' }
+    answer: [1, 2]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix(given.b)'] }
+  - id: ex-cramer-fractions
+    title: { en: 'Fractions as a result', ar: 'ناتج كسري' }
+    problem:
+      - p: { en: "Solve with Cramer's rule and give exact values.", ar: 'حل النظام بقاعدة كرامر واكتب القيم الدقيقة.' }
+      - math: '\begin{aligned} 3x + y &= 4 \\ x + 2y &= 1 \end{aligned}'
+    given: { A: [[3, 1], [1, 2]], b: [4, 1] }
+    stated: [A]
+    steps:
+      - text: { en: 'The three determinants are', ar: 'المحددات الثلاثة هي' }
+        math: 'D = 6 - 1 = 5, \quad D_x = 8 - 1 = 7, \quad D_y = 3 - 4 = -1'
+      - text: { en: 'The common denominator of both unknowns is $D$. Elimination would have hidden this.', ar: 'المقام المشترك للمجهولين هو $D$، وهو أمر لا يظهر في الحذف.' }
+    values: { D: 'Matrix(given.A).det()', D_x: 'given.b[0] * given.A[1][1] - given.A[0][1] * given.b[1]', D_y: 'given.A[0][0] * given.b[1] - given.b[0] * given.A[1][0]' }
+    result: { en: '$x = \frac{7}{5}$ and $y = -\frac{1}{5}$.', ar: '$x = \frac{7}{5}$ و$y = -\frac{1}{5}$.' }
+    answer: ['7/5', '-1/5']
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(answer) == Matrix(given.b)'] }
+  - id: ex-cramer-arrange
+    title: { en: 'Arrange first', ar: 'رتّب أولًا' }
+    problem:
+      - p: { en: 'Find $y$ only.', ar: 'أوجد $y$ فقط.' }
+      - math: '\begin{aligned} y &= 2x - 1 \\ x &= 8 - y \end{aligned}'
+    given: { m: 2, c: -1, s: 8 }
+    stated: [m, c]
+    steps:
+      - text: { en: 'Put the unknowns on the left in the same order.', ar: 'ضع المجهولين في اليسار بالترتيب نفسه.' }
+        math: '\begin{aligned} -2x + y &= -1 \\ x + y &= 8 \end{aligned}'
+      - text: { en: 'For $y$ only two determinants are needed.', ar: 'لإيجاد $y$ يكفي محددان.' }
+        math: 'D = (-2) \cdot 1 - 1 \cdot 1 = -3, \quad D_y = (-2) \cdot 8 - (-1) \cdot 1 = -15'
+      - text: { en: 'Divide.', ar: 'اقسم.' }
+        math: 'y = \frac{-15}{-3} = 5'
+    result: { en: '$y = 5$.', ar: '$y = 5$.' }
+    answer: 5
+    check: { by: claims, claims: ['answer == given.m * (given.s - answer) + given.c'] }
+  - id: ex-cramer-zero
+    title: { en: 'The rule refuses', ar: 'القاعدة لا تصلح' }
+    problem:
+      - p: { en: 'What does the rule say about this system?', ar: 'ماذا تقول القاعدة عن هذا النظام؟' }
+      - math: '\begin{aligned} 2x - 6y &= 3 \\ -x + 3y &= 4 \end{aligned}'
+    given: { A: [[2, -6], [-1, 3]], b: [3, 4] }
+    stated: [A]
+    steps:
+      - text: { en: 'The determinant of the coefficients is', ar: 'محدد المعاملات هو' }
+        math: 'D = 2 \cdot 3 - (-6) \cdot (-1) = 0'
+      - text: { en: 'So there is not exactly one solution. Look at the next determinant to decide between none and infinitely many.', ar: 'إذن ليس للنظام حل واحد. انظر إلى المحدد التالي لتقرر: لا حل أم عدد لا نهائي.' }
+        math: 'D_x = 3 \cdot 3 - (-6) \cdot 4 = 33'
+      - text: { en: 'The condition $0 \cdot x = 33$ cannot be met.', ar: 'لا يمكن تحقيق الشرط $0 \cdot x = 33$.' }
+    result: { en: 'Because $D = 0$ but $D_x = 33$, the system has no solution.', ar: 'بما أن $D = 0$ لكن $D_x = 33$ فلا حل للنظام.' }
+    answer: [0, 33]
+    check:
+      by: claims
+      claims:
+        - 'answer == [Matrix(given.A).det(), Matrix([[given.b[0], given.A[0][1]], [given.b[1], given.A[1][1]]]).det()]'
+        - 'len(linsolve((Matrix(given.A), Matrix(given.b)), *symbols("x y"))) == answer[0]'
+  - id: ex-cramer-mixture
+    title: { en: 'Mixing two solutions', ar: 'مزج محلولين' }
+    problem:
+      - p:
+          en: 'A laboratory needs 30 litres of a 20 % salt solution and has solutions with 10 % and with 40 %. How many litres of each are mixed?'
+          ar: 'يحتاج مختبر إلى 30 لترًا من محلول ملحي تركيزه 20 %، ولديه محلولان تركيزهما 10 % و40 %. كم لترًا يؤخذ من كل منهما؟'
+    given: { volume: 30, goal: 20, weak: 10, strong: 40 }
+    steps:
+      - text: { en: 'One equation for the volume, one for the salt. Multiplying the salt equation by 10 removes the decimals.', ar: 'معادلة للحجم ومعادلة للملح. ضرب معادلة الملح في 10 يزيل الكسور العشرية.' }
+        math: '\begin{aligned} x + y &= 30 \\ x + 4y &= 60 \end{aligned}'
+      - text: { en: 'Compute the determinants.', ar: 'احسب المحددات.' }
+        math: 'D = 4 - 1 = 3, \quad D_x = 120 - 60 = 60, \quad D_y = 60 - 30 = 30'
+      - text: { en: 'Divide, and check the salt: $2$ litres from the weak solution and $4$ from the strong one make $6$ litres, which is 20 % of 30.', ar: 'اقسم، ثم تحقّق من الملح: $2$ لتر من المحلول المخفف و$4$ لترات من المركز تعطي $6$ لترات، أي 20 % من 30.' }
+        math: 'x = \frac{60}{3} = 20, \quad y = \frac{30}{3} = 10'
+    result: { en: 'Mix $20$ litres of the weak solution with $10$ litres of the strong one.', ar: 'امزج $20$ لترًا من المحلول المخفف مع $10$ لترات من المركز.' }
+    answer: [20, 10]
+    check:
+      by: claims
+      claims: ['answer[0] + answer[1] == given.volume', 'given.weak * answer[0] + given.strong * answer[1] == given.goal * given.volume']
+mistakes:
+  - wrong: { en: 'Replacing the column of the wrong unknown.', ar: 'استبدال عمود المجهول الخطأ.' }
+    right: { en: '$D_x$ replaces the column that holds the coefficients of $x$.', ar: 'في $D_x$ يُستبدل العمود الذي فيه معاملات $x$.' }
+  - wrong: { en: 'Concluding "no solution" from $D = 0$ alone.', ar: 'استنتاج «لا حل» من $D = 0$ وحده.' }
+    right: { en: 'Only "not exactly one solution" follows. The other determinants decide.', ar: 'ينتج فقط أنه ليس للنظام حل واحد. المحددات الأخرى هي التي تحسم.' }
+summary:
+  - { en: '$x = \frac{D_x}{D}$ and $y = \frac{D_y}{D}$, as long as $D \neq 0$.', ar: '$x = \frac{D_x}{D}$ و$y = \frac{D_y}{D}$ ما دام $D \neq 0$.' }
+  - { en: 'For each unknown, its own column is replaced by the right-hand sides.', ar: 'لكل مجهول يُستبدل عموده بالأطراف اليمنى.' }
+  - { en: 'Arrange the equations before reading off any determinant.', ar: 'رتّب المعادلات قبل قراءة أي محدد.' }
+checks:
+  - id: chk-cramer-dx
+    ask:
+      - p: { en: 'Compute $D_x$ for this system.', ar: 'احسب $D_x$ لهذا النظام.' }
+      - math: '\begin{aligned} 5x + 2y &= 1 \\ 3x + 4y &= 9 \end{aligned}'
+    form: { t: num, d: 1, c: ['-14', '0', '0', '0'] }
+    given: { A: [[5, 2], [3, 4]], b: [1, 9] }
+    explain:
+      en: 'The right-hand sides replace the first column: $1 \cdot 4 - 2 \cdot 9 = -14$.'
+      ar: 'تحل الأطراف اليمنى محل العمود الأول: $1 \cdot 4 - 2 \cdot 9 = -14$.'
+    check: { by: claims, claims: ['given.b[0] * given.A[1][1] - given.A[0][1] * given.b[1] == answer'] }
+  - id: chk-cramer-zero
+    ask:
+      - p: { en: 'For a 2×2 system, $D = 0$ and $D_x = 5$. What follows?', ar: 'في نظام 2×2 لدينا $D = 0$ و$D_x = 5$. ماذا ينتج؟' }
+    options:
+      - { en: 'There is exactly one solution.', ar: 'للنظام حل واحد فقط.' }
+      - { en: 'There is no solution.', ar: 'لا حل للنظام.' }
+      - { en: 'There are infinitely many solutions.', ar: 'للنظام عدد لا نهائي من الحلول.' }
+    correct: [1]
+    given: { D: 0, Dx: 5 }
+    explain:
+      en: 'The system would require $0 \cdot x = 5$, which no number satisfies.'
+      ar: 'يتطلب النظام $0 \cdot x = 5$، ولا يوجد عدد يحقق ذلك.'
+    check:
+      by: claims
+      claims: ['answer == (0 if given.D != 0 else 1 if given.Dx != 0 else 2)']
+practice: { categories: [C02], tool: linear }
+related: [les-det-2x2, les-linear-system]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,24 @@
+- id: fml-twos-complement-range
+  name: { en: "Range of two's complement", ar: 'مدى المتمم الثنائي' }
+  tex: '-2^{n-1} \le x \le 2^{n-1} - 1'
+  variables:
+    - { tex: 'x', means: { en: 'a signed whole number', ar: 'عدد صحيح ذو إشارة' } }
+    - { tex: 'n', means: { en: 'the number of bits', ar: 'عدد البتات' } }
+  conditions:
+    - { en: "Signed numbers in two's complement. Without a sign the range is $0$ to $2^n - 1$.", ar: 'أعداد ذات إشارة بالمتمم الثنائي. ودون إشارة يكون المدى من $0$ إلى $2^n - 1$.' }
+  example:
+    id: ex-fml-twos-complement-range
+    title: { en: 'Sixteen bits', ar: 'ستة عشر بتًا' }
+    problem:
+      - p: { en: 'Find the smallest and the largest number with $16$ bits.', ar: 'أوجد أصغر عدد وأكبر عدد باستعمال $16$ بتًا.' }
+    given: { n: 16 }
+    steps:
+      - text: { en: 'The first bit is worth', ar: 'قيمة البت الأول هي' }
+        math: '-2^{15} = -32768'
+      - text: { en: 'All other bits together are worth one less than the size of the first.', ar: 'قيمة كل البتات الأخرى معًا أقل بواحد من مقدار البت الأول.' }
+        math: '2^{15} - 1 = 32767'
+    result: { en: 'From $-32768$ to $32767$.', ar: 'من $-32768$ إلى $32767$.' }
+    answer: [-32768, 32767]
+    check:
+      by: claims
+      claims: ['answer == [-2 ** (given.n - 1), sum(2 ** i for i in range(int(given.n) - 1))]']

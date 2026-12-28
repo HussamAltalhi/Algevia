@@ -1,0 +1,63 @@
+- id: trm-bit
+  term: { en: 'bit', ar: 'بت' }
+  definition:
+    en: 'One binary digit: 0 or 1.'
+    ar: 'رقم ثنائي واحد: 0 أو 1.'
+  domains: [dom-cs]
+  related: [trm-byte]
+- id: trm-byte
+  term: { en: 'byte', ar: 'بايت' }
+  definition:
+    en: 'A group of 8 bits.'
+    ar: 'مجموعة من 8 بتات.'
+  domains: [dom-cs]
+- id: trm-carry
+  term: { en: 'carry', ar: 'حمل' }
+  definition:
+    en: 'What an addition passes on to the next place to the left.'
+    ar: 'ما ينقله الجمع إلى المنزلة التالية على اليسار.'
+  domains: [dom-cs]
+- id: trm-twos-complement
+  term: { en: "two's complement", ar: 'المتمم الثنائي' }
+  definition:
+    en: 'The usual way to store signed integers: the first bit counts with a negative weight.'
+    ar: 'الطريقة المعتادة لتخزين الأعداد الصحيحة ذات الإشارة: للبت الأول وزن سالب.'
+  domains: [dom-cs]
+  related: [trm-bit, trm-overflow]
+- id: trm-overflow
+  term: { en: 'overflow', ar: 'فيض' }
+  definition:
+    en: 'A result that lies outside the range of the available bits.'
+    ar: 'نتيجة تقع خارج المدى الذي تسمح به البتات المتاحة.'
+  domains: [dom-cs]
+- id: trm-query
+  term: { en: 'query', ar: 'استعلام' }
+  definition:
+    en: 'A request to a database that describes the wanted rows, not the way to find them.'
+    ar: 'طلب إلى قاعدة بيانات يصف الصفوف المطلوبة، لا طريقة الوصول إليها.'
+  domains: [dom-cs]
+- id: trm-null
+  term: { en: 'null value', ar: 'قيمة NULL' }
+  definition:
+    en: 'The mark for a missing or unknown value. It is neither 0 nor an empty text.'
+    ar: 'علامة لقيمة مفقودة أو غير معروفة. ليست 0 وليست نصًا فارغًا.'
+  domains: [dom-cs]
+- id: trm-aggregate-function
+  term: { en: 'aggregate function', ar: 'دالة تجميعية' }
+  definition:
+    en: 'A function that turns the values of many rows into one value, such as a count or a sum.'
+    ar: 'دالة تحوّل قيم صفوف كثيرة إلى قيمة واحدة، كالعدد أو المجموع.'
+  domains: [dom-cs]
+- id: trm-join
+  term: { en: 'join', ar: 'ربط الجداول' }
+  definition:
+    en: 'Putting rows of two tables together when a condition holds, usually equal keys.'
+    ar: 'ضمّ صفوف جدولين معًا عند تحقق شرط، وهو عادة تساوي المفاتيح.'
+  domains: [dom-cs]
+  related: [trm-foreign-key]
+- id: trm-foreign-key
+  term: { en: 'foreign key', ar: 'مفتاح أجنبي' }
+  definition:
+    en: 'A column whose values point to the key of a row in another table.'
+    ar: 'عمود تشير قيمه إلى مفتاح صف في جدول آخر.'
+  domains: [dom-cs]

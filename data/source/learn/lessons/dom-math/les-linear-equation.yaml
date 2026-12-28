@@ -1,0 +1,171 @@
+id: les-linear-equation
+version: 1
+level: beginner
+minutes: 15
+title: { en: 'First-degree equations', ar: 'معادلات الدرجة الأولى' }
+teaches: [con-linear-equation]
+intro:
+  - p:
+      en: 'A taxi ride costs a starting fee of 5 and then 2 for every kilometre. A ride cost 17. How long was it? The unknown length $x$ stands in the middle of a calculation, and we have to undo that calculation.'
+      ar: 'تكلفة ركوب سيارة أجرة رسم ابتدائي قدره 5 ثم 2 عن كل كيلومتر. بلغت تكلفة رحلة 17. كم كان طولها؟ يقع الطول المجهول $x$ داخل عملية حسابية، وعلينا أن نعكس هذه العملية.'
+objectives:
+  - { en: 'Solve a first-degree equation in one unknown.', ar: 'حل معادلة من الدرجة الأولى بمجهول واحد.' }
+  - { en: 'Check a solution by substitution.', ar: 'التحقق من الحل بالتعويض.' }
+  - { en: 'Recognise equations without a solution and equations that hold for every number.', ar: 'تمييز المعادلات التي لا حل لها والتي تصحّ لكل عدد.' }
+definitions: [trm-equation, trm-solution, trm-coefficient, trm-constant-term]
+theory:
+  - title: { en: 'The same change on both sides', ar: 'التغيير نفسه في الطرفين' }
+    body:
+      - p:
+          en: 'An equation stays true, and keeps exactly the same solutions, when you do one of these things to both sides:'
+          ar: 'تبقى المعادلة صحيحة وتحتفظ بالحلول نفسها عندما تطبّق على الطرفين معًا أحد الأمرين:'
+      - list:
+          - { en: 'add or subtract the same expression;', ar: 'جمع التعبير نفسه أو طرحه؛' }
+          - { en: 'multiply or divide by the same number, as long as it is not $0$.', ar: 'الضرب في العدد نفسه أو القسمة عليه، بشرط ألا يكون $0$.' }
+      - p:
+          en: 'Use this to collect everything with $x$ on one side and all plain numbers on the other. One division then finishes the work.'
+          ar: 'استعمل ذلك لجمع كل ما فيه $x$ في طرف، وكل الأعداد في الطرف الآخر. بعدها تكفي قسمة واحدة.'
+  - title: { en: 'Three possible endings', ar: 'ثلاث نهايات ممكنة' }
+    body:
+      - p:
+          en: 'After collecting, every first-degree equation has the form $ax = b$.'
+          ar: 'بعد التجميع تأخذ كل معادلة من الدرجة الأولى الصورة $ax = b$.'
+      - table:
+          caption: { en: 'What $ax = b$ says', ar: 'ماذا تقول $ax = b$' }
+          head:
+            - { en: 'Case', ar: 'الحالة' }
+            - { en: 'Solutions', ar: 'الحلول' }
+          rows:
+            - [ '$a \neq 0$', { en: 'exactly one: $x = \frac{b}{a}$', ar: 'حل واحد فقط: $x = \frac{b}{a}$' } ]
+            - [ '$a = 0,\; b \neq 0$', { en: 'none', ar: 'لا حل' } ]
+            - [ '$a = 0,\; b = 0$', { en: 'every number', ar: 'كل عدد حل' } ]
+  - title: { en: 'The solution as a crossing point', ar: 'الحل نقطة تقاطع' }
+    body:
+      - p:
+          en: 'The solution of $ax + b = 0$ is the place where the line $y = ax + b$ meets the horizontal axis. Move $a$ to $0$: the line becomes horizontal and the crossing point disappears.'
+          ar: 'حل المعادلة $ax + b = 0$ هو الموضع الذي يلتقي فيه المستقيم $y = ax + b$ بالمحور الأفقي. اجعل $a$ تساوي $0$: يصبح المستقيم أفقيًا وتختفي نقطة التقاطع.'
+      - tool: plot
+        preset: 'a*x + b; a=2 -3:3; b=-4 -5:5; x -6:6; y -6:6'
+formulas: [fml-linear-equation]
+examples:
+  - id: ex-linear-equation-basic
+    title: { en: 'The taxi ride', ar: 'رحلة سيارة الأجرة' }
+    problem:
+      - p: { en: 'Solve $5 + 2x = 17$.', ar: 'حل المعادلة $5 + 2x = 17$.' }
+    given: { a: 2, b: 5, c: 17 }
+    steps:
+      - text: { en: 'The number 5 was added last, so take it away first. Subtract 5 from both sides.', ar: 'أُضيف العدد 5 في النهاية، فنزيله أولًا. اطرح 5 من الطرفين.' }
+        math: '2x = 12'
+      - text: { en: 'Divide both sides by 2.', ar: 'اقسم الطرفين على 2.' }
+        math: 'x = 6'
+      - text: { en: 'Check in the original equation:', ar: 'تحقّق في المعادلة الأصلية:' }
+        math: '5 + 2 \cdot 6 = 17'
+    result: { en: 'The ride was $6$ kilometres long.', ar: 'كان طول الرحلة $6$ كيلومترات.' }
+    answer: 6
+    check: { by: claims, claims: ['given.a * answer + given.b == given.c'] }
+  - id: ex-linear-equation-both-sides
+    title: { en: 'The unknown on both sides', ar: 'المجهول في الطرفين' }
+    problem:
+      - p: { en: 'Solve $3(x - 2) = x + 4$.', ar: 'حل المعادلة $3(x - 2) = x + 4$.' }
+    given: { k: 3, d: 2, e: 4 }
+    steps:
+      - text: { en: 'Multiply out the bracket: the 3 multiplies both terms inside.', ar: 'افتح القوس: يُضرب العدد 3 في الحدين داخله.' }
+        math: '3x - 6 = x + 4'
+      - text: { en: 'Subtract $x$ from both sides, so that $x$ stands on the left only.', ar: 'اطرح $x$ من الطرفين حتى يبقى $x$ في اليسار فقط.' }
+        math: '2x - 6 = 4'
+      - text: { en: 'Add 6 to both sides and divide by 2.', ar: 'أضف 6 إلى الطرفين ثم اقسم على 2.' }
+        math: '2x = 10, \quad x = 5'
+    result: { en: 'The solution is $x = 5$.', ar: 'الحل هو $x = 5$.' }
+    answer: 5
+    check: { by: claims, claims: ['given.k * (answer - given.d) == answer + given.e'] }
+  - id: ex-linear-equation-negative
+    title: { en: 'A negative coefficient and a fraction', ar: 'معامل سالب وكسر' }
+    problem:
+      - p: { en: 'Solve $4 - 3x = 9$.', ar: 'حل المعادلة $4 - 3x = 9$.' }
+    given: { a: -3, b: 4, c: 9 }
+    stated: [a]
+    steps:
+      - text: { en: 'Subtract 4. The minus sign belongs to $3x$ and stays with it.', ar: 'اطرح 4. إشارة الناقص تخص $3x$ وتبقى معه.' }
+        math: '-3x = 5'
+      - text: { en: 'Divide by $-3$, not by $3$. Leave the exact fraction instead of rounding it.', ar: 'اقسم على $-3$ لا على $3$. اترك الكسر كما هو دون تقريب.' }
+        math: 'x = -\frac{5}{3}'
+    result: { en: 'The solution is $x = -\frac{5}{3}$.', ar: 'الحل هو $x = -\frac{5}{3}$.' }
+    answer: '-5/3'
+    check: { by: claims, claims: ['given.b + given.a * answer == given.c'] }
+  - id: ex-linear-equation-no-solution
+    title: { en: 'An equation without a solution', ar: 'معادلة لا حل لها' }
+    problem:
+      - p: { en: 'Solve $2(x + 3) = 2x + 1$.', ar: 'حل المعادلة $2(x + 3) = 2x + 1$.' }
+    given: { k: 2, d: 3, m: 2, e: 1 }
+    steps:
+      - text: { en: 'Multiply out the bracket.', ar: 'افتح القوس.' }
+        math: '2x + 6 = 2x + 1'
+      - text: { en: 'Subtract $2x$ from both sides. The unknown disappears, and a statement about numbers is left.', ar: 'اطرح $2x$ من الطرفين. يختفي المجهول وتبقى عبارة عن أعداد فقط.' }
+      - text: { en: 'That statement says that 6 equals 1. No value of $x$ can make it true.', ar: 'تقول هذه العبارة إن 6 يساوي 1. لا توجد قيمة للمجهول $x$ تجعلها صحيحة.' }
+    result: { en: 'There is no solution: the equation would require $6$ to equal $1$.', ar: 'لا حل: تتطلب المعادلة أن يساوي $6$ العدد $1$.' }
+    answer: [6, 1]
+    check:
+      by: claims
+      claims: ['given.k == given.m', 'answer == [given.k * given.d, given.e]', 'answer[0] != answer[1]']
+  - id: ex-linear-equation-tariffs
+    title: { en: 'When do two tariffs cost the same?', ar: 'متى تتساوى تعرفتان؟' }
+    problem:
+      - p:
+          en: 'Two invented telephone tariffs: tariff A costs 12 per month and 0.05 per minute, tariff B costs 5 per month and 0.12 per minute. For how many minutes do they cost the same?'
+          ar: 'تعرفتان هاتفيتان مختلقتان للتوضيح: تكلفة A هي 12 في الشهر و0.05 للدقيقة، وتكلفة B هي 5 في الشهر و0.12 للدقيقة. عند كم دقيقة تتساوى التكلفتان؟'
+    given: { fixedA: 12, rateA: '0.05', fixedB: 5, rateB: '0.12' }
+    steps:
+      - text: { en: 'Let $m$ be the number of minutes and set both costs equal.', ar: 'ليكن $m$ عدد الدقائق، وساوِ بين التكلفتين.' }
+        math: '12 + 0.05m = 5 + 0.12m'
+      - text: { en: 'Collect $m$ on the side where its coefficient is larger. That avoids negative numbers.', ar: 'اجمع $m$ في الطرف الذي معامله فيه أكبر. هكذا نتجنب الأعداد السالبة.' }
+        math: '7 = 0.07m'
+      - text: { en: 'Divide by the coefficient.', ar: 'اقسم على المعامل.' }
+        math: 'm = \frac{7}{0.07} = 100'
+      - text: { en: 'Both tariffs then cost the same amount:', ar: 'عندئذ تكلّف التعرفتان المبلغ نفسه:' }
+        math: '12 + 0.05 \cdot 100 = 5 + 0.12 \cdot 100 = 17'
+    result: { en: 'The tariffs cost the same at $100$ minutes. With more minutes, tariff A is cheaper.', ar: 'تتساوى التعرفتان عند $100$ دقيقة. وفوق ذلك تكون A أرخص.' }
+    answer: 100
+    check:
+      by: claims
+      claims: ['given.fixedA + given.rateA * answer == given.fixedB + given.rateB * answer', 'given.rateA < given.rateB']
+mistakes:
+  - wrong: { en: 'Changing one side only: from $x + 7 = 10$ to $x = 10$.', ar: 'تغيير طرف واحد فقط: من $x + 7 = 10$ إلى $x = 10$.' }
+    right: { en: 'What is subtracted on the left is subtracted on the right as well: $x = 3$.', ar: 'ما يُطرح من اليسار يُطرح من اليمين أيضًا: $x = 3$.' }
+  - wrong: { en: 'Multiplying only the first term of a bracket: $3(x - 2) = 3x - 2$.', ar: 'ضرب الحد الأول فقط في القوس: $3(x - 2) = 3x - 2$.' }
+    right: { en: 'Every term is multiplied: $3(x - 2) = 3x - 6$.', ar: 'يُضرب كل حد: $3(x - 2) = 3x - 6$.' }
+  - wrong: { en: 'Dividing both sides by an expression with $x$ that may be $0$.', ar: 'قسمة الطرفين على تعبير فيه $x$ قد يساوي $0$.' }
+    right: { en: 'Divide only by a number that is not $0$. Bring terms with $x$ to one side by subtracting them.', ar: 'اقسم فقط على عدد لا يساوي $0$. وانقل الحدود التي فيها $x$ إلى طرف واحد بالطرح.' }
+summary:
+  - { en: 'Do the same to both sides; the solutions stay the same.', ar: 'طبّق العملية نفسها على الطرفين، فتبقى الحلول كما هي.' }
+  - { en: 'Brackets first, then collect $x$ on one side and numbers on the other, then divide.', ar: 'الأقواس أولًا، ثم اجمع $x$ في طرف والأعداد في الآخر، ثم اقسم.' }
+  - { en: 'If $x$ disappears, a false statement means no solution and a true one means every number.', ar: 'إذا اختفى $x$ فالعبارة الخاطئة تعني أنه لا حل، والصائبة تعني أن كل عدد حل.' }
+  - { en: 'Put the result into the original equation to check it.', ar: 'عوّض بالناتج في المعادلة الأصلية للتحقق.' }
+checks:
+  - id: chk-linear-equation-solve
+    ask:
+      - p: { en: 'Solve $7 - 2x = 3x - 8$.', ar: 'حل المعادلة $7 - 2x = 3x - 8$.' }
+    form: { t: num, d: 1, c: ['3', '0', '0', '0'] }
+    given: { a: 7, b: 2, c: 3, d: 8 }
+    explain:
+      en: 'Adding $2x$ and $8$ to both sides gives $15 = 5x$, so $x = 3$.'
+      ar: 'بإضافة $2x$ و$8$ إلى الطرفين نحصل على $15 = 5x$، إذن $x = 3$.'
+    check: { by: claims, claims: ['given.a - given.b * answer == given.c * answer - given.d'] }
+  - id: chk-linear-equation-count
+    ask:
+      - p: { en: 'Which equation holds for every number $x$?', ar: 'أي معادلة تصحّ لكل عدد $x$؟' }
+    options:
+      - { en: '$3x + 1 = 3x + 2$', ar: '$3x + 1 = 3x + 2$' }
+      - { en: '$4(x + 1) = 4x + 4$', ar: '$4(x + 1) = 4x + 4$' }
+      - { en: '$5x = 0$', ar: '$5x = 0$' }
+    correct: [1]
+    given: { options: [[3, 1, 3, 2], [4, 4, 4, 4], [5, 0, 0, 0]] }
+    stated: [options]
+    explain:
+      en: 'Multiplying out gives $4x + 4$ on both sides. The first equation has no solution, and the third has only the solution $0$.'
+      ar: 'بعد فتح القوس يظهر $4x + 4$ في الطرفين. المعادلة الأولى لا حل لها، وللثالثة الحل $0$ فقط.'
+    check:
+      by: claims
+      claims: ['[i for i, (a, b, c, d) in enumerate(given.options) if a == c and b == d] == [answer]']
+practice: { categories: [C04], tool: functions, tutor: equation }
+related: [les-linear-system]
+provenance: { text: original, data: synthetic }

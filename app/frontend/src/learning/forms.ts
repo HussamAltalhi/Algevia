@@ -495,7 +495,9 @@ export const choiceText = (f: Extract<Form, { t: 'choice' }>, i: number) =>
 
 const PREC: Record<string, number> = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3 };
 /** LaTeX of a parsed expression (preview of what the learner typed, and of expected expressions). */
-export function exprTex(n: Node, parent = 0): string {
+/** `dots`: a product whose right factor starts with a digit gets a dot (2·3², never "2 3²"). The published answers keep the
+ *  form without it, because their text is part of the frozen datasets. */
+export function exprTex(n: Node, parent = 0, dots = false): string {
   switch (n.k) {
     case 'num':
       return n.v.tex();
@@ -504,9 +506,9 @@ export function exprTex(n: Node, parent = 0): string {
     case 'const':
       return n.name === 'pi' ? '\\pi' : n.name;
     case 'neg':
-      return wrap(`-${exprTex(n.a, 2)}`, parent > 1);
+      return wrap(`-${exprTex(n.a, 2, dots)}`, parent > 1);
     case 'fn': {
-      const a = n.args.map((x) => exprTex(x));
+      const a = n.args.map((x) => exprTex(x, 0, dots));
       if (n.name === 'sqrt') return `\\sqrt{${a[0]}}`;
       if (n.name === 'abs') return `\\left|${a[0]}\\right|`;
       if (n.name === 'log' && a.length === 2) return `\\log_{${a[1]}}\\left(${a[0]}\\right)`;
@@ -515,11 +517,13 @@ export function exprTex(n: Node, parent = 0): string {
     }
     case 'bin': {
       const p = PREC[n.op];
-      if (n.op === '/') return `\\frac{${exprTex(n.a)}}{${exprTex(n.b)}}`;
-      if (n.op === '^') return `{${exprTex(n.a, 4)}}^{${exprTex(n.b)}}`;
-      const op = n.op === '*' ? (n.b.k === 'num' ? ' \\cdot ' : ' ') : ` ${n.op} `;
-      return wrap(`${exprTex(n.a, p)}${op}${exprTex(n.b, n.op === '-' ? p + 1 : p)}`, p < parent);
+      if (n.op === '/') return `\\frac{${exprTex(n.a, 0, dots)}}{${exprTex(n.b, 0, dots)}}`;
+      if (n.op === '^') return `{${exprTex(n.a, 4, dots)}}^{${exprTex(n.b, 0, dots)}}`;
+      const op = n.op === '*' ? (n.b.k === 'num' || (dots && digitFirst(n.b)) ? ' \\cdot ' : ' ') : ` ${n.op} `;
+      return wrap(`${exprTex(n.a, p, dots)}${op}${exprTex(n.b, n.op === '-' ? p + 1 : p, dots)}`, p < parent);
     }
   }
 }
+const digitFirst = (n: Node): boolean =>
+  n.k === 'num' || (n.k === 'bin' && n.op !== '+' && n.op !== '-' && digitFirst(n.a));
 const wrap = (s: string, yes: boolean) => (yes ? `\\left(${s}\\right)` : s);

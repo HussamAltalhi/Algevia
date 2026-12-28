@@ -28,14 +28,20 @@ function precacheManifest(): Plugin {
       // offline from the first visit (they were fetched on demand and never stored: offline they failed once the
       // browser's HTTP cache had expired). Older dictionary versions are stored by the service worker when used.
       const dictionaries = currentDictionaryFiles();
+      // Release T (D-83): the index of the Learning Center (titles, places and digests; lessons are stored when read or
+      // when a subject area is downloaded). Its content is part of the version, because its name never changes.
+      const learn = 'data/learn/manifest.json';
+      const learnDigest = createHash('sha256')
+        .update(readFileSync(fileURLToPath(new URL(`./public/${learn}`, import.meta.url))))
+        .digest('hex');
       version = createHash('sha256')
-        .update([...files.sort(), ...dictionaries].join('|'))
+        .update([...files.sort(), ...dictionaries, learnDigest].join('|'))
         .digest('hex')
         .slice(0, 12);
       this.emitFile({
         type: 'asset',
         fileName: 'precache-manifest.json',
-        source: JSON.stringify({ version, files: ['./', 'index.html', ...files, ...dictionaries] }),
+        source: JSON.stringify({ version, files: ['./', 'index.html', ...files, ...dictionaries, learn] }),
       });
     },
     // Release I (D-71): a browser installs a new service worker only when sw.js itself changes byte for byte. sw.js

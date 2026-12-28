@@ -1022,6 +1022,14 @@ async function answerWrong(item: ReturnType<Page['getByTestId']>) {
   await expect(item.getByTestId('outcome')).toHaveText(/Incorrect/);
 }
 
+/** The first question answered by typing. Smart Practice and the Daily Challenge draw their questions by date, so the
+ * first one may ask for an option or an order, where answerWrong has nothing to fill in. */
+const typedItem = (page: Page) =>
+  page
+    .getByTestId('practice-item')
+    .filter({ has: page.locator('input:not([type=radio]):not([type=checkbox])') })
+    .first();
+
 test.describe('intelligent learning (Release A, D-63)', () => {
   test('mistake bank: an incorrect answer is listed, scheduled, re-dated, flagged and practised with its reason', async ({
     page,
@@ -1082,7 +1090,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     const items = page.getByTestId('practice-item');
     await expect(items).toHaveCount(6);
     await expect(items.getByTestId('reason')).toHaveCount(6);
-    await answerWrong(items.first());
+    await answerWrong(typedItem(page));
     await page.goto('./#/history');
     await expect(page.getByTestId('history-row').first().getByTestId('row-origin')).toHaveText('Smart Practice');
     await page.goto('./#/dashboard');
@@ -1091,7 +1099,7 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     await expect(page).toHaveURL(/#\/math/);
     await expect(page.getByTestId('practice-item')).toHaveCount(5);
     await expect(page.getByTestId('practice-item').getByTestId('reason').first()).toHaveText('Daily Challenge');
-    await answerWrong(page.getByTestId('practice-item').first());
+    await answerWrong(typedItem(page));
     await page.goto('./#/dashboard');
     await expect(page.getByTestId('home-daily')).toHaveAttribute('data-state', 'started');
     await expect(page.getByTestId('home-daily')).toHaveText('Answered: 1 of 5');
@@ -2164,12 +2172,28 @@ test.describe('navigation, Home and the feedback notebook (Release H, D-70)', ()
     await setLocal(page, { language: 'en' });
     await page.goto('./#/dashboard');
     const menu = page.getByRole('navigation', { name: 'Menu' }).first();
-    for (const g of ['Mathematics', 'Laboratories', 'Assessment', 'Performance', 'Puzzles', 'My Workspace', 'Settings'])
+    for (const g of [
+      'Learn',
+      'Mathematics',
+      'Laboratories',
+      'Assessment',
+      'Performance',
+      'Puzzles',
+      'My Workspace',
+      'Settings',
+    ])
       await expect(menu.getByRole('button', { name: g, exact: true })).toHaveAttribute('aria-expanded', 'true');
     // each group is a labelled list, so a screen reader announces the group with its pages
     await expect(menu.getByRole('list', { name: 'Puzzles' }).getByRole('link')).toHaveCount(4);
     const sections = page.getByTestId('home-sections');
     const routes = [
+      'learn',
+      'paths',
+      'tutor',
+      'cards',
+      'formulas',
+      'glossary',
+      'concepts',
       'math',
       'mixed',
       'cs',
@@ -2538,6 +2562,13 @@ test.describe('puzzle and print regression (Release Q3, D-79)', () => {
 test.describe('UI review sweep (Release Q2, D-79)', () => {
   const ROUTES = [
     'dashboard',
+    'learn',
+    'paths',
+    'tutor',
+    'cards',
+    'formulas',
+    'glossary',
+    'concepts',
     'math',
     'mixed',
     'cs',

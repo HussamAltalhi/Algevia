@@ -1,0 +1,189 @@
+id: les-propositional-logic
+version: 1
+level: beginner
+minutes: 20
+title: { en: 'Propositional logic', ar: 'منطق القضايا' }
+teaches: [con-truth-table, con-logical-equivalence]
+intro:
+  - p:
+      en: '"Entry is allowed with a ticket, or with a badge if a guard is present." Such rules are easy to say and easy to misread. Logic replaces the sentence by a few symbols whose value can be calculated.'
+      ar: '«يُسمح بالدخول بتذكرة، أو ببطاقة إذا كان الحارس موجودًا.» مثل هذه القواعد سهلة القول وسهلة الفهم الخاطئ. يستبدل المنطق بالجملة رموزًا قليلة يمكن حساب قيمتها.'
+objectives:
+  - { en: 'Work out the truth value of a compound statement step by step.', ar: 'حساب قيمة الصواب لعبارة مركبة خطوة خطوة.' }
+  - { en: 'Build a truth table and classify a statement.', ar: 'بناء جدول الصواب وتصنيف العبارة.' }
+  - { en: 'Decide whether two statements say the same thing.', ar: 'تحديد ما إذا كانت عبارتان تقولان الشيء نفسه.' }
+definitions: [trm-proposition, trm-truth-table, trm-implication, trm-contrapositive, trm-tautology, trm-logical-equivalence]
+theory:
+  - title: { en: 'Five connectives', ar: 'خمس أدوات ربط' }
+    body:
+      - p:
+          en: 'A proposition has the value 1 (true) or 0 (false). Connectives build new propositions from given ones:'
+          ar: 'للقضية القيمة 1 (صواب) أو 0 (خطأ). تبني أدوات الربط قضايا جديدة من قضايا معطاة:'
+      - table:
+          caption: { en: 'The connectives', ar: 'أدوات الربط' }
+          head:
+            - { en: 'Symbol', ar: 'الرمز' }
+            - { en: 'Read', ar: 'القراءة' }
+            - { en: 'True exactly when', ar: 'صائبة فقط عندما' }
+          rows:
+            - [ '$\lnot p$', { en: 'not p', ar: 'ليس p' }, { en: 'p is false', ar: 'تكون p خاطئة' } ]
+            - [ '$p \land q$', { en: 'p and q', ar: 'p وq' }, { en: 'both are true', ar: 'تكون كلتاهما صائبة' } ]
+            - [ '$p \lor q$', { en: 'p or q', ar: 'p أو q' }, { en: 'at least one is true', ar: 'تكون واحدة منهما على الأقل صائبة' } ]
+            - [ '$p \rightarrow q$', { en: 'if p, then q', ar: 'إذا p فإن q' }, { en: 'p is false or q is true', ar: 'تكون p خاطئة أو q صائبة' } ]
+            - [ '$p \leftrightarrow q$', { en: 'p if and only if q', ar: 'p إذا وفقط إذا q' }, { en: 'both have the same value', ar: 'تكون لهما القيمة نفسها' } ]
+      - p:
+          en: 'Without brackets, $\lnot$ is applied first, then $\land$, then $\lor$, and the arrows last.'
+          ar: 'عند غياب الأقواس تُطبّق $\lnot$ أولًا، ثم $\land$، ثم $\lor$، والأسهم أخيرًا.'
+  - title: { en: 'An implication promises nothing when its condition fails', ar: 'الاستلزام لا يَعِد بشيء إذا لم يتحقق شرطه' }
+    body:
+      - p:
+          en: '"If it rains, I take the bus" is broken only on a rainy day without a bus ride. On a dry day the sentence is kept, whatever I do. That is why $p \rightarrow q$ is true whenever $p$ is false.'
+          ar: '«إذا أمطرت السماء ركبت الحافلة» لا تُخالَف إلا في يوم ماطر دون ركوب الحافلة. أما في اليوم الجاف فالجملة محفوظة مهما فعلت. لهذا تكون $p \rightarrow q$ صائبة كلما كانت $p$ خاطئة.'
+  - title: { en: 'The truth table decides everything', ar: 'جدول الصواب يحسم كل شيء' }
+    body:
+      - p:
+          en: 'With $n$ variables there are $2^n$ combinations, so a table with $2^n$ rows covers every case. Two statements are equivalent when their columns agree in every row. Press the variables to move through the table:'
+          ar: 'مع $n$ من المتغيرات توجد $2^n$ تركيبة، فيغطي جدول فيه $2^n$ من الصفوف كل الحالات. تتكافأ عبارتان عندما يتفق عموداهما في كل صف. اضغط المتغيرات لتتنقل في الجدول:'
+      - tool: truth
+        preset: '!(A & B); !A | !B; !A & !B'
+        caption: { en: 'The first two columns agree everywhere, the third does not.', ar: 'يتفق العمودان الأولان في كل الصفوف، والثالث لا يتفق معهما.' }
+formulas: [fml-implication, fml-de-morgan]
+examples:
+  - id: ex-logic-evaluate
+    title: { en: 'Evaluating from the inside out', ar: 'الحساب من الداخل إلى الخارج' }
+    problem:
+      - p: { en: 'Find the value of $(p \lor \lnot q) \rightarrow (q \land r)$ for $p = 1$, $q = 0$, $r = 1$.', ar: 'أوجد قيمة $(p \lor \lnot q) \rightarrow (q \land r)$ عندما $p = 1$ و$q = 0$ و$r = 1$.' }
+    given: { p: 1, q: 0, r: 1 }
+    steps:
+      - text: { en: 'The left bracket: $\lnot q$ is 1, so $p \lor \lnot q$ is 1.', ar: 'القوس الأيسر: قيمة $\lnot q$ هي 1، إذن قيمة $p \lor \lnot q$ هي 1.' }
+      - text: { en: 'The right bracket: $q$ is 0, so $q \land r$ is 0.', ar: 'القوس الأيمن: قيمة $q$ هي 0، إذن قيمة $q \land r$ هي 0.' }
+      - text: { en: 'A true condition with a false consequence: the only case in which an implication is false.', ar: 'شرط صائب ونتيجة خاطئة: الحالة الوحيدة التي يكون فيها الاستلزام خاطئًا.' }
+    result: { en: 'The statement has the value $0$.', ar: 'قيمة العبارة $0$.' }
+    answer: 0
+    check: { by: claims, claims: ['(1 if (not (given.p or not given.q)) or (given.q and given.r) else 0) == answer'] }
+  - id: ex-logic-table
+    title: { en: 'A full table', ar: 'جدول كامل' }
+    problem:
+      - p: { en: 'In how many rows of its table is $(p \land q) \lor \lnot p$ true?', ar: 'في كم صف من جدولها تكون $(p \land q) \lor \lnot p$ صائبة؟' }
+    given: { rows: [[1, 1], [1, 0], [0, 1], [0, 0]] }
+    stated: [rows]
+    steps:
+      - text: { en: 'Two variables give four rows. One column per part keeps the work readable: $p \land q$, then $\lnot p$, then the whole.', ar: 'متغيران يعطيان أربعة صفوف. عمود لكل جزء يُبقي العمل واضحًا: $p \land q$ ثم $\lnot p$ ثم العبارة كلها.' }
+      - text: { en: 'For $p = 1$ the second part is 0, so the value is that of $q$: one row out of two.', ar: 'عندما $p = 1$ تكون قيمة الجزء الثاني 0، فتساوي قيمة العبارة قيمة $q$: صف واحد من صفين.' }
+      - text: { en: 'For $p = 0$ the second part is 1: both rows are true.', ar: 'عندما $p = 0$ تكون قيمة الجزء الثاني 1: الصفان صائبان.' }
+        math: '1 + 2 = 3'
+    result: { en: 'In $3$ rows. The column is the same as that of $p \rightarrow q$.', ar: 'في $3$ صفوف. ويطابق عمودها عمود $p \rightarrow q$.' }
+    answer: 3
+    check:
+      by: claims
+      claims:
+        - 'sum(1 for p, q in given.rows if (p and q) or not p) == answer'
+        - 'all((not ((p and q) or not p)) == (not ((not p) or q)) for p, q in given.rows) and answer < 4'
+  - id: ex-logic-contrapositive
+    title: { en: 'Converse and contrapositive', ar: 'العكس والمعاكس الإيجابي' }
+    problem:
+      - p:
+          en: '"If a number is divisible by 6, then it is even." Which of these is equivalent: (1) if a number is even, it is divisible by 6; (2) if a number is not even, it is not divisible by 6?'
+          ar: '«إذا كان العدد يقبل القسمة على 6 فهو زوجي.» أي العبارتين مكافئة لها: (1) إذا كان العدد زوجيًا فهو يقبل القسمة على 6؛ (2) إذا لم يكن العدد زوجيًا فهو لا يقبل القسمة على 6؟'
+    given: { divisor: 6 }
+    steps:
+      - text: { en: 'With $p$ for "divisible by 6" and $q$ for "even", the sentence is $p \rightarrow q$.', ar: 'ليكن $p$ «يقبل القسمة على 6» و$q$ «زوجي»، فالجملة هي $p \rightarrow q$.' }
+      - text: { en: 'Statement (1) is $q \rightarrow p$, the converse. The number 4 shows that it is false: even, but not divisible by 6.', ar: 'العبارة (1) هي $q \rightarrow p$، أي العكس. يبيّن العدد 4 أنها خاطئة: فهو زوجي ولا يقبل القسمة على 6.' }
+      - text: { en: 'Statement (2) is $\lnot q \rightarrow \lnot p$, the contrapositive. It fails in exactly the same case as $p \rightarrow q$: when $p$ is true and $q$ is false.', ar: 'العبارة (2) هي $\lnot q \rightarrow \lnot p$، أي المعاكس الإيجابي. وهي خاطئة في الحالة نفسها التي تكون فيها $p \rightarrow q$ خاطئة: عندما تكون $p$ صائبة و$q$ خاطئة.' }
+    result: { en: 'Statement $2$ is equivalent.', ar: 'العبارة $2$ هي المكافئة.' }
+    answer: 2
+    check:
+      by: claims
+      claims:
+        - '[i for i, same in enumerate([all(((not p) or q) == ((not q) or p) for p in (True, False) for q in (True, False)), all(((not p) or q) == (q or (not p)) for p in (True, False) for q in (True, False))], 1) if same] == [answer]'
+        - '4 % 2 == 0 and 4 % given.divisor != 0'
+  - id: ex-logic-tautology
+    title: { en: 'Always true', ar: 'صائبة دائمًا' }
+    problem:
+      - p: { en: 'Is $(p \land (p \rightarrow q)) \rightarrow q$ a tautology?', ar: 'هل العبارة $(p \land (p \rightarrow q)) \rightarrow q$ تحصيل حاصل؟' }
+    given: { rows: [[1, 1], [1, 0], [0, 1], [0, 0]] }
+    stated: [rows]
+    steps:
+      - text: { en: 'It could only be false in a row with $q = 0$ in which the condition is true.', ar: 'لا يمكن أن تكون خاطئة إلا في صف فيه $q = 0$ والشرط صائب.' }
+      - text: { en: 'The condition needs $p = 1$ and $p \rightarrow q$ true, which together force $q = 1$.', ar: 'يتطلب الشرط $p = 1$ وأن تكون $p \rightarrow q$ صائبة، وهذان معًا يفرضان $q = 1$.' }
+      - text: { en: 'Such a row does not exist. This is the reasoning step "p holds, and p implies q, so q holds".', ar: 'لا يوجد صف كهذا. وهذه هي خطوة الاستدلال «p صائبة، وp تستلزم q، إذن q صائبة».' }
+    result: { en: 'Yes: it is false in $0$ rows.', ar: 'نعم: فهي خاطئة في $0$ من الصفوف.' }
+    answer: 0
+    check:
+      by: claims
+      claims: ['sum(1 for p, q in given.rows if (p and ((not p) or q)) and not q) == answer']
+  - id: ex-logic-access-rule
+    title: { en: 'Simplifying an access rule', ar: 'تبسيط قاعدة دخول' }
+    problem:
+      - p:
+          en: 'A program lets a user in when `not (blocked or not verified)` is true. Write the rule without the outer `not`, and count the combinations of the two values that are let in.'
+          ar: 'يسمح برنامج بالدخول عندما تكون قيمة `not (blocked or not verified)` هي True. اكتب القاعدة دون `not` الخارجية، وعُدّ تركيبات القيمتين التي يُسمح لها بالدخول.'
+      - code:
+          lang: python
+          src: |
+            count = 0
+            for blocked in (False, True):
+                for verified in (False, True):
+                    old = not (blocked or not verified)
+                    new = not blocked and verified
+                    count += old
+                    print(blocked, verified, old, new)
+            print("let in:", count)
+          out: |
+            False False False False
+            False True True True
+            True False False False
+            True True False False
+            let in: 1
+    steps:
+      - text: { en: "De Morgan: the negation of an `or` is an `and` of the negations.", ar: 'دي مورغان: نفي `or` هو `and` بين النفيين.' }
+        math: '\lnot(b \lor \lnot v) \equiv \lnot b \land \lnot\lnot v'
+      - text: { en: 'Two negations cancel: `not blocked and verified`. That reads like the intended rule.', ar: 'النفيان يلغي أحدهما الآخر: `not blocked and verified`. وهذه الصيغة تُقرأ كما قُصدت القاعدة.' }
+      - text: { en: 'The program compares both forms in every row of the table.', ar: 'يقارن البرنامج الصيغتين في كل صف من الجدول.' }
+    result: { en: 'The rule is `not blocked and verified`. Only $1$ combination is let in.', ar: 'القاعدة هي `not blocked and verified`. تركيبة واحدة فقط يُسمح لها بالدخول، أي $1$.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'The same rules steer conditions in programs, filters in database queries and gates in circuits. A condition that was simplified with a truth table is shorter, and nobody has to trust it: the table proves that it did not change.'
+      ar: 'القواعد نفسها تتحكم في الشروط داخل البرامج وفي ترشيح الاستعلامات وفي بوابات الدوائر. والشرط المبسّط بجدول الصواب أقصر، ولا يحتاج أحد إلى الثقة به: فالجدول يبرهن أنه لم يتغير.'
+mistakes:
+  - wrong: { en: 'Reading "or" as "one of them, but not both".', ar: 'قراءة «أو» على أنها «واحدة منهما لا كلتاهما».' }
+    right: { en: 'In logic $p \lor q$ is also true when both are true.', ar: 'في المنطق تكون $p \lor q$ صائبة أيضًا عندما تكون كلتاهما صائبة.' }
+  - wrong: { en: 'Negating both parts and keeping the connective: $\lnot(p \land q) \equiv \lnot p \land \lnot q$.', ar: 'نفي الجزأين مع إبقاء أداة الربط: $\lnot(p \land q) \equiv \lnot p \land \lnot q$.' }
+    right: { en: 'The connective changes too: $\lnot(p \land q) \equiv \lnot p \lor \lnot q$.', ar: 'تتغير أداة الربط أيضًا: $\lnot(p \land q) \equiv \lnot p \lor \lnot q$.' }
+  - wrong: { en: 'Concluding $p$ from $p \rightarrow q$ and $q$.', ar: 'استنتاج $p$ من $p \rightarrow q$ و$q$.' }
+    right: { en: 'Only $p$ together with $p \rightarrow q$ gives $q$. The converse is a different statement.', ar: 'وحدها $p$ مع $p \rightarrow q$ تعطي $q$. أما العكس فعبارة أخرى.' }
+summary:
+  - { en: '$p \rightarrow q$ is false only for $p = 1$, $q = 0$.', ar: '$p \rightarrow q$ خاطئة فقط عندما $p = 1$ و$q = 0$.' }
+  - { en: 'A table with $2^n$ rows covers all cases of $n$ variables.', ar: 'يغطي جدول فيه $2^n$ من الصفوف كل حالات $n$ من المتغيرات.' }
+  - { en: 'Equal columns mean equivalent statements.', ar: 'تطابق العمودين يعني تكافؤ العبارتين.' }
+  - { en: 'An implication is equivalent to its contrapositive, not to its converse.', ar: 'الاستلزام مكافئ لمعاكسه الإيجابي لا لعكسه.' }
+checks:
+  - id: chk-logic-value
+    ask:
+      - p: { en: 'Find the value of $\lnot p \rightarrow (q \lor r)$ for $p = 0$, $q = 0$, $r = 0$. Answer with 1 or 0.', ar: 'أوجد قيمة $\lnot p \rightarrow (q \lor r)$ عندما $p = 0$ و$q = 0$ و$r = 0$. أجب بالعدد 1 أو 0.' }
+    form: { t: num, d: 1, c: ['0', '0', '0', '0'] }
+    given: { p: 0, q: 0, r: 0 }
+    explain:
+      en: 'The condition $\lnot p$ is true and the consequence $q \lor r$ is false, so the implication is false.'
+      ar: 'الشرط $\lnot p$ صائب والنتيجة $q \lor r$ خاطئة، إذن الاستلزام خاطئ.'
+    check: { by: claims, claims: ['(1 if given.p or given.q or given.r else 0) == answer'] }
+  - id: chk-logic-negation
+    ask:
+      - p: { en: 'Which statement is the negation of "the file is open and it is empty"?', ar: 'أي عبارة هي نفي «الملف مفتوح وهو فارغ»؟' }
+    options:
+      - { en: 'The file is closed and it is not empty.', ar: 'الملف مغلق وهو غير فارغ.' }
+      - { en: 'The file is closed or it is not empty.', ar: 'الملف مغلق أو هو غير فارغ.' }
+      - { en: 'If the file is open, it is empty.', ar: 'إذا كان الملف مفتوحًا فهو فارغ.' }
+    correct: [1]
+    given: { rows: [[1, 1], [1, 0], [0, 1], [0, 0]] }
+    stated: [rows]
+    explain:
+      en: "By De Morgan's law the negated “and” becomes “or”. The first option misses the case of an open file with content."
+      ar: 'بحسب قانون دي مورغان يصبح نفي «و» هو «أو». الخيار الأول يُغفل حالة الملف المفتوح ذي المحتوى.'
+    check:
+      by: claims
+      claims: ['[i for i in range(3) if all([not o and not e, (not o) or (not e), (not o) or e == 1][i] == (not (o and e)) for o, e in given.rows)] == [answer]']
+practice: { categories: [C32], tool: discrete, tutor: table }
+related: [les-sql-select]
+provenance: { text: original, data: none }

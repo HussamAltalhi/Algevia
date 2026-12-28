@@ -1,0 +1,159 @@
+id: les-binary-arithmetic
+version: 1
+level: beginner
+minutes: 20
+title: { en: 'Binary arithmetic with fixed length', ar: 'الحساب الثنائي بطول ثابت' }
+teaches: [con-binary-addition, con-twos-complement, con-overflow]
+intro:
+  - p:
+      en: 'On paper a number may grow as long as it likes. A processor has a fixed number of bits, often 8, 16, 32 or 64. This has two consequences: negative numbers need a trick, and a sum can simply not fit.'
+      ar: 'على الورق يمكن أن يطول العدد كما يشاء. أما المعالج فلديه عدد ثابت من البتات، وغالبًا 8 أو 16 أو 32 أو 64. لهذا نتيجتان: الأعداد السالبة تحتاج إلى حيلة، وقد لا يتسع المكان للمجموع.'
+objectives:
+  - { en: 'Add two binary numbers with carries.', ar: 'جمع عددين ثنائيين مع الحمل.' }
+  - { en: "Write and read signed numbers in two's complement.", ar: 'كتابة الأعداد ذات الإشارة وقراءتها بالمتمم الثنائي.' }
+  - { en: 'Recognise overflow without converting to decimal.', ar: 'تمييز الفيض دون التحويل إلى العشري.' }
+definitions: [trm-bit, trm-byte, trm-carry, trm-twos-complement, trm-overflow]
+theory:
+  - title: { en: 'Addition', ar: 'الجمع' }
+    body:
+      - p:
+          en: 'Add place by place from the right, as in decimal. The only new thing is how early a carry appears: $1 + 1$ is already $10$ in binary, so write 0 and carry 1; with a carry coming in, $1 + 1 + 1$ is $11$, so write 1 and carry 1.'
+          ar: 'اجمع منزلة منزلة من اليمين كما في العشري. الجديد فقط أن الحمل يظهر مبكرًا: $1 + 1$ يساوي $10$ بالثنائي، فاكتب 0 واحمل 1؛ ومع حمل قادم يكون $1 + 1 + 1$ هو $11$، فاكتب 1 واحمل 1.'
+  - title: { en: "Two's complement", ar: 'المتمم الثنائي' }
+    body:
+      - p:
+          en: 'With 8 bits, the first bit is worth $-128$ and the others are worth $64, 32, 16, 8, 4, 2, 1$ as usual. So the range goes from $-128$ to $127$, and a number is negative exactly when its first bit is 1.'
+          ar: 'مع 8 بتات تكون قيمة البت الأول $-128$، وقيم البقية $64, 32, 16, 8, 4, 2, 1$ كالمعتاد. فيمتد المدى من $-128$ إلى $127$، ويكون العدد سالبًا إذا كان بته الأول 1، وفي هذه الحالة فقط.'
+      - p:
+          en: 'To change the sign of a number, invert all bits and add 1. Subtraction then needs no circuit of its own: $a - b$ is $a + (-b)$, and a carry out of the first place is dropped.'
+          ar: 'لتغيير إشارة عدد اعكس كل البتات ثم أضف 1. عندئذ لا يحتاج الطرح إلى دائرة خاصة: $a - b$ هو $a + (-b)$، ويُهمل الحمل الخارج من المنزلة الأولى.'
+  - title: { en: 'Overflow', ar: 'الفيض' }
+    body:
+      - p:
+          en: 'Two positive numbers cannot have a negative sum, and two negative numbers cannot have a positive one. If the first bit of the result says otherwise, the true sum lies outside the range. Numbers with different signs never cause overflow when they are added.'
+          ar: 'لا يمكن أن يكون مجموع عددين موجبين سالبًا، ولا مجموع عددين سالبين موجبًا. إذا قال البت الأول في الناتج غير ذلك فالمجموع الحقيقي خارج المدى. أما جمع عددين مختلفي الإشارة فلا يسبب الفيض أبدًا.'
+formulas: [fml-twos-complement-range]
+examples:
+  - id: ex-binary-add
+    title: { en: 'Adding with carries', ar: 'الجمع مع الحمل' }
+    problem:
+      - p: { en: 'Add $1011$ and $0110$ in binary.', ar: 'اجمع $1011$ و$0110$ بالنظام الثنائي.' }
+    given: { a: '1011', b: '0110' }
+    stated: [b]
+    steps:
+      - text: { en: 'First place: 1 and 0 give 1. Second place: 1 and 1 give 0, carry 1.', ar: 'المنزلة الأولى: 1 و0 يعطيان 1. المنزلة الثانية: 1 و1 يعطيان 0 مع حمل 1.' }
+      - text: { en: 'Third place: 0, 1 and the carry give 0, carry 1. Fourth place: 1, 0 and the carry give 0, carry 1.', ar: 'المنزلة الثالثة: 0 و1 مع الحمل تعطي 0 مع حمل 1. المنزلة الرابعة: 1 و0 مع الحمل تعطي 0 مع حمل 1.' }
+      - text: { en: 'The last carry becomes the fifth digit. In decimal:', ar: 'يصبح الحمل الأخير الرقم الخامس. وبالنظام العشري:' }
+        math: '11 + 6 = 17'
+    result: { en: 'The sum is $10001$.', ar: 'المجموع هو $10001$.' }
+    answer: 10001
+    check: { by: claims, claims: ['int(str(answer), 2) == int(str(given.a), 2) + int("0110", 2) and given.b == 110'] }
+  - id: ex-binary-negative
+    title: { en: 'Writing a negative number', ar: 'كتابة عدد سالب' }
+    problem:
+      - p: { en: "Write $-20$ in 8-bit two's complement.", ar: 'اكتب $-20$ بالمتمم الثنائي ذي 8 بتات.' }
+    given: { n: -20, bits: 8 }
+    steps:
+      - text: { en: 'Write 20 with eight bits: `00010100`.', ar: 'اكتب 20 بثماني بتات: `00010100`.' }
+      - text: { en: 'Invert every bit: `11101011`.', ar: 'اعكس كل بت: `11101011`.' }
+      - text: { en: 'Add 1: `11101100`.', ar: 'أضف 1: `11101100`.' }
+      - text: { en: 'Check with the weights:', ar: 'تحقّق بالأوزان:' }
+        math: '-128 + 64 + 32 + 8 + 4 = -20'
+    result: { en: 'The bits are $11101100$.', ar: 'البتات هي $11101100$.' }
+    answer: 11101100
+    check: { by: claims, claims: ['int(str(answer), 2) - 2 ** given.bits == given.n', 'len(str(answer)) == given.bits'] }
+  - id: ex-binary-subtract
+    title: { en: 'Subtracting by adding', ar: 'الطرح بالجمع' }
+    problem:
+      - p: { en: 'Compute $50 - 20$ with 8 bits.', ar: 'احسب $50 - 20$ باستعمال 8 بتات.' }
+    given: { a: 50, b: 20, bits: 8 }
+    steps:
+      - text: { en: 'Write 50 as `00110010` and $-20$ as `11101100`.', ar: 'اكتب 50 في الصورة `00110010` و$-20$ في الصورة `11101100`.' }
+      - text: { en: 'Their sum has nine digits: `100011110`.', ar: 'مجموعهما من تسعة أرقام: `100011110`.' }
+      - text: { en: 'Drop the ninth digit. `00011110` is left.', ar: 'أهمل الرقم التاسع، فيبقى `00011110`.' }
+        math: '16 + 8 + 4 + 2 = 30'
+    result: { en: 'The result is $30$.', ar: 'الناتج هو $30$.' }
+    answer: 30
+    check:
+      by: claims
+      claims: ['(int("00110010", 2) + int("11101100", 2)) % 2 ** given.bits == answer', 'given.a == int("00110010", 2) and int("00110010", 2) + int("11101100", 2) == int("100011110", 2)', 'given.a - given.b == answer']
+  - id: ex-binary-overflow
+    title: { en: 'A sum that does not fit', ar: 'مجموع لا يتسع له المكان' }
+    problem:
+      - p: { en: "Which number does an 8-bit processor store for $100 + 50$ in two's complement?", ar: 'ما العدد الذي يخزّنه معالج ذو 8 بتات للمجموع $100 + 50$ بالمتمم الثنائي؟' }
+    given: { a: 100, b: 50, bits: 8 }
+    steps:
+      - text: { en: '`01100100` plus `00110010` is `10010110`.', ar: '`01100100` زائد `00110010` يساوي `10010110`.' }
+      - text: { en: 'Both numbers begin with 0, the sum begins with 1: overflow.', ar: 'يبدأ العددان بالرقم 0 ويبدأ المجموع بالرقم 1: حدث فيض.' }
+      - text: { en: 'The stored bits are read with the weight $-128$ in front.', ar: 'تُقرأ البتات المخزنة بالوزن $-128$ في أولها.' }
+        math: '-128 + 16 + 4 + 2 = -106'
+      - text: { en: 'The true sum 150 is larger than 127. The stored value differs from it by exactly $256$.', ar: 'المجموع الحقيقي 150 أكبر من 127. وتختلف القيمة المخزنة عنه بمقدار $256$ تمامًا.' }
+        math: '150 - 256 = -106'
+    result: { en: 'It stores $-106$.', ar: 'يخزّن $-106$.' }
+    answer: -106
+    check:
+      by: claims
+      claims: ['(given.a + given.b + 128) % 2 ** given.bits - 128 == answer', 'given.a == int("01100100", 2) and given.b == int("00110010", 2) and given.a + given.b == int("10010110", 2)']
+  - id: ex-binary-program
+    title: { en: 'A counter that turns negative', ar: 'عدّاد يصبح سالبًا' }
+    problem:
+      - p:
+          en: 'JavaScript stores numbers in an `Int8Array` with 8 bits. What stands in the counter after 127 is increased by 1?'
+          ar: 'تخزّن JavaScript الأعداد في `Int8Array` باستعمال 8 بتات. ماذا يصبح في العدّاد بعد زيادة 127 بمقدار 1؟'
+      - code:
+          lang: javascript
+          src: |
+            const counter = new Int8Array(1);
+            counter[0] = 127;
+            counter[0] += 1;
+            console.log(counter[0]);
+            console.log((counter[0] & 0xff).toString(2));
+          out: |
+            -128
+            10000000
+    steps:
+      - text: { en: '127 is the largest value, `01111111`. Adding 1 carries through all places.', ar: 'العدد 127 هو أكبر قيمة، أي `01111111`. إضافة 1 تنقل الحمل عبر كل المنازل.' }
+      - text: { en: 'Now only the first bit is set, and it is worth $-128$.', ar: 'الآن لم يبقَ مضبوطًا إلا البت الأول، وقيمته $-128$.' }
+      - text: { en: 'The program reports no error. Whoever needs larger numbers must choose a larger type in advance.', ar: 'لا يُبلّغ البرنامج عن أي خطأ. من يحتاج إلى أعداد أكبر عليه أن يختار نوعًا أوسع من البداية.' }
+    result: { en: 'The counter holds $-128$.', ar: 'في العدّاد $-128$.' }
+    check: { by: code }
+mistakes:
+  - wrong: { en: 'Inverting the bits and forgetting to add 1.', ar: 'عكس البتات ونسيان إضافة 1.' }
+    right: { en: 'Inverting alone gives $-n - 1$. Adding 1 completes the change of sign.', ar: 'العكس وحده يعطي $-n - 1$. وإضافة 1 تُكمل تغيير الإشارة.' }
+  - wrong: { en: 'Calling every carry out of the first place an overflow.', ar: 'اعتبار كل حمل خارج من المنزلة الأولى فيضًا.' }
+    right: { en: "In two's complement the signs decide: equal signs in, the other sign out.", ar: 'في المتمم الثنائي تحسم الإشارتان: إشارتان متساويتان ثم ناتج بالإشارة الأخرى.' }
+  - wrong: { en: 'Reading `11111111` without knowing the type.', ar: 'قراءة `11111111` دون معرفة النوع.' }
+    right: { en: 'The same bits mean $255$ without a sign and $-1$ with one.', ar: 'البتات نفسها تعني $255$ دون إشارة و$-1$ مع إشارة.' }
+summary:
+  - { en: 'Add from the right; 1 and 1 give 0 with a carry.', ar: 'اجمع من اليمين؛ 1 و1 يعطيان 0 مع حمل.' }
+  - { en: "Two's complement: the first of $n$ bits is worth $-2^{n-1}$.", ar: 'المتمم الثنائي: قيمة البت الأول من $n$ بتات هي $-2^{n-1}$.' }
+  - { en: 'Change the sign: invert all bits, then add 1.', ar: 'تغيير الإشارة: اعكس كل البتات ثم أضف 1.' }
+  - { en: 'Overflow: two numbers with the same sign give a result with the other sign.', ar: 'الفيض: عددان بالإشارة نفسها يعطيان ناتجًا بالإشارة الأخرى.' }
+checks:
+  - id: chk-binary-read
+    ask:
+      - p: { en: "Which number is `11110110` in 8-bit two's complement?", ar: 'ما العدد الذي يمثله `11110110` بالمتمم الثنائي ذي 8 بتات؟' }
+    form: { t: num, d: 1, c: ['-10', '0', '0', '0'] }
+    given: { digits: '11110110', bits: 8 }
+    explain:
+      en: '$-128 + 64 + 32 + 16 + 4 + 2 = -10$.'
+      ar: '$-128 + 64 + 32 + 16 + 4 + 2 = -10$.'
+    check: { by: claims, claims: ['int(str(given.digits), 2) - 2 ** given.bits == answer'] }
+  - id: chk-binary-overflow
+    ask:
+      - p: { en: "Which addition causes overflow in 8-bit two's complement?", ar: 'أي عملية جمع تسبب فيضًا بالمتمم الثنائي ذي 8 بتات؟' }
+    options:
+      - { en: '$-100 + 120$', ar: '$-100 + 120$' }
+      - { en: '$-70 + (-60)$', ar: '$-70 + (-60)$' }
+      - { en: '$60 + 60$', ar: '$60 + 60$' }
+    correct: [1]
+    given: { options: [[-100, 120], [-70, -60], [60, 60]], bits: 8 }
+    explain:
+      en: 'The sum $-130$ lies below $-128$. The other sums, $20$ and $120$, fit.'
+      ar: 'المجموع $-130$ أصغر من $-128$. أما المجموعان الآخران $20$ و$120$ فيتسع لهما المكان.'
+    check:
+      by: claims
+      claims: ['[i for i, (a, b) in enumerate(given.options) if not -2 ** (given.bits - 1) <= a + b < 2 ** (given.bits - 1)] == [answer]']
+practice: { categories: [CS01] }
+related: [les-number-bases]
+provenance: { text: original, data: none }

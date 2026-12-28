@@ -29,6 +29,13 @@ const loadSmartPage = () => import('./ui/pages/SmartPage.tsx');
 const loadTestsPage = () => import('./ui/pages/TestsPage.tsx');
 const loadWorkspacePage = () => import('./ui/pages/WorkspacePage.tsx');
 const loadFeedbackPage = () => import('./ui/pages/FeedbackPage.tsx');
+const loadLearnPage = () => import('./ui/learn/LearnPage.tsx');
+const loadPathsPage = () => import('./ui/learn/PathsPage.tsx');
+const loadFormulasPage = () => import('./ui/learn/FormulasPage.tsx');
+const loadGlossaryPage = () => import('./ui/learn/GlossaryPage.tsx');
+const loadCardsPage = () => import('./ui/learn/CardsPage.tsx');
+const loadConceptsPage = () => import('./ui/learn/ConceptsPage.tsx');
+const loadTutorPage = () => import('./ui/learn/TutorPage.tsx');
 const Dashboard = lazy(loadDashboard);
 const Practice = lazy(loadPractice);
 const SudokuPage = lazy(loadSudokuPage);
@@ -47,6 +54,13 @@ const SmartPage = lazy(loadSmartPage);
 const TestsPage = lazy(loadTestsPage);
 const WorkspacePage = lazy(loadWorkspacePage);
 const FeedbackPage = lazy(loadFeedbackPage);
+const LearnPage = lazy(loadLearnPage);
+const PathsPage = lazy(loadPathsPage);
+const FormulasPage = lazy(loadFormulasPage);
+const GlossaryPage = lazy(loadGlossaryPage);
+const CardsPage = lazy(loadCardsPage);
+const ConceptsPage = lazy(loadConceptsPage);
+const TutorPage = lazy(loadTutorPage);
 const SearchDialog = lazy(() => import('./ui/SearchDialog.tsx'));
 
 // O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
@@ -66,6 +80,13 @@ function parseHash(): Route {
 }
 const PAGE_CODE: Record<Route, () => Promise<unknown>> = {
   dashboard: loadDashboard,
+  learn: loadLearnPage,
+  paths: loadPathsPage,
+  formulas: loadFormulasPage,
+  glossary: loadGlossaryPage,
+  cards: loadCardsPage,
+  concepts: loadConceptsPage,
+  tutor: loadTutorPage,
   math: loadPractice,
   mixed: loadPractice,
   cs: loadPractice,
@@ -313,6 +334,13 @@ export default function App() {
           >
             <Suspense fallback={<PageSkeleton />}>
               {route === 'dashboard' && <Dashboard />}
+              {route === 'learn' && <LearnPage />}
+              {route === 'paths' && <PathsPage />}
+              {route === 'formulas' && <FormulasPage />}
+              {route === 'glossary' && <GlossaryPage />}
+              {route === 'cards' && <CardsPage />}
+              {route === 'concepts' && <ConceptsPage />}
+              {route === 'tutor' && <TutorPage />}
               {route === 'math' && <Practice mixed={false} />}
               {route === 'mixed' && <Practice mixed />}
               {route === 'cs' && <Practice key="cs" mixed={false} domain="cs" />}

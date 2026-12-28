@@ -33,6 +33,8 @@ export async function injectFixture(page: Page, display = false) {
     document.getElementById('math-fixture')?.remove();
     const d = document.createElement('section');
     d.id = 'math-fixture';
+    // inkOutside looks at 16 px around a formula: the page's own content (the arrow of the breadcrumb) stays out of them
+    d.style.paddingBottom = '32px';
     d.innerHTML = h;
     document.querySelector('main')!.prepend(d);
   }, html);

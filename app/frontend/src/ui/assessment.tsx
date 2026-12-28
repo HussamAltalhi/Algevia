@@ -60,9 +60,9 @@ function previewTex(p: AnswerPart, raw: string): string | null {
     if (f.t === 'set' || f.t === 'multiset') {
       const items = splitList(raw);
       if (items.some((x) => !x)) return null;
-      return `\\left\\{${items.map((x) => exprTex(parse(x))).join(',\\ ')}\\right\\}`;
+      return `\\left\\{${items.map((x) => exprTex(parse(x), 0, true)).join(',\\ ')}\\right\\}`;
     }
-    return exprTex(parse(raw, f.t === 'expr' ? f.vars : []));
+    return exprTex(parse(raw, f.t === 'expr' ? f.vars : []), 0, true);
   } catch {
     return null;
   }

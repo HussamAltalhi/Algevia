@@ -582,3 +582,41 @@ a phone.
 - **Compatibility.** Sessions from before 3.5.1 have no play record: they are not offered for resuming and are shown,
   completed or not, exactly as before. Puzzle ids, seeds, configurations, templates and results are unchanged.
 
+## 23. Learning Center (Algevia 4.0 Release T, D-83) — `src/learn/`, `src/ui/learn/`
+
+**Reading is not mastery.** Opening and finishing a lesson, the answers to its knowledge checks and flashcard reviews are
+personal items of the kinds `lesson` and `card` in `algevia-results`. No learning session is written, so accuracy, the
+Mistake Bank, mastery, goals and Smart Practice do not change. Both kinds are outside the kinds the server accepts: they
+stay on the device until Release Z offers synchronisation with its own consent.
+
+- **Lesson record** (`records.ts`): first and last opening; *finished* only when the learner presses "I finished reading",
+  with the edition read; for each check the **first** answer and the number of tries.
+- **Evidence for a concept** (`graph.ts`, `evidenceFor`), the strongest that is recorded:
+  *practised* (mastery *proficient* or *strong*, §12, in a category that tests the concept) → *checked* (every answered
+  check of its lesson was right at the first try) → *read* → *assumed* (school knowledge without a lesson) → *none*,
+  shown as "No evidence yet". Nothing is estimated.
+- **"Start with"** lists the lessons of required concepts whose evidence is *none*, prerequisites first. Nothing is locked.
+- **Learning paths:** the position is the number of finished lessons, the next lesson is the first unfinished one. The
+  optional diagnostic asks the first check of every lesson and suggests the first lesson whose question was not answered
+  correctly. It is not stored.
+- **Flashcards:** one card per term, formula and explained concept (`decks.ts`, no separate text). The learner judges the
+  recall: *not known* = incorrect, *with effort* = assisted, *known* = correct, on the schedule of §11 at level 1. The state
+  is replayed from the reviews, so it depends on nothing else. A day brings the due cards, longest overdue first, then at most ten
+  new ones. In a round a card not known comes back at the end; only its first judgement is recorded.
+
+**Step-by-step tutor** (`tutor.ts`), five kinds of problems; nothing is recorded and nothing typed is executed:
+
+| Kind | A line is accepted when | Not decided |
+|---|---|---|
+| Order of operations | it has exactly the same value (rational arithmetic) | anything but numbers, + − · / ^ and brackets |
+| Linear equation | it has the same solution set | non-linear terms, other letters |
+| Elimination, 2 or 3 unknowns | the whole system has the same solutions | non-linear terms, a line that cannot be read |
+| Boolean algebra | its truth table is the same | more than the variables A–D, other symbols |
+| Truth table | every value of a column is right (columns of parts first) | — |
+
+An unchanged line is neither right nor wrong. A wrong line is explained by what can be computed (its value, the solution
+it would have, a row of the truth table, a frequent mistake that gives exactly this line). Whatever cannot be read is *not
+supported*, never *wrong*. Hints come in three steps: the idea, the operation, the line. The tutor judges only these
+kinds; it does not judge proofs.
+
+Tests: `tests/unit/tutor.test.ts`, `tests/unit/learn-center.test.ts`, `tests/e2e/learn.spec.ts`.

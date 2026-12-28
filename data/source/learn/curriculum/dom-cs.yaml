@@ -1,0 +1,221 @@
+id: dom-cs
+title: { en: 'Computer Science', ar: 'علوم الحاسوب' }
+summary: { en: 'How data is represented, stored, processed, transmitted and tested.', ar: 'كيف تُمثَّل البيانات وتُخزَّن وتُعالَج وتُنقل وتُختبر.' }
+subjects:
+  - id: sub-computer-architecture
+    title: { en: 'Computer architecture', ar: 'معمارية الحاسوب' }
+    objectives:
+      - { en: 'Calculate with binary numbers of fixed length and recognise overflow.', ar: 'الحساب بأعداد ثنائية ثابتة الطول وتمييز الفيض.' }
+      - { en: 'Read and simplify logic circuits.', ar: 'قراءة الدوائر المنطقية وتبسيطها.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-binary-arithmetic
+        title: { en: 'Binary arithmetic', ar: 'الحساب الثنائي' }
+        covers: [CS01]
+        lessons:
+          - { id: les-binary-arithmetic, status: published }
+      - id: top-logic-circuits
+        title: { en: 'Logic circuits', ar: 'الدوائر المنطقية' }
+        covers: [CS02]
+        lessons:
+          - { id: les-logic-circuits, status: planned }
+  - id: sub-databases
+    title: { en: 'Databases', ar: 'قواعد البيانات' }
+    objectives:
+      - { en: 'Write queries that filter, group and join tables.', ar: 'كتابة استعلامات ترشّح الجداول وتجمعها وتربطها.' }
+      - { en: 'Design tables without redundant data.', ar: 'تصميم جداول دون بيانات مكررة.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-sql-queries
+        title: { en: 'SQL queries', ar: 'استعلامات SQL' }
+        covers: [CS03]
+        lessons:
+          - { id: les-sql-select, status: published }
+      - id: top-sql-lab
+        title: { en: 'Writing queries', ar: 'كتابة الاستعلامات' }
+        covers: [CS19]
+        lessons:
+          - { id: les-sql-writing-queries, status: planned }
+      - id: top-sql-advanced
+        title: { en: 'Advanced SQL', ar: 'SQL المتقدم' }
+        covers: [CS10]
+        lessons:
+          - { id: les-sql-advanced, status: planned }
+      - id: top-er-modelling
+        title: { en: 'Entity-relationship modelling', ar: 'نمذجة الكيانات والارتباطات' }
+        covers: [CS17]
+        lessons:
+          - { id: les-er-model, status: planned }
+      - id: top-functional-dependencies
+        title: { en: 'Functional dependencies', ar: 'الاعتماديات الوظيفية' }
+        covers: [CS18]
+        lessons:
+          - { id: les-functional-dependencies, status: planned }
+      - id: top-normalisation
+        title: { en: 'Normalisation and keys', ar: 'التطبيع والمفاتيح' }
+        covers: [CS12]
+        lessons:
+          - { id: les-normalisation, status: planned }
+  - id: sub-algorithms
+    title: { en: 'Algorithms and data structures', ar: 'الخوارزميات وهياكل البيانات' }
+    objectives:
+      - { en: 'Trace an algorithm by hand and state its cost.', ar: 'تتبع خوارزمية يدويًا وبيان كلفتها.' }
+      - { en: 'Choose a data structure for a task.', ar: 'اختيار هيكل بيانات مناسب لمهمة.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-sorting-searching
+        title: { en: 'Sorting and searching', ar: 'الفرز والبحث' }
+        covers: [CS04]
+        lessons:
+          - { id: les-sorting-searching, status: planned }
+      - id: top-data-structures
+        title: { en: 'Data structures', ar: 'هياكل البيانات' }
+        covers: [CS05]
+        lessons:
+          - { id: les-data-structures, status: planned }
+      - id: top-complexity
+        title: { en: 'Complexity', ar: 'التعقيد' }
+        covers: [CS11]
+        lessons:
+          - { id: les-complexity, status: planned }
+      - id: top-graph-algorithms
+        title: { en: 'Graph algorithms', ar: 'خوارزميات الرسوم البيانية' }
+        covers: [CS20]
+        lessons:
+          - { id: les-graph-algorithms, status: planned }
+  - id: sub-operating-systems
+    title: { en: 'Operating systems', ar: 'أنظمة التشغيل' }
+    objectives:
+      - { en: 'Compute waiting times and page faults for a given strategy.', ar: 'حساب أزمنة الانتظار وأخطاء الصفحات لاستراتيجية معينة.' }
+      - { en: 'Detect race conditions and deadlocks.', ar: 'اكتشاف حالات التسابق والاستعصاء.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-cpu-scheduling
+        title: { en: 'CPU scheduling', ar: 'جدولة المعالج' }
+        covers: [CS06]
+        lessons:
+          - { id: les-cpu-scheduling, status: planned }
+      - id: top-memory-management
+        title: { en: 'Memory management', ar: 'إدارة الذاكرة' }
+        covers: [CS13]
+        lessons:
+          - { id: les-memory-management, status: planned }
+      - id: top-processes-threads
+        title: { en: 'Processes and threads', ar: 'العمليات والخيوط' }
+        covers: [CS21]
+        lessons:
+          - { id: les-processes-threads, status: planned }
+      - id: top-synchronisation
+        title: { en: 'Synchronisation and deadlock', ar: 'التزامن والاستعصاء' }
+        covers: [CS22]
+        lessons:
+          - { id: les-synchronisation-deadlock, status: planned }
+  - id: sub-networks
+    title: { en: 'Computer networks', ar: 'شبكات الحاسوب' }
+    objectives:
+      - { en: 'Divide an address range into subnets.', ar: 'تقسيم نطاق عناوين إلى شبكات فرعية.' }
+      - { en: 'Find a route and explain what each protocol does.', ar: 'إيجاد مسار وشرح دور كل بروتوكول.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-subnetting
+        title: { en: 'IP subnetting', ar: 'تقسيم الشبكات الفرعية' }
+        covers: [CS07]
+        lessons:
+          - { id: les-subnetting, status: planned }
+      - id: top-error-detection
+        title: { en: 'Error detection', ar: 'اكتشاف الأخطاء' }
+        covers: [CS15]
+        lessons:
+          - { id: les-error-detection, status: planned }
+      - id: top-routing
+        title: { en: 'Routing', ar: 'التوجيه' }
+        covers: [CS23]
+        lessons:
+          - { id: les-routing, status: planned }
+      - id: top-protocols
+        title: { en: 'Network protocols', ar: 'بروتوكولات الشبكات' }
+        covers: [CS24]
+        lessons:
+          - { id: les-network-protocols, status: planned }
+  - id: sub-security
+    title: { en: 'Cryptography', ar: 'التشفير' }
+    objectives:
+      - { en: 'Carry out small public-key calculations.', ar: 'إجراء حسابات صغيرة للتشفير بالمفتاح العام.' }
+      - { en: 'Explain why key length matters.', ar: 'شرح أهمية طول المفتاح.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-cryptographic-mathematics
+        title: { en: 'Cryptographic mathematics', ar: 'رياضيات التشفير' }
+        covers: [CS14]
+        lessons:
+          - { id: les-cryptographic-mathematics, status: planned }
+  - id: sub-theory
+    title: { en: 'Theory of computation', ar: 'نظرية الحوسبة' }
+    objectives:
+      - { en: 'Decide which words a machine accepts.', ar: 'تحديد الكلمات التي تقبلها آلة.' }
+      - { en: 'Match a language with the simplest machine that recognises it.', ar: 'ربط لغة بأبسط آلة تتعرّف عليها.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-finite-automata
+        title: { en: 'Finite automata', ar: 'الآلات المنتهية' }
+        covers: [CS08]
+        lessons:
+          - { id: les-finite-automata, status: planned }
+      - id: top-automata-2
+        title: { en: 'Pushdown automata and Turing machines', ar: 'أوتوماتا المكدس وآلات تورنغ' }
+        covers: [CS25]
+        lessons:
+          - { id: les-pushdown-turing, status: planned }
+      - id: top-formal-languages
+        title: { en: 'Formal languages', ar: 'اللغات الصورية' }
+        covers: [CS26]
+        lessons:
+          - { id: les-formal-languages, status: planned }
+  - id: sub-programming
+    title: { en: 'Programming', ar: 'البرمجة' }
+    objectives:
+      - { en: 'Predict what a short program prints.', ar: 'توقّع ما يطبعه برنامج قصير.' }
+      - { en: 'Write a function that meets a description.', ar: 'كتابة دالة تحقق وصفًا معطى.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-programming-fundamentals
+        title: { en: 'Programming fundamentals', ar: 'أساسيات البرمجة' }
+        covers: [CS27]
+        lessons:
+          - { id: les-programming-fundamentals, status: planned }
+      - id: top-code-tracing
+        title: { en: 'Code tracing', ar: 'تتبع الشيفرة' }
+        covers: [CS09]
+        lessons:
+          - { id: les-code-tracing, status: planned }
+  - id: sub-software-engineering
+    title: { en: 'Software engineering', ar: 'هندسة البرمجيات' }
+    objectives:
+      - { en: 'Find the cause of a defect and prove the correction with a test.', ar: 'إيجاد سبب الخلل وإثبات إصلاحه باختبار.' }
+      - { en: 'Recognise a violated design principle.', ar: 'تمييز مبدأ تصميم مُنتهَك.' }
+    assessment:
+      - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }
+    topics:
+      - id: top-debugging
+        title: { en: 'Software processes and debugging', ar: 'عمليات البرمجيات وتصحيح الأخطاء' }
+        covers: [CS16]
+        lessons:
+          - { id: les-debugging, status: planned }
+      - id: top-design-principles
+        title: { en: 'Design principles', ar: 'مبادئ التصميم' }
+        covers: [CS28]
+        lessons:
+          - { id: les-design-principles, status: planned }
+      - id: top-software-testing
+        title: { en: 'Software testing', ar: 'اختبار البرمجيات' }
+        covers: [CS29]
+        lessons:
+          - { id: les-software-testing, status: planned }

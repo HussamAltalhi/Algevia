@@ -17,7 +17,7 @@ description: >-
 Every number the owner sees about their learning must be reproducible from genuine evidence, explainable in one
 sentence, and identical on every device with the same synced results. Rules of record: `docs/ASSESSMENT.md` (§1–§6
 assessment, scoring, metrics, storage; §11 Mistake Bank and schedule; §12 mastery; §13 Smart Practice; §14 daily
-learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Workspace). Decisions: D-62 (results), D-63
+learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Workspace; §23 lessons, flashcards, tutor). Decisions: D-62 (results), D-63
 (Algevia 3.0), D-64 (Release B).
 
 ## When to use
