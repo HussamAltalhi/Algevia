@@ -1,0 +1,135 @@
+- id: trm-subquery
+  term: { en: 'subquery', ar: 'استعلام فرعي' }
+  definition:
+    en: 'A query written in brackets inside another query. It gives one value, a list of values or a table that the outer query works with.'
+    ar: 'استعلام يُكتب بين قوسين داخل استعلام آخر، ويعطي قيمة واحدة أو قائمة قيم أو جدولًا يستعمله الاستعلام الخارجي.'
+  context:
+    en: 'A subquery that uses a column of the outer query is called correlated: its result depends on the current outer row.'
+    ar: 'إذا استعمل الاستعلام الفرعي عمودًا من الاستعلام الخارجي سُمّي مرتبطًا (correlated)، لأن نتيجته تتوقف على الصف الخارجي الحالي.'
+  domains: [dom-cs]
+  related: [trm-query]
+- id: trm-outer-join
+  term: { en: 'outer join', ar: 'ربط خارجي' }
+  definition:
+    en: 'A join that also keeps rows without a partner, from the left table, the right table or both, and fills the missing columns with `NULL`.'
+    ar: 'ربط يُبقي أيضًا الصفوف التي لا مقابل لها، من الجدول الأيسر أو الأيمن أو كليهما، ويملأ الأعمدة المفقودة بالقيمة `NULL`.'
+  domains: [dom-cs]
+  related: [trm-join, trm-null]
+- id: trm-common-table-expression
+  term: { en: 'common table expression', ar: 'تعبير جدول مشترك' }
+  abbr: CTE
+  definition:
+    en: 'A named intermediate result, defined with `WITH` before a query and used in that query like a table. It exists only for this one statement.'
+    ar: 'نتيجة وسيطة لها اسم، تُعرَّف بالكلمة `WITH` قبل الاستعلام وتُستعمل فيه كأنها جدول. ولا وجود لها خارج هذه التعليمة الواحدة.'
+  domains: [dom-cs]
+  related: [trm-subquery]
+- id: trm-window-function
+  term: { en: 'window function', ar: 'دالة نافذة' }
+  definition:
+    en: 'A function with `OVER (…)` that calculates a value for each row from a set of related rows, without merging the rows into one.'
+    ar: 'دالة تُكتب مع `OVER (…)` وتحسب لكل صف قيمة من مجموعة صفوف مرتبطة به، دون دمج الصفوف في صف واحد.'
+  domains: [dom-cs]
+  related: [trm-aggregate-function]
+- id: trm-entity
+  term: { en: 'entity', ar: 'كيان' }
+  definition:
+    en: 'A single thing about which data are stored and which can be told apart from all others, such as one particular animal.'
+    ar: 'شيء واحد تُخزَّن عنه بيانات ويمكن تمييزه عن غيره، كحيوان بعينه.'
+  context:
+    en: 'Entities of the same kind form an entity type. A model describes entity types; in the table of an entity type, every row stands for one entity.'
+    ar: 'تشكّل الكيانات من النوع نفسه نوع كيان. يصف النموذج أنواع الكيانات، وفي جدول نوع الكيان يمثل كل صف كيانًا واحدًا.'
+  domains: [dom-cs]
+  related: [trm-relationship, trm-primary-key]
+- id: trm-relationship
+  term: { en: 'relationship', ar: 'ارتباط' }
+  definition:
+    en: 'A connection between entities that is worth recording, such as "keeper cares for animal". It may have attributes of its own.'
+    ar: 'صلة بين كيانات تستحق التسجيل، مثل «الحارس يعتني بالحيوان». وقد تكون للارتباط سمات خاصة به.'
+  domains: [dom-cs]
+  related: [trm-entity, trm-cardinality]
+- id: trm-cardinality
+  term: { en: 'cardinality ratio', ar: 'نسبة التعدد' }
+  definition:
+    en: 'States for a relationship between two entity types whether an entity of either side can have at most one partner or several: $1{:}1$, $1{:}\mathrm{N}$, $\mathrm{N}{:}1$ or $\mathrm{M}{:}\mathrm{N}$.'
+    ar: 'تبيّن في ارتباط بين نوعي كيانات هل يكون للكيان من كل طرف شريك واحد على الأكثر أم عدة شركاء: $1{:}1$ أو $1{:}\mathrm{N}$ أو $\mathrm{N}{:}1$ أو $\mathrm{M}{:}\mathrm{N}$.'
+  domains: [dom-cs]
+  related: [trm-relationship]
+- id: trm-primary-key
+  term: { en: 'primary key', ar: 'مفتاح أساسي' }
+  definition:
+    en: 'The column, or combination of columns, chosen to identify every row of a table. Its value is never missing and never occurs twice.'
+    ar: 'العمود أو مجموعة الأعمدة المختارة لتمييز كل صف في الجدول. لا تغيب قيمته أبدًا ولا تتكرر.'
+  domains: [dom-cs]
+  related: [trm-foreign-key]
+- id: trm-functional-dependency
+  term: { en: 'functional dependency', ar: 'اعتمادية وظيفية' }
+  definition:
+    en: 'The rule $X \to Y$ for a table: rows with equal values in the columns $X$ always have equal values in the columns $Y$ too. One says that $X$ determines $Y$.'
+    ar: 'قاعدة $X \to Y$ في جدول: كل صفين تتساوى قيمهما في الأعمدة $X$ تتساوى قيمهما في الأعمدة $Y$ أيضًا. ويقال إن $X$ تحدد $Y$.'
+  domains: [dom-cs]
+  related: [trm-closure, trm-primary-key]
+- id: trm-closure
+  term: { en: 'attribute closure', ar: 'انغلاق مجموعة السمات' }
+  definition:
+    en: 'The set $X^{+}$ of all attributes that the attributes $X$ determine under the given dependencies, including $X$ itself.'
+    ar: 'المجموعة $X^{+}$ لكل السمات التي تحددها السمات $X$ وفق الاعتماديات المعطاة، ومنها $X$ نفسها.'
+  context:
+    en: 'One also says: the closure of $X$ under $F$.'
+    ar: 'يقال أيضًا: انغلاق $X$ تحت $F$. وتسمّيه بعض النصوص «إغلاقًا» أو «منغلقًا».'
+  domains: [dom-cs]
+  related: [trm-functional-dependency]
+- id: trm-minimal-cover
+  term: { en: 'minimal cover', ar: 'غطاء أصغري' }
+  definition:
+    en: 'A set of dependencies that says the same as the given set, with a single attribute on every right side, no superfluous attribute on a left side and no superfluous dependency.'
+    ar: 'مجموعة اعتماديات تقول ما تقوله المجموعة المعطاة، في كل طرف أيمن منها سمة واحدة، ولا سمة زائدة في أي طرف أيسر، ولا اعتمادية فائضة.'
+  domains: [dom-cs]
+  related: [trm-functional-dependency, trm-closure]
+- id: trm-decomposition
+  term: { en: 'decomposition', ar: 'تفكيك' }
+  definition:
+    en: 'Replacing a table by several tables with fewer columns that together contain all its columns.'
+    ar: 'استبدال عدة جداول أقل أعمدة بجدول واحد، على أن تضم معًا كل أعمدته.'
+  context:
+    en: 'It is lossless if joining the parts always gives back exactly the original table.'
+    ar: 'يكون التفكيك غير فاقد (ويقال أيضًا: تقسيم دون فقد) إذا أعاد ربط الأجزاء الجدول الأصلي تمامًا في كل الأحوال.'
+  domains: [dom-cs]
+  related: [trm-functional-dependency, trm-join]
+- id: trm-candidate-key
+  term: { en: 'candidate key', ar: 'مفتاح مرشح' }
+  definition:
+    en: 'A set of attributes that determines all attributes of the table and from which no attribute can be left out. One candidate key is chosen as the primary key.'
+    ar: 'مجموعة سمات تحدد كل سمات الجدول ولا يمكن الاستغناء عن أي سمة منها. ويُختار أحد المفاتيح المرشحة مفتاحًا أساسيًا.'
+  domains: [dom-cs]
+  related: [trm-primary-key, trm-closure, trm-superkey]
+- id: trm-superkey
+  term: { en: 'superkey', ar: 'مفتاح فائق' }
+  definition:
+    en: 'A set of attributes that determines all attributes of the table. It contains a candidate key and may hold superfluous attributes.'
+    ar: 'مجموعة سمات تحدد كل سمات الجدول. تحوي مفتاحًا مرشحًا، وقد تكون فيها سمات زائدة.'
+  domains: [dom-cs]
+  related: [trm-candidate-key]
+- id: trm-prime-attribute
+  term: { en: 'prime attribute', ar: 'سمة أولية' }
+  definition:
+    en: 'An attribute that belongs to at least one candidate key. (An attribute is a column of the table.)'
+    ar: 'سمة تنتمي إلى مفتاح مرشح واحد على الأقل. (تسمّي بعض التمارين السمة «خاصية».)'
+  domains: [dom-cs]
+  related: [trm-candidate-key]
+- id: trm-normal-form
+  term: { en: 'normal form', ar: 'صيغة معيارية' }
+  definition:
+    en: 'A condition on a table: 1NF demands single values in the cells, the higher forms restrict the dependencies and so rule out certain kinds of repeated data. The usual steps are 1NF, 2NF, 3NF and BCNF, each stricter than the one before.'
+    ar: 'شرط على الجدول: تشترط 1NF قيمة واحدة في كل خلية، وتقيّد الصيغ الأعلى الاعتماديات فتمنع أنواعًا معينة من تكرار البيانات. والدرجات المعتادة هي 1NF و2NF و3NF وBCNF، وكل منها أشد من سابقتها.'
+  context:
+    en: 'The exercises ask for the highest normal form that a table satisfies.'
+    ar: 'تسأل التمارين عن أعلى صيغة يحققها الجدول. وتسمّى أيضًا «صيغة طبيعية».'
+  domains: [dom-cs]
+  related: [trm-redundancy, trm-functional-dependency]
+- id: trm-redundancy
+  term: { en: 'data redundancy', ar: 'تكرار البيانات' }
+  definition:
+    en: 'The same fact is stored in several places, so that a change has to be made everywhere and contradictions can arise.'
+    ar: 'تخزين الحقيقة نفسها في عدة مواضع، فيلزم تعديلها في كل موضع وقد تنشأ تناقضات.'
+  domains: [dom-cs]
+  related: [trm-normal-form]

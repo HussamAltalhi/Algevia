@@ -741,6 +741,21 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     binary arithmetic, SQL). The lessons for all categories and puzzle types are Release U.
   - *Terms* follow the wording the application already uses (for example "جدول الصواب", "المتمم الثنائي").
   - No dataset, engine, Worker, D1 or synchronisation change; no new dependency.
+- **D-84** 2026-12-28 · **Mathematics, Computer Science and Puzzle Academy** (Algevia 4.0 Release U, brief §15–19, F01).
+  - *One lesson per exercise category and one tutorial per puzzle type.* A category that belongs to an earlier lesson shares
+    it; no category is left without one (`validate-content.ts --coverage`).
+  - *Every batch was written and then reviewed by a second reader* that had not seen the author's reasoning and recomputed
+    the results by its own route. Both were AI agents; no person other than the owner has read the lessons.
+  - *The exercises' word wins.* A lesson uses the Arabic term of the exercises it leads to and names a widespread other
+    term once. Where interface texts contradicted each other, one word was chosen (`strings.ts`; no published data changed).
+    Decided terms: `bilingual-terminology.md` of `algevia-lesson-authoring`.
+  - *Puzzle boards are data, not pictures* (block `board`): the script that checks an example solves the board the reader
+    sees, and compares every board of the steps with the solutions.
+  - *The verifier reads more:* matrices, vectors and aligned lines are recomputed as well as numbers.
+  - *Terms, formulas, cards and the concept map are filtered by subject*, because the whole lists became long.
+  - *Diagrams* (also those of the exercises) place labels and loops where no arrow or other label is in the way. The data
+    of the exercises is unchanged.
+  - No dataset, engine, Worker, D1 or synchronisation change; no new dependency.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

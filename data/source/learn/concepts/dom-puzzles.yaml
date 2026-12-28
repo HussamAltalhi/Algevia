@@ -1,0 +1,67 @@
+# Concepts of the Puzzle Academy. Playing a puzzle is no evidence for a concept of mathematics.
+- id: con-candidates
+  name: { en: 'Candidates of a cell', ar: 'الأرقام الممكنة في خانة' }
+  requires: []
+- id: con-sudoku-singles
+  name: { en: 'Naked and hidden singles', ar: 'الخانة الوحيدة والموضع الوحيد' }
+  requires: [con-candidates]
+- id: con-sudoku-pairs
+  name: { en: 'Pairs, pointing pairs and box-line reduction', ar: 'الأزواج والأزواج المشيرة واختزال المربع والخط' }
+  requires: [con-sudoku-singles]
+- id: con-sudoku-x-wing
+  name: { en: 'X-Wing', ar: 'نمط X-Wing' }
+  requires: [con-sudoku-pairs]
+- id: con-sum-combinations
+  name: { en: 'Sums with few possible digit sets', ar: 'المجاميع ذات المجموعات القليلة' }
+  requires: [con-candidates, con-integer-arithmetic]
+- id: con-cage-combinations
+  name: { en: 'Combinations of a cage', ar: 'توليفات القفص' }
+  requires: [con-candidates, con-integer-arithmetic]
+- id: con-inequality-chain
+  name: { en: 'Chains of inequality signs', ar: 'سلاسل المتباينات' }
+  requires: [con-candidates]
+- id: con-magic-constant
+  name: { en: 'Magic constant', ar: 'الثابت السحري' }
+  requires: [con-linear-equation]
+- id: con-column-carry
+  name: { en: 'Carries between the columns', ar: 'الحمل بين الأعمدة' }
+  requires: [con-place-value]
+- id: con-path-gaps
+  name: { en: 'Closing the gaps of a number path', ar: 'سد فجوات مسار الأعداد' }
+  requires: [con-integer-arithmetic]
+- id: con-parity-colouring
+  name: { en: 'Parity on a chessboard colouring', ar: 'الزوجية على تلوين رقعة الشطرنج' }
+  requires: [con-path-gaps]
+- id: con-grid-scanning
+  name: { en: 'Scanning a grid systematically', ar: 'مسح الشبكة بطريقة منظمة' }
+  requires: [con-integer-arithmetic]
+- id: con-pattern-differences
+  name: { en: 'Finding the rule of a sequence', ar: 'إيجاد قاعدة المتتالية' }
+  requires: [con-arithmetic-sequence, con-geometric-series]
+- id: con-crossing-letters
+  name: { en: 'Crossing letters', ar: 'الحروف المتقاطعة' }
+  requires: []
+- id: con-word-directions
+  name: { en: 'Searching for a word in eight directions', ar: 'البحث عن كلمة في ثمانية اتجاهات' }
+  requires: [con-grid-scanning]
+- id: con-hidden-password
+  name: { en: 'Reading the hidden password', ar: 'قراءة كلمة السر المخفية' }
+  requires: [con-word-directions]
+- id: con-line-overlap
+  name: { en: 'Overlap of all placements of a line', ar: 'تقاطع كل الأوضاع الممكنة لسطر' }
+  requires: [con-integer-arithmetic]
+- id: con-elimination-reasoning
+  name: { en: 'Reasoning by elimination', ar: 'الاستنتاج بالاستبعاد' }
+  requires: [con-truth-table]
+- id: con-mine-counting
+  name: { en: 'Counting neighbours and comparing two clues', ar: 'عدّ الجيران ومقارنة دليلين' }
+  requires: [con-integer-arithmetic, con-set-operations]
+- id: con-solving-order
+  name: { en: 'Solving without destroying what is finished', ar: 'الحل دون إفساد ما اكتمل' }
+  requires: [con-integer-arithmetic]
+- id: con-inversion-parity
+  name: { en: 'Inversions and solvability', ar: 'الانقلابات وقابلية الحل' }
+  requires: [con-parity-colouring, con-solving-order]
+- id: con-memory-strategy
+  name: { en: 'Order in which cards are turned', ar: 'ترتيب قلب البطاقات' }
+  requires: [con-integer-arithmetic]

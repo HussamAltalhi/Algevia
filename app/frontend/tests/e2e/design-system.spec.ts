@@ -187,7 +187,9 @@ test('tabs have one tab stop and follow the reading direction; charts show their
   expect(await page.getByTestId('viz-tabs').locator('[tabindex="0"]').count()).toBe(1);
   const table = page.getByTestId('chart-table').first();
   await table.locator('summary').click();
-  const observed = await table.locator('tbody tr td:nth-child(2)').allTextContents();
+  const cells = table.locator('tbody tr td:nth-child(2)');
+  await expect(cells.first()).toBeVisible(); // the rows are drawn after the click, not with it
+  const observed = await cells.allTextContents();
   const trials = Number(await page.getByTestId('prob-trials').inputValue());
   expect(observed.map(Number).reduce((a, b) => a + b, 0)).toBe(trials); // the table holds every trial
 });

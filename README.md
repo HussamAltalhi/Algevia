@@ -61,6 +61,11 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   or Markdown. The menu is grouped (Learn, Practise smarter, Puzzles, Your progress, App) and Home lists every
   section; every earlier page keeps its address. **Mixed Practice** draws one batch from several categories, and
   **Favorites** collects starred exercises.
+- **Learning Center (Algevia 4.0, in progress):** 84 bilingual lessons, one for every exercise category and a tutorial
+  for each of the 17 puzzle types, with worked examples that open step by step, short knowledge checks, learning paths,
+  a formula library, a glossary, flashcards, a concept map and a step tutor. Examples are original and recomputed by an
+  independent check; they are not counted as exercises.
+  Rules: [`docs/EDUCATIONAL_CONTENT_SPEC.md`](docs/EDUCATIONAL_CONTENT_SPEC.md).
 - **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker), with **generation
   options** for every category: subcategory, answer range, signs, zero, matrix size and number of unknowns.
 - **Browse, Practice and Test modes:** browse batches with answers and solutions shown or hidden; practise with exact
@@ -144,6 +149,7 @@ app/frontend/            React + TypeScript + Vite static app
   src/engines/logic      fourteen logic puzzles (groups A, B, C): generators, rule checkers, uniqueness solvers
   src/viz                Graphing & Visualisation: bounded expression parser, numerics, models
   src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice, tests, workspace, insights, feedback notebook
+  src/learn, src/ui/learn  Learning Center: content loading, tools, boards, tutor, pages (source: data/source/learn)
   src/cloud              optional owner sign-in and offline-first sync (IndexedDB outbox)
   src/pdf                puzzle PDF workbooks (pdf-lib + fontkit)
   src/ui (nav.ts: routes and menu groups), src/i18n, src/typography, src/settings, src/data, src/workers

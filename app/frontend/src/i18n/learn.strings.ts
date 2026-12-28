@@ -17,6 +17,10 @@ const T: Record<string, [en: string, ar: string]> = {
   'learn.code.pseudocode': ['Pseudocode', 'شبه شيفرة'],
   'learn.code.text': ['Text', 'نص'],
   'learn.table': ['Table', 'جدول'],
+  'learn.board': ['Puzzle board', 'لوحة اللغز'],
+  'learn.board.empty': ['empty', 'فارغة'],
+  'learn.board.blocked': ['blocked', 'مغلقة'],
+  'learn.board.notes': ['possible: {list}', 'الممكن: {list}'],
   'learn.offline': [
     'This content is not stored on this device. Connect to the internet and try again.',
     'هذا المحتوى غير محفوظ على هذا الجهاز. اتصل بالإنترنت ثم أعد المحاولة.',
@@ -40,7 +44,9 @@ const T: Record<string, [en: string, ar: string]> = {
   'learn.tab.lessons': ['Lessons', 'الدروس'],
   'learn.tab.guide': ['Study guide', 'دليل الدراسة'],
   'learn.domain': ['Domain', 'المجال'],
-  'learn.allDomains': ['All domains', 'كل المجالات'],
+  'learn.subject': ['Subject', 'الموضوع'],
+  'learn.subject.all': ['All subjects', 'كل المواضيع'],
+  'learn.subject.domain': ['{name}: everything', '{name}: الكل'],
   'learn.in': ['Used in:', 'يَرِد في:'],
   'learn.keep.store': ['Keep offline ({size})', 'احفظ للعمل دون اتصال ({size})'],
   'learn.keep.stored': ['Stored on this device', 'محفوظ على هذا الجهاز'],
@@ -126,6 +132,7 @@ const T: Record<string, [en: string, ar: string]> = {
     'Every question was answered correctly. Start wherever you like.',
     'أجبت عن كل الأسئلة بشكل صحيح. ابدأ من حيث تشاء.',
   ],
+  'formulas.count': ['Formulas: {n}', 'عدد القوانين: {n}'],
   'formulas.search': ['Search formulas', 'ابحث في القوانين'],
   'formulas.more': ['Details', 'التفاصيل'],
   'formulas.less': ['Less', 'أقل'],
@@ -169,8 +176,8 @@ const T: Record<string, [en: string, ar: string]> = {
   'concepts.nothing': ['nothing on this map', 'لا شيء في هذه الخريطة'],
   'concepts.lesson': ['Open the lesson', 'افتح الدرس'],
   'concepts.legend': [
-    'An arrow leads from a concept to one that needs it. A dashed frame marks school knowledge. Choose a concept to see its links.',
-    'يتجه السهم من المفهوم إلى مفهوم يحتاج إليه. الإطار المتقطع يدل على معرفة مدرسية. اختر مفهومًا لترى روابطه.',
+    'An arrow leads from a concept to one that needs it. A dashed frame marks school knowledge, a grey box a concept of another subject. Choose a concept to see its links.',
+    'يتجه السهم من المفهوم إلى مفهوم يحتاج إليه. الإطار المتقطع يدل على معرفة مدرسية، والمربع الرمادي على مفهوم من موضوع آخر. اختر مفهومًا لترى روابطه.',
   ],
 
   'tutor.intro': [

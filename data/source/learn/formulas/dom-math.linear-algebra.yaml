@@ -1,0 +1,259 @@
+- id: fml-matrix-product
+  name: { en: 'Entry of a matrix product', ar: 'عنصر من حاصل ضرب المصفوفات' }
+  tex: '(AB)_{ij} = a_{i1} b_{1j} + a_{i2} b_{2j} + \cdots + a_{in} b_{nj}'
+  variables:
+    - { tex: 'i', means: { en: 'the row of $A$', ar: 'رقم الصف في $A$' } }
+    - { tex: 'j', means: { en: 'the column of $B$', ar: 'رقم العمود في $B$' } }
+    - { tex: 'n', means: { en: 'the number of columns of $A$ and of rows of $B$', ar: 'عدد أعمدة $A$ وهو أيضًا عدد صفوف $B$' } }
+  conditions:
+    - { en: '$A$ has as many columns as $B$ has rows.', ar: 'عدد أعمدة $A$ يساوي عدد صفوف $B$.' }
+  example:
+    id: ex-fml-matrix-product
+    title: { en: 'A single entry', ar: 'عنصر واحد' }
+    problem:
+      - p: { en: 'Find the entry in row 1, column 2 of $\begin{bmatrix} 1 & -3 \\ 2 & 5 \end{bmatrix} \begin{bmatrix} 4 & 6 \\ 0 & 2 \end{bmatrix}$.', ar: 'أوجد العنصر الواقع في الصف 1 والعمود 2 من $\begin{bmatrix} 1 & -3 \\ 2 & 5 \end{bmatrix} \begin{bmatrix} 4 & 6 \\ 0 & 2 \end{bmatrix}$.' }
+    given: { A: [[1, -3], [2, 5]], B: [[4, 6], [0, 2]] }
+    steps:
+      - text: { en: 'Take the first row and the second column.', ar: 'خذ الصف الأول والعمود الثاني.' }
+        math: '1 \cdot 6 + (-3) \cdot 2 = 0'
+    result: { en: 'The entry is $0$.', ar: 'العنصر هو $0$.' }
+    answer: 0
+    check: { by: claims, claims: ['(Matrix(given.A) * Matrix(given.B))[0, 1] == answer'] }
+- id: fml-cayley-hamilton-2x2
+  name: { en: 'Cayley–Hamilton for 2×2 matrices', ar: 'كايلي-هاملتون للمصفوفات 2×2' }
+  tex: 'A^2 - TA + DI = 0, \quad T = a + d, \quad D = ad - bc'
+  variables:
+    - { tex: 'a, b, c, d', means: { en: 'the entries of $A$, row by row', ar: 'عناصر $A$ صفًا بعد صف' } }
+    - { tex: 'T', means: { en: 'the sum of the two entries on the main diagonal', ar: 'مجموع عنصري القطر الرئيس' } }
+    - { tex: 'D', means: { en: 'the determinant of $A$', ar: 'محدد $A$' } }
+    - { tex: '0', means: { en: 'the zero matrix', ar: 'المصفوفة الصفرية' } }
+  conditions:
+    - { en: 'Holds for every 2×2 matrix.', ar: 'تصحّ لكل مصفوفة 2×2.' }
+  example:
+    id: ex-fml-cayley-hamilton-2x2
+    title: { en: 'A square by addition', ar: 'مربع بالجمع' }
+    problem:
+      - p: { en: 'Compute $A^2$ for $A = \begin{bmatrix} 3 & 1 \\ 2 & -1 \end{bmatrix}$ without multiplying matrices.', ar: 'احسب $A^2$ حيث $A = \begin{bmatrix} 3 & 1 \\ 2 & -1 \end{bmatrix}$ دون ضرب مصفوفات.' }
+    given: { A: [[3, 1], [2, -1]] }
+    steps:
+      - text: { en: 'Find $T$ and $D$.', ar: 'أوجد $T$ و$D$.' }
+        math: 'T = 3 + (-1) = 2, \quad D = 3 \cdot (-1) - 1 \cdot 2 = -5'
+      - text: { en: 'Solve the formula for the square.', ar: 'اعزل المربع في القانون.' }
+        math: 'A^2 = 2A + 5I = \begin{bmatrix} 6 + 5 & 2 \\ 4 & -2 + 5 \end{bmatrix}'
+    values: { T: 'Matrix(given.A).trace()', D: 'Matrix(given.A).det()' }
+    result: { en: '$A^2 = \begin{bmatrix} 11 & 2 \\ 4 & 3 \end{bmatrix}$.', ar: '$A^2 = \begin{bmatrix} 11 & 2 \\ 4 & 3 \end{bmatrix}$.' }
+    answer: [[11, 2], [4, 3]]
+    check: { by: claims, claims: ['Matrix(given.A) * Matrix(given.A) == Matrix(answer)'] }
+- id: fml-characteristic-2x2
+  name: { en: 'Characteristic polynomial of a 2×2 matrix', ar: 'كثيرة الحدود المميزة لمصفوفة 2×2' }
+  tex: '\det(A - \lambda I) = \lambda^2 - T\lambda + D, \quad T = a + d, \quad D = ad - bc'
+  variables:
+    - { tex: '\lambda', means: { en: 'the unknown; the zeros of the polynomial are the eigenvalues', ar: 'المجهول، وأصفار كثيرة الحدود هي القيم الذاتية' } }
+    - { tex: 'a, b, c, d', means: { en: 'the entries of $A$, row by row', ar: 'عناصر $A$ صفًا بعد صف' } }
+    - { tex: 'T', means: { en: 'the trace of $A$', ar: 'أثر $A$' } }
+    - { tex: 'D', means: { en: 'the determinant of $A$', ar: 'محدد $A$' } }
+  conditions:
+    - { en: 'The matrix has two rows and two columns. Real eigenvalues exist exactly when $T^2 - 4D \geq 0$.', ar: 'للمصفوفة صفان وعمودان. وتوجد قيم ذاتية حقيقية إذا كان $T^2 - 4D \geq 0$، وفي هذه الحالة فقط.' }
+  example:
+    id: ex-fml-characteristic-2x2
+    title: { en: 'From the matrix to both eigenvalues', ar: 'من المصفوفة إلى القيمتين الذاتيتين' }
+    problem:
+      - p: { en: 'Find the eigenvalues of $\begin{bmatrix} 6 & 2 \\ 2 & 3 \end{bmatrix}$ in ascending order.', ar: 'أوجد القيم الذاتية للمصفوفة $\begin{bmatrix} 6 & 2 \\ 2 & 3 \end{bmatrix}$ مرتبة تصاعديًا.' }
+    given: { A: [[6, 2], [2, 3]] }
+    steps:
+      - text: { en: 'Find the two coefficients.', ar: 'أوجد المعاملين.' }
+        math: 'T = 6 + 3 = 9, \quad D = 6 \cdot 3 - 2 \cdot 2 = 14'
+      - text: { en: 'Two numbers with sum $9$ and product $14$ are $2$ and $7$.', ar: 'العددان اللذان مجموعهما $9$ وحاصل ضربهما $14$ هما $2$ و$7$.' }
+        math: '\lambda^2 - 9\lambda + 14 = (\lambda - 2)(\lambda - 7)'
+    values: { T: 'Matrix(given.A).trace()', D: 'Matrix(given.A).det()' }
+    result: { en: 'The eigenvalues are $2$ and $7$.', ar: 'القيمتان الذاتيتان هما $2$ و$7$.' }
+    answer: [2, 7]
+    check:
+      by: claims
+      claims: ['all((Matrix(given.A) - l * Matrix(given.A)**0).det() == 0 for l in answer) and answer[0] < answer[1]']
+- id: fml-dot-product
+  name: { en: 'Dot product and angle', ar: 'الضرب القياسي والزاوية' }
+  tex: '\mathbf{a}\cdot\mathbf{b} = a_1 b_1 + a_2 b_2 + a_3 b_3 = |\mathbf{a}|\,|\mathbf{b}|\cos\theta'
+  variables:
+    - { tex: '\mathbf{a},\; \mathbf{b}', means: { en: 'two vectors with components $a_i$ and $b_i$', ar: 'متجهان مركّباتهما $a_i$ و$b_i$' } }
+    - { tex: '|\mathbf{a}|', means: { en: 'the length of $\mathbf{a}$, the square root of $\mathbf{a}\cdot\mathbf{a}$', ar: 'طول $\mathbf{a}$، وهو الجذر التربيعي للمقدار $\mathbf{a}\cdot\mathbf{a}$' } }
+    - { tex: '\theta', means: { en: 'the angle between the vectors, from 0° to 180°', ar: 'الزاوية بين المتجهين، من 0° إلى 180°' } }
+  conditions:
+    - { en: 'The axes are perpendicular and have the same unit. The angle is defined only if neither vector is the zero vector.', ar: 'المحاور متعامدة ولها الوحدة نفسها. ولا تُعرَّف الزاوية إلا إذا لم يكن أي من المتجهين صفريًا.' }
+  example:
+    id: ex-fml-dot-product
+    title: { en: 'The cosine of an angle', ar: 'جيب تمام زاوية' }
+    problem:
+      - p: { en: 'Find $\cos\theta$ for $\mathbf{a} = \langle 1, 2, 2 \rangle$ and $\mathbf{b} = \langle 3, 0, 4 \rangle$.', ar: 'أوجد $\cos\theta$ حيث $\mathbf{a} = \langle 1, 2, 2 \rangle$ و$\mathbf{b} = \langle 3, 0, 4 \rangle$.' }
+    given: { a: [1, 2, 2], b: [3, 0, 4] }
+    steps:
+      - text: { en: 'The dot product:', ar: 'الضرب القياسي:' }
+        math: '1 \cdot 3 + 2 \cdot 0 + 2 \cdot 4 = 11'
+      - text: { en: 'The lengths:', ar: 'الطولان:' }
+        math: '|\mathbf{a}| = \sqrt{1 + 4 + 4} = 3, \quad |\mathbf{b}| = \sqrt{9 + 0 + 16} = 5'
+      - text: { en: 'Divide by the product of the lengths.', ar: 'اقسم على حاصل ضرب الطولين.' }
+        math: '\frac{11}{3 \cdot 5} = \frac{11}{15}'
+    result: { en: '$\cos\theta = \frac{11}{15}$, an acute angle.', ar: '$\cos\theta = \frac{11}{15}$، والزاوية حادة.' }
+    answer: '11/15'
+    check:
+      by: claims
+      claims:
+        - 'eq((Matrix(given.a) - Matrix(given.b)).norm()**2, Matrix(given.a).norm()**2 + Matrix(given.b).norm()**2 - 2 * Matrix(given.a).norm() * Matrix(given.b).norm() * answer)'
+- id: fml-cross-product
+  name: { en: 'Cross product', ar: 'الضرب الاتجاهي' }
+  tex: '\mathbf{a}\times\mathbf{b} = \langle a_2 b_3 - a_3 b_2,\; a_3 b_1 - a_1 b_3,\; a_1 b_2 - a_2 b_1 \rangle'
+  variables:
+    - { tex: '\mathbf{a},\; \mathbf{b}', means: { en: 'two vectors in space, in this order', ar: 'متجهان في الفضاء بهذا الترتيب' } }
+  conditions:
+    - { en: 'Both vectors have three components. The axes are perpendicular, have the same unit and are arranged as a right-handed system.', ar: 'لكل متجه ثلاث مركّبات. والمحاور متعامدة ولها الوحدة نفسها ومرتبة وفق قاعدة اليد اليمنى.' }
+  example:
+    id: ex-fml-cross-product
+    title: { en: 'Two short vectors', ar: 'متجهان قصيران' }
+    problem:
+      - p: { en: 'Compute $\langle 2, 1, 0 \rangle \times \langle 0, 3, 1 \rangle$.', ar: 'احسب $\langle 2, 1, 0 \rangle \times \langle 0, 3, 1 \rangle$.' }
+    given: { a: [2, 1, 0], b: [0, 3, 1] }
+    steps:
+      - text: { en: 'One component after the other:', ar: 'مركّبة بعد أخرى:' }
+        math: '1 \cdot 1 - 0 \cdot 3 = 1, \quad 0 \cdot 0 - 2 \cdot 1 = -2, \quad 2 \cdot 3 - 1 \cdot 0 = 6'
+    result: { en: 'The cross product is $\langle 1, -2, 6 \rangle$.', ar: 'الناتج هو $\langle 1, -2, 6 \rangle$.' }
+    answer: [1, -2, 6]
+    check: { by: claims, claims: ['Matrix(given.a).cross(Matrix(given.b)) == Matrix(answer)'] }
+- id: fml-triple-product
+  name: { en: 'Vector triple product', ar: 'الضرب الثلاثي الاتجاهي' }
+  tex: '\mathbf{a}\times(\mathbf{b}\times\mathbf{c}) = (\mathbf{a}\cdot\mathbf{c})\,\mathbf{b} - (\mathbf{a}\cdot\mathbf{b})\,\mathbf{c}, \quad (\mathbf{a}\times\mathbf{b})\times\mathbf{c} = (\mathbf{a}\cdot\mathbf{c})\,\mathbf{b} - (\mathbf{b}\cdot\mathbf{c})\,\mathbf{a}'
+  variables:
+    - { tex: '\mathbf{a},\; \mathbf{b},\; \mathbf{c}', means: { en: 'three vectors in space', ar: 'ثلاثة متجهات في الفضاء' } }
+  conditions:
+    - { en: 'Holds for all vectors with three components. The two formulas belong to the two positions of the brackets, and their results are not equal in general.', ar: 'يصحّ لكل المتجهات ذات المركّبات الثلاث. والقانونان لموضعين مختلفين للقوسين، ولا يتساوى الناتجان في الحالة العامة.' }
+  example:
+    id: ex-fml-triple-product
+    title: { en: 'Two dot products instead of two cross products', ar: 'ضربان قياسيان بدل ضربين اتجاهيين' }
+    problem:
+      - p: { en: 'Compute $\mathbf{a}\times(\mathbf{b}\times\mathbf{c})$ for $\mathbf{a} = \langle 1, 0, 1 \rangle$, $\mathbf{b} = \langle 2, 1, 0 \rangle$ and $\mathbf{c} = \langle 0, 1, 3 \rangle$.', ar: 'احسب $\mathbf{a}\times(\mathbf{b}\times\mathbf{c})$ حيث $\mathbf{a} = \langle 1, 0, 1 \rangle$ و$\mathbf{b} = \langle 2, 1, 0 \rangle$ و$\mathbf{c} = \langle 0, 1, 3 \rangle$.' }
+    given: { a: [1, 0, 1], b: [2, 1, 0], c: [0, 1, 3] }
+    steps:
+      - text: { en: 'The two dot products:', ar: 'الضربان القياسيان:' }
+        math: '\mathbf{a}\cdot\mathbf{c} = 0 + 0 + 3 = 3, \quad \mathbf{a}\cdot\mathbf{b} = 2 + 0 + 0 = 2'
+      - text: { en: 'Insert them.', ar: 'عوّض بهما.' }
+        math: '3\langle 2, 1, 0 \rangle - 2\langle 0, 1, 3 \rangle = \langle 6, 1, -6 \rangle'
+    result: { en: 'The triple product is $\langle 6, 1, -6 \rangle$.', ar: 'الضرب الثلاثي هو $\langle 6, 1, -6 \rangle$.' }
+    answer: [6, 1, -6]
+    check: { by: claims, claims: ['Matrix(given.a).cross(Matrix(given.b).cross(Matrix(given.c))) == Matrix(answer)'] }
+- id: fml-projection
+  name: { en: 'Projection onto a vector', ar: 'الإسقاط على متجه' }
+  tex: '\operatorname{proj}_v u = \frac{u\cdot v}{v\cdot v}\,v'
+  variables:
+    - { tex: 'u', means: { en: 'the vector that is projected', ar: 'المتجه الذي نُسقطه' } }
+    - { tex: 'v', means: { en: 'the vector that gives the direction', ar: 'المتجه الذي يعطي الاتجاه' } }
+  conditions:
+    - { en: '$v$ is not the zero vector.', ar: '$v$ ليس المتجه الصفري.' }
+  example:
+    id: ex-fml-projection
+    title: { en: 'A fraction in front', ar: 'عامل كسري' }
+    problem:
+      - p: { en: 'Project $u = (3, 1, 4)$ onto $v = (1, 2, 2)$.', ar: 'أوجد إسقاط $u = (3, 1, 4)$ على $v = (1, 2, 2)$.' }
+    given: { u: [3, 1, 4], v: [1, 2, 2] }
+    steps:
+      - text: { en: 'Compute the two dot products.', ar: 'احسب الضربين القياسيين.' }
+        math: 'u\cdot v = 3 + 2 + 8 = 13, \quad v\cdot v = 1 + 4 + 4 = 9'
+      - text: { en: 'Multiply $v$ by $\frac{13}{9}$.', ar: 'اضرب $v$ في $\frac{13}{9}$.' }
+    result: { en: 'The projection is $\left(\frac{13}{9}, \frac{26}{9}, \frac{26}{9}\right)$.', ar: 'الإسقاط هو $\left(\frac{13}{9}, \frac{26}{9}, \frac{26}{9}\right)$.' }
+    answer: ['13/9', '26/9', '26/9']
+    check:
+      by: claims
+      claims:
+        - '(Matrix(given.u) - Matrix(answer)).dot(Matrix(given.v)) == 0 and Matrix(answer).cross(Matrix(given.v)) == Matrix([0, 0, 0])'
+- id: fml-gauss-seidel
+  name: { en: 'Gauss-Seidel step', ar: 'خطوة غاوس-سايدل' }
+  tex: 'x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j < i} a_{ij}\,x_j^{(k+1)} - \sum_{j > i} a_{ij}\,x_j^{(k)}\right)'
+  variables:
+    - { tex: 'x_i^{(k)}', means: { en: 'the estimate of unknown $i$ after $k$ iterations', ar: 'تقدير المجهول $i$ بعد $k$ من التكرارات' } }
+    - { tex: 'a_{ij}', means: { en: 'the coefficient of unknown $j$ in equation $i$', ar: 'معامل المجهول $j$ في المعادلة $i$' } }
+    - { tex: 'b_i', means: { en: 'the right-hand side of equation $i$', ar: 'الطرف الأيمن من المعادلة $i$' } }
+  conditions:
+    - { en: 'No diagonal entry $a_{ii}$ is $0$.', ar: 'لا يساوي أي عنصر قطري $a_{ii}$ العدد $0$.' }
+    - { en: 'Strict diagonal dominance is sufficient for convergence, but not necessary.', ar: 'الهيمنة القطرية الصارمة شرط كافٍ للتقارب وليست شرطًا ضروريًا.' }
+  example:
+    id: ex-fml-gauss-seidel
+    title: { en: 'One iteration', ar: 'تكرار واحد' }
+    problem:
+      - p: { en: 'Carry out one iteration for $2x + y = 5$ and $x + 4y = 13$ from $x = 0$, $y = 1$.', ar: 'نفّذ تكرارًا واحدًا للمعادلتين $2x + y = 5$ و$x + 4y = 13$ بدءًا من $x = 0$ و$y = 1$.' }
+    given: { A: [[2, 1], [1, 4]], b: [5, 13], start: [0, 1] }
+    stated: [A]
+    steps:
+      - text: { en: 'First $x$ with the old $y$, then $y$ with the new $x$.', ar: 'أولًا $x$ بقيمة $y$ القديمة، ثم $y$ بقيمة $x$ الجديدة.' }
+        math: 'x = \frac{5 - 1}{2} = 2, \quad y = \frac{13 - 2}{4} = 2.75'
+    result: { en: '$x = 2$ and $y = 2.75$.', ar: '$x = 2$ و$y = 2.75$.' }
+    answer: [2, '2.75']
+    check: { by: script }
+- id: fml-newton
+  name: { en: "Newton's method", ar: 'طريقة نيوتن' }
+  tex: 'x_{n+1} = x_n - \frac{f(x_n)}{f''(x_n)}'
+  variables:
+    - { tex: 'x_n', means: { en: 'the estimate of the zero after $n$ steps', ar: 'تقدير الصفر بعد $n$ من الخطوات' } }
+    - { tex: 'f''(x_n)', means: { en: 'the derivative of $f$ at $x_n$, the slope of the tangent', ar: 'مشتقة $f$ عند $x_n$، وهي ميل المماس' } }
+  conditions:
+    - { en: '$f$ is differentiable, and $f''(x_n) \neq 0$ in every step.', ar: '$f$ قابلة للاشتقاق، و$f''(x_n) \neq 0$ في كل خطوة.' }
+    - { en: 'Convergence is guaranteed from a start close enough to a zero with $f'' \neq 0$, if $f''$ is continuous there. From other starts the method can fail.', ar: 'التقارب مضمون من بداية قريبة بما يكفي من صفر فيه $f'' \neq 0$، بشرط أن تكون $f''$ متصلة هناك. ومن بدايات أخرى قد تفشل الطريقة.' }
+  example:
+    id: ex-fml-newton
+    title: { en: 'A single step', ar: 'خطوة واحدة' }
+    problem:
+      - p: { en: 'Compute $x_1$ for $f(x) = x^2 - x - 3$ and $x_0 = 2$.', ar: 'احسب $x_1$ للدالة $f(x) = x^2 - x - 3$ حيث $x_0 = 2$.' }
+    given: { x0: 2 }
+    steps:
+      - text: { en: 'The derivative is $2x - 1$. Insert $2$ into both.', ar: 'المشتقة هي $2x - 1$. عوّض بالعدد $2$ في الاثنتين.' }
+        math: '2^2 - 2 - 3 = -1, \quad 2 \cdot 2 - 1 = 3'
+      - text: { en: 'Subtract the quotient.', ar: 'اطرح ناتج القسمة.' }
+        math: 'x_1 = 2 - \frac{-1}{3} = \frac{7}{3}'
+    result: { en: '$x_1 = \frac{7}{3}$.', ar: '$x_1 = \frac{7}{3}$.' }
+    answer: '7/3'
+    check: { by: claims, claims: ['(given.x0**2 - given.x0 - 3) + (2 * given.x0 - 1) * (answer - given.x0) == 0'] }
+- id: fml-trapezoid
+  name: { en: 'Trapezoidal rule', ar: 'قاعدة شبه المنحرف' }
+  tex: '\int_a^b f(x)\,dx \approx \frac{h}{2}\left(f(x_0) + 2f(x_1) + \cdots + 2f(x_{n-1}) + f(x_n)\right), \quad h = \frac{b - a}{n}'
+  variables:
+    - { tex: 'n', means: { en: 'the number of equal parts, at least 1', ar: 'عدد الأجزاء المتساوية، ولا يقل عن 1' } }
+    - { tex: 'h', means: { en: 'the width of one part', ar: 'عرض الجزء الواحد' } }
+    - { tex: 'x_i', means: { en: 'the division point $a + ih$', ar: 'نقطة التقسيم $a + ih$' } }
+  conditions:
+    - { en: '$f$ is continuous on $[a, b]$. The rule is exact when $f$ is a straight line; otherwise it generally has an error.', ar: '$f$ متصلة على $[a, b]$. القاعدة دقيقة إذا كان منحنى $f$ مستقيمًا، وفيما عدا ذلك يكون لها خطأ في العادة.' }
+  example:
+    id: ex-fml-trapezoid
+    title: { en: 'Two trapezoids', ar: 'شبها منحرف' }
+    problem:
+      - p: { en: 'Approximate $\int_1^3 x^2\,dx$ with $n = 2$.', ar: 'قرّب $\int_1^3 x^2\,dx$ حيث $n = 2$.' }
+    given: { a: 1, b: 3, n: 2 }
+    steps:
+      - text: { en: 'The width is $1$, the values are $1, 4, 9$.', ar: 'العرض $1$ والقيم $1, 4, 9$.' }
+        math: '\frac{1}{2} \cdot (1 + 2 \cdot 4 + 9) = 9'
+    result: { en: 'The approximation is $9$; the exact value is $\frac{26}{3}$.', ar: 'التقريب $9$، والقيمة الدقيقة $\frac{26}{3}$.' }
+    answer: [9, '26/3']
+    check:
+      by: claims
+      claims:
+        - '[integrate(x**2, (x, given.a, given.b)) for x in [symbols("x")]] == [answer[1]]'
+        - 'answer[0] == answer[1] + ((given.b - given.a) / given.n)**2 / 12 * (2 * given.b - 2 * given.a)'
+- id: fml-simpson
+  name: { en: "Simpson's rule", ar: 'قاعدة سمبسون' }
+  tex: '\int_a^b f(x)\,dx \approx \frac{h}{3}\left(f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 4f(x_{n-1}) + f(x_n)\right), \quad h = \frac{b - a}{n}'
+  variables:
+    - { tex: 'n', means: { en: 'the number of equal parts, an even number', ar: 'عدد الأجزاء المتساوية، وهو عدد زوجي' } }
+    - { tex: 'h', means: { en: 'the width of one part', ar: 'عرض الجزء الواحد' } }
+    - { tex: 'x_i', means: { en: 'the division point $a + ih$; inner points have the weight 4 for odd $i$ and 2 for even $i$', ar: 'نقطة التقسيم $a + ih$، ووزن النقاط الداخلية 4 إذا كان $i$ فرديًا و2 إذا كان $i$ زوجيًا' } }
+  conditions:
+    - { en: '$n$ is even and $f$ is continuous on $[a, b]$. The rule is exact for polynomials up to degree 3.', ar: '$n$ زوجي و$f$ متصلة على $[a, b]$. القاعدة دقيقة لكثيرات الحدود حتى الدرجة 3.' }
+  example:
+    id: ex-fml-simpson
+    title: { en: 'Exact for a cubic', ar: 'دقيقة للدرجة الثالثة' }
+    problem:
+      - p: { en: 'Apply the rule with $n = 2$ to $\int_0^2 (x^3 + 1)\,dx$.', ar: 'طبّق القاعدة حيث $n = 2$ على $\int_0^2 (x^3 + 1)\,dx$.' }
+    given: { a: 0, b: 2, n: 2 }
+    steps:
+      - text: { en: 'The width is $1$, the values are $1, 2, 9$.', ar: 'العرض $1$ والقيم $1, 2, 9$.' }
+        math: '\frac{1}{3} \cdot (1 + 4 \cdot 2 + 9) = 6'
+      - text: { en: 'The exact integral has the same value.', ar: 'وللتكامل الدقيق القيمة نفسها.' }
+        math: '\frac{2^4}{4} + 2 = 6'
+    result: { en: 'The rule gives $6$, the exact value.', ar: 'تعطي القاعدة $6$، وهي القيمة الدقيقة.' }
+    answer: 6
+    check: { by: claims, claims: ['[integrate(x**3 + 1, (x, given.a, given.b)) for x in [symbols("x")]] == [answer]'] }

@@ -1,0 +1,278 @@
+id: les-memory-management
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'Memory management', ar: 'إدارة الذاكرة' }
+teaches: [con-paging, con-page-replacement]
+intro:
+  - p:
+      en: 'Several programs share one memory. Each needs a large connected area, but the free space is scattered in small pieces, and all programs together may need more than there is. One idea solves both problems: cut everything into pieces of equal size, and keep only the pieces in memory that are being used.'
+      ar: 'تتقاسم عدة برامج ذاكرة واحدة. يحتاج كل منها إلى مساحة كبيرة متصلة، لكن المساحة الحرة مبعثرة في قطع صغيرة، وقد تحتاج البرامج مجتمعة إلى أكثر من المتاح. فكرة واحدة تحل المشكلتين: قسّم كل شيء إلى قطع متساوية، ولا تُبقِ في الذاكرة إلا القطع المستعملة.'
+objectives:
+  - { en: 'Split a logical address into page number and offset and translate it.', ar: 'تقسيم العنوان المنطقي إلى رقم صفحة وإزاحة ثم ترجمته.' }
+  - { en: 'Trace FIFO, LRU and the optimal strategy and count the page faults.', ar: 'تتبع FIFO وLRU والاستراتيجية المثلى وعدّ أخطاء الصفحات.' }
+  - { en: 'Explain when more memory can and cannot increase the number of page faults.', ar: 'شرح متى يمكن لذاكرة أكبر أن تزيد أخطاء الصفحات ومتى لا يمكن.' }
+definitions: [trm-page, trm-page-frame, trm-page-table, trm-page-fault]
+theory:
+  - title: { en: 'Pages and frames', ar: 'الصفحات والإطارات' }
+    body:
+      - p:
+          en: 'A program counts its own addresses from 0. These are logical addresses. They are divided into pages, and the physical memory into frames of the same size. Any page fits into any frame, so the pages of one program may lie anywhere, in any order. The page table of the process records which frame holds which page.'
+          ar: 'يعدّ البرنامج عناوينه الخاصة ابتداءً من 0، وهي العناوين المنطقية. تُقسَّم إلى صفحات (pages)، وتُقسَّم الذاكرة الفعلية إلى إطارات (frames) بالحجم نفسه. يتسع كل إطار لأي صفحة، فيمكن أن تقع صفحات البرنامج الواحد في أي مكان وبأي ترتيب. ويسجّل جدول الصفحات (page table) للعملية أي إطار يحمل أي صفحة.'
+      - p:
+          en: 'To find a byte, two questions are enough: in which page is it, and how far from the beginning of the page? Division by the page size $P$ answers both. The quotient is the page number $p$, the remainder is the offset $d$:'
+          ar: 'للعثور على بايت يكفي سؤالان: في أي صفحة هو، وكم يبعد عن بدايتها؟ القسمة على حجم الصفحة $P$ تجيب عنهما معًا. ناتج القسمة الصحيح هو رقم الصفحة $p$، والباقي هو الإزاحة $d$:'
+      - math: 'A = p \cdot P + d, \quad 0 \le d < P'
+      - p:
+          en: 'Translation changes only the page number: it is replaced by the number of the frame. The offset stays, because page and frame have the same size.'
+          ar: 'لا تغيّر الترجمة إلا رقم الصفحة: يحل محله رقم الإطار. أما الإزاحة فتبقى لأن حجم الصفحة يساوي حجم الإطار.'
+  - title: { en: 'Why the page size is a power of two', ar: 'لماذا يكون حجم الصفحة من قوى العدد اثنين' }
+    body:
+      - p:
+          en: 'If $P = 2^k$, no division is needed. In binary, the last $k$ bits of the address are the offset and the bits before them are the page number, just as the last 3 digits of a decimal number are its remainder modulo 1000. The hardware only has to exchange the front bits.'
+          ar: 'إذا كان $P = 2^k$ فلا حاجة إلى القسمة. في النظام الثنائي تكون آخر $k$ من بتات العنوان هي الإزاحة، والبتات التي قبلها هي رقم الصفحة، كما أن آخر 3 أرقام من عدد عشري هي باقي قسمته على 1000. وما على العتاد إلا أن يستبدل البتات الأمامية.'
+  - title: { en: 'When the page is not there', ar: 'عندما لا تكون الصفحة موجودة' }
+    body:
+      - p:
+          en: 'An entry of the page table can also say "not in memory". An access to such a page is a page fault: the operating system loads the page from the disk and enters its frame, and the access is repeated. If all frames are full, a page has to leave. Which one?'
+          ar: 'قد يقول مدخل في جدول الصفحات «ليست في الذاكرة». الوصول إلى مثل هذه الصفحة خطأ صفحة (page fault): يحمّل نظام التشغيل الصفحة من القرص ويسجّل إطارها ثم يُعاد الوصول. وإذا كانت كل الإطارات ممتلئة وجب أن تخرج صفحة. فأيها؟'
+      - table:
+          caption: { en: 'Which page leaves?', ar: 'أي صفحة تخرج؟' }
+          head:
+            - { en: 'Strategy', ar: 'الاستراتيجية' }
+            - { en: 'The page that leaves', ar: 'الصفحة التي تخرج' }
+            - { en: 'Idea', ar: 'الفكرة' }
+          rows:
+            - [ 'FIFO', { en: 'the one loaded first', ar: 'التي حُمّلت أولًا' }, { en: 'simple; a queue is enough', ar: 'بسيطة ويكفيها طابور' } ]
+            - [ 'LRU', { en: 'the one not used for the longest time', ar: 'التي مضى أطول وقت على آخر استعمال لها' }, { en: 'the recent past predicts the near future', ar: 'الماضي القريب يدل على المستقبل القريب' } ]
+            - [ 'OPT', { en: 'the one that is needed again last or never', ar: 'التي ستُطلب بعد الجميع أو لن تُطلب أبدًا' }, { en: 'needs the future; a yardstick for the others', ar: 'تحتاج إلى معرفة المستقبل، وهي مقياس لغيرها' } ]
+      - p:
+          en: 'The difference between FIFO and LRU shows after a hit, that is, an access to a page that is already there. LRU remembers the access. FIFO does not: a page that is used all the time still leaves when its turn comes.'
+          ar: 'يظهر الفرق بين FIFO وLRU بعد الوصول إلى صفحة موجودة أصلًا في الذاكرة. تتذكر LRU هذا الوصول، ولا تتذكره FIFO: فالصفحة التي تُستعمل باستمرار تخرج مع ذلك عندما يحين دورها.'
+  - title: { en: 'More frames, more faults?', ar: 'إطارات أكثر وأخطاء أكثر؟' }
+    body:
+      - p:
+          en: 'With LRU, the pages in memory are always the $k$ most recently used ones. With $k + 1$ frames the same pages are there and possibly one more, so every hit stays a hit: more frames never cause more faults. The optimal strategy could simply ignore an additional frame, so it cannot become worse either.'
+          ar: 'مع LRU تكون الصفحات الموجودة في الذاكرة دائمًا آخر $k$ من الصفحات استعمالًا. ومع $k + 1$ من الإطارات تكون الصفحات نفسها موجودة وربما معها صفحة أخرى، فلا يتحول أي وصول ناجح إلى خطأ: زيادة الإطارات لا تزيد الأخطاء أبدًا. والاستراتيجية المثلى تستطيع أن تتجاهل الإطار الإضافي، فلا تسوء هي أيضًا.'
+      - p:
+          en: 'FIFO has no such guarantee. For some sequences of accesses, called reference strings, it makes more faults with more frames. This is called Belady''s anomaly; an example follows below. It is an exception, not the rule: usually more frames help FIFO too.'
+          ar: 'ليس لـ FIFO مثل هذا الضمان. ففي بعض تسلسلات عمليات الوصول، وتُسمّى سلاسل المراجع (reference strings)، تقع أخطاء أكثر مع إطارات أكثر. يُسمّى هذا شذوذ بيلادي (Belady''s anomaly)، وفي الأسفل مثال عليه. وهو استثناء لا قاعدة: فزيادة الإطارات تفيد FIFO أيضًا في العادة.'
+formulas: [fml-address-translation]
+examples:
+  - id: ex-mem-split
+    title: { en: 'Page number and offset', ar: 'رقم الصفحة والإزاحة' }
+    problem:
+      - p: { en: 'The page size is $1024$ bytes. In which page is the address $5000$, and at which offset?', ar: 'حجم الصفحة $1024$ بايت. في أي صفحة يقع العنوان $5000$، وما إزاحته؟' }
+    given: { P: 1024, A: 5000 }
+    steps:
+      - text: { en: 'Page 4 begins at the first of these addresses, page 5 at the second. The address lies between them.', ar: 'تبدأ الصفحة 4 عند أول هذين العنوانين والصفحة 5 عند الثاني. ويقع العنوان بينهما.' }
+        math: '4 \cdot 1024 = 4096, \quad 5 \cdot 1024 = 5120'
+      - text: { en: 'The offset is the distance from the beginning of the page.', ar: 'الإزاحة هي البعد عن بداية الصفحة.' }
+        math: 'd = 5000 - 4096 = 904'
+    values: { d: 'given.A % given.P' }
+    result: { en: 'Page $4$, offset $904$.', ar: 'الصفحة $4$ والإزاحة $904$.' }
+    answer: [4, 904]
+    check: { by: claims, claims: ['answer[0] * given.P + answer[1] == given.A and 0 <= answer[1] < given.P'] }
+  - id: ex-mem-bits
+    title: { en: 'Translation without division', ar: 'الترجمة دون قسمة' }
+    problem:
+      - p: { en: 'Addresses have 8 bits and a page has $16$ bytes. Page 11 is in frame $3$. Translate the address $10110110_2$.', ar: 'طول العنوان 8 بتات وحجم الصفحة $16$ بايت. الصفحة 11 في الإطار $3$. ترجم العنوان $10110110_2$.' }
+    given: { P: 16, frame: 3, bits: [1, 0, 1, 1, 0, 1, 1, 0] }
+    stated: [bits]
+    steps:
+      - text: { en: 'Because $16 = 2^4$, the last 4 bits are the offset. The first 4 bits are the page number.', ar: 'لأن $16 = 2^4$ فإن آخر 4 بتات هي الإزاحة، وأول 4 بتات هي رقم الصفحة.' }
+        math: '1011_2 = 11, \quad 0110_2 = 6'
+      - text: { en: 'Replace the front bits by the frame number $0011_2$ and leave the rest alone.', ar: 'ضع رقم الإطار $0011_2$ مكان البتات الأمامية واترك الباقي كما هو.' }
+        math: '00110110_2 = 3 \cdot 16 + 6 = 54'
+    result: { en: 'The physical address is $00110110_2$, that is $54$.', ar: 'العنوان الفعلي هو $00110110_2$، أي $54$.' }
+    answer: 54
+    check:
+      by: claims
+      claims:
+        - 'answer == given.frame * given.P + sum(b * 2 ** (7 - i) for i, b in enumerate(given.bits)) % given.P'
+        - 'sum(b * 2 ** (7 - i) for i, b in enumerate(given.bits)) // given.P == 11'
+  - id: ex-mem-absent
+    title: { en: 'Pages that are not in memory', ar: 'صفحات ليست في الذاكرة' }
+    problem:
+      - p: { en: 'The page size is $256$ bytes. Which of the addresses $255$, $256$, $700$ and $1023$ cause a page fault, and where are the others in the physical memory?', ar: 'حجم الصفحة $256$ بايت. أي العناوين $255$ و$256$ و$700$ و$1023$ يسبّب خطأ صفحة، وأين تقع البقية في الذاكرة الفعلية؟' }
+      - table:
+          caption: { en: 'Page table', ar: 'جدول الصفحات' }
+          head: [ { en: 'Page', ar: 'الصفحة' }, { en: 'Frame', ar: 'الإطار' } ]
+          rows:
+            - [ 0, 4 ]
+            - [ 1, { en: 'not in memory', ar: 'ليست في الذاكرة' } ]
+            - [ 2, 1 ]
+            - [ 3, { en: 'not in memory', ar: 'ليست في الذاكرة' } ]
+    given: { P: 256, table: [4, null, 1, null], addresses: [255, 256, 700, 1023] }
+    steps:
+      - text: { en: 'The first byte of a page has the offset 0, the last one the offset 255. So $255$ is still in page 0, and $256$ is already in page 1.', ar: 'إزاحة أول بايت في الصفحة 0 وإزاحة آخر بايت 255. إذن يقع $255$ في الصفحة 0، ويقع $256$ في الصفحة 1.' }
+      - text: { en: 'The other two addresses are in the pages 2 and 3.', ar: 'ويقع العنوانان الآخران في الصفحتين 2 و3.' }
+        math: '700 = 2 \cdot 256 + 188, \quad 1023 = 3 \cdot 256 + 255'
+      - text: { en: 'Pages 0 and 2 have a frame, so their addresses can be translated.', ar: 'للصفحتين 0 و2 إطار، فيمكن ترجمة عنوانيهما.' }
+        math: '4 \cdot 256 + 255 = 1279, \quad 1 \cdot 256 + 188 = 444'
+    result: { en: '$256$ and $1023$ cause page faults; the other two physical addresses are $1279$ and $444$.', ar: 'العنوانان $256$ و$1023$ يسببان خطأ صفحة، والعنوانان الفعليان للآخرين هما $1279$ و$444$.' }
+    answer: [256, 1023, 1279, 444]
+    check:
+      by: claims
+      claims:
+        - 'answer == [a for a in given.addresses if given.table[int(a // given.P)] is None] + [a - (a // given.P - given.table[int(a // given.P)]) * given.P for a in given.addresses if given.table[int(a // given.P)] is not None]'
+  - id: ex-mem-fifo
+    title: { en: 'FIFO', ar: 'استراتيجية FIFO' }
+    problem:
+      - p: { en: 'A process uses its pages in the order $R = 2, 1, 5, 3, 1, 4, 1, 5, 3, 5$. It has $3$ frames, empty at the start. How many page faults does FIFO cause?', ar: 'تستعمل عملية صفحاتها بالترتيب $R = 2, 1, 5, 3, 1, 4, 1, 5, 3, 5$. ولها $3$ إطارات فارغة في البداية. كم خطأ صفحة تسبب FIFO؟' }
+    given: { refs: [2, 1, 5, 3, 1, 4, 1, 5, 3, 5], k: 3 }
+    steps:
+      - text: { en: 'The first accesses find empty frames. They are page faults too.', ar: 'تجد عمليات الوصول الأولى إطارات فارغة. وهي أخطاء صفحة أيضًا.' }
+      - text: { en: 'Page 3 replaces the oldest page, 2. The next access to page 1 is a hit, but FIFO does not remember it: page 4 throws out page 1, which is needed again at once.', ar: 'تحل الصفحة 3 محل أقدم صفحة وهي 2. والوصول التالي إلى الصفحة 1 ناجح، لكن FIFO لا تتذكره: عند تحميل الصفحة 4 تخرج الصفحة 1، مع أنها تُطلب من جديد فورًا.' }
+      - text: { en: 'Each column shows the frames after an access; a star marks a page fault.', ar: 'يبيّن كل عمود الإطارات بعد وصول واحد، وتدل النجمة على خطأ صفحة.' }
+        math: '\begin{array}{c|cccccccccc} & 2 & 1 & 5 & 3 & 1 & 4 & 1 & 5 & 3 & 5 \\ \hline f_1 & 2 & 2 & 2 & 3 & 3 & 3 & 3 & 5 & 5 & 5 \\ f_2 & & 1 & 1 & 1 & 1 & 4 & 4 & 4 & 3 & 3 \\ f_3 & & & 5 & 5 & 5 & 5 & 1 & 1 & 1 & 1 \\ \hline & \ast & \ast & \ast & \ast & & \ast & \ast & \ast & \ast & \end{array}'
+    result: { en: 'FIFO causes $8$ page faults.', ar: 'تسبب FIFO $8$ أخطاء صفحة.' }
+    answer: 8
+    check: { by: script }
+  - id: ex-mem-lru
+    title: { en: 'LRU on the same accesses', ar: 'استراتيجية LRU مع عمليات الوصول نفسها' }
+    problem:
+      - p: { en: 'Again $R = 2, 1, 5, 3, 1, 4, 1, 5, 3, 5$ and $3$ empty frames. How many page faults does LRU cause?', ar: 'مرة أخرى $R = 2, 1, 5, 3, 1, 4, 1, 5, 3, 5$ و$3$ إطارات فارغة. كم خطأ صفحة تسبب LRU؟' }
+    given: { refs: [2, 1, 5, 3, 1, 4, 1, 5, 3, 5], k: 3 }
+    steps:
+      - text: { en: 'Up to page 3 nothing is different. Then the hit on page 1 makes it the most recently used page.', ar: 'لا يختلف شيء حتى الصفحة 3. ثم يجعل الوصول إلى الصفحة 1 منها أحدث الصفحات استعمالًا.' }
+      - text: { en: 'When page 4 comes, look back: 1 was used last, 3 before it, 5 before that. So page 5 leaves and page 1 stays.', ar: 'عند مجيء الصفحة 4 انظر إلى الوراء: آخر ما استُعمل 1، وقبلها 3، وقبلها 5. إذن تخرج الصفحة 5 وتبقى الصفحة 1.' }
+        math: '\begin{array}{c|cccccccccc} & 2 & 1 & 5 & 3 & 1 & 4 & 1 & 5 & 3 & 5 \\ \hline f_1 & 2 & 2 & 2 & 3 & 3 & 3 & 3 & 5 & 5 & 5 \\ f_2 & & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 \\ f_3 & & & 5 & 5 & 5 & 4 & 4 & 4 & 3 & 3 \\ \hline & \ast & \ast & \ast & \ast & & \ast & & \ast & \ast & \end{array}'
+    result: { en: 'LRU causes $7$ page faults, one fewer than FIFO.', ar: 'تسبب LRU $7$ أخطاء صفحة، أي أقل من FIFO بواحد.' }
+    answer: 7
+    check: { by: script }
+  - id: ex-mem-optimal
+    title: { en: 'How good is that?', ar: 'ما مدى جودة ذلك؟' }
+    problem:
+      - p: { en: 'What is the smallest possible number of page faults for $R = 2, 1, 5, 3, 1, 4, 1, 5, 3, 5$ with $3$ empty frames?', ar: 'ما أصغر عدد ممكن من أخطاء الصفحات للسلسلة $R = 2, 1, 5, 3, 1, 4, 1, 5, 3, 5$ مع $3$ إطارات فارغة؟' }
+    given: { refs: [2, 1, 5, 3, 1, 4, 1, 5, 3, 5], k: 3 }
+    steps:
+      - text: { en: 'Now look forward. When page 3 comes, page 2 is never needed again, so it leaves.', ar: 'انظر الآن إلى الأمام. عند مجيء الصفحة 3 لن تُطلب الصفحة 2 ثانية أبدًا، فتخرج.' }
+      - text: { en: 'When page 4 comes, page 1 is needed next, then 5, then 3. Page 3 leaves, although it was loaded last.', ar: 'عند مجيء الصفحة 4 ستُطلب الصفحة 1 أولًا ثم 5 ثم 3. تخرج الصفحة 3 مع أنها آخر ما حُمّل.' }
+      - text: { en: 'At the second page 3, the pages 1 and 4 are both never needed again. The choice between them changes nothing.', ar: 'عند مجيء الصفحة 3 للمرة الثانية لن تُطلب أي من الصفحتين 1 و4 ثانية. والاختيار بينهما لا يغيّر شيئًا.' }
+        math: '\begin{array}{c|cccccccccc} & 2 & 1 & 5 & 3 & 1 & 4 & 1 & 5 & 3 & 5 \\ \hline f_1 & 2 & 2 & 2 & 3 & 3 & 4 & 4 & 4 & 3 & 3 \\ f_2 & & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 \\ f_3 & & & 5 & 5 & 5 & 5 & 5 & 5 & 5 & 5 \\ \hline & \ast & \ast & \ast & \ast & & \ast & & & \ast & \end{array}'
+      - text: { en: 'Fewer is impossible. Each of the five different pages has to be loaded once. Right after page 4 is loaded, only two of the pages 1, 5 and 3 can be in memory, but all three are still needed, so one of them has to be loaded again.', ar: 'ولا يمكن أقل من ذلك. فكل صفحة من الصفحات الخمس المختلفة يجب أن تُحمّل مرة. وبعد تحميل الصفحة 4 مباشرة لا يمكن أن يكون في الذاكرة إلا اثنتان من الصفحات 1 و5 و3، مع أن الثلاث كلها ستُطلب بعد ذلك، فلا بد من تحميل إحداها من جديد.' }
+    result: { en: 'No strategy can do with fewer than $6$ page faults.', ar: 'لا تستطيع أي استراتيجية الاكتفاء بأقل من $6$ أخطاء صفحة.' }
+    answer: 6
+    check: { by: script }
+  - id: ex-mem-anomaly
+    title: { en: 'More frames, more faults', ar: 'إطارات أكثر وأخطاء أكثر' }
+    problem:
+      - p: { en: 'Count the page faults of FIFO and LRU for the same accesses with 3, 4 and 5 frames.', ar: 'عُدّ أخطاء الصفحات في FIFO وLRU لعمليات الوصول نفسها مع 3 و4 و5 إطارات.' }
+      - code:
+          lang: javascript
+          src: |
+            function faults(refs, frames, lru) {
+              const memory = [];                 // the page at the front leaves first
+              let count = 0;
+              for (const page of refs) {
+                const at = memory.indexOf(page);
+                if (at < 0) {
+                  count++;
+                  if (memory.length === frames) memory.shift();
+                  memory.push(page);
+                } else if (lru) {
+                  memory.splice(at, 1);          // a hit makes the page the newest
+                  memory.push(page);
+                }
+              }
+              return count;
+            }
+            const refs = [2, 4, 1, 2, 5, 2, 4, 0, 2, 3, 4, 5, 0];
+            for (const k of [3, 4, 5])
+              console.log(`${k} frames: FIFO ${faults(refs, k, false)}, LRU ${faults(refs, k, true)}`);
+          out: |
+            3 frames: FIFO 9, LRU 10
+            4 frames: FIFO 10, LRU 8
+            5 frames: FIFO 6, LRU 6
+    steps:
+      - text: { en: 'Both strategies use the same list. The only difference is what happens after a hit.', ar: 'تستعمل الاستراتيجيتان القائمة نفسها. والفرق الوحيد هو ما يحدث عند العثور على الصفحة.' }
+      - text: { en: 'With 4 frames FIFO is worse than with 3. The additional frame changes the order in which pages leave, and here the wrong ones leave.', ar: 'مع 4 إطارات تكون FIFO أسوأ مما هي مع 3. يغيّر الإطار الإضافي ترتيب خروج الصفحات، وهنا تخرج الصفحات غير المناسبة.' }
+      - text: { en: 'The numbers for LRU never rise. With 3 frames, however, LRU is worse than FIFO here: no strategy without knowledge of the future wins every time.', ar: 'لا ترتفع أعداد LRU أبدًا. لكنها مع 3 إطارات أسوأ هنا من FIFO: لا تفوز في كل مرة أي استراتيجية لا تعرف المستقبل.' }
+    result: { en: 'From $3$ to $4$ frames, FIFO goes up from $9$ to $10$ page faults.', ar: 'عند الانتقال من $3$ إلى $4$ إطارات ترتفع أخطاء FIFO من $9$ إلى $10$.' }
+    check: { by: code }
+  - id: ex-mem-cost
+    title: { en: 'What a rare page fault costs', ar: 'كلفة خطأ صفحة نادر' }
+    problem:
+      - p:
+          en: 'Assumed values: a normal memory access takes $100$ ns; an access with a page fault takes $8000000$ ns in total, because the page has to be read from a disk. One access in $10000$ causes a page fault. How long does an access take on average?'
+          ar: 'قيم مفترضة: يستغرق الوصول العادي إلى الذاكرة $100$ ns، ويستغرق الوصول الذي يسبب خطأ صفحة $8000000$ ns إجمالًا لأن الصفحة تُقرأ من القرص. ويقع خطأ صفحة في وصول واحد من كل $10000$. كم يستغرق الوصول في المتوسط؟'
+    given: { m: 100, f: 8000000, n: 10000 }
+    steps:
+      - text: { en: 'Look at $10000$ accesses: one is slow, all others are fast.', ar: 'انظر إلى $10000$ عملية وصول: واحدة بطيئة والبقية سريعة.' }
+        math: '9999 \cdot 100 + 8000000 = 8999900'
+      - text: { en: 'Divide by the number of accesses.', ar: 'اقسم على عدد عمليات الوصول.' }
+        math: '\frac{8999900}{10000} = 899.99'
+    result: { en: 'On average $899.99$ ns, about nine times as long as a normal access.', ar: 'في المتوسط $899.99$ ns، أي نحو تسعة أمثال الوصول العادي.' }
+    answer: '899.99'
+    check: { by: claims, claims: ['eq(answer - given.m, (given.f - given.m) / given.n)', '8 * given.m < answer < 10 * given.m'] }
+applications:
+  - p:
+      en: 'Every process has its own page table. Two processes can use the same logical address and still reach different frames, and neither can reach a frame that is missing from its own table: address translation also protects programs from each other. The table has a cost of its own. With addresses of 32 bits and pages of $4096 = 2^{12}$ bytes there are $\frac{2^{32}}{2^{12}} = 1048576$ pages, each with an entry.'
+      ar: 'لكل عملية جدول صفحات خاص بها. قد تستعمل عمليتان العنوان المنطقي نفسه وتصلان مع ذلك إلى إطارين مختلفين، ولا تستطيع أي منهما بلوغ إطار غير موجود في جدولها: فترجمة العناوين تحمي البرامج بعضها من بعض أيضًا. وللجدول نفسه كلفة. مع عناوين طولها 32 بتًا وصفحات حجمها $4096 = 2^{12}$ بايت يوجد $\frac{2^{32}}{2^{12}} = 1048576$ صفحة، ولكل منها مدخل.'
+mistakes:
+  - wrong: { en: 'Not counting the faults while the frames are still filling up.', ar: 'عدم عدّ الأخطاء في أثناء امتلاء الإطارات.' }
+    right: { en: 'The first access to every page is a page fault, also when a frame is free.', ar: 'أول وصول إلى أي صفحة خطأ صفحة، حتى لو وُجد إطار فارغ.' }
+  - wrong: { en: 'Moving a page to the back of the FIFO queue when it is used again.', ar: 'نقل الصفحة إلى آخر طابور FIFO عند استعمالها من جديد.' }
+    right: { en: 'That would be LRU. For FIFO only the time of loading counts.', ar: 'هذه هي LRU. أما في FIFO فلا يُحسب إلا وقت التحميل.' }
+  - wrong: { en: 'Translating the offset with the page table as well.', ar: 'ترجمة الإزاحة أيضًا بجدول الصفحات.' }
+    right: { en: 'The offset is the same in the page and in the frame.', ar: 'الإزاحة واحدة في الصفحة وفي الإطار.' }
+summary:
+  - { en: 'Page number and offset are quotient and remainder of the address divided by the page size.', ar: 'رقم الصفحة والإزاحة هما ناتج قسمة العنوان على حجم الصفحة وباقيها.' }
+  - { en: 'The page table replaces the page number by the frame number; the offset stays.', ar: 'يضع جدول الصفحات رقم الإطار مكان رقم الصفحة، وتبقى الإزاحة.' }
+  - { en: 'FIFO looks at the time of loading, LRU at the last use, the optimal strategy at the next use.', ar: 'تنظر FIFO إلى وقت التحميل، وLRU إلى آخر استعمال، والاستراتيجية المثلى إلى الاستعمال القادم.' }
+  - { en: 'More frames can increase the faults of FIFO, but never those of LRU or of the optimal strategy.', ar: 'قد تزيد الإطاراتُ الإضافية أخطاء FIFO، لكنها لا تزيد أخطاء LRU ولا أخطاء الاستراتيجية المثلى أبدًا.' }
+checks:
+  - id: chk-mem-translate
+    ask:
+      - p: { en: 'The page size is $1024$ bytes. Translate the logical address $3100$.', ar: 'حجم الصفحة $1024$ بايت. ترجم العنوان المنطقي $3100$.' }
+      - table:
+          caption: { en: 'Page table', ar: 'جدول الصفحات' }
+          head: [ { en: 'Page', ar: 'الصفحة' }, { en: 'Frame', ar: 'الإطار' } ]
+          rows: [ [ 0, 2 ], [ 1, 5 ], [ 2, 0 ], [ 3, 6 ] ]
+    form: { t: num, d: 1, c: ['6172', '0', '0', '0'] }
+    given: { P: 1024, A: 3100, table: [2, 5, 0, 6] }
+    explain:
+      en: '$3100 = 3 \cdot 1024 + 28$, and page 3 is in frame 6: $6 \cdot 1024 + 28 = 6172$.'
+      ar: '$3100 = 3 \cdot 1024 + 28$، والصفحة 3 في الإطار 6: $6 \cdot 1024 + 28 = 6172$.'
+    check:
+      by: claims
+      claims: ['given.A - answer == (given.A // given.P - given.table[int(given.A // given.P)]) * given.P']
+  - id: chk-mem-pages
+    ask:
+      - p: { en: 'A program needs $10000$ bytes, and a page has $4096$ bytes. How many frames does it need so that all of it is in memory?', ar: 'يحتاج برنامج إلى $10000$ بايت، وحجم الصفحة $4096$ بايت. كم إطارًا يحتاج ليكون كله في الذاكرة؟' }
+    form: { t: num, d: 1, c: ['3', '0', '0', '0'] }
+    given: { size: 10000, P: 4096 }
+    explain:
+      en: 'Two pages hold only $2 \cdot 4096 = 8192$ bytes. The third page is not full, but a frame is given out only as a whole.'
+      ar: 'لا تتسع صفحتان إلا لـ $2 \cdot 4096 = 8192$ بايت. الصفحة الثالثة غير ممتلئة، لكن الإطار لا يُمنح إلا كاملًا.'
+    check: { by: claims, claims: ['(answer - 1) * given.P < given.size <= answer * given.P'] }
+  - id: chk-mem-victim
+    ask:
+      - p: { en: 'LRU with $3$ frames, empty at the start. The pages $4, 1, 3, 4, 2$ are used in this order. Which page leaves when page 2 is loaded?', ar: 'استراتيجية LRU مع $3$ إطارات فارغة في البداية. تُستعمل الصفحات $4, 1, 3, 4, 2$ بهذا الترتيب. أي صفحة تخرج عند تحميل الصفحة 2؟' }
+    options:
+      - { en: 'page 4', ar: 'الصفحة 4' }
+      - { en: 'page 1', ar: 'الصفحة 1' }
+      - { en: 'page 3', ar: 'الصفحة 3' }
+    correct: [1]
+    given: { k: 3, refs: [4, 1, 3, 4, 2], options: [4, 1, 3] }
+    explain:
+      en: 'Page 4 was loaded first, but used again just before. The page unused for the longest time is 1. FIFO would remove page 4.'
+      ar: 'حُمّلت الصفحة 4 أولًا، لكنها استُعملت من جديد قبل قليل. والصفحة التي مضى أطول وقت على استعمالها هي 1. أما FIFO فتُخرج الصفحة 4.'
+    check: { by: script }
+  - id: chk-mem-more-frames
+    ask:
+      - p: { en: 'With $3$ frames LRU causes $7$ page faults for some sequence of accesses. What is possible for the same sequence with $4$ frames?', ar: 'تسبب LRU مع $3$ إطارات $7$ أخطاء صفحة لتسلسل ما من عمليات الوصول. ما الممكن للتسلسل نفسه مع $4$ إطارات؟' }
+    options:
+      - { en: 'certainly fewer than 7', ar: 'أقل من 7 حتمًا' }
+      - { en: '7 or fewer', ar: '7 أو أقل' }
+      - { en: 'fewer, 7 or more, as Belady''s anomaly shows', ar: 'أقل أو 7 أو أكثر، كما يبيّن شذوذ بيلادي' }
+    correct: [1]
+    given: { k: 3, faults: 7, more: 4 }
+    explain:
+      en: 'With 4 frames, LRU holds the same pages as with 3 and possibly one more, so no hit is lost. The number can stay the same, for example with 7 different pages. The anomaly concerns FIFO.'
+      ar: 'مع 4 إطارات تحتفظ LRU بالصفحات نفسها التي تحتفظ بها مع 3 وربما معها صفحة أخرى، فلا يضيع أي وصول ناجح. وقد يبقى العدد نفسه، مثلًا مع 7 صفحات مختلفة. أما الشذوذ فيخص FIFO.'
+    check: { by: script }
+practice: { categories: [CS13] }
+related: [les-number-bases, les-cpu-scheduling, les-processes-threads]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,338 @@
+id: les-network-protocols
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'From a name to a page: network protocols', ar: 'من الاسم إلى الصفحة: بروتوكولات الشبكات' }
+teaches: [con-protocol-layers, con-tcp]
+intro:
+  - p:
+      en: 'You type `www.example.org`, and a page appears. In between, several tasks had to be done. The name had to become an address. A path that may lose packets had to become a dependable connection. Then the page had to be asked for. Each task has its own agreement between the machines, a protocol.'
+      ar: 'تكتب `www.example.org` فتظهر صفحة. بين هذا وذاك أُنجزت عدة مهام: تحوّل الاسم إلى عنوان، وتحوّل طريق قد يضيّع الحزم إلى اتصال يُعتمد عليه، ثم طُلبت الصفحة. ولكل مهمة اتفاق خاص بين الأجهزة، هو البروتوكول (protocol).'
+objectives:
+  - { en: 'Say which layer does which part of the work.', ar: 'بيان الطبقة التي تتولى كل جزء من العمل.' }
+  - { en: 'Put the messages of a DNS lookup in order and interpret HTTP status codes.', ar: 'ترتيب رسائل البحث في DNS وتفسير رموز حالة HTTP.' }
+  - { en: 'Calculate the sequence and acknowledgement numbers of a TCP connection.', ar: 'حساب أرقام التسلسل والإقرار في اتصال TCP.' }
+  - { en: 'Calculate how well a link is used and follow the congestion window over several rounds.', ar: 'حساب نسبة استغلال الوصلة وتتبّع نافذة الازدحام على مدى عدة جولات.' }
+definitions: [trm-protocol, trm-segment, trm-round-trip-time, trm-throughput, trm-congestion-window]
+theory:
+  - title: { en: 'Layers divide the work', ar: 'الطبقات تقسّم العمل' }
+    body:
+      - p:
+          en: 'A browser should not have to know whether the next metre is cable or radio. So the work is divided into layers. Each layer uses only the service of the one below it, and it can be replaced without the others noticing. RFC 1122 names four layers for the Internet:'
+          ar: 'لا ينبغي أن يحتاج المتصفح إلى معرفة هل المتر التالي سلك أم موجة لاسلكية. لذلك يُقسم العمل إلى طبقات. لا تستعمل كل طبقة إلا خدمة الطبقة التي تحتها، ويمكن استبدالها دون أن تلاحظ الطبقات الأخرى. تذكر الوثيقة RFC 1122 أربع طبقات للإنترنت:'
+      - table:
+          head:
+            - { en: 'Layer', ar: 'الطبقة' }
+            - { en: 'Task', ar: 'المهمة' }
+            - { en: 'Examples', ar: 'أمثلة' }
+          rows:
+            - [ { en: 'Application', ar: 'التطبيق' }, { en: 'what the programs say to each other', ar: 'ما تقوله البرامج بعضها لبعض' }, 'HTTP, DNS' ]
+            - [ { en: 'Transport', ar: 'النقل' }, { en: 'from program to program', ar: 'من برنامج إلى برنامج' }, 'TCP, UDP' ]
+            - [ { en: 'Internet', ar: 'الإنترنت' }, { en: 'from host to host across many networks', ar: 'من مضيف إلى مضيف عبر شبكات كثيرة' }, 'IP' ]
+            - [ { en: 'Link', ar: 'الوصلة' }, { en: 'across the directly connected network', ar: 'عبر الشبكة المتصلة مباشرة' }, { en: 'cable, radio', ar: 'سلك، موجة لاسلكية' } ]
+      - p:
+          en: 'On the way down each layer puts its own header in front of the data, and on the other side the matching layer removes it. IP promises nothing: packets may get lost, arrive twice or in another order. Whoever needs more must get it from the layer above. That is the purpose of TCP.'
+          ar: 'في طريق النزول تضع كل طبقة ترويستها (header) أمام البيانات، وتزيلها الطبقة المقابلة في الطرف الآخر. لا يضمن IP شيئًا: فقد تضيع الحزم أو تصل مرتين أو بترتيب آخر. ومن يحتاج إلى أكثر من ذلك فعليه أن يحصل عليه من الطبقة الأعلى، وهذه هي غاية TCP.'
+  - title: { en: 'DNS: asking from the top down', ar: 'نظام DNS: السؤال من الأعلى إلى الأسفل' }
+    body:
+      - p:
+          en: 'Names form a tree. In `www.example.org` the top is on the right: `org`, below it `example.org`. No server knows all names; each one is responsible for a part and knows who is responsible for the parts below it. Your computer passes its question to a resolver. The resolver asks a root server and is referred to the servers of `org`, asks there and is referred to those of `example.org`, and only these give the address. A server that is responsible for the name itself is called authoritative.'
+          ar: 'تكوّن الأسماء شجرة. في `www.example.org` تقع القمة على اليمين: `org`، وتحتها `example.org`. لا يعرف أي خادم كل الأسماء، بل يتولى كل منها جزءًا ويعرف من يتولى الأجزاء التي تحته. يسلّم حاسوبك السؤال إلى محلِّل (resolver). يسأل المحلِّل خادم الجذر فيحيله إلى خوادم `org`، ثم يسألها فتحيله إلى خوادم `example.org`، وهذه وحدها تعطي العنوان. ويُسمى الخادم المسؤول عن الاسم نفسه الخادم الموثوق (authoritative).'
+      - p:
+          en: 'Each answer states how long it may be kept. As long as the resolver remembers the servers of `org`, it starts there and saves the question to the root.'
+          ar: 'تذكر كل إجابة المدة التي يجوز حفظها فيها. وما دام المحلِّل يتذكر خوادم `org` فإنه يبدأ منها ويوفّر سؤال الجذر.'
+  - title: { en: 'HTTP: request and status code', ar: 'بروتوكول HTTP: الطلب ورمز الحالة' }
+    body:
+      - p:
+          en: 'The browser sends a request, and the server replies with a status code of three digits. The first digit gives the class. A client that does not know a code treats it like the code of its class that ends in 00 (RFC 9110).'
+          ar: 'يرسل المتصفح طلبًا فيرد الخادم برمز حالة من ثلاثة أرقام. يحدد الرقم الأول الفئة. والعميل الذي لا يعرف رمزًا يعامله معاملة رمز فئته المنتهي بالرقمين 00 (RFC 9110).'
+      - table:
+          head:
+            - { en: 'Class', ar: 'الفئة' }
+            - { en: 'Meaning', ar: 'المعنى' }
+            - { en: 'Examples', ar: 'أمثلة' }
+          rows:
+            - [ '1xx', { en: 'received, work goes on', ar: 'وصل الطلب والعمل مستمر' }, '100 Continue' ]
+            - [ '2xx', { en: 'success', ar: 'نجاح' }, '200 OK, 201 Created, 204 No Content' ]
+            - [ '3xx', { en: 'a further step is needed', ar: 'يلزم إجراء إضافي' }, '301 Moved Permanently, 304 Not Modified' ]
+            - [ '4xx', { en: 'the problem lies in the request', ar: 'المشكلة في الطلب' }, '401 Unauthorized, 403 Forbidden, 404 Not Found' ]
+            - [ '5xx', { en: 'the server failed although the request looks valid', ar: 'أخفق الخادم مع أن الطلب يبدو سليمًا' }, '500 Internal Server Error, 503 Service Unavailable' ]
+      - p:
+          en: 'Two of them are easily confused. With 401 valid login data are missing, so another try with them makes sense. With 403 the server has understood the request and refuses it; the same login data will not help.'
+          ar: 'يسهل الخلط بين اثنين منها. مع 401 تنقص بيانات دخول صالحة، فتفيد المحاولة من جديد بها. أما مع 403 فقد فهم الخادم الطلب ورفضه، ولن تفيد بيانات الدخول نفسها.'
+  - title: { en: 'TCP: numbering every byte', ar: 'بروتوكول TCP: ترقيم كل بايت' }
+    body:
+      - p:
+          en: 'How does a receiver notice that something is missing? TCP numbers the bytes, separately for each direction. A segment carries the number of its first byte (seq) and the number of the byte that its sender expects next from the other side (ack). An acknowledgement of 2301 therefore means: everything before 2301 has arrived.'
+          ar: 'كيف يلاحظ المستقبل أن شيئًا ينقصه؟ يرقّم TCP البايتات في كل اتجاه على حدة. تحمل القطعة (segment) رقم أول بايت فيها (seq) ورقم البايت الذي ينتظره مرسلها تاليًا من الطرف الآخر (ack). يُسمى الثاني رقم الإقرار (acknowledgement number). فالإقرار 2301 يعني إذن: وصل كل ما قبل 2301.'
+      - p:
+          en: 'Both sides choose their own first number and tell it to each other in three segments, the handshake: SYN, SYN+ACK, ACK. At the end each direction is closed separately with FIN. SYN and FIN use one number each, as if they were a byte, so that they can be acknowledged too. A segment without data that only acknowledges uses none.'
+          ar: 'يختار كل طرف رقمه الأول ويبلغه للآخر في ثلاث قطع هي المصافحة الثلاثية: SYN ثم SYN+ACK ثم ACK. وفي النهاية يُغلق كل اتجاه على حدة بقطعة FIN. يستهلك كل من SYN وFIN رقمًا واحدًا كأنه بايت، حتى يمكن تأكيد استلامه أيضًا. أما القطعة التي لا بيانات فيها وتقتصر على الإقرار فلا تستهلك شيئًا.'
+      - p:
+          en: 'If a segment is lost, the acknowledgement stays where it is, however much arrives behind the gap. The sender repeats the segment when a timer runs out, or earlier, when three duplicates of the same acknowledgement have arrived.'
+          ar: 'إذا ضاعت قطعة بقي الإقرار في مكانه مهما وصل بعد الفجوة. يعيد المرسل القطعة عندما تنتهي مهلة المؤقت، أو قبل ذلك إذا وصلت ثلاث نسخ مكررة من الإقرار نفسه.'
+  - title: { en: 'Waiting costs more than sending', ar: 'الانتظار أغلى من الإرسال' }
+    body:
+      - p:
+          en: 'The simplest dependable method sends one frame and waits for its acknowledgement: stop-and-wait. Sending takes the time $t$, waiting takes the round-trip time. On a fast and long link the sender mostly waits. The remedy is a window: up to $W$ frames may be on the way at once. As soon as sending the window takes as long as the first acknowledgement needs to return, the link is busy all the time, and a larger window brings nothing more.'
+          ar: 'أبسط طريقة موثوقة ترسل إطارًا واحدًا وتنتظر إقرار استلامه، وهي التوقف والانتظار (stop-and-wait). يستغرق الإرسال الزمن $t$، ويستغرق الانتظار زمن الذهاب والإياب. وعلى وصلة سريعة وطويلة يقضي المرسل معظم وقته منتظرًا. والعلاج هو النافذة: يجوز أن يكون في الطريق حتى $W$ من الإطارات معًا. وعندما يستغرق إرسال النافذة ما يحتاجه الإقرار الأول ليعود، تصبح الوصلة مشغولة طوال الوقت، ولا تفيد نافذة أكبر من ذلك.'
+  - title: { en: 'Not too much at once: congestion control', ar: 'لا إفراط دفعة واحدة: التحكم في الازدحام' }
+    body:
+      - p:
+          en: 'Many senders share the same routers. If all of them send too much, queues overflow and packets are dropped. As a rule nobody tells a sender how much is free; it has to try. TCP therefore keeps a congestion window. It begins small and doubles in every round-trip time: this phase is called slow start, although it grows fast. From a threshold on (ssthresh) it adds only one segment per round: congestion avoidance.'
+          ar: 'يشترك مرسلون كثيرون في الموجِّهات نفسها. وإذا أرسلوا جميعًا أكثر مما ينبغي امتلأت الطوابير وأُهملت الحزم. وفي العادة لا أحد يخبر المرسل بالسعة المتاحة، فعليه أن يجرّب. ولذلك يحتفظ TCP بنافذة ازدحام (congestion window) تبدأ صغيرة وتتضاعف مع كل زمن ذهاب وإياب، وتُسمى هذه المرحلة البداية البطيئة مع أن نموها سريع. وبعد عتبة معينة (ssthresh) يضيف قطعة واحدة فقط في كل جولة: تجنّب الازدحام.'
+      - p:
+          en: 'A loss is read as a sign of overload. The threshold becomes half of the current window, but at least 2. After a timeout nothing seems to get through, and the window starts again from 1. Three duplicate acknowledgements are a milder sign: later segments did arrive. The older version, TCP Tahoe, starts from 1 in this case too; TCP Reno goes on from the new threshold.'
+          ar: 'يُفهم الفقد على أنه علامة على زيادة الحمل. تصبح العتبة نصف النافذة الحالية، على ألا تقل عن 2. بعد انتهاء المهلة يبدو أن لا شيء يصل، فتبدأ النافذة من 1 من جديد. أما ثلاثة إقرارات مكررة فعلامة أخف: فقد وصلت قطع لاحقة. تبدأ النسخة الأقدم TCP Tahoe من 1 في هذه الحالة أيضًا، ويتابع TCP Reno من العتبة الجديدة.'
+      - note:
+          en: 'This lesson and the exercises count in whole segments and once per round. Half of an odd window is rounded down, and a window that stands exactly at the threshold grows by 1. Real systems count bytes, halve the amount of data that is under way, and enlarge the window for a short time during the repair (RFC 5681).'
+          ar: 'يحسب هذا الدرس والتمارين بقطع كاملة ومرة واحدة في كل جولة. ويُقرَّب نصف النافذة الفردية إلى أسفل، وتزيد النافذة التي تقف عند العتبة تمامًا بمقدار 1. أما الأنظمة الفعلية فتحسب بالبايتات، وتأخذ نصف كمية البيانات التي في الطريق، وتوسّع النافذة مدة قصيرة أثناء الإصلاح (RFC 5681).'
+formulas: [fml-stop-and-wait, fml-window-throughput]
+examples:
+  - id: ex-proto-headers
+    title: { en: 'What the layers add', ar: 'ما تضيفه الطبقات' }
+    problem:
+      - p: { en: 'In this example TCP adds a header of $20$ bytes, IP one of $20$ bytes, and the link layer adds $18$ bytes. What share of the transmitted bytes is data if a program sends $1000$ bytes, and what if it sends $10$?', ar: 'يضيف TCP في هذا المثال ترويسة من $20$ بايتًا، ويضيف IP ترويسة من $20$ بايتًا، وتضيف طبقة الوصلة $18$ بايتًا. ما نسبة البيانات من البايتات المرسلة إذا أرسل برنامج $1000$ بايت، وما النسبة إذا أرسل $10$؟' }
+    given: { h: [20, 20, 18], n: [1000, 10] }
+    steps:
+      - text: { en: 'Every packet carries the same extra load.', ar: 'تحمل كل حزمة الحمل الإضافي نفسه.' }
+        math: '20 + 20 + 18 = 58'
+      - text: { en: 'Large packet:', ar: 'الحزمة الكبيرة:' }
+        math: '\frac{1000}{1058} = \frac{500}{529} \approx 0.945'
+      - text: { en: 'Small packet:', ar: 'الحزمة الصغيرة:' }
+        math: '\frac{10}{68} = \frac{5}{34} \approx 0.147'
+      - text: { en: 'This is one reason to collect small pieces before they are sent.', ar: 'وهذا أحد أسباب جمع أجزاء البيانات الصغيرة قبل إرسالها.' }
+    result: { en: 'The shares are $\frac{500}{529}$ and $\frac{5}{34}$: about 95 % and 15 %.', ar: 'النسبتان هما $\frac{500}{529}$ و$\frac{5}{34}$: أي نحو 95 % و15 %.' }
+    answer: ['500/529', '5/34']
+    check: { by: claims, claims: ['all(a * (n + sum(given.h)) == n for a, n in zip(answer, given.n))'] }
+  - id: ex-proto-dns
+    title: { en: 'A lookup with a head start', ar: 'بحث يبدأ من منتصف الطريق' }
+    problem:
+      - p: { en: 'The host H asks its resolver L for the address of `www.example.org`. L still remembers the servers of `org`. Which messages are sent, and how many would there be if L remembered nothing?', ar: 'يسأل المضيف H المحلِّل L عن عنوان `www.example.org`. لا يزال L يتذكر خوادم `org`. ما الرسائل التي تُرسل، وكم يكون عددها لو لم يتذكر L شيئًا؟' }
+    given: { servers: 3, known: 1 }
+    stated: [servers, known]
+    steps:
+      - text: { en: 'L skips the root and asks a server of the top-level domain (TLD), then the authoritative server (Auth).', ar: 'يتخطى L الجذر ويسأل خادمًا من نطاق المستوى الأعلى (TLD)، ثم الخادم الموثوق (Auth).' }
+        code:
+          lang: text
+          src: |
+            1  H    -> L     www.example.org A?
+            2  L    -> TLD   www.example.org A?
+            3  TLD  -> L     NS example.org
+            4  L    -> Auth  www.example.org A?
+            5  Auth -> L     A 192.0.2.10
+            6  L    -> H     A 192.0.2.10
+      - text: { en: '`A?` asks for an address, `NS` names the servers responsible for a part of the tree. Each time L sends the full question; only the reply differs.', ar: 'يسأل `A?` عن عنوان، ويذكر `NS` الخوادم المسؤولة عن جزء من الشجرة. يرسل L السؤال كاملًا في كل مرة، ولا يختلف إلا الرد.' }
+      - text: { en: 'Without any memory a question to the root and its reply come in addition.', ar: 'ودون أي ذاكرة يُضاف سؤال إلى الجذر ورده.' }
+        math: '6 + 2 = 8'
+    result: { en: 'There are $6$ messages here and $8$ without the memory.', ar: 'عدد الرسائل هنا $6$، ودون الذاكرة $8$.' }
+    answer: [6, 8]
+    check: { by: claims, claims: ['answer == [2 * (1 + sum(1 for s in range(int(given.servers)) if s >= k)) for k in (given.known, 0)]'] }
+  - id: ex-proto-unknown-code
+    title: { en: 'Codes the client has never seen', ar: 'رموز لم يرها العميل من قبل' }
+    problem:
+      - p: { en: 'An older program receives the status codes $218$, $455$ and $560$, none of which it knows. As which codes does it treat them, and in which case should it look for the error on its own side?', ar: 'يستقبل برنامج قديم رموز الحالة $218$ و$455$ و$560$ وهو لا يعرف أيًا منها. ما الرموز التي يعاملها على أساسها، وفي أي حالة يبحث عن الخطأ عنده؟' }
+    given: { codes: [218, 455, 560] }
+    steps:
+      - text: { en: 'Only the first digit counts: 2, 4 and 5.', ar: 'العبرة بالرقم الأول وحده: 2 و4 و5.' }
+      - text: { en: 'Class 2 means success, so the program may go on. Class 4 blames the request, class 5 the server.', ar: 'الفئة 2 تعني النجاح، فيتابع البرنامج. والفئة 4 تنسب الخطأ إلى الطلب، والفئة 5 إلى الخادم.' }
+      - text: { en: 'This rule allows new codes to be added without breaking old programs.', ar: 'تتيح هذه القاعدة إضافة رموز جديدة دون أن تتعطل البرامج القديمة.' }
+    result: { en: 'As $200$, $400$ and $500$. Only the second case points to its own request.', ar: 'على أساس $200$ و$400$ و$500$. والحالة الثانية وحدها تشير إلى طلبه هو.' }
+    answer: [200, 400, 500]
+    check: { by: claims, claims: ['len(answer) == len(given.codes) and all(a % 100 == 0 and 0 <= c - a < 100 for a, c in zip(answer, given.codes))'] }
+  - id: ex-proto-exchange
+    title: { en: 'Which numbers do the segments carry?', ar: 'ما الأرقام التي تحملها القطع؟' }
+    problem:
+      - p: { en: 'In the handshake the client C chose the number $2000$ and the server S the number $7000$. Four segments follow; each arrives before the next is sent. Find seq and ack of each one.', ar: 'في المصافحة اختار العميل C الرقم $2000$ واختار الخادم S الرقم $7000$. تلي ذلك أربع قطع، وتصل كل منها قبل إرسال التالية. أوجد seq وack لكل منها.' }
+      - table:
+          head:
+            - { en: 'Segment', ar: 'القطعة' }
+            - { en: 'Sender', ar: 'المرسل' }
+            - { en: 'Data bytes', ar: 'بايتات البيانات' }
+          rows:
+            - [ 1, 'C', 300 ]
+            - [ 2, 'S', 0 ]
+            - [ 3, 'S', 500 ]
+            - [ 4, 'C', 120 ]
+    given: { x: 2000, y: 7000, segments: [[C, 300], [S, 0], [S, 500], [C, 120]] }
+    steps:
+      - text: { en: 'The SYN segments used one number each. So C continues with 2001 and S with 7001.', ar: 'استهلكت كل قطعة SYN رقمًا واحدًا. فيتابع C من 2001 ويتابع S من 7001.' }
+      - text: { en: 'Segment 1 has seq 2001 and ack 7001. It moves the next number of C on:', ar: 'القطعة 1 تحمل seq 2001 وack 7001. وتنقل الرقم التالي لدى C:' }
+        math: '2001 + 300 = 2301'
+      - text: { en: 'Segment 2 only acknowledges: seq 7001, ack 2301. It uses no number, so segment 3 carries the same pair.', ar: 'القطعة 2 إقرار فقط: seq 7001 وack 2301. ولا تستهلك رقمًا، فتحمل القطعة 3 الزوج نفسه.' }
+      - text: { en: 'After segment 3 the server is at', ar: 'بعد القطعة 3 يصل الخادم إلى' }
+        math: '7001 + 500 = 7501'
+      - text: { en: 'Segment 4 continues the bytes of C and acknowledges those of S.', ar: 'تتابع القطعة 4 بايتات C وتؤكد استلام بايتات S.' }
+    result: { en: 'The pairs (seq, ack) are $(2001, 7001)$, $(7001, 2301)$, $(7001, 2301)$ and $(2301, 7501)$.', ar: 'الأزواج (seq, ack) هي $(2001, 7001)$ و$(7001, 2301)$ و$(7001, 2301)$ و$(2301, 7501)$.' }
+    answer: [2001, 7001, 7001, 2301, 7001, 2301, 2301, 7501]
+    check: { by: script }
+  - id: ex-proto-open-close
+    title: { en: 'A whole connection', ar: 'اتصال كامل' }
+    problem:
+      - p: { en: 'C opens a connection with the number $500$, and S answers with $900$. S sends $260$ bytes, and then C closes first. Write all segments in order. Which numbers does the last one carry?', ar: 'يفتح C اتصالًا بالرقم $500$، ويجيب S بالرقم $900$. يرسل S عدد $260$ من البايتات، ثم يبدأ C بالإغلاق. اكتب كل القطع بالترتيب. ما الأرقام التي تحملها آخر قطعة؟' }
+    given: { x: 500, y: 900, len: 260 }
+    steps:
+      - text: { en: 'Follow the two counters. Each SYN, each FIN and each data byte moves one of them on.', ar: 'تتبّع العدّادين. كل SYN وكل FIN وكل بايت بيانات ينقل أحدهما إلى الأمام.' }
+        code:
+          lang: text
+          src: |
+            1  C -> S  SYN      seq 500
+            2  S -> C  SYN+ACK  seq 900   ack 501
+            3  C -> S  ACK      seq 501   ack 901
+            4  S -> C  ACK      seq 901   ack 501   len 260
+            5  C -> S  FIN+ACK  seq 501   ack 1161
+            6  S -> C  ACK      seq 1161  ack 502
+            7  S -> C  FIN+ACK  seq 1161  ack 502
+            8  C -> S  ACK      seq 502   ack 1162
+      - text: { en: 'With its FIN in segment 5, C also acknowledges the data.', ar: 'مع FIN في القطعة 5 يؤكد C أيضًا استلام البيانات.' }
+        math: '901 + 260 = 1161'
+      - text: { en: 'Segment 5 closes only the direction from C to S. Between the segments 6 and 7 the server could still send data.', ar: 'تغلق القطعة 5 الاتجاه من C إلى S فقط. وبين القطعتين 6 و7 يستطيع الخادم أن يرسل مزيدًا من البيانات.' }
+    result: { en: 'The last segment has seq $502$ and ack $1162$.', ar: 'تحمل القطعة الأخيرة seq وقيمته $502$، وack وقيمته $1162$.' }
+    answer: [502, 1162]
+    check: { by: script }
+  - id: ex-proto-stop-and-wait
+    title: { en: 'A fast link that mostly waits', ar: 'وصلة سريعة معظم وقتها انتظار' }
+    problem:
+      - p: { en: 'Frames of $1250$ bytes go over a link of $10$ Mbit/s, and the round-trip time is $24$ ms. Find the utilisation and the throughput of stop-and-wait.', ar: 'تُنقل إطارات طولها $1250$ بايت عبر وصلة معدلها $10$ Mbit/s، وزمن الذهاب والإياب $24$ ms. أوجد نسبة الاستغلال والإنتاجية مع التوقف والانتظار.' }
+    given: { L: 1250, R: 10, RTT: 24 }
+    steps:
+      - text: { en: 'In one millisecond 10 Mbit/s carry 10000 bits. The sending time in milliseconds is', ar: 'ينقل المعدل 10 Mbit/s في ميلي ثانية واحدة 10000 بت. زمن الإرسال بالميلي ثانية هو' }
+        math: 't = \frac{8 \cdot 1250}{10000} = 1'
+      - text: { en: 'The next frame can leave when the acknowledgement is back.', ar: 'لا يغادر الإطار التالي إلا بعد عودة الإقرار.' }
+        math: 't + \mathit{RTT} = 1 + 24 = 25'
+      - text: { en: 'Divide the working time by the whole time.', ar: 'اقسم زمن العمل على الزمن كله.' }
+        math: 'U = \frac{1}{25}'
+      - text: { en: 'Only this share of the rate is used.', ar: 'لا يُستعمل من المعدل إلا هذه النسبة.' }
+        math: '\frac{1}{25} \cdot 10 = 0.4'
+    values: { t: '8 * given.L / (1000 * given.R)', U: '8 * given.L / (8 * given.L + 1000 * given.R * given.RTT)' }
+    result: { en: 'The utilisation is $\frac{1}{25}$ and the throughput $0.4$ Mbit/s.', ar: 'نسبة الاستغلال $\frac{1}{25}$، والإنتاجية $0.4$ Mbit/s.' }
+    answer: ['1/25', '0.4']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * (8 * given.L + 1000 * given.R * given.RTT) == 8 * given.L'
+        - 'answer[1] * 1000 * (Rational(8) * given.L / (1000 * given.R) + given.RTT) == 8 * given.L'
+  - id: ex-proto-window
+    title: { en: 'How large must the window be?', ar: 'كم يجب أن تكون النافذة؟' }
+    problem:
+      - p: { en: 'A link has $20$ Mbit/s and a round-trip time of $9$ ms; the frames have $1500$ bytes. What is the throughput with a window of $4$ frames, and which window fills the link?', ar: 'معدل وصلة $20$ Mbit/s وزمن الذهاب والإياب فيها $9$ ms، وطول الإطار $1500$ بايت. ما الإنتاجية بنافذة من $4$ إطارات، وما النافذة التي تملأ الوصلة؟' }
+    given: { R: 20, RTT: 9, L: 1500, W: 4 }
+    steps:
+      - text: { en: 'The sending time of a frame in milliseconds is', ar: 'زمن إرسال الإطار بالميلي ثانية هو' }
+        math: 't = \frac{8 \cdot 1500}{20000} = 0.6'
+      - text: { en: 'The first acknowledgement returns after 9.6 ms. Until then four frames keep the sender busy for 2.4 ms.', ar: 'يعود الإقرار الأول بعد 9.6 ms. وحتى ذلك الحين تشغل أربعة إطارات المرسل مدة 2.4 ms.' }
+        math: 'U = \frac{4 \cdot 0.6}{0.6 + 9} = \frac{1}{4}'
+      - text: { en: 'A quarter of the rate is', ar: 'ربع المعدل هو' }
+        math: '\frac{1}{4} \cdot 20 = 5'
+      - text: { en: 'The link is full when the window lasts for the whole 9.6 ms.', ar: 'تمتلئ الوصلة عندما تكفي النافذة لمدة 9.6 ms كاملة.' }
+        math: '\frac{9.6}{0.6} = 16'
+    values: { t: '8 * given.L / (1000 * given.R)', U: 'given.W * 8 * given.L / (8 * given.L + 1000 * given.R * given.RTT)' }
+    result: { en: 'The throughput is $5$ Mbit/s. From $16$ frames on, the link is always busy.', ar: 'الإنتاجية $5$ Mbit/s. وابتداءً من $16$ إطارًا تبقى الوصلة مشغولة دائمًا.' }
+    answer: [5, 16]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * (8 * given.L + 1000 * given.R * given.RTT) == given.R * given.W * 8 * given.L'
+        - 'answer[1] == min(w for w in range(1, 100) if w * 8 * given.L >= 8 * given.L + 1000 * given.R * given.RTT)'
+  - id: ex-proto-congestion
+    title: { en: 'Reno and Tahoe side by side', ar: 'مقارنة بين Reno وTahoe' }
+    problem:
+      - p: { en: 'The window starts with 1 segment, and the threshold is 8. In round 6 three duplicate acknowledgements arrive, in round 9 a timeout occurs. Follow the window over 12 rounds.', ar: 'تبدأ النافذة بعدد 1 من القطع، والعتبة 8. في الجولة 6 تصل ثلاثة إقرارات مكررة، وفي الجولة 9 تنتهي المهلة. تتبّع النافذة على مدى 12 جولة.' }
+      - code:
+          lang: typescript
+          src: |
+            type Loss = 'duplicate' | 'timeout';
+            const losses = new Map<number, Loss>([[6, 'duplicate'], [9, 'timeout']]);
+
+            function windows(variant: 'Reno' | 'Tahoe', ssthresh: number, rounds: number): number[] {
+              const cwnd = [1];
+              for (let round = 1; round < rounds; round++) {
+                const now = cwnd[round - 1];
+                const loss = losses.get(round);
+                if (loss) {
+                  ssthresh = Math.max(Math.floor(now / 2), 2);
+                  cwnd.push(loss === 'duplicate' && variant === 'Reno' ? ssthresh : 1);
+                } else {
+                  cwnd.push(now < ssthresh ? Math.min(2 * now, ssthresh) : now + 1);
+                }
+              }
+              return cwnd;
+            }
+            console.log('Reno ', windows('Reno', 8, 12).join(' '));
+            console.log('Tahoe', windows('Tahoe', 8, 12).join(' '));
+          out: |
+            Reno  1 2 4 8 9 10 5 6 7 1 2 3
+            Tahoe 1 2 4 8 9 10 1 2 4 1 2 3
+    steps:
+      - text: { en: 'Rounds 1 to 4 double the window until it reaches the threshold 8. Then it grows by 1.', ar: 'تتضاعف النافذة في الجولات من 1 إلى 4 حتى تبلغ العتبة 8. ثم تزيد بمقدار 1.' }
+      - text: { en: 'In round 6 the window is 10, so the new threshold is 5. Reno continues with 5, Tahoe with 1.', ar: 'في الجولة 6 النافذة 10، فتصبح العتبة الجديدة 5. يتابع Reno من 5، ويتابع Tahoe من 1.' }
+      - text: { en: 'In round 9 Reno has the window 7 and Tahoe 4. The thresholds become 3 and 2, and after a timeout both start from 1.', ar: 'في الجولة 9 نافذة Reno هي 7 ونافذة Tahoe هي 4. تصبح العتبتان 3 و2، وبعد انتهاء المهلة يبدأ الاثنان من 1.' }
+      - text: { en: 'In round 12 Reno stops at its threshold: doubling 2 would give 4, but only 3 is allowed. Tahoe reaches 3 by adding 1.', ar: 'في الجولة 12 يتوقف Reno عند عتبته: مضاعفة 2 تعطي 4، لكن المسموح 3 فقط. ويبلغ Tahoe القيمة 3 بإضافة 1.' }
+    result: { en: 'After the duplicate acknowledgements Reno goes on with $5$ segments and Tahoe with $1$.', ar: 'بعد الإقرارات المكررة يتابع Reno بعدد $5$ من القطع، ويتابع Tahoe بعدد $1$.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'A faster line does not always make a page faster. If a server is far away, the lookup, the handshake and the first small windows each cost round trips, and no rate shortens those. Keeping connections open, remembering DNS answers and placing copies near the readers helps more.'
+      ar: 'الخط الأسرع لا يجعل الصفحة أسرع دائمًا. فإذا كان الخادم بعيدًا كلّف كل من البحث عن الاسم والمصافحة والنوافذ الصغيرة الأولى رحلات ذهاب وإياب لا يقصّرها أي معدل. ويفيد أكثر إبقاء الاتصالات مفتوحة وحفظ إجابات DNS ووضع نسخ قريبة من القراء.'
+mistakes:
+  - wrong: { en: 'Reading ack as the number of the last byte received.', ar: 'قراءة ack على أنه رقم آخر بايت وصل.' }
+    right: { en: 'It is the number of the next byte expected, one more than the last.', ar: 'هو رقم البايت التالي المنتظر، أي أكبر من رقم الأخير بواحد.' }
+  - wrong: { en: 'Dividing bytes by a rate in bits per second.', ar: 'قسمة البايتات على معدل بالبت في الثانية.' }
+    right: { en: 'First multiply the bytes by 8.', ar: 'اضرب عدد البايتات في 8 أولًا.' }
+  - wrong: { en: 'Letting slow start jump over the threshold.', ar: 'ترك البداية البطيئة تتجاوز العتبة.' }
+    right: { en: 'The window stops at the threshold and then grows by 1: with the threshold 5 it goes 1, 2, 4, 5, 6.', ar: 'تتوقف النافذة عند العتبة ثم تزيد بمقدار 1: مع العتبة 5 تكون 1 ثم 2 ثم 4 ثم 5 ثم 6.' }
+  - wrong: { en: 'Expecting that a root server knows the address of every machine.', ar: 'توقّع أن يعرف خادم الجذر عنوان كل جهاز.' }
+    right: { en: 'It only refers to the servers responsible for the top part of the name.', ar: 'هو يحيل فقط إلى الخوادم المسؤولة عن الجزء الأعلى من الاسم.' }
+summary:
+  - { en: 'Each layer has one task and uses only the layer below it.', ar: 'لكل طبقة مهمة واحدة، ولا تستعمل إلا الطبقة التي تحتها.' }
+  - { en: 'DNS follows the name from the root down; HTTP answers with a code whose first digit gives the class.', ar: 'يتتبع DNS الاسم من الجذر إلى الأسفل، ويجيب HTTP برمز يحدد رقمه الأول الفئة.' }
+  - { en: 'TCP numbers bytes; ack names the next one expected. SYN and FIN count as one.', ar: 'يرقّم TCP البايتات، ويذكر ack البايت التالي المنتظر. ويُحسب كل من SYN وFIN واحدًا.' }
+  - { en: 'A window lets the sender work while the acknowledgements are still on the way.', ar: 'تتيح النافذة للمرسل أن يعمل والإقرارات لا تزال في الطريق.' }
+  - { en: 'The congestion window doubles, then grows by 1, and falls after a loss.', ar: 'تتضاعف نافذة الازدحام ثم تزيد بمقدار 1، وتنخفض بعد الفقد.' }
+checks:
+  - id: chk-proto-ack
+    ask:
+      - p: { en: 'Three segments of $500$ bytes each are sent with the sequence numbers $1000$, $1500$ and $2000$. The second is lost, the third arrives. Which acknowledgement number does the receiver send now?', ar: 'أُرسلت ثلاث قطع في كل منها $500$ بايت، وأرقام تسلسلها $1000$ و$1500$ و$2000$. ضاعت الثانية ووصلت الثالثة. ما رقم الإقرار الذي يرسله المستقبل الآن؟' }
+    form: { t: num, d: 1, c: ['1500', '0', '0', '0'] }
+    given: { len: 500, seq: [1000, 1500, 2000] }
+    explain:
+      en: 'The bytes up to 1499 are complete, so 1500 is still the next one expected. The number 2500 would claim that the gap had been filled.'
+      ar: 'البايتات حتى 1499 مكتملة، فلا يزال 1500 هو التالي المنتظر. أما الرقم 2500 فيعني أن الفجوة سُدّت.'
+    check:
+      by: claims
+      claims: ['answer == min(b for b in range(1000, 3000) if not any(s <= b < s + given.len for s in (given.seq[0], given.seq[2])))']
+  - id: chk-proto-status
+    ask:
+      - p: { en: 'A user has logged in correctly, but her account may not open the page. Which status code says exactly this?', ar: 'سجّلت مستخدمة دخولها بنجاح، لكن حسابها لا يملك إذن فتح الصفحة. أي رمز حالة يعبّر عن ذلك بالضبط؟' }
+    options:
+      - { en: '`401`', ar: '`401`' }
+      - { en: '`403`', ar: '`403`' }
+      - { en: '`404`', ar: '`404`' }
+      - { en: '`500`', ar: '`500`' }
+    correct: [1]
+    explain:
+      en: 'The server knows who is asking and refuses, so logging in again would not help. `401` asks for login data that are missing or not valid. A server may answer `404` to hide the page, but this does not say that access is refused.'
+      ar: 'يعرف الخادم من يسأل ويرفض، فلا يفيد تسجيل الدخول من جديد. أما `401` فيطلب بيانات دخول ناقصة أو غير صالحة. ويجوز للخادم أن يجيب بالرمز `404` ليخفي وجود الصفحة، لكن هذا الرمز لا يذكر أن الوصول مرفوض.'
+    check: { by: review, why: 'The meaning of a code is a convention of RFC 9110; there is nothing to compute.' }
+  - id: chk-proto-utilisation
+    ask:
+      - p: { en: 'Frames of $1000$ bytes are sent at $8$ Mbit/s with a window of $5$ frames. The round-trip time is $19$ ms. Which part of the time is the sender sending? Give a fraction.', ar: 'تُرسل إطارات طولها $1000$ بايت بمعدل $8$ Mbit/s وبنافذة من $5$ إطارات. زمن الذهاب والإياب $19$ ms. في أي جزء من الزمن يرسل المرسل؟ اكتب كسرًا.' }
+    form: { t: num, d: 1, c: ['1/4', '0', '0', '0'] }
+    given: { L: 1000, R: 8, W: 5, RTT: 19 }
+    explain:
+      en: 'One frame has 8000 bits and takes $1$ ms. Five frames take 5 ms, and the first acknowledgement is back after $1 + 19 = 20$ ms: $\frac{5}{20} = \frac{1}{4}$.'
+      ar: 'في الإطار 8000 بت ويستغرق $1$ ms. تستغرق خمسة إطارات 5 ms، ويعود الإقرار الأول بعد $1 + 19 = 20$ ms: $\frac{5}{20} = \frac{1}{4}$.'
+    check: { by: claims, claims: ['answer == Min(1, given.W * 8 * given.L / (8 * given.L + 1000 * given.R * given.RTT))'] }
+  - id: chk-proto-window
+    ask:
+      - p: { en: 'TCP Reno has a congestion window of $14$ segments when three duplicate acknowledgements arrive. No further loss follows. How large is the window two rounds later?', ar: 'نافذة الازدحام في TCP Reno هي $14$ قطعة عند وصول ثلاثة إقرارات مكررة. لا يحدث فقد بعد ذلك. كم تكون النافذة بعد جولتين؟' }
+    form: { t: num, d: 1, c: ['8', '0', '0', '0'] }
+    given: { w: 14 }
+    explain:
+      en: 'The threshold becomes $\frac{14}{2} = 7$, and the next round starts with 7. The window now stands at the threshold, so it does not double; it grows by 1: $7 + 1 = 8$.'
+      ar: 'تصبح العتبة $\frac{14}{2} = 7$، وتبدأ الجولة التالية بالقيمة 7. تقف النافذة الآن عند العتبة فلا تتضاعف، بل تزيد بمقدار 1: $7 + 1 = 8$.'
+    check: { by: claims, claims: ['answer - 1 == max(given.w // 2, 2)'] }
+practice: { categories: [CS24] }
+related: [les-routing, les-error-detection, les-subnetting]
+references: [ref-rfc-1034, ref-rfc-1122, ref-rfc-2001, ref-rfc-5681, ref-rfc-9110, ref-rfc-9293]
+provenance: { text: original, data: synthetic }

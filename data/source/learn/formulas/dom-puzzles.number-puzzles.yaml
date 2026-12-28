@@ -1,0 +1,21 @@
+- id: fml-magic-constant
+  name: { en: 'Magic constant of the numbers 1 to n²', ar: 'الثابت السحري للأعداد من 1 إلى n²' }
+  tex: 'M = \frac{n(n^2 + 1)}{2}'
+  variables:
+    - { tex: 'M', means: { en: 'the sum of each row, column and main diagonal', ar: 'مجموع كل صف وكل عمود وكل قطر رئيس' } }
+    - { tex: 'n', means: { en: 'the number of rows, equal to the number of columns', ar: 'عدد الصفوف، وهو يساوي عدد الأعمدة' } }
+  conditions:
+    - { en: 'The square holds each whole number from $1$ to $n^2$ exactly once. For any other list, divide the sum of the list by $n$.', ar: 'يحتوي المربع على كل عدد صحيح من $1$ إلى $n^2$ مرة واحدة بالضبط. ولأي قائمة أخرى اقسم مجموع القائمة على $n$.' }
+    - { en: 'The formula gives the sum a magic square would need. It does not say that one exists: for $n = 2$ there is none.', ar: 'تعطي الصيغة المجموع الذي يحتاج إليه المربع السحري، ولا تقول إنه موجود: فعندما $n = 2$ لا يوجد أي مربع.' }
+  example:
+    id: ex-fml-magic-constant
+    title: { en: 'Five rows', ar: 'خمسة صفوف' }
+    problem:
+      - p: { en: 'A magic square with $5$ rows holds the numbers $1$ to $25$. What does each row add up to?', ar: 'مربع سحري فيه $5$ صفوف يحتوي على الأعداد من $1$ إلى $25$. ما مجموع كل صف؟' }
+    given: { n: 5, last: 25 }
+    steps:
+      - text: { en: 'Put $n = 5$ into the formula.', ar: 'عوّض $n = 5$ في الصيغة.' }
+        math: '\frac{5 \cdot (25 + 1)}{2} = \frac{130}{2} = 65'
+    result: { en: 'Each row adds up to $65$.', ar: 'مجموع كل صف $65$.' }
+    answer: 65
+    check: { by: claims, claims: ['sum(range(1, int(given.last) + 1)) == answer * given.n'] }

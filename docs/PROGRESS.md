@@ -2,6 +2,36 @@
 
 Last update: 2026-12-28. Evidence links point to `reports/`.
 
+## 2026-12-28 — Algevia 4.0 Release U: Mathematics, Computer Science and Puzzle Academy (D-84), on `release-u-academy`
+
+- **Content (REAL counts):** 84 lessons (T: 9) for all 66 exercise categories and all 17 puzzle types, 584 worked examples
+  (at least five per lesson), 317 knowledge checks, 243 terms, 87 formulas with an example each, 150 concepts, 15 paths.
+  Content version 1.1.0. F01 is fully implemented; the brief's list of Sudoku strategies is complete.
+- **Verification (REAL):** of 988 examples and checks 983 were executed (559 claims, 350 scripts, 74 programs); five are
+  editorial reviews. 1,059 displayed calculations were recomputed and 97 programs run. 1,223 formulas have no value to
+  compare (symbols, definitions) and were only read.
+- **Independent review:** a second AI agent recomputed each of the 14 batches by hand or with its own programs. It found no
+  wrong calculated result, but three questions with a second right answer (two crossword clues, one on bisection) and
+  several statements that were true only under a condition; most corrections were wording and Arabic. No person has read
+  all lessons.
+- **Found on screen and by tests, fixed:** labels of loops cut off in state diagrams (also in exercises), weights drawn over
+  each other, 9×9 boards hiding their first column on Arabic phones, a formula page wider than a phone, a verifier that
+  rejected any content other than the repository's own.
+- **Regression gate (REAL, local, Edge, `--full --run`):** all 25 checks and the clean tree passed — unit 1224, Python 211,
+  Worker 121, E2E 170, cloud E2E, SymPy and steps on all seven datasets. An earlier run on an unfinished state had found
+  the formula page and verifier faults above.
+- **Size:** first load 204.7 KB gzip (limit 230), shell precache 5,342 KB (6,200), lesson index 40 KB (64).
+- **Not done here:** no screen-reader review; the lessons were not compared with an external word list or textbook.
+
+## 2026-12-28 — Algevia 4.0 Release T released (D-83)
+
+- **Released (REAL):** PR #35 merged with the owner's approval as `5ce6da4` (tree identical to the tested `a475d7e`).
+  Live `verify-deployment --all-chunks` passed (every dataset chunk, 12 Learning Center files, content 1.0.0); Edge offline
+  check of the live site 36/36. Rollback target: `733f1f2`.
+- **The first deployment attempt failed and published nothing:** Pages run 52206666465, attempt 1, stopped at an E2E test
+  (`design-system.spec.ts`, chart tables) that read a table before its rows were drawn. Attempt 2 on the same commit passed
+  all jobs including the check after deployment. The test now waits for the rows (on `release-u-academy`).
+
 ## 2026-12-28 — Algevia 4.0 Release T: Learning Center (D-83), on `release-t-learn`
 
 - **Built:** seven pages (Learning Center, paths, step tutor, flashcards, formulas, glossary, concept map), the publication

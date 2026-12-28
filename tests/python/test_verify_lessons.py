@@ -227,3 +227,72 @@ def test_a_program_that_does_not_end_is_stopped(monkeypatch):
 def test_typescript_output_is_compared():
     ts = {"code": {"lang": "typescript", "src": "const n: number = 2;\nconsole.log(n ** 10);", "out": "1024"}}
     assert failures(content(example(), theory=[ts])) == ""
+
+
+def test_a_check_works_on_the_board_the_learner_sees():
+    puzzle = example(
+        problem=[{"p": bi("Fill the empty cell.")}, {"board": {"rows": ["12", "2."]}}],
+        steps=[{"text": bi("s"), "board": {"rows": ["12", "21"], "mark": "r2c2"}}],
+        result=bi("It is $1$."),
+        answer=1,
+        check={"by": "script"},
+    )
+    del puzzle["given"]
+
+    def check(given, answer):
+        full = [r[:] for r in given.board.rows]
+        full[1][1] = str(answer)
+        return (sorted(full[1]) == ["1", "2"] and full == given.stepBoards[0].rows) or "not a Latin square"
+
+    assert failures(content(puzzle), {"ex-a": check}) == ""
+    puzzle["problem"][1]["board"]["rows"] = ["12", "1."]
+    assert "not a Latin square" in failures(content(puzzle), {"ex-a": check})
+
+
+def test_numbers_of_a_board_do_not_stand_for_the_numbers_of_the_text():
+    e = example(problem=[{"p": bi("Which one?")}, {"board": {"rows": ["7 8"]}}], given={"x": 7})
+    assert "`given` holds 7" in failures(content(e))
+
+
+@pytest.mark.parametrize(
+    "tex, given, expected",
+    [
+        (r"\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} + \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 2 & 2 \\ 3 & 5 \end{bmatrix}", {}, True),
+        (r"\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} + \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 2 & 2 \\ 3 & 4 \end{bmatrix}", {}, False),
+        (r"A^{-1} = \begin{bmatrix} 1 & -2 \\ 0 & 1 \end{bmatrix}", {"A": [[1, 2], [0, 1]]}, True),
+        (r"A^{-1} = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}", {"A": [[1, 2], [0, 1]]}, False),
+        (r"A^{-1} = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}", {}, None),
+        (r"A - A = 0", {"A": [[1, 2], [0, 1]]}, True),
+        (r"A - I = 0", {"A": [[1, 2], [0, 1]]}, False),
+        (r"F = 1", {"F": [[0, 1], [1, 1]]}, None),
+        (r"F = 0", {"F": [[0, 1], [1, 1]]}, None),
+        (r"\langle 1, 2 \rangle \cdot \langle 3, -4 \rangle = 3 - 8 = -5", {}, True),
+        (r"\langle 1, 2 \rangle \cdot \langle 3, -4 \rangle = 3 + 8 = 11", {}, False),
+        (r"\mathbf{u} \times \mathbf{v} = \langle 0, 0, 1 \rangle", {"u": [1, 0, 0], "v": [0, 1, 0]}, True),
+        (r"\mathbf{u} \times \mathbf{v} = \langle 0, 0, -1 \rangle", {"u": [1, 0, 0], "v": [0, 1, 0]}, False),
+        (r"\begin{aligned} x &= 2 + 3 \\ &= 5 \\ y &= 2 \cdot 2 = 5 \end{aligned}", {}, False),
+        (r"\begin{aligned} x &= 2 + 3 \\ &= 6 \end{aligned}", {}, False),
+        (r"2 + 2 = 4 \Rightarrow 3 \cdot 3 = 8", {}, False),
+        (r"2 + 2 = 4 < 3 \cdot 3 = 9", {}, True),
+        (r"\frac{1}{3} = \frac{2}{6} \approx 0.33", {}, True),
+        (r"1{,}000 + 1 = 1{,}001", {}, True),
+        (r"A \cap B = \{1, 2\}, \; 2 \cdot 2 = 5", {}, False),
+        (r"\left\{ x \in \mathbb{R} \right\} = S", {}, None),
+        (r"x \leftarrow 3 = 3", {}, None),
+    ],
+)
+def test_displayed_matrices_vectors_and_blocks_are_read(tex, given, expected):
+    assert L.chain(tex, L.matrices_of(given)) is expected
+
+
+@pytest.mark.parametrize(
+    "text, value, expected",
+    [(r"$x \approx -4$", -4, True), (r"$x \approx -4$", 4, False), (r"$\langle -4, 1 \rangle$", -4, True), (r"$\begin{bmatrix} -4 & 1 \end{bmatrix}$", -4, True), (r"$\pi - 4$", 4, True), (r"$7 - 4$", -4, False)],
+)
+def test_a_minus_after_a_relation_or_bracket_is_a_sign(text, value, expected):
+    assert L.shows(text, L.exact(value)) is expected
+
+
+def test_a_claim_can_use_a_loop_inside_a_loop():
+    claim = "sum(1 for a in range(1, 5) for b in range(1, 5) if a * b == len(given.A)) - 2 == answer"
+    assert failures(content(example(check={"by": "claims", "claims": [claim]}))) == ""

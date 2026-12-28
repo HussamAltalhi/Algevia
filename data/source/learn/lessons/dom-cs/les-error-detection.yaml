@@ -1,0 +1,354 @@
+id: les-error-detection
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'Finding and correcting transmission errors', ar: 'اكتشاف أخطاء الإرسال وتصحيحها' }
+teaches: [con-hamming-code, con-crc]
+intro:
+  - p:
+      en: 'Noise on a line turns a 1 into a 0. The receiver sees only bits, and each of them looks as good as any other. How can it notice the error, or even repair it? Only if the sender has added bits that the receiver can recalculate.'
+      ar: 'يحوّل التشويش على الخط 1 إلى 0. لا يرى المستقبل إلا بتات، وكل منها يبدو سليمًا كغيره. فكيف يلاحظ الخطأ، بل كيف يصلحه؟ لا يمكنه ذلك إلا إذا أضاف المرسل بتات يستطيع المستقبل إعادة حسابها.'
+objectives:
+  - { en: 'Calculate parity bits and Hamming distances and say which errors they reveal.', ar: 'حساب بتات التكافؤ ومسافات هامنغ وبيان الأخطاء التي تكشفها.' }
+  - { en: 'Encode four bits with the Hamming code and correct one wrong bit.', ar: 'ترميز أربعة بتات بشيفرة هامنغ وتصحيح بت خاطئ واحد.' }
+  - { en: 'Calculate a CRC by division without borrows.', ar: 'حساب CRC بقسمة لا استلاف فيها.' }
+  - { en: 'Count what Go-Back-N sends again after a loss.', ar: 'حساب ما يعيد Go-Back-N إرساله بعد الفقد.' }
+definitions: [trm-parity-bit, trm-hamming-distance, trm-checksum, trm-syndrome]
+theory:
+  - title: { en: 'One extra bit', ar: 'بت إضافي واحد' }
+    body:
+      - p:
+          en: 'The sender counts the ones and adds a parity bit so that their number becomes even. The receiver counts again. One wrong bit makes the number odd, and so does every odd number of wrong bits. Two wrong bits cancel each other in the count and stay hidden.'
+          ar: 'يعدّ المرسل الآحاد ويضيف بت التكافؤ ليصبح عددها زوجيًا، ثم يعدّها المستقبل من جديد. بت خاطئ واحد يجعل العدد فرديًا، وكذلك كل عدد فردي من البتات الخاطئة. أما البتان الخاطئان فيلغي أحدهما أثر الآخر في العد ويبقيان خفيين.'
+  - title: { en: 'Distance decides', ar: 'المسافة هي الحكم' }
+    body:
+      - p:
+          en: 'A code uses only some of the possible words, the code words. An error is noticed when it leads to a word that is not among them. So what counts is how far apart the code words are. The Hamming distance measures this: write the two words below each other, combine them with XOR and count the ones.'
+          ar: 'لا تستعمل الشيفرة إلا بعض الكلمات الممكنة، وهي كلمات الشيفرة (code words). ويُلاحظ الخطأ عندما يؤدي إلى كلمة ليست منها. فالمهم إذن هو بُعد كلمات الشيفرة بعضها عن بعض. وتقيس مسافة هامنغ ذلك: اكتب الكلمتين إحداهما تحت الأخرى، وطبّق عليهما عملية XOR بتًا بتًا، ثم عُدّ الآحاد.'
+      - p:
+          en: 'Let $d_{\min}$ be the smallest distance in the code. Fewer than $d_{\min}$ wrong bits can never turn one code word into another, so they are detected. To correct, the receiver takes the nearest code word. That is surely the right one as long as the errors cover less than half of the distance.'
+          ar: 'لتكن $d_{\min}$ أصغر مسافة في الشيفرة. لا يمكن لعدد من البتات الخاطئة أقل من $d_{\min}$ أن يحوّل كلمة شيفرة إلى أخرى، ولذلك يُكتشف. وللتصحيح يأخذ المستقبل أقرب كلمة شيفرة، وهي الصحيحة حتمًا ما دامت الأخطاء تقطع أقل من نصف المسافة.'
+  - title: { en: 'The Hamming code: checks that point to the error', ar: 'شيفرة هامنغ: فحوص تشير إلى الخطأ' }
+    body:
+      - p:
+          en: 'Several parity bits, each for a different group, can say where the error is. Number the positions from 1. The positions 1, 2 and 4 hold parity bits, the others hold data. Check $s_1$ covers all positions whose binary number has a 1 in the last place, $s_2$ those with a 1 in the place before, $s_3$ those with a 1 in the first place.'
+          ar: 'يمكن لعدة بتات تكافؤ، لكل منها مجموعة مختلفة، أن تحدد مكان الخطأ. رقّم المواضع بدءًا من 1. في المواضع 1 و2 و4 بتات تكافؤ، وفي البقية بيانات. يشمل الفحص $s_1$ كل المواضع التي في رقمها الثنائي 1 في المنزلة الأخيرة، ويشمل $s_2$ ما فيه 1 في المنزلة التي قبلها، ويشمل $s_3$ ما فيه 1 في المنزلة الأولى.'
+      - table:
+          caption: { en: 'Hamming(7,4): seven positions, four of them data', ar: 'شيفرة هامنغ (7,4): سبعة مواضع، أربعة منها بيانات' }
+          head:
+            - { en: 'Position', ar: 'الموضع' }
+            - { en: 'Binary', ar: 'ثنائيًا' }
+            - { en: 'Content', ar: 'المحتوى' }
+            - { en: 'Covered by', ar: 'يشمله' }
+          rows:
+            - [ 1, '001', '$p_1$', '$s_1$' ]
+            - [ 2, '010', '$p_2$', '$s_2$' ]
+            - [ 3, '011', '$d_1$', '$s_1, s_2$' ]
+            - [ 4, '100', '$p_4$', '$s_3$' ]
+            - [ 5, '101', '$d_2$', '$s_1, s_3$' ]
+            - [ 6, '110', '$d_3$', '$s_2, s_3$' ]
+            - [ 7, '111', '$d_4$', '$s_1, s_2, s_3$' ]
+      - p:
+          en: 'If one bit is wrong, exactly the checks that cover it fail. Written in the order $s_3 s_2 s_1$, the results are therefore the binary number of the wrong position. This number is called the syndrome. If all results are 0, no single bit is wrong. Longer words follow the same rule: with 8 data bits there are 12 positions, a fourth parity bit stands at position 8, and its check $s_4$ covers the positions 8 to 12. The parity bits are named by position here; the third of them is also written $p_3$ in the exercises.'
+          ar: 'إذا كان بت واحد خاطئًا فشلت الفحوص التي تشمله وحدها. ولذلك تكون النتائج بالترتيب $s_3 s_2 s_1$ هي الرقم الثنائي لموضع الخطأ، ويُسمى هذا العدد المتلازمة (syndrome). وإذا كانت النتائج كلها 0 فلا يوجد بت خاطئ منفرد. وتتبع الكلمات الأطول القاعدة نفسها: مع 8 بتات بيانات يكون عدد المواضع 12، ويقع بت تكافؤ رابع في الموضع 8، ويشمل فحصه $s_4$ المواضع من 8 إلى 12. سُمّيت بتات التكافؤ هنا بحسب مواضعها، ويُكتب ثالثها في التمارين أيضًا $p_3$.'
+  - title: { en: 'CRC: a remainder as a fingerprint', ar: 'فحص CRC: الباقي بصمة' }
+    body:
+      - p:
+          en: 'Errors often come in bursts, several neighbouring bits at once. For long messages the cyclic redundancy check (CRC) is used, which treats the message as one long number and divides it by a fixed bit pattern, the generator $G$. The division has no carries and no borrows: subtracting is XOR.'
+          ar: 'كثيرًا ما تأتي الأخطاء متتابعة فتصيب عدة بتات متجاورة معًا. وتُستعمل للرسائل الطويلة طريقة فحص التكرار الدوري (CRC)، وهي تعامل الرسالة عددًا طويلًا واحدًا وتقسمه على نمط بتات ثابت هو المولّد (generator) $G$. ليس في هذه القسمة حمل ولا استلاف: فالطرح هو XOR.'
+      - list:
+          - { en: 'If $G$ has $r + 1$ bits, append $r$ zeros to the message.', ar: 'إذا كان في $G$ عدد $r + 1$ من البتات فألحق بالرسالة $r$ من الأصفار.' }
+          - { en: 'Put $G$ under the first remaining 1, apply XOR, and repeat until only the last $r$ places can still hold a 1.', ar: 'ضع $G$ تحت أول 1 متبقٍّ ونفّذ XOR، وكرر ذلك حتى لا يبقى 1 إلا في آخر $r$ من المنازل.' }
+          - { en: 'These $r$ bits are the remainder. Send them in place of the zeros.', ar: 'هذه البتات وعددها $r$ هي الباقي. أرسلها مكان الأصفار.' }
+        ordered: true
+      - p:
+          en: 'Replacing the zeros by the remainder subtracts it, so the whole frame is divisible by $G$. The receiver divides again: any remainder other than 0 proves an error. An error stays hidden exactly when the pattern of flipped bits is itself divisible by $G$. If $G$ begins and ends with 1, that is impossible for a burst of at most $r$ neighbouring places.'
+          ar: 'وضع الباقي مكان الأصفار يعني طرحه، فيقبل الإطار كله القسمة على $G$. ويعيد المستقبل القسمة: أي باقٍ غير 0 يثبت وجود خطأ. ويبقى الخطأ خفيًا إذا كان نمط البتات المقلوبة نفسه يقبل القسمة على $G$، وفي هذه الحالة فقط. وإذا بدأ $G$ وانتهى بالرقم 1 استحال ذلك على خطأ متتابع لا يتجاوز $r$ من المنازل المتجاورة.'
+      - note:
+          en: 'These methods protect against accidents, not against intent. Whoever changes a message on purpose can calculate a fitting CRC as well.'
+          ar: 'تحمي هذه الطرق من الأخطاء العارضة لا من التغيير المتعمد. فمن يغيّر الرسالة عمدًا يستطيع أن يحسب لها قيمة CRC مناسبة أيضًا.'
+        tone: warning
+  - title: { en: 'What happens after an error is found', ar: 'ماذا يحدث بعد اكتشاف الخطأ' }
+    body:
+      - p:
+          en: 'A receiver that only detects throws the damaged frame away and waits for a new copy. With the Go-Back-N method the sender may have up to $W$ unacknowledged frames on the way, and the receiver accepts frames only in order. If frame $k$ is lost, the frames after it are useless even when they arrive, and after a waiting time the sender repeats everything from $k$ on.'
+          ar: 'المستقبل الذي يكتفي بالاكتشاف يهمل الإطار التالف وينتظر نسخة جديدة. في طريقة Go-Back-N يجوز أن يكون للمرسل في الطريق حتى $W$ من الإطارات التي لم يصل إقرار استلامها (acknowledgement، ويُسمى أيضًا الإشعار)، ولا يقبل المستقبل الإطارات إلا بالترتيب. فإذا ضاع الإطار $k$ لم تنفع الإطارات التي بعده وإن وصلت، وبعد مهلة يعيد المرسل كل شيء ابتداءً من $k$.'
+formulas: [fml-hamming-detect]
+examples:
+  - id: ex-err-parity
+    title: { en: 'Adding a parity bit', ar: 'إضافة بت التكافؤ' }
+    problem:
+      - p: { en: 'Seven data bits are $1010001$. Which bit is added for even parity, and is a receiver that gets $10010011$ warned?', ar: 'سبعة بتات بيانات هي $1010001$. أي بت يُضاف للتكافؤ الزوجي، وهل يتنبه المستقبل إذا وصلته $10010011$؟' }
+    given: { w: 1010001, r: 10010011 }
+    steps:
+      - text: { en: 'The data hold 3 ones. A further 1 makes 4, an even number. `10100011` is sent.', ar: 'في البيانات 3 آحاد. وبإضافة 1 تصبح 4، وهو عدد زوجي. يُرسل `10100011`.' }
+      - text: { en: 'The received word also has 4 ones, so the check succeeds.', ar: 'في الكلمة المستقبَلة 4 آحاد أيضًا، فينجح الفحص.' }
+      - text: { en: 'Yet the third and the fourth bit are wrong. One lost its 1 and the other gained one, so the count did not change.', ar: 'ومع ذلك فالبتان الثالث والرابع خاطئان: فقد أحدهما الرقم 1 واكتسبه الآخر، فلم يتغير العدد.' }
+    result: { en: 'The parity bit is $1$. The receiver is not warned, although $2$ bits are wrong.', ar: 'بت التكافؤ هو $1$. ولا يتنبه المستقبل مع أن عدد البتات الخاطئة $2$.' }
+    answer: [1, 2]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == str(given.w).count("1") % 2'
+        - 'answer[1] == sum(1 for a, b in zip(str(given.w) + str(answer[0]), str(given.r)) if a != b) and str(given.r).count("1") % 2 == 0'
+  - id: ex-err-distance
+    title: { en: 'Measuring a distance', ar: 'قياس مسافة' }
+    problem:
+      - p: { en: 'Find the Hamming distance between $10110100$ and $10011101$.', ar: 'أوجد مسافة هامنغ بين $10110100$ و$10011101$.' }
+    given: { a: 10110100, b: 10011101 }
+    steps:
+      - text: { en: 'XOR writes a 1 wherever the two words differ.', ar: 'تكتب XOR الرقم 1 حيث تختلف الكلمتان.' }
+        code:
+          lang: text
+          src: |
+            10110100
+            10011101
+            --------  XOR
+            00101001
+      - text: { en: 'Count the ones in the last line.', ar: 'عُدّ الآحاد في السطر الأخير.' }
+    result: { en: 'The distance is $3$.', ar: 'المسافة هي $3$.' }
+    answer: 3
+    check: { by: claims, claims: ['sum(1 for x, y in zip(str(given.a), str(given.b)) if x != y) == answer'] }
+  - id: ex-err-minimum
+    title: { en: 'What a whole code can do', ar: 'ما تستطيعه شيفرة كاملة' }
+    problem:
+      - p: { en: 'A code has the four words `00000`, `01011`, `10101` and `11110`. How many errors does it detect, how many does it correct, and what was probably sent if `10111` arrives?', ar: 'في شيفرة أربع كلمات: `00000` و`01011` و`10101` و`11110`. كم خطأً تكتشف، وكم خطأً تصحح، وما الذي أُرسل على الأرجح إذا وصلت `10111`؟' }
+    given: { code: ['00000', '01011', '10101', '11110'], r: '10111' }
+    steps:
+      - text: { en: 'Four words make six pairs. Their distances are 3, 3, 4, 4, 3 and 3; the smallest counts.', ar: 'تكوّن أربع كلمات ستة أزواج. ومسافاتها 3 و3 و4 و4 و3 و3، والعبرة بأصغرها.' }
+        math: 'd_{\min} = 3'
+      - text: { en: 'Put it into the two formulas.', ar: 'عوّض بها في الصيغتين.' }
+        math: 'e = 3 - 1 = 2, \quad t = \frac{3 - 1}{2} = 1'
+      - text: { en: '`10111` differs from `10101` in one place and from every other code word in at least two.', ar: 'تختلف `10111` عن `10101` في موضع واحد، وعن كل كلمة شيفرة أخرى في موضعين على الأقل.' }
+      - text: { en: 'The word `11000` would be different: it is two steps from `00000` and two steps from `11110`. The receiver then knows that something is wrong, but not what was sent.', ar: 'أما الكلمة `11000` فحالها مختلف: تبعد خطوتين عن `00000` وخطوتين عن `11110`. يعرف المستقبل عندئذ أن خطأً وقع، لكنه لا يعرف ما أُرسل.' }
+    result: { en: 'It detects up to $2$ errors or corrects $1$; the nearest code word is $10101$.', ar: 'تكتشف حتى $2$ من الأخطاء أو تصحح $1$، وأقرب كلمة شيفرة هي $10101$.' }
+    answer: [2, 1, 10101]
+    check: { by: script }
+  - id: ex-err-hamming-encode
+    title: { en: 'Encoding four bits', ar: 'ترميز أربعة بتات' }
+    problem:
+      - p: { en: 'Encode the data $d_1 d_2 d_3 d_4 = 0110$ with the Hamming code and even parity.', ar: 'رمّز البيانات $d_1 d_2 d_3 d_4 = 0110$ بشيفرة هامنغ وتكافؤ زوجي.' }
+    given: { d: '0110' }
+    steps:
+      - text: { en: 'Put the data into the positions 3, 5, 6 and 7. The positions 1, 2 and 4 are still open.', ar: 'ضع البيانات في المواضع 3 و5 و6 و7. تبقى المواضع 1 و2 و4 مفتوحة.' }
+      - text: { en: '$p_1$ makes the number of ones in the positions 1, 3, 5, 7 even.', ar: 'يجعل $p_1$ عدد الآحاد في المواضع 1 و3 و5 و7 زوجيًا.' }
+        math: 'p_1 = d_1 \oplus d_2 \oplus d_4 = 0 \oplus 1 \oplus 0 = 1'
+      - text: { en: '$p_2$ does the same for the positions 2, 3, 6, 7.', ar: 'ويفعل $p_2$ الشيء نفسه في المواضع 2 و3 و6 و7.' }
+        math: 'p_2 = d_1 \oplus d_3 \oplus d_4 = 0 \oplus 1 \oplus 0 = 1'
+      - text: { en: '$p_4$ is responsible for the positions 4, 5, 6, 7.', ar: 'ويتولى $p_4$ المواضع 4 و5 و6 و7.' }
+        math: 'p_4 = d_2 \oplus d_3 \oplus d_4 = 1 \oplus 1 \oplus 0 = 0'
+      - text: { en: 'Write everything in the order $p_1\, p_2\, d_1\, p_4\, d_2\, d_3\, d_4$.', ar: 'اكتب الجميع بالترتيب $p_1\, p_2\, d_1\, p_4\, d_2\, d_3\, d_4$.' }
+    result: { en: 'The code word is $1100110$.', ar: 'كلمة الشيفرة هي $1100110$.' }
+    answer: 1100110
+    check: { by: script }
+  - id: ex-err-hamming-correct
+    title: { en: 'Repairing one bit', ar: 'إصلاح بت واحد' }
+    problem:
+      - p: { en: 'The word $0110111$ arrives. One bit may be wrong. Which data were sent?', ar: 'وصلت الكلمة $0110111$، وربما كان بت واحد خاطئًا. ما البيانات التي أُرسلت؟' }
+    given: { r: '0110111' }
+    steps:
+      - text: { en: 'Positions 1, 3, 5, 7:', ar: 'المواضع 1 و3 و5 و7:' }
+        math: 's_1 = 0 \oplus 1 \oplus 1 \oplus 1 = 1'
+      - text: { en: 'Positions 2, 3, 6, 7:', ar: 'المواضع 2 و3 و6 و7:' }
+        math: 's_2 = 1 \oplus 1 \oplus 1 \oplus 1 = 0'
+      - text: { en: 'Positions 4, 5, 6, 7:', ar: 'المواضع 4 و5 و6 و7:' }
+        math: 's_3 = 0 \oplus 1 \oplus 1 \oplus 1 = 1'
+      - text: { en: 'The syndrome $s_3 s_2 s_1$ is `101`, in decimal 5. Flip the fifth bit: `0110011`.', ar: 'المتلازمة $s_3 s_2 s_1$ هي `101`، أي 5 بالنظام العشري. اقلب البت الخامس: `0110011`.' }
+      - text: { en: 'Read the data from the positions 3, 5, 6 and 7.', ar: 'اقرأ البيانات من المواضع 3 و5 و6 و7.' }
+    result: { en: 'Position $5$ was wrong, and the data are $1011$.', ar: 'كان الموضع $5$ خاطئًا، والبيانات هي $1011$.' }
+    answer: [5, 1011]
+    check: { by: script }
+  - id: ex-err-hamming-twelve
+    title: { en: 'The same with eight data bits', ar: 'الطريقة نفسها مع ثمانية بتات بيانات' }
+    problem:
+      - p: { en: 'The word $101001110000$ arrives. It was encoded with 8 data bits, and one bit is wrong. Find the position and the data.', ar: 'وصلت الكلمة $101001110000$، وقد رُمّزت بعدد 8 من بتات البيانات، وفيها بت خاطئ واحد. أوجد الموضع والبيانات.' }
+    given: { r: 101001110000 }
+    steps:
+      - text: { en: 'Positions 1, 3, 5, 7, 9, 11:', ar: 'المواضع 1 و3 و5 و7 و9 و11:' }
+        math: 's_1 = 1 \oplus 1 \oplus 0 \oplus 1 \oplus 0 \oplus 0 = 1'
+      - text: { en: 'Positions 2, 3, 6, 7, 10, 11:', ar: 'المواضع 2 و3 و6 و7 و10 و11:' }
+        math: 's_2 = 0 \oplus 1 \oplus 1 \oplus 1 \oplus 0 \oplus 0 = 1'
+      - text: { en: 'Positions 4, 5, 6, 7, 12:', ar: 'المواضع 4 و5 و6 و7 و12:' }
+        math: 's_3 = 0 \oplus 0 \oplus 1 \oplus 1 \oplus 0 = 0'
+      - text: { en: 'Positions 8 to 12:', ar: 'المواضع من 8 إلى 12:' }
+        math: 's_4 = 1 \oplus 0 \oplus 0 \oplus 0 \oplus 0 = 1'
+      - text: { en: 'The syndrome $s_4 s_3 s_2 s_1$ is `1011`.', ar: 'المتلازمة $s_4 s_3 s_2 s_1$ هي `1011`.' }
+        math: '8 + 2 + 1 = 11'
+      - text: { en: 'Flip this bit and read the positions 3, 5, 6, 7, 9, 10, 11 and 12, all that are not parity bits.', ar: 'اقلب هذا البت، ثم اقرأ المواضع 3 و5 و6 و7 و9 و10 و11 و12، أي كل ما ليس بت تكافؤ.' }
+    result: { en: 'Position $11$ was wrong, and the data are $10110010$.', ar: 'كان الموضع $11$ خاطئًا، والبيانات هي $10110010$.' }
+    answer: [11, 10110010]
+    check: { by: script }
+  - id: ex-err-hamming-double
+    title: { en: 'Two errors mislead the correction', ar: 'خطآن يضللان التصحيح' }
+    problem:
+      - p: { en: 'The code word $1100110$ is sent, and the first two bits are flipped on the way: $0000110$ arrives. What does a receiver do that corrects one error?', ar: 'أُرسلت كلمة الشيفرة $1100110$ وانقلب أول بتين في الطريق، فوصلت $0000110$. ماذا يفعل مستقبل يصحح خطأً واحدًا؟' }
+    given: { sent: '1100110', r: '0000110' }
+    steps:
+      - text: { en: 'The three checks give', ar: 'تعطي الفحوص الثلاثة' }
+        math: 's_1 = 0 \oplus 0 \oplus 1 \oplus 0 = 1, \quad s_2 = 0 \oplus 0 \oplus 1 \oplus 0 = 1, \quad s_3 = 0 \oplus 1 \oplus 1 \oplus 0 = 0'
+      - text: { en: 'The syndrome is `011`, so the receiver flips position 3, which was right. Now three bits are wrong.', ar: 'المتلازمة هي `011`، فيقلب المستقبل الموضع 3 وقد كان صحيحًا. أصبحت الآن ثلاثة بتات خاطئة.' }
+      - text: { en: 'The result `0010110` is a proper code word, so nothing looks suspicious any more. With $d_{\min} = 3$ a receiver must choose: correct one error, or only detect up to two.', ar: 'الناتج `0010110` كلمة شيفرة سليمة، فلا يبقى ما يثير الشك. مع $d_{\min} = 3$ على المستقبل أن يختار: إما تصحيح خطأ واحد، وإما اكتشاف خطأين على الأكثر دون تصحيح.' }
+    result: { en: 'It “corrects” position $3$ and delivers the wrong data $1110$ instead of $0110$.', ar: '«يصحح» الموضع $3$ ويسلّم البيانات الخاطئة $1110$ بدلًا من $0110$.' }
+    answer: [3, 1110]
+    check: { by: script }
+  - id: ex-err-crc
+    title: { en: 'A CRC by hand', ar: 'حساب CRC يدويًا' }
+    problem:
+      - p: { en: 'Find the CRC of the message $110101$ with the generator $1011$.', ar: 'أوجد CRC للرسالة $110101$ بالمولّد $1011$.' }
+    given: { m: 110101, g: 1011 }
+    steps:
+      - text: { en: 'The generator has 4 bits, so append 3 zeros. Then move it from left to right: each time it stands under the first remaining 1.', ar: 'في المولّد 4 بتات، فألحق 3 أصفار. ثم انقله من اليسار إلى اليمين بحيث يقع في كل مرة تحت أول 1 متبقٍّ.' }
+        code:
+          lang: text
+          src: |
+            110101000
+            1011
+            011001000
+             1011
+            001111000
+              1011
+            000100000
+               1011
+            000001100
+                 1011
+            000000111
+      - text: { en: 'After the fourth subtraction the generator moves two places at once, because a 0 stands in the place it skips.', ar: 'بعد عملية الطرح الرابعة ينتقل المولّد منزلتين دفعة واحدة، لأن في المنزلة المتروكة 0.' }
+      - text: { en: 'Only the last 3 places are left, so the division is finished. The frame `110101111` is sent.', ar: 'لم يبق إلا آخر 3 منازل، فانتهت القسمة. يُرسل الإطار `110101111`.' }
+    result: { en: 'The CRC is $111$.', ar: 'قيمة CRC هي $111$.' }
+    answer: 111
+    check: { by: script }
+  - id: ex-err-crc-receiver
+    title: { en: 'What the receiver notices', ar: 'ما يلاحظه المستقبل' }
+    problem:
+      - p: { en: 'The frame $110101111$ was sent; its generator is $1011$. One time $110111111$ arrives, another time $110000011$. Does the receiver notice the errors?', ar: 'أُرسل الإطار $110101111$ ومولّده $1011$. وصل مرة $110111111$ ووصل مرة أخرى $110000011$. هل يلاحظ المستقبل الخطأين؟' }
+    given: { sent: 110101111, g: 1011, a: 110111111, b: 110000011 }
+    steps:
+      - text: { en: 'In the first case one bit is wrong. The division leaves the remainder `110`.', ar: 'في الحالة الأولى بت واحد خاطئ. تترك القسمة الباقي `110`.' }
+      - text: { en: 'In the second case the flipped places are `000101100`. That is the generator itself, moved two places to the left.', ar: 'في الحالة الثانية المنازل المقلوبة هي `000101100`، وهذا هو المولّد نفسه منقولًا منزلتين إلى اليسار.' }
+      - text: { en: 'Such a pattern is divisible by the generator, so the remainder stays `000`. The burst is 4 places long, one more than the 3 that are guaranteed.', ar: 'يقبل هذا النمط القسمة على المولّد، فيبقى الباقي `000`. وطول الخطأ المتتابع 4 منازل، أي أكثر بواحد من 3 المضمونة.' }
+    result: { en: 'The first error is noticed, with the remainder $110$. The second is not, although $3$ bits are wrong.', ar: 'يلاحظ الخطأ الأول، والباقي $110$. ولا يلاحظ الثاني مع أن عدد البتات الخاطئة $3$.' }
+    answer: [110, 3]
+    check: { by: script }
+  - id: ex-err-sum-or-crc
+    title: { en: 'Two digits change places', ar: 'رقمان يتبادلان مكانيهما' }
+    problem:
+      - p: { en: 'The text `42` arrives as `24`. Compare a simple checksum, the sum of the bytes modulo 256, with a CRC.', ar: 'وصل النص `42` في صورة `24`. قارن بين مجموع اختباري بسيط، هو مجموع البايتات بمقياس 256، وبين CRC.' }
+      - code:
+          lang: python
+          src: |
+            def crc(bits, generator):
+                r = len(generator) - 1
+                work = [int(b) for b in bits] + [0] * r
+                for i in range(len(bits)):
+                    if work[i]:
+                        for j, g in enumerate(generator):
+                            work[i + j] ^= int(g)
+                return ''.join(map(str, work[-r:]))
+
+            for text in ('42', '24'):
+                data = text.encode('ascii')
+                bits = ''.join(f'{byte:08b}' for byte in data)
+                print(text, 'sum', sum(data) % 256, 'crc', crc(bits, '10011'))
+          out: |
+            42 sum 102 crc 0110
+            24 sum 102 crc 1000
+    steps:
+      - text: { en: 'A sum does not depend on the order of its terms, so it cannot see the swap.', ar: 'لا يتوقف المجموع على ترتيب حدوده، فلا يمكنه رؤية التبديل.' }
+      - text: { en: 'In a division each bit has its own place value, and the two remainders differ.', ar: 'أما في القسمة فلكل بت قيمة منزلته، فيختلف الباقيان.' }
+      - text: { en: 'With only 4 check bits there are 16 possible remainders, so another error could still slip through. Longer generators make that rare.', ar: 'لا يوجد مع 4 بتات فحص إلا 16 باقيًا ممكنًا، فقد يفلت خطأ آخر. والمولّدات الأطول تجعل ذلك نادرًا.' }
+    result: { en: 'The sum is $102$ both times. The CRC changes and reveals the error.', ar: 'المجموع $102$ في الحالتين. أما CRC فيتغير ويكشف الخطأ.' }
+    check: { by: code }
+  - id: ex-err-go-back
+    title: { en: 'The price of a lost frame', ar: 'ثمن إطار ضائع' }
+    problem:
+      - p: { en: 'Go-Back-N sends $10$ frames with the window $W = 4$. Only frame $3$ is lost, once, and no acknowledgement is lost. How many transmissions are there?', ar: 'يرسل Go-Back-N عدد $10$ من الإطارات بنافذة $W = 4$. ضاع الإطار $3$ وحده مرة واحدة، ولم يضع أي إقرار. كم عملية إرسال تحدث؟' }
+    given: { n: 10, w: 4, k: 3 }
+    steps:
+      - text: { en: 'The frames 1 and 2 are acknowledged. The window then covers the frames 3 to 6, so the sender gets this far before it must wait.', ar: 'وصل إقرار استلام الإطارين 1 و2، فتشمل النافذة الإطارات من 3 إلى 6. إلى هنا يصل المرسل قبل أن يضطر إلى الانتظار.' }
+        math: '\min(3 + 4 - 1,\ 10) = 6'
+      - text: { en: 'After the waiting time it repeats the frames 3 to 10.', ar: 'وبعد المهلة يعيد الإطارات من 3 إلى 10.' }
+        math: '10 - 3 + 1 = 8'
+      - text: { en: 'Add both parts.', ar: 'اجمع الجزأين.' }
+        math: '6 + 8 = 14'
+    result: { en: 'There are $14$ transmissions, four more than without the loss.', ar: 'تحدث $14$ عملية إرسال، أي أكثر بأربع مما يلزم دون فقد.' }
+    answer: 14
+    check: { by: script }
+applications:
+  - p:
+      en: 'Correction pays where a repetition is impossible or slow, for example in memory chips or on a very long radio link. Where a new copy is quickly fetched, detection is cheaper: the Hamming code above adds 3 check bits to every 4 data bits, a CRC adds only a few to a whole frame.'
+      ar: 'يفيد التصحيح حيث تتعذر الإعادة أو تبطؤ، كما في شرائح الذاكرة أو في وصلة لاسلكية بعيدة جدًا. وحيث يسهل جلب نسخة جديدة يكون الاكتشاف أقل كلفة: تضيف شيفرة هامنغ أعلاه 3 بتات فحص إلى كل 4 بتات بيانات، أما CRC فيضيف بتات قليلة إلى الإطار كله.'
+mistakes:
+  - wrong: { en: 'Dividing the message without appending zeros.', ar: 'قسمة الرسالة دون إلحاق الأصفار.' }
+    right: { en: 'The zeros keep the place in which the remainder is sent. Without them the finished frame is in general not divisible.', ar: 'تحجز الأصفار المكان الذي يُرسل فيه الباقي. ودونها لا يقبل الإطار الناتج القسمة عمومًا.' }
+  - wrong: { en: 'Subtracting with borrows in a CRC.', ar: 'الطرح مع الاستلاف في CRC.' }
+    right: { en: 'Every place is calculated alone: equal bits give 0, different bits give 1.', ar: 'تُحسب كل منزلة وحدها: البتان المتساويان يعطيان 0 والمختلفان يعطيان 1.' }
+  - wrong: { en: 'Reading the syndrome from the first check to the last.', ar: 'قراءة المتلازمة من الفحص الأول إلى الأخير.' }
+    right: { en: '$s_1$ has the value 1, so it stands on the right: $s_3 s_2 s_1$.', ar: 'قيمة منزلة $s_1$ هي 1، فمكانه في أقصى اليمين: $s_3 s_2 s_1$.' }
+  - wrong: { en: 'Concluding from a successful check that the data are right.', ar: 'الاستنتاج من نجاح الفحص أن البيانات صحيحة.' }
+    right: { en: 'It only means that no error was found. Every check has error patterns that it cannot see.', ar: 'معناه فقط أنه لم يُعثر على خطأ. فلكل فحص أنماط من الأخطاء لا يراها.' }
+summary:
+  - { en: 'A parity bit reveals every odd number of wrong bits and no even one.', ar: 'يكشف بت التكافؤ كل عدد فردي من البتات الخاطئة ولا يكشف أي عدد زوجي.' }
+  - { en: 'Up to $d_{\min} - 1$ errors can be detected; only errors below half of $d_{\min}$ can be corrected.', ar: 'يمكن اكتشاف حتى $d_{\min} - 1$ من الأخطاء، ولا يمكن تصحيح إلا ما يقل عن نصف $d_{\min}$.' }
+  - { en: 'In the Hamming code the failed checks spell the position of a single error.', ar: 'في شيفرة هامنغ تكتب الفحوص الفاشلة موضع الخطأ المنفرد.' }
+  - { en: 'A CRC is the remainder of a division with XOR; the receiver expects the remainder 0.', ar: 'قيمة CRC هي باقي قسمة بعملية XOR، ويتوقع المستقبل الباقي 0.' }
+  - { en: 'Go-Back-N repeats the lost frame and everything after it.', ar: 'يعيد Go-Back-N الإطار الضائع وكل ما بعده.' }
+checks:
+  - id: chk-err-parity
+    ask:
+      - p: { en: 'A word is protected by one parity bit. Which damage does the receiver not notice?', ar: 'كلمة يحميها بت تكافؤ واحد. أي تلف لا يلاحظه المستقبل؟' }
+    options:
+      - { en: '1 flipped bit', ar: 'عدد البتات المقلوبة 1' }
+      - { en: '3 flipped bits', ar: 'عدد البتات المقلوبة 3' }
+      - { en: '4 flipped bits', ar: 'عدد البتات المقلوبة 4' }
+    correct: [2]
+    given: { options: [1, 3, 4] }
+    explain:
+      en: 'Each flip changes the number of ones by 1, up or down. After an even number of flips the count is even again, no matter how many bits are wrong.'
+      ar: 'كل انقلاب يغيّر عدد الآحاد بمقدار 1 زيادةً أو نقصًا. وبعد عدد زوجي من الانقلابات يعود العدد زوجيًا مهما كثرت البتات الخاطئة.'
+    check: { by: claims, claims: ['[i for i, n in enumerate(given.options) if n % 2 == 0] == [answer]'] }
+  - id: chk-err-distance
+    ask:
+      - p: { en: 'A code must correct every pattern of up to $2$ wrong bits. How large must its minimum distance be at least?', ar: 'يجب أن تصحح شيفرة كل نمط فيه حتى $2$ من البتات الخاطئة. ما أقل قيمة ممكنة لأصغر مسافة فيها؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { t: 2 }
+    explain:
+      en: 'Two errors from one side and two from the other must not meet, so $2 + 2 + 1 = 5$. With the distance 4 a word could lie exactly in the middle.'
+      ar: 'يجب ألا يلتقي خطآن من جهة وخطآن من الجهة الأخرى، ولذلك $2 + 2 + 1 = 5$. ومع المسافة 4 قد تقع كلمة في المنتصف تمامًا.'
+    check: { by: claims, claims: ['(answer - 1) // 2 >= given.t and (answer - 2) // 2 < given.t'] }
+  - id: chk-err-syndrome
+    ask:
+      - p: { en: 'The Hamming(7,4) word $1101110$ arrives with one wrong bit. At which position is it?', ar: 'وصلت كلمة هامنغ (7,4) وهي $1101110$ وفيها بت خاطئ واحد. في أي موضع يقع؟' }
+    form: { t: num, d: 1, c: ['4', '0', '0', '0'] }
+    given: { r: 1101110 }
+    explain:
+      en: 'Only the check of the positions 4, 5, 6, 7 fails, so the syndrome is `100`. The wrong bit is a parity bit, and the data $0110$ are undamaged.'
+      ar: 'لا يفشل إلا فحص المواضع 4 و5 و6 و7، فتكون المتلازمة `100`. البت الخاطئ هو بت تكافؤ، والبيانات $0110$ سليمة.'
+    check:
+      by: claims
+      claims: ['answer == sum(2 ** j * (sum(1 for i, c in enumerate(str(given.r)) if c == "1" and (i + 1) // 2 ** j % 2 == 1) % 2) for j in range(3))']
+  - id: chk-err-crc
+    ask:
+      - p: { en: 'What is the CRC of the message $11010$ with the generator $1011$?', ar: 'ما قيمة CRC للرسالة $11010$ بالمولّد $1011$؟' }
+    options:
+      - { en: '`111`', ar: '`111`' }
+      - { en: '`010`', ar: '`010`' }
+      - { en: '`0010`', ar: '`0010`' }
+      - { en: '`000`', ar: '`000`' }
+    correct: [1]
+    given: { m: 11010, g: 1011, options: ['111', '010', '0010', '000'] }
+    explain:
+      en: 'Divide `11010000`; the last line is `00000010`. A generator with 4 bits gives 3 check bits. `111` appears when the zeros are forgotten.'
+      ar: 'اقسم `11010000`، فيكون السطر الأخير `00000010`. المولّد ذو 4 بتات يعطي 3 من بتات الفحص. أما `111` فينتج عند نسيان الأصفار.'
+    check: { by: script }
+  - id: chk-err-go-back
+    ask:
+      - p: { en: 'Go-Back-N sends $8$ frames with the window $W = 3$. Only frame $7$ is lost, once. How many transmissions are there in total?', ar: 'يرسل Go-Back-N عدد $8$ من الإطارات بنافذة $W = 3$. ضاع الإطار $7$ وحده مرة واحدة. كم عملية إرسال تحدث في المجموع؟' }
+    form: { t: num, d: 1, c: ['10', '0', '0', '0'] }
+    given: { n: 8, w: 3, k: 7 }
+    explain:
+      en: 'The window would reach frame 9, but there are only 8. So 8 frames are sent first, then the frames 7 and 8 again: $8 + 2 = 10$.'
+      ar: 'تصل النافذة إلى الإطار 9، لكن عدد الإطارات 8 فقط. تُرسل إذن 8 إطارات أولًا ثم يُعاد الإطاران 7 و8: $8 + 2 = 10$.'
+    check: { by: script }
+practice: { categories: [CS15] }
+related: [les-binary-arithmetic, les-logic-circuits, les-network-protocols]
+provenance: { text: original, data: synthetic }

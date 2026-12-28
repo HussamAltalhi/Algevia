@@ -24,7 +24,8 @@
    - **لغة القراءة:** لغة الواجهة أو العربية أو الإنجليزية أو كلتاهما جنبًا إلى جنب.
    - **المسارات التعليمية** ترتّب الدروس، و«من أين أبدأ؟» يقترح نقطة بداية. لا شيء مقفل.
    - **المعلّم خطوة بخطوة:** اكتب السطر التالي في الحل، ويُقبل كل سطر صحيح. ما لا يستطيع المعلّم الحكم عليه يصفه بأنه غير مدعوم.
-   - **البطاقات التعليمية** و**مكتبة القوانين** و**المصطلحات** (بالعربية والإنجليزية) و**خريطة المفاهيم**.
+   - **البطاقات التعليمية** و**مكتبة القوانين** و**المصطلحات** (بالعربية والإنجليزية) و**خريطة المفاهيم**؛ ويمكن قصر كل منها على مادة واحدة.
+   - لكل تصنيف من التمارين ولكل نوع من الألغاز رابط إلى درسه. ويشرح درس اللغز قواعده، ويحل أمثلة خطوة بخطوة على شبكة اللغز، ثم يعيدك إلى اللغز.
    - الدرس الذي قرأته يبقى متاحًا دون اتصال، و«احفظ للعمل دون اتصال» يحفظ مجالًا كاملًا.
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
 
@@ -37,7 +38,9 @@
 - *Learning paths* put lessons in order; the optional diagnostic suggests where to start. Nothing is locked.
 - *Step-by-step tutor:* write the next line of a solution yourself; every correct line is accepted. What the tutor cannot
   decide it calls unsupported, not wrong.
-- *Flashcards*, *Formula library*, *Glossary* (Arabic and English) and *Concept map*.
+- *Flashcards*, *Formula library*, *Glossary* (Arabic and English) and *Concept map*; each can be narrowed to one subject.
+- Every exercise category and every puzzle type links to its lesson. A puzzle tutorial explains the rules, solves examples
+  step by step on a board, and links back to the puzzle.
 - A lesson you have read stays available offline; *Keep offline* stores a whole domain.
 
 **Computer Science** (menu) works the same way for nine computer-science categories (9,000 verified exercises,

@@ -11,6 +11,29 @@
    learning). Afterwards use the Arabic term alone. Abbreviations stay in Latin letters: SQL, ROC, F1, CI/CD.
 4. Names of products, commands, keywords, functions and files are never translated and are written as code.
 
+## Decided terms (D-84)
+
+Lessons use the word of the exercises, whose texts are published. The other word is named once, in the glossary or at the
+first mention.
+
+| English | Arabic | Not used |
+|---|---|---|
+| graph, edge | مخطط (named once: الرسم البياني)، حافة | ضلع for an edge |
+| spanning tree; Dijkstra | شجرة امتداد؛ دايكسترا | شجرة ممتدة |
+| truth table | جدول الصواب | جدول الحقيقة |
+| attribute, closure | سمة، انغلاق | خاصية، إغلاق |
+| normal form, decomposition | صيغة معيارية، تفكيك | صيغة طبيعية، تقسيم |
+| cardinality ratio | نسبة التعدد | |
+| finite automaton, pushdown automaton | أوتوماتا منتهٍ (masculine)، أوتوماتا المكدس | آلة منتهية |
+| cyclomatic complexity, control-flow graph | التعقيد الدوري، مخطط تدفق التحكم | |
+| critical section, preemption | القسم الحرج، المقاطعة | |
+| TCP segment, throughput, acknowledgement | قطعة، الإنتاجية، إقرار | إشعار |
+| adjugate, cofactor | المصفوفة المرافقة، العامل المرافق | الملحقة، المصاحبة |
+| back substitution, (reduced) row echelon form, pivot | التعويض الخلفي، الصيغة الدرجية الصفية (المختزلة)، المحور | |
+| modular inverse | المعكوس الضربي بمقياس n | النظير الضربي |
+| inclusion–exclusion | الاحتواء والاستبعاد | التضمين والاستبعاد |
+| minterm, maxterm | حد أصغري، حد أعظمي | |
+
 ## Sentences
 
 - Write Arabic from the meaning: verb-first where natural, active, short. A sentence that only works when one knows the

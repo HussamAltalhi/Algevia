@@ -1,0 +1,209 @@
+id: les-puzzle-sliding
+version: 1
+level: intermediate
+minutes: 25
+title: { en: 'Sliding tiles', ar: 'البلاطات المنزلقة' }
+teaches: [con-solving-order, con-inversion-parity]
+intro:
+  - p:
+      en: 'Putting one tile in its place is easy. The difficulty is to keep the finished tiles there while the rest still moves. A good order of work makes this simple, and a short count shows beforehand whether a board can be solved at all.'
+      ar: 'وضع بلاطة واحدة في مكانها سهل. والصعوبة في أن تبقى البلاطات المكتملة في أماكنها بينما يتحرك الباقي. يجعل ترتيبُ العمل الجيد ذلك بسيطًا، ويبيّن عدٌّ قصير مسبقًا هل للوحة حل أصلًا.'
+objectives:
+  - { en: 'Solve a board in an order that leaves finished tiles untouched.', ar: 'حل اللوحة بترتيب يُبقي البلاطات المكتملة في أماكنها.' }
+  - { en: 'Place the last tile of a row.', ar: 'وضع البلاطة الأخيرة في الصف.' }
+  - { en: 'Count inversions and decide whether a 3×3 or 4×4 board can be solved.', ar: 'عدّ الانقلابات والحكم على لوحة 3×3 أو 4×4: هل يمكن حلها؟' }
+definitions: [trm-inversion]
+theory:
+  - title: { en: 'The rules', ar: 'القواعد' }
+    body:
+      - p:
+          en: 'One cell of the board is empty. A move slides a tile that lies beside, above or below the space into it. The goal is the order 1, 2, 3 and so on, row by row, with the space at the end.'
+          ar: 'في اللوحة خانة واحدة فارغة. والحركة هي انزلاق بلاطة مجاورة للفراغ أفقيًا أو عموديًا إليه. والهدف هو الترتيب 1 ثم 2 ثم 3 وهكذا صفًا بعد صف، والفراغ في النهاية.'
+      - board: { rows: ['1 2 3', '4 5 6', '7 8 .'] }
+        caption: { en: 'The goal on a 3×3 board. Boards run from left to right in both languages.', ar: 'الهدف في لوحة 3×3. تُقرأ اللوحات من اليسار إلى اليمين في اللغتين.' }
+      - p:
+          en: 'In this tutorial a list of moves names only the tiles: “2, 3, 6” means slide tile 2, then tile 3, then tile 6.'
+          ar: 'في هذا الدرس تذكر قائمة الحركات أرقام البلاطات فقط: «2، 3، 6» تعني حرّك البلاطة 2 ثم 3 ثم 6.'
+  - title: { en: 'A good order', ar: 'ترتيب جيد' }
+    body:
+      - list:
+          - { en: 'Finish the first row. The cells below it are enough to move everything else.', ar: 'أكمل الصف الأول. تكفي الخانات التي تحته لتحريك كل ما بقي.' }
+          - { en: 'On a 3×3 board, finish the first column next. On a 4×4 board, finish the second row and then the first two columns of the rest.', ar: 'في لوحة 3×3 أكمل بعده العمود الأول. وفي لوحة 4×4 أكمل الصف الثاني، ثم العمودين الأولين من الباقي.' }
+          - { en: 'In the last 2×2 cells the three tiles can only go round in a circle. Turn them until they fit.', ar: 'في المربع الأخير 2×2 لا تستطيع البلاطات الثلاث إلا الدوران. أدرها حتى تستقر.' }
+        ordered: true
+      - p:
+          en: 'The last two tiles of a row belong together. If the others are fixed and only the corner is missing, the corner tile often cannot get in, because its single entrance is the cell below it. Then the row has to be opened again for a moment.'
+          ar: 'آخر بلاطتين في الصف مترابطتان. إذا ثُبّتت البقية ولم تنقص إلا الزاوية فكثيرًا ما لا تستطيع بلاطة الزاوية الدخول، لأن مدخلها الوحيد هو الخانة التي تحتها. عندئذ يجب فتح الصف من جديد لحظة قصيرة.'
+  - title: { en: 'Which boards can be solved?', ar: 'أي اللوحات يمكن حلها؟' }
+    body:
+      - p:
+          en: 'Write the tiles as one list, row after row, without the space, and count the inversions. In the goal there are $0$. Now look at what a move does to this list.'
+          ar: 'اكتب البلاطات في قائمة واحدة صفًا بعد صف دون الفراغ، وعُدّ الانقلابات. عددها في الهدف $0$. انظر الآن ماذا تفعل الحركة بهذه القائمة.'
+      - list:
+          - { en: 'A tile that moves sideways keeps its place in the list. Nothing changes.', ar: 'البلاطة التي تتحرك أفقيًا تبقى في موضعها من القائمة. فلا يتغير شيء.' }
+          - { en: 'A tile that moves up or down on a 3×3 board jumps over two tiles. Each jump adds or removes one inversion, so the number changes by $2$ or not at all. Even stays even, odd stays odd.', ar: 'البلاطة التي تتحرك عموديًا في لوحة 3×3 تتجاوز بلاطتين. كل تجاوز يضيف انقلابًا أو يزيله، فيتغير العدد بمقدار $2$ أو لا يتغير. يبقى الزوجي زوجيًا والفردي فرديًا.' }
+          - { en: 'On a 4×4 board it jumps over three tiles, so even and odd alternate. But the space changes its row at the same time. The sum of the inversions and the number of rows below the space stays even or stays odd.', ar: 'وفي لوحة 4×4 تتجاوز ثلاث بلاطات، فيتبدل الزوجي والفردي. لكن الفراغ يغيّر صفه في الوقت نفسه. ومجموع الانقلابات وعدد الصفوف التي تحت الفراغ يبقى زوجيًا أو يبقى فرديًا.' }
+      - p:
+          en: 'In the goal both numbers are even. A board with an odd one is therefore unsolvable. The converse holds too: every even board can be solved. For 3×3 a computer search over all boards confirms it. On a 4×4 board the first row and the first column can always be finished, and what remains is a 3×3 board, which is then even as well.'
+          ar: 'في الهدف كلا العددين زوجي. إذن لا حل للوحة ينتج فيها عدد فردي. والعكس صحيح أيضًا: كل لوحة ينتج فيها عدد زوجي لها حل. أكد ذلك في 3×3 بحثٌ بالحاسوب في اللوحات كلها. أما في لوحة 4×4 فيمكن دائمًا إكمال الصف الأول والعمود الأول، وما يبقى لوحة 3×3 عددها زوجي أيضًا.'
+      - note:
+          en: 'The boards of this app are mixed by legal moves from the goal. So every one of them can be solved.'
+          ar: 'تُخلط لوحات هذا التطبيق بحركات صحيحة انطلاقًا من الهدف. لذلك لكل منها حل.'
+examples:
+  - id: ex-sliding-corner
+    title: { en: 'Follow the space', ar: 'اتبع الفراغ' }
+    problem:
+      - p: { en: 'Solve this board with as few moves as possible.', ar: 'حل هذه اللوحة بأقل عدد من الحركات.' }
+      - board: { rows: ['1 . 2', '4 5 3', '7 8 6'] }
+    steps:
+      - text: { en: 'Tiles 1, 4, 5, 7 and 8 are in place already. Tile 2 lies beside the space, and the space is exactly its place.', ar: 'البلاطات 1 و4 و5 و7 و8 في أماكنها. والبلاطة 2 بجوار الفراغ، والفراغ هو مكانها بالضبط.' }
+        board: { rows: ['1 2 .', '4 5 3', '7 8 6'], mark: 'r1c2' }
+      - text: { en: 'Now the space is in the corner, and the tile that belongs there is below it: the 3.', ar: 'الفراغ الآن في الزاوية، والبلاطة التي تخصها تحته: 3.' }
+        board: { rows: ['1 2 3', '4 5 .', '7 8 6'], mark: 'r1c3' }
+      - text: { en: 'The same again with the 6.', ar: 'والأمر نفسه مع 6.' }
+        board: { rows: ['1 2 3', '4 5 6', '7 8 .'], mark: 'r2c3' }
+    result: { en: 'The moves are $2$, $3$, $6$. Three tiles are out of place, so fewer than three moves cannot be enough.', ar: 'الحركات هي $2$ ثم $3$ ثم $6$. هناك ثلاث بلاطات ليست في أماكنها، فلا يكفي أقل من ثلاث حركات.' }
+    answer: [2, 3, 6]
+    check: { by: script }
+  - id: ex-sliding-row
+    title: { en: 'The last tile of a row', ar: 'البلاطة الأخيرة في الصف' }
+    problem:
+      - p: { en: 'Tiles 1 and 2 are in place, and the 3 waits directly below its corner. Finish the first row.', ar: 'البلاطتان 1 و2 في مكانيهما، والبلاطة 3 تنتظر تحت زاويتها مباشرة. أكمل الصف الأول.' }
+      - board: { rows: ['1 2 4', '. 5 3', '7 8 6'] }
+    steps:
+      - text: { en: 'While 1 and 2 stay, the 3 cannot get in: the 4 can leave the corner only through the cell in which the 3 has to stand. So open the row.', ar: 'ما دامت 1 و2 ثابتتين فلن تدخل 3: لا تخرج 4 من الزاوية إلا عبر الخانة التي يجب أن تقف فيها 3. إذن افتح الصف.' }
+      - text: { en: 'Slide 1 down and then 2 and 4 to the left. The corner is free.', ar: 'أنزل 1 ثم حرّك 2 و4 إلى اليسار. أصبحت الزاوية خالية.' }
+        board: { rows: ['2 4 .', '1 5 3', '7 8 6'] }
+      - text: { en: 'Slide 3 up. Now only the 4 is in the way.', ar: 'ارفع 3. لم يبق في الطريق إلا 4.' }
+        board: { rows: ['2 4 3', '1 5 .', '7 8 6'], mark: 'r1c3' }
+      - text: { en: 'Slide 5 to the right and 4 down. The 4 has left the row.', ar: 'حرّك 5 إلى اليمين وأنزل 4. خرجت 4 من الصف.' }
+        board: { rows: ['2 . 3', '1 4 5', '7 8 6'], mark: 'r2c2' }
+      - text: { en: 'Take 2 and 1 back to their places.', ar: 'أعد 2 و1 إلى مكانيهما.' }
+        board: { rows: ['1 2 3', '. 4 5', '7 8 6'], mark: 'r1c1-r1c3' }
+    result: { en: 'The moves are $1$, $2$, $4$, $3$, $5$, $4$, $2$, $1$. No shorter way finishes the row. After that $4$, $5$, $6$ solve the board.', ar: 'الحركات هي $1$، $2$، $4$، $3$، $5$، $4$، $2$، $1$. ولا طريق أقصر لإكمال الصف. بعد ذلك تحل الحركات $4$ و$5$ و$6$ اللوحة.' }
+    answer: [1, 2, 4, 3, 5, 4, 2, 1]
+    check: { by: script }
+  - id: ex-sliding-inversions
+    title: { en: 'Counting inversions', ar: 'عدّ الانقلابات' }
+    problem:
+      - p: { en: 'How many inversions does this board have, and can it be solved?', ar: 'كم انقلابًا في هذه اللوحة، وهل يمكن حلها؟' }
+      - board: { rows: ['3 1 2', '4 . 5', '7 8 6'] }
+    steps:
+      - text: { en: 'Write the list without the space.', ar: 'اكتب القائمة دون الفراغ.' }
+        math: '3, 1, 2, 4, 5, 7, 8, 6'
+      - text: { en: 'For each tile count the smaller ones after it. The 3 has two of them, 1 and 2. The 7 and the 8 have one each, the 6. All others have none.', ar: 'عُدّ لكل بلاطة الأصغر منها بعدها. بعد 3 اثنتان: 1 و2. وبعد كل من 7 و8 واحدة: 6. ولا شيء بعد البقية.' }
+        math: '2 + 1 + 1 = 4'
+    result: { en: 'There are $4$ inversions. The number is even, so the board can be solved.', ar: 'هناك $4$ انقلابات. العدد زوجي، إذن يمكن حل اللوحة.' }
+    answer: 4
+    check: { by: script }
+  - id: ex-sliding-swapped
+    title: { en: 'A board without a solution', ar: 'لوحة بلا حل' }
+    problem:
+      - p: { en: 'Only 7 and 8 are exchanged. Can the board be solved?', ar: 'البلاطتان 7 و8 وحدهما متبادلتان. هل يمكن حل اللوحة؟' }
+      - board: { rows: ['1 2 3', '4 5 6', '8 7 .'] }
+    steps:
+      - text: { en: 'The list is in order except for one pair: 8 before 7.', ar: 'القائمة مرتبة إلا زوجًا واحدًا: 8 قبل 7.' }
+        math: '1, 2, 3, 4, 5, 6, 8, 7'
+      - text: { en: 'An odd number stays odd with every move, and the goal has an even number.', ar: 'العدد الفردي يبقى فرديًا مع كل حركة، وعدد الهدف زوجي.' }
+    result: { en: 'There is $1$ inversion, an odd number. No sequence of moves solves this board, however long it is.', ar: 'هناك انقلاب واحد، والعدد $1$ فردي. لا تحل هذه اللوحة أي سلسلة حركات مهما طالت.' }
+    answer: 1
+    check: { by: script }
+  - id: ex-sliding-four
+    title: { en: 'The space counts on a 4×4 board', ar: 'الفراغ يُحسب في لوحة 4×4' }
+    problem:
+      - p: { en: 'Can this 4×4 board be solved?', ar: 'هل يمكن حل هذه اللوحة 4×4؟' }
+      - board: { rows: ['1 2 3 4', '5 6 7 8', '9 10 . 12', '13 14 11 15'] }
+    given: { moves: [11, 15] }
+    stated: [moves]
+    steps:
+      - text: { en: 'The 11 comes after 12, 13 and 14. There are no other inversions.', ar: 'تأتي 11 بعد 12 و13 و14. ولا توجد انقلابات أخرى.' }
+      - text: { en: 'Alone, this odd number says nothing here. The space is in the third row, so one row lies below it. Add both numbers.', ar: 'هذا العدد الفردي وحده لا يعني شيئًا هنا. الفراغ في الصف الثالث، فتحته صف واحد. اجمع العددين.' }
+        math: '3 + 1 = 4'
+      - text: { en: 'The sum is even. Indeed two moves are enough: first 11 moves up.', ar: 'المجموع زوجي. وبالفعل تكفي حركتان: أولًا تصعد 11.' }
+        board: { rows: ['1 2 3 4', '5 6 7 8', '9 10 11 12', '13 14 . 15'], mark: 'r3c3' }
+      - text: { en: 'Then 15 moves to the left.', ar: 'ثم تتحرك 15 إلى اليسار.' }
+        board: { rows: ['1 2 3 4', '5 6 7 8', '9 10 11 12', '13 14 15 .'], mark: 'r4c3' }
+    result: { en: 'There are $3$ inversions and $1$ row below the space. The sum $4$ is even, so the board can be solved.', ar: 'هناك $3$ انقلابات، وعدد الصفوف التي تحت الفراغ $1$. المجموع $4$ زوجي، إذن يمكن حل اللوحة.' }
+    answer: [3, 1, 4]
+    check: { by: script }
+  - id: ex-sliding-complete
+    title: { en: 'A complete board', ar: 'لوحة كاملة' }
+    problem:
+      - p: { en: 'Solve the board: first the row, then the column, then the rest.', ar: 'حل اللوحة: الصف أولًا، ثم العمود، ثم الباقي.' }
+      - board: { rows: ['7 1 3', '5 . 2', '4 8 6'] }
+    steps:
+      - text: { en: 'The 3 is in place. The 1 must go one cell to the left, and the 2 must then come up behind it. So the 2 has to stand below the 1.', ar: 'البلاطة 3 في مكانها. يجب أن تتحرك 1 خانة إلى اليسار ثم تصعد 2 خلفها. لذلك يجب أن تقف 2 تحت 1.' }
+        board: { rows: ['7 1 3', '5 2 .', '4 8 6'], mark: 'r2c2' }
+      - text: { en: 'Lead the space along the edge to the first corner. For this slide 6, 8, 4, 5 and 7.', ar: 'قُد الفراغ على طول الحافة إلى الزاوية الأولى. لأجل ذلك حرّك 6 ثم 8 ثم 4 ثم 5 ثم 7.' }
+        board: { rows: ['. 1 3', '7 2 6', '5 4 8'], mark: 'r1c1' }
+      - text: { en: 'Slide 1 and 2. The first row is finished.', ar: 'حرّك 1 ثم 2. اكتمل الصف الأول.' }
+        board: { rows: ['1 2 3', '7 . 6', '5 4 8'], mark: 'r1c1-r1c3' }
+      - text: { en: 'The first column needs 4 above 7. Slide 4 up, 5 to the right, 7 down and 4 to the left.', ar: 'يحتاج العمود الأول إلى 4 فوق 7. ارفع 4، وحرّك 5 إلى اليمين، وأنزل 7، وحرّك 4 إلى اليسار.' }
+        board: { rows: ['1 2 3', '4 . 6', '7 5 8'], mark: 'r2c1-r3c1' }
+      - text: { en: 'In the last four cells only a turn is left: 5 up and 8 to the left.', ar: 'في الخانات الأربع الأخيرة لم يبق إلا دوران: ارفع 5 وحرّك 8 إلى اليسار.' }
+        board: { rows: ['1 2 3', '4 5 6', '7 8 .'], mark: 'r2c2 r3c2' }
+    result: { en: 'All moves: $2$, $6$, $8$, $4$, $5$, $7$, $1$, $2$, $4$, $5$, $7$, $4$, $5$, $8$. A computer search finds no shorter solution. In general this order is safe, but not always the shortest.', ar: 'الحركات كلها: $2$، $6$، $8$، $4$، $5$، $7$، $1$، $2$، $4$، $5$، $7$، $4$، $5$، $8$. ولا يجد البحث بالحاسوب حلًا أقصر. هذا الترتيب مضمون عمومًا، لكنه ليس الأقصر دائمًا.' }
+    answer: [2, 6, 8, 4, 5, 7, 1, 2, 4, 5, 7, 4, 5, 8]
+    check: { by: script }
+mistakes:
+  - wrong: { en: 'Placing 1 and 2 and refusing to move them again.', ar: 'وضع 1 و2 ثم الامتناع عن تحريكهما.' }
+    right: { en: 'Prepare the last two tiles of the row together, or open the row for a few moves.', ar: 'جهّز آخر بلاطتين في الصف معًا، أو افتح الصف لبضع حركات.' }
+  - wrong: { en: 'Counting the space as a number when you count inversions.', ar: 'احتساب الفراغ عددًا عند عدّ الانقلابات.' }
+    right: { en: 'Leave the space out of the list.', ar: 'لا تكتب الفراغ في القائمة.' }
+  - wrong: { en: 'Using the 3×3 rule on a 4×4 board.', ar: 'تطبيق قاعدة 3×3 على لوحة 4×4.' }
+    right: { en: 'There the rows below the space are added to the inversions.', ar: 'هناك تُضاف الصفوف التي تحت الفراغ إلى الانقلابات.' }
+summary:
+  - { en: 'Work from the outside: first row, then first column, then the small rest.', ar: 'اعمل من الخارج: الصف الأول، ثم العمود الأول، ثم الباقي الصغير.' }
+  - { en: 'The last two tiles of a row go in together.', ar: 'تدخل آخر بلاطتين في الصف معًا.' }
+  - { en: '3×3: solvable exactly when the number of inversions is even.', ar: 'في 3×3: للوحة حل إذا كان عدد الانقلابات زوجيًا، ولا حل لها إذا كان فرديًا.' }
+  - { en: '4×4: solvable exactly when inversions plus rows below the space are even.', ar: 'في 4×4: للوحة حل إذا كان مجموع الانقلابات والصفوف التي تحت الفراغ زوجيًا، ولا حل لها إذا كان فرديًا.' }
+checks:
+  - id: chk-sliding-count
+    ask:
+      - p: { en: 'How many inversions does this board have?', ar: 'كم انقلابًا في هذه اللوحة؟' }
+      - board: { rows: ['4 1 3', '. 2 6', '7 5 8'] }
+    form: { t: num, d: 1, c: ['6', '0', '0', '0'] }
+    explain:
+      en: 'Three smaller tiles come after the 4, one after the 3, one after the 6 and one after the 7: $3 + 1 + 1 + 1 = 6$.'
+      ar: 'بعد 4 ثلاث بلاطات أصغر منها، وبعد 3 واحدة، وبعد 6 واحدة، وبعد 7 واحدة: $3 + 1 + 1 + 1 = 6$.'
+    check: { by: script }
+  - id: chk-sliding-solvable
+    ask:
+      - p: { en: 'Which of these boards can be solved? Select all.', ar: 'أي هذه اللوحات يمكن حلها؟ اخترها كلها.' }
+      - board: { rows: ['2 1 3', '4 5 6', '7 8 .'] }
+        caption: { en: 'First board', ar: 'اللوحة الأولى' }
+      - board: { rows: ['2 3 1', '4 5 6', '7 8 .'] }
+        caption: { en: 'Second board', ar: 'اللوحة الثانية' }
+      - board: { rows: ['1 2 3 4', '5 6 7 8', '9 10 11 12', '13 15 14 .'] }
+        caption: { en: 'Third board', ar: 'اللوحة الثالثة' }
+      - board: { rows: ['1 2 3 4', '5 6 7 8', '9 10 11 .', '13 14 15 12'] }
+        caption: { en: 'Fourth board', ar: 'اللوحة الرابعة' }
+    options:
+      - { en: 'the first', ar: 'الأولى' }
+      - { en: 'the second', ar: 'الثانية' }
+      - { en: 'the third', ar: 'الثالثة' }
+      - { en: 'the fourth', ar: 'الرابعة' }
+    correct: [1, 3]
+    explain:
+      en: 'The inversions are $1$, $2$, $1$ and $3$. On the fourth board one row lies below the space, so the sum is $3 + 1 = 4$. On the third no row does, and the sum stays odd.'
+      ar: 'الانقلابات هي $1$ و$2$ و$1$ و$3$. في اللوحة الرابعة صف واحد تحت الفراغ، فالمجموع $3 + 1 = 4$. وفي الثالثة لا صف تحته، فيبقى المجموع فرديًا.'
+    check: { by: script }
+  - id: chk-sliding-stay
+    ask:
+      - p: { en: 'The first row is to become 1, 2, 3. Which of its tiles can stay in place during all moves?', ar: 'يجب أن يصبح الصف الأول 1 ثم 2 ثم 3. أي بلاطاته يمكن أن تبقى في مكانها طوال الحركات؟' }
+      - board: { rows: ['1 2 5', '. 6 3', '4 7 8'] }
+    options:
+      - { en: '1 and 2', ar: '1 و2' }
+      - { en: '1; but 2 has to move', ar: '1، أما 2 فيجب أن تتحرك' }
+      - { en: '2; but 1 has to move', ar: '2، أما 1 فيجب أن تتحرك' }
+      - { en: 'none; both have to move', ar: 'لا شيء، ويجب أن تتحرك كلتاهما' }
+    correct: [1]
+    given: { options: [[1, 2], [1], [2], []] }
+    stated: [options]
+    explain:
+      en: 'If only the corner is open, 5 and 3 block each other. If 2 moves away, the last two columns are free, and there 2 and 3 can go in together.'
+      ar: 'إذا كانت الزاوية وحدها مفتوحة سدّت 5 و3 الطريق إحداهما على الأخرى. وإذا ابتعدت 2 تحرّر العمودان الأخيران، وفيهما تدخل 2 و3 معًا.'
+    check: { by: script }
+practice: { puzzle: sliding }
+related: [les-puzzle-numberpath, les-puzzle-memory]
+provenance: { text: original, data: none }

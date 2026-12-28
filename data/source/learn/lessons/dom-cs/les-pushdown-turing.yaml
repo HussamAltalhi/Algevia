@@ -1,0 +1,387 @@
+id: les-pushdown-turing
+version: 1
+level: advanced
+minutes: 45
+title: { en: 'Guessing, stacks and tapes: from automata to Turing machines', ar: 'التخمين والمكدس والشريط: من الأوتوماتا المنتهي إلى آلات تورنغ' }
+teaches: [con-nondeterminism, con-pushdown-automaton, con-turing-machine]
+intro:
+  - p:
+      en: 'A finite automaton remembers only its state. What does it gain if it may guess? If it gets a stack? If it may write on a tape? The three answers differ: guessing can make machines smaller but not stronger, a stack makes them stronger, and a tape makes them as strong as any known way of computing.'
+      ar: 'لا يتذكر الأوتوماتا المنتهي سوى حالته. ماذا يكسب إذا سُمح له بالتخمين؟ وإذا أُعطي مكدسًا؟ وإذا سُمح له بالكتابة على شريط؟ تختلف الإجابات الثلاث: التخمين قد يجعل الآلات أصغر لكن لا أقوى، والمكدس يجعلها أقوى، والشريط يجعلها بقوة كل طريقة حساب معروفة.'
+objectives:
+  - { en: 'Run a nondeterministic automaton, also with $\varepsilon$-moves, by following sets of states.', ar: 'تشغيل أوتوماتا غير حتمي، مع حركات $\varepsilon$ أيضًا، بتتبع مجموعات الحالات.' }
+  - { en: 'Turn it into a deterministic one with the subset construction.', ar: 'تحويله إلى أوتوماتا حتمي بطريقة إنشاء المجموعات الجزئية.' }
+  - { en: 'Follow a pushdown automaton through its configurations and judge acceptance.', ar: 'تتبع هيئات أوتوماتا المكدس والحكم على القبول.' }
+  - { en: 'Give the state, head position and tape of a Turing machine after any number of moves.', ar: 'تحديد حالة آلة تورنغ وموضع رأسها وشريطها بعد أي عدد من الحركات.' }
+definitions:
+  [trm-nondeterministic-automaton, trm-epsilon-closure, trm-subset-construction, trm-pushdown-automaton, trm-turing-machine, trm-configuration]
+theory:
+  - title: { en: 'Several next states, or none', ar: 'عدة حالات تالية، أو لا شيء' }
+    body:
+      - p:
+          en: 'In a nondeterministic finite automaton (NFA) a table cell holds a set of next states. With several states in it the run branches; with $\varnothing$ the run dies. The word is accepted if at least one run reads all of it and ends in an accepting state. Other runs that die or end elsewhere do no harm. The word is rejected only when every run fails.'
+          ar: 'في الأوتوماتا المنتهي غير الحتمي (nondeterministic finite automaton، واختصارًا NFA) تحوي خانة الجدول مجموعة من الحالات التالية. إذا كان فيها عدة حالات تفرّع المسار، وإذا كانت $\varnothing$ مات المسار. تُقبل الكلمة إذا وُجد مسار واحد على الأقل يقرؤها كلها وينتهي في حالة قبول. ولا تضر المسارات الأخرى التي تموت أو تنتهي في غيرها. ولا تُرفض الكلمة إلا إذا فشلت المسارات كلها.'
+      - p:
+          en: 'Nobody has to guess in order to simulate such a machine. Keep the set of all states in which it can be, and update the whole set with every symbol.'
+          ar: 'لا يحتاج أحد إلى التخمين لمحاكاة هذا الأوتوماتا. احتفظ بمجموعة كل الحالات التي يمكن أن يكون فيها، وحدّث المجموعة كلها مع كل رمز.'
+  - title: { en: 'Moves without reading', ar: 'حركات دون قراءة' }
+    body:
+      - p:
+          en: 'An $\varepsilon$-move changes the state without using up a symbol. The epsilon closure $E(T)$ holds all states that can be reached from the set $T$ by such moves alone, and $T$ itself. So the simulation starts with $E(\{q_0\})$ and takes the closure again after every symbol.'
+          ar: 'تغيّر حركة $\varepsilon$ الحالة دون أن تستهلك رمزًا. يضم انغلاق إبسيلون (epsilon closure) $E(T)$ كل الحالات التي يمكن بلوغها من المجموعة $T$ بهذه الحركات وحدها، ومعها $T$ نفسها. لذلك تبدأ المحاكاة من $E(\{q_0\})$، ويؤخذ الانغلاق من جديد بعد كل رمز.'
+  - title: { en: 'The subset construction', ar: 'إنشاء المجموعات الجزئية' }
+    body:
+      - p:
+          en: 'The updated set depends only on the old set and the symbol. That is exactly what a deterministic machine (DFA) needs. So let every set be one state of a new machine:'
+          ar: 'لا تتوقف المجموعة الجديدة إلا على المجموعة القديمة والرمز. وهذا بالضبط ما يحتاج إليه الأوتوماتا الحتمي (DFA). فلتكن كل مجموعة حالة واحدة في أوتوماتا جديد:'
+      - list:
+          - { en: 'Start with $\{q_0\}$, or with $E(\{q_0\})$ if there are $\varepsilon$-moves.', ar: 'ابدأ بـ $\{q_0\}$، أو بـ $E(\{q_0\})$ إن وُجدت حركات $\varepsilon$.' }
+          - { en: 'For a set and a symbol, unite the cells of all its members. Repeat for every new set until none appears.', ar: 'لكل مجموعة ورمز، خذ اتحاد خانات كل أعضائها. كرر ذلك لكل مجموعة جديدة حتى لا تظهر أي مجموعة أخرى.' }
+          - { en: 'A set is accepting if it contains at least one accepting state.', ar: 'تكون المجموعة حالة قبول إذا احتوت على حالة قبول واحدة على الأقل.' }
+        ordered: true
+      - p:
+          en: 'An NFA with $n$ states has $2^n$ subsets, so the process ends, and the DFA has at most $2^n$ states. The empty set is a state like any other: the trap. Every NFA therefore has an equivalent DFA; nondeterminism adds no new languages here.'
+          ar: 'للأوتوماتا غير الحتمي ذي $n$ من الحالات $2^n$ من المجموعات الجزئية، فتنتهي العملية حتمًا، ولا يزيد عدد حالات الأوتوماتا الحتمي على $2^n$. والمجموعة الخالية حالة كغيرها: إنها المصيدة. إذن لكل أوتوماتا غير حتمي أوتوماتا حتمي مكافئ، ولا تضيف اللاحتمية هنا لغات جديدة.'
+  - title: { en: 'A stack as memory', ar: 'المكدس ذاكرةً' }
+    body:
+      - p:
+          en: 'To compare unlimited numbers, the machine needs unlimited storage. A pushdown automaton has a stack, of which it sees only the top symbol. The rule'
+          ar: 'لمقارنة أعداد لا حد لها تحتاج الآلة إلى مخزن لا حد له. لأوتوماتا المكدس (pushdown automaton) مكدس لا يرى منه إلا الرمز الأعلى. والقاعدة'
+      - math: '\delta(q, x, X) = (p, \gamma)'
+      - p:
+          en: 'means: in state $q$, reading $x$, with $X$ on top, remove $X$, push the word $\gamma$ with its first symbol on top, and go to $p$. With $x = \varepsilon$ nothing is read, with $\gamma = \varepsilon$ nothing is pushed. At the start the stack holds only $\mathtt{Z}$. A configuration (state, rest of the input, stack) describes the whole situation.'
+          ar: 'تعني: في الحالة $q$، عند قراءة $x$ وفي القمة $X$، أزل $X$ وادفع الكلمة $\gamma$ بحيث يكون رمزها الأول في القمة، وانتقل إلى $p$. إذا كان $x = \varepsilon$ فلا يُقرأ شيء، وإذا كان $\gamma = \varepsilon$ فلا يُدفع شيء. لا يحوي المكدس في البداية إلا $\mathtt{Z}$. وتصف الهيئة (configuration)، أي الحالة وبقية المدخل والمكدس، الوضع كله.'
+      - p:
+          en: 'The pushdown automata in the exercises are deterministic: at most one move is possible at any time, and an $\varepsilon$-move is taken whenever one applies. They accept by final state: all input is read and the machine stops in a state of $F$. Some texts use another convention, acceptance by empty stack: all input is read and the stack is empty. For nondeterministic pushdown automata both conventions give the same languages; deterministic ones recognise fewer languages by empty stack than by final state. And one and the same machine may accept different words under each. So always state the convention.'
+          ar: 'أوتوماتا المكدس في التمارين حتمي: لا تكون أكثر من حركة واحدة ممكنة في أي لحظة، وتُنفَّذ حركة $\varepsilon$ كلما أمكنت. وهو يقبل بالحالة النهائية: أن يُقرأ المدخل كله وأن يتوقف في حالة من $F$. وتستعمل بعض المراجع اصطلاحًا آخر هو القبول بالمكدس الفارغ: أن يُقرأ المدخل كله وأن يكون المكدس فارغًا. يعطي الاصطلاحان اللغات نفسها لأوتوماتا المكدس غير الحتمي، أما الحتمي فيتعرف بالمكدس الفارغ على لغات أقل مما يتعرف عليه بالحالة النهائية. والآلة الواحدة قد تقبل كلمات مختلفة بحسب كل منهما. لذلك اذكر الاصطلاح دائمًا.'
+      - note:
+          en: 'With a stack, guessing does matter. Take the words over $\{\mathtt{a}, \mathtt{b}\}$ that consist of a word followed by its mirror image, without a mark in the middle. A pushdown automaton for them has to guess where the middle is. No deterministic pushdown automaton recognises this language.'
+          ar: 'مع المكدس يصبح للتخمين أثر. خذ الكلمات على $\{\mathtt{a}, \mathtt{b}\}$ التي تتكون من كلمة تتبعها صورتها المعكوسة دون علامة في الوسط. على أوتوماتا المكدس الذي يتعرف عليها أن يخمّن أين يقع الوسط. ولا يتعرف أي أوتوماتا مكدس حتمي على هذه اللغة.'
+  - title: { en: 'A tape to write on', ar: 'شريط للكتابة' }
+    body:
+      - p:
+          en: 'A stack forgets what lies above the place it wants to look at. A Turing machine keeps everything on a tape that is unlimited on both sides. The input stands in the cells 0, 1, 2, …; all other cells hold the blank $\sqcup$. The head starts on cell 0. The rule $\delta(q, x) = (p, y, D)$ means: in state $q$, reading $x$, write $y$, move one cell in the direction $D$ (L or R), and go to $p$.'
+          ar: 'ينسى المكدس ما يقع فوق الموضع الذي يريد النظر إليه. أما آلة تورنغ (Turing machine) فتحفظ كل شيء على شريط لا حد له من الجهتين. يقع المدخل في الخانات 0 و1 و2 وما بعدها، وفي كل الخانات الأخرى الفراغ $\sqcup$. ويبدأ الرأس عند الخانة 0. تعني القاعدة $\delta(q, x) = (p, y, D)$: في الحالة $q$ وعند قراءة $x$، اكتب $y$، وتحرك خانة واحدة في الاتجاه $D$ (اليسار L أو اليمين R)، وانتقل إلى $p$.'
+      - p:
+          en: 'The machine stops in a halting state: $q_h$, or $q_a$ (accept) and $q_r$ (reject). In this lesson it also stops, without accepting, when no rule fits. The head may stand on negative cells. The diagrams and typed answers write `_` for the blank.'
+          ar: 'تتوقف الآلة في حالة توقف: $q_h$، أو $q_a$ (قبول) و$q_r$ (رفض). وفي هذا الدرس تتوقف أيضًا، دون قبول، إذا لم تنطبق أي قاعدة. ويجوز أن يقف الرأس على خانات سالبة. وتُكتب `_` بدل الفراغ في الرسوم وفي الإجابات المكتوبة.'
+      - p:
+          en: 'A deterministic finite automaton always stops after the last symbol. A Turing machine may run forever. There is no general method that decides for every machine and every input whether the run ever stops. On the other hand, no method of computing is known that solves a problem which Turing machines cannot solve. That they capture everything computable is called the Church–Turing thesis. It is a well-supported thesis, not a theorem.'
+          ar: 'يتوقف الأوتوماتا المنتهي الحتمي دائمًا بعد الرمز الأخير. أما آلة تورنغ فقد تعمل إلى الأبد. لا توجد طريقة عامة تقرر لكل آلة وكل مدخل هل يتوقف المسار يومًا. ومن جهة أخرى لا تُعرف طريقة حساب تحل مسألة لا تستطيع آلات تورنغ حلها. والقول إنها تشمل كل ما يمكن حسابه يُسمّى أطروحة تشيرش وتورنغ (Church–Turing thesis). وهي أطروحة تسندها شواهد كثيرة، وليست مبرهنة.'
+      - table:
+          caption: { en: 'Memory decides what can be recognised', ar: 'الذاكرة تحدد ما يمكن التعرف عليه' }
+          head:
+            - { en: 'Machine', ar: 'الآلة' }
+            - { en: 'Memory', ar: 'الذاكرة' }
+            - { en: 'Words it can recognise', ar: 'كلمات تستطيع التعرف عليها' }
+          rows:
+            - [ { en: 'finite automaton', ar: 'أوتوماتا منتهٍ' }, { en: 'the state', ar: 'الحالة' }, { en: 'all words ending in `ab`', ar: 'كل الكلمات المنتهية بـ `ab`' } ]
+            - [ { en: 'pushdown automaton', ar: 'أوتوماتا المكدس' }, { en: 'state and stack', ar: 'الحالة والمكدس' }, { en: 'also $\mathtt{a}^n\mathtt{b}^n$', ar: 'وكذلك $\mathtt{a}^n\mathtt{b}^n$' } ]
+            - [ { en: 'Turing machine', ar: 'آلة تورنغ' }, { en: 'state and tape', ar: 'الحالة والشريط' }, { en: 'also $\mathtt{a}^n\mathtt{b}^n\mathtt{c}^n$', ar: 'وكذلك $\mathtt{a}^n\mathtt{b}^n\mathtt{c}^n$' } ]
+examples:
+  - id: ex-nfa-run
+    title: { en: 'Following a set of states', ar: 'تتبع مجموعة من الحالات' }
+    problem:
+      - p: { en: 'In which states can this NFA be after reading `baab`? Is the word accepted?', ar: 'في أي الحالات يمكن أن يكون هذا الأوتوماتا غير الحتمي بعد قراءة `baab`؟ وهل تُقبل الكلمة؟' }
+      - diagram: { kind: fsm, states: [q1, q2, q0], start: 2, accept: [1], edges: [[2, 2, 'a,b'], [2, 0, a], [0, 1, 'a,b']] }
+        alt:
+          en: 'Start state $q_0$, accepting state $q_2$. From $q_0$: `a` to $q_0$ or $q_1$, `b` to $q_0$. From $q_1$: `a` or `b` to $q_2$. Nothing leads out of $q_2$.'
+          ar: 'حالة البداية $q_0$ وحالة القبول $q_2$. من $q_0$: تنقل `a` إلى $q_0$ أو $q_1$، وتنقل `b` إلى $q_0$. من $q_1$: تنقل `a` أو `b` إلى $q_2$. ولا يخرج من $q_2$ أي سهم.'
+    given: { word: baab, accept: [q2], moves: [[q0, a, q0], [q0, a, q1], [q0, b, q0], [q1, a, q2], [q1, b, q2]] }
+    steps:
+      - text: { en: 'Start with $S_0 = \{q_0\}$. For each symbol, collect the next states of all members.', ar: 'ابدأ بـ $S_0 = \{q_0\}$. ومع كل رمز اجمع الحالات التالية لكل الأعضاء.' }
+        math: '\{q_0\} \xrightarrow{\mathtt{b}} \{q_0\} \xrightarrow{\mathtt{a}} \{q_0, q_1\} \xrightarrow{\mathtt{a}} \{q_0, q_1, q_2\} \xrightarrow{\mathtt{b}} \{q_0, q_2\}'
+      - text: { en: 'In the last step $q_2$ adds nothing, because its run dies. The new $q_2$ comes from $q_1$.', ar: 'في الخطوة الأخيرة لا تضيف $q_2$ شيئًا لأن مسارها يموت. أما $q_2$ الجديدة فتأتي من $q_1$.' }
+      - text: { en: 'The machine guesses in $q_0$ that this `a` is the last symbol but one. The right guess is one of the runs, and that is enough.', ar: 'تخمّن الآلة في $q_0$ أن هذا الحرف `a` هو الرمز قبل الأخير. والتخمين الصحيح أحد المسارات، وهذا يكفي.' }
+    result: { en: 'It can be in $q_0$ or $q_2$. Since $q_2$ is accepting, the word is accepted. The language: all words whose last symbol but one is `a`.', ar: 'يمكن أن يكون في $q_0$ أو $q_2$. وبما أن $q_2$ حالة قبول تُقبل الكلمة. واللغة: كل الكلمات التي رمزها قبل الأخير `a`.' }
+    answer: [0, 2]
+    check: { by: script }
+  - id: ex-nfa-epsilon
+    title: { en: 'Closing after every symbol', ar: 'الانغلاق بعد كل رمز' }
+    problem:
+      - p: { en: 'Find $E(\{q_0\})$ and the states after reading `baa`.', ar: 'أوجد $E(\{q_0\})$ والحالات الممكنة بعد قراءة `baa`.' }
+      - diagram: { kind: fsm, states: [q0, q1, q3, q2], start: 0, accept: [1], edges: [[0, 1, ε], [0, 3, ε], [1, 1, a], [3, 2, b], [2, 0, a]] }
+        alt:
+          en: 'Start state $q_0$, accepting state $q_1$. $\varepsilon$-moves lead from $q_0$ to $q_1$ and to $q_2$. Further: `a` from $q_1$ to $q_1$, `b` from $q_2$ to $q_3$, `a` from $q_3$ to $q_0$.'
+          ar: 'حالة البداية $q_0$ وحالة القبول $q_1$. تنقل حركتا $\varepsilon$ من $q_0$ إلى $q_1$ وإلى $q_2$. وكذلك: تنقل `a` من $q_1$ إلى $q_1$، وتنقل `b` من $q_2$ إلى $q_3$، وتنقل `a` من $q_3$ إلى $q_0$.'
+    given: { word: baa, accept: [q1], moves: [[q0, eps, q1], [q0, eps, q2], [q1, a, q1], [q2, b, q3], [q3, a, q0]] }
+    steps:
+      - text: { en: 'Before the first symbol, two $\varepsilon$-moves are possible.', ar: 'قبل الرمز الأول تكون حركتا $\varepsilon$ ممكنتين.' }
+        math: 'E(\{q_0\}) = \{q_0, q_1, q_2\}'
+      - text: { en: 'Read `b`: only $q_2$ has a move. No $\varepsilon$-move starts in $q_3$.', ar: 'اقرأ `b`: لا توجد حركة إلا من $q_2$. ولا تبدأ من $q_3$ أي حركة $\varepsilon$.' }
+        math: 'E(\{q_3\}) = \{q_3\}'
+      - text: { en: 'Read `a`: the machine returns to $q_0$, and the closure adds $q_1$ and $q_2$ again. Without this step the rest would go wrong.', ar: 'اقرأ `a`: تعود الآلة إلى $q_0$، ويضيف الانغلاق $q_1$ و$q_2$ من جديد. ودون هذه الخطوة يفسد ما بعدها.' }
+        math: 'E(\{q_0\}) = \{q_0, q_1, q_2\}'
+      - text: { en: 'Read the second `a`: only $q_1$ has a move.', ar: 'اقرأ `a` الثانية: لا توجد حركة إلا من $q_1$.' }
+        math: 'E(\{q_1\}) = \{q_1\}'
+    result: { en: 'Only $q_1$ remains, and it is accepting. The word `bab` would end in $q_3$ and be rejected.', ar: 'لا تبقى إلا $q_1$، وهي حالة قبول. أما الكلمة `bab` فتنتهي في $q_3$ وتُرفض.' }
+    answer: [1]
+    check: { by: script }
+  - id: ex-subset-construction
+    title: { en: 'From sets to a deterministic machine', ar: 'من المجموعات إلى أوتوماتا حتمي' }
+    problem:
+      - p: { en: 'Apply the subset construction to this NFA, starting from $\{q_0\}$. How many states are reachable, and how many of them are accepting?', ar: 'طبّق إنشاء المجموعات الجزئية على هذا الأوتوماتا غير الحتمي بدءًا من $\{q_0\}$. كم حالة يمكن بلوغها، وكم حالة قبول بينها؟' }
+      - math: '\begin{array}{c|cc} & \mathtt{a} & \mathtt{b} \\ \hline \to q_0 & \{q_0,q_1\} & \varnothing \\ q_1 & \varnothing & \{q_2\} \\ q_2^{*} & \{q_0\} & \{q_1,q_2\} \end{array}'
+    given: { accept: [q2], moves: [[q0, a, q0], [q0, a, q1], [q1, b, q2], [q2, a, q0], [q2, b, q1], [q2, b, q2]] }
+    steps:
+      - text: { en: 'Work through the sets in the order in which they appear. A row is the union of the rows of its members.', ar: 'تناول المجموعات بترتيب ظهورها. كل صف هو اتحاد صفوف أعضاء المجموعة.' }
+        math: '\begin{array}{c|cc} & \mathtt{a} & \mathtt{b} \\ \hline \{q_0\} & \{q_0,q_1\} & \varnothing \\ \{q_0,q_1\} & \{q_0,q_1\} & \{q_2\} \\ \varnothing & \varnothing & \varnothing \\ \{q_2\} & \{q_0\} & \{q_1,q_2\} \\ \{q_1,q_2\} & \{q_0\} & \{q_1,q_2\} \end{array}'
+      - text: { en: 'The empty set is reachable, so it is counted. From it no symbol leads back.', ar: 'يمكن بلوغ المجموعة الخالية، فتُحسب. ولا يعيد أي رمز منها إلى غيرها.' }
+      - text: { en: 'Accepting are the sets that contain $q_2$: $\{q_2\}$ and $\{q_1, q_2\}$.', ar: 'حالات القبول هي المجموعات التي تحوي $q_2$: وهما $\{q_2\}$ و$\{q_1, q_2\}$.' }
+    result: { en: '$5$ states are reachable, $2$ of them accepting. Three of the eight subsets never occur.', ar: 'يمكن بلوغ $5$ حالات، منها $2$ للقبول. وثلاث من المجموعات الجزئية الثماني لا تظهر أبدًا.' }
+    answer: [5, 2]
+    check: { by: script }
+  - id: ex-subset-growth
+    title: { en: 'The price of determinism', ar: 'ثمن الحتمية' }
+    problem:
+      - p:
+          en: 'An NFA with $k + 1$ states accepts the words whose $k$-th symbol from the end is `a`: it guesses this `a` in state 0 and then counts to $k$. The program counts the reachable states of the DFA.'
+          ar: 'يقبل أوتوماتا غير حتمي له $k + 1$ من الحالات الكلمات التي رمزها ذو الترتيب $k$ من النهاية هو `a`: يخمّن هذا الحرف `a` في الحالة 0 ثم يعدّ حتى $k$. يحسب البرنامج عدد الحالات القابلة للبلوغ في الأوتوماتا الحتمي.'
+      - code:
+          lang: python
+          src: |
+            def successor(states, symbol, k):
+                new = {s + 1 for s in states if 1 <= s < k}
+                if 0 in states:
+                    new |= {0, 1} if symbol == "a" else {0}
+                return frozenset(new)
+
+            def reachable(k):
+                start = frozenset({0})
+                seen, todo = {start}, [start]
+                while todo:
+                    states = todo.pop()
+                    for symbol in "ab":
+                        new = successor(states, symbol, k)
+                        if new not in seen:
+                            seen.add(new)
+                            todo.append(new)
+                return len(seen)
+
+            for k in range(1, 6):
+                print("NFA", k + 1, "DFA", reachable(k))
+          out: |
+            NFA 2 DFA 2
+            NFA 3 DFA 4
+            NFA 4 DFA 8
+            NFA 5 DFA 16
+            NFA 6 DFA 32
+    steps:
+      - text: { en: 'One more state in the NFA doubles the number of states of the DFA.', ar: 'حالة إضافية واحدة في الأوتوماتا غير الحتمي تضاعف عدد حالات الأوتوماتا الحتمي.' }
+      - text: { en: 'No cleverer DFA avoids this. It must remember the last $k$ symbols exactly: if two such blocks differ in one place, some continuation brings this place to the $k$-th position from the end, and the verdicts differ. There are $2^k$ blocks.', ar: 'ولا يتجنب ذلك أي أوتوماتا حتمي أذكى. فعليه أن يتذكر آخر $k$ من الرموز بدقة: إذا اختلفت كتلتان منها في موضع واحد، نقلت تتمة ما هذا الموضع إلى الترتيب $k$ من النهاية، فاختلف الحكم. وعدد الكتل $2^k$.' }
+    result: { en: 'The NFA with $6$ states becomes a DFA with $32$ states. Guessing makes the description short, not the language larger.', ar: 'يصبح الأوتوماتا غير الحتمي الذي له $6$ حالات أوتوماتا حتميًا عدد حالاته $32$. فالتخمين يختصر الوصف ولا يضيف لغات جديدة.' }
+    check: { by: code }
+  - id: ex-pda-run
+    title: { en: 'Comparing two numbers with a stack', ar: 'المقارنة بين عددين بالمكدس' }
+    problem:
+      - p: { en: 'Does this pushdown automaton accept `aabb`? And `aabbb`? It accepts by final state, $F = \{q_2\}$.', ar: 'هل يقبل أوتوماتا المكدس هذا الكلمة `aabb`؟ وهل يقبل `aabbb`؟ القبول بالحالة النهائية، و$F = \{q_2\}$.' }
+      - math: '\begin{array}{ll} \delta(q_0, \mathtt{a}, \mathtt{Z}) = (q_0, \mathtt{AZ}) & \delta(q_0, \mathtt{a}, \mathtt{A}) = (q_0, \mathtt{AA}) \\ \delta(q_0, \mathtt{b}, \mathtt{A}) = (q_1, \varepsilon) & \delta(q_1, \mathtt{b}, \mathtt{A}) = (q_1, \varepsilon) \\ \delta(q_1, \varepsilon, \mathtt{Z}) = (q_2, \mathtt{Z}) & \end{array}'
+      - diagram: { kind: fsm, states: [q2, q1, q0], start: 2, accept: [0], edges: [[2, 2, 'a,Z/AZ; a,A/AA'], [2, 1, 'b,A/ε'], [1, 1, 'b,A/ε'], [1, 0, 'ε,Z/Z']] }
+        alt:
+          en: 'The same five moves as a picture. The label `a,Z/AZ` means: read `a`, take `Z` from the stack, push `AZ`.'
+          ar: 'الحركات الخمس نفسها في رسم. تعني العلامة `a,Z/AZ`: اقرأ `a`، وأزل `Z` من المكدس، وادفع `AZ`.'
+    given:
+      words: [aabb, aabbb]
+      accept: [q2]
+      moves: [[q0, a, Z, q0, AZ], [q0, a, A, q0, AA], [q0, b, A, q1, eps], [q1, b, A, q1, eps], [q1, eps, Z, q2, Z]]
+    steps:
+      - text: { en: 'Each `a` puts one `A` on the stack, each `b` takes one away.', ar: 'كل `a` تضع `A` واحدة على المكدس، وكل `b` تزيل واحدة.' }
+        math: '\begin{array}{l} (q_0, \mathtt{aabb}, \mathtt{Z}) \vdash (q_0, \mathtt{abb}, \mathtt{AZ}) \vdash (q_0, \mathtt{bb}, \mathtt{AAZ}) \\ \vdash (q_1, \mathtt{b}, \mathtt{AZ}) \vdash (q_1, \varepsilon, \mathtt{Z}) \vdash (q_2, \varepsilon, \mathtt{Z}) \end{array}'
+      - text: { en: 'The input is used up and $q_2$ belongs to $F$: accepted.', ar: 'انتهى المدخل و$q_2$ من $F$: الكلمة مقبولة.' }
+      - text: { en: 'With `aabbb` the same moves lead to $q_2$, but one `b` is left and no move fits.', ar: 'مع `aabbb` تقود الحركات نفسها إلى $q_2$، لكن تبقى `b` واحدة ولا تنطبق أي حركة.' }
+        math: '(q_1, \mathtt{b}, \mathtt{Z}) \vdash (q_2, \mathtt{b}, \mathtt{Z})'
+      - text: { en: 'An accepting state does not help while input is unread. With too many `a`, as in `aab`, the machine stops in $q_1$ with an `A` on top.', ar: 'لا تنفع حالة القبول ما دام في المدخل ما لم يُقرأ. وإذا زاد عدد `a`، كما في `aab`، توقفت الآلة في $q_1$ وفي القمة `A`.' }
+    result: { en: '`aabb` is accepted, `aabbb` is rejected. The language is $\{\mathtt{a}^n\mathtt{b}^n \mid n \ge 1\}$; $\varepsilon$ is not in it, because the machine then stays in $q_0$.', ar: 'تُقبل `aabb` وتُرفض `aabbb`. واللغة هي $\{\mathtt{a}^n\mathtt{b}^n \mid n \ge 1\}$؛ وليست $\varepsilon$ منها، لأن الآلة تبقى عندئذ في $q_0$.' }
+    answer: [accepted, rejected]
+    check: { by: script }
+  - id: ex-pda-conventions
+    title: { en: 'One machine, two languages', ar: 'آلة واحدة ولغتان' }
+    problem:
+      - p: { en: 'How many words of length at most 6 does this machine accept by final state with $F = \{q_1\}$, and how many by empty stack?', ar: 'كم كلمة طولها 6 على الأكثر تقبلها هذه الآلة بالحالة النهائية حيث $F = \{q_1\}$، وكم كلمة تقبلها بالمكدس الفارغ؟' }
+      - math: '\begin{array}{ll} \delta(q_0, \mathtt{a}, \mathtt{Z}) = (q_0, \mathtt{AZ}) & \delta(q_0, \mathtt{a}, \mathtt{A}) = (q_0, \mathtt{AA}) \\ \delta(q_0, \mathtt{b}, \mathtt{A}) = (q_1, \varepsilon) & \delta(q_1, \mathtt{b}, \mathtt{A}) = (q_1, \varepsilon) \\ \delta(q_1, \varepsilon, \mathtt{Z}) = (q_1, \varepsilon) & \end{array}'
+    given:
+      n: 6
+      accept: [q1]
+      moves: [[q0, a, Z, q0, AZ], [q0, a, A, q0, AA], [q0, b, A, q1, eps], [q1, b, A, q1, eps], [q1, eps, Z, q1, eps]]
+    steps:
+      - text: { en: 'The machine is in $q_1$ after the first `b` and stays there while an `A` is left for each further `b`. By final state it accepts $\mathtt{a}^n\mathtt{b}^m$ with $1 \le m \le n$.', ar: 'تكون الآلة في $q_1$ بعد أول `b`، وتبقى فيها ما دامت هناك `A` لكل `b` لاحقة. فهي تقبل بالحالة النهائية $\mathtt{a}^n\mathtt{b}^m$ حيث $1 \le m \le n$.' }
+      - text: { en: 'Count the pairs with $n + m \le 6$ for $n = 1, 2, 3, 4, 5$:', ar: 'عُدّ الأزواج التي تحقق $n + m \le 6$ من أجل $n = 1, 2, 3, 4, 5$:' }
+        math: '1 + 2 + 3 + 2 + 1 = 9'
+      - text: { en: 'The stack becomes empty only when $\mathtt{Z}$ is on top again, that is, when $m = n$. This leaves `ab`, `aabb` and `aaabbb`.', ar: 'لا يفرغ المكدس إلا إذا عاد $\mathtt{Z}$ إلى القمة، أي عندما $m = n$. فتبقى `ab` و`aabb` و`aaabbb`.' }
+    result: { en: '$9$ words by final state, but only $3$ by empty stack. The word `aab`, for example, is accepted only by final state.', ar: '$9$ كلمات بالحالة النهائية، و$3$ فقط بالمكدس الفارغ. فالكلمة `aab` مثلًا لا تُقبل إلا بالحالة النهائية.' }
+    answer: [9, 3]
+    check: { by: script }
+  - id: ex-pda-brackets
+    title: { en: 'Do the brackets match?', ar: 'هل تتطابق الأقواس؟' }
+    problem:
+      - p:
+          en: 'Editors and compilers check nested brackets of several kinds. The function works like a pushdown automaton on words that consist only of brackets.'
+          ar: 'تفحص المحررات والمترجمات الأقواس المتداخلة من عدة أنواع. تعمل الدالة مثل أوتوماتا المكدس على كلمات لا تحوي إلا أقواسًا.'
+      - code:
+          lang: typescript
+          src: |
+            const partner: Record<string, string> = { ')': '(', ']': '[' };
+
+            function balanced(word: string): boolean {
+              const stack: string[] = [];
+              for (const c of word) {
+                if (c === '(' || c === '[') stack.push(c);
+                else if (stack.pop() !== partner[c]) return false;
+              }
+              return stack.length === 0;
+            }
+
+            for (const w of ['([])()', '([)]', '((', ')(', '']) {
+              console.log(JSON.stringify(w), balanced(w));
+            }
+          out: |
+            "([])()" true
+            "([)]" false
+            "((" false
+            ")(" false
+            "" true
+    steps:
+      - text: { en: 'An opening bracket is pushed. A closing bracket must match the top, which is the last bracket still open.', ar: 'يُدفع القوس المفتوح إلى المكدس. ويجب أن يطابق القوس المغلق القمة، وهي آخر قوس لا يزال مفتوحًا.' }
+      - text: { en: 'In `([)]` each kind occurs in equal numbers, yet the order is wrong. Two counters would miss this; the stack sees it.', ar: 'في `([)]` يتساوى العدد في كل نوع، لكن الترتيب خاطئ. لا يكشف عدّادان ذلك، ويكشفه المكدس.' }
+      - text: { en: 'In `((` no step fails, but the stack is not empty at the end.', ar: 'في `((` لا تفشل أي خطوة، لكن المكدس ليس فارغًا في النهاية.' }
+    result: { en: 'Only `([])()` and the empty word are balanced.', ar: 'لا تتطابق الأقواس إلا في `([])()` وفي الكلمة الخالية.' }
+    check: { by: code }
+  - id: ex-tm-add-one
+    title: { en: 'A Turing machine that adds one', ar: 'آلة تورنغ تضيف واحدًا' }
+    problem:
+      - p: { en: 'Run the machine on `1011` until it halts. Give the position of the head, the tape and the number of moves.', ar: 'شغّل الآلة على `1011` حتى تتوقف. أعطِ موضع الرأس والشريط وعدد الحركات.' }
+      - math: '\begin{array}{ll} \delta(q_0, \mathtt{0}) = (q_0, \mathtt{0}, R) & \delta(q_0, \mathtt{1}) = (q_0, \mathtt{1}, R) \\ \delta(q_0, \sqcup) = (q_1, \sqcup, L) & \delta(q_1, \mathtt{1}) = (q_1, \mathtt{0}, L) \\ \delta(q_1, \mathtt{0}) = (q_h, \mathtt{1}, L) & \delta(q_1, \sqcup) = (q_h, \mathtt{1}, L) \end{array}'
+      - diagram: { kind: fsm, states: [qh, q1, q0], start: 2, accept: [0], edges: [[2, 2, '0/0R,1/1R'], [2, 1, '_/_L'], [1, 1, '1/0L'], [1, 0, '0/1L,_/1L']] }
+        alt:
+          en: 'The same six rules as a picture. The label `1/0L` means: read `1`, write `0`, move left.'
+          ar: 'القواعد الست نفسها في رسم. تعني العلامة `1/0L`: اقرأ `1`، واكتب `0`، وتحرك إلى اليسار.'
+    given:
+      word: 1011
+      table: { q0: { '0': ['0', R, q0], '1': ['1', R, q0], '_': ['_', L, q1] }, q1: { '1': ['0', L, q1], '0': ['1', L, qh], '_': ['1', L, qh] } }
+    stated: [table]
+    steps:
+      - text: { en: '$q_0$ runs to the right until it meets the blank behind the word. The cell under the head is underlined.', ar: 'تتجه الآلة في $q_0$ إلى اليمين حتى تلقى الفراغ بعد الكلمة. الخانة التي تحت الرأس مسطّرة.' }
+        math: '\begin{array}{l} q_0\colon \underline{\mathtt{1}}\mathtt{011} \to q_0\colon \mathtt{1}\underline{\mathtt{0}}\mathtt{11} \to q_0\colon \mathtt{10}\underline{\mathtt{1}}\mathtt{1} \\ \to q_0\colon \mathtt{101}\underline{\mathtt{1}} \to q_0\colon \mathtt{1011}\underline{\sqcup} \to q_1\colon \mathtt{101}\underline{\mathtt{1}} \end{array}'
+      - text: { en: 'These were 5 moves. Now $q_1$ carries the one: a `1` becomes `0` and the carry goes on, the first `0` becomes `1` and the machine halts.', ar: 'كانت هذه 5 حركات. والآن تحمل $q_1$ الواحد: تتحول كل `1` إلى `0` ويستمر الحمل، وتتحول أول `0` إلى `1` وتتوقف الآلة.' }
+        math: 'q_1\colon \mathtt{101}\underline{\mathtt{1}} \to q_1\colon \mathtt{10}\underline{\mathtt{1}}\mathtt{0} \to q_1\colon \mathtt{1}\underline{\mathtt{0}}\mathtt{00} \to q_h\colon \underline{\mathtt{1}}\mathtt{100}'
+      - text: { en: 'The last rule of $q_1$ writes a new first digit when all digits are `1`. Compare the values: `1011` is eleven, `1100` is twelve.', ar: 'تكتب القاعدة الأخيرة في $q_1$ رقمًا جديدًا في البداية إذا كانت كل الأرقام `1`. قارن القيمتين: `1011` هو أحد عشر، و`1100` هو اثنا عشر.' }
+    result: { en: 'It halts in $q_h$ with the head on cell $0$, the tape `1100` and $8$ moves.', ar: 'تتوقف في $q_h$ ورأسها عند الخانة $0$، وعلى الشريط `1100`، بعد $8$ حركات.' }
+    answer: [0, 1100, 8]
+    check: { by: script }
+  - id: ex-tm-three-blocks
+    title: { en: 'Beyond the stack: three equal blocks', ar: 'أبعد من المكدس: ثلاث كتل متساوية' }
+    problem:
+      - p:
+          en: 'A stack can compare the number of `a` with the number of `b`, but then the number is gone and `c` cannot be compared. This Turing machine recognises $\{\mathtt{a}^n\mathtt{b}^n\mathtt{c}^n \mid n \ge 0\}$. Each entry gives the symbol to write, the direction and the next state; an empty cell means: stop and reject. What stands on the tape when it accepts `aabbcc`, and after how many moves?'
+          ar: 'يستطيع المكدس أن يقارن عدد `a` بعدد `b`، لكن العدد يضيع عندئذ ولا يمكن مقارنة `c`. تتعرف آلة تورنغ هذه على $\{\mathtt{a}^n\mathtt{b}^n\mathtt{c}^n \mid n \ge 0\}$. تعطي كل خانة الرمز الذي يُكتب والاتجاه والحالة التالية؛ والخانة الفارغة تعني: توقف وارفض. ماذا يكون على الشريط عندما تقبل `aabbcc`، وبعد كم حركة؟'
+      - math: '\begin{array}{c|ccccccc} & \mathtt{a} & \mathtt{b} & \mathtt{c} & \mathtt{X} & \mathtt{Y} & \mathtt{Z} & \sqcup \\ \hline q_0 & \mathtt{X}, R, q_1 & & & & \mathtt{Y}, R, q_4 & & \sqcup, R, q_a \\ q_1 & \mathtt{a}, R, q_1 & \mathtt{Y}, R, q_2 & & & \mathtt{Y}, R, q_1 & & \\ q_2 & & \mathtt{b}, R, q_2 & \mathtt{Z}, L, q_3 & & & \mathtt{Z}, R, q_2 & \\ q_3 & \mathtt{a}, L, q_3 & \mathtt{b}, L, q_3 & & \mathtt{X}, R, q_0 & \mathtt{Y}, L, q_3 & \mathtt{Z}, L, q_3 & \\ q_4 & & & & & \mathtt{Y}, R, q_4 & \mathtt{Z}, R, q_4 & \sqcup, R, q_a \end{array}'
+    given:
+      word: aabbcc
+      table:
+        q0: { a: [X, R, q1], 'Y': ['Y', R, q4], '_': ['_', R, qa] }
+        q1: { a: [a, R, q1], b: ['Y', R, q2], 'Y': ['Y', R, q1] }
+        q2: { b: [b, R, q2], c: [Z, L, q3], Z: [Z, R, q2] }
+        q3: { a: [a, L, q3], b: [b, L, q3], X: [X, R, q0], 'Y': ['Y', L, q3], Z: [Z, L, q3] }
+        q4: { 'Y': ['Y', R, q4], Z: [Z, R, q4], '_': ['_', R, qa] }
+    steps:
+      - text: { en: 'One round marks one `a` as `X`, the first free `b` as `Y` and the first free `c` as `Z`. In $q_3$ the head walks back to the last `X`.', ar: 'تعلّم الجولة الواحدة `a` بالرمز `X`، وأول `b` غير معلّمة بالرمز `Y`، وأول `c` غير معلّمة بالرمز `Z`. وفي $q_3$ يعود الرأس إلى آخر `X`.' }
+        math: '\mathtt{aabbcc} \to \mathtt{XaYbZc} \to \mathtt{XXYYZZ}'
+      - text: { en: 'First round: 5 moves until `Z` is written and 4 moves back until the head stands on cell 1. The second round does the same from there. That makes 18 moves, and the head is on cell 2.', ar: 'الجولة الأولى: 5 حركات حتى تُكتب `Z`، ثم 4 حركات رجوعًا حتى يقف الرأس عند الخانة 1. وتفعل الجولة الثانية مثلها من هناك. فيكون المجموع 18 حركة، والرأس عند الخانة 2.' }
+        math: '2 \cdot (5 + 4) = 18'
+      - text: { en: 'No `a` is left. $q_0$ and $q_4$ pass the four marks, and one more move at the blank leads to $q_a$. A leftover `b` or `c` would stop the machine here.', ar: 'لم تبق أي `a`. تتجاوز الآلة في $q_0$ و$q_4$ العلامات الأربع، وتنقلها حركة أخرى عند الفراغ إلى $q_a$. ولو بقيت `b` أو `c` لتوقفت الآلة هنا.' }
+        math: '18 + 4 + 1 = 23'
+    result: { en: 'The tape holds `XXYYZZ` after $23$ moves. The separate marks also enforce the order: `abcabc` is rejected.', ar: 'على الشريط `XXYYZZ` بعد $23$ حركة. وتفرض العلامات المختلفة الترتيب أيضًا: فالكلمة `abcabc` مرفوضة.' }
+    answer: [XXYYZZ, 23]
+    check: { by: script }
+applications:
+  - list:
+      - { en: 'Text search tools often build an NFA from a pattern and follow the set of its states, or turn it into a DFA first.', ar: 'كثيرًا ما تبني أدوات البحث في النصوص أوتوماتا غير حتمي من النمط وتتبع مجموعة حالاته، أو تحوّله أولًا إلى أوتوماتا حتمي.' }
+      - { en: 'Parsers of programming languages and of data formats such as JSON use a stack for nested structures.', ar: 'تستعمل محللات لغات البرمجة وصيغ البيانات مثل JSON مكدسًا للبنى المتداخلة.' }
+      - { en: 'Turing machines are not built to compute quickly. They give "computable" a precise meaning, so that one can prove that a problem has no algorithm.', ar: 'لا تُبنى آلات تورنغ لتحسب بسرعة، بل تعطي عبارة «قابل للحساب» معنى دقيقًا، فيمكن البرهان على أن مسألة ما لا خوارزمية لها.' }
+mistakes:
+  - wrong: { en: 'Rejecting a word because one run of the NFA dies.', ar: 'رفض كلمة لأن أحد مسارات الأوتوماتا غير الحتمي مات.' }
+    right: { en: 'One successful run is enough. Reject only if the final set holds no accepting state.', ar: 'يكفي مسار ناجح واحد. لا ترفض إلا إذا خلت المجموعة الأخيرة من حالات القبول.' }
+  - wrong: { en: 'Leaving out $\varnothing$ in the subset construction.', ar: 'إهمال $\varnothing$ في إنشاء المجموعات الجزئية.' }
+    right: { en: 'If it is reachable, it is a state of the DFA, with arrows to itself.', ar: 'إذا أمكن بلوغها فهي حالة في الأوتوماتا الحتمي، وأسهمها تعود إليها.' }
+  - wrong: { en: 'Pushing $\mathtt{AZ}$ with $\mathtt{Z}$ on top.', ar: 'دفع $\mathtt{AZ}$ مع وضع $\mathtt{Z}$ في القمة.' }
+    right: { en: 'The first symbol of the pushed word is the new top, here $\mathtt{A}$.', ar: 'الرمز الأول من الكلمة المدفوعة هو القمة الجديدة، وهو هنا $\mathtt{A}$.' }
+  - wrong: { en: 'Moving the head first and then writing.', ar: 'تحريك الرأس أولًا ثم الكتابة.' }
+    right: { en: 'The machine writes into the cell it has just read, and only then moves.', ar: 'تكتب الآلة في الخانة التي قرأتها للتو، ثم تتحرك بعد ذلك.' }
+summary:
+  - { en: 'An NFA accepts if at least one run succeeds; following the set of possible states simulates all runs at once.', ar: 'يقبل الأوتوماتا غير الحتمي إذا نجح مسار واحد على الأقل؛ وتتبع مجموعة الحالات الممكنة يحاكي كل المسارات معًا.' }
+  - { en: 'The subset construction makes sets into states: no more power, but up to $2^n$ states.', ar: 'يحوّل إنشاء المجموعات الجزئية المجموعات إلى حالات: لا قوة إضافية، لكن عدد الحالات قد يبلغ $2^n$.' }
+  - { en: 'A pushdown automaton stores unlimited numbers on a stack and recognises $\mathtt{a}^n\mathtt{b}^n$. State whether it accepts by final state or by empty stack.', ar: 'يحفظ أوتوماتا المكدس أعدادًا لا حد لها في مكدس، ويتعرف على $\mathtt{a}^n\mathtt{b}^n$. اذكر هل القبول بالحالة النهائية أم بالمكدس الفارغ.' }
+  - { en: 'A Turing machine reads, writes and moves in both directions. It may also run forever.', ar: 'تقرأ آلة تورنغ وتكتب وتتحرك في الاتجاهين. وقد تعمل إلى الأبد.' }
+checks:
+  - id: chk-nfa-one-run
+    ask:
+      - p: { en: 'What does this NFA do with the word `abab`?', ar: 'ماذا يفعل هذا الأوتوماتا غير الحتمي بالكلمة `abab`؟' }
+      - math: '\begin{array}{c|cc} & \mathtt{a} & \mathtt{b} \\ \hline \to q_0 & \{q_0,q_1\} & \{q_0\} \\ q_1 & \varnothing & \{q_2\} \\ q_2^{*} & \varnothing & \varnothing \end{array}'
+    options:
+      - { en: 'It accepts it, because one run ends in $q_2$.', ar: 'يقبلها، لأن أحد المسارات ينتهي في $q_2$.' }
+      - { en: 'It rejects it, because a run gets stuck in $q_2$ after `ab`.', ar: 'يرفضها، لأن أحد المسارات يعلق في $q_2$ بعد `ab`.' }
+      - { en: 'It rejects it, because the run that stays in $q_0$ does not end in $q_2$.', ar: 'يرفضها، لأن المسار الذي يبقى في $q_0$ لا ينتهي في $q_2$.' }
+      - { en: 'That depends on which run the machine happens to choose.', ar: 'يتوقف ذلك على المسار الذي يصادف أن يختاره الأوتوماتا.' }
+    correct: [0]
+    given: { word: abab, accept: [q2], moves: [[q0, a, q0], [q0, a, q1], [q0, b, q0], [q1, b, q2]] }
+    explain:
+      en: 'The sets are $\{q_0\}, \{q_0,q_1\}, \{q_0,q_2\}, \{q_0,q_1\}, \{q_0,q_2\}$. The last one contains $q_2$. The failing runs in the other options exist, but they do not matter, and nothing is left to chance.'
+      ar: 'المجموعات هي $\{q_0\}, \{q_0,q_1\}, \{q_0,q_2\}, \{q_0,q_1\}, \{q_0,q_2\}$. وتحوي الأخيرة $q_2$. المسارات الفاشلة في الخيارات الأخرى موجودة لكنها لا تهم، ولا شيء متروك للمصادفة.'
+    check: { by: script }
+  - id: chk-subset-count
+    ask:
+      - p: { en: 'How many states can be reached in the subset construction from $\{q_0\}$? Count $\varnothing$ if it is reachable.', ar: 'كم حالة يمكن بلوغها في إنشاء المجموعات الجزئية بدءًا من $\{q_0\}$؟ احسب $\varnothing$ إن أمكن بلوغها.' }
+      - math: '\begin{array}{c|cc} & \mathtt{a} & \mathtt{b} \\ \hline \to q_0 & \{q_1,q_2\} & \varnothing \\ q_1 & \{q_1\} & \{q_2\} \\ q_2^{*} & \varnothing & \{q_0\} \end{array}'
+    form: { t: num, d: 1, c: ['6', '0', '0', '0'] }
+    given: { moves: [[q0, a, q1], [q0, a, q2], [q1, a, q1], [q1, b, q2], [q2, b, q0]] }
+    explain:
+      en: 'In order of discovery: $\{q_0\}$, $\{q_1,q_2\}$, $\varnothing$, $\{q_1\}$, $\{q_0,q_2\}$, $\{q_2\}$. The remaining two subsets, $\{q_0,q_1\}$ and $\{q_0,q_1,q_2\}$, never appear.'
+      ar: 'بترتيب الاكتشاف: $\{q_0\}$، $\{q_1,q_2\}$، $\varnothing$، $\{q_1\}$، $\{q_0,q_2\}$، $\{q_2\}$. ولا تظهر المجموعتان الباقيتان $\{q_0,q_1\}$ و$\{q_0,q_1,q_2\}$ أبدًا.'
+    check: { by: script }
+  - id: chk-pda-stack
+    ask:
+      - p: { en: 'The machine starts in $q_0$ with $\mathtt{Z}$ on the stack and reads `aabbbb`. What is on the stack after 4 moves? Type it with the top first, for example `AZ`.', ar: 'تبدأ الآلة في $q_0$ وعلى المكدس $\mathtt{Z}$، وتقرأ `aabbbb`. ماذا يكون على المكدس بعد 4 حركات؟ اكتبه بدءًا من القمة، مثل `AZ`.' }
+      - math: '\begin{array}{ll} \delta(q_0, \mathtt{a}, \mathtt{Z}) = (q_0, \mathtt{AAZ}) & \delta(q_0, \mathtt{a}, \mathtt{A}) = (q_0, \mathtt{AAA}) \\ \delta(q_0, \mathtt{b}, \mathtt{A}) = (q_1, \varepsilon) & \delta(q_1, \mathtt{b}, \mathtt{A}) = (q_1, \varepsilon) \\ \delta(q_1, \varepsilon, \mathtt{Z}) = (q_2, \mathtt{Z}) & \end{array}'
+    form: { t: tok, v: AAZ }
+    given:
+      word: aabbbb
+      k: 4
+      moves: [[q0, a, Z, q0, AAZ], [q0, a, A, q0, AAA], [q0, b, A, q1, eps], [q1, b, A, q1, eps], [q1, eps, Z, q2, Z]]
+    explain:
+      en: 'The stacks are $\mathtt{Z}$, $\mathtt{AAZ}$, $\mathtt{AAAAZ}$, $\mathtt{AAAZ}$, $\mathtt{AAZ}$. The second move removes one $\mathtt{A}$ and pushes three, so the stack grows by two.'
+      ar: 'محتويات المكدس هي $\mathtt{Z}$ ثم $\mathtt{AAZ}$ ثم $\mathtt{AAAAZ}$ ثم $\mathtt{AAAZ}$ ثم $\mathtt{AAZ}$. تزيل الحركة الثانية $\mathtt{A}$ واحدة وتدفع ثلاثًا، فيزداد المكدس رمزين.'
+    check: { by: script }
+  - id: chk-tm-head
+    ask:
+      - p: { en: 'The machine that adds one runs on `111`, starting on cell 0. On which cell does the head stand when it halts?', ar: 'تعمل الآلة التي تضيف واحدًا على `111` بدءًا من الخانة 0. عند أي خانة يقف الرأس حين تتوقف؟' }
+      - math: '\begin{array}{ll} \delta(q_0, \mathtt{0}) = (q_0, \mathtt{0}, R) & \delta(q_0, \mathtt{1}) = (q_0, \mathtt{1}, R) \\ \delta(q_0, \sqcup) = (q_1, \sqcup, L) & \delta(q_1, \mathtt{1}) = (q_1, \mathtt{0}, L) \\ \delta(q_1, \mathtt{0}) = (q_h, \mathtt{1}, L) & \delta(q_1, \sqcup) = (q_h, \mathtt{1}, L) \end{array}'
+    form: { t: num, d: 1, c: ['-2', '0', '0', '0'] }
+    given:
+      word: 111
+      table: { q0: { '0': ['0', R, q0], '1': ['1', R, q0], '_': ['_', L, q1] }, q1: { '1': ['0', L, q1], '0': ['1', L, qh], '_': ['1', L, qh] } }
+    stated: [table]
+    explain:
+      en: 'Every `1` becomes `0`, and the carry reaches the blank on cell $-1$. There the machine writes `1` and still moves one cell to the left. The tape now holds `1000`.'
+      ar: 'تتحول كل `1` إلى `0`، ويصل الحمل إلى الفراغ في الخانة $-1$. تكتب الآلة هناك `1` ثم تتحرك خانة أخرى إلى اليسار. وعلى الشريط الآن `1000`.'
+    check: { by: script }
+  - id: chk-tm-endless
+    ask:
+      - p: { en: 'This machine looks for the first `1`. On which input does it never halt?', ar: 'تبحث هذه الآلة عن أول `1`. مع أي مدخل لا تتوقف أبدًا؟' }
+      - math: '\delta(q_0, \mathtt{0}) = (q_0, \mathtt{0}, R), \quad \delta(q_0, \mathtt{1}) = (q_h, \mathtt{1}, R), \quad \delta(q_0, \sqcup) = (q_0, \sqcup, R)'
+    options:
+      - { en: '`0010`', ar: '`0010`' }
+      - { en: '`000`', ar: '`000`' }
+      - { en: '`1`', ar: '`1`' }
+      - { en: '`0001`', ar: '`0001`' }
+    correct: [1]
+    given:
+      options: ['[0010]', '[000]', '[1]', '[0001]']
+      table: { q0: { '0': ['0', R, q0], '1': ['1', R, qh], '_': ['_', R, q0] } }
+    stated: [table]
+    explain:
+      en: 'Without a `1` the head leaves the input and reads blanks only. The rule for $\sqcup$ keeps it in $q_0$ and moves it on, without end. A rule that halts at $\sqcup$ would repair the machine.'
+      ar: 'إذا لم توجد `1` غادر الرأس المدخل ولم يقرأ إلا الفراغ. تبقيه قاعدة $\sqcup$ في $q_0$ وتدفعه إلى الأمام بلا نهاية. ولو أوقفت القاعدة الآلة عند $\sqcup$ لزال الخلل.'
+    check: { by: script }
+practice: { categories: [CS25] }
+related: [les-finite-automata, les-data-structures, les-formal-languages]
+provenance: { text: original, data: synthetic }

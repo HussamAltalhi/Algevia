@@ -1,0 +1,107 @@
+- id: trm-common-denominator
+  term: { en: 'common denominator', ar: 'مقام مشترك' }
+  definition:
+    en: 'A number other than $0$ that is a multiple of every denominator in a sum or an equation.'
+    ar: 'عدد لا يساوي $0$ وهو من مضاعفات كل المقامات في مجموع أو في معادلة.'
+  context:
+    en: 'For the denominators $4$ and $6$, both $12$ and $24$ are common denominators. The smallest one, $12$, keeps the numbers small.'
+    ar: 'للمقامين $4$ و$6$ يصلح كل من $12$ و$24$ مقامًا مشتركًا. وأصغرها، وهو $12$، يُبقي الأعداد صغيرة.'
+  domains: [dom-math]
+  related: [trm-equation]
+- id: trm-distributive-law
+  term: { en: 'distributive law', ar: 'خاصية التوزيع' }
+  definition:
+    en: 'Multiplying a sum by a number gives the same as multiplying every term by that number and then adding.'
+    ar: 'ضرب مجموع في عدد يعطي الناتج نفسه الذي نحصل عليه بضرب كل حد في هذا العدد ثم الجمع.'
+  context:
+    en: '$3(4 + 2)$ and $3 \cdot 4 + 3 \cdot 2$ are both $18$.'
+    ar: 'كل من $3(4 + 2)$ و$3 \cdot 4 + 3 \cdot 2$ يساوي $18$.'
+  domains: [dom-math]
+  related: [trm-coefficient]
+- id: trm-quadratic-equation
+  term: { en: 'quadratic equation', ar: 'معادلة تربيعية' }
+  definition:
+    en: 'An equation that can be written as $ax^2 + bx + c = 0$ with $a \neq 0$.'
+    ar: 'معادلة يمكن كتابتها على الصورة $ax^2 + bx + c = 0$ حيث $a \neq 0$.'
+  domains: [dom-math]
+  related: [trm-discriminant, trm-factorisation]
+- id: trm-discriminant
+  term: { en: 'discriminant', ar: 'مميز المعادلة' }
+  definition:
+    en: 'The number $\Delta = b^2 - 4ac$ of a quadratic equation $ax^2 + bx + c = 0$. For real coefficients its sign tells how many real solutions there are.'
+    ar: 'العدد $\Delta = b^2 - 4ac$ في المعادلة التربيعية $ax^2 + bx + c = 0$. إذا كانت المعاملات حقيقية دلّت إشارته على عدد الحلول الحقيقية.'
+  domains: [dom-math]
+  related: [trm-quadratic-equation]
+- id: trm-factorisation
+  term: { en: 'factorisation', ar: 'تحليل إلى عوامل' }
+  definition:
+    en: 'Writing an expression as a product.'
+    ar: 'كتابة تعبير على صورة حاصل ضرب.'
+  context:
+    en: '$x^2 + x - 12 = (x + 4)(x - 3)$ is a factorisation.'
+    ar: 'من أمثلته $x^2 + x - 12 = (x + 4)(x - 3)$.'
+  domains: [dom-math]
+  related: [trm-quadratic-equation, trm-distributive-law]
+- id: trm-complex-number
+  term: { en: 'complex number', ar: 'عدد مركب' }
+  definition:
+    en: 'A number $a + bi$ with real $a$ and $b$, where $i^2 = -1$. For $b = 0$ it is a real number.'
+    ar: 'عدد على الصورة $a + bi$ حيث $a$ و$b$ عددان حقيقيان و$i^2 = -1$. وإذا كان $b = 0$ فهو عدد حقيقي.'
+  context:
+    en: '$a$ is the real part and $b$ the imaginary part. The imaginary part of $3 - 5i$ is $-5$, without the $i$.'
+    ar: '$a$ هو الجزء الحقيقي و$b$ هو الجزء التخيلي. الجزء التخيلي للعدد $3 - 5i$ هو $-5$ دون $i$.'
+  domains: [dom-math]
+  related: [trm-conjugate, trm-modulus]
+- id: trm-conjugate
+  term: { en: 'complex conjugate', ar: 'مرافق العدد المركب' }
+  definition:
+    en: 'The number $a - bi$ that belongs to $a + bi$: only the sign of the imaginary part changes.'
+    ar: 'العدد $a - bi$ المقابل للعدد $a + bi$: لا تتغير إلا إشارة الجزء التخيلي.'
+  domains: [dom-math]
+  related: [trm-complex-number]
+- id: trm-modulus
+  term: { en: 'modulus of a complex number', ar: 'مقياس العدد المركب' }
+  definition:
+    en: 'The distance of the point $(a, b)$ from the origin, $|a + bi| = \sqrt{a^2 + b^2}$.'
+    ar: 'بُعد النقطة $(a, b)$ عن نقطة الأصل، أي $|a + bi| = \sqrt{a^2 + b^2}$.'
+  domains: [dom-math]
+  related: [trm-complex-number, trm-conjugate]
+- id: trm-exponent
+  term: { en: 'exponent', ar: 'أس' }
+  definition:
+    en: 'The number $n$ in the power $a^n$. If it is a positive whole number, it counts how often the base $a$ is taken as a factor.'
+    ar: 'العدد $n$ في القوة $a^n$. وإذا كان عددًا صحيحًا موجبًا دلّ على عدد مرات أخذ الأساس $a$ عاملًا في الضرب.'
+  domains: [dom-math]
+  related: [trm-logarithm]
+- id: trm-logarithm
+  term: { en: 'logarithm', ar: 'لوغاريتم' }
+  abbr: log
+  definition:
+    en: '$\log_b x$ is the exponent to which $b$ must be raised to give $x$. It is defined for $b > 0$, $b \neq 1$ and $x > 0$.'
+    ar: '$\log_b x$ هو الأس الذي نرفع إليه $b$ لنحصل على $x$. وهو معرّف عندما $b > 0$ و$b \neq 1$ و$x > 0$.'
+  context:
+    en: '$\log_2 8 = 3$, because $2^3 = 8$.'
+    ar: '$\log_2 8 = 3$ لأن $2^3 = 8$.'
+  domains: [dom-math]
+  related: [trm-exponent]
+- id: trm-sequence
+  term: { en: 'sequence', ar: 'متتالية' }
+  definition:
+    en: 'A list of numbers in a fixed order. Its entries are called terms and are numbered: $a_1, a_2, a_3, \ldots$'
+    ar: 'قائمة أعداد لها ترتيب محدد. تُسمّى أعدادها حدودًا، وهي مرقّمة: $a_1, a_2, a_3, \ldots$'
+  domains: [dom-math]
+  related: [trm-series]
+- id: trm-series
+  term: { en: 'series', ar: 'متسلسلة' }
+  definition:
+    en: 'The terms of a sequence joined by addition: $a_1 + a_2 + a_3 + \cdots$ The sum of its first $n$ terms is the partial sum $S_n$.'
+    ar: 'حدودُ متتاليةٍ ما تربط بينها عملية الجمع: $a_1 + a_2 + a_3 + \cdots$ ومجموع أول $n$ من حدودها هو المجموع الجزئي $S_n$.'
+  domains: [dom-math]
+  related: [trm-sequence, trm-convergence]
+- id: trm-convergence
+  term: { en: 'convergence', ar: 'تقارب' }
+  definition:
+    en: 'An infinite series converges if its partial sums come as close as we like to one fixed number and stay that close. This number is called the sum of the series.'
+    ar: 'تتقارب المتسلسلة غير المنتهية إذا اقتربت مجاميعها الجزئية من عدد ثابت واحد بالقدر الذي نريده وبقيت قريبة منه. ويُسمّى هذا العدد مجموع المتسلسلة.'
+  domains: [dom-math]
+  related: [trm-series]

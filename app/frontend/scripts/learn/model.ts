@@ -13,6 +13,7 @@ import { ALL_CATEGORIES } from '../../src/engines/math/registry.ts';
 import { PUZZLE_KINDS } from '../../src/learning/types.ts';
 import { readForm } from '../../src/learning/forms.ts';
 import { readDiagram } from '../../src/core/diagram.ts';
+import { readBoard } from '../../src/learn/board.ts';
 import { segments } from '../../src/learn/inline.ts';
 import { TOOL_NAMES, readTool } from '../../src/learn/tools.ts';
 import { TUTOR_KINDS } from '../../src/learn/tutor.ts';
@@ -118,11 +119,11 @@ export function loadContent(dir: string): { content: Content; errors: string[] }
             ? 'paths'
             : /^curriculum\/[\w-]+\.yaml$/.test(name)
               ? 'curriculum'
-              : /^concepts\/[\w-]+\.yaml$/.test(name)
+              : /^concepts\/[\w-]+(\.[\w-]+)?\.yaml$/.test(name)
                 ? 'concepts'
-                : /^glossary\/[\w-]+\.yaml$/.test(name)
+                : /^glossary\/[\w-]+(\.[\w-]+)?\.yaml$/.test(name)
                   ? 'glossary'
-                  : /^formulas\/[\w-]+\.yaml$/.test(name)
+                  : /^formulas\/[\w-]+(\.[\w-]+)?\.yaml$/.test(name)
                     ? 'formulas'
                     : /^lessons\/[\w-]+\/[\w-]+\.yaml$/.test(name)
                       ? 'lesson'
@@ -150,7 +151,9 @@ export function loadContent(dir: string): { content: Content; errors: string[] }
       continue;
     }
     // files are grouped by domain, so that a term or lesson is found where its curriculum is
-    const owner = /^(?:concepts|glossary|formulas|curriculum)\/([\w-]+)\.yaml$|^lessons\/([\w-]+)\//.exec(name);
+    const owner = /^(?:concepts|glossary|formulas|curriculum)\/([\w-]+)(?:\.[\w-]+)?\.yaml$|^lessons\/([\w-]+)\//.exec(
+      name,
+    );
     if (owner) owners.push([name, owner[1] ?? owner[2]]);
     if (owner?.[1] && part !== 'curriculum')
       for (const x of doc as { id: string }[]) (content.home ??= {})[x.id] = owner[1];
@@ -464,11 +467,13 @@ export function validateContent(c: Content): ContentReport {
     const code = [...codeOf(e)];
     if (e.check.by === 'code' && !code.some((x) => x.out !== undefined && x.lang !== 'pseudocode' && x.lang !== 'text'))
       err(where, `${e.id} is checked by code but shows no runnable code with an expected output`);
-    if (e.check.by === 'claims' && !e.given)
+    const boards = [...keyed(e, 'board')].length > 0; // the verifier adds the shown boards to `given`
+    if (e.check.by === 'claims' && !e.given && !boards)
       err(where, `${e.id} has claims but no given data, so nothing ties them to the shown problem`);
     for (const k of e.stated ?? [])
       if (!(k in (e.given ?? {}))) err(where, `${e.id}: stated names ${k}, which given does not hold`);
-    if (e.check.by === 'script' && !e.given) err(where, `${e.id} is checked by a script but has no given data`);
+    if (e.check.by === 'script' && !e.given && !boards)
+      err(where, `${e.id} is checked by a script but has no given data`);
   }
 
   const everything: [string, unknown][] = [
@@ -485,7 +490,8 @@ export function validateContent(c: Content): ContentReport {
       const p = texProblem(tex);
       if (p) err(id, `${path}: TeX ${p}`);
     }
-    for (const d of diagramsOf(x))
+    for (const b of keyed(x, 'board')) if (!readBoard(b)) err(id, 'a board is not valid (src/learn/board.ts)');
+    for (const d of keyed(x, 'diagram'))
       if (!readDiagram({ diagram: d })) err(id, 'a diagram is not valid (core/diagram.ts)');
     for (const b of toolsOf(x))
       if (!(TOOL_NAMES as readonly string[]).includes(b.tool))
@@ -520,12 +526,13 @@ function* codeOf(x: unknown): Generator<Code> {
       else yield* codeOf(v);
     }
 }
-function* diagramsOf(x: unknown): Generator<unknown> {
-  if (Array.isArray(x)) for (const v of x) yield* diagramsOf(v);
+/** Every value stored under a key, wherever it stands (diagrams, boards); the data of a check is not shown. */
+function* keyed(x: unknown, key: string): Generator<unknown> {
+  if (Array.isArray(x)) for (const v of x) yield* keyed(v, key);
   else if (x && typeof x === 'object')
     for (const [k, v] of Object.entries(x)) {
-      if (k === 'diagram') yield v;
-      else yield* diagramsOf(v);
+      if (k === key) yield v;
+      else if (k !== 'given') yield* keyed(v, key);
     }
 }
 function* toolsOf(x: unknown): Generator<{ tool: string; preset?: string }> {

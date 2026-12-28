@@ -13,3 +13,63 @@
   summary: { en: 'Learn to state a condition exactly, then use it to filter, group and join tables.', ar: 'تعلّم صياغة الشرط بدقة، ثم استعمله لترشيح الجداول وتجميعها وربطها.' }
   level: beginner
   lessons: [les-propositional-logic, les-sql-select]
+- id: pth-algebra-equations
+  title: { en: 'Equations, step by step', ar: 'المعادلات خطوة بخطوة' }
+  summary: { en: 'From one unknown to brackets, fractions, squares and the numbers that solve every quadratic equation.', ar: 'من مجهول واحد إلى الأقواس والكسور والمربعات، ثم الأعداد التي تحل كل معادلة تربيعية.' }
+  level: beginner
+  lessons: [les-linear-equation, les-linear-equation-brackets, les-linear-equation-fractions, les-quadratic-equation, les-complex-numbers]
+- id: pth-linear-algebra-full
+  title: { en: 'Linear algebra: systems, inverses, eigenvalues', ar: 'الجبر الخطي: الأنظمة والمعكوسات والقيم الذاتية' }
+  summary: { en: 'Row operations, determinants and inverses, then matrix equations, eigenvalues and rank.', ar: 'عمليات الصفوف والمحددات والمعكوسات، ثم المعادلات المصفوفية والقيم الذاتية والرتبة.' }
+  level: intermediate
+  lessons: [les-linear-equation, les-linear-system, les-matrix-notation, les-matrix-equality, les-gaussian-elimination, les-gauss-jordan, les-det-2x2, les-det-3x3, les-cofactor-matrix, les-matrix-polynomial, les-matrix-equation, les-quadratic-equation, les-eigenvalues, les-vector-triple-product, les-rank-basis-orthogonality]
+- id: pth-calculus
+  title: { en: 'From functions to areas', ar: 'من الدوال إلى المساحات' }
+  summary: { en: 'Powers, logarithms and trigonometric functions first, then derivatives, integrals and methods that approximate them.', ar: 'القوى واللوغاريتمات والدوال المثلثية أولًا، ثم المشتقات والتكاملات والطرق التي تقرّبها.' }
+  level: intermediate
+  lessons: [les-linear-equation, les-exponents-logarithms, les-quadratic-equation, les-trigonometry, les-derivative, les-integral, les-numerical-methods]
+- id: pth-counting-probability
+  title: { en: 'Counting, chance and data', ar: 'العد والاحتمال والبيانات' }
+  summary: { en: 'Count without listing, turn counts into probabilities, then describe data.', ar: 'عُدّ من غير سرد، وحوّل العدد إلى احتمال، ثم صف البيانات.' }
+  level: intermediate
+  lessons: [les-set-operations, les-inclusion-exclusion, les-combinatorics, les-probability, les-descriptive-statistics]
+- id: pth-secure-numbers
+  title: { en: 'The numbers behind encryption', ar: 'الأعداد وراء التشفير' }
+  summary: { en: 'Common divisors and remainders lead to the calculations of RSA and Diffie-Hellman.', ar: 'تقود القواسم المشتركة والبواقي إلى حسابات RSA وديفي–هيلمان.' }
+  level: intermediate
+  lessons: [les-euclid-gcd-lcm, les-modular-arithmetic, les-cryptographic-mathematics]
+- id: pth-databases
+  title: { en: 'Databases, from question to design', ar: 'قواعد البيانات: من السؤال إلى التصميم' }
+  summary: { en: 'Ask tables, build harder queries, then design tables that do not contradict themselves.', ar: 'اسأل الجداول، وابنِ استعلامات أصعب، ثم صمّم جداول لا يناقض بعضها بعضًا.' }
+  level: intermediate
+  lessons: [les-propositional-logic, les-sql-select, les-sql-writing-queries, les-sql-advanced, les-er-model, les-functional-dependencies, les-normalisation]
+- id: pth-algorithms
+  title: { en: 'Programs and algorithms', ar: 'البرامج والخوارزميات' }
+  summary: { en: 'Read and trace programs, count their steps, then choose a data structure and a graph algorithm.', ar: 'اقرأ البرامج وتتبعها، وعُدّ خطواتها، ثم اختر بنية بيانات وخوارزمية مخططات.' }
+  level: intermediate
+  lessons: [les-programming-fundamentals, les-code-tracing, les-sorting-searching, les-data-structures, les-complexity, les-graph-algorithms]
+- id: pth-inside-computer
+  title: { en: 'Inside the computer', ar: 'داخل الحاسوب' }
+  summary: { en: 'Bits, gates and memory, then how an operating system shares the processor.', ar: 'البتات والبوابات والذاكرة، ثم كيف يوزّع نظام التشغيل المعالج.' }
+  level: intermediate
+  lessons: [les-number-bases, les-binary-arithmetic, les-propositional-logic, les-logic-circuits, les-boolean-algebra, les-cpu-scheduling, les-memory-management, les-processes-threads, les-synchronisation-deadlock]
+- id: pth-networks
+  title: { en: 'How data finds its way', ar: 'كيف تجد البيانات طريقها' }
+  summary: { en: 'Addresses, errors on the line, routes and the protocols that open a web page.', ar: 'العناوين وأخطاء الخط والمسارات والبروتوكولات التي تفتح صفحة ويب.' }
+  level: intermediate
+  lessons: [les-number-bases, les-subnetting, les-error-detection, les-graph-algorithms, les-routing, les-network-protocols]
+- id: pth-theory
+  title: { en: 'What a machine can decide', ar: 'ما الذي تستطيع الآلة أن تقرره' }
+  summary: { en: 'From sets and logic to automata, languages and Turing machines.', ar: 'من المجموعات والمنطق إلى الأوتوماتا واللغات وآلات تورنغ.' }
+  level: intermediate
+  lessons: [les-set-operations, les-finite-automata, les-formal-languages, les-pushdown-turing]
+- id: pth-quality-software
+  title: { en: 'Software that can change', ar: 'برمجيات تقبل التغيير' }
+  summary: { en: 'Find a fault, prove its repair with tests, and design so that the next change is cheap.', ar: 'جد الخلل، وأثبت إصلاحه بالاختبارات، وصمّم بحيث يكون التغيير التالي رخيصًا.' }
+  level: intermediate
+  lessons: [les-programming-fundamentals, les-code-tracing, les-debugging, les-software-testing, les-design-principles]
+- id: pth-number-puzzles
+  title: { en: 'Number puzzles by reasoning', ar: 'ألغاز الأعداد بالاستدلال' }
+  summary: { en: 'Learn to work with candidates in Sudoku, then use the same reasoning in four other grids.', ar: 'تعلّم التعامل مع المرشحات في السودوكو، ثم استعمل الاستدلال نفسه في أربع شبكات أخرى.' }
+  level: beginner
+  lessons: [les-puzzle-sudoku, les-puzzle-futoshiki, les-puzzle-kakuro, les-puzzle-cages, les-puzzle-magic]

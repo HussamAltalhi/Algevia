@@ -2,12 +2,19 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { LearnIndex } from '../../src/learn/types.ts';
+import type { LearnIndex, DomainReference } from '../../src/learn/types.ts';
 
 const index = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../public/data/learn/manifest.json', import.meta.url)), 'utf8'),
 ) as LearnIndex;
-const lessons = index.domains.flatMap((d) => d.subjects.flatMap((s) => s.topics.flatMap((t) => t.lessons)));
+const references = index.domains.map(
+  (d) =>
+    JSON.parse(
+      readFileSync(fileURLToPath(new URL(`../../public/data/learn/${d.id}/reference.json`, import.meta.url)), 'utf8'),
+    ) as DomainReference,
+);
+const formulas = references.flatMap((r) => r.formulas);
+const terms = references.flatMap((r) => r.terms);
 const subjects = index.domains.flatMap((d) => d.subjects.filter((s) => s.topics.some((t) => t.lessons.length)));
 
 async function open(page: Page, hash: string, settings: Record<string, unknown> = { language: 'en' }) {
@@ -47,7 +54,7 @@ test('A01: menu → Learning Center → subject → lesson; each step loads only
   await expect(page.getByText('This lesson does not exist.')).toBeVisible();
 });
 
-test('A01: a category leads to its lesson, a puzzle page without a lesson shows no empty link', async ({ page }) => {
+test('A01: a category leads to its lesson', async ({ page }) => {
   await open(page, 'math?c=C32', { language: 'ar' });
   await page.getByTestId('lesson-link').getByRole('link').click();
   await expect(page.getByRole('heading', { level: 1, name: 'منطق القضايا' })).toBeVisible();
@@ -56,7 +63,34 @@ test('A01: a category leads to its lesson, a puzzle page without a lesson shows 
     'href',
     '#/learn?l=les-binary-arithmetic',
   );
-  await page.goto('./#/sudoku');
+});
+
+test('F01: every puzzle type leads to its tutorial, and the tutorial back to the puzzle', async ({ page }) => {
+  await open(page, 'dashboard');
+  const topics = index.domains.find((d) => d.id === 'dom-puzzles')!.subjects.flatMap((s) => s.topics);
+  expect(topics).toHaveLength(17);
+  const own: Record<string, string> = { sudoku: 'sudoku', crossword: 'crosswords', wordsearch: 'wordsearch' };
+  for (const { covers, lessons: tutorials } of topics) {
+    const kind = covers![0];
+    await page.goto(`./#/${own[kind] ?? `logic?k=${kind}&l=1&s=tutorial`}`);
+    const link = page.getByTestId('lesson-link').getByRole('link');
+    await expect(link).toHaveAttribute('href', `#/learn?l=${tutorials[0].id}`);
+    await link.click();
+    await expect(page.getByTestId('board').first()).toBeVisible();
+    await expect(page.getByTestId('lesson-practice').getByRole('link')).toHaveAttribute(
+      'href',
+      new RegExp(own[kind] ? `#/${own[kind]}$` : `k=${kind}&`),
+    );
+  }
+});
+
+test('A01: a page whose lesson is not written yet shows no empty link', async ({ page }) => {
+  await page.route('**/data/learn/manifest.json*', (route) => {
+    const x = structuredClone(index);
+    for (const d of x.domains) for (const s of d.subjects) for (const q of s.topics) q.lessons = [];
+    return route.fulfill({ json: x });
+  });
+  await open(page, 'sudoku');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByTestId('lesson-link')).toHaveCount(0);
 });
@@ -67,47 +101,62 @@ for (const [language, theme, width] of [
   ['ar', 'light', 1280],
   ['en', 'dark', 360],
 ] as const)
-  test(`A02, A11: every lesson in ${language}, ${theme}, ${width} px, one language and both`, async ({ page }) => {
-    test.slow();
-    const errors: string[] = [];
-    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, 'learn', { language, theme });
-    const problems: string[] = [];
-    for (const reading of ['app', 'both'])
-      for (const l of lessons) {
-        await page.goto(`./#/learn?l=${l.id}`);
-        await expect(page.getByRole('heading', { level: 1 })).toContainText(l.title[language]);
-        await expect(page.getByTestId('example').first()).toBeVisible();
-        await page.getByTestId('reading-mode').selectOption(reading);
-        while (await page.getByTestId('example-all').count()) await page.getByTestId('example-all').first().click();
-        const r = await page.evaluate(() => {
-          const main = document.querySelector('main')!;
-          const text = [...main.querySelectorAll('p,div,span,li,td,th')]
-            .filter((e) => !e.closest('.katex,pre,code') && !e.children.length)
-            .map((e) => e.textContent ?? '');
-          return {
-            over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-            katex: main.querySelectorAll('.katex-error').length,
-            markup: text.filter((s) => /\$[^\d]|`|\\[a-z]|\blearn\.\w/.test(s)).slice(0, 2),
-            wrongWay: [...main.querySelectorAll('pre,code,.katex')].filter(
-              (e) => getComputedStyle(e).direction !== 'ltr',
-            ).length,
-            pairs: [...main.querySelectorAll('[data-testid=bi]')].map((e) => {
-              const [a, b] = [...e.children].map((c) => c.getBoundingClientRect());
-              return b.top >= a.bottom - 1 ? 'below' : Math.abs(a.top - b.top) < 1 ? 'beside' : 'crooked';
-            }),
-          };
-        });
-        const layout = new Set(r.pairs);
-        const wanted = reading === 'app' ? [] : [width < 768 ? 'below' : 'beside'];
-        if (r.over > 0 || r.katex || r.markup.length || r.wrongWay || [...layout].join() !== wanted.join())
-          problems.push(`${l.id} ${reading}: ${JSON.stringify({ ...r, pairs: [...layout] })}`);
-      }
-    expect(problems).toEqual([]);
-    expect(errors).toEqual([]);
-  });
+  for (const domain of index.domains)
+    test(`A02, A11: every lesson of ${domain.id} in ${language}, ${theme}, ${width} px, one language and both`, async ({
+      page,
+    }) => {
+      const lessons = domain.subjects.flatMap((s) => s.topics.flatMap((t) => t.lessons));
+      test.slow();
+      const errors: string[] = [];
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, 'learn', { language, theme });
+      const problems: string[] = [];
+      for (const reading of ['app', 'both'])
+        for (const l of lessons) {
+          await page.goto(`./#/learn?l=${l.id}`);
+          await expect(page.getByRole('heading', { level: 1 })).toContainText(l.title[language]);
+          await expect(page.getByTestId('example').first()).toBeVisible();
+          await page.getByTestId('reading-mode').selectOption(reading);
+          while (await page.getByTestId('example-all').count()) await page.getByTestId('example-all').first().click();
+          const r = await page.evaluate(() => {
+            const main = document.querySelector('main')!;
+            const text = [...main.querySelectorAll('p,div,span,li,td,th')]
+              .filter((e) => !e.closest('.katex,pre,code') && !e.children.length)
+              .map((e) => e.textContent ?? '');
+            return {
+              over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              katex: main.querySelectorAll('.katex-error').length,
+              // a puzzle board is read as a whole: it never needs sideways scrolling, not even on a phone
+              wideBoards: [...main.querySelectorAll('[data-testid=board]')].filter(
+                (e) => e.scrollWidth > e.parentElement!.clientWidth,
+              ).length,
+              markup: text.filter((s) => /\$[^\d]|`|\\[a-z]|\blearn\.\w/.test(s)).slice(0, 2),
+              wrongWay: [...main.querySelectorAll('pre,code,.katex')].filter(
+                (e) => getComputedStyle(e).direction !== 'ltr',
+              ).length,
+              pairs: [...main.querySelectorAll('[data-testid=bi]')].map((e) => {
+                const [a, b] = [...e.children].map((c) => c.getBoundingClientRect());
+                return b.top >= a.bottom - 1 ? 'below' : Math.abs(a.top - b.top) < 1 ? 'beside' : 'crooked';
+              }),
+            };
+          });
+          const layout = new Set(r.pairs);
+          const wanted = reading === 'app' ? [] : [width < 768 ? 'below' : 'beside'];
+          if (
+            r.over > 0 ||
+            r.katex ||
+            r.wideBoards ||
+            r.markup.length ||
+            r.wrongWay ||
+            [...layout].join() !== wanted.join()
+          )
+            problems.push(`${l.id} ${reading}: ${JSON.stringify({ ...r, pairs: [...layout] })}`);
+        }
+      expect(problems).toEqual([]);
+      expect(errors).toEqual([]);
+    });
 
 test('A02, A03, A08: steps on request, checks, finishing; the path moves on and mastery stays as it was', async ({
   page,
@@ -184,7 +233,7 @@ test('A03: the optional diagnostic suggests a start and locks nothing', async ({
 
 test('A04, A05: formulas and terms are found in both languages', async ({ page }) => {
   await open(page, 'formulas', { language: 'ar' });
-  await expect(page.getByTestId('formula')).toHaveCount(7);
+  await expect(page.getByTestId('formula')).toHaveCount(formulas.length);
   await expect(page.locator('main .katex-error')).toHaveCount(0);
   await page.getByRole('searchbox').fill('كرامر');
   await expect(page.getByTestId('formula')).toHaveCount(1);
@@ -193,7 +242,7 @@ test('A04, A05: formulas and terms are found in both languages', async ({ page }
   await page.getByTestId('formula-toggle').click();
   await expect(page.getByTestId('example')).toHaveCount(1);
   await page.goto('./#/glossary');
-  await expect(page.locator('[data-term]')).toHaveCount(31);
+  await expect(page.locator('[data-term]')).toHaveCount(terms.length);
   await page.getByRole('searchbox').fill('محدد');
   await expect(page.locator('[data-term=trm-determinant]')).toBeVisible();
   await page.getByRole('searchbox').fill('determinant');
@@ -202,19 +251,48 @@ test('A04, A05: formulas and terms are found in both languages', async ({ page }
   await expect(page.locator('[data-term]')).toHaveCount(1);
 });
 
+test('A04, A05, A06: formulas, terms and cards can be narrowed to a domain or a subject', async ({ page }) => {
+  // an entry belongs to a subject when a lesson of that subject uses it
+  const lessonsOf = new Map(
+    index.domains.flatMap((d) =>
+      d.subjects.map((s) => [s.id, new Set(s.topics.flatMap((t) => t.lessons.map((l) => l.id)))] as const),
+    ),
+  );
+  const uses = (sub: string, e: { lessons: string[] }) => e.lessons.some((l) => lessonsOf.get(sub)!.has(l));
+  const cs = references[index.domains.findIndex((d) => d.id === 'dom-cs')];
+  const inNetworks = terms.filter((x) => uses('sub-networks', x)).length;
+  const inAlgebra = formulas.filter((x) => uses('sub-algebra', x)).length;
+  expect(Math.min(inNetworks, inAlgebra)).toBeGreaterThan(0);
+
+  await open(page, 'glossary', { language: 'ar' });
+  await page.getByTestId('term-subject').selectOption('sub-networks');
+  await expect(page.locator('[data-term]')).toHaveCount(inNetworks);
+  await page.getByTestId('term-subject').selectOption('dom-cs');
+  await expect(page.locator('[data-term]')).toHaveCount(cs.terms.length);
+  await page.goto('./#/formulas');
+  await page.getByTestId('formula-subject').selectOption('sub-algebra');
+  await expect(page.getByTestId('formula')).toHaveCount(inAlgebra);
+  await page.goto('./#/cards');
+  await page.getByTestId('cards-kind').selectOption('formulas');
+  await page.getByTestId('cards-subject').selectOption('sub-algebra');
+  await expect(page.getByTestId('cards.total')).toHaveText(String(inAlgebra));
+});
+
 test('A06: a round of flashcards; the next day is announced', async ({ page }) => {
   await open(page, 'cards');
   await page.getByTestId('cards-kind').selectOption('formulas');
-  await expect(page.getByTestId('cards.total')).toHaveText('7');
+  await page.getByTestId('cards-subject').selectOption('sub-number-theory');
+  const n = Number(await page.getByTestId('cards.total').textContent());
+  expect(n).toBeGreaterThan(1);
   await page.getByTestId('cards-start').click();
   await page.getByTestId('card-turn').click();
   await expect(page.getByTestId('card-back')).toBeVisible();
   await page.getByTestId('grade-again').click(); // comes back at the end of the round
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < n; i++) {
     await page.getByTestId('card-turn').click();
     await page.getByTestId('grade-good').click();
   }
-  await expect(page.getByTestId('cards-result')).toHaveText('Known: 6 · with effort: 0 · not known: 1');
+  await expect(page.getByTestId('cards-result')).toHaveText(`Known: ${n - 1} · with effort: 0 · not known: 1`);
   await page.getByRole('button', { name: 'Back to the cards' }).click();
   const tomorrow = await page.evaluate(() => {
     const d = new Date();
@@ -226,6 +304,7 @@ test('A06: a round of flashcards; the next day is announced', async ({ page }) =
 
 test('A07: the concept map works by keyboard, and the list says the same', async ({ page }) => {
   await open(page, 'concepts');
+  await page.getByTestId('concepts-subject').selectOption('sub-linear-algebra');
   const map = page.getByTestId('concept-map');
   await expect(map.locator('[data-edge]').first()).toBeAttached();
   const edges = await map.locator('[data-edge]').evaluateAll((l) => l.map((e) => e.getAttribute('data-edge')));

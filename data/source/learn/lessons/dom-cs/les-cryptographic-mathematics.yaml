@@ -1,0 +1,307 @@
+id: les-cryptographic-mathematics
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Cryptographic mathematics', ar: 'رياضيات التشفير' }
+teaches: [con-modular-power, con-rsa]
+intro:
+  - p:
+      en: 'Two people who have never met want to exchange a secret, and everybody can read what they send. That sounds impossible. It works because some calculations are easy in one direction, while for large numbers no practical way to undo them is publicly known. Here you carry them out with numbers small enough to follow.'
+      ar: 'يريد شخصان لم يلتقيا قط أن يتبادلا سرًا، ويستطيع الجميع قراءة ما يرسلانه. يبدو هذا مستحيلًا. لكنه ممكن لأن بعض الحسابات سهلة في اتجاه واحد، ولا تُعرف علنًا طريقة عملية لعكسها مع الأعداد الكبيرة. ستجريها هنا بأعداد صغيرة يمكن تتبعها.'
+objectives:
+  - { en: 'Compute large powers modulo $n$ with few multiplications.', ar: 'حساب القوى الكبيرة بمقياس $n$ بعدد قليل من عمليات الضرب.' }
+  - { en: 'Create an RSA key with small primes, encrypt and decrypt.', ar: 'إنشاء مفتاح RSA بأعداد أولية صغيرة، ثم التشفير وفك التشفير.' }
+  - { en: 'Agree on a shared secret with the Diffie-Hellman method.', ar: 'الاتفاق على سر مشترك بطريقة ديفي-هيلمان.' }
+  - { en: 'Explain why the small numbers of this lesson protect nothing.', ar: 'شرح سبب عجز الأعداد الصغيرة في هذا الدرس عن حماية أي شيء.' }
+definitions: [trm-encryption, trm-public-key, trm-private-key]
+theory:
+  - title: { en: 'Two keys instead of one', ar: 'مفتاحان بدل مفتاح واحد' }
+    body:
+      - p:
+          en: 'With one common key, the key itself would first have to be delivered in secret. The way out is a pair of keys. The public key may be known to everybody and is used for encryption. The private key stays with its owner and is used for decryption. For this, the private key must be easy to compute when the pair is made, but in practice impossible to compute from the public key alone.'
+          ar: 'لو كان المفتاح واحدًا مشتركًا لوجب أولًا إيصال المفتاح نفسه سرًا. والمخرج زوج من المفاتيح. المفتاح العام (public key) يجوز أن يعرفه الجميع، وبه يتم التشفير (encryption). والمفتاح الخاص (private key) يبقى عند صاحبه، وبه يُفك التشفير. ولهذا يجب أن يكون حساب المفتاح الخاص سهلًا عند إنشاء الزوج، ومستحيلًا عمليًا من المفتاح العام وحده.'
+  - title: { en: 'Large powers with few steps', ar: 'قوى كبيرة بخطوات قليلة' }
+    body:
+      - p:
+          en: 'All methods here need powers such as $7^{45} \bmod 29$. Multiplying 44 times would work, but real exponents have hundreds of digits. Squaring is faster: each square doubles the exponent. The binary digits of the exponent say which squares are needed.'
+          ar: 'تحتاج كل الطرق هنا إلى قوى مثل $7^{45} \bmod 29$. يمكن الضرب 44 مرة، لكن الأسس الحقيقية لها مئات الأرقام. التربيع أسرع: كل تربيع يضاعف الأس. وتحدد الأرقام الثنائية للأس أي المربعات مطلوبة.'
+      - math: '45 = 101101_2 = 32 + 8 + 4 + 1, \quad 7^{45} = 7^{32} \cdot 7^8 \cdot 7^4 \cdot 7^1'
+      - p:
+          en: 'After every multiplication only the remainder is kept, so the numbers never grow. This is allowed because the remainder of a product depends only on the remainders of its factors.'
+          ar: 'بعد كل ضرب لا يُحتفظ إلا بالباقي، فلا تكبر الأعداد أبدًا. وهذا جائز لأن باقي حاصل الضرب لا يتوقف إلا على بواقي عوامله.'
+  - title: { en: 'RSA and why it works', ar: 'RSA ولماذا يعمل' }
+    body:
+      - list:
+          - { en: 'Choose two different primes $p$ and $q$. Compute $n = pq$ and $\varphi = (p - 1)(q - 1)$, which the exercises write as $\varphi(n)$.', ar: 'اختر عددين أوليين مختلفين $p$ و$q$. احسب $n = pq$ و$\varphi = (p - 1)(q - 1)$، وتكتبه التمارين $\varphi(n)$.' }
+          - { en: 'Choose $e > 1$ without a common divisor with $\varphi$ other than 1.', ar: 'اختر $e > 1$ لا يشترك مع $\varphi$ في قاسم غير 1.' }
+          - { en: 'Compute $d$ with $e \cdot d \equiv 1 \pmod{\varphi}$, the inverse of $e$ modulo $\varphi$.', ar: 'احسب $d$ بحيث $e \cdot d \equiv 1 \pmod{\varphi}$، وهو المعكوس الضربي للعدد $e$ بمقياس $\varphi$.' }
+          - { en: 'Publish $(n, e)$. Keep $d$ secret, and $p$, $q$ and $\varphi$ as well.', ar: 'انشر $(n, e)$. وأبقِ $d$ سرًا، وكذلك $p$ و$q$ و$\varphi$.' }
+        ordered: true
+      - p:
+          en: 'A message is a number $m$ with $0 \le m < n$. It is encrypted as $c = m^e \bmod n$ and decrypted as $c^d \bmod n$. Why does $m$ come back? The two steps together give $m^{ed}$, and $ed = 1 + k(p - 1)(q - 1)$ for some whole number $k$. If $p$ does not divide $m$, Fermat''s little theorem says $m^{p-1} \equiv 1 \pmod{p}$, so:'
+          ar: 'الرسالة عدد $m$ يحقق $0 \le m < n$. تُشفَّر بحساب $c = m^e \bmod n$ ويُفك تشفيرها بحساب $c^d \bmod n$. لماذا تعود $m$؟ تعطي الخطوتان معًا $m^{ed}$، ويوجد عدد صحيح $k$ بحيث $ed = 1 + k(p - 1)(q - 1)$. إذا كان $p$ لا يقسم $m$ فإن مبرهنة فيرما الصغرى تقول $m^{p-1} \equiv 1 \pmod{p}$، إذن:'
+      - math: 'm^{ed} = m \cdot (m^{p-1})^{k(q-1)} \equiv m \pmod{p}'
+      - p:
+          en: 'If $p$ divides $m$, both sides are 0 modulo $p$. The same holds for $q$. So the difference $m^{ed} - m$ is divisible by both primes and, because they are different, by $n$. And because $0 \le m < n$, the remainder is exactly $m$.'
+          ar: 'وإذا كان $p$ يقسم $m$ فكلا الطرفين 0 بمقياس $p$. والأمر نفسه صحيح مع $q$. إذن يقبل الفرق $m^{ed} - m$ القسمة على العددين الأوليين كليهما، ولأنهما مختلفان يقبل القسمة على $n$. ولأن $0 \le m < n$ فالباقي هو $m$ نفسه.'
+  - title: { en: 'A shared secret in public', ar: 'سر مشترك على الملأ' }
+    body:
+      - p:
+          en: 'In the Diffie-Hellman method both sides know a prime $p$ and a number $g$ whose powers run through all remainders from 1 to $p - 1$, a generator. Alice keeps $a$ secret and sends $A = g^a \bmod p$. Bob keeps $b$ secret and sends $B = g^b \bmod p$. Alice computes $B^a$, Bob computes $A^b$, and both get the remainder of $g^{ab}$. Whoever listens knows $A$ and $B$, but neither exponent. For large, suitably chosen primes no efficient method is publicly known by which an ordinary computer could find the secret from them.'
+          ar: 'في طريقة ديفي-هيلمان يعرف الطرفان عددًا أوليًا $p$ وعددًا $g$ تمرّ قواه بكل البواقي من 1 إلى $p - 1$، ويُسمّى المولّد. تُبقي أليس $a$ سرًا وترسل $A = g^a \bmod p$. ويُبقي بوب $b$ سرًا ويرسل $B = g^b \bmod p$. تحسب أليس $B^a$ ويحسب بوب $A^b$، ويحصل كلاهما على باقي $g^{ab}$. من يتنصت يعرف $A$ و$B$، لكنه لا يعرف أيًا من الأسين. ومع أعداد أولية كبيرة مختارة بعناية لا تُعرف علنًا طريقة فعّالة يستخرج بها حاسوب عادي السر منهما.'
+      - p:
+          en: 'The method does not show who is at the other end. Someone in the middle could agree on one secret with each side. That is why the values sent must be authenticated in addition, for example by a signature.'
+          ar: 'لا تبيّن الطريقة من يوجد في الطرف الآخر. فقد يتفق شخص في الوسط مع كل طرف على سر. لذلك يجب إضافةً إلى ذلك توثيق القيم المرسلة، بتوقيع رقمي مثلًا.'
+  - title: { en: 'What these numbers cannot do', ar: 'ما لا تستطيعه هذه الأعداد' }
+    body:
+      - note:
+          en: 'Everything in this lesson is for learning only. The primes are tiny and can be found in moments. Even with large primes, plain RSA as shown here, called textbook RSA, is not secure: the same message always gives the same ciphertext, so guesses can be compared with it. Real systems add random padding and use tested libraries.'
+          ar: 'كل ما في هذا الدرس للتعلم فقط. الأعداد الأولية صغيرة جدًا ويمكن إيجادها في لحظات. وحتى مع أعداد أولية كبيرة تبقى صيغة RSA المجردة المعروضة هنا، وتُسمّى RSA التعليمية (textbook RSA)، غير آمنة: تعطي الرسالة نفسها دائمًا النص المشفّر نفسه، فيمكن مقارنة التخمينات به. تضيف الأنظمة الحقيقية حشوًا عشوائيًا وتستعمل مكتبات مختبرة.'
+        tone: warning
+formulas: [fml-rsa, fml-diffie-hellman]
+examples:
+  - id: ex-cry-power
+    title: { en: 'Repeated squaring', ar: 'التربيع المتكرر' }
+    problem:
+      - p: { en: 'Compute $7^{45} \bmod 29$.', ar: 'احسب $7^{45} \bmod 29$.' }
+    given: { a: 7, e: 45, m: 29 }
+    steps:
+      - text: { en: 'Square again and again, and keep only the remainder each time.', ar: 'ربّع مرة بعد مرة، واحتفظ بالباقي فقط كل مرة.' }
+        math: '7^2 = 49 = 1 \cdot 29 + 20, \quad 20^2 = 400 = 13 \cdot 29 + 23, \quad 23^2 = 529 = 18 \cdot 29 + 7'
+      - text: { en: 'With 7 the remainders begin again. So the powers with the exponents 1, 2, 4, 8, 16, 32 are:', ar: 'مع 7 تبدأ البواقي من جديد. إذن بواقي القوى ذات الأسس 1 و2 و4 و8 و16 و32 هي:' }
+        math: '7,\; 20,\; 23,\; 7,\; 20,\; 23 \pmod{29}'
+      - text: { en: 'Because $45 = 32 + 8 + 4 + 1$, multiply the remainders for 1, 4, 8 and 32.', ar: 'لأن $45 = 32 + 8 + 4 + 1$ اضرب البواقي المقابلة للأسس 1 و4 و8 و32.' }
+        math: '7 \cdot 23 = 161 = 5 \cdot 29 + 16, \quad 16 \cdot 7 = 112 = 3 \cdot 29 + 25, \quad 25 \cdot 23 = 575 = 19 \cdot 29 + 24'
+    result: { en: 'The remainder is $24$.', ar: 'الباقي هو $24$.' }
+    answer: 24
+    check: { by: claims, claims: ['0 <= answer < given.m and (given.a ** given.e - answer) % given.m == 0'] }
+  - id: ex-cry-fast-power
+    title: { en: 'How much is saved?', ar: 'كم نوفّر؟' }
+    problem:
+      - p: { en: 'Count the multiplications for growing exponents.', ar: 'عُدّ عمليات الضرب مع تزايد الأس.' }
+      - code:
+          lang: csharp
+          src: |
+            foreach (long e in new long[] { 45, 1000, 1000000000 })
+            {
+                var (value, products) = Power(7, e, 29);
+                Console.WriteLine($"exponent {e}: remainder {value}, {products} multiplications");
+            }
+
+            static (long, int) Power(long b, long e, long m)
+            {
+                long result = 1 % m, square = b % m;
+                int products = 0;
+                while (e > 0)
+                {
+                    if (e % 2 == 1) { result = result * square % m; products++; }
+                    e /= 2;
+                    if (e > 0) { square = square * square % m; products++; }
+                }
+                return (result, products);
+            }
+          out: |
+            exponent 45: remainder 24, 9 multiplications
+            exponent 1000: remainder 25, 15 multiplications
+            exponent 1000000000: remainder 25, 42 multiplications
+    steps:
+      - text: { en: '`e % 2` reads the last binary digit, and `e /= 2` removes it. A digit 1 costs one more multiplication.', ar: 'يقرأ `e % 2` آخر رقم ثنائي، ويحذفه `e /= 2`. والرقم 1 يكلّف عملية ضرب إضافية.' }
+      - text: { en: 'The remainder is taken before the next multiplication. Without it, the numbers would soon exceed the range of `long`. With it, the program is correct as long as $m^2$ fits into this range.', ar: 'يؤخذ الباقي قبل الضرب التالي. ودونه تتجاوز الأعداد سريعًا مدى النوع `long`. وبه يكون البرنامج صحيحًا ما دام $m^2$ يقع ضمن هذا المدى.' }
+    result: { en: 'For the exponent $1000000000$, $42$ multiplications are enough.', ar: 'للأس $1000000000$ تكفي $42$ عملية ضرب.' }
+    check: { by: code }
+  - id: ex-cry-rsa-key
+    title: { en: 'Creating a key pair', ar: 'إنشاء زوج مفاتيح' }
+    problem:
+      - p: { en: 'Create an RSA key pair with $p = 11$, $q = 23$ and $e = 3$.', ar: 'أنشئ زوج مفاتيح RSA باستعمال $p = 11$ و$q = 23$ و$e = 3$.' }
+    given: { p: 11, q: 23, e: 3 }
+    steps:
+      - text: { en: 'Compute $n$ and $\varphi$.', ar: 'احسب $n$ و$\varphi$.' }
+        math: 'n = 11 \cdot 23 = 253, \quad \varphi = 10 \cdot 22 = 220'
+      - text: { en: 'Divide $\varphi$ by $e$. The remainder 1 shows that $e$ is allowed, and gives an inverse at once.', ar: 'اقسم $\varphi$ على $e$. يبيّن الباقي 1 أن $e$ مسموح به، ويعطي معكوسًا فورًا.' }
+        math: '220 = 73 \cdot 3 + 1, \quad 1 = 1 \cdot 220 + (-73) \cdot 3'
+      - text: { en: 'The inverse $-73$ is negative. Add $\varphi$ to get into the range from 1 to $\varphi$.', ar: 'المعكوس $-73$ سالب. أضف $\varphi$ ليقع بين 1 و$\varphi$.' }
+        math: 'd = -73 + 220 = 147'
+      - text: { en: 'Test it.', ar: 'تحقق منه.' }
+        math: '3 \cdot 147 = 441 = 2 \cdot 220 + 1'
+    values: { n: 'given.p * given.q', '\varphi': '(given.p - 1) * (given.q - 1)' }
+    result: { en: 'The public key is $(253, 3)$, the private exponent is $147$.', ar: 'المفتاح العام هو $(253, 3)$، والأس الخاص هو $147$.' }
+    answer: [253, 3, 147]
+    check:
+      by: claims
+      claims:
+        - 'factorint(answer[0]) == dict([(given.p, 1), (given.q, 1)]) and answer[1] == given.e'
+        - '[d for d in range(1, (given.p - 1) * (given.q - 1)) if d * given.e % ((given.p - 1) * (given.q - 1)) == 1] == [answer[2]]'
+  - id: ex-cry-rsa-message
+    title: { en: 'A message there and back', ar: 'رسالة ذهابًا وإيابًا' }
+    problem:
+      - p: { en: 'Encrypt $m = 50$ with the public key $n = 253$, $e = 3$. Then decrypt the ciphertext with $d = 147$.', ar: 'شفّر $m = 50$ بالمفتاح العام $n = 253$ و$e = 3$. ثم فك تشفير الناتج باستعمال $d = 147$.' }
+    given: { m: 50, n: 253, e: 3, d: 147 }
+    steps:
+      - text: { en: 'Raise the message to the power $3$ and keep the remainder.', ar: 'ارفع الرسالة إلى القوة $3$ واحتفظ بالباقي.' }
+        math: '50^3 = 125000 = 494 \cdot 253 + 18'
+      - text: { en: 'For decryption, $147 = 128 + 16 + 2 + 1$. Squaring 18 again and again gives, for the exponents 1, 2, 4, 8, 16, 32, 64, 128:', ar: 'لفك التشفير: $147 = 128 + 16 + 2 + 1$. يعطي تربيع 18 مرة بعد مرة للأسس 1 و2 و4 و8 و16 و32 و64 و128:' }
+        math: '18,\; 71,\; 234,\; 108,\; 26,\; 170,\; 58,\; 75 \pmod{253}'
+      - text: { en: 'Multiply the remainders for 1, 2, 16 and 128.', ar: 'اضرب البواقي المقابلة للأسس 1 و2 و16 و128.' }
+        math: '18 \cdot 71 = 1278 = 5 \cdot 253 + 13, \quad 13 \cdot 26 = 338 = 1 \cdot 253 + 85, \quad 85 \cdot 75 = 6375 = 25 \cdot 253 + 50'
+    result: { en: 'The ciphertext is $18$, and decryption gives $50$ again.', ar: 'النص المشفّر هو $18$، ويعيد فك التشفير $50$.' }
+    answer: [18, 50]
+    check:
+      by: claims
+      claims:
+        - 'answer == [given.m ** given.e % given.n, given.m]'
+        - 'answer[0] ** given.d % given.n == answer[1]'
+  - id: ex-cry-bad-exponent
+    title: { en: 'An exponent that does not work', ar: 'أس لا يصلح' }
+    problem:
+      - p: { en: 'Somebody chooses $p = 7$, $q = 13$ and $e = 3$. What happens to the messages $5$ and $6$?', ar: 'اختار أحدهم $p = 7$ و$q = 13$ و$e = 3$. ماذا يحدث للرسالتين $5$ و$6$؟' }
+    given: { p: 7, q: 13, e: 3, messages: [5, 6] }
+    steps:
+      - text: { en: 'Here $\varphi = 6 \cdot 12 = 72$, and 3 divides 72. So $e$ has no inverse, and there is no $d$.', ar: 'هنا $\varphi = 6 \cdot 12 = 72$، والعدد 3 يقسم 72. إذن لا معكوس لـ $e$، ولا يوجد $d$.' }
+      - text: { en: 'The damage is visible at once: with $n = 91$, both messages give the same remainder.', ar: 'يظهر الضرر فورًا: مع $n = 91$ تعطي الرسالتان الباقي نفسه.' }
+        math: '5^3 = 125 = 1 \cdot 91 + 34, \quad 6^3 = 216 = 2 \cdot 91 + 34'
+    values: { '\varphi': '(given.p - 1) * (given.q - 1)', n: 'given.p * given.q' }
+    result: { en: 'Both become $34$. Nobody can tell which one was sent, not even the receiver.', ar: 'تصبح كلتاهما $34$. ولا يستطيع أحد أن يعرف أيهما أُرسلت، ولا حتى المستلم.' }
+    answer: 34
+    check:
+      by: claims
+      claims:
+        - 'all((m ** given.e - answer) % (given.p * given.q) == 0 for m in given.messages) and 0 <= answer < given.p * given.q'
+        - 'gcd(given.e, (given.p - 1) * (given.q - 1)) == 3 and given.p * given.q == 91'
+  - id: ex-cry-crt
+    title: { en: 'Decrypting in two halves', ar: 'فك التشفير على نصفين' }
+    problem:
+      - p:
+          en: 'The owner of the key $n = 11 \cdot 23$ can calculate modulo $11$ and modulo $23$ separately, which is faster because the numbers are smaller. The results are $m \equiv 6 \pmod{11}$ and $m \equiv 4 \pmod{23}$. Which $m$ with $0 \le m < n$ is it?'
+          ar: 'يستطيع صاحب المفتاح $n = 11 \cdot 23$ أن يحسب بمقياس $11$ وبمقياس $23$ كلًا على حدة، وهذا أسرع لأن الأعداد أصغر. النتيجتان هما $m \equiv 6 \pmod{11}$ و$m \equiv 4 \pmod{23}$. ما قيمة $m$ التي تحقق $0 \le m < n$؟'
+    given: { mods: [11, 23], rests: [6, 4] }
+    steps:
+      - text: { en: 'Look for two building blocks. The first is 1 modulo 11 and 0 modulo 23, the second the other way round. Start with multiples of the other prime.', ar: 'ابحث عن حجري بناء. الأول باقيه 1 بمقياس 11 و0 بمقياس 23، والثاني بالعكس. ابدأ بمضاعفات العدد الأولي الآخر.' }
+        math: '23 \cdot 1 = 2 \cdot 11 + 1, \quad 11 \cdot 21 = 231 = 10 \cdot 23 + 1'
+      - text: { en: 'So the blocks are 23 and 231. Multiply each by the remainder it stands for, and add.', ar: 'إذن الحجران هما 23 و231. اضرب كلًا منهما في الباقي الذي يمثله ثم اجمع.' }
+        math: '6 \cdot 23 + 4 \cdot 231 = 1062'
+      - text: { en: 'Multiples of $253$ change neither remainder, so take them away.', ar: 'مضاعفات $253$ لا تغيّر أيًا من الباقيين، فاحذفها.' }
+        math: '1062 = 4 \cdot 253 + 50'
+    result: { en: 'The message is $m = 50$.', ar: 'الرسالة هي $m = 50$.' }
+    answer: 50
+    check:
+      by: claims
+      claims: ['[x for x in range(given.mods[0] * given.mods[1]) if [x % m for m in given.mods] == given.rests] == [answer]']
+  - id: ex-cry-diffie-hellman
+    title: { en: 'Agreeing on a secret', ar: 'الاتفاق على سر' }
+    problem:
+      - p: { en: 'Alice and Bob use $p = 29$ and $g = 2$. Alice''s secret is $a = 5$, Bob''s is $b = 12$. What do they send, and what do both know in the end?', ar: 'تستعمل أليس ويستعمل بوب $p = 29$ و$g = 2$. سر أليس $a = 5$ وسر بوب $b = 12$. ماذا يرسلان، وماذا يعرف كلاهما في النهاية؟' }
+    given: { p: 29, g: 2, a: 5, b: 12 }
+    steps:
+      - text: { en: 'Alice sends the first remainder, Bob the second.', ar: 'ترسل أليس الباقي الأول، ويرسل بوب الثاني.' }
+        math: '2^5 = 32 = 1 \cdot 29 + 3, \quad 2^{12} = 4096 = 141 \cdot 29 + 7'
+      - text: { en: 'Alice raises Bob''s 7 to the power of her secret 5.', ar: 'ترفع أليس العدد 7 الذي وصلها من بوب إلى سرها 5.' }
+        math: '7^5 = 16807 = 579 \cdot 29 + 16'
+      - text: { en: 'Bob raises Alice''s 3 to the power of his secret 12.', ar: 'ويرفع بوب العدد 3 الذي وصله من أليس إلى سره 12.' }
+        math: '3^{12} = 531441 = 18325 \cdot 29 + 16'
+    result: { en: 'They send $3$ and $7$, and both get the shared secret $16$.', ar: 'يرسلان $3$ و$7$، ويحصل كلاهما على السر المشترك $16$.' }
+    answer: [3, 7, 16]
+    check:
+      by: claims
+      claims:
+        - 'answer == [given.g ** k % given.p for k in (given.a, given.b, given.a * given.b)]'
+        - 'len(set(given.g ** k % given.p for k in range(1, given.p))) == given.p - 1'
+  - id: ex-cry-small-key
+    title: { en: 'Why a small key protects nothing', ar: 'لماذا لا يحمي المفتاح الصغير شيئًا' }
+    problem:
+      - p: { en: 'A practice key is $n = 187$, $e = 7$. Show that its private exponent follows from the public key alone.', ar: 'مفتاح للتدريب هو $n = 187$ و$e = 7$. بيّن أن أسّه الخاص يُستنتج من المفتاح العام وحده.' }
+    given: { n: 187, e: 7 }
+    steps:
+      - text: { en: 'Try the primes in turn. 2, 3, 5 and 7 do not divide 187, but the next one does.', ar: 'جرّب الأعداد الأولية بالترتيب. لا يقسم أي من 2 و3 و5 و7 العدد 187، لكن التالي يقسمه.' }
+        math: '187 = 11 \cdot 17'
+      - text: { en: 'Now everything can be computed as the owner did.', ar: 'الآن يمكن حساب كل شيء كما فعل صاحب المفتاح.' }
+        math: '\varphi = 10 \cdot 16 = 160, \quad 7 \cdot 23 = 161 = 1 \cdot 160 + 1'
+      - text: { en: 'The method itself is not the weak point, but the size. If both primes have hundreds of digits, this search does not come to an end in any useful time.', ar: 'ليست الطريقة نفسها موضع الضعف بل الحجم. فإذا كان لكل من العددين الأوليين مئات الأرقام لم ينتهِ هذا البحث في أي زمن مفيد.' }
+    values: { '\varphi': 'totient(given.n)' }
+    result: { en: 'The primes are $11$ and $17$, and the private exponent is $23$.', ar: 'العددان الأوليان هما $11$ و$17$، والأس الخاص هو $23$.' }
+    answer: [11, 17, 23]
+    check:
+      by: claims
+      claims:
+        - 'divisors(given.n) == [1, answer[0], answer[1], given.n]'
+        - '(answer[0] - 1) * (answer[1] - 1) == totient(given.n) and answer[2] == mod_inverse(given.e, totient(given.n))'
+applications:
+  - p:
+      en: 'Methods of this kind stand at the beginning of a secure connection: the two sides agree on a common key, and the actual data are then encrypted with a faster method that uses this one key. Many systems today replace the powers modulo $p$ by calculations on elliptic curves, but the idea of the exchange stays the same.'
+      ar: 'تأتي طرق من هذا النوع في بداية الاتصال الآمن: يتفق الطرفان على مفتاح مشترك، ثم تُشفَّر البيانات نفسها بطريقة أسرع تستعمل هذا المفتاح الواحد. وتستبدل أنظمة كثيرة اليوم بالقوى بمقياس $p$ حسابات على المنحنيات الإهليلجية، لكن فكرة التبادل تبقى نفسها.'
+mistakes:
+  - wrong: { en: 'Looking for the inverse of $e$ modulo $n$.', ar: 'البحث عن معكوس $e$ بمقياس $n$.' }
+    right: { en: 'The exponents are calculated modulo $(p - 1)(q - 1)$, the messages modulo $n$.', ar: 'تُحسب الأسس بمقياس $(p - 1)(q - 1)$، وتُحسب الرسائل بمقياس $n$.' }
+  - wrong: { en: 'Reducing the exponent modulo $n$ before calculating a power.', ar: 'أخذ باقي الأس بمقياس $n$ قبل حساب القوة.' }
+    right: { en: 'Only the base may be replaced by its remainder modulo $n$. The exponent follows other rules.', ar: 'لا يجوز إلا استبدال الأساس بباقيه بمقياس $n$. أما الأس فله قواعد أخرى.' }
+  - wrong: { en: 'Writing a cryptographic method oneself for real use.', ar: 'برمجة طريقة تشفير بنفسك للاستعمال الفعلي.' }
+    right: { en: 'Use a tested and maintained library. A correct formula alone is not a secure program.', ar: 'استعمل مكتبة مختبرة تُصان باستمرار. فالصيغة الصحيحة وحدها ليست برنامجًا آمنًا.' }
+summary:
+  - { en: 'Repeated squaring needs only about as many steps as the exponent has binary digits, at most twice as many.', ar: 'لا يحتاج التربيع المتكرر إلا إلى خطوات بعدد الأرقام الثنائية للأس تقريبًا، وعلى الأكثر ضعفها.' }
+  - { en: 'RSA: encrypt with $e$, decrypt with $d$, where $e \cdot d \equiv 1 \pmod{(p - 1)(q - 1)}$.', ar: 'في RSA: التشفير باستعمال $e$ وفكّه باستعمال $d$، حيث $e \cdot d \equiv 1 \pmod{(p - 1)(q - 1)}$.' }
+  - { en: 'Diffie-Hellman: both sides reach $g^{ab}$ without sending $a$ or $b$.', ar: 'في ديفي-هيلمان: يصل الطرفان إلى $g^{ab}$ دون إرسال $a$ أو $b$.' }
+  - { en: 'Small numbers and textbook RSA are for learning, never for protection.', ar: 'الأعداد الصغيرة وRSA التعليمية للتعلم، لا للحماية أبدًا.' }
+checks:
+  - id: chk-cry-power
+    ask:
+      - p: { en: 'Compute $3^{13} \bmod 25$.', ar: 'احسب $3^{13} \bmod 25$.' }
+    form: { t: num, d: 1, c: ['23', '0', '0', '0'] }
+    given: { a: 3, e: 13, m: 25 }
+    explain:
+      en: '$13 = 8 + 4 + 1$. The remainders are $9$ for the exponent 2, $6$ for 4 and $11$ for 8. Then $3 \cdot 6 \cdot 11 = 198 = 7 \cdot 25 + 23$.'
+      ar: '$13 = 8 + 4 + 1$. البواقي هي $9$ للأس 2 و$6$ للأس 4 و$11$ للأس 8. ثم $3 \cdot 6 \cdot 11 = 198 = 7 \cdot 25 + 23$.'
+    check: { by: claims, claims: ['0 <= answer < given.m and (given.a ** given.e - answer) % given.m == 0'] }
+  - id: chk-cry-private
+    ask:
+      - p: { en: 'An RSA key has $p = 5$, $q = 17$ and $e = 5$. Find the private exponent $d$ with $0 < d < (p - 1)(q - 1)$.', ar: 'لمفتاح RSA القيم $p = 5$ و$q = 17$ و$e = 5$. أوجد الأس الخاص $d$ حيث $0 < d < (p - 1)(q - 1)$.' }
+    form: { t: num, d: 1, c: ['13', '0', '0', '0'] }
+    given: { p: 5, q: 17, e: 5 }
+    explain:
+      en: 'Calculate modulo $4 \cdot 16 = 64$, not modulo 85: $5 \cdot 13 = 65 = 64 + 1$. Modulo 85 the number 5 would not even have an inverse.'
+      ar: 'احسب بمقياس $4 \cdot 16 = 64$ لا بمقياس 85: $5 \cdot 13 = 65 = 64 + 1$. وبمقياس 85 لا يوجد للعدد 5 معكوس أصلًا.'
+    check:
+      by: claims
+      claims: ['[d for d in range(1, (given.p - 1) * (given.q - 1)) if (d * given.e - 1) % ((given.p - 1) * (given.q - 1)) == 0] == [answer]']
+  - id: chk-cry-exponent
+    ask:
+      - p: { en: 'The primes are $p = 7$ and $q = 11$. Which number can be used as the public exponent $e$?', ar: 'العددان الأوليان هما $p = 7$ و$q = 11$. أي عدد يصلح أسًا عامًا $e$؟' }
+    options:
+      - { en: '$3$', ar: '$3$' }
+      - { en: '$5$', ar: '$5$' }
+      - { en: '$7$', ar: '$7$' }
+      - { en: '$9$', ar: '$9$' }
+    correct: [2]
+    given: { p: 7, q: 11, options: [3, 5, 7, 9] }
+    explain:
+      en: '$6 \cdot 10 = 60$, and 3, 5 and 9 share a divisor with 60. That 7 is also one of the primes does no harm: what matters is 60, not 77.'
+      ar: '$6 \cdot 10 = 60$، والأعداد 3 و5 و9 تشترك مع 60 في قاسم. ولا يضر أن 7 أحد العددين الأوليين: المهم هو 60 لا 77.'
+    check:
+      by: claims
+      claims: ['[i for i, e in enumerate(given.options) if gcd(e, (given.p - 1) * (given.q - 1)) == 1] == [answer]']
+  - id: chk-cry-shared
+    ask:
+      - p: { en: 'Diffie-Hellman with $p = 17$ and $g = 3$. Your secret is $a = 4$, and you receive $B = 7$. What is the shared secret?', ar: 'ديفي-هيلمان مع $p = 17$ و$g = 3$. سرك $a = 4$، ووصلك $B = 7$. ما السر المشترك؟' }
+    form: { t: num, d: 1, c: ['4', '0', '0', '0'] }
+    given: { p: 17, g: 3, a: 4, B: 7 }
+    explain:
+      en: 'Raise the received value to your own secret: $7^2 = 49 = 2 \cdot 17 + 15$ and $15^2 = 225 = 13 \cdot 17 + 4$. The number $g$ is needed only for the value you send.'
+      ar: 'ارفع القيمة التي وصلتك إلى سرك أنت: $7^2 = 49 = 2 \cdot 17 + 15$ و$15^2 = 225 = 13 \cdot 17 + 4$. ولا يلزم العدد $g$ إلا للقيمة التي ترسلها.'
+    check:
+      by: claims
+      claims:
+        - '[given.g ** (given.a * b) % given.p for b in range(1, given.p) if given.g ** b % given.p == given.B] == [answer]'
+  - id: chk-cry-which-key
+    ask:
+      - p: { en: 'Alice wants to send Bob a message that only Bob can read. With which key does she encrypt it?', ar: 'تريد أليس أن ترسل إلى بوب رسالة لا يقرؤها إلا هو. بأي مفتاح تشفّرها؟' }
+    options:
+      - { en: 'with her own public key', ar: 'بمفتاحها العام' }
+      - { en: 'with her own private key', ar: 'بمفتاحها الخاص' }
+      - { en: 'with Bob''s public key', ar: 'بمفتاح بوب العام' }
+      - { en: 'with Bob''s private key', ar: 'بمفتاح بوب الخاص' }
+    correct: [2]
+    explain:
+      en: 'What Bob''s public key encrypts, only Bob''s private key can decrypt. Alice does not know that private key, and she does not need it.'
+      ar: 'ما يشفّره مفتاح بوب العام لا يفكه إلا مفتاح بوب الخاص. ولا تعرف أليس هذا المفتاح الخاص، ولا تحتاج إليه.'
+    check: { by: review, why: 'A question about the roles of the keys; there is nothing to compute.' }
+practice: { categories: [CS14] }
+related: [les-modular-arithmetic, les-euclid-gcd-lcm, les-number-bases, les-network-protocols]
+provenance: { text: original, data: synthetic }

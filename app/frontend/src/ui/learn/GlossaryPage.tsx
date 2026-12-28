@@ -8,6 +8,7 @@ import { normalizeText } from '../search.ts';
 import { useHashValue } from '../useHashParam.ts';
 import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
 import { lessonHref, MissingNote, SearchField, textLink } from './shared.tsx';
+import { inSubject, SubjectSelect } from './SubjectSelect.tsx';
 
 export default function GlossaryPage() {
   const t = useT();
@@ -15,25 +16,37 @@ export default function GlossaryPage() {
   const w = useWords();
   const wanted = useHashValue('t');
   const [q, setQ] = useState('');
+  const [subject, setSubject] = useState('');
   const got = useLoaded('refs', () => Promise.all([loadIndex(), loadReferences()]).then(([x, r]) => ({ x, ...r })));
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="glossary" title={t('nav.glossary')} actions={<ReadingSelect />} />
       <Show of={got}>
         {({ x, all, missing }) => {
-          const terms = all.flatMap((r) => r.terms);
+          const terms = all.flatMap((r) => r.terms.map((y) => ({ ...y, domain: r.id })));
           const key = normalizeText(q);
           const shown = terms
             .filter((r) =>
               wanted && !q
                 ? r.id === wanted
-                : normalizeText([r.term.en, r.term.ar, r.abbr ?? ''].join(' ')).includes(key),
+                : inSubject(x, subject, r) &&
+                  normalizeText([r.term.en, r.term.ar, r.abbr ?? ''].join(' ')).includes(key),
             )
             .sort((a, b) => w(a.term).localeCompare(w(b.term), t.lang));
           return (
             <>
               <div className="flex flex-wrap items-end gap-3">
                 <SearchField value={q} onChange={setQ} label={t('glossary.search')} testId="term-search" />
+                <SubjectSelect
+                  x={x}
+                  value={subject}
+                  onChange={(v) => {
+                    setSubject(v);
+                    if (wanted) location.hash = '#/glossary';
+                  }}
+                  entries={terms}
+                  testId="term-subject"
+                />
                 <span className="pb-1.5 text-sm text-sub" role="status">
                   {t('glossary.count', { n: shown.length })}
                 </span>

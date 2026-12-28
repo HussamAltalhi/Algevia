@@ -1,0 +1,218 @@
+id: les-matrix-equality
+version: 1
+level: beginner
+minutes: 20
+title: { en: 'Equal matrices, sums and multiples', ar: 'تساوي المصفوفات وجمعها وضربها في عدد' }
+teaches: [con-matrix-equality, con-matrix-sum]
+intro:
+  - p:
+      en: 'Two shops send in their stock as tables. When are the two tables the same? Only when they have the same rows and columns and agree in every single place. This simple rule turns one equation between matrices into many equations between numbers.'
+      ar: 'يرسل متجران مخزونهما في جدولين. متى يكون الجدولان متساويين؟ فقط عندما تكون لهما الصفوف والأعمدة نفسها ويتطابقان في كل موضع. هذه القاعدة البسيطة تحوّل معادلة واحدة بين مصفوفتين إلى معادلات كثيرة بين أعداد.'
+objectives:
+  - { en: 'Add and subtract matrices and multiply them by a number.', ar: 'جمع المصفوفات وطرحها وضربها في عدد.' }
+  - { en: 'Turn an equation between matrices into equations between entries.', ar: 'تحويل معادلة بين مصفوفتين إلى معادلات بين العناصر.' }
+  - { en: 'Find the unknowns and check them in every entry.', ar: 'إيجاد المجاهيل والتحقق منها في كل العناصر.' }
+definitions: [trm-matrix, trm-matrix-entry, trm-scalar]
+theory:
+  - title: { en: 'When two matrices are equal', ar: 'متى تتساوى مصفوفتان' }
+    body:
+      - p:
+          en: '$A = B$ means: both have the same size, and $a_{ij} = b_{ij}$ holds for every row $i$ and every column $j$. An equation between two 2×2 matrices is therefore a list of four equations, and between two 3×3 matrices a list of nine.'
+          ar: 'تعني $A = B$ أن للمصفوفتين الرتبة نفسها، وأن $a_{ij} = b_{ij}$ لكل صف $i$ ولكل عمود $j$. فالمعادلة بين مصفوفتين 2×2 هي قائمة من أربع معادلات، وبين مصفوفتين 3×3 قائمة من تسع.'
+      - math: '\begin{bmatrix} x & 4 \\ 7 & y \end{bmatrix} = \begin{bmatrix} 3 & 4 \\ 7 & -1 \end{bmatrix} \quad \Longleftrightarrow \quad x = 3, \; 4 = 4, \; 7 = 7, \; y = -1'
+      - p:
+          en: 'Entries without an unknown belong to the list as well. If such a place holds different numbers, for example 4 on the left and 5 on the right, no choice of the unknowns can repair the equation.'
+          ar: 'العناصر التي لا مجهول فيها جزء من القائمة أيضًا. إذا كان في موضع منها عددان مختلفان، مثل 4 في اليسار و5 في اليمين، فلا يمكن لأي اختيار للمجاهيل أن يصلح المعادلة.'
+  - title: { en: 'Adding and multiplying by a number', ar: 'الجمع والضرب في عدد' }
+    body:
+      - p:
+          en: 'Add two stock tables, and pens must be added to pens and not to notebooks. So matrices are added place by place, and only when they have the same size. Doubling every stock doubles every entry. A number that multiplies a whole matrix is called a scalar.'
+          ar: 'عند جمع جدولَي مخزون تُجمع الأقلام مع الأقلام لا مع الدفاتر. لذلك تُجمع المصفوفات موضعًا بموضع، ولا تُجمع إلا إذا كانت لها الرتبة نفسها. ومضاعفة المخزون كله تضاعف كل عنصر. يُسمى العدد الذي يُضرب في مصفوفة كاملة عددًا قياسيًا (scalar).'
+      - math: '\begin{bmatrix} a & b \\ c & d \end{bmatrix} + \begin{bmatrix} e & f \\ g & h \end{bmatrix} = \begin{bmatrix} a + e & b + f \\ c + g & d + h \end{bmatrix}, \qquad k\begin{bmatrix} a & b \\ c & d \end{bmatrix} = \begin{bmatrix} ka & kb \\ kc & kd \end{bmatrix}'
+      - p:
+          en: 'Because everything happens inside the places, the familiar rules of numbers carry over: $A + B = B + A$ and $k(A + B) = kA + kB$. As with numbers, multiplication comes before addition. Subtraction is the addition of $(-1)B$.'
+          ar: 'لأن كل شيء يجري داخل المواضع تبقى قواعد الأعداد المألوفة صحيحة: $A + B = B + A$ و$k(A + B) = kA + kB$. وكما في الأعداد يأتي الضرب قبل الجمع. والطرح هو جمع $(-1)B$.'
+  - title: { en: 'Finding the unknowns', ar: 'إيجاد المجاهيل' }
+    body:
+      - list:
+          - { en: 'Work out sums and multiples until one matrix stands on each side.', ar: 'احسب المجاميع والمضاعفات حتى تبقى مصفوفة واحدة في كل طرف.' }
+          - { en: 'Write one equation for each place. Begin with those that contain a single unknown.', ar: 'اكتب معادلة لكل موضع، وابدأ بالمعادلات التي فيها مجهول واحد.' }
+          - { en: 'If two unknowns occur together, combine two such places into a system.', ar: 'إذا ظهر مجهولان معًا فاجمع موضعين من هذا النوع في نظام.' }
+          - { en: 'Insert the values into all places, also those that were not used.', ar: 'عوّض بالقيم في كل المواضع، ومنها التي لم تُستعمل.' }
+        ordered: true
+examples:
+  - id: ex-matrix-equality-entries
+    title: { en: 'One unknown per entry', ar: 'مجهول واحد في كل عنصر' }
+    problem:
+      - p: { en: 'Find $x$ and $y$.', ar: 'أوجد $x$ و$y$.' }
+      - math: '\begin{bmatrix} 2x + 1 & 4 \\ -2 & 3 - y \end{bmatrix} = \begin{bmatrix} 9 & 4 \\ -2 & 5 \end{bmatrix}'
+    given: { x: [2, 1, 9], y: [3, 5], same: [4, -2] }
+    steps:
+      - text: { en: 'The places without an unknown agree: $4 = 4$ and $-2 = -2$.', ar: 'المواضع التي لا مجهول فيها متطابقة: $4 = 4$ و$-2 = -2$.' }
+      - text: { en: 'Top left:', ar: 'أعلى اليسار:' }
+        math: '2x + 1 = 9, \quad x = 4'
+      - text: { en: 'Bottom right:', ar: 'أسفل اليمين:' }
+        math: '3 - y = 5, \quad y = -2'
+    result: { en: '$x = 4$ and $y = -2$.', ar: '$x = 4$ و$y = -2$.' }
+    answer: [4, -2]
+    check: { by: claims, claims: ['given.x[0] * answer[0] + given.x[1] == given.x[2]', 'given.y[0] - answer[1] == given.y[1]'] }
+  - id: ex-matrix-sum
+    title: { en: 'Calculating with matrices', ar: 'الحساب بالمصفوفات' }
+    problem:
+      - p: { en: 'Compute $3A - B$.', ar: 'احسب $3A - B$.' }
+      - math: 'A = \begin{bmatrix} 2 & -1 \\ 0 & 4 \end{bmatrix}, \quad B = \begin{bmatrix} 1 & 5 \\ -2 & 3 \end{bmatrix}'
+    given: { k: 3, A: [[2, -1], [0, 4]], B: [[1, 5], [-2, 3]] }
+    steps:
+      - text: { en: 'First multiply every entry of $A$ by 3.', ar: 'اضرب أولًا كل عنصر من $A$ في 3.' }
+        math: '3A = \begin{bmatrix} 6 & -3 \\ 0 & 12 \end{bmatrix}'
+      - text: { en: 'Subtract place by place. Bottom left, a negative number is subtracted.', ar: 'اطرح موضعًا بموضع. في أسفل اليسار يُطرح عدد سالب.' }
+        math: '6 - 1 = 5, \quad -3 - 5 = -8, \quad 0 - (-2) = 2, \quad 12 - 3 = 9'
+    result: { en: 'The result is $\begin{bmatrix} 5 & -8 \\ 2 & 9 \end{bmatrix}$.', ar: 'الناتج هو $\begin{bmatrix} 5 & -8 \\ 2 & 9 \end{bmatrix}$.' }
+    answer: [[5, -8], [2, 9]]
+    check: { by: claims, claims: ['given.k * Matrix(given.A) - Matrix(given.B) == Matrix(answer)'] }
+  - id: ex-matrix-equality-scalar
+    title: { en: 'A scalar and a sum with unknowns', ar: 'عدد قياسي ومجموع فيهما مجاهيل' }
+    problem:
+      - p: { en: 'Find $x$ and $y$.', ar: 'أوجد $x$ و$y$.' }
+      - math: '2\begin{bmatrix} x & 1 \\ 3 & y - 2 \end{bmatrix} + \begin{bmatrix} 4 & -5 \\ 1 & 6 \end{bmatrix} = \begin{bmatrix} 10 & -3 \\ 7 & 0 \end{bmatrix}'
+    given: { k: 2, A: [[1], [3, -2]], B: [[4, -5], [1, 6]], C: [[10, -3], [7, 0]] }
+    steps:
+      - text: { en: 'The factor 2 reaches every entry, the whole difference $y - 2$ included.', ar: 'يصل العامل 2 إلى كل عنصر، ومنه الفرق $y - 2$ كاملًا.' }
+        math: '\begin{bmatrix} 2x + 4 & -3 \\ 7 & 2(y - 2) + 6 \end{bmatrix} = \begin{bmatrix} 10 & -3 \\ 7 & 0 \end{bmatrix}'
+      - text: { en: 'Top left:', ar: 'أعلى اليسار:' }
+        math: '2x + 4 = 10, \quad x = 3'
+      - text: { en: 'Bottom right:', ar: 'أسفل اليمين:' }
+        math: '2y + 2 = 0, \quad y = -1'
+    result: { en: '$x = 3$ and $y = -1$. The two other places agree.', ar: '$x = 3$ و$y = -1$. والموضعان الآخران متطابقان.' }
+    answer: [3, -1]
+    check: { by: claims, claims: ['given.k * Matrix([[answer[0], given.A[0][0]], [given.A[1][0], answer[1] + given.A[1][1]]]) + Matrix(given.B) == Matrix(given.C)'] }
+  - id: ex-matrix-equality-coupled
+    title: { en: 'Unknowns that occur together', ar: 'مجهولان يظهران معًا' }
+    problem:
+      - p: { en: 'Find $x$, $y$ and $z$.', ar: 'أوجد $x$ و$y$ و$z$.' }
+      - math: '\begin{bmatrix} x + y & z \\ x - y & 2z - 1 \end{bmatrix} = \begin{bmatrix} 5 & 4 \\ 1 & 7 \end{bmatrix}'
+    given: { right: [[5, 4], [1, 7]] }
+    steps:
+      - text: { en: 'The first column gives a system for $x$ and $y$.', ar: 'يعطي العمود الأول نظامًا للمجهولين $x$ و$y$.' }
+        math: 'x + y = 5, \quad x - y = 1'
+      - text: { en: 'Adding the two equations removes $y$.', ar: 'جمع المعادلتين يحذف $y$.' }
+        math: '2x = 6, \quad x = 3, \quad y = 2'
+      - text: { en: 'Two places speak about $z$. The first gives $z = 4$, and the second must confirm it.', ar: 'يتحدث موضعان عن $z$. الأول يعطي $z = 4$، ويجب أن يؤكده الثاني.' }
+        math: '2 \cdot 4 - 1 = 7'
+    result: { en: '$x = 3$, $y = 2$ and $z = 4$.', ar: '$x = 3$ و$y = 2$ و$z = 4$.' }
+    answer: [3, 2, 4]
+    check: { by: claims, claims: ['Matrix([[answer[0] + answer[1], answer[2]], [answer[0] - answer[1], 2 * answer[2] - 1]]) == Matrix(given.right)'] }
+  - id: ex-matrix-equality-both-sides
+    title: { en: 'Unknowns on both sides', ar: 'مجاهيل في الطرفين' }
+    problem:
+      - p: { en: 'Find $x$ and $y$.', ar: 'أوجد $x$ و$y$.' }
+      - math: '\frac{1}{2}\begin{bmatrix} x + 5 & 8 \\ 6 & 3y \end{bmatrix} = \begin{bmatrix} x & 4 \\ 3 & y + 2 \end{bmatrix}'
+    given: { k: '1/2', left: [5, 8, 6, 3], right: [4, 3, 2] }
+    steps:
+      - text: { en: 'Multiply both sides by 2, that is, every entry on both sides.', ar: 'اضرب الطرفين في 2، أي اضرب كل عنصر في الطرفين.' }
+        math: '\begin{bmatrix} x + 5 & 8 \\ 6 & 3y \end{bmatrix} = \begin{bmatrix} 2x & 8 \\ 6 & 2y + 4 \end{bmatrix}'
+      - text: { en: 'Top left:', ar: 'أعلى اليسار:' }
+        math: 'x + 5 = 2x, \quad x = 5'
+      - text: { en: 'Bottom right:', ar: 'أسفل اليمين:' }
+        math: '3y = 2y + 4, \quad y = 4'
+    result: { en: '$x = 5$ and $y = 4$.', ar: '$x = 5$ و$y = 4$.' }
+    answer: [5, 4]
+    check:
+      by: claims
+      claims:
+        - 'given.k * Matrix([[answer[0] + given.left[0], given.left[1]], [given.left[2], given.left[3] * answer[1]]]) == Matrix([[answer[0], given.right[0]], [given.right[1], answer[1] + given.right[2]]])'
+  - id: ex-matrix-equality-none
+    title: { en: 'Two places that disagree', ar: 'موضعان متعارضان' }
+    problem:
+      - p: { en: 'How many pairs of numbers $x$ and $y$ make the matrices equal?', ar: 'كم زوجًا من الأعداد $x$ و$y$ يجعل المصفوفتين متساويتين؟' }
+      - math: '\begin{bmatrix} x & 2x \\ 1 & y \end{bmatrix} = \begin{bmatrix} 3 & 5 \\ 1 & 0 \end{bmatrix}'
+    given: { left: [2, 1], right: [[3, 5], [1, 0]] }
+    steps:
+      - text: { en: 'The first entry demands $x = 3$. Then the second one would be $2 \cdot 3 = 6$.', ar: 'يشترط العنصر الأول أن $x = 3$. عندئذ يكون العنصر الثاني $2 \cdot 3 = 6$.' }
+      - text: { en: 'The right-hand side has $5$ there. One place that fails is enough to make the matrices different.', ar: 'لكن في الطرف الأيمن $5$ في هذا الموضع. ويكفي موضع واحد غير متطابق لتكون المصفوفتان مختلفتين.' }
+    result: { en: 'There are $0$ such pairs: the equation has no solution.', ar: 'عدد هذه الأزواج $0$: ليس للمعادلة حل.' }
+    answer: 0
+    check:
+      by: claims
+      claims: ['len(linsolve((Matrix([[1, 0], [given.left[0], 0], [0, 1]]), Matrix([given.right[0][0], given.right[0][1], given.right[1][1]])), *symbols("x y"))) == answer']
+  - id: ex-matrix-sum-stock
+    title: { en: 'Stock after a week', ar: 'المخزون بعد أسبوع' }
+    problem:
+      - p:
+          en: 'Invented data. The rows are two branches, the columns pens and notebooks. $S$ is the stock on Monday, $D$ one delivery, and $V$ what was sold during the week. The delivery came twice. What is left?'
+          ar: 'بيانات مختلقة. الصفان فرعان، والعمودان الأقلام والدفاتر. تمثّل $S$ مخزون يوم الاثنين، و$D$ توريدًا واحدًا، و$V$ ما بيع خلال الأسبوع. وصل التوريد مرتين. ماذا بقي؟'
+      - math: 'S = \begin{bmatrix} 30 & 12 \\ 25 & 18 \end{bmatrix}, \quad D = \begin{bmatrix} 10 & 6 \\ 8 & 4 \end{bmatrix}, \quad V = \begin{bmatrix} 35 & 20 \\ 30 & 15 \end{bmatrix}'
+    given: { S: [[30, 12], [25, 18]], D: [[10, 6], [8, 4]], V: [[35, 20], [30, 15]] }
+    steps:
+      - text: { en: 'The remaining stock is $S + 2D - V$. All three matrices use the same rows and columns, so the sum makes sense.', ar: 'المخزون الباقي هو $S + 2D - V$. للمصفوفات الثلاث الصفوف والأعمدة نفسها، فالجمع له معنى.' }
+      - text: { en: 'First branch:', ar: 'الفرع الأول:' }
+        math: '30 + 2 \cdot 10 - 35 = 15, \quad 12 + 2 \cdot 6 - 20 = 4'
+      - text: { en: 'Second branch:', ar: 'الفرع الثاني:' }
+        math: '25 + 2 \cdot 8 - 30 = 11, \quad 18 + 2 \cdot 4 - 15 = 11'
+    result: { en: 'The stock is $\begin{bmatrix} 15 & 4 \\ 11 & 11 \end{bmatrix}$: the first branch is running out of notebooks.', ar: 'المخزون هو $\begin{bmatrix} 15 & 4 \\ 11 & 11 \end{bmatrix}$: دفاتر الفرع الأول على وشك النفاد.' }
+    answer: [[15, 4], [11, 11]]
+    check: { by: claims, claims: ['Matrix(given.S) + 2 * Matrix(given.D) - Matrix(given.V) == Matrix(answer)'] }
+mistakes:
+  - wrong: { en: 'Solving for the unknowns and ignoring the other entries.', ar: 'إيجاد المجاهيل وتجاهل العناصر الأخرى.' }
+    right: { en: 'Every place is a condition. Only when all of them hold are the matrices equal.', ar: 'كل موضع شرط. ولا تتساوى المصفوفتان إلا إذا تحققت الشروط كلها.' }
+  - wrong: { en: 'Multiplying only the first row or the main diagonal by the scalar.', ar: 'ضرب الصف الأول أو القطر الرئيس وحده في العدد القياسي.' }
+    right: { en: 'A scalar multiplies every entry. Multiplying one row alone is a different step, used when a system of equations is solved.', ar: 'يُضرب العدد القياسي في كل عنصر. أما ضرب صف واحد وحده فخطوة أخرى تُستعمل عند حل نظام من المعادلات.' }
+  - wrong: { en: 'Adding a number to a matrix, as in $A + 2$.', ar: 'إضافة عدد إلى مصفوفة كما في $A + 2$.' }
+    right: { en: 'Only matrices of the same size can be added.', ar: 'لا تُجمع إلا المصفوفات التي لها الرتبة نفسها.' }
+summary:
+  - { en: 'Equal means: same size and the same entry in every place.', ar: 'التساوي يعني الرتبة نفسها والعنصر نفسه في كل موضع.' }
+  - { en: 'Sums, differences and multiples by a scalar are calculated place by place.', ar: 'يُحسب الجمع والطرح والضرب في عدد قياسي موضعًا بموضع.' }
+  - { en: 'An equation between matrices is a list of equations between numbers.', ar: 'المعادلة بين مصفوفتين قائمة من المعادلات بين أعداد.' }
+  - { en: 'Check all entries: a single contradiction means that there is no solution.', ar: 'تحقّق من كل العناصر: تناقض واحد يعني أنه لا حل.' }
+checks:
+  - id: chk-matrix-equality-both
+    ask:
+      - p: { en: 'What is $x$?', ar: 'ما قيمة $x$؟' }
+      - math: '\begin{bmatrix} 3x - 1 & 0 \\ 2 & 6 \end{bmatrix} = \begin{bmatrix} x + 9 & 0 \\ 2 & 6 \end{bmatrix}'
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { left: [3, -1], right: 9 }
+    explain:
+      en: 'Only the top left place contains the unknown: $3x - 1 = x + 9$ gives $2x = 10$, so $x = 5$.'
+      ar: 'الموضع الأعلى الأيسر وحده فيه المجهول: $3x - 1 = x + 9$ تعطي $2x = 10$، إذن $x = 5$.'
+    check: { by: claims, claims: ['given.left[0] * answer + given.left[1] == answer + given.right'] }
+  - id: chk-matrix-sum-order
+    ask:
+      - p: { en: 'Compute $2\begin{bmatrix} 1 & -3 \\ 0 & 4 \end{bmatrix} + \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$.', ar: 'احسب $2\begin{bmatrix} 1 & -3 \\ 0 & 4 \end{bmatrix} + \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$.' }
+    options:
+      - { en: '$\begin{bmatrix} 4 & -4 \\ 2 & 10 \end{bmatrix}$', ar: '$\begin{bmatrix} 4 & -4 \\ 2 & 10 \end{bmatrix}$' }
+      - { en: '$\begin{bmatrix} 3 & -5 \\ 1 & 9 \end{bmatrix}$', ar: '$\begin{bmatrix} 3 & -5 \\ 1 & 9 \end{bmatrix}$' }
+      - { en: '$\begin{bmatrix} 3 & -5 \\ 1 & 5 \end{bmatrix}$', ar: '$\begin{bmatrix} 3 & -5 \\ 1 & 5 \end{bmatrix}$' }
+    correct: [1]
+    given: { k: 2, A: [[1, -3], [0, 4]], B: [[1, 1], [1, 1]], options: [[[4, -4], [2, 10]], [[3, -5], [1, 9]], [[3, -5], [1, 5]]] }
+    explain:
+      en: 'Multiply first, then add. The first option added first and doubled afterwards; the third forgot to double the entry 4.'
+      ar: 'اضرب أولًا ثم اجمع. الخيار الأول جمع أولًا ثم ضاعف، والثالث نسي مضاعفة العنصر 4.'
+    check:
+      by: claims
+      claims: ['[i for i, m in enumerate(given.options) if Matrix(m) == given.k * Matrix(given.A) + Matrix(given.B)] == [answer]']
+  - id: chk-matrix-equality-size
+    ask:
+      - p: { en: 'Which sum is defined?', ar: 'أي مجموع معرَّف؟' }
+    options:
+      - { en: 'a $2 \times 3$ matrix plus a $3 \times 2$ matrix', ar: 'مصفوفة $2 \times 3$ زائد مصفوفة $3 \times 2$' }
+      - { en: 'a $2 \times 2$ matrix plus a $2 \times 3$ matrix', ar: 'مصفوفة $2 \times 2$ زائد مصفوفة $2 \times 3$' }
+      - { en: 'a $3 \times 2$ matrix plus a $3 \times 2$ matrix', ar: 'مصفوفة $3 \times 2$ زائد مصفوفة $3 \times 2$' }
+    correct: [2]
+    given: { options: [[[2, 3], [3, 2]], [[2, 2], [2, 3]], [[3, 2], [3, 2]]] }
+    explain:
+      en: 'Rows and columns must agree. In the first option both matrices have six entries, but the places do not correspond.'
+      ar: 'يجب أن يتطابق عدد الصفوف وعدد الأعمدة. في الخيار الأول لكل من المصفوفتين ستة عناصر، لكن المواضع لا تتقابل.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if o[0] == o[1]] == [answer]'] }
+  - id: chk-matrix-equality-system
+    ask:
+      - p: { en: 'What is $y$?', ar: 'ما قيمة $y$؟' }
+      - math: '\begin{bmatrix} x + y & 1 \\ 0 & x + 2y \end{bmatrix} = \begin{bmatrix} 4 & 1 \\ 0 & 1 \end{bmatrix}'
+    form: { t: num, d: 1, c: ['-3', '0', '0', '0'] }
+    given: { sums: [4, 1], factor: 2 }
+    explain:
+      en: 'The diagonal gives $x + y = 4$ and $x + 2y = 1$. Subtracting the first from the second leaves $y = -3$, and then $x = 7$.'
+      ar: 'يعطي القطر $x + y = 4$ و$x + 2y = 1$. وبطرح الأولى من الثانية يبقى $y = -3$، ثم $x = 7$.'
+    check: { by: claims, claims: ['(given.sums[0] - answer) + given.factor * answer == given.sums[1]'] }
+practice: { categories: [C14] }
+related: [les-matrix-notation, les-linear-system, les-matrix-equation]
+provenance: { text: original, data: synthetic }

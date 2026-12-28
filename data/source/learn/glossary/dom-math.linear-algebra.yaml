@@ -1,0 +1,154 @@
+- id: trm-matrix-product
+  term: { en: 'matrix product', ar: 'حاصل ضرب المصفوفات' }
+  definition:
+    en: 'The matrix whose entry in row i and column j is row i of the first factor times column j of the second, added up in pairs. It exists only if the first factor has as many columns as the second has rows.'
+    ar: 'المصفوفة التي ينتج كل عنصر فيها من ضرب صف من العامل الأول في عمود من العامل الثاني، عددًا بعدد، ثم الجمع: يحدد i رقم الصف وj رقم العمود. ولا يوجد إلا إذا ساوى عدد أعمدة العامل الأول عدد صفوف الثاني.'
+  context:
+    en: 'The order counts: $AB$ and $BA$ are different in general.'
+    ar: 'الترتيب مهم: $AB$ و$BA$ مختلفان في الحالة العامة.'
+  domains: [dom-math]
+  related: [trm-matrix, trm-identity-matrix]
+- id: trm-identity-matrix
+  term: { en: 'identity matrix', ar: 'مصفوفة الوحدة' }
+  definition:
+    en: 'The square matrix with 1 on the main diagonal and 0 everywhere else. Multiplying by it changes nothing.'
+    ar: 'المصفوفة المربعة التي على قطرها الرئيس 1 وفي كل موضع آخر 0. والضرب فيها لا يغيّر شيئًا.'
+  domains: [dom-math]
+  related: [trm-square-matrix, trm-inverse-matrix]
+- id: trm-eigenvalue
+  term: { en: 'eigenvalue', ar: 'قيمة ذاتية' }
+  definition:
+    en: 'A number by which a square matrix multiplies some vector other than the zero vector.'
+    ar: 'عدد تضرب فيه المصفوفة المربعة متجهًا ما غير المتجه الصفري.'
+  context:
+    en: 'In symbols: $Av = \lambda v$ with $v \neq 0$.'
+    ar: 'بالرموز: $Av = \lambda v$ حيث $v \neq 0$.'
+  domains: [dom-math]
+  related: [trm-eigenvector, trm-characteristic-polynomial]
+- id: trm-eigenvector
+  term: { en: 'eigenvector', ar: 'متجه ذاتي' }
+  definition:
+    en: 'A vector, not the zero vector, that a square matrix turns into a multiple of itself.'
+    ar: 'متجه غير صفري تحوّله المصفوفة المربعة إلى مضاعف له.'
+  context:
+    en: 'Every multiple of it, except the zero vector, is an eigenvector for the same eigenvalue.'
+    ar: 'كل مضاعف له، عدا المتجه الصفري، متجه ذاتي للقيمة الذاتية نفسها.'
+  domains: [dom-math]
+  related: [trm-eigenvalue]
+- id: trm-characteristic-polynomial
+  term: { en: 'characteristic polynomial', ar: 'كثيرة الحدود المميزة' }
+  definition:
+    en: 'The polynomial in λ given by the determinant of A − λI. Its zeros are the eigenvalues of A.'
+    ar: 'كثيرة الحدود في λ التي يعطيها محدد A − λI، وأصفارها هي القيم الذاتية للمصفوفة A.'
+  context:
+    en: 'Some texts use the determinant of $\lambda I - A$. The zeros are the same.'
+    ar: 'تستعمل بعض الكتب محدد $\lambda I - A$، والأصفار هي نفسها.'
+  domains: [dom-math]
+  related: [trm-determinant, trm-eigenvalue]
+- id: trm-trace
+  term: { en: 'trace of a matrix', ar: 'أثر المصفوفة' }
+  abbr: tr
+  definition:
+    en: 'The sum of the entries on the main diagonal of a square matrix. It equals the sum of the eigenvalues, each counted as often as it occurs.'
+    ar: 'مجموع عناصر القطر الرئيس في مصفوفة مربعة. ويساوي مجموع القيم الذاتية، مع عدّ كل قيمة بعدد مرات تكرارها.'
+  domains: [dom-math]
+  related: [trm-square-matrix, trm-eigenvalue]
+- id: trm-vector
+  term: { en: 'vector', ar: 'متجه' }
+  definition:
+    en: 'A quantity with a length and a direction, given by its components along the axes.'
+    ar: 'كمية لها طول واتجاه، تُعطى بمركّباتها على المحاور.'
+  context:
+    en: 'The components stand in a row, $\langle 1, 2, 2 \rangle$ or $(1, 2, 2)$, or in a column. The zero vector has the length 0 and no direction.'
+    ar: 'تُكتب المركّبات في صف، $\langle 1, 2, 2 \rangle$ أو $(1, 2, 2)$، أو في عمود. والمتجه الصفري طوله 0 ولا اتجاه له.'
+  domains: [dom-math]
+  related: [trm-dot-product, trm-cross-product]
+- id: trm-dot-product
+  term: { en: 'dot product', ar: 'ضرب قياسي' }
+  definition:
+    en: 'The number obtained by multiplying two vectors component by component and adding the products.'
+    ar: 'العدد الناتج من ضرب كل مركّبة من متجه في نظيرتها من متجه آخر ثم جمع حواصل الضرب.'
+  domains: [dom-math]
+  related: [trm-vector, trm-cross-product]
+- id: trm-cross-product
+  term: { en: 'cross product', ar: 'ضرب اتجاهي' }
+  definition:
+    en: 'A vector made from two vectors in space. It is perpendicular to both, and its length is the area of the parallelogram they span.'
+    ar: 'متجه يُكوَّن من متجهين في الفضاء، فيكون عموديًا على كليهما، وطوله مساحة متوازي الأضلاع الذي يولّدانه.'
+  context:
+    en: 'Point the first finger of the right hand along the first factor and the middle finger along the second: the thumb shows the direction of the product.'
+    ar: 'وجّه سبابة اليد اليمنى مع العامل الأول والوسطى مع الثاني، فيشير الإبهام إلى اتجاه الناتج.'
+  domains: [dom-math]
+  related: [trm-vector, trm-determinant]
+- id: trm-rank
+  term: { en: 'rank of a matrix', ar: 'رتبة المصفوفة' }
+  definition:
+    en: 'The largest number of linearly independent rows of the matrix. It equals the number of pivots in row echelon form and the largest number of independent columns.'
+    ar: 'أكبر عدد من صفوف المصفوفة المستقلة خطيًا. ويساوي عدد المحاور في الصيغة الدرجية الصفية وأكبر عدد من الأعمدة المستقلة.'
+  domains: [dom-math]
+  related: [trm-linear-independence, trm-matrix]
+- id: trm-linear-independence
+  term: { en: 'linear independence', ar: 'استقلال خطي' }
+  definition:
+    en: 'The property of a set of vectors that none of them can be written as a sum of multiples of the others.'
+    ar: 'خاصية لمجموعة متجهات لا يمكن فيها كتابة أي متجه مجموعًا لمضاعفات المتجهات الأخرى.'
+  context:
+    en: 'A single vector is independent exactly when it is not the zero vector.'
+    ar: 'المتجه الواحد مستقل إذا لم يكن المتجه الصفري، وفي هذه الحالة فقط.'
+  domains: [dom-math]
+  related: [trm-rank, trm-basis]
+- id: trm-basis
+  term: { en: 'basis', ar: 'قاعدة الفضاء' }
+  definition:
+    en: 'Linearly independent vectors from which every vector of a space can be built in exactly one way.'
+    ar: 'متجهات مستقلة خطيًا يمكن أن يتكوّن منها كل متجه في الفضاء بطريقة واحدة فقط. وتُسمّى أيضًا أساس الفضاء.'
+  domains: [dom-math]
+  related: [trm-linear-independence]
+- id: trm-orthogonal
+  term: { en: 'orthogonal', ar: 'متعامد' }
+  definition:
+    en: 'Two vectors are orthogonal if their dot product is 0. For vectors other than zero this means a right angle.'
+    ar: 'يكون المتجهان متعامدين إذا كان ضربهما القياسي 0. وللمتجهات غير الصفرية يعني ذلك زاوية قائمة.'
+  domains: [dom-math]
+  related: [trm-dot-product]
+- id: trm-iteration
+  term: { en: 'iteration', ar: 'تكرار' }
+  definition:
+    en: 'One round of a method that computes a new estimate from the last one, and also the repetition of such rounds.'
+    ar: 'جولة واحدة من طريقة تحسب تقديرًا جديدًا من التقدير السابق، ويُطلق أيضًا على تتابع هذه الجولات.'
+  context:
+    en: 'The estimate after $k$ rounds is written $x^{(k)}$. The brackets show that $k$ is a counter and not an exponent.'
+    ar: 'يُكتب التقدير بعد $k$ من الجولات $x^{(k)}$. ويدل القوسان على أن $k$ عدّاد وليس أسًا.'
+  domains: [dom-math]
+  related: [trm-tolerance]
+- id: trm-tolerance
+  term: { en: 'tolerance', ar: 'تفاوت' }
+  definition:
+    en: 'A small positive number fixed in advance: a method stops when the change or the error is smaller than it.'
+    ar: 'عدد موجب صغير يُحدَّد مسبقًا، فتتوقف الطريقة عندما يصبح التغيّر أو الخطأ أصغر منه. ويُسمّى أيضًا حد التفاوت أو التسامح.'
+  domains: [dom-math]
+  related: [trm-iteration]
+- id: trm-diagonal-dominance
+  term: { en: 'diagonal dominance', ar: 'هيمنة قطرية' }
+  definition:
+    en: 'The property of a square matrix that in every row the entry on the main diagonal is at least as large in absolute value as all other entries of the row together; in the strict form it is larger.'
+    ar: 'خاصية لمصفوفة مربعة لا تقل فيها القيمة المطلقة لعنصر القطر الرئيس في كل صف عن مجموع القيم المطلقة لبقية عناصر الصف، وفي الصورة الصارمة تكون أكبر منه.'
+  domains: [dom-math]
+  related: [trm-square-matrix, trm-iteration]
+- id: trm-approximation
+  term: { en: 'approximation', ar: 'تقريب' }
+  definition:
+    en: 'A value close to the exact one that is used in its place. It is useful only if one knows how large the error can be.'
+    ar: 'قيمة قريبة من القيمة الدقيقة تُستعمل بدلًا منها. ولا تفيد إلا إذا عُرف أقصى مقدار ممكن للخطأ.'
+  context:
+    en: 'The sign $\approx$ is read "is approximately": $\frac{1}{3} \approx 0.333$.'
+    ar: 'تُقرأ العلامة $\approx$ «يساوي تقريبًا»: $\frac{1}{3} \approx 0.333$.'
+  domains: [dom-math]
+  related: [trm-tolerance]
+- id: trm-bisection
+  term: { en: 'bisection method', ar: 'طريقة التنصيف' }
+  definition:
+    en: 'A method for a zero of a continuous function: halve an interval at whose ends the function has opposite signs, and always keep the half in which the signs differ.'
+    ar: 'طريقة لإيجاد صفر دالة متصلة: تُنصَّف فترة تختلف إشارتا الدالة عند طرفيها، ويُحتفظ في كل مرة بالنصف الذي تختلف فيه الإشارتان.'
+  domains: [dom-math]
+  related: [trm-iteration, trm-approximation]

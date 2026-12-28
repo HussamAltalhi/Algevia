@@ -8,8 +8,9 @@ import type { LearnIndex } from '../../learn/types.ts';
 import { Btn, Card, Field, MathTex, Select, useT } from '../kit.tsx';
 import { fmtDay } from '../learning.tsx';
 import { EmptyState, PageHeader, ProgressBar } from '../parts.tsx';
-import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
+import { ReadingSelect, Say, Show, Txt } from './content.tsx';
 import { lessonHref, MissingNote, textLink } from './shared.tsx';
+import { inSubject, SubjectSelect } from './SubjectSelect.tsx';
 
 function Round({ cards, onEnd }: { cards: Flashcard[]; onEnd: () => void }) {
   const t = useT();
@@ -60,8 +61,8 @@ function Round({ cards, onEnd }: { cards: Flashcard[]; onEnd: () => void }) {
             {c.back.map((b, i) => (
               <Txt key={i} b={b} as="div" />
             ))}
-            {c.lesson && (
-              <a href={lessonHref(c.lesson)} className={`${textLink} w-fit text-sm`}>
+            {c.lessons[0] && (
+              <a href={lessonHref(c.lessons[0])} className={`${textLink} w-fit text-sm`}>
                 {t('cards.lesson')}
               </a>
             )}
@@ -87,16 +88,15 @@ function Round({ cards, onEnd }: { cards: Flashcard[]; onEnd: () => void }) {
 
 function Decks({ x, cards }: { x: LearnIndex; cards: Flashcard[] }) {
   const t = useT();
-  const w = useWords();
   const records = useCardRecords();
-  const [domain, setDomain] = useState('');
+  const [subject, setSubject] = useState('');
   const [kind, setKind] = useState<DeckKind | ''>('');
   const [round, setRound] = useState<Flashcard[] | null>(null);
   const [now] = useState(() => Date.now());
   if (round) return <Round cards={round} onEnd={() => setRound(null)} />;
   if (!cards.length) return <EmptyState>{t('learn.nothing')}</EmptyState>;
   if (!records) return null;
-  const chosen = cards.filter((c) => (!domain || c.domain === domain) && (!kind || c.kind === kind));
+  const chosen = cards.filter((c) => inSubject(x, subject, c) && (!kind || c.kind === kind));
   const queue = cardQueue(
     chosen.map((c) => c.id),
     records,
@@ -113,18 +113,7 @@ function Decks({ x, cards }: { x: LearnIndex; cards: Flashcard[] }) {
     <Card>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-3">
-          <Field label={t('learn.domain')}>
-            <Select value={domain} onChange={(e) => setDomain(e.target.value)} data-testid="cards-domain">
-              <option value="">{t('learn.allDomains')}</option>
-              {x.domains
-                .filter((d) => cards.some((c) => c.domain === d.id))
-                .map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {w(d.title)}
-                  </option>
-                ))}
-            </Select>
-          </Field>
+          <SubjectSelect x={x} value={subject} onChange={setSubject} entries={cards} testId="cards-subject" />
           <Field label={t('cards.kind')}>
             <Select value={kind} onChange={(e) => setKind(e.target.value as DeckKind | '')} data-testid="cards-kind">
               <option value="">{t('cards.kind.all')}</option>

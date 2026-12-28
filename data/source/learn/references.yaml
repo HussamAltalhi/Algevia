@@ -1,1 +1,96 @@
-[]
+- id: ref-rfc-1034
+  kind: standard
+  title: 'RFC 1034: Domain Names - Concepts and Facilities'
+  by: 'P. Mockapetris, IETF'
+  year: 1987
+  version: 'November 1987'
+  url: 'https://www.rfc-editor.org/rfc/rfc1034.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-1122
+  kind: standard
+  title: 'RFC 1122: Requirements for Internet Hosts - Communication Layers'
+  by: 'R. Braden (editor), IETF'
+  year: 1989
+  version: 'October 1989'
+  url: 'https://www.rfc-editor.org/rfc/rfc1122.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-1918
+  kind: standard
+  title: 'RFC 1918: Address Allocation for Private Internets'
+  by: 'Y. Rekhter, B. Moskowitz, D. Karrenberg, G. J. de Groot, E. Lear, IETF'
+  year: 1996
+  version: 'February 1996'
+  url: 'https://www.rfc-editor.org/rfc/rfc1918.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-2001
+  kind: standard
+  title: 'RFC 2001: TCP Slow Start, Congestion Avoidance, Fast Retransmit, and Fast Recovery Algorithms'
+  by: 'W. R. Stevens, IETF'
+  year: 1997
+  version: 'January 1997'
+  url: 'https://www.rfc-editor.org/rfc/rfc2001.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-2328
+  kind: standard
+  title: 'RFC 2328: OSPF Version 2'
+  by: 'J. Moy, IETF'
+  year: 1998
+  version: 'April 1998'
+  url: 'https://www.rfc-editor.org/rfc/rfc2328.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-2453
+  kind: standard
+  title: 'RFC 2453: RIP Version 2'
+  by: 'G. Malkin, IETF'
+  year: 1998
+  version: 'November 1998'
+  url: 'https://www.rfc-editor.org/rfc/rfc2453.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-3021
+  kind: standard
+  title: 'RFC 3021: Using 31-Bit Prefixes on IPv4 Point-to-Point Links'
+  by: 'A. Retana, R. White, V. Fuller, D. McPherson, IETF'
+  year: 2000
+  version: 'December 2000'
+  url: 'https://www.rfc-editor.org/rfc/rfc3021.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-4632
+  kind: standard
+  title: 'RFC 4632: Classless Inter-domain Routing (CIDR)'
+  by: 'V. Fuller, T. Li, IETF'
+  year: 2006
+  version: 'August 2006'
+  url: 'https://www.rfc-editor.org/rfc/rfc4632.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-5681
+  kind: standard
+  title: 'RFC 5681: TCP Congestion Control'
+  by: 'M. Allman, V. Paxson, E. Blanton, IETF'
+  year: 2009
+  version: 'September 2009'
+  url: 'https://www.rfc-editor.org/rfc/rfc5681.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-5737
+  kind: standard
+  title: 'RFC 5737: IPv4 Address Blocks Reserved for Documentation'
+  by: 'J. Arkko, M. Cotton, L. Vegoda, IETF'
+  year: 2010
+  version: 'January 2010'
+  url: 'https://www.rfc-editor.org/rfc/rfc5737.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-9110
+  kind: standard
+  title: 'RFC 9110: HTTP Semantics'
+  by: 'R. Fielding, M. Nottingham, J. Reschke (editors), IETF'
+  year: 2022
+  version: 'June 2022'
+  url: 'https://www.rfc-editor.org/rfc/rfc9110.txt'
+  accessed: '2026-12-28'
+- id: ref-rfc-9293
+  kind: standard
+  title: 'RFC 9293: Transmission Control Protocol (TCP)'
+  by: 'W. Eddy (editor), IETF'
+  year: 2022
+  version: 'August 2022'
+  url: 'https://www.rfc-editor.org/rfc/rfc9293.txt'
+  accessed: '2026-12-28'

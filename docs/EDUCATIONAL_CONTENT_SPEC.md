@@ -16,6 +16,7 @@ data/source/learn/
   concepts/<domain>.yaml            concepts with their prerequisites and evidence
   glossary/<domain>.yaml            terms and definitions
   formulas/<domain>.yaml            formula entries, each with a checked example
+                                    (concepts, glossary and formulas may be split: <domain>.<part>.yaml)
   references.yaml                   everything the content cites
   paths.yaml                        learning paths
   lessons/<domain>/<lesson id>.yaml one lesson per file, named after its id
@@ -88,7 +89,7 @@ examples with different purposes, where that is educationally meaningful; the nu
 `version` rises when the meaning of a lesson changes, not for a corrected typing error.
 
 **Blocks** (used by introduction, theory, problems, questions, applications): `p`, `list` (`ordered`), `math`, `code`
-(`lang`, `src`, `out`, for SQL `setup`), `table`, `note` (`tone`), `diagram` with `alt` (shapes: `app/frontend/src/core/diagram.ts`), `tool` with `preset`.
+(`lang`, `src`, `out`, for SQL `setup`), `table`, `note` (`tone`), `diagram` with `alt` (shapes: `app/frontend/src/core/diagram.ts`), `board`, `tool` with `preset`.
 
 **Tools** in a lesson, read strictly by `app/frontend/src/learn/tools.ts`; a preset it cannot read is refused **[checked]**:
 
@@ -97,6 +98,26 @@ examples with different purposes, where that is educationally meaningful; the nu
 | `matrix2` | `2, 1, 1, 3` (rows; whole or decimal, at most 9 in size) | the rows as arrows, their parallelogram, the determinant |
 | `plot` | `a*x^2 + c; a=1 -3:3; c=0 -5:5; x -5:5; y -6:6` | a graph with up to three sliders a, b, c |
 | `truth` | `!(A & B); !A \| !B` (one to four formulas over A–D) | one truth table with switches |
+
+**Boards** (block `board`, with an optional `caption`, or `board` in a step), read strictly by
+`app/frontend/src/learn/board.ts` **[checked]**. Cells are named `r2c5`: row from the top, column from the start of the
+row, from 1.
+
+| Key | Meaning |
+|---|---|
+| `rows` | one text per row: one character per cell, or one word per cell when the rows hold spaces. `.` empty, `#` blocked, `:125` pencil marks 1, 2, 5, `16\9` a clue cell (16 down, 9 across; `16\` or `\9` alone) |
+| `boxes` | `3x3`: thick lines around boxes of 3 rows and 3 columns |
+| `regions` | rows of letters like `rows`; thick lines between different letters (cages) |
+| `corner` | `{ r1c1: '12+' }`: small text in the corner of a cell |
+| `signs` | `r1c1<r1c2 r1c1>r2c1`: signs between neighbours, the first cell before or above the second |
+| `mark` | `r1c1 r2c1-r2c4`: highlighted cells and straight ranges |
+| `top`, `left` | clues above the columns and beside the rows (`'3 1'`) |
+| `axes` | `true`: row and column numbers |
+| `dir` | `rtl` for an Arabic word puzzle: column 1 is on the right |
+
+A board is written once: the verifier gives a check the boards of the problem as `given.board` (the first), `given.boards`,
+and those of the steps as `given.stepBoards`; `rows` and `regions` are lists of cells there. A puzzle example is checked by a
+script that solves the shown board completely and compares every step board with the solutions.
 
 `practice` names exercise `categories`, a laboratory `tool` (a page of Visualisation), a `tutor` kind (`arithmetic`,
 `equation`, `system`, `boolean`, `table`) and a `puzzle` kind; names that do not exist are refused **[checked]**.
@@ -123,7 +144,8 @@ Every worked example, formula example and knowledge check carries `check`:
 
 `scripts/verify/verify_lessons.py` also repeats each check with a wrong answer (one that still passes is refused),
 requires the shown problem to hold the numbers of `given`, requires the result to state the checked answer in the same
-order and with its sign, recomputes every numeric chain of equalities it can read (displayed or inline), and runs every
+order and with its sign, recomputes every chain of equalities it can read (displayed or inline; numbers, matrices, vectors and the lines of an
+aligned block; a letter that `given` defines as a matrix is read as that matrix), and runs every
 program that shows an output. A missing interpreter is a failure, not a skip. Programs run only at
 development time.
 

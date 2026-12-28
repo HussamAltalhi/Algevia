@@ -1,0 +1,113 @@
+- id: trm-variable
+  term: { en: 'variable', ar: 'متغير' }
+  definition:
+    en: 'A name in a program under which a value is stored. The value can be replaced by an assignment.'
+    ar: 'اسم في البرنامج تُخزَّن تحته قيمة، ويمكن تبديل القيمة بالإسناد.'
+  domains: [dom-cs]
+  related: [trm-data-type, trm-scope]
+- id: trm-data-type
+  term: { en: 'data type', ar: 'نوع بيانات' }
+  definition:
+    en: 'A set of values together with the operations allowed on them, such as whole numbers, texts or truth values.'
+    ar: 'مجموعة قيم مع العمليات المسموحة عليها، كالأعداد الصحيحة أو النصوص أو قيم الصواب.'
+  domains: [dom-cs]
+- id: trm-scope
+  term: { en: 'scope', ar: 'نطاق المتغير' }
+  definition:
+    en: 'The part of a program in which a declared name can be used.'
+    ar: 'الجزء من البرنامج الذي يمكن فيه استعمال اسم مصرَّح عنه.'
+  domains: [dom-cs]
+  related: [trm-variable]
+- id: trm-reference
+  term: { en: 'reference', ar: 'مرجع' }
+  definition:
+    en: 'A value that leads to an object in memory. Copying it gives a second way to the same object, not a second object.'
+    ar: 'قيمة تقود إلى كائن في الذاكرة. نسخها يعطي طريقًا ثانيًا إلى الكائن نفسه، لا كائنًا ثانيًا.'
+  domains: [dom-cs]
+  related: [trm-variable]
+- id: trm-loop
+  term: { en: 'loop', ar: 'حلقة' }
+  definition:
+    en: 'A part of a program that is repeated for a series of values or as long as a condition is true.'
+    ar: 'جزء من البرنامج يتكرر لسلسلة من القيم، أو ما دام شرط ما صائبًا.'
+  domains: [dom-cs]
+  related: [trm-trace-table]
+- id: trm-trace-table
+  term: { en: 'trace table', ar: 'جدول التتبع' }
+  definition:
+    en: 'A table with one column for each variable and one row for each step or pass, which shows the values at that moment.'
+    ar: 'جدول فيه عمود لكل متغير وصفّ لكل خطوة أو مرور، ويبيّن القيم في تلك اللحظة.'
+  domains: [dom-cs]
+  related: [trm-variable, trm-loop]
+- id: trm-defect
+  term: { en: 'defect', ar: 'خلل برمجي' }
+  definition:
+    en: 'A place in a program that is wrong. It causes a failure only when it is carried out and its effect reaches the result.'
+    ar: 'موضع خاطئ في البرنامج. لا يسبب عطلًا إلا إذا نُفِّذ ووصل أثره إلى النتيجة.'
+  domains: [dom-cs]
+- id: trm-control-flow-graph
+  term: { en: 'control-flow graph', ar: 'مخطط تدفق التحكم' }
+  definition:
+    en: 'A directed graph of a program: the nodes are statements and conditions, the arrows lead to what can be carried out next.'
+    ar: 'مخطط موجَّه للبرنامج: رؤوسه العبارات والشروط، وتقود أسهمه إلى ما يمكن تنفيذه بعدها.'
+  domains: [dom-cs]
+- id: trm-coupling
+  term: { en: 'coupling', ar: 'اقتران' }
+  definition:
+    en: 'How strongly one module depends on another, for example on its data or on its inside. Loose coupling keeps changes local.'
+    ar: 'شدة اعتماد وحدة على وحدة أخرى، على بياناتها أو داخلها مثلًا. ويُبقي الاقتران الضعيف التغييرات في موضعها.'
+  domains: [dom-cs]
+  related: [trm-cohesion]
+- id: trm-cohesion
+  term: { en: 'cohesion', ar: 'تماسك' }
+  definition:
+    en: 'How closely the parts of one module belong together. It is strongest when all of them serve a single task.'
+    ar: 'مدى ترابط أجزاء الوحدة الواحدة. وأقواه حين تخدم كلها مهمة واحدة.'
+  domains: [dom-cs]
+  related: [trm-coupling]
+- id: trm-interface
+  term: { en: 'interface', ar: 'واجهة برمجية' }
+  definition:
+    en: 'A list of the operations an object offers, without saying how they are carried out.'
+    ar: 'قائمة بالعمليات التي يقدمها كائن، دون بيان كيفية تنفيذها.'
+  domains: [dom-cs]
+- id: trm-refactoring
+  term: { en: 'refactoring', ar: 'إعادة هيكلة الشيفرة' }
+  definition:
+    en: 'A change to the structure of code that leaves its observable behaviour as it was.'
+    ar: 'تغيير في بنية الشيفرة يُبقي سلوكها الظاهر كما كان.'
+  domains: [dom-cs]
+- id: trm-design-pattern
+  term: { en: 'design pattern', ar: 'نمط تصميم' }
+  definition:
+    en: 'A named, proven arrangement of classes and objects for a design problem that occurs again and again.'
+    ar: 'ترتيب مجرَّب للأصناف والكائنات له اسم، ويحل مشكلة تصميم تتكرر.'
+  domains: [dom-cs]
+  related: [trm-interface]
+- id: trm-test-case
+  term: { en: 'test case', ar: 'حالة اختبار' }
+  definition:
+    en: 'An input together with the result that the specification demands for it.'
+    ar: 'مُدخل مع النتيجة التي تطلبها المواصفة له.'
+  domains: [dom-cs]
+- id: trm-equivalence-class
+  term: { en: 'equivalence class of inputs', ar: 'فئة تكافؤ للمدخلات' }
+  definition:
+    en: 'A set of inputs that the specification treats alike, so that one of them can stand for the others in a test.'
+    ar: 'مجموعة مدخلات تعاملها المواصفة بالطريقة نفسها، فينوب أحدها عن البقية في الاختبار.'
+  domains: [dom-cs]
+  related: [trm-boundary-value]
+- id: trm-boundary-value
+  term: { en: 'boundary value', ar: 'قيمة حدية' }
+  definition:
+    en: 'The last value of an equivalence class or the first value of the next one.'
+    ar: 'آخر قيمة في فئة تكافؤ أو أول قيمة في الفئة التالية.'
+  domains: [dom-cs]
+  related: [trm-equivalence-class]
+- id: trm-coverage
+  term: { en: 'test coverage', ar: 'تغطية الاختبار' }
+  definition:
+    en: 'The share of the statements or of the decision outcomes of a program that a set of tests has carried out.'
+    ar: 'نسبة ما نفّذته مجموعة اختبارات من عبارات البرنامج أو من نتائج قراراته.'
+  domains: [dom-cs]
+  related: [trm-test-case]

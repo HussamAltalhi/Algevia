@@ -1,4 +1,4 @@
 format: algevia-learn
 schemaVersion: 1
-contentVersion: 1.0.0
+contentVersion: 1.1.0
 domains: [dom-math, dom-cs, dom-puzzles]

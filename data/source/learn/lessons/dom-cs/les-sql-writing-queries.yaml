@@ -1,0 +1,471 @@
+id: les-sql-writing-queries
+version: 1
+level: intermediate
+minutes: 40
+title: { en: 'From a question to a query', ar: 'من السؤال إلى الاستعلام' }
+teaches: [con-sql-task-to-query, con-sql-set-operations]
+intro:
+  - p:
+      en: 'A query that runs is not yet a query that is right. "Who has never booked a course?" can return an empty list although two people belong on it, and no error message appears. This lesson shows how to turn a question into a query step by step, and where a wrong result goes unnoticed.'
+      ar: 'الاستعلام الذي يعمل ليس بالضرورة استعلامًا صحيحًا. قد يعيد سؤال مثل «من لم يحجز أي دورة؟» قائمة فارغة مع أن شخصين يجب أن يظهرا فيها، ولا تظهر أي رسالة خطأ. يبيّن هذا الدرس كيف تحوّل السؤال إلى استعلام خطوة خطوة، وأين تمرّ النتيجة الخاطئة دون أن ينتبه إليها أحد.'
+objectives:
+  - { en: 'Break a question down into tables, conditions, groups and order.', ar: 'تحليل السؤال إلى جداول وشروط ومجموعات وترتيب.' }
+  - { en: 'Read a request in relational algebra and write it in SQL.', ar: 'قراءة طلب مكتوب بالجبر العلائقي وكتابته بلغة SQL.' }
+  - { en: 'Use subqueries for a value, a list or a test of existence.', ar: 'استعمال الاستعلام الفرعي للحصول على قيمة أو قائمة أو لفحص الوجود.' }
+  - { en: 'Combine results with `UNION`, `INTERSECT` and `EXCEPT`, and predict what happens to duplicates and `NULL`.', ar: 'دمج النتائج باستعمال `UNION` و`INTERSECT` و`EXCEPT`، وتوقّع ما يحدث للصفوف المكررة وللقيمة `NULL`.' }
+definitions: [trm-subquery, trm-outer-join, trm-query, trm-null, trm-join]
+theory:
+  - title: { en: 'The data of this lesson', ar: 'بيانات هذا الدرس' }
+    body:
+      - p:
+          en: 'An invented course centre keeps two tables. In `booking`, the column `visitor` holds the number of a visitor. Booking 7 came from a guest who is not registered, and the fee of booking 6 has not been fixed yet.'
+          ar: 'لدى مركز دورات مختلق جدولان. يحمل العمود `visitor` في الجدول `booking` رقم الزائر. الحجز 7 لضيف غير مسجل، ورسوم الحجز 6 لم تُحدد بعد.'
+      - table:
+          caption: { en: 'Table `visitor`', ar: 'الجدول `visitor`' }
+          head: [ { en: '`id`', ar: '`id`' }, { en: '`name`', ar: '`name`' }, { en: '`area`', ar: '`area`' } ]
+          rows:
+            - [ 1, Nada, north ]
+            - [ 2, Sami, south ]
+            - [ 3, Rana, north ]
+            - [ 4, Idris, east ]
+            - [ 5, Hala, south ]
+      - table:
+          caption: { en: 'Table `booking`', ar: 'الجدول `booking`' }
+          head: [ { en: '`id`', ar: '`id`' }, { en: '`visitor`', ar: '`visitor`' }, { en: '`course`', ar: '`course`' }, { en: '`fee`', ar: '`fee`' } ]
+          rows:
+            - [ 1, 1, pottery, 40 ]
+            - [ 2, 1, drawing, 25 ]
+            - [ 3, 2, pottery, 40 ]
+            - [ 4, 3, drawing, 25 ]
+            - [ 5, 3, weaving, 60 ]
+            - [ 6, 3, pottery, 'NULL' ]
+            - [ 7, 'NULL', drawing, 20 ]
+  - title: { en: 'Five questions before the first word of SQL', ar: 'خمسة أسئلة قبل كتابة أول كلمة' }
+    body:
+      - list:
+          - { en: 'What does one row of the result stand for: a booking, a visitor, a course? This decides about grouping and duplicates.', ar: 'ماذا يمثل الصف الواحد في النتيجة: حجزًا أم زائرًا أم دورة؟ هذا يحسم أمر التجميع والتكرار.' }
+          - { en: 'Which tables hold the columns that are shown or tested, and which columns connect them?', ar: 'في أي الجداول توجد الأعمدة المعروضة أو المفحوصة، وأي الأعمدة تصل بينها؟' }
+          - { en: 'Must rows without a partner stay? Then an outer join is needed.', ar: 'هل يجب أن تبقى الصفوف التي لا مقابل لها؟ عندها نحتاج إلى ربط خارجي.' }
+          - { en: 'Is each condition about a single row (`WHERE`) or about a whole group (`HAVING`)?', ar: 'هل يخص كل شرط صفًا واحدًا (`WHERE`) أم مجموعة كاملة (`HAVING`)؟' }
+          - { en: 'What happens where a value is missing, and is an order required?', ar: 'ماذا يحدث عندما تكون قيمة مفقودة، وهل الترتيب مطلوب؟' }
+        ordered: true
+  - title: { en: 'The same request as a formula', ar: 'الطلب نفسه في صورة صيغة' }
+    body:
+      - p:
+          en: 'Relational algebra writes a query as a calculation with tables: the result of every sign is a table again, so the signs can be nested. You read a formula from the inside outwards. The exercises state their tasks in this notation. As in SQL, a table may contain equal rows here; in classical relational algebra tables are sets, and there $\pi$ removes duplicates as well.'
+          ar: 'يكتب الجبر العلائقي (relational algebra) الاستعلام في صورة حساب على الجداول: ناتج كل رمز جدول أيضًا، ولذلك يمكن تداخل الرموز. تُقرأ الصيغة من الداخل إلى الخارج. وتستعمل التمارين هذه الرموز في صياغة المطلوب. ويجوز هنا، كما في SQL، أن تتكرر الصفوف في الجدول؛ أما في الجبر العلائقي التقليدي فالجداول مجموعات، ولذلك يزيل $\pi$ فيه الصفوف المكررة أيضًا.'
+      - table:
+          caption: { en: 'Signs and their SQL', ar: 'الرموز وما يقابلها في SQL' }
+          head:
+            - { en: 'Sign', ar: 'الرمز' }
+            - { en: 'SQL', ar: 'SQL' }
+            - { en: 'Effect', ar: 'الأثر' }
+          rows:
+            - [ '$\sigma$', '`WHERE`, after $\gamma$: `HAVING`', { en: 'keeps the rows that meet the condition', ar: 'يُبقي الصفوف التي تحقق الشرط' } ]
+            - [ '$\pi$', '`SELECT`', { en: 'keeps the named columns, duplicates stay', ar: 'يُبقي الأعمدة المذكورة، وتبقى الصفوف المكررة' } ]
+            - [ '$\delta$', '`DISTINCT`', { en: 'removes duplicate rows', ar: 'يزيل الصفوف المكررة' } ]
+            - [ '$\gamma$', '`GROUP BY`', { en: 'forms groups and calculates aggregates', ar: 'يكوّن المجموعات ويحسب الدوال التجميعية' } ]
+            - [ '$\tau$', '`ORDER BY`', { en: 'sorts: $\uparrow$ ascending, $\downarrow$ descending', ar: 'يرتّب: $\uparrow$ تصاعديًا، $\downarrow$ تنازليًا' } ]
+            - [ '$\bowtie$', '`JOIN … ON`', { en: 'pairs the rows that meet the condition', ar: 'يقرن الصفوف التي تحقق الشرط' } ]
+            - [ '$\mathbin{\rule[0.01em]{0.42em}{0.045em}\mkern-7.56mu\rule[0.48em]{0.42em}{0.045em}\mkern-6mu\bowtie}$', '`LEFT JOIN … ON`', { en: 'also keeps left rows without a partner', ar: 'يُبقي أيضًا صفوف اليسار التي لا مقابل لها' } ]
+            - [ '$\times$', '`CROSS JOIN`', { en: 'pairs every row with every row', ar: 'يقرن كل صف بكل صف' } ]
+            - [ '$\cup,\; \cap,\; -$', '`UNION`, `INTERSECT`, `EXCEPT`', { en: 'set operations: no duplicates in the result', ar: 'عمليات المجموعات: لا تكرار في النتيجة' } ]
+      - p:
+          en: 'The index of $\gamma$ first names the grouping columns, then the aggregates with their new names. The courses with at least two bookings, that is `GROUP BY course HAVING COUNT(*) >= 2`:'
+          ar: 'يذكر دليل $\gamma$ أعمدة التجميع أولًا، ثم الدوال التجميعية مع أسمائها الجديدة. وهذه هي الدورات التي لها حجزان على الأقل، أي `GROUP BY course HAVING COUNT(*) >= 2`:'
+      - math: '\pi_{\mathtt{course}}\bigl(\sigma_{\mathtt{n} \geq 2}(\gamma_{\mathtt{course},\, \mathrm{COUNT}(\ast) \to \mathtt{n}}(\mathtt{booking}))\bigr)'
+  - title: { en: 'A query inside a query', ar: 'استعلام داخل استعلام' }
+    body:
+      - p:
+          en: 'Some questions compare a row with something that has to be calculated first: an average, a list, another table. A subquery delivers it. Three forms cover most cases:'
+          ar: 'تقارن بعض الأسئلة الصف بشيء يجب حسابه أولًا: متوسط أو قائمة أو جدول آخر. يوفّر الاستعلام الفرعي هذا الشيء. وتغطي ثلاث صور معظم الحالات:'
+      - list:
+          - { en: 'one value: `fee > (SELECT AVG(fee) FROM booking)`', ar: 'قيمة واحدة: `fee > (SELECT AVG(fee) FROM booking)`' }
+          - { en: 'a list: `id IN (SELECT visitor FROM booking)`', ar: 'قائمة: `id IN (SELECT visitor FROM booking)`' }
+          - { en: 'a test: `EXISTS (SELECT 1 FROM booking WHERE booking.visitor = visitor.id)` is true as soon as one row is found', ar: 'فحص: يكون `EXISTS (SELECT 1 FROM booking WHERE booking.visitor = visitor.id)` صائبًا حالما يوجد صف واحد' }
+      - p:
+          en: 'The last form mentions `visitor.id` from the outer query. Such a subquery is correlated: think of it as being answered anew for each outer row.'
+          ar: 'تذكر الصورة الأخيرة `visitor.id` من الاستعلام الخارجي. يسمى هذا استعلامًا فرعيًا مرتبطًا (correlated): تخيّل أنه يُجاب عنه من جديد لكل صف خارجي.'
+  - title: { en: 'Set operations and their duplicates', ar: 'عمليات المجموعات والصفوف المكررة' }
+    body:
+      - p:
+          en: 'Both queries must return the same number of columns with matching data types, and columns are matched by position, not by name. `UNION`, `INTERSECT` and `EXCEPT` treat the results as sets: each different row appears once, even if it was repeated within a single input. `UNION ALL` simply appends one result to the other and removes nothing.'
+          ar: 'يجب أن يعيد الاستعلامان العدد نفسه من الأعمدة وبأنواع بيانات متوافقة، وتُقابَل الأعمدة بحسب موضعها لا بحسب اسمها. تعامل `UNION` و`INTERSECT` و`EXCEPT` النتائج على أنها مجموعات: يظهر كل صف مختلف مرة واحدة، حتى لو تكرر داخل أحد المُدخلين وحده. أما `UNION ALL` فتُلحق نتيجة بأخرى ولا تزيل شيئًا.'
+      - note:
+          en: 'In set operations two `NULL` count as the same value, while the comparison `NULL = NULL` is not true. Some database systems write `MINUS` instead of `EXCEPT`.'
+          ar: 'في عمليات المجموعات تُعدّ قيمتا `NULL` القيمة نفسها، مع أن المقارنة `NULL = NULL` ليست صائبة. وتكتب بعض أنظمة قواعد البيانات `MINUS` بدل `EXCEPT`.'
+  - title: { en: 'Why one missing value empties `NOT IN`', ar: 'لماذا تُفرغ قيمة مفقودة واحدة نتيجة `NOT IN`' }
+    body:
+      - p:
+          en: '`x NOT IN (a, b, NULL)` means: $x \neq a$ and $x \neq b$ and $x$ is different from the unknown value. Nobody can confirm the last part. So the whole condition is false or unknown, never true, and `WHERE` keeps no row. `NOT EXISTS` only asks whether a matching row was found, and therefore gives the expected answer.'
+          ar: 'يعني `x NOT IN (a, b, NULL)` أن $x \neq a$ وأن $x \neq b$ وأن $x$ يختلف عن القيمة غير المعروفة. لا أحد يستطيع تأكيد الجزء الأخير. لذلك يكون الشرط كله خاطئًا أو غير معروف، ولا يكون صائبًا أبدًا، فلا يُبقي `WHERE` أي صف. أما `NOT EXISTS` فيسأل فقط هل وُجد صف مطابق، ولهذا يعطي الإجابة المتوقعة.'
+examples:
+  - id: ex-sqlw-translate
+    title: { en: 'From the sentence to the query', ar: 'من الجملة إلى الاستعلام' }
+    problem:
+      - p: { en: 'Which courses did visitors from the north book? Each course once, in alphabetical order.', ar: 'ما الدورات التي حجزها زوار من الشمال؟ اعرض كل دورة مرة واحدة بالترتيب الأبجدي.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE visitor(id INTEGER PRIMARY KEY, name TEXT, area TEXT);
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER REFERENCES visitor(id), course TEXT, fee INTEGER);
+            INSERT INTO visitor VALUES (1, 'Nada', 'north'), (2, 'Sami', 'south'), (3, 'Rana', 'north'), (4, 'Idris', 'east'), (5, 'Hala', 'south');
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT DISTINCT b.course
+            FROM booking AS b
+            JOIN visitor AS v ON v.id = b.visitor
+            WHERE v.area = 'north'
+            ORDER BY b.course;
+          out: |
+            course
+            drawing
+            pottery
+            weaving
+    steps:
+      - text: { en: 'One row of the result stands for a course. The course is in `booking`, the area in `visitor`, so both tables are joined.', ar: 'يمثل الصف الواحد في النتيجة دورة. الدورة في `booking` والمنطقة في `visitor`، ولذلك نربط الجدولين.' }
+      - text: { en: 'The condition concerns single rows and belongs in `WHERE`. Five bookings meet it, two by Nada and three by Rana.', ar: 'يخص الشرط صفوفًا مفردة، ومكانه `WHERE`. تحققه خمسة حجوزات: اثنان لـ Nada وثلاثة لـ Rana.' }
+      - text: { en: 'Five bookings, but fewer courses: pottery and drawing occur twice. `DISTINCT` reduces the rows to one per course.', ar: 'الحجوزات خمسة والدورات أقل: تتكرر pottery وdrawing مرتين. تختصر `DISTINCT` الصفوف إلى صف واحد لكل دورة.' }
+      - text: { en: 'Written as a formula, read from the inside outwards:', ar: 'وهذه هي الصيغة، وتُقرأ من الداخل إلى الخارج:' }
+        math: '\tau_{\mathtt{course}\uparrow}\Bigl(\delta\bigl(\pi_{\mathtt{course}}(\sigma_{\mathtt{area} = \texttt{''north''}}(\mathtt{booking} \bowtie_{\mathtt{booking.visitor} = \mathtt{visitor.id}} \mathtt{visitor}))\bigr)\Bigr)'
+    result: { en: 'Three courses: drawing, pottery and weaving.', ar: 'ثلاث دورات: drawing وpottery وweaving.' }
+    check: { by: code }
+  - id: ex-sqlw-above-average
+    title: { en: 'Comparing with an average', ar: 'المقارنة بالمتوسط' }
+    problem:
+      - p: { en: 'Which bookings cost more than the average booking?', ar: 'أي الحجوزات رسومها أعلى من متوسط الرسوم؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER, course TEXT, fee INTEGER);
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT id, course, fee
+            FROM booking
+            WHERE fee > (SELECT AVG(fee) FROM booking)
+            ORDER BY id;
+          out: |
+            id | course | fee
+            1 | pottery | 40
+            3 | pottery | 40
+            5 | weaving | 60
+    steps:
+      - text: { en: '`WHERE fee > AVG(fee)` is not allowed: `WHERE` looks at one row, the average needs all of them. The subquery calculates it first. Look at its parts:', ar: 'لا يجوز `WHERE fee > AVG(fee)`: ينظر `WHERE` إلى صف واحد، والمتوسط يحتاج إلى الصفوف كلها. يحسبه الاستعلام الفرعي أولًا. انظر إلى أجزائه:' }
+        code:
+          lang: sql
+          setup: |
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER, course TEXT, fee INTEGER);
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT COUNT(*) AS bookings, COUNT(fee) AS fees, SUM(fee) AS total, AVG(fee) AS mean
+            FROM booking;
+          out: |
+            bookings | fees | total | mean
+            7 | 6 | 210 | 35.0
+      - text: { en: 'Aggregate functions skip `NULL`; only `COUNT(*)` counts every row. The sum is divided by the number of known fees, not by the number of rows.', ar: 'تتجاهل الدوال التجميعية القيمة `NULL`، ولا يعدّ الصفوف كلها إلا `COUNT(*)`. يُقسم المجموع على عدد الرسوم المعروفة، لا على عدد الصفوف.' }
+        math: '\frac{210}{6} = 35'
+      - text: { en: 'Booking 6 has no fee. It is neither above nor below the average and does not appear.', ar: 'الحجز 6 بلا رسوم، فهو ليس أعلى من المتوسط ولا أدنى منه، ولا يظهر.' }
+      - text: { en: 'In relational algebra the one-row result of $\gamma$ is put beside every booking:', ar: 'في الجبر العلائقي توضع نتيجة $\gamma$ ذات الصف الواحد بجانب كل حجز:' }
+        math: '\pi_{\mathtt{id},\, \mathtt{course},\, \mathtt{fee}}\bigl(\sigma_{\mathtt{fee} > \mathtt{mean}}(\mathtt{booking} \times \gamma_{\mathrm{AVG}(\mathtt{fee}) \to \mathtt{mean}}(\mathtt{booking}))\bigr)'
+    result: { en: 'The bookings $1$, $3$ and $5$.', ar: 'الحجوزات $1$ و$3$ و$5$.' }
+    check: { by: code }
+  - id: ex-sqlw-outer-condition
+    title: { en: 'Where the condition of an outer join belongs', ar: 'أين يوضع شرط الربط الخارجي' }
+    problem:
+      - p: { en: 'How many pottery bookings does every visitor have? Visitors with none should show 0. The first attempt loses two people:', ar: 'كم حجزًا لدورة pottery لكل زائر؟ يجب أن يظهر العدد 0 لمن لا حجز له. المحاولة الأولى تُسقط شخصين:' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE visitor(id INTEGER PRIMARY KEY, name TEXT, area TEXT);
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER REFERENCES visitor(id), course TEXT, fee INTEGER);
+            INSERT INTO visitor VALUES (1, 'Nada', 'north'), (2, 'Sami', 'south'), (3, 'Rana', 'north'), (4, 'Idris', 'east'), (5, 'Hala', 'south');
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT v.name, COUNT(b.id) AS pottery
+            FROM visitor AS v
+            LEFT JOIN booking AS b ON b.visitor = v.id
+            WHERE b.course = 'pottery'
+            GROUP BY v.id, v.name
+            ORDER BY v.id;
+          out: |
+            name | pottery
+            Nada | 1
+            Sami | 1
+            Rana | 1
+    steps:
+      - text: { en: '`LEFT JOIN` did keep Idris and Hala, with `NULL` in the columns of the booking. Then `WHERE` compared this `NULL` with `pottery` and removed both rows again.', ar: 'أبقى `LEFT JOIN` فعلًا Idris وHala مع `NULL` في أعمدة الحجز. ثم قارن `WHERE` هذه القيمة `NULL` بالقيمة `pottery` وحذف الصفين من جديد.' }
+      - text: { en: 'A condition on the right table decides which partners count, so it belongs in `ON`:', ar: 'الشرط على الجدول الأيمن يحدد أي مقابل يُحسب، ومكانه `ON`:' }
+        code:
+          lang: sql
+          setup: |
+            CREATE TABLE visitor(id INTEGER PRIMARY KEY, name TEXT, area TEXT);
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER REFERENCES visitor(id), course TEXT, fee INTEGER);
+            INSERT INTO visitor VALUES (1, 'Nada', 'north'), (2, 'Sami', 'south'), (3, 'Rana', 'north'), (4, 'Idris', 'east'), (5, 'Hala', 'south');
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT v.name, COUNT(b.id) AS pottery
+            FROM visitor AS v
+            LEFT JOIN booking AS b ON b.visitor = v.id AND b.course = 'pottery'
+            GROUP BY v.id, v.name
+            ORDER BY v.id;
+          out: |
+            name | pottery
+            Nada | 1
+            Sami | 1
+            Rana | 1
+            Idris | 0
+            Hala | 0
+      - text: { en: 'A condition on the left table, for instance on the area, stays in `WHERE`, because it chooses whose rows are wanted at all.', ar: 'أما الشرط على الجدول الأيسر، كالشرط على المنطقة، فيبقى في `WHERE` لأنه يحدد الصفوف المطلوبة أصلًا.' }
+    result: { en: 'Nada, Sami and Rana have $1$ pottery booking each, Idris and Hala $0$.', ar: 'لكل من Nada وSami وRana حجز واحد ($1$) لدورة pottery، ولكل من Idris وHala $0$.' }
+    check: { by: code }
+  - id: ex-sqlw-both-courses
+    title: { en: 'Both the one and the other', ar: 'هذا وذاك معًا' }
+    problem:
+      - p: { en: 'Which visitors, by number, booked pottery as well as drawing?', ar: 'ما أرقام الزوار الذين حجزوا دورة pottery ودورة drawing كلتيهما؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER, course TEXT, fee INTEGER);
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT visitor FROM booking WHERE course = 'pottery'
+            INTERSECT
+            SELECT visitor FROM booking WHERE course = 'drawing'
+            ORDER BY visitor;
+          out: |
+            visitor
+            1
+            3
+    steps:
+      - text: { en: 'The condition `course = ''pottery'' AND course = ''drawing''` finds nothing: it is tested on one booking at a time, and a booking has only one course.', ar: 'الشرط `course = ''pottery'' AND course = ''drawing''` لا يجد شيئًا: فهو يُفحص على كل حجز وحده، وللحجز الواحد دورة واحدة فقط.' }
+      - text: { en: 'So form two sets of visitors. Pottery gives 1, 2 and 3. Drawing gives 1, 3 and `NULL`, the guest.', ar: 'لذلك نكوّن مجموعتين من الزوار. تعطي pottery الأرقام 1 و2 و3، وتعطي drawing الرقمين 1 و3 والقيمة `NULL` للضيف.' }
+      - text: { en: 'The intersection holds what occurs in both sets. The final `ORDER BY` belongs to the whole result, not to the second query.', ar: 'يحوي التقاطع ما يوجد في المجموعتين معًا. أما `ORDER BY` في النهاية فهو للنتيجة كلها لا للاستعلام الثاني وحده.' }
+      - text: { en: 'With `EXCEPT` in place of `INTERSECT` you get pottery without drawing:', ar: 'وإذا وضعت `EXCEPT` بدل `INTERSECT` حصلت على من حجز pottery دون drawing:' }
+        code:
+          lang: sql
+          setup: |
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER, course TEXT, fee INTEGER);
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT visitor FROM booking WHERE course = 'pottery'
+            EXCEPT
+            SELECT visitor FROM booking WHERE course = 'drawing';
+          out: |
+            visitor
+            2
+    result: { en: 'Visitors $1$ and $3$ booked both courses; visitor $2$ booked only pottery of the two.', ar: 'حجز الزائران $1$ و$3$ الدورتين معًا، أما الزائر $2$ فحجز pottery وحدها من بينهما.' }
+    check: { by: code }
+  - id: ex-sqlw-union-all
+    title: { en: 'Takings that disappear', ar: 'إيرادات تختفي' }
+    problem:
+      - p: { en: 'The cash desk took 40, 25 and 40 on Monday, 25 and 60 on Tuesday. What is the total of both days? Compare the two unions.', ar: 'قبض الصندوق 40 و25 و40 يوم الاثنين، و25 و60 يوم الثلاثاء. ما مجموع اليومين؟ قارن بين صورتي الاتحاد.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE monday(amount INTEGER);
+            CREATE TABLE tuesday(amount INTEGER);
+            INSERT INTO monday VALUES (40), (25), (40);
+            INSERT INTO tuesday VALUES (25), (60);
+          src: |
+            SELECT
+              (SELECT SUM(amount) FROM (SELECT amount FROM monday
+                                        UNION
+                                        SELECT amount FROM tuesday) AS u) AS with_union,
+              (SELECT SUM(amount) FROM (SELECT amount FROM monday
+                                        UNION ALL
+                                        SELECT amount FROM tuesday) AS a) AS with_union_all;
+          out: |
+            with_union | with_union_all
+            125 | 190
+    steps:
+      - text: { en: '`UNION` keeps each different amount once. The second 40 of Monday vanishes as well, although it stands in the same table as the first.', ar: 'تُبقي `UNION` كل مبلغ مختلف مرة واحدة. ويختفي أيضًا المبلغ 40 الثاني ليوم الاثنين، مع أنه في الجدول نفسه الذي فيه الأول.' }
+        math: '40 + 25 + 60 = 125'
+      - text: { en: '`UNION ALL` keeps all five payments.', ar: 'تُبقي `UNION ALL` الدفعات الخمس كلها.' }
+        math: '40 + 25 + 40 + 25 + 60 = 190'
+      - text: { en: 'Two equal amounts are two different payments. Whenever repeated rows carry information, `UNION ALL` is the right choice.', ar: 'المبلغان المتساويان دفعتان مختلفتان. متى كان للصفوف المتكررة معنى فالاختيار الصحيح هو `UNION ALL`.' }
+    result: { en: 'The desk took $190$. The value $125$ is wrong.', ar: 'قبض الصندوق $190$. أما القيمة $125$ فخاطئة.' }
+    check: { by: code }
+  - id: ex-sqlw-not-in
+    title: { en: 'The empty list', ar: 'القائمة الفارغة' }
+    problem:
+      - p: { en: 'Who has never booked anything? According to this query, nobody:', ar: 'من لم يحجز شيئًا قط؟ يجيب هذا الاستعلام: لا أحد.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE visitor(id INTEGER PRIMARY KEY, name TEXT, area TEXT);
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER REFERENCES visitor(id), course TEXT, fee INTEGER);
+            INSERT INTO visitor VALUES (1, 'Nada', 'north'), (2, 'Sami', 'south'), (3, 'Rana', 'north'), (4, 'Idris', 'east'), (5, 'Hala', 'south');
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT id, name
+            FROM visitor
+            WHERE id NOT IN (SELECT visitor FROM booking)
+            ORDER BY id;
+          out: |
+            id | name
+    steps:
+      - text: { en: 'Booking 7 puts a `NULL` into the list. For Idris, number 4, the condition asks:', ar: 'يضع الحجز 7 القيمة `NULL` في القائمة. ومع Idris، ورقمه 4، يسأل الشرط:' }
+        math: '4 \neq 1 \;\land\; 4 \neq 2 \;\land\; 4 \neq 3 \;\land\; 4 \neq \mathrm{NULL}'
+      - text: { en: 'The first three parts are true, the last one is unknown. Together that is unknown, and the row is dropped.', ar: 'الأجزاء الثلاثة الأولى صائبة، والأخير غير معروف. فالكل غير معروف، ويُحذف الصف.' }
+      - text: { en: '`NOT EXISTS` looks for a booking of this visitor. The booking without a visitor matches nobody and does no harm:', ar: 'يبحث `NOT EXISTS` عن حجز لهذا الزائر. والحجز الذي لا زائر له لا يطابق أحدًا، فلا يضر:' }
+        code:
+          lang: sql
+          setup: |
+            CREATE TABLE visitor(id INTEGER PRIMARY KEY, name TEXT, area TEXT);
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER REFERENCES visitor(id), course TEXT, fee INTEGER);
+            INSERT INTO visitor VALUES (1, 'Nada', 'north'), (2, 'Sami', 'south'), (3, 'Rana', 'north'), (4, 'Idris', 'east'), (5, 'Hala', 'south');
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40), (4, 3, 'drawing', 25),
+              (5, 3, 'weaving', 60), (6, 3, 'pottery', NULL), (7, NULL, 'drawing', 20);
+          src: |
+            SELECT v.id, v.name
+            FROM visitor AS v
+            WHERE NOT EXISTS (SELECT 1 FROM booking AS b WHERE b.visitor = v.id)
+            ORDER BY v.id;
+          out: |
+            id | name
+            4 | Idris
+            5 | Hala
+    result: { en: 'Idris ($4$) and Hala ($5$) have never booked. An empty result was no proof of the opposite.', ar: 'لم يحجز Idris ($4$) وHala ($5$) شيئًا. والنتيجة الفارغة لم تكن دليلًا على العكس.' }
+    check: { by: code }
+  - id: ex-sqlw-fan-out
+    title: { en: 'A join that multiplies', ar: 'ربط يضاعف الصفوف' }
+    problem:
+      - p: { en: 'Nada has two bookings, for 40 and 25, and came on three days. The report should show the sum of her fees and the number of her visits, but it shows this:', ar: 'لدى Nada حجزان برسوم 40 و25، وقد حضرت في ثلاثة أيام. يُفترض أن يعرض التقرير مجموع رسومها وعدد زياراتها، لكنه يعرض:' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE visitor(id INTEGER PRIMARY KEY, name TEXT);
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER, course TEXT, fee INTEGER);
+            CREATE TABLE visit(visitor INTEGER, day INTEGER);
+            INSERT INTO visitor VALUES (1, 'Nada'), (2, 'Sami');
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40);
+            INSERT INTO visit VALUES (1, 3), (1, 10), (1, 17), (2, 3);
+          src: |
+            SELECT SUM(b.fee) AS fees, COUNT(t.day) AS visits
+            FROM visitor AS v
+            JOIN booking AS b ON b.visitor = v.id
+            JOIN visit AS t ON t.visitor = v.id
+            WHERE v.name = 'Nada';
+          out: |
+            fees | visits
+            195 | 6
+    steps:
+      - text: { en: 'Bookings and visits have nothing to do with each other, so the join pairs each booking with each visit. Every fee is counted three times, every visit twice.', ar: 'لا علاقة بين الحجوزات والزيارات، فيقرن الربط كل حجز بكل زيارة. تُحسب كل رسوم ثلاث مرات، وكل زيارة مرتين.' }
+        math: '2 \cdot 3 = 6, \quad 3 \cdot (40 + 25) = 195'
+      - text: { en: 'Calculate each number from its own table. Two correlated subqueries do this:', ar: 'احسب كل عدد من جدوله الخاص. يفعل ذلك استعلامان فرعيان مرتبطان:' }
+        code:
+          lang: sql
+          setup: |
+            CREATE TABLE visitor(id INTEGER PRIMARY KEY, name TEXT);
+            CREATE TABLE booking(id INTEGER PRIMARY KEY, visitor INTEGER, course TEXT, fee INTEGER);
+            CREATE TABLE visit(visitor INTEGER, day INTEGER);
+            INSERT INTO visitor VALUES (1, 'Nada'), (2, 'Sami');
+            INSERT INTO booking VALUES (1, 1, 'pottery', 40), (2, 1, 'drawing', 25), (3, 2, 'pottery', 40);
+            INSERT INTO visit VALUES (1, 3), (1, 10), (1, 17), (2, 3);
+          src: |
+            SELECT v.name,
+                   (SELECT SUM(b.fee) FROM booking AS b WHERE b.visitor = v.id) AS fees,
+                   (SELECT COUNT(*) FROM visit AS t WHERE t.visitor = v.id) AS visits
+            FROM visitor AS v
+            WHERE v.name = 'Nada';
+          out: |
+            name | fees | visits
+            Nada | 65 | 3
+    result: { en: 'The fees add up to $65$, and there were $3$ visits.', ar: 'مجموع الرسوم $65$، وعدد الزيارات $3$.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Lists of missing entries (customers without an order, invoices without a payment) are searches for absence: `NOT EXISTS`, `EXCEPT` or an outer join. When data from several years or branches are put together for a sum, `UNION ALL` is needed.'
+      ar: 'قوائم الأشياء الناقصة (عملاء بلا طلبات، فواتير بلا دفع) هي بحث عن غياب: نستعمل لها `NOT EXISTS` أو `EXCEPT` أو ربطًا خارجيًا. وعند جمع بيانات عدة سنوات أو فروع لحساب مجموع نحتاج إلى `UNION ALL`.'
+mistakes:
+  - wrong: { en: 'Using `NOT IN` with a subquery whose column may be `NULL`.', ar: 'استعمال `NOT IN` مع استعلام فرعي قد يحوي عموده `NULL`.' }
+    right: { en: 'Use `NOT EXISTS`, or remove the missing values in the subquery with `IS NOT NULL`.', ar: 'استعمل `NOT EXISTS`، أو استبعد القيم المفقودة في الاستعلام الفرعي بالشرط `IS NOT NULL`.' }
+  - wrong: { en: 'Testing a column of the right table in `WHERE` after a `LEFT JOIN`.', ar: 'فحص عمود من الجدول الأيمن في `WHERE` بعد `LEFT JOIN`.' }
+    right: { en: 'The comparison removes the rows without a partner. Move it into `ON`. Only the test `IS NULL` is useful in `WHERE`: it finds exactly the rows without a partner when it checks the key of the right table.', ar: 'تحذف المقارنة الصفوف التي لا مقابل لها، فانقلها إلى `ON`. ولا يفيد في `WHERE` إلا الفحص `IS NULL`: فهو يجد الصفوف التي لا مقابل لها بالضبط عندما يفحص مفتاح الجدول الأيمن.' }
+  - wrong: { en: 'Adding `DISTINCT` because a sum or a list looks too long.', ar: 'إضافة `DISTINCT` لأن المجموع أو القائمة تبدو أطول مما ينبغي.' }
+    right: { en: 'First find out why rows repeat. Often a join multiplies them, and `SUM(DISTINCT …)` would also drop fees that are equal by chance.', ar: 'ابحث أولًا عن سبب تكرار الصفوف. كثيرًا ما يضاعفها ربط، وستُسقط `SUM(DISTINCT …)` أيضًا رسومًا تساوت مصادفة.' }
+  - wrong: { en: 'Trusting a query because it runs without an error.', ar: 'الثقة بالاستعلام لأنه يعمل دون خطأ.' }
+    right: { en: 'Try it on a few rows whose answer you know, including a missing value and a row without a partner.', ar: 'جرّبه على صفوف قليلة تعرف إجابتها، ومنها قيمة مفقودة وصف لا مقابل له.' }
+summary:
+  - { en: 'First decide what one row of the result stands for; tables, conditions and groups follow from it.', ar: 'قرّر أولًا ماذا يمثل الصف الواحد في النتيجة، فمنه تتحدد الجداول والشروط والمجموعات.' }
+  - { en: 'A subquery gives a value, a list or a test. `NOT EXISTS` is safe with `NULL`, `NOT IN` is not.', ar: 'يعطي الاستعلام الفرعي قيمة أو قائمة أو فحصًا. `NOT EXISTS` آمن مع `NULL`، و`NOT IN` ليس كذلك.' }
+  - { en: '`UNION` removes duplicates, `UNION ALL` keeps them.', ar: 'تزيل `UNION` الصفوف المكررة، وتُبقيها `UNION ALL`.' }
+  - { en: 'In a `LEFT JOIN`, conditions on the right table stand in `ON`.', ar: 'في `LEFT JOIN` توضع شروط الجدول الأيمن في `ON`.' }
+checks:
+  - id: chk-sqlw-not-in
+    ask:
+      - p:
+          en: 'Table `t` has the column `x` with the values 1, 2, 3. Table `u` has the column `y` with the values 2 and `NULL`. How many rows does `SELECT x FROM t WHERE x NOT IN (SELECT y FROM u)` return?'
+          ar: 'في الجدول `t` عمود `x` قيمه 1 و2 و3. وفي الجدول `u` عمود `y` قيمتاه 2 و`NULL`. كم صفًا يعيد `SELECT x FROM t WHERE x NOT IN (SELECT y FROM u)`؟'
+    form: { t: num, d: 1, c: ['0', '0', '0', '0'] }
+    given: { x: [1, 2, 3], y: [2, null] }
+    explain:
+      en: 'For 2 the condition is false. For 1 and 3 it is unknown, because the unknown value could be equal to them. `WHERE` keeps neither. Without the `NULL` the result would have two rows.'
+      ar: 'الشرط خاطئ للقيمة 2. وهو غير معروف للقيمتين 1 و3، لأن القيمة غير المعروفة قد تساوي إحداهما. لا يُبقي `WHERE` أيًا منها. ولولا `NULL` لكان في النتيجة صفان.'
+    check: { by: script }
+  - id: chk-sqlw-union
+    ask:
+      - p:
+          en: 'Table `a` holds the values 2, 2, 5 and table `b` the values 2, 7. How many rows do `SELECT v FROM a UNION SELECT v FROM b` and `SELECT v FROM a UNION ALL SELECT v FROM b` return, in this order?'
+          ar: 'يحوي الجدول `a` القيم 2 و2 و5، ويحوي الجدول `b` القيمتين 2 و7. كم صفًا يعيد `SELECT v FROM a UNION SELECT v FROM b`، ثم كم صفًا يعيد `SELECT v FROM a UNION ALL SELECT v FROM b`، بهذا الترتيب؟'
+    form: { t: tuple, items: [ { t: num, d: 1, c: ['3', '0', '0', '0'] }, { t: num, d: 1, c: ['5', '0', '0', '0'] } ] }
+    given: { a: [2, 2, 5], b: [2, 7] }
+    explain:
+      en: '`UNION` leaves the different values 2, 5 and 7: three rows. The repetition inside `a` disappears too. `UNION ALL` returns all $3 + 2 = 5$ rows.'
+      ar: 'تُبقي `UNION` القيم المختلفة 2 و5 و7: ثلاثة صفوف. ويختفي أيضًا التكرار داخل `a`. أما `UNION ALL` فتعيد الصفوف كلها، أي $3 + 2 = 5$.'
+    check: { by: script }
+  - id: chk-sqlw-left-count
+    ask:
+      - p:
+          en: 'Tables: `team(id, name)` and `game(id, team, goals)`. Wanted: every team with the number of its games with more than 2 goals, teams without such a game with 0. Which query does this?'
+          ar: 'الجدولان: `team(id, name)` و`game(id, team, goals)`. المطلوب: كل فريق مع عدد مبارياته التي سجّل فيها أكثر من 2 من الأهداف، والعدد 0 لمن ليست له مباراة كهذه. أي استعلام يحقق ذلك؟'
+    options:
+      - { en: '`SELECT t.name, COUNT(g.id) FROM team t LEFT JOIN game g ON g.team = t.id WHERE g.goals > 2 GROUP BY t.id, t.name`', ar: '`SELECT t.name, COUNT(g.id) FROM team t LEFT JOIN game g ON g.team = t.id WHERE g.goals > 2 GROUP BY t.id, t.name`' }
+      - { en: '`SELECT t.name, COUNT(*) FROM team t LEFT JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name`', ar: '`SELECT t.name, COUNT(*) FROM team t LEFT JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name`' }
+      - { en: '`SELECT t.name, COUNT(g.id) FROM team t LEFT JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name`', ar: '`SELECT t.name, COUNT(g.id) FROM team t LEFT JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name`' }
+      - { en: '`SELECT t.name, COUNT(g.id) FROM team t JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name`', ar: '`SELECT t.name, COUNT(g.id) FROM team t JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name`' }
+    correct: [2]
+    given:
+      setup: "CREATE TABLE team(id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE game(id INTEGER PRIMARY KEY, team INTEGER, goals INTEGER); INSERT INTO team VALUES (1,'red'),(2,'blue'),(3,'green'); INSERT INTO game VALUES (1,1,3),(2,1,4),(3,1,1),(4,2,2);"
+      options:
+        - 'SELECT t.name, COUNT(g.id) FROM team t LEFT JOIN game g ON g.team = t.id WHERE g.goals > 2 GROUP BY t.id, t.name'
+        - 'SELECT t.name, COUNT(*) FROM team t LEFT JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name'
+        - 'SELECT t.name, COUNT(g.id) FROM team t LEFT JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name'
+        - 'SELECT t.name, COUNT(g.id) FROM team t JOIN game g ON g.team = t.id AND g.goals > 2 GROUP BY t.id, t.name'
+    explain:
+      en: 'The condition in `WHERE` and the plain `JOIN` both lose the teams without such a game. `COUNT(*)` counts the filled-up row of these teams and shows 1 instead of 0.'
+      ar: 'يُسقط الشرط في `WHERE`، وكذلك `JOIN` العادي، الفرق التي ليست لها مباراة كهذه. أما `COUNT(*)` فيعدّ الصف المملوء بالقيم المفقودة لهذه الفرق ويعرض 1 بدل 0.'
+    check: { by: script }
+  - id: chk-sqlw-cheapest
+    ask:
+      - p:
+          en: 'Wanted: the courses in which even the cheapest booking costs more than 30. Which query is right for every content of the table `booking(id, course, fee)`?'
+          ar: 'المطلوب: الدورات التي تزيد رسوم أرخص حجز فيها أيضًا على 30. أي استعلام صحيح مهما كان محتوى الجدول `booking(id, course, fee)`؟'
+    options:
+      - { en: '`SELECT course FROM booking WHERE fee > 30 GROUP BY course`', ar: '`SELECT course FROM booking WHERE fee > 30 GROUP BY course`' }
+      - { en: '`SELECT course FROM booking GROUP BY course HAVING MIN(fee) > 30`', ar: '`SELECT course FROM booking GROUP BY course HAVING MIN(fee) > 30`' }
+      - { en: '`SELECT course FROM booking WHERE MIN(fee) > 30 GROUP BY course`', ar: '`SELECT course FROM booking WHERE MIN(fee) > 30 GROUP BY course`' }
+      - { en: '`SELECT course FROM booking GROUP BY course HAVING AVG(fee) > 30`', ar: '`SELECT course FROM booking GROUP BY course HAVING AVG(fee) > 30`' }
+    correct: [1]
+    given:
+      setup: "CREATE TABLE booking(id INTEGER PRIMARY KEY, course TEXT, fee INTEGER); INSERT INTO booking VALUES (1,'a',40),(2,'a',35),(3,'b',50),(4,'b',20),(5,'c',10),(6,'c',12);"
+      options:
+        - 'SELECT course FROM booking WHERE fee > 30 GROUP BY course'
+        - 'SELECT course FROM booking GROUP BY course HAVING MIN(fee) > 30'
+        - 'SELECT course FROM booking WHERE MIN(fee) > 30 GROUP BY course'
+        - 'SELECT course FROM booking GROUP BY course HAVING AVG(fee) > 30'
+    explain:
+      en: 'The statement concerns a whole group, so the condition belongs in `HAVING`. The first query finds courses with at least one booking above 30. The third one is an error, because `WHERE` knows no groups. The last one tests the average.'
+      ar: 'العبارة تخص مجموعة كاملة، ولذلك مكان الشرط `HAVING`. يجد الاستعلام الأول الدورات التي فيها حجز واحد على الأقل فوق 30. والثالث خطأ لأن `WHERE` لا يعرف المجموعات. والأخير يفحص المتوسط.'
+    check: { by: script }
+practice: { categories: [CS19, CS03] }
+related: [les-sql-select, les-sql-advanced, les-set-operations]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,269 @@
+id: les-puzzle-crossword
+version: 1
+level: beginner
+minutes: 20
+title: { en: 'Crossword', ar: 'الكلمات المتقاطعة' }
+teaches: [con-crossing-letters]
+intro:
+  - p:
+      en: 'A clue such as “a colour, five letters” has several good answers. The grid can still be solved, because the words share letters. This tutorial shows how those shared letters decide.'
+      ar: 'لدليل مثل «لون من خمسة حروف» أكثر من إجابة صحيحة. ومع ذلك تُحل الشبكة، لأن الكلمات تشترك في حروف. يبيّن هذا الدرس كيف تحسم هذه الحروف المشتركة الاختيار.'
+objectives:
+  - { en: 'Read the numbers, directions and letter counts of a crossword, in English and in Arabic grids.', ar: 'قراءة الأرقام والاتجاهات وعدد الحروف في شبكة إنجليزية وفي شبكة عربية.' }
+  - { en: 'Choose between candidate words with the letters of the crossing words.', ar: 'الاختيار بين الكلمات الممكنة بحروف الكلمات المتقاطعة معها.' }
+  - { en: 'Find and remove a wrong word.', ar: 'اكتشاف الكلمة الخاطئة وحذفها.' }
+definitions: [trm-crossword-clue, trm-crossing]
+theory:
+  - title: { en: 'The rules', ar: 'القواعد' }
+    body:
+      - list:
+          - { en: 'Every white cell takes one letter. Black cells stay empty.', ar: 'في كل خانة بيضاء حرف واحد. وتبقى الخانات السوداء فارغة.' }
+          - { en: 'A number marks the first cell of a word. “Across” words run in reading direction, “down” words from top to bottom. One number can begin both.', ar: 'يدل الرقم على الخانة الأولى من الكلمة. تُكتب الكلمات الأفقية في اتجاه القراءة، والعمودية من الأعلى إلى الأسفل. وقد يبدأ من الرقم نفسه كلمتان.' }
+          - { en: 'The number in brackets after a clue is the number of letters. If the answer has several words, their number follows after a dot. Spaces and hyphens take no cell.', ar: 'العدد بين القوسين بعد الدليل هو عدد الحروف. وإذا كانت الإجابة من عدة كلمات ذُكر عددها بعد نقطة. ولا تأخذ المسافات والشرطات خانات.' }
+          - { en: 'No answer is used twice in the same grid.', ar: 'لا تتكرر أي إجابة في الشبكة نفسها.' }
+      - board:
+          rows: ['....###', '.#.####', '.#.####', '.#...##', '##.####', '##.####', '.......']
+          corner: { r1c1: '1', r1c3: '2', r4c3: '3', r7c1: '4' }
+        caption: { en: 'An English grid. Number 1 begins a word across and a word down. The grid is solved completely below.', ar: 'شبكة إنجليزية تُقرأ من اليسار. يبدأ من الرقم 1 كلمة أفقية وكلمة عمودية. ستُحل الشبكة كاملة أدناه.' }
+  - title: { en: 'What a crossing tells you', ar: 'ماذا تقول خانة التقاطع' }
+    body:
+      - p:
+          en: 'Where two words cross, one letter serves both. A certain word therefore removes candidates from every word that crosses it. How much it helps depends on the place: a crossing decides only where the candidates differ.'
+          ar: 'حيث تتقاطع كلمتان يخدم حرف واحد كلتيهما. لذلك تستبعد الكلمة المؤكدة بعض الكلمات الممكنة في كل كلمة تقاطعها. وتتوقف الفائدة على الموضع: لا يحسم التقاطع إلا حيث تختلف الكلمات الممكنة.'
+      - p:
+          en: 'A crossing also works without a certain word. If two clues have a few candidates each, compare them at the shared cell: often a single pair agrees there.'
+          ar: 'ويفيد التقاطع أيضًا دون كلمة مؤكدة. إذا كان لكل من دليلين بضع كلمات ممكنة، فقارنها عند الخانة المشتركة: كثيرًا ما يتفق فيها زوج واحد فقط.'
+  - title: { en: 'A good order', ar: 'ترتيب مناسب للعمل' }
+    body:
+      - list:
+          - { en: 'Read all clues first and enter only the words you are sure of.', ar: 'اقرأ كل الأدلة أولًا، ولا تكتب إلا الكلمات التي أنت متأكد منها.' }
+          - { en: 'Go on with the clues that cross them. Write the known letters as a pattern, with a dot for every open cell.', ar: 'تابع مع الأدلة التي تقاطعها. اكتب الحروف المعروفة على شكل نمط، وضع نقطة مكان كل خانة مفتوحة.' }
+          - { en: 'If several words fit the pattern, leave the clue and come back when another crossing is known.', ar: 'إذا ناسبت النمطَ عدة كلمات فاترك الدليل، وعد إليه حين تعرف حرفًا آخر.' }
+        ordered: true
+  - title: { en: 'Arabic grids', ar: 'الشبكات العربية' }
+    body:
+      - p:
+          en: 'An Arabic grid is read from right to left, so column 1 is the rightmost one. Down words still run from top to bottom. In this app the grid letters follow fixed rules; the clue list and the solution keep the usual spelling.'
+          ar: 'تُقرأ الشبكة العربية من اليمين إلى اليسار، فالعمود 1 هو الأيمن. وتبقى الكلمات العمودية من الأعلى إلى الأسفل. وتتبع حروف الشبكة في هذا التطبيق قواعد ثابتة، أما قائمة الأدلة والحل فيحتفظان بالإملاء المعتاد.'
+      - table:
+          head:
+            - { en: 'In the word', ar: 'في الكلمة' }
+            - { en: 'In the grid', ar: 'في الشبكة' }
+            - { en: 'Example', ar: 'مثال' }
+          rows:
+            - [{ en: 'alif with hamza, madda or wasla: `أ إ آ ٱ`', ar: 'الألف بهمزة أو مدة أو وصلة: `أ إ آ ٱ`' }, { en: 'plain alif: `ا`', ar: 'ألف مجردة: `ا`' }, 'أرنب ← ارنب']
+            - [{ en: 'short vowels, shadda, lengthening stroke', ar: 'الحركات والشدة والتطويل' }, { en: 'left out; a letter with shadda takes one cell', ar: 'تُحذف، والحرف المشدد في خانة واحدة' }, 'سُلَّم ← سلم']
+            - [{ en: 'the letters `ء ؤ ئ ة ى`', ar: 'الحروف `ء ؤ ئ ة ى`' }, { en: 'unchanged, each a letter of its own', ar: 'تبقى كما هي، وكل منها حرف مستقل' }, 'وردة ← وردة']
+      - p:
+          en: 'The last row matters at crossings: `ة` never stands for `ه`, and `ى` never for `ي`.'
+          ar: 'السطر الأخير مهم عند التقاطع: لا تقوم `ة` مقام `ه`، ولا `ى` مقام `ي`.'
+examples:
+  - id: ex-crossword-letter
+    title: { en: 'One letter decides', ar: 'حرف واحد يحسم' }
+    problem:
+      - p: { en: 'Which month is the answer to clue 1 across?', ar: 'أي شهر هو إجابة الدليل 1 الأفقي؟' }
+      - board: { rows: ['........', '##.#####', '##.#####'], corner: { r1c1: '1', r1c3: '2' } }
+      - table:
+          head: [{ en: 'Clue', ar: 'الدليل' }, { en: 'Every word that fits', ar: 'كل الكلمات المناسبة' }]
+          rows:
+            - [{ en: '1 across: a month (8)', ar: '1 أفقي: شهر (8)' }, 'FEBRUARY, NOVEMBER, DECEMBER']
+            - [{ en: '2 down: a pet that mews (3)', ar: '2 عمودي: حيوان أليف يموء (3)' }, 'CAT']
+    given: { words: { 1A: [FEBRUARY, NOVEMBER, DECEMBER], 2D: [CAT] }, ask: [1A] }
+    steps:
+      - text: { en: 'Three months fit clue 1. Clue 2 has one clear answer, so begin there.', ar: 'ثلاثة أشهر تناسب الدليل 1. أما الدليل 2 فإجابته واضحة، فابدأ به.' }
+        board: { rows: ['..C.....', '##A#####', '##T#####'], corner: { r1c1: '1', r1c3: '2' }, mark: 'r1c3-r3c3' }
+      - text: { en: 'The third letter of the month is now known. Compare: `FEBRUARY` has `B` there, `NOVEMBER` has `V`, `DECEMBER` has `C`.', ar: 'صار الحرف الثالث من الشهر معروفًا. قارن: الثالث في `FEBRUARY` هو `B`، وفي `NOVEMBER` هو `V`، وفي `DECEMBER` هو `C`.' }
+        board: { rows: ['DECEMBER', '##A#####', '##T#####'], corner: { r1c1: '1', r1c3: '2' }, mark: 'r1c1-r1c8' }
+    result: { en: 'The month is `DECEMBER`.', ar: 'الشهر هو `DECEMBER`.' }
+    answer: [DECEMBER]
+    check: { by: script }
+  - id: ex-crossword-two-clues
+    title: { en: 'Two open clues settle each other', ar: 'دليلان مفتوحان يحسم كل منهما الآخر' }
+    problem:
+      - p: { en: 'Neither clue has a single answer. Can you still fill the grid?', ar: 'ليس لأي من الدليلين إجابة وحيدة. هل يمكن ملء الشبكة مع ذلك؟' }
+      - board: { rows: ['......', '###.##', '###.##', '###.##', '###.##'], corner: { r1c1: '1', r1c4: '2' } }
+      - table:
+          head: [{ en: 'Clue', ar: 'الدليل' }, { en: 'Every word that fits', ar: 'كل الكلمات المناسبة' }]
+          rows:
+            - [{ en: '1 across: a season (6)', ar: '1 أفقي: فصل من فصول السنة (6)' }, 'SPRING, SUMMER, AUTUMN, WINTER']
+            - [{ en: '2 down: a number below ten (5)', ar: '2 عمودي: عدد أصغر من عشرة (5)' }, 'THREE, SEVEN, EIGHT']
+    given: { words: { 1A: [SPRING, SUMMER, AUTUMN, WINTER], 2D: [THREE, SEVEN, EIGHT] }, ask: [1A, 2D] }
+    steps:
+      - text: { en: 'The shared cell is the fourth letter of the season and the first letter of the number.', ar: 'الخانة المشتركة هي الحرف الرابع من الفصل والحرف الأول من العدد.' }
+        board: { rows: ['......', '###.##', '###.##', '###.##', '###.##'], corner: { r1c1: '1', r1c4: '2' }, mark: 'r1c4' }
+      - text: { en: 'The seasons offer `I`, `M`, `U` and `T` there; the numbers offer `T`, `S` and `E`. Only `T` is in both lists.', ar: 'تعطي الفصول فيها `I` و`M` و`U` و`T`، وتعطي الأعداد `T` و`S` و`E`. لا يوجد في القائمتين معًا إلا `T`.' }
+        board: { rows: ['WINTER', '###H##', '###R##', '###E##', '###E##'], corner: { r1c1: '1', r1c4: '2' }, mark: 'r1c4' }
+    result: { en: 'The words are `WINTER` and `THREE`.', ar: 'الكلمتان هما `WINTER` و`THREE`.' }
+    answer: [WINTER, THREE]
+    check: { by: script }
+  - id: ex-crossword-phrase
+    title: { en: 'An answer of two words', ar: 'إجابة من كلمتين' }
+    problem:
+      - p: { en: 'Clue 1 across says: a frozen sweet (8 · 2). Which answer fits?', ar: 'يقول الدليل 1 الأفقي: حلوى مجمدة (8 · 2). أي إجابة تناسب؟' }
+      - board: { rows: ['........', '####.###', '####.###'], corner: { r1c1: '1', r1c5: '2' } }
+      - table:
+          head: [{ en: 'Clue', ar: 'الدليل' }, { en: 'Words to consider', ar: 'الكلمات المرشحة' }]
+          rows:
+            - [{ en: '1 across: a frozen sweet (8 · 2)', ar: '1 أفقي: حلوى مجمدة (8 · 2)' }, 'ICE CREAM, ICE LOLLY']
+            - [{ en: '2 down: not cooked (3)', ar: '2 عمودي: غير مطبوخ (3)' }, 'RAW']
+    given: { words: { 1A: [ICE CREAM, ICE LOLLY], 2D: [RAW] }, ask: [1A] }
+    steps:
+      - text: { en: 'The brackets say: eight letters, two words. The space takes no cell, so `ICE CREAM` is written `ICECREAM`.', ar: 'يعني ما بين القوسين: ثمانية حروف وكلمتان. لا تأخذ المسافة خانة، فتُكتب `ICE CREAM` هكذا: `ICECREAM`.' }
+      - text: { en: 'Both candidates begin with `ICE`, so the first three cells cannot decide. The down word gives the fifth cell.', ar: 'تبدأ الكلمتان المرشحتان بـ`ICE`، فلا تحسم الخانات الثلاث الأولى شيئًا. تعطي الكلمة العمودية الخانة الخامسة.' }
+        board: { rows: ['ICE.R...', '####A###', '####W###'], corner: { r1c1: '1', r1c5: '2' }, mark: 'r1c5-r3c5' }
+      - text: { en: 'There `ICECREAM` has `R`, but `ICELOLLY` has `O`.', ar: 'في هذه الخانة يقع `R` من `ICECREAM`، أما `ICELOLLY` ففيها `O`.' }
+        board: { rows: ['ICECREAM', '####A###', '####W###'], corner: { r1c1: '1', r1c5: '2' }, mark: 'r1c1-r1c8' }
+    result: { en: 'The answer is `ICE CREAM`, written without the space.', ar: 'الإجابة هي `ICE CREAM`، وتُكتب دون المسافة.' }
+    answer: [ICE CREAM]
+    check: { by: script }
+  - id: ex-crossword-wrong
+    title: { en: 'A word entered too early', ar: 'كلمة كُتبت قبل أوانها' }
+    problem:
+      - p: { en: 'Somebody entered `APPLE` for “a fruit (5)” without looking at the other clues. What is wrong, and what belongs there?', ar: 'كتب أحدهم `APPLE` إجابة للدليل «فاكهة (5)» دون النظر إلى الأدلة الأخرى. ما الخطأ، وما الكلمة الصحيحة؟' }
+      - board: { rows: ['APPLE', '##A#I', '##P#G', '####H', '####T'], corner: { r1c1: '1', r1c3: '2', r1c5: '3' }, mark: 'r1c1-r1c5' }
+      - table:
+          head: [{ en: 'Clue', ar: 'الدليل' }, { en: 'Words to consider', ar: 'الكلمات المرشحة' }]
+          rows:
+            - [{ en: '1 across: a fruit (5)', ar: '1 أفقي: فاكهة (5)' }, 'APPLE, GRAPE, LEMON, MANGO, MELON, PEACH']
+            - [{ en: '2 down: a drawing of streets and places (3)', ar: '2 عمودي: رسم للشوارع والأماكن (3)' }, 'MAP']
+            - [{ en: '3 down: the opposite of day (5)', ar: '3 عمودي: عكس النهار (5)' }, 'NIGHT']
+    given: { wrong: 1A, words: { 1A: [APPLE, GRAPE, LEMON, MANGO, MELON, PEACH], 2D: [MAP], 3D: [NIGHT] } }
+    steps:
+      - text: { en: 'Read the down words with the letters that stand in the grid: `PAP` and `EIGHT`. Both should be other words, so two crossings disagree.', ar: 'اقرأ الكلمتين العموديتين بالحروف المكتوبة في الشبكة: `PAP` و`EIGHT`. المطلوب فيهما كلمتان أخريان، إذن هناك خلاف عند تقاطعين.' }
+      - text: { en: 'The down clues have one answer each, the fruit has many. So the fruit is the word to erase, not the other two.', ar: 'لكل من الدليلين العموديين إجابة واحدة، وللفاكهة إجابات كثيرة. إذن تُمحى الفاكهة لا الكلمتان الأخريان.' }
+        board: { rows: ['..M.N', '##A#I', '##P#G', '####H', '####T'], corner: { r1c1: '1', r1c3: '2', r1c5: '3' }, mark: 'r1c3 r1c5' }
+      - text: { en: 'The pattern is `..M.N`. `MELON` also ends in `N`, but its third letter is `L`.', ar: 'النمط هو `..M.N`. تنتهي `MELON` أيضًا بالحرف `N`، لكن حرفها الثالث `L`.' }
+        board: { rows: ['LEMON', '##A#I', '##P#G', '####H', '####T'], corner: { r1c1: '1', r1c3: '2', r1c5: '3' }, mark: 'r1c1-r1c5' }
+    result: { en: 'At $2$ crossings the letters disagree. The fruit is `LEMON`.', ar: 'تختلف الحروف عند $2$ من التقاطعات. والفاكهة هي `LEMON`.' }
+    answer: [2, LEMON]
+    check: { by: script }
+  - id: ex-crossword-complete
+    title: { en: 'A complete English grid', ar: 'شبكة إنجليزية كاملة' }
+    problem:
+      - p: { en: 'Solve this grid. Beside each clue stand all words of the right length.', ar: 'حل هذه الشبكة. بجانب كل دليل كل الكلمات التي لها الطول المطلوب.' }
+      - board:
+          rows: ['....###', '.#.####', '.#.####', '.#...##', '##.####', '##.####', '.......']
+          corner: { r1c1: '1', r1c3: '2', r4c3: '3', r7c1: '4' }
+      - table:
+          head: [{ en: 'Clue', ar: 'الدليل' }, { en: 'Every word that fits', ar: 'كل الكلمات المناسبة' }]
+          rows:
+            - [{ en: '1 across: a month (4)', ar: '1 أفقي: شهر (4)' }, 'JUNE, JULY']
+            - [{ en: '1 down: a month (4)', ar: '1 عمودي: شهر (4)' }, 'JUNE, JULY']
+            - [{ en: '2 down: a planet (7)', ar: '2 عمودي: كوكب (7)' }, 'JUPITER, MERCURY, NEPTUNE']
+            - [{ en: '3 across: a number from 1 to 9 (3)', ar: '3 أفقي: عدد من 1 إلى 9 (3)' }, 'ONE, TWO, SIX']
+            - [{ en: '4 across: a day of the week (7)', ar: '4 أفقي: يوم من أيام الأسبوع (7)' }, 'TUESDAY']
+    given:
+      words: { 1A: [JUNE, JULY], 1D: [JUNE, JULY], 2D: [JUPITER, MERCURY, NEPTUNE], 3A: [ONE, TWO, SIX], 4A: [TUESDAY] }
+      ask: [1A, 1D, 2D, 3A, 4A]
+    steps:
+      - text: { en: 'Only one clue has a single candidate: clue 4.', ar: 'دليل واحد فقط له كلمة ممكنة وحيدة: الدليل 4.' }
+        board: { rows: ['....###', '.#.####', '.#.####', '.#...##', '##.####', '##.####', 'TUESDAY'], corner: { r1c1: '1', r1c3: '2', r4c3: '3', r7c1: '4' }, mark: 'r7c1-r7c7' }
+      - text: { en: 'The planet ends with the `E` of `TUESDAY`. The other two planets end with `R` and `Y`.', ar: 'ينتهي الكوكب بالحرف `E` من `TUESDAY`. أما الكوكبان الآخران فينتهيان بـ`R` و`Y`.' }
+        board: { rows: ['..N.###', '.#E####', '.#P####', '.#T..##', '##U####', '##N####', 'TUESDAY'], corner: { r1c1: '1', r1c3: '2', r4c3: '3', r7c1: '4' }, mark: 'r1c3-r7c3' }
+      - text: { en: 'Two clues cross the planet. The number begins with `T`, and the month in the first row has `N` as its third letter.', ar: 'يقاطع الكوكبَ دليلان. يبدأ العدد بالحرف `T`، والحرف الثالث من الشهر في الصف الأول هو `N`.' }
+        board: { rows: ['JUNE###', '.#E####', '.#P####', '.#TWO##', '##U####', '##N####', 'TUESDAY'], corner: { r1c1: '1', r1c3: '2', r4c3: '3', r7c1: '4' }, mark: 'r1c1-r1c4 r4c3-r4c5' }
+      - text: { en: 'For the other month the crossing letter `J` does not help: both months begin with it. The rule does, because no answer is used twice.', ar: 'في الشهر الآخر لا يفيد حرف التقاطع `J`، فالشهران يبدآن به. تفيد القاعدة: لا تتكرر أي إجابة.' }
+        board: { rows: ['JUNE###', 'U#E####', 'L#P####', 'Y#TWO##', '##U####', '##N####', 'TUESDAY'], corner: { r1c1: '1', r1c3: '2', r4c3: '3', r7c1: '4' }, mark: 'r1c1-r4c1' }
+    result: { en: 'The words, in the order of the clues: `JUNE`, `JULY`, `NEPTUNE`, `TWO`, `TUESDAY`.', ar: 'الكلمات بترتيب الأدلة: `JUNE`، `JULY`، `NEPTUNE`، `TWO`، `TUESDAY`.' }
+    answer: [JUNE, JULY, NEPTUNE, TWO, TUESDAY]
+    check: { by: script }
+  - id: ex-crossword-arabic
+    title: { en: 'A complete Arabic grid', ar: 'شبكة عربية كاملة' }
+    problem:
+      - p: { en: 'Solve this Arabic grid. It is read from right to left; column 1 is on the right.', ar: 'حل هذه الشبكة العربية. تُقرأ من اليمين إلى اليسار، والعمود 1 على اليمين.' }
+      - board:
+          rows: ['#.....', '#.##.#', '......', '#.##.#', '#.####', '#.####']
+          corner: { r1c2: '1', r1c5: '2', r3c1: '3' }
+          dir: rtl
+      - table:
+          head: [{ en: 'Clue', ar: 'الدليل' }, { en: 'Every word that fits', ar: 'كل الكلمات المناسبة' }]
+          rows:
+            - [{ en: '1 across: a planet (5)', ar: '1 أفقي: كوكب (5)' }, 'الأرض، عطارد، نبتون']
+            - [{ en: '1 down: a planet (6)', ar: '1 عمودي: كوكب (6)' }, 'الزهرة، المريخ']
+            - [{ en: '2 down: a season (4)', ar: '2 عمودي: فصل من فصول السنة (4)' }, 'ربيع، خريف، شتاء']
+            - [{ en: '3 across: the number 8 as a word (6)', ar: '3 أفقي: العدد 8 كتابةً (6)' }, 'ثمانية']
+    given:
+      words: { 1A: [الأرض, عطارد, نبتون], 1D: [الزهرة, المريخ], 2D: [ربيع, خريف, شتاء], 3A: [ثمانية] }
+      ask: [1A, 1D, 2D, 3A]
+    steps:
+      - text: { en: 'Clue 3 has one candidate, the word for eight. Enter it from the right; its last letter, on the left, is `ة`.', ar: 'للدليل 3 كلمة ممكنة وحيدة. اكتبها من اليمين، وحرفها الأخير في أقصى اليسار هو `ة`.' }
+        board: { rows: ['#.....', '#.##.#', 'ثمانية', '#.##.#', '#.####', '#.####'], corner: { r1c2: '1', r1c5: '2', r3c1: '3' }, dir: rtl, mark: 'r3c1-r3c6' }
+      - text: { en: 'It gives `م` as the third letter of the planet in column 2. That is Mars, `المريخ`. The word for Venus, `الزهرة`, has `ز` there.', ar: 'تعطي هذه الكلمة الحرف `م` ثالثًا في كوكب العمود 2. إنه `المريخ`، أما `الزهرة` فحرفها الثالث `ز`.' }
+        board: { rows: ['#ا....', '#ل##.#', 'ثمانية', '#ر##.#', '#ي####', '#خ####'], corner: { r1c2: '1', r1c5: '2', r3c1: '3' }, dir: rtl, mark: 'r1c2-r6c2' }
+      - text: { en: 'The season has `ي` as its third letter. Two seasons do: `ربيع` (spring) and `خريف` (autumn). Leave this clue for now.', ar: 'الحرف الثالث من الفصل هو `ي`. وهذا صحيح في فصلين: `ربيع` و`خريف`. اترك هذا الدليل الآن.' }
+      - text: { en: 'The planet in the first row begins with an alif. Only the Earth, `الأرض`, does. Its hamza is left out in the grid.', ar: 'يبدأ الكوكب في الصف الأول بألف، ولا يصح ذلك إلا في `الأرض`. وتسقط همزتها في الشبكة.' }
+        board: { rows: ['#الارض', '#ل##.#', 'ثمانية', '#ر##.#', '#ي####', '#خ####'], corner: { r1c2: '1', r1c5: '2', r3c1: '3' }, dir: rtl, mark: 'r1c2-r1c6' }
+      - text: { en: 'Its fourth letter, `ر`, is the first letter of the season. So it is `ربيع`, spring.', ar: 'حرفها الرابع `ر` هو الحرف الأول من الفصل، فيكون الفصل `ربيع`.' }
+        board: { rows: ['#الارض', '#ل##ب#', 'ثمانية', '#ر##ع#', '#ي####', '#خ####'], corner: { r1c2: '1', r1c5: '2', r3c1: '3' }, dir: rtl, mark: 'r1c5-r4c5' }
+    result: { en: 'In the order of the clues: `الأرض` (Earth), `المريخ` (Mars), `ربيع` (spring), `ثمانية` (eight).', ar: 'بترتيب الأدلة: `الأرض`، `المريخ`، `ربيع`، `ثمانية`.' }
+    answer: [الأرض, المريخ, ربيع, ثمانية]
+    check: { by: script }
+mistakes:
+  - wrong: { en: 'Entering the first word that comes to mind.', ar: 'كتابة أول كلمة تخطر بالبال.' }
+    right: { en: 'Ask first whether another word of the same length fits the clue. If so, wait for a crossing.', ar: 'اسأل أولًا: هل تناسب الدليلَ كلمة أخرى بالطول نفسه؟ إن وُجدت فانتظر حرفًا من كلمة متقاطعة.' }
+  - wrong: { en: 'Changing a certain word because it disagrees with a guess.', ar: 'تغيير كلمة مؤكدة لأنها لا توافق تخمينًا.' }
+    right: { en: 'When letters disagree, first erase the word whose clue has more possible answers.', ar: 'عند اختلاف الحروف امحُ أولًا الكلمة التي لدليلها إجابات ممكنة أكثر.' }
+  - wrong: { en: 'Writing `ه` for a final `ة` in an Arabic grid.', ar: 'كتابة `ه` بدل `ة` في آخر الكلمة في شبكة عربية.' }
+    right: { en: 'They are different letters here. Only the forms of alif are written alike.', ar: 'هما حرفان مختلفان هنا. لا تُوحَّد إلا أشكال الألف.' }
+summary:
+  - { en: 'Start with the clue that has the fewest possible answers.', ar: 'ابدأ بالدليل الذي له أقل عدد من الإجابات الممكنة.' }
+  - { en: 'A crossing letter decides where the candidates differ, and nowhere else.', ar: 'يحسم حرف التقاطع حيث تختلف الكلمات الممكنة، لا في غير ذلك.' }
+  - { en: 'Two open clues can settle each other at their shared cell.', ar: 'قد يحسم دليلان مفتوحان أحدهما الآخر عند الخانة المشتركة.' }
+  - { en: 'Arabic grids begin on the right; every form of alif is written plain, and all other letters keep their form.', ar: 'تبدأ الشبكات العربية من اليمين، وتُكتب الألف مجردة بكل أشكالها، وتبقى الحروف الأخرى كما هي.' }
+checks:
+  - id: chk-crossword-start
+    ask:
+      - p: { en: 'With which clue of an English grid do you begin?', ar: 'بأي دليل تبدأ في شبكة إنجليزية؟' }
+    options:
+      - { en: 'a season (6)', ar: 'فصل من فصول السنة (6)' }
+      - { en: 'a day of the week (8)', ar: 'يوم من أيام الأسبوع (8)' }
+      - { en: 'a planet (4)', ar: 'كوكب (4)' }
+      - { en: 'a number from one to nine (5)', ar: 'عدد من واحد إلى تسعة (5)' }
+    correct: [2]
+    given: { options: [[season, 6], [day, 8], [planet, 4], [number, 5]] }
+    explain:
+      en: '`MARS` is the only planet with four letters. The season has four candidates of six letters, the day two (`THURSDAY`, `SATURDAY`), the number three.'
+      ar: '`MARS` هو الكوكب الوحيد من أربعة حروف. للفصل أربع كلمات من ستة حروف، ولليوم كلمتان (`THURSDAY` و`SATURDAY`)، وللعدد ثلاث.'
+    check: { by: script }
+  - id: chk-crossword-decide
+    ask:
+      - p: { en: 'The answer is `MONDAY`, `FRIDAY` or `SUNDAY`. In which cells does a crossing letter decide in every case? Select all.', ar: 'الإجابة هي `MONDAY` أو `FRIDAY` أو `SUNDAY`. في أي خانات يحسم حرف التقاطع الاختيار في كل الأحوال؟ اخترها كلها.' }
+    options:
+      - { en: 'the first', ar: 'الأولى' }
+      - { en: 'the second', ar: 'الثانية' }
+      - { en: 'the third', ar: 'الثالثة' }
+      - { en: 'the fourth', ar: 'الرابعة' }
+    correct: [0, 1]
+    given: { words: [MONDAY, FRIDAY, SUNDAY], cells: 4 }
+    stated: [cells]
+    explain:
+      en: 'In the first two cells all three words differ. In the third cell the letter `I` would settle it, but `N` would leave two words. From the fourth cell on, all three are alike.'
+      ar: 'تختلف الكلمات الثلاث كلها في الخانتين الأوليين. وفي الثالثة يحسم الحرف `I` الاختيار، أما `N` فيترك كلمتين. ومن الرابعة فما بعدها تتشابه الثلاث.'
+    check: { by: script }
+  - id: chk-crossword-arabic-cells
+    ask:
+      - p: { en: 'How many cells does the Arabic word `مُدَرِّسَة` take in the grid?', ar: 'كم خانة تأخذ كلمة `مُدَرِّسَة` في الشبكة؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { word: 'مُدَرِّسَة' }
+    explain:
+      en: 'The letters are `م د ر س ة`. Short vowels take no cell, and the letter with shadda is written once.'
+      ar: 'الحروف هي `م د ر س ة`. لا تأخذ الحركات خانات، ويُكتب الحرف المشدد مرة واحدة.'
+    check: { by: script }
+  - id: chk-crossword-arabic-end
+    ask:
+      - p: { en: 'A crossing has given the last letter of this Arabic word. Which word fits?', ar: 'أعطى أحد التقاطعات الحرف الأخير من هذه الكلمة. أي كلمة تناسب؟' }
+      - board: { rows: ['. . . ى'], dir: rtl }
+    options:
+      - { en: '`مقهى`', ar: '`مقهى`' }
+      - { en: '`كرسي`', ar: '`كرسي`' }
+      - { en: '`وردة`', ar: '`وردة`' }
+      - { en: '`مياه`', ar: '`مياه`' }
+    correct: [0]
+    given: { options: [مقهى, كرسي, وردة, مياه] }
+    explain:
+      en: 'The last cell holds `ى`, without dots. The second word ends in `ي`, which counts as another letter at a crossing.'
+      ar: 'في الخانة الأخيرة ألف مقصورة `ى` بلا نقطتين. وتنتهي الكلمة الثانية بـ`ي`، وهي حرف آخر عند التقاطع.'
+    check: { by: script }
+practice: { puzzle: crossword }
+related: [les-puzzle-wordsearch, les-puzzle-logicgrid]
+provenance: { text: original, data: none }

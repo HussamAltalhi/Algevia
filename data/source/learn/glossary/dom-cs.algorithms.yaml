@@ -1,0 +1,104 @@
+- id: trm-logic-gate
+  term: { en: 'logic gate', ar: 'بوابة منطقية' }
+  definition:
+    en: 'A small circuit that computes one output bit from its input bits by a fixed rule, such as AND, OR or NOT.'
+    ar: 'دائرة صغيرة تحسب بت مخرج واحدًا من بتات مدخلاتها وفق قاعدة ثابتة، مثل AND أو OR أو NOT.'
+  domains: [dom-cs]
+  related: [trm-truth-table, trm-half-adder]
+- id: trm-half-adder
+  term: { en: 'half adder', ar: 'نصف جامع' }
+  definition:
+    en: 'A circuit that adds two bits: XOR gives the sum digit, AND gives the carry. A carry from the place before is not taken into account.'
+    ar: 'دائرة تجمع بتين: تعطي XOR رقم المجموع وتعطي AND الحمل. ولا تراعي حملًا قادمًا من المنزلة السابقة.'
+  domains: [dom-cs]
+  related: [trm-logic-gate, trm-carry]
+- id: trm-algorithm
+  term: { en: 'algorithm', ar: 'خوارزمية' }
+  definition:
+    en: 'A finite list of exact instructions that solves every problem of a certain kind and comes to an end.'
+    ar: 'قائمة منتهية من التعليمات الدقيقة تحل كل مسألة من نوع معيّن وتصل إلى نهاية.'
+  domains: [dom-cs]
+- id: trm-binary-search
+  term: { en: 'binary search', ar: 'بحث ثنائي' }
+  definition:
+    en: 'Searching a sorted array by comparing with the middle element and continuing in the half that can still contain the value.'
+    ar: 'البحث في مصفوفة مرتبة بالمقارنة مع العنصر الأوسط ثم المتابعة في النصف الذي ما زال يمكن أن يحوي القيمة.'
+  domains: [dom-cs]
+  related: [trm-algorithm, trm-invariant]
+- id: trm-invariant
+  term: { en: 'loop invariant', ar: 'ثابت الحلقة' }
+  definition:
+    en: 'A statement that is true before the first pass of a loop and remains true after every pass. It is used to prove that the loop is correct.'
+    ar: 'عبارة صائبة قبل أول مرور في الحلقة وتبقى صائبة بعد كل مرور. وتُستعمل لإثبات أن الحلقة صحيحة.'
+  domains: [dom-cs]
+  related: [trm-algorithm]
+- id: trm-stack
+  term: { en: 'stack', ar: 'مكدس' }
+  definition:
+    en: 'A data structure in which the element put in last is taken out first.'
+    ar: 'هيكل بيانات يخرج منه أولًا العنصر الذي دخل أخيرًا.'
+  domains: [dom-cs]
+  related: [trm-queue]
+- id: trm-queue
+  term: { en: 'queue', ar: 'طابور' }
+  definition:
+    en: 'A data structure in which the element put in first is taken out first.'
+    ar: 'هيكل بيانات يخرج منه أولًا العنصر الذي دخل أولًا.'
+  domains: [dom-cs]
+  related: [trm-stack]
+- id: trm-binary-search-tree
+  term: { en: 'binary search tree', ar: 'شجرة بحث ثنائية' }
+  abbr: BST
+  definition:
+    en: 'A tree whose nodes have at most two children, with all keys of the left subtree smaller and all keys of the right subtree larger than the key of the node.'
+    ar: 'شجرة لكل عقدة فيها ابنان على الأكثر، وكل مفاتيح الشجرة الفرعية اليسرى أصغر من مفتاح العقدة، وكل مفاتيح الشجرة الفرعية اليمنى أكبر منه.'
+  domains: [dom-cs]
+  related: [trm-binary-search, trm-heap]
+- id: trm-heap
+  term: { en: 'heap', ar: 'كومة' }
+  definition:
+    en: 'A binary tree filled level by level from the left. In a min-heap no key is smaller than the key of its parent, so the smallest key is at the root.'
+    ar: 'شجرة ثنائية تُملأ مستوى بعد مستوى من اليسار. في الكومة الصغرى لا يكون أي مفتاح أصغر من مفتاح أبيه، فيكون أصغر مفتاح في الجذر.'
+  context:
+    en: 'In a max-heap the comparison is reversed. The memory area of a program that is also called "heap" has nothing to do with this structure.'
+    ar: 'في الكومة العظمى تنعكس المقارنة. أما منطقة الذاكرة في البرنامج التي تسمّى أيضًا «heap» فلا علاقة لها بهذا الهيكل.'
+  domains: [dom-cs]
+  related: [trm-binary-search-tree]
+- id: trm-big-o
+  term: { en: 'big-O notation', ar: 'رمز O الكبير' }
+  definition:
+    en: 'A way to state an upper bound for the growth of a function: from some size on, the function is at most a constant times the function in the brackets.'
+    ar: 'طريقة لبيان حد أعلى لنمو دالة: ابتداءً من حجم معيّن لا تتجاوز الدالة عددًا ثابتًا مضروبًا في الدالة التي بين القوسين.'
+  domains: [dom-cs]
+  related: [trm-worst-case]
+- id: trm-worst-case
+  term: { en: 'worst case', ar: 'أسوأ حالة' }
+  definition:
+    en: 'The input of a given size for which an algorithm needs the most steps.'
+    ar: 'المدخلات ذات الحجم المعطى التي تحتاج الخوارزمية معها إلى أكبر عدد من الخطوات.'
+  domains: [dom-cs]
+  related: [trm-big-o, trm-algorithm]
+- id: trm-breadth-first-search
+  term: { en: 'breadth-first search', ar: 'البحث بالعرض أولًا' }
+  abbr: BFS
+  definition:
+    en: 'Visiting the vertices of a graph in the order of their distance from the start, counted in edges, with the help of a queue.'
+    ar: 'زيارة رؤوس مخطط بحسب بعدها عن البداية، مقيسًا بعدد الحواف، بمساعدة طابور.'
+  domains: [dom-cs]
+  related: [trm-depth-first-search, trm-queue]
+- id: trm-depth-first-search
+  term: { en: 'depth-first search', ar: 'البحث بالعمق أولًا' }
+  abbr: DFS
+  definition:
+    en: 'Visiting the vertices of a graph by always going on to an unvisited neighbour of the newest vertex, and stepping back when there is none.'
+    ar: 'زيارة رؤوس مخطط بالانتقال دائمًا إلى جار غير مزار لأحدث رأس، والتراجع عندما لا يوجد جار كهذا.'
+  domains: [dom-cs]
+  related: [trm-breadth-first-search, trm-stack]
+- id: trm-directed-acyclic-graph
+  term: { en: 'directed acyclic graph', ar: 'مخطط موجَّه بلا دورات' }
+  abbr: DAG
+  definition:
+    en: 'A graph whose edges have a direction and in which no path along the arrows leads back to its starting vertex.'
+    ar: 'مخطط لحوافه اتجاه، ولا يعود فيه أي مسار يتبع الأسهم إلى الرأس الذي بدأ منه.'
+  domains: [dom-cs]
+  related: [trm-depth-first-search]

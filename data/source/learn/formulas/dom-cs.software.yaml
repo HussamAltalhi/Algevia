@@ -1,0 +1,58 @@
+- id: fml-cyclomatic
+  name: { en: 'Cyclomatic complexity', ar: 'التعقيد الدوري' }
+  tex: 'M = E - N + 2 = D + 1'
+  variables:
+    - { tex: 'M', means: { en: 'the cyclomatic complexity', ar: 'التعقيد الدوري' } }
+    - { tex: 'E', means: { en: 'the number of arrows of the control-flow graph', ar: 'عدد أسهم مخطط تدفق التحكم' } }
+    - { tex: 'N', means: { en: 'the number of nodes', ar: 'عدد الرؤوس' } }
+    - { tex: 'D', means: { en: 'the number of decisions with two outcomes, each `and` and `or` included', ar: 'عدد القرارات ذات النتيجتين، ومنها كل `and` وكل `or`' } }
+  conditions:
+    - { en: 'One function with one entry and one exit. Several `return` lines lead to a common exit node.', ar: 'دالة واحدة لها مدخل واحد ومخرج واحد. وإذا تعددت أسطر `return` فإنها تقود إلى رأس نهاية مشترك.' }
+    - { en: 'Every node can be reached from the entry and leads to the exit.', ar: 'يمكن بلوغ كل رأس من المدخل، ويقود كل رأس إلى المخرج.' }
+  example:
+    id: ex-fml-cyclomatic
+    title: { en: 'From the graph to the decisions', ar: 'من المخطط إلى القرارات' }
+    problem:
+      - p: { en: 'A control-flow graph has $11$ arrows and $9$ nodes. How large is $M$, and how many decisions does the function contain?', ar: 'في مخطط تدفق التحكم لدالة $11$ سهمًا و$9$ رؤوس. كم يساوي $M$، وكم قرارًا في الدالة؟' }
+    given: { E: 11, N: 9 }
+    steps:
+      - text: { en: 'Arrows minus nodes plus two.', ar: 'الأسهم ناقص الرؤوس زائد اثنين.' }
+        math: 'M = 11 - 9 + 2 = 4'
+      - text: { en: 'One less than that is the number of decisions.', ar: 'وعدد القرارات أقل من ذلك بواحد.' }
+        math: 'D = 4 - 1 = 3'
+    values: { M: 'given.E - (given.N - 1) + 1', D: 'given.E - (given.N - 1)' }
+    result: { en: '$M = 4$, with $3$ decisions.', ar: 'لدينا $M = 4$ مع $3$ قرارات.' }
+    answer: [4, 3]
+    check:
+      by: claims
+      claims: ['2 * answer[1] + (given.N - answer[1] - 1) == given.E', 'answer[0] == answer[1] + 1']
+- id: fml-mutation-score
+  name: { en: 'Mutation score', ar: 'درجة الطفرات' }
+  tex: 'S = \frac{K}{T - Q} \cdot 100'
+  variables:
+    - { tex: 'S', means: { en: 'the mutation score in percent', ar: 'درجة الطفرات بالنسبة المئوية' } }
+    - { tex: 'K', means: { en: 'the number of killed mutants', ar: 'عدد الطافرات المقتولة' } }
+    - { tex: 'T', means: { en: 'the number of all mutants', ar: 'عدد كل الطافرات' } }
+    - { tex: 'Q', means: { en: 'the number of equivalent mutants', ar: 'عدد الطافرات المكافئة' } }
+  conditions:
+    - { en: 'At least one mutant is not equivalent: $T > Q$.', ar: 'توجد طافرة واحدة على الأقل غير مكافئة: $T > Q$.' }
+    - { en: 'Whether a mutant is equivalent has to be decided for all allowed inputs, not only for the tests.', ar: 'يُحكم على تكافؤ الطافرة بالنظر إلى كل المدخلات المسموحة، لا إلى الاختبارات وحدها.' }
+  example:
+    id: ex-fml-mutation-score
+    title: { en: 'Fourteen mutants', ar: 'أربع عشرة طافرة' }
+    problem:
+      - p: { en: 'Of $14$ mutants, $2$ are equivalent and $8$ are killed. How large is the score?', ar: 'لدينا $14$ طافرة، عدد المكافئة منها $2$ وعدد المقتولة $8$. كم تبلغ الدرجة؟' }
+    given: { T: 14, Q: 2, K: 8 }
+    steps:
+      - text: { en: 'Leave out the equivalent mutants.', ar: 'استبعد الطافرات المكافئة.' }
+        math: '14 - 2 = 12'
+      - text: { en: 'Divide the killed ones by the rest.', ar: 'اقسم عدد المقتولة على الباقي.' }
+        math: 'S = \frac{8}{12} \cdot 100 = \frac{200}{3}'
+      - text: { en: 'Four mutants survive and deserve a closer look.', ar: 'نجت أربع طافرات تستحق نظرة أدق.' }
+        math: '12 - 8 = 4'
+    values: { S: 'given.K * 100 / (given.T - given.Q)' }
+    result: { en: 'The score is $\frac{200}{3}$ percent, about 66.7.', ar: 'الدرجة $\frac{200}{3}$ بالمئة، أي نحو 66.7.' }
+    answer: '200/3'
+    check:
+      by: claims
+      claims: ['answer * (given.T - given.Q) == 100 * given.K']

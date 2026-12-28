@@ -1,0 +1,169 @@
+- id: trm-sine
+  term: { en: 'sine', ar: 'جيب الزاوية' }
+  abbr: sin
+  definition:
+    en: 'In a right triangle, the side opposite the angle divided by the hypotenuse. For any angle, the second coordinate of its point on the unit circle.'
+    ar: 'في المثلث القائم: الضلع المقابل للزاوية مقسومًا على الوتر. ولأي زاوية: الإحداثي الثاني لنقطتها على دائرة الوحدة.'
+  domains: [dom-math]
+  related: [trm-cosine, trm-tangent-ratio]
+- id: trm-cosine
+  term: { en: 'cosine', ar: 'جيب تمام الزاوية' }
+  abbr: cos
+  definition:
+    en: 'In a right triangle, the leg next to the angle divided by the hypotenuse. For any angle, the first coordinate of its point on the unit circle.'
+    ar: 'في المثلث القائم: ضلع القائمة المجاور للزاوية مقسومًا على الوتر. ولأي زاوية: الإحداثي الأول لنقطتها على دائرة الوحدة.'
+  domains: [dom-math]
+  related: [trm-sine, trm-tangent-ratio]
+- id: trm-tangent-ratio
+  term: { en: 'tangent of an angle', ar: 'ظل الزاوية' }
+  abbr: tan
+  definition:
+    en: 'The sine of the angle divided by its cosine. In a right triangle this is the opposite side divided by the adjacent leg.'
+    ar: 'جيب الزاوية مقسومًا على جيب تمامها. وهو في المثلث القائم الضلع المقابل مقسومًا على ضلع القائمة المجاور.'
+  context:
+    en: 'It does not exist where the cosine is $0$, for example at $90^{\circ}$. The tangent line of a curve is something else.'
+    ar: 'لا وجود له حيث يساوي جيب التمام $0$، مثل $90^{\circ}$. أما مماس المنحنى فشيء آخر.'
+  domains: [dom-math]
+  related: [trm-sine, trm-cosine]
+- id: trm-radian
+  term: { en: 'radian', ar: 'راديان' }
+  abbr: rad
+  definition:
+    en: 'The angle that cuts an arc as long as the radius from a circle around its vertex. Half a turn is $\pi$ radians.'
+    ar: 'الزاوية التي تقطع من دائرة مركزها رأس الزاوية قوسًا طوله يساوي نصف القطر. نصف الدورة يساوي $\pi$ راديان.'
+  domains: [dom-math]
+  related: [trm-sine]
+- id: trm-derivative
+  term: { en: 'derivative', ar: 'مشتقة' }
+  definition:
+    en: 'The limit of the average rate of change of a function as the interval shrinks to one point. It is the slope of the graph at that point.'
+    ar: 'نهاية معدل التغير المتوسط للدالة عندما تنكمش الفترة إلى نقطة واحدة. وهي ميل المنحنى عند تلك النقطة.'
+  context:
+    en: 'It exists only where the rates from the left and from the right have the same limit.'
+    ar: 'لا توجد إلا حيث تكون لنهايتي المعدل من اليسار ومن اليمين القيمة نفسها.'
+  domains: [dom-math]
+  related: [trm-tangent-line, trm-antiderivative]
+- id: trm-tangent-line
+  term: { en: 'tangent line', ar: 'مماس المنحنى' }
+  definition:
+    en: 'The straight line through a point of a curve whose slope is the derivative at that point.'
+    ar: 'المستقيم المار بنقطة من المنحنى وميله يساوي المشتقة عند تلك النقطة.'
+  context:
+    en: 'It may meet the curve again somewhere else, or cross it at the point itself.'
+    ar: 'قد يلتقي بالمنحنى مرة أخرى في موضع آخر، وقد يقطعه عند النقطة نفسها.'
+  domains: [dom-math]
+  related: [trm-derivative]
+- id: trm-antiderivative
+  term: { en: 'antiderivative', ar: 'دالة أصلية' }
+  definition:
+    en: 'A function whose derivative is the given function. On an interval, two antiderivatives of the same function differ only by a constant.'
+    ar: 'دالة مشتقتها هي الدالة المعطاة. وعلى فترة واحدة لا تختلف دالتان أصليتان للدالة نفسها إلا بثابت.'
+  domains: [dom-math]
+  related: [trm-derivative, trm-definite-integral]
+- id: trm-definite-integral
+  term: { en: 'definite integral', ar: 'تكامل محدد' }
+  definition:
+    en: 'The limit of the sums of thin strips, height times width, between two limits. Strips below the axis count negatively.'
+    ar: 'نهاية مجاميع الشرائح الرفيعة، أي الارتفاع في العرض، بين حدّين. وتُحسب الشرائح الواقعة تحت المحور سالبة.'
+  context:
+    en: 'It is a number, whereas an antiderivative is a function.'
+    ar: 'وهو عدد، أما الدالة الأصلية فدالة.'
+  domains: [dom-math]
+  related: [trm-antiderivative]
+- id: trm-sample-space
+  term: { en: 'sample space', ar: 'فضاء العينة' }
+  definition:
+    en: 'The set of all possible outcomes of a random experiment.'
+    ar: 'مجموعة كل النواتج الممكنة لتجربة عشوائية.'
+  domains: [dom-math]
+  related: [trm-event]
+- id: trm-event
+  term: { en: 'event', ar: 'حدث' }
+  definition:
+    en: 'A set of outcomes, a part of the sample space. It happens when the actual outcome belongs to it.'
+    ar: 'مجموعة من النواتج، أي جزء من فضاء العينة. ويقع الحدث عندما ينتمي إليه الناتج الفعلي.'
+  domains: [dom-math]
+  related: [trm-sample-space]
+- id: trm-conditional-probability
+  term: { en: 'conditional probability', ar: 'احتمال شرطي' }
+  definition:
+    en: 'The probability of an event when it is known that another event has happened.'
+    ar: 'احتمال حدث إذا عُلم أن حدثًا آخر قد وقع.'
+  context:
+    en: 'The order matters: $P(A \mid B)$ and $P(B \mid A)$ are usually different.'
+    ar: 'الترتيب مهم: $P(A \mid B)$ و$P(B \mid A)$ مختلفان في العادة.'
+  domains: [dom-math]
+  related: [trm-event, trm-independent-events]
+- id: trm-independent-events
+  term: { en: 'independent events', ar: 'حدثان مستقلان' }
+  definition:
+    en: 'Two events for which the probability of both together is the product of their probabilities. Knowing one does not change the probability of the other.'
+    ar: 'حدثان احتمال وقوعهما معًا يساوي حاصل ضرب احتماليهما. ومعرفة أحدهما لا تغيّر احتمال الآخر.'
+  domains: [dom-math]
+  related: [trm-conditional-probability]
+- id: trm-mean
+  term: { en: 'mean', ar: 'متوسط حسابي' }
+  definition:
+    en: 'The sum of all values divided by their number.'
+    ar: 'مجموع القيم كلها مقسومًا على عددها. ويسمى أيضًا الوسط الحسابي.'
+  domains: [dom-math]
+  related: [trm-median, trm-variance]
+- id: trm-median
+  term: { en: 'median', ar: 'وسيط' }
+  definition:
+    en: 'The middle value of the sorted data; with an even number of values, the mean of the two middle ones.'
+    ar: 'القيمة الوسطى في البيانات المرتبة. وإذا كان عدد القيم زوجيًا فهو متوسط القيمتين الوسطيين.'
+  domains: [dom-math]
+  related: [trm-mean, trm-outlier]
+- id: trm-outlier
+  term: { en: 'outlier', ar: 'قيمة متطرفة' }
+  definition:
+    en: 'A value that lies far away from the rest of the data. It can be an error or a real exception, so it is examined and not simply deleted.'
+    ar: 'قيمة بعيدة جدًا عن بقية البيانات. قد تكون خطأً وقد تكون استثناءً حقيقيًا، لذلك تُفحص ولا تُحذف مباشرة.'
+  domains: [dom-math]
+  related: [trm-mean, trm-median]
+- id: trm-variance
+  term: { en: 'variance', ar: 'تباين' }
+  definition:
+    en: 'The mean of the squared deviations from the mean. When it is estimated from a sample, the sum of the squares is divided by one less than the number of values.'
+    ar: 'متوسط مربعات الانحرافات عن المتوسط. وعند تقديره من عينة يُقسم مجموع المربعات على عدد القيم ناقص واحد.'
+  domains: [dom-math]
+  related: [trm-standard-deviation, trm-mean]
+- id: trm-standard-deviation
+  term: { en: 'standard deviation', ar: 'انحراف معياري' }
+  definition:
+    en: 'The square root of the variance. It has the same unit as the data.'
+    ar: 'الجذر التربيعي للتباين. ووحدته هي وحدة البيانات.'
+  domains: [dom-math]
+  related: [trm-variance]
+- id: trm-critical-point
+  term: { en: 'critical point', ar: 'نقطة حرجة' }
+  definition:
+    en: 'A point inside the domain of a function at which the derivative is zero or does not exist.'
+    ar: 'نقطة داخل مجال الدالة تكون المشتقة عندها صفرًا أو غير موجودة.'
+  context:
+    en: 'It is only a candidate for an extreme value: $x^3$ has a critical point at $0$ and no extreme value there.'
+    ar: 'هي موضع مرشح لقيمة قصوى فقط: للدالة $x^3$ نقطة حرجة عند $0$ ولا قيمة قصوى لها هناك.'
+  domains: [dom-math]
+  related: [trm-derivative]
+- id: trm-objective-function
+  term: { en: 'objective function', ar: 'دالة الهدف' }
+  definition:
+    en: 'The function whose largest or smallest value is wanted in an optimisation problem.'
+    ar: 'الدالة التي نبحث عن أكبر قيمة لها أو أصغر قيمة في مسألة أمثلية.'
+  domains: [dom-math]
+  related: [trm-constraint, trm-feasible-region]
+- id: trm-constraint
+  term: { en: 'constraint', ar: 'قيد' }
+  definition:
+    en: 'A condition that every admissible solution of an optimisation problem must meet, often an inequality.'
+    ar: 'شرط يجب أن يحققه كل حل مقبول في مسألة أمثلية، وكثيرًا ما يكون متباينة.'
+  domains: [dom-math]
+  related: [trm-objective-function, trm-feasible-region]
+- id: trm-feasible-region
+  term: { en: 'feasible region', ar: 'منطقة الحلول الممكنة' }
+  definition:
+    en: 'The set of all points that meet every constraint. It can be empty or unbounded.'
+    ar: 'مجموعة كل النقاط التي تحقق القيود جميعها. وقد تكون خالية أو غير محدودة.'
+  domains: [dom-math]
+  related: [trm-constraint]

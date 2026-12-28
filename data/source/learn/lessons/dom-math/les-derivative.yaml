@@ -1,0 +1,258 @@
+id: les-derivative
+version: 1
+level: intermediate
+minutes: 40
+title: { en: 'The derivative and its rules', ar: 'المشتقة وقواعدها' }
+teaches: [con-derivative, con-differentiation-rules]
+intro:
+  - p:
+      en: 'A train covers $120$ km in one hour. That is its average speed, but the speedometer shows a different number at every moment. How can there be a speed at a single moment, when no time passes and no distance is covered? The derivative answers this question for every quantity that changes.'
+      ar: 'يقطع قطار $120$ كم في ساعة واحدة. هذه سرعته المتوسطة، لكن عداد السرعة يعرض عددًا مختلفًا في كل لحظة. كيف تكون هناك سرعة في لحظة واحدة لا يمر فيها زمن ولا تُقطع فيها مسافة؟ المشتقة تجيب عن هذا السؤال لكل كمية متغيرة.'
+objectives:
+  - { en: 'Explain the derivative as the limit of average rates of change.', ar: 'تفسير المشتقة على أنها نهاية معدلات التغير المتوسطة.' }
+  - { en: 'Differentiate powers, products, quotients and nested functions.', ar: 'اشتقاق القوى وحواصل الضرب والقسمة والدوال المركبة.' }
+  - { en: 'Write the equation of the tangent line at a point.', ar: 'كتابة معادلة المماس عند نقطة.' }
+  - { en: 'Recognise a point where a function has no derivative.', ar: 'تمييز نقطة لا مشتقة للدالة عندها.' }
+definitions: [trm-derivative, trm-tangent-line]
+theory:
+  - title: { en: 'From the average to the moment', ar: 'من المتوسط إلى اللحظة' }
+    body:
+      - p:
+          en: 'Between $x_0$ and $x_0 + h$ the function $f$ changes by $f(x_0 + h) - f(x_0)$. Divided by the length $h$ of the interval, this is the average rate of change. For $f(x) = x^2$ and $x_0 = 3$ it is'
+          ar: 'بين $x_0$ و$x_0 + h$ تتغير الدالة $f$ بمقدار $f(x_0 + h) - f(x_0)$. وبقسمة هذا المقدار على طول الفترة $h$ نحصل على معدل التغير المتوسط. وهو في حالة $f(x) = x^2$ و$x_0 = 3$'
+      - math: '\frac{(3 + h)^2 - 3^2}{h} = \frac{6h + h^2}{h} = 6 + h'
+      - p:
+          en: 'We may not insert $h = 0$ at the start, because that would be a division by $0$. But after simplifying we see what happens when $h$ comes closer and closer to $0$, from either side: the rate comes as close to $6$ as we like. This limit is the derivative of $f$ at $x_0$:'
+          ar: 'لا يجوز أن نعوّض $h = 0$ في البداية لأن ذلك قسمة على $0$. لكننا نرى بعد الاختصار ما يحدث حين يقترب $h$ من $0$ أكثر فأكثر من الجهتين: يقترب المعدل من $6$ بقدر ما نريد. هذه النهاية هي مشتقة $f$ عند $x_0$:'
+      - math: 'f''(x_0) = \lim_{h \to 0} \frac{f(x_0 + h) - f(x_0)}{h}'
+  - title: { en: 'A curve under the microscope', ar: 'المنحنى تحت المجهر' }
+    body:
+      - p:
+          en: 'Enlarge the curve $y = x^2$ around its point at $x = a$. The centre of the picture is this point, and $b$ is the magnification. The more you enlarge, the straighter the curve looks. The straight line it approaches is the tangent line; its slope is the derivative $2a$.'
+          ar: 'كبّر المنحنى $y = x^2$ حول نقطته عند $x = a$. مركز الرسم هو هذه النقطة، و$b$ هو مقدار التكبير. كلما كبّرت بدا المنحنى أكثر استقامة. والمستقيم الذي يقترب منه هو المماس، وميله هو المشتقة $2a$.'
+      - tool: plot
+        preset: 'b*((a + x/b)^2 - a^2); a=1 -2:2; b=1 1:21; x -5:5; y -5:5'
+      - p:
+          en: 'Not every point allows this. The graph of $|x|$ keeps its corner at $0$ under every magnification, so there is no tangent and no derivative there. A derivative exists only where the rates from the left and from the right approach the same number.'
+          ar: 'لا تسمح كل نقطة بذلك. فمنحنى $|x|$ يحتفظ بزاويته عند $0$ مهما كبّرنا، فلا مماس هناك ولا مشتقة. لا توجد المشتقة إلا حيث يقترب المعدلان من اليسار ومن اليمين من العدد نفسه.'
+  - title: { en: 'Rules instead of limits', ar: 'قواعد بدل النهايات' }
+    body:
+      - p:
+          en: 'Computing a limit every time would be slow. The power rule covers all powers: the exponent moves in front and drops by $1$. Sums are differentiated term by term, a constant factor stays, and a constant term disappears because it does not change.'
+          ar: 'حساب النهاية في كل مرة بطيء. قاعدة القوة تكفي لكل القوى: ينزل الأس إلى الأمام وينقص بمقدار $1$. ويُشتق المجموع حدًّا حدًّا، ويبقى العامل الثابت، ويختفي الحد الثابت لأنه لا يتغير.'
+      - p:
+          en: 'For a product, think of a rectangle with the sides $u$ and $v$. If both sides grow a little, the area gains one strip along each side: $u''$ times $v$ and $u$ times $v''$. The small corner where the strips meet becomes negligible. That is why the rule has two terms and is not $u''v''$.'
+          ar: 'في حاصل الضرب تخيّل مستطيلًا ضلعاه $u$ و$v$. إذا كبر الضلعان قليلًا زادت المساحة شريطًا على كل ضلع: $u''$ في $v$ و$u$ في $v''$. أما الركن الصغير الذي يلتقي فيه الشريطان فيصبح مهملًا. لذلك في القاعدة حدّان، وليست $u''v''$.'
+      - p:
+          en: 'For a nested function such as $(x^2 + 1)^5$ the rates multiply. If $u$ changes $3$ times as fast as $x$, and $y$ changes $5$ times as fast as $u$, then $y$ changes $15$ times as fast as $x$. This is the chain rule: the derivative of the outer function at the inner value, times the derivative of the inner function.'
+          ar: 'في الدالة المركبة مثل $(x^2 + 1)^5$ تُضرب المعدلات. إذا كانت سرعة تغيّر $u$ تساوي $3$ أمثال سرعة تغيّر $x$، وسرعة تغيّر $y$ تساوي $5$ أمثال سرعة تغيّر $u$، فإن سرعة تغيّر $y$ تساوي سرعة تغيّر $x$ مضروبة في $15$. هذه قاعدة السلسلة: مشتقة الدالة الخارجية عند القيمة الداخلية مضروبة في مشتقة الدالة الداخلية.'
+formulas: [fml-power-rule, fml-product-rule, fml-quotient-rule, fml-chain-rule, fml-tangent-line]
+examples:
+  - id: ex-deriv-polynomial
+    title: { en: 'A polynomial, term by term', ar: 'كثيرة حدود حدًّا حدًّا' }
+    problem:
+      - p: { en: 'Let $f(x) = 2x^3 - 5x^2 + 4x - 7$. Find $f''(-1)$.', ar: 'لتكن $f(x) = 2x^3 - 5x^2 + 4x - 7$. أوجد $f''(-1)$.' }
+    given: { f: [2, -5, 4, -7], x0: -1 }
+    stated: [f]
+    steps:
+      - text: { en: 'Apply the power rule to each term. The derivative of $4x$ is $4$, and $-7$ disappears.', ar: 'طبّق قاعدة القوة على كل حد. مشتقة $4x$ هي $4$، ويختفي $-7$.' }
+        math: 'f''(x) = 6x^2 - 10x + 4'
+      - text: { en: 'Only now insert the number. First inserting and then differentiating would always give $0$.', ar: 'الآن فقط عوّض بالعدد. أما التعويض قبل الاشتقاق فيعطي $0$ دائمًا.' }
+        math: '6 \cdot (-1)^2 - 10 \cdot (-1) + 4 = 6 + 10 + 4 = 20'
+    result: { en: '$f''(-1) = 20$.', ar: '$f''(-1) = 20$.' }
+    answer: 20
+    check:
+      by: claims
+      claims:
+        - 'limit((sum(c * (given.x0 + symbols("h"))**(3 - i) for i, c in enumerate(given.f)) - sum(c * given.x0**(3 - i) for i, c in enumerate(given.f))) / symbols("h"), symbols("h"), 0) == answer'
+  - id: ex-deriv-root
+    title: { en: 'Roots and fractions are powers too', ar: 'الجذور والكسور قوى أيضًا' }
+    problem:
+      - p: { en: 'Let $f(x) = 6\sqrt{x} + \frac{8}{x}$ for $x > 0$. Find $f''(4)$.', ar: 'لتكن $f(x) = 6\sqrt{x} + \frac{8}{x}$ حيث $x > 0$. أوجد $f''(4)$.' }
+    given: { p: 6, q: 8, x0: 4 }
+    steps:
+      - text: { en: 'Write both terms as powers.', ar: 'اكتب الحدين على صورة قوى.' }
+        math: 'f(x) = 6x^{\frac{1}{2}} + 8x^{-1}'
+      - text: { en: 'The power rule also holds for these exponents. The exponent $-1$ drops to $-2$, not to $0$.', ar: 'تصحّ قاعدة القوة لهذه الأسس أيضًا. ينقص الأس $-1$ إلى $-2$ لا إلى $0$.' }
+        math: 'f''(x) = 3x^{-\frac{1}{2}} - 8x^{-2} = \frac{3}{\sqrt{x}} - \frac{8}{x^2}'
+      - text: { en: 'Insert $4$.', ar: 'عوّض بالعدد $4$.' }
+        math: '\frac{3}{2} - \frac{8}{16} = 1'
+    result: { en: '$f''(4) = 1$.', ar: '$f''(4) = 1$.' }
+    answer: 1
+    check: { by: claims, claims: ['eq(limit((given.p * sqrt(symbols("t")) + given.q / symbols("t") - given.p * sqrt(given.x0) - given.q / given.x0) / (symbols("t") - given.x0), symbols("t"), given.x0), answer)'] }
+  - id: ex-deriv-product
+    title: { en: 'Two factors that both change', ar: 'عاملان يتغيران معًا' }
+    problem:
+      - p: { en: 'Let $f(x) = (2x - 3)(x^2 + x - 4)$. Find $f''(2)$ without expanding.', ar: 'لتكن $f(x) = (2x - 3)(x^2 + x - 4)$. أوجد $f''(2)$ دون فك الأقواس.' }
+    given: { u: [2, -3], v: [1, 1, -4], x0: 2 }
+    stated: [u, v]
+    steps:
+      - text: { en: 'Name the factors and differentiate each.', ar: 'سمِّ العاملين واشتق كلًّا منهما.' }
+        math: 'u = 2x - 3, \quad u'' = 2, \quad v = x^2 + x - 4, \quad v'' = 2x + 1'
+      - text: { en: 'Compute all four values at $x = 2$.', ar: 'احسب القيم الأربع عند $x = 2$.' }
+        math: 'u = 1, \quad u'' = 2, \quad v = 2, \quad v'' = 5'
+      - text: { en: 'Product rule: $u''v + uv''$.', ar: 'قاعدة الضرب: $u''v + uv''$.' }
+        math: '2 \cdot 2 + 1 \cdot 5 = 9'
+    result: { en: '$f''(2) = 9$.', ar: '$f''(2) = 9$.' }
+    answer: 9
+    check: { by: claims, claims: ['diff(expand((given.u[0]*symbols("x") + given.u[1]) * (given.v[0]*symbols("x")**2 + given.v[1]*symbols("x") + given.v[2])), symbols("x")).subs(symbols("x"), given.x0) == answer'] }
+  - id: ex-deriv-quotient
+    title: { en: 'A quotient and its order', ar: 'القسمة وأهمية الترتيب' }
+    problem:
+      - p: { en: 'Let $f(x) = \frac{3x - 1}{x + 2}$ for $x \neq -2$. Find $f''(1)$.', ar: 'لتكن $f(x) = \frac{3x - 1}{x + 2}$ حيث $x \neq -2$. أوجد $f''(1)$.' }
+    given: { u: [3, -1], v: [1, 2], x0: 1 }
+    stated: [u, v]
+    steps:
+      - text: { en: 'The numerator has the derivative $3$, the denominator $1$. The term with $u''$ comes first, because the terms are subtracted.', ar: 'مشتقة البسط $3$ ومشتقة المقام $1$. يأتي الحد الذي فيه $u''$ أولًا لأن الحدين يُطرحان.' }
+        math: 'f''(x) = \frac{3(x + 2) - (3x - 1)}{(x + 2)^2}'
+      - text: { en: 'Keep the brackets while subtracting, so that $-1$ becomes $+1$.', ar: 'أبقِ الأقواس عند الطرح حتى يتحول $-1$ إلى $+1$.' }
+        math: 'f''(x) = \frac{3x + 6 - 3x + 1}{(x + 2)^2} = \frac{7}{(x + 2)^2}'
+      - text: { en: 'Insert $1$.', ar: 'عوّض بالعدد $1$.' }
+        math: '\frac{7}{3^2} = \frac{7}{9}'
+    result: { en: '$f''(1) = \frac{7}{9}$.', ar: '$f''(1) = \frac{7}{9}$.' }
+    answer: '7/9'
+    check: { by: claims, claims: ['limit(((given.u[0]*(given.x0 + symbols("h")) + given.u[1]) / (given.v[0]*(given.x0 + symbols("h")) + given.v[1]) - (given.u[0]*given.x0 + given.u[1]) / (given.v[0]*given.x0 + given.v[1])) / symbols("h"), symbols("h"), 0) == answer'] }
+  - id: ex-deriv-chain
+    title: { en: 'A power of a bracket', ar: 'قوة لقوس' }
+    problem:
+      - p: { en: 'Let $f(x) = (x^2 - 2x - 1)^3$. Find $f''(3)$.', ar: 'لتكن $f(x) = (x^2 - 2x - 1)^3$. أوجد $f''(3)$.' }
+    given: { u: [1, -2, -1], n: 3, x0: 3 }
+    stated: [u]
+    steps:
+      - text: { en: 'The inner function is $u = x^2 - 2x - 1$, the outer one takes the third power.', ar: 'الدالة الداخلية $u = x^2 - 2x - 1$، والخارجية ترفع إلى القوة الثالثة.' }
+        math: 'f''(x) = 3(x^2 - 2x - 1)^2 \cdot (2x - 2)'
+      - text: { en: 'At $x = 3$ the inner value is $2$ and the inner derivative is $4$.', ar: 'عند $x = 3$ تكون القيمة الداخلية $2$ والمشتقة الداخلية $4$.' }
+        math: '3 \cdot 2^2 \cdot 4 = 48'
+    result: { en: '$f''(3) = 48$. Without the inner derivative one would get only $12$.', ar: '$f''(3) = 48$. ودون المشتقة الداخلية لا نحصل إلا على $12$.' }
+    answer: [48, 12]
+    check:
+      by: claims
+      claims:
+        - 'diff(expand((given.u[0]*symbols("x")**2 + given.u[1]*symbols("x") + given.u[2])**int(given.n)), symbols("x")).subs(symbols("x"), given.x0) == answer[0]'
+        - 'answer[1] == answer[0] / (2 * given.u[0] * given.x0 + given.u[1])'
+  - id: ex-deriv-tangent
+    title: { en: 'The equation of a tangent line', ar: 'معادلة المماس' }
+    problem:
+      - p: { en: 'Find the tangent line to $f(x) = x^3 - 4x + 1$ at $x_0 = 2$ in the form $y = mx + k$.', ar: 'أوجد مماس منحنى $f(x) = x^3 - 4x + 1$ عند $x_0 = 2$ على الصورة $y = mx + k$.' }
+    given: { f: [1, 0, -4, 1], x0: 2 }
+    stated: [f]
+    steps:
+      - text: { en: 'The slope is the derivative at $2$.', ar: 'الميل هو المشتقة عند $2$.' }
+        math: 'f''(x) = 3x^2 - 4, \quad m = 3 \cdot 2^2 - 4 = 8'
+      - text: { en: 'The line passes through the point of the curve.', ar: 'يمر المستقيم بنقطة المنحنى.' }
+        math: 'f(2) = 8 - 8 + 1 = 1'
+      - text: { en: 'Insert the point into $y = mx + k$.', ar: 'عوّض بالنقطة في $y = mx + k$.' }
+        math: 'k = 1 - 8 \cdot 2 = -15'
+    values: { m: '3 * given.f[0] * given.x0**2 + given.f[2]', k: 'given.f[0] * given.x0**3 + given.f[2] * given.x0 + given.f[3] - (3 * given.f[0] * given.x0**2 + given.f[2]) * given.x0' }
+    result: { en: 'The tangent line is $y = 8x - 15$.', ar: 'معادلة المماس هي $y = 8x - 15$.' }
+    answer: [8, 15]
+    check: { by: claims, claims: ['roots(Poly(given.f[0]*symbols("x")**3 + given.f[1]*symbols("x")**2 + given.f[2]*symbols("x") + given.f[3] - answer[0]*symbols("x") + answer[1], symbols("x"))).get(given.x0) == 2'] }
+  - id: ex-deriv-corner
+    title: { en: 'A corner has no tangent', ar: 'لا مماس عند الزاوية' }
+    problem:
+      - p: { en: 'Does $f(x) = |x - 3|$ have a derivative at $x_0 = 3$?', ar: 'هل للدالة $f(x) = |x - 3|$ مشتقة عند $x_0 = 3$؟' }
+    given: { c: 3, x0: 3 }
+    steps:
+      - text: { en: 'Here $f(3) = 0$ and $f(3 + h) = |h|$. For $h > 0$ the rate is', ar: 'هنا $f(3) = 0$ و$f(3 + h) = |h|$. عندما $h > 0$ يكون المعدل' }
+        math: '\frac{|h|}{h} = \frac{h}{h} = 1'
+      - text: { en: 'For $h < 0$ the absolute value changes the sign.', ar: 'وعندما $h < 0$ تغيّر القيمة المطلقة الإشارة.' }
+        math: '\frac{|h|}{h} = \frac{-h}{h} = -1'
+      - text: { en: 'The two sides approach different numbers, so there is no limit.', ar: 'يقترب الطرفان من عددين مختلفين، فلا توجد نهاية.' }
+    result: { en: 'No. The rate is $1$ from the right and $-1$ from the left. The function has no jump there, but it has a corner.', ar: 'لا. المعدل $1$ من اليمين و$-1$ من اليسار. لا قفزة للدالة هناك، لكن لها زاوية.' }
+    answer: [1, -1]
+    check:
+      by: claims
+      claims:
+        - '[limit((Abs(given.x0 + symbols("h", real=True) - given.c) - Abs(given.x0 - given.c)) / symbols("h", real=True), symbols("h", real=True), 0, d) for d in ("+", "-")] == answer'
+  - id: ex-deriv-motion
+    title: { en: 'A ball thrown upwards', ar: 'كرة تُرمى إلى الأعلى' }
+    problem:
+      - p:
+          en: 'In a simple model a ball has the height $h(t) = 20t - 5t^2$ metres after $t$ seconds. How fast is it at $t = 1$, and when does it turn?'
+          ar: 'في نموذج مبسط يكون ارتفاع كرة $h(t) = 20t - 5t^2$ مترًا بعد $t$ ثانية. ما سرعتها عند $t = 1$، ومتى تعكس اتجاهها؟'
+    given: { up: 20, down: 5, t: 1 }
+    steps:
+      - text: { en: 'The velocity is the rate of change of the height.', ar: 'السرعة هي معدل تغير الارتفاع.' }
+        math: 'h''(t) = 20 - 10t'
+      - text: { en: 'Insert $t = 1$.', ar: 'عوّض $t = 1$.' }
+        math: '20 - 10 \cdot 1 = 10'
+      - text: { en: 'At the turning point the ball neither rises nor falls, so the derivative is $0$.', ar: 'عند نقطة الانعكاس لا تصعد الكرة ولا تهبط، فالمشتقة تساوي $0$.' }
+        math: '20 - 10t = 0, \quad t = 2'
+    result: { en: 'After one second it rises at $10$ metres per second. It turns at $t = 2$.', ar: 'بعد ثانية واحدة تصعد بسرعة $10$ أمتار في الثانية، وتعكس اتجاهها عند $t = 2$.' }
+    answer: [10, 2]
+    check:
+      by: claims
+      claims:
+        - 'limit((given.up*symbols("s") - given.down*symbols("s")**2 - given.up*given.t + given.down*given.t**2) / (symbols("s") - given.t), symbols("s"), given.t) == answer[0]'
+        - 'all((given.up*answer[1] - given.down*answer[1]**2) > given.up*(answer[1] + d) - given.down*(answer[1] + d)**2 for d in (Rational(-1, 100), Rational(1, 100)))'
+applications:
+  - p:
+      en: 'Velocity is the derivative of the position, and acceleration the derivative of the velocity. In economics the marginal cost is the derivative of the cost: it tells approximately what one more item costs. Many methods that train a model follow the derivative of the error downhill.'
+      ar: 'السرعة المتجهة هي مشتقة الموضع، والتسارع مشتقة السرعة المتجهة. وفي الاقتصاد التكلفة الحدية هي مشتقة التكلفة: تبيّن على وجه التقريب ما تكلفه وحدة إضافية. وكثير من طرق تدريب النماذج تتبع مشتقة الخطأ نزولًا.'
+mistakes:
+  - wrong: { en: '$(uv)'' = u''v''$.', ar: '$(uv)'' = u''v''$.' }
+    right: { en: 'Test it with $x \cdot x = x^2$: the wrong rule gives $1$, the right derivative is $2x$. Use $u''v + uv''$.', ar: 'جرّبها على $x \cdot x = x^2$: تعطي القاعدة الخاطئة $1$، والمشتقة الصحيحة $2x$. استعمل $u''v + uv''$.' }
+  - wrong: { en: 'Forgetting the inner derivative: $(5x + 1)^3$ becomes $3(5x + 1)^2$.', ar: 'نسيان المشتقة الداخلية: تصبح $(5x + 1)^3$ بعد الاشتقاق $3(5x + 1)^2$.' }
+    right: { en: 'Multiply by the derivative of the bracket: $15(5x + 1)^2$.', ar: 'اضرب في مشتقة ما داخل القوس: $15(5x + 1)^2$.' }
+  - wrong: { en: 'Swapping the terms in the quotient rule.', ar: 'تبديل الحدين في قاعدة القسمة.' }
+    right: { en: 'The numerator is $u''v - uv''$. In the other order the sign is wrong.', ar: 'البسط هو $u''v - uv''$. والترتيب المعاكس يعطي إشارة خاطئة.' }
+  - wrong: { en: 'Using $f(x_0)$ as the slope of the tangent line.', ar: 'استعمال $f(x_0)$ ميلًا للمماس.' }
+    right: { en: '$f(x_0)$ is the height of the point, $f''(x_0)$ is the slope.', ar: 'ارتفاع النقطة هو $f(x_0)$، أما الميل فهو $f''(x_0)$.' }
+summary:
+  - { en: 'The derivative is the limit of the average rate of change when the interval shrinks to a point.', ar: 'المشتقة هي نهاية معدل التغير المتوسط عندما تنكمش الفترة إلى نقطة.' }
+  - { en: 'It is the slope of the tangent line; at a corner it does not exist.', ar: 'وهي ميل المماس، ولا وجود لها عند الزاوية.' }
+  - { en: 'Product: $u''v + uv''$. Quotient: $u''v - uv''$ over $v^2$.', ar: 'الضرب: $u''v + uv''$. القسمة: $u''v - uv''$ على $v^2$.' }
+  - { en: 'Nested functions: outer derivative at the inner value, times inner derivative.', ar: 'الدوال المركبة: المشتقة الخارجية عند القيمة الداخلية في المشتقة الداخلية.' }
+checks:
+  - id: chk-deriv-chain
+    ask:
+      - p: { en: 'Let $f(x) = (3x - 5)^4$. Find $f''(2)$.', ar: 'لتكن $f(x) = (3x - 5)^4$. أوجد $f''(2)$.' }
+    form: { t: num, d: 1, c: ['12', '0', '0', '0'] }
+    given: { a: 3, b: 5, n: 4, x0: 2 }
+    explain:
+      en: '$f''(x) = 4(3x - 5)^3 \cdot 3$. At $x = 2$ the bracket is $1$, so the value is $4 \cdot 1 \cdot 3 = 12$. The answer $4$ forgets the inner derivative.'
+      ar: 'لدينا $f''(x) = 4(3x - 5)^3 \cdot 3$. عند $x = 2$ يساوي القوس $1$، فتكون القيمة $4 \cdot 1 \cdot 3 = 12$. أما الإجابة $4$ فتنسى المشتقة الداخلية.'
+    check: { by: claims, claims: ['diff(expand((given.a*symbols("x") - given.b)**int(given.n)), symbols("x")).subs(symbols("x"), given.x0) == answer'] }
+  - id: chk-deriv-product
+    ask:
+      - p: { en: 'Only these values are known: $u(1) = 2$, $u''(1) = 3$, $v(1) = 4$, $v''(1) = 5$. What is the derivative of $u \cdot v$ at $x = 1$?', ar: 'لا نعرف إلا هذه القيم: $u(1) = 2$ و$u''(1) = 3$ و$v(1) = 4$ و$v''(1) = 5$. ما مشتقة $u \cdot v$ عند $x = 1$؟' }
+    options:
+      - { en: '$15$', ar: '$15$' }
+      - { en: '$8$', ar: '$8$' }
+      - { en: '$22$', ar: '$22$' }
+      - { en: '$2$', ar: '$2$' }
+    correct: [2]
+    given: { u: 2, du: 3, v: 4, dv: 5, options: [15, 8, 22, 2] }
+    explain:
+      en: '$3 \cdot 4 + 2 \cdot 5 = 22$. The product of the derivatives, $15$, has no meaning here, and $2$ comes from the minus sign of the quotient rule.'
+      ar: '$3 \cdot 4 + 2 \cdot 5 = 22$. حاصل ضرب المشتقتين $15$ لا معنى له هنا، والعدد $2$ يأتي من إشارة الطرح في قاعدة القسمة.'
+    check: { by: claims, claims: ['given.options[int(answer)] == expand((given.u + given.du*symbols("h")) * (given.v + given.dv*symbols("h"))).coeff(symbols("h"), 1)'] }
+  - id: chk-deriv-tangent
+    ask:
+      - p: { en: 'The tangent line to $f(x) = x^2 - 3x$ at $x_0 = 1$ has the form $y = mx + k$. Give $m$ and $k$.', ar: 'مماس منحنى $f(x) = x^2 - 3x$ عند $x_0 = 1$ على الصورة $y = mx + k$. اكتب $m$ و$k$.' }
+    form: { t: tuple, items: [{ t: num, d: 1, c: ['-1', '0', '0', '0'] }, { t: num, d: 1, c: ['-1', '0', '0', '0'] }] }
+    given: { b: 3, x0: 1 }
+    explain:
+      en: 'The slope is $f''(1) = 2 - 3 = -1$, and the point is $(1, -2)$. From $-2 = -1 \cdot 1 + k$ follows $k = -1$, so the line is $y = -x - 1$.'
+      ar: 'الميل $f''(1) = 2 - 3 = -1$، والنقطة $(1, -2)$. من $-2 = -1 \cdot 1 + k$ ينتج $k = -1$، فالمماس هو $y = -x - 1$.'
+    check: { by: script }
+  - id: chk-deriv-zero
+    ask:
+      - p: { en: 'For $f(x) = x^3$ we have $f''(0) = 0$. What does this say about the point at $x = 0$?', ar: 'في الدالة $f(x) = x^3$ لدينا $f''(0) = 0$. ماذا يعني ذلك عن النقطة عند $x = 0$؟' }
+    options:
+      - { en: 'The function has its smallest value there.', ar: 'للدالة أصغر قيمة هناك.' }
+      - { en: 'The function has its largest value there.', ar: 'للدالة أكبر قيمة هناك.' }
+      - { en: 'The function has no derivative there.', ar: 'لا مشتقة للدالة هناك.' }
+      - { en: 'The tangent line is horizontal, but the function goes on rising.', ar: 'المماس أفقي، لكن الدالة تستمر في التزايد.' }
+    correct: [3]
+    given: { n: 3, x0: 0 }
+    explain:
+      en: 'The derivative $0$ only says that the tangent line is horizontal. To the left of $0$ the values are negative, to the right positive, so there is neither a largest nor a smallest value. More about this in the lesson on extreme values.'
+      ar: 'المشتقة $0$ تعني فقط أن المماس أفقي. القيم على يسار $0$ سالبة وعلى يمينه موجبة، فلا أكبر قيمة هناك ولا أصغر. وتجد المزيد في درس القيم القصوى.'
+    check:
+      by: claims
+      claims:
+        - '[i for i, a in enumerate([all((given.x0 + d)**given.n >= given.x0**given.n for d in (-1, 1)), all((given.x0 + d)**given.n <= given.x0**given.n for d in (-1, 1)), diff(symbols("x")**given.n, symbols("x")).subs(symbols("x"), given.x0) != 0, (given.x0 - 1)**given.n < given.x0**given.n < (given.x0 + 1)**given.n]) if a] == [answer]'
+practice: { categories: [C27], tool: calculus }
+related: [les-exponents-logarithms, les-integral, les-linear-programming, les-numerical-methods]
+provenance: { text: original, data: synthetic }

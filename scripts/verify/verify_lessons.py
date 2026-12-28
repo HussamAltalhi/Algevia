@@ -105,8 +105,8 @@ def compute(claim, given, answer):
             names.add(n.id)
     if not names & {"given", "answer"}:
         raise ValueError("the claim uses neither given nor answer, so it says nothing about the example")
-    env = dict(NAMESPACE, given=given, answer=answer)
-    return eval(compile(tree, "<claim>", "eval"), {"__builtins__": {}}, env)  # noqa: S307 - text of this repository
+    env = dict(NAMESPACE, given=given, answer=answer, __builtins__={})
+    return eval(compile(tree, "<claim>", "eval"), env)  # noqa: S307 - text of this repository
 
 
 def evaluate(claim, given, answer):
@@ -154,6 +154,9 @@ def decimal(n, d):
     return format((Decimal(n) / Decimal(d)).normalize(), "f")
 
 
+NOTHING_BEFORE = "approx|langle|cdot|times|le|leq|ge|geq|ne|neq|equiv|in|to|Rightarrow|implies|iff|quad|qquad|left"
+
+
 def find(text, v, start=0):
     """Position after the first place where the value v is written (number, fraction in either notation, word), or -1."""
     s = str(v)
@@ -175,6 +178,8 @@ def find(text, v, start=0):
         # a minus sign belongs to the number unless something to subtract from stands before it: 7 - 5 shows 5
         # (the Arabic "and", written directly before a formula, is not something to subtract from)
         left = re.sub(r"(?<!\w)\u0648\$$", "", before[:-1].rstrip())
+        # nor is a relation, an operator, an opening bracket or the start of a matrix: \\approx -4, \\langle -4, 1 \\rangle
+        left = re.sub(rf"(\\({NOTHING_BEFORE})|\\begin\{{\w+\}}(\{{[^}}]*\}})?)$", "", left)
         sign = before.endswith("-") and not re.search(r"[\w)}\]]$", left.removesuffix("$"))
         if (sign + inside) % 2 == s.startswith("-"):
             return start + m.end()
@@ -203,10 +208,34 @@ def shown_text(x):
     if isinstance(x, dict):
         if set(x) == {"en", "ar"}:
             return x["en"]
-        return " \n ".join(shown_text(v) for v in x.values())
+        return " \n ".join(shown_text(v) for k, v in x.items() if k != "board")
     if isinstance(x, list):
         return " \n ".join(shown_text(v) for v in x)
     return str(x)
+
+
+def read_board(src):
+    """A shown puzzle board (format: docs/EDUCATIONAL_CONTENT_SPEC.md §4), cells as text, `.` for an empty one."""
+    words = any(re.search(r"\s", r.strip()) for r in src["rows"])
+    split = lambda r: r.split() if words else list(r.strip())  # noqa: E731
+    out = Env({k: v for k, v in src.items()}, rows=[split(r) for r in src["rows"]])
+    if "regions" in src:
+        spaced = any(re.search(r"\s", r.strip()) for r in src["regions"])
+        out["regions"] = [r.split() if spaced else list(r.strip()) for r in src["regions"]]
+    return out
+
+
+def with_boards(given, item):
+    """given.board / given.boards: the boards of the problem; given.stepBoards: those of the steps. Never written twice."""
+    shown = [read_board(b) for b in walk(item.get("problem", item.get("ask")), "board")]
+    steps = [read_board(b) for b in walk(item.get("steps", []), "board")]
+    if not shown and not steps:
+        return given
+    given = Env(given)
+    given["boards"], given["stepBoards"] = shown, steps
+    if shown:
+        given["board"] = shown[0]
+    return given
 
 
 def numbers(text):
@@ -251,20 +280,19 @@ def check_values(name, item, given, answer):
         except Exception as x:  # noqa: BLE001
             out.append(f"{name}: values.{k}: {type(x).__name__} {x}")
     for tex in [*walk(item.get("steps", []), "math"), *inline_math([item.get("steps", []), item.get("result")])]:
-        for piece in re.split(r",?\s*\\q?quad(?![a-zA-Z])", tex):
-            parts = split_equals(piece)
-            key = parts[0].replace(" ", "") if parts else None
+        for parts in statements(tex):
+            key = parts[0].replace(" ", "")
             if key not in values:
                 continue
             for p in parts[1:]:
                 try:
                     v = texmath.evaluate(p, {})
-                    v = v.k if isinstance(v, texmath.Lin) and v.is_const() else v
+                    v = texmath.to_scalar(v)
                 except Exception:  # noqa: BLE001 - a symbolic part
                     continue
                 seen.add(key)
                 if not eq(sympy.Rational(str(v)), values[key]):
-                    out.append(f"{name}: the text says {piece.strip()}, but {key} is {values[key]}")
+                    out.append(f"{name}: the text says {' = '.join(parts)}, but {key} is {values[key]}")
                     break
     out += [f"{name}: values.{k} is stated in no step or result" for k in values if k not in seen]
     return out
@@ -288,43 +316,86 @@ def check_program_result(name, item):
 
 
 # ------------------------------------------------------------------ displayed calculations
-def split_equals(tex):
-    """Top-level a = b = c parts; None when the line holds anything but plain equalities."""
-    if re.search(r"\\(approx|ne|neq|le|ge|leq|geq|equiv|Rightarrow|implies|iff|quad|qquad|text|to|in|pm|sim)\b|[<>,;]|&=|\\\\", tex):
-        return None
-    parts, depth, cur = [], 0, ""
-    for ch in tex:
-        depth += (ch in "{([") - (ch in "})]")
-        if ch == "=" and depth == 0:
-            parts.append(cur)
-            cur = ""
-        else:
-            cur += ch
-    parts.append(cur)
-    return parts if len(parts) > 1 and all(p.strip() for p in parts) else None
+OPEN = re.compile(r"\\left(?![a-z])\\?.|\\langle(?![a-z])|\\\{|\\begin\{\w+\*?\}|[{(\[]")
+CLOSE = re.compile(r"\\right(?![a-z])\\?.|\\rangle(?![a-z])|\\\}|\\end\{\w+\*?\}|[})\]]")
+STATEMENT = re.compile(r"\\q?quad(?![a-zA-Z])|\\(?:Rightarrow|Leftrightarrow|implies|iff|to|mapsto)(?![a-zA-Z])|\\\\|[,;]")
+RELATION = re.compile(r"\\(?:approx|neq?|leq?|geq?|equiv|sim|in|notin|mid|subseteq|subset|text)(?![a-zA-Z])|[<>]")
+EQUALS = re.compile("=")
 
 
-def chain(tex):
-    """True/False for a readable numeric chain, None when it is not one (unknowns, unsupported notation)."""
-    pieces = [p for p in re.split(r",?\s*\\q?quad(?![a-zA-Z])", tex) if p.strip()]
-    if len(pieces) > 1:
-        read = [chain(p) for p in pieces]
-        return False if False in read else True if True in read else None
-    parts = split_equals(tex)
-    if not parts:
-        return None
-    values = []
-    for p in parts:
-        try:
-            v = texmath.evaluate(p, {})
-        except Exception:  # noqa: BLE001 - not a calculation this reader supports
+def split_outside(tex, sep):
+    """Parts of a formula between the separators that stand outside every bracket, set, vector and matrix."""
+    parts, depth, last, i = [], 0, 0, 0
+    while i < len(tex):
+        m = sep.match(tex, i) if depth == 0 else None
+        if m:
+            parts.append(tex[last:i])
+            last = i = m.end()
             continue
-        if isinstance(v, texmath.Lin) and not v.is_const():
-            continue
-        values.append(v)
-    if len(values) < 2:
-        return None
-    return all(v == values[0] for v in values)
+        up, down = OPEN.match(tex, i), CLOSE.match(tex, i)
+        depth += bool(up) - bool(down)
+        # other commands are passed over whole, so that \left in \leftarrow or the brace of \} is not read twice
+        i = (up or down or re.compile(r"\\[a-zA-Z]+|\\?.", re.S).match(tex, i)).end()
+    parts.append(tex[last:])
+    return [p.strip() for p in parts]
+
+
+def statements(tex):
+    """The equality chains of a formula, each a list of its parts: lines of an aligned block, statements between commas and
+    arrows, the pieces between other relations (a = b < c = d says a = b and c = d)."""
+    tex = re.sub(r"(?<=\d)\{,\}(?=\d{3}(?!\d))", "", tex.strip())
+    block = re.fullmatch(r"\\begin\{(aligned|gathered|align\*?)\}(.*)\\end\{\1\}", tex, re.S)
+    if block:
+        # a line that starts with a relation continues the one before it
+        tex = re.sub(r"\\\\(\[[^\]]*\])?\s*&?\s*(?==)", " ", block[2])
+        tex = " ".join(split_outside(tex, re.compile("&")))
+    for s in split_outside(tex, STATEMENT):
+        for piece in split_outside(s, RELATION):
+            parts = split_outside(piece, EQUALS)
+            if len(parts) > 1:
+                yield [p for p in parts if p]
+
+
+def matrices_of(given):
+    """The matrices (one capital letter) and vectors (one small letter) of an example, to read A^{-1} or \\mathbf{u} in its steps."""
+    def number_list(v):
+        return isinstance(v, list) and v and all(isinstance(x, (int, str)) and re.fullmatch(r"-?\d+(/\d+)?", str(x)) for x in v)
+
+    ctx = {}
+    for k, v in (given if isinstance(given, dict) else {}).items():
+        if re.fullmatch("[A-Z]", k) and isinstance(v, list) and v and all(number_list(r) and len(r) == len(v[0]) for r in v):
+            ctx[k] = texmath.as_mat(v)
+        elif re.fullmatch("[a-z]", k) and number_list(v) and 2 <= len(v) <= 4:
+            ctx[f"bf:{k}"] = texmath.Vec(v)
+    sizes = {n for m in ctx.values() if isinstance(m, texmath.Mat) for n in m.shape()}
+    if len(sizes) == 1:
+        ctx["n"] = sizes.pop()
+    return ctx
+
+
+def chain(tex, ctx=None):
+    """True/False for a formula with readable equalities, None when it has none (unknowns, unsupported notation)."""
+    found = None
+    for parts in statements(tex):
+        values = []
+        for p in parts:
+            try:
+                v = texmath.evaluate(p, ctx or {})
+            except Exception:  # noqa: BLE001 - not a calculation this reader supports
+                continue
+            if isinstance(v, texmath.Lin) and not v.is_const():
+                continue
+            values.append(v)
+        # 0 may stand for a zero matrix or vector; a matrix beside another number is a letter with a second meaning
+        zero = texmath.const(0)
+        shape = next((v for v in values if not isinstance(v, texmath.Lin)), None)
+        if shape is not None and not any(re.fullmatch("[A-Za-z]", p) for p in parts):
+            values = [texmath.scale(shape, 0) if v == zero else v for v in values]
+        if len(values) >= 2 and len({type(v) for v in values}) == 1:
+            if any(v != values[0] for v in values):
+                return False
+            found = True
+    return found
 
 
 def inline_math(x, key=""):
@@ -446,7 +517,7 @@ def check_item(where, item, scripts, tested):
     out = []
     name = f"{where} {item['id']}"
     by = item["check"]["by"]
-    given, answer = exact(item.get("given") or {}), exact(answer_of(item))
+    given, answer = with_boards(exact(item.get("given") or {}), item), exact(answer_of(item))
     if by == "review":
         tested["review"] += 1
         return out
@@ -510,21 +581,32 @@ def check_item(where, item, scripts, tested):
     return out
 
 
-def verify(content, scripts=None, jobs=None):
+def formulas_of(owner):
+    """Every formula that states something, with the matrices of its example."""
+    examples = [*owner.get("examples", []), *owner.get("checks", []), *([owner["example"]] if "example" in owner else [])]
+    rest = {k: v for k, v in owner.items() if k not in ("examples", "checks", "example")}
+    for x in [rest, *examples]:
+        ctx = matrices_of(x.get("given"))
+        for tex in [*walk(x, "math"), *walk(x, "tex"), *inline_math(x)]:
+            yield tex, ctx
+
+
+def verify(content, scripts=None, jobs=None, all_scripts=True):
+    """all_scripts: every check function must belong to an example; not asked of another content than the repository's own."""
     scripts = load_scripts(os.path.join(HERE, "learn")) if scripts is None else scripts
     tested = {"claims": 0, "script": 0, "code": 0, "review": 0}
     failures = []
     items = [(lesson["id"], x) for lesson in content["lessons"] for x in [*lesson["examples"], *lesson["checks"]]]
     items += [(f["id"], f["example"]) for f in content["formulas"]]
     known = {x["id"] for _, x in items}
-    failures += [f"scripts/verify/learn: {k} belongs to no example" for k in scripts if k not in known]
+    failures += [f"scripts/verify/learn: {k} belongs to no example" for k in scripts if all_scripts and k not in known]
     for where, x in items:
         failures += check_item(where, x, scripts, tested)
 
     chains, unread = 0, []
     for owner in [*content["lessons"], *content["formulas"]]:
-        for tex in [*walk(owner, "math"), *walk(owner, "tex"), *inline_math(owner)]:
-            r = chain(tex)
+        for tex, ctx in formulas_of(owner):
+            r = chain(tex, ctx)
             if r is None:
                 if "=" in tex:
                     unread.append(f"{owner['id']}: {tex}")
@@ -561,6 +643,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--content")
     ap.add_argument("--source", default=os.path.join(ROOT, "data", "source", "learn"))
+    ap.add_argument("--scripts", help="folder of the check modules (default: scripts/verify/learn)")
     ap.add_argument("--json")
     ap.add_argument("--unread", action="store_true", help="list the formulas that were not read")
     a = ap.parse_args()
@@ -581,7 +664,8 @@ def main():
                 return 1
             with open(out, encoding="utf-8") as f:
                 content = json.load(f)
-    rep = verify(content)
+    own = os.path.abspath(a.source) == os.path.join(ROOT, "data", "source", "learn")
+    rep = verify(content, load_scripts(a.scripts) if a.scripts else None, all_scripts=own or bool(a.scripts))
     for f in rep["failures"][:60]:
         print("FAIL", f)
     if a.unread:

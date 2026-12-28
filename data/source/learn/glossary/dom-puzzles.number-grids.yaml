@@ -1,0 +1,104 @@
+- id: trm-inequality
+  term: { en: 'inequality', ar: 'متباينة' }
+  definition:
+    en: 'A statement that one number is smaller or larger than another, written with $<$ or $>$. With $\le$ or $\ge$ the two may also be equal.'
+    ar: 'عبارة تقول إن عددًا أصغر من عدد آخر أو أكبر منه، وتُكتب بالرمز $<$ أو $>$. ومع $\le$ أو $\ge$ يجوز أن يتساوى العددان أيضًا.'
+  context:
+    en: 'The point of the sign faces the smaller number: $2 < 5$.'
+    ar: 'رأس الإشارة يتجه نحو العدد الأصغر: $2 < 5$.'
+  domains: [dom-puzzles, dom-math]
+- id: trm-candidate
+  term: { en: 'candidate', ar: 'رقم ممكن' }
+  definition:
+    en: 'A digit that an empty cell can still hold, because nothing known so far rules it out.'
+    ar: 'رقم ما زال يمكن أن يوضع في خانة فارغة، لأن ما نعرفه حتى الآن لا يستبعده.'
+  context:
+    en: 'Candidates are written small in the cell as pencil marks.'
+    ar: 'تُكتب الأرقام الممكنة صغيرة في الخانة على شكل علامات قلم.'
+  domains: [dom-puzzles]
+  related: [trm-naked-single, trm-hidden-single]
+- id: trm-naked-single
+  term: { en: 'naked single', ar: 'خانة وحيدة الاحتمال' }
+  definition:
+    en: 'An empty cell with exactly one candidate left.'
+    ar: 'خانة فارغة لم يبق فيها إلا رقم ممكن واحد.'
+  context:
+    en: 'The Sudoku page uses the same name for the step of its hints.'
+    ar: 'تسميه صفحة السودوكو في تلميحاتها: مفرد ظاهر.'
+  domains: [dom-puzzles]
+  related: [trm-candidate, trm-hidden-single]
+- id: trm-hidden-single
+  term: { en: 'hidden single', ar: 'موضع وحيد' }
+  definition:
+    en: 'The only cell of a row, column or box that can hold a certain digit, whatever other candidates it has.'
+    ar: 'الخانة الوحيدة في صف أو عمود أو مربع التي يمكن أن تحمل رقمًا معينًا، مهما كانت الأرقام الممكنة الأخرى فيها.'
+  context:
+    en: 'The Sudoku page uses the same name for the step of its hints.'
+    ar: 'تسميه صفحة السودوكو في تلميحاتها: مفرد مخفي.'
+  domains: [dom-puzzles]
+  related: [trm-candidate, trm-naked-single]
+- id: trm-naked-pair
+  term: { en: 'naked pair', ar: 'زوج ظاهر' }
+  definition:
+    en: 'Two cells of the same row, column or box with the same two candidates and no others. The other cells there lose both digits.'
+    ar: 'خانتان في صف واحد أو عمود واحد أو مربع واحد، فيهما الرقمان الممكنان نفساهما ولا شيء غيرهما. فيُحذف الرقمان من الخانات الأخرى هناك.'
+  domains: [dom-puzzles]
+  related: [trm-hidden-pair, trm-candidate]
+- id: trm-hidden-pair
+  term: { en: 'hidden pair', ar: 'زوج مخفي' }
+  definition:
+    en: 'Two digits that can stand only in the same two cells of a row, column or box. These two cells lose all other candidates.'
+    ar: 'رقمان لا يمكن أن يقعا في صف أو عمود أو مربع إلا في الخانتين نفسيهما. فيُحذف من الخانتين كل رقم ممكن آخر.'
+  domains: [dom-puzzles]
+  related: [trm-naked-pair, trm-hidden-single]
+- id: trm-pointing-pair
+  term: { en: 'pointing pair', ar: 'زوج مشير' }
+  definition:
+    en: 'The only two cells of a box for a digit, when both lie in one row or column. The rest of that row or column loses the digit.'
+    ar: 'الخانتان الوحيدتان لرقم داخل مربع إذا وقعتا في صف واحد أو عمود واحد. فيُحذف الرقم من بقية ذلك الصف أو العمود.'
+  context:
+    en: 'The hints of the Sudoku page call this step and box-line reduction together "locked candidates".'
+    ar: 'تسمي تلميحات صفحة السودوكو هذه الخطوة واختزال المربع والخط معًا: مرشحات مقفلة.'
+  domains: [dom-puzzles]
+  related: [trm-box-line-reduction, trm-candidate]
+- id: trm-box-line-reduction
+  term: { en: 'box-line reduction', ar: 'اختزال المربع والخط' }
+  definition:
+    en: 'If all places of a digit in a row or column lie in one box, the other cells of this box lose the digit.'
+    ar: 'إذا وقعت كل مواضع رقم في صف أو عمود داخل مربع واحد، حُذف الرقم من الخانات الأخرى في هذا المربع.'
+  domains: [dom-puzzles]
+  related: [trm-pointing-pair, trm-candidate]
+- id: trm-x-wing
+  term: { en: 'X-Wing', ar: 'نمط X-Wing' }
+  definition:
+    en: 'A digit with exactly two places in each of two rows, both times in the same two columns. The digit can then be removed from the other cells of these columns. The same holds with rows and columns exchanged.'
+    ar: 'رقم له موضعان بالضبط في كل من صفين، والموضعان في العمودين نفسيهما في المرتين. عندئذ يُحذف الرقم من الخانات الأخرى في هذين العمودين. ويصح ذلك أيضًا إذا تبادلت الصفوف والأعمدة الأدوار.'
+  domains: [dom-puzzles]
+  related: [trm-pointing-pair, trm-naked-pair]
+- id: trm-run
+  term: { en: 'run of cells', ar: 'امتداد الخانات' }
+  definition:
+    en: 'White cells that follow one another in a row or column of a sum grid without a black cell between them. No digit repeats in a run, and its digits add up to its clue.'
+    ar: 'خانات بيضاء متتالية في صف أو عمود من شبكة المجاميع لا تفصل بينها خانة سوداء. لا يتكرر رقم في الامتداد، ومجموع أرقامه يساوي دليله.'
+  domains: [dom-puzzles]
+  related: [trm-candidate]
+- id: trm-cage
+  term: { en: 'cage', ar: 'قفص' }
+  definition:
+    en: 'A group of connected cells, outlined by a thick line, whose numbers give a stated target with a stated operation.'
+    ar: 'مجموعة خانات متصلة يحيط بها خط سميك، وتعطي أعدادها هدفًا محددًا بعملية محددة.'
+  context:
+    en: 'The cage $7+$ of two cells in a 4×4 grid holds $3$ and $4$.'
+    ar: 'القفص $7+$ المكوّن من خانتين في شبكة 4×4 يحمل $3$ و$4$.'
+  domains: [dom-puzzles]
+  related: [trm-latin-square]
+- id: trm-latin-square
+  term: { en: 'Latin square', ar: 'مربع لاتيني' }
+  definition:
+    en: 'A square grid with as many different symbols as rows, in which every symbol occurs exactly once in each row and each column.'
+    ar: 'شبكة مربعة فيها من الرموز المختلفة بقدر عدد صفوفها، ويظهر كل رمز مرة واحدة بالضبط في كل صف وفي كل عمود.'
+  context:
+    en: 'Every solved 9×9 Sudoku is a Latin square with an extra rule for the boxes.'
+    ar: 'كل سودوكو 9×9 محلول مربع لاتيني عليه شرط إضافي للمربعات.'
+  domains: [dom-puzzles, dom-math]
+  related: [trm-cage]
