@@ -217,8 +217,8 @@ Requirements, acceptance criteria, statuses and evidence: `docs/ALGEVIA_4_REQUIR
 | S | Design System 2.0 | H01–H12 | **released** 2026-12-28 (PR #34 → `733f1f2`, deploy run 52174392015, live and offline checks passed) |
 | T | Learning Center foundation | A01–A12 | **released** 2026-12-28 (PR #35 → `5ce6da4`, deploy run 52206666465, live and offline checks passed) |
 | U | Mathematics, Computer Science and Puzzle Academy content | brief §15–19, F01 | **released** 2026-12-28 (PR #36 → `6bdafa8`, deploy run 52224399008, live and offline checks passed) |
-| V | Data, AI, research and professional domains | C01–C18 | in progress (`release-v-domains`, D-85) |
-| W | Laboratories and tools | B01–B15, E01–E12 | open |
+| V | Data, AI, research and professional domains | C01–C18 | **released** 2026-12-28 (PR #37 → `2a99476`, deploy run 52244181745, live and offline checks passed) |
+| W | Laboratories and tools | B01–B15, E01–E12 | in progress (`release-w-labs`, D-86) |
 | X | Personal learning | D01–D10 | open |
 | Y | Puzzles | F02–F10 | open |
 | Z | Workspace, search, offline packs, synchronisation | G01–G10 | open |

@@ -37,7 +37,7 @@ import { GenOptionsPanel, applicable, useOptionSpace } from '../GenOptions.tsx';
 import { optionProblem, type GenConstraints } from '../../engines/math/options.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
 import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
-import { LessonLink } from '../lessonLink.tsx';
+import { LabLink, LessonLink } from '../lessonLink.tsx';
 import { EmptyState, PageHeader, Pager } from '../parts.tsx';
 import {
   practiceSession,
@@ -421,6 +421,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
         }
       />
       {!mixed && <LessonLink covers={category} />}
+      {!mixed && <LabLink category={category} />}
       <Card>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {mixed ? (

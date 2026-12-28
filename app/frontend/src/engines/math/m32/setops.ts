@@ -73,7 +73,7 @@ const sorted = (xs: Iterable<number>) => [...new Set(xs)].sort((a, b) => a - b);
 type Sets = Record<SetName, number[]>;
 const setsOf = (d: SetData): Sets => ({ A: d.A ?? [], B: d.B ?? [], C: d.C ?? [] });
 /** Set-by-set evaluation (the route of the steps). */
-function evalSet(e: SetExpr, S: Sets, u: number): number[] {
+export function evalSet(e: SetExpr, S: Sets, u: number): number[] {
   if (isLeaf(e)) return S[e.s];
   if (e.op === 'comp') {
     const x = new Set(evalSet(e.a, S, u));
@@ -203,7 +203,7 @@ function setSolve(d: SetData): { v: number[]; steps: Step[] } {
 
 // ------------------------------------------------------------------ independent routes
 /** Membership of one element, the expression read as a Boolean formula. */
-function member(e: SetExpr, x: number, S: Sets): boolean {
+export function member(e: SetExpr, x: number, S: Sets): boolean {
   if (isLeaf(e)) return S[e.s].includes(x);
   if (e.op === 'comp') return !member(e.a, x, S);
   const a = member(e.a, x, S);

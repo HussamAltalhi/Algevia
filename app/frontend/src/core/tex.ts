@@ -98,3 +98,12 @@ export const texAssign = (vars: string[], vals: Num[]): string =>
   vars.map((v, i) => `${v} = ${texNum(vals[i])}`).join(',\\; ');
 export const plainAssign = (vars: string[], vals: Num[]): string =>
   vars.map((v, i) => `${v} = ${plainNum(vals[i])}`).join(', ');
+
+const STRETCH =
+  /\\(?:def\s*\\arraystretch|renewcommand\s*(?:\{\s*\\arraystretch\s*\}|\\arraystretch))\s*\{\s*\d(?:\.\d{1,2})?\s*\}/g;
+const DEFINES =
+  /\\(?:[gex]?def|let|futurelet|global|long|(?:re)?newcommand|providecommand|(?:re)?newenvironment|DeclareMathOperator)(?![a-zA-Z])/;
+/** The command by which a formula defines its own macros, or null. The spacing of table rows, which Algevia's own formulas
+ *  set, does not count. Macros can expand to hundreds of thousands of signs within KaTeX's limit of 500 expansions (12 s
+ *  for 988 signs), so formulas from a file or the keyboard must not define any. */
+export const macroIn = (tex: string): string | null => DEFINES.exec(tex.replace(STRETCH, ' '))?.[0] ?? null;

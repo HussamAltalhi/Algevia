@@ -43,6 +43,10 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   and vertical asymptotes of a function, 3D vectors with the cross and triple products, named distributions
   (binomial, geometric, uniform exact; Poisson, normal approximate) and logic circuits drawn from the truth-table
   expression. Expressions are read by Algevia's own bounded parser — never run as code — and everything works offline.
+- **Laboratories and tools (Algevia 4.0 Release W, `docs/LABORATORIES.md`):** fifteen interactive laboratories with steps,
+  examples and links to lessons and exercises, and twelve tools (exact scientific and matrix calculators, number systems,
+  statistics, subnets, Boolean expressions, truth tables, sets, text encodings, LaTeX, integration, complexity). Results are
+  marked exact, rounded or simulated. Everything runs on the device; the SQL laboratory uses the same isolated sandbox.
 - **Logic Puzzles (Algevia 3.0 Release F):** six original puzzle types in five levels — sum grids (Kakuro-style),
   picture logic (nonograms), arithmetic cages, inequality grids (Futoshiki), magic squares and letter sums
   (cryptarithms). Each is generated from a seed on the device, proved to have exactly one solution and checked by its
@@ -121,7 +125,7 @@ From `app/frontend`:
 | `npx vitest run` | unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts` | end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts` | end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/check-budgets.ts` | size limits of the build (`budgets.json`) |
 | `node scripts/validate-content.ts` | educational content source (from Algevia 4.0) |
@@ -148,6 +152,7 @@ app/frontend/            React + TypeScript + Vite static app
   src/engines/cs         Computer Science generators + independent verifiers (CS01–CS09)
   src/engines/puzzles    Sudoku, crossword, word search, Arabic normalisation
   src/engines/logic      fourteen logic puzzles (groups A, B, C): generators, rule checkers, uniqueness solvers
+  src/labs               laboratories and tools: registry and calculations (docs/LABORATORIES.md)
   src/viz                Graphing & Visualisation: bounded expression parser, numerics, models
   src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice, tests, workspace, insights, feedback notebook
   src/learn, src/ui/learn  Learning Center: content loading, tools, boards, tutor, pages (source: data/source/learn)

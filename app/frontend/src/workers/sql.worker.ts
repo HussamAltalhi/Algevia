@@ -5,18 +5,20 @@
 // runs in src/sandbox/run.ts (Release P), shared with the unit tests.
 import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
-import { precheck, type SandboxTable } from '../sandbox/sql.ts';
+import { planSql, precheck, type SandboxTable } from '../sandbox/sql.ts';
 import { runQuery } from '../sandbox/run.ts';
 
 export interface SqlRequest {
   tables: SandboxTable[];
   sql: string;
+  /** the query plan instead of the result */
+  plan?: boolean;
 }
 
 const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 
 self.onmessage = async (ev: MessageEvent<SqlRequest>) => {
-  const { tables, sql } = ev.data;
+  const { tables, sql, plan } = ev.data;
   const pre = precheck(sql);
   if (pre) return post({ type: 'error', code: pre });
   let SQL: Awaited<ReturnType<typeof initSqlJs>>;
@@ -26,5 +28,5 @@ self.onmessage = async (ev: MessageEvent<SqlRequest>) => {
     return post({ type: 'error', code: 'engine' });
   }
   post({ type: 'ready' }); // the page starts the query time limit now (loading has its own limit)
-  post(runQuery(SQL, tables, sql));
+  post(runQuery(SQL, tables, plan ? planSql(sql) : sql));
 };

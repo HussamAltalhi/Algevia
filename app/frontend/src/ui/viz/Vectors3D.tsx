@@ -351,7 +351,7 @@ export default function Vectors3D() {
             <div className="flex flex-col gap-1 overflow-x-auto text-sm">
               <MathTex display tex={`u \\times v = ${cx.det}`} />
               <MathTex display tex={`= ${cx.expansion}`} />
-              <p>
+              <p dir="ltr" className="w-fit">
                 <MathTex tex="u \times v = " />{' '}
                 <span data-testid="vec3-cross" data-value={f.cross.join(',')}>
                   <MathTex tex={cx.result} />

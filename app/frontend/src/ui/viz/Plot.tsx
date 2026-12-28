@@ -3,7 +3,7 @@
 import { ChartFrame } from '../parts.tsx';
 import { useRef, useState, type ReactNode } from 'react';
 import type { Pt } from '../../viz/numeric.ts';
-import { fmt, ticks } from '../../viz/numeric.ts';
+import { fmt, ticks, withinBand } from '../../viz/numeric.ts';
 
 export interface View {
   x0: number;
@@ -89,9 +89,14 @@ export function Plot({
   }
   const X = (x: number) => PAD + ((x - x0) / (x1 - x0)) * (W - 2 * PAD);
   const Y = (y: number) => PAD + ((y1 - y) / (y1 - y0)) * (H - 2 * PAD);
-  const clampY = (y: number) => Math.max(-H, Math.min(2 * H, Y(y))); // keep huge values drawable
   const path = (pts: Pt[]) =>
-    pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(2)},${clampY(p.y).toFixed(2)}`).join('');
+    withinBand(
+      pts.map((p) => ({ x: X(p.x), y: Y(p.y) })),
+      -H,
+      2 * H,
+    )
+      .map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`)
+      .join('');
   const xt = ticks(x0, x1, 8);
   const yt = ticks(y0, y1, 6);
   const ref = useRef<SVGSVGElement>(null);
@@ -201,7 +206,16 @@ export function Plot({
                 markerEnd={`url(#${id}-arrow)`}
               />
               {a.label && (
-                <text x={X(a.to.x) + 6} y={Y(a.to.y) - 6} fontSize={13} fill="rgb(var(--ink))" fontStyle="italic">
+                <text
+                  x={X(a.to.x) + 6}
+                  y={Y(a.to.y) - 6}
+                  fontSize={13}
+                  fill="rgb(var(--ink))"
+                  fontStyle="italic"
+                  paintOrder="stroke"
+                  stroke="rgb(var(--surface))"
+                  strokeWidth={3}
+                >
                   {a.label}
                 </text>
               )}
@@ -218,7 +232,15 @@ export function Plot({
                 strokeWidth={2}
               />
               {d.label && (
-                <text x={X(d.p.x) + 7} y={Y(d.p.y) - 7} fontSize={11} fill="rgb(var(--ink))">
+                <text
+                  x={X(d.p.x) + 7}
+                  y={Y(d.p.y) - 7}
+                  fontSize={11}
+                  fill="rgb(var(--ink))"
+                  paintOrder="stroke"
+                  stroke="rgb(var(--surface))"
+                  strokeWidth={3}
+                >
                   {d.label}
                 </text>
               )}

@@ -266,10 +266,14 @@ function oddRoot(b: number): { num: number; den: number } | null {
   return null;
 }
 
-export const compile =
-  (n: Node) =>
-  (x: number, params: Record<string, number> = {}) =>
-    evaluate(n, { ...params, x });
+export const compile = (n: Node) => {
+  const own = { x: 0 }; // reused, because drawings and integrals evaluate thousands of times
+  return (x: number, params?: Record<string, number>) => {
+    if (params) return evaluate(n, { ...params, x });
+    own.x = x;
+    return evaluate(n, own);
+  };
+};
 
 // ------------------------------------------------------------------ exact symbolic derivative
 const num = (v: number): Node => ({ t: 'num', v });
@@ -340,6 +344,7 @@ export function derivative(n: Node, v = 'x'): Node {
         case '*':
           return add(mul(da, b), mul(a, db));
         case '/':
+          if (!dependsOn(b, v)) return div(da, b); // (f/c)' = f'/c
           return div(sub(mul(da, b), mul(a, db)), pow(b, num(2)));
         case '^':
           if (!dependsOn(b, v)) return mul(mul(b, pow(a, sub(b, num(1)))), da); // power rule

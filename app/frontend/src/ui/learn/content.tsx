@@ -45,7 +45,7 @@ export function ReadingSelect() {
 }
 
 const MARKS = /^[.,;:!?)»”،؛؟]+/;
-function Inline({ s }: { s: string }) {
+export function Inline({ s }: { s: string }) {
   const all = segments(s) ?? [{ k: 'text' as const, s }];
   return all.map((x, i) => {
     if (x.k === 'text') return <span key={i}>{i ? x.s.replace(MARKS, '') : x.s}</span>;

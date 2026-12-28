@@ -234,20 +234,20 @@ const DS: Record<Difficulty, DsData['kind']> = {
   4: 'bstPostorder',
   5: 'minHeap',
 };
-interface Node {
+export interface Node {
   v: number;
   l?: Node;
   r?: Node;
 }
-function bstInsert(root: Node | undefined, v: number, path: number[]): Node {
+export function bstInsert(root: Node | undefined, v: number, path: number[]): Node {
   if (!root) return { v };
   path.push(root.v);
   if (v < root.v) root.l = bstInsert(root.l, v, path);
   else root.r = bstInsert(root.r, v, path);
   return root;
 }
-const pre = (n?: Node): number[] => (n ? [n.v, ...pre(n.l), ...pre(n.r)] : []);
-const post = (n?: Node): number[] => (n ? [...post(n.l), ...post(n.r), n.v] : []);
+export const pre = (n?: Node): number[] => (n ? [n.v, ...pre(n.l), ...pre(n.r)] : []);
+export const post = (n?: Node): number[] => (n ? [...post(n.l), ...post(n.r), n.v] : []);
 const opsTex = (ops: (number | null)[], push: string, pop: string) => {
   const words = ops.map((o) => (o === null ? `\\mathrm{${pop}}` : `\\mathrm{${push}}(${o})`));
   const lines: string[] = [];

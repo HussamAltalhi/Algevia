@@ -10,6 +10,7 @@ import {
   ChartSpline,
   ClipboardCheck,
   Cpu,
+  FlaskConical,
   FolderOpen,
   GraduationCap,
   Grid3x3,
@@ -26,6 +27,7 @@ import {
   Shuffle,
   Sigma,
   Star,
+  Wrench,
   Type,
   Waypoints,
   type LucideIcon,
@@ -44,6 +46,8 @@ export type Route =
   | 'mixed'
   | 'cs'
   | 'viz'
+  | 'labs'
+  | 'tools'
   | 'smart'
   | 'tests'
   | 'review'
@@ -97,7 +101,14 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { title: 'nav.cs', items: [{ r: 'cs', icon: Cpu, label: 'nav.cs' }] },
-  { title: 'navg.labs', items: [{ r: 'viz', icon: ChartSpline, label: 'nav.viz' }] },
+  {
+    title: 'navg.labs',
+    items: [
+      { r: 'labs', icon: FlaskConical, label: 'nav.labs' },
+      { r: 'tools', icon: Wrench, label: 'nav.tools' },
+      { r: 'viz', icon: ChartSpline, label: 'nav.viz' },
+    ],
+  },
   {
     title: 'navg.assessment',
     items: [

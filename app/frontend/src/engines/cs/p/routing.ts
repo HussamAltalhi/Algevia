@@ -95,7 +95,7 @@ const adjOf = (n: number, links: Link[]) => {
   return adj;
 };
 
-interface Settle {
+export interface Settle {
   v: number;
   d: number;
   /** predecessor shown in the step */
@@ -108,7 +108,7 @@ interface Settle {
 }
 /** Dijkstra from s; ties in distance settle the lower-numbered router first. Next hops: the set of first hops of all
  * shortest paths; the chosen one is the lowest-numbered. */
-function dijkstra(n: number, links: Link[], s: number): { dist: number[]; settles: Settle[] } {
+export function dijkstra(n: number, links: Link[], s: number): { dist: number[]; settles: Settle[] } {
   const adj = adjOf(n, links);
   const dist = Array<number>(n + 1).fill(INF);
   const done = Array<boolean>(n + 1).fill(false);
@@ -135,7 +135,7 @@ function dijkstra(n: number, links: Link[], s: number): { dist: number[]; settle
   return { dist, settles };
 }
 /** Synchronous distance-vector rounds: D[r][i][j] for r = 0..k (round 0 = the start state, own links only). */
-function dvRounds(n: number, links: Link[], k: number): number[][][] {
+export function dvRounds(n: number, links: Link[], k: number): number[][][] {
   const adj = adjOf(n, links);
   const D0 = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => (i === j ? 0 : INF)));
   for (const [a, b, c] of links) D0[a][b] = D0[b][a] = c;

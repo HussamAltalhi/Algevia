@@ -777,6 +777,35 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     before 4.0 and only affected the displayed status. Sign-in, tokens and requests are unchanged.
   - No dataset, engine, Worker, D1 or synchronisation change; no new dependency.
 
+- **D-86** 2026-12-28 · **Laboratories and tools** (Algevia 4.0 Release W, brief §25–27, B01–B15, E01–E12;
+  `docs/LABORATORIES.md`).
+  - *One frame, one registry.* Two menu entries (`#/labs`, `#/tools`) share one page. An entry names its lessons and exercise
+    categories, and lessons and exercise pages find their laboratories there; published lessons are unchanged.
+  - *Extended, not copied.* The tools of Graphing & Visualisation became components that the laboratories show as views. `#/viz`
+    and all its addresses stay. Exercise engines are called for their algorithms; they only gained `export` keywords, so every
+    dataset stays byte-identical.
+  - *Exactness is part of the result:* `=` exact, `≈` rounded, `~` simulated. The calculus tool in `#/viz` now also marks its
+    rounded values.
+  - *Rounded results carry an error bound.* The scientific calculator, root finding and integration show only the digits their
+    bound supports, and say so when no digit is certain. Bisection claims a bound only where interval arithmetic proves the
+    signs; reaching a small step is not called a zero.
+  - *Own matcher for regular expressions.* It simulates the automaton, so its work grows with pattern × text and never explodes.
+  - *Query plan in the SQL sandbox (extends D-73).* The page can ask how SQLite would answer a query. The text passes the same check
+    as before, and only then the application itself puts `EXPLAIN QUERY PLAN` in front; the query is not run. Worker, fresh
+    in-memory database, one statement, row and time limits are unchanged; typing `EXPLAIN` is still refused; D1 is not involved.
+  - *The check of the SQL sandbox reads comments and quotes in one pass, as SQLite does.* Before, nested comment marks could hide a
+    statement such as `ATTACH ':memory:'` from the check (since 3.1). It could only reach the throw-away in-memory database.
+    Seventeen hostile texts are now tests.
+  - *Formulas never define macros.* A macro bomb of 988 characters within KaTeX's own limits took about 12 s, and an imported
+    exercise file could have carried one. The one function that renders formulas (`renderTex`) now shows a formula that
+    defines macros as plain text; only the row spacing used by the published formulas is allowed. KaTeX's options are
+    unchanged. The LaTeX editor also limits nesting and the size of the preview.
+  - *The complexity analyser covers declared loops, recurrences and known algorithms* and otherwise says "not covered". It never
+    analyses a program.
+  - *Corrected on the way:* the end points of steep lines in plots were moved towards the drawing, which gave the lines a wrong slope
+    (`Plot.tsx`, since 3.0); arrow labels of the automaton were dark on dark.
+  - No dataset, Worker, D1 or synchronisation change; no new dependency.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

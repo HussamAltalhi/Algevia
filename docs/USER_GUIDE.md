@@ -28,6 +28,12 @@
    - **البطاقات التعليمية** و**مكتبة القوانين** و**المصطلحات** (بالعربية والإنجليزية) و**خريطة المفاهيم**؛ ويمكن قصر كل منها على مادة واحدة.
    - لكل تصنيف من التمارين ولكل نوع من الألغاز رابط إلى درسه. ويشرح درس اللغز قواعده، ويحل أمثلة خطوة بخطوة على شبكة اللغز، ثم يعيدك إلى اللغز.
    - الدرس الذي قرأته يبقى متاحًا دون اتصال، و«احفظ للعمل دون اتصال» يحفظ مجالًا كاملًا.
+12. **المختبرات** (مجموعة في القائمة):
+   - **المختبرات التفاعلية:** الجبر الخطي، والتفاضل والتكامل، والإحصاء، والاحتمالات، والأمثلية، والطرق العددية، والخوارزميات، وهياكل البيانات، وتصميم قواعد البيانات، وSQL، والمنطق الرقمي، وأنظمة التشغيل، والشبكات، والأوتوماتا، والتعابير النمطية. ابدأ بمثال جاهز، ثم غيّر القيم. تتنقّل بين الخطوات بالأزرار أو بأسهم لوحة المفاتيح على شريط الموضع، و«إعادة الضبط» تعيد المثال.
+   - **الأدوات:** حاسبات لقيمك أنت: علمية، ومصفوفات، وأنظمة عدّ، وإحصاء، وشبكات فرعية، وعبارات منطقية، وجداول صواب، ومجموعات، وترميز نصوص، ومعادلات LaTeX، وتكامل عددي، وتعقيد.
+   - **دقة النتائج:** العلامة = لقيمة تامة، و≈ لقيمة مقرّبة، و~ لنتيجة محاكاة. وتحت كل عرض سطر يذكر حدوده.
+   - كل شيء يعمل على جهازك ودون اتصال، ولا يُرسَل ما تكتبه ولا يُنفَّذ كشيفرة. ومحاكاة الشبكات وأنظمة التشغيل نماذج للتعليم فقط.
+   - تجد رابط المختبر في الدرس وفي صفحة التمارين أيضًا.
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
 
 ## English
@@ -46,6 +52,18 @@
 - Every exercise category and every puzzle type links to its lesson. A puzzle tutorial explains the rules, solves examples
   step by step on a board, and links back to the puzzle.
 - A lesson you have read stays available offline; *Keep offline* stores a whole domain.
+
+**Laboratories** (menu group):
+- *Interactive labs:* linear algebra, calculus, statistics, probability, optimisation, numerical methods, algorithms, data
+  structures, database design, SQL, digital logic, operating systems, networks, automata and regular expressions. Start with
+  an example, then change the values. Move through the steps with the buttons, or with the arrow keys on the position slider;
+  *Reset* brings the example back.
+- *Tools:* calculators for your own values — scientific, matrices, number systems, statistics, subnets, Boolean expressions,
+  truth tables, sets, text encodings, LaTeX, numerical integration and complexity.
+- *How exact is it?* `=` marks an exact value, `≈` a rounded one, `~` a simulated one. A line under each view names its limits.
+- Everything runs on your device, also offline. What you type is neither sent nor run as code. The networks and operating
+  systems are models for learning only.
+- Lessons and exercise pages link to their laboratories.
 
 **Computer Science** (menu) works the same way for nine computer-science categories (9,000 verified exercises,
 kept apart from mathematics): binary arithmetic, logic circuits, SQL queries, sorting and searching, data

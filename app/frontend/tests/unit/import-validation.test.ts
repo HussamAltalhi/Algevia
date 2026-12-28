@@ -1,4 +1,6 @@
 // AUD-008: a batch file is only accepted when every field the views read is present and well-typed — unit level.
+import { macroIn } from '../../src/core/tex.ts';
+import { renderTex } from '../../src/ui/kit.tsx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { servePublicData } from '../helpers/publicData.ts';
 import { loadFromCorpus } from '../../src/data/corpus.ts';
@@ -74,4 +76,30 @@ describe('AUD-008 batch import validation', () => {
       const ex = [good[0], mutate(good[1] as unknown as Record<string, unknown>), good[2]];
       expect(() => importBatch(file(ex))).toThrow(/exercise #2/);
     });
+});
+
+describe('formulas from a file (Release W)', () => {
+  const bomb = `\\def\\a{${'x'.repeat(400)}}\\def\\b{${'\\a'.repeat(200)}}${'\\b'.repeat(2)}`;
+  it('macro definitions are shown as text instead of being expanded, whichever command defines them', () => {
+    for (const tex of [
+      bomb,
+      '\\gdef\\a{<b>}\\a',
+      '\\newcommand{\\a}{x}\\a',
+      '\\renewcommand*{\\a}{x}',
+      '\\let\\a=b',
+      '\\global\\def\\a{x}',
+      '\\def\\arraystretch{\\def\\a{x}}',
+      '{\\def\\arraystretch{1.5}\\def\\a{x}\\a}',
+    ]) {
+      const html = renderTex(tex);
+      expect(html, tex).toContain('katex-error');
+      expect(html.length).toBeLessThan(tex.length * 2 + 200);
+      expect(html).not.toContain('<b>');
+    }
+  });
+  it('the row spacing of the published formulas is still set', () => {
+    const tex = '{\\def\\arraystretch{1.5}\\begin{bmatrix}\\frac{1}{2}\\\\1\\end{bmatrix}}';
+    expect(macroIn(tex)).toBeNull();
+    expect(renderTex(tex)).not.toContain('katex-error');
+  });
 });

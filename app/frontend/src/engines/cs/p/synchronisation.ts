@@ -45,7 +45,7 @@ const tokCell = (v: string, alts?: string[]): TableCell => ({ a: alts ? { t: 'to
 
 // ------------------------------------------------------------------ L1 semaphore
 const queueTex = (q: number[]) => (q.length ? `Q = [${q.map(P).join(', ')}]` : 'Q = [\\,]');
-function semaphoreRun(s0: number, ops: [number, 'w' | 's'][]) {
+export function semaphoreRun(s0: number, ops: [number, 'w' | 's'][]) {
   let s = s0;
   const q: number[] = [];
   const steps: Step[] = [];
@@ -487,7 +487,7 @@ function bankerTable(alloc: number[][], max: number[][], avail: number[]) {
   return `\\begin{array}{c|c|c} & \\mathrm{Allocation} & \\mathrm{Max} \\\\ & ${RES.join('\\;')} & ${RES.join('\\;')} \\\\ \\hline ${rows.join(' \\\\ ')}\\end{array} \\qquad \\mathrm{Available} = ${vec(avail)}`;
 }
 /** Generator: the safety algorithm, always taking the lowest-numbered process that can finish. */
-function safety(alloc: number[][], need: number[][], avail: number[]) {
+export function safety(alloc: number[][], need: number[][], avail: number[]) {
   let work = [...avail];
   const done: number[] = [];
   const steps: Step[] = [{ k: 'sync.work', tex: `\\mathrm{Work} = ${vec(work)}` }];

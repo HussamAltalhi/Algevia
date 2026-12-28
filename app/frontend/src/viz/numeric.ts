@@ -233,6 +233,21 @@ export function limitTable(f: F, x0: number, k = 6): { h: number; left: number; 
   });
 }
 
+/** Keeps a line drawable whose values are huge: outside lo…hi it runs along the border. The points where it crosses the
+ *  border are added, so that the part inside keeps its slope (moving only the end points would bend a steep line). */
+export function withinBand(pts: readonly Pt[], lo: number, hi: number): Pt[] {
+  const out: Pt[] = [];
+  pts.forEach((q, i) => {
+    const p = pts[i - 1];
+    if (p && Number.isFinite(q.y - p.y))
+      for (const b of q.y > p.y ? [lo, hi] : [hi, lo])
+        if (Math.min(p.y, q.y) < b && b < Math.max(p.y, q.y))
+          out.push({ x: p.x + ((b - p.y) / (q.y - p.y)) * (q.x - p.x), y: b });
+    out.push({ x: q.x, y: Math.max(lo, Math.min(hi, q.y)) });
+  });
+  return out;
+}
+
 /** "Nice" tick positions covering [lo, hi] (about `target` ticks, steps of 1, 2 or 5 × 10ᵏ). */
 export function ticks(lo: number, hi: number, target = 8): number[] {
   if (!(hi > lo)) return [];
@@ -248,9 +263,15 @@ export function ticks(lo: number, hi: number, target = 8): number[] {
 export function fmt(v: number, sig = 6): string {
   if (!Number.isFinite(v)) return Number.isNaN(v) ? '—' : v > 0 ? '∞' : '−∞';
   if (Object.is(v, -0) || Math.abs(v) < 1e-12) return '0';
-  const s = Math.abs(v) >= 1e6 || Math.abs(v) < 1e-4 ? v.toExponential(sig - 1) : String(+v.toPrecision(sig));
-  return s.replace('-', '−');
+  const s =
+    Math.abs(v) >= 1e6 || Math.abs(v) < 1e-4
+      ? v.toExponential(sig - 1).replace(/\.?0+e/, 'e')
+      : String(+v.toPrecision(sig));
+  return s.replace(/-/g, '−');
 }
+/** The sign before a value shown with `fmt`: "=" only when no digit is lost. */
+export const eqTex = (v: number, sig = 6): '=' | '\\approx' =>
+  v === 0 || (Math.abs(v) >= 1e-12 && Math.abs(+v.toPrecision(sig) - v) <= 1e-12 * Math.abs(v)) ? '=' : '\\approx';
 
 // ------------------------------------------------------------------ domain over the view (Release Q, D-79)
 /** One interval of the domain: `closedLo`/`closedHi` say whether the end belongs to it; `edgeLo`/`edgeHi` say that the

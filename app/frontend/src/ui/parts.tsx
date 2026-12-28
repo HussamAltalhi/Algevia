@@ -382,7 +382,12 @@ export function PageHeader({
 /** A wide table scrolls inside its own frame, which the keyboard can reach; the page never scrolls sideways. */
 export function TableFrame({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="focus-ring overflow-x-auto overflow-y-hidden rounded">
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="focus-ring relative overflow-x-auto overflow-y-hidden rounded"
+    >
       {children}
     </div>
   );

@@ -93,6 +93,7 @@ export function validateExercise(e: unknown): e is Exercise {
     q.latex.length < 20000 &&
     isObj(a) &&
     isStr(a.latex) &&
+    a.latex.length < 20000 &&
     isStr(a.plainText) &&
     Array.isArray(x.solutionSteps) &&
     x.solutionSteps.length < 400 &&
