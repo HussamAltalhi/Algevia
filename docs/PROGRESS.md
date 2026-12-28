@@ -2,6 +2,13 @@
 
 Last update: 2026-12-28. Evidence links point to `reports/`.
 
+## 2026-12-28 — Algevia 4.0 Release W released (D-86)
+
+- **Released (REAL):** PR #38 merged with the owner's approval as `d4a3e18` (tree identical to the tested `4dfe6d5`), after all six
+  CI checks had passed; Pages run 52274807069 passed at the first attempt. Live `verify-deployment --all-chunks` passed (every
+  dataset chunk, 163 Learning Center files, content 1.2.0); Edge offline check of the live site 38/38, with a laboratory and a
+  tool among them. Rollback target: `2a99476`.
+
 ## 2026-12-28 — Algevia 4.0 Release W: laboratories and tools (D-86), on `release-w-labs`
 
 - **Built (REAL counts):** 15 laboratories and 12 tools with 77 views, in one shared frame: goal, instructions, examples, reset,
