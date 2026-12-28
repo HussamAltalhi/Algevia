@@ -7,12 +7,14 @@ import { ExprError, MAX_LENGTH, compile, derivative, evaluate, parse, toTex } fr
 import {
   adaptiveSimpson,
   domainOver,
+  eqTex,
   fmt,
   integrate,
   limitTable,
   roots,
   samplePieces,
   ticks,
+  withinBand,
 } from '../../src/viz/numeric.ts';
 import {
   DFAS,
@@ -398,5 +400,67 @@ describe('domain over the view (Release Q, D-79)', () => {
       }),
       { numRuns: 120 },
     );
+  });
+});
+
+describe('lines that leave the drawing (Release W)', () => {
+  it('keep their slope inside: every point added or kept inside lies on the line', () => {
+    for (const k of [0.5, -3, 40, -900, 1e7]) {
+      const at = (x: number) => 5 + k * (x - 1);
+      const out = withinBand(
+        [-10, 10].map((x) => ({ x, y: at(x) })),
+        -20,
+        20,
+      );
+      const inside = out.filter((p) => p.x > -10 && p.x < 10);
+      for (const p of inside) expect(Math.abs(p.y - at(p.x))).toBeLessThan(1e-6 * Math.max(1, Math.abs(k)));
+      expect(inside.map((p) => Math.abs(p.y))).toEqual(
+        Math.abs(k) * 9 > 25 ? [20, 20] : Math.abs(k) * 11 > 25 ? [20] : [],
+      );
+      expect(out.every((p) => Math.abs(p.y) <= 20)).toBe(true);
+      expect(out.map((p) => p.x)).toEqual(out.map((p) => p.x).sort((a, b) => a - b));
+    }
+  });
+  it('leaves a line inside the drawing as it is and survives points that are not finite', () => {
+    const pts = [
+      { x: 0, y: 1 },
+      { x: 1, y: -2 },
+      { x: 2, y: 3 },
+    ];
+    expect(withinBand(pts, -5, 5)).toEqual(pts);
+    expect(
+      withinBand(
+        [
+          { x: 0, y: 0 },
+          { x: 1, y: Infinity },
+        ],
+        -5,
+        5,
+      ),
+    ).toEqual([
+      { x: 0, y: 0 },
+      { x: 1, y: 5 },
+    ]);
+  });
+  it('shown numbers have no empty digits, and say whether digits were lost', () => {
+    expect([1e-5, -1.2e-7, 2e6, 1.5, 123456789].map((v) => fmt(v))).toEqual([
+      '1e−5',
+      '−1.2e−7',
+      '2e+6',
+      '1.5',
+      '1.23457e+8',
+    ]);
+    expect([5, 0.1 + 0.2, Math.sqrt(5), 1234567, 0, 1e-14].map((v) => eqTex(v))).toEqual([
+      '=',
+      '=',
+      '\\approx',
+      '\\approx',
+      '=',
+      '\\approx',
+    ]);
+  });
+  it('a constant divisor stays outside the derivative', () => {
+    expect(toTex(derivative(parse('x^2/2')))).not.toContain('2^{2}');
+    expect(evaluate(derivative(parse('sin(x)/4')), { x: 1 })).toBeCloseTo(Math.cos(1) / 4, 12);
   });
 });

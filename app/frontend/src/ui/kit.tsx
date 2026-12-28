@@ -10,6 +10,7 @@ import {
 import katex from 'katex';
 import { Trash2 } from 'lucide-react';
 import 'katex/dist/katex.min.css';
+import { macroIn } from '../core/tex.ts';
 import type { Step } from '../core/types.ts';
 import { SYSTEM_CLASS, markSystems, splitTex } from './mathSplit.ts';
 import { observeFit } from './mathFit.ts';
@@ -39,12 +40,15 @@ export const straightenCode = (html: string): string =>
     (_, open: string, text: string) => open + text.replace(/\u2019/g, "'").replace(/\u2018/g, '`'),
   );
 
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const texCache = new Map<string, string>();
 export function renderTex(tex: string, display = false): string {
   const key = (display ? 'D' : 'I') + tex;
   let html = texCache.get(key);
   if (html === undefined) {
-    html = straightenCode(katex.renderToString(tex, { ...KATEX_OPTS, displayMode: display }));
+    html = macroIn(tex)
+      ? `<span class="katex-error" title="Macro definitions are not rendered">${escapeHtml(tex)}</span>`
+      : straightenCode(katex.renderToString(tex, { ...KATEX_OPTS, displayMode: display }));
     if (texCache.size > 4000) texCache.clear();
     texCache.set(key, html);
   }

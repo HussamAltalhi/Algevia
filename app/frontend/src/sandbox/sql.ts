@@ -58,14 +58,18 @@ export const sandboxStarter = (data: unknown): string => {
   return Array.isArray(sql) ? sql.filter((l) => typeof l === 'string').join('\n') : '';
 };
 
-/** Strips comments and string literals so that the statement checks look at SQL keywords only. */
+/** Strips comments, string literals and quoted names so that the statement checks look at SQL keywords only. One pass from
+ * left to right, as SQLite reads the text (Release W): with one pass per kind, `/* -- *\/ DROP …` counted as a comment. */
 export function skeleton(sql: string): string {
-  return sql
-    .replace(/--[^\n]*/g, ' ')
-    .replace(/\/\*[\s\S]*?(\*\/|$)/g, ' ')
-    .replace(/'(?:[^']|'')*'?/g, "''")
-    .replace(/"(?:[^"]|"")*"?/g, '""');
+  return sql.replace(
+    /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|'(?:[^']|'')*'?|"(?:[^"]|"")*"?|`(?:[^`]|``)*`?|\[[^\]]*\]?/g,
+    (m) => (m[0] === "'" ? "''" : m[0] === '-' || m[0] === '/' ? ' ' : '""'),
+  );
 }
+
+/** Release W (B08): asks how SQLite would answer the query instead of answering it. The prefix is added by the app after
+ * `precheck` has accepted the typed text, so the rules for what may be typed stay the same; the query itself is not run. */
+export const planSql = (sql: string) => `EXPLAIN QUERY PLAN ${sql}`;
 
 /** Checks done before anything runs (the worker repeats the statement count with the SQLite parser). */
 export function precheck(sql: string): SandboxError | null {

@@ -88,6 +88,7 @@ const T: Record<string, [en: string, ar: string]> = {
   'learn.go.exercises': ['Exercises: {name}', 'تمارين: {name}'],
   'learn.go.test': ['Test: {name}', 'اختبار: {name}'],
   'learn.go.lab': ['Laboratory: {name}', 'مختبر: {name}'],
+  'learn.go.tool': ['Tool: {name}', 'أداة: {name}'],
   'learn.go.tutor': ['Tutor: {name}', 'المعلّم: {name}'],
   'learn.go.puzzle': ['Play the puzzle', 'العب اللغز'],
   'learn.finish': ['I finished reading', 'أنهيت القراءة'],

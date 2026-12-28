@@ -74,12 +74,12 @@ const factTests = FACTS.map(async ([what, text], i) => {
 const matrix = readFileSync('docs/ALGEVIA_4_REQUIREMENTS.md', 'utf8').replace(/\r\n/g, '\n');
 const row = /^\| B07 \|.*$/m.exec(matrix)[0];
 const cells = row.split('|');
-const withCell = (i, v) => matrix.replace(row, cells.map((c, k) => (k === i ? ` ${v} ` : c)).join('|'));
+const withCell = (i, v, rest = {}) => matrix.replace(row, cells.map((c, k) => (k === i ? ` ${v} ` : (rest[k] ?? c))).join('|'));
 const MATRIX = [
   ['a missing requirement', matrix.replace(`${row}\n`, '')],
   ['a requirement listed twice', matrix.replace(row, `${row}\n${row}`)],
   ['an unknown status', withCell(cells.length - 3, 'Almost done')],
-  ['"Fully implemented" without evidence', withCell(cells.length - 3, 'Fully implemented')],
+  ['"Fully implemented" without evidence', withCell(cells.length - 3, 'Fully implemented', { [cells.length - 2]: ' ' })],
 ];
 const matrixTests = MATRIX.map(async ([what, text], i) => {
   const f = join(tmp, `matrix-${i}.md`);

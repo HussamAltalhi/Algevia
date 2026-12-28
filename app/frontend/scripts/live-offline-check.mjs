@@ -135,6 +135,8 @@ for (const r of [
   'feedback',
   'settings',
   'viz',
+  'labs?l=linear-algebra',
+  'tools?l=matrix-calculator',
 ]) {
   await step(`OFFLINE: route #/${r}`, async () => {
     await go(`#/${r}`);

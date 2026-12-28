@@ -384,9 +384,9 @@ const NET_SUB: Record<Difficulty, string> = {
   4: 'lastUsableHost',
   5: 'equalSubnets',
 };
-const toInt = (ip: number[]) => ip.reduce((s, o) => s * 256 + o, 0);
-const fromInt = (n: number) => [24, 16, 8, 0].map((s) => Math.floor(n / 2 ** s) % 256);
-const maskInt = (p: number) => 2 ** 32 - 2 ** (32 - p);
+export const toInt = (ip: number[]) => ip.reduce((s, o) => s * 256 + o, 0);
+export const fromInt = (n: number) => [24, 16, 8, 0].map((s) => Math.floor(n / 2 ** s) % 256);
+export const maskInt = (p: number) => 2 ** 32 - 2 ** (32 - p);
 const partialPrefix = (rng: Rng, hi: number) => {
   for (;;) {
     const p = rng.int(17, hi);

@@ -1,6 +1,6 @@
 # Release notes
 
-## 2026-12-28 — Algevia 4.0 in progress: design, Learning Center, lessons (D-82 … D-85)
+## 2026-12-28 — Algevia 4.0 in progress: design, Learning Center, lessons, laboratories (D-82 … D-86)
 
 - **A new look:** one design for all pages, a menu in groups that fold, search with Ctrl+K, a Home page you arrange
   yourself, and a second page design for puzzle PDFs.
@@ -12,8 +12,17 @@
   cloud, delivery, architecture, patterns, databases). 72 more lessons with 479 worked examples and 12 more learning paths,
   now grouped by domain. All data in the examples is made up. The lessons are for personal study: they are no legal advice
   and lead to no certificate.
-- **Fixed:** answer fields for several numbers no longer stick out on narrow phones; with cloud sign-in on, a late answer
-  no longer shows "Signed in" after the connection has ended.
+- **Laboratories:** fifteen places to try things out — linear algebra, calculus, statistics, probability, algorithms, data
+  structures, database design, SQL, digital logic, operating systems, networks, optimisation, automata, numerical methods and
+  regular expressions. Change a value and follow the steps at your own pace.
+- **Tools:** twelve calculators, from a scientific calculator with exact fractions and roots to matrices, number systems,
+  subnets, sets, truth tables, text encodings and a LaTeX editor. Every result says whether it is exact (=), rounded (≈) or
+  simulated (~). Everything works offline.
+- **Safer SQL practice:** a statement hidden between comments no longer passes the check that allows only SELECT queries. It
+  could never reach your data.
+- **Safer import:** a formula in an imported file can no longer freeze the page.
+- **Fixed:** steep lines in graphs were drawn with a wrong slope; answer fields for several numbers no longer stick
+  out on narrow phones; with cloud sign-in on, a late answer no longer shows "Signed in" after the connection has ended.
 - **Filter by subject** in formulas, glossary, flashcards and concept map.
 - **Clearer drawings** of graphs and state machines, also in the exercises: no label is cut off or covered.
 - **Unchanged:** all 129,000 exercises, your results, saved puzzles and settings. Reading a lesson never changes mastery.

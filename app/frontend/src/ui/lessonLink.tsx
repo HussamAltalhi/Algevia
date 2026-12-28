@@ -1,8 +1,29 @@
 // The way from an exercise category or a puzzle to its explanation (4.0, A01): the published lessons of its topic, or
 // the subject when only its other topics have lessons yet. Shows nothing while there is nothing to read.
-import { BookOpenText } from 'lucide-react';
+import { BookOpenText, FlaskConical } from 'lucide-react';
+import { labHref, LABS } from '../labs/registry.ts';
 import { loadIndex, useLoaded } from '../learn/content.ts';
 import { useT } from './kit.tsx';
+
+const linkCls = 'focus-ring rounded text-accent underline underline-offset-2 hover:no-underline';
+
+/** The laboratories and tools for an exercise category (4.0 Release W). */
+export function LabLink({ category }: { category: string }) {
+  const t = useT();
+  const labs = LABS.filter((x) => x.categories.includes(category));
+  if (!labs.length) return null;
+  return (
+    <p className="no-print flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" data-testid="lab-link">
+      <FlaskConical size={16} className="text-accent" aria-hidden />
+      <span className="text-sub">{t('learnlink.lab')}</span>
+      {labs.map((x) => (
+        <a key={x.id} href={labHref(x)} className={linkCls}>
+          {x.title[t.lang]}
+        </a>
+      ))}
+    </p>
+  );
+}
 
 export function LessonLink({ covers }: { covers: string }) {
   const t = useT();
@@ -23,11 +44,7 @@ export function LessonLink({ covers }: { covers: string }) {
           <BookOpenText size={16} className="text-accent" aria-hidden />
           <span className="text-sub">{t(topic.lessons.length ? 'learnlink.lesson' : 'learnlink.subject')}</span>
           {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="focus-ring rounded text-accent underline underline-offset-2 hover:no-underline"
-            >
+            <a key={l.href} href={l.href} className={linkCls}>
               {l.title[t.lang]}
             </a>
           ))}

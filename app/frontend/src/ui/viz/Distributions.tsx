@@ -102,19 +102,30 @@ const Dec = ({ v, places }: { v: number; places?: number }) => (
   </span>
 );
 
-export default function Distributions() {
+export interface DistributionStart {
+  kind: DistKind;
+  n?: number;
+  /** success probability as numerator and denominator */
+  p?: [number, number];
+  lambda?: number;
+  mu?: number;
+  sigma?: number;
+  /** the interval a ≤ X ≤ b */
+  range?: [number, number];
+}
+export default function Distributions({ start }: { start?: DistributionStart }) {
   const t = useT();
-  const [kind, setKind] = useState<DistKind>('binomial');
-  const [n, setN] = useState(10);
-  const [pNum, setPNum] = useState(1);
-  const [pDen, setPDen] = useState(2);
+  const [kind, setKind] = useState<DistKind>(start?.kind ?? 'binomial');
+  const [n, setN] = useState(start?.n ?? 10);
+  const [pNum, setPNum] = useState(start?.p?.[0] ?? 1);
+  const [pDen, setPDen] = useState(start?.p?.[1] ?? 2);
   const [ua, setUa] = useState(1);
   const [ub, setUb] = useState(6);
-  const [lambda, setLambda] = useState(3);
-  const [mu, setMu] = useState(0);
-  const [sigma, setSigma] = useState(1);
-  const [a, setA] = useState(DEFAULT_RANGE.binomial[0]);
-  const [b, setB] = useState(DEFAULT_RANGE.binomial[1]);
+  const [lambda, setLambda] = useState(start?.lambda ?? 3);
+  const [mu, setMu] = useState(start?.mu ?? 0);
+  const [sigma, setSigma] = useState(start?.sigma ?? 1);
+  const [a, setA] = useState(start?.range?.[0] ?? DEFAULT_RANGE[start?.kind ?? 'binomial'][0]);
+  const [b, setB] = useState(start?.range?.[1] ?? DEFAULT_RANGE[start?.kind ?? 'binomial'][1]);
   const [sel, setSel] = useState<number | null>(null);
   const [table, setTable] = useState(false);
 

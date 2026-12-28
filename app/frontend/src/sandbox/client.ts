@@ -8,6 +8,8 @@ export function runSandbox(
   sql: string,
   limitMs = TIME_LIMIT_MS,
   loadLimitMs = LOAD_LIMIT_MS,
+  /** true: only how the query would be answered (planSql) */
+  plan = false,
 ): Promise<SandboxOutcome> {
   return new Promise((resolve) => {
     const w = new Worker(new URL('../workers/sql.worker.ts', import.meta.url), { type: 'module' });
@@ -31,6 +33,6 @@ export function runSandbox(
       else finish({ ok: false, code: m.code ?? 'engine', message: m.message });
     };
     w.onerror = () => finish({ ok: false, code: 'engine' });
-    w.postMessage({ tables, sql });
+    w.postMessage(plan ? { tables, sql, plan } : { tables, sql });
   });
 }

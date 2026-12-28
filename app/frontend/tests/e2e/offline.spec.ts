@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { outputPath } from '../../scripts/evidence.ts';
+import { labHref, LABS } from '../../src/labs/registry.ts';
 
 test('PWA: shell works offline; only explicitly downloaded datasets are available offline', async ({
   page,
@@ -136,4 +137,27 @@ test('R-004: a downloaded category follows dataset updates; an outdated download
   await page.getByRole('button', { name: 'New batch' }).click();
   await expect(page.locator('[data-testid=exercise]')).toHaveCount(50);
   await context.setOffline(false);
+});
+
+test('Release W: every laboratory and tool opens offline although none was visited before', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' })));
+  await page.goto('./#/dashboard');
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await (await context.newCDPSession(page)).send('Network.clearBrowserCache');
+  await context.setOffline(true);
+  await page.reload();
+  for (const x of LABS) {
+    await page.goto(`./${labHref(x)}`);
+    await expect(page.getByRole('heading', { level: 1, name: x.title.en, exact: true })).toBeVisible();
+    await expect(page.getByTestId('lab-view')).toContainText(/\S/);
+  }
+  // the SQL sandbox loads its own engine; that is part of the shell too
+  await page.goto('./#/labs?l=sql');
+  await page.getByTestId('lab-sql-run').click();
+  await expect(page.getByTestId('lab-sql-result').getByRole('table').first()).toBeVisible();
 });

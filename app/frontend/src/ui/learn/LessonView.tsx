@@ -5,6 +5,7 @@ import { BookOpenCheck, ChevronDown } from 'lucide-react';
 import { findPlace, loadLesson, loadReferences, useLoaded, type Place } from '../../learn/content.ts';
 import { conceptMap, prerequisitesOf, studyFirst } from '../../learn/graph.ts';
 import { answeredCheck, finishLesson, openedLesson, useLessonRecords } from '../../learn/records.ts';
+import { labHref, LABS } from '../../labs/registry.ts';
 import type { DomainReference, LearnIndex, PubCheck, PubExample, PubLesson } from '../../learn/types.ts';
 import { answerSpec, assess, emptyAnswer, type Assessment, type TypedAnswer } from '../../learning/assess.ts';
 import { AnswerForm, OutcomeBadge } from '../assessment.tsx';
@@ -229,8 +230,8 @@ const isCs = (c: string) => c.startsWith('CS');
 
 function Practise({ l }: { l: PubLesson }) {
   const t = useT();
-  const p = l.practice;
-  if (!p) return null;
+  const w = useWords();
+  const p = l.practice ?? {};
   const links: [string, string][] = [
     ...(p.categories ?? []).flatMap((c): [string, string][] => [
       [`#/${isCs(c) ? 'cs' : 'math'}?c=${c}`, t('learn.go.exercises', { name: catName(t, c) })],
@@ -243,7 +244,13 @@ function Practise({ l }: { l: PubLesson }) {
       ? [[`#/tutor?k=${p.tutor}`, t('learn.go.tutor', { name: t(`tutor.kind.${p.tutor}`) })] as [string, string]]
       : []),
     ...(p.puzzle ? [[puzzleHref(p.puzzle), t('learn.go.puzzle')] as [string, string]] : []),
+    // the laboratories and tools name their lessons themselves (labs/registry.ts), so lessons need no change
+    ...LABS.filter((x) => x.lessons.includes(l.id)).map((x): [string, string] => [
+      labHref(x),
+      t(x.kind === 'lab' ? 'learn.go.lab' : 'learn.go.tool', { name: w(x.title) }),
+    ]),
   ];
+  if (!links.length) return null;
   return (
     <Card title={t('learn.part.practice')}>
       <ul className="flex flex-wrap gap-2" data-testid="lesson-practice">

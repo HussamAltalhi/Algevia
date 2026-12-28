@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { LOGIC_KINDS } from '../engines/logic/index.ts';
 import { ALL_CATEGORIES } from '../engines/math/registry.ts';
+import { labHref, LABS } from '../labs/registry.ts';
 import { translate } from '../i18n/strings.ts';
 
 import { useT } from './i18n.ts';
@@ -41,6 +42,13 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
         group: t('nav.viz'),
         href: `#/viz?t=${v}`,
         also: both(`viz.tool.${v}`),
+      })),
+      ...LABS.map((x) => ({
+        id: x.id,
+        title: x.title[t.lang],
+        group: t(x.kind === 'lab' ? 'nav.labs' : 'nav.tools'),
+        href: labHref(x),
+        also: [x.title.en, x.title.ar],
       })),
       ...LOGIC_KINDS.map((k) => ({
         id: `logic-${k}`,

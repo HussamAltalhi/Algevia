@@ -5,6 +5,7 @@ Browser (static files only)
  ├─ index.html + Vite bundle (React 19, TS)          — hash router, pages lazy-loaded
  ├─ engines (TS, exact BigInt rationals)             — generators + independent verifiers (also run in a Web Worker):
  │    math (C01–C36), cs (CS01–CS29), puzzles (Sudoku, crossword, word search), logic (fourteen kinds)
+ ├─ labs                                             — calculations and registry of the laboratories and tools (docs/LABORATORIES.md)
  ├─ viz                                              — Graphing & Visualisation: bounded expression parser (no eval), numerics, SVG plots
  ├─ learning                                         — sessions, scoring, Mistake Bank, Smart Practice, tests, workspace, feedback notebook
  ├─ learn (4.0, D-83)                                — Learning Center: index in the shell, lessons on demand, step tutor, flashcards

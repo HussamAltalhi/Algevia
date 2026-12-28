@@ -166,9 +166,9 @@ export class BoolError extends Error {
 }
 /**
  * Variables A–D; NOT: ! ¬ ~ not (prefix) or ' (postfix); AND: & ∧ · * and; OR: | ∨ + or; XOR: ^ ⊕ xor; 0 and 1;
- * parentheses. Precedence NOT > AND > XOR > OR. At most 120 characters.
+ * parentheses. Precedence NOT > AND > XOR > OR. At most 120 characters. `letters` names other variables (capitals).
  */
-export function parseBool(src: string): BExpr {
+export function parseBool(src: string, letters = 'ABCD'): BExpr {
   if (src.length > 120) throw new BoolError(120);
   const toks: { v: string; p: number }[] = [];
   for (let i = 0; i < src.length;) {
@@ -182,7 +182,8 @@ export function parseBool(src: string): BExpr {
       const s = w[0];
       const lw = s.toLowerCase();
       if (['and', 'or', 'xor', 'not'].includes(lw)) toks.push({ v: lw, p: i });
-      else if (/^[A-D]+$/.test(s)) for (const [k, ch] of [...s].entries()) toks.push({ v: ch, p: i + k });
+      else if ([...s].every((ch) => letters.includes(ch)))
+        for (const [k, ch] of [...s].entries()) toks.push({ v: ch, p: i + k });
       else throw new BoolError(i);
       i += s.length;
       continue;
@@ -232,7 +233,7 @@ export function parseBool(src: string): BExpr {
     }
     return a;
   };
-  const startsAtom = () => ['not', '(', '0', '1', 'A', 'B', 'C', 'D'].includes(at() ?? '');
+  const startsAtom = () => /^(not|[(01A-Z])$/.test(at() ?? '');
   const and = (): BExpr => {
     let a = not();
     for (;;) {
@@ -271,7 +272,7 @@ export function parseBool(src: string): BExpr {
       i++;
       return { t: 'const', v: v === '1' ? 1 : 0 };
     }
-    if (v && /^[A-D]$/.test(v)) {
+    if (v && /^[A-Z]$/.test(v)) {
       i++;
       return { t: 'var', v };
     }
@@ -356,7 +357,7 @@ export function parseGraph(src: string): Graph {
   if (nodes.size > 12) throw new GraphError(0);
   return { nodes: [...nodes].sort(), edges, directed: !!directed };
 }
-const adjacency = (g: Graph) => {
+export const adjacency = (g: Graph) => {
   const adj = new Map<string, { to: string; w: number }[]>(g.nodes.map((n) => [n, []]));
   for (const e of g.edges) {
     adj.get(e.u)!.push({ to: e.v, w: e.w });

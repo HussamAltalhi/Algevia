@@ -30,6 +30,8 @@ describe('AUD-024 bilingual interface text', () => {
     'The determinant',
     '— and',
     'det(A) != 0',
+    'head', // names in a drawn program structure (linked list), the same as in the lessons' code
+    'null',
   ]);
   const ATTRS = new Set(['label', 'title', 'placeholder', 'aria-label', 'alt']);
 

@@ -22,6 +22,7 @@ const loadTypography = () => import('./ui/pages/Typography.tsx');
 const loadWordSearchPage = () => import('./ui/pages/WordSearchPage.tsx');
 const loadPerformancePage = () => import('./ui/pages/PerformancePage.tsx');
 const loadVizPage = () => import('./ui/pages/VizPage.tsx');
+const loadLabsPage = () => import('./ui/pages/LabsPage.tsx');
 const loadLogicPage = () => import('./ui/pages/LogicPage.tsx');
 const loadHistoryPage = () => import('./ui/pages/HistoryPage.tsx');
 const loadReviewPage = () => import('./ui/pages/ReviewPage.tsx');
@@ -47,6 +48,7 @@ const Typography = lazy(loadTypography);
 const WordSearchPage = lazy(loadWordSearchPage);
 const PerformancePage = lazy(loadPerformancePage);
 const VizPage = lazy(loadVizPage);
+const LabsPage = lazy(loadLabsPage);
 const LogicPage = lazy(loadLogicPage);
 const HistoryPage = lazy(loadHistoryPage);
 const ReviewPage = lazy(loadReviewPage);
@@ -91,6 +93,8 @@ const PAGE_CODE: Record<Route, () => Promise<unknown>> = {
   mixed: loadPractice,
   cs: loadPractice,
   viz: loadVizPage,
+  labs: loadLabsPage,
+  tools: loadLabsPage,
   smart: loadSmartPage,
   tests: loadTestsPage,
   review: loadReviewPage,
@@ -345,6 +349,8 @@ export default function App() {
               {route === 'mixed' && <Practice mixed />}
               {route === 'cs' && <Practice key="cs" mixed={false} domain="cs" />}
               {route === 'viz' && <VizPage />}
+              {route === 'labs' && <LabsPage kind="lab" />}
+              {route === 'tools' && <LabsPage kind="tool" />}
               {route === 'smart' && <SmartPage />}
               {route === 'tests' && <TestsPage />}
               {route === 'review' && <ReviewPage />}

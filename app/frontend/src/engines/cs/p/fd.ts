@@ -42,7 +42,7 @@ const SUB: Record<FdData['kind'], string> = {
   bcnfDecomposition: 'bcnfDecomposition',
 };
 const NAMES = 'ABCDEF';
-interface Fd {
+export interface Fd {
   l: number;
   r: number;
 }
@@ -58,7 +58,7 @@ const relTex = (n: number) => `R(${[...NAMES.slice(0, n)].join(', ')})`;
 const fdsTex = (fds: Fd[]) => `F = \\{${fds.map(fdTex).join(',\\; ')}\\}`;
 const partsTex = (parts: number[]) => parts.map((p, i) => `R_{${i + 1}}(${[...namesOf(p)].join(', ')})`).join(',\\; ');
 
-function closure(x: number, fds: Fd[]): number {
+export function closure(x: number, fds: Fd[]): number {
   let c = x;
   for (let grown = true; grown;) {
     grown = false;
@@ -401,7 +401,7 @@ export const preserveOptions = (k: number): ChoiceOption[] => {
 };
 
 /** Z grows from X through the relations: Z ∪= ((Z ∩ Rᵢ)⁺ ∩ Rᵢ) until it stops; X → A is preserved iff A ∈ Z. */
-function preservedZ(f: Fd, parts: number[], fds: Fd[]) {
+export function preservedZ(f: Fd, parts: number[], fds: Fd[]) {
   let z = f.l;
   for (let grown = true; grown;) {
     grown = false;
@@ -440,7 +440,7 @@ function essential(n: number, fds: Fd[]): Fd[] {
   );
 }
 
-function isBcnf(s: number, fds: Fd[]): boolean {
+export function isBcnf(s: number, fds: Fd[]): boolean {
   for (let x = s; x > 0; x = (x - 1) & s) {
     const c = closure(x, fds) & s;
     if (c !== x && c !== s) return false;

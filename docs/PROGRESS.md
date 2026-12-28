@@ -2,6 +2,41 @@
 
 Last update: 2026-12-28. Evidence links point to `reports/`.
 
+## 2026-12-28 — Algevia 4.0 Release W: laboratories and tools (D-86), on `release-w-labs`
+
+- **Built (REAL counts):** 15 laboratories and 12 tools with 77 views, in one shared frame: goal, instructions, examples, reset,
+  exactness, links to lessons and exercises. B01–B15 and E01–E12 are fully implemented. The tools of `#/viz` became views of the
+  laboratories; `#/viz` keeps its page and addresses.
+- **Verification (REAL):** the calculations are compared with the exercise engines, SymPy, mpmath, Python's own modules or brute
+  force; the evidence stands in each row of the requirements matrix.
+- **Independent review:** a second AI agent recomputed each of the five batches and corrected it. Most serious: the scientific
+  calculator showed wrong digits after cancellation without a remark; bisection guaranteed errors it could not guarantee; Newton
+  and secant reported a zero where there was none; one regular expression froze the page; a banker's example called "safe" was
+  not; a "shortest" Boolean form was claimed after the search had been cut off.
+- **Older faults found and fixed:** the check of the SQL sandbox could be passed by nested comment marks (since 3.1; only the
+  throw-away in-memory database was reachable; 17 hostile texts are tests); a formula in an imported file could freeze the page by
+  macros (the macro bomb was timed in Node, not through an import); steep lines in plots had a wrong slope (since 3.0); rounded
+  values in `#/viz` stood after "=".
+- **Regression gate (REAL, local, Edge, `--full --run`):** the first full run passed 22 of 25 checks and the clean tree:
+  Python 211, Worker 121, cloud E2E, SymPy and steps on all seven datasets among them. Unit, E2E and skills failed: the menu test
+  did not know the two new routes, one label had no Arabic, the new E2E test took the calculus tool's word "undefined" for a leak,
+  and a scenario of the skills test needed an open requirement. After the corrections (one label, tests, one script) the checks
+  they can affect ran again and passed: types, lint, format, unit 1,505, skills 173, facts, requirements, build, artifact audit,
+  budgets, E2E 247 of 247, clean tree. The other checks were not repeated.
+- **CI (REAL):** the first run on `ff81a6b` failed 2 of 247 E2E tests (linear algebra, both languages); all other checks passed, but
+  the cloud E2E did not start. After a click on the next tab the new test counted the examples of the previous view. Reproduced
+  by letting the page hear of a new address 400 ms late: the old test fails with the same message, the corrected one passes
+  for all 27 entries. The test now waits for the chosen tab and example. No application code changed.
+- **Size:** first load 205.8 KB gzip (limit 230), shell precache 6,029 KB (6,200), largest script 722.7 KB (760).
+- **Not done here:** no screen-reader review and no real phone; no native Arabic editor; Gauss–Seidel was checked only by its own
+  tests; very long formulas in the LaTeX editor can take up to about 0.2 s per change.
+
+## 2026-12-28 — Algevia 4.0 Release V released (D-85)
+
+- **Released (REAL):** PR #37 merged with the owner's approval as `2a99476` (tree identical to the tested `e232026`), all six CI
+  checks and Pages run 52244181745 passed at the first attempt. Live `verify-deployment --all-chunks` passed (every dataset
+  chunk, 163 Learning Center files, content 1.2.0); Edge offline check of the live site 36/36. Rollback target: `6bdafa8`.
+
 ## 2026-12-28 — Algevia 4.0 Release V: data, AI, research and professional domains (D-85), on `release-v-domains`
 
 - **Content (REAL counts):** 72 new lessons — data 18, artificial intelligence 17, research and statistics 11, professional

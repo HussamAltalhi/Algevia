@@ -92,12 +92,12 @@ function fsmDiagram(n: number, accept: number[], trans: [number, string, number]
   return { kind: 'fsm', states: range(n).map((i) => `q${i}`), start: 0, accept: [...accept], edges };
 }
 const maskOf = (xs: number[]) => xs.reduce((m, x) => m | (1 << x), 0);
-function stepMask(trans: [number, string, number][], m: number, c: string): number {
+export function stepMask(trans: [number, string, number][], m: number, c: string): number {
   let r = 0;
   for (const [s, x, t] of trans) if (x === c && m & (1 << s)) r |= 1 << t;
   return r;
 }
-function epsMask(trans: [number, string, number][], m: number): number {
+export function epsMask(trans: [number, string, number][], m: number): number {
   let r = m;
   for (let grown = true; grown;) {
     const next = r | stepMask(trans, r, 'e');
@@ -143,7 +143,7 @@ const randomWord = (rng: Rng, len: number, alpha = 'ab') =>
 
 // ---------------------------------------------------------------- pushdown automata (deterministic, accept by final state)
 type PdaT = [number, string, string, number, string]; // from, input ('' = ε), top, to, push (top first)
-interface Pda {
+export interface Pda {
   states: number;
   accept: number[];
   alpha: string;
@@ -301,7 +301,7 @@ function pdaLines(p: Pda): string[] {
   for (let i = 0; i < ts.length; i += 2) rows.push(ts.slice(i, i + 2).join(' & '));
   return [`\\begin{array}{ll}${rows.join(' \\\\ ')}\\end{array}`, `F = ${setTex(p.accept)}`];
 }
-function pdaDiagram(p: Pda): FsmDiagram {
+export function pdaDiagram(p: Pda): FsmDiagram {
   const edges: [number, number, string][] = [];
   for (let s = 0; s < p.states; s++)
     for (let t = 0; t < p.states; t++) {
@@ -313,13 +313,13 @@ function pdaDiagram(p: Pda): FsmDiagram {
     }
   return { kind: 'fsm', states: range(p.states).map((i) => `q${i}`), start: 0, accept: [...p.accept], edges };
 }
-interface PdaConf {
+export interface PdaConf {
   s: number;
   i: number;
   st: string;
 }
 /** The deterministic run: an ε-move when one applies, otherwise a move on the next input symbol. */
-function pdaRun(p: Pda, w: string, limit = 60): PdaConf[] {
+export function pdaRun(p: Pda, w: string, limit = 60): PdaConf[] {
   const confs: PdaConf[] = [{ s: 0, i: 0, st: 'Z' }];
   for (let g = 0; g < limit; g++) {
     const c = confs[confs.length - 1];
@@ -336,7 +336,7 @@ const confTex = (w: string, c: PdaConf) => `(${q(c.s)},\\ ${wordTex(w.slice(c.i)
 
 // ---------------------------------------------------------------- Turing machines (moves L/R, blank _)
 type TmT = [string, string, string, string, 'L' | 'R']; // state, read, next, write, move
-interface Tm {
+export interface Tm {
   states: string[];
   halt: string[];
   trans: TmT[];
@@ -449,7 +449,7 @@ function tmLines(m: Tm): string[] {
   for (let i = 0; i < ts.length; i += 2) rows.push(ts.slice(i, i + 2).join(' & '));
   return [`\\begin{array}{ll}${rows.join(' \\\\ ')}\\end{array}`];
 }
-function tmDiagram(m: Tm): FsmDiagram {
+export function tmDiagram(m: Tm): FsmDiagram {
   const edges: [number, number, string][] = [];
   m.states.forEach((s, a) =>
     m.states.forEach((t, b) => {
@@ -465,14 +465,14 @@ function tmDiagram(m: Tm): FsmDiagram {
     edges,
   };
 }
-interface TmConf {
+export interface TmConf {
   s: string;
   head: number;
   tape: string[];
   off: number;
 }
 /** The machine's run as an array-backed tape that grows at either end (off = index of cell 0). */
-function tmRun(m: Tm, w: string, limit = 40): TmConf[] {
+export function tmRun(m: Tm, w: string, limit = 40): TmConf[] {
   let c: TmConf = { s: 'q0', head: 0, tape: w ? [...w] : ['_'], off: 0 };
   const out = [c];
   for (let g = 0; g < limit && !m.halt.includes(c.s); g++) {

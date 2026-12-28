@@ -1662,8 +1662,8 @@ test.describe('graphing and visualisation (Release E, D-67)', () => {
     await page.getByTestId('int-b').fill('3');
     await page.getByTestId('int-n').fill('2');
     await page.getByTestId('int-rule').selectOption('simpson');
-    await expect(page.getByTestId('integral-approx')).toContainText(': 9');
-    await expect(page.getByTestId('integral-ref')).toContainText(': 9');
+    await expect(page.getByTestId('integral-approx')).toContainText(': ≈ 9');
+    await expect(page.getByTestId('integral-ref')).toContainText(': ≈ 9');
   });
 
   test('probability, linear algebra and discrete tools give exact results', async ({ page }) => {
