@@ -1,0 +1,300 @@
+id: les-data-architecture
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Data architecture: where data lives and how it flows', ar: 'معمارية البيانات: أين تُحفظ وكيف تنتقل' }
+teaches: [con-data-architecture, con-operational-analytical]
+intro:
+  - p:
+      en: 'A small online shop for board games has three numbers for yesterday''s sales: one in the shop system, one in the stock system, one in the report of the manager. All three programs work as they were written. The numbers differ because the data were copied at different times and by different ways. To find out which number counts, one needs a map of the data.'
+      ar: 'لدى متجر إلكتروني صغير لألعاب الطاولة ثلاثة أرقام لمبيعات الأمس: رقم في نظام المتجر، ورقم في نظام المخزون، ورقم في تقرير المديرة. تعمل البرامج الثلاثة كما كُتبت. لكن الأرقام تختلف لأن البيانات نُسخت في أوقات مختلفة وبطرق مختلفة. ولمعرفة الرقم المعتمد نحتاج إلى خريطة للبيانات.'
+objectives:
+  - { en: 'Describe the layers and flows of data and name the system of record for each kind of data.', ar: 'وصف طبقات البيانات وتدفقاتها وتسمية نظام السجل المعتمد لكل نوع منها.' }
+  - { en: 'Calculate how old a number in a report is.', ar: 'حساب عمر الرقم الظاهر في تقرير.' }
+  - { en: 'Tell operational from analytical processing and explain why they are often separated.', ar: 'التمييز بين المعالجة التشغيلية والتحليلية وتعليل الفصل بينهما في كثير من الحالات.' }
+  - { en: 'Judge what a data lake gains and what it costs.', ar: 'تقدير ما تقدمه بحيرة البيانات وما تكلّفه.' }
+definitions: [trm-data-architecture, trm-system-of-record, trm-data-lake]
+theory:
+  - title: { en: 'Layers and flows', ar: 'الطبقات والتدفقات' }
+    body:
+      - p:
+          en: 'Data are often created in one place and needed in several others. Data architecture answers three questions about them: which system holds what, along which way do copies travel, and which copy counts when two disagree. A common picture has four layers, and small organisations leave some of them out.'
+          ar: 'كثيرًا ما تنشأ البيانات في مكان واحد وتُطلب في أماكن أخرى. تجيب معمارية البيانات (data architecture) عن ثلاثة أسئلة: أي نظام يحفظ ماذا، وفي أي طريق تنتقل النسخ، وأي نسخة تُعتمد عندما تختلف نسختان. والصورة الشائعة لها أربع طبقات، وتستغني المؤسسات الصغيرة عن بعضها.'
+      - table:
+          caption: { en: 'Four layers of the board-game shop', ar: 'أربع طبقات في متجر ألعاب الطاولة' }
+          head:
+            - { en: 'Layer', ar: 'الطبقة' }
+            - { en: 'Task', ar: 'المهمة' }
+            - { en: 'In the diagram', ar: 'في المخطط' }
+          rows:
+            - [ { en: 'sources', ar: 'المصادر' }, { en: 'daily work: sell, pack, count', ar: 'العمل اليومي: البيع والتغليف والجرد' }, '`Shop`, `Stock`' ]
+            - [ { en: 'raw store', ar: 'المخزن الخام' }, { en: 'keep copies unchanged', ar: 'حفظ النسخ دون تغيير' }, '`Lake`' ]
+            - [ { en: 'prepared store', ar: 'المخزن المُعَدّ' }, { en: 'cleaned data, joined and arranged for questions', ar: 'بيانات منظفة ومربوطة ومرتبة للأسئلة' }, '`DWH`' ]
+            - [ { en: 'use', ar: 'الاستعمال' }, { en: 'reports, analyses, models', ar: 'التقارير والتحليلات والنماذج' }, '`Report`' ]
+      - diagram: { kind: graph, directed: true, nodes: ['Shop', 'Lake', 'DWH', 'Report', 'Stock'], edges: [[0, 1], [4, 1], [1, 2], [2, 3]] }
+        alt:
+          en: 'Flow of the data: arrows lead from Shop and from Stock to Lake, from Lake to DWH (data warehouse) and from DWH to Report.'
+          ar: 'تدفق البيانات: تقود الأسهم من Shop ومن Stock إلى Lake، ومن Lake إلى DWH (مستودع البيانات)، ومن DWH إلى Report.'
+      - p:
+          en: 'All arrows point the same way. If the report also wrote prices back into the shop, a mistake could travel in a circle, and it would be hard to say where a value came from.'
+          ar: 'تشير كل الأسهم إلى جهة واحدة. ولو كان التقرير يكتب الأسعار أيضًا في نظام المتجر لأمكن أن يدور الخطأ في حلقة، فيصعب أن نعرف من أين جاءت القيمة.'
+  - title: { en: 'One system counts', ar: 'نظام واحد يُعتمد' }
+    body:
+      - p:
+          en: 'For every kind of data one system is named whose value counts: the system of record. Changes are made there, everything else is a copy with an age. The newest value is not automatically the right one: a copy may have been touched last by a faulty program. If the system of record itself is wrong, it is corrected there, and the copies follow.'
+          ar: 'يُحدَّد لكل نوع من البيانات نظام واحد تُعتمد قيمته، وهو نظام السجل المعتمد (system of record). تُجرى التعديلات فيه، وكل ما عداه نسخة لها عمر. والقيمة الأحدث ليست بالضرورة هي الصحيحة، فربما كان آخر من لمس النسخة برنامجًا معيبًا. وإذا كان الخطأ في النظام المعتمد نفسه صُحّح فيه، ثم تتبعه النسخ.'
+  - title: { en: 'Two ways of working with data', ar: 'أسلوبان في العمل مع البيانات' }
+    body:
+      - table:
+          caption: { en: 'Typical features of operational and analytical processing', ar: 'الملامح المعتادة للمعالجة التشغيلية والمعالجة التحليلية' }
+          head:
+            - { en: 'Aspect', ar: 'الجانب' }
+            - { en: 'Operational', ar: 'التشغيلية' }
+            - { en: 'Analytical', ar: 'التحليلية' }
+          rows:
+            - [ { en: 'typical question', ar: 'السؤال المعتاد' }, { en: 'Has order 4 been sent?', ar: 'هل أُرسل الطلب 4؟' }, { en: 'How did sales develop per month?', ar: 'كيف تطورت المبيعات شهريًا؟' } ]
+            - [ { en: 'rows per question', ar: 'الصفوف لكل سؤال' }, { en: 'few', ar: 'قليلة' }, { en: 'very many', ar: 'كثيرة جدًا' } ]
+            - [ { en: 'changes', ar: 'التعديلات' }, { en: 'constantly, one record at a time', ar: 'مستمرة، سجلًا بعد سجل' }, { en: 'rarely, in large loads', ar: 'نادرة، في دفعات كبيرة' } ]
+            - [ { en: 'time covered', ar: 'الزمن المشمول' }, { en: 'the present state', ar: 'الوضع الحالي' }, { en: 'months and years', ar: 'شهور وسنوات' } ]
+      - p:
+          en: 'Both can run on the same database, and for a small shop that is the simplest solution. The reasons for separating them come with growth: a report that reads millions of rows slows down the checkout, the operational system often does not keep the history, and an analysis needs data from several sources. The price of the separation is copies, and copies are always somewhat old.'
+          ar: 'يمكن أن يعمل الأسلوبان على قاعدة البيانات نفسها، وهذا أبسط حل لمتجر صغير. وتظهر أسباب الفصل مع النمو: فالتقرير الذي يقرأ ملايين الصفوف يبطئ عملية الدفع، والنظام التشغيلي كثيرًا ما لا يحتفظ بالتاريخ، والتحليل يحتاج إلى بيانات من عدة مصادر. وثمن الفصل هو النسخ، والنسخ قديمة دائمًا بقدرٍ ما.'
+  - title: { en: 'The data lake', ar: 'بحيرة البيانات' }
+    body:
+      - p:
+          en: 'A data warehouse has a structure that is fixed before anything is written; what does not fit is converted first or refused. A data lake accepts files as they come, and the reader decides later how to interpret them. This saves work when it is not yet known which questions will be asked, and the original stays available when a preparation step turns out to be wrong. The work is only postponed, however. Without metadata nobody finds or understands the files after a year, and personal data in them are easily overlooked.'
+          ar: 'لمستودع البيانات بنية تُحدَّد قبل الكتابة، وما لا يناسبها يُحوَّل أولًا أو يُرفض. أما بحيرة البيانات (data lake) فتقبل الملفات كما ترد، ويقرر القارئ لاحقًا كيف يفسّرها. يوفّر ذلك جهدًا حين لا تكون الأسئلة معروفة بعد، ويبقى الأصل متاحًا إذا تبيّن خطأ في إحدى خطوات الإعداد. لكن العمل مؤجّل فقط. فدون بيانات وصفية لا يجد أحد الملفات أو يفهمها بعد سنة، ويسهل إغفال ما فيها من بيانات شخصية.'
+examples:
+  - id: ex-arch-record
+    title: { en: 'Which value counts?', ar: 'أي قيمة تُعتمد؟' }
+    problem:
+      - p: { en: 'Three systems show different values for article 7. The shop has decided: prices are authoritative in `Shop`, stock levels in `Stock`. The report was refreshed last. Which price and which quantity are valid?', ar: 'تعرض ثلاثة أنظمة قيمًا مختلفة للسلعة 7. وقد قرر المتجر أن الأسعار تُعتمد من `Shop` والكميات من `Stock`. وكان التقرير آخر ما حُدّث. أي سعر وأي كمية يُعتمدان؟' }
+      - table:
+          head:
+            - { en: 'Value', ar: 'القيمة' }
+            - { en: '`Shop`', ar: '`Shop`' }
+            - { en: '`Stock`', ar: '`Stock`' }
+            - { en: '`Report`', ar: '`Report`' }
+          rows:
+            - [ { en: 'price', ar: 'السعر' }, 12, 11, 13 ]
+            - [ { en: 'quantity', ar: 'الكمية' }, 38, 40, 37 ]
+    given: { shown: { price: { Shop: 12, Stock: 11, Report: 13 }, quantity: { Shop: 38, Stock: 40, Report: 37 } }, record: { price: Shop, quantity: Stock } }
+    steps:
+      - text: { en: 'Do not ask which column is the newest or the most common, but which system is named for the value.', ar: 'لا تسأل عن العمود الأحدث أو القيمة الأكثر تكرارًا، بل عن النظام المحدد لهذه القيمة.' }
+      - text: { en: 'For the price that is `Shop`, for the quantity `Stock`. No single column is right in both rows.', ar: 'للسعر هو `Shop`، وللكمية `Stock`. ولا يوجد عمود واحد يصح في الصفين معًا.' }
+      - text: { en: 'The differences are still worth a look. A report with a price that no source contains points to an old copy or an error on the way.', ar: 'ومع ذلك تستحق الفروق نظرة. فظهور سعر في التقرير لا يوجد في أي مصدر يدل على نسخة قديمة أو خطأ في الطريق.' }
+    result: { en: 'Price $12$, quantity $40$.', ar: 'السعر $12$ والكمية $40$.' }
+    answer: [12, 40]
+    check:
+      by: claims
+      claims:
+        - '[given.shown[k][given.record[k]] for k in ("price", "quantity")] == answer'
+  - id: ex-arch-two-questions
+    title: { en: 'One row or all rows', ar: 'صف واحد أم كل الصفوف' }
+    problem:
+      - p: { en: 'The same table answers an operational and an analytical question. How many rows contribute to each answer?', ar: 'يجيب الجدول نفسه عن سؤال تشغيلي وعن سؤال تحليلي. كم صفًا يدخل في كل إجابة؟' }
+      - code:
+          lang: sql
+          setup: &sales |
+            CREATE TABLE sale(id INTEGER PRIMARY KEY, month TEXT, amount INTEGER, sent INTEGER);
+            INSERT INTO sale VALUES
+              (1, '2026-01', 12, 1), (2, '2026-01', 30, 1),
+              (3, '2026-02', 12, 1), (4, '2026-02', 18, 0), (5, '2026-02', 30, 1),
+              (6, '2026-03', 12, 1), (7, '2026-03', 12, 0), (8, '2026-03', 45, 0);
+          src: |
+            SELECT id, sent FROM sale WHERE id = 4;
+          out: |
+            id | sent
+            4 | 0
+      - code:
+          lang: sql
+          setup: *sales
+          src: |
+            SELECT month, COUNT(*) AS sales, SUM(amount) AS total
+            FROM sale
+            GROUP BY month
+            ORDER BY month;
+          out: |
+            month | sales | total
+            2026-01 | 2 | 42
+            2026-02 | 3 | 60
+            2026-03 | 3 | 69
+    steps:
+      - text: { en: 'The first query names a key. The database can find this one row without reading all the others.', ar: 'يذكر الاستعلام الأول مفتاحًا، فتستطيع قاعدة البيانات أن تجد هذا الصف دون قراءة كل الصفوف الأخرى.' }
+      - text: { en: 'The second one needs every row, because each sale belongs to some month. Its cost grows with the history.', ar: 'أما الثاني فيحتاج إلى كل الصفوف، لأن كل عملية بيع تنتمي إلى شهر ما. وتكبر تكلفته كلما طال التاريخ.' }
+        math: '2 + 3 + 3 = 8'
+    result: { en: 'One row for the operational question, all rows for the analytical one. The best month had a total of $69$.', ar: 'صف واحد للسؤال التشغيلي، وكل الصفوف للسؤال التحليلي. وبلغ مجموع أفضل شهر $69$.' }
+    check: { by: code }
+  - id: ex-arch-connections
+    title: { en: 'Everybody with everybody, or one centre', ar: 'الجميع مع الجميع، أم مركز واحد' }
+    problem:
+      - p:
+          en: 'Each of 6 systems needs data from every other one. Compare two designs: a separate connection for every direction between two systems, or one central store to which each system delivers once and from which it reads once. How many connections does each design have? From how many systems on does the centre need fewer?'
+          ar: 'يحتاج كل نظام من 6 أنظمة إلى بيانات من كل نظام آخر. قارن بين تصميمين: وصلة مستقلة لكل اتجاه بين نظامين، أو مخزن مركزي يسلّم إليه كل نظام مرة ويقرأ منه مرة. كم وصلة في كل تصميم؟ وابتداءً من كم نظامًا يحتاج التصميم المركزي إلى وصلات أقل؟'
+    given: { n: 6 }
+    steps:
+      - text: { en: 'Without a centre each system has a connection to 5 others.', ar: 'دون مركز لكل نظام وصلة إلى 5 أنظمة أخرى.' }
+        math: '6 \cdot 5 = 30'
+      - text: { en: 'With a centre there are two per system: one in, one out.', ar: 'ومع المركز لكل نظام وصلتان: واحدة للتسليم وواحدة للقراءة.' }
+        math: '2 \cdot 6 = 12'
+      - text: { en: 'For $n$ systems compare $n(n - 1)$ with $2n$. For $n > 0$ the first number is larger exactly when $n - 1 > 2$, that is from $4$ systems on. For 3 systems both designs need 6.', ar: 'لعدد $n$ من الأنظمة قارن $n(n - 1)$ مع $2n$. إذا كان $n > 0$ فالعدد الأول أكبر عندما $n - 1 > 2$ وفي هذه الحالة فقط، أي ابتداءً من $4$ أنظمة. وعند 3 أنظمة يحتاج التصميمان إلى 6 وصلات.' }
+      - text: { en: 'The count is not the whole decision. When the centre fails, all exchange stops, and somebody has to run it.', ar: 'العدد ليس كل شيء في هذا القرار. فإذا تعطل المركز توقف التبادل كله، ولا بد من جهة تشغّله.' }
+    result: { en: '$30$ connections against $12$; the centre needs fewer from $4$ systems on.', ar: 'في التصميم الأول $30$ وصلة، وفي الثاني $12$، ويحتاج التصميم المركزي إلى وصلات أقل ابتداءً من $4$ أنظمة.' }
+    answer: [30, 12, 4]
+    check:
+      by: claims
+      claims:
+        - 'len([1 for a in range(given.n) for b in range(given.n) if a != b]) == answer[0]'
+        - 'sum(2 for a in range(given.n)) == answer[1]'
+        - 'min(k for k in range(1, 50) if len([1 for a in range(k) for b in range(k) if a != b]) > k + k) == answer[2]'
+  - id: ex-arch-freshness
+    title: { en: 'How old is the number in the report?', ar: 'كم عمر الرقم في التقرير؟' }
+    problem:
+      - p: { en: 'Three jobs copy the data one after the other. Each job copies what its source contains at the start, and the result is visible when the job ends. A game is sold at 09:02. When does the sale appear in the report, and how many minutes after the sale?', ar: 'تنسخ ثلاث مهام البيانات واحدة بعد أخرى. تنسخ كل مهمة ما في مصدرها لحظة بدايتها، وتظهر النتيجة عند انتهائها. بيعت لعبة في الساعة 09:02. متى يظهر البيع في التقرير، وبعد كم دقيقة من البيع؟' }
+      - table:
+          head:
+            - { en: 'Job', ar: 'المهمة' }
+            - { en: 'Starts', ar: 'البداية' }
+            - { en: 'Minutes', ar: 'الدقائق' }
+          rows:
+            - [ '`Shop` → `Lake`', { en: 'every hour at minute 0, 15, 30 and 45', ar: 'كل ساعة عند الدقائق 0 و15 و30 و45' }, 5 ]
+            - [ '`Lake` → `DWH`', { en: 'every hour at minute 0', ar: 'كل ساعة عند الدقيقة 0' }, 20 ]
+            - [ '`DWH` → `Report`', { en: 'every hour at minute 30', ar: 'كل ساعة عند الدقيقة 30' }, 5 ]
+    given: { sale: ['9', '02'], jobs: [[[0, 15, 30, 45], 5], [[0], 20], [[30], 5]] }
+    stated: [sale]
+    steps:
+      - text: { en: 'The first job after 09:02 starts at 09:15 and ends at 09:20.', ar: 'أول مهمة بعد 09:02 تبدأ في 09:15 وتنتهي في 09:20.' }
+      - text: { en: 'The next load of the warehouse starts at 10:00 and ends at 10:20.', ar: 'ويبدأ التحميل التالي للمستودع في 10:00 وينتهي في 10:20.' }
+      - text: { en: 'The report is refreshed from 10:30 to 10:35. All copying together takes 30 minutes; the rest is waiting.', ar: 'ويُحدَّث التقرير من 10:30 إلى 10:35. يستغرق النسخ كله 30 دقيقة، وما بقي انتظار.' }
+        math: '13 + 5 + 40 + 20 + 10 + 5 = 93'
+      - text: { en: 'To make the report fresher, first shift the starting times. A faster copy program would change little.', ar: 'لجعل التقرير أحدث عدّل أوقات البداية أولًا، فبرنامج نسخ أسرع لن يغيّر الكثير.' }
+    result: { en: 'At 10:35, that is $93$ minutes after the sale.', ar: 'في الساعة 10:35، أي بعد $93$ دقيقة من البيع.' }
+    answer: ['10:35', 93]
+    check: { by: script }
+  - id: ex-arch-schema-on-read
+    title: { en: 'Raw lines from the lake', ar: 'أسطر خام من البحيرة' }
+    problem:
+      - p:
+          en: 'The lake keeps the daily takings of a branch exactly as they were sent. The branch has changed its program twice since the first day, and with it the format. This JavaScript program imposes a structure while reading. What is the total?'
+          ar: 'تحفظ البحيرة إيراد فرع لكل يوم كما أُرسل تمامًا. وقد غيّر الفرع برنامجه مرتين منذ اليوم الأول فتغيّر الشكل معه. يفرض هذا البرنامج المكتوب بلغة JavaScript البنية أثناء القراءة. ما المجموع؟'
+      - code:
+          lang: javascript
+          src: |
+            const lines = [
+              '{"day": "2026-05-01", "cents": 1250}',
+              '{"day": "2026-05-02", "euros": 8.5}',
+              '{"day": "2026-05-03", "euros": 9.9}',
+              '{"day": "2026-05-04", "amount": 20}',
+            ];
+            let total = 0;
+            const unclear = [];
+            for (const line of lines) {
+              const row = JSON.parse(line);
+              if ('cents' in row) total += row.cents;
+              else if ('euros' in row) total += Math.round(row.euros * 100);
+              else unclear.push(row.day);
+            }
+            console.log('total in cents:', total);
+            console.log('lines not understood:', unclear.length, unclear.join());
+          out: |
+            total in cents: 3090
+            lines not understood: 1 2026-05-04
+    steps:
+      - text: { en: 'Two formats are known, and each needs its own rule. Both are brought to cents.', ar: 'الشكلان الأولان معروفان، ولكل منهما قاعدته. ويُحوَّل كلاهما إلى سنتات.' }
+        math: '1250 + 850 + 990 = 3090'
+      - text: { en: 'In the last line `amount` could mean cents or euros. The program does not guess but reports the line.', ar: 'في السطر الأخير قد تعني `amount` سنتات أو يوروهات. لا يخمّن البرنامج، بل يبلّغ عن السطر.' }
+      - text: { en: 'The raw line stays in the lake. Once the branch has explained it, the reading rule is extended and the program run again. A store with a fixed structure would have refused the line on arrival, and the branch would have been asked at once.', ar: 'يبقى السطر الخام في البحيرة. وعندما يشرحه الفرع تُوسَّع قاعدة القراءة ويُشغَّل البرنامج من جديد. أما المخزن ذو البنية الثابتة فكان سيرفض السطر عند وصوله، وكان الفرع سيُسأل فورًا.' }
+    result: { en: '$3090$ cents from three lines; one line is still open.', ar: 'المجموع $3090$ سنتًا من ثلاثة أسطر، ويبقى سطر واحد معلّقًا.' }
+    check: { by: code }
+  - id: ex-arch-double-count
+    title: { en: 'The copy that was counted too', ar: 'النسخة التي حُسبت أيضًا' }
+    problem:
+      - p: { en: 'A new report adds the orders of the shop and the orders of the lake, "to be complete". The lake has not yet received order 3. `UNION ALL` places the rows of two queries under each other. What does the report show?', ar: 'يجمع تقرير جديد طلبات المتجر وطلبات البحيرة «من أجل الاكتمال». ولم يصل الطلب 3 إلى البحيرة بعد. تضع `UNION ALL` صفوف استعلامين بعضها تحت بعض. ماذا يُظهر التقرير؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE shop_order(id INTEGER PRIMARY KEY, amount INTEGER);
+            CREATE TABLE lake_order(id INTEGER PRIMARY KEY, amount INTEGER);
+            INSERT INTO shop_order VALUES (1, 20), (2, 35), (3, 45);
+            INSERT INTO lake_order VALUES (1, 20), (2, 35);
+          src: |
+            SELECT
+              (SELECT SUM(amount) FROM shop_order) AS source_only,
+              (SELECT SUM(amount) FROM
+                (SELECT amount FROM shop_order
+                 UNION ALL
+                 SELECT amount FROM lake_order)) AS both_systems;
+          out: |
+            source_only | both_systems
+            100 | 155
+    steps:
+      - text: { en: 'The lake holds copies of the same orders, not further ones. The orders 1 and 2 are counted twice.', ar: 'في البحيرة نسخ من الطلبات نفسها، لا طلبات أخرى. فالطلبان 1 و2 يُحسبان مرتين.' }
+        math: '100 + 20 + 35 = 155'
+      - text: { en: 'Because the copy is one order behind, the result is not exactly the double, and the error is harder to recognise.', ar: 'ولأن النسخة متأخرة بطلب واحد فالنتيجة ليست الضعف تمامًا، فيصعب اكتشاف الخطأ.' }
+      - text: { en: 'A map of the data prevents this: the arrow from the shop to the lake says that one is a copy of the other.', ar: 'تمنع خريطة البيانات هذا الخطأ: فالسهم من المتجر إلى البحيرة يقول إن إحداهما نسخة من الأخرى.' }
+    result: { en: 'The report shows $155$ instead of $100$.', ar: 'يُظهر التقرير $155$ بدلًا من $100$.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'A hospital keeps appointments in one system, laboratory values in another and evaluates both in a third. A town gathers bus times from vehicles and publishes them hours later as statistics. In both cases the same drawing helps: boxes for the systems, arrows for the copies, and beside every arrow the time at which it runs.'
+      ar: 'يحفظ مستشفى المواعيد في نظام ونتائج المختبر في نظام آخر، ويحلل الاثنين في نظام ثالث. وتجمع مدينة أوقات الحافلات من المركبات وتنشرها بعد ساعات في صورة إحصاءات. ويفيد في الحالتين الرسم نفسه: مربعات للأنظمة، وأسهم للنسخ، وبجانب كل سهم وقت تشغيله.'
+mistakes:
+  - wrong: { en: 'Believing the newest value.', ar: 'تصديق القيمة الأحدث.' }
+    right: { en: 'The system of record decides. If it is wrong, it is corrected there.', ar: 'القرار لنظام السجل المعتمد. وإذا أخطأ صُحّح الخطأ فيه.' }
+  - wrong: { en: 'Correcting a value in the report or in the warehouse.', ar: 'تصحيح القيمة في التقرير أو في المستودع.' }
+    right: { en: 'The next load can overwrite the correction, and the source stays wrong. Repair the source and load again.', ar: 'قد يمحو التحميل التالي هذا التصحيح، ويبقى المصدر خاطئًا. أصلح المصدر ثم أعد التحميل.' }
+  - wrong: { en: 'Copying the architecture of a very large company.', ar: 'تقليد معمارية شركة ضخمة.' }
+    right: { en: 'Every layer has to be run and watched. Start with the fewest that answer the questions, and add one when there is a reason.', ar: 'كل طبقة تحتاج إلى تشغيل ومراقبة. ابدأ بأقل عدد يجيب عن الأسئلة، وأضف طبقة عندما يوجد سبب.' }
+summary:
+  - { en: 'A data architecture states what is stored where, how it flows and which copy counts.', ar: 'تبيّن معمارية البيانات ما يُحفظ وأين، وكيف ينتقل، وأي نسخة تُعتمد.' }
+  - { en: 'Each kind of data has one system of record; all others hold copies with an age.', ar: 'لكل نوع من البيانات نظام سجل معتمد واحد، وفي غيره نسخ لها عمر.' }
+  - { en: 'Operational processing touches few rows and changes them; analytical processing reads many and summarises.', ar: 'تمس المعالجة التشغيلية صفوفًا قليلة وتعدّلها، وتقرأ المعالجة التحليلية صفوفًا كثيرة وتلخّصها.' }
+  - { en: 'A data lake keeps originals and moves the work of structuring to the time of reading.', ar: 'تحفظ بحيرة البيانات الأصول وتؤجل عمل التنظيم إلى وقت القراءة.' }
+checks:
+  - id: chk-arch-saved
+    ask:
+      - p: { en: 'Each of 5 systems needs data from every other one. How many connections are saved by a central store with one delivery and one reading connection per system?', ar: 'يحتاج كل نظام من 5 أنظمة إلى بيانات من كل نظام آخر. كم وصلة يوفّر مخزن مركزي فيه لكل نظام وصلة تسليم ووصلة قراءة؟' }
+    form: { t: num, d: 1, c: ['10', '0', '0', '0'] }
+    given: { n: 5 }
+    explain:
+      en: 'Without the centre $5 \cdot 4 = 20$, with it $2 \cdot 5 = 10$. The difference is $20 - 10 = 10$.'
+      ar: 'دون المركز $5 \cdot 4 = 20$، ومعه $2 \cdot 5 = 10$. والفرق $20 - 10 = 10$.'
+    check: { by: claims, claims: ['len([1 for a in range(given.n) for b in range(given.n) if a != b]) - sum(2 for a in range(given.n)) == answer'] }
+  - id: chk-arch-night
+    ask:
+      - p: { en: 'The warehouse is loaded once a day. The load starts at 02:00 and takes 90 minutes. A sale is made on Monday at 14:30. How many hours pass until it is visible in the warehouse?', ar: 'يُحمَّل المستودع مرة في اليوم. يبدأ التحميل في الساعة 02:00 ويستغرق 90 دقيقة. جرت عملية بيع يوم الاثنين في الساعة 14:30. كم ساعة تمر حتى تظهر في المستودع؟' }
+    form: { t: num, d: 1, c: ['13', '0', '0', '0'] }
+    given: { sale: ['14', '30'], start: 2, minutes: 90 }
+    stated: [start]
+    explain:
+      en: 'The next load starts on Tuesday at 02:00, that is after $11.5$ hours, and ends $1.5$ hours later: $11.5 + 1.5 = 13$.'
+      ar: 'يبدأ التحميل التالي يوم الثلاثاء في الساعة 02:00، أي بعد $11.5$ ساعة، وينتهي بعد $1.5$ ساعة أخرى: $11.5 + 1.5 = 13$.'
+    check: { by: claims, claims: ['given.sale[0] * 60 + given.sale[1] + answer * 60 == (24 + given.start) * 60 + given.minutes'] }
+  - id: chk-arch-address
+    ask:
+      - p: { en: 'The customer system is the system of record for addresses. It holds "Lake Road 4", entered in March. The delivery system holds "Mill Street 9", entered in May. What is right?', ar: 'نظام العملاء هو نظام السجل المعتمد للعناوين، وفيه «Lake Road 4»، وقد أُدخل في مارس. وفي نظام التوصيل «Mill Street 9»، وقد أُدخل في مايو. ما التصرف الصحيح؟' }
+    options:
+      - { en: 'The report uses Mill Street 9, because it is newer.', ar: 'يستعمل التقرير Mill Street 9 لأنه أحدث.' }
+      - { en: 'The report uses Lake Road 4; someone asks the customer and corrects the customer system if necessary.', ar: 'يستعمل التقرير Lake Road 4، ويسأل أحدهم العميل ويصحّح نظام العملاء عند الحاجة.' }
+      - { en: 'The report shows both addresses as two customers.', ar: 'يعرض التقرير العنوانين على أنهما عميلان.' }
+    correct: [1]
+    given: { address: { customer: 'Lake Road 4', delivery: 'Mill Street 9' }, record: customer, options: ['Mill Street 9', 'Lake Road 4', both] }
+    explain:
+      en: 'Until it is corrected, the system of record counts. The newer entry is a good reason to ask, since the customer may have moved, but the correction belongs in the customer system.'
+      ar: 'القيمة المعتمدة هي قيمة النظام المعتمد إلى أن تُصحَّح. والمُدخل الأحدث سبب وجيه للسؤال، فربما انتقل العميل، لكن التصحيح مكانه نظام العملاء.'
+    check: { by: claims, claims: ['given.options[int(answer)] == given.address[given.record]'] }
+  - id: chk-arch-kind
+    ask:
+      - p: { en: 'Which tasks are analytical processing?', ar: 'أي المهام معالجة تحليلية؟' }
+    options:
+      - { en: 'Reserve the last copy of a game for a customer.', ar: 'حجز آخر نسخة من لعبة لعميل.' }
+      - { en: 'Compare the average order value of the last three years month by month.', ar: 'مقارنة متوسط قيمة الطلب شهرًا بشهر في آخر ثلاث سنوات.' }
+      - { en: 'Change the address of one customer.', ar: 'تغيير عنوان عميل واحد.' }
+      - { en: 'Find out on which weekdays most returns arrive.', ar: 'معرفة أيام الأسبوع التي يصل فيها أكثر المرتجعات.' }
+    correct: [1, 3]
+    explain:
+      en: 'The second and the fourth task summarise many rows over a long time. The other two read or change a single record and must be finished at once.'
+      ar: 'تلخّص المهمتان الثانية والرابعة صفوفًا كثيرة على مدى زمن طويل. أما الأخريان فتقرآن سجلًا واحدًا أو تعدّلانه، ويجب أن تنتهيا فورًا.'
+    check: { by: review, why: 'The task is to sort described activities by their nature; there is nothing to compute.' }
+related: [les-data-lifecycle, les-metadata, les-etl-elt, les-data-warehouse]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,264 @@
+id: les-supervised-learning
+version: 1
+level: beginner
+minutes: 30
+title: { en: 'Learning from examples', ar: 'التعلم من الأمثلة' }
+teaches: [con-supervised-learning, con-nearest-neighbour]
+intro:
+  - p:
+      en: 'How long will the next delivery take? The driver has a feeling for it, but cannot write down a rule. What exists is a list of finished deliveries with their distance and their time. Can a program get its rule from such a list, and how do we notice whether the rule is any good?'
+      ar: 'كم ستستغرق عملية التوصيل القادمة؟ لدى السائق إحساس بالجواب، لكنه لا يستطيع كتابة قاعدة له. والموجود قائمة بعمليات توصيل انتهت، ومعها المسافة والزمن. هل يستطيع برنامج أن يستخرج قاعدته من هذه القائمة؟ وكيف نعرف أن القاعدة جيدة؟'
+objectives:
+  - { en: 'Name features, label, model and training data in a given task.', ar: 'تحديد السمات والتسمية والنموذج وبيانات التدريب في مهمة معطاة.' }
+  - { en: 'Compute the loss of a model and explain what a loss function punishes.', ar: 'حساب خسارة نموذج وبيان ما تعاقب عليه دالة الخسارة.' }
+  - { en: 'Predict a class or a number with the nearest neighbours, including ties.', ar: 'التنبؤ بفئة أو بعدد بطريقة أقرب الجيران، ومنها حالات التعادل.' }
+  - { en: 'Explain why a small loss on the training data proves little.', ar: 'بيان لماذا لا تثبت الخسارة الصغيرة على بيانات التدريب إلا القليل.' }
+definitions: [trm-supervised-learning, trm-unsupervised-learning, trm-feature, trm-label, trm-loss-function]
+theory:
+  - title: { en: 'Examples with their answers', ar: 'أمثلة مع إجاباتها' }
+    body:
+      - table:
+          caption: { en: 'Finished deliveries (made-up data)', ar: 'عمليات توصيل منتهية (بيانات مصطنعة لغرض التعليم)' }
+          head:
+            - { en: 'Distance in km', ar: 'المسافة بالكيلومتر' }
+            - { en: 'Stops', ar: 'التوقفات' }
+            - { en: 'Minutes', ar: 'الدقائق' }
+          rows:
+            - [2, 1, 10]
+            - [5, 0, 12]
+            - [6, 3, 18]
+      - p:
+          en: 'Each row is one example. The columns known before the trip, distance and stops, are the features. The column we want to know in future, the minutes, is the label. A model is a rule that turns features into a prediction, for instance "twice the distance plus $5$". Choosing the rule with the help of the examples is called training, and the examples used for it are the training data.'
+          ar: 'كل صف مثال واحد. العمودان المعروفان قبل الرحلة، أي المسافة والتوقفات، هما السمتان (features). والعمود الذي نريد معرفته مستقبلًا، أي الدقائق، هو التسمية (label). والنموذج (model) قاعدة تحوّل السمات إلى تنبؤ، مثل «ضعف المسافة زائد $5$». ويسمى اختيار القاعدة بمساعدة الأمثلة تدريبًا، والأمثلة المستعملة فيه بيانات التدريب.'
+      - p:
+          en: 'Learning with given labels is supervised learning. If the label is a number, the task is a regression; if it is one of a few classes, a classification. Without labels, a program can still look for structure, such as groups of similar rows. That is unsupervised learning.'
+          ar: 'التعلم بوجود التسميات هو التعلم الموجَّه (supervised learning). إذا كانت التسمية عددًا فالمهمة انحدار، وإذا كانت واحدة من فئات قليلة فالمهمة تصنيف. ودون تسميات يستطيع البرنامج أن يبحث عن بنية في البيانات، مثل مجموعات من الصفوف المتشابهة، وهذا هو التعلم غير الموجَّه (unsupervised learning).'
+  - title: { en: 'How wrong is a prediction?', ar: 'ما مقدار خطأ التنبؤ؟' }
+    body:
+      - p:
+          en: 'To compare rules we need one number per rule. A loss function gives every single prediction a number that says how bad it is; the mean over all examples belongs to the rule. Signed errors would not do, since $+4$ and $-4$ cancel. With $y$ for the label and $\hat{y}$ for the prediction, three choices are common:'
+          ar: 'نحتاج للمقارنة بين القواعد إلى عدد واحد لكل قاعدة. تعطي دالة الخسارة (loss function) كل تنبؤ عددًا يبيّن مدى سوئه، والمتوسط على كل الأمثلة يخص القاعدة. ولا تصلح الأخطاء بإشاراتها لأن $+4$ و$-4$ يلغي أحدهما الآخر. لنرمز للتسمية بالحرف $y$ وللتنبؤ بالرمز $\hat{y}$. هناك ثلاثة اختيارات شائعة:'
+      - table:
+          head:
+            - { en: 'Loss', ar: 'الخسارة' }
+            - { en: 'Value for one example', ar: 'القيمة لمثال واحد' }
+            - { en: 'Meaning', ar: 'المعنى' }
+          rows:
+            - [ { en: 'squared', ar: 'تربيعية' }, '$(y - \hat{y})^2$', { en: 'large errors count far more than small ones', ar: 'وزن الأخطاء الكبيرة أكبر بكثير من وزن الصغيرة' } ]
+            - [ { en: 'absolute', ar: 'مطلقة' }, '$|y - \hat{y}|$', { en: 'an error twice as large counts twice', ar: 'الخطأ المضاعف يُحسب مرتين' } ]
+            - [ { en: 'zero-one', ar: 'صفر-واحد' }, { en: '$0$ if right, $1$ if wrong', ar: '$0$ للصحيح و$1$ للخاطئ' }, { en: 'for classes; the mean is the share of wrong answers', ar: 'للفئات، ومتوسطها نسبة الإجابات الخاطئة' } ]
+      - p:
+          en: 'The choice of loss changes what "best" means. Suppose the rule may give only one number for all examples. The mean squared loss is smallest at the mean of the labels. The mean absolute loss is smallest at their median. The graph shows the mean absolute loss for the labels $1$, $4$ and $a$: as long as $a$ is at least $4$, the lowest point stays at $4$, however far away $a$ moves.'
+          ar: 'اختيار الخسارة يغيّر معنى «الأفضل». افترض أن القاعدة لا تعطي إلا عددًا واحدًا لكل الأمثلة. يبلغ متوسط الخسارة التربيعية أصغر قيمة عند متوسط التسميات، ويبلغ متوسط الخسارة المطلقة أصغر قيمة عند وسيطها. يبيّن الرسم متوسط الخسارة المطلقة للتسميات $1$ و$4$ و$a$: ما دام $a$ لا يقل عن $4$ تبقى أخفض نقطة عند $4$ مهما ابتعد $a$.'
+      - tool: plot
+        preset: '(abs(x - 1) + abs(x - 4) + abs(x - a))/3; a=7 0:12; x -1:13; y 0:9'
+  - title: { en: 'Asking the nearest examples', ar: 'سؤال أقرب الأمثلة' }
+    body:
+      - p:
+          en: 'The simplest idea needs no formula for the rule: similar cases have similar answers. Measure the distance from the new case to every training example, take the $k$ nearest, and let them answer. For a class they vote; for a number take the mean of their labels. This is the method of the $k$ nearest neighbours. Its training consists of storing the examples; the work comes with every question.'
+          ar: 'أبسط فكرة لا تحتاج إلى صيغة للقاعدة: للحالات المتشابهة إجابات متشابهة. قِس المسافة من الحالة الجديدة إلى كل مثال تدريب، وخذ أقرب $k$ منها، ودعها تجيب. إذا كان المطلوب فئة فإنها تصوّت، وإذا كان عددًا فخذ متوسط تسمياتها. هذه طريقة أقرب $k$ من الجيران (nearest neighbours). تدريبها ليس إلا تخزين الأمثلة، أما العمل فيأتي مع كل سؤال.'
+      - p:
+          en: 'Two kinds of tie need a rule that is fixed before the first prediction. Votes can be equal; with two classes an odd $k$ prevents this, with three classes it does not. And two examples can be equally far away when only one place is left. In this lesson a tie of votes goes to that one of the tied classes to which the nearest example belongs, and a tie of distances to the example listed first.'
+          ar: 'هناك نوعان من التعادل يحتاجان إلى قاعدة تُحدَّد قبل أول تنبؤ. فقد تتساوى الأصوات: مع فئتين لا يحدث ذلك إذا كان $k$ فرديًا، أما مع ثلاث فئات فقد يحدث. وقد يتساوى مثالان في البعد ولم يبق إلا مكان واحد. في هذا الدرس تفوز عند تعادل الأصوات الفئة التي لها أقرب مثال بين الفئات المتعادلة، ويفوز عند تساوي المسافات المثال الذي يرد أولًا في القائمة.'
+      - p:
+          en: 'A small $k$ follows every single example, also a wrong one. A large $k$ smooths, and when $k$ is the number of all examples, the same labels answer every question: a mean, or a majority, is then the same everywhere. The right size cannot be read from the training data: with $k = 1$ each training example is its own nearest neighbour, so the training loss is $0$, provided that no two examples have equal features and different labels. Only examples that were kept away from the training show how good the predictions are. They are called test data.'
+          ar: 'إذا كان $k$ صغيرًا تبع التنبؤ كل مثال منفرد، حتى لو كان المثال خاطئًا. وإذا كان $k$ كبيرًا صار التنبؤ أكثر سلاسة، وعندما يساوي $k$ عدد الأمثلة كلها تجيب التسميات نفسها عن كل سؤال، فيكون المتوسط، أو فئة الأغلبية، واحدًا في كل مكان. ولا يمكن معرفة المقدار المناسب من بيانات التدريب: عندما $k = 1$ يكون كل مثال تدريب أقرب جار لنفسه، فتساوي خسارة التدريب $0$، بشرط ألا يتساوى مثالان في السمات ويختلفا في التسمية. ولا يُظهر جودة التنبؤ إلا أمثلة أُبعدت عن التدريب، وتسمى بيانات الاختبار (test data).'
+formulas: [fml-euclidean-distance]
+examples:
+  - id: ex-supervised-loss
+    title: { en: 'The loss of a given rule', ar: 'خسارة قاعدة معطاة' }
+    problem:
+      - p:
+          en: 'Three deliveries over $2$, $5$ and $6$ km took $10$, $12$ and $18$ minutes. The rule is: minutes $= 2 \cdot$ distance $+ 5$. Find its mean squared loss on these examples.'
+          ar: 'مسافات ثلاث عمليات توصيل $2$ و$5$ و$6$ كيلومترات، وأزمنتها $10$ و$12$ و$18$ دقيقة على الترتيب. القاعدة: الدقائق $= 2 \cdot$ المسافة $+ 5$. أوجد متوسط خسارتها التربيعية على هذه الأمثلة.'
+    given: { x: [2, 5, 6], y: [10, 12, 18], w: 2, b: 5 }
+    steps:
+      - text: { en: 'Compute the three predictions.', ar: 'احسب التنبؤات الثلاثة.' }
+        math: '2 \cdot 2 + 5 = 9, \quad 2 \cdot 5 + 5 = 15, \quad 2 \cdot 6 + 5 = 17'
+      - text: { en: 'Label minus prediction gives the errors.', ar: 'التسمية ناقص التنبؤ تعطي الأخطاء.' }
+        math: '10 - 9 = 1, \quad 12 - 15 = -3, \quad 18 - 17 = 1'
+      - text: { en: 'Square them and take the mean.', ar: 'ربّعها وخذ المتوسط.' }
+        math: '\frac{1^2 + (-3)^2 + 1^2}{3} = \frac{11}{3}'
+    result: { en: 'The mean squared loss is $\frac{11}{3}$ square minutes. The second delivery alone contributes $9$ of the $11$.', ar: 'متوسط الخسارة التربيعية $\frac{11}{3}$ دقيقة مربعة. وتسهم عملية التوصيل الثانية وحدها بمقدار $9$ من $11$.' }
+    answer: '11/3'
+    check:
+      by: claims
+      claims: ['sum(y**2 for y in given.y) - 2*sum(y*(given.w*x + given.b) for x, y in zip(given.x, given.y)) + sum((given.w*x + given.b)**2 for x in given.x) == 3*answer']
+  - id: ex-supervised-choice
+    title: { en: 'Two losses, two winners', ar: 'خسارتان وفائزان مختلفان' }
+    problem:
+      - p:
+          en: 'The labels are $10, 20, 30$. Model A predicts $10, 20, 36$, model B predicts $13, 23, 33$. Which model is better by the mean absolute loss, and which by the mean squared loss?'
+          ar: 'التسميات هي $10, 20, 30$. يتنبأ النموذج A بالقيم $10, 20, 36$، ويتنبأ النموذج B بالقيم $13, 23, 33$. أي النموذجين أفضل بحسب متوسط الخسارة المطلقة؟ وأيهما أفضل بحسب متوسط الخسارة التربيعية؟'
+    given: { y: [10, 20, 30], a: [10, 20, 36], b: [13, 23, 33] }
+    steps:
+      - text: { en: 'Absolute loss, first A, then B:', ar: 'الخسارة المطلقة للنموذج A ثم B:' }
+        math: '\frac{0 + 0 + 6}{3} = 2, \quad \frac{3 + 3 + 3}{3} = 3'
+      - text: { en: 'Squared loss in the same order:', ar: 'الخسارة التربيعية بالترتيب نفسه:' }
+        math: '\frac{0 + 0 + 36}{3} = 12, \quad \frac{9 + 9 + 9}{3} = 9'
+      - text: { en: 'A is exact twice and far off once. The square makes this one error expensive. Whether one large error is worse than three small ones is a question about the task, not about mathematics.', ar: 'يصيب A تمامًا مرتين ويخطئ كثيرًا مرة واحدة، والتربيع يجعل هذا الخطأ مكلفًا. وهل خطأ كبير واحد أسوأ من ثلاثة أخطاء صغيرة؟ هذا سؤال عن المهمة لا عن الرياضيات.' }
+    result: { en: 'Absolute: A with $2$ against $3$. Squared: B, since $12$ for A is more than $9$.', ar: 'بالخسارة المطلقة: A بمقدار $2$ مقابل $3$. وبالتربيعية: B، لأن خسارة A وهي $12$ أكبر من $9$.' }
+    answer: [2, 3, 12, 9]
+    check:
+      by: claims
+      claims:
+        - '[sum(max(y, p) - min(y, p) for y, p in zip(given.y, m)) for m in (given.a, given.b)] == [3*answer[0], 3*answer[1]]'
+        - '[sum(y*y - 2*y*p + p*p for y, p in zip(given.y, m)) for m in (given.a, given.b)] == [3*answer[2], 3*answer[3]]'
+  - id: ex-knn-vote
+    title: { en: 'One neighbour or three', ar: 'جار واحد أم ثلاثة' }
+    problem:
+      - p:
+          en: 'Apples of the sorts A and B were scored from 0 to 10 for sweetness and firmness (made-up data). A new apple has the scores $(4, 4)$. Which sort do the nearest neighbours name for $k = 1$, and which for $k = 3$?'
+          ar: 'أُعطي تفاح من الصنفين A وB درجات من 0 إلى 10 للحلاوة والصلابة (بيانات مصطنعة). درجتا تفاحة جديدة $(4, 4)$. أي صنف يختاره أقرب الجيران عندما $k = 1$؟ وأي صنف عندما $k = 3$؟'
+      - table:
+          head:
+            - { en: 'Sweetness', ar: 'الحلاوة' }
+            - { en: 'Firmness', ar: 'الصلابة' }
+            - { en: 'Sort', ar: 'الصنف' }
+          rows:
+            - [5, 5, B]
+            - [4, 6, A]
+            - [6, 3, A]
+            - [8, 7, B]
+            - [1, 3, A]
+    given: { q: [4, 4], points: [[5, 5], [4, 6], [6, 3], [8, 7], [1, 3]], sorts: [B, A, A, B, A], k: [1, 3] }
+    stated: [k]
+    steps:
+      - text: { en: 'Only the order of the distances matters, and squaring keeps the order. So the root can be left out. The squared distances, row by row:', ar: 'لا يهم إلا ترتيب المسافات، والتربيع يحفظ الترتيب، فيمكن ترك الجذر. مربعات المسافات صفًا بعد صف:' }
+        math: '1 + 1 = 2, \quad 0 + 4 = 4, \quad 4 + 1 = 5, \quad 16 + 9 = 25, \quad 9 + 1 = 10'
+      - text: { en: 'For $k = 1$ the first apple decides alone: B.', ar: 'عندما $k = 1$ تقرر التفاحة الأولى وحدها: B.' }
+      - text: { en: 'For $k = 3$ the first three apples vote: B, A, A.', ar: 'عندما $k = 3$ تصوّت التفاحات الثلاث الأولى: B ثم A ثم A.' }
+    result: { en: 'Sort B for $k = 1$, sort A for $k = 3$.', ar: 'الصنف B عندما $k = 1$، والصنف A عندما $k = 3$.' }
+    answer: [B, A]
+    check: { by: script }
+  - id: ex-knn-number
+    title: { en: 'Predicting a number, with a tie', ar: 'التنبؤ بعدد مع وجود تعادل' }
+    problem:
+      - p:
+          en: 'Four finished trips over $3$, $4$, $6$ and $9$ km took $12$, $13$, $17$ and $26$ minutes. Predict the time for $5$ km with $k = 1$, $k = 2$ and $k = 3$. If two trips are equally near, the one listed first wins.'
+          ar: 'مسافات أربع رحلات منتهية $3$ و$4$ و$6$ و$9$ كيلومترات، وأزمنتها $12$ و$13$ و$17$ و$26$ دقيقة على الترتيب. تنبأ بزمن رحلة طولها $5$ كيلومترات عندما $k = 1$ و$k = 2$ و$k = 3$. إذا تساوت رحلتان في القرب فازت التي ترد أولًا.'
+    given: { x: [3, 4, 6, 9], y: [12, 13, 17, 26], q: 5, k: [1, 2, 3] }
+    steps:
+      - text: { en: 'The distances from $5$ are $2$, $1$, $1$ and $4$. The trips over $4$ and $6$ km are equally near.', ar: 'المسافات عن $5$ هي $2$ و$1$ و$1$ و$4$. رحلتا $4$ و$6$ كيلومترات متساويتان في القرب.' }
+      - text: { en: 'For $k = 1$ there is one place for two trips. The rule gives it to the trip over $4$ km: $13$ minutes. The opposite rule would say $17$.', ar: 'عندما $k = 1$ يوجد مكان واحد لرحلتين. تعطيه القاعدة لرحلة $4$ كيلومترات: $13$ دقيقة. والقاعدة المعاكسة كانت ستعطي $17$.' }
+      - text: { en: 'For larger $k$ both fit in, and the tie does no harm.', ar: 'ومع $k$ أكبر تدخل الرحلتان معًا ولا يضر التعادل.' }
+        math: '\frac{13 + 17}{2} = 15, \quad \frac{13 + 17 + 12}{3} = 14'
+    result: { en: 'The predictions are $13$, $15$ and $14$ minutes.', ar: 'التنبؤات هي $13$ و$15$ و$14$ دقيقة.' }
+    answer: [13, 15, 14]
+    check: { by: script }
+  - id: ex-knn-units
+    title: { en: 'A change of unit changes the neighbour', ar: 'تغيير الوحدة يغيّر الجار' }
+    problem:
+      - p:
+          en: 'A dog weighs $10$ kg and is $40$ cm high. Rex weighs $16$ kg and is $41$ cm high, Bella weighs $11$ kg and is $48$ cm high (made-up data). Find the squared distances to Rex and Bella, first with the height in centimetres, then in metres.'
+          ar: 'كلب وزنه $10$ كغ وارتفاعه $40$ سم. وزن Rex هو $16$ كغ وارتفاعه $41$ سم، ووزن Bella هو $11$ كغ وارتفاعه $48$ سم (بيانات مصطنعة). أوجد مربع المسافة إلى Rex وإلى Bella عندما يُقاس الارتفاع بالسنتيمتر، ثم عندما يُقاس بالمتر.'
+    given: { q: [10, 40], rex: [16, 41], bella: [11, 48] }
+    steps:
+      - text: { en: 'In centimetres:', ar: 'بالسنتيمتر:' }
+        math: '6^2 + 1^2 = 37, \quad 1^2 + 8^2 = 65'
+      - text: { en: 'In metres the heights are $0.4$, $0.41$ and $0.48$.', ar: 'بالمتر تصبح الارتفاعات $0.4$ و$0.41$ و$0.48$.' }
+        math: '6^2 + 0.01^2 = 36.0001, \quad 1^2 + 0.08^2 = 1.0064'
+      - text: { en: 'Nothing about the dogs has changed, but in metres the height hardly counts any more. The unit has decided which feature is important. That is why features are brought to a common scale first.', ar: 'لم يتغير شيء في الكلاب، لكن الارتفاع بالمتر لم يعد له وزن يُذكر. الوحدة هي التي قررت أي سمة مهمة. لذلك تُوضع السمات أولًا على مقياس مشترك.' }
+    result: { en: 'In centimetres $37$ and $65$: Rex is nearest. In metres $36.0001$ and $1.0064$: Bella is nearest.', ar: 'بالسنتيمتر $37$ و$65$: الأقرب Rex. وبالمتر $36.0001$ و$1.0064$: الأقرب Bella.' }
+    answer: [37, 65, '36.0001', '1.0064']
+    check:
+      by: claims
+      claims:
+        - '[(Matrix(given.q) - Matrix(p)).dot(Matrix(given.q) - Matrix(p)) for p in (given.rex, given.bella)] == answer[:2]'
+        - '[(Matrix([[1, 0], [0, Rational(1, 100)]]) * (Matrix(given.q) - Matrix(p))).norm()**2 for p in (given.rex, given.bella)] == answer[2:]'
+  - id: ex-knn-program
+    title: { en: 'No error in training, two errors outside', ar: 'لا خطأ في التدريب، وخطآن خارجه' }
+    problem:
+      - p:
+          en: 'The training example with the value 30 carries a wrong label: all values below 50 should be class A. The data are made up so that the effect is easy to see. Count the wrong answers on the training data and on three new cases.'
+          ar: 'لمثال التدريب ذي القيمة 30 تسمية خاطئة: كل القيم الأقل من 50 يجب أن تكون من الفئة A. البيانات مصطنعة بحيث يسهل رؤية الأثر. عُدّ الإجابات الخاطئة على بيانات التدريب وعلى ثلاث حالات جديدة.'
+      - code:
+          lang: python
+          src: |
+            training = [(10, "A"), (20, "A"), (30, "B"), (40, "A"),
+                        (70, "B"), (80, "B"), (90, "B")]
+            new = [(26, "A"), (34, "A"), (76, "B")]
+
+            def predict(x, k):
+                # sorted keeps the list order when distances are equal
+                near = sorted(training, key=lambda e: abs(e[0] - x))[:k]
+                votes = [label for _, label in near]
+                return max("AB", key=votes.count)
+
+            def errors(examples, k):
+                return sum(predict(x, k) != label for x, label in examples)
+
+            for k in (1, 3):
+                print("k =", k, "| training:", errors(training, k), "| new:", errors(new, k))
+          out: |
+            k = 1 | training: 0 | new: 2
+            k = 3 | training: 1 | new: 0
+    steps:
+      - text: { en: 'With one neighbour, the wrong label decides for 26 and 34, because both lie closest to 30.', ar: 'مع جار واحد تقرر التسمية الخاطئة إجابتَي 26 و34، لأن أقرب مثال إلى كل منهما هو 30.' }
+      - text: { en: 'With three neighbours, 30 is outvoted. The program now disagrees with the wrong label, and this counts as its only training error.', ar: 'مع ثلاثة جيران يخسر المثال 30 التصويت. يخالف البرنامج الآن التسمية الخاطئة، ويُحسب ذلك خطأه الوحيد في التدريب.' }
+    result: { en: 'For $k = 1$ there are $0$ errors in training but $2$ on new cases; for $k = 3$ it is $1$ and $0$. The training errors point to the worse choice here.', ar: 'عندما $k = 1$ يوجد $0$ من الأخطاء في التدريب و$2$ في الحالات الجديدة، وعندما $k = 3$ يكون العددان $1$ و$0$. أخطاء التدريب تشير هنا إلى الاختيار الأسوأ.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Supervised learning fits where past cases with a known outcome exist: mail that people marked as unwanted, machine parts that did or did not fail, past trips with their duration. Nearest neighbours are also a good first comparison for a more complicated model. If the complicated one is not better on test data, it is not worth its effort.'
+      ar: 'يناسب التعلم الموجَّه المهام التي توجد لها حالات سابقة معروفة النتيجة: رسائل وسمها الناس بأنها غير مرغوبة، وقطع آلات تعطلت أو لم تتعطل، ورحلات سابقة مع مدتها. وأقرب الجيران طريقة مناسبة أيضًا لتكون أول مقارنة مع نموذج أعقد. فإذا لم يكن النموذج الأعقد أفضل على بيانات الاختبار فهو لا يستحق جهده.'
+mistakes:
+  - wrong: { en: 'Adding the signed errors to judge a model.', ar: 'جمع الأخطاء بإشاراتها للحكم على النموذج.' }
+    right: { en: 'Positive and negative errors cancel. Use squares or absolute values.', ar: 'تلغي الأخطاء الموجبة والسالبة بعضها بعضًا. استعمل المربعات أو القيم المطلقة.' }
+  - wrong: { en: 'Choosing $k$ by the training errors.', ar: 'اختيار $k$ بحسب أخطاء التدريب.' }
+    right: { en: 'That nearly always leads to $k = 1$. Compare on examples that were not used for training.', ar: 'يكاد ذلك يقود دائمًا إلى $k = 1$. قارن على أمثلة لم تُستعمل في التدريب.' }
+  - wrong: { en: 'Computing distances from kilograms and centimetres as they are.', ar: 'حساب المسافات من الكيلوغرامات والسنتيمترات كما هي.' }
+    right: { en: 'The feature with the largest spread of numbers dominates. Scale the features first.', ar: 'تهيمن السمة ذات الأعداد الأوسع تشتتًا. ضع السمات على مقياس مشترك أولًا.' }
+summary:
+  - { en: 'Supervised learning: examples with features and a label lead to a model that predicts the label of new cases.', ar: 'التعلم الموجَّه: أمثلة لها سمات وتسمية تقود إلى نموذج يتنبأ بتسمية حالات جديدة.' }
+  - { en: 'The loss function says which errors are expensive, and so it decides which model counts as best.', ar: 'تحدد دالة الخسارة الأخطاء المكلفة، فتقرر بذلك أي نموذج يُعدّ الأفضل.' }
+  - { en: 'Nearest neighbours: measure distances, take the $k$ nearest, vote or take the mean; fix a rule for ties.', ar: 'أقرب الجيران: قِس المسافات، وخذ أقرب $k$ من الأمثلة، ثم صوّت أو احسب المتوسط، وحدد قاعدة للتعادل.' }
+  - { en: 'Only data kept away from the training show how good a model is.', ar: 'لا تُظهر جودة النموذج إلا بيانات أُبعدت عن التدريب.' }
+checks:
+  - id: chk-supervised-task
+    ask:
+      - p: { en: 'Which task is supervised learning?', ar: 'أي المهام تعلم موجَّه؟' }
+    options:
+      - { en: 'Put 500 texts into groups of similar texts; nobody has said which groups exist.', ar: 'وضع 500 نص في مجموعات من النصوص المتشابهة دون أن يحدد أحد المجموعات الموجودة.' }
+      - { en: 'Use 500 messages that people marked as wanted or unwanted to mark new messages.', ar: 'استعمال 500 رسالة وسمها الناس بأنها مرغوبة أو غير مرغوبة لوسم رسائل جديدة.' }
+      - { en: 'Look up the postage for 500 parcels in a fixed price table.', ar: 'البحث عن أجرة 500 طرد في جدول أسعار ثابت.' }
+    correct: [1]
+    explain:
+      en: 'Only the marked messages are examples with a known answer. The groups of texts have no labels, so that task is unsupervised. The price table is a finished rule, and nothing is learned.'
+      ar: 'الرسائل الموسومة وحدها أمثلة معروفة الإجابة. أما مجموعات النصوص فلا تسميات لها، فمهمتها تعلم غير موجَّه. وجدول الأسعار قاعدة جاهزة لا يُتعلم فيها شيء.'
+    check: { by: review, why: 'A decision about the kind of task; there is nothing to compute.' }
+  - id: chk-supervised-constant
+    ask:
+      - p: { en: 'The labels are $2, 3, 10$. A model gives the same number for every example. Which number makes its mean squared loss smallest?', ar: 'التسميات هي $2, 3, 10$. يعطي نموذج العدد نفسه لكل مثال. أي عدد يجعل متوسط خسارته التربيعية أصغر ما يمكن؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { y: [2, 3, 10] }
+    explain:
+      en: 'It is the mean, $\frac{2 + 3 + 10}{3} = 5$. The median $3$ would be the answer for the absolute loss.'
+      ar: 'إنه المتوسط $\frac{2 + 3 + 10}{3} = 5$. أما الوسيط $3$ فهو الجواب للخسارة المطلقة.'
+    check: { by: claims, claims: ['diff(sum((y - symbols("c"))**2 for y in given.y), symbols("c")).subs(symbols("c"), answer) == 0'] }
+  - id: chk-knn-number
+    ask:
+      - p:
+          en: 'Training examples are the points $(3, 4)$, $(0, 2)$, $(1, 1)$, $(6, 0)$ and $(2, 2)$ with the labels $10$, $4$, $7$, $20$ and $1$. Predict the label of $(0, 0)$ as the mean of the $3$ nearest neighbours.'
+          ar: 'أمثلة التدريب هي النقاط $(3, 4)$ و$(0, 2)$ و$(1, 1)$ و$(6, 0)$ و$(2, 2)$، وتسمياتها $10$ و$4$ و$7$ و$20$ و$1$ على الترتيب. تنبأ بتسمية $(0, 0)$ بحساب متوسط أقرب $3$ جيران.'
+    form: { t: num, d: 1, c: ['4', '0', '0', '0'] }
+    given: { points: [[3, 4], [0, 2], [1, 1], [6, 0], [2, 2]], labels: [10, 4, 7, 20, 1], q: [0, 0], k: 3 }
+    explain:
+      en: 'The squared distances are $25, 4, 2, 36, 8$. The three nearest have the labels $7$, $4$ and $1$, and $\frac{7 + 4 + 1}{3} = 4$. The mean of all five labels would be $8.4$.'
+      ar: 'مربعات المسافات هي $25, 4, 2, 36, 8$. تسميات الأقرب الثلاثة $7$ و$4$ و$1$، و$\frac{7 + 4 + 1}{3} = 4$. أما متوسط التسميات الخمس كلها فهو $8.4$.'
+    check: { by: script }
+  - id: chk-knn-all
+    ask:
+      - p: { en: 'The training data hold $7$ examples of class A and $4$ of class B. Someone chooses $k = 11$. What does the model do?', ar: 'في بيانات التدريب $7$ أمثلة من الفئة A و$4$ من الفئة B. اختار شخص $k = 11$. ماذا يفعل النموذج؟' }
+    options:
+      - { en: 'It answers B only near the examples of class B.', ar: 'يجيب B بالقرب من أمثلة الفئة B فقط.' }
+      - { en: 'It becomes more exact, because more examples have a say.', ar: 'يصبح أدق لأن أمثلة أكثر تشارك في القرار.' }
+      - { en: 'It answers A for every case.', ar: 'يجيب A في كل حالة.' }
+    correct: [2]
+    given: { a: 7, b: 4, k: 11 }
+    explain:
+      en: 'All $11$ examples vote every time, wherever the new case lies, so A always wins $7$ to $4$. The features play no part any more.'
+      ar: 'تصوّت الأمثلة $11$ كلها في كل مرة أينما وقعت الحالة الجديدة، فتفوز A دائمًا بنتيجة $7$ مقابل $4$. ولم يعد للسمات أي دور.'
+    check: { by: claims, claims: ['[given.k < given.a, given.k < given.a + given.b, given.k == given.a + given.b and given.a > given.b].index(True) == int(answer)'] }
+related: [les-ai-foundations, les-descriptive-statistics, les-preprocessing-features, les-training-validation]
+provenance: { text: original, data: synthetic }

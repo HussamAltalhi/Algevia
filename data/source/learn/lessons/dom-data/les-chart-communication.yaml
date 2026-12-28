@@ -1,0 +1,290 @@
+id: les-chart-communication
+version: 1
+level: beginner
+minutes: 30
+title: { en: 'Choosing a chart and telling the truth with it', ar: 'اختيار الرسم وعرض النتيجة بأمانة' }
+teaches: [con-chart-choice]
+intro:
+  - p:
+      en: 'Two bars show the customers of last year and of this year. The second one is two thirds higher, yet the number has grown by only about four percent. No value is wrong; the axis simply does not start at zero. A chart makes a statement before anybody reads a number. This lesson is about choosing the statement that the data supports.'
+      ar: 'عمودان يبيّنان عدد العملاء في العام الماضي وهذا العام. الثاني أعلى من الأول بمقدار الثلثين، مع أن العدد لم يزد إلا نحو أربعة بالمئة. لا توجد قيمة خاطئة، لكن المحور لا يبدأ من الصفر. يقول الرسم شيئًا قبل أن يقرأ أحد أي عدد. ويتناول هذا الدرس كيف نختار القول الذي تسنده البيانات.'
+objectives:
+  - { en: 'Choose bar chart, line, histogram or scatter plot from the question.', ar: 'اختيار الأعمدة أو الخط أو المدرج التكراري أو مخطط الانتشار انطلاقًا من السؤال.' }
+  - { en: 'Sort values into the classes of a histogram, also with unequal widths.', ar: 'توزيع القيم على فئات المدرج التكراري، حتى عند اختلاف أطوال الفئات.' }
+  - { en: 'Calculate how much a cut axis or a scaled area exaggerates.', ar: 'حساب مقدار المبالغة الناتجة عن محور مقطوع أو مساحة مكبَّرة.' }
+  - { en: 'Write title, axes and notes so that the chart stands on its own.', ar: 'كتابة العنوان والمحاور والملاحظات بحيث يُفهم الرسم وحده.' }
+definitions: [trm-histogram, trm-scatter-plot, trm-denominator-base]
+theory:
+  - title: { en: 'The question chooses the chart', ar: 'السؤال هو الذي يختار الرسم' }
+    body:
+      - table:
+          caption: { en: 'Questions and suitable charts', ar: 'أسئلة ورسوم مناسبة' }
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Chart', ar: 'الرسم' }
+            - { en: 'Because', ar: 'السبب' }
+          rows:
+            - [ { en: 'Which group has more?', ar: 'أي مجموعة عندها أكثر؟' }, { en: 'bars, sorted by size', ar: 'أعمدة مرتبة بحسب الحجم' }, { en: 'lengths from a common line are easy to compare', ar: 'يسهل مقارنة أطوال تبدأ من خط واحد' } ]
+            - [ { en: 'How did it develop?', ar: 'كيف تطوّر الأمر؟' }, { en: 'line over time', ar: 'خط مع الزمن' }, { en: 'the slope shows the change', ar: 'يبيّن الميل مقدار التغير' } ]
+            - [ { en: 'How are the values distributed?', ar: 'كيف تتوزع القيم؟' }, { en: 'histogram', ar: 'مدرج تكراري' }, { en: 'it shows clusters, gaps and extremes', ar: 'يُظهر التجمعات والفجوات والقيم القصوى' } ]
+            - [ { en: 'Do two quantities vary together?', ar: 'هل تتغير كميتان معًا؟' }, { en: 'scatter plot', ar: 'مخطط انتشار' }, { en: 'each case is a point of its own, as long as there are not too many', ar: 'لكل حالة نقطة خاصة بها ما لم يكن العدد كبيرًا جدًا' } ]
+            - [ { en: 'What is the exact value?', ar: 'ما القيمة بالضبط؟' }, { en: 'table', ar: 'جدول' }, { en: 'numbers are read, not estimated', ar: 'تُقرأ الأعداد ولا تُقدَّر' } ]
+            - [ { en: 'Is there only one number?', ar: 'هل هناك عدد واحد فقط؟' }, { en: 'a sentence', ar: 'جملة' }, { en: 'nothing has to be compared', ar: 'لا يوجد ما يُقارن' } ]
+      - p:
+          en: 'Pie charts show parts of one whole. They suit two or three parts of clearly different size. Similar angles are hard to tell apart, and then bars are usually the better choice.'
+          ar: 'تبيّن الرسوم الدائرية أجزاء كلٍّ واحد، وتصلح لجزأين أو ثلاثة تختلف أحجامها بوضوح. أما الزوايا المتقاربة فيصعب التمييز بينها، والأعمدة عندئذ أفضل في العادة.'
+      - note:
+          en: 'These are useful conventions, not laws. Purpose, audience and data can justify another chart. The test is whether readers see what the data says.'
+          ar: 'هذه أعراف مفيدة وليست قوانين. فقد يبرر الغرض أو الجمهور أو البيانات رسمًا آخر. والمعيار هو: هل يرى القارئ ما تقوله البيانات؟'
+  - title: { en: 'A histogram is not a bar chart', ar: 'المدرج التكراري ليس رسم أعمدة' }
+    body:
+      - p:
+          en: 'The bars of a bar chart stand for separate things, such as cities, and may be put in any order unless the things have one of their own, like school grades. A histogram divides the axis of one quantity into adjoining classes; their order is fixed, and there are no gaps between them. The area over a class shows how many values lie in it. With classes of equal width the height shows it as well.'
+          ar: 'تمثل الأعمدة في رسم الأعمدة أشياء منفصلة مثل المدن، ويمكن ترتيبها كما نشاء ما لم يكن للأشياء ترتيب خاص بها كالصفوف الدراسية. أما المدرج التكراري (histogram) فيقسم محور كمية واحدة إلى فئات متلاصقة، ترتيبها ثابت ولا فراغ بينها. وتبيّن المساحة فوق الفئة عدد القيم الواقعة فيها. وعندما تتساوى أطوال الفئات يبيّن الارتفاع ذلك أيضًا.'
+      - p:
+          en: 'The width of the classes is your choice. Wide classes can hide clusters, very narrow ones mostly show chance. Try several widths before you rely on a shape.'
+          ar: 'طول الفئة اختيارك أنت. فالفئات الطويلة قد تخفي التجمعات، والقصيرة جدًا تُظهر في الغالب تقلبات المصادفة. جرّب عدة أطوال قبل أن تعتمد على شكل معيّن.'
+  - title: { en: 'What the eye reads', ar: 'ماذا تقرأ العين' }
+    body:
+      - p:
+          en: 'In a bar the eye reads the length. If the axis starts at $s$ instead of $0$, the bars for $96$ and $a$ have the lengths $96 - s$ and $a - s$. The curve shows how many times as long the second bar appears, for a start of the axis at $x$. At $x = 0$ the picture is honest; towards $96$ any difference becomes gigantic.'
+          ar: 'في العمود تقرأ العين الطول. إذا بدأ المحور من $s$ بدل $0$ صار طولا عمودي القيمتين $96$ و$a$ هما $96 - s$ و$a - s$. ويبيّن المنحنى كم مرة يبدو العمود الثاني أطول من الأول إذا بدأ المحور من $x$. عند $x = 0$ تكون الصورة أمينة، وكلما اقتربنا من $96$ صار أي فرق هائلًا.'
+      - tool: plot
+        preset: '(a - x)/(96 - x); a=100 97:120; x 0:95; y 0:8'
+      - p:
+          en: 'Bars therefore start at zero. In a line chart or a scatter plot the eye reads position and slope, and an axis may begin elsewhere if that makes a change visible. Then the axis must be labelled clearly.'
+          ar: 'لذلك تبدأ الأعمدة من الصفر. أما في رسم الخط ومخطط الانتشار فتقرأ العين الموضع والميل، ويجوز أن يبدأ المحور من قيمة أخرى إذا كان ذلك يُظهر التغير. وعندئذ يجب أن يكون المحور موسومًا بوضوح.'
+  - title: { en: 'A chart that stands on its own', ar: 'رسم يُفهم وحده' }
+    body:
+      - list:
+          - { en: 'The title states the finding or the question, with place and period.', ar: 'يذكر العنوان النتيجة أو السؤال مع المكان والمدة.' }
+          - { en: 'Each axis has a name and a unit; equal steps mean equal amounts, unless a logarithmic scale is stated.', ar: 'لكل محور اسم ووحدة، والخطوات المتساوية تعني مقادير متساوية ما لم يُذكر أن المقياس لوغاريتمي.' }
+          - { en: 'A note gives the source, the number of cases and what was left out.', ar: 'تذكر ملاحظة المصدر وعدد الحالات وما استُبعد.' }
+          - { en: 'Nothing depends on colour alone: label the lines directly or use different marks.', ar: 'لا يعتمد شيء على اللون وحده: ضع الأسماء على الخطوط مباشرة أو استعمل علامات مختلفة.' }
+          - { en: 'A gap in the data stays a gap. A line drawn across it claims values that nobody measured.', ar: 'تبقى الفجوة في البيانات فجوة. فالخط المرسوم عبرها يدّعي قيمًا لم يقسها أحد.' }
+examples:
+  - id: ex-chart-bars
+    title: { en: 'Sorted bars from a common line', ar: 'أعمدة مرتبة تبدأ من خط واحد' }
+    problem:
+      - p: { en: 'Which district has the most complaints? The program draws one sign per complaint (invented numbers).', ar: 'أي حي فيه أكبر عدد من الشكاوى؟ يرسم البرنامج علامة واحدة لكل شكوى (أعداد مصطنعة).' }
+      - code:
+          lang: python
+          src: |
+            complaints = {"North": 18, "East": 7, "South": 25, "West": 11}
+            ranked = sorted(complaints.items(), key=lambda pair: pair[1], reverse=True)
+            for name, n in ranked:
+                print(f"{name:<6}|{'#' * n} {n}")
+          out: |
+            South |######################### 25
+            North |################## 18
+            West  |########### 11
+            East  |####### 7
+    steps:
+      - text: { en: 'The districts have no natural order, so sorting by size is allowed. The ranking can be read without comparing any two bars that lie far apart.', ar: 'ليس للأحياء ترتيب طبيعي، لذلك يجوز ترتيبها بحسب الحجم. وعندئذ تُقرأ المراتب دون مقارنة عمودين متباعدين.' }
+      - text: { en: 'All bars begin at the same line, and each sign stands for the same amount. The lengths are in the ratio of the numbers.', ar: 'تبدأ الأعمدة كلها من الخط نفسه، وكل علامة تمثل المقدار نفسه. فنسبة الأطوال هي نسبة الأعداد.' }
+      - text: { en: 'If the districts differ in size, complaints per $1000$ inhabitants would be the fairer number.', ar: 'وإذا اختلف حجم الأحياء فعدد الشكاوى لكل $1000$ من السكان أعدل.' }
+    result: { en: 'South leads with $25$ complaints, East has the fewest with $7$.', ar: 'الحي South في المقدمة بعدد $25$ شكوى، وEast هو الأقل بعدد $7$.' }
+    check: { by: code }
+  - id: ex-chart-classes
+    title: { en: 'Values on the border of a class', ar: 'قيم على حد الفئة' }
+    problem:
+      - p: { en: 'Twelve waiting times in minutes: $3, 7, 10, 14, 15, 18, 20, 22, 24, 26, 33, 47$. Count them in five classes of width $10$, starting at $0$. A value on a border belongs to the higher class.', ar: 'اثنا عشر زمن انتظار بالدقائق: $3, 7, 10, 14, 15, 18, 20, 22, 24, 26, 33, 47$. عُدّها في خمس فئات طول كل منها $10$ بدءًا من $0$. والقيمة الواقعة على الحد تنتمي إلى الفئة الأعلى.' }
+    given: { xs: [3, 7, 10, 14, 15, 18, 20, 22, 24, 26, 33, 47], width: 10, start: 0 }
+    steps:
+      - text: { en: 'State the rule for borders first; otherwise $10$ and $20$ could be counted twice or not at all.', ar: 'حدد أولًا قاعدة الحدود، وإلا فقد تُعدّ القيمتان $10$ و$20$ مرتين أو لا تُعدّان.' }
+      - text: { en: 'From 0 to below 10 there are 3 and 7. The next class begins with 10 and holds four values, the third one begins with 20 and holds four as well.', ar: 'من 0 إلى أقل من 10 توجد 3 و7. وتبدأ الفئة التالية بالقيمة 10 وفيها أربع قيم، وتبدأ الثالثة بالقيمة 20 وفيها أربع أيضًا.' }
+      - text: { en: 'The sum must be the number of values.', ar: 'يجب أن يساوي المجموع عدد القيم.' }
+        math: '2 + 4 + 4 + 1 + 1 = 12'
+    result: { en: 'The classes hold $2$, $4$, $4$, $1$ and $1$ values.', ar: 'في الفئات $2$ و$4$ و$4$ و$1$ و$1$ من القيم.' }
+    answer: [2, 4, 4, 1, 1]
+    check: { by: claims, claims: ['answer == [len([x for x in given.xs if floor((x - given.start) / given.width) == k]) for k in range(5)]'] }
+  - id: ex-chart-class-width
+    title: { en: 'The same data with two class widths', ar: 'البيانات نفسها بطولين للفئة' }
+    problem:
+      - p: { en: 'Ten invented waiting times are drawn as a histogram, first with classes of 10 minutes, then with classes of 2 minutes. What does the wide class hide?', ar: 'رُسمت عشرة أزمنة انتظار مصطنعة مدرجًا تكراريًا، أولًا بفئات طولها بالدقائق 10 ثم بفئات طولها بالدقائق 2. ماذا تخفي الفئة الطويلة؟' }
+      - code:
+          lang: python
+          src: |
+            minutes = [11, 18, 12, 12, 17, 13, 18, 12, 19, 18]
+
+            def histogram(width):
+                print("width", width)
+                for low in range(10, 20, width):
+                    n = sum(low <= m < low + width for m in minutes)
+                    print(f"{low}-{low + width} |{'#' * n}")
+
+            histogram(10)
+            histogram(2)
+          out: |
+            width 10
+            10-20 |##########
+            width 2
+            10-12 |#
+            12-14 |####
+            14-16 |
+            16-18 |#
+            18-20 |####
+    steps:
+      - text: { en: 'One class of 10 minutes only says that all values lie between 10 and 20.', ar: 'الفئة الواحدة التي طولها 10 دقائق لا تقول إلا أن القيم كلها بين 10 و20.' }
+      - text: { en: 'With 2 minutes two clusters appear, and between 14 and 16 there is nothing. The mean of all values, $15$, lies exactly in this gap.', ar: 'ومع الطول 2 يظهر تجمعان، ولا شيء بين 14 و16. ويقع متوسط القيم كلها، وهو $15$، في هذه الفجوة تمامًا.' }
+    result: { en: 'The wide class hides two clusters with a gap from $14$ to $16$ minutes.', ar: 'تخفي الفئة الطويلة تجمعين بينهما فجوة من $14$ إلى $16$ دقيقة.' }
+    check: { by: code }
+  - id: ex-chart-cut-axis
+    title: { en: 'A cut axis', ar: 'محور مقطوع' }
+    problem:
+      - p: { en: 'The number of customers rose from $96$ to $100$. The bars are drawn on an axis that starts at $90$. How many times as high does the second bar appear, and how many times as large is the number really?', ar: 'ارتفع عدد العملاء من $96$ إلى $100$. رُسم العمودان على محور يبدأ من $90$. كم مرة يساوي ارتفاع العمود الثاني ارتفاع الأول في الصورة؟ وكم مرة يساوي العدد الثاني العدد الأول فعلًا؟' }
+    given: { a: 96, b: 100, start: 90 }
+    steps:
+      - text: { en: 'Only the part above $90$ is drawn.', ar: 'لا يُرسم إلا الجزء الواقع فوق $90$.' }
+        math: '\frac{100 - 90}{96 - 90} = \frac{10}{6} = \frac{5}{3}'
+      - text: { en: 'The real ratio:', ar: 'النسبة الحقيقية:' }
+        math: '\frac{100}{96} = \frac{25}{24}'
+      - text: { en: 'The picture shows a rise of about $67$ percent, the data one of about $4$ percent.', ar: 'تُظهر الصورة زيادة بنحو $67$ بالمئة، والبيانات زيادة بنحو $4$ بالمئة.' }
+    result: { en: 'The bar appears $\frac{5}{3}$ times as high, the number is only $\frac{25}{24}$ times as large.', ar: 'يبدو ارتفاع العمود $\frac{5}{3}$ من ارتفاع الأول، والعدد في الحقيقة $\frac{25}{24}$ من العدد الأول فقط.' }
+    answer: ['5/3', '25/24']
+    check: { by: claims, claims: ['given.start + answer[0] * (given.a - given.start) == given.b', 'answer[1] * given.a == given.b'] }
+  - id: ex-chart-area
+    title: { en: 'Twice the amount, four times the area', ar: 'ضعف المقدار وأربعة أمثال المساحة' }
+    problem:
+      - p: { en: 'A magazine shows $10$ tonnes as a square with sides of $2$ cm and $20$ tonnes as a square with sides of $4$ cm. By which factor does the area grow, and which area would the second square need?', ar: 'تعرض مجلة $10$ أطنان بمربع طول ضلعه $2$ سم، و$20$ طنًا بمربع طول ضلعه $4$ سم. بأي عامل تكبر المساحة؟ وأي مساحة كان المربع الثاني يحتاج إليها؟' }
+    given: { amounts: [10, 20], sides: [2, 4] }
+    steps:
+      - text: { en: 'The areas are the squares of the sides.', ar: 'المساحتان هما مربعا طولي الضلعين.' }
+        math: '2^2 = 4, \quad 4^2 = 16, \quad \frac{16}{4} = 4'
+      - text: { en: 'The amount only doubles, so the area should double as well.', ar: 'المقدار يتضاعف فقط، فينبغي أن تتضاعف المساحة أيضًا.' }
+        math: '2 \cdot 4 = 8'
+      - text: { en: 'The side would then be $\sqrt{8} \approx 2.83$ cm. A pair of bars avoids the whole problem.', ar: 'يكون طول الضلع عندئذ $\sqrt{8} \approx 2.83$ سم. واستعمال عمودين يجنّبنا المشكلة كلها.' }
+    result: { en: 'The area grows by the factor $4$ instead of 2. The second square should have $8$ square centimetres.', ar: 'تكبر المساحة بالعامل $4$ بدل 2. وكان ينبغي أن تكون مساحة المربع الثاني $8$ سنتيمترات مربعة.' }
+    answer: [4, 8]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * given.sides[0]**2 == given.sides[1]**2'
+        - 'answer[1] / given.sides[0]**2 == given.amounts[1] / given.amounts[0]'
+  - id: ex-chart-time-steps
+    title: { en: 'A jump that is none', ar: 'قفزة ليست قفزة' }
+    problem:
+      - p: { en: 'A line chart places the four measurements at equal distances. The last piece looks much steeper than the others. Compute the change per year.', ar: 'يضع رسم خطي القياسات الأربعة على مسافات متساوية، فتبدو القطعة الأخيرة أشد انحدارًا من غيرها بكثير. احسب التغير في السنة.' }
+      - table:
+          head: [ { en: 'Year', ar: 'السنة' }, { en: 'Members', ar: 'الأعضاء' } ]
+          rows:
+            - [ '2019', 10 ]
+            - [ '2020', 12 ]
+            - [ '2021', 14 ]
+            - [ '2025', 22 ]
+    given: { years: [2019, 2020, 2021, 2025], members: [10, 12, 14, 22] }
+    steps:
+      - text: { en: 'The first two pieces each cover one year and rise by $2$.', ar: 'تغطي كل من القطعتين الأوليين سنة واحدة وترتفع بمقدار $2$.' }
+      - text: { en: 'The last piece covers four years.', ar: 'أما القطعة الأخيرة فتغطي أربع سنوات.' }
+        math: '\frac{22 - 14}{2025 - 2021} = \frac{8}{4} = 2'
+      - text: { en: 'On an axis with true distances all points lie on one straight line. For the years 2022 to 2024 there are no measurements, and this belongs in a note.', ar: 'على محور تكون مسافاته حقيقية تقع النقاط كلها على مستقيم واحد. أما السنوات من 2022 إلى 2024 فلا قياسات لها، ويجب ذكر ذلك في ملاحظة.' }
+    result: { en: 'The change is $2$ members per year in every piece. The steep end comes from the axis.', ar: 'التغير $2$ من الأعضاء في السنة في كل قطعة. والانحدار الشديد في النهاية سببه المحور.' }
+    answer: 2
+    check: { by: claims, claims: ['all([given.members[i + 1] - given.members[i] == answer * (given.years[i + 1] - given.years[i]) for i in range(3)])'] }
+  - id: ex-chart-scatter
+    title: { en: 'The point outside the pattern', ar: 'النقطة الخارجة عن النمط' }
+    problem:
+      - p: { en: 'For six days a kiosk noted the hours of sunshine and the ice creams sold (invented). In a scatter plot, which point breaks the pattern of the others?', ar: 'سجل كشك في ستة أيام عدد ساعات الشمس وعدد المثلجات المبيعة (بيانات مصطنعة). في مخطط الانتشار، أي نقطة تخالف نمط بقية النقاط؟' }
+      - table:
+          head: [ { en: 'Hours', ar: 'الساعات' }, { en: 'Ice creams', ar: 'المثلجات' } ]
+          rows:
+            - [ 1, 20 ]
+            - [ 2, 30 ]
+            - [ 3, 45 ]
+            - [ 4, 65 ]
+            - [ 5, 10 ]
+            - [ 6, 70 ]
+    given: { points: [[1, 20], [2, 30], [3, 45], [4, 65], [5, 10], [6, 70]] }
+    steps:
+      - text: { en: 'Each day is one point: to the right the hours, upwards the ice creams.', ar: 'كل يوم نقطة واحدة: الساعات إلى اليمين والمثلجات إلى الأعلى.' }
+      - text: { en: 'Five points rise from the lower left to the upper right. One lies far below them.', ar: 'خمس نقاط ترتفع من أسفل اليسار إلى أعلى اليمين، وواحدة تقع تحتها بكثير.' }
+      - text: { en: 'Two separate bar charts would show each quantity, but not that the two belong to the same day. Nor does the plot give a reason: perhaps the kiosk closed at noon.', ar: 'لو رسمنا الكميتين منفصلتين لظهرت كل منهما، ولم يظهر أنهما لليوم نفسه. ولا يذكر المخطط السبب: ربما أُغلق الكشك ظهرًا.' }
+      - text: { en: 'That more sun and more sales go together does not prove a cause. Hot days and holidays may play a part.', ar: 'واجتماع زيادة الشمس وزيادة المبيعات لا يثبت سببية، فقد يكون للأيام الحارة والعطل دور.' }
+    result: { en: 'The point $(5, 10)$ breaks the rising pattern.', ar: 'النقطة $(5, 10)$ تخالف النمط الصاعد.' }
+    answer: [5, 10]
+    check:
+      by: claims
+      claims:
+        - '[p for p in given.points if all([(q[1] - r[1]) * (q[0] - r[0]) > 0 for q in given.points for r in given.points if q != r and q != p and r != p])] == [answer]'
+  - id: ex-chart-unequal-classes
+    title: { en: 'Classes of different width', ar: 'فئات مختلفة الطول' }
+    problem:
+      - p: { en: 'The table shows the travel times of invented commuters. Which heights must the rectangles have, so that the areas show the numbers?', ar: 'يبيّن الجدول أزمنة تنقل موظفين متخيَّلين. ما ارتفاعات المستطيلات التي تجعل المساحات تبيّن الأعداد؟' }
+      - table:
+          head: [ { en: 'From (minutes)', ar: 'من (دقيقة)' }, { en: 'to below', ar: 'إلى أقل من' }, { en: 'People', ar: 'الأشخاص' } ]
+          rows:
+            - [ 0, 10, 20 ]
+            - [ 10, 20, 30 ]
+            - [ 20, 60, 40 ]
+    given: { classes: [[0, 10, 20], [10, 20, 30], [20, 60, 40]] }
+    steps:
+      - text: { en: 'Divide each number by the width of its class. The result is people per minute.', ar: 'اقسم كل عدد على طول فئته. والناتج أشخاص لكل دقيقة.' }
+        math: '\frac{20}{10} = 2, \quad \frac{30}{10} = 3, \quad \frac{40}{40} = 1'
+      - text: { en: 'If the numbers themselves were used as heights, the last rectangle would be the highest and also four times as wide. Long journeys would seem to dominate.', ar: 'لو استُعملت الأعداد نفسها ارتفاعات لكان المستطيل الأخير هو الأعلى، وهو أيضًا عرضه أربعة أمثال عرض غيره، فتبدو الرحلات الطويلة هي الغالبة.' }
+    result: { en: 'The heights are $2$, $3$ and $1$ people per minute.', ar: 'الارتفاعات هي $2$ و$3$ و$1$ من الأشخاص لكل دقيقة.' }
+    answer: [2, 3, 1]
+    check: { by: claims, claims: ['all([h * (c[1] - c[0]) == c[2] for h, c in zip(answer, given.classes)]) and len(answer) == 3'] }
+applications:
+  - p:
+      en: 'Before sending a chart, show it to somebody for a few seconds, take it away and ask what it says. If the answer is not the statement the data supports, change the chart, not the reader. For people who cannot see it, add one sentence with the main finding and offer the numbers as a table.'
+      ar: 'قبل إرسال رسم اعرضه على شخص بضع ثوانٍ ثم أبعده واسأله عما يقوله. إذا لم يكن جوابه هو ما تسنده البيانات فغيّر الرسم ولا تلم القارئ. ولمن لا يستطيع رؤيته أضف جملة فيها النتيجة الرئيسة، وقدّم الأعداد في جدول.'
+mistakes:
+  - wrong: { en: 'Cutting the axis of a bar chart to make a difference visible.', ar: 'قطع محور رسم الأعمدة لإظهار فرق صغير.' }
+    right: { en: 'Keep zero, and show the differences themselves in a second chart or in the text.', ar: 'أبقِ الصفر، واعرض الفروق نفسها في رسم ثانٍ أو في النص.' }
+  - wrong: { en: 'Connecting cities or products with a line.', ar: 'وصل المدن أو المنتجات بخط.' }
+    right: { en: 'A line claims that there is something between the points. Use bars for separate things.', ar: 'يدّعي الخط وجود شيء بين النقاط. استعمل الأعمدة للأشياء المنفصلة.' }
+  - wrong: { en: 'Two axes with freely chosen scales in one picture, to suggest a connection.', ar: 'محوران بمقياسين مختارين كما نشاء في صورة واحدة للإيحاء بعلاقة.' }
+    right: { en: 'The choice of the scales decides whether and where the lines cross. Draw two charts below each other or a scatter plot.', ar: 'اختيار المقياسين هو الذي يحدد هل يتقاطع الخطان وأين. ارسم رسمين أحدهما تحت الآخر أو مخطط انتشار.' }
+summary:
+  - { en: 'Compare with bars, follow time with a line, show a distribution with a histogram and a relation with a scatter plot.', ar: 'قارن بالأعمدة، وتابع الزمن بخط، واعرض التوزيع بمدرج تكراري، والعلاقة بمخطط انتشار.' }
+  - { en: 'Bars start at zero, because their length is read.', ar: 'تبدأ الأعمدة من الصفر لأن العين تقرأ أطوالها.' }
+  - { en: 'In a histogram the area counts; with unequal classes the height is number divided by width.', ar: 'في المدرج التكراري تُحسب المساحة، ومع الفئات غير المتساوية يكون الارتفاع هو العدد مقسومًا على الطول.' }
+  - { en: 'Unit, period, number of cases and gaps belong to the chart.', ar: 'الوحدة والمدة وعدد الحالات والفجوات جزء من الرسم.' }
+checks:
+  - id: chk-chart-choice
+    ask:
+      - p: { en: 'You have the delivery times of $5000$ parcels and suspect that there are two kinds: fast and slow. Which chart can show this?', ar: 'لديك أزمنة توصيل $5000$ طرد وتظن أنها نوعان: سريع وبطيء. أي رسم يمكنه إظهار ذلك؟' }
+    options:
+      - { en: 'one bar with the mean time', ar: 'عمود واحد فيه متوسط الزمن' }
+      - { en: 'a histogram of the times', ar: 'مدرج تكراري للأزمنة' }
+      - { en: 'a pie chart with one slice per parcel', ar: 'رسم دائري فيه شريحة لكل طرد' }
+      - { en: 'a line through the times, ordered by parcel number', ar: 'خط يمر بالأزمنة مرتبة بحسب رقم الطرد' }
+    correct: [1]
+    explain:
+      en: 'Two kinds would appear as two clusters in the distribution. The mean gives a single number between them, and the line shows a zigzag, because the parcel number says nothing about the time.'
+      ar: 'يظهر النوعان في التوزيع على شكل تجمعين. أما المتوسط فيعطي عددًا واحدًا بينهما، ويُظهر الخط تعرجًا لأن رقم الطرد لا يقول شيئًا عن الزمن.'
+    check: { by: review, why: 'The question asks which kind of picture suits a purpose; there is no quantity to compute.' }
+  - id: chk-chart-cut-axis
+    ask:
+      - p: { en: 'Two bars stand for $50$ and $60$. The axis starts at $40$. How many times as high as the first bar is the second one in the picture?', ar: 'عمودان يمثلان $50$ و$60$، والمحور يبدأ من $40$. كم مرة يساوي ارتفاع العمود الثاني ارتفاع الأول في الصورة؟' }
+    form: { t: num, d: 1, c: ['2', '0', '0', '0'] }
+    given: { a: 50, b: 60, start: 40 }
+    explain:
+      en: 'The heights drawn are $50 - 40 = 10$ and $60 - 40 = 20$, so the second bar is $2$ times as high. The number itself is only $\frac{60}{50} = 1.2$ times as large.'
+      ar: 'الارتفاعان المرسومان $50 - 40 = 10$ و$60 - 40 = 20$، فنسبة ارتفاع العمود الثاني إلى ارتفاع الأول هي $2$. أما نسبة العددين فهي $\frac{60}{50} = 1.2$ فقط.'
+    check: { by: claims, claims: ['given.start + answer * (given.a - given.start) == given.b'] }
+  - id: chk-chart-density
+    ask:
+      - p: { en: 'In a histogram the height is given in values per minute. The class from $20$ to $50$ minutes contains $45$ values. How high is its rectangle?', ar: 'في مدرج تكراري يُقاس الارتفاع بعدد القيم لكل دقيقة. تحتوي الفئة من $20$ إلى $50$ دقيقة على $45$ قيمة. ما ارتفاع مستطيلها؟' }
+    form: { t: num, d: 1, c: ['3/2', '0', '0', '0'] }
+    given: { low: 20, high: 50, n: 45 }
+    explain:
+      en: 'The class is $50 - 20 = 30$ minutes wide, and $\frac{45}{30} = \frac{3}{2}$. Height times width gives the $45$ values again.'
+      ar: 'طول الفئة $50 - 20 = 30$ دقيقة، و$\frac{45}{30} = \frac{3}{2}$. والارتفاع مضروبًا في الطول يعيد القيم وعددها $45$.'
+    check: { by: claims, claims: ['given.low + given.n / answer == given.high'] }
+  - id: chk-chart-pie
+    ask:
+      - p: { en: 'In a survey several answers were allowed. $60$ percent of the people come by bus, $50$ percent by bicycle, $30$ percent on foot. May these three numbers be shown as a pie chart?', ar: 'سُمح في استطلاع باختيار عدة إجابات. $60$ بالمئة من الأشخاص يأتون بالحافلة و$50$ بالمئة بالدراجة و$30$ بالمئة سيرًا. هل يجوز عرض هذه الأعداد الثلاثة في رسم دائري؟' }
+    options:
+      - { en: 'Yes, percentages can always be shown as a pie.', ar: 'نعم، يمكن دائمًا عرض النسب المئوية في رسم دائري.' }
+      - { en: 'No, because they are not parts of one whole: together they make $140$ percent.', ar: 'لا، لأنها ليست أجزاء كلٍّ واحد، فمجموعها $140$ بالمئة.' }
+      - { en: 'Yes, because three slices are easy to tell apart.', ar: 'نعم، لأن ثلاث شرائح يسهل التمييز بينها.' }
+    correct: [1]
+    given: { shares: [60, 50, 30], sum: 140 }
+    explain:
+      en: 'Somebody who sometimes cycles and sometimes takes the bus is counted twice. A pie would shrink the $60$ percent to less than half of the circle. Three bars, each compared with $100$ percent, show it correctly.'
+      ar: 'من يركب الدراجة أحيانًا والحافلة أحيانًا يُحسب مرتين. والرسم الدائري يقلص $60$ بالمئة إلى أقل من نصف الدائرة. أما ثلاثة أعمدة يُقارن كل منها بنسبة $100$ بالمئة فتبيّن ذلك بصورة صحيحة.'
+    check: { by: claims, claims: ['given.shares[0] + given.shares[1] + given.shares[2] == given.sum', '[i for i, whole in enumerate([True, False, True]) if whole == (sum(given.shares) == 100)] == [answer]'] }
+practice: { tool: probability }
+related: [les-analytics-questions, les-exploratory-analysis, les-descriptive-statistics, les-correlation-regression]
+provenance: { text: original, data: synthetic }

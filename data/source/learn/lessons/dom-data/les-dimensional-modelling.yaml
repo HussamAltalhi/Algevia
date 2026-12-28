@@ -1,0 +1,298 @@
+id: les-dimensional-modelling
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Facts and dimensions: the star schema', ar: 'الحقائق والأبعاد: المخطط النجمي' }
+teaches: [con-star-schema]
+intro:
+  - p:
+      en: '"How much did we take, by month, by category, by shop?" Nearly every question of a sales meeting has this shape: a number, and several words after "by". In the normalised tables of the till, such an answer takes many joins, and one of them easily counts an amount twice. A design that copies the shape of the question makes the queries short and the mistakes visible.'
+      ar: '«كم بلغت إيراداتنا بحسب الشهر وبحسب الصنف وبحسب الفرع؟» هذه صورة معظم الأسئلة في اجتماع المبيعات: عدد، ثم عدة كلمات بعد «بحسب». وفي الجداول المعيارية لنظام البيع تحتاج إجابة كهذه إلى عمليات ربط كثيرة، ويسهل أن تحسب إحداها مبلغًا مرتين. أما التصميم الذي يحاكي صورة السؤال فيجعل الاستعلامات قصيرة والأخطاء ظاهرة.'
+objectives:
+  - { en: 'Separate the measures of a question from its dimensions.', ar: 'فصل المقاييس في السؤال عن الأبعاد.' }
+  - { en: 'State the grain of a fact table and test whether a column fits it.', ar: 'تحديد مستوى تفصيل جدول الحقائق وفحص ملاءمة كل عمود له.' }
+  - { en: 'Query a star schema and recognise double counting, stock levels and ratios as traps.', ar: 'الاستعلام من مخطط نجمي، والتنبه لمزالق العدّ المزدوج وأرصدة المخزون والنسب.' }
+definitions: [trm-fact-table, trm-dimension-table, trm-grain, trm-star-schema, trm-foreign-key]
+theory:
+  - title: { en: 'Numbers in the middle, words around them', ar: 'الأعداد في الوسط والكلمات حولها' }
+    body:
+      - p:
+          en: 'A question for analysis consists of something measured (quantity, amount, minutes) and of what it is grouped or filtered by (month, category, shop). The measured numbers go into the fact table, one row per event. What stands after "by" goes into dimension tables. The fact table points to each dimension with a foreign key.'
+          ar: 'يتكون السؤال التحليلي من شيء يُقاس (كمية أو مبلغ أو دقائق)، ومما يُجمَّع بحسبه أو يُرشَّح به (شهر أو صنف أو فرع). توضع الأعداد المقيسة في جدول الحقائق، صف لكل حدث، ويوضع ما يأتي بعد «بحسب» في جداول الأبعاد. ويشير جدول الحقائق إلى كل بُعد بمفتاح أجنبي.'
+      - diagram:
+          kind: graph
+          directed: true
+          nodes: [sales, date, product, shop, customer]
+          edges: [[0, 1], [0, 2], [0, 3], [0, 4]]
+        alt: { en: 'The fact table sales points with one arrow each to the dimensions date, product, shop and customer.', ar: 'يشير جدول الحقائق sales بسهم واحد إلى كل من الأبعاد date وproduct وshop وcustomer.' }
+      - p:
+          en: 'Drawn with the facts in the middle, this looks like a star, hence the name star schema. Even the day gets its own table, because "working day", "week" or "school holidays" are columns to group by, and no date function knows the holidays of a town.'
+          ar: 'عند رسم الحقائق في الوسط يبدو الشكل كالنجمة، ومن هنا جاء اسم المخطط النجمي. وحتى اليوم له جدول خاص، لأن «يوم عمل» و«الأسبوع» و«العطلة المدرسية» أعمدة يُجمَّع بحسبها، ولا توجد دالة تاريخ تعرف عطل مدينة بعينها.'
+  - title: { en: 'First the grain', ar: 'مستوى التفصيل أولًا' }
+    body:
+      - p:
+          en: 'Before any column is chosen, one sentence is written: "One row is …". This is the grain. "One row is one product on one receipt" allows quantity and amount of that line. It does not allow the total of the receipt, because this would appear in the table once for every line of the receipt.'
+          ar: 'قبل اختيار أي عمود تُكتب جملة واحدة: «الصف الواحد هو …». هذا هو مستوى التفصيل (grain). فإذا كان «الصف الواحد هو منتج واحد في إيصال واحد» جاز وضع كمية ذلك السطر ومبلغه، ولم يجز وضع مجموع الإيصال، لأنه سيتكرر في الجدول بعدد أسطر الإيصال.'
+      - p:
+          en: 'Choose the finest grain the source supplies and the storage allows. Fine rows can be added up to coarse ones at any time; the way back does not exist. Facts of different grain, for instance daily sales and monthly targets, belong in different fact tables. To compare them, sum each one first to a common level, then join the results.'
+          ar: 'اختر أدق مستوى يوفره المصدر وتسمح به مساحة التخزين. يمكن دائمًا جمع الصفوف الدقيقة في صفوف أعمّ، أما طريق العودة فغير موجود. والحقائق ذات المستويات المختلفة، كالمبيعات اليومية والأهداف الشهرية، مكانها جداول حقائق مختلفة. ولمقارنتها اجمع كلًا منها أولًا إلى مستوى مشترك، ثم اربط النتائج.'
+  - title: { en: 'Why a dimension may repeat itself', ar: 'لماذا يجوز التكرار في جدول الأبعاد' }
+    body:
+      - p:
+          en: 'In `dim_product(product_key, name, category, department)` each category lies in one department, so $\mathtt{category} \to \mathtt{department}$ holds, and the table is not in 3NF. In an operational system this would be a mistake, since many users change single rows there. A dimension is written only by a controlled load, which sets all rows together. The repetition is accepted because it saves joins and keeps all the words for grouping in one place.'
+          ar: 'في الجدول `dim_product(product_key, name, category, department)` ينتمي كل صنف إلى قسم واحد، فتتحقق $\mathtt{category} \to \mathtt{department}$، والجدول ليس في 3NF. في نظام تشغيلي يكون هذا خطأ لأن مستخدمين كثيرين يغيّرون فيه صفوفًا مفردة. أما جدول الأبعاد فلا يكتب فيه إلا تحميل مضبوط يعيّن الصفوف كلها معًا. ويُقبل التكرار لأنه يوفر عمليات ربط ويُبقي كل كلمات التجميع في مكان واحد.'
+      - p:
+          en: 'The numbers, on the other hand, stay in a slim table: keys and measures only. As a rule it has by far the most rows, so a text repeated there would cost most.'
+          ar: 'أما الأعداد فتبقى في جدول نحيف: مفاتيح ومقاييس فقط. ففيه عادةً أكبر عدد من الصفوف بفارق كبير، وتكرار نص فيه هو الأعلى تكلفة.'
+  - title: { en: 'What may be added up', ar: 'ما الذي يجوز جمعه' }
+    body:
+      - table:
+          caption: { en: 'Three kinds of measures', ar: 'ثلاثة أنواع من المقاييس' }
+          head:
+            - { en: 'Kind', ar: 'النوع' }
+            - { en: 'Example', ar: 'مثال' }
+            - { en: 'Adding up', ar: 'الجمع' }
+          rows:
+            - [ { en: 'additive', ar: 'قابل للجمع' }, { en: 'amount, quantity', ar: 'المبلغ، الكمية' }, { en: 'over every dimension', ar: 'عبر كل الأبعاد' } ]
+            - [ { en: 'semi-additive', ar: 'قابل للجمع جزئيًا' }, { en: 'stock level, account balance', ar: 'رصيد المخزون، رصيد الحساب' }, { en: 'over shops and products, not over time', ar: 'عبر الفروع والمنتجات، لا عبر الزمن' } ]
+            - [ { en: 'not additive', ar: 'غير قابل للجمع' }, { en: 'percentage, unit price', ar: 'النسبة المئوية، سعر الوحدة' }, { en: 'never; store numerator and denominator', ar: 'لا يُجمع أبدًا؛ خزّن البسط والمقام' } ]
+examples:
+  - id: ex-star-first-query
+    title: { en: 'Revenue by month and category', ar: 'الإيرادات بحسب الشهر والصنف' }
+    problem:
+      - p: { en: 'The invented fact table `sales` has one row per product and day. How much was taken in each month and category?', ar: 'في جدول الحقائق المختلق `sales` صف لكل منتج ويوم. كم بلغت الإيرادات في كل شهر وصنف؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE dim_date(date_key INTEGER PRIMARY KEY, day TEXT, month TEXT);
+            INSERT INTO dim_date VALUES (1, '2026-01-30', '2026-01'),
+              (2, '2026-02-02', '2026-02'), (3, '2026-02-03', '2026-02');
+            CREATE TABLE dim_product(product_key INTEGER PRIMARY KEY, name TEXT, category TEXT);
+            INSERT INTO dim_product VALUES (1, 'rye bread', 'bread'),
+              (2, 'baguette', 'bread'), (3, 'croissant', 'pastry');
+            CREATE TABLE sales(date_key INTEGER REFERENCES dim_date,
+              product_key INTEGER REFERENCES dim_product, qty INTEGER, cents INTEGER);
+            INSERT INTO sales VALUES (1, 1, 2, 900), (1, 3, 5, 1000), (2, 2, 4, 800),
+              (2, 1, 1, 450), (3, 3, 3, 600), (3, 2, 2, 400);
+          src: |
+            SELECT d.month, p.category, SUM(s.cents) AS cents
+            FROM sales AS s
+            JOIN dim_date AS d ON d.date_key = s.date_key
+            JOIN dim_product AS p ON p.product_key = s.product_key
+            GROUP BY d.month, p.category
+            ORDER BY d.month, p.category;
+          out: |
+            month | category | cents
+            2026-01 | bread | 900
+            2026-01 | pastry | 1000
+            2026-02 | bread | 1650
+            2026-02 | pastry | 600
+    steps:
+      - text: { en: 'The two words after "by" are columns of dimensions; the number after `SUM` is a measure of the fact table.', ar: 'الكلمتان بعد «بحسب» عمودان في جدولي أبعاد، والعدد داخل `SUM` مقياس في جدول الحقائق.' }
+      - text: { en: 'Each join goes from a foreign key to a primary key, so it finds at most one row, and no sale is multiplied. Here every key exists in its dimension, so no sale is lost either.', ar: 'ينتقل كل ربط من مفتاح أجنبي إلى مفتاح أساسي، فلا يجد أكثر من صف واحد، ولا تتضاعف أي عملية بيع. وكل مفتاح هنا موجود في جدول أبعاده، فلا تضيع أي عملية بيع أيضًا.' }
+      - text: { en: 'Another question mainly changes the columns after `SELECT` and `GROUP BY`. The pattern of the query stays.', ar: 'يغيّر سؤال آخر في الأساس الأعمدة بعد `SELECT` و`GROUP BY`، ويبقى نمط الاستعلام كما هو.' }
+    result: { en: 'The largest group is bread in February with $1650$ cents.', ar: 'أكبر مجموعة هي bread في فبراير، ولها $1650$ سنتًا.' }
+    check: { by: code }
+  - id: ex-star-choose-grain
+    title: { en: 'One table, three possible grains', ar: 'جدول واحد وثلاثة مستويات ممكنة' }
+    problem:
+      - p: { en: 'The same made-up receipts are stored per line, per receipt, or per shop and day. How many rows result, and does the total change?', ar: 'تُخزَّن الإيصالات المختلقة نفسها لكل سطر، أو لكل إيصال، أو لكل فرع ويوم. كم صفًا ينتج، وهل يتغير المجموع؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE lines(day INTEGER, shop TEXT, receipt INTEGER, product TEXT, cents INTEGER);
+            INSERT INTO lines VALUES
+              (1, 'harbour', 101, 'rye bread', 450), (1, 'harbour', 101, 'croissant', 200),
+              (1, 'harbour', 102, 'rye bread', 450), (1, 'market', 201, 'croissant', 400),
+              (2, 'harbour', 103, 'rye bread', 900), (2, 'harbour', 103, 'baguette', 200),
+              (2, 'harbour', 103, 'croissant', 200);
+          src: |
+            SELECT 'line' AS grain, COUNT(*) AS n, SUM(cents) AS cents FROM lines
+            UNION ALL
+            SELECT 'receipt', COUNT(*), SUM(cents) FROM
+              (SELECT receipt, SUM(cents) AS cents FROM lines GROUP BY receipt)
+            UNION ALL
+            SELECT 'shop and day', COUNT(*), SUM(cents) FROM
+              (SELECT shop, day, SUM(cents) AS cents FROM lines GROUP BY shop, day);
+          out: |
+            grain | n | cents
+            line | 7 | 2800
+            receipt | 4 | 2800
+            shop and day | 3 | 2800
+    steps:
+      - text: { en: 'The amount is additive, so the total is the same at every grain. The total therefore does not show what was lost.', ar: 'المبلغ قابل للجمع، فالمجموع واحد في كل المستويات. لذلك لا يكشف المجموع ما ضاع.' }
+      - text: { en: 'Per receipt, "which product sells best?" can no longer be answered. Per shop and day, "how large is the average receipt?" is gone as well.', ar: 'عند مستوى الإيصال لا يعود ممكنًا أن نجيب عن «ما المنتج الأكثر مبيعًا؟». وعند مستوى الفرع واليوم يضيع أيضًا «ما متوسط قيمة الإيصال؟».' }
+      - text: { en: 'The grain per line costs more rows, but it answers both of these questions and every question the coarser tables can answer.', ar: 'يحتاج مستوى السطر إلى صفوف أكثر، لكنه يجيب عن هذين السؤالين وعن كل سؤال يجيب عنه الجدولان الأعمّ.' }
+    result: { en: 'There are $7$, $4$ and $3$ rows, each time with $2800$ cents in total.', ar: 'ينتج $7$ و$4$ و$3$ صفوف، والمجموع في كل مرة $2800$ سنت.' }
+    check: { by: code }
+  - id: ex-star-unknown-member
+    title: { en: 'A sale without a customer', ar: 'بيع دون عميل معروف' }
+    problem:
+      - p: { en: 'Some buyers are not known. Table `sales_a` leaves their key empty; `sales_b` uses the key 0 of a row "unknown" in the dimension. Compare the totals after the join.', ar: 'بعض المشترين غير معروفين. يترك الجدول `sales_a` مفتاحهم فارغًا، ويستعمل `sales_b` المفتاح 0 لصف «غير معروف» في جدول الأبعاد. قارن المجموعين بعد الربط.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE dim_customer(customer_key INTEGER PRIMARY KEY, segment TEXT);
+            INSERT INTO dim_customer VALUES (0, 'unknown'), (1, 'private'), (2, 'business');
+            CREATE TABLE sales_a(customer_key INTEGER, cents INTEGER);
+            INSERT INTO sales_a VALUES (1, 700), (2, 800), (NULL, 600);
+            CREATE TABLE sales_b(customer_key INTEGER, cents INTEGER);
+            INSERT INTO sales_b VALUES (1, 700), (2, 800), (0, 600);
+          src: |
+            SELECT 'empty key' AS design, COUNT(*) AS n, SUM(s.cents) AS cents
+            FROM sales_a AS s JOIN dim_customer AS c ON c.customer_key = s.customer_key
+            UNION ALL
+            SELECT 'unknown row', COUNT(*), SUM(s.cents)
+            FROM sales_b AS s JOIN dim_customer AS c ON c.customer_key = s.customer_key;
+          out: |
+            design | n | cents
+            empty key | 2 | 1500
+            unknown row | 3 | 2100
+    steps:
+      - text: { en: 'The comparison with `NULL` is not true for any customer, so the join drops the sale without a message.', ar: 'المقارنة مع `NULL` لا تكون صائبة لأي عميل، فيُسقط الربط عملية البيع دون أي تنبيه.' }
+      - text: { en: 'With the row "unknown" every fact finds a partner, and the report shows how much belongs to unknown buyers.', ar: 'مع صف «غير معروف» تجد كل حقيقة مقابلًا لها، ويبيّن التقرير كم يعود إلى مشترين غير معروفين.' }
+      - text: { en: '`LEFT JOIN` would also keep the sale. But then everyone who writes a query has to think of it each time.', ar: 'كان `LEFT JOIN` سيُبقي عملية البيع أيضًا، لكن على كل من يكتب استعلامًا أن يتذكر ذلك في كل مرة.' }
+    result: { en: 'The empty key loses $600$ of $2100$ cents; the row "unknown" loses nothing.', ar: 'يُضيع المفتاح الفارغ $600$ من $2100$ سنت، ولا يُضيع صف «غير معروف» شيئًا.' }
+    check: { by: code }
+  - id: ex-star-double-count
+    title: { en: 'The delivery fee that grew', ar: 'رسم التوصيل الذي تضخّم' }
+    problem:
+      - p: { en: 'Order 1 has three lines and a delivery fee of 500 cents, order 2 has one line and a fee of 300. What does the sum of the fees give after a join with the lines?', ar: 'للطلب 1 ثلاثة أسطر ورسم توصيل 500 سنت، وللطلب 2 سطر واحد ورسم 300. كم يعطي مجموع الرسوم بعد الربط مع الأسطر؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE orders(id INTEGER PRIMARY KEY, fee INTEGER);
+            INSERT INTO orders VALUES (1, 500), (2, 300);
+            CREATE TABLE lines(order_id INTEGER, product TEXT, cents INTEGER);
+            INSERT INTO lines VALUES (1, 'lamp', 2000), (1, 'cable', 400),
+              (1, 'bulb', 600), (2, 'chair', 5000);
+          src: |
+            SELECT 'after the join' AS way, SUM(l.cents) AS goods, SUM(o.fee) AS fees
+            FROM lines AS l JOIN orders AS o ON o.id = l.order_id
+            UNION ALL
+            SELECT 'each table alone',
+                   (SELECT SUM(cents) FROM lines),
+                   (SELECT SUM(fee) FROM orders);
+          out: |
+            way | goods | fees
+            after the join | 8000 | 1800
+            each table alone | 8000 | 800
+    steps:
+      - text: { en: 'After the join one row is one line. The fee of order 1 appears there three times.', ar: 'بعد الربط يمثل الصف الواحد سطرًا واحدًا، فيظهر رسم الطلب 1 ثلاث مرات.' }
+        math: '3 \cdot 500 + 300 = 1800'
+      - text: { en: 'The goods are correct, since they belong to the grain of the line. That makes the mistake hard to notice.', ar: 'مبلغ البضائع صحيح لأنه من مستوى السطر. وهذا ما يجعل الخطأ صعب الملاحظة.' }
+      - text: { en: 'Repair: keep the fee in a fact table with one row per order, or distribute it over the lines so that the parts add up to 500 again.', ar: 'الإصلاح: احتفظ بالرسم في جدول حقائق فيه صف لكل طلب، أو وزّعه على الأسطر بحيث يعود مجموع الأجزاء 500.' }
+      - text: { en: '`SUM(DISTINCT o.fee)` is no repair: two orders with the same fee would count once.', ar: 'ليست `SUM(DISTINCT o.fee)` إصلاحًا: فالطلبان المتساويان في الرسم يُحسبان مرة واحدة.' }
+    result: { en: 'The join reports $1800$ cents of fees instead of $800$.', ar: 'يعطي الربط رسومًا مقدارها $1800$ سنت بدلًا من $800$.' }
+    check: { by: code }
+  - id: ex-star-stock
+    title: { en: 'Stock is not income', ar: 'المخزون ليس إيرادًا' }
+    problem:
+      - p: { en: 'A fact table holds the stock of two products in the evening of three days. Which single number describes the stock of these days?', ar: 'يحوي جدول حقائق رصيد منتجين في مساء ثلاثة أيام. أي عدد واحد يصف المخزون في هذه الأيام؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE stock(day INTEGER, product TEXT, pieces INTEGER);
+            INSERT INTO stock VALUES (1, 'flour', 40), (1, 'sugar', 10),
+              (2, 'flour', 30), (2, 'sugar', 20), (3, 'flour', 20), (3, 'sugar', 15);
+          src: |
+            SELECT SUM(pieces) AS sum_of_days,
+                   AVG(pieces) AS average_day,
+                   (SELECT pieces FROM (SELECT day, SUM(pieces) AS pieces
+                    FROM stock GROUP BY day) ORDER BY day DESC LIMIT 1) AS last_day
+            FROM (SELECT day, SUM(pieces) AS pieces FROM stock GROUP BY day);
+          out: |
+            sum_of_days | average_day | last_day
+            135 | 45.0 | 35
+    steps:
+      - text: { en: 'Within one day the products may be added: 50, 50 and 35 pieces.', ar: 'داخل اليوم الواحد يجوز جمع المنتجات: 50 و50 و35 قطعة.' }
+        math: '40 + 10 = 50, \quad 30 + 20 = 50, \quad 20 + 15 = 35'
+      - text: { en: 'Over the days the sum has no meaning. A sack that stays for three days would be counted three times.', ar: 'أما الجمع عبر الأيام فلا معنى له، فالكيس الذي يبقى ثلاثة أيام يُعدّ ثلاث مرات.' }
+      - text: { en: 'Useful are the average of the daily totals or the last total. The label must say which one it is.', ar: 'المفيد هو متوسط المجاميع اليومية أو آخر مجموع. ويجب أن يبيّن العنوان أيهما المقصود.' }
+        math: '\frac{50 + 50 + 35}{3} = 45'
+    result: { en: 'The last stock is $35$ pieces; the sum $135$ describes nothing that ever lay in the store.', ar: 'آخر رصيد هو $35$ قطعة، أما المجموع $135$ فلا يصف شيئًا كان في المخزن يومًا.' }
+    check: { by: code }
+  - id: ex-star-ratio
+    title: { en: 'The average of two percentages', ar: 'متوسط نسبتين مئويتين' }
+    problem:
+      - p: { en: 'Bread: revenue $900$, cost $810$. Cake: revenue $100$, cost $50$. What percentage of the whole revenue is profit? Compare with the mean of the two single percentages.', ar: 'الخبز: الإيراد $900$ والتكلفة $810$. الكعك: الإيراد $100$ والتكلفة $50$. ما النسبة المئوية للربح من الإيراد كله؟ قارنها بمتوسط النسبتين المفردتين.' }
+    given: { revenue: [900, 100], cost: [810, 50] }
+    steps:
+      - text: { en: 'The single percentages:', ar: 'النسبتان المفردتان:' }
+        math: '100 \cdot \frac{900 - 810}{900} = 10, \quad 100 \cdot \frac{100 - 50}{100} = 50'
+      - text: { en: 'Their mean treats both products as equally important.', ar: 'متوسطهما يعامل المنتجين كأنهما متساويان في الأهمية.' }
+        math: 'M = \frac{10 + 50}{2} = 30'
+      - text: { en: 'For the whole, first add profit and revenue, then divide.', ar: 'للكل: اجمع الأرباح والإيرادات أولًا، ثم اقسم.' }
+        math: 'P = 100 \cdot \frac{90 + 50}{900 + 100} = 14'
+      - text: { en: 'So the fact table stores revenue and cost. The percentage is calculated in the query, after summing.', ar: 'لذلك يخزّن جدول الحقائق الإيراد والتكلفة، وتُحسب النسبة في الاستعلام بعد الجمع.' }
+    values:
+      M: '(100 * (given.revenue[0] - given.cost[0]) / given.revenue[0] + 100 * (given.revenue[1] - given.cost[1]) / given.revenue[1]) / 2'
+      P: '100 * (sum(given.revenue) - sum(given.cost)) / sum(given.revenue)'
+    result: { en: 'The profit is $14$ percent of the revenue, not $30$ percent.', ar: 'الربح $14$ بالمئة من الإيراد، وليس $30$ بالمئة.' }
+    answer: [14, 30]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * sum(given.revenue) == 100 * (sum(given.revenue) - sum(given.cost))'
+        - '2 * answer[1] == sum(100 - 100 * c / r for r, c in zip(given.revenue, given.cost))'
+applications:
+  - p:
+      en: 'The pattern is not limited to sales. A hospital counts treatments by ward, day and kind; a bus company measures delays by line, stop and hour; a school records absences by class and week. In each case the first design step is the sentence "One row is …".'
+      ar: 'لا يقتصر هذا النمط على المبيعات. فالمستشفى يعدّ العلاجات بحسب القسم واليوم والنوع، وشركة الحافلات تقيس التأخير بحسب الخط والموقف والساعة، والمدرسة تسجل الغياب بحسب الصف والأسبوع. وفي كل حالة تكون الخطوة الأولى في التصميم هي جملة «الصف الواحد هو …».'
+mistakes:
+  - wrong: { en: 'Starting with the columns that happen to be available and leaving the grain open.', ar: 'البدء بالأعمدة المتوفرة مصادفةً وترك مستوى التفصيل دون تحديد.' }
+    right: { en: 'Fix the grain in one sentence, then admit only columns that fit it.', ar: 'حدّد مستوى التفصيل في جملة واحدة، ثم لا تقبل إلا الأعمدة التي تناسبه.' }
+  - wrong: { en: 'Joining two fact tables directly.', ar: 'ربط جدولي حقائق مباشرة.' }
+    right: { en: 'Rows of one multiply rows of the other. Sum each to a common level first, then join.', ar: 'تتضاعف صفوف أحدهما بصفوف الآخر. اجمع كلًا منهما إلى مستوى مشترك أولًا، ثم اربط.' }
+  - wrong: { en: 'Mixing daily rows and monthly totals in one fact table.', ar: 'خلط صفوف يومية ومجاميع شهرية في جدول حقائق واحد.' }
+    right: { en: 'Any sum over it counts the month twice. Every grain gets its own table.', ar: 'كل مجموع عليه يحسب الشهر مرتين. لكل مستوى تفصيل جدوله الخاص.' }
+summary:
+  - { en: 'Measures belong in the fact table, everything after "by" in the dimension tables.', ar: 'المقاييس في جدول الحقائق، وكل ما يأتي بعد «بحسب» في جداول الأبعاد.' }
+  - { en: 'The grain says what one row is, and every measure has to fit it.', ar: 'يبيّن مستوى التفصيل ما يمثله الصف الواحد، ويجب أن يناسبه كل مقياس.' }
+  - { en: 'Dimensions may repeat texts, because only a controlled load writes to them.', ar: 'يجوز تكرار النصوص في جداول الأبعاد لأن من يكتب فيها تحميل مضبوط فقط.' }
+  - { en: 'Stock levels are not added over time, and ratios are formed after summing.', ar: 'لا تُجمع أرصدة المخزون عبر الزمن، وتُحسب النسب بعد الجمع.' }
+checks:
+  - id: chk-star-fits-grain
+    ask:
+      - p: { en: 'In a fact table one row is one line of one receipt. Which column can be summed over all rows without a wrong result?', ar: 'في جدول حقائق يمثل الصف الواحد سطرًا واحدًا من إيصال واحد. أي عمود يمكن جمعه على كل الصفوف دون نتيجة خاطئة؟' }
+    options:
+      - { en: 'the total of the receipt', ar: 'مجموع الإيصال' }
+      - { en: 'the amount of the line', ar: 'مبلغ السطر' }
+      - { en: 'the parking fee paid with the receipt', ar: 'رسم الموقف المدفوع مع الإيصال' }
+      - { en: 'the number of visitors of the shop on that day', ar: 'عدد زوار الفرع في ذلك اليوم' }
+    correct: [1]
+    given: { grain: [receipt, line], options: [[receipt], [receipt, line], [receipt], [shop, day]] }
+    explain:
+      en: 'Only the amount of the line exists once per row. Total and parking fee belong to the receipt and are repeated in each of its lines; the visitors belong to shop and day.'
+      ar: 'مبلغ السطر وحده يوجد مرة واحدة في كل صف. أما المجموع ورسم الموقف فيخصان الإيصال ويتكرران في كل أسطره، وعدد الزوار يخص الفرع واليوم.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if set(o) == set(given.grain)] == [answer]'] }
+  - id: chk-star-rows
+    ask:
+      - p: { en: 'Grain: one product sold in one shop on one day. There are $40$ shops, $365$ days and $2500$ products in the range; on average a shop sells $800$ different products a day. How many rows does the fact table get in a year, if products not sold get no row?', ar: 'مستوى التفصيل: منتج واحد بيع في فرع واحد في يوم واحد. هناك $40$ فرعًا و$365$ يومًا و$2500$ منتج في التشكيلة، ويبيع الفرع في المتوسط $800$ منتج مختلف في اليوم. كم صفًا يدخل جدول الحقائق في السنة إذا لم يكن للمنتج غير المبيع صف؟' }
+    form: { t: num, d: 1, c: ['11680000', '0', '0', '0'] }
+    given: { shops: 40, days: 365, products: 2500, sold: 800 }
+    explain:
+      en: '$40 \cdot 365 \cdot 800 = 11680000$. The 2500 products give only the upper limit of $36500000$ rows; what counts is what was sold.'
+      ar: '$40 \cdot 365 \cdot 800 = 11680000$. المنتجات وعددها 2500 لا تعطي إلا الحد الأعلى وهو $36500000$ صف، والعبرة بما بيع فعلًا.'
+    check: { by: claims, claims: ['answer / given.shops / given.days == given.sold', 'given.sold <= given.products'] }
+  - id: chk-star-average-stock
+    ask:
+      - p: { en: 'Store A has $30$, $50$ and $40$ bicycles in the evenings of three days, store B $20$, $20$ and $50$. How many bicycles were in both stores together on an average evening?', ar: 'في المخزن A ‏$30$ ثم $50$ ثم $40$ دراجة في أمسيات ثلاثة أيام، وفي المخزن B ‏$20$ ثم $20$ ثم $50$. كم دراجة كانت في المخزنين معًا في المساء الواحد في المتوسط؟' }
+    form: { t: num, d: 1, c: ['70', '0', '0', '0'] }
+    given: { A: [30, 50, 40], B: [20, 20, 50] }
+    explain:
+      en: 'Add over the stores, average over the days: $\frac{50 + 70 + 90}{3} = 70$. The sum of all six numbers, 210, counts the same bicycle on several evenings; their mean, 35, is the average per store.'
+      ar: 'اجمع عبر المخزنين وخذ المتوسط عبر الأيام: $\frac{50 + 70 + 90}{3} = 70$. أما مجموع الأعداد الستة، وهو 210، فيعدّ الدراجة نفسها في عدة أمسيات، ومتوسطها، وهو 35، هو متوسط المخزن الواحد.'
+    check: { by: claims, claims: ['3 * answer == sum(given.A) + sum(given.B)'] }
+  - id: chk-star-average-price
+    ask:
+      - p: { en: 'Shop A sold $90$ pieces at an average of $2$ euros, shop B $10$ pieces at an average of $12$ euros. What was the average price per piece in both shops together, in euros?', ar: 'باع الفرع A ‏$90$ قطعة بمتوسط $2$ يورو، وباع الفرع B ‏$10$ قطع بمتوسط $12$ يورو. كم كان متوسط سعر القطعة في الفرعين معًا باليورو؟' }
+    form: { t: num, d: 1, c: ['3', '0', '0', '0'] }
+    given: { pieces: [90, 10], price: [2, 12] }
+    explain:
+      en: '$\frac{90 \cdot 2 + 10 \cdot 12}{90 + 10} = \frac{300}{100} = 3$. The mean of the two averages, 7, would give the ten expensive pieces the same weight as the ninety cheap ones.'
+      ar: '$\frac{90 \cdot 2 + 10 \cdot 12}{90 + 10} = \frac{300}{100} = 3$. أما متوسط المتوسطين، وهو 7، فيعطي القطع العشر الغالية وزن القطع التسعين الرخيصة نفسه.'
+    check: { by: claims, claims: ['sum(n * (p - answer) for n, p in zip(given.pieces, given.price)) == 0'] }
+practice: { categories: [CS10] }
+related: [les-data-architecture, les-normalisation, les-sql-select, les-data-warehouse]
+provenance: { text: original, data: synthetic }

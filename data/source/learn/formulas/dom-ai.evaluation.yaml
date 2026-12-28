@@ -1,0 +1,89 @@
+- id: fml-precision-recall
+  name: { en: 'Precision, recall and F1', ar: 'الدقة الإيجابية والاستدعاء وF1' }
+  tex: 'P = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}, \quad R = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \quad F_1 = \frac{2 \cdot P \cdot R}{P + R} = \frac{2\,\mathrm{TP}}{2\,\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}'
+  variables:
+    - { tex: 'P,\ R', means: { en: 'precision and recall', ar: 'الدقة الإيجابية والاستدعاء' } }
+    - { tex: '\mathrm{TP}', means: { en: 'true positives: predicted positive, really positive', ar: 'إيجابي صحيح: تنبؤ إيجابي والسجل إيجابي فعلًا' } }
+    - { tex: '\mathrm{FP}', means: { en: 'false positives: predicted positive, really negative', ar: 'إيجابي كاذب: تنبؤ إيجابي والسجل سلبي فعلًا' } }
+    - { tex: '\mathrm{FN}', means: { en: 'false negatives: predicted negative, really positive', ar: 'سلبي كاذب: تنبؤ سلبي والسجل إيجابي فعلًا' } }
+  conditions:
+    - { en: '$P$ needs at least one positive prediction, $R$ at least one actual positive record. Otherwise the value is undefined, not $0$.', ar: 'تحتاج $P$ إلى تنبؤ إيجابي واحد على الأقل، ويحتاج $R$ إلى سجل إيجابي فعلي واحد على الأقل. وإلا فالقيمة غير معرَّفة، وليست $0$.' }
+    - { en: 'The first form of $F_1$ needs $P$ and $R$ defined and not both $0$. The form with counts only needs $\mathrm{TP} + \mathrm{FP} + \mathrm{FN} > 0$.', ar: 'تحتاج الصورة الأولى من $F_1$ إلى أن تكون $P$ و$R$ معرَّفتين وألا تكونا معًا $0$. أما الصورة المكتوبة بالأعداد فلا تحتاج إلا إلى $\mathrm{TP} + \mathrm{FP} + \mathrm{FN} > 0$.' }
+  example:
+    id: ex-fml-precision-recall
+    title: { en: 'Finding damaged parcels', ar: 'كشف الطرود التالفة' }
+    problem:
+      - p: { en: 'Of $20$ damaged parcels a model finds $12$. It also marks $3$ intact ones. Find $P$, $R$ and $F_1$ (made-up counts).', ar: 'من $20$ طردًا تالفًا يكشف نموذج $12$، ويضع علامة أيضًا على $3$ طرود سليمة. أوجد $P$ و$R$ و$F_1$ (أعداد مصطنعة).' }
+    given: { damaged: 20, found: 12, wrong: 3 }
+    steps:
+      - text: { en: 'Marked in total: $12 + 3 = 15$. Missed: $20 - 12 = 8$.', ar: 'عدد الطرود التي وُضعت عليها علامة: $12 + 3 = 15$. وعدد ما فات النموذج: $20 - 12 = 8$.' }
+      - text: { en: 'Put the counts in.', ar: 'عوّض بالأعداد.' }
+        math: 'P = \frac{12}{15} = \frac{4}{5}, \quad R = \frac{12}{20} = \frac{3}{5}, \quad F_1 = \frac{24}{24 + 3 + 8} = \frac{24}{35}'
+    values:
+      P: 'given.found / (given.found + given.wrong)'
+      R: 'given.found / given.damaged'
+      F_1: '2 / ((given.found + given.wrong) / given.found + given.damaged / given.found)'
+    result: { en: '$P = \frac{4}{5}$, $R = \frac{3}{5}$ and $F_1 = \frac{24}{35}$.', ar: '$P = \frac{4}{5}$ و$R = \frac{3}{5}$ و$F_1 = \frac{24}{35}$.' }
+    answer: ['4/5', '3/5', '24/35']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * (given.found + given.wrong) == given.found and answer[1] * given.damaged == given.found'
+        - '2 / answer[2] == 1 / answer[0] + 1 / answer[1]'
+- id: fml-tpr-fpr
+  name: { en: 'True and false positive rates', ar: 'معدلا الإيجابي الصحيح والإيجابي الكاذب' }
+  tex: '\mathrm{TPR} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \quad \mathrm{FPR} = \frac{\mathrm{FP}}{\mathrm{FP} + \mathrm{TN}}'
+  variables:
+    - { tex: '\mathrm{TPR}', means: { en: 'share of the actual positives that are marked; the same as recall', ar: 'نسبة ما وُضعت عليه علامة من الإيجابي فعلًا، وهو الاستدعاء نفسه' } }
+    - { tex: '\mathrm{FPR}', means: { en: 'share of the actual negatives that are marked by mistake', ar: 'نسبة ما وُضعت عليه علامة خطأً من السلبي فعلًا' } }
+    - { tex: '\mathrm{TP},\ \mathrm{FN}', means: { en: 'counts among the actual positives', ar: 'العددان داخل الفئة الإيجابية فعلًا' } }
+    - { tex: '\mathrm{FP},\ \mathrm{TN}', means: { en: 'counts among the actual negatives', ar: 'العددان داخل الفئة السلبية فعلًا' } }
+  conditions:
+    - { en: 'The data hold at least one positive and at least one negative record.', ar: 'في البيانات سجل إيجابي واحد على الأقل وسجل سلبي واحد على الأقل.' }
+    - { en: 'Both values belong to one threshold. Another threshold gives another pair.', ar: 'القيمتان تخصان حد قرار واحدًا. وحد القرار المختلف يعطي زوجًا مختلفًا.' }
+  example:
+    id: ex-fml-tpr-fpr
+    title: { en: 'A smoke detector', ar: 'كاشف دخان' }
+    problem:
+      - p: { en: 'In a trial with made-up numbers a detector reacts to $18$ of $24$ smoky rooms and to $5$ of $50$ clean ones. Find both rates.', ar: 'في تجربة بأعداد مصطنعة يستجيب كاشف في $18$ غرفة من $24$ غرفة فيها دخان، وفي $5$ غرف من $50$ غرفة نظيفة. أوجد المعدلين.' }
+    given: { hit: 18, smoke: 24, wrong: 5, clean: 50 }
+    steps:
+      - text: { en: 'Each rate stays inside its own class.', ar: 'يبقى كل معدل داخل فئته.' }
+        math: '\mathrm{TPR} = \frac{18}{24} = \frac{3}{4}, \quad \mathrm{FPR} = \frac{5}{50} = \frac{1}{10}'
+      - text: { en: 'The rates would stay the same with ten times as many clean rooms, if the detector behaved the same there. The precision would not.', ar: 'لو زاد عدد الغرف النظيفة إلى عشرة أمثاله وبقي سلوك الكاشف فيها كما هو، لبقي المعدلان كما هما. أما الدقة الإيجابية فتتغير.' }
+    values:
+      '\mathrm{TPR}': '1 - (given.smoke - given.hit) / given.smoke'
+      '\mathrm{FPR}': '1 - (given.clean - given.wrong) / given.clean'
+    result: { en: 'The true positive rate is $\frac{3}{4}$, the false positive rate $\frac{1}{10}$.', ar: 'معدل الإيجابي الصحيح $\frac{3}{4}$، ومعدل الإيجابي الكاذب $\frac{1}{10}$.' }
+    answer: ['3/4', '1/10']
+    check: { by: claims, claims: ['answer[0] * given.smoke == given.hit and answer[1] * given.clean == given.wrong'] }
+- id: fml-auc-pairs
+  name: { en: 'AUC from pairs', ar: 'المساحة AUC من الأزواج' }
+  tex: '\mathrm{AUC} = \frac{W + \frac{1}{2}\,T}{n_{+} \cdot n_{-}}'
+  variables:
+    - { tex: 'W', means: { en: 'number of pairs (positive, negative) in which the positive record has the higher score', ar: 'عدد الأزواج (إيجابي، سلبي) التي ينال فيها السجل الإيجابي الدرجة الأعلى' } }
+    - { tex: 'T', means: { en: 'number of such pairs with equal scores', ar: 'عدد الأزواج المتعادلة الدرجة' } }
+    - { tex: 'n_{+},\ n_{-}', means: { en: 'number of positive and of negative records', ar: 'عدد السجلات الإيجابية وعدد السجلات السلبية' } }
+  conditions:
+    - { en: 'Both classes occur, and a higher score means "more likely positive".', ar: 'توجد الفئتان كلتاهما، وتعني الدرجة الأعلى «أرجح أن يكون إيجابيًا».' }
+  example:
+    id: ex-fml-auc-pairs
+    title: { en: 'Six pairs', ar: 'ستة أزواج' }
+    problem:
+      - p: { en: 'Two positive records have the scores $5$ and $3$, three negative ones $3$, $2$ and $1$. Find the AUC.', ar: 'لسجلين إيجابيين الدرجتان $5$ و$3$، ولثلاثة سجلات سلبية الدرجات $3$ و$2$ و$1$. أوجد المساحة AUC.' }
+    given: { pos: [5, 3], neg: [3, 2, 1] }
+    steps:
+      - text: { en: 'The score $5$ wins all three pairs. The score $3$ wins two and ties one.', ar: 'تفوز الدرجة $5$ في الأزواج الثلاثة. وتفوز الدرجة $3$ في زوجين وتتعادل في زوج.' }
+        math: 'W = 3 + 2 = 5, \quad T = 1'
+      - text: { en: 'Divide by all pairs.', ar: 'اقسم على عدد الأزواج كلها.' }
+        math: '\frac{5 + \frac{1}{2}}{2 \cdot 3} = \frac{11}{12}'
+    values:
+      W: 'len([1 for p in given.pos for n in given.neg if p > n])'
+      T: 'len([1 for p in given.pos for n in given.neg if p == n])'
+    result: { en: 'The AUC is $\frac{11}{12}$.', ar: 'المساحة AUC تساوي $\frac{11}{12}$.' }
+    answer: '11/12'
+    check:
+      by: claims
+      claims:
+        - '1 - sum(Rational(1, 6) if n > p else Rational(1, 12) for p in given.pos for n in given.neg if n >= p) == answer'
+        - 'len(given.pos) * len(given.neg) == 6'

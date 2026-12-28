@@ -1,0 +1,65 @@
+id: dom-research
+title: { en: 'Research and Statistics', ar: 'البحث والإحصاء' }
+summary: { en: 'Ask a question that can be answered, collect evidence, and judge what it shows.', ar: 'اطرح سؤالًا يمكن الإجابة عنه، واجمع الأدلة، وقدّر ما تدل عليه.' }
+subjects:
+  - id: sub-research-methodology
+    title: { en: 'Research methodology', ar: 'منهجية البحث' }
+    objectives:
+      - { en: 'Turn a problem into a question, objectives and a testable hypothesis.', ar: 'تحويل المشكلة إلى سؤال وأهداف وفرضية قابلة للاختبار.' }
+      - { en: 'Choose a design and a sample that can answer the question.', ar: 'اختيار تصميم وعينة يمكنهما الإجابة عن السؤال.' }
+      - { en: 'Report a study so that others can check it.', ar: 'كتابة تقرير عن الدراسة بحيث يستطيع الآخرون فحصها.' }
+    assessment:
+      - { en: 'Knowledge checks and worked examples of the lessons; there are no separate exercises.', ar: 'أسئلة الفهم والأمثلة المحلولة في الدروس؛ ولا توجد تمارين مستقلة.' }
+    topics:
+      - id: top-research-questions
+        title: { en: 'From a problem to a question and a hypothesis', ar: 'من مشكلة إلى سؤال وفرضية' }
+        lessons:
+          - { id: les-research-questions, status: published }
+      - id: top-literature-review
+        title: { en: 'Reviewing literature and finding the gap', ar: 'مراجعة الأدبيات وتحديد الفجوة' }
+        lessons:
+          - { id: les-literature-review, status: published }
+      - id: top-research-designs
+        title: { en: 'Quantitative, qualitative and mixed designs', ar: 'التصاميم الكمية والنوعية والمختلطة' }
+        lessons:
+          - { id: les-research-designs, status: published }
+      - id: top-sampling-methods
+        title: { en: 'Sampling', ar: 'المعاينة' }
+        lessons:
+          - { id: les-sampling-methods, status: published }
+      - id: top-validity-reliability
+        title: { en: 'Validity, reliability and reproducibility', ar: 'الصدق والثبات وقابلية إعادة الإنتاج' }
+        lessons:
+          - { id: les-validity-reliability, status: published }
+      - id: top-research-ethics-writing
+        title: { en: 'Research ethics and scientific writing', ar: 'أخلاقيات البحث والكتابة العلمية' }
+        lessons:
+          - { id: les-research-ethics-writing, status: published }
+  - id: sub-applied-statistics
+    title: { en: 'Applied statistics', ar: 'الإحصاء التطبيقي' }
+    objectives:
+      - { en: 'Calculate confidence intervals and tests and say what they mean.', ar: 'حساب فترات الثقة والاختبارات وبيان معناها.' }
+      - { en: 'Separate a large effect from a small p-value.', ar: 'التمييز بين حجم الأثر الكبير والقيمة الاحتمالية الصغيرة.' }
+    assessment:
+      - { en: 'Knowledge checks of the lessons, and the verified exercises on probability and statistics.', ar: 'أسئلة الفهم في الدروس، والتمارين المتحقق منها في الاحتمالات والإحصاء.' }
+    topics:
+      - id: top-sampling-distribution
+        title: { en: 'How much a sample mean varies', ar: 'كم يتغير متوسط العينة' }
+        lessons:
+          - { id: les-sampling-distribution, status: published }
+      - id: top-confidence-intervals
+        title: { en: 'Confidence intervals', ar: 'فترات الثقة' }
+        lessons:
+          - { id: les-confidence-intervals, status: published }
+      - id: top-hypothesis-testing
+        title: { en: 'Testing a hypothesis', ar: 'اختبار الفرضيات' }
+        lessons:
+          - { id: les-hypothesis-testing, status: published }
+      - id: top-correlation-regression
+        title: { en: 'Correlation and the regression line', ar: 'الارتباط الخطي وخط الانحدار' }
+        lessons:
+          - { id: les-correlation-regression, status: published }
+      - id: top-interpreting-results
+        title: { en: 'Interpreting results: effect size, power, many tests', ar: 'تفسير النتائج: حجم الأثر وقوة الاختبار وتعدد الاختبارات' }
+        lessons:
+          - { id: les-interpreting-results, status: published }

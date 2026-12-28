@@ -1,0 +1,127 @@
+- id: trm-data-quality
+  term: { en: 'data quality', ar: 'جودة البيانات' }
+  definition:
+    en: 'The degree to which data meets the requirements of a stated use. The same data can be good for one use and not good enough for another.'
+    ar: 'مدى تلبية البيانات لمتطلبات استعمال محدد. وقد تكون البيانات نفسها جيدة لاستعمال وغير كافية لاستعمال آخر.'
+  domains: [dom-data]
+  related: [trm-completeness, trm-timeliness, trm-validation-rule]
+- id: trm-completeness
+  term: { en: 'completeness', ar: 'اكتمال البيانات' }
+  definition:
+    en: 'The quality dimension that asks whether every value and every record that the use needs is present.'
+    ar: 'بُعد الجودة الذي يسأل: هل كل قيمة وكل سجل يحتاج إليهما الاستعمال موجودان؟'
+  context:
+    en: 'A cell that may be empty by its meaning, such as the end date of a running contract, is not a gap.'
+    ar: 'الخانة التي يجوز أن تكون فارغة بحكم معناها، مثل تاريخ انتهاء عقد ما زال ساريًا، ليست نقصًا.'
+  domains: [dom-data]
+  related: [trm-data-quality, trm-null]
+- id: trm-timeliness
+  term: { en: 'timeliness', ar: 'حداثة البيانات' }
+  definition:
+    en: 'The quality dimension that asks whether the data is recent enough, and available soon enough, for its use.'
+    ar: 'بُعد الجودة الذي يسأل: هل البيانات حديثة بما يكفي ومتاحة في الوقت الذي يحتاج إليها فيه الاستعمال؟'
+  context:
+    en: 'Some frameworks split it in two: the age of the data, often called currency, and the delay of its delivery.'
+    ar: 'تقسمه بعض الأطر قسمين: عمر البيانات، ويسمى أحيانًا currency، وتأخر وصولها.'
+  domains: [dom-data]
+  related: [trm-data-quality]
+- id: trm-data-profiling
+  term: { en: 'data profiling', ar: 'فحص خصائص البيانات' }
+  definition:
+    en: 'Computing descriptive figures of a table, such as gaps, different values, extremes, frequencies and patterns, in order to learn what it really contains.'
+    ar: 'حساب أرقام تصف الجدول، مثل القيم الناقصة والقيم المختلفة وأصغر القيم وأكبرها والتكرارات والأنماط، لمعرفة ما يحتويه فعلًا.'
+  context:
+    en: 'A profile describes what is there. Whether it is allowed is decided by a validation rule.'
+    ar: 'يصف الفحص ما هو موجود، أما كونه مسموحًا فتقرره قاعدة التحقق.'
+  domains: [dom-data]
+  related: [trm-validation-rule, trm-data-quality]
+- id: trm-validation-rule
+  term: { en: 'validation rule', ar: 'قاعدة تحقق' }
+  definition:
+    en: 'A condition that data must meet, written so precisely that a program can decide it for each value, row or table.'
+    ar: 'شرط يجب أن تحققه البيانات، مكتوب بدقة تكفي ليحكم به برنامج على كل قيمة أو صف أو جدول.'
+  domains: [dom-data]
+  related: [trm-data-profiling, trm-data-quality]
+- id: trm-quality-metric
+  term: { en: 'quality metric', ar: 'مقياس جودة' }
+  definition:
+    en: 'A number computed regularly and always in the same way that says how well data meets a requirement. It belongs together with a limit that says when somebody must act.'
+    ar: 'عدد يُحسب بانتظام وبالطريقة نفسها دائمًا، ويبيّن مدى تلبية البيانات لمتطلب ما. ويرافقه حد يبيّن متى يجب أن يتدخل أحد.'
+  domains: [dom-data]
+  related: [trm-data-quality, trm-data-observability, trm-kpi]
+- id: trm-data-observability
+  term: { en: 'data observability', ar: 'قابلية ملاحظة البيانات' }
+  definition:
+    en: 'The ability to tell from continuously recorded signals, such as arrival time, volume, structure and distribution, what state data is in and where a disturbance began.'
+    ar: 'إمكان معرفة حال البيانات وموضع بداية الخلل من إشارات تُسجَّل باستمرار، مثل وقت الوصول والحجم والبنية والتوزيع.'
+  context:
+    en: 'Monitoring asks questions fixed in advance. Observability also aims at faults that nobody expected.'
+    ar: 'تطرح المراقبة (monitoring) أسئلة محددة مسبقًا، أما قابلية الملاحظة فتهدف أيضًا إلى كشف أعطال لم يتوقعها أحد.'
+  domains: [dom-data]
+  related: [trm-quality-metric, trm-timeliness]
+- id: trm-root-cause
+  term: { en: 'root cause', ar: 'سبب جذري' }
+  definition:
+    en: 'A cause at the start of a chain of effects whose removal keeps the problem from returning. A problem can have several.'
+    ar: 'سبب في بداية سلسلة من الآثار تمنع إزالته عودة المشكلة. وقد يكون للمشكلة الواحدة أكثر من سبب جذري.'
+  domains: [dom-data]
+  related: [trm-pareto-chart, trm-data-profiling]
+- id: trm-pareto-chart
+  term: { en: 'Pareto chart', ar: 'مخطط باريتو' }
+  definition:
+    en: 'A bar chart of causes, sorted from the largest to the smallest, with a line for the cumulative share.'
+    ar: 'رسم أعمدة للأسباب مرتبة من الأكبر إلى الأصغر، ومعه خط يبيّن النسبة التراكمية.'
+  domains: [dom-data]
+  related: [trm-root-cause, trm-histogram]
+- id: trm-kpi
+  term: { en: 'key performance indicator', ar: 'مؤشر أداء رئيسي' }
+  abbr: KPI
+  definition:
+    en: 'One of the few measures by which an organisation judges whether it is reaching an important goal. It has a written definition, a target and someone responsible.'
+    ar: 'واحد من مقاييس قليلة تحكم بها المؤسسة على تقدمها نحو هدف مهم. وله تعريف مكتوب وقيمة مستهدفة ومسؤول عنه.'
+  domains: [dom-data]
+  related: [trm-denominator-base, trm-quality-metric]
+- id: trm-denominator-base
+  term: { en: 'base of a rate', ar: 'أساس النسبة' }
+  definition:
+    en: 'The group or quantity that a rate is divided by, that is its denominator with its exact meaning.'
+    ar: 'المجموعة أو الكمية التي تُقسم عليها النسبة، أي المقام مع معناه الدقيق.'
+  context:
+    en: 'Thirty returns are a different rate per order, per customer and per item sold.'
+    ar: 'ثلاثون إرجاعًا تعطي نسبة مختلفة لكل طلب ولكل عميل ولكل قطعة مبيعة.'
+  domains: [dom-data]
+  related: [trm-kpi]
+- id: trm-quartile
+  term: { en: 'quartile', ar: 'رُبَيع' }
+  definition:
+    en: 'One of three values that divide the sorted data into four parts of about equal size. The second quartile is the median.'
+    ar: 'إحدى ثلاث قيم تقسم البيانات المرتبة إلى أربعة أجزاء متقاربة الحجم. والربيع الثاني هو الوسيط.'
+  context:
+    en: 'Several conventions exist for the first and the third quartile, and for small data they give different numbers. The difference between these two is the interquartile range.'
+    ar: 'تُقرأ الكلمة رُبَيع. وتوجد عدة اصطلاحات لحساب الربيعين الأول والثالث، وتعطي في البيانات القليلة أعدادًا مختلفة. والفرق بين هذين الربيعين هو المدى الربيعي (interquartile range).'
+  domains: [dom-data]
+  related: [trm-median, trm-outlier]
+- id: trm-simpsons-paradox
+  term: { en: 'Simpson''s paradox', ar: 'مفارقة سمبسون' }
+  definition:
+    en: 'The situation that a comparison has one direction within every group and the opposite direction when the groups are put together. It can arise only when the groups are mixed in different proportions.'
+    ar: 'الحالة التي يكون فيها للمقارنة اتجاه واحد داخل كل مجموعة، ثم ينعكس الاتجاه عند جمع المجموعات معًا. ولا يمكن أن تنشأ إلا عندما تختلف نسب خلط المجموعات.'
+  domains: [dom-data]
+  related: [trm-mean, trm-denominator-base]
+- id: trm-histogram
+  term: { en: 'histogram', ar: 'مدرج تكراري' }
+  definition:
+    en: 'A picture of the distribution of a quantity: the range is divided into classes, and the area of the rectangle over each class shows how many values fall into it.'
+    ar: 'صورة لتوزيع كمية ما: يُقسم مجال القيم إلى فئات، وتبيّن مساحة المستطيل فوق كل فئة عدد القيم الواقعة فيها.'
+  context:
+    en: 'With classes of equal width the heights can be compared directly.'
+    ar: 'وعندما تتساوى أطوال الفئات يمكن مقارنة الارتفاعات مباشرة.'
+  domains: [dom-data]
+  related: [trm-scatter-plot, trm-quartile]
+- id: trm-scatter-plot
+  term: { en: 'scatter plot', ar: 'مخطط انتشار' }
+  definition:
+    en: 'A chart with one point per case, whose two coordinates are two quantities measured on that case. It shows whether and how the two vary together.'
+    ar: 'رسم فيه نقطة لكل حالة، إحداثياها كميتان قيستا في الحالة نفسها. ويبيّن هل تتغير الكميتان معًا وكيف.'
+  domains: [dom-data]
+  related: [trm-histogram]

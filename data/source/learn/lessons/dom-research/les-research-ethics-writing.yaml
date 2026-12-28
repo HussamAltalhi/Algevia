@@ -1,0 +1,267 @@
+id: les-research-ethics-writing
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'Research ethics and scientific writing', ar: 'أخلاقيات البحث والكتابة العلمية' }
+teaches: [con-research-ethics, con-scientific-writing]
+intro:
+  - p:
+      en: 'The researcher gets a paper, the reader gets knowledge, and the participants get a headache and lose an hour. Those who carry the burden of a study are often not those who benefit from it. That is why they must be asked and protected. The report owes them something as well: if it is dishonest or cannot be understood, their hour was wasted.'
+      ar: 'يحصل الباحث على ورقة منشورة، ويحصل القارئ على معرفة، ويحصل المشاركون على صداع ويخسرون ساعة. فكثيرًا ما يكون من يتحمل عبء الدراسة غير من ينتفع بها. ولهذا يجب أن يُستأذنوا ويُحموا. وعلى التقرير أيضًا دين لهم: فإذا كان غير أمين أو غير مفهوم ضاعت ساعتهم سدى.'
+objectives:
+  - { en: 'Check a study plan for consent, risk, fairness and privacy.', ar: 'فحص خطة دراسة من حيث الموافقة والخطر والعدالة والخصوصية.' }
+  - { en: 'Recognise fabrication, falsification, plagiarism and selective reporting.', ar: 'التعرف على تلفيق البيانات وتحريفها والانتحال والعرض الانتقائي.' }
+  - { en: 'Assign statements to the parts of a scientific paper and find contradictions in its numbers.', ar: 'نسبة العبارات إلى أجزاء الورقة العلمية واكتشاف التناقض في أعدادها.' }
+definitions: [trm-informed-consent, trm-plagiarism]
+theory:
+  - title: { en: 'Four questions before the start', ar: 'أربعة أسئلة قبل البدء' }
+    body:
+      - table:
+          caption: { en: 'What has to be settled before anyone takes part', ar: 'ما يجب حسمه قبل أن يشارك أي شخص' }
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'What it asks for', ar: 'ما يتطلبه' }
+          rows:
+            - [ { en: 'Do they really agree?', ar: 'هل يوافقون حقًا؟' }, { en: 'information they understand, a free decision, the right to stop', ar: 'معلومات يفهمونها، وقرار حر، وحق في التوقف' } ]
+            - [ { en: 'Is the burden justified?', ar: 'هل للعبء ما يبرره؟' }, { en: 'the smallest possible risk, and a question worth it', ar: 'أقل خطر ممكن، وسؤال يستحق ذلك' } ]
+            - [ { en: 'Who carries it, and who benefits?', ar: 'من يتحمله ومن ينتفع؟' }, { en: 'no group is chosen only because it is easy to reach or cannot refuse', ar: 'ألا تُختار فئة لمجرد سهولة الوصول إليها أو عجزها عن الرفض' } ]
+            - [ { en: 'What happens to the data?', ar: 'ماذا يحدث للبيانات؟' }, { en: 'collect only what is needed, protect it, say when it is deleted', ar: 'جمع ما يلزم فقط، وحمايته، وبيان موعد حذفه' } ]
+      - p:
+          en: 'A signature alone is not informed consent. If a boss asks employees or a teacher asks pupils, a refusal can feel risky. Then someone else should ask, and nobody should learn who declined. Children and people who cannot judge the situation need additional protection.'
+          ar: 'التوقيع وحده ليس موافقة مستنيرة (informed consent). فإذا طلب المدير من الموظفين أو المعلم من التلاميذ، فقد يبدو الرفض محفوفًا بالخطر. عندئذ ينبغي أن يطلب ذلك شخص آخر، وألا يعرف أحد من رفض. ويحتاج الأطفال ومن لا يستطيعون تقدير الموقف إلى حماية إضافية.'
+      - note:
+          en: 'Which studies need approval, from which age people decide for themselves and which data may be stored depends on the country, the institution and the field. Ask the office or committee in charge before you begin. This lesson explains ideas; it is not legal advice.'
+          ar: 'أي الدراسات يحتاج إلى إذن، ومن أي عمر يقرر الشخص بنفسه، وأي البيانات يجوز حفظها: كل ذلك يتوقف على البلد والمؤسسة والتخصص. اسأل المكتب المختص أو اللجنة المسؤولة قبل أن تبدأ. يشرح هذا الدرس أفكارًا وليس استشارة قانونية.'
+  - title: { en: 'Without a name is not yet anonymous', ar: 'حذف الاسم لا يعني إخفاء الهوية' }
+    body:
+      - p:
+          en: 'If names are replaced by codes and a list links the two, this is pseudonymisation: whoever has the list can go back. Even without such a list, a rare combination of department, age and place can point to one person. Before data are published, look for combinations that occur only once or a few times. Leave out a column or form wider groups.'
+          ar: 'إذا استُبدلت الأسماء برموز ووُجدت قائمة تربط بينهما فهذا هو استعمال الأسماء المستعارة (pseudonymisation): ومن يملك القائمة يستطيع الرجوع إلى الأسماء. وحتى دون قائمة كهذه قد يدل اجتماع نادر للقسم والعمر والمكان على شخص بعينه. فقبل نشر البيانات ابحث عن التركيبات التي ترد مرة واحدة أو مرات قليلة. واحذف عمودًا أو كوّن فئات أوسع.'
+  - title: { en: 'Honesty with data and texts', ar: 'الأمانة مع البيانات والنصوص' }
+    body:
+      - list:
+          - { en: 'Fabrication: data are invented.', ar: 'التلفيق: اختراع البيانات.' }
+          - { en: 'Falsification: data, pictures or procedures are changed so that the result looks different.', ar: 'التحريف: تغيير البيانات أو الصور أو الإجراءات حتى تبدو النتيجة مختلفة.' }
+          - { en: 'Plagiarism: the work of others appears as one''s own.', ar: 'الانتحال: ظهور عمل الآخرين كأنه عمل الكاتب.' }
+          - { en: 'Selective reporting: results that do not fit are kept silent.', ar: 'العرض الانتقائي: السكوت عن النتائج التي لا تناسب.' }
+      - p:
+          en: 'The last one is easily excused, but it misleads readers just as much. Say what was planned, what was added, and who paid for the study. If a program helped with writing, follow the rules of the journal or institution on naming it. The authors remain responsible for every sentence and every reference.'
+          ar: 'من السهل إيجاد عذر للأخير، لكنه يضلل القراء بالقدر نفسه. اذكر ما كان مخططًا وما أُضيف ومن موّل الدراسة. وإذا ساعد برنامج في الكتابة فاتبع قواعد المجلة أو المؤسسة في ذكره. ويبقى المؤلفون مسؤولين عن كل جملة وكل مرجع.'
+  - title: { en: 'Each part of the paper answers one question', ar: 'كل جزء من الورقة يجيب عن سؤال' }
+    body:
+      - table:
+          caption: { en: 'The usual parts of a report on an empirical study', ar: 'الأجزاء المعتادة لتقرير عن دراسة ميدانية أو تجريبية' }
+          head:
+            - { en: 'Part', ar: 'الجزء' }
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Does not belong there', ar: 'ما لا مكان له فيه' }
+          rows:
+            - [ { en: 'abstract', ar: 'الملخص' }, { en: 'What is the whole study in a few sentences?', ar: 'ما الدراسة كلها في جمل قليلة؟' }, { en: 'anything that is not in the paper', ar: 'أي شيء لا يرد في الورقة' } ]
+            - [ { en: 'introduction', ar: 'المقدمة' }, { en: 'Which question is open, and why does it matter?', ar: 'أي سؤال ما زال مفتوحًا؟ ولماذا يهم؟' }, { en: 'the results', ar: 'النتائج' } ]
+            - [ { en: 'methods', ar: 'الطرائق' }, { en: 'What exactly was done, so that others can repeat it?', ar: 'ما الذي أُجري بالضبط حتى يستطيع الآخرون تكراره؟' }, { en: 'praise of the method', ar: 'مدح الطريقة' } ]
+            - [ { en: 'results', ar: 'النتائج' }, { en: 'What was found?', ar: 'ما الذي وُجد؟' }, { en: 'explanations and wishes', ar: 'التفسيرات والأمنيات' } ]
+            - [ { en: 'discussion', ar: 'المناقشة' }, { en: 'What does it mean, and what are its limits?', ar: 'ما معناه؟ وما حدوده؟' }, { en: 'new results', ar: 'نتائج جديدة' } ]
+            - [ { en: 'references', ar: 'المراجع' }, { en: 'What is it based on?', ar: 'علامَ يستند؟' }, { en: 'sources nobody opened', ar: 'مصادر لم يفتحها أحد' } ]
+      - p:
+          en: 'Separating results from discussion has a purpose: readers can accept the numbers and still disagree with the explanation. Qualitative studies often weave the two together, and other fields use other forms, for example proofs in mathematics. The guidelines of the journal decide. Whatever the form, choose verbs that fit the design. An experiment with random assignment may say "reduces"; an observation says "is lower among".'
+          ar: 'للفصل بين النتائج والمناقشة غرض: يستطيع القارئ أن يقبل الأعداد ويخالف التفسير. وكثيرًا ما تنسج الدراسات النوعية الاثنين معًا، وتستعمل تخصصات أخرى أشكالًا أخرى، مثل البراهين في الرياضيات. والمرجع هو تعليمات المجلة. وأيًا كان الشكل فاختر أفعالًا تناسب التصميم: قد تقول تجربة بتعيين عشوائي «يقلل»، أما الملاحظة فتقول «أقل عند».'
+examples:
+  - id: ex-ethics-sheet
+    title: { en: 'What is missing from the information sheet?', ar: 'ما الذي ينقص ورقة المعلومات؟' }
+    problem:
+      - p:
+          en: 'An invented institute requires seven points: purpose, duration, risks, voluntariness, withdrawal, data use, contact. A draft reads as follows. Which points are missing?'
+          ar: 'يشترط معهد مختلق سبع نقاط: الغرض والمدة والمخاطر والطوعية والانسحاب واستعمال البيانات وجهة الاتصال. وهذه مسودة. أي النقاط ناقصة؟'
+      - note:
+          en: 'We want to find out how people choose their way through a building. You will walk through a building for 40 minutes, wearing a small camera. You can stop at any time without giving a reason. Questions: please come to room 12.'
+          ar: 'نريد أن نعرف كيف يختار الناس طريقهم داخل مبنى. ستمشي داخل مبنى مدة 40 دقيقة وأنت تحمل كاميرا صغيرة. تستطيع أن تتوقف في أي وقت دون ذكر سبب. للأسئلة تفضل بزيارة الغرفة 12.'
+    given:
+      required: [purpose, duration, risks, voluntariness, withdrawal, data use, contact]
+      sentences: [[purpose], [duration], [withdrawal], [contact]]
+    steps:
+      - text: { en: 'Go through the sentences: purpose, duration, withdrawal, contact. Four points are covered.', ar: 'مرّ على الجمل: الغرض، والمدة، والانسحاب، وجهة الاتصال. غُطيت أربع نقاط.' }
+      - text: { en: 'The camera films other people as well. The draft does not say who sees the pictures and when they are deleted.', ar: 'تصوّر الكاميرا أشخاصًا آخرين أيضًا. ولا تقول المسودة من يرى الصور ومتى تُحذف.' }
+      - text: { en: '"You can stop" does not replace the statement that nobody has to begin and that a refusal has no disadvantages.', ar: 'عبارة «تستطيع أن تتوقف» لا تغني عن القول إن أحدًا ليس مضطرًا إلى البدء وإن الرفض لا يسبب أي ضرر.' }
+      - text: { en: 'Even small risks, such as stairs or tiredness, are named.', ar: 'وتُذكر حتى المخاطر الصغيرة، مثل السلالم أو التعب.' }
+    result: { en: 'Missing are risks, voluntariness and data use.', ar: 'النقاط الناقصة هي المخاطر والطوعية واستعمال البيانات.' }
+    answer: [risks, voluntariness, data use]
+    check: { by: claims, claims: ['[p for p in given.required if not any([p in s for s in given.sentences])] == answer'] }
+  - id: ex-ethics-rare
+    title: { en: 'Recognised without a name', ar: 'معروف دون اسم' }
+    problem:
+      - p:
+          en: 'A small firm wants to publish the answers of all its $8$ employees to a survey (invented) without names. Which row can belong to only one person, for a colleague who knows department and age? How large is the smallest group when the column with the age is left out?'
+          ar: 'تريد شركة صغيرة أن تنشر إجابات كل موظفيها، وعددهم $8$، عن استبيان مختلق دون أسماء. أي صف لا يمكن أن يعود إلا إلى شخص واحد عند زميل يعرف القسم والعمر؟ وما حجم أصغر مجموعة إذا حُذف عمود العمر؟'
+      - table:
+          head:
+            - { en: 'Row', ar: 'الصف' }
+            - { en: 'Department', ar: 'القسم' }
+            - { en: 'Age', ar: 'العمر' }
+          rows:
+            - [ 1, { en: 'laboratory', ar: 'المختبر' }, '30–39' ]
+            - [ 2, { en: 'office', ar: 'المكتب' }, '50–59' ]
+            - [ 3, { en: 'office', ar: 'المكتب' }, '30–39' ]
+            - [ 4, { en: 'laboratory', ar: 'المختبر' }, '50–59' ]
+            - [ 5, { en: 'laboratory', ar: 'المختبر' }, '30–39' ]
+            - [ 6, { en: 'office', ar: 'المكتب' }, '50–59' ]
+            - [ 7, { en: 'laboratory', ar: 'المختبر' }, '50–59' ]
+            - [ 8, { en: 'office', ar: 'المكتب' }, '50–59' ]
+    given:
+      rows: [[laboratory, thirties], [office, fifties], [office, thirties], [laboratory, fifties], [laboratory, thirties], [office, fifties], [laboratory, fifties], [office, fifties]]
+    steps:
+      - text: { en: 'Count the combinations: laboratory 30–39 twice, laboratory 50–59 twice, office 50–59 three times, office 30–39 once.', ar: 'عُدّ التركيبات: المختبر 30–39 مرتان، والمختبر 50–59 مرتان، والمكتب 50–59 ثلاث مرات، والمكتب 30–39 مرة واحدة.' }
+      - text: { en: 'Without the age only the department is left, with four rows each.', ar: 'دون العمر لا يبقى إلا القسم، ولكل قسم أربعة صفوف.' }
+      - text: { en: 'A larger group lowers the risk but does not remove it. If all four in a group gave the same answer, their answer is known after all.', ar: 'المجموعة الأكبر تقلل الخطر ولا تزيله. فإذا أعطى الأربعة في مجموعة الإجابة نفسها صارت إجابتهم معروفة على أي حال.' }
+    result: { en: 'Row $3$ points to one person. Without the age, the smallest group has $4$ members.', ar: 'يدل الصف $3$ على شخص واحد. ودون العمر تضم أصغر مجموعة $4$ أفراد.' }
+    answer: [3, 4]
+    check:
+      by: claims
+      claims:
+        - '[i + 1 for i, r in enumerate(given.rows) if len([s for s in given.rows if s == r]) == 1] == [answer[0]]'
+        - 'min([len([s for s in given.rows if s[0] == r[0]]) for r in given.rows]) == answer[1]'
+  - id: ex-ethics-selective
+    title: { en: 'Plan and report compared', ar: 'مقارنة الخطة بالتقرير' }
+    problem:
+      - p:
+          en: 'Before an invented study, the authors registered three outcomes: time, errors, satisfaction. The report presents time, satisfaction and number of clicks. What does a careful reader ask?'
+          ar: 'قبل دراسة مختلقة سجّل المؤلفون ثلاث نتائج سيقيسونها: الزمن والأخطاء والرضا. ويعرض التقرير الزمن والرضا وعدد النقرات. ماذا يسأل القارئ المدقق؟'
+    given: { plan: [time, errors, satisfaction], report: [time, satisfaction, clicks] }
+    steps:
+      - text: { en: 'Registered, but not reported: the errors. Perhaps the result did not fit, perhaps the measurement failed. The reader cannot tell.', ar: 'ما سُجّل ولم يُذكر: الأخطاء. ربما لم تناسب النتيجة المؤلفين، وربما فشل القياس. والقارئ لا يستطيع أن يعرف.' }
+      - text: { en: 'Reported, but not registered: the clicks. This is allowed when the report says that they were added later.', ar: 'ما ذُكر ولم يُسجّل: النقرات. وهذا جائز إذا قال التقرير إنها أُضيفت لاحقًا.' }
+      - text: { en: 'A good report has a sentence on each of the two changes and gives the results for all planned outcomes.', ar: 'في التقرير الجيد جملة عن كل من التغييرين، مع نتائج كل ما كان مخططًا قياسه.' }
+    result: { en: 'Where are the errors, and since when were clicks an outcome?', ar: 'أين الأخطاء؟ ومنذ متى كانت النقرات من النتائج المقيسة؟' }
+    answer: [errors, clicks]
+    check:
+      by: claims
+      claims: ['[[x for x in given.plan if x not in given.report], [x for x in given.report if x not in given.plan]] == [[answer[0]], [answer[1]]]']
+  - id: ex-writing-parts
+    title: { en: 'Where does each sentence belong?', ar: 'أين مكان كل جملة؟' }
+    problem:
+      - p: { en: 'Assign these sentences from an invented study to the parts of the paper:', ar: 'انسب هذه الجمل من دراسة مختلقة إلى أجزاء الورقة:' }
+      - list:
+          - { en: 'Chance divided the 60 participants into two groups.', ar: 'وزّعت المصادفة المشاركين وعددهم 60 على مجموعتين.' }
+          - { en: 'The mean time was 41 seconds with the new form and 50 seconds with the old one.', ar: 'كان متوسط الزمن 41 ثانية مع الاستمارة الجديدة و50 ثانية مع القديمة.' }
+          - { en: 'Whether shorter pages save time has hardly been studied so far, so we compare two versions of a form.', ar: 'لم يُدرس حتى الآن إلا قليلًا هل توفّر الصفحات الأقصر الوقت، ولذلك نقارن بين نسختين من استمارة.' }
+          - { en: 'One reason could be that the new form asks fewer questions on each page.', ar: 'قد يكون أحد الأسباب أن الاستمارة الجديدة تطرح في كل صفحة أسئلة أقل.' }
+        ordered: true
+    steps:
+      - text: { en: 'The first says what was done: methods.', ar: 'تقول الأولى ما الذي أُجري: الطرائق.' }
+      - text: { en: 'The second states a finding without explaining it: results.', ar: 'تذكر الثانية ما وُجد دون تفسير: النتائج.' }
+      - text: { en: 'The third names the gap and the aim: introduction. In a real paper, sources have to stand behind it.', ar: 'تسمّي الثالثة الفجوة والهدف: المقدمة. وفي ورقة حقيقية يجب أن تسندها مصادر.' }
+      - text: { en: 'The fourth offers an explanation, and "could" marks it as such: discussion.', ar: 'تقدّم الرابعة تفسيرًا، وكلمة «قد» تبيّن أنه كذلك: المناقشة.' }
+    result: { en: 'Methods, results, introduction, discussion.', ar: 'الطرائق، ثم النتائج، ثم المقدمة، ثم المناقشة.' }
+    check: { by: review, why: 'Assigning sentences to parts of a paper is a judgement about their function; there is nothing to compute.' }
+  - id: ex-writing-numbers
+    title: { en: 'Numbers that contradict each other', ar: 'أعداد يناقض بعضها بعضًا' }
+    problem:
+      - p:
+          en: 'An invented draft says: "We invited $80$ people, and $64$ ($75\%$) took part. Later $3$ withdrew their data, so we analysed $61$: $30$ in group A and $32$ in group B." Find the two contradictions.'
+          ar: 'تقول مسودة مختلقة: «دعونا $80$ شخصًا وشارك $64$ منهم ($75\%$). ثم سحب $3$ منهم بياناتهم، فحللنا بيانات $61$: $30$ في المجموعة A و$32$ في المجموعة B». جد التناقضين.'
+    given: { invited: 80, part: 64, percent: 75, withdrew: 3, analysed: 61, A: 30, B: 32 }
+    steps:
+      - text: { en: 'Calculate the share again.', ar: 'احسب النسبة من جديد.' }
+        math: '\frac{64}{80} = 0.8'
+      - text: { en: 'The number analysed is right.', ar: 'عدد من حُللت بياناتهم صحيح.' }
+        math: '64 - 3 = 61'
+      - text: { en: 'But the groups do not add up to it.', ar: 'لكن مجموع المجموعتين لا يساويه.' }
+        math: '30 + 32 = 62'
+      - text: { en: 'Only the authors can say which group size is wrong. Do not guess: look into the data and correct the text, the table and the abstract together.', ar: 'المؤلفون وحدهم يعرفون أي المجموعتين حجمها خاطئ. لا تخمّن: ارجع إلى البيانات وصحّح النص والجدول والملخص معًا.' }
+    result: { en: 'The share is $80\%$, not $75\%$, and the groups have $62$ members together, not $61$.', ar: 'النسبة $80\%$ لا $75\%$، وفي المجموعتين معًا $62$ شخصًا لا $61$.' }
+    answer: [80, 62]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * given.invited == 100 * given.part and answer[0] != given.percent'
+        - 'answer[1] - given.B == given.A and answer[1] != given.analysed and given.part - given.withdrew == given.analysed'
+  - id: ex-writing-source
+    title: { en: 'Using a source properly', ar: 'استعمال المصدر استعمالًا سليمًا' }
+    problem:
+      - p:
+          en: 'Source A, invented for practice, contains the sentence: "People who plan their week in the evening before it begins forget fewer appointments." Which of these versions are acceptable?'
+          ar: 'يحتوي المصدر A، وهو مختلق لغرض التدريب، على الجملة: «من يخططون لأسبوعهم في المساء الذي يسبقه ينسون مواعيد أقل». أي هذه الصيغ مقبولة؟'
+      - list:
+          - { en: 'People who plan their week in the evening before it starts forget fewer dates.', ar: 'من يخططون لأسبوعهم في المساء السابق له ينسون مواعيد أقل.' }
+          - { en: 'People who plan their week in the evening before it begins forget fewer appointments (Source A).', ar: 'من يخططون لأسبوعهم في المساء الذي يسبقه ينسون مواعيد أقل (المصدر A).' }
+          - { en: 'Early planning may help the memory: in Source A, those who prepared the week in advance missed fewer appointments.', ar: 'قد يفيد التخطيط المبكر الذاكرة: ففي المصدر A فاتت من أعدّوا أسبوعهم مسبقًا مواعيد أقل.' }
+        ordered: true
+    steps:
+      - text: { en: 'The first version replaces two words and names no source. It is plagiarism.', ar: 'تغيّر الصيغة الأولى كلمتين ولا تذكر مصدرًا. إنها انتحال.' }
+      - text: { en: 'The second names the source, but hides that the words are taken over as well. With quotation marks it would be a correct quotation.', ar: 'تذكر الثانية المصدر، لكنها تخفي أن الكلمات منقولة أيضًا. ولو وُضعت علامتا اقتباس لكانت اقتباسًا صحيحًا.' }
+      - text: { en: 'The third gives the idea in new words and a new sentence, names the source and says "may".', ar: 'تعرض الثالثة الفكرة بكلمات جديدة وتركيب جديد، وتذكر المصدر، وتقول «قد».' }
+      - text: { en: 'A practical way: read, close the source, write from memory, then compare and add the reference at once.', ar: 'طريقة عملية: اقرأ، ثم أغلق المصدر واكتب من الذاكرة، ثم قارن وأضف المرجع فورًا.' }
+    result: { en: 'Only the third is acceptable as it stands.', ar: 'الثالثة وحدها مقبولة كما هي.' }
+    check: { by: review, why: 'Comparing wordings and the marking of sources needs a reader; there is nothing to compute.' }
+applications:
+  - p:
+      en: 'The same questions arise with a customer survey, a test of an app with real users or a school project. Tell people what you want to know, collect as little as possible, and report also what did not work. For a first draft, write the methods and results while you still remember the details, and the abstract last.'
+      ar: 'تُطرح الأسئلة نفسها في استبيان للعملاء أو تجربة تطبيق مع مستعملين حقيقيين أو مشروع مدرسي. أخبر الناس بما تريد معرفته، واجمع أقل ما يمكن، واذكر أيضًا ما لم ينجح. وفي المسودة الأولى اكتب الطرائق والنتائج ما دمت تتذكر التفاصيل، واكتب الملخص في النهاية.'
+mistakes:
+  - wrong: { en: 'Collecting date of birth and address "in case we need them".', ar: 'جمع تاريخ الميلاد والعنوان «فقد نحتاج إليهما».' }
+    right: { en: 'Collect what the question needs. Often an age group is enough.', ar: 'اجمع ما يحتاج إليه السؤال. وكثيرًا ما تكفي فئة عمرية.' }
+  - wrong: { en: 'Asking for consent after the data have been collected.', ar: 'طلب الموافقة بعد جمع البيانات.' }
+    right: { en: 'Consent comes first. For exceptions, ask the responsible committee beforehand.', ar: 'الموافقة أولًا. أما الاستثناءات فاسأل عنها اللجنة المسؤولة مسبقًا.' }
+  - wrong: { en: 'Writing "the course improves marks" after a mere observation.', ar: 'كتابة «الدورة تحسّن الدرجات» بعد مجرد ملاحظة.' }
+    right: { en: 'Write "those who attended the course had better marks" and name possible confounders.', ar: 'اكتب «كانت درجات من حضروا الدورة أفضل» واذكر المتغيرات المربكة الممكنة.' }
+  - wrong: { en: 'Hiding the limits of the study.', ar: 'إخفاء حدود الدراسة.' }
+    right: { en: 'Name them, and say how they could have influenced the result.', ar: 'اذكرها، وبيّن كيف يمكن أن تكون قد أثرت في النتيجة.' }
+summary:
+  - { en: 'Consent is informed, voluntary and can be withdrawn; the rules depend on country and institution.', ar: 'الموافقة مبنية على معرفة، وطوعية، ويمكن سحبها، وتتوقف القواعد على البلد والمؤسسة.' }
+  - { en: 'Removing names is not enough: rare combinations identify people.', ar: 'لا يكفي حذف الأسماء: فالتركيبات النادرة تكشف الأشخاص.' }
+  - { en: 'Report everything that was planned, name every source and mark every quotation.', ar: 'اذكر كل ما كان مخططًا، وسمِّ كل مصدر، وميّز كل اقتباس.' }
+  - { en: 'Introduction: why. Methods: how. Results: what. Discussion: what it means.', ar: 'المقدمة: لماذا. الطرائق: كيف. النتائج: ماذا. المناقشة: ما المعنى.' }
+checks:
+  - id: chk-ethics-dependence
+    ask:
+      - p:
+          en: 'A lecturer wants to study her own students. Each of them is asked by her personally and signs a complete information sheet. What is still the main problem?'
+          ar: 'تريد محاضِرة أن تدرس طلابها. تسأل كل واحد منهم بنفسها، فيوقّع ورقة معلومات كاملة. ما المشكلة الرئيسة الباقية؟'
+    options:
+      - { en: 'None, because everyone has signed.', ar: 'لا مشكلة، لأن الجميع وقّعوا.' }
+      - { en: 'The students may fear disadvantages if they refuse, so the decision is not free.', ar: 'قد يخشى الطلاب ضررًا إذا رفضوا، فالقرار ليس حرًا.' }
+      - { en: 'Students must never take part in studies.', ar: 'لا يجوز للطلاب أبدًا أن يشاركوا في دراسات.' }
+    correct: [1]
+    explain:
+      en: 'She gives them marks, so a refusal feels risky. A person without influence on the marks should ask, and the lecturer should not learn who declined before the marks are final.'
+      ar: 'هي التي تمنحهم الدرجات، فيبدو الرفض محفوفًا بالخطر. ينبغي أن يسألهم شخص لا تأثير له في الدرجات، وألا تعرف المحاضِرة من رفض قبل أن تصبح الدرجات نهائية.'
+    check: { by: review, why: 'An ethical judgement about dependence; there is nothing to compute.' }
+  - id: chk-writing-flow
+    ask:
+      - p:
+          en: 'Of $150$ people invited, $120$ consent. Later $8$ withdraw, and $4$ are excluded by a rule that was fixed in advance. What percentage of those invited is analysed?'
+          ar: 'دُعي $150$ شخصًا ووافق $120$ منهم. ثم انسحب $8$، واستُبعد $4$ بقاعدة حُددت مسبقًا. ما النسبة المئوية لمن حُللت بياناتهم من المدعوين؟'
+    form: { t: num, d: 1, c: ['72', '0', '0', '0'] }
+    given: { invited: 150, consent: 120, withdrew: 8, excluded: 4 }
+    explain:
+      en: '$120 - 8 - 4 = 108$ people are analysed, and $\frac{108}{150} = 0.72$. Relative to those who consented it would be $90\%$. A report therefore says what its percentages refer to.'
+      ar: 'حُللت بيانات $120 - 8 - 4 = 108$ أشخاص، و$\frac{108}{150} = 0.72$. وبالنسبة إلى من وافقوا تكون $90\%$. لذلك يذكر التقرير إلى أي مجموع تعود نسبه المئوية.'
+    check: { by: claims, claims: ['answer * given.invited / 100 + given.excluded + given.withdrew == given.consent'] }
+  - id: chk-writing-results
+    ask:
+      - p: { en: 'Which sentence belongs in the results section?', ar: 'أي جملة مكانها قسم النتائج؟' }
+    options:
+      - { en: 'The difference is probably due to better sleep.', ar: 'يعود الفرق على الأرجح إلى نوم أفضل.' }
+      - { en: 'Of the 48 participants, 30 finished the task.', ar: 'أنهى 30 من المشاركين وعددهم 48 المهمة.' }
+      - { en: 'Participants were recruited with a notice at the library.', ar: 'استُقطب المشاركون بإعلان في المكتبة.' }
+      - { en: 'Future studies should include older people.', ar: 'ينبغي أن تشمل الدراسات المقبلة أشخاصًا أكبر سنًا.' }
+    correct: [1]
+    explain:
+      en: 'It reports a finding without an explanation. The first sentence explains and the last one looks ahead, so both belong in the discussion. The way of recruiting is part of the methods.'
+      ar: 'تذكر هذه الجملة ما وُجد دون تفسير. الجملة الأولى تفسّر والأخيرة تنظر إلى المستقبل، فمكانهما المناقشة. وطريقة استقطاب المشاركين جزء من الطرائق.'
+    check: { by: review, why: 'Assigning sentences to parts of a paper; there is nothing to compute.' }
+  - id: chk-ethics-translation
+    ask:
+      - p:
+          en: 'An author translates a paragraph from a foreign paper, changes the order of the sentences and names no source. How should this be judged?'
+          ar: 'يترجم كاتب فقرة من ورقة أجنبية، ويغيّر ترتيب الجمل، ولا يذكر مصدرًا. كيف نحكم على ذلك؟'
+    options:
+      - { en: 'It is fine, because no sentence was copied word for word.', ar: 'لا بأس به، لأنه لم تُنسخ أي جملة حرفيًا.' }
+      - { en: 'It is plagiarism, because ideas and structure of others appear as his own.', ar: 'هو انتحال، لأن أفكار الآخرين وبناء نصهم يظهران كأنهما من عمله.' }
+      - { en: 'It is falsification, because the order of the sentences was changed.', ar: 'هو تحريف، لأن ترتيب الجمل تغيّر.' }
+    correct: [1]
+    explain:
+      en: 'The authors must be named not only for the wording, but also for the ideas behind it. Falsification concerns changed data, pictures or procedures.'
+      ar: 'يجب ذكر المؤلفين لا من أجل الصياغة وحدها، بل من أجل الأفكار التي وراءها أيضًا. أما التحريف فيخص تغيير البيانات أو الصور أو الإجراءات.'
+    check: { by: review, why: 'Applying a definition to a described case; there is nothing to compute.' }
+related: [les-research-designs, les-literature-review, les-validity-reliability, les-research-questions, les-anonymisation]
+provenance: { text: original, data: synthetic }

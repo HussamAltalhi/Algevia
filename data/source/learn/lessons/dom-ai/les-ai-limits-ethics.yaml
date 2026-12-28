@@ -1,0 +1,318 @@
+id: les-ai-limits-ethics
+version: 1
+level: intermediate
+minutes: 40
+title: { en: 'Limits, risks and responsibility', ar: 'الحدود والمخاطر والمسؤولية' }
+teaches: [con-ai-responsibility]
+intro:
+  - p:
+      en: '"The system is right in 93.5 % of all cases." May it decide who is invited to a course? The sentence does not say who bears the errors, what an error costs, how the number was measured, or who answers for the result. Much of this can be calculated. The rest has to be decided by people, and it helps to know exactly where the calculation ends.'
+      ar: '«النظام مصيب في 93.5 % من كل الحالات.» هل يجوز له أن يقرر من يُدعى إلى دورة تدريبية؟ لا تقول الجملة من يتحمل الأخطاء، ولا كم يكلف الخطأ، ولا كيف قيس العدد، ولا من يُسأل عن النتيجة. يمكن حساب كثير من ذلك. أما الباقي فعلى الناس أن يقرروه، ومن المفيد أن نعرف بالضبط أين ينتهي الحساب.'
+objectives:
+  - { en: 'Compute error rates separately for groups and compare them.', ar: 'حساب معدلات الخطأ لكل مجموعة على حدة والمقارنة بينها.' }
+  - { en: 'Explain how the base rate and the number of test cases limit what a test shows.', ar: 'شرح كيف يحدّ المعدل الأساسي وعدد حالات الاختبار مما يُثبته الاختبار.' }
+  - { en: 'Show with a table that two measures of fairness can exclude each other.', ar: 'التوضيح بجدول أن مقياسين للعدالة قد لا يجتمعان.' }
+  - { en: 'Separate the part of an automated decision that can be calculated from the part people answer for.', ar: 'الفصل في القرار الآلي بين ما يمكن حسابه وما يُسأل عنه الناس.' }
+definitions: [trm-algorithmic-bias, trm-conditional-probability]
+theory:
+  - title: { en: 'What a score does not say', ar: 'ما لا تقوله الدرجة' }
+    body:
+      - p:
+          en: 'A model gives a case the score 0.8. The number deserves the name probability only if, among many cases with this score, about 80 % really turn out positive. This has to be tested; the model does not know it. Even then the score describes a large set of similar cases and leaves the single case open.'
+          ar: 'يعطي نموذج حالةً ما الدرجة 0.8. لا يستحق هذا العدد اسم الاحتمال إلا إذا تبيّن أن نحو 80 % من حالات كثيرة لها هذه الدرجة إيجابية فعلًا. ويجب اختبار ذلك، فالنموذج لا يعرفه. وحتى عندئذ تصف الدرجة عددًا كبيرًا من الحالات المتشابهة، ولا تحسم الحالة المفردة.'
+      - p:
+          en: 'A test result also belongs to the place where it was measured. The share of true alarms among all alarms depends on the base rate, that is, on how frequent the real cases are. Move the same model to a place with fewer real cases: if its error rates stay the same and it raises false alarms at all, a larger share of its alarms is false.'
+          ar: 'ونتيجة الاختبار مرتبطة أيضًا بالمكان الذي قيست فيه. فنصيب الإنذارات الصحيحة من كل الإنذارات يتوقف على المعدل الأساسي، أي على مدى تكرار الحالات الحقيقية. انقل النموذج نفسه إلى مكان حالاته الحقيقية أقل: إذا بقيت معدلات خطئه كما هي، وكانت له إنذارات كاذبة أصلًا، ازداد نصيب الإنذارات الكاذبة من كل إنذاراته.'
+  - title: { en: 'How bias gets into a system', ar: 'كيف يدخل التحيز إلى النظام' }
+    body:
+      - p:
+          en: 'Algorithmic bias rarely stands in the program as a line that one could delete. Typical ways in are:'
+          ar: 'نادرًا ما يظهر التحيز الخوارزمي (algorithmic bias) في البرنامج سطرًا يمكن حذفه. ومن طرق دخوله المعتادة:'
+      - list:
+          - { en: 'The label records an earlier human decision ("was invited") instead of the thing itself ("was suitable"). The model learns to repeat the decision.', ar: 'تسجّل التسمية (label) قرارًا بشريًا سابقًا («دُعي») بدل الشيء نفسه («كان مناسبًا»). فيتعلم النموذج أن يكرر القرار.' }
+          - { en: 'One group has few examples. The model fits it badly, and the test cannot show it clearly.', ar: 'لإحدى المجموعات أمثلة قليلة. فيلائمها النموذج ملاءمة سيئة، ولا يستطيع الاختبار أن يُظهر ذلك بوضوح.' }
+          - { en: 'A harmless-looking feature, such as the district, stands in for membership of a group. It is called a proxy.', ar: 'تنوب سمة تبدو بريئة، مثل الحي السكني، عن الانتماء إلى مجموعة. وتُسمّى سمة بديلة (proxy).' }
+          - { en: 'The decisions of the system shape the data from which it learns next; this is called feedback. Whoever is never invited can never prove suitable.', ar: 'تشكّل قرارات النظام البيانات التي يتعلم منها لاحقًا، وتُسمّى هذه الظاهرة التغذية الراجعة (feedback). فمن لا يُدعى أبدًا لا يستطيع أبدًا أن يثبت أنه مناسب.' }
+  - title: { en: 'Fairness has several measures', ar: 'للعدالة مقاييس عدة' }
+    body:
+      - p:
+          en: 'Suppose a system chooses people for a course, and later it is known who was suitable. For each group one can ask:'
+          ar: 'لنفترض أن نظامًا يختار أشخاصًا لدورة، ثم يُعرف لاحقًا من كان مناسبًا. يمكن أن نسأل عن كل مجموعة:'
+      - table:
+          caption: { en: 'Three questions about each group', ar: 'ثلاثة أسئلة عن كل مجموعة' }
+          head:
+            - { en: 'Measure', ar: 'المقياس' }
+            - { en: 'Question', ar: 'السؤال' }
+          rows:
+            - [ { en: 'selection rate', ar: 'نسبة الاختيار' }, { en: 'Which share of the group is chosen?', ar: 'ما نسبة المختارين من المجموعة؟' } ]
+            - [ { en: 'share found (recall)', ar: 'نسبة المكتشفين (الاستدعاء recall)' }, { en: 'Which share of the suitable people is chosen?', ar: 'ما نسبة المختارين من بين المناسبين؟' } ]
+            - [ { en: 'share of right choices (precision)', ar: 'نسبة الاختيارات الصحيحة (الدقة الإيجابية precision)' }, { en: 'Which share of the chosen people is suitable?', ar: 'ما نسبة المناسبين من بين المختارين؟' } ]
+      - p:
+          en: 'Each question sounds like fairness, and usually they cannot all be equal for two groups. Let $p$ be the share of suitable people in a group, $t$ the share of them that is found, and $u$ the share of unsuitable people chosen by mistake. By Bayes'' theorem the share of right choices is'
+          ar: 'يبدو كل سؤال من هذه تعبيرًا عن العدالة، لكنها في العادة لا تتساوى كلها بين مجموعتين. ليكن $p$ نسبة المناسبين في المجموعة، و$t$ نسبة المكتشفين منهم، و$u$ نسبة غير المناسبين الذين اختيروا خطأً. وفق مبرهنة بايز تكون نسبة الاختيارات الصحيحة'
+      - math: '\frac{t \cdot p}{t \cdot p + u \cdot (1 - p)}'
+      - p:
+          en: 'If $t$ and $u$ are positive and the same in both groups, this value grows with $p$. So with different shares of suitable people, equal error rates force different shares of right choices. Only special cases escape, for example $u = 0$: a system that never chooses anyone unsuitable. Which measure should count is therefore a decision that must be made and justified; no formula makes it.'
+          ar: 'إذا كان $t$ و$u$ موجبين ومتساويين في المجموعتين فإن هذه القيمة تكبر مع $p$. إذن عندما تختلف نسبة المناسبين يفرض تساوي معدلات الخطأ اختلاف نسبة الاختيارات الصحيحة. ولا يُستثنى إلا حالات خاصة، مثل $u = 0$: نظام لا يختار أبدًا شخصًا غير مناسب. لذلك فإن تحديد المقياس المعتمد قرار يجب اتخاذه وتعليله، ولا تتخذه أي صيغة.'
+  - title: { en: 'The threshold is a decision about costs', ar: 'حد القرار قرار بشأن التكاليف' }
+    body:
+      - p:
+          en: 'Suppose the scores really are probabilities. Acting needlessly costs $a$, failing to act when it was necessary costs $b$, and right decisions cost nothing. For a case with probability $x$ the expected costs are $a(1 - x)$ if we act and $bx$ if we do not. Acting is cheaper when $x > \frac{a}{a + b}$. The graph shows the difference of the two; below zero, acting is cheaper. Change $a$ and $b$ and watch the zero move:'
+          ar: 'لنفترض أن الدرجات احتمالات فعلًا. تكلفة التدخل بلا حاجة $a$، وتكلفة عدم التدخل عند الحاجة $b$، والقرارات الصحيحة بلا تكلفة. لحالة احتمالها $x$ تكون التكلفة المتوقعة $a(1 - x)$ إذا تدخلنا، و$bx$ إذا لم نتدخل. يكون التدخل أرخص عندما $x > \frac{a}{a + b}$. يعرض الرسم الفرق بينهما، وتحت الصفر يكون التدخل أرخص. غيّر $a$ و$b$ وراقب انتقال الصفر:'
+      - tool: plot
+        preset: 'a*(1 - x) - b*x; a=5 1:10; b=5 1:20; x 0:1; y -20:10'
+      - p:
+          en: 'The value 0.5 is right only when both errors cost the same. And the costs $a$ and $b$ are not found in the data: somebody has to say how bad each error is, and for whom.'
+          ar: 'القيمة 0.5 صحيحة فقط عندما تتساوى تكلفتا الخطأين. ولا توجد التكلفتان $a$ و$b$ في البيانات: على شخص ما أن يقول ما مدى سوء كل خطأ، وعلى من يقع.'
+  - title: { en: 'Who answers for it', ar: 'من يُسأل عن ذلك' }
+    body:
+      - p:
+          en: 'A model cannot give reasons for its purpose, apologise or repair a damage. People choose the purpose, the data, the measure and the threshold, and people decide to use the result. Before a system decides about others, these questions need written answers and a name beside each:'
+          ar: 'لا يستطيع النموذج أن يبرر الغرض منه، ولا أن يعتذر، ولا أن يصلح ضررًا. الناس هم من يختارون الغرض والبيانات والمقياس وحد القرار، وهم من يقررون استعمال النتيجة. قبل أن يقرر نظام في شأن الآخرين تحتاج الأسئلة التالية إلى إجابات مكتوبة، وإلى اسم بجانب كل منها:'
+      - list:
+          - { en: 'What is the system for, and for what must it not be used?', ar: 'ما الغرض من النظام؟ وفي ماذا لا يجوز استعماله؟' }
+          - { en: 'Who is affected, and how large are the errors for each group?', ar: 'من يتأثر به؟ وما حجم الأخطاء لكل مجموعة؟' }
+          - { en: 'How does an affected person learn of the decision, object to it and have it corrected?', ar: 'كيف يعلم المتأثر بالقرار، وكيف يعترض عليه، وكيف يُصحَّح؟' }
+          - { en: 'Who watches the results in operation, and who may switch the system off?', ar: 'من يراقب النتائج أثناء التشغيل؟ ومن يحق له إيقاف النظام؟' }
+      - note:
+          en: 'A person at the end of the process is a safeguard only with enough time, enough information and the power to decide differently. What the law demands depends on the country and the date, and is not the subject of this lesson.'
+          ar: 'لا يكون وجود إنسان في نهاية العملية ضمانة إلا إذا توفر له الوقت الكافي والمعلومات الكافية وصلاحية اتخاذ قرار مخالف. أما ما يطلبه القانون فيتوقف على البلد والتاريخ، وليس موضوع هذا الدرس.'
+        tone: info
+examples:
+  - id: ex-eth-groups
+    title: { en: 'A good average can hide a bad part', ar: 'قد يخفي المتوسط الجيد جزءًا سيئًا' }
+    problem:
+      - p: { en: 'The table holds made-up test results of one model. How large is the error rate overall and in each group?', ar: 'في الجدول نتائج اختبار مصطنعة لنموذج واحد. ما معدل الخطأ إجمالًا وفي كل مجموعة؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE tests(grp TEXT, site TEXT, cases INTEGER, errors INTEGER);
+            INSERT INTO tests VALUES
+              ('A', 'north', 500, 20), ('A', 'south', 400, 25),
+              ('B', 'north', 60, 11), ('B', 'south', 40, 9);
+          src: |
+            SELECT 'all' AS grp, SUM(cases) AS cases, SUM(errors) AS errors,
+                   ROUND(100.0 * SUM(errors) / SUM(cases), 1) AS percent
+            FROM tests
+            UNION ALL
+            SELECT grp, SUM(cases), SUM(errors),
+                   ROUND(100.0 * SUM(errors) / SUM(cases), 1)
+            FROM tests
+            GROUP BY grp
+            ORDER BY cases DESC;
+          out: |
+            grp | cases | errors | percent
+            all | 1000 | 65 | 6.5
+            A | 900 | 45 | 5.0
+            B | 100 | 20 | 20.0
+    steps:
+      - text: { en: 'The overall rate is a weighted mean: group A counts nine times as much as group B.', ar: 'المعدل الإجمالي متوسط موزون: وزن المجموعة A فيه تسعة أمثال وزن المجموعة B.' }
+        math: '0.9 \cdot 5 + 0.1 \cdot 20 = 6.5'
+      - text: { en: 'A member of B meets an error four times as often. The sentence "right in 93.5 %" is true and hides exactly this.', ar: 'يتعرض أفراد B للخطأ بمعدل يساوي أربعة أمثال معدله في A. والجملة «مصيب في 93.5 %» صحيحة، وتخفي هذا بالذات.' }
+      - text: { en: 'The cause is still open: too few examples, poorer measurements, or a label that means something else in B. The table shows where to look.', ar: 'يبقى السبب غير معروف: أمثلة قليلة جدًا، أو قياسات أضعف، أو تسمية لها معنى آخر في B. يبيّن الجدول أين نبحث.' }
+    result: { en: 'Overall $6.5$ % of the cases are wrong. In A it is $45$ of $900$, every twentieth case; in B $20$ of $100$, every fifth.', ar: 'الحالات الخاطئة إجمالًا $6.5$ %. في A يخطئ النموذج في $45$ من $900$، أي في حالة من كل عشرين، وفي B في $20$ من $100$، أي في حالة من كل خمس.' }
+    check: { by: code }
+  - id: ex-eth-base-rate
+    title: { en: 'The same model in another place', ar: 'النموذج نفسه في مكان آخر' }
+    problem:
+      - p:
+          en: 'Made-up numbers: a model reports $\frac{4}{5}$ of the faulty machines and, wrongly, $\frac{1}{10}$ of the sound ones. In plant A $\frac{1}{5}$ of the machines are faulty, in plant B $\frac{1}{50}$. Which share of the reports is right in each plant?'
+          ar: 'أعداد مصطنعة: يبلّغ نموذج عن $\frac{4}{5}$ من الآلات المعطلة، وعن $\frac{1}{10}$ من الآلات السليمة خطأً. في المصنع A تكون $\frac{1}{5}$ من الآلات معطلة، وفي المصنع B تكون $\frac{1}{50}$ منها معطلة. ما نسبة البلاغات الصحيحة في كل مصنع؟'
+    given: { found: '4/5', alarm: '1/10', A: '1/5', B: '1/50' }
+    steps:
+      - text: { en: 'Think of 1000 machines in plant A: 200 faulty, 800 sound. The model reports 160 of the first and 80 of the second.', ar: 'تخيّل 1000 آلة في المصنع A: منها 200 معطلة و800 سليمة. يبلّغ النموذج عن 160 من الأولى و80 من الثانية.' }
+        math: '\frac{160}{160 + 80} = \frac{2}{3}'
+      - text: { en: 'Of 1000 machines in plant B only 20 are faulty and 980 are sound. Now 16 right reports stand against 98 false ones.', ar: 'ومن 1000 آلة في المصنع B تكون 20 فقط معطلة و980 سليمة. الآن يقابل 16 بلاغًا صحيحًا 98 بلاغًا كاذبًا.' }
+        math: '\frac{16}{16 + 98} = \frac{8}{57}'
+      - text: { en: 'The model reacts to a machine in the same way in both plants. Still, its reports mean something different, and B needs a test of its own.', ar: 'يتصرف النموذج مع الآلة بالطريقة نفسها في المصنعين. ومع ذلك يختلف معنى بلاغاته، ويحتاج B إلى اختبار خاص به.' }
+    result: { en: 'In A $\frac{2}{3}$ of the reports are right, in B only $\frac{8}{57} \approx 0.14$.', ar: 'في A تكون $\frac{2}{3}$ من البلاغات صحيحة، وفي B تكون الصحيحة $\frac{8}{57} \approx 0.14$ فقط.' }
+    answer: ['2/3', '8/57']
+    check:
+      by: claims
+      claims:
+        - '[x / (1 - x) for x in answer] == [r / (1 - r) * given.found / given.alarm for r in (given.A, given.B)]'
+  - id: ex-eth-few-cases
+    title: { en: 'No error in ten cases', ar: 'لا خطأ في عشر حالات' }
+    problem:
+      - p:
+          en: 'For a small group there are only 10 test cases, and the model makes no error on them. Suppose its true error rate in this group were $\frac{1}{5}$ and the cases were independent. How likely would such a spotless test be?'
+          ar: 'لا توجد لمجموعة صغيرة إلا 10 حالات اختبار، ولا يخطئ النموذج في أي منها. لنفترض أن معدل خطئه الحقيقي في هذه المجموعة $\frac{1}{5}$ وأن الحالات مستقلة. ما احتمال اختبار بلا خطأ كهذا؟'
+    given: { n: 10, e: '1/5' }
+    steps:
+      - text: { en: 'Each case goes well with probability $\frac{4}{5}$, and all must go well.', ar: 'تنجح كل حالة باحتمال $\frac{4}{5}$، ويجب أن تنجح كلها.' }
+        math: '\left(\frac{4}{5}\right)^{10} = \frac{1048576}{9765625} \approx 0.107'
+      - text: { en: 'So a model that is wrong in every fifth case still passes this test about once in nine attempts. With 100 cases instead of 10, the probability of a spotless test would be below one in a million.', ar: 'إذن النموذج الذي يخطئ في خُمس الحالات يجتاز هذا الاختبار نحو مرة في كل تسع محاولات. ولو كانت الحالات 100 بدل 10 لكان احتمال اختبار بلا خطأ أقل من واحد في المليون.' }
+      - text: { en: 'This is not the probability that the error rate is $\frac{1}{5}$. It only shows that the test cannot rule out such a rate.', ar: 'ليس هذا احتمال أن يكون معدل الخطأ $\frac{1}{5}$. فهو يبيّن فقط أن الاختبار لا يستطيع استبعاد معدل كهذا.' }
+    result: { en: 'The probability is $\frac{1048576}{9765625} \approx 0.107$. "No error found" is weak evidence here, and a report must state the number of cases.', ar: 'الاحتمال $\frac{1048576}{9765625} \approx 0.107$. فعبارة «لم يُعثر على خطأ» دليل ضعيف هنا، ويجب أن يذكر التقرير عدد الحالات.' }
+    answer: '1048576/9765625'
+    check:
+      by: claims
+      claims:
+        - 'expand((1 - given.e + given.e * symbols("t")) ** int(given.n)).coeff(symbols("t"), 0) == answer'
+        - '(1 - given.e) ** 100 * 10 ** 6 < 1 and 9 * answer < 1 and 10 * answer > 1'
+  - id: ex-eth-proxy
+    title: { en: 'The group was deleted, the difference stayed', ar: 'حُذفت المجموعة وبقي الفرق' }
+    problem:
+      - p:
+          en: 'A rule invites everybody from district 1 and nobody from district 2. The column "group" was removed beforehand. The made-up table shows where the applicants live. Which share of each group is invited?'
+          ar: 'تدعو قاعدة كل من يسكن الحي 1، ولا تدعو أحدًا من الحي 2. وقد حُذف عمود «المجموعة» مسبقًا. يبيّن الجدول المصطنع أين يسكن المتقدمون. ما نسبة المدعوين من كل مجموعة؟'
+      - table:
+          head: [ { en: 'Group', ar: 'المجموعة' }, { en: 'District 1', ar: 'الحي 1' }, { en: 'District 2', ar: 'الحي 2' } ]
+          rows:
+            - [ 'A', 80, 20 ]
+            - [ 'B', 10, 90 ]
+    given: { A: [80, 20], B: [10, 90] }
+    steps:
+      - text: { en: 'In group A 80 of 100 people live in district 1, in group B 10 of 100.', ar: 'في المجموعة A يسكن 80 من 100 شخص في الحي 1، وفي المجموعة B يسكنه 10 من 100.' }
+        math: '\frac{80}{80 + 20} = \frac{4}{5}, \quad \frac{10}{10 + 90} = \frac{1}{10}'
+      - text: { en: 'The rule never sees the group. But the district carries much of this information.', ar: 'لا ترى القاعدة المجموعة أبدًا. لكن الحي يحمل جزءًا كبيرًا من هذه المعلومة.' }
+      - text: { en: 'Without the deleted column nobody would even notice the difference. A check needs data about the group, kept apart from the decision and protected.', ar: 'ولولا العمود المحذوف لما لاحظ أحد الفرق أصلًا. يحتاج الفحص إلى بيانات عن المجموعة، محفوظة بعيدًا عن القرار ومحمية.' }
+    result: { en: 'Invited are $\frac{4}{5}$ of group A and $\frac{1}{10}$ of group B.', ar: 'يُدعى $\frac{4}{5}$ من المجموعة A و$\frac{1}{10}$ من المجموعة B.' }
+    answer: ['4/5', '1/10']
+    check: { by: claims, claims: ['[answer[0] * sum(given.A), answer[1] * sum(given.B)] == [given.A[0], given.B[0]]'] }
+  - id: ex-eth-label
+    title: { en: 'Perfect against the wrong target', ar: 'نتيجة كاملة قياسًا إلى هدف خاطئ' }
+    problem:
+      - p:
+          en: 'A model was trained on the label "was chosen earlier" and repeats every earlier decision exactly. In this made-up record nobody unsuitable was ever chosen. Which share of the suitable people does the model choose in each group?'
+          ar: 'دُرّب نموذج على التسمية «اختير سابقًا»، وهو يكرر كل قرار سابق تمامًا. في هذا السجل المصطنع لم يُختر قط شخص غير مناسب. ما نسبة من يختارهم النموذج من بين المناسبين في كل مجموعة؟'
+      - table:
+          head: [ { en: 'Group', ar: 'المجموعة' }, { en: 'Suitable', ar: 'المناسبون' }, { en: 'Of these, chosen earlier', ar: 'من اختير منهم سابقًا' } ]
+          rows:
+            - [ 'A', 40, 30 ]
+            - [ 'B', 40, 10 ]
+    given: { A: [40, 30], B: [40, 10] }
+    steps:
+      - text: { en: 'Measured against its label, the model makes no error at all: it agrees with every earlier decision.', ar: 'إذا قيس النموذج بتسميته فلا خطأ له إطلاقًا: فهو يوافق كل قرار سابق.' }
+      - text: { en: 'Measured against suitability, it carries the old difference on.', ar: 'وإذا قيس بمن هم مناسبون فعلًا فهو يُبقي الفرق القديم مستمرًا.' }
+        math: '\frac{30}{40} = \frac{3}{4}, \quad \frac{10}{40} = \frac{1}{4}'
+      - text: { en: 'More data of the same kind would not help. What has to change is the question that the label answers.', ar: 'ولن تنفع بيانات أكثر من النوع نفسه. ما يجب تغييره هو السؤال الذي تجيب عنه التسمية.' }
+    result: { en: 'The model finds $\frac{3}{4}$ of the suitable people in A and $\frac{1}{4}$ in B, with a reported error of zero.', ar: 'يجد النموذج $\frac{3}{4}$ من المناسبين في A و$\frac{1}{4}$ منهم في B، مع خطأ معلن يساوي صفرًا.' }
+    answer: ['3/4', '1/4']
+    check: { by: claims, claims: ['[1 - x for x in answer] == [(g[0] - g[1]) / g[0] for g in (given.A, given.B)]'] }
+  - id: ex-eth-conflict
+    title: { en: 'Equal error rates, unequal result', ar: 'معدلات خطأ متساوية ونتيجة غير متساوية' }
+    problem:
+      - p:
+          en: 'In both groups a system chooses $\frac{4}{5}$ of the suitable and $\frac{1}{5}$ of the unsuitable people. How many are chosen in each group of the made-up table, and which share of the chosen is suitable?'
+          ar: 'يختار نظام في كلتا المجموعتين $\frac{4}{5}$ من المناسبين و$\frac{1}{5}$ من غير المناسبين. كم شخصًا يُختار من كل مجموعة في الجدول المصطنع؟ وما نسبة المناسبين من بين المختارين؟'
+      - table:
+          head: [ { en: 'Group', ar: 'المجموعة' }, { en: 'Suitable', ar: 'المناسبون' }, { en: 'Unsuitable', ar: 'غير المناسبين' } ]
+          rows:
+            - [ 'A', 60, 40 ]
+            - [ 'B', 30, 70 ]
+    given: { t: '4/5', u: '1/5', A: [60, 40], B: [30, 70] }
+    steps:
+      - text: { en: 'Chosen in A:', ar: 'المختارون من A:' }
+        math: '\frac{4}{5} \cdot 60 + \frac{1}{5} \cdot 40 = 48 + 8 = 56'
+      - text: { en: 'Chosen in B:', ar: 'المختارون من B:' }
+        math: '\frac{4}{5} \cdot 30 + \frac{1}{5} \cdot 70 = 24 + 14 = 38'
+      - text: { en: 'Share of suitable people among the chosen:', ar: 'نسبة المناسبين من بين المختارين:' }
+        math: '\frac{48}{56} = \frac{6}{7}, \quad \frac{24}{38} = \frac{12}{19}'
+      - text: { en: 'Somebody from A may say: suitable people have the same chance everywhere, that is fair. Somebody from B may answer: fewer of us are chosen, and those chosen are trusted less. Both statements about the numbers are correct.', ar: 'قد يقول شخص من A: للمناسبين الفرصة نفسها في كل مكان، وهذا عادل. وقد يجيب شخص من B: يُختار منا عدد أقل، والثقة بمن يُختار منا أقل. وكلا القولين عن الأعداد صحيح.' }
+    result: { en: 'Chosen are $56$ of A and $38$ of B; suitable among them are $\frac{6}{7}$ and $\frac{12}{19}$.', ar: 'يُختار $56$ من A و$38$ من B، ونسبتا المناسبين بينهم $\frac{6}{7}$ و$\frac{12}{19}$.' }
+    answer: [56, 38, '6/7', '12/19']
+    check:
+      by: claims
+      claims:
+        - 'answer[:2] == [sum(g) - (1 - given.t) * g[0] - (1 - given.u) * g[1] for g in (given.A, given.B)]'
+        - '[x / (1 - x) for x in answer[2:]] == [g[0] / g[1] * given.t / given.u for g in (given.A, given.B)]'
+  - id: ex-eth-threshold
+    title: { en: 'Acting at 30 %', ar: 'التدخل عند 30 %' }
+    problem:
+      - p:
+          en: 'A model reports a water leak with probability 0.3; its probabilities have been tested and hold. A needless visit costs 2 units, an overlooked leak 18 units, and right decisions count as free (made-up costs). Should somebody be sent? From which probability on?'
+          ar: 'يبلّغ نموذج عن تسرب ماء باحتمال 0.3، وقد اختُبرت احتمالاته وثبتت صحتها. تكلف زيارة بلا حاجة 2 من الوحدات، ويكلف تسرب لم يُنتبه إليه 18 وحدة، وتُعد القرارات الصحيحة بلا تكلفة (تكاليف مصطنعة). هل يُرسَل أحد؟ وابتداءً من أي احتمال؟'
+    given: { x: '0.3', a: 2, b: 18 }
+    steps:
+      - text: { en: 'Expected cost of a visit: it is needless with probability 0.7.', ar: 'التكلفة المتوقعة للزيارة: تكون بلا حاجة باحتمال 0.7.' }
+        math: '0.7 \cdot 2 = 1.4'
+      - text: { en: 'Expected cost of doing nothing:', ar: 'التكلفة المتوقعة لعدم فعل شيء:' }
+        math: '0.3 \cdot 18 = 5.4'
+      - text: { en: 'Both are equal where $2(1 - x) = 18x$, that is $20x = 2$.', ar: 'تتساوى التكلفتان عندما $2(1 - x) = 18x$، أي $20x = 2$.' }
+        math: '\frac{2}{2 + 18} = 0.1'
+      - text: { en: 'A rule "act from 0.5 on" would ignore this case. It looks neutral, but says silently that both errors are equally bad.', ar: 'القاعدة «تدخّل ابتداءً من 0.5» كانت ستتجاهل هذه الحالة. تبدو محايدة، لكنها تقول ضمنًا إن الخطأين متساويان في السوء.' }
+    result: { en: 'Yes: a visit costs $1.4$ on average, waiting $5.4$. Above $0.1$ the visit is cheaper.', ar: 'نعم: تكلف الزيارة $1.4$ في المتوسط، ويكلف الانتظار $5.4$. وفوق $0.1$ تكون الزيارة أرخص.' }
+    answer: ['1.4', '5.4', '0.1']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == given.a - given.a * given.x and answer[1] == given.b - given.b * (1 - given.x)'
+        - 'solve(Eq(given.a * (1 - symbols("x")), given.b * symbols("x")), symbols("x")) == [answer[2]]'
+applications:
+  - p:
+      en: 'These calculations belong in every test report of a system that decides about people: the error rates per group with the number of cases, the share of right reports at the base rate of the place of use, and the costs behind the threshold, with the name of the person who fixed them. When the place, the people or the data change, the test has to be repeated.'
+      ar: 'مكان هذه الحسابات هو كل تقرير اختبار لنظام يقرر في شأن الناس: معدلات الخطأ لكل مجموعة مع عدد الحالات، ونسبة البلاغات الصحيحة عند المعدل الأساسي في مكان الاستعمال، والتكاليف التي بُني عليها حد القرار مع اسم من حددها. وإذا تغير المكان أو الناس أو البيانات وجبت إعادة الاختبار.'
+mistakes:
+  - wrong: { en: '"The model is neutral, because it only calculates."', ar: '«النموذج محايد لأنه يحسب فقط.»' }
+    right: { en: 'It calculates correctly with labels, features and costs that people have chosen. A one-sided choice remains one-sided after the calculation.', ar: 'يحسب النموذج حسابًا صحيحًا بتسميات وسمات وتكاليف اختارها الناس. والاختيار المنحاز يبقى منحازًا بعد الحساب.' }
+  - wrong: { en: 'Deleting the group from the data and considering the matter closed.', ar: 'حذف المجموعة من البيانات واعتبار الأمر منتهيًا.' }
+    right: { en: 'Other features may carry the same information. Compare the results per group.', ar: 'قد تحمل سمات أخرى المعلومة نفسها. قارن النتائج لكل مجموعة.' }
+  - wrong: { en: 'Calling a system fair because one measure is equal for all groups.', ar: 'وصف نظام بالعدل لأن مقياسًا واحدًا متساوٍ لكل المجموعات.' }
+    right: { en: 'Name the measure, report the others too, and give reasons for the choice.', ar: 'اذكر المقياس، وأعلن المقاييس الأخرى أيضًا، وعلّل الاختيار.' }
+  - wrong: { en: '"A person confirms every decision, so nothing can go wrong."', ar: '«يؤكد إنسان كل قرار، فلا يمكن أن يقع خطأ.»' }
+    right: { en: 'Calculate how many minutes there are per case. Whoever has no time for a second look can only confirm what the screen says.', ar: 'احسب كم دقيقة تتوفر لكل حالة. فمن لا وقت لديه لنظرة ثانية لا يستطيع إلا أن يؤكد ما تقوله الشاشة.' }
+summary:
+  - { en: 'Report errors per group and with the number of cases; an average hides differences.', ar: 'اعرض الأخطاء لكل مجموعة ومعها عدد الحالات، فالمتوسط يخفي الفروق.' }
+  - { en: 'The share of right alarms changes with the base rate, so a test holds for its place.', ar: 'تتغير نسبة الإنذارات الصحيحة مع المعدل الأساسي، فالاختبار يصح لمكانه.' }
+  - { en: 'Labels, missing examples, proxies and feedback bring bias in, usually without intention.', ar: 'يدخل التحيز عبر التسميات والأمثلة الناقصة والسمات البديلة والتغذية الراجعة، وغالبًا دون قصد.' }
+  - { en: 'Measures of fairness can exclude each other; the choice among them and the threshold must be justified by people.', ar: 'قد لا تجتمع مقاييس العدالة، وعلى الناس أن يعللوا الاختيار بينها واختيار حد القرار.' }
+checks:
+  - id: chk-eth-transfer
+    ask:
+      - p:
+          en: 'A model finds $\frac{9}{10}$ of the real cases and raises a false alarm for $\frac{1}{10}$ of the others. In the laboratory half of the test cases were real, and $\frac{9}{10}$ of the alarms were right. In use only $\frac{1}{10}$ of the cases are real. Which share of the alarms is right there?'
+          ar: 'يكتشف نموذج $\frac{9}{10}$ من الحالات الحقيقية، ويطلق إنذارًا كاذبًا لـ $\frac{1}{10}$ من الحالات الأخرى. في المختبر كان نصف حالات الاختبار حقيقيًا، وكانت $\frac{9}{10}$ من الإنذارات صحيحة. أما عند الاستعمال فإن $\frac{1}{10}$ فقط من الحالات حقيقية. ما نسبة الإنذارات الصحيحة هناك؟'
+    form: { t: num, d: 1, c: ['1/2', '0', '0', '0'] }
+    given: { found: '9/10', alarm: '1/10', lab: '9/10', use: '1/10' }
+    explain:
+      en: 'Of 100 cases 10 are real and give 9 alarms; the 90 others also give 9: $\frac{9}{9 + 9} = \frac{1}{2}$. The model has not become worse, but real cases are rarer.'
+      ar: 'من بين 100 حالة 10 حقيقية تعطي 9 إنذارات، وتعطي الحالات الأخرى وعددها 90 أيضًا 9 إنذارات: $\frac{9}{9 + 9} = \frac{1}{2}$. لم يصبح النموذج أسوأ، بل صارت الحالات الحقيقية أندر.'
+    check:
+      by: claims
+      claims:
+        - 'answer / (1 - answer) == given.use / (1 - given.use) * given.found / given.alarm'
+        - 'given.lab / (1 - given.lab) == given.found / given.alarm'
+  - id: chk-eth-measures
+    ask:
+      - p: { en: 'Two groups of 100 people each, with made-up numbers. Which measure is equal for both groups?', ar: 'مجموعتان في كل منهما 100 شخص، والأعداد مصطنعة. أي مقياس متساوٍ في المجموعتين؟' }
+      - table:
+          head: [ { en: 'Group', ar: 'المجموعة' }, { en: 'Suitable', ar: 'المناسبون' }, { en: 'Chosen', ar: 'المختارون' }, { en: 'Suitable and chosen', ar: 'المناسبون المختارون' } ]
+          rows:
+            - [ 'A', 50, 50, 40 ]
+            - [ 'B', 20, 50, 18 ]
+    options:
+      - { en: 'the share of the suitable people who are chosen', ar: 'نسبة المختارين من بين المناسبين' }
+      - { en: 'the share of the group that is chosen', ar: 'نسبة المختارين من المجموعة' }
+      - { en: 'the share of the chosen people who are suitable', ar: 'نسبة المناسبين من بين المختارين' }
+      - { en: 'none of the three', ar: 'لا شيء من الثلاثة' }
+    correct: [1]
+    given: { size: 100, A: [50, 50, 40], B: [20, 50, 18] }
+    explain:
+      en: 'Half of each group is chosen. Of the suitable people $\frac{40}{50} = 0.8$ are found in A and $\frac{18}{20} = 0.9$ in B. Of the chosen people $0.8$ are suitable in A, but only $\frac{18}{50} = 0.36$ in B.'
+      ar: 'يُختار نصف كل مجموعة. ومن المناسبين يُكتشف $\frac{40}{50} = 0.8$ في A و$\frac{18}{20} = 0.9$ في B. ومن المختارين تكون نسبة المناسبين $0.8$ في A، و$\frac{18}{50} = 0.36$ فقط في B.'
+    check: { by: claims, claims: ['[i for i, (x, y) in enumerate([(given.A[2] / given.A[0], given.B[2] / given.B[0]), (given.A[1] / given.size, given.B[1] / given.size), (given.A[2] / given.A[1], given.B[2] / given.B[1])]) if x == y] == [answer]'] }
+  - id: chk-eth-act
+    ask:
+      - p: { en: 'A tested model gives a failure the probability 0.3. A needless inspection costs 5 units, an unnoticed failure 20 units; right decisions count as free. What follows from the expected costs?', ar: 'يعطي نموذج مختبَر عطلًا ما الاحتمال 0.3. يكلف فحص بلا حاجة 5 وحدات، ويكلف عطل لم يُلاحظ 20 وحدة، وتُعد القرارات الصحيحة بلا تكلفة. ماذا يلزم من التكاليف المتوقعة؟' }
+    options:
+      - { en: 'Do not inspect, because 0.3 is less than 0.5.', ar: 'لا تفحص، لأن 0.3 أقل من 0.5.' }
+      - { en: 'Do not inspect, because inspecting has the higher expected cost.', ar: 'لا تفحص، لأن التكلفة المتوقعة للفحص أعلى.' }
+      - { en: 'Inspect, because inspecting has the lower expected cost.', ar: 'افحص، لأن التكلفة المتوقعة للفحص أقل.' }
+    correct: [2]
+    given: { x: '0.3', a: 5, b: 20 }
+    explain:
+      en: 'Inspecting costs $0.7 \cdot 5 = 3.5$ on average, waiting $0.3 \cdot 20 = 6$. The threshold is $\frac{5}{5 + 20} = 0.2$, not 0.5.'
+      ar: 'يكلف الفحص $0.7 \cdot 5 = 3.5$ في المتوسط، ويكلف الانتظار $0.3 \cdot 20 = 6$. وحد القرار $\frac{5}{5 + 20} = 0.2$ وليس 0.5.'
+    check: { by: claims, claims: ['answer == (2 if given.x * (given.a + given.b) > given.a else 1)'] }
+  - id: chk-eth-review
+    ask:
+      - p: { en: 'A system handles 1200 applications a day and passes 15 % of them to people for review. A careful review takes 4 minutes. How many hours of work a day must be planned for this?', ar: 'يعالج نظام 1200 طلب في اليوم، ويحيل 15 % منها إلى الناس للمراجعة. تستغرق المراجعة المتأنية 4 دقائق. كم ساعة عمل في اليوم يجب التخطيط لها؟' }
+    form: { t: num, d: 1, c: ['12', '0', '0', '0'] }
+    given: { all: 1200, percent: 15, minutes: 4 }
+    explain:
+      en: 'There are $1200 \cdot 0.15 = 180$ reviews with $180 \cdot 4 = 720$ minutes, that is 12 hours. If only one person with 6 hours is available, 2 minutes per case remain, and the review exists on paper only.'
+      ar: 'عدد المراجعات $1200 \cdot 0.15 = 180$، وزمنها $180 \cdot 4 = 720$ دقيقة، أي 12 ساعة. وإذا لم يتوفر إلا شخص واحد لديه 6 ساعات بقيت 2 من الدقائق لكل حالة، فتكون المراجعة على الورق فقط.'
+    check: { by: claims, claims: ['answer * 60 / given.minutes * 100 / given.all == given.percent'] }
+related: [les-ai-foundations, les-probability, les-classification-metrics, les-explainability-evaluation, les-privacy-law]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,278 @@
+id: les-roc-auc
+version: 1
+level: advanced
+minutes: 40
+title: { en: 'Thresholds, ROC curve and AUC', ar: 'حد القرار ومنحنى ROC والمساحة AUC' }
+teaches: [con-roc-auc]
+intro:
+  - p:
+      en: 'Most classifiers do not answer yes or no. They give a score, and somebody decides from which score on an alarm is raised. Move this limit and precision and recall change, although the model is the same. How can the model be judged before the limit is fixed, and how is the limit chosen honestly?'
+      ar: 'معظم المصنِّفات لا تجيب بنعم أو لا، بل تعطي درجة، ثم يقرر شخص ما الدرجة التي يبدأ عندها الإنذار. وإذا حرّكنا هذا الحد تغيرت الدقة الإيجابية والاستدعاء مع أن النموذج لم يتغير. فكيف نحكم على النموذج قبل تثبيت الحد؟ وكيف نختار الحد بنزاهة؟'
+objectives:
+  - { en: 'Turn scores and a threshold into a true and a false positive rate.', ar: 'تحويل الدرجات وحد القرار إلى معدل الإيجابي الصحيح ومعدل الإيجابي الكاذب.' }
+  - { en: 'Draw a ROC curve step by step, also with equal scores.', ar: 'رسم منحنى ROC خطوة بخطوة، حتى مع تساوي الدرجات.' }
+  - { en: 'Calculate the AUC from pairs and say what it does not tell.', ar: 'حساب المساحة AUC من الأزواج، وبيان ما لا تخبر به.' }
+  - { en: 'Choose a threshold from costs on validation data.', ar: 'اختيار حد القرار من التكاليف على بيانات التحقق.' }
+definitions: [trm-roc-curve, trm-auc, trm-recall, trm-confusion-matrix]
+theory:
+  - title: { en: 'One model, many confusion matrices', ar: 'نموذج واحد ومصفوفات التباس كثيرة' }
+    body:
+      - p:
+          en: 'In this lesson a record is marked positive when its score is at least the threshold $t$. (Some programs use "greater than"; that matters only for a score equal to $t$.) A lower $t$ marks more records, never fewer. So the number of hits and the number of false alarms can only rise or stay.'
+          ar: 'في هذا الدرس توضع على السجل علامة «إيجابي» إذا كانت درجته لا تقل عن حد القرار $t$. (تستعمل بعض البرامج «أكبر من»، ولا يهم ذلك إلا عندما تساوي الدرجة $t$.) كلما انخفض $t$ وُضعت العلامة على سجلات أكثر، لا أقل أبدًا. لذلك لا يمكن لعدد الإصابات ولا لعدد الإنذارات الكاذبة إلا أن يزيد أو يبقى كما هو.'
+      - p:
+          en: 'Two rates describe the effect. The true positive rate is the share of the positive records that are marked; it is the recall. The false positive rate is the share of the negative records that are marked. Each stays inside one class, so the mixture of the classes does not enter.'
+          ar: 'يصف هذا الأثرَ معدلان. معدل الإيجابي الصحيح (true positive rate) هو نسبة السجلات الإيجابية التي وُضعت عليها علامة، وهو الاستدعاء نفسه. ومعدل الإيجابي الكاذب (false positive rate) هو نسبة السجلات السلبية التي وُضعت عليها علامة. كل منهما يبقى داخل فئة واحدة، فلا يدخل فيه خليط الفئتين.'
+  - title: { en: 'Drawing the ROC curve', ar: 'رسم منحنى ROC' }
+    body:
+      - p:
+          en: 'Put the false positive rate on the horizontal axis and the true positive rate on the vertical one. Start with a threshold above every score: nothing is marked, the point is $(0, 0)$. Lower the threshold from one score to the next:'
+          ar: 'ضع معدل الإيجابي الكاذب على المحور الأفقي ومعدل الإيجابي الصحيح على المحور الرأسي. ابدأ بحد قرار أعلى من كل الدرجات: لا علامة على أي سجل، والنقطة هي $(0, 0)$. ثم اخفض الحد من درجة إلى الدرجة التي تليها:'
+      - list:
+          - { en: 'a positive record: one step up, by $1$ divided by the number of positive records;', ar: 'سجل إيجابي: خطوة إلى الأعلى مقدارها $1$ مقسومًا على عدد السجلات الإيجابية؛' }
+          - { en: 'a negative record: one step to the right, by $1$ divided by the number of negative records;', ar: 'سجل سلبي: خطوة إلى اليمين مقدارها $1$ مقسومًا على عدد السجلات السلبية؛' }
+          - { en: 'several records with the same score: all their steps at once, joined by one straight and possibly slanted line. No threshold can separate them.', ar: 'عدة سجلات متساوية الدرجة: تُنفَّذ خطواتها كلها دفعة واحدة، ويصل بينها خط مستقيم واحد قد يكون مائلًا. فلا يوجد حد قرار يفصل بينها.' }
+      - p:
+          en: 'At the end everything is marked, at $(1, 1)$. A good ranking climbs first and moves right later. In the graph the curve is $x^a$. For $a = 1$ it is the diagonal, for small $a$ it hugs the upper left corner. The area below it is $\frac{1}{a + 1}$.'
+          ar: 'في النهاية تكون العلامة على كل السجلات، عند $(1, 1)$. والترتيب الجيد يصعد أولًا ثم يتجه إلى اليمين لاحقًا. المنحنى في الرسم هو $x^a$. عندما $a = 1$ يكون القطر، وعندما يكون $a$ صغيرًا يقترب من الزاوية العليا اليسرى. والمساحة تحته $\frac{1}{a + 1}$.'
+      - tool: plot
+        preset: 'x^a; a=0.3 0.1:2; x 0:1; y 0:1'
+  - title: { en: 'What the area means', ar: 'معنى المساحة' }
+    body:
+      - p:
+          en: 'Take a curve without equal scores. Each negative record adds a column under the curve. Its height is the share of the positive records that stand above this negative one. The area is the mean of these heights. So it is the share of all pairs, one positive and one negative record, in which the positive one has the higher score. A pair with equal scores lies under a slanted line and counts one half.'
+          ar: 'خذ منحنى بلا درجات متساوية. يضيف كل سجل سلبي عمودًا تحت المنحنى، وارتفاع العمود هو نسبة السجلات الإيجابية التي تسبق هذا السجل السلبي في الترتيب. والمساحة هي متوسط هذه الارتفاعات. فهي إذن نسبة الأزواج، المكوَّنة من سجل إيجابي وسجل سلبي، التي ينال فيها السجل الإيجابي الدرجة الأعلى. أما الزوج المتعادل فيقع تحت خط مائل ويُحسب نصفًا.'
+      - p:
+          en: 'The AUC therefore judges only the order of the scores. The value $1$ means that every positive record stands above every negative one. A score that has nothing to do with the class has the expected value $\frac{1}{2}$. A value clearly below $\frac{1}{2}$ is a sign that the order is upside down.'
+          ar: 'إذن لا تحكم المساحة AUC إلا على ترتيب الدرجات. تعني القيمة $1$ أن كل سجل إيجابي يسبق كل سجل سلبي. والدرجة التي لا علاقة لها بالفئة قيمتها المتوقعة $\frac{1}{2}$. والقيمة الأقل من $\frac{1}{2}$ بوضوح علامة على أن الترتيب مقلوب.'
+  - title: { en: 'What it does not tell', ar: 'ما لا تخبر به المساحة' }
+    body:
+      - list:
+          - { en: 'It names no threshold. The threshold follows from the costs or from a requirement.', ar: 'لا تحدد حد قرار. فالحد ينتج من التكاليف أو من شرط مطلوب.' }
+          - { en: 'It does not say whether a score of $0.8$ is right in eight of ten cases. That property is called calibration and is checked separately.', ar: 'لا تبيّن هل تصدق الدرجة $0.8$ في ثماني حالات من عشر. تُسمّى هذه الخاصية المعايرة (calibration) وتُفحص على حدة.' }
+          - { en: 'It averages over all false positive rates, also those nobody would accept.', ar: 'هي متوسط على كل معدلات الإيجابي الكاذب، حتى التي لا يقبلها أحد.' }
+          - { en: 'It does not show how rare the positive class is. A small false positive rate among very many negative records can still mean more false alarms than hits.', ar: 'لا تُظهر مدى ندرة الفئة الإيجابية. فقد يعني معدل صغير للإيجابي الكاذب، بين سجلات سلبية كثيرة جدًا، إنذارات كاذبة أكثر من الإصابات.' }
+      - note:
+          en: 'Choosing a threshold is a decision, like choosing a model. It is made on validation data. The test data only measure the finished choice.'
+          ar: 'اختيار حد القرار قرار مثل اختيار النموذج، ومكانه بيانات التحقق. أما بيانات الاختبار فلا تفعل إلا قياس الاختيار النهائي.'
+        tone: warning
+formulas: [fml-tpr-fpr, fml-auc-pairs]
+examples:
+  - id: ex-roc-two-thresholds
+    title: { en: 'Two thresholds, two points', ar: 'حدّان ونقطتان' }
+    problem:
+      - p:
+          en: 'Nine records have these scores (made-up data). Find the point (false positive rate, true positive rate) for $t = 0.6$ and for $t = 0.5$.'
+          ar: 'لتسعة سجلات هذه الدرجات (بيانات مصطنعة لغرض التعليم). أوجد النقطة (معدل الإيجابي الكاذب، معدل الإيجابي الصحيح) عند $t = 0.6$ ثم عند $t = 0.5$.'
+      - table:
+          head:
+            - { en: 'Actual class', ar: 'الفئة الفعلية' }
+            - { en: 'Scores', ar: 'الدرجات' }
+          rows:
+            - [ { en: 'positive', ar: 'إيجابي' }, '$0.9, \ 0.8, \ 0.55, \ 0.4$' ]
+            - [ { en: 'negative', ar: 'سلبي' }, '$0.7, \ 0.5, \ 0.3, \ 0.2, \ 0.1$' ]
+    given: { pos: ['0.9', '0.8', '0.55', '0.4'], neg: ['0.7', '0.5', '0.3', '0.2', '0.1'], t: ['0.6', '0.5'] }
+    steps:
+      - text: { en: 'At $t = 0.6$ two positive records and one negative record are marked.', ar: 'عند $t = 0.6$ توضع العلامة على سجلين إيجابيين وسجل سلبي واحد.' }
+        math: '\mathrm{TPR} = \frac{2}{4} = \frac{1}{2}, \quad \mathrm{FPR} = \frac{1}{5}'
+      - text: { en: 'At $t = 0.5$ the records with $0.55$ and $0.5$ are added. The score $0.5$ is equal to the threshold and counts as marked.', ar: 'عند $t = 0.5$ يُضاف السجلان ذوا الدرجتين $0.55$ و$0.5$. والدرجة $0.5$ تساوي الحد، فتوضع عليها العلامة.' }
+        math: '\frac{3}{4}, \quad \frac{2}{5}'
+      - text: { en: 'Both rates went up. A gain in hits was paid for with a false alarm.', ar: 'ارتفع المعدلان معًا. وكان ثمن الإصابة الإضافية إنذارًا كاذبًا إضافيًا.' }
+    result: { en: 'The points are $\left(\frac{1}{5}, \frac{1}{2}\right)$ for $0.6$ and $\left(\frac{2}{5}, \frac{3}{4}\right)$ for $0.5$.', ar: 'النقطتان هما $\left(\frac{1}{5}, \frac{1}{2}\right)$ عند $0.6$ و$\left(\frac{2}{5}, \frac{3}{4}\right)$ عند $0.5$.' }
+    answer: [['1/5', '1/2'], ['2/5', '3/4']]
+    check:
+      by: claims
+      claims:
+        - '[[sum(Rational(1, len(c)) for s in c if s >= t) for c in [given.neg, given.pos]] for t in given.t] == answer'
+  - id: ex-roc-draw
+    title: { en: 'The whole curve and its area', ar: 'المنحنى كله ومساحته' }
+    problem:
+      - p:
+          en: 'Three positive records have the scores $0.9$, $0.6$ and $0.5$, two negative ones $0.7$ and $0.3$. Give the points of the ROC curve and the area under it.'
+          ar: 'لثلاثة سجلات إيجابية الدرجات $0.9$ و$0.6$ و$0.5$، ولسجلين سلبيين الدرجتان $0.7$ و$0.3$. اذكر نقاط منحنى ROC والمساحة تحته.'
+    given: { pos: ['0.9', '0.6', '0.5'], neg: ['0.7', '0.3'] }
+    steps:
+      - text: { en: 'Sort from high to low: positive, negative, positive, positive, negative. A step up is $\frac{1}{3}$, a step to the right $\frac{1}{2}$.', ar: 'رتّب من الأعلى إلى الأدنى: إيجابي، سلبي، إيجابي، إيجابي، سلبي. الخطوة إلى الأعلى $\frac{1}{3}$، والخطوة إلى اليمين $\frac{1}{2}$.' }
+      - text: { en: 'Follow the list from the origin.', ar: 'اتبع القائمة بدءًا من نقطة الأصل.' }
+        math: '(0, 0) \to \left(0, \tfrac{1}{3}\right) \to \left(\tfrac{1}{2}, \tfrac{1}{3}\right) \to \left(\tfrac{1}{2}, \tfrac{2}{3}\right) \to \left(\tfrac{1}{2}, 1\right) \to (1, 1)'
+      - text: { en: 'Under the curve stand two columns of width $\frac{1}{2}$, one for each negative record. Their heights are $\frac{1}{3}$ and $1$.', ar: 'تحت المنحنى عمودان عرض كل منهما $\frac{1}{2}$، عمود لكل سجل سلبي. وارتفاعاهما $\frac{1}{3}$ و$1$.' }
+        math: '\frac{1}{2} \cdot \frac{1}{3} + \frac{1}{2} \cdot 1 = \frac{2}{3}'
+      - text: { en: 'Compare with the pairs: against $0.7$ one positive record wins, against $0.3$ all three. That is $4$ of $6$ pairs, again $\frac{4}{6} = \frac{2}{3}$.', ar: 'قارن بالأزواج: أمام $0.7$ يفوز سجل إيجابي واحد، وأمام $0.3$ تفوز الثلاثة. أي $4$ أزواج من $6$، والناتج أيضًا $\frac{4}{6} = \frac{2}{3}$.' }
+    result: { en: 'Between $(0, 0)$ and $(1, 1)$ the curve has the corners $\left(0, \frac{1}{3}\right)$, $\left(\frac{1}{2}, \frac{1}{3}\right)$ and $\left(\frac{1}{2}, 1\right)$. The area is $\frac{2}{3}$.', ar: 'بين $(0, 0)$ و$(1, 1)$ للمنحنى الزوايا $\left(0, \frac{1}{3}\right)$ و$\left(\frac{1}{2}, \frac{1}{3}\right)$ و$\left(\frac{1}{2}, 1\right)$. والمساحة $\frac{2}{3}$.' }
+    answer: [[0, '1/3'], ['1/2', '1/3'], ['1/2', 1], '2/3']
+    check: { by: script }
+  - id: ex-roc-ties
+    title: { en: 'Equal scores', ar: 'درجات متساوية' }
+    problem:
+      - p:
+          en: 'Positive records: $0.8$, $0.6$, $0.3$. Negative records: $0.6$, $0.4$. Find the AUC. What would happen if the two records with $0.6$ were simply sorted one after the other?'
+          ar: 'السجلات الإيجابية: $0.8$ و$0.6$ و$0.3$. والسجلات السلبية: $0.6$ و$0.4$. أوجد المساحة AUC. وماذا يحدث لو رتبنا السجلين ذوي الدرجة $0.6$ أحدهما بعد الآخر ببساطة؟'
+    given: { pos: ['0.8', '0.6', '0.3'], neg: ['0.6', '0.4'] }
+    steps:
+      - text: { en: 'The score $0.8$ wins against both negative records. The score $0.6$ ties once and wins once. The score $0.3$ loses twice.', ar: 'تفوز الدرجة $0.8$ على السجلين السلبيين. وتتعادل الدرجة $0.6$ مرة وتفوز مرة. وتخسر الدرجة $0.3$ مرتين.' }
+        math: 'W = 2 + 1 + 0 = 3, \quad T = 1'
+      - text: { en: 'Six pairs in total.', ar: 'عدد الأزواج ستة.' }
+        math: '\frac{3 + \frac{1}{2}}{6} = \frac{7}{12}'
+      - text: { en: 'On the curve the tie is one slanted line from $\left(0, \frac{1}{3}\right)$ to $\left(\frac{1}{2}, \frac{2}{3}\right)$. Under it lies a trapezium, and after it a rectangle.', ar: 'على المنحنى يظهر التعادل خطًا مائلًا واحدًا من $\left(0, \frac{1}{3}\right)$ إلى $\left(\frac{1}{2}, \frac{2}{3}\right)$. تحته شبه منحرف، وبعده مستطيل.' }
+        math: '\frac{1}{2} \cdot \frac{1}{2} \cdot \left(\frac{1}{3} + \frac{2}{3}\right) + \frac{1}{2} \cdot \frac{2}{3} = \frac{7}{12}'
+      - text: { en: 'Sorting the positive one first would give $\frac{4}{6}$, the negative one first $\frac{3}{6}$. The result would depend on the order of the rows in the file.', ar: 'لو وضعنا الإيجابي أولًا لنتج $\frac{4}{6}$، ولو وضعنا السلبي أولًا لنتج $\frac{3}{6}$. فتتوقف النتيجة على ترتيب الصفوف في الملف.' }
+    values:
+      W: 'len([1 for p in given.pos for n in given.neg if p > n])'
+      T: 'len([1 for p in given.pos for n in given.neg if p == n])'
+    result: { en: 'The AUC is $\frac{7}{12}$. Sorting the tie would give $\frac{2}{3}$ or $\frac{1}{2}$, by accident.', ar: 'المساحة AUC تساوي $\frac{7}{12}$. أما ترتيب المتعادلين فيعطي $\frac{2}{3}$ أو $\frac{1}{2}$ بالمصادفة.' }
+    answer: ['7/12', '2/3', '1/2']
+    check: { by: script }
+  - id: ex-roc-program
+    title: { en: 'Only the order counts', ar: 'الترتيب وحده هو المهم' }
+    problem:
+      - p:
+          en: 'The program counts pairs for the scores of the last example, written in tenths. Then it changes the scores: squared, turned around, and the same for everybody. Which changes alter the AUC?'
+          ar: 'يعدّ البرنامج الأزواج لدرجات المثال السابق مكتوبةً بالأعشار. ثم يغيّر الدرجات: بالتربيع، وبالقلب، وبجعلها متساوية للجميع. أي هذه التغييرات يغيّر المساحة AUC؟'
+      - code:
+          lang: python
+          src: |
+            from fractions import Fraction
+
+            def auc(pos, neg):
+                points = sum(2 * (p > n) + (p == n) for p in pos for n in neg)
+                return Fraction(points, 2 * len(pos) * len(neg))
+
+            pos, neg = [8, 6, 3], [6, 4]
+            print("original", auc(pos, neg))
+            print("squared ", auc([p ** 2 for p in pos], [n ** 2 for n in neg]))
+            print("reversed", auc([10 - p for p in pos], [10 - n for n in neg]))
+            print("constant", auc([5, 5, 5], [5, 5]))
+          out: |
+            original 7/12
+            squared  7/12
+            reversed 5/12
+            constant 1/2
+    steps:
+      - text: { en: 'A win counts two half points and a tie one, so the program needs no fractions while counting.', ar: 'يُحسب الفوز نصفين والتعادل نصفًا واحدًا، فلا يحتاج البرنامج إلى كسور في أثناء العد.' }
+      - text: { en: 'Squaring positive scores keeps their order. Every strictly increasing change leaves the AUC as it is.', ar: 'تربيع الدرجات الموجبة يحفظ ترتيبها. وكل تغيير متزايد تمامًا يُبقي المساحة AUC كما هي.' }
+      - text: { en: 'Turning the order around turns wins into losses: $1 - \frac{7}{12} = \frac{5}{12}$.', ar: 'قلب الترتيب يحوّل الفوز إلى خسارة: $1 - \frac{7}{12} = \frac{5}{12}$.' }
+      - text: { en: 'Equal scores for everybody give only ties. The curve is the diagonal, because all records are marked at once.', ar: 'الدرجات المتساوية للجميع لا تعطي إلا تعادلات. والمنحنى هو القطر، لأن العلامة توضع على السجلات كلها دفعة واحدة.' }
+    result: { en: 'Squaring changes nothing, $\frac{7}{12}$. Turning around gives $\frac{5}{12}$, a constant score $\frac{1}{2}$.', ar: 'التربيع لا يغيّر شيئًا: $\frac{7}{12}$. والقلب يعطي $\frac{5}{12}$، والدرجة الثابتة تعطي $\frac{1}{2}$.' }
+    check: { by: code }
+  - id: ex-roc-same-area
+    title: { en: 'Same area, different use', ar: 'مساحة واحدة واستعمال مختلف' }
+    problem:
+      - p:
+          en: 'Two models sort the same eight records, $4$ positive (`P`) and $4$ negative (`N`), from the highest score to the lowest. No scores are equal. Compare the areas. Which model finds more positive records if no false alarm is allowed, and which if one is allowed?'
+          ar: 'يرتب نموذجان السجلات الثمانية نفسها، $4$ إيجابية (`P`) و$4$ سلبية (`N`)، من أعلى درجة إلى أدناها، ولا توجد درجات متساوية. قارن المساحتين. أي النموذجين يجد سجلات إيجابية أكثر إذا لم يُسمح بأي إنذار كاذب؟ وأيهما إذا سُمح بإنذار واحد؟'
+      - table:
+          head:
+            - { en: 'Model', ar: 'النموذج' }
+            - { en: 'Order', ar: 'الترتيب' }
+          rows:
+            - ['A', '`PPNNPPNN`']
+            - ['B', '`NPPPPNNN`']
+    given: { P: 4, N: 4, A: 'PPNNPPNN', B: 'NPPPPNNN' }
+    steps:
+      - text: { en: 'Model A: the first two positives beat all four negatives, the other two beat two each.', ar: 'النموذج A: يفوز أول سجلين إيجابيين على السجلات السلبية الأربعة، ويفوز كل من الآخرين على اثنين.' }
+        math: '\frac{4 + 4 + 2 + 2}{16} = \frac{3}{4}'
+      - text: { en: 'Model B: each positive beats three negatives.', ar: 'النموذج B: يفوز كل سجل إيجابي على ثلاثة سجلات سلبية.' }
+        math: '\frac{3 + 3 + 3 + 3}{16} = \frac{3}{4}'
+      - text: { en: 'Without a false alarm the threshold must stay above the first N. Model A finds $2$ positives there, model B $0$.', ar: 'من دون إنذار كاذب يجب أن يبقى الحد فوق أول N. عندئذ يجد النموذج A من السجلات الإيجابية $2$، ويجد النموذج B منها $0$.' }
+      - text: { en: 'With one false alarm A still finds $2$, but B finds all $4$.', ar: 'ومع إنذار كاذب واحد يبقى A عند $2$، أما B فيجد السجلات الإيجابية كلها وعددها $4$.' }
+    result: { en: 'Both areas are $\frac{3}{4}$. Without false alarms: A finds $2$, B $0$. With one: A finds $2$, B $4$.', ar: 'كلتا المساحتين $\frac{3}{4}$. من دون إنذار كاذب: A يجد $2$ وB يجد $0$. ومع إنذار واحد: A يجد $2$ وB يجد $4$.' }
+    answer: ['3/4', 2, 0, 2, 4]
+    check: { by: script }
+  - id: ex-roc-cost-threshold
+    title: { en: 'Choosing the threshold from costs', ar: 'اختيار حد القرار من التكاليف' }
+    problem:
+      - p:
+          en: 'A missed fault costs $8$ units, a false alarm one unit (made-up numbers). The table counts the mistakes on validation data, and later on test data of the same size. Which threshold is chosen, and what cost is reported?'
+          ar: 'يكلّف العطل الفائت $8$ وحدات، ويكلّف الإنذار الكاذب وحدة واحدة (أعداد مصطنعة). يعدّ الجدول الأخطاء على بيانات التحقق، ثم لاحقًا على بيانات اختبار بالحجم نفسه. أي حد نختار؟ وأي تكلفة نعلن؟'
+      - table:
+          head:
+            - { en: 'Threshold $t$', ar: 'الحد $t$' }
+            - { en: 'Missed, validation', ar: 'فائت، التحقق' }
+            - { en: 'False alarm, validation', ar: 'إنذار كاذب، التحقق' }
+            - { en: 'Missed, test', ar: 'فائت، الاختبار' }
+            - { en: 'False alarm, test', ar: 'إنذار كاذب، الاختبار' }
+          rows:
+            - [0.2, 1, 30, 1, 32]
+            - [0.4, 3, 12, 4, 13]
+            - [0.6, 6, 5, 7, 6]
+            - [0.8, 10, 1, 9, 2]
+    given: { miss: 8, alarm: 1, t: ['0.2', '0.4', '0.6', '0.8'], val: [[1, 30], [3, 12], [6, 5], [10, 1]], test: [[1, 32], [4, 13], [7, 6], [9, 2]] }
+    stated: [alarm]
+    steps:
+      - text: { en: 'Costs on the validation data, from $t = 0.2$ to $t = 0.8$:', ar: 'التكاليف على بيانات التحقق من $t = 0.2$ إلى $t = 0.8$:' }
+        math: '8 + 30 = 38, \quad 24 + 12 = 36, \quad 48 + 5 = 53, \quad 80 + 1 = 81'
+      - text: { en: 'The smallest cost, $36$, belongs to $t = 0.4$. The decision is made now.', ar: 'أصغر تكلفة هي $36$ عند $t = 0.4$. وهنا يُتخذ القرار.' }
+      - text: { en: 'The test data judge this one threshold.', ar: 'تحكم بيانات الاختبار على هذا الحد وحده.' }
+        math: '4 \cdot 8 + 13 = 45'
+      - text: { en: 'On the test data $t = 0.2$ would have cost $8 + 32 = 40$. Changing over to it now would mean choosing with the test data, and $40$ would no longer be a fair estimate.', ar: 'على بيانات الاختبار كان $t = 0.2$ سيكلّف $8 + 32 = 40$. والانتقال إليه الآن يعني الاختيار ببيانات الاختبار، ولن يبقى $40$ تقديرًا منصفًا.' }
+    result: { en: 'The threshold is $0.4$, and the reported cost is $45$ units.', ar: 'حد القرار $0.4$، والتكلفة المعلنة $45$ وحدة.' }
+    answer: ['0.4', 45]
+    check:
+      by: claims
+      claims:
+        - '[(t, given.miss * e[0] + given.alarm * e[1]) for t, v, e in zip(given.t, given.val, given.test) if all((Matrix([v]) - Matrix([w])).dot(Matrix([given.miss, given.alarm])) <= 0 for w in given.val)] == [(answer[0], answer[1])]'
+applications:
+  - p:
+      en: 'A bank that can check only fifty payments a day does not need a fixed threshold: it takes the fifty with the highest scores. There the beginning of the ROC curve matters, not the whole area. When a system must work without supervision, its owner writes down the accepted false positive rate first and reads the threshold from it.'
+      ar: 'المصرف الذي لا يستطيع أن يفحص إلا خمسين عملية دفع في اليوم لا يحتاج إلى حد ثابت، بل يأخذ العمليات الخمسين ذات الدرجات الأعلى. وهنا تهم بداية منحنى ROC لا المساحة كلها. أما النظام الذي يعمل دون إشراف فيحدد صاحبه أولًا معدل الإيجابي الكاذب المقبول، ثم يستخرج منه حد القرار.'
+mistakes:
+  - wrong: { en: 'Reading an AUC of $0.9$ as "90 % of the predictions are right".', ar: 'فهم المساحة $0.9$ على أن «90 % من التنبؤات صحيحة».' }
+    right: { en: 'It speaks about pairs: in nine of ten pairs the positive record has the higher score (ties counted half). No prediction has been made yet.', ar: 'إنها تتحدث عن الأزواج: في تسعة أزواج من عشرة ينال السجل الإيجابي الدرجة الأعلى (مع حساب التعادل نصفًا). ولم يصدر أي تنبؤ بعد.' }
+  - wrong: { en: 'Keeping $t = 0.5$ because it is the middle.', ar: 'الإبقاء على $t = 0.5$ لأنه الوسط.' }
+    right: { en: 'The middle is justified when both mistakes cost the same and the scores are calibrated probabilities. Otherwise compare the costs on validation data.', ar: 'للوسط ما يبرره عندما تتساوى تكلفة الخطأين وتكون الدرجات احتمالات معايَرة. وفيما عدا ذلك قارن التكاليف على بيانات التحقق.' }
+  - wrong: { en: 'Calculating an AUC from yes/no predictions.', ar: 'حساب المساحة AUC من تنبؤات نعم أو لا.' }
+    right: { en: 'With only two different scores the curve has one corner, and the order inside the two groups is lost. Use the scores.', ar: 'مع درجتين مختلفتين فقط يكون للمنحنى زاوية واحدة، ويضيع الترتيب داخل المجموعتين. فاستعمل الدرجات.' }
+summary:
+  - { en: 'Every threshold gives one point: false positive rate to the right, true positive rate upwards.', ar: 'كل حد قرار يعطي نقطة واحدة: معدل الإيجابي الكاذب أفقيًا، ومعدل الإيجابي الصحيح رأسيًا.' }
+  - { en: 'Equal scores move the curve in one common step.', ar: 'الدرجات المتساوية تحرّك المنحنى خطوة واحدة مشتركة.' }
+  - { en: 'The AUC is the share of pairs in the right order, ties counted one half.', ar: 'المساحة AUC هي نسبة الأزواج المرتبة ترتيبًا صحيحًا، مع حساب التعادل نصفًا.' }
+  - { en: 'It knows neither the costs nor how rare the positive class is.', ar: 'لا تعرف هذه المساحة التكاليف ولا مدى ندرة الفئة الإيجابية.' }
+  - { en: 'The threshold is chosen on validation data and measured once on test data.', ar: 'يُختار حد القرار على بيانات التحقق، ثم يُقاس مرة واحدة على بيانات الاختبار.' }
+checks:
+  - id: chk-roc-point
+    ask:
+      - p: { en: 'Positive records have the scores $0.9$, $0.7$, $0.4$, negative ones $0.7$, $0.3$, $0.2$, $0.1$. Marked is every score of at least $0.7$. Which point (false positive rate, true positive rate) belongs to it?', ar: 'للسجلات الإيجابية الدرجات $0.9$ و$0.7$ و$0.4$، وللسلبية $0.7$ و$0.3$ و$0.2$ و$0.1$. توضع العلامة على كل درجة لا تقل عن $0.7$. أي نقطة (معدل الإيجابي الكاذب، معدل الإيجابي الصحيح) تقابل ذلك؟' }
+    options:
+      - { en: '$\left(\frac{2}{3}, \frac{1}{4}\right)$', ar: '$\left(\frac{2}{3}, \frac{1}{4}\right)$' }
+      - { en: '$\left(0, \frac{1}{3}\right)$', ar: '$\left(0, \frac{1}{3}\right)$' }
+      - { en: '$\left(\frac{1}{4}, \frac{2}{3}\right)$', ar: '$\left(\frac{1}{4}, \frac{2}{3}\right)$' }
+      - { en: '$\left(\frac{1}{3}, \frac{2}{3}\right)$', ar: '$\left(\frac{1}{3}, \frac{2}{3}\right)$' }
+    correct: [2]
+    given: { pos: ['0.9', '0.7', '0.4'], neg: ['0.7', '0.3', '0.2', '0.1'], t: '0.7', options: [['2/3', '1/4'], [0, '1/3'], ['1/4', '2/3'], ['1/3', '2/3']] }
+    explain:
+      en: 'Marked are two of three positive and one of four negative records. The point $\left(\frac{2}{3}, \frac{1}{4}\right)$ has the axes swapped, and $\left(0, \frac{1}{3}\right)$ leaves out the scores equal to the threshold. The value $\frac{1}{3}$ in the last option is the share of false alarms among the marked records, not among the negative ones.'
+      ar: 'وُضعت العلامة على سجلين من ثلاثة سجلات إيجابية، وعلى سجل من أربعة سجلات سلبية. في النقطة $\left(\frac{2}{3}, \frac{1}{4}\right)$ تبادل المحوران مكانيهما، وتُهمل $\left(0, \frac{1}{3}\right)$ الدرجات التي تساوي الحد. أما القيمة $\frac{1}{3}$ في الخيار الأخير فهي نسبة الإنذارات الكاذبة من السجلات التي وُضعت عليها علامة، لا من السجلات السلبية.'
+    check: { by: claims, claims: ['given.options[int(answer)] == [1 - sum(Rational(1, len(c)) for s in c if s < given.t) for c in [given.neg, given.pos]]'] }
+  - id: chk-roc-pairs
+    ask:
+      - p: { en: 'Two positive records have the scores $0.8$ and $0.3$, three negative ones $0.5$, $0.3$ and $0.1$. Calculate the AUC as a fraction.', ar: 'لسجلين إيجابيين الدرجتان $0.8$ و$0.3$، ولثلاثة سجلات سلبية الدرجات $0.5$ و$0.3$ و$0.1$. احسب المساحة AUC على صورة كسر.' }
+    form: { t: num, d: 1, c: ['3/4', '0', '0', '0'] }
+    given: { pos: ['0.8', '0.3'], neg: ['0.5', '0.3', '0.1'] }
+    explain:
+      en: 'The score $0.8$ wins three pairs. The score $0.3$ loses one, ties one and wins one. Together $\frac{3 + 1 + \frac{1}{2}}{6} = \frac{3}{4}$.'
+      ar: 'تفوز الدرجة $0.8$ في ثلاثة أزواج. وتخسر الدرجة $0.3$ في زوج وتتعادل في زوج وتفوز في زوج. والمجموع $\frac{3 + 1 + \frac{1}{2}}{6} = \frac{3}{4}$.'
+    check: { by: claims, claims: ['1 - sum(1 if n > p else Rational(1, 2) for p in given.pos for n in given.neg if n >= p) / (len(given.pos) * len(given.neg)) == answer'] }
+  - id: chk-roc-halved
+    ask:
+      - p: { en: 'Positive scores: $0.9$, $0.4$. Negative scores: $0.6$, $0.3$, $0.1$. Now every score is multiplied by $\frac{1}{2}$. What is the AUC afterwards?', ar: 'الدرجات الإيجابية: $0.9$ و$0.4$. والدرجات السلبية: $0.6$ و$0.3$ و$0.1$. نضرب الآن كل درجة في $\frac{1}{2}$. كم تصبح المساحة AUC؟' }
+    options:
+      - { en: '$\frac{5}{12}$, half of what it was', ar: '$\frac{5}{12}$، أي نصف ما كانت' }
+      - { en: '$\frac{5}{6}$, as before', ar: '$\frac{5}{6}$، كما كانت' }
+      - { en: '$0$, because no score reaches $0.5$ any more', ar: '$0$، لأنه لم تعد أي درجة تبلغ $0.5$' }
+    correct: [1]
+    given: { pos: ['0.9', '0.4'], neg: ['0.6', '0.3', '0.1'], factor: '1/2', options: ['5/12', '5/6', 0] }
+    explain:
+      en: 'The order is the same, and with it every pair: $5$ of $6$ are in the right order. What does change is the effect of a fixed threshold: with $t = 0.5$ nothing would be marked any more.'
+      ar: 'بقي الترتيب نفسه، وبقي معه كل زوج: $5$ أزواج من $6$ مرتبة ترتيبًا صحيحًا. الذي يتغير هو أثر حد القرار الثابت: فعند $t = 0.5$ لن توضع العلامة على أي سجل.'
+    check: { by: claims, claims: ['given.options[int(answer)] == Rational(len([1 for p in given.pos for n in given.neg if p * given.factor > n * given.factor]), len(given.pos) * len(given.neg))'] }
+  - id: chk-roc-rare
+    ask:
+      - p: { en: 'A classifier reaches the true positive rate $\frac{4}{5}$ at the false positive rate $\frac{1}{100}$. It is used on $50$ positive and $5000$ negative records. Which precision do you expect, as a fraction?', ar: 'يبلغ مصنِّف معدل الإيجابي الصحيح $\frac{4}{5}$ عند معدل الإيجابي الكاذب $\frac{1}{100}$. ويُستعمل على $50$ سجلًا إيجابيًا و$5000$ سجل سلبي. ما الدقة الإيجابية المتوقعة على صورة كسر؟' }
+    form: { t: num, d: 1, c: ['4/9', '0', '0', '0'] }
+    given: { tpr: '4/5', fpr: '1/100', pos: 50, neg: 5000 }
+    explain:
+      en: 'Expected are $40$ hits and $50$ false alarms: $\frac{40}{90} = \frac{4}{9}$. The point lies far to the upper left, and still more than half of the alarms are false.'
+      ar: 'نتوقع $40$ إصابة و$50$ إنذارًا كاذبًا: $\frac{40}{90} = \frac{4}{9}$. تقع النقطة قريبًا من الزاوية العليا اليسرى، ومع ذلك فإن أكثر من نصف الإنذارات كاذب.'
+    check: { by: claims, claims: ['answer / (1 - answer) == (given.tpr / given.fpr) * (given.pos / given.neg)'] }
+related: [les-classification-metrics, les-classification-models, les-training-validation, les-integral]
+provenance: { text: original, data: synthetic }

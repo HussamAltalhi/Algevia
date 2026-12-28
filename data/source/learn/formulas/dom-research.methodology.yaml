@@ -1,0 +1,44 @@
+- id: fml-proportional-allocation
+  name: { en: 'Proportional allocation', ar: 'التوزيع المتناسب على الطبقات' }
+  tex: 'n_h = n \cdot \frac{N_h}{N}'
+  variables:
+    - { tex: 'n_h', means: { en: 'the number drawn from stratum h', ar: 'العدد المسحوب من الطبقة h' } }
+    - { tex: 'n', means: { en: 'the size of the whole sample', ar: 'حجم العينة كلها' } }
+    - { tex: 'N_h', means: { en: 'the size of stratum h in the population', ar: 'حجم الطبقة h في مجتمع الدراسة' } }
+    - { tex: 'N', means: { en: 'the size of the population', ar: 'حجم مجتمع الدراسة' } }
+  conditions:
+    - { en: 'Every member of the population belongs to exactly one stratum, and the sizes of the strata are known.', ar: 'ينتمي كل فرد من مجتمع الدراسة إلى طبقة واحدة فقط، وأحجام الطبقات معروفة.' }
+    - { en: 'The results are often not whole numbers. Round them so that their sum is still $n$.', ar: 'كثيرًا ما تكون النتائج أعدادًا غير صحيحة. قرّبها بحيث يبقى مجموعها $n$.' }
+  example:
+    id: ex-fml-proportional-allocation
+    title: { en: 'One stratum', ar: 'طبقة واحدة' }
+    problem:
+      - p: { en: 'A college has $800$ students, and $320$ of them study part-time. A sample of $50$ is drawn with proportional allocation. How many part-time students belong to it?', ar: 'في كلية $800$ طالب، منهم $320$ يدرسون بدوام جزئي. تُسحب عينة حجمها $50$ بتوزيع متناسب. كم طالبًا بدوام جزئي تضم؟' }
+    given: { N: 800, part: 320, n: 50 }
+    steps:
+      - text: { en: 'Multiply the sample size by the share of the stratum.', ar: 'اضرب حجم العينة في نسبة الطبقة.' }
+        math: '50 \cdot \frac{320}{800} = 50 \cdot 0.4 = 20'
+    result: { en: 'The sample contains $20$ part-time students.', ar: 'تضم العينة $20$ طالبًا بدوام جزئي.' }
+    answer: 20
+    check: { by: claims, claims: ['answer * given.N == given.n * given.part'] }
+- id: fml-cohens-kappa
+  name: { en: 'Cohen''s kappa', ar: 'معامل كابا' }
+  tex: '\kappa = \frac{p_o - p_e}{1 - p_e}'
+  variables:
+    - { tex: 'p_o', means: { en: 'the observed share of items on which both raters agree', ar: 'النسبة الملاحظة للعناصر التي اتفق عليها المقيّمان' } }
+    - { tex: 'p_e', means: { en: 'the share of agreement expected by chance: for each category, multiply the shares with which the two raters use it, then add the products', ar: 'نسبة الاتفاق المتوقعة بالمصادفة: لكل فئة اضرب نسبتي استعمال المقيّمَين لها، ثم اجمع حواصل الضرب' } }
+  conditions:
+    - { en: 'Exactly two raters judge the same items independently of each other, with categories that have no order.', ar: 'مقيّمان اثنان بالضبط يحكمان على العناصر نفسها دون أن يتأثر أحدهما بالآخر، وبفئات لا ترتيب بينها.' }
+    - { en: 'Only for $p_e \neq 1$. When both raters use one single category for everything, kappa is not defined.', ar: 'فقط عندما $p_e \neq 1$. فإذا استعمل المقيّمان فئة واحدة لكل العناصر فلا يُعرَّف معامل كابا.' }
+  example:
+    id: ex-fml-cohens-kappa
+    title: { en: 'Direct use', ar: 'تطبيق مباشر' }
+    problem:
+      - p: { en: 'Two raters agree on $85\%$ of the items; $40\%$ agreement is expected by chance. Find kappa.', ar: 'يتفق مقيّمان على $85\%$ من العناصر، والاتفاق المتوقع بالمصادفة $40\%$. أوجد معامل كابا.' }
+    given: { observed: 85, expected: 40 }
+    steps:
+      - text: { en: 'Insert both shares as decimals.', ar: 'عوّض بالنسبتين في صورة كسرين عشريين.' }
+        math: '\kappa = \frac{0.85 - 0.4}{1 - 0.4} = \frac{0.45}{0.6} = 0.75'
+    result: { en: 'Kappa is $0.75$.', ar: 'معامل كابا $0.75$.' }
+    answer: '0.75'
+    check: { by: claims, claims: ['given.expected + answer * (100 - given.expected) == given.observed'] }

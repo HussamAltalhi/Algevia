@@ -1,0 +1,26 @@
+- id: fml-btree-height
+  name: { en: 'Height of a B-tree', ar: 'ارتفاع شجرة B' }
+  tex: 'h = \lceil \log_f N \rceil'
+  variables:
+    - { tex: 'h', means: { en: 'the number of levels, from the root to the leaves, both included', ar: 'عدد المستويات من الجذر إلى الأوراق، ومنها الجذر والأوراق' } }
+    - { tex: 'N', means: { en: 'the number of entries in the index', ar: 'عدد المداخل في الفهرس' } }
+    - { tex: 'f', means: { en: 'the number of entries in a page (fan-out)', ar: 'عدد المداخل في الصفحة الواحدة، وهو عدد تفرعاتها (fan-out)' } }
+    - { tex: '\lceil x \rceil', means: { en: '$x$ rounded up to a whole number', ar: '$x$ مقرّبًا إلى الأعلى إلى عدد صحيح' } }
+  conditions:
+    - { en: '$N \ge 2$ and $f \ge 2$. A single page needs one level even if it holds only one entry.', ar: '$N \ge 2$ و$f \ge 2$. فالصفحة الواحدة مستوى واحد حتى لو لم تضم إلا مدخلًا واحدًا.' }
+    - { en: 'Model: every page, on every level, is filled with $f$ entries. Real pages are partly empty. So use the average number of entries for $f$; the result is then an estimate.', ar: 'نموذج مبسّط: كل صفحة في كل مستوى ممتلئة وفيها $f$ من المداخل. والصفحات الحقيقية فيها فراغ. لذلك ضع متوسط عدد المداخل مكان $f$، فتكون النتيجة تقديرًا.' }
+  example:
+    id: ex-fml-btree-height
+    title: { en: 'Ten million entries', ar: 'عشرة ملايين مدخل' }
+    problem:
+      - p: { en: 'An index has $N = 10000000$ entries, and $f = 250$ of them fit into a page. How many levels does the tree have?', ar: 'في فهرس $N = 10000000$ من المداخل، وتتسع الصفحة لعدد $f = 250$ منها. كم مستوى في الشجرة؟' }
+    given: { N: 10000000, f: 250 }
+    steps:
+      - text: { en: 'Two levels lead to one leaf for each entry of the root. That is not enough.', ar: 'مع مستويين توجد ورقة لكل مدخل في الجذر. وهذا لا يكفي.' }
+        math: '250^2 = 62500'
+      - text: { en: 'A third level multiplies the number by 250 again. Now there is room for all entries.', ar: 'يضرب المستوى الثالث العدد في 250 مرة أخرى. والآن يوجد مكان للمداخل كلها.' }
+        math: '250^3 = 15625000'
+      - text: { en: 'So the logarithm lies between 2 and 3 and is rounded up.', ar: 'إذن يقع اللوغاريتم بين 2 و3 ويُقرَّب إلى الأعلى.' }
+    result: { en: 'The tree has $h = 3$ levels.', ar: 'للشجرة $h = 3$ مستويات.' }
+    answer: 3
+    check: { by: claims, claims: ['given.f ** answer >= given.N', 'given.f ** (answer - 1) < given.N'] }

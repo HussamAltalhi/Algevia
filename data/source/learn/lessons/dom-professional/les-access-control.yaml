@@ -1,0 +1,313 @@
+id: les-access-control
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Authorisation and access control', ar: 'التخويل والتحكم في الوصول' }
+teaches: [con-access-control]
+intro:
+  - p:
+      en: 'Omar has signed in, and there is no doubt that he is Omar. May he open the letter of another customer? May he delete an invoice? The login answers neither question. Something else has to decide, at every single request, and the decision should be easy to explain a year later.'
+      ar: 'سجّل Omar دخوله، ولا شك في أنه Omar. فهل يحق له فتح رسالة عميل آخر؟ وهل يحق له حذف فاتورة؟ لا يجيب الدخول عن أي من السؤالين. لا بد من شيء آخر يقرر عند كل طلب، ويجب أن يسهل تفسير قراره بعد سنة.'
+objectives:
+  - { en: 'Work out what a person may do from the assigned roles.', ar: 'استنتاج ما يحق للشخص فعله من الأدوار المسندة إليه.' }
+  - { en: 'Find superfluous and missing permissions.', ar: 'إيجاد الصلاحيات الزائدة والناقصة.' }
+  - { en: 'Write rules with attributes that refuse by default.', ar: 'كتابة قواعد تعتمد على السمات وترفض افتراضيًا.' }
+  - { en: 'Recognise a missing check on a single record and repair it.', ar: 'تمييز غياب الفحص على سجل بعينه وإصلاحه.' }
+definitions: [trm-authorisation, trm-least-privilege, trm-rbac, trm-authentication]
+theory:
+  - title: { en: 'Who, what, on which thing?', ar: 'من يفعل ماذا وبأي شيء؟' }
+    body:
+      - p:
+          en: 'Authentication establishes who somebody is. Authorisation decides what this person may do. Every decision has the same three parts: a subject (Omar, or a program), an action (read, edit, delete) and an object (invoice 17). A permission allows one action on one kind of object.'
+          ar: 'تثبت المصادقة هوية الشخص، ويحدد التخويل (authorisation) ما يحق له فعله. ولكل قرار الأجزاء الثلاثة نفسها: فاعل (Omar أو برنامج)، وفعل (قراءة أو تعديل أو حذف)، وشيء يقع عليه الفعل (الفاتورة 17). والصلاحية (permission) تسمح بفعل واحد على نوع واحد من الأشياء.'
+      - p:
+          en: 'What if no rule fits a request? Then it is refused. With this default a forgotten rule shows itself at once: somebody cannot work and complains. With the opposite default, a forgotten rule is an open door that nobody reports.'
+          ar: 'وماذا لو لم تنطبق أي قاعدة على الطلب؟ عندئذ يُرفض. بهذا الاختيار تظهر القاعدة المنسية فورًا: يتعذر العمل على أحدهم فيشتكي. أما بالاختيار المعاكس فالقاعدة المنسية باب مفتوح لا يبلّغ عنه أحد.'
+  - title: { en: 'Roles', ar: 'الأدوار' }
+    body:
+      - p:
+          en: 'Giving 200 people their permissions one by one ends in a list nobody understands. But many of them do the same job. So the permissions are attached to the job, the role, and people receive roles. This is role-based access control. Whoever has several roles may do everything that at least one of them allows: the union of the sets.'
+          ar: 'إعطاء 200 شخص صلاحياتهم واحدة واحدة ينتهي بقائمة لا يفهمها أحد. لكن كثيرين منهم يؤدون العمل نفسه. لذلك تُربط الصلاحيات بالعمل، أي بالدور (role)، ويُعطى الأشخاص أدوارًا. هذا هو التحكم في الوصول حسب الأدوار. ومن له عدة أدوار يحق له كل ما يسمح به واحد منها على الأقل: اتحاد المجموعات.'
+      - diagram: { kind: graph, directed: true, nodes: [Mira, Omar, desk, editor, read, lend, edit], edges: [[0, 2], [0, 3], [1, 2], [2, 4], [2, 5], [3, 4], [3, 6]] }
+        alt:
+          en: 'Arrows lead from people to roles and from roles to permissions. Mira has the roles desk and editor, Omar only desk. The role desk leads to read and lend, the role editor to read and edit. So a path from Mira reaches edit, but none from Omar does.'
+          ar: 'تقود الأسهم من الأشخاص إلى الأدوار ومن الأدوار إلى الصلاحيات. لدى Mira الدوران desk وeditor، ولدى Omar الدور desk فقط. يقود الدور desk إلى read وlend، ويقود الدور editor إلى read وedit. إذن يصل مسار من Mira إلى edit، ولا يصل إليها أي مسار من Omar.'
+      - p:
+          en: 'Read the diagram as a question: is there a path from the person to the permission? Taking away a role removes paths, but perhaps not the last one.'
+          ar: 'اقرأ المخطط سؤالًا: هل يوجد مسار من الشخص إلى الصلاحية؟ إن سحب دور يزيل مسارات، لكنه قد لا يزيل المسار الأخير.'
+  - title: { en: 'Attributes', ar: 'السمات' }
+    body:
+      - p:
+          en: 'Some rules do not depend on the job alone. "Authors may edit their own reports, on working days" compares attributes: the user with the owner, the day with a list. A rule over such attributes is evaluated at the moment of the request. Both ways can be combined: the role says what a person does in general, attributes restrict it to the right objects and circumstances.'
+          ar: 'بعض القواعد لا يتوقف على العمل وحده. فالقاعدة «يحق للكاتب تعديل تقريره في أيام العمل» تقارن سمات (attributes): المستخدم بالمالك، واليوم بقائمة. وتُقيَّم القاعدة المبنية على سمات كهذه لحظة الطلب. ويمكن الجمع بين الطريقتين: يحدد الدور ما يفعله الشخص عمومًا، وتقصره السمات على الأشياء والظروف المناسبة.'
+      - p:
+          en: 'Take the rule $A \land (B \lor C) \land \lnot D$ with A: signed in, B: owner of the record, C: manager of the department, D: account locked. Switch the inputs and look for the few rows that allow access:'
+          ar: 'خذ القاعدة $A \land (B \lor C) \land \lnot D$، حيث A: مسجّل الدخول، وB: مالك السجل، وC: مدير القسم، وD: الحساب مقفل. غيّر المدخلات وابحث عن الصفوف القليلة التي تسمح بالوصول:'
+      - tool: truth
+        preset: 'A & (B | C) & !D'
+  - title: { en: 'As little as the task needs', ar: 'بقدر ما تحتاج إليه المهمة' }
+    body:
+      - p:
+          en: 'Least privilege means: each person and each program has the permissions its task needs, and no others, and only as long as it needs them. The point is not distrust. A stolen password, a wrong click or a faulty program can do as much damage as the account is permitted to do. Fewer permissions make every one of these accidents smaller.'
+          ar: 'الحد الأدنى من الصلاحيات (least privilege) معناه أن يكون لكل شخص ولكل برنامج ما تحتاج إليه مهمته من صلاحيات دون غيرها، وطوال حاجته إليها فقط. وليس السبب سوء الظن. فكلمة مرور مسروقة أو نقرة خاطئة أو برنامج معيب يسبب ضررًا بقدر ما يُسمح به للحساب. وكلما قلّت الصلاحيات صغر أثر كل حادث من هذه الحوادث.'
+      - p:
+          en: 'Some combinations are dangerous even though each part is needed: whoever enters a payment should not also release it. This is called separation of duties. Then a fraud needs two people, and an error has a second pair of eyes.'
+          ar: 'وبعض التركيبات خطر مع أن كل جزء منها لازم: فمن يُدخل دفعة لا ينبغي أن يعتمدها أيضًا. يُسمّى هذا فصل المهام (separation of duties). عندئذ يحتاج الاحتيال إلى شخصين، ويمرّ الخطأ على عين ثانية.'
+      - note:
+          en: 'The check belongs on the server, for every request and every record. A hidden button protects nothing, because a request can also be sent without the button.'
+          ar: 'مكان الفحص هو الخادم، عند كل طلب ولكل سجل. والزر المخفي لا يحمي شيئًا، لأن الطلب يمكن إرساله دون الزر.'
+        tone: warning
+examples:
+  - id: ex-acc-union
+    title: { en: 'Two roles, one person', ar: 'دوران لشخص واحد' }
+    problem:
+      - p: { en: 'Mira has the roles `desk` and `editor`. What may she do?', ar: 'لدى Mira الدوران `desk` و`editor`. ماذا يحق لها أن تفعل؟' }
+      - table:
+          head:
+            - { en: 'Role', ar: 'الدور' }
+            - { en: 'Permissions', ar: 'الصلاحيات' }
+          rows:
+            - [ '`desk`', '`lend`, `read`, `return`' ]
+            - [ '`editor`', '`edit`, `read`' ]
+            - [ '`admin`', '`assign`, `delete`, `read`' ]
+    given: { desk: [lend, read, return], editor: [edit, read] }
+    steps:
+      - text: { en: 'Join the sets of her two roles. `read` stands in both, but counts once.', ar: 'اجمع مجموعتي دوريها في اتحاد واحد. ترد `read` في كلتيهما وتُعدّ مرة واحدة.' }
+      - text: { en: 'The role `admin` was not given to her, so its permissions play no part.', ar: 'لم يُسند إليها الدور `admin`، فلا أثر لصلاحياته.' }
+    result: { en: 'She has $4$ permissions: `edit`, `lend`, `read`, `return`.', ar: 'لديها $4$ صلاحيات: `edit` و`lend` و`read` و`return`.' }
+    answer: [4, edit, lend, read, return]
+    check:
+      by: claims
+      claims:
+        - 'sorted(set(given.desk) | set(given.editor)) == answer[1:] and len(answer) - 1 == answer[0]'
+  - id: ex-acc-least
+    title: { en: 'Too much and too little at once', ar: 'زيادة ونقص في الوقت نفسه' }
+    problem:
+      - p: { en: 'Omar works at the counter. Assigned: `read`, `lend`, `return`, `edit`, `delete`. According to his task he needs: `read`, `lend`, `return`, `reserve`. What has to be changed?', ar: 'يعمل Omar عند شباك الخدمة. المسند إليه: `read` و`lend` و`return` و`edit` و`delete`. وتحتاج مهمته إلى: `read` و`lend` و`return` و`reserve`. ما الذي يجب تغييره؟' }
+    given: { has: [read, lend, return, edit, delete], needs: [read, lend, return, reserve] }
+    steps:
+      - text: { en: 'Superfluous is the difference "assigned without needed": `edit` and `delete`.', ar: 'الزائد هو الفرق «المسند دون اللازم»: `edit` و`delete`.' }
+      - text: { en: 'Missing is the difference in the other direction: `reserve`.', ar: 'والناقص هو الفرق في الاتجاه الآخر: `reserve`.' }
+      - text: { en: 'Comparing only the numbers, five assigned and four needed, would have shown one too many and hidden the rest.', ar: 'لو قارنّا العددين فقط، خمس مسندة وأربع لازمة، لظهرت صلاحية زائدة واحدة وخفي الباقي.' }
+    result: { en: 'Take away $2$ permissions and add $1$.', ar: 'يُسحب من الصلاحيات $2$ ويضاف إليها $1$.' }
+    answer: [2, 1]
+    check:
+      by: claims
+      claims:
+        - 'len(set(given.has) - set(given.needs)) == answer[0]'
+        - 'len(set(given.has) | set(given.needs)) - len(given.has) == answer[1]'
+  - id: ex-acc-revoke
+    title: { en: 'A role is taken away, and nothing changes', ar: 'سُحب دور ولم يتغير شيء' }
+    problem:
+      - p: { en: 'Lina has three roles: `desk` with `read`, `lend`; `editor` with `read`, `edit`; `stock` with `read`, `edit`, `order`. She leaves the editorial team, and the role `editor` is removed. Which permissions does she lose?', ar: 'لدى Lina ثلاثة أدوار: `desk` وفيه `read` و`lend`، و`editor` وفيه `read` و`edit`، و`stock` وفيه `read` و`edit` و`order`. تركت فريق التحرير فسُحب منها الدور `editor`. أي الصلاحيات تفقد؟' }
+    given: { desk: [read, lend], editor: [read, edit], stock: [read, edit, order] }
+    steps:
+      - text: { en: 'Before: `read`, `lend`, `edit`, `order`.', ar: 'قبل السحب: `read` و`lend` و`edit` و`order`.' }
+      - text: { en: 'Afterwards the union of `desk` and `stock` is left. `edit` is still in it, because `stock` grants it as well.', ar: 'وبعده يبقى اتحاد `desk` و`stock`. وما زالت `edit` فيه، لأن `stock` يمنحها أيضًا.' }
+      - text: { en: 'So after every change look at the resulting permissions, not at the list of roles. If the store does not need `edit`, the role `stock` has to be corrected.', ar: 'لذلك انظر بعد كل تغيير إلى الصلاحيات الناتجة لا إلى قائمة الأدوار. وإذا كان المخزن لا يحتاج إلى `edit` فيجب تصحيح الدور `stock`.' }
+    result: { en: 'She loses $0$ permissions and keeps $4$.', ar: 'تفقد $0$ من الصلاحيات ويبقى لها $4$.' }
+    answer: [0, 4]
+    check:
+      by: claims
+      claims:
+        - 'len(set(given.editor) - set(given.desk) - set(given.stock)) == answer[0]'
+        - 'len(set(given.desk) | set(given.stock)) == answer[1]'
+  - id: ex-acc-attributes
+    title: { en: 'A rule with owner, department and time', ar: 'قاعدة بالمالك والقسم والوقت' }
+    problem:
+      - p: { en: 'Reports may be read within the department at any time. Only the owner may edit, from 8 to 18 o''clock. Which of the five requests are allowed?', ar: 'يحق لأفراد القسم قراءة التقارير في أي وقت. ولا يحق التعديل إلا للمالك، من الساعة 8 إلى الساعة 18. أي الطلبات الخمسة مسموح؟' }
+      - code:
+          lang: typescript
+          src: |
+            type Request = { user: string; department: string; action: string; hour: number };
+            type Report = { owner: string; department: string };
+
+            function allowed(q: Request, d: Report): boolean {
+              if (q.action === 'read') return q.department === d.department;
+              if (q.action === 'edit') return q.user === d.owner && q.hour >= 8 && q.hour < 18;
+              return false; // everything not named is refused
+            }
+
+            const report: Report = { owner: 'Mira', department: 'strings' };
+            const requests: Request[] = [
+              { user: 'Omar', department: 'strings', action: 'read', hour: 21 },
+              { user: 'Omar', department: 'strings', action: 'edit', hour: 10 },
+              { user: 'Mira', department: 'strings', action: 'edit', hour: 10 },
+              { user: 'Mira', department: 'strings', action: 'edit', hour: 21 },
+              { user: 'Mira', department: 'strings', action: 'delete', hour: 10 },
+            ];
+            for (const q of requests) console.log(q.user, q.action, q.hour, allowed(q, report) ? 'yes' : 'no');
+          out: |
+            Omar read 21 yes
+            Omar edit 10 no
+            Mira edit 10 yes
+            Mira edit 21 no
+            Mira delete 10 no
+    steps:
+      - text: { en: 'For reading, only the departments are compared; the hour does not matter.', ar: 'عند القراءة يُقارن القسمان فقط، ولا أثر للساعة.' }
+      - text: { en: 'For editing, all three conditions must be true together.', ar: 'وعند التعديل يجب أن تتحقق الشروط الثلاثة معًا.' }
+      - text: { en: 'No rule mentions `delete`. The last line of the function refuses it, even for the owner.', ar: 'لا تذكر أي قاعدة الفعل `delete`. فيرفضه السطر الأخير من الدالة، حتى للمالك.' }
+    result: { en: 'Two are allowed: Omar reads at $21$ o''clock, Mira edits at $10$ o''clock.', ar: 'طلبان مسموحان: قراءة Omar في الساعة $21$، وتعديل Mira في الساعة $10$.' }
+    check: { by: code }
+  - id: ex-acc-record
+    title: { en: 'The number in the address', ar: 'الرقم في العنوان' }
+    problem:
+      - p: { en: 'A page shows a report by its number. The first version only checks that somebody is signed in. What does Mira see if she changes the number, and how is that repaired?', ar: 'تعرض صفحة تقريرًا بحسب رقمه. لا تفحص النسخة الأولى إلا وجود شخص مسجّل الدخول. ماذا ترى Mira إذا غيّرت الرقم، وكيف يُصلَح ذلك؟' }
+      - code:
+          lang: javascript
+          src: |
+            const reports = [
+              { id: 1, owner: 'Mira', text: 'violin' },
+              { id: 2, owner: 'Omar', text: 'piano' },
+            ];
+
+            // weak: only asks whether somebody is signed in
+            function openWeak(user, id) {
+              if (!user) return 'sign in first';
+              return reports.find((r) => r.id === id).text;
+            }
+
+            // repaired: also asks whether this report belongs to this person
+            function openReport(user, id) {
+              if (!user) return 'sign in first';
+              const r = reports.find((x) => x.id === id && x.owner === user);
+              return r ? r.text : 'not found';
+            }
+
+            console.log(openWeak('Mira', 2));
+            console.log(openReport('Mira', 2));
+            console.log(openReport('Mira', 1));
+          out: |
+            piano
+            not found
+            violin
+    steps:
+      - text: { en: 'The weak version authenticates but does not authorise. Report 2 belongs to Omar, and Mira gets to see it.', ar: 'النسخة الضعيفة تتحقق من الهوية ولا تتحقق من الصلاحية. التقرير 2 يخص Omar، ومع ذلك تراه Mira.' }
+      - text: { en: 'The repaired version makes the owner part of the search. What does not belong to the person is not found. The name must come from the login session, never from the request itself, or anybody could claim to be Omar.', ar: 'النسخة المصلَحة تجعل المالك جزءًا من البحث. فما لا يخص الشخص لا يُعثر عليه. ويجب أن يأتي الاسم من جلسة الدخول لا من الطلب نفسه أبدًا، وإلا استطاع أي شخص أن يدّعي أنه Omar.' }
+      - text: { en: 'The answer is the same for a foreign report and for one that does not exist. So the numbers cannot be used to find out what is there.', ar: 'والجواب واحد للتقرير الذي يخص غيره وللتقرير غير الموجود. فلا يمكن معرفة ما هو موجود بتجربة الأرقام.' }
+    result: { en: 'The weak version shows her `piano`, the repaired one `not found`; her own report $1$ still opens.', ar: 'تعرض لها النسخة الضعيفة `piano`، والمصلَحة `not found`؛ وما زال تقريرها $1$ يُفتح.' }
+    check: { by: code }
+  - id: ex-acc-duties
+    title: { en: 'Who can enter and release a payment?', ar: 'من يستطيع إدخال دفعة واعتمادها؟' }
+    problem:
+      - p: { en: 'Nobody shall have both `enter` and `release`. Search the tables for people who do, whatever roles it comes from.', ar: 'يجب ألا يملك أحد `enter` و`release` معًا. ابحث في الجداول عمّن يملكهما، أيًا كانت الأدوار التي جاءتا منها.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE user_role(person TEXT, role TEXT);
+            CREATE TABLE role_permission(role TEXT, permission TEXT);
+            INSERT INTO user_role VALUES
+              ('Mira', 'clerk'), ('Omar', 'manager'), ('Lina', 'clerk'), ('Lina', 'deputy');
+            INSERT INTO role_permission VALUES
+              ('clerk', 'enter'), ('clerk', 'read'), ('manager', 'release'), ('manager', 'read'),
+              ('deputy', 'release');
+          src: |
+            SELECT u.person, COUNT(DISTINCT p.permission) AS found
+            FROM user_role AS u
+            JOIN role_permission AS p ON p.role = u.role
+            WHERE p.permission IN ('enter', 'release')
+            GROUP BY u.person
+            HAVING COUNT(DISTINCT p.permission) = 2;
+          out: |
+            person | found
+            Lina | 2
+    steps:
+      - text: { en: 'The join turns roles into permissions, one row per path from person to permission.', ar: 'يحوّل الربط الأدوار إلى صلاحيات، بصف لكل مسار من الشخص إلى الصلاحية.' }
+      - text: { en: 'The filter keeps the two critical permissions; per person their different values are counted.', ar: 'يُبقي الترشيح الصلاحيتين الحرجتين، ثم تُعدّ القيم المختلفة لكل شخص.' }
+      - text: { en: 'No single role breaks the rule. Lina breaks it because she is standing in for the manager and is still a clerk.', ar: 'لا يخالف القاعدة أي دور وحده. لكن Lina تخالفها لأنها تنوب عن المدير وما زالت موظفة إدخال.' }
+    result: { en: 'Lina holds both, $2$ of the critical permissions. While she is deputy, she should not have the role `clerk`.', ar: 'تملك Lina الصلاحيتين الحرجتين وعددهما $2$. ولا ينبغي أن يبقى لها الدور `clerk` ما دامت نائبة.' }
+    check: { by: code }
+  - id: ex-acc-role-count
+    title: { en: 'When roles multiply', ar: 'عندما تتكاثر الأدوار' }
+    problem:
+      - p: { en: 'A company has $4$ departments, $3$ functions and $2$ sites. Access depends on all three. How many roles would be needed, one for each combination, and how many attribute values describe the same?', ar: 'في شركة $4$ أقسام و$3$ وظائف، وعدد مواقعها $2$. ويتوقف الوصول على الثلاثة كلها. كم دورًا يلزم إذا كان لكل تركيبة دور، وكم قيمة من قيم السمات تصف الشيء نفسه؟' }
+    given: { d: 4, f: 3, s: 2 }
+    steps:
+      - text: { en: 'Combinations are multiplied.', ar: 'التركيبات تُضرب.' }
+        math: '4 \cdot 3 \cdot 2 = 24'
+      - text: { en: 'Values of separate attributes are only added.', ar: 'أما قيم السمات المنفصلة فتُجمع فقط.' }
+        math: '4 + 3 + 2 = 9'
+      - text: { en: 'A third site would add twelve roles, but only one attribute value. The price is that a rule has to be read and tested, while a role can be looked up.', ar: 'موقع ثالث يضيف اثني عشر دورًا، لكنه يضيف قيمة سمة واحدة فقط. والثمن أن القاعدة يجب أن تُقرأ وتُختبر، أما الدور فيكفي الاطلاع عليه.' }
+    result: { en: '$24$ roles, or $9$ attribute values and a rule.', ar: '$24$ دورًا، أو $9$ قيم سمات مع قاعدة.' }
+    answer: [24, 9]
+    check:
+      by: claims
+      claims:
+        - 'len([(a, b, c) for a in range(given.d) for b in range(given.f) for c in range(given.s)]) == answer[0]'
+        - 'answer[1] - given.d - given.f == given.s'
+applications:
+  - p:
+      en: 'Many database systems know roles as well: `GRANT` gives a role a permission on a table, `REVOKE` takes it away. An application should connect with an account that can read and write its own tables, not with the account of the administrator.'
+      ar: 'تعرف أنظمة قواعد بيانات كثيرة الأدوار أيضًا: يمنح `GRANT` دورًا صلاحية على جدول، ويسحبها `REVOKE`. وينبغي أن يتصل التطبيق بحساب يقرأ جداوله ويكتب فيها، لا بحساب المدير.'
+  - p:
+      en: 'Permissions pile up when people change jobs and keep what they had. A regular review, for example twice a year, compares assigned and needed, just as in the example with Omar.'
+      ar: 'تتراكم الصلاحيات عندما ينتقل الناس إلى عمل آخر ويحتفظون بما كان لديهم. والمراجعة المنتظمة، مرتين في السنة مثلًا، تقارن بين المسند واللازم كما في مثال Omar.'
+mistakes:
+  - wrong: { en: 'Making everyone an administrator, because then no request for help comes in.', ar: 'جعل الجميع مديرين للنظام حتى لا يطلب أحد مساعدة.' }
+    right: { en: 'Then every stolen password is the password of an administrator. Extend a role when a task is missing something.', ar: 'عندئذ تصبح كل كلمة مرور مسروقة كلمة مرور مدير. وسّع الدور عندما ينقص المهمة شيء.' }
+  - wrong: { en: 'Checking the permission only when the page is built, by leaving out the button.', ar: 'فحص الصلاحية عند بناء الصفحة فقط، بإخفاء الزر.' }
+    right: { en: 'Hide the button for convenience, but let the server decide again when the request arrives.', ar: 'أخفِ الزر للتسهيل، لكن اجعل الخادم يقرر من جديد عند وصول الطلب.' }
+  - wrong: { en: 'Sharing one account among several people.', ar: 'اشتراك عدة أشخاص في حساب واحد.' }
+    right: { en: 'Then the log no longer says who did something, and nobody can be removed without changing the password for all.', ar: 'عندئذ لا يبيّن السجل من فعل ماذا، ولا يمكن استبعاد أحد دون تغيير كلمة المرور للجميع.' }
+summary:
+  - { en: 'Authentication says who; authorisation says what this person may do.', ar: 'تحدد المصادقة من هو، ويحدد التخويل ما يحق له.' }
+  - { en: 'Several roles give the union of their permissions.', ar: 'تعطي الأدوار المتعددة اتحاد صلاحياتها.' }
+  - { en: 'Attributes restrict access to the right record and the right moment.', ar: 'تقصر السمات الوصول على السجل المناسب واللحظة المناسبة.' }
+  - { en: 'Refuse by default, give only what the task needs, and check on the server for each record.', ar: 'ارفض افتراضيًا، ولا تمنح إلا ما تحتاج إليه المهمة، وافحص كل سجل في الخادم.' }
+checks:
+  - id: chk-acc-union
+    ask:
+      - p: { en: 'The role `guest` allows `read`, `comment`. The role `author` allows `read`, `write`, `upload`. The role `lead` allows `read`, `write`, `publish`. How many different permissions has a person with the roles `author` and `lead`?', ar: 'يسمح الدور `guest` بالصلاحيتين `read` و`comment`. ويسمح الدور `author` بالصلاحيات `read` و`write` و`upload`. ويسمح الدور `lead` بالصلاحيات `read` و`write` و`publish`. كم صلاحية مختلفة لشخص له الدوران `author` و`lead`؟' }
+    form: { t: num, d: 1, c: ['4', '0', '0', '0'] }
+    given: { author: [read, write, upload], lead: [read, write, publish] }
+    explain:
+      en: 'The union is `read`, `write`, `upload`, `publish`. Six would count the two shared permissions twice.'
+      ar: 'الاتحاد هو `read` و`write` و`upload` و`publish`. أما ستة فتعدّ الصلاحيتين المشتركتين مرتين.'
+    check: { by: claims, claims: ['len(set(given.author)) + len(set(given.lead)) - len(set(given.author) & set(given.lead)) == answer'] }
+  - id: chk-acc-smallest
+    ask:
+      - p: { en: 'A task needs exactly `read` and `order`. Which assignment covers it with the fewest superfluous permissions?', ar: 'تحتاج مهمة إلى `read` و`order` فقط. أي إسناد يغطيها بأقل عدد من الصلاحيات الزائدة؟' }
+    options:
+      - { en: 'role `desk`: `read`, `lend`', ar: 'الدور `desk`: `read` و`lend`' }
+      - { en: 'role `stock`: `read`, `edit`, `order`', ar: 'الدور `stock`: `read` و`edit` و`order`' }
+      - { en: 'both roles, `desk` and `stock`', ar: 'الدوران معًا، `desk` و`stock`' }
+      - { en: 'role `admin`: everything', ar: 'الدور `admin`: كل شيء' }
+    correct: [1]
+    given:
+      needs: [read, order]
+      options: [[read, lend], [read, edit, order], [read, lend, edit, order], [read, lend, edit, order, delete, assign]]
+    explain:
+      en: '`desk` has the fewest permissions but lacks `order`. `stock` covers the task with one superfluous permission; the others have more.'
+      ar: 'الدور `desk` أقلها صلاحيات لكن تنقصه `order`. ويغطي `stock` المهمة بصلاحية زائدة واحدة، ولدى البقية أكثر من ذلك.'
+    check:
+      by: claims
+      claims:
+        - 'min([(len(set(o) - set(given.needs)), i) for i, o in enumerate(given.options) if set(given.needs) <= set(o)])[1] == answer'
+  - id: chk-acc-rule
+    ask:
+      - p: { en: 'The rule is $A \land (B \lor C) \land \lnot D$ with A: signed in, B: owner, C: manager, D: account locked. Who gets access?', ar: 'القاعدة هي $A \land (B \lor C) \land \lnot D$، حيث A: مسجّل الدخول، وB: المالك، وC: المدير، وD: الحساب مقفل. من يحصل على الوصول؟' }
+    options:
+      - { en: 'the owner, signed in, account locked', ar: 'المالك، مسجّل الدخول، وحسابه مقفل' }
+      - { en: 'a manager who is not the owner, signed in, account not locked', ar: 'مدير ليس المالك، مسجّل الدخول، وحسابه غير مقفل' }
+      - { en: 'a signed-in colleague, neither owner nor manager', ar: 'زميل مسجّل الدخول، ليس مالكًا ولا مديرًا' }
+      - { en: 'the owner, not signed in', ar: 'المالك، غير مسجّل الدخول' }
+    correct: [1]
+    given: { options: [[true, true, false, true], [true, false, true, false], [true, false, false, false], [false, true, false, false]] }
+    explain:
+      en: 'Owner or manager is enough, but signed in and not locked are needed in every case.'
+      ar: 'يكفي أن يكون مالكًا أو مديرًا، لكن تسجيل الدخول وعدم قفل الحساب لازمان في كل حال.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if o[0] and (o[1] or o[2]) and not o[3]] == [answer]'] }
+  - id: chk-acc-default
+    ask:
+      - p: { en: 'An update adds the action "export". No rule mentions it yet. What should the program do when somebody exports?', ar: 'أضاف تحديث الفعل «تصدير». ولا تذكره أي قاعدة بعد. ماذا ينبغي أن يفعل البرنامج عندما يصدّر أحدهم؟' }
+    options:
+      - { en: 'allow it for everybody who may read, because the data are the same', ar: 'يسمح به لكل من يحق له القراءة، لأن البيانات هي نفسها' }
+      - { en: 'refuse it until a rule allows it', ar: 'يرفضه حتى تسمح به قاعدة' }
+      - { en: 'allow it and write a line in the log', ar: 'يسمح به ويكتب سطرًا في السجل' }
+    correct: [1]
+    explain:
+      en: 'A refusal is noticed and corrected. An export in one go carries off far more data than reading single pages, so it deserves its own decision.'
+      ar: 'الرفض يُلاحَظ ويُصحَّح. والتصدير دفعة واحدة يُخرج بيانات أكثر بكثير من قراءة صفحات منفردة، فيستحق قرارًا خاصًا به.'
+    check: { by: review, why: 'The question applies the design rule of refusing by default to a described case; there is nothing to compute.' }
+related: [les-authentication, les-set-operations, les-security-foundations, les-database-security-backup, les-privacy-principles]
+provenance: { text: original, data: synthetic }

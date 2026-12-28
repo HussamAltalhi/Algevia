@@ -34,6 +34,40 @@ first mention.
 | inclusion–exclusion | الاحتواء والاستبعاد | التضمين والاستبعاد |
 | minterm, maxterm | حد أصغري، حد أعظمي | |
 
+### Data, AI, research and professional domains (D-85)
+
+| English | Arabic | Not (name once at most) |
+|---|---|---|
+| data catalog | دليل البيانات | فهرس البيانات (فهرس is the database index) |
+| database index | فهرس | |
+| record, row | سجل (of data), صف (of a table) | |
+| data set | مجموعة بيانات | |
+| data pipeline / deployment pipeline | خط بيانات / خط نشر | أنبوب |
+| graph used for dependencies | مخطط موجّه بلا دورات | |
+| model (learned) / to train / training data | نموذج / درّب / بيانات التدريب | |
+| feature (machine learning) | سمة النموذج، السمات | خاصية، ميزة |
+| label / class | تسمية / فئة | |
+| threshold | حد القرار | عتبة |
+| false positive / false negative | إيجابي كاذب / سلبي كاذب | |
+| precision / recall / accuracy | الدقة الإيجابية / الاستدعاء / الصحة الكلية | الضبط، الدقة alone |
+| regression (statistics and machine learning) / gradient descent | انحدار / انحدار تدريجي | |
+| gradient / derivative | تدرج / مشتقة | |
+| significance level / p-value | مستوى الدلالة / القيمة الاحتمالية | |
+| confounder | متغير مربك | |
+| bias (statistics, algorithms) / bias of a neuron | تحيز / حد الانحياز | |
+| encryption / hash function | تشفير / دالة تجزئة | هاش |
+| authentication / authorisation | مصادقة / تخويل | توثيق، تفويض |
+| permission, privilege | صلاحية | |
+| vulnerability / threat / risk | ثغرة / تهديد / خطر | |
+| server / service / request | خادم / خدمة / طلب | |
+| commit / branch / merge | إيداع / فرع / دمج | |
+| transaction / schedule / lock | معاملة / جدول تنفيذ / قفل | |
+| backup / restore | نسخة احتياطية / استعادة | |
+| trade-off | مفاضلة | |
+| synthetic (made-up) data | بيانات مصطنعة لغرض التعليم | |
+| data controller / data processor | جهة التحكم / جهة المعالجة (words of the Saudi law) | مراقب البيانات / معالج البيانات |
+| cost | تكلفة، تكاليف | كلفة، كلف |
+
 ## Sentences
 
 - Write Arabic from the meaning: verb-first where natural, active, short. A sentence that only works when one knows the

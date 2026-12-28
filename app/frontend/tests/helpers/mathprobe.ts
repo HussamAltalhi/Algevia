@@ -221,11 +221,13 @@ export async function inkOutside(page: Page, selector: string, band = 16): Promi
   let checked = 0;
   for (let i = 0; i < n; i++) {
     const m = loc.nth(i);
-    await m.scrollIntoViewIfNeeded();
+    // in the middle of the screen, so that the bands can be taken from the screen: a full-page picture costs many times more
+    await m.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
     const b0 = await m.boundingBox();
     if (!b0 || b0.width < 2 || b0.height < 2) continue;
-    const sy = await page.evaluate(() => window.scrollY);
-    const b = { ...b0, y: b0.y + sy };
+    const { sy, w, h } = await page.evaluate(() => ({ sy: scrollY, w: innerWidth, h: innerHeight }));
+    const onScreen = b0.x + b0.width + band <= w && b0.y >= band && b0.y + b0.height + band <= h;
+    const b = onScreen ? b0 : { ...b0, y: b0.y + sy };
     const bands = [
       { x: b.x, y: b.y - band, width: b.width, height: band },
       { x: b.x, y: b.y + b.height, width: b.width, height: band },
@@ -233,7 +235,7 @@ export async function inkOutside(page: Page, selector: string, band = 16): Promi
       { x: b.x + b.width, y: b.y, width: band, height: b.height },
     ].filter((c) => c.x >= 0 && c.y >= 0);
     const shoot = () =>
-      Promise.all(bands.map((clip) => page.screenshot({ clip, fullPage: true, animations: 'disabled' })));
+      Promise.all(bands.map((clip) => page.screenshot({ clip, fullPage: !onScreen, animations: 'disabled' })));
     const before = await shoot();
     await m.evaluate((el) => {
       (el as HTMLElement).style.overflow = 'visible';

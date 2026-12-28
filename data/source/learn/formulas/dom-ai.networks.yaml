@@ -1,0 +1,87 @@
+- id: fml-neuron
+  name: { en: 'Output of a neuron', ar: 'ناتج العصبون' }
+  tex: 'a = g(z), \quad z = w_1 x_1 + w_2 x_2 + \cdots + w_n x_n + b'
+  variables:
+    - { tex: 'x_1, \ldots, x_n', means: { en: 'the inputs of the neuron', ar: 'مدخلات العصبون' } }
+    - { tex: 'w_1, \ldots, w_n', means: { en: 'the weights, one for each input', ar: 'الأوزان، وزن لكل مدخل' } }
+    - { tex: 'b', means: { en: 'the bias, a constant', ar: 'حد الانحياز، وهو ثابت' } }
+    - { tex: 'g', means: { en: 'the activation function', ar: 'دالة التنشيط' } }
+    - { tex: 'a', means: { en: 'the output, passed on to the next layer', ar: 'الناتج الذي ينتقل إلى الطبقة التالية' } }
+  conditions:
+    - { en: 'The bias is added before the activation function is applied.', ar: 'يُضاف حد الانحياز قبل تطبيق دالة التنشيط.' }
+  example:
+    id: ex-fml-neuron
+    title: { en: 'Exactly undecided', ar: 'حالة تعادل تام' }
+    problem:
+      - p:
+          en: 'A neuron with the logistic function $\sigma(z) = \frac{1}{1 + e^{-z}}$ has the weights $1, -2, 3$ and the bias $1$. What does it output for the inputs $4, 1, -1$?'
+          ar: 'لعصبون دالة تنشيطه الدالة اللوجستية $\sigma(z) = \frac{1}{1 + e^{-z}}$ الأوزان $1, -2, 3$ وحد الانحياز $1$. ما ناتجه للمدخلات $4, 1, -1$؟'
+    given: { w: [1, -2, 3], b: 1, x: [4, 1, -1] }
+    steps:
+      - text: { en: 'Form the weighted sum and add the bias.', ar: 'احسب المجموع الموزون وأضف حد الانحياز.' }
+        math: 'z = 1 \cdot 4 + (-2) \cdot 1 + 3 \cdot (-1) + 1 = 0'
+      - text: { en: 'Apply the activation function. The power $e^0$ is $1$.', ar: 'طبّق دالة التنشيط. القوة $e^0$ تساوي $1$.' }
+        math: '\sigma(0) = \frac{1}{1 + 1} = \frac{1}{2}'
+    values: { z: 'given.w[0] * given.x[0] + given.w[1] * given.x[1] + given.w[2] * given.x[2] + given.b' }
+    result: { en: 'The output is $\frac{1}{2}$. Read as a probability, both classes are equally likely.', ar: 'الناتج $\frac{1}{2}$. وإذا قُرئ احتمالًا فالفئتان متساويتان في الاحتمال.' }
+    answer: '1/2'
+    check: { by: claims, claims: ['eq(log(answer / (1 - answer)), (Matrix([given.w]) * Matrix(given.x))[0] + given.b)'] }
+- id: fml-gradient-step
+  name: { en: 'Step of gradient descent', ar: 'خطوة الانحدار التدريجي' }
+  tex: '\mathbf{w}_{\text{new}} = \mathbf{w} - \eta\,\nabla L(\mathbf{w})'
+  variables:
+    - { tex: '\mathbf{w}', means: { en: 'the current weights', ar: 'الأوزان الحالية' } }
+    - { tex: '\eta', means: { en: 'the learning rate, a positive number', ar: 'معدل التعلم، وهو عدد موجب' } }
+    - { tex: '\nabla L(\mathbf{w})', means: { en: 'the gradient of the loss at the current weights', ar: 'تدرج الخسارة عند الأوزان الحالية' } }
+  conditions:
+    - { en: 'The loss must have a gradient at the current point, and all weights are changed at the same time.', ar: 'يجب أن يكون للخسارة تدرج عند النقطة الحالية، وتُغيَّر كل الأوزان في الوقت نفسه.' }
+    - { en: 'For a parabola with the constant second derivative $k > 0$, the steps approach the minimum from every start exactly when $0 < \eta < \frac{2}{k}$.', ar: 'في قطع مكافئ مشتقته الثانية ثابتة $k > 0$ تقترب الخطوات من القيمة الصغرى من أي بداية إذا كان $0 < \eta < \frac{2}{k}$، وفي هذه الحالة فقط.' }
+  example:
+    id: ex-fml-gradient-step
+    title: { en: 'Only one weight moves', ar: 'لا يتحرك إلا وزن واحد' }
+    problem:
+      - p:
+          en: 'Let $L(u, v) = u^2 + uv + v^2$. Take one step from $(2, -1)$ with $\eta = \frac{1}{3}$.'
+          ar: 'لتكن $L(u, v) = u^2 + uv + v^2$. نفّذ خطوة واحدة من $(2, -1)$ حيث $\eta = \frac{1}{3}$.'
+    given: { p: [2, -1], eta: '1/3' }
+    steps:
+      - text: { en: 'Differentiate with respect to each variable while the other is held fixed.', ar: 'اشتق بالنسبة إلى كل متغير مع تثبيت الآخر.' }
+        math: '\frac{\partial L}{\partial u} = 2u + v, \quad \frac{\partial L}{\partial v} = u + 2v'
+      - text: { en: 'Insert the point.', ar: 'عوّض بالنقطة.' }
+        math: '2 \cdot 2 + (-1) = 3, \quad 2 + 2 \cdot (-1) = 0'
+      - text: { en: 'Step against the gradient.', ar: 'اخطُ في عكس اتجاه التدرج.' }
+        math: '2 - \frac{1}{3} \cdot 3 = 1, \quad -1 - \frac{1}{3} \cdot 0 = -1'
+    result: { en: 'The new point is $(1, -1)$. The loss falls from $3$ to $1$.', ar: 'النقطة الجديدة $(1, -1)$. وتنخفض الخسارة من $3$ إلى $1$.' }
+    answer: [1, -1, 3, 1]
+    check: { by: script }
+- id: fml-softmax
+  name: { en: 'Softmax and cross-entropy', ar: 'دالة softmax والإنتروبيا المتقاطعة' }
+  tex: 'p_i = \frac{e^{z_i}}{e^{z_1} + e^{z_2} + \cdots + e^{z_K}}, \quad L = -\ln p_c'
+  variables:
+    - { tex: 'z_1, \ldots, z_K', means: { en: 'the scores of the $K$ classes, any real numbers', ar: 'درجات الفئات وعددها $K$، وهي أعداد حقيقية أيًا كانت' } }
+    - { tex: 'p_i', means: { en: 'the predicted probability of class $i$', ar: 'الاحتمال المتنبأ به للفئة $i$' } }
+    - { tex: 'c', means: { en: 'the number of the true class', ar: 'رقم الفئة الصحيحة' } }
+    - { tex: 'L', means: { en: 'the loss for one example, with the natural logarithm', ar: 'الخسارة لمثال واحد، باللوغاريتم الطبيعي' } }
+  conditions:
+    - { en: 'Each example belongs to exactly one of the classes.', ar: 'ينتمي كل مثال إلى فئة واحدة فقط من الفئات.' }
+    - { en: 'Adding the same number to all scores changes nothing.', ar: 'إضافة العدد نفسه إلى كل الدرجات لا تغيّر شيئًا.' }
+  example:
+    id: ex-fml-softmax
+    title: { en: 'A poor prediction', ar: 'تنبؤ ضعيف' }
+    problem:
+      - p:
+          en: 'Three classes have the scores $\ln 2$, $0$ and $\ln 5$. The second class is the true one. Find the probabilities and the loss.'
+          ar: 'لثلاث فئات الدرجات $\ln 2$ و$0$ و$\ln 5$. الفئة الصحيحة هي الثانية. أوجد الاحتمالات والخسارة.'
+    given: { p: 2, q: 5 }
+    steps:
+      - text: { en: 'The powers of $e$ are $2$, $1$ and $5$. Their sum is $8$.', ar: 'قوى $e$ هي $2$ و$1$ و$5$. ومجموعها $8$.' }
+        math: 'p_1 = \frac{2}{8} = \frac{1}{4}, \quad p_2 = \frac{1}{8}, \quad p_3 = \frac{5}{8}'
+      - text: { en: 'Take the probability of the true class.', ar: 'خذ احتمال الفئة الصحيحة.' }
+        math: 'L = -\ln \frac{1}{8} = \ln 8 \approx 2.079'
+    result: { en: 'The probabilities are $\frac{1}{4}$, $\frac{1}{8}$, $\frac{5}{8}$, and the loss is $\ln 8 \approx 2.079$.', ar: 'الاحتمالات هي $\frac{1}{4}$ و$\frac{1}{8}$ و$\frac{5}{8}$، والخسارة $\ln 8 \approx 2.079$.' }
+    answer: ['1/4', '1/8', '5/8', 8]
+    check:
+      by: claims
+      claims:
+        - 'sum(answer[:3]) == 1 and answer[0] == given.p * answer[1] and answer[2] == given.q * answer[1]'
+        - 'answer[3] * answer[1] == 1 and round(log(answer[3]) * 1000) == 2079'

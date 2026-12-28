@@ -1,0 +1,52 @@
+- id: fml-quality-rate
+  name: { en: 'Rate of a quality rule', ar: 'نسبة تحقق قاعدة جودة' }
+  tex: 'r = \frac{k}{n}'
+  variables:
+    - { tex: 'r', means: { en: 'the rate, a number from $0$ to $1$', ar: 'النسبة، وهي عدد من $0$ إلى $1$' } }
+    - { tex: 'k', means: { en: 'the number of checked records that meet the rule', ar: 'عدد السجلات المفحوصة التي تحقق القاعدة' } }
+    - { tex: 'n', means: { en: 'the number of records to which the rule applies', ar: 'عدد السجلات التي تنطبق عليها القاعدة' } }
+  conditions:
+    - { en: 'Needs $n > 0$. If the rule applies to no record, there is no rate; report that instead of $0$ or $1$.', ar: 'تشترط $n > 0$. وإذا لم تنطبق القاعدة على أي سجل فلا توجد نسبة، فاذكر ذلك بدل كتابة $0$ أو $1$.' }
+    - { en: 'Every record counted in $k$ is also counted in $n$.', ar: 'كل سجل محسوب في $k$ محسوب أيضًا في $n$.' }
+  example:
+    id: ex-fml-quality-rate
+    title: { en: 'Delivery addresses', ar: 'عناوين التوصيل' }
+    problem:
+      - p:
+          en: 'Of $80$ invented orders, $50$ are to be delivered and $30$ are collected in the shop. An address is needed for a delivery only, and $46$ of the deliveries have one. What is the rate of the rule?'
+          ar: 'من بين $80$ طلبًا متخيَّلًا يوجد $50$ طلبًا للتوصيل و$30$ طلبًا تُستلم من المتجر. لا يلزم العنوان إلا للتوصيل، وهو مسجل في $46$ من طلبات التوصيل. ما نسبة تحقق القاعدة؟'
+    given: { all: 80, delivered: 50, collected: 30, withAddress: 46 }
+    steps:
+      - text: { en: 'The rule applies to the deliveries only, so $n = 50$.', ar: 'تنطبق القاعدة على طلبات التوصيل فقط، إذن $n = 50$.' }
+      - text: { en: 'Divide the deliveries with an address by it.', ar: 'اقسم عليه عدد طلبات التوصيل التي لها عنوان.' }
+        math: 'r = \frac{46}{50} = \frac{23}{25} = 0.92'
+    values: { n: 'given.all - given.collected', r: '1 - (given.delivered - given.withAddress) / given.delivered' }
+    result: { en: 'The rate is $\frac{23}{25}$, that is $92$ percent.', ar: 'النسبة $\frac{23}{25}$، أي $92$ بالمئة.' }
+    answer: '23/25'
+    check: { by: claims, claims: ['answer * (given.all - given.collected) == given.withAddress', 'given.delivered + given.collected == given.all'] }
+- id: fml-percent-change
+  name: { en: 'Relative and absolute change', ar: 'التغير النسبي والتغير المطلق' }
+  tex: '\Delta = b - a, \quad p = 100 \cdot \frac{b - a}{a}'
+  variables:
+    - { tex: 'a', means: { en: 'the earlier value, which is the base', ar: 'القيمة السابقة، وهي الأساس' } }
+    - { tex: 'b', means: { en: 'the later value', ar: 'القيمة اللاحقة' } }
+    - { tex: '\Delta', means: { en: 'the absolute change, in the unit of the values', ar: 'التغير المطلق بوحدة القيمتين' } }
+    - { tex: 'p', means: { en: 'the relative change in percent; negative for a decrease', ar: 'التغير النسبي بالمئة، ويكون سالبًا عند النقصان' } }
+  conditions:
+    - { en: 'The relative change needs $a > 0$. For $a = 0$ it does not exist; give only the absolute change.', ar: 'يشترط التغير النسبي $a > 0$. ولا وجود له عندما $a = 0$، فاذكر عندئذ التغير المطلق فقط.' }
+    - { en: 'If $a$ and $b$ are themselves percentages, $\Delta$ is measured in percentage points.', ar: 'إذا كانت $a$ و$b$ نسبتين مئويتين فإن $\Delta$ تُقاس بالنقاط المئوية.' }
+  example:
+    id: ex-fml-percent-change
+    title: { en: 'More participants', ar: 'زيادة المشاركين' }
+    problem:
+      - p: { en: 'An invented course had $640$ participants last year and has $800$ this year. Give the absolute and the relative change.', ar: 'كان في دورة متخيَّلة $640$ مشاركًا في العام الماضي، وفيها هذا العام $800$. أوجد التغير المطلق والتغير النسبي.' }
+    given: { a: 640, b: 800 }
+    steps:
+      - text: { en: 'Subtract the earlier value from the later one.', ar: 'اطرح القيمة السابقة من اللاحقة.' }
+        math: '\Delta = 800 - 640 = 160'
+      - text: { en: 'Divide by the earlier value, not by the new one.', ar: 'اقسم على القيمة السابقة لا على الجديدة.' }
+        math: 'p = 100 \cdot \frac{160}{640} = 25'
+    values: { '\Delta': 'given.b - given.a', p: '100 * (given.b / given.a - 1)' }
+    result: { en: 'There are $160$ participants more, a rise of $25$ percent.', ar: 'زاد العدد $160$ مشاركًا، أي بنسبة $25$ بالمئة.' }
+    answer: [160, 25]
+    check: { by: claims, claims: ['given.a + answer[0] == given.b', 'given.a * (1 + answer[1] / 100) == given.b'] }

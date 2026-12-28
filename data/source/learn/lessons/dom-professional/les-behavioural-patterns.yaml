@@ -1,0 +1,491 @@
+id: les-behavioural-patterns
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'Patterns for behaviour', ar: 'أنماط السلوك' }
+teaches: [con-behavioural-pattern]
+intro:
+  - p:
+      en: 'A learning program shows the next card. Sometimes it should be the card with the most errors, sometimes the one not seen for the longest time. After an answer, the statistics and the calendar want to know about it. And the button "next" means something different before the answer, after it and at the end of the round. Three kinds of changing behaviour, and three patterns: exchange the method, inform those interested, change with the state.'
+      ar: 'يعرض برنامج تعليمي البطاقة التالية. أحيانًا ينبغي أن تكون البطاقة ذات الأخطاء الأكثر، وأحيانًا البطاقة التي لم تُرَ منذ أطول مدة. وبعد الإجابة تريد الإحصاءات والتقويم معرفة ذلك. وللزر «التالي» معنى مختلف قبل الإجابة وبعدها وفي نهاية الجولة. ثلاثة أنواع من السلوك المتغير، ولها ثلاثة أنماط: بدّل الطريقة، وأبلغ المهتمين، وتغيّر مع الحالة.'
+objectives:
+  - { en: 'Make a method exchangeable, as an object or as a function.', ar: 'جعل طريقة العمل قابلة للتبديل، كائنًا كانت أو دالة.' }
+  - { en: 'Inform observers safely, also when the list changes or one change causes another.', ar: 'إبلاغ المراقبين بأمان، حتى حين تتغير القائمة أو يسبّب تغيير تغييرًا آخر.' }
+  - { en: 'Replace a set of flags by states, as a table or as classes.', ar: 'استبدال مجموعة من الأعلام بحالات، في جدول أو في أصناف.' }
+  - { en: 'Tell strategy and state apart.', ar: 'التمييز بين الاستراتيجية والحالة.' }
+definitions: [trm-strategy-pattern, trm-observer-pattern, trm-state-pattern, trm-finite-automaton, trm-interface]
+theory:
+  - title: { en: 'Strategy: how is it done?', ar: 'الاستراتيجية: كيف يُنجز العمل؟' }
+    body:
+      - p:
+          en: 'A flag such as `mode` that selects a branch inside a function is control coupling: the function knows every variant, and each new one means an edit. In the strategy pattern the caller hands over the method itself. All methods follow the same interface, so the rest of the program does not notice which one is working.'
+          ar: 'العلَم الذي يختار فرعًا داخل دالة، مثل `mode`، اقتران تحكم: تعرف الدالة كل صيغة، وتعني كل صيغة جديدة تعديلًا. أما في نمط الاستراتيجية (strategy pattern) فيمرر المستدعي الطريقة نفسها. وتتبع كل الطرق الواجهة نفسها، فلا يلاحظ باقي البرنامج أيها يعمل.'
+      - p:
+          en: 'A strategy with a single operation is simply a function that is passed on. A class pays off when the strategy has several operations or settings of its own. If there are two variants that never change, a plain `if` is the clearest solution.'
+          ar: 'الاستراتيجية ذات العملية الواحدة ليست إلا دالة تُمرَّر. ويفيد الصنف حين تكون للاستراتيجية عدة عمليات أو إعدادات خاصة بها. وإذا كانت هناك صيغتان لا تتغيران أبدًا فإن `if` بسيطة هي أوضح حل.'
+  - title: { en: 'Observer: who wants to know?', ar: 'المراقِب: من يريد أن يعرف؟' }
+    body:
+      - p:
+          en: 'The lesson on design principles showed the basic idea: whoever is interested subscribes, and the sender goes through its list. In practice four questions follow:'
+          ar: 'عرض درس مبادئ التصميم الفكرة الأساسية: يشترك من يهمه الأمر، ويمر المُرسل على قائمته. وتتبع ذلك في التطبيق أربعة أسئلة:'
+      - list:
+          - { en: 'How does an observer leave? If nobody unsubscribes it, it stays in the list, is called for nothing and is kept in memory.', ar: 'كيف يغادر المراقِب (observer)؟ إذا لم يُلغِ أحد اشتراكه بقي في القائمة يُستدعى بلا فائدة ويشغل الذاكرة.' }
+          - { en: 'What if the list changes while it is being gone through? Go through a copy.', ar: 'ماذا لو تغيرت القائمة أثناء المرور عليها؟ مرّ على نسخة منها.' }
+          - { en: 'What if an observer fails? Without a precaution its error stops the sender, and the observers after it hear nothing.', ar: 'ماذا لو فشل مراقِب؟ دون احتياط يوقف خطؤه المُرسل، ولا يسمع من بعده من المراقبين شيئًا.' }
+          - { en: 'What if an observer itself causes a change? Then messages overtake each other, and a cycle never ends.', ar: 'ماذا لو سبّب المراقِب نفسه تغييرًا؟ عندئذ تتجاوز الرسائل بعضها بعضًا، ولا تنتهي الدورة إن وُجدت.' }
+      - p:
+          en: 'An observer inside a program is usually an ordinary call: the sender goes on only after all observers have finished. That is the difference from an event-driven architecture, in which a broker stores the message and nobody waits.'
+          ar: 'المراقِب داخل البرنامج استدعاء عادي في الغالب: لا يتابع المُرسل إلا بعد أن ينتهي كل المراقبين. وهذا هو الفرق عن المعمارية الموجَّهة بالأحداث، حيث يخزّن وسيط الرسالة ولا ينتظر أحد.'
+  - title: { en: 'State: what does it mean now?', ar: 'الحالة: ماذا يعني هذا الآن؟' }
+    body:
+      - p:
+          en: 'If the same call has different effects depending on what happened before, the program has states. If there are only finitely many that matter, they form a finite automaton, whether somebody drew it or not. Often it hides in flags. With $n$ yes/no flags there are $2^n$ combinations. Often many of them have no meaning, and yet they can occur. Name the states instead, and let exactly one of them hold at any time.'
+          ar: 'إذا اختلف أثر الاستدعاء نفسه بحسب ما حدث قبله فللبرنامج حالات. وإذا كان عدد الحالات المهمة منتهيًا فهي تكوّن أوتوماتا منتهيًا، سواء رسمه أحد أم لا. وكثيرًا ما يختبئ في الأعلام. مع عدد $n$ من أعلام نعم/لا يكون عدد التركيبات $2^n$، وكثيرًا ما يكون عدد منها بلا معنى، ومع ذلك قد يقع. سمِّ الحالات بدلًا من ذلك، واجعل واحدة منها بالضبط سارية في كل وقت.'
+      - p:
+          en: 'There are two ways to write it down. A table from state and event to the next state is short, and it can be drawn, checked and stored. The state pattern gives every state its own class with the reactions of this state. That is worthwhile when the states do much, not when they only lead on to each other.'
+          ar: 'هناك طريقتان لكتابته. الجدول الذي يعطي الحالة التالية من الحالة والحدث قصير، ويمكن رسمه وفحصه وتخزينه. ويعطي نمط الحالة (state pattern) كل حالة صنفًا خاصًا فيه استجاباتها. ويفيد ذلك حين تفعل الحالات الكثير، لا حين تقود إحداها إلى الأخرى فحسب.'
+      - table:
+          caption: { en: 'Strategy and state have the same structure in code', ar: 'للاستراتيجية والحالة البنية نفسها في الشيفرة' }
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Strategy', ar: 'الاستراتيجية' }
+            - { en: 'State', ar: 'الحالة' }
+          rows:
+            - [ { en: 'Who chooses the object?', ar: 'من يختار الكائن؟' }, { en: 'the caller, from outside', ar: 'المستدعي من الخارج' }, { en: 'the events, from inside', ar: 'الأحداث من الداخل' } ]
+            - [ { en: 'Do the objects know each other?', ar: 'هل تعرف الكائنات بعضها بعضًا؟' }, { en: 'no', ar: 'لا' }, { en: 'often: each names its successor', ar: 'غالبًا: يسمّي كل منها ما يليه' } ]
+            - [ { en: 'What is the result of a change?', ar: 'ما نتيجة التبديل؟' }, { en: 'the same task, done differently', ar: 'المهمة نفسها بطريقة أخرى' }, { en: 'the same call means something else', ar: 'الاستدعاء نفسه بمعنى آخر' } ]
+examples:
+  - id: ex-behave-strategy
+    title: { en: 'Which card comes next?', ar: 'أي بطاقة تأتي الآن؟' }
+    problem:
+      - p: { en: 'Each card knows its number of errors and the days since it was last shown. Before: a text selects the rule. Somebody writes `"error"` instead of `"errors"`. What happens?', ar: 'تعرف كل بطاقة عدد أخطائها والأيام التي مرت على آخر عرض لها. قبل التعديل: يختار نص القاعدة. ويكتب أحدهم `"error"` بدلًا من `"errors"`. ماذا يحدث؟' }
+      - code:
+          lang: csharp
+          src: |
+            var cards = new List<Card> { new("root", 4, 1), new("angle", 1, 9), new("prime", 3, 5) };
+            Console.WriteLine(Next(cards, "errors").Word);
+            Console.WriteLine(Next(cards, "error").Word);
+
+            static Card Next(List<Card> cards, string mode)
+            {
+                if (mode == "errors") return cards.MaxBy(c => c.Errors)!;
+                return cards.MaxBy(c => c.Days)!;
+            }
+            record Card(string Word, int Errors, int Days);
+          out: |
+            root
+            angle
+    steps:
+      - text: { en: 'The slip is not noticed; the other rule is simply used. And a third rule would need another branch.', ar: 'لا يُلاحظ السهو، بل تُستعمل القاعدة الأخرى ببساطة. وتحتاج قاعدة ثالثة إلى فرع آخر.' }
+      - text: { en: 'After: `Trainer` receives an object with the rule. A wrong name would now be reported when the program is compiled.', ar: 'بعد التعديل: يتلقى `Trainer` كائنًا فيه القاعدة. ولو كُتب الاسم خطأً الآن لأُبلغ عنه عند ترجمة البرنامج.' }
+        code:
+          lang: csharp
+          src: |
+            var cards = new List<Card> { new("root", 4, 1), new("angle", 1, 9), new("prime", 3, 5) };
+            Console.WriteLine(new Trainer(cards, new MostErrors()).Next().Word);
+            Console.WriteLine(new Trainer(cards, new LongestAgo()).Next().Word);
+
+            record Card(string Word, int Errors, int Days);
+            interface IRule
+            {
+                Card Choose(List<Card> cards);
+            }
+            class MostErrors : IRule
+            {
+                public Card Choose(List<Card> cards) => cards.MaxBy(c => c.Errors)!;
+            }
+            class LongestAgo : IRule
+            {
+                public Card Choose(List<Card> cards) => cards.MaxBy(c => c.Days)!;
+            }
+            class Trainer
+            {
+                private readonly List<Card> cards;
+                private readonly IRule rule;
+                public Trainer(List<Card> cards, IRule rule)
+                {
+                    this.cards = cards;
+                    this.rule = rule;
+                }
+                public Card Next() => rule.Choose(cards);
+            }
+          out: |
+            root
+            angle
+      - text: { en: 'Every rule only gives each card a number. So a function is enough, and a mixed rule needs one line. For it the cards have 13, 12 and 14 points.', ar: 'كل قاعدة تعطي البطاقة عددًا فحسب. لذلك تكفي دالة، وتحتاج القاعدة المختلطة إلى سطر واحد. ونقاط البطاقات فيها 13 و12 و14.' }
+        code:
+          lang: csharp
+          src: |
+            var cards = new List<Card> { new("root", 4, 1), new("angle", 1, 9), new("prime", 3, 5) };
+            Console.WriteLine(Next(cards, c => c.Errors).Word);
+            Console.WriteLine(Next(cards, c => c.Days).Word);
+            Console.WriteLine(Next(cards, c => 3 * c.Errors + c.Days).Word);
+
+            static Card Next(List<Card> cards, Func<Card, int> urgency) => cards.MaxBy(urgency)!;
+
+            record Card(string Word, int Errors, int Days);
+          out: |
+            root
+            angle
+            prime
+    result: { en: 'By errors it is `root`, by days `angle`, by the mixed rule `prime`. The last version adds rules without a new class.', ar: 'بحسب الأخطاء تأتي `root`، وبحسب الأيام `angle`، وبالقاعدة المختلطة `prime`. وتضيف الصيغة الأخيرة قواعد دون صنف جديد.' }
+    check: { by: code }
+  - id: ex-behave-side-effect
+    title: { en: 'A rule that changes its data', ar: 'قاعدة تغيّر بياناتها' }
+    problem:
+      - p: { en: 'Two grading rules are tried on the same points: the last two results count, or the best two. Why does the same rule give two different values?', ar: 'تُجرَّب قاعدتان لوضع الدرجة على النقاط نفسها: تُحسب آخر نتيجتين، أو أفضل نتيجتين. لماذا تعطي القاعدة نفسها قيمتين مختلفتين؟' }
+      - code:
+          lang: python
+          src: |
+            def last_two(points):
+                return points[-1] + points[-2]
+
+            def best_two(points):
+                points.sort(reverse=True)
+                return points[0] + points[1]
+
+            points = [4, 9, 2, 7]
+            for rule in [last_two, best_two, last_two]:
+                print(rule.__name__, rule(points))
+          out: |
+            last_two 9
+            best_two 16
+            last_two 6
+    steps:
+      - text: { en: '`best_two` sorts the list of the caller itself. After that the last two entries are 4 and 2.', ar: 'ترتّب `best_two` قائمة المستدعي نفسها. وبعد ذلك يصبح آخر عنصرين 4 و2.' }
+      - text: { en: 'The parameters agree, but the promise "only reads the points" is broken. Rules are interchangeable only if none leaves traces. `sorted` creates a new list.', ar: 'المعاملات متوافقة، لكن الوعد «تقرأ النقاط فقط» لم يُوفَ به. ولا تكون القواعد قابلة للتبديل إلا إذا لم تترك أي منها أثرًا. تنشئ `sorted` قائمة جديدة.' }
+        code:
+          lang: python
+          src: |
+            def last_two(points):
+                return points[-1] + points[-2]
+
+            def best_two(points):
+                ordered = sorted(points, reverse=True)
+                return ordered[0] + ordered[1]
+
+            points = [4, 9, 2, 7]
+            for rule in [last_two, best_two, last_two]:
+                print(rule.__name__, rule(points))
+          out: |
+            last_two 9
+            best_two 16
+            last_two 9
+    result: { en: 'Before, the rule gives $9$ and then $6$; afterwards $9$ both times, in any order of the rules.', ar: 'قبل التعديل تعطي القاعدة $9$ ثم $6$، وبعده $9$ في المرتين مهما كان ترتيب القواعد.' }
+    check: { by: code }
+  - id: ex-behave-unsubscribe
+    title: { en: 'Leaving in the middle of a round', ar: 'المغادرة في منتصف الجولة' }
+    problem:
+      - p: { en: 'A raffle announces the numbers it draws. The first observer wants to hear one number only and unsubscribes at once. Which number does the list of winners miss?', ar: 'تعلن قرعة الأرقام التي تُسحب فيها. يريد المراقِب الأول أن يسمع رقمًا واحدًا فقط، فيلغي اشتراكه فورًا. أي رقم يفوت قائمة الفائزين؟' }
+      - code:
+          lang: typescript
+          src: |
+            type Listener = (drawn: number) => void;
+
+            class Raffle {
+              private listeners: Listener[] = [];
+              subscribe(listener: Listener) { this.listeners.push(listener); }
+              unsubscribe(listener: Listener) {
+                const place = this.listeners.indexOf(listener);
+                if (place >= 0) this.listeners.splice(place, 1);
+              }
+              announce(drawn: number) {
+                for (const listener of this.listeners) listener(drawn);
+              }
+            }
+
+            const raffle = new Raffle();
+            const log: string[] = [];
+            const opening: Listener = (drawn) => {
+              log.push(`opening ${drawn}`);
+              raffle.unsubscribe(opening);
+            };
+            raffle.subscribe(opening);
+            raffle.subscribe((drawn) => log.push(`winners ${drawn}`));
+            raffle.announce(17);
+            raffle.announce(42);
+            console.log(log.join(", "));
+          out: |
+            opening 17, winners 42
+    steps:
+      - text: { en: 'While the loop stands at the first place, the first entry disappears. The list of winners moves up to this place, but the loop goes on to the second. So the list of winners is skipped.', ar: 'بينما تقف الحلقة عند الموضع الأول يختفي العنصر الأول. فتنتقل قائمة الفائزين إلى هذا الموضع، لكن الحلقة تمضي إلى الموضع الثاني. وهكذا تُتخطى قائمة الفائزين.' }
+      - text: { en: 'Repair: go through a copy of the listeners. Changes then take effect from the next number on.', ar: 'الإصلاح: مرّ على نسخة من قائمة المشتركين. عندئذ تسري التغييرات بدءًا من الرقم التالي.' }
+        code:
+          lang: typescript
+          src: |
+            type Listener = (drawn: number) => void;
+
+            class Raffle {
+              private listeners: Listener[] = [];
+              subscribe(listener: Listener) { this.listeners.push(listener); }
+              unsubscribe(listener: Listener) {
+                const place = this.listeners.indexOf(listener);
+                if (place >= 0) this.listeners.splice(place, 1);
+              }
+              announce(drawn: number) {
+                for (const listener of [...this.listeners]) listener(drawn);
+              }
+            }
+
+            const raffle = new Raffle();
+            const log: string[] = [];
+            const opening: Listener = (drawn) => {
+              log.push(`opening ${drawn}`);
+              raffle.unsubscribe(opening);
+            };
+            raffle.subscribe(opening);
+            raffle.subscribe((drawn) => log.push(`winners ${drawn}`));
+            raffle.announce(17);
+            raffle.announce(42);
+            console.log(log.join(", "));
+          out: |
+            opening 17, winners 17, winners 42
+    result: { en: 'Before, the list of winners misses $17$. With the copy it receives $17$ and $42$, and the first observer still hears only one number.', ar: 'قبل التعديل يفوت قائمةَ الفائزين الرقمُ $17$. ومع النسخة تتلقى $17$ و$42$، وما زال المراقِب الأول لا يسمع إلا رقمًا واحدًا.' }
+    check: { by: code }
+  - id: ex-behave-cascade
+    title: { en: 'A cell that is right only at the second attempt', ar: 'خلية لا تصح إلا في المحاولة الثانية' }
+    problem:
+      - p: { en: 'In a small table $b = a + 1$, $c = 10a$ and $d = b + c$. Every cell observes the cells it reads and informs its own observers at once. The value of `a` changes from 2 to 3. Which values does `d` show after that, one after the other?', ar: 'في جدول صغير $b = a + 1$ و$c = 10a$ و$d = b + c$. تراقب كل خلية الخلايا التي تقرؤها، وتبلّغ مراقبيها فورًا. تتغير قيمة `a` من 2 إلى 3. ما القيم التي تعرضها `d` بعد ذلك على التوالي؟' }
+      - diagram: { kind: graph, directed: true, nodes: [a, b, d, c], edges: [[0, 1], [0, 3], [1, 2], [3, 2]] }
+        alt: { en: 'Arrows lead from a to b and c, and from b and c to d.', ar: 'تقود الأسهم من a إلى b وc، ومن b وc إلى d.' }
+      - code:
+          lang: python
+          src: |
+            class Cell:
+                def __init__(self, name, rule, *sources):
+                    self.name, self.rule, self.sources = name, rule, sources
+                    self.observers = []
+                    for source in sources:
+                        source.observers.append(self)
+                    self.value = rule(*[s.value for s in sources])
+
+                def update(self):
+                    self.value = self.rule(*[s.value for s in self.sources])
+                    print(self.name, "=", self.value)
+                    for observer in self.observers:
+                        observer.update()
+
+            a = Cell("a", lambda: 2)
+            b = Cell("b", lambda x: x + 1, a)
+            c = Cell("c", lambda x: 10 * x, a)
+            d = Cell("d", lambda x, y: x + y, b, c)
+            print("d =", d.value)
+            a.rule = lambda: 3
+            a.update()
+          out: |
+            d = 23
+            a = 3
+            b = 4
+            d = 24
+            c = 30
+            d = 34
+    steps:
+      - text: { en: '`b` informs `d` before `c` has heard of the change. For a moment `d` mixes the new `b` with the old `c`:', ar: 'تبلّغ `b` الخلية `d` قبل أن تعلم `c` بالتغيير. فتخلط `d` لحظةً قيمة `b` الجديدة بقيمة `c` القديمة:' }
+        math: '4 + 20 = 24'
+      - text: { en: 'The final value is right, but whoever reacts to 24, for example with an alarm, reacts to a value that belongs neither to the old `a` nor to the new one.', ar: 'القيمة النهائية صحيحة، لكن من يستجيب للقيمة 24، بإنذار مثلًا، يستجيب لقيمة لا تقابل قيمة `a` القديمة ولا الجديدة.' }
+        math: '4 + 30 = 34'
+      - text: { en: 'Repair: do not calculate while informing. First collect the cells concerned, then calculate them in an order in which every cell comes after its sources. That is a topological order of the graph: a, b, c, d. Then `d` is calculated once.', ar: 'الإصلاح: لا تحسب أثناء الإبلاغ. اجمع أولًا الخلايا المعنية، ثم احسبها بترتيب تأتي فيه كل خلية بعد مصادرها. وهذا ترتيب طوبولوجي للمخطط (ويُسمّى أيضًا الرسم البياني): a ثم b ثم c ثم d. وعندئذ تُحسب `d` مرة واحدة.' }
+    result: { en: 'The cell shows first $24$, a mixture, and then $34$.', ar: 'تعرض الخلية أولًا $24$، وهي قيمة مختلطة، ثم $34$.' }
+    check: { by: code }
+  - id: ex-behave-table
+    title: { en: 'A garden bed as a table', ar: 'حوض زراعة مكتوب في جدول' }
+    problem:
+      - p: { en: 'A garden bed is empty, sown or ripe. The picture shows the allowed events. In which state does it end after sow, harvest, water, ripen, and what happens to an event that does not fit?', ar: 'حوض الزراعة فارغ (empty) أو مزروع (sown) أو ناضج (ripe). يبيّن الرسم الأحداث المسموحة. في أي حالة ينتهي بعد الأحداث sow ثم harvest ثم water ثم ripen، وماذا يحدث لحدث غير مناسب؟' }
+      - diagram: { kind: fsm, states: [empty, sown, ripe], start: 0, accept: [], edges: [[0, 1, sow], [1, 1, water], [1, 2, ripen], [2, 0, harvest]] }
+        alt: { en: 'Start state empty. From empty, sow leads to sown. In sown, water leads back to sown and ripen leads to ripe. From ripe, harvest leads to empty.', ar: 'حالة البداية empty. من empty ينقل sow إلى sown. وفي sown يعيد water إلى sown نفسها وينقل ripen إلى ripe. ومن ripe ينقل harvest إلى empty.' }
+      - code:
+          lang: typescript
+          src: |
+            const next: Record<string, Record<string, string>> = {
+              empty: { sow: "sown" },
+              sown: { water: "sown", ripen: "ripe" },
+              ripe: { harvest: "empty" },
+            };
+
+            function run(events: string[]): string {
+              let state = "empty";
+              for (const event of events) {
+                const target = next[state][event];
+                if (target === undefined) console.log(`${event} refused: ${state}`);
+                else state = target;
+              }
+              return state;
+            }
+            console.log(run(["sow", "harvest", "water", "ripen"]));
+          out: |
+            harvest refused: sown
+            ripe
+    steps:
+      - text: { en: 'The table is the picture in written form: one row per state, one entry per arrow. The arrow that leads back to the same state is an entry too: watering is allowed and does not change the state.', ar: 'الجدول هو الرسم مكتوبًا: سطر لكل حالة ومدخل لكل سهم. والسهم الذي يعود إلى الحالة نفسها مدخل أيضًا: السقي مسموح ولا يغيّر الحالة.' }
+      - text: { en: 'A bed that has only been sown cannot be harvested. The table has no entry for it, so the program refuses and stays in the state. Such a rule must be chosen consciously: ignoring in silence would hide errors.', ar: 'لا يمكن حصاد حوض زُرع ولم ينضج بعد. لا مدخل لذلك في الجدول، فيرفض البرنامج ويبقى في حالته. ويجب اختيار هذه القاعدة عن وعي، فالتجاهل الصامت يخفي الأخطاء.' }
+      - text: { en: 'A new state or event changes the table and not the function `run`.', ar: 'الحالة الجديدة أو الحدث الجديد يغيّر الجدول ولا يغيّر الدالة `run`.' }
+    result: { en: 'The bed ends in `ripe`; `harvest` was refused in the state `sown`.', ar: 'ينتهي الحوض في الحالة `ripe`، ورُفض الحدث `harvest` في الحالة `sown`.' }
+    check: { by: code }
+  - id: ex-behave-state-classes
+    title: { en: 'One number, three meanings', ar: 'عدد واحد وثلاثة معانٍ' }
+    problem:
+      - p: { en: 'At stocktaking only numbers are typed in: first the number of the shelf, then that of an article, then its amount, then the next article. `Leave` ends a shelf; an article without an amount is dropped. Before: two flags. Somebody enters 7 and 31, leaves the shelf and enters 8. How is the 8 understood, and what is it really?', ar: 'عند جرد المخزون لا تُكتب إلا أعداد: رقم الرف أولًا، ثم رقم البضاعة، ثم كميتها، ثم البضاعة التالية. وتنهي `Leave` العمل على الرف، وتُهمل البضاعة التي لم تُذكر كميتها. قبل التعديل: علَمان. يُدخل أحدهم 7 ثم 31، ويغادر الرف ثم يُدخل 8. كيف يُفهم العدد 8، وما هو في الحقيقة؟' }
+      - code:
+          lang: csharp
+          src: |
+            var count = new StockCount();
+            count.Enter(7);
+            count.Enter(31);
+            count.Leave();
+            count.Enter(8);
+
+            class StockCount
+            {
+                private bool atShelf, hasArticle;
+                public void Enter(int number)
+                {
+                    if (hasArticle) { hasArticle = false; Console.WriteLine("amount " + number); }
+                    else if (atShelf) { hasArticle = true; Console.WriteLine("article " + number); }
+                    else { atShelf = true; Console.WriteLine("shelf " + number); }
+                }
+                public void Leave()
+                {
+                    atShelf = false;
+                    Console.WriteLine("leave");
+                }
+            }
+          out: |
+            shelf 7
+            article 31
+            leave
+            amount 8
+    steps:
+      - text: { en: '`Leave` forgot the second flag, so the program still waits for the amount of article 31. Two flags allow four combinations, but only three states are meant: an article without a shelf makes no sense.', ar: 'نسيت `Leave` العلَم الثاني، فما زال البرنامج ينتظر كمية البضاعة 31. يسمح العلَمان بأربع تركيبات، والمقصود ثلاث حالات فقط: فلا معنى لبضاعة بلا رف.' }
+        math: '2^2 = 4'
+      - text: { en: 'After: each state is a class that knows its reactions and names its successor. The count holds exactly one state, so contradictory flags cannot occur.', ar: 'بعد التعديل: كل حالة صنف يعرف استجاباته ويسمّي ما يليه. ويحمل الجرد حالة واحدة بالضبط، فلا يمكن أن تتناقض الأعلام.' }
+        code:
+          lang: csharp
+          src: |
+            var count = new StockCount();
+            count.Enter(7);
+            count.Enter(31);
+            count.Leave();
+            count.Enter(8);
+
+            interface IStep
+            {
+                IStep Enter(int number);
+                IStep Leave();
+            }
+            class NoShelf : IStep
+            {
+                public IStep Enter(int number) { Console.WriteLine("shelf " + number); return new AtShelf(); }
+                public IStep Leave() => this;
+            }
+            class AtShelf : IStep
+            {
+                public IStep Enter(int number) { Console.WriteLine("article " + number); return new ArticleNamed(); }
+                public IStep Leave() { Console.WriteLine("leave"); return new NoShelf(); }
+            }
+            class ArticleNamed : IStep
+            {
+                public IStep Enter(int number) { Console.WriteLine("amount " + number); return new AtShelf(); }
+                public IStep Leave() { Console.WriteLine("leave"); return new NoShelf(); }
+            }
+            class StockCount
+            {
+                private IStep step = new NoShelf();
+                public void Enter(int number) => step = step.Enter(number);
+                public void Leave() => step = step.Leave();
+            }
+          out: |
+            shelf 7
+            article 31
+            leave
+            shelf 8
+      - text: { en: 'The interface forces every state to answer both calls. The price is four additional types in place of two flags. For three states that do little, the table of the last example would be shorter.', ar: 'تُلزم الواجهة كل حالة بأن تستجيب للاستدعاءين كليهما. والثمن أربعة أنواع إضافية بدلًا من علَمين. ولثلاث حالات لا تفعل إلا القليل كان جدول المثال السابق أقصر.' }
+    result: { en: 'Before, $8$ is taken for an amount, without any error message; afterwards it is the number of the next shelf, as it should be.', ar: 'قبل التعديل يُعد $8$ كميةً دون أي رسالة خطأ، وبعده هو رقم الرف التالي كما ينبغي.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Sorting functions that accept a comparison use a strategy. Graphical interfaces are built on observers: the program subscribes to clicks. Orders, connections and devices are described by states, and the table is often shown to the customer as well, because it can be read without programming. The devices and data of this lesson are made up.'
+      ar: 'دوال الترتيب التي تقبل قاعدة مقارنة تستعمل استراتيجية. وتقوم الواجهات الرسومية على المراقبين: يشترك البرنامج في أحداث النقر. وتوصف الطلبات والاتصالات والأجهزة بحالات، وكثيرًا ما يُعرض الجدول على العميل أيضًا لأنه يُقرأ دون معرفة بالبرمجة. الأجهزة والبيانات في هذا الدرس مختلقة.'
+mistakes:
+  - wrong: { en: 'Relying on the order in which observers are informed.', ar: 'الاعتماد على ترتيب إبلاغ المراقبين.' }
+    right: { en: 'Observers should be independent of each other. If B needs the result of A, let A inform B.', ar: 'ينبغي أن يستقل المراقبون بعضهم عن بعض. فإذا احتاج B إلى نتيجة A فليبلّغ A المراقِب B.' }
+  - wrong: { en: 'Adding a further flag for every special case.', ar: 'إضافة علَم آخر لكل حالة خاصة.' }
+    right: { en: 'Each flag doubles the combinations. List the states that really exist, and keep one variable for them.', ar: 'يضاعف كل علَم عدد التركيبات. اكتب الحالات الموجودة فعلًا، واجعل لها متغيرًا واحدًا.' }
+  - wrong: { en: 'Building classes for a choice between two fixed formulas.', ar: 'بناء أصناف للاختيار بين صيغتين ثابتتين.' }
+    right: { en: 'An `if` in one place is easier to read. The pattern is for variants that grow or are chosen elsewhere.', ar: 'قراءة `if` في موضع واحد أسهل. فالنمط للصيغ التي يزيد عددها أو تُختار في مكان آخر.' }
+summary:
+  - { en: 'Strategy: the caller hands over the method. Often a function is enough.', ar: 'الاستراتيجية: يمرر المستدعي طريقة العمل، وكثيرًا ما تكفي دالة.' }
+  - { en: 'Observer: the sender knows only a list. Think of leaving, of errors and of chains of changes.', ar: 'المراقِب: لا يعرف المُرسل إلا قائمة. فكّر في المغادرة والأخطاء وسلاسل التغييرات.' }
+  - { en: 'State: one named state instead of many flags, as a table or as classes.', ar: 'الحالة: حالة واحدة لها اسم بدلًا من أعلام كثيرة، في جدول أو في أصناف.' }
+  - { en: 'A strategy is chosen from outside, a state changes through events.', ar: 'تُختار الاستراتيجية من الخارج، وتتغير الحالة بالأحداث.' }
+checks:
+  - id: chk-behave-machine
+    ask:
+      - p: { en: 'A baker''s program starts in the state dough. Events without an entry are ignored. In which state is it after bake, rest, knead, bake?', ar: 'يبدأ برنامج خبّاز في الحالة dough. وتُتجاهل الأحداث التي لا مدخل لها. في أي حالة يكون بعد bake ثم rest ثم knead ثم bake؟' }
+      - code:
+          lang: pseudocode
+          src: |
+            dough: rest -> risen
+            risen: knead -> dough, bake -> bread
+            bread: no entries
+    options:
+      - { en: 'dough', ar: 'dough' }
+      - { en: 'risen', ar: 'risen' }
+      - { en: 'bread', ar: 'bread' }
+    correct: [0]
+    given:
+      start: dough
+      events: [bake, rest, knead, bake]
+      table: { dough: { rest: risen }, risen: { knead: dough, bake: bread }, bread: {} }
+      options: [dough, risen, bread]
+    explain:
+      en: 'The first `bake` is ignored; risen; dough again; and the last `bake` is ignored too, because dough that has just been kneaded has no entry for it. Whoever looks only at the last event answers "bread".'
+      ar: 'يُتجاهل `bake` الأول، ثم risen، ثم dough من جديد، ثم يُتجاهل `bake` الأخير أيضًا لأن العجين الذي عُجن للتو لا مدخل له فيه. ومن ينظر إلى الحدث الأخير وحده يجيب بأنها bread.'
+    check: { by: script }
+  - id: chk-behave-calls
+    ask:
+      - p: { en: 'A sender has 3 observers and publishes 4 messages. After message 1 one observer unsubscribes. How many calls of observers are there in all?', ar: 'لمُرسل 3 مراقبين، وينشر 4 رسائل. بعد الرسالة 1 يلغي أحد المراقبين اشتراكه. كم استدعاءً للمراقبين يحدث إجمالًا؟' }
+    form: { t: num, d: 1, c: ['9', '0', '0', '0'] }
+    given: { observers: 3, messages: 4, after: 1 }
+    explain:
+      en: 'Message 1 reaches three, the other three messages reach two each: $3 + 3 \cdot 2 = 9$.'
+      ar: 'تصل الرسالة 1 إلى ثلاثة مراقبين، وتصل كل رسالة من الرسائل الثلاث الأخرى إلى اثنين: $3 + 3 \cdot 2 = 9$.'
+    check: { by: claims, claims: ['given.observers * given.messages - (given.messages - given.after) == answer'] }
+  - id: chk-behave-skip
+    ask:
+      - p: { en: 'An entry is removed while the loop goes through the same list. What does the program print?', ar: 'يُحذف عنصر بينما تمر الحلقة على القائمة نفسها. ماذا يطبع البرنامج؟' }
+      - code:
+          lang: python
+          src: &skipSrc |
+            listeners = ["a", "b", "c", "d"]
+            called = ""
+            for name in listeners:
+                called = called + name
+                if name == "b":
+                    listeners.remove("b")
+            print(called)
+    options:
+      - { en: '`abcd`', ar: '`abcd`' }
+      - { en: '`abd`', ar: '`abd`' }
+      - { en: '`acd`', ar: '`acd`' }
+    correct: [1]
+    given: { src: *skipSrc, options: [abcd, abd, acd] }
+    explain:
+      en: '`b` itself has already been called. After its removal `c` moves to the second place, while the loop goes on with the third, and `d` stands there. With `for name in list(listeners)` the result would be `abcd`.'
+      ar: 'استُدعي `b` نفسه قبل حذفه. وبعد الحذف ينتقل `c` إلى الموضع الثاني، بينما تمضي الحلقة إلى الموضع الثالث وفيه `d`. ومع `for name in list(listeners)` تكون النتيجة `abcd`.'
+    check: { by: script }
+  - id: chk-behave-which
+    ask:
+      - p: { en: 'A program closes gaps in a series of measured values. The user chooses "repeat the last value", "mean of the neighbours" or "typical value for this hour" in the settings. Next month a fourth kind will come. Which pattern describes the kinds of filling best?', ar: 'يسدّ برنامج الفجوات في سلسلة قيم مقيسة. ويختار المستخدم في الإعدادات «تكرار آخر قيمة» أو «متوسط الجارتين» أو «القيمة المعتادة في هذه الساعة». وسيأتي نوع رابع في الشهر القادم. أي نمط يصف أنواع سدّ الفجوات أفضل وصف؟' }
+    options:
+      - { en: 'strategy', ar: 'الاستراتيجية' }
+      - { en: 'state, because the setting can change', ar: 'الحالة، لأن الإعداد قد يتغير' }
+      - { en: 'observer, because the chart must show the new values', ar: 'المراقِب، لأن الرسم البياني يجب أن يعرض القيم الجديدة' }
+      - { en: 'singleton, because only one kind is chosen', ar: 'المثيل الوحيد، لأن نوعًا واحدًا يُختار' }
+    correct: [0]
+    explain:
+      en: 'It is one task, "fill the gap", with interchangeable methods, chosen from outside. In the state pattern the events of the object itself would lead from one kind to the next, and the same call would mean something else. Redrawing the chart may well use an observer, but that is another question.'
+      ar: 'المهمة واحدة هي «سدّ الفجوة»، ولها طرق قابلة للتبديل تُختار من الخارج. أما في نمط الحالة فكانت أحداث الكائن نفسه ستنقله من نوع إلى آخر، وكان الاستدعاء نفسه سيعني شيئًا آخر. وقد يستعمل تحديث الرسم مراقِبًا، لكن هذا سؤال مختلف.'
+    check: { by: review, why: 'Choosing the pattern for a described situation is a judgement about design; there is no value to compute.' }
+practice: { categories: [CS28, CS08] }
+related: [les-design-principles, les-finite-automata, les-creational-patterns, les-structural-patterns, les-architecture-styles]
+provenance: { text: original, data: synthetic }

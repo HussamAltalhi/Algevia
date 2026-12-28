@@ -1,0 +1,94 @@
+# Concepts of the domain Professional Technology. Prerequisites may stand in another domain; they are not taught twice.
+- id: con-security-goals
+  name: { en: 'Confidentiality, integrity, availability', ar: 'السرية والسلامة والتوافر' }
+  requires: []
+- id: con-risk
+  name: { en: 'Threat, vulnerability, risk and defence in depth', ar: 'التهديد والثغرة والخطر والدفاع المتعدد الطبقات' }
+  requires: [con-security-goals, con-probability]
+- id: con-authentication
+  name: { en: 'Factors, passwords and hashing', ar: 'عوامل المصادقة وكلمات المرور والتجزئة' }
+  requires: [con-security-goals, con-combination]
+- id: con-access-control
+  name: { en: 'Roles, attributes and least privilege', ar: 'الأدوار والسمات والحد الأدنى من الصلاحيات' }
+  requires: [con-authentication, con-set-operations]
+- id: con-hash-function
+  name: { en: 'Cryptographic hash functions', ar: 'دوال التجزئة التعموية' }
+  requires: [con-security-goals]
+- id: con-digital-signature
+  name: { en: 'Symmetric, hybrid encryption and signatures', ar: 'التشفير المتماثل والهجين والتوقيع الرقمي' }
+  requires: [con-hash-function, con-rsa]
+- id: con-privacy-principles
+  name: { en: 'Purpose, minimisation, storage limits', ar: 'الغرض وتقليل البيانات وحدود التخزين' }
+  requires: [con-data-retention]
+- id: con-anonymisation
+  name: { en: 'Pseudonyms, k-anonymity and re-identification', ar: 'الأسماء المستعارة وk-إخفاء الهوية وإعادة التعرّف' }
+  requires: [con-privacy-principles, con-sql-group]
+- id: con-privacy-law
+  name: { en: 'Roles, legal bases and rights in dated sources', ar: 'الأدوار والأسس القانونية والحقوق في مصادر مؤرخة' }
+  requires: [con-privacy-principles]
+- id: con-cloud-models
+  name: { en: 'Service, deployment and shared responsibility', ar: 'نماذج الخدمة والنشر والمسؤولية المشتركة' }
+  requires: []
+- id: con-availability-calculation
+  name: { en: 'Availability in series and in parallel', ar: 'حساب التوافر على التوالي وعلى التوازي' }
+  requires: [con-cloud-models, con-probability]
+- id: con-scaling-cost
+  name: { en: 'Vertical and horizontal scaling, cost models', ar: 'التوسع الرأسي والأفقي ونماذج التكلفة' }
+  requires: [con-availability-calculation, con-linear-equation]
+- id: con-version-control
+  name: { en: 'Commits, branches and merges as a graph', ar: 'الإيداعات والفروع والدمج بوصفها مخططًا' }
+  requires: [con-graph]
+- id: con-continuous-integration
+  name: { en: 'Continuous integration', ar: 'التكامل المستمر' }
+  requires: [con-version-control, con-test-coverage]
+- id: con-container
+  name: { en: 'Images, layers and containers', ar: 'الصور والطبقات والحاويات' }
+  requires: [con-process-states, con-version-control]
+- id: con-continuous-delivery
+  name: { en: 'Pipelines, canary and rollback', ar: 'خطوط النشر والإصدار التجريبي والتراجع' }
+  requires: [con-continuous-integration]
+- id: con-error-budget
+  name: { en: 'Service level objective and error budget', ar: 'هدف مستوى الخدمة وميزانية الخطأ' }
+  requires: [con-availability-calculation, con-centre]
+- id: con-quality-attribute
+  name: { en: 'Quality attributes and measurable scenarios', ar: 'سمات الجودة والسيناريوهات القابلة للقياس' }
+  requires: [con-coupling-cohesion]
+- id: con-architecture-style
+  name: { en: 'Layers, services and events', ar: 'الطبقات والخدمات والأحداث' }
+  requires: [con-quality-attribute]
+- id: con-architecture-decision
+  name: { en: 'Decision records and trade-offs', ar: 'سجلات القرار والمفاضلات' }
+  requires: [con-architecture-style]
+- id: con-creational-pattern
+  name: { en: 'Factory method, builder and singleton', ar: 'المصنع والباني والمثيل الوحيد' }
+  requires: [con-solid]
+- id: con-structural-pattern
+  name: { en: 'Adapter, decorator and composite', ar: 'المحوّل والمزخرف والمركّب' }
+  requires: [con-solid]
+- id: con-behavioural-pattern
+  name: { en: 'Strategy, observer and state', ar: 'الاستراتيجية والمراقِب والحالة' }
+  requires: [con-solid, con-finite-automaton]
+- id: con-index
+  name: { en: 'B-tree indexes and selectivity', ar: 'فهارس شجرة B والانتقائية' }
+  requires: [con-sql-filter, con-binary-tree, con-logarithm]
+- id: con-transaction
+  name: { en: 'ACID and isolation levels', ar: 'خصائص ACID ومستويات العزل' }
+  requires: [con-race-condition, con-sql-filter]
+- id: con-serialisability
+  name: { en: 'Serialisable schedules', ar: 'الجداول القابلة للتسلسل' }
+  requires: [con-transaction, con-topological-order]
+- id: con-database-permissions
+  name: { en: 'Roles, grants and parameterised queries', ar: 'الأدوار والمنح والاستعلامات ذات المعامِلات' }
+  requires: [con-sql-filter, con-access-control]
+- id: con-backup-recovery
+  name: { en: 'Backup plans, RPO and RTO', ar: 'خطط النسخ الاحتياطي وهدفا RPO وRTO' }
+  requires: [con-transaction]
+- id: con-query-plan
+  name: { en: 'Query plans and cost', ar: 'خطط الاستعلام وتكلفتها' }
+  requires: [con-index, con-sql-join]
+- id: con-sql-recursion
+  name: { en: 'Recursive common table expressions', ar: 'تعبيرات الجدول المشتركة التكرارية' }
+  requires: [con-sql-cte, con-graph-traversal]
+- id: con-sql-patterns
+  name: { en: 'Analytical patterns with window functions', ar: 'قوالب تحليلية بدوال النافذة' }
+  requires: [con-sql-window, con-sql-cte]

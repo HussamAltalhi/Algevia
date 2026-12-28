@@ -1,0 +1,66 @@
+- id: trm-artificial-intelligence
+  term: { en: 'artificial intelligence', ar: 'ذكاء اصطناعي' }
+  abbr: AI
+  definition:
+    en: 'The design of agents that choose their actions by searching ahead, by applying knowledge written as rules, or with a model learned from data.'
+    ar: 'تصميم وكلاء يختارون أفعالهم بالبحث في ما يمكن أن يحدث، أو بتطبيق معرفة مكتوبة في قواعد، أو بنموذج متعلَّم من البيانات.'
+  context:
+    en: 'This is a working definition for these lessons. There is no single definition that everybody accepts, and other texts draw the line elsewhere.'
+    ar: 'هذا تعريف عملي لهذه الدروس. لا يوجد تعريف واحد يقبله الجميع، وتضع نصوص أخرى الحد الفاصل في موضع آخر.'
+  domains: [dom-ai]
+  related: [trm-agent]
+- id: trm-agent
+  term: { en: 'agent', ar: 'وكيل' }
+  definition:
+    en: 'Anything that perceives its environment and chooses actions that affect it. The word says nothing about how clever the choice is.'
+    ar: 'كل ما يستشعر بيئته ويختار أفعالًا تؤثر فيها. ولا تقول الكلمة شيئًا عن مدى ذكاء الاختيار.'
+  domains: [dom-ai]
+  related: [trm-artificial-intelligence]
+- id: trm-state-space
+  term: { en: 'state space', ar: 'فضاء الحالات' }
+  definition:
+    en: 'All states that can be reached from the start by the allowed actions, together with these actions. It is a directed graph: the states are its vertices and the actions its edges.'
+    ar: 'كل الحالات التي يمكن بلوغها من البداية بالأفعال المسموح بها، مع هذه الأفعال. وهو مخطط موجَّه: الحالات رؤوسه والأفعال حوافه.'
+  domains: [dom-ai]
+  related: [trm-branching-factor, trm-graph]
+- id: trm-branching-factor
+  term: { en: 'branching factor', ar: 'معامل التفرع' }
+  definition:
+    en: 'The number of children of a node in a search tree, that is, the number of actions possible there. If it varies, the largest or the average number is given.'
+    ar: 'عدد أبناء العقدة في شجرة البحث، أي عدد الأفعال الممكنة عندها. وإذا اختلف من عقدة إلى أخرى ذُكر أكبر عدد أو المتوسط.'
+  domains: [dom-ai]
+  related: [trm-state-space]
+- id: trm-heuristic
+  term: { en: 'heuristic', ar: 'دالة تقديرية' }
+  definition:
+    en: 'A function that estimates, for every state, the cost still needed to reach a goal. It costs little to compute and guides the search.'
+    ar: 'دالة تقدّر لكل حالة التكلفة الباقية للوصول إلى هدف. حسابها رخيص، وهي توجّه البحث.'
+  context:
+    en: 'In everyday speech a heuristic is any rule of thumb. In search it is this function $h$.'
+    ar: 'تُستعمل الكلمة الإنجليزية heuristic أيضًا لكل قاعدة تقريبية مفيدة. أما في البحث فهي هذه الدالة $h$.'
+  domains: [dom-ai]
+  related: [trm-admissible-heuristic, trm-state-space]
+- id: trm-admissible-heuristic
+  term: { en: 'admissible heuristic', ar: 'دالة تقديرية مقبولة' }
+  definition:
+    en: 'A heuristic that is never negative and never larger than the true remaining cost, in any state.'
+    ar: 'دالة تقديرية لا تكون سالبة أبدًا، ولا تتجاوز التكلفة الباقية الحقيقية في أي حالة.'
+  domains: [dom-ai]
+  related: [trm-heuristic]
+- id: trm-minimax
+  term: { en: 'minimax', ar: 'ميني ماكس' }
+  definition:
+    en: 'A method for games of two players with opposite interests: MAX takes the move with the largest value, on the assumption that MIN answers each time with the smallest.'
+    ar: 'طريقة للألعاب بين لاعبين مصلحتاهما متعارضتان: يأخذ MAX النقلة ذات أكبر قيمة، على افتراض أن MIN يرد في كل مرة بأصغر قيمة.'
+  domains: [dom-ai]
+  related: [trm-state-space]
+- id: trm-algorithmic-bias
+  term: { en: 'algorithmic bias', ar: 'تحيز خوارزمي' }
+  definition:
+    en: 'A systematic difference in the results or errors of an automated system that puts some groups of people at a disadvantage without a good reason. It can arise without anybody intending it.'
+    ar: 'فرق منتظم في نتائج نظام آلي أو في أخطائه يضر ببعض مجموعات الناس دون سبب وجيه. وقد ينشأ دون أن يقصده أحد.'
+  context:
+    en: 'Whether a difference is unjustified is a judgement about values. A calculation can show the difference, but cannot make this judgement.'
+    ar: 'الحكم بأن الفرق غير مبرر حكم قيمي. يستطيع الحساب أن يُظهر الفرق، لكنه لا يستطيع أن يصدر هذا الحكم.'
+  domains: [dom-ai]
+  related: [trm-artificial-intelligence, trm-conditional-probability]

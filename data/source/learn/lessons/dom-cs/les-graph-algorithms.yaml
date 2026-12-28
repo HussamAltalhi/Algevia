@@ -77,7 +77,7 @@ theory:
           head:
             - { en: 'Weights', ar: 'الأوزان' }
             - { en: 'Algorithm', ar: 'الخوارزمية' }
-            - { en: 'Cost in the worst case', ar: 'الكلفة في أسوأ حالة' }
+            - { en: 'Cost in the worst case', ar: 'التكلفة في أسوأ حالة' }
           rows:
             - [ { en: 'none, or all equal and positive', ar: 'بلا أوزان، أو كلها متساوية وموجبة' }, { en: 'BFS', ar: 'BFS' }, '$O(n + m)$' ]
             - [ { en: 'none negative', ar: 'لا وزن سالب' }, { en: 'Dijkstra, with a heap', ar: 'دايكسترا مع كومة' }, '$O((n + m) \log n)$' ]
@@ -86,10 +86,10 @@ theory:
     body:
       - p:
           en: 'Now all vertices of a connected undirected graph are to be joined as cheaply as possible. A spanning tree joins all $n$ vertices without a cycle; it always has $n - 1$ edges. If the sum of its weights is as small as possible, it is a minimum spanning tree. Kruskal''s rule: go through the edges from the smallest weight to the largest, and take each edge unless it closes a cycle with those already taken. Stop after $n - 1$ edges.'
-          ar: 'نريد الآن وصل كل رؤوس مخطط متصل غير موجَّه بأقل كلفة ممكنة. تصل شجرة الامتداد (spanning tree) كل الرؤوس وعددها $n$ بلا دورة، وفيها دائمًا $n - 1$ من الحواف. وإذا كان مجموع أوزانها أصغر ما يمكن فهي شجرة امتداد صغرى (minimum spanning tree). قاعدة كروسكال: مُرّ على الحواف من أصغر وزن إلى أكبره، وخذ كل حافة إلا إذا أغلقت دورة مع الحواف المأخوذة من قبل. وتوقف بعد $n - 1$ من الحواف.'
+          ar: 'نريد الآن وصل كل رؤوس مخطط متصل غير موجَّه بأقل تكلفة ممكنة. تصل شجرة الامتداد (spanning tree) كل الرؤوس وعددها $n$ بلا دورة، وفيها دائمًا $n - 1$ من الحواف. وإذا كان مجموع أوزانها أصغر ما يمكن فهي شجرة امتداد صغرى (minimum spanning tree). قاعدة كروسكال: مُرّ على الحواف من أصغر وزن إلى أكبره، وخذ كل حافة إلا إذا أغلقت دورة مع الحواف المأخوذة من قبل. وتوقف بعد $n - 1$ من الحواف.'
       - p:
           en: 'Why is this safe? Split the vertices into two parts so that no edge taken so far runs between them, and let $e$ be a cheapest edge between the parts. Suppose a minimum spanning tree contains the edges taken so far, but not $e$. Adding $e$ to it closes a cycle, and this cycle must cross between the parts a second time, over an edge $f$ that costs at least as much as $e$. Replace $f$ by $e$: the result is again a spanning tree, and it is not more expensive. Each edge that Kruskal takes is such an $e$: let one part be everything that is already joined to one of its ends; a cheaper edge leading out of this part would have been taken earlier.'
-          ar: 'لماذا هذا آمن؟ قسّم الرؤوس إلى جزأين بحيث لا تمر بينهما أي حافة مأخوذة حتى الآن، ولتكن $e$ أرخص حافة بين الجزأين أو إحدى أرخصها. لنفترض أن شجرة امتداد صغرى تحوي الحواف المأخوذة حتى الآن ولا تحوي $e$. إضافة $e$ إليها تُغلق دورة، ولا بد أن تعبر هذه الدورة بين الجزأين مرة ثانية عبر حافة $f$ لا تقل كلفتها عن كلفة $e$. ضع $e$ مكان $f$: الناتج شجرة امتداد أيضًا، وليست أغلى. وكل حافة تأخذها خوارزمية كروسكال هي حافة $e$ كهذه: اجعل أحد الجزأين كل ما هو موصول من قبل بأحد طرفيها، فلو وُجدت حافة أرخص تخرج من هذا الجزء لأُخذت قبلها.'
+          ar: 'لماذا هذا آمن؟ قسّم الرؤوس إلى جزأين بحيث لا تمر بينهما أي حافة مأخوذة حتى الآن، ولتكن $e$ أرخص حافة بين الجزأين أو إحدى أرخصها. لنفترض أن شجرة امتداد صغرى تحوي الحواف المأخوذة حتى الآن ولا تحوي $e$. إضافة $e$ إليها تُغلق دورة، ولا بد أن تعبر هذه الدورة بين الجزأين مرة ثانية عبر حافة $f$ لا تقل تكلفتها عن تكلفة $e$. ضع $e$ مكان $f$: الناتج شجرة امتداد أيضًا، وليست أغلى. وكل حافة تأخذها خوارزمية كروسكال هي حافة $e$ كهذه: اجعل أحد الجزأين كل ما هو موصول من قبل بأحد طرفيها، فلو وُجدت حافة أرخص تخرج من هذا الجزء لأُخذت قبلها.'
       - note:
           en: 'If all weights are different, there is exactly one minimum spanning tree. With equal weights there may be several, all with the same total. The tree does not give shortest paths: for the weights A–B 2, B–C 3, A–C 4 it consists of A–B and B–C, so the way from A to C has length 5 in the tree, although the edge A–C has only 4.'
           ar: 'إذا كانت الأوزان كلها مختلفة فهناك شجرة امتداد صغرى واحدة فقط. ومع أوزان متساوية قد توجد عدة أشجار لها كلها المجموع نفسه. ولا تعطي هذه الشجرة أقصر المسارات: مع الأوزان A–B ‏2، وB–C ‏3، وA–C ‏4 تتكوّن من A–B وB–C، فيكون طول الطريق من A إلى C في الشجرة 5، مع أن وزن الحافة A–C هو 4 فقط.'
@@ -261,9 +261,9 @@ examples:
     result: { en: 'In the first graph the distances are $0, 4, 1$. In the second, no shortest paths to the vertices $1$ and $2$ exist.', ar: 'المسافات في المخطط الأول هي $0, 4, 1$. وفي الثاني لا يوجد أقصر مسار إلى الرأسين $1$ و$2$.' }
     check: { by: code }
   - id: ex-galg-kruskal
-    title: { en: 'Joining everything as cheaply as possible', ar: 'وصل الجميع بأقل كلفة' }
+    title: { en: 'Joining everything as cheaply as possible', ar: 'وصل الجميع بأقل تكلفة' }
     problem:
-      - p: { en: 'Five villages are to be joined by cables; the weights are synthetic costs. Every village must be reachable, not by the shortest path, but at the smallest total cost. Use Kruskal''s algorithm.', ar: 'يُراد وصل خمس قرى بكابلات، والأوزان كلف مختلقة للتوضيح. يجب أن تكون كل قرية موصولة، لا بأقصر مسار بل بأقل كلفة إجمالية. استعمل خوارزمية كروسكال (Kruskal).' }
+      - p: { en: 'Five villages are to be joined by cables; the weights are synthetic costs. Every village must be reachable, not by the shortest path, but at the smallest total cost. Use Kruskal''s algorithm.', ar: 'يُراد وصل خمس قرى بكابلات، والأوزان تكاليف مختلقة للتوضيح. يجب أن تكون كل قرية موصولة، لا بأقصر مسار بل بأقل تكلفة إجمالية. استعمل خوارزمية كروسكال (Kruskal).' }
       - diagram:
           kind: graph
           directed: false
@@ -276,7 +276,7 @@ examples:
       - text: { en: 'Skip A–B: both ends are joined already, so the edge would close a cycle.', ar: 'تجاوز A–B: طرفاه موصولان أصلًا، فتُغلق هذه الحافة دورة.' }
       - text: { en: 'Take D–E, then C–D. Five vertices are joined by four edges, and the search ends.', ar: 'خذ D–E ثم C–D. صارت خمسة رؤوس موصولة بأربع حواف، وينتهي البحث.' }
         math: '1 + 2 + 4 + 5 = 12'
-    result: { en: 'The edges A–C, B–C, D–E and C–D cost $12$ in total. They form a minimum spanning tree.', ar: 'كلفة الحواف A–C وB–C وD–E وC–D هي $12$ إجمالًا. وهي تكوّن شجرة امتداد صغرى.' }
+    result: { en: 'The edges A–C, B–C, D–E and C–D cost $12$ in total. They form a minimum spanning tree.', ar: 'تكلفة الحواف A–C وB–C وD–E وC–D هي $12$ إجمالًا. وهي تكوّن شجرة امتداد صغرى.' }
     answer: 12
     check: { by: script }
 applications:
@@ -365,7 +365,7 @@ checks:
     given: { edges: [[A, B, 4], [A, C, 2], [B, C, 3], [B, D, 6], [C, D, 5]], options: [[AC, BC, AB], [AC, AB, CD], [AC, BC, CD]] }
     explain:
       en: 'Take A–C and B–C, skip A–B because it closes a cycle, take C–D: $2 + 3 + 5 = 10$. The first option takes the three cheapest edges, but leaves D out. The second is made of the shortest paths from A; it joins everything, but costs $2 + 4 + 5 = 11$.'
-      ar: 'خذ A–C وB–C، وتجاوز A–B لأنها تُغلق دورة، ثم خذ C–D: $2 + 3 + 5 = 10$. يأخذ الخيار الأول أرخص ثلاث حواف، لكنه يترك D خارجًا. ويتكوّن الثاني من أقصر المسارات من A، وهو يصل كل الرؤوس، لكن كلفته $2 + 4 + 5 = 11$.'
+      ar: 'خذ A–C وB–C، وتجاوز A–B لأنها تُغلق دورة، ثم خذ C–D: $2 + 3 + 5 = 10$. يأخذ الخيار الأول أرخص ثلاث حواف، لكنه يترك D خارجًا. ويتكوّن الثاني من أقصر المسارات من A، وهو يصل كل الرؤوس، لكن تكلفته $2 + 4 + 5 = 11$.'
     check: { by: script }
 practice: { categories: [CS20], tool: discrete }
 related: [les-graph-theory, les-data-structures, les-complexity, les-routing]

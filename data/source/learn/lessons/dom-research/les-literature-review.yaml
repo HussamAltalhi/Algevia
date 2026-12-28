@@ -1,0 +1,254 @@
+id: les-literature-review
+version: 1
+level: beginner
+minutes: 25
+title: { en: 'Reviewing literature and finding the gap', ar: 'مراجعة الأدبيات وتحديد الفجوة' }
+teaches: [con-literature-review]
+intro:
+  - p:
+      en: 'You have a question. Perhaps somebody answered it years ago, perhaps three groups tried and disagree, perhaps nobody looked. Before you collect a single observation, you want to know which of these is true. A search engine shows hits; it does not show what the hits say together, nor what your search words missed.'
+      ar: 'لديك سؤال. ربما أجاب عنه أحد قبل سنوات، وربما حاولت ثلاث مجموعات واختلفت، وربما لم ينظر فيه أحد. قبل أن تجمع ملاحظة واحدة تريد أن تعرف أي هذه الاحتمالات هو الصحيح. يعرض محرك البحث نتائج، لكنه لا يبيّن ما تقوله هذه النتائج مجتمعة، ولا ما فات كلمات بحثك.'
+objectives:
+  - { en: 'Build a search string from a question with AND, OR and brackets.', ar: 'بناء عبارة بحث من سؤال باستعمال AND وOR والأقواس.' }
+  - { en: 'Account for every record from the first hit to the final selection.', ar: 'تتبع كل سجل من أول نتيجة بحث حتى الاختيار النهائي.' }
+  - { en: 'Arrange sources in a table and derive a research gap from it.', ar: 'ترتيب المصادر في جدول واستخلاص فجوة بحثية منه.' }
+definitions: [trm-literature-review, trm-research-gap, trm-research-question]
+theory:
+  - title: { en: 'A review answers a question', ar: 'المراجعة تجيب عن سؤال' }
+    body:
+      - p:
+          en: 'A list of summaries, one paragraph for each source, leaves the work to the reader. A review compares. It says what is known, how it was found out, where results disagree and what is missing. Its paragraphs therefore follow themes, and one paragraph often names several sources.'
+          ar: 'قائمة من الملخصات، فقرة لكل مصدر، تترك العمل للقارئ. أما المراجعة فتقارن: تبيّن ما هو معروف، وكيف عُرف، وأين تختلف النتائج، وما الذي ينقص. ولذلك تتبع فقراتها الموضوعات، وكثيرًا ما تذكر الفقرة الواحدة عدة مصادر.'
+      - p:
+          en: 'Two forms are common. A narrative review gives an overview and leaves the choice of sources to the author. A systematic review fixes the question, the databases, the search string and the selection rules in advance and reports them. Another person can then repeat the search and see whether something was left out.'
+          ar: 'هناك صورتان شائعتان. المراجعة السردية تعطي نظرة عامة وتترك اختيار المصادر للكاتب. أما المراجعة المنهجية فتحدد مسبقًا السؤال وقواعد البيانات وعبارة البحث وقواعد الاختيار وتذكرها. فيستطيع شخص آخر أن يعيد البحث ويرى هل أُغفل شيء.'
+  - title: { en: 'A search string is a logical expression', ar: 'عبارة البحث تعبير منطقي' }
+    body:
+      - p:
+          en: 'Split the question into its aspects, for example the form of work and the effect. For each aspect collect words that authors might use, and join them with OR: one of them is enough. Join the aspects with AND: all of them have to occur. Words that belong together stand in quotation marks. The database tests this expression for every record, just as a truth table goes through its rows.'
+          ar: 'قسّم السؤال إلى جوانبه، مثل شكل العمل وأثره. اجمع لكل جانب الكلمات التي قد يستعملها المؤلفون واربطها بكلمة OR: يكفي وجود واحدة منها. واربط الجوانب بكلمة AND: يجب أن تظهر كلها. وتوضع الكلمات المتلازمة بين علامتي اقتباس. تختبر قاعدة البيانات هذا التعبير على كل سجل، كما يمر جدول الصواب على صفوفه.'
+      - p:
+          en: 'Brackets decide the meaning. Let $A$ and $B$ be two synonyms and $C$ the effect. The second column below is true in more rows: it also accepts records with $A$ that say nothing about the effect.'
+          ar: 'الأقواس تحدد المعنى. ليكن $A$ و$B$ مترادفين و$C$ الأثر. العمود الثاني أدناه صائب في صفوف أكثر: فهو يقبل أيضًا سجلات فيها $A$ ولا تذكر شيئًا عن الأثر.'
+      - tool: truth
+        preset: '(A | B) & C; A | (B & C)'
+        caption: { en: 'With and without brackets around the synonyms, when AND is evaluated first.', ar: 'بأقواس حول المترادفين ودونها، إذا كان AND يُنفَّذ أولًا.' }
+      - p:
+          en: 'A wide search brings many useless hits, a narrow one misses useful sources. Test the string with sources that you already know: if it does not find them, a word is missing. Then follow the references of good sources backwards, and look up which later works cite them. Write down database, string, date and number of hits for every search.'
+          ar: 'البحث الواسع يجلب نتائج كثيرة لا تفيد، والبحث الضيق يُفوّت مصادر مفيدة. اختبر العبارة بمصادر تعرفها من قبل: إذا لم تجدها فهناك كلمة ناقصة. ثم تتبّع مراجع المصادر الجيدة إلى الوراء، وابحث عن الأعمال اللاحقة التي استشهدت بها. ودوّن لكل بحث قاعدة البيانات والعبارة والتاريخ وعدد النتائج.'
+  - title: { en: 'From sources to the gap', ar: 'من المصادر إلى الفجوة' }
+    body:
+      - p:
+          en: 'Ask every source the same questions: What was asked? Who took part? How was it measured? What came out? What limits do the authors name? Write the answers into one table, a row for each source. Agreement, contradiction and empty places become visible there. Open every source yourself before you cite it. A reference taken from another list, or suggested by a writing program, may be wrong or may not exist.'
+          ar: 'اطرح على كل مصدر الأسئلة نفسها: ما السؤال؟ ومن شارك؟ وكيف جرى القياس؟ وما النتيجة؟ وما الحدود التي يذكرها المؤلفون؟ اكتب الإجابات في جدول واحد، صف لكل مصدر. وفيه يظهر الاتفاق والتعارض والمواضع الفارغة. وافتح كل مصدر بنفسك قبل أن تستشهد به، فالمرجع المنقول من قائمة أخرى أو الذي يقترحه برنامج كتابة قد يكون خاطئًا أو غير موجود أصلًا.'
+      - table:
+          caption: { en: 'Kinds of gap', ar: 'أنواع الفجوات' }
+          head:
+            - { en: 'What the table shows', ar: 'ما يُظهره الجدول' }
+            - { en: 'What a new study could do', ar: 'ما تستطيع دراسة جديدة فعله' }
+          rows:
+            - [ { en: 'a group or condition was never studied', ar: 'فئة أو حالة لم تُدرس قط' }, { en: 'study it, and say why the result could differ there', ar: 'أن تدرسها وتبيّن لماذا قد تختلف النتيجة فيها' } ]
+            - [ { en: 'results contradict each other', ar: 'نتائج متعارضة' }, { en: 'test the difference that could explain the contradiction', ar: 'أن تختبر الاختلاف الذي قد يفسّر التعارض' } ]
+            - [ { en: 'all studies share one weakness', ar: 'ضعف مشترك بين كل الدراسات' }, { en: 'ask the question again with a stronger method', ar: 'أن تعيد طرح السؤال بطريقة أقوى' } ]
+      - p:
+          en: 'An empty place is not yet a reason for a study. It must also matter: say who could do something better if the answer were known.'
+          ar: 'الموضع الفارغ وحده لا يكفي سببًا لدراسة. يجب أن يكون مهمًا أيضًا: بيّن من الذي سيستطيع أن يعمل على نحو أفضل لو عُرفت الإجابة.'
+examples:
+  - id: ex-lit-string
+    title: { en: 'Which records does the string find?', ar: 'أي السجلات تجدها العبارة؟' }
+    problem:
+      - p:
+          en: 'Question: does working from home change productivity? The string is `("telework" OR "remote work") AND "productivity"`. Which of these invented records does it find?'
+          ar: 'السؤال: هل يغيّر العمل من المنزل الإنتاجية؟ عبارة البحث هي `("telework" OR "remote work") AND "productivity"`. أي هذه السجلات المختلقة تجدها؟'
+      - table:
+          head:
+            - { en: 'Record', ar: 'السجل' }
+            - { en: 'Keywords', ar: 'الكلمات المفتاحية' }
+          rows:
+            - [ 1, '`telework`, `productivity`' ]
+            - [ 2, '`remote work`, `sleep`' ]
+            - [ 3, '`remote work`, `productivity`' ]
+            - [ 4, '`open office`, `productivity`' ]
+            - [ 5, '`telework`, `commuting`' ]
+            - [ 6, '`remote work`, `family`, `productivity`' ]
+    given:
+      records: [[1, telework, productivity], [2, remote work, sleep], [3, remote work, productivity], [4, open office, productivity], [5, telework, commuting], [6, remote work, family, productivity]]
+    steps:
+      - text: { en: 'The bracket is fulfilled by every record with at least one of the two synonyms: $1$, $2$, $3$, $5$ and $6$.', ar: 'يحقق شرطَ ما بين القوسين كل سجل فيه أحد المترادفين على الأقل: $1$ و$2$ و$3$ و$5$ و$6$.' }
+      - text: { en: 'AND keeps only those that name productivity as well. Records $2$ and $5$ drop out.', ar: 'لا تُبقي AND إلا ما يذكر الإنتاجية أيضًا. فيخرج السجلان $2$ و$5$.' }
+      - text: { en: 'Record $4$ is about productivity, but not about working from home.', ar: 'السجل $4$ عن الإنتاجية، لكنه ليس عن العمل من المنزل.' }
+    result: { en: 'The string finds the records $1$, $3$ and $6$.', ar: 'تجد العبارة السجلات $1$ و$3$ و$6$.' }
+    answer: [1, 3, 6]
+    check:
+      by: claims
+      claims: ['[r[0] for r in given.records if ("telework" in r or "remote work" in r) and "productivity" in r] == answer']
+  - id: ex-lit-brackets
+    title: { en: 'The same words without brackets', ar: 'الكلمات نفسها دون أقواس' }
+    problem:
+      - p:
+          en: 'Some databases evaluate AND before OR, others go from left to right. Python also evaluates `&` (and) before `|` (or). What happens to the six records from the previous example when the brackets are forgotten?'
+          ar: 'تنفّذ بعض قواعد البيانات AND قبل OR، ويسير بعضها من اليسار إلى اليمين. وتنفّذ بايثون أيضًا `&` (و) قبل `|` (أو). ماذا يحدث للسجلات الستة من المثال السابق إذا نُسيت الأقواس؟'
+      - code:
+          lang: python
+          src: |
+            telework = {1, 5}
+            remote = {2, 3, 6}
+            productivity = {1, 3, 4, 6}
+            print("with brackets:   ", sorted((telework | remote) & productivity))
+            print("without brackets:", sorted(telework | remote & productivity))
+          out: |
+            with brackets:    [1, 3, 6]
+            without brackets: [1, 3, 5, 6]
+    steps:
+      - text: { en: 'Without brackets the computer first joins `remote` and `productivity`, and then adds every record in `telework`.', ar: 'دون أقواس يربط الحاسوب أولًا `remote` و`productivity`، ثم يضيف كل سجلات `telework`.' }
+      - text: { en: 'Record 5 slips in, although it is about commuting. With thousands of records, this makes a long list of useless hits.', ar: 'يتسلل السجل 5 مع أنه عن التنقل إلى العمل. ومع آلاف السجلات تنتج عن ذلك قائمة طويلة من نتائج لا تفيد.' }
+      - text: { en: 'Always write the brackets. Then the string means the same in every database that knows them.', ar: 'اكتب الأقواس دائمًا. عندئذ يكون معنى العبارة واحدًا في كل قاعدة بيانات تعرف الأقواس.' }
+    result: { en: 'With brackets $3$ records are found, without them $4$; record $5$ does not belong there.', ar: 'بالأقواس نجد $3$ سجلات، ودونها $4$، والسجل $5$ لا مكان له بينها.' }
+    check: { by: code }
+  - id: ex-lit-synonym
+    title: { en: 'No hits is not yet a gap', ar: 'غياب النتائج ليس فجوة بعد' }
+    problem:
+      - p:
+          en: 'A student searches for `"home office" AND "productivity"`, finds $0$ records and writes "nobody has studied this". In the same invented database, `"remote work" AND "productivity"` finds $12$ records, `"telework" AND "productivity"` finds $9$, and $4$ of these appear in both lists. How many records were overlooked?'
+          ar: 'يبحث طالب عن `"home office" AND "productivity"` فيجد $0$ من السجلات ويكتب: «لم يدرس أحد هذا الموضوع». وفي قاعدة البيانات المختلقة نفسها يجد البحث `"remote work" AND "productivity"` عدد $12$ من السجلات، ويجد `"telework" AND "productivity"` عدد $9$، ويظهر $4$ منها في القائمتين. كم سجلًا أُغفل؟'
+    given: { home: 0, remote: 12, telework: 9, both: 4 }
+    steps:
+      - text: { en: 'The $4$ records in both lists would be counted twice, so subtract them once.', ar: 'السجلات التي في القائمتين، وعددها $4$، تُعدّ مرتين، فاطرحها مرة واحدة.' }
+        math: '12 + 9 - 4 = 17'
+      - text: { en: 'Authors decide which word they use. Look at the keywords of the first good source and add them to the string.', ar: 'المؤلفون هم من يختارون الكلمة التي يستعملونها. انظر إلى الكلمات المفتاحية في أول مصدر جيد وأضفها إلى العبارة.' }
+    result: { en: '$17$ different records were overlooked. The empty list showed a missing synonym, not a gap.', ar: 'أُغفل $17$ سجلًا مختلفًا. كشفت القائمة الفارغة عن مترادف ناقص لا عن فجوة.' }
+    answer: 17
+    check:
+      by: claims
+      claims: ['(given.remote - given.both) + (given.telework - given.both) + given.both == answer and given.home == 0']
+  - id: ex-lit-not
+    title: { en: 'NOT removes too much', ar: 'NOT تحذف أكثر من اللازم' }
+    problem:
+      - p:
+          en: 'A question is about universities. The search finds $60$ invented records, and $25$ of them contain the word `school`. To get rid of these, somebody adds `NOT "school"`. But $8$ of the $25$ compare schools with universities. How many records remain, and how many useful ones are lost?'
+          ar: 'السؤال عن الجامعات. يجد البحث $60$ سجلًا مختلقًا، وفي $25$ منها كلمة `school`. وللتخلص منها يضيف أحدهم `NOT "school"`. لكن $8$ من السجلات التي عددها $25$ تقارن المدارس بالجامعات. كم سجلًا يبقى؟ وكم سجلًا مفيدًا يضيع؟'
+    given: { found: 60, school: 25, useful: 8 }
+    steps:
+      - text: { en: 'NOT removes every record in which the word occurs, whatever is said about it.', ar: 'تحذف NOT كل سجل ترد فيه الكلمة، أيًا كان ما يقوله عنها.' }
+        math: '60 - 25 = 35'
+      - text: { en: 'It saves the reading of $25 - 8 = 17$ useless records, at the price of the comparisons, which matter most here.', ar: 'إنها تغني عن قراءة $25 - 8 = 17$ سجلًا لا يفيد، لكن الثمن هو سجلات المقارنة، وهي الأهم هنا.' }
+      - text: { en: 'It is safer to leave NOT out and to sort by title and abstract.', ar: 'الأسلم أن تترك NOT وأن تفرز السجلات بقراءة العنوان والملخص.' }
+    result: { en: '$35$ records remain, and $8$ useful ones are lost without anybody noticing.', ar: 'يبقى $35$ سجلًا، وتضيع $8$ سجلات مفيدة دون أن ينتبه أحد.' }
+    answer: [35, 8]
+    check:
+      by: claims
+      claims: ['answer[0] + given.school == given.found and answer[1] == given.useful']
+  - id: ex-lit-screening
+    title: { en: 'Every record is accounted for', ar: 'لكل سجل حساب' }
+    problem:
+      - p:
+          en: 'A systematic review (invented) finds $240$ records in one database and $310$ in another; $90$ records occur in both. Title and abstract rule out $370$. For $5$ of the rest no full text can be obtained, and $63$ do not meet the selection rules after reading. How many sources are included?'
+          ar: 'تجد مراجعة منهجية مختلقة $240$ سجلًا في قاعدة بيانات و$310$ في أخرى، ويظهر $90$ سجلًا في القاعدتين. يُستبعد $370$ سجلًا بعد قراءة العنوان والملخص. ومن الباقي يتعذر الحصول على النص الكامل لعدد $5$ منها، ولا يحقق $63$ منها قواعد الاختيار بعد القراءة. كم مصدرًا يدخل في المراجعة؟'
+    given: { a: 240, b: 310, both: 90, title: 370, missing: 5, full: 63 }
+    steps:
+      - text: { en: 'Different records in the two databases.', ar: 'السجلات المختلفة في القاعدتين.' }
+        math: '240 + 310 - 90 = 460'
+      - text: { en: 'After title and abstract.', ar: 'بعد العنوان والملخص.' }
+        math: '460 - 370 = 90'
+      - text: { en: 'Full texts that can be read.', ar: 'النصوص الكاملة التي يمكن قراءتها.' }
+        math: '90 - 5 = 85'
+      - text: { en: 'Sources that meet all rules. The report states each number and the reason for each exclusion.', ar: 'المصادر التي تحقق القواعد كلها. ويذكر التقرير كل عدد وسبب كل استبعاد.' }
+        math: '85 - 63 = 22'
+    result: { en: '$22$ sources are included.', ar: 'يدخل في المراجعة $22$ مصدرًا.' }
+    answer: 22
+    check:
+      by: claims
+      claims: ['answer + given.full + given.missing + given.title + given.both == given.a + given.b']
+  - id: ex-lit-matrix
+    title: { en: 'Reading the gap from a table', ar: 'قراءة الفجوة من جدول' }
+    problem:
+      - p:
+          en: 'Do short breaks help learning? Six sources, invented for practice, are arranged by group and by what was measured. Which combination of group and measurement has nobody studied, and which two sources disagree?'
+          ar: 'هل تفيد فترات الراحة القصيرة في التعلم؟ رُتبت ستة مصادر، مختلقة لغرض التدريب، بحسب الفئة وما جرى قياسه. أي فئة مع أي قياس لم يدرسها أحد؟ وأي مصدرين يتعارضان؟'
+      - table:
+          caption: { en: 'Comparison of the sources', ar: 'مقارنة المصادر' }
+          head:
+            - { en: 'Source', ar: 'المصدر' }
+            - { en: 'Group', ar: 'الفئة' }
+            - { en: 'Measured', ar: 'ما قيس' }
+            - { en: 'Result', ar: 'النتيجة' }
+          rows:
+            - [ 'A', { en: 'pupils', ar: 'تلاميذ' }, { en: 'memory', ar: 'الذاكرة' }, { en: 'better', ar: 'أفضل' } ]
+            - [ 'B', { en: 'pupils', ar: 'تلاميذ' }, { en: 'mood', ar: 'المزاج' }, { en: 'better', ar: 'أفضل' } ]
+            - [ 'C', { en: 'adults', ar: 'بالغون' }, { en: 'memory', ar: 'الذاكرة' }, { en: 'better', ar: 'أفضل' } ]
+            - [ 'D', { en: 'pupils', ar: 'تلاميذ' }, { en: 'memory', ar: 'الذاكرة' }, { en: 'no change', ar: 'لا تغيّر' } ]
+            - [ 'E', { en: 'adults', ar: 'بالغون' }, { en: 'attention', ar: 'الانتباه' }, { en: 'better', ar: 'أفضل' } ]
+            - [ 'F', { en: 'pupils', ar: 'تلاميذ' }, { en: 'attention', ar: 'الانتباه' }, { en: 'better', ar: 'أفضل' } ]
+    given:
+      rows: [[A, pupils, memory, better], [B, pupils, mood, better], [C, adults, memory, better], [D, pupils, memory, no change], [E, adults, attention, better], [F, pupils, attention, better]]
+    steps:
+      - text: { en: 'Two groups and three measurements give $2 \cdot 3 = 6$ combinations. Tick those that occur.', ar: 'تعطي الفئتان مع القياسات الثلاثة $2 \cdot 3 = 6$ تركيبات. ضع علامة على ما يظهر منها.' }
+      - text: { en: 'Memory in pupils occurs twice, with sources A and D. So six sources cover only five combinations, and one is empty.', ar: 'تظهر الذاكرة عند التلاميذ مرتين، في المصدرين A وD. فالمصادر الستة تغطي خمس تركيبات فقط، وتبقى واحدة فارغة.' }
+      - text: { en: 'Before you speak of a contradiction, read both again: how long were the breaks, and when was memory tested? Such a difference can be the next research question.', ar: 'قبل أن تتحدث عن تعارض اقرأ المصدرين من جديد: كم كانت مدة الراحة؟ ومتى اختُبرت الذاكرة؟ قد يكون اختلاف كهذا هو السؤال البحثي التالي.' }
+    result: { en: 'For adults, nobody measured mood. Sources A and D disagree about memory in pupils.', ar: 'عند البالغين لم يقس أحد المزاج. ويتعارض المصدران A وD في الذاكرة عند التلاميذ.' }
+    answer: [adults, mood, A, D]
+    check:
+      by: claims
+      claims:
+        - '[[g, m] for g in ["pupils", "adults"] for m in ["memory", "mood", "attention"] if not any([r[1] == g and r[2] == m for r in given.rows])] == [answer[:2]]'
+        - '[[r[0], s[0]] for i, r in enumerate(given.rows) for s in given.rows[i + 1:] if r[1:3] == s[1:3] and r[3] != s[3]] == [answer[2:]]'
+mistakes:
+  - wrong: { en: 'Searching with one word and calling an empty list a gap.', ar: 'البحث بكلمة واحدة واعتبار القائمة الفارغة فجوة.' }
+    right: { en: 'Try synonyms, other spellings and other languages first, and a second database.', ar: 'جرّب أولًا المترادفات وطرق الكتابة الأخرى ولغات أخرى وقاعدة بيانات ثانية.' }
+  - wrong: { en: 'Writing one paragraph for each source: A found, B found, C found.', ar: 'كتابة فقرة لكل مصدر: وجد A، ووجد B، ووجد C.' }
+    right: { en: 'Write by theme: what do A, B and C say together about one part of the question?', ar: 'اكتب بحسب الموضوع: ماذا يقول A وB وC معًا عن جزء واحد من السؤال؟' }
+  - wrong: { en: 'Keeping only the sources that agree with your hypothesis.', ar: 'الاحتفاظ بالمصادر التي توافق فرضيتك فقط.' }
+    right: { en: 'Fix the selection rules before reading the results, and apply them to every source.', ar: 'حدد قواعد الاختيار قبل قراءة النتائج، وطبّقها على كل مصدر.' }
+  - wrong: { en: 'Citing a source that you know only from another text.', ar: 'الاستشهاد بمصدر لا تعرفه إلا من نص آخر.' }
+    right: { en: 'Open it and check that it says what is claimed. If you cannot, cite the text you really read.', ar: 'افتحه وتأكد من أنه يقول ما نُسب إليه. وإن لم تستطع فاستشهد بالنص الذي قرأته فعلًا.' }
+summary:
+  - { en: 'Synonyms are joined with OR inside brackets, the aspects of the question with AND.', ar: 'تُربط المترادفات بكلمة OR داخل أقواس، وتُربط جوانب السؤال بكلمة AND.' }
+  - { en: 'A documented search can be repeated: database, string, date, hits, reasons for exclusion.', ar: 'البحث الموثق يمكن تكراره: قاعدة البيانات والعبارة والتاريخ وعدد النتائج وأسباب الاستبعاد.' }
+  - { en: 'A comparison table shows agreement, contradiction and empty places.', ar: 'يُظهر جدول المقارنة الاتفاق والتعارض والمواضع الفارغة.' }
+  - { en: 'A gap is something open that matters, not a search without hits.', ar: 'الفجوة أمر لم يُحسم وله أهمية، وليست بحثًا بلا نتائج.' }
+checks:
+  - id: chk-lit-string
+    ask:
+      - p:
+          en: 'You look for work on how music or noise influences concentration. Which string means exactly that in every database that understands brackets?'
+          ar: 'تبحث عن أعمال تتناول تأثير الموسيقى أو الضوضاء في التركيز. أي عبارة تعني ذلك بالضبط في كل قاعدة بيانات تفهم الأقواس؟'
+    options:
+      - { en: '`music AND noise AND concentration`', ar: '`music AND noise AND concentration`' }
+      - { en: '`music OR noise AND concentration`', ar: '`music OR noise AND concentration`' }
+      - { en: '`(music OR noise) AND concentration`', ar: '`(music OR noise) AND concentration`' }
+      - { en: '`music OR noise OR concentration`', ar: '`music OR noise OR concentration`' }
+    correct: [2]
+    given: { cases: [music, noise, concentration] }
+    explain:
+      en: 'One of the first two words is enough, but concentration must occur. The first string demands all three. In the second, a database that evaluates AND first also returns everything about music. The last one accepts any record with a single one of the words.'
+      ar: 'تكفي إحدى الكلمتين الأوليين، لكن يجب أن يُذكر التركيز. تطلب العبارة الأولى الكلمات الثلاث معًا. وفي الثانية تعيد قاعدة البيانات التي تنفّذ AND أولًا كل ما يتعلق بالموسيقى أيضًا. وتقبل الأخيرة أي سجل فيه كلمة واحدة منها.'
+    check:
+      by: claims
+      claims:
+        - 'len(given.cases) == 3 and [i for i in range(4) if all([[m and n and c, m or (n and c), (m or n) and c, m or n or c][i] == ((m and c) or (n and c)) for m in (True, False) for n in (True, False) for c in (True, False)])] == [answer]'
+  - id: chk-lit-flow
+    ask:
+      - p:
+          en: 'Two databases give $130$ and $95$ hits; $40$ records occur in both. Titles and abstracts rule out $150$ records, the full texts another $21$. How many sources are included?'
+          ar: 'تعطي قاعدتا بيانات $130$ و$95$ نتيجة، ويظهر $40$ سجلًا في القاعدتين. يُستبعد $150$ سجلًا بعد العناوين والملخصات، و$21$ سجلًا آخر بعد النصوص الكاملة. كم مصدرًا يدخل في المراجعة؟'
+    form: { t: num, d: 1, c: ['14', '0', '0', '0'] }
+    given: { a: 130, b: 95, both: 40, title: 150, full: 21 }
+    explain:
+      en: 'There are $130 + 95 - 40 = 185$ different records, and $185 - 150 - 21 = 14$ remain. Whoever forgets the duplicates gets $54$.'
+      ar: 'عدد السجلات المختلفة $130 + 95 - 40 = 185$، ويبقى $185 - 150 - 21 = 14$. ومن ينسى السجلات المكررة يحصل على $54$.'
+    check: { by: claims, claims: ['answer + given.full + given.title + given.both == given.a + given.b'] }
+  - id: chk-lit-gap
+    ask:
+      - p: { en: 'Which sentence describes a research gap?', ar: 'أي جملة تصف فجوة بحثية؟' }
+    options:
+      - { en: 'My first search gave no hits.', ar: 'لم يعطِ بحثي الأول أي نتيجة.' }
+      - { en: 'Nobody has yet studied this question at my own school.', ar: 'لم يدرس أحد هذا السؤال في مدرستي أنا بعد.' }
+      - { en: 'Two careful studies disagree, and they tested memory after different lengths of time.', ar: 'تختلف دراستان دقيقتان، وقد اختبرتا الذاكرة بعد مدتين مختلفتين.' }
+      - { en: 'There are already many sources on this subject.', ar: 'توجد مصادر كثيرة في هذا الموضوع.' }
+    correct: [2]
+    explain:
+      en: 'Here something is open, and the sentence says what a new study should vary. An unstudied place alone is not enough: there would have to be a reason why the result could be different at this school.'
+      ar: 'هنا أمر لم يُحسم، والجملة تبيّن ما ينبغي أن تغيّره دراسة جديدة. أما المكان الذي لم يُدرس فلا يكفي وحده: يجب أن يكون هناك سبب قد يجعل النتيجة مختلفة في هذه المدرسة.'
+    check: { by: review, why: 'Judging whether a sentence states a relevant open question; there is nothing to compute.' }
+related: [les-research-questions, les-propositional-logic, les-set-operations, les-inclusion-exclusion, les-research-ethics-writing]
+provenance: { text: original, data: synthetic }

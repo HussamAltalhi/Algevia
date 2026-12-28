@@ -1,0 +1,241 @@
+id: les-clustering
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'Clustering: groups without labels', ar: 'التجميع العنقودي: مجموعات بلا تسميات' }
+teaches: [con-k-means]
+intro:
+  - p:
+      en: 'A shop has thousands of customers and wants to write three different letters. Nobody has ever said which customer belongs to which kind, so there is nothing to learn from as in a classification. Can the data themselves suggest groups? And if a program returns three groups, are they the only possible ones?'
+      ar: 'لدى متجر آلاف العملاء ويريد أن يكتب ثلاث رسائل مختلفة. لم يحدد أحد قط نوع كل عميل، فلا توجد تسميات نتعلم منها كما في التصنيف. هل تستطيع البيانات نفسها أن تقترح مجموعات؟ وإذا أعاد برنامج ثلاث مجموعات فهل هي المجموعات الممكنة الوحيدة؟'
+objectives:
+  - { en: 'Carry out the rounds of k-means by hand until nothing changes.', ar: 'تنفيذ جولات طريقة المتوسطات يدويًا حتى لا يتغير شيء.' }
+  - { en: 'Compute the sum of squares and explain why it never rises.', ar: 'حساب مجموع المربعات وبيان لماذا لا يزداد أبدًا.' }
+  - { en: 'Show that the result can depend on the start and on the rule for ties.', ar: 'بيان أن النتيجة قد تتوقف على البداية وعلى قاعدة التعادل.' }
+  - { en: 'Judge a chosen number of clusters critically.', ar: 'تقييم عدد العناقيد المختار تقييمًا ناقدًا.' }
+definitions: [trm-clustering, trm-centroid, trm-unsupervised-learning, trm-iteration]
+theory:
+  - title: { en: 'Two simple steps in turn', ar: 'خطوتان بسيطتان بالتناوب' }
+    body:
+      - p:
+          en: 'Suppose we want $k$ groups. If the centre of every group were known, the rest would be easy: each point joins the nearest centre. If the groups were known, the centres would be easy: take the mean of each coordinate. Neither is known. The k-means method therefore guesses the centres and repeats both steps:'
+          ar: 'افترض أننا نريد $k$ من المجموعات. لو كان مركز كل مجموعة معروفًا لسهل الباقي: تنضم كل نقطة إلى أقرب مركز. ولو كانت المجموعات معروفة لسهل إيجاد المراكز: نأخذ متوسط كل إحداثي. لكن لا هذا معروف ولا ذاك. لذلك تخمّن طريقة المتوسطات k (k-means) المراكز ثم تكرر الخطوتين:'
+      - list:
+          - { en: 'Assign: every point goes to the cluster whose centre is nearest.', ar: 'التوزيع: تذهب كل نقطة إلى العنقود الأقرب مركزًا.' }
+          - { en: 'Update: every centre moves to the mean of its points, the centroid.', ar: 'التحديث: ينتقل كل مركز إلى متوسط نقاطه، وهو مركز العنقود (centroid).' }
+          - { en: 'Stop when the centres no longer change.', ar: 'التوقف عندما لا تتغير المراكز.' }
+        ordered: true
+      - p:
+          en: 'A common start uses $k$ of the data points as first centres. If a point is equally near to two centres, we give it to the centre with the smaller number. If a cluster loses all its points, it has no mean; programs then choose a new centre for it.'
+          ar: 'من البدايات الشائعة أن تكون $k$ من نقاط البيانات هي المراكز الأولى. وإذا تساوى بُعد نقطة عن مركزين أعطيناها للمركز ذي الرقم الأصغر. وإذا فقد عنقود كل نقاطه فلا متوسط له، وعندئذ تختار البرامج له مركزًا جديدًا.'
+  - title: { en: 'Why the method comes to an end', ar: 'لماذا تنتهي الطريقة' }
+    body:
+      - p:
+          en: 'The quality of a division is measured by the sum of the squared distances of all points from the centre of their cluster. With $C_j$ for cluster number $j$ and $m_j$ for its centre:'
+          ar: 'تُقاس جودة التقسيم بمجموع مربعات مسافات كل النقاط عن مراكز عناقيدها. لنرمز للعنقود رقم $j$ بالرمز $C_j$ ولمركزه بالرمز $m_j$:'
+      - math: 'J = \sum_{j=1}^{k} \sum_{x \in C_j} d(x, m_j)^2'
+      - p:
+          en: 'Assigning cannot raise $J$, because every point chooses the smallest distance. Updating cannot raise it either, because the mean is the point with the smallest sum of squared distances; if a centre really moves, $J$ becomes smaller. A division that was left behind can therefore never return, and there are only finitely many divisions. So the rounds come to an end.'
+          ar: 'لا يمكن أن يزيد التوزيع $J$ لأن كل نقطة تختار أصغر مسافة. ولا يمكن أن يزيده التحديث أيضًا، لأن المتوسط هو النقطة ذات أصغر مجموع لمربعات المسافات. وإذا تحرك مركز فعلًا أصبح $J$ أصغر. لذلك لا يمكن أن يعود تقسيم تركناه. وعدد التقسيمات الممكنة منتهٍ، فلا بد أن تنتهي الجولات.'
+      - p:
+          en: 'That is no promise of the best division. The method stops where neither step improves anything, and there can be several such places: local optima. The usual remedy is to run it from many starts and keep the result with the smallest $J$. This makes a good result likely, but still proves nothing.'
+          ar: 'لكن ذلك لا يَعِد بأفضل تقسيم. فالطريقة تتوقف حيث لا تحسّن أي من الخطوتين شيئًا، وقد توجد عدة مواضع كهذه تسمى الحلول المثلى المحلية (local optima). والعلاج المعتاد هو تشغيلها من بدايات كثيرة والاحتفاظ بالنتيجة ذات $J$ الأصغر. وهذا يجعل النتيجة الجيدة مرجّحة، لكنه لا يثبت شيئًا.'
+  - title: { en: 'What the groups mean', ar: 'ما معنى المجموعات' }
+    body:
+      - p:
+          en: 'The method always returns $k$ groups, even for points that are spread evenly. Three things are decided by us and not by the data:'
+          ar: 'تعيد الطريقة دائمًا $k$ من المجموعات، حتى لو كانت النقاط موزعة بانتظام. وهناك ثلاثة أمور نقررها نحن ولا تقررها البيانات:'
+      - list:
+          - { en: 'The scale. As with the nearest neighbours, the feature with the widest numbers dominates, so scale the features first.', ar: 'المقياس. كما في أقرب الجيران تهيمن السمة ذات الأعداد الأوسع مدى، فضع السمات على مقياس مشترك أولًا.' }
+          - { en: 'The shape. Squared distances from a centre favour compact round groups. Long bands or rings are cut into pieces.', ar: 'الشكل. مربعات المسافات عن المركز تفضّل المجموعات المتراصة المستديرة. أما الأشرطة الطويلة والحلقات فتُقطَّع.' }
+          - { en: 'The number $k$. The best possible $J$ never rises when $k$ grows, so the smallest $J$ cannot be the rule. One looks for the value after which $J$ falls only slowly, and asks whether the groups are useful.', ar: 'العدد $k$. لا يزداد أصغر $J$ ممكن عندما يكبر $k$، فلا يصلح أصغر $J$ قاعدةً للاختيار. نبحث عن القيمة التي لا ينخفض $J$ بعدها إلا ببطء، ونسأل هل المجموعات مفيدة.' }
+      - p:
+          en: 'The numbers of the clusters are only names. Another start may call the same group $1$ instead of $2$. What a group stands for is something a person has to find out by looking at its members.'
+          ar: 'أرقام العناقيد مجرد أسماء. فقد تسمي بداية أخرى المجموعة نفسها $1$ بدل $2$. أما ما تمثله المجموعة فعلى الإنسان أن يعرفه بالنظر إلى أفرادها.'
+formulas: [fml-euclidean-distance, fml-mean]
+examples:
+  - id: ex-kmeans-line
+    title: { en: 'Round by round on a line', ar: 'جولة بعد جولة على خط الأعداد' }
+    problem:
+      - p: { en: 'Divide the values $1, 3, 8, 10$ into two clusters. The first centres are $1$ and $3$. Find the final centres and $J$.', ar: 'قسّم القيم $1, 3, 8, 10$ إلى عنقودين. المركزان الأولان $1$ و$3$. أوجد المركزين النهائيين وقيمة $J$.' }
+    given: { x: [1, 3, 8, 10], start: [1, 3] }
+    steps:
+      - text: { en: 'First round: $1$ stays alone; $3$, $8$ and $10$ are nearer to the centre $3$. The new centres:', ar: 'الجولة الأولى: يبقى $1$ وحده، أما $3$ و$8$ و$10$ فأقرب إلى المركز $3$. المركزان الجديدان:' }
+        math: '1, \quad \frac{3 + 8 + 10}{3} = 7'
+      - text: { en: 'Second round: the value $3$ is $2$ away from $1$ but $4$ away from $7$, so it changes sides.', ar: 'الجولة الثانية: تبعد القيمة $3$ بمقدار $2$ عن $1$ وبمقدار $4$ عن $7$، فتنتقل إلى العنقود الآخر.' }
+        math: '\frac{1 + 3}{2} = 2, \quad \frac{8 + 10}{2} = 9'
+      - text: { en: 'Third round: nobody changes sides, so the centres stay. Stop.', ar: 'الجولة الثالثة: لا تنتقل أي قيمة، فيبقى المركزان كما هما. توقف.' }
+        math: 'J = (1 - 2)^2 + (3 - 2)^2 + (8 - 9)^2 + (10 - 9)^2 = 4'
+    values: { J: 'sum(min((x - c)**2 for c in answer[:2]) for x in given.x)' }
+    result: { en: 'The centres are $2$ and $9$, and $J = 4$. The poor start was corrected.', ar: 'المركزان $2$ و$9$، و$J = 4$. وقد صُحّحت البداية السيئة.' }
+    answer: [2, 9, 4]
+    check: { by: script }
+  - id: ex-kmeans-plane
+    title: { en: 'The sum of squares falls', ar: 'مجموع المربعات ينخفض' }
+    problem:
+      - p: { en: 'The points are $(0, 0)$, $(2, 0)$, $(1, 3)$, $(6, 5)$ and $(8, 7)$, the first centres $(0, 0)$ and $(6, 6)$. Compute $J$ after the first assignment and again after the update.', ar: 'النقاط هي $(0, 0)$ و$(2, 0)$ و$(1, 3)$ و$(6, 5)$ و$(8, 7)$، والمركزان الأولان $(0, 0)$ و$(6, 6)$. احسب $J$ بعد التوزيع الأول، ثم مرة أخرى بعد التحديث.' }
+    given: { points: [[0, 0], [2, 0], [1, 3], [6, 5], [8, 7]], start: [[0, 0], [6, 6]] }
+    steps:
+      - text: { en: 'The first three points go to $(0, 0)$, the last two to $(6, 6)$. Their squared distances:', ar: 'تذهب النقاط الثلاث الأولى إلى $(0, 0)$ والأخيرتان إلى $(6, 6)$. مربعات مسافاتها:' }
+        math: '0 + 4 + 10 + 1 + 5 = 20'
+      - text: { en: 'The means of the coordinates give the new centres. They are not data points, and need not be.', ar: 'متوسطات الإحداثيات تعطي المركزين الجديدين. وهما ليسا من نقاط البيانات، ولا يلزم ذلك.' }
+        math: '\frac{0 + 2 + 1}{3} = 1, \quad \frac{0 + 0 + 3}{3} = 1, \quad \frac{6 + 8}{2} = 7, \quad \frac{5 + 7}{2} = 6'
+      - text: { en: 'The squared distances from $(1, 1)$ and $(7, 6)$:', ar: 'مربعات المسافات عن $(1, 1)$ و$(7, 6)$:' }
+        math: '2 + 2 + 4 + 2 + 2 = 12'
+      - text: { en: 'Every point is still nearest to its own centre, so the method ends here.', ar: 'ما زالت كل نقطة أقرب إلى مركزها، فتنتهي الطريقة هنا.' }
+    result: { en: 'The centres move to $(1, 1)$ and $(7, 6)$, and $J$ falls from $20$ to $12$.', ar: 'ينتقل المركزان إلى $(1, 1)$ و$(7, 6)$، وينخفض $J$ من $20$ إلى $12$.' }
+    answer: [1, 1, 7, 6, 20, 12]
+    check: { by: script }
+  - id: ex-kmeans-local
+    title: { en: 'Stuck in a bad division', ar: 'التوقف عند تقسيم سيئ' }
+    problem:
+      - p: { en: 'Four points form a rectangle: $(0, 0)$, $(0, 2)$, $(6, 0)$, $(6, 2)$. Run k-means with $k = 2$ once from the first and second point, once from the first and third. Compare $J$.', ar: 'أربع نقاط تكوّن مستطيلًا: $(0, 0)$ و$(0, 2)$ و$(6, 0)$ و$(6, 2)$. نفّذ الطريقة مع $k = 2$ مرة بدءًا من النقطتين الأولى والثانية، ومرة بدءًا من الأولى والثالثة. قارن قيمتي $J$.' }
+    given: { points: [[0, 0], [0, 2], [6, 0], [6, 2]], starts: [[0, 1], [0, 2]] }
+    stated: [starts]
+    steps:
+      - text: { en: 'From $(0, 0)$ and $(0, 2)$: the lower points join the first centre, the upper ones the second. The centres become $(3, 0)$ and $(3, 2)$, and nothing changes any more. Every point is $3$ away from its centre.', ar: 'من $(0, 0)$ و$(0, 2)$: تنضم النقطتان السفليان إلى المركز الأول والعلويان إلى الثاني. يصبح المركزان $(3, 0)$ و$(3, 2)$ ثم لا يتغير شيء. تبعد كل نقطة عن مركزها $3$.' }
+        math: '4 \cdot 3^2 = 36'
+      - text: { en: 'From $(0, 0)$ and $(6, 0)$: left and right are separated, with the centres $(0, 1)$ and $(6, 1)$. Every point is $1$ away.', ar: 'من $(0, 0)$ و$(6, 0)$: ينفصل اليسار عن اليمين، والمركزان $(0, 1)$ و$(6, 1)$. تبعد كل نقطة عن مركزها $1$.' }
+        math: '4 \cdot 1^2 = 4'
+      - text: { en: 'Both runs ended correctly. In the first division the squared distance of every point is $9$ from its own centre and $9 + 4 = 13$ from the other one. No point wants to change, so the method sees no way out.', ar: 'انتهى التنفيذان كلاهما على نحو صحيح. ففي التقسيم الأول مربع مسافة كل نقطة عن مركزها $9$، وعن المركز الآخر $9 + 4 = 13$. لا تنتقل أي نقطة، فلا ترى الطريقة مخرجًا.' }
+    result: { en: 'The first start ends with $J = 36$, the second with $J = 4$. Only comparing several starts reveals the difference.', ar: 'تنتهي البداية الأولى عند $J = 36$ والثانية عند $J = 4$. ولا يكشف الفرق إلا مقارنة عدة بدايات.' }
+    answer: [36, 4]
+    check: { by: script }
+  - id: ex-kmeans-tie
+    title: { en: 'A point exactly in the middle', ar: 'نقطة في المنتصف تمامًا' }
+    problem:
+      - p: { en: 'The values are $0, 2, 4$, the first centres $0$ and $4$. Where does $2$ go if a tie is decided for the first centre, and what happens if it is decided for the second?', ar: 'القيم هي $0, 2, 4$ والمركزان الأولان $0$ و$4$. أين تذهب $2$ إذا حُسم التعادل لصالح المركز الأول؟ وماذا يحدث إذا حُسم لصالح الثاني؟' }
+    given: { x: [0, 2, 4], start: [0, 4] }
+    steps:
+      - text: { en: 'For the first centre: the groups are $0, 2$ and $4$ alone. The centres become $1$ and $4$; now $2$ is clearly nearer to $1$, and the method ends.', ar: 'لصالح المركز الأول: المجموعتان هما $0, 2$ ثم $4$ وحدها. يصبح المركزان $1$ و$4$، والآن $2$ أقرب بوضوح إلى $1$ فتنتهي الطريقة.' }
+        math: '1^2 + 1^2 + 0^2 = 2'
+      - text: { en: 'For the second centre it is the mirror image: $0$ alone, and $2, 4$ with the centre $3$.', ar: 'لصالح المركز الثاني تظهر الصورة المعكوسة: $0$ وحدها، ثم $2, 4$ ومركزهما $3$.' }
+        math: '0^2 + 1^2 + 1^2 = 2'
+    result: { en: 'The centres are $1$ and $4$ with the first rule, $0$ and $3$ with the second; both have $J = 2$. Equally good, but different: a report should say which rule was used.', ar: 'المركزان $1$ و$4$ بالقاعدة الأولى، و$0$ و$3$ بالثانية، وفي الحالتين $J = 2$. التقسيمان متساويان في الجودة لكنهما مختلفان، فينبغي أن يذكر التقرير القاعدة المستعملة.' }
+    answer: [1, 4, 0, 3, 2]
+    check: { by: script }
+  - id: ex-kmeans-choose-k
+    title: { en: 'More clusters always look better', ar: 'زيادة العناقيد تبدو أفضل دائمًا' }
+    problem:
+      - p: { en: 'For the values $1, 3, 8, 10$, find the smallest possible $J$ for $k = 1, 2, 3, 4$. Which $k$ would you choose?', ar: 'للقيم $1, 3, 8, 10$ أوجد أصغر $J$ ممكن عندما $k = 1, 2, 3, 4$. أي $k$ تختار؟' }
+    given: { x: [1, 3, 8, 10], k: [1, 2, 3, 4] }
+    steps:
+      - text: { en: 'One cluster has the centre $5.5$.', ar: 'مركز العنقود الواحد $5.5$.' }
+        math: '4.5^2 + 2.5^2 + 2.5^2 + 4.5^2 = 53'
+      - text: { en: 'Two clusters: $1, 3$ and $8, 10$ give $4$. For three, one of these pairs is split, and $2$ remains. With four, each value is its own centre.', ar: 'عنقودان: $1, 3$ و$8, 10$ يعطيان $4$. ومع ثلاثة يُقسم أحد الزوجين ويبقى $2$. ومع أربعة تكون كل قيمة مركز نفسها.' }
+      - text: { en: 'The step from one to two saves $49$, the next one only $2$.', ar: 'الانتقال من عنقود إلى اثنين يوفّر $49$، والانتقال التالي يوفّر $2$ فقط.' }
+        math: '53 - 4 = 49, \quad 4 - 2 = 2'
+    result: { en: 'The values of $J$ are $53, 4, 2, 0$. Choosing the smallest one would mean four groups of one member, which say nothing. Two clusters are the sensible choice here.', ar: 'قيم $J$ هي $53, 4, 2, 0$. واختيار أصغرها يعني أربع مجموعات في كل منها عنصر واحد، وهي لا تقول شيئًا. العنقودان هما الاختيار المعقول هنا.' }
+    answer: [53, 4, 2, 0]
+    check: { by: script }
+  - id: ex-kmeans-program
+    title: { en: 'All starts of a small task', ar: 'كل بدايات مهمة صغيرة' }
+    problem:
+      - p: { en: 'Six customers are described by visits and purchases per month (made-up data on the same scale). The program runs k-means with three clusters from every choice of three customers as first centres, and counts how often each final $J$ occurs.', ar: 'يوصف ستة عملاء بعدد الزيارات والمشتريات في الشهر (بيانات مصطنعة على المقياس نفسه). ينفّذ البرنامج الطريقة بثلاثة عناقيد من كل اختيار لثلاثة عملاء مراكز أولى، ويعدّ كم مرة تظهر كل قيمة نهائية $J$.' }
+      - code:
+          lang: python
+          src: |
+            from collections import Counter
+            from fractions import Fraction
+            from itertools import combinations
+
+            points = [(1, 1), (1, 3), (5, 1), (5, 3), (9, 8), (9, 10)]
+
+            def dist2(p, q):
+                return sum((a - b) ** 2 for a, b in zip(p, q))
+
+            def k_means(centres):
+                while True:
+                    groups = [[] for _ in centres]
+                    for p in points:
+                        d = [dist2(p, c) for c in centres]
+                        groups[d.index(min(d))].append(p)      # in a tie: the first centre
+                    new = [tuple(Fraction(sum(v), len(g)) for v in zip(*g)) for g in groups]
+                    if new == centres:
+                        return sum(dist2(p, c) for c, g in zip(centres, groups) for p in g), groups
+                    centres = new
+
+            runs = [k_means(list(start)) for start in combinations(points, 3)]
+            for j, times in sorted(Counter(j for j, _ in runs).items()):
+                print(f"J = {j}: {times} of {len(runs)} starts")
+            print("best:", min(runs)[1])
+          out: |
+            J = 6: 12 of 20 starts
+            J = 18: 4 of 20 starts
+            J = 20: 4 of 20 starts
+            best: [[(1, 1), (1, 3)], [(5, 1), (5, 3)], [(9, 8), (9, 10)]]
+    steps:
+      - text: { en: 'The fractions keep the centres exact, so the comparison `new == centres` is safe. With rounded decimals one stops when the change is smaller than a tolerance.', ar: 'تُبقي الكسور المراكز دقيقة، فتكون المقارنة `new == centres` آمنة. أما مع أعداد عشرية مقرّبة فنتوقف عندما يصبح التغيّر أصغر من تفاوت محدد.' }
+      - text: { en: 'There are three different end results. Eight of the 20 starts miss the best one, although the three pairs are easy to see.', ar: 'توجد ثلاث نتائج نهائية مختلفة. وتخطئ ثماني بدايات من 20 النتيجة الفضلى مع أن الأزواج الثلاثة واضحة للعين.' }
+    result: { en: 'The best result has $J = 6$, and $12$ of $20$ starts find it. The others stop at $18$ or $20$.', ar: 'أفضل نتيجة لها $J = 6$، وتجدها $12$ من $20$ بداية. أما البقية فتتوقف عند $18$ أو $20$.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Clustering gives a first view of unknown data: kinds of customers, similar texts, typical daily curves of electricity use. It can also reduce colours: every pixel of a picture receives the colour at the centre of its cluster. When people are grouped, check what the groups are used for. A cluster describes a similarity in the chosen features and is not a verdict on a person.'
+      ar: 'يعطي التجميع العنقودي نظرة أولى إلى بيانات غير معروفة: أنواع العملاء، والنصوص المتشابهة، ومنحنيات الاستهلاك اليومي المعتادة للكهرباء. ويمكنه أيضًا تقليل الألوان: يأخذ كل بكسل في الصورة لون مركز عنقوده. وعند تجميع الناس تحقق مما ستُستعمل المجموعات فيه. فالعنقود يصف تشابهًا في السمات المختارة، وليس حكمًا على شخص.'
+mistakes:
+  - wrong: { en: 'Running the method once and taking the result as the division of the data.', ar: 'تنفيذ الطريقة مرة واحدة واعتبار النتيجة هي تقسيم البيانات.' }
+    right: { en: 'Run it from several starts, compare $J$, and look at whether the groups stay the same.', ar: 'نفّذها من عدة بدايات، وقارن $J$، وانظر هل تبقى المجموعات نفسها.' }
+  - wrong: { en: 'Choosing the $k$ with the smallest $J$.', ar: 'اختيار $k$ ذي أصغر $J$.' }
+    right: { en: 'That leads to one cluster per point. Look for the value after which $J$ hardly falls any more.', ar: 'يقود ذلك إلى عنقود لكل نقطة. ابحث عن القيمة التي لا يكاد $J$ ينخفض بعدها.' }
+  - wrong: { en: 'Updating a centre after every single point although the task asks for whole rounds.', ar: 'تحديث المركز بعد كل نقطة مع أن المطلوب جولات كاملة.' }
+    right: { en: 'In the method described here all points are assigned first; then all centres move.', ar: 'في الطريقة الموصوفة هنا تُوزَّع كل النقاط أولًا، ثم تتحرك كل المراكز.' }
+  - wrong: { en: 'Comparing two runs by the numbers of the clusters.', ar: 'مقارنة تنفيذين بأرقام العناقيد.' }
+    right: { en: 'The numbers are arbitrary. Compare which points are together.', ar: 'الأرقام اعتباطية. قارن أي النقاط تقع معًا.' }
+summary:
+  - { en: 'k-means alternates: assign points to the nearest centre, move centres to the mean.', ar: 'تتناوب في الطريقة خطوتان: توزيع النقاط على أقرب مركز، ثم نقل المراكز إلى المتوسط.' }
+  - { en: 'The sum of squares $J$ never rises, so the method ends, but perhaps in a local optimum.', ar: 'لا يزداد مجموع المربعات $J$ أبدًا، فتنتهي الطريقة، لكن ربما عند حل أمثل محلي.' }
+  - { en: 'Several starts, a fixed rule for ties and features on a common scale belong to a careful run.', ar: 'التنفيذ المتأني يشمل عدة بدايات وقاعدة ثابتة للتعادل وسمات على مقياس مشترك.' }
+  - { en: 'The number of clusters and their meaning are human decisions.', ar: 'عدد العناقيد ومعناها قراران بشريان.' }
+checks:
+  - id: chk-kmeans-update
+    ask:
+      - p: { en: 'The values are $2, 3, 7, 12$, the current centres $3$ and $8$. Carry out one round. What are the new centres, in this order?', ar: 'القيم هي $2, 3, 7, 12$ والمركزان الحاليان $3$ و$8$. نفّذ جولة واحدة. ما المركزان الجديدان بهذا الترتيب؟' }
+    form: { t: tuple, items: [ { t: num, d: 1, c: ['5/2', '0', '0', '0'] }, { t: num, d: 1, c: ['19/2', '0', '0', '0'] } ] }
+    given: { x: [2, 3, 7, 12], start: [3, 8] }
+    explain:
+      en: 'The value $7$ is $4$ away from $3$ and $1$ away from $8$. So the groups are $2, 3$ and $7, 12$, with the means $\frac{5}{2}$ and $\frac{19}{2}$. The old centres themselves are not averaged in.'
+      ar: 'تبعد القيمة $7$ بمقدار $4$ عن $3$ وبمقدار $1$ عن $8$. إذن المجموعتان $2, 3$ و$7, 12$، ومتوسطاهما $\frac{5}{2}$ و$\frac{19}{2}$. ولا يدخل المركزان القديمان في حساب المتوسط.'
+    check: { by: script }
+  - id: chk-kmeans-names
+    ask:
+      - p: { en: 'A run gives five points the cluster numbers $1, 1, 2, 3, 3$. Which result of another run describes the same division?', ar: 'أعطى تنفيذ خمس نقاط أرقام العناقيد $1, 1, 2, 3, 3$. أي نتيجة لتنفيذ آخر تصف التقسيم نفسه؟' }
+    options:
+      - { en: '$1, 1, 2, 2, 3$', ar: '$1, 1, 2, 2, 3$' }
+      - { en: '$1, 2, 2, 3, 3$', ar: '$1, 2, 2, 3, 3$' }
+      - { en: '$2, 2, 3, 1, 1$', ar: '$2, 2, 3, 1, 1$' }
+      - { en: 'none, since the numbers must agree', ar: 'لا شيء منها، لأن الأرقام يجب أن تتطابق' }
+    correct: [2]
+    given: { run: [1, 1, 2, 3, 3], options: [[1, 1, 2, 2, 3], [1, 2, 2, 3, 3], [2, 2, 3, 1, 1], []] }
+    explain:
+      en: 'In both results the first two points are together, the third is alone and the last two are together. The first two options agree with the run in more numbers, but they put other points together.'
+      ar: 'في النتيجتين تقع النقطتان الأوليان معًا، والثالثة وحدها، والأخيرتان معًا. يطابق الخياران الأول والثاني التنفيذ في أرقام أكثر، لكنهما يجمعان نقاطًا أخرى معًا.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if len(o) == len(given.run) and all((o[a] == o[b]) == (given.run[a] == given.run[b]) for a in range(5) for b in range(5))] == [answer]'] }
+  - id: chk-kmeans-outlier
+    ask:
+      - p: { en: 'Which division of $1, 2, 6, 7, 60$ into two clusters has the smallest $J$?', ar: 'أي تقسيم للقيم $1, 2, 6, 7, 60$ إلى عنقودين له أصغر $J$؟' }
+    options:
+      - { en: '$1, 2$ and $6, 7, 60$', ar: '$1, 2$ و$6, 7, 60$' }
+      - { en: '$1, 2, 6, 7$ and $60$', ar: '$1, 2, 6, 7$ و$60$' }
+      - { en: '$1, 2, 6$ and $7, 60$', ar: '$1, 2, 6$ و$7, 60$' }
+    correct: [1]
+    given: { x: [1, 2, 6, 7, 60], options: [[[1, 2], [6, 7, 60]], [[1, 2, 6, 7], [60]], [[1, 2, 6], [7, 60]]] }
+    explain:
+      en: 'With $60$ alone, $J = 9 + 4 + 4 + 9 = 26$. As soon as $60$ shares a cluster, its squared distances alone are over a thousand. The outlier uses up one of the two clusters, and the visible pairs $1, 2$ and $6, 7$ are thrown together.'
+      ar: 'إذا كانت $60$ وحدها كان $J = 9 + 4 + 4 + 9 = 26$. وحين تشارك $60$ غيرها عنقودًا تزيد مربعات المسافات فيه وحده على ألف. تستهلك القيمة المتطرفة أحد العنقودين، ويُجمع الزوجان الواضحان $1, 2$ و$6, 7$ معًا.'
+    check: { by: script }
+  - id: chk-kmeans-runs
+    ask:
+      - p: { en: 'Two runs with the same data and the same $k$ end with $J = 18$ and $J = 30$. What follows?', ar: 'انتهى تنفيذان على البيانات نفسها وبالعدد $k$ نفسه عند $J = 18$ و$J = 30$. ماذا ينتج؟' }
+    options:
+      - { en: 'One of the two runs contains a programming error, because the method always ends at the smallest $J$.', ar: 'في أحد التنفيذين خطأ برمجي، لأن الطريقة تنتهي دائمًا عند أصغر $J$.' }
+      - { en: 'The division with $18$ is the better one of the two; a third run may still find a smaller value.', ar: 'التقسيم ذو القيمة $18$ أفضل الاثنين، وقد يجد تنفيذ ثالث قيمة أصغر.' }
+      - { en: 'The division with $18$ is the best possible one.', ar: 'التقسيم ذو القيمة $18$ هو أفضل تقسيم ممكن.' }
+      - { en: 'The centres of both runs should be averaged.', ar: 'ينبغي أخذ متوسط مراكز التنفيذين.' }
+    correct: [1]
+    explain:
+      en: 'Different starts can end in different local optima. The smaller $J$ is preferred, but two runs do not prove that nothing better exists. Averaging makes no sense, since the clusters of the two runs do not correspond to each other.'
+      ar: 'قد تنتهي بدايات مختلفة عند حلول مثلى محلية مختلفة. نفضّل $J$ الأصغر، لكن تنفيذين لا يثبتان عدم وجود ما هو أفضل. ولا معنى لأخذ المتوسط، لأن عناقيد التنفيذين لا يقابل بعضها بعضًا.'
+    check: { by: review, why: 'A conclusion about what the method guarantees; the data behind the two runs are not given, so there is nothing to compute.' }
+related: [les-supervised-learning, les-preprocessing-features, les-gauss-seidel, les-descriptive-statistics]
+provenance: { text: original, data: synthetic }

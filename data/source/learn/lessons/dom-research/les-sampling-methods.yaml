@@ -1,0 +1,245 @@
+id: les-sampling-methods
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'Sampling', ar: 'المعاينة' }
+teaches: [con-sampling]
+intro:
+  - p:
+      en: 'A cook tastes one spoonful and judges the whole pot. That works because the soup was stirred. A city is not stirred: at the station you meet other people than in a home for the elderly. How do you choose a few hundred people so that they tell you something about everyone?'
+      ar: 'يتذوق الطاهي ملعقة واحدة ويحكم على القدر كله. ينجح ذلك لأن الحساء قد حُرّك. لكن المدينة لا تُحرَّك: فمن تلقاهم في محطة القطار غير من تلقاهم في دار للمسنين. كيف تختار بضع مئات من الناس بحيث يخبرونك بشيء عن الجميع؟'
+objectives:
+  - { en: 'Distinguish population, sampling frame and sample, and find the people a list misses.', ar: 'التمييز بين مجتمع الدراسة وإطار المعاينة والعينة، ومعرفة من تغفلهم القائمة.' }
+  - { en: 'Choose between simple random, systematic, stratified and cluster sampling.', ar: 'الاختيار بين المعاينة العشوائية البسيطة والمنتظمة والطبقية والعنقودية.' }
+  - { en: 'Allocate a sample to strata and weight the results when the allocation is not proportional.', ar: 'توزيع عينة على الطبقات، وترجيح النتائج عندما لا يكون التوزيع متناسبًا.' }
+  - { en: 'Separate sampling bias from chance error.', ar: 'التمييز بين تحيز المعاينة وخطأ المصادفة.' }
+definitions: [trm-population, trm-sampling-frame, trm-sample, trm-stratified-sampling, trm-sampling-bias]
+theory:
+  - title: { en: 'Whom you mean and whom you reach', ar: 'من تقصدهم ومن تصل إليهم' }
+    body:
+      - p:
+          en: 'The population is everyone the answer is about: "all students enrolled today". The sample is drawn from something more practical, a list or a map. This is the sampling frame. Between the two, people get lost: new students are not on an old list, and some names on it have left. After the drawing more are lost, because not everyone answers.'
+          ar: 'مجتمع الدراسة هو كل من تتعلق بهم الإجابة: «كل الطلاب المسجلين اليوم». أما العينة فتُسحب من شيء عملي، قائمة أو خريطة، وهو إطار المعاينة (sampling frame). وبين الاثنين يضيع بعض الناس: فالطلاب الجدد ليسوا في قائمة قديمة، وبعض من فيها قد غادروا. وبعد السحب يضيع آخرون، لأن بعضهم لا يجيب.'
+      - p:
+          en: 'Each loss is harmless only if those who are missing would have answered like the others. Often they would not: people with little time answer less, and time may be the very subject of the study. So report how many were drawn, how many answered, and what is known about the rest.'
+          ar: 'لا يكون هذا النقص بلا ضرر إلا إذا كان الغائبون سيجيبون مثل غيرهم. وكثيرًا ما لا يكون الأمر كذلك: فمن وقتهم ضيق يجيبون أقل، وقد يكون الوقت نفسه موضوع الدراسة. لذلك اذكر كم شخصًا سُحب، وكم شخصًا أجاب، وما المعروف عن الباقين.'
+  - title: { en: 'Four ways to let chance choose', ar: 'أربع طرق تختار بها المصادفة' }
+    body:
+      - p:
+          en: 'In a random sample every member of the population has a known chance of being chosen, and none has the chance zero. Four procedures achieve this:'
+          ar: 'في العينة العشوائية يكون لكل فرد من مجتمع الدراسة احتمال معروف للاختيار، ولا يكون هذا الاحتمال صفرًا لأحد. وتحقق ذلك أربع طرق:'
+      - table:
+          caption: { en: 'Random sampling methods', ar: 'طرق المعاينة العشوائية' }
+          head:
+            - { en: 'Method', ar: 'الطريقة' }
+            - { en: 'Procedure', ar: 'الإجراء' }
+            - { en: 'Good when', ar: 'تصلح عندما' }
+          rows:
+            - [ { en: 'simple random', ar: 'عشوائية بسيطة' }, { en: 'every group of n members is equally likely', ar: 'لكل مجموعة من n أفراد الاحتمال نفسه' }, { en: 'a complete list exists', ar: 'توجد قائمة كاملة' } ]
+            - [ { en: 'systematic', ar: 'منتظمة' }, { en: 'a random start, then every k-th entry', ar: 'بداية عشوائية ثم عنصر واحد كل k عناصر' }, { en: 'the order of the list has no rhythm', ar: 'لا إيقاع متكررًا في ترتيب القائمة' } ]
+            - [ { en: 'stratified', ar: 'طبقية' }, { en: 'a separate random sample from every group', ar: 'عينة عشوائية مستقلة من كل مجموعة' }, { en: 'the groups differ, and each must be represented', ar: 'تختلف المجموعات ويجب تمثيل كل منها' } ]
+            - [ { en: 'cluster', ar: 'عنقودية' }, { en: 'draw some groups at random, then examine everyone in them', ar: 'تُسحب بعض المجموعات عشوائيًا ثم يُفحص كل من فيها' }, { en: 'only a list of groups exists, or travel is expensive', ar: 'لا توجد إلا قائمة بالمجموعات، أو كان التنقل مكلفًا' } ]
+      - p:
+          en: 'Strata and clusters are easily confused. From strata you take some members of all groups; from clusters, all members of some groups. Cluster samples are cheap, but members of one cluster often resemble each other, so the same number of people tells you less.'
+          ar: 'من السهل الخلط بين الطبقات والعناقيد. من الطبقات تأخذ بعض الأفراد من كل المجموعات، ومن العناقيد تأخذ كل الأفراد من بعض المجموعات. وعينات العناقيد قليلة التكلفة، لكن أفراد العنقود الواحد كثيرًا ما يتشابهون، فيخبرك العدد نفسه من الناس بأقل.'
+      - p:
+          en: 'Whoever asks friends or passers-by has a convenience sample. In that case the chance of being chosen is unknown for most people and zero for many. It can help to try out a questionnaire or to find reasons in interviews, but it gives no reliable estimate of a share.'
+          ar: 'من يسأل أصدقاءه أو المارة فلديه عينة متاحة (convenience sample). وفيها يكون احتمال الاختيار مجهولًا لمعظم الناس وصفرًا لكثير منهم. قد تفيد في تجربة استبيان أو في اكتشاف الأسباب بالمقابلات، لكنها لا تعطي تقديرًا موثوقًا لنسبة.'
+  - title: { en: 'Two kinds of error', ar: 'نوعان من الخطأ' }
+    body:
+      - p:
+          en: 'Two random samples from the same city give slightly different results. This chance error has no preferred direction and shrinks as the sample grows. Sampling bias pushes every sample in the same direction. A larger sample repeats the same mistake with more people. Its remedy is another way of choosing, not a larger number.'
+          ar: 'تعطي عينتان عشوائيتان من المدينة نفسها نتيجتين مختلفتين قليلًا. ليس لخطأ المصادفة هذا اتجاه مفضل، وهو يصغر كلما كبرت العينة. أما تحيز المعاينة فيدفع كل عينة في الاتجاه نفسه. والعينة الأكبر تكرر الخطأ نفسه مع عدد أكبر من الناس. وعلاجه طريقة أخرى في الاختيار لا عدد أكبر.'
+formulas: [fml-proportional-allocation]
+examples:
+  - id: ex-sampling-frame
+    title: { en: 'An old list', ar: 'قائمة قديمة' }
+    problem:
+      - p:
+          en: 'A school of music has $1200$ students today. The only list is from last year and has $1150$ names; $90$ of these people have left. How many of today''s students cannot be drawn at all?'
+          ar: 'في مدرسة للموسيقى اليوم $1200$ طالب. القائمة الوحيدة من العام الماضي وفيها $1150$ اسمًا، وقد غادر $90$ من أصحابها. كم طالبًا من طلاب اليوم لا يمكن سحبه أبدًا؟'
+    given: { now: 1200, list: 1150, left: 90 }
+    steps:
+      - text: { en: 'Names on the list that still belong to the population.', ar: 'الأسماء التي في القائمة وما زالت تنتمي إلى مجتمع الدراسة.' }
+        math: '1150 - 90 = 1060'
+      - text: { en: 'The rest of the population is missing from the frame.', ar: 'بقية مجتمع الدراسة غائبة عن الإطار.' }
+        math: '1200 - 1060 = 140'
+      - text: { en: 'These are mainly the new students. A question about the first weeks at the school would miss exactly those who could answer it.', ar: 'هؤلاء هم الطلاب الجدد في الأغلب. فسؤال عن الأسابيع الأولى في المدرسة يفوّت من يستطيعون الإجابة عنه بالذات.' }
+    result: { en: '$140$ students have no chance of being chosen, although the list looks nearly complete.', ar: 'لا فرصة لاختيار $140$ طالبًا، مع أن القائمة تبدو شبه كاملة.' }
+    answer: 140
+    check: { by: claims, claims: ['given.list - given.left + answer == given.now'] }
+  - id: ex-sampling-simple
+    title: { en: 'Every pair is equally likely', ar: 'لكل زوج الاحتمال نفسه' }
+    problem:
+      - p:
+          en: 'From $5$ people a simple random sample of $2$ is drawn. How many samples are there, and what is the probability that Mira is in the sample?'
+          ar: 'تُسحب من $5$ أشخاص عينة عشوائية بسيطة حجمها $2$. كم عينة ممكنة؟ وما احتمال أن تكون ميرا في العينة؟'
+    given: { N: 5, n: 2 }
+    steps:
+      - text: { en: 'The order in a sample does not matter.', ar: 'الترتيب داخل العينة غير مهم.' }
+        math: '\binom{5}{2} = \frac{5 \cdot 4}{2 \cdot 1} = 10'
+      - text: { en: 'Mira can be joined by each of the four others, so she is in $4$ of the $10$ samples.', ar: 'يمكن أن ينضم إلى ميرا أي من الأربعة الآخرين، فهي في $4$ من العينات التي عددها $10$.' }
+        math: '\frac{4}{10} = \frac{2}{5}'
+      - text: { en: 'In general the probability is $\frac{n}{N}$, the same for everyone.', ar: 'وبصورة عامة الاحتمال $\frac{n}{N}$، وهو نفسه للجميع.' }
+    result: { en: 'There are $10$ samples; Mira is chosen with probability $\frac{2}{5}$.', ar: 'عدد العينات $10$، واحتمال اختيار ميرا $\frac{2}{5}$.' }
+    answer: [10, '2/5']
+    check:
+      by: claims
+      claims:
+        - 'len([1 for a in range(int(given.N)) for b in range(a)]) == answer[0] and given.n == 2'
+        - 'len([1 for a in range(int(given.N)) for b in range(a) if 0 in (a, b)]) == answer[1] * answer[0]'
+  - id: ex-sampling-systematic
+    title: { en: 'A list with a hidden rhythm', ar: 'قائمة فيها إيقاع خفي' }
+    problem:
+      - p:
+          en: 'A building has $120$ flats, numbered floor by floor with $6$ flats on each floor. A systematic sample of $10$ flats starts at the randomly drawn number $5$. Which step is used, which flat comes last, and what is wrong with this sample?'
+          ar: 'في مبنى $120$ شقة مرقّمة طابقًا بعد طابق، وفي كل طابق $6$ شقق. تبدأ عينة منتظمة من $10$ شقق عند العدد $5$ الذي سُحب عشوائيًا. ما الخطوة المستعملة؟ وما الشقة الأخيرة؟ وما عيب هذه العينة؟'
+    given: { N: 120, floor: 6, n: 10, start: 5 }
+    steps:
+      - text: { en: 'The step is the size of the list divided by the size of the sample.', ar: 'الخطوة هي حجم القائمة مقسومًا على حجم العينة.' }
+        math: '\frac{120}{10} = 12'
+      - text: { en: 'The flats are $5, 17, 29$ and so on. Nine steps lead from the first to the tenth.', ar: 'الشقق هي $5, 17, 29$ وهكذا. وتفصل تسع خطوات بين الأولى والعاشرة.' }
+        math: '5 + 9 \cdot 12 = 113'
+      - text: { en: 'The step $12$ is a multiple of $6$. Every number drawn therefore has the same position on its floor: always the fifth flat. If this is the noisy one beside the lift, the whole sample is noisy.', ar: 'الخطوة $12$ من مضاعفات $6$. لذلك تقع كل شقة مسحوبة في الموضع نفسه من طابقها: الشقة الخامسة دائمًا. فإذا كانت هي الشقة المزعجة بجوار المصعد كانت العينة كلها مزعجة.' }
+      - text: { en: 'Shuffle the list first, or draw a simple random sample.', ar: 'اخلط القائمة أولًا، أو اسحب عينة عشوائية بسيطة.' }
+    result: { en: 'The step is $12$, the last flat is number $113$, and only one position on each floor can occur.', ar: 'الخطوة $12$، والشقة الأخيرة رقمها $113$، ولا يظهر من كل طابق إلا موضع واحد.' }
+    answer: [12, 113]
+    check:
+      by: claims
+      claims:
+        - 'len([x for x in range(1, int(given.N) + 1) if (x - given.start) % answer[0] == 0]) == given.n and max([x for x in range(1, int(given.N) + 1) if (x - given.start) % answer[0] == 0]) == answer[1]'
+        - 'set([x % given.floor for x in range(1, int(given.N) + 1) if (x - given.start) % 12 == 0]) == set([5]) and answer[0] * given.n == given.N'
+  - id: ex-sampling-allocation
+    title: { en: 'Rounding so that the sum is right', ar: 'تقريب يحفظ المجموع' }
+    problem:
+      - p:
+          en: 'A firm has $432$ people in production, $331$ in sales and $237$ in administration. Allocate a sample of $50$ proportionally to the three strata.'
+          ar: 'في شركة $432$ شخصًا في الإنتاج و$331$ في المبيعات و$237$ في الإدارة. وزّع عينة حجمها $50$ توزيعًا متناسبًا على الطبقات الثلاث.'
+    given: { strata: [432, 331, 237], n: 50 }
+    steps:
+      - text: { en: 'The population has $432 + 331 + 237 = 1000$ members. Apply the formula to each stratum.', ar: 'حجم مجتمع الدراسة $432 + 331 + 237 = 1000$. طبّق القانون على كل طبقة.' }
+        math: '50 \cdot \frac{432}{1000} = 21.6, \quad 50 \cdot \frac{331}{1000} = 16.55, \quad 50 \cdot \frac{237}{1000} = 11.85'
+      - text: { en: 'Ordinary rounding gives $22 + 17 + 12 = 51$, one person too many.', ar: 'يعطي التقريب المعتاد $22 + 17 + 12 = 51$، أي شخصًا زائدًا.' }
+      - text: { en: 'So take the whole parts first, $21 + 16 + 11 = 48$. The two places left go to the largest remainders, $0.85$ and $0.6$.', ar: 'خذ إذن الأجزاء الصحيحة أولًا: $21 + 16 + 11 = 48$. ويذهب المكانان الباقيان إلى أكبر باقيين، $0.85$ و$0.6$.' }
+    result: { en: 'Draw $22$ people from production, $16$ from sales and $12$ from administration.', ar: 'اسحب $22$ شخصًا من الإنتاج و$16$ من المبيعات و$12$ من الإدارة.' }
+    answer: [22, 16, 12]
+    check:
+      by: claims
+      claims:
+        - 'sum(answer) == given.n and all([abs(a - given.n * s / sum(given.strata)) < 1 for a, s in zip(answer, given.strata)])'
+        - 'min([sum([(a - given.n * s / 1000) ** 2 for a, s in zip([x, y, 50 - x - y], given.strata)]) for x in range(51) for y in range(51 - x)]) == sum([(a - given.n * s / 1000) ** 2 for a, s in zip(answer, given.strata)])'
+  - id: ex-sampling-weights
+    title: { en: 'Equal samples from unequal strata', ar: 'عينات متساوية من طبقات غير متساوية' }
+    problem:
+      - p:
+          en: 'A town has $900$ households with a garden and $100$ without. To learn enough about the small group, $50$ households are drawn from each. In the invented result, $20\%$ of those with a garden and $60\%$ of those without want a public park. What share of all households is estimated?'
+          ar: 'في بلدة $900$ أسرة لها حديقة و$100$ أسرة بلا حديقة. ولمعرفة ما يكفي عن المجموعة الصغيرة تُسحب $50$ أسرة من كل مجموعة. في النتيجة المختلقة يريد حديقة عامة $20\%$ ممن لهم حديقة و$60\%$ ممن ليست لهم. ما النسبة المقدَّرة بين كل الأسر؟'
+    given: { sizes: [900, 100], each: 50, percent: [20, 60] }
+    steps:
+      - text: { en: 'Drawing the same number from each stratum is allowed. But taking the plain mean of the two shares treats the small stratum as if it were half of the town.', ar: 'سحب العدد نفسه من كل طبقة جائز. لكن أخذ المتوسط البسيط للنسبتين يعامل الطبقة الصغيرة كأنها نصف البلدة.' }
+        math: '\frac{20 + 60}{2} = 40'
+      - text: { en: 'Weight each share with the size of its stratum in the population.', ar: 'رجّح كل نسبة بحجم طبقتها في مجتمع الدراسة.' }
+        math: '\frac{900}{1000} \cdot 20 + \frac{100}{1000} \cdot 60 = 18 + 6 = 24'
+    result: { en: 'The estimate is $24\%$. The plain mean of $40\%$ would be far too high.', ar: 'التقدير $24\%$. أما المتوسط البسيط $40\%$ فأعلى من ذلك بكثير.' }
+    answer: [24, 40]
+    check:
+      by: claims
+      claims:
+        - 'sum([s * (p - answer[0]) for s, p in zip(given.sizes, given.percent)]) == 0'
+        - 'sum([given.each * (p - answer[1]) for p in given.percent]) == 0'
+  - id: ex-sampling-large-biased
+    title: { en: 'Large and still wrong', ar: 'كبيرة ومع ذلك خاطئة' }
+    problem:
+      - p:
+          en: 'In an invented city $3000$ residents use the online portal and $7000$ do not. Of the users $80\%$ are satisfied with the city''s services, of the others $40\%$. A poll appears only in the portal. By how many percentage points does its result miss the truth, if the users who answer are typical of all users?'
+          ar: 'في مدينة مختلقة يستعمل $3000$ من السكان البوابة الإلكترونية ولا يستعملها $7000$. الراضون عن خدمات المدينة $80\%$ من المستعملين و$40\%$ من غيرهم. ويظهر استطلاع في البوابة وحدها. بكم نقطة مئوية تبتعد نتيجته عن الحقيقة إذا كان المجيبون يمثّلون كل المستعملين؟'
+    given: { users: 3000, others: 7000, su: 80, so: 40 }
+    steps:
+      - text: { en: 'The satisfied residents of the whole city.', ar: 'الراضون في المدينة كلها.' }
+        math: '3000 \cdot 0.8 + 7000 \cdot 0.4 = 2400 + 2800 = 5200'
+      - text: { en: 'That is $52\%$ of $10000$ residents. The poll shows about $80\%$.', ar: 'هذا $52\%$ من السكان وعددهم $10000$. أما الاستطلاع فيُظهر نحو $80\%$.' }
+        math: '80 - 52 = 28'
+      - text: { en: 'With $200$ or with $2000$ answers from the portal, the error stays near this value.', ar: 'سواء جاء من البوابة $200$ إجابة أو $2000$، يبقى الخطأ قريبًا من هذه القيمة.' }
+      - text: { en: 'A simple random sample of only $400$ residents would typically be about $2.5$ percentage points off, in either direction. This quantity is called the standard error; another lesson explains it.', ar: 'أما عينة عشوائية بسيطة من $400$ شخص فقط فتبتعد عادةً نحو $2.5$ نقطة مئوية في أي من الاتجاهين. تسمى هذه الكمية الخطأ المعياري، ويشرحها درس آخر.' }
+        math: '\sqrt{\frac{0.52 \cdot 0.48}{400}} \approx 0.025'
+    result: { en: 'The poll is about $28$ percentage points too high, however many users answer.', ar: 'نتيجة الاستطلاع أعلى من الحقيقة بنحو $28$ نقطة مئوية، مهما كان عدد المستعملين الذين يجيبون.' }
+    answer: 28
+    check:
+      by: claims
+      claims:
+        - '(given.su - answer) * (given.users + given.others) == given.su * given.users + given.so * given.others'
+        - 'abs(sqrt(Rational(52, 100) * Rational(48, 100) / 400) - Rational(25, 1000)) < Rational(5, 10000) and answer == given.su - 52'
+applications:
+  - p:
+      en: 'The same thinking applies to things. Whoever inspects only the top layer of a delivery has a convenience sample of apples. Whoever judges software by the users who write complaints hears from a very special group. In both cases the first question is: who or what had no chance of being seen?'
+      ar: 'ينطبق التفكير نفسه على الأشياء. فمن يفحص الطبقة العليا وحدها من شحنة تفاح لديه عينة متاحة. ومن يحكم على برنامج من شكاوى مستعمليه يسمع من فئة خاصة جدًا. والسؤال الأول في الحالتين: من أو ما الذي لم تكن له أي فرصة في أن يُرى؟'
+mistakes:
+  - wrong: { en: 'Repairing a biased sample by making it larger.', ar: 'إصلاح عينة متحيزة بزيادة حجمها.' }
+    right: { en: 'Size reduces chance error only. Change the frame or the way of choosing.', ar: 'الحجم يقلل خطأ المصادفة فقط. غيّر الإطار أو طريقة الاختيار.' }
+  - wrong: { en: 'Calling it random when somebody asks whoever happens to pass by.', ar: 'وصف سؤال من يمر مصادفةً بأنه معاينة عشوائية.' }
+    right: { en: 'Random means that a chance procedure with known probabilities chooses, not that the interviewer had no plan.', ar: 'العشوائية تعني أن إجراءً قائمًا على المصادفة وباحتمالات معروفة هو الذي يختار، لا أن السائل لم تكن لديه خطة.' }
+  - wrong: { en: 'Forgetting the weights after drawing equal numbers from unequal strata.', ar: 'نسيان الترجيح بعد سحب أعداد متساوية من طبقات غير متساوية.' }
+    right: { en: 'For a statement about the whole population, weight each stratum with its share of the population.', ar: 'لكي تقول شيئًا عن مجتمع الدراسة كله، رجّح كل طبقة بنسبتها فيه.' }
+  - wrong: { en: 'Replacing people who do not answer by others who are easy to reach.', ar: 'استبدال من لا يجيبون بآخرين يسهل الوصول إليهم.' }
+    right: { en: 'Ask again, at another time and in another way, and report the share that answered.', ar: 'اسأل مرة أخرى في وقت آخر وبطريقة أخرى، واذكر نسبة من أجابوا.' }
+summary:
+  - { en: 'Population: whom you mean. Frame: the list you draw from. Sample: those you examine.', ar: 'مجتمع الدراسة: من تقصدهم. الإطار: القائمة التي تسحب منها. العينة: من تفحصهم.' }
+  - { en: 'A random sample gives every member a known chance that is not zero.', ar: 'تعطي العينة العشوائية كل فرد احتمالًا معروفًا لا يساوي صفرًا.' }
+  - { en: 'Strata: some members of every group. Clusters: every member of some groups.', ar: 'الطبقات: بعض الأفراد من كل مجموعة. العناقيد: كل الأفراد من بعض المجموعات.' }
+  - { en: 'A larger sample reduces chance error, but not bias.', ar: 'العينة الأكبر تقلل خطأ المصادفة ولا تقلل التحيز.' }
+checks:
+  - id: chk-sampling-night
+    ask:
+      - p:
+          en: 'A hospital employs $600$ nurses, $150$ of them on night duty. A stratified sample of $80$ nurses is allocated proportionally. How many nurses on night duty are drawn?'
+          ar: 'يعمل في مستشفى $600$ ممرض وممرضة، منهم $150$ في المناوبة الليلية. تُوزَّع عينة طبقية حجمها $80$ توزيعًا متناسبًا. كم شخصًا يُسحب من المناوبة الليلية؟'
+    form: { t: num, d: 1, c: ['20', '0', '0', '0'] }
+    given: { N: 600, night: 150, n: 80 }
+    explain:
+      en: '$80 \cdot \frac{150}{600} = 80 \cdot 0.25 = 20$. Night duty is a quarter of the nurses, so it also gets a quarter of the sample.'
+      ar: '$80 \cdot \frac{150}{600} = 80 \cdot 0.25 = 20$. المناوبة الليلية ربع العاملين، فتحصل على ربع العينة أيضًا.'
+    check: { by: claims, claims: ['answer * given.N == given.n * given.night'] }
+  - id: chk-sampling-step
+    ask:
+      - p:
+          en: 'A systematic sample of $25$ is taken from a list with $300$ entries. The random start is number $8$. Which number is drawn third?'
+          ar: 'تُؤخذ عينة منتظمة حجمها $25$ من قائمة فيها $300$ عنصر. البداية العشوائية هي الرقم $8$. ما الرقم الثالث المسحوب؟'
+    form: { t: num, d: 1, c: ['32', '0', '0', '0'] }
+    given: { n: 25, N: 300, start: 8 }
+    explain:
+      en: 'The step is $\frac{300}{25} = 12$. The sample begins with $8$, $20$ and $32$. From the first to the third number there are two steps, not three.'
+      ar: 'الخطوة $\frac{300}{25} = 12$. تبدأ العينة بالأرقام $8$ و$20$ و$32$. وبين الأول والثالث خطوتان لا ثلاث.'
+    check:
+      by: claims
+      claims: ['len([x for x in range(1, int(answer)) if (x - given.start) * given.n % given.N == 0]) == 2 and (answer - given.start) * given.n % given.N == 0']
+  - id: chk-sampling-method
+    ask:
+      - p:
+          en: 'A region has $80$ schools. Chance picks $6$ schools, and every pupil in these schools fills in a questionnaire. Which method is this?'
+          ar: 'في منطقة $80$ مدرسة. تختار المصادفة $6$ مدارس، ويملأ كل تلميذ في هذه المدارس استبيانًا. ما هذه الطريقة؟'
+    options:
+      - { en: 'stratified sampling, because the pupils are grouped by school', ar: 'معاينة طبقية، لأن التلاميذ مجمّعون بحسب المدرسة' }
+      - { en: 'cluster sampling', ar: 'معاينة عنقودية' }
+      - { en: 'simple random sampling of pupils, because each one has the same chance', ar: 'معاينة عشوائية بسيطة للتلاميذ، لأن لكل منهم الاحتمال نفسه' }
+      - { en: 'convenience sampling', ar: 'عينة متاحة' }
+    correct: [1]
+    explain:
+      en: 'All members of some groups are examined. In a stratified sample, pupils from all $80$ schools would take part. Each pupil does have the same chance here, $\frac{6}{80}$, but not every group of pupils is equally likely: pupils of one school are always chosen together.'
+      ar: 'يُفحص كل أفراد بعض المجموعات. ولو كانت العينة طبقية لشارك تلاميذ من المدارس كلها وعددها $80$. صحيح أن لكل تلميذ هنا الاحتمال نفسه $\frac{6}{80}$، لكن مجموعات التلاميذ ليست متساوية الاحتمال: فتلاميذ المدرسة الواحدة يُختارون معًا دائمًا.'
+    check: { by: review, why: 'Naming a sampling method from its description; there is nothing to compute.' }
+  - id: chk-sampling-remedy
+    ask:
+      - p:
+          en: 'A sports club asks on its own website whether the town needs a new sports hall. Of 5000 answers, 88 % say yes. What would improve the estimate for the whole town most?'
+          ar: 'يسأل نادٍ رياضي في موقعه الإلكتروني هل تحتاج البلدة إلى قاعة رياضية جديدة. ومن 5000 إجابة كانت 88 % «نعم». ما الذي يحسّن التقدير للبلدة كلها أكثر من غيره؟'
+    options:
+      - { en: 'leaving the poll online until there are 20000 answers', ar: 'إبقاء الاستطلاع حتى يبلغ عدد الإجابات 20000' }
+      - { en: 'asking 400 residents who are drawn at random from the register', ar: 'سؤال 400 من السكان يُسحبون عشوائيًا من السجل' }
+      - { en: 'asking the members of a second sports club as well', ar: 'سؤال أعضاء نادٍ رياضي ثانٍ أيضًا' }
+    correct: [1]
+    explain:
+      en: 'Visitors to the website are mostly interested in sport, so the way of choosing is biased. More answers from the same place, or from a similar one, keep the bias. A small random sample has more chance error, but no preferred direction, provided that most of those drawn answer.'
+      ar: 'معظم زوار الموقع مهتمون بالرياضة، فطريقة الاختيار متحيزة. والمزيد من الإجابات من المكان نفسه أو من مكان شبيه به يُبقي التحيز. أما العينة العشوائية الصغيرة فخطأ المصادفة فيها أكبر، لكن ليس له اتجاه مفضل، بشرط أن يجيب معظم من سُحبوا.'
+    check: { by: review, why: 'Choosing a remedy for a biased way of selection; there is nothing to compute.' }
+related: [les-research-designs, les-combinatorics, les-descriptive-statistics, les-sampling-distribution, les-confidence-intervals]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,96 @@
+id: dom-ai
+title: { en: 'Artificial Intelligence', ar: 'الذكاء الاصطناعي' }
+summary: { en: 'Search, learning from examples and neural networks, with every number worked out.', ar: 'البحث والتعلم من الأمثلة والشبكات العصبونية، مع حساب كل عدد خطوة بخطوة.' }
+subjects:
+  - id: sub-artificial-intelligence
+    title: { en: 'Foundations of artificial intelligence', ar: 'أسس الذكاء الاصطناعي' }
+    objectives:
+      - { en: 'Describe a problem as states and actions and search it.', ar: 'وصف المسألة بحالات وأفعال والبحث فيها.' }
+      - { en: 'Name the limits and risks of an automated decision.', ar: 'تسمية حدود القرار الآلي ومخاطره.' }
+    assessment:
+      - { en: 'Knowledge checks of the lessons, and the verified exercises on graph algorithms.', ar: 'أسئلة الفهم في الدروس، والتمارين المتحقق منها في خوارزميات المخططات.' }
+    topics:
+      - id: top-ai-foundations
+        title: { en: 'What artificial intelligence is and is not', ar: 'ما الذكاء الاصطناعي وما ليس منه' }
+        lessons:
+          - { id: les-ai-foundations, status: published }
+      - id: top-state-space-search
+        title: { en: 'Solving problems by search', ar: 'حل المسائل بالبحث' }
+        lessons:
+          - { id: les-state-space-search, status: published }
+      - id: top-heuristic-search
+        title: { en: 'Searching with an estimate: A*', ar: 'البحث بتقدير: خوارزمية A*‎' }
+        lessons:
+          - { id: les-heuristic-search, status: published }
+      - id: top-ai-limits-ethics
+        title: { en: 'Limits, risks and responsibility', ar: 'الحدود والمخاطر والمسؤولية' }
+        lessons:
+          - { id: les-ai-limits-ethics, status: published }
+  - id: sub-machine-learning
+    title: { en: 'Machine learning', ar: 'تعلم الآلة' }
+    objectives:
+      - { en: 'Fit simple models by hand and calculate their error.', ar: 'ملاءمة نماذج بسيطة يدويًا وحساب خطئها.' }
+      - { en: 'Evaluate a model with measures that fit the question.', ar: 'تقييم النموذج بمقاييس تناسب السؤال.' }
+    assessment:
+      - { en: 'Knowledge checks and worked examples of the lessons; there are no separate exercises.', ar: 'أسئلة الفهم والأمثلة المحلولة في الدروس؛ ولا توجد تمارين مستقلة.' }
+    topics:
+      - id: top-supervised-learning
+        title: { en: 'Learning from examples', ar: 'التعلم من الأمثلة' }
+        lessons:
+          - { id: les-supervised-learning, status: published }
+      - id: top-preprocessing-features
+        title: { en: 'Preparing data and building features', ar: 'تحضير البيانات وبناء السمات' }
+        lessons:
+          - { id: les-preprocessing-features, status: published }
+      - id: top-regression-models
+        title: { en: 'Regression: predicting a number', ar: 'الانحدار: التنبؤ بعدد' }
+        lessons:
+          - { id: les-regression-models, status: published }
+      - id: top-classification-models
+        title: { en: 'Classification: predicting a class', ar: 'التصنيف: التنبؤ بفئة' }
+        lessons:
+          - { id: les-classification-models, status: published }
+      - id: top-clustering
+        title: { en: 'Clustering: groups without labels', ar: 'التجميع العنقودي: مجموعات بلا تسميات' }
+        lessons:
+          - { id: les-clustering, status: published }
+      - id: top-training-validation
+        title: { en: 'Training, validation and test', ar: 'التدريب والتحقق والاختبار' }
+        lessons:
+          - { id: les-training-validation, status: published }
+      - id: top-classification-metrics
+        title: { en: 'The confusion matrix and its measures', ar: 'مصفوفة الالتباس ومقاييسها' }
+        lessons:
+          - { id: les-classification-metrics, status: published }
+      - id: top-roc-auc
+        title: { en: 'Thresholds, ROC curve and AUC', ar: 'حد القرار ومنحنى ROC والمساحة AUC' }
+        lessons:
+          - { id: les-roc-auc, status: published }
+      - id: top-explainability-evaluation
+        title: { en: 'Explaining models and the limits of an evaluation', ar: 'تفسير النماذج وحدود التقييم' }
+        lessons:
+          - { id: les-explainability-evaluation, status: published }
+  - id: sub-deep-learning
+    title: { en: 'Deep learning', ar: 'التعلم العميق' }
+    objectives:
+      - { en: 'Calculate the output of a small network and the gradient of its loss.', ar: 'حساب مخرج شبكة صغيرة وتدرج خسارتها.' }
+      - { en: 'Explain what the learning rate, batches and regularisation change.', ar: 'شرح ما يغيّره معدل التعلم والدفعات والتنظيم.' }
+    assessment:
+      - { en: 'Knowledge checks and worked examples of the lessons; there are no separate exercises.', ar: 'أسئلة الفهم والأمثلة المحلولة في الدروس؛ ولا توجد تمارين مستقلة.' }
+    topics:
+      - id: top-neural-networks
+        title: { en: 'Neurons, layers and activation functions', ar: 'العصبونات والطبقات ودوال التنشيط' }
+        lessons:
+          - { id: les-neural-networks, status: published }
+      - id: top-gradient-descent
+        title: { en: 'Gradient descent', ar: 'الانحدار التدريجي' }
+        lessons:
+          - { id: les-gradient-descent, status: published }
+      - id: top-backpropagation
+        title: { en: 'Backpropagation: the chain rule from the end', ar: 'الانتشار العكسي: قاعدة السلسلة من النهاية' }
+        lessons:
+          - { id: les-backpropagation, status: published }
+      - id: top-training-networks
+        title: { en: 'Training networks: batches, vanishing gradients, regularisation', ar: 'تدريب الشبكات: الدفعات وتلاشي التدرج والتنظيم' }
+        lessons:
+          - { id: les-training-networks, status: published }

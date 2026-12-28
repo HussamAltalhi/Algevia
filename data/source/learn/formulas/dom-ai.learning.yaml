@@ -1,0 +1,136 @@
+- id: fml-euclidean-distance
+  name: { en: 'Euclidean distance', ar: 'المسافة الإقليدية' }
+  tex: 'd(p, q) = \sqrt{(p_1 - q_1)^2 + (p_2 - q_2)^2 + \cdots + (p_n - q_n)^2}'
+  variables:
+    - { tex: 'p,\; q', means: { en: 'two cases, each a list of $n$ numbers', ar: 'حالتان، كل منهما قائمة من $n$ من الأعداد' } }
+    - { tex: 'p_i,\; q_i', means: { en: 'their values in feature number $i$', ar: 'قيمتاهما في السمة رقم $i$' } }
+    - { tex: 'n', means: { en: 'the number of features', ar: 'عدد السمات' } }
+  conditions:
+    - { en: 'All features are numbers. The result depends on their units, so they should have a comparable scale.', ar: 'السمات كلها أعداد. والنتيجة تتوقف على وحداتها، فينبغي أن تكون مقاييسها متقاربة.' }
+    - { en: 'To find the nearest case, the squared distance is enough, because the root keeps the order.', ar: 'يكفي مربع المسافة لإيجاد أقرب حالة، لأن الجذر يحفظ الترتيب.' }
+  example:
+    id: ex-fml-euclidean-distance
+    title: { en: 'Three features', ar: 'ثلاث سمات' }
+    problem:
+      - p: { en: 'Find the distance between $(2, -1, 5)$ and $(4, 2, -1)$.', ar: 'أوجد المسافة بين $(2, -1, 5)$ و$(4, 2, -1)$.' }
+    given: { p: [2, -1, 5], q: [4, 2, -1] }
+    steps:
+      - text: { en: 'Square the three differences and add them.', ar: 'ربّع الفروق الثلاثة واجمعها.' }
+        math: '(-2)^2 + (-3)^2 + 6^2 = 4 + 9 + 36 = 49'
+      - text: { en: 'Take the root.', ar: 'خذ الجذر.' }
+        math: '\sqrt{49} = 7'
+    result: { en: 'The distance is $7$.', ar: 'المسافة $7$.' }
+    answer: 7
+    check: { by: claims, claims: ['Matrix(given.p).dot(Matrix(given.p)) + Matrix(given.q).dot(Matrix(given.q)) - 2 * Matrix(given.p).dot(Matrix(given.q)) == answer**2', 'answer > 0'] }
+- id: fml-standardisation
+  name: { en: 'Standardisation', ar: 'التقييس المعياري' }
+  tex: 'z = \frac{x - \mu}{\sigma}'
+  variables:
+    - { tex: 'x', means: { en: 'the raw value', ar: 'القيمة الخام' } }
+    - { tex: '\mu', means: { en: 'the mean of the feature in the training data', ar: 'متوسط السمة في بيانات التدريب' } }
+    - { tex: '\sigma', means: { en: 'its standard deviation in the training data; here with division by $n$', ar: 'انحرافها المعياري في بيانات التدريب، وهنا بالقسمة على $n$' } }
+    - { tex: 'z', means: { en: 'the standardised value: how many standard deviations $x$ lies above the mean; negative means below it', ar: 'القيمة المعيارية: بُعد $x$ فوق المتوسط مقيسًا بالانحراف المعياري، والسالب يعني أنها تحته' } }
+  conditions:
+    - { en: 'Only for $\sigma > 0$. A constant column has $\sigma = 0$ and is left out.', ar: 'عندما $\sigma > 0$ فقط. العمود الثابت له $\sigma = 0$ ويُحذف.' }
+    - { en: 'Test data and later cases use the $\mu$ and $\sigma$ of the training data.', ar: 'تُستعمل $\mu$ و$\sigma$ من بيانات التدريب لبيانات الاختبار والحالات اللاحقة أيضًا.' }
+  example:
+    id: ex-fml-standardisation
+    title: { en: 'Comparing two different scales', ar: 'المقارنة بين مقياسين مختلفين' }
+    problem:
+      - p: { en: 'In a test with mean $50$ and standard deviation $8$ someone has $60$ points; in another with mean $70$ and standard deviation $10$ the same person has $75$. Which result stands out more?', ar: 'حصل شخص على $60$ نقطة في اختبار متوسطه $50$ وانحرافه المعياري $8$، وعلى $75$ في اختبار آخر متوسطه $70$ وانحرافه المعياري $10$. أي النتيجتين أبرز؟' }
+    given: { first: [50, 8, 60], second: [70, 10, 75] }
+    steps:
+      - text: { en: 'Standardise each result with its own test.', ar: 'احسب القيمة المعيارية لكل نتيجة ضمن اختبارها.' }
+        math: '\frac{60 - 50}{8} = \frac{5}{4}, \quad \frac{75 - 70}{10} = \frac{1}{2}'
+    result: { en: 'The first one: $\frac{5}{4}$ standard deviations above the mean against $\frac{1}{2}$, although $75$ is the larger number.', ar: 'الأولى: فوق المتوسط بمقدار $\frac{5}{4}$ من الانحراف المعياري مقابل $\frac{1}{2}$، مع أن $75$ هو العدد الأكبر.' }
+    answer: ['5/4', '1/2']
+    check: { by: claims, claims: ['[m + z * s for z, (m, s, x) in zip(answer, [given.first, given.second])] == [given.first[2], given.second[2]]'] }
+- id: fml-min-max
+  name: { en: 'Min-max scaling', ar: 'التقييس بين الأصغر والأكبر' }
+  tex: 'x'' = \frac{x - x_{\min}}{x_{\max} - x_{\min}}'
+  variables:
+    - { tex: 'x', means: { en: 'the raw value', ar: 'القيمة الخام' } }
+    - { tex: 'x_{\min},\; x_{\max}', means: { en: 'the smallest and the largest value of the feature in the training data', ar: 'أصغر قيمة وأكبر قيمة للسمة في بيانات التدريب' } }
+    - { tex: 'x''', means: { en: 'the scaled value (not a derivative)', ar: 'القيمة بعد التقييس (وليست مشتقة)' } }
+  conditions:
+    - { en: 'Only for $x_{\max} > x_{\min}$.', ar: 'عندما $x_{\max} > x_{\min}$ فقط.' }
+    - { en: 'Training values land between $0$ and $1$; new values may lie outside.', ar: 'تقع قيم التدريب بين $0$ و$1$، وقد تقع القيم الجديدة خارجهما.' }
+  example:
+    id: ex-fml-min-max
+    title: { en: 'A temperature below zero', ar: 'درجة حرارة تحت الصفر' }
+    problem:
+      - p: { en: 'The temperatures of the training data run from $-10$ to $30$ degrees. Scale the value $5$.', ar: 'تمتد درجات الحرارة في بيانات التدريب من $-10$ إلى $30$ درجة. طبّق التقييس على القيمة $5$.' }
+    given: { lo: -10, hi: 30, x: 5 }
+    steps:
+      - text: { en: 'Subtracting the negative smallest value adds $10$.', ar: 'طرح أصغر قيمة وهي سالبة يعني إضافة $10$.' }
+        math: '\frac{5 - (-10)}{30 - (-10)} = \frac{15}{40} = \frac{3}{8}'
+    result: { en: 'The scaled value is $\frac{3}{8}$.', ar: 'القيمة بعد التقييس $\frac{3}{8}$.' }
+    answer: '3/8'
+    check: { by: claims, claims: ['given.lo * (1 - answer) + given.hi * answer == given.x'] }
+- id: fml-mse
+  name: { en: 'Mean squared error', ar: 'متوسط مربع الخطأ' }
+  tex: '\mathrm{MSE} = \frac{1}{n} \sum_{i=1}^{n} \left(y_i - \hat{y}_i\right)^2'
+  variables:
+    - { tex: 'n', means: { en: 'the number of examples', ar: 'عدد الأمثلة' } }
+    - { tex: 'y_i', means: { en: 'the label of example number $i$', ar: 'تسمية المثال رقم $i$' } }
+    - { tex: '\hat{y}_i', means: { en: 'the prediction for it', ar: 'التنبؤ لهذا المثال' } }
+  conditions:
+    - { en: 'Labels and predictions are numbers in the same unit. The result has the square of this unit.', ar: 'التسميات والتنبؤات أعداد بالوحدة نفسها. ووحدة النتيجة مربع هذه الوحدة.' }
+    - { en: 'It is $0$ only when every prediction is exact.', ar: 'يساوي $0$ فقط عندما تكون كل التنبؤات تامة الصحة.' }
+  example:
+    id: ex-fml-mse
+    title: { en: 'Four temperatures', ar: 'أربع درجات حرارة' }
+    problem:
+      - p: { en: 'Measured were $2, 0, -3, 5$ degrees, predicted $1, 2, -3, 8$. Find the MSE.', ar: 'كانت الدرجات المقيسة $2, 0, -3, 5$ والدرجات التي تنبأ بها النموذج $1, 2, -3, 8$. أوجد MSE.' }
+    given: { y: [2, 0, -3, 5], p: [1, 2, -3, 8] }
+    steps:
+      - text: { en: 'The residuals are $1, -2, 0, -3$.', ar: 'البواقي $1, -2, 0, -3$.' }
+        math: '\mathrm{MSE} = \frac{1 + 4 + 0 + 9}{4} = \frac{7}{2}'
+    values: { '\mathrm{MSE}': 'sum((a - b)**2 for a, b in zip(given.y, given.p)) / 4' }
+    result: { en: 'The MSE is $\frac{7}{2}$ square degrees; the root is about $1.87$ degrees.', ar: 'قيمة MSE هي $\frac{7}{2}$ درجة مربعة، وجذرها نحو $1.87$ درجة.' }
+    answer: '7/2'
+    check: { by: claims, claims: ['sum(a**2 for a in given.y) + sum(b**2 for b in given.p) - 2 * sum(a*b for a, b in zip(given.y, given.p)) == 4 * answer'] }
+- id: fml-logistic
+  name: { en: 'Logistic function', ar: 'الدالة اللوجستية' }
+  tex: 'p = \frac{1}{1 + e^{-z}} = \frac{e^{z}}{1 + e^{z}}'
+  variables:
+    - { tex: 'z', means: { en: 'the score, any real number: the logarithm of the odds $\frac{p}{1 - p}$', ar: 'الدرجة، وهي أي عدد حقيقي: لوغاريتم الأرجحية $\frac{p}{1 - p}$' } }
+    - { tex: 'p', means: { en: 'the probability of the class "yes"', ar: 'احتمال الفئة «نعم»' } }
+    - { tex: 'e', means: { en: 'the base of the natural logarithm, about $2.718$', ar: 'أساس اللوغاريتم الطبيعي، ويساوي تقريبًا $2.718$' } }
+  conditions:
+    - { en: 'Defined for every real $z$; the result always lies strictly between $0$ and $1$.', ar: 'معرّفة لكل $z$ حقيقي، والناتج يقع دائمًا بين $0$ و$1$ ولا يساوي أيًا منهما.' }
+    - { en: 'Changing the sign of $z$ turns $p$ into $1 - p$.', ar: 'تغيير إشارة $z$ يحوّل $p$ إلى $1 - p$.' }
+  example:
+    id: ex-fml-logistic
+    title: { en: 'A score and its opposite', ar: 'درجة ومعاكستها' }
+    problem:
+      - p: { en: 'Find $p$ for $z = \ln 5$ and for $z = -\ln 5$.', ar: 'أوجد $p$ عند $z = \ln 5$ وعند $z = -\ln 5$.' }
+    given: { c: [5, 5] }
+    steps:
+      - text: { en: 'Here $e^z = 5$, and for the opposite sign $e^z = \frac{1}{5}$.', ar: 'هنا $e^z = 5$، ومع الإشارة المعاكسة $e^z = \frac{1}{5}$.' }
+        math: '\frac{5}{1 + 5} = \frac{5}{6}, \quad \frac{1/5}{1 + 1/5} = \frac{1}{6}'
+    result: { en: 'The probabilities are $\frac{5}{6}$ and $\frac{1}{6}$. Together they give $1$.', ar: 'الاحتمالان $\frac{5}{6}$ و$\frac{1}{6}$، ومجموعهما $1$.' }
+    answer: ['5/6', '1/6']
+    check: { by: claims, claims: ['eq(log(answer[0] / (1 - answer[0])), log(given.c[0]))', 'eq(log(answer[1] / (1 - answer[1])), -log(given.c[1]))'] }
+- id: fml-gini
+  name: { en: 'Gini impurity', ar: 'عدم نقاء جيني' }
+  tex: 'G = 1 - \sum_{c=1}^{k} p_c^2'
+  variables:
+    - { tex: 'k', means: { en: 'the number of classes', ar: 'عدد الفئات' } }
+    - { tex: 'p_c', means: { en: 'the share of class $c$ among the examples of the group', ar: 'نسبة الفئة $c$ بين أمثلة المجموعة' } }
+  conditions:
+    - { en: 'The group is not empty, and the shares add up to $1$.', ar: 'المجموعة غير خالية، ومجموع النسب $1$.' }
+    - { en: 'The smallest value $0$ belongs to a group with one class, the largest, $1 - \frac{1}{k}$, to equal shares.', ar: 'أصغر قيمة $0$ لمجموعة من فئة واحدة، وأكبر قيمة $1 - \frac{1}{k}$ عند تساوي النسب.' }
+  example:
+    id: ex-fml-gini
+    title: { en: 'One example out of place', ar: 'مثال واحد في غير مكانه' }
+    problem:
+      - p: { en: 'A group has $9$ examples of class A and $1$ of class B. Find its Gini impurity.', ar: 'في مجموعة $9$ أمثلة من الفئة A و$1$ من الفئة B. أوجد عدم نقاء جيني فيها.' }
+    given: { counts: [9, 1] }
+    steps:
+      - text: { en: 'The shares are $\frac{9}{10}$ and $\frac{1}{10}$.', ar: 'النسبتان $\frac{9}{10}$ و$\frac{1}{10}$.' }
+        math: 'G = 1 - \frac{81}{100} - \frac{1}{100} = \frac{18}{100} = \frac{9}{50}'
+    values: { G: '2 * given.counts[0] * given.counts[1] / sum(given.counts)**2' }
+    result: { en: 'The Gini impurity is $\frac{9}{50}$.', ar: 'عدم نقاء جيني هو $\frac{9}{50}$.' }
+    answer: '9/50'
+    check: { by: claims, claims: ['2 * given.counts[0] * given.counts[1] == answer * sum(given.counts)**2'] }

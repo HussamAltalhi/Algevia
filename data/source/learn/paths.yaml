@@ -73,3 +73,63 @@
   summary: { en: 'Learn to work with candidates in Sudoku, then use the same reasoning in four other grids.', ar: 'تعلّم التعامل مع المرشحات في السودوكو، ثم استعمل الاستدلال نفسه في أربع شبكات أخرى.' }
   level: beginner
   lessons: [les-puzzle-sudoku, les-puzzle-futoshiki, les-puzzle-kakuro, les-puzzle-cages, les-puzzle-magic]
+- id: pth-data-governance
+  title: { en: 'Data you can trust', ar: 'بيانات يمكن الوثوق بها' }
+  summary: { en: 'Know what data you hold, who decides about it, and measure whether it is good enough.', ar: 'اعرف ما لديك من بيانات ومن يقرر بشأنها، ثم قِس هل جودتها كافية.' }
+  level: intermediate
+  lessons: [les-data-lifecycle, les-metadata, les-governance-models, les-data-stewardship, les-quality-dimensions, les-data-profiling-rules, les-quality-metrics-observability, les-root-cause-analysis]
+- id: pth-data-engineering
+  title: { en: 'From source to warehouse', ar: 'من المصدر إلى المستودع' }
+  summary: { en: 'Move data so that a repeated run does no harm, and model it for analysis.', ar: 'انقل البيانات بحيث لا يضر تكرار التشغيل، ونمذجها للتحليل.' }
+  level: intermediate
+  lessons: [les-data-lifecycle, les-data-architecture, les-metadata, les-master-reference-data, les-etl-elt, les-data-pipelines, les-dimensional-modelling, les-data-warehouse, les-integration-lineage]
+- id: pth-data-analysis
+  title: { en: 'Answers from data', ar: 'إجابات من البيانات' }
+  summary: { en: 'Ask a measurable question, explore before explaining, and show the result honestly.', ar: 'اطرح سؤالًا قابلًا للقياس، واستكشف قبل التفسير، واعرض النتيجة بأمانة.' }
+  level: intermediate
+  lessons: [les-descriptive-statistics, les-analytics-questions, les-exploratory-analysis, les-chart-communication, les-sql-advanced, les-sql-analytics-patterns]
+- id: pth-artificial-intelligence
+  title: { en: 'Search and responsible automation', ar: 'البحث والأتمتة المسؤولة' }
+  summary: { en: 'What an agent is, how it searches for a solution, and where an automated decision reaches its limits.', ar: 'ما الوكيل، وكيف يبحث عن حل، وأين يبلغ القرار الآلي حدوده.' }
+  level: intermediate
+  lessons: [les-propositional-logic, les-ai-foundations, les-graph-algorithms, les-state-space-search, les-heuristic-search, les-probability, les-ai-limits-ethics]
+- id: pth-machine-learning
+  title: { en: 'Learning from examples', ar: 'التعلم من الأمثلة' }
+  summary: { en: 'Prepare data, fit simple models by hand, and judge them with the right measure.', ar: 'حضّر البيانات، ولائم نماذج بسيطة يدويًا، وقيّمها بالمقياس المناسب.' }
+  level: intermediate
+  lessons: [les-ai-foundations, les-descriptive-statistics, les-supervised-learning, les-preprocessing-features, les-regression-models, les-classification-models, les-clustering, les-training-validation, les-classification-metrics, les-roc-auc, les-explainability-evaluation]
+- id: pth-deep-learning
+  title: { en: 'Neural networks, one number at a time', ar: 'الشبكات العصبونية عددًا بعد عدد' }
+  summary: { en: 'Follow a small network forwards, then its gradients backwards.', ar: 'تتبع شبكة صغيرة إلى الأمام، ثم تدرجاتها إلى الخلف.' }
+  level: advanced
+  lessons: [les-classification-models, les-regression-models, les-neural-networks, les-gradient-descent, les-backpropagation, les-training-networks]
+- id: pth-research
+  title: { en: 'Planning a study', ar: 'التخطيط لدراسة' }
+  summary: { en: 'From a problem to a question, a design, a sample and a report that others can check.', ar: 'من مشكلة إلى سؤال وتصميم وعينة وتقرير يستطيع الآخرون فحصه.' }
+  level: intermediate
+  lessons: [les-research-questions, les-literature-review, les-research-designs, les-sampling-methods, les-validity-reliability, les-research-ethics-writing]
+- id: pth-statistical-inference
+  title: { en: 'What a sample can say', ar: 'ماذا تقول العينة' }
+  summary: { en: 'Uncertainty of a mean, intervals, tests, correlation and what a result does not show.', ar: 'عدم اليقين في المتوسط والفترات والاختبارات والارتباط، وما لا تثبته النتيجة.' }
+  level: intermediate
+  lessons: [les-probability, les-descriptive-statistics, les-sampling-distribution, les-confidence-intervals, les-hypothesis-testing, les-correlation-regression, les-interpreting-results]
+- id: pth-security-privacy
+  title: { en: 'Protecting systems and people', ar: 'حماية الأنظمة والأشخاص' }
+  summary: { en: 'Security goals, sign-in, access and cryptography in use, then privacy and its limits.', ar: 'أهداف الأمن والدخول والوصول واستعمال التشفير، ثم الخصوصية وحدودها.' }
+  level: intermediate
+  lessons: [les-security-foundations, les-authentication, les-access-control, les-applied-cryptography, les-data-lifecycle, les-privacy-principles, les-anonymisation, les-privacy-law]
+- id: pth-cloud-devops
+  title: { en: 'Running a service', ar: 'تشغيل خدمة' }
+  summary: { en: 'Service models, availability, cost, delivery in small steps and an error budget.', ar: 'نماذج الخدمة والتوافر والتكلفة والتسليم بخطوات صغيرة وميزانية الخطأ.' }
+  level: intermediate
+  lessons: [les-cloud-models, les-cloud-reliability, les-cloud-cost-scaling, les-version-control-ci, les-containers, les-continuous-delivery, les-monitoring-slo]
+- id: pth-architecture-patterns
+  title: { en: 'Designing software', ar: 'تصميم البرمجيات' }
+  summary: { en: 'From principles to patterns, styles and decisions whose price you can state.', ar: 'من المبادئ إلى الأنماط والمعماريات وقرارات تعرف ثمنها.' }
+  level: intermediate
+  lessons: [les-design-principles, les-creational-patterns, les-structural-patterns, les-behavioural-patterns, les-architecture-qualities, les-architecture-styles, les-architecture-decisions]
+- id: pth-database-administration
+  title: { en: 'Keeping a database fast and safe', ar: 'قاعدة بيانات سريعة وآمنة' }
+  summary: { en: 'Indexes, transactions, permissions, backup and query plans, then harder SQL.', ar: 'الفهارس والمعاملات والصلاحيات والنسخ الاحتياطي وخطط الاستعلام، ثم SQL أصعب.' }
+  level: intermediate
+  lessons: [les-sql-select, les-indexing, les-synchronisation-deadlock, les-transactions, les-access-control, les-database-security-backup, les-query-tuning, les-sql-advanced, les-sql-recursive, les-sql-analytics-patterns]

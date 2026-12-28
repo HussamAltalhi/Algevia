@@ -1,0 +1,127 @@
+- id: trm-etl
+  term: { en: 'extract, transform, load', ar: 'الاستخراج والتحويل والتحميل' }
+  abbr: ETL
+  definition:
+    en: 'Copying data from a source system to a target system in three steps: read it, bring it into the form the target needs, and write it there. The transformation happens before the target is reached.'
+    ar: 'نقل نسخة من البيانات من نظام مصدر إلى نظام هدف في ثلاث خطوات: قراءتها، ثم تحويلها إلى الصورة التي يحتاج إليها الهدف، ثم كتابتها فيه. ويجري التحويل قبل الوصول إلى الهدف.'
+  context:
+    en: 'In the order ELT the data is written to the target first, almost as it came, and transformed there. The letters name the order of the steps.'
+    ar: 'في الترتيب ELT تُكتب البيانات في الهدف أولًا كما جاءت تقريبًا، ثم تُحوَّل هناك. وتدل الحروف على ترتيب الخطوات.'
+  domains: [dom-data]
+  related: [trm-staging-area]
+- id: trm-staging-area
+  term: { en: 'staging area', ar: 'منطقة التجهيز' }
+  definition:
+    en: 'A place where extracted data lies unchanged, or almost unchanged, until it has been checked and transformed. Reports do not read from it.'
+    ar: 'مكان تبقى فيه البيانات المستخرجة كما هي أو تكاد، إلى أن تُفحص وتُحوَّل. ولا تقرأ التقارير منه.'
+  context:
+    en: 'It may be a folder with files or a set of tables, inside the target database or outside it.'
+    ar: 'قد تكون مجلدًا فيه ملفات أو مجموعة جداول، داخل قاعدة البيانات الهدف أو خارجها.'
+  domains: [dom-data]
+  related: [trm-etl]
+- id: trm-data-pipeline
+  term: { en: 'data pipeline', ar: 'خط بيانات' }
+  definition:
+    en: 'A set of tasks that carry data from sources to finished tables, together with a statement of which task needs the result of which other one.'
+    ar: 'مجموعة مهام تنقل البيانات من المصادر إلى الجداول الجاهزة، مع تحديد أي مهمة تحتاج إلى نتيجة أي مهمة أخرى.'
+  context:
+    en: 'The needs form a directed acyclic graph. A pipeline that puts software into operation is something else: a deployment pipeline.'
+    ar: 'تشكّل هذه الاحتياجات مخططًا موجَّهًا بلا دورات. أما الخط الذي يضع البرمجيات في التشغيل فأمر آخر، ويسمى خط نشر.'
+  domains: [dom-data]
+  related: [trm-directed-acyclic-graph, trm-etl]
+- id: trm-idempotence
+  term: { en: 'idempotence', ar: 'ثبات النتيجة عند التكرار' }
+  definition:
+    en: 'The property of an operation that carrying it out again changes nothing more: $f(f(x)) = f(x)$ for every state $x$.'
+    ar: 'خاصية في العملية، وهي أن إعادة تنفيذها لا تغيّر شيئًا إضافيًا: $f(f(x)) = f(x)$ لكل حالة $x$.'
+  context:
+    en: 'Setting a value to 40 is idempotent, adding 3 to it is not. A load with this property may be repeated after a failure without counting anything twice.'
+    ar: 'جعل القيمة 40 عملية ثابتة النتيجة، أما إضافة 3 إليها فليست كذلك. والتحميل الذي له هذه الخاصية يمكن تكراره بعد الفشل دون عدّ أي شيء مرتين.'
+  domains: [dom-data]
+  related: [trm-data-pipeline, trm-incremental-load]
+- id: trm-incremental-load
+  term: { en: 'incremental load', ar: 'تحميل تزايدي' }
+  definition:
+    en: 'A load that transfers only what is new or changed since the last successful run, instead of the whole source.'
+    ar: 'تحميل لا ينقل إلا الجديد أو المتغير منذ آخر تشغيل ناجح، بدلًا من نقل المصدر كله.'
+  context:
+    en: 'It remembers how far it has read; this mark is called a watermark. The opposite is the full load.'
+    ar: 'يحفظ هذا التحميل الموضع الذي وصلت إليه القراءة، وتسمى هذه العلامة علامة التقدم (watermark). ويقابله التحميل الكامل.'
+  domains: [dom-data]
+  related: [trm-idempotence]
+- id: trm-fact-table
+  term: { en: 'fact table', ar: 'جدول حقائق' }
+  definition:
+    en: 'A table with one row per event or measurement, for example per line of a receipt. It holds the measured numbers and foreign keys to the dimensions that describe them.'
+    ar: 'جدول فيه صف لكل حدث أو قياس، مثل كل سطر في إيصال. يحوي الأعداد المقيسة ومفاتيح أجنبية إلى الأبعاد التي تصفها.'
+  domains: [dom-data]
+  related: [trm-dimension-table, trm-grain, trm-foreign-key]
+- id: trm-dimension-table
+  term: { en: 'dimension table', ar: 'جدول أبعاد' }
+  definition:
+    en: 'A table that describes the things events are analysed by, such as products, shops or days: one row per thing, with the texts and groups used for filtering and grouping.'
+    ar: 'جدول يصف الأشياء التي تُحلَّل الأحداث بحسبها، كالمنتجات والفروع والأيام: صف لكل شيء، وفيه النصوص والتصنيفات المستعملة في الترشيح والتجميع.'
+  context:
+    en: 'If the history of a thing is kept, it can have several rows, one for each version.'
+    ar: 'إذا حُفظ تاريخ الشيء جاز أن يكون له عدة صفوف، صف لكل نسخة.'
+  domains: [dom-data]
+  related: [trm-fact-table, trm-star-schema]
+- id: trm-grain
+  term: { en: 'grain of a fact table', ar: 'مستوى تفصيل جدول الحقائق' }
+  definition:
+    en: 'A statement of exactly what one row of the fact table stands for, such as "one product on one receipt". Every key and every measure of the table must fit it.'
+    ar: 'بيان ما يمثله الصف الواحد من جدول الحقائق بالضبط، مثل «منتج واحد في إيصال واحد». ويجب أن يناسبه كل مفتاح وكل مقياس في الجدول.'
+  domains: [dom-data]
+  related: [trm-fact-table]
+- id: trm-star-schema
+  term: { en: 'star schema', ar: 'مخطط نجمي' }
+  definition:
+    en: 'A design for analysis in which a fact table stands in the middle and each dimension is a single table joined to it directly.'
+    ar: 'تصميم مخصص للتحليل يقع فيه جدول حقائق في الوسط، ويكون كل بُعد جدولًا واحدًا يُربط به مباشرة.'
+  context:
+    en: 'If the dimensions are split further into normalised tables, the design is called a snowflake schema.'
+    ar: 'إذا فُكّكت الأبعاد إلى جداول معيارية سُمّي التصميم مخطط ندفة الثلج (snowflake schema).'
+  domains: [dom-data]
+  related: [trm-fact-table, trm-dimension-table, trm-normal-form]
+- id: trm-data-warehouse
+  term: { en: 'data warehouse', ar: 'مستودع بيانات' }
+  definition:
+    en: 'A database kept for analysis, apart from the operational systems. It brings data from several sources to common terms, keeps their history and is changed only by loads.'
+    ar: 'قاعدة بيانات مخصصة للتحليل ومنفصلة عن الأنظمة التشغيلية. توحّد مصطلحات البيانات القادمة من عدة مصادر، وتحفظ تاريخها، ولا يغيّرها إلا التحميل.'
+  context:
+    en: 'A part of it prepared for one field of work, such as purchasing, is called a data mart.'
+    ar: 'الجزء المُعدّ منه لمجال عمل واحد، كالمشتريات، يسمى سوق بيانات (data mart).'
+  domains: [dom-data]
+  related: [trm-star-schema, trm-staging-area]
+- id: trm-slowly-changing-dimension
+  term: { en: 'slowly changing dimension', ar: 'بُعد بطيء التغيّر' }
+  abbr: SCD
+  definition:
+    en: 'A dimension whose descriptions change now and then, so that it must be decided for each attribute whether the old value is overwritten or kept.'
+    ar: 'بُعد تتغير أوصافه من حين إلى آخر، فيجب أن يُقرَّر لكل سمة هل تُستبدل قيمتها القديمة أم تُحفظ.'
+  context:
+    en: 'Type 1 overwrites, type 2 adds a new row with a period of validity, type 3 keeps the previous value in a second column.'
+    ar: 'النوع 1 يكتب فوق القيمة، والنوع 2 يضيف صفًا جديدًا له مدة صلاحية، والنوع 3 يحفظ القيمة السابقة في عمود ثانٍ.'
+  domains: [dom-data]
+  related: [trm-dimension-table, trm-surrogate-key]
+- id: trm-surrogate-key
+  term: { en: 'surrogate key', ar: 'مفتاح بديل' }
+  definition:
+    en: 'A key without meaning, usually a whole number, that the database itself assigns, independent of the identifiers used in the sources.'
+    ar: 'مفتاح لا معنى له، وهو عدد صحيح في العادة، تمنحه قاعدة البيانات نفسها مستقلًا عن المعرّفات المستعملة في المصادر.'
+  domains: [dom-data]
+  related: [trm-primary-key, trm-slowly-changing-dimension]
+- id: trm-data-integration
+  term: { en: 'data integration', ar: 'تكامل البيانات' }
+  definition:
+    en: 'Bringing data from several sources together so that it can be used as if it came from one: with common keys, units, codes and meanings.'
+    ar: 'جمع بيانات من عدة مصادر بحيث يمكن استعمالها كأنها من مصدر واحد: بمفاتيح ووحدات ورموز ومعانٍ مشتركة.'
+  domains: [dom-data]
+  related: [trm-etl, trm-data-warehouse]
+- id: trm-data-lineage
+  term: { en: 'data lineage', ar: 'نسب البيانات' }
+  definition:
+    en: 'The record of which data was calculated from which other data, from the source to the report. It is a directed graph: read backwards it shows the origin of a number, read forwards what a change can affect.'
+    ar: 'بيان أي بيانات حُسبت من أي بيانات أخرى، من المصدر إلى التقرير. وهو مخطط موجَّه: يبيّن عند قراءته إلى الخلف أصل الرقم، وعند قراءته إلى الأمام ما قد يتأثر بأي تغيير.'
+  domains: [dom-data]
+  related: [trm-data-pipeline, trm-directed-acyclic-graph]

@@ -1,0 +1,127 @@
+- id: trm-software-architecture
+  term: { en: 'software architecture', ar: 'معمارية البرمجيات' }
+  definition:
+    en: 'The parts of a software system, the relations between them, and the rules behind both. It holds the decisions that are expensive to change later.'
+    ar: 'أجزاء النظام البرمجي والعلاقات بينها والقواعد التي تقوم عليها. وفيها القرارات التي يكلّف تغييرها لاحقًا كثيرًا.'
+  domains: [dom-professional]
+  related: [trm-quality-attribute, trm-decision-record]
+- id: trm-quality-attribute
+  term: { en: 'quality attribute', ar: 'سمة جودة' }
+  definition:
+    en: 'A property that says how well a system does its work, for example how fast, how reliably or how easy to change. It becomes testable only through a scenario with a measure.'
+    ar: 'خاصية تبيّن مدى جودة أداء النظام لعمله، كسرعته أو موثوقيته أو سهولة تغييره. ولا يمكن اختبارها إلا من خلال سيناريو له مقياس.'
+  domains: [dom-professional]
+  related: [trm-quality-scenario, trm-software-architecture]
+- id: trm-quality-scenario
+  term: { en: 'quality scenario', ar: 'سيناريو جودة' }
+  definition:
+    en: 'A quality requirement written as a small story: who or what triggers something, in which situation, which part reacts how, and by which measure the reaction is judged.'
+    ar: 'متطلب جودة مكتوب في صورة قصة قصيرة: من يبدأ الحدث أو ما الذي يبدؤه، وفي أي ظرف، وأي جزء يستجيب وكيف، وبأي مقياس يُحكم على الاستجابة.'
+  domains: [dom-professional]
+  related: [trm-quality-attribute]
+- id: trm-layered-architecture
+  term: { en: 'layered architecture', ar: 'معمارية الطبقات' }
+  definition:
+    en: 'A style that arranges the modules in layers, in which a module may use only modules of its own layer and of the layers below, in the strict form only of the next one below.'
+    ar: 'نمط يرتّب الوحدات في طبقات، ولا يجوز للوحدة أن تستعمل إلا وحدات طبقتها والطبقات التي تحتها، وفي الصيغة الصارمة الطبقة التي تحتها مباشرة فقط.'
+  domains: [dom-professional]
+  related: [trm-software-architecture, trm-coupling]
+- id: trm-monolith
+  term: { en: 'monolith', ar: 'تطبيق أحادي' }
+  definition:
+    en: 'An application that is built and released as one unit. Inside it can be well divided or not; the word says nothing about that.'
+    ar: 'تطبيق يُبنى ويُنشر وحدةً واحدة. وقد يكون مقسّمًا من الداخل تقسيمًا جيدًا أو لا يكون، فالاسم لا يقول شيئًا عن ذلك.'
+  domains: [dom-professional]
+  related: [trm-microservices]
+- id: trm-microservices
+  term: { en: 'microservices', ar: 'خدمات مصغّرة' }
+  definition:
+    en: 'A style that builds an application from small services. Each runs on its own, keeps its own data, can be released alone and talks to the others over the network.'
+    ar: 'نمط يبني التطبيق من خدمات صغيرة. تعمل كل خدمة مستقلة، وتحتفظ ببياناتها، ويمكن نشرها وحدها، وتخاطب غيرها عبر الشبكة.'
+  domains: [dom-professional]
+  related: [trm-monolith, trm-event-driven]
+- id: trm-event-driven
+  term: { en: 'event-driven architecture', ar: 'معمارية موجَّهة بالأحداث' }
+  definition:
+    en: 'A style in which parts report what has happened, and other parts react to it. The sender neither knows the receivers nor waits for them.'
+    ar: 'نمط تُعلن فيه الأجزاء ما حدث، وتستجيب له أجزاء أخرى. لا يعرف المُرسل المستقبلين ولا ينتظرهم.'
+  domains: [dom-professional]
+  related: [trm-microservices, trm-observer-pattern]
+- id: trm-decision-record
+  term: { en: 'architecture decision record', ar: 'سجل قرار معماري' }
+  abbr: ADR
+  definition:
+    en: 'A short document on one decision: the situation, the options, the choice with its reasons, and the good and bad consequences.'
+    ar: 'وثيقة قصيرة عن قرار واحد: الظرف والخيارات، ثم الاختيار وأسبابه، ثم نتائجه الجيدة والسيئة.'
+  domains: [dom-professional]
+  related: [trm-software-architecture]
+- id: trm-technical-debt
+  term: { en: 'technical debt', ar: 'دَين تقني' }
+  definition:
+    en: 'A shortcut in the design that saves work now and makes later changes more expensive. The repair is the amount owed, the extra work for every change is the interest.'
+    ar: 'اختصار في التصميم يوفر العمل الآن ويجعل التغييرات اللاحقة أغلى. تكلفة الإصلاح هي أصل الدين، والعمل الإضافي مع كل تغيير هو فائدته.'
+  domains: [dom-professional]
+  related: [trm-refactoring]
+- id: trm-factory-method
+  term: { en: 'factory method', ar: 'طريقة المصنع' }
+  definition:
+    en: 'A method that a base class calls when it needs an object, and that a subclass fills in. So the subclass decides which class the object has.'
+    ar: 'دالة يستدعيها الصنف الأب حين يحتاج إلى كائن، ويكتب الصنف الفرعي مضمونها. وبذلك يقرر الصنف الفرعي صنف الكائن.'
+  domains: [dom-professional]
+  related: [trm-design-pattern, trm-builder-pattern]
+- id: trm-builder-pattern
+  term: { en: 'builder', ar: 'الباني' }
+  definition:
+    en: 'An object that collects the parts of another object step by step and then, in a last step, checks them and delivers the finished object.'
+    ar: 'كائن يجمع أجزاء كائن آخر خطوة بعد خطوة، ثم يفحصها في خطوة أخيرة ويسلّم الكائن المكتمل.'
+  domains: [dom-professional]
+  related: [trm-design-pattern, trm-factory-method]
+- id: trm-singleton-pattern
+  term: { en: 'singleton', ar: 'المثيل الوحيد' }
+  definition:
+    en: 'A class that makes sure that there is only one object of it and offers this object to the whole program.'
+    ar: 'صنف يضمن ألا يوجد منه إلا كائن واحد، ويتيح هذا الكائن للبرنامج كله.'
+  domains: [dom-professional]
+  related: [trm-design-pattern, trm-coupling]
+- id: trm-adapter-pattern
+  term: { en: 'adapter', ar: 'المحوّل' }
+  definition:
+    en: 'An object that offers the interface the caller expects and passes the work on to an object with another interface.'
+    ar: 'كائن يقدّم الواجهة التي يتوقعها المستدعي، ويُسند العمل إلى كائن له واجهة أخرى.'
+  domains: [dom-professional]
+  related: [trm-interface, trm-decorator-pattern]
+- id: trm-decorator-pattern
+  term: { en: 'decorator', ar: 'المزخرف' }
+  definition:
+    en: 'An object that wraps another object of the same interface and adds something before or after passing the call on.'
+    ar: 'كائن يغلّف كائنًا آخر له الواجهة نفسها، ويضيف شيئًا قبل تمرير الاستدعاء إليه أو بعده.'
+  domains: [dom-professional]
+  related: [trm-interface, trm-adapter-pattern]
+- id: trm-composite-pattern
+  term: { en: 'composite pattern', ar: 'نمط المركّب' }
+  definition:
+    en: 'A tree of single parts and groups that share one interface, so that a caller treats a group like a single part.'
+    ar: 'شجرة من أجزاء مفردة ومجموعات لها واجهة واحدة، فيعامل المستدعي المجموعة كما يعامل الجزء المفرد.'
+  domains: [dom-professional]
+  related: [trm-interface, trm-design-pattern]
+- id: trm-strategy-pattern
+  term: { en: 'strategy pattern', ar: 'نمط الاستراتيجية' }
+  definition:
+    en: 'Several interchangeable methods for one task behind the same interface. The caller hands over the one to be used.'
+    ar: 'عدة طرق قابلة للتبديل لمهمة واحدة خلف الواجهة نفسها. ويمرر المستدعي الطريقة المراد استعمالها.'
+  domains: [dom-professional]
+  related: [trm-interface, trm-state-pattern]
+- id: trm-observer-pattern
+  term: { en: 'observer', ar: 'المراقِب' }
+  definition:
+    en: 'A part that subscribes to another one and is told about each of its changes from then on, until it unsubscribes.'
+    ar: 'جزء يشترك لدى جزء آخر، فيُبلَّغ منذ ذلك الحين بكل تغيير فيه إلى أن يلغي اشتراكه.'
+  domains: [dom-professional]
+  related: [trm-event-driven, trm-design-pattern]
+- id: trm-state-pattern
+  term: { en: 'state pattern', ar: 'نمط الحالة' }
+  definition:
+    en: 'One object for every state of a thing. It knows how the thing reacts in this state and which state comes next.'
+    ar: 'كائن لكل حالة من حالات شيء ما، يعرف كيف يستجيب هذا الشيء في تلك الحالة وأي حالة تليها.'
+  domains: [dom-professional]
+  related: [trm-finite-automaton, trm-strategy-pattern]

@@ -1,0 +1,295 @@
+id: les-cloud-models
+version: 1
+level: beginner
+minutes: 25
+title: { en: 'Service and deployment models', ar: 'نماذج الخدمة والنشر السحابي' }
+teaches: [con-cloud-models]
+intro:
+  - p:
+      en: 'A sports club wants a web page on which members book a court. It could buy a computer and keep it running day and night. It could rent a computer, or only a place for its program, or a finished booking service. All of this is called "the cloud", yet the club has a different amount of work left in each case. What exactly does it rent, and what must it still do itself?'
+      ar: 'يريد نادٍ رياضي صفحة ويب يحجز فيها الأعضاء ملعبًا. يستطيع النادي أن يشتري حاسوبًا ويبقيه عاملًا ليلًا ونهارًا. ويستطيع أن يستأجر حاسوبًا، أو مكانًا لبرنامجه فقط، أو خدمة حجز جاهزة. يُسمّى كل ذلك «السحابة»، لكن العمل الباقي على النادي يختلف من حالة إلى أخرى. فما الذي يستأجره بالضبط، وما الذي يبقى عليه أن يفعله بنفسه؟'
+objectives:
+  - { en: 'Decide whether an offer has the features of cloud computing.', ar: 'الحكم على عرض ما: هل له خصائص الحوسبة السحابية؟' }
+  - { en: 'Choose between IaaS, PaaS and SaaS by asking who controls what.', ar: 'الاختيار بين IaaS وPaaS وSaaS بالسؤال عمّن يتحكم في كل جزء.' }
+  - { en: 'Say which duties stay with the customer.', ar: 'بيان الواجبات التي تبقى على العميل.' }
+  - { en: 'Tell the four deployment models apart.', ar: 'التمييز بين نماذج النشر الأربعة.' }
+definitions: [trm-cloud-computing, trm-iaas, trm-paas, trm-saas, trm-shared-responsibility]
+theory:
+  - title: { en: 'More than a computer somewhere else', ar: 'أكثر من حاسوب في مكان آخر' }
+    body:
+      - p:
+          en: 'A rented computer in another town is not yet a cloud. The definition used here comes from the US standards institute NIST (Special Publication 800-145, 2011). It names five essential characteristics:'
+          ar: 'الحاسوب المستأجر في مدينة أخرى ليس سحابة بعد. التعريف المستعمل هنا وضعه المعهد الأمريكي للمعايير NIST (المنشور الخاص 800-145، سنة 2011)، وهو يذكر خمس خصائص أساسية:'
+      - list:
+          - { en: 'On-demand self-service: customers get resources themselves, without a person at the provider having to act.', ar: 'الخدمة الذاتية عند الطلب: يحصل العميل على الموارد بنفسه، دون أن يتدخل موظف لدى المزوّد.' }
+          - { en: 'Broad network access: the service is reached over the network with common devices.', ar: 'الوصول الواسع عبر الشبكة: يمكن بلوغ الخدمة عبر الشبكة بالأجهزة الشائعة.' }
+          - { en: 'Resource pooling: many customers share the same equipment, and capacity is moved between them.', ar: 'تجميع الموارد: يتشارك عملاء كثيرون المعدّات نفسها، وتنتقل السعة بينهم.' }
+          - { en: 'Rapid elasticity: capacity grows and shrinks quickly with the demand.', ar: 'المرونة السريعة: تزيد السعة وتنقص بسرعة مع الطلب.' }
+          - { en: 'Measured service: the use is metered, so that both sides can see it.', ar: 'الخدمة المقيسة: يُقاس الاستعمال بحيث يستطيع الطرفان رؤيته.' }
+      - p:
+          en: 'Payment by use is the typical consequence of the last point, but not a condition.'
+          ar: 'والدفع بقدر الاستعمال نتيجة مألوفة للخاصية الأخيرة، لكنه ليس شرطًا.'
+  - title: { en: 'Three service models: how much do you rent?', ar: 'ثلاثة نماذج للخدمة: كم تستأجر؟' }
+    body:
+      - p:
+          en: 'A running program stands on a stack: equipment at the bottom, then an operating system, then an environment that runs the program, then the program, and on top the data and the user accounts. The service models differ in one thing only: how far up the provider goes.'
+          ar: 'يقوم البرنامج العامل على طبقات: المعدّات في الأسفل، ثم نظام التشغيل، ثم البيئة التي تشغّل البرنامج، ثم البرنامج، وفي الأعلى البيانات وحسابات المستخدمين. وتختلف نماذج الخدمة في أمر واحد فقط: إلى أي طبقة يصل عمل المزوّد.'
+      - table:
+          caption: { en: 'Who usually looks after which layer', ar: 'من يعتني عادةً بكل طبقة' }
+          head:
+            - { en: 'Layer', ar: 'الطبقة' }
+            - { en: 'IaaS: infrastructure', ar: 'IaaS: البنية التحتية' }
+            - { en: 'PaaS: platform', ar: 'PaaS: المنصة' }
+            - { en: 'SaaS: software', ar: 'SaaS: البرمجيات' }
+          rows:
+            - [ { en: 'data, accounts, settings', ar: 'البيانات والحسابات والإعدادات' }, { en: 'customer', ar: 'العميل' }, { en: 'customer', ar: 'العميل' }, { en: 'customer', ar: 'العميل' } ]
+            - [ { en: 'program', ar: 'البرنامج' }, { en: 'customer', ar: 'العميل' }, { en: 'customer', ar: 'العميل' }, { en: 'provider', ar: 'المزوّد' } ]
+            - [ { en: 'environment that runs it', ar: 'البيئة التي تشغّله' }, { en: 'customer', ar: 'العميل' }, { en: 'provider', ar: 'المزوّد' }, { en: 'provider', ar: 'المزوّد' } ]
+            - [ { en: 'operating system', ar: 'نظام التشغيل' }, { en: 'customer', ar: 'العميل' }, { en: 'provider', ar: 'المزوّد' }, { en: 'provider', ar: 'المزوّد' } ]
+            - [ { en: 'equipment, building, power', ar: 'المعدّات والمبنى والكهرباء' }, { en: 'provider', ar: 'المزوّد' }, { en: 'provider', ar: 'المزوّد' }, { en: 'provider', ar: 'المزوّد' } ]
+      - p:
+          en: 'Reading from left to right, the customer has less work and also less choice. Whoever needs a special operating system cannot take a platform; whoever only needs what thousands of others need as well has little reason to write a program.'
+          ar: 'كلما انتقلنا من IaaS إلى PaaS ثم SaaS قلّ عمل العميل، وقلّ معه مجال اختياره. فمن يحتاج إلى نظام تشغيل خاص لا تصلح له المنصة، ومن يحتاج إلى ما يحتاج إليه آلاف غيره لا يكاد يجد سببًا لكتابة برنامج.'
+  - title: { en: 'Shared responsibility', ar: 'المسؤولية المشتركة' }
+    body:
+      - p:
+          en: 'Only the side that controls a layer can repair it. That is the idea behind shared responsibility (it is common practice, not part of the NIST text): the provider protects the layers it runs, the customer protects the rest. The top row of the table never changes hands. Which data go into the service, who may see them and whether a former employee still has an account are decisions no provider can make for you.'
+          ar: 'لا يستطيع إصلاح الطبقة إلا الطرف الذي يتحكم فيها. هذه هي الفكرة وراء المسؤولية المشتركة (shared responsibility)، وهي ممارسة شائعة وليست جزءًا من نص NIST: يحمي المزوّد الطبقات التي يشغّلها، ويحمي العميل ما بقي. ولا ينتقل الصف الأعلى من الجدول إلى المزوّد أبدًا. فأي البيانات تدخل الخدمة، ومن يراها، وهل بقي لموظف سابق حساب: هذه قرارات لا يتخذها أي مزوّد بدلًا منك.'
+      - note:
+          en: 'The table shows the usual split. Concrete services mix the models, for example a platform on which the customer chooses the version of the environment. The contract of the service decides, also about backups.'
+          ar: 'يبيّن الجدول التوزيع المعتاد. والخدمات الفعلية تمزج بين النماذج، مثل منصة يختار العميل فيها إصدار بيئة التشغيل. والحكم لعقد الخدمة، وفي النسخ الاحتياطية أيضًا.'
+        tone: warning
+  - title: { en: 'Four deployment models: for whom is it there?', ar: 'أربعة نماذج للنشر: لمن أُنشئت السحابة؟' }
+    body:
+      - p:
+          en: 'The deployment model answers a different question. It does not ask what is rented, but who may use the cloud:'
+          ar: 'يجيب نموذج النشر عن سؤال آخر. فهو لا يسأل عمّا يُستأجر، بل عمّن يحق له استعمال السحابة:'
+      - list:
+          - { en: 'private: one organisation only, with its departments as users;', ar: 'سحابة خاصة (private): لمؤسسة واحدة فقط، ومستخدموها أقسام المؤسسة؛' }
+          - { en: 'community: a group of organisations with the same concerns, for example the same rules for their data;', ar: 'سحابة مجتمعية (community): لمجموعة مؤسسات تجمعها متطلبات واحدة، كقواعد واحدة لبياناتها؛' }
+          - { en: 'public: open to everyone;', ar: 'سحابة عامة (public): مفتوحة للجميع؛' }
+          - { en: 'hybrid: two or more separate clouds, connected so that data and programs can move between them.', ar: 'سحابة هجينة (hybrid): سحابتان مستقلتان أو أكثر، موصولة بحيث يمكن نقل البيانات والبرامج بينها.' }
+      - p:
+          en: 'Service model and deployment model are independent. A private cloud can offer IaaS, PaaS or SaaS. It can also stand in the building of a provider: "private" says who uses it, not where it is or who runs it.'
+          ar: 'نموذج الخدمة ونموذج النشر مستقلان أحدهما عن الآخر. فالسحابة الخاصة قد تقدّم IaaS أو PaaS أو SaaS. وقد تقع أيضًا في مبنى أحد المزوّدين: كلمة «خاصة» تبيّن من يستعملها، لا أين تقع ولا من يشغّلها.'
+examples:
+  - id: ex-cloud-choose
+    title: { en: 'The club has its own program', ar: 'للنادي برنامجه الخاص' }
+    problem:
+      - p:
+          en: 'A volunteer has written a booking program for the club. She wants to keep developing it, but nobody has time to install updates of an operating system. Which service model fits?'
+          ar: 'كتبت متطوعة برنامج حجز للنادي، وتريد أن تواصل تطويره. لكن لا أحد لديه وقت لتثبيت تحديثات نظام التشغيل. أي نموذج خدمة يناسب النادي؟'
+    given:
+      customer: { IaaS: [data, program, environment, system], PaaS: [data, program], SaaS: [data] }
+      wants: [program]
+      avoids: [system]
+    stated: [customer, wants, avoids]
+    steps:
+      - text: { en: 'She must control the program. In SaaS the program belongs to the provider, so SaaS drops out.', ar: 'لا بد أن تتحكم هي في البرنامج. وفي SaaS يعود البرنامج إلى المزوّد، فنستبعد SaaS.' }
+      - text: { en: 'Nobody wants to look after the operating system. In IaaS that is the job of the customer, so IaaS drops out too.', ar: 'ولا يريد أحد أن يعتني بنظام التشغيل. وفي IaaS يقع ذلك على العميل، فنستبعد IaaS أيضًا.' }
+    result: { en: 'PaaS: the club looks after its program and its data, the provider after everything below.', ar: 'PaaS: يعتني النادي ببرنامجه وبياناته، ويعتني المزوّد بكل ما تحتهما.' }
+    answer: PaaS
+    check:
+      by: claims
+      claims:
+        - '[m for m, c in given.customer.items() if all(w in c for w in given.wants) and not any(a in c for a in given.avoids)] == [answer]'
+  - id: ex-cloud-hours
+    title: { en: 'How much work is left?', ar: 'كم يبقى من العمل؟' }
+    problem:
+      - p:
+          en: 'Running everything itself would cost the club this many hours per month (made-up numbers). How many hours are left with IaaS, PaaS and SaaS?'
+          ar: 'لو شغّل النادي كل شيء بنفسه لاحتاج شهريًا إلى الساعات الآتية (أعداد مصطنعة لغرض التعليم). كم ساعة تبقى مع IaaS ومع PaaS ومع SaaS؟'
+      - table:
+          head:
+            - { en: 'Layer', ar: 'الطبقة' }
+            - { en: 'Hours per month', ar: 'الساعات في الشهر' }
+          rows:
+            - [ { en: 'data, accounts, settings', ar: 'البيانات والحسابات والإعدادات' }, 2 ]
+            - [ { en: 'program', ar: 'البرنامج' }, 10 ]
+            - [ { en: 'environment', ar: 'بيئة التشغيل' }, 3 ]
+            - [ { en: 'operating system', ar: 'نظام التشغيل' }, 6 ]
+            - [ { en: 'equipment', ar: 'المعدّات' }, 5 ]
+    given: { hours: [2, 10, 3, 6, 5] }
+    steps:
+      - text: { en: 'With IaaS only the equipment goes to the provider.', ar: 'مع IaaS لا ينتقل إلى المزوّد إلا المعدّات.' }
+        math: '2 + 10 + 3 + 6 = 21'
+      - text: { en: 'With PaaS the operating system and the environment go as well.', ar: 'ومع PaaS ينتقل إليه أيضًا نظام التشغيل وبيئة التشغيل.' }
+        math: '2 + 10 = 12'
+      - text: { en: 'With SaaS the top layer remains. It never reaches $0$: somebody has to create accounts and delete them.', ar: 'ومع SaaS تبقى الطبقة العليا. ولا يصل العمل إلى $0$ أبدًا، فلا بد من شخص ينشئ الحسابات ويحذفها.' }
+    result: { en: '$21$, $12$ and $2$ hours. The last number only counts if a finished program does what the club needs.', ar: '$21$ و$12$ و$2$ من الساعات. ولا يفيد العدد الأخير إلا إذا وُجد برنامج جاهز يؤدي ما يحتاج إليه النادي.' }
+    answer: [21, 12, 2]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == sum(given.hours) - given.hours[4]'
+        - 'answer[1] == answer[0] - given.hours[3] - given.hours[2]'
+        - 'answer[2] == answer[1] - given.hours[1]'
+  - id: ex-cloud-is-it
+    title: { en: 'Is this a cloud?', ar: 'هل هذه سحابة؟' }
+    problem:
+      - p: { en: 'Compare three made-up offers with the five characteristics. How many characteristics does each one lack?', ar: 'قارن ثلاثة عروض مصطنعة بالخصائص الخمس. كم خاصية تنقص كلًّا منها؟' }
+      - table:
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Offer A', ar: 'العرض A' }
+            - { en: 'Offer B', ar: 'العرض B' }
+            - { en: 'Offer C', ar: 'العرض C' }
+          rows:
+            - [ { en: 'How is it ordered?', ar: 'كيف يُطلب؟' }, { en: 'by phone', ar: 'بالهاتف' }, { en: 'on a web page, automatically', ar: 'في صفحة ويب وبصورة آلية' }, { en: 'on an internal web page, automatically', ar: 'في صفحة ويب داخلية وبصورة آلية' } ]
+            - [ { en: 'How is it reached?', ar: 'كيف يُستعمل؟' }, { en: 'over the internet', ar: 'عبر الإنترنت' }, { en: 'over the internet', ar: 'عبر الإنترنت' }, { en: 'over the network of the company', ar: 'عبر شبكة الشركة' } ]
+            - [ { en: 'Who shares the equipment?', ar: 'من يتشارك المعدّات؟' }, { en: 'nobody', ar: 'لا أحد' }, { en: 'many customers', ar: 'عملاء كثيرون' }, { en: 'all departments', ar: 'كل الأقسام' } ]
+            - [ { en: 'How long does more capacity take?', ar: 'كم تستغرق زيادة السعة؟' }, { en: 'days', ar: 'أيامًا' }, { en: 'a minute', ar: 'دقيقة' }, { en: 'a minute', ar: 'دقيقة' } ]
+            - [ { en: 'Is the use measured?', ar: 'هل يُقاس الاستعمال؟' }, { en: 'no', ar: 'لا' }, { en: 'yes, per customer', ar: 'نعم، لكل عميل' }, { en: 'yes, per department', ar: 'نعم، لكل قسم' } ]
+    given: { offers: { A: [0, 1, 0, 0, 0], B: [1, 1, 1, 1, 1], C: [1, 1, 1, 1, 1] } }
+    stated: [offers]
+    steps:
+      - text: { en: 'Offer A is reached over the network, but that is all. It is an ordinary rented computer.', ar: 'يمكن استعمال العرض A عبر الشبكة، وهذا كل ما فيه. إنه حاسوب مستأجر عادي.' }
+      - text: { en: 'Offer B has all five characteristics.', ar: 'للعرض B الخصائص الخمس كلها.' }
+      - text: { en: 'Offer C also has all five, although the company runs it for itself. Its departments are the customers who share the pool: a private cloud.', ar: 'وللعرض C الخصائص الخمس أيضًا، مع أن الشركة تشغّله لنفسها. فأقسامها هي العملاء الذين يتشاركون الموارد، وهذه سحابة خاصة.' }
+    result: { en: 'A lacks $4$ characteristics, B and C lack $0$ and $0$.', ar: 'تنقص العرض A $4$ خصائص، أما B وC فلا تنقصهما أي خاصية: $0$ و$0$.' }
+    answer: [4, 0, 0]
+    check: { by: claims, claims: ['[len(o) - sum(o) for o in given.offers.values()] == list(answer)'] }
+  - id: ex-cloud-deployment
+    title: { en: 'For whom is it there?', ar: 'لمن أُنشئت؟' }
+    problem:
+      - p: { en: 'Name the deployment model in each case.', ar: 'سمِّ نموذج النشر في كل حالة.' }
+      - list:
+          - { en: 'Case A: an outside company runs a cloud in its own building, only for the departments of one city administration.', ar: 'الحالة A: تشغّل شركة خارجية في مبناها سحابة لا تستعملها إلا أقسام بلدية واحدة.' }
+          - { en: 'Case B: three hospitals under the same data rules run a cloud together.', ar: 'الحالة B: تشغّل ثلاثة مستشفيات، تخضع بياناتها لقواعد واحدة، سحابة معًا.' }
+          - { en: 'Case C: anyone can open an account.', ar: 'الحالة C: يستطيع أي شخص فتح حساب.' }
+          - { en: 'Case D: a museum connects its private cloud with a public one, so that programs and data can move between them.', ar: 'الحالة D: يصل متحف سحابته الخاصة بسحابة عامة بحيث يمكن نقل البرامج والبيانات بينهما.' }
+    given:
+      users: ['one organisation', 'several organisations', 'everyone', 'connected clouds']
+      model: { 'one organisation': private, 'several organisations': community, everyone: public, 'connected clouds': hybrid }
+    stated: [users, model]
+    steps:
+      - text: { en: 'In case A neither the building nor the operator matters. Only one organisation uses the cloud.', ar: 'في الحالة A لا أهمية للمبنى ولا للجهة المشغّلة. فالسحابة لا تستعملها إلا مؤسسة واحدة.' }
+      - text: { en: 'In case B it is several organisations, but a closed group with a common concern.', ar: 'وفي الحالة B تستعملها عدة مؤسسات، لكنها مجموعة مغلقة تجمعها متطلبات واحدة.' }
+      - text: { en: 'In case D two clouds remain separate, yet programs can move. Without this connection the museum would simply have two clouds.', ar: 'وفي الحالة D تبقى السحابتان مستقلتين، لكن البرامج تنتقل بينهما. ولولا هذا الوصل لكان لدى المتحف سحابتان فحسب.' }
+    result: { en: 'A: private, B: community, C: public, D: hybrid.', ar: 'A: خاصة، وB: مجتمعية، وC: عامة، وD: هجينة.' }
+    answer: [private, community, public, hybrid]
+    check: { by: claims, claims: ['[given.model[u] for u in given.users] == list(answer)'] }
+  - id: ex-cloud-incidents
+    title: { en: 'Who has to act?', ar: 'من عليه أن يتصرف؟' }
+    problem:
+      - p: { en: 'Five things went wrong (made-up cases). Which side can remove the cause, according to the usual split?', ar: 'وقعت خمس مشكلات (حالات مصطنعة). أي طرف يستطيع إزالة السبب بحسب التوزيع المعتاد؟' }
+      - table:
+          head:
+            - { en: 'Case', ar: 'الحالة' }
+            - { en: 'Model', ar: 'النموذج' }
+            - { en: 'What happened', ar: 'ما الذي حدث' }
+          rows:
+            - [ 1, 'SaaS', { en: 'A disk in the computer centre failed.', ar: 'تعطّل قرص في مركز الحواسيب.' } ]
+            - [ 2, 'IaaS', { en: 'A server ran for a year without updates of its operating system.', ar: 'عمل خادم سنة كاملة دون تحديث نظام تشغيله.' } ]
+            - [ 3, 'PaaS', { en: 'The operating system below the program had a known gap.', ar: 'كانت في نظام التشغيل تحت البرنامج ثغرة معروفة.' } ]
+            - [ 4, 'SaaS', { en: 'A folder was shared with everyone by mistake.', ar: 'أُتيح مجلد للجميع عن طريق الخطأ.' } ]
+            - [ 5, 'PaaS', { en: "The customer's program showed members the bookings of others.", ar: 'عرض برنامج العميل للأعضاء حجوزات غيرهم.' } ]
+    given:
+      cases: [[equipment, SaaS], [system, IaaS], [system, PaaS], [data, SaaS], [program, PaaS]]
+      customer: { IaaS: [data, program, environment, system], PaaS: [data, program], SaaS: [data] }
+    stated: [cases, customer]
+    steps:
+      - text: { en: 'Find the layer first, then look it up in the column of the model.', ar: 'حدّد الطبقة أولًا، ثم ابحث عنها في عمود النموذج.' }
+      - text: { en: 'Cases 2 and 3 concern the same layer, the operating system. The model alone makes the difference.', ar: 'تتعلق الحالتان 2 و3 بالطبقة نفسها، وهي نظام التشغيل. والنموذج وحده هو الذي يصنع الفرق.' }
+      - text: { en: 'In case 4 the service did what the customer told it to do. Sharing is a setting.', ar: 'في الحالة 4 نفّذت الخدمة ما طلبه العميل. فالمشاركة إعداد من الإعدادات.' }
+    result: { en: 'In order: provider, customer, provider, customer, customer. Three of the five causes lie on the side of the customer.', ar: 'بالترتيب: المزوّد، العميل، المزوّد، العميل، العميل. ثلاثة أسباب من الخمسة في جهة العميل.' }
+    answer: [provider, customer, provider, customer, customer]
+    check:
+      by: claims
+      claims: ['["customer" if layer in given.customer[m] else "provider" for layer, m in given.cases] == list(answer)']
+  - id: ex-cloud-burst
+    title: { en: 'A museum with a rush of visitors', ar: 'متحف يزدحم زواره' }
+    problem:
+      - p:
+          en: 'The private cloud of the museum answers at most $800$ requests per second. On the first day of an exhibition $1100$ requests per second arrive (made-up numbers). The museum passes on to the public cloud only what is too much. Which share is that?'
+          ar: 'تجيب السحابة الخاصة بالمتحف عن $800$ طلب في الثانية على الأكثر. وفي اليوم الأول من أحد المعارض يصل $1100$ طلب في الثانية (أعداد مصطنعة). لا يحوّل المتحف إلى السحابة العامة إلا ما زاد على السعة. ما نسبة ما يحوّله؟'
+    given: { own: 800, arriving: 1100 }
+    steps:
+      - text: { en: 'What does not fit?', ar: 'كم طلبًا يزيد على السعة؟' }
+        math: '1100 - 800 = 300'
+      - text: { en: 'Compare it with everything that arrives, not with the capacity.', ar: 'نقارنه بكل ما يصل، لا بالسعة.' }
+        math: '\frac{300}{1100} = \frac{3}{11}'
+      - text: { en: 'The program must also run in the public cloud, and the data it needs must be allowed to be there. Data that may not leave the building decide the question before any calculation.', ar: 'ولا بد أن يعمل البرنامج في السحابة العامة أيضًا، وأن يُسمح بوجود البيانات التي يحتاج إليها هناك. فالبيانات التي لا يجوز أن تغادر المبنى تحسم المسألة قبل أي حساب.' }
+    result: { en: '$\frac{3}{11}$ of the requests, about 27 %. This is a typical use of a hybrid cloud.', ar: '$\frac{3}{11}$ من الطلبات، أي نحو 27 %. وهذا استعمال نموذجي للسحابة الهجينة.' }
+    answer: '3/11'
+    check: { by: claims, claims: ['given.arriving * (1 - answer) == given.own'] }
+applications:
+  - p:
+      en: 'Small organisations often use several models at once: e-mail and documents as SaaS, a program of their own on a platform, and one old application that needs its own operating system on IaaS. A one-page list with service, model, data stored in it and the person who manages the accounts is then worth more than any drawing.'
+      ar: 'كثيرًا ما تستعمل المؤسسات الصغيرة عدة نماذج معًا: البريد والمستندات بنموذج SaaS، وبرنامجًا خاصًا بها على منصة، وتطبيقًا قديمًا يحتاج إلى نظام تشغيل خاص به على IaaS. عندئذ تكون قائمة من صفحة واحدة، فيها الخدمة ونموذجها والبيانات المخزّنة فيها والشخص الذي يدير حساباتها، أنفع من أي رسم.'
+mistakes:
+  - wrong: { en: '"It is in the cloud, so the provider takes care of security."', ar: '«إنه في السحابة، فالمزوّد يتولى الأمن.»' }
+    right: { en: 'The provider protects its layers. Accounts, permissions and shared folders remain your duty in every model.', ar: 'يحمي المزوّد طبقاته هو. أما الحسابات والصلاحيات والمجلدات المشتركة فتبقى واجبك في كل نموذج.' }
+  - wrong: { en: 'Calling a cloud private because it stands in the building of the organisation.', ar: 'وصف السحابة بأنها خاصة لأنها تقع في مبنى المؤسسة.' }
+    right: { en: 'What counts is who may use it.', ar: 'العبرة بمن يحق له استعمالها.' }
+  - wrong: { en: 'Assuming that a cloud service keeps old versions of deleted files.', ar: 'افتراض أن الخدمة السحابية تحتفظ بنسخ قديمة من الملفات المحذوفة.' }
+    right: { en: 'Read what the contract says about backups, and test once whether a file can be restored.', ar: 'اقرأ ما يقوله العقد عن النسخ الاحتياطية، وجرّب مرة استعادة ملف.' }
+summary:
+  - { en: 'Cloud means: self-service, over the network, from a shared pool, elastic and measured.', ar: 'السحابة تعني: خدمة ذاتية عبر الشبكة، من موارد مشتركة، سعتها مرنة واستعمالها مقيس.' }
+  - { en: 'IaaS, PaaS and SaaS differ in how many layers the provider looks after.', ar: 'تختلف IaaS وPaaS وSaaS في عدد الطبقات التي يعتني بها المزوّد.' }
+  - { en: 'Whoever controls a layer protects it; data and accounts always stay with the customer.', ar: 'من يتحكم في الطبقة يحميها، وتبقى البيانات والحسابات على العميل دائمًا.' }
+  - { en: 'Private, community, public and hybrid say who uses the cloud, not where it stands.', ar: 'تبيّن الأوصاف خاصة ومجتمعية وعامة وهجينة من يستعمل السحابة، لا أين تقع.' }
+checks:
+  - id: chk-cloud-choose
+    ask:
+      - p: { en: 'A laboratory must run a measuring program that works only with a changed operating system. It does not want to buy computers. Which model fits?', ar: 'على مختبر أن يشغّل برنامج قياس لا يعمل إلا مع نظام تشغيل معدّل، ولا يريد أن يشتري حواسيب. أي نموذج يناسبه؟' }
+    options:
+      - { en: 'SaaS, because the laboratory then has the least work', ar: 'SaaS، لأن عمل المختبر يكون عندئذ أقل ما يمكن' }
+      - { en: 'PaaS, because the laboratory brings its own program', ar: 'PaaS، لأن المختبر يأتي ببرنامجه الخاص' }
+      - { en: 'IaaS, because the laboratory needs control of the operating system', ar: 'IaaS، لأن المختبر يحتاج إلى التحكم في نظام التشغيل' }
+    correct: [2]
+    given:
+      options: [[data], [data, program], [data, program, environment, system]]
+      needs: [program, system]
+    stated: [needs, options]
+    explain:
+      en: 'Only with IaaS does the customer choose and change the operating system. PaaS runs the programs of the customer, but the system below them belongs to the provider.'
+      ar: 'لا يختار العميل نظام التشغيل ويغيّره إلا مع IaaS. تشغّل PaaS برامج العميل، لكن النظام الذي تحتها يعود إلى المزوّد.'
+    check: { by: claims, claims: ['[i for i, c in enumerate(given.options) if all(n in c for n in given.needs)] == [answer]'] }
+  - id: chk-cloud-saved
+    ask:
+      - p:
+          en: 'A team spends these hours per month on a program that runs on IaaS: accounts and data 3, program 12, environment 2, operating system 5. It moves the program to a platform (PaaS). How many hours per month does it save?'
+          ar: 'ينفق فريق كل شهر الساعات الآتية على برنامج يعمل على IaaS: الحسابات والبيانات 3، والبرنامج 12، وبيئة التشغيل 2، ونظام التشغيل 5. ثم ينقل البرنامج إلى منصة (PaaS). كم ساعة يوفّر في الشهر؟'
+    form: { t: num, d: 1, c: ['7', '0', '0', '0'] }
+    given: { hours: [3, 12, 2, 5] }
+    explain:
+      en: 'Environment and operating system go to the provider: $2 + 5 = 7$. The program and the data remain with the team, $15$ hours.'
+      ar: 'تنتقل بيئة التشغيل ونظام التشغيل إلى المزوّد: $2 + 5 = 7$. ويبقى البرنامج والبيانات على الفريق، أي $15$ ساعة.'
+    check: { by: claims, claims: ['answer == sum(given.hours) - (given.hours[0] + given.hours[1])'] }
+  - id: chk-cloud-private
+    ask:
+      - p: { en: 'A provider runs, in its own computer centre, a cloud that only one bank may use. Which deployment model is this?', ar: 'يشغّل مزوّد في مركز حواسيبه سحابة لا يحق استعمالها إلا لمصرف واحد. ما نموذج النشر هذا؟' }
+    options:
+      - { en: 'public, because it belongs to a provider', ar: 'عامة، لأنها ملك لمزوّد' }
+      - { en: 'private, because one organisation uses it', ar: 'خاصة، لأن مؤسسة واحدة تستعملها' }
+      - { en: 'hybrid, because two companies are involved', ar: 'هجينة، لأن شركتين تشتركان في الأمر' }
+      - { en: 'community, because a bank has many branches', ar: 'مجتمعية، لأن للمصرف فروعًا كثيرة' }
+    correct: [1]
+    given:
+      options: [public, private, hybrid, community]
+      model: { 'one organisation': private, 'several organisations': community, everyone: public, 'connected clouds': hybrid }
+      users: 'one organisation'
+    stated: [model, users]
+    explain:
+      en: 'The deployment model asks who uses the cloud. The branches belong to one organisation, and the owner of the building does not matter.'
+      ar: 'يسأل نموذج النشر عمّن يستعمل السحابة. والفروع تتبع مؤسسة واحدة، ولا أهمية لمالك المبنى.'
+    check: { by: claims, claims: ['given.options[int(answer)] == given.model[given.users]'] }
+  - id: chk-cloud-duties
+    ask:
+      - p: { en: 'A firm uses a finished e-mail service (SaaS). Which tasks remain with the firm? Choose all that apply.', ar: 'تستعمل شركة خدمة بريد جاهزة (SaaS). أي المهام تبقى على الشركة؟ اختر كل ما ينطبق.' }
+    options:
+      - { en: 'closing the account of an employee who has left', ar: 'إغلاق حساب موظف ترك العمل' }
+      - { en: 'installing security updates of the operating system', ar: 'تثبيت التحديثات الأمنية لنظام التشغيل' }
+      - { en: 'deciding who may read a shared mailbox', ar: 'تحديد من يحق له قراءة صندوق بريد مشترك' }
+      - { en: 'removing an error in the e-mail program', ar: 'إزالة خطأ في برنامج البريد' }
+    correct: [0, 2]
+    given: { options: [data, system, data, program], customer: [data] }
+    stated: [options, customer]
+    explain:
+      en: 'Accounts and permissions belong to the top layer, which the customer always keeps. The program and the operating system lie with the provider.'
+      ar: 'الحسابات والصلاحيات من الطبقة العليا التي تبقى على العميل دائمًا. أما البرنامج ونظام التشغيل فعلى المزوّد.'
+    check: { by: claims, claims: ['[i for i, x in enumerate(given.options) if x in given.customer] == list(answer)'] }
+related: [les-cloud-reliability, les-cloud-cost-scaling, les-access-control, les-security-foundations]
+references: [ref-nist-800-145]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,320 @@
+id: les-authentication
+version: 1
+level: intermediate
+minutes: 40
+title: { en: 'Authentication: proving who you are', ar: 'المصادقة: إثبات الهوية' }
+teaches: [con-authentication]
+intro:
+  - p:
+      en: 'Anybody can type the name Mira into a form. How does the system find out that it is really Mira? And what happens on the day somebody steals the table in which the system keeps its passwords? Good authentication has an answer to both questions.'
+      ar: 'يستطيع أي شخص أن يكتب الاسم Mira في نموذج الدخول. فكيف يعرف النظام أنها Mira حقًا؟ وماذا يحدث يوم يسرق أحدهم الجدول الذي يحفظ فيه النظام كلمات المرور؟ للمصادقة الجيدة جواب عن السؤالين.'
+objectives:
+  - { en: 'Decide whether a login really uses several factors.', ar: 'تحديد ما إذا كان الدخول يستعمل عدة عوامل فعلًا.' }
+  - { en: 'Count the possible passwords and say when the count means something.', ar: 'حساب عدد كلمات المرور الممكنة وبيان متى يكون لهذا العدد معنى.' }
+  - { en: 'Explain how passwords are stored so that a stolen table reveals little.', ar: 'شرح طريقة حفظ كلمات المرور حتى لا يكشف الجدول المسروق إلا القليل.' }
+  - { en: 'Separate guessing at the login page from guessing with a stolen table.', ar: 'التمييز بين التخمين في صفحة الدخول والتخمين بجدول مسروق.' }
+definitions: [trm-authentication, trm-multi-factor, trm-salt]
+theory:
+  - title: { en: 'Something you know, have or are', ar: 'شيء تعرفه أو تملكه أو هو جزء منك' }
+    body:
+      - p:
+          en: 'A name is only a claim. Authentication checks the claim with evidence, and there are three kinds of evidence, called factors:'
+          ar: 'الاسم ادعاء فقط. والمصادقة (authentication) تفحص هذا الادعاء بدليل، وللأدلة ثلاثة أنواع تُسمّى العوامل:'
+      - table:
+          head:
+            - { en: 'Factor', ar: 'العامل' }
+            - { en: 'Examples', ar: 'أمثلة' }
+            - { en: 'Typical weakness', ar: 'نقطة ضعف مألوفة' }
+          rows:
+            - [ { en: 'something you know', ar: 'شيء تعرفه' }, { en: 'password, PIN', ar: 'كلمة مرور، رقم سري' }, { en: 'can be guessed, reused or told to a stranger', ar: 'يمكن تخمينه أو تكراره في مواقع أخرى أو البوح به لغريب' } ]
+            - [ { en: 'something you have', ar: 'شيء تملكه' }, { en: 'phone with a code app, security key', ar: 'هاتف فيه تطبيق رموز، مفتاح أمان' }, { en: 'can be lost; a typed code can be coaxed out of you', ar: 'يمكن أن يضيع، والرمز الذي يُكتب يمكن استدراجك إلى إعطائه' } ]
+            - [ { en: 'something you are', ar: 'شيء هو جزء منك' }, { en: 'fingerprint, face', ar: 'بصمة الإصبع، الوجه' }, { en: 'cannot be changed after a leak', ar: 'لا يمكن تغييره بعد تسربه' } ]
+      - p:
+          en: 'Multi-factor authentication asks for at least two different kinds. Two passwords are one factor asked twice: whoever can spy on the first can spy on the second. A password and a security key fail in different ways, and exactly that is the gain.'
+          ar: 'تطلب المصادقة المتعددة العوامل (multi-factor authentication) نوعين مختلفين على الأقل. أما كلمتا مرور فهما عامل واحد طُلب مرتين: من يستطيع التجسس على الأولى يستطيع التجسس على الثانية. وكلمة المرور ومفتاح الأمان يفشل كل منهما بطريقة مختلفة، وهذا بالضبط هو المكسب.'
+      - p:
+          en: 'Not every second factor protects equally well. A forged login page can ask for a typed code and pass it on at once. A security key that uses the WebAuthn standard answers only the genuine site for which it was registered, so there is nothing to type and nothing to pass on. Guidelines call this property phishing resistance.'
+          ar: 'ولا يحمي كل عامل ثانٍ بالقدر نفسه. فصفحة دخول مزوّرة تستطيع أن تطلب الرمز المكتوب وتمرّره فورًا. أما مفتاح الأمان الذي يستعمل معيار WebAuthn فلا يجيب إلا الموقع الحقيقي الذي سُجّل لديه، فلا يوجد ما يُكتب ولا ما يُمرَّر. وتسمّي الإرشادات هذه الخاصية مقاومة التصيد (phishing resistance).'
+  - title: { en: 'How many passwords are there?', ar: 'كم عدد كلمات المرور الممكنة؟' }
+    body:
+      - p:
+          en: 'Each of the $L$ places has $a$ choices, whatever stands in the others. So there are $N = a^L$ passwords. The number of bits says the same on a shorter scale: $\log_2 N = L \cdot \log_2 a$. Each further bit doubles the work of somebody who tries everything.'
+          ar: 'لكل موضع من المواضع، وعددها $L$، عدد الاختيارات نفسه $a$ أيًا كان ما في المواضع الأخرى. إذن عدد كلمات المرور $N = a^L$. ويقول عدد البتات الشيء نفسه بمقياس أقصر: $\log_2 N = L \cdot \log_2 a$. وكل بت إضافي يضاعف عمل من يجرّب كل شيء.'
+      - p:
+          en: 'In the graph, $x$ is the length and the height is the number of bits. Compare what one more character brings with what a larger alphabet $a$ brings:'
+          ar: 'في الرسم $x$ هو الطول والارتفاع هو عدد البتات. قارن بين ما يضيفه حرف واحد أكثر وما يضيفه توسيع مجموعة الرموز $a$:'
+      - tool: plot
+        preset: 'x*ln(a)/ln(2); a=26 10:94; x 0:20; y 0:132'
+      - p:
+          en: 'The count is an honest measure only if every password is equally likely, that is, if a random generator chose it. People choose names, dates and small changes to one favourite word. Whoever guesses starts there, not with random characters. That is why a password manager that generates and remembers random passwords beats every clever rule.'
+          ar: 'ولا يكون هذا العدد مقياسًا صادقًا إلا إذا كانت كل كلمات المرور متساوية الاحتمال، أي إذا اختارها مولّد عشوائي. فالناس يختارون أسماء وتواريخ وتغييرات صغيرة على كلمة مفضّلة واحدة. ومن يخمّن يبدأ من هناك لا من رموز عشوائية. لذلك يتفوق مدير كلمات المرور، الذي يولّد كلمات عشوائية ويتذكرها، على كل قاعدة ذكية.'
+  - title: { en: 'Storing what must not be read', ar: 'حفظ ما لا يجوز أن يُقرأ' }
+    body:
+      - p:
+          en: 'The system need not know the password. It only has to recognise it. So it stores the result of a hash function: easy to compute from the password, but with no practical way back except guessing. At login the entered password goes through the same calculation, and the results are compared.'
+          ar: 'لا يحتاج النظام إلى معرفة كلمة المرور، بل يكفيه أن يتعرّف عليها. لذلك يحفظ نتيجة دالة تجزئة: يسهل حسابها من الكلمة، ولا توجد طريقة عملية للرجوع منها سوى التخمين. وعند الدخول تمرّ الكلمة المدخلة بالحساب نفسه ثم تُقارن النتيجتان.'
+      - p:
+          en: 'Two problems remain. First, equal passwords give equal results, so one correct guess opens many accounts. A salt solves this: a random value per account that enters the calculation and is stored openly beside the result. Second, a salt does not make a weak password harder to guess: ordinary hash functions are built to be fast, and speed helps the one who guesses. Functions made for passwords, such as Argon2id, scrypt or PBKDF2, are deliberately expensive, and their cost can be raised over the years.'
+          ar: 'وتبقى مشكلتان. الأولى أن كلمات المرور المتساوية تعطي نتائج متساوية، فيفتح تخمين واحد صحيح حسابات كثيرة. والحل قيمة التمليح (salt): قيمة عشوائية لكل حساب تدخل في الحساب وتُحفظ مكشوفة بجانب النتيجة. والثانية أن التمليح لا يجعل كلمة المرور الضعيفة أصعب تخمينًا: فدوال التجزئة العادية مصمّمة لتكون سريعة، والسرعة تنفع من يخمّن. أما الدوال المصنوعة لكلمات المرور، مثل Argon2id وscrypt وPBKDF2، فمكلفة عمدًا، ويمكن رفع تكلفتها مع السنين.'
+      - note:
+          en: 'Do not invent such a function and do not combine several yourself. Use the one your framework or a maintained library offers, or leave the login to a proven identity service.'
+          ar: 'لا تخترع دالة كهذه ولا تركّب عدة دوال بنفسك. استعمل ما يقدّمه إطار العمل لديك أو مكتبة مُصانة، أو اترك الدخول لخدمة هوية موثوقة.'
+        tone: warning
+  - title: { en: 'Two places to guess', ar: 'مكانان للتخمين' }
+    body:
+      - p:
+          en: 'At the login page the system sees every attempt. It can slow down, lock and warn. With a stolen table the guessing happens on a foreign computer, and only two things still protect the passwords: how unpredictable they are, and what each attempt costs. Limits at the login page therefore do not replace good storage, and the reverse is true as well.'
+          ar: 'في صفحة الدخول يرى النظام كل محاولة، فيستطيع أن يبطئ وأن يقفل وأن ينبّه. أما بعد سرقة الجدول فيجري التخمين على حاسوب غريب، ولا يحمي كلمات المرور عندئذ إلا أمران: صعوبة توقعها، وتكلفة كل محاولة. لذلك لا تغني حدود صفحة الدخول عن الحفظ الجيد، والعكس صحيح أيضًا.'
+  - title: { en: 'What a current guideline asks for', ar: 'ماذا تطلب إرشادات حديثة' }
+    body:
+      - p:
+          en: 'The guideline NIST SP 800-63B-4 is written for government systems of the United States; others can read it as advice. In the version published in 2025, its section on passwords says, in our words:'
+          ar: 'كُتبت إرشادات NIST SP 800-63B-4 للأنظمة الحكومية في الولايات المتحدة، ويمكن لغيرها أن يستفيد منها نصيحةً. ويقول قسم كلمات المرور في النسخة المنشورة عام 2025، بصياغتنا:'
+      - list:
+          - { en: 'at least 15 characters if the password is the only factor, at least 8 if it is used only together with a second one;', ar: '15 حرفًا على الأقل إذا كانت كلمة المرور هي العامل الوحيد، و8 على الأقل إذا كانت لا تُستعمل إلا مع عامل ثانٍ؛' }
+          - { en: 'no rules such as "one capital letter and one digit";', ar: 'لا قواعد من نوع «حرف كبير ورقم»؛' }
+          - { en: 'no change at fixed intervals, but a forced change when there is evidence that the password has leaked;', ar: 'لا تغيير على فترات ثابتة، بل تغيير إلزامي عند وجود دليل على تسرب كلمة المرور؛' }
+          - { en: 'comparison with a list of common and leaked passwords;', ar: 'مقارنة الكلمة بقائمة من الكلمات الشائعة والمتسربة؛' }
+          - { en: 'a salt of at least 32 bits, and a password hash function whose cost is as high as is practical;', ar: 'قيمة تمليح طولها 32 بتًا على الأقل، ودالة تجزئة لكلمات المرور بأعلى تكلفة عملية؛' }
+          - { en: 'a limit on consecutive failed attempts, unless stated otherwise no more than 100.', ar: 'حد لعدد المحاولات الفاشلة المتتالية، لا يزيد على 100 ما لم يُذكر غير ذلك.' }
+formulas: [fml-password-space]
+examples:
+  - id: ex-auth-kinds
+    title: { en: 'Two steps, how many factors?', ar: 'خطوتان، فكم عاملًا؟' }
+    problem:
+      - p: { en: 'Four services ask for two things each. The program counts the different kinds of evidence. Which logins are multi-factor?', ar: 'تطلب أربع خدمات شيئين في كل دخول. يعدّ البرنامج أنواع الأدلة المختلفة. أي عمليات الدخول متعددة العوامل؟' }
+      - code:
+          lang: typescript
+          src: |
+            type Kind = 'know' | 'have' | 'are';
+            const kindOf: Record<string, Kind> = {
+              password: 'know',
+              pin: 'know',
+              'security key': 'have',
+              'app code': 'have',
+              fingerprint: 'are',
+            };
+            const logins = [
+              ['password', 'pin'],
+              ['password', 'app code'],
+              ['security key', 'app code'],
+              ['security key', 'fingerprint'],
+            ];
+            for (const l of logins) {
+              const kinds = new Set(l.map((x) => kindOf[x]));
+              console.log(`${l.join(' + ')}: ${kinds.size} ${kinds.size > 1 ? 'multi-factor' : 'one factor twice'}`);
+            }
+          out: |
+            password + pin: 1 one factor twice
+            password + app code: 2 multi-factor
+            security key + app code: 1 one factor twice
+            security key + fingerprint: 2 multi-factor
+    steps:
+      - text: { en: 'The set keeps each kind only once. What counts is its size, not the number of steps.', ar: 'لا تحتفظ المجموعة بكل نوع إلا مرة واحدة. والمهم حجمها لا عدد الخطوات.' }
+      - text: { en: 'Password and PIN are both knowledge. Key and app code are both possessions, and may lie in the same stolen bag.', ar: 'كلمة المرور والرقم السري كلاهما شيء تعرفه. ومفتاح الأمان ورمز التطبيق كلاهما شيء تملكه، وقد يكونان في الحقيبة المسروقة نفسها.' }
+    result: { en: 'Only the logins with $2$ different kinds are multi-factor: password with app code, and security key with fingerprint.', ar: 'لا يكون الدخول متعدد العوامل إلا إذا كان فيه $2$ من الأنواع المختلفة: كلمة المرور مع رمز التطبيق، ومفتاح الأمان مع بصمة الإصبع.' }
+    check: { by: code }
+  - id: ex-auth-length
+    title: { en: 'Length against variety', ar: 'الطول مقابل التنوع' }
+    problem:
+      - p: { en: 'A generator chooses at random. Which gives more passwords: $8$ characters from all $94$ visible characters of the keyboard, or $12$ characters from the $26$ small letters?', ar: 'يختار مولّد عشوائي كلمات المرور. أيهما يعطي عددًا أكبر: $8$ رموز من كل الرموز المرئية في لوحة المفاتيح وعددها $94$، أم $12$ رمزًا من الأحرف الصغيرة وعددها $26$؟' }
+    given: { a1: 94, L1: 8, a2: 26, L2: 12 }
+    steps:
+      - text: { en: 'Count both spaces.', ar: 'احسب العددين.' }
+        math: '94^8 = 6095689385410816, \quad 26^{12} = 95428956661682176'
+      - text: { en: 'Divide the larger number by the smaller one.', ar: 'اقسم العدد الأكبر على الأصغر.' }
+        math: '\frac{26^{12}}{94^8} \approx 15.7'
+      - text: { en: 'The exponent grows with the length, the base only with the variety. Four more small letters beat all signs and digits.', ar: 'يكبر الأس مع الطول، ولا يكبر الأساس إلا مع التنوع. وأربعة أحرف صغيرة إضافية تتفوق على كل العلامات والأرقام.' }
+    result: { en: 'The $12$ small letters give more: $95428956661682176$ passwords, about 16 times as many.', ar: 'الأحرف الصغيرة وعددها $12$ تعطي أكثر: $95428956661682176$ كلمة مرور، أي نحو 16 مثلًا.' }
+    answer: [12, '95428956661682176']
+    check:
+      by: claims
+      claims:
+        - 'answer[1] == (given.a2**4)**3 and answer[0] == given.L2'
+        - 'answer[1] > given.a1**given.L1'
+  - id: ex-auth-pattern
+    title: { en: 'A rule everybody follows the same way', ar: 'قاعدة يتبعها الجميع بالطريقة نفسها' }
+    problem:
+      - p: { en: 'A rule demands a capital letter, a digit and a sign. Many people then take a common word, capitalise it, and add one digit and one sign, as in `Garden7!`. Suppose the word comes from a list of $5000$ words, and there are $10$ digits and $10$ usual signs. Compare with four words chosen at random from the same list.', ar: 'تشترط قاعدة حرفًا كبيرًا ورقمًا وعلامة. فيأخذ كثيرون كلمة شائعة ويكبّرون حرفها الأول ثم يضيفون رقمًا وعلامة، كما في `Garden7!`. لنفترض أن الكلمة من قائمة فيها $5000$ كلمة، وأن الأرقام $10$ والعلامات المألوفة $10$. قارن ذلك بأربع كلمات تُختار عشوائيًا من القائمة نفسها.' }
+    given: { words: 5000, digits: 10, signs: 10, chosen: 4 }
+    stated: [chosen]
+    steps:
+      - text: { en: 'The pattern has only three decisions.', ar: 'ليس في هذا النمط إلا ثلاثة قرارات.' }
+        math: '5000 \cdot 10 \cdot 10 = 500000'
+      - text: { en: 'Calculating $94^8$ here would be wrong: nobody chose eight random characters.', ar: 'حساب $94^8$ هنا خطأ: لم يختر أحد ثمانية رموز عشوائية.' }
+      - text: { en: 'Four random words are four free choices from the list.', ar: 'أما أربع كلمات عشوائية فهي أربعة اختيارات حرة من القائمة.' }
+        math: '5000^4 = 625000000000000'
+    result: { en: '$500000$ passwords fit the pattern, against $625000000000000$ random groups of four words, and four words can still be remembered.', ar: 'يناسب هذا النمط $500000$ كلمة مرور، مقابل $625000000000000$ من مجموعات الكلمات الأربع العشوائية، وما زال تذكّر أربع كلمات ممكنًا.' }
+    answer: [500000, 625000000000000]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] / given.words == given.digits * given.signs'
+        - 'sqrt(sqrt(answer[1])) == given.words and given.chosen == 4'
+  - id: ex-auth-salt
+    title: { en: 'What a stolen table shows', ar: 'ماذا يُظهر جدول مسروق' }
+    problem:
+      - p: { en: 'Three made-up accounts, two of them with the same password. How many different values stand in the table, without and with salt?', ar: 'ثلاثة حسابات مختلقة، ولاثنين منها كلمة المرور نفسها. كم قيمة مختلفة في الجدول، دون تمليح ومعه؟' }
+      - code:
+          lang: python
+          src: |
+            import hashlib
+
+            def slow_hash(password, salt):
+                return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 1000).hex()
+
+            users = {"Mira": "blue-lamp-7", "Omar": "blue-lamp-7", "Lina": "tea at noon"}
+
+            plain = {u: hashlib.sha256(p.encode()).hexdigest() for u, p in users.items()}
+            print("different values without salt:", len(set(plain.values())))
+
+            # fixed salts so that the example always prints the same; real ones are random
+            salts = {"Mira": b"\x01" * 16, "Omar": b"\x02" * 16, "Lina": b"\x03" * 16}
+            salted = {u: slow_hash(p, salts[u]) for u, p in users.items()}
+            print("different values with salt:", len(set(salted.values())))
+          out: |
+            different values without salt: 2
+            different values with salt: 3
+    steps:
+      - text: { en: 'Without salt the table itself reveals that Mira and Omar use the same password. A single correct guess would open both accounts.', ar: 'دون تمليح يكشف الجدول نفسه أن Mira وOmar يستعملان كلمة المرور نفسها. وتخمين واحد صحيح يفتح الحسابين معًا.' }
+      - text: { en: 'With salt every account must be guessed on its own, and tables computed in advance are of no use.', ar: 'ومع التمليح يجب تخمين كل حساب وحده، ولا تنفع الجداول المحسوبة مسبقًا.' }
+      - text: { en: 'The count 1000 keeps the example fast. For real accounts it would be far too low; take the current recommendation of your library.', ar: 'العدد 1000 يُبقي المثال سريعًا. وهو قليل جدًا للحسابات الحقيقية، فخذ التوصية الحالية لمكتبتك.' }
+    result: { en: 'Without salt there are $2$ different values, with salt $3$, one for each account.', ar: 'دون تمليح توجد $2$ من القيم المختلفة، ومع التمليح $3$، واحدة لكل حساب.' }
+    check: { by: code }
+  - id: ex-auth-login
+    title: { en: 'Registering and signing in', ar: 'التسجيل ثم الدخول' }
+    problem:
+      - p: { en: 'Write the two halves of a login with the standard library: store salt and hash, later check an entered password.', ar: 'اكتب نصفي عملية الدخول بالمكتبة القياسية: حفظ قيمة التمليح وناتج التجزئة، ثم فحص كلمة مرور مدخلة لاحقًا.' }
+      - code:
+          lang: python
+          src: |
+            import hashlib, hmac, secrets
+
+            def slow_hash(password, salt):
+                return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+
+            def register(password):
+                salt = secrets.token_bytes(16)
+                return salt, slow_hash(password, salt)
+
+            def login(password, record):
+                salt, stored = record
+                return hmac.compare_digest(slow_hash(password, salt), stored)
+
+            record = register("seven quiet rivers")
+            print(login("seven quiet rivers", record))
+            print(login("Seven quiet rivers", record))
+            print(len(record[0]), "bytes of salt")
+          out: |
+            True
+            False
+            16 bytes of salt
+    steps:
+      - text: { en: '`secrets` provides random values meant for security. The salt is new for every account. The values `n`, `r` and `p` set the cost; for real accounts choose them by the current recommendation of the library.', ar: 'توفر `secrets` قيمًا عشوائية مخصصة للأمن. وقيمة التمليح جديدة لكل حساب. وتحدد القيم `n` و`r` و`p` التكلفة، فاخترها للحسابات الحقيقية بحسب التوصية الحالية للمكتبة.' }
+      - text: { en: 'The record holds the salt and the result, never the password. At login the same salt leads to the same result only for the same password.', ar: 'يحتوي السجل على قيمة التمليح والنتيجة، ولا يحتوي على كلمة المرور أبدًا. وعند الدخول لا تؤدي قيمة التمليح نفسها إلى النتيجة نفسها إلا مع كلمة المرور نفسها.' }
+      - text: { en: '`compare_digest` takes equally long whether the first or the last byte differs, so the time of the comparison does not show where they differ.', ar: 'تستغرق `compare_digest` الوقت نفسه سواء اختلف البايت الأول أو الأخير، فلا يكشف زمن المقارنة موضع الاختلاف.' }
+    result: { en: 'The right password is accepted, the one with a capital letter is refused; the salt has $16$ bytes.', ar: 'تُقبل كلمة المرور الصحيحة، وتُرفض التي فيها حرف كبير؛ وطول قيمة التمليح $16$ بايتًا.' }
+    check: { by: code }
+  - id: ex-auth-two-places
+    title: { en: 'The same PIN at the door and in the table', ar: 'الرقم السري نفسه عند الباب وفي الجدول' }
+    problem:
+      - p: { en: 'A PIN has $6$ random digits. (a) The login page locks after $100$ wrong attempts. How likely is it that a stranger hits the PIN before that? (b) The table is stolen, and a computer needs $\frac{1}{10}$ second per attempt because the hash function is slow. After how many seconds has it tried every PIN?', ar: 'رقم سري من $6$ أرقام عشوائية. (أ) تُقفل صفحة الدخول بعد $100$ محاولة خاطئة. ما احتمال أن يصيب غريب الرقم قبل ذلك؟ (ب) سُرق الجدول، ويحتاج حاسوب إلى $\frac{1}{10}$ ثانية لكل محاولة لأن دالة التجزئة بطيئة. بعد كم ثانية يكون قد جرّب كل الأرقام؟' }
+    given: { digits: 6, tries: 100, t: '1/10' }
+    steps:
+      - text: { en: 'There are this many PINs, all equally likely.', ar: 'عدد الأرقام السرية الممكنة، وكلها متساوية الاحتمال:' }
+        math: 'N = 10^6 = 1000000'
+      - text: { en: '(a) The stranger tries 100 different ones.', ar: '(أ) يجرّب الغريب 100 رقم مختلف.' }
+        math: '\frac{100}{1000000} = \frac{1}{10000}'
+      - text: { en: '(b) Now nobody locks anything.', ar: '(ب) الآن لا أحد يقفل شيئًا.' }
+        math: '1000000 \cdot \frac{1}{10} = 100000'
+      - text: { en: 'That is a little under 28 hours. Slowness helps, but it cannot rescue a short secret. Behind a lock the PIN is acceptable, as the only protection of a table it is not.', ar: 'هذا أقل قليلًا من 28 ساعة. البطء ينفع، لكنه لا ينقذ سرًا قصيرًا. الرقم السري مقبول خلف القفل، وغير مقبول إذا كان الحماية الوحيدة للجدول.' }
+    values: { N: '10**given.digits' }
+    result: { en: '(a) $\frac{1}{10000}$, (b) after $100000$ seconds at the latest.', ar: '(أ) $\frac{1}{10000}$، (ب) بعد $100000$ ثانية على الأكثر.' }
+    answer: ['1/10000', 100000]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * 10**given.digits == given.tries'
+        - 'answer[1] / given.t == 10**given.digits'
+  - id: ex-auth-one-time-code
+    title: { en: 'How long is a one-time code valid?', ar: 'كم تدوم صلاحية رمز المرة الواحدة؟' }
+    problem:
+      - p: { en: 'A code app and the server share a secret. Both also compute the number of the current time step: seconds since the start of 1970, divided by $30$ and rounded down. The code follows from the secret and this number. The clock shows $1000$ seconds. Which step is it, and after how many seconds does the next code appear?', ar: 'يشترك تطبيق الرموز والخادم في سر. ويحسب كلاهما أيضًا رقم الخطوة الزمنية الحالية: عدد الثواني منذ بداية 1970 مقسومًا على $30$ مع التقريب إلى الأسفل. ومن السر وهذا الرقم ينتج الرمز. تشير الساعة إلى $1000$ ثانية. ما رقم الخطوة، وبعد كم ثانية يظهر الرمز التالي؟' }
+    given: { t: 1000, X: 30 }
+    steps:
+      - text: { en: 'Divide with remainder.', ar: 'اقسم مع الباقي.' }
+        math: '1000 = 33 \cdot 30 + 10'
+      - text: { en: 'Ten seconds of the step have passed; the rest remains.', ar: 'مضت عشر ثوانٍ من الخطوة، ويبقى منها:' }
+        math: '30 - 10 = 20'
+      - text: { en: 'Because the number changes, a code noted yesterday is worthless today. But it can still be passed on within its short life, so never tell it to anybody who calls or writes.', ar: 'لأن الرقم يتغير يصبح رمز الأمس بلا قيمة اليوم. لكن يمكن تمريره خلال حياته القصيرة، فلا تعطه أبدًا لمن يتصل بك أو يراسلك.' }
+    result: { en: 'It is step $33$, and the next code appears after $20$ seconds.', ar: 'رقم الخطوة $33$، ويظهر الرمز التالي بعد $20$ ثانية.' }
+    answer: [33, 20]
+    check: { by: claims, claims: ['given.X * (answer[0] + 1) - answer[1] == given.t and 0 < answer[1] <= given.X'] }
+applications:
+  - p:
+      en: 'Many code apps follow RFC 6238, which recommends steps of 30 seconds. Argon2 is described in RFC 9106. Neither has to be programmed for a login: both exist in maintained libraries.'
+      ar: 'تتبع تطبيقات رموز كثيرة الوثيقة RFC 6238، وهي توصي بخطوات من 30 ثانية. وتصف RFC 9106 دالة Argon2. ولا حاجة إلى برمجة أي منهما من أجل الدخول: فكلتاهما موجودة في مكتبات مُصانة.'
+  - p:
+      en: 'Recovery is part of authentication. If a lost password can be reset with the name of a pet, the strongest login is worth no more than that question.'
+      ar: 'واسترجاع الحساب جزء من المصادقة. فإذا أمكن تغيير كلمة المرور المفقودة بمعرفة اسم حيوان أليف فإن أقوى دخول لا يساوي أكثر من هذا السؤال.'
+mistakes:
+  - wrong: { en: 'Storing encrypted passwords, so that they can be shown to the user again.', ar: 'حفظ كلمات المرور مشفّرة حتى يمكن عرضها على المستخدم من جديد.' }
+    right: { en: 'Whoever steals the key reads them all. Store a salted, slow hash, and let users set a new password instead.', ar: 'من يسرق المفتاح يقرؤها كلها. احفظ ناتج تجزئة بطيئة مع تمليح، ودع المستخدم يضع كلمة مرور جديدة بدلًا من ذلك.' }
+  - wrong: { en: 'Keeping the salt secret and using the same one for all accounts.', ar: 'إبقاء قيمة التمليح سرية واستعمال قيمة واحدة لكل الحسابات.' }
+    right: { en: 'It may be read, but it must be different for each account.', ar: 'يجوز أن تُقرأ، لكن يجب أن تختلف من حساب إلى آخر.' }
+  - wrong: { en: 'Demanding a new password every few weeks.', ar: 'فرض كلمة مرور جديدة كل بضعة أسابيع.' }
+    right: { en: 'People then count upwards at the end of the old one. A change is needed when there is a sign of a leak.', ar: 'عندئذ يزيد الناس رقمًا في آخر الكلمة القديمة. والتغيير لازم عند ظهور علامة على تسرب.' }
+summary:
+  - { en: 'Several factors means several kinds of evidence, not several steps.', ar: 'تعدد العوامل يعني تعدد أنواع الأدلة لا تعدد الخطوات.' }
+  - { en: 'There are $a^L$ passwords of length $L$; this measures strength only for random ones.', ar: 'عدد كلمات المرور ذات الطول $L$ هو $a^L$، ولا يقيس هذا القوة إلا إذا كانت عشوائية.' }
+  - { en: 'Store salt and a slow hash, never the password.', ar: 'احفظ قيمة التمليح وناتج تجزئة بطيئة، ولا تحفظ كلمة المرور أبدًا.' }
+  - { en: 'Limits protect the login page; unpredictable passwords and a costly hash function protect a stolen table.', ar: 'تحمي حدود المحاولات صفحة الدخول، وتحمي كلمات المرور الصعبة التوقع ودالة التجزئة المكلفة الجدول المسروق.' }
+checks:
+  - id: chk-auth-count
+    ask:
+      - p: { en: 'A generator makes voucher codes of $4$ characters from $32$ symbols. How many different codes are there?', ar: 'يصنع مولّد رموز قسائم من $4$ خانات، ولكل خانة $32$ رمزًا ممكنًا. كم رمزًا مختلفًا يوجد؟' }
+    form: { t: num, d: 1, c: ['1048576', '0', '0', '0'] }
+    given: { L: 4, a: 32 }
+    explain:
+      en: 'Each place has all symbols to choose from: $32^4 = 1048576$. The product $4 \cdot 32$ would count only the choices, not their combinations.'
+      ar: 'لكل خانة كل الرموز: $32^4 = 1048576$. أما حاصل الضرب $4 \cdot 32$ فيعدّ الاختيارات لا تركيباتها.'
+    check: { by: claims, claims: ['answer == 2**20 and given.a == 2**5 and given.L * 5 == 20'] }
+  - id: chk-auth-factors
+    ask:
+      - p: { en: 'Which login uses two factors?', ar: 'أي دخول يستعمل عاملين؟' }
+    options:
+      - { en: 'password, then the answer to "Where were you born?"', ar: 'كلمة مرور ثم الإجابة عن «أين وُلدت؟»' }
+      - { en: 'password, then a tap on a registered security key', ar: 'كلمة مرور ثم لمس مفتاح أمان مسجّل' }
+      - { en: 'a login name, then a password', ar: 'اسم الدخول ثم كلمة مرور' }
+      - { en: 'fingerprint, then face', ar: 'بصمة الإصبع ثم الوجه' }
+    correct: [1]
+    given: { options: [[know, know], [know, have], [know], [are, are]] }
+    explain:
+      en: 'Password and birthplace are both knowledge, fingerprint and face are both features of the body, and a login name proves nothing at all.'
+      ar: 'كلمة المرور ومكان الولادة كلاهما شيء تعرفه، وبصمة الإصبع والوجه كلاهما من سمات الجسم، واسم الدخول لا يثبت شيئًا أصلًا.'
+    check: { by: claims, claims: ['[i for i, k in enumerate(given.options) if len(set(k)) >= 2] == [answer]'] }
+  - id: chk-auth-equal
+    ask:
+      - p: { en: 'Five accounts have the passwords p, q, p, r, p. The table stores a hash of each password without salt. How many different values does a thief see?', ar: 'لخمسة حسابات كلمات المرور p ثم q ثم p ثم r ثم p. يحفظ الجدول ناتج تجزئة كل كلمة دون تمليح. كم قيمة مختلفة يرى اللص؟' }
+    form: { t: num, d: 1, c: ['3', '0', '0', '0'] }
+    given: { pw: [p, q, p, r, p] }
+    explain:
+      en: 'Equal passwords give equal values, so there are $3$, and the one that appears most often is the most rewarding to guess. With salt there would be five different values.'
+      ar: 'تعطي الكلمات المتساوية قيمًا متساوية، فالعدد $3$، والقيمة الأكثر تكرارًا هي الأجدى للتخمين. ومع التمليح تظهر خمس قيم مختلفة.'
+    check: { by: claims, claims: ['len(set(given.pw)) == answer and len(given.pw) == 5'] }
+  - id: chk-auth-double-length
+    ask:
+      - p: { en: 'There are $N$ random passwords of $5$ small letters (alphabet of $26$). How many are there of $10$ small letters?', ar: 'عدد كلمات المرور العشوائية المكوّنة من $5$ أحرف صغيرة هو $N$ (وعدد الأحرف $26$). فكم عدد المكوّنة من $10$ أحرف صغيرة؟' }
+    options:
+      - { en: '$2N$', ar: '$2N$' }
+      - { en: '$32N$', ar: '$32N$' }
+      - { en: '$N^2$', ar: '$N^2$' }
+    correct: [2]
+    given: { L1: 5, a: 26, L2: 10 }
+    explain:
+      en: 'For each of the $N$ first halves there are $N$ second halves: $26^{10} = 26^5 \cdot 26^5$.'
+      ar: 'عدد الأنصاف الأولى $N$، ومع كل منها $N$ من الأنصاف الثانية: $26^{10} = 26^5 \cdot 26^5$.'
+    check: { by: claims, claims: ['[i for i, f in enumerate([2 * given.a**given.L1, 32 * given.a**given.L1, (given.a**given.L1)**2]) if f == given.a**given.L2] == [answer]'] }
+related: [les-security-foundations, les-combinatorics, les-access-control, les-applied-cryptography]
+references: [ref-nist-sp-800-63b-4, ref-rfc-6238, ref-rfc-9106]
+provenance: { text: original, data: synthetic }

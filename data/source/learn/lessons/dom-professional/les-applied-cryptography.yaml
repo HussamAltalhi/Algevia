@@ -1,0 +1,308 @@
+id: les-applied-cryptography
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'Using cryptography: hashes, signatures, TLS', ar: 'استعمال التشفير: التجزئة والتوقيع وTLS' }
+teaches: [con-hash-function, con-digital-signature]
+intro:
+  - p:
+      en: 'A choir sends its bank an order by email: pay 100. On the way the message could be read, changed, or written by somebody else entirely. Three dangers, and no single tool removes them all. The skill is not to invent a cipher. It is to know which tool answers which question, and to use a tested one correctly.'
+      ar: 'ترسل جوقة غنائية إلى مصرفها أمرًا بالبريد الإلكتروني: ادفع 100. في الطريق قد تُقرأ الرسالة أو تُغيَّر، أو قد يكون كاتبها شخصًا آخر أصلًا. ثلاثة أخطار، ولا تزيلها كلها أداة واحدة. ليست المهارة أن تخترع طريقة تشفير، بل أن تعرف أي أداة تجيب عن أي سؤال، وأن تستعمل أداة مختبرة استعمالًا صحيحًا.'
+objectives:
+  - { en: 'Say what a cryptographic hash proves and what it does not.', ar: 'بيان ما تثبته دالة التجزئة التعموية وما لا تثبته.' }
+  - { en: 'Choose between symmetric encryption, hybrid encryption, a message tag and a signature.', ar: 'الاختيار بين التشفير المتماثل والتشفير الهجين ورمز مصادقة الرسالة والتوقيع.' }
+  - { en: 'Follow a signature from signing to verification with small numbers.', ar: 'تتبع التوقيع من إنشائه إلى التحقق منه بأعداد صغيرة.' }
+  - { en: 'Explain what a TLS connection protects, and where its protection ends.', ar: 'شرح ما يحميه اتصال TLS وأين تنتهي حمايته.' }
+definitions: [trm-hash-function, trm-symmetric-encryption, trm-digital-signature, trm-encryption, trm-public-key, trm-private-key]
+theory:
+  - title: { en: 'The first rule: do not build your own', ar: 'القاعدة الأولى: لا تصنع تشفيرك بنفسك' }
+    body:
+      - note:
+          en: 'Never write your own cipher, hash function or protocol for real use, and never program a known one from its description. A program can give the right results and still be insecure, for instance through its running time or a predictable random number. Use a maintained library with its recommended settings. The small calculations in this lesson serve understanding only.'
+          ar: 'لا تكتب أبدًا طريقة تشفير أو دالة تجزئة أو بروتوكولًا من عندك للاستعمال الفعلي، ولا تبرمج طريقة معروفة اعتمادًا على وصفها. فقد يعطي البرنامج نتائج صحيحة ويبقى غير آمن، بسبب زمن تنفيذه مثلًا أو عدد عشوائي يمكن توقعه. استعمل مكتبة مُصانة بإعداداتها الموصى بها. أما الحسابات الصغيرة في هذا الدرس فللفهم فقط.'
+        tone: warning
+      - table:
+          caption: { en: 'Which tool answers which question?', ar: 'أي أداة تجيب عن أي سؤال؟' }
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Tool', ar: 'الأداة' }
+            - { en: 'Key', ar: 'المفتاح' }
+          rows:
+            - [ { en: 'Has this file changed since I noted its hash?', ar: 'هل تغيّر هذا الملف منذ أن سجّلتُ ناتج تجزئته؟' }, { en: 'cryptographic hash', ar: 'دالة تجزئة تعموية' }, { en: 'none', ar: 'لا يوجد' } ]
+            - [ { en: 'Does it come unchanged from somebody who shares my key?', ar: 'هل جاء دون تغيير ممن يشاركني المفتاح؟' }, { en: 'message tag (MAC)', ar: 'رمز مصادقة الرسالة (MAC)' }, { en: 'one shared', ar: 'واحد مشترك' } ]
+            - [ { en: 'Can anybody check who issued it?', ar: 'هل يستطيع أي شخص التحقق ممن أصدره؟' }, { en: 'digital signature', ar: 'توقيع رقمي' }, { en: 'key pair', ar: 'زوج مفاتيح' } ]
+            - [ { en: 'Can strangers read it?', ar: 'هل يستطيع الغرباء قراءته؟' }, { en: 'encryption', ar: 'تشفير' }, { en: 'one shared, or a key pair', ar: 'واحد مشترك، أو زوج مفاتيح' } ]
+  - title: { en: 'A fingerprint for data', ar: 'بصمة للبيانات' }
+    body:
+      - p:
+          en: 'A cryptographic hash function turns data of any length into a value of fixed length, 256 bits in the case of SHA-256. The same data always give the same value. That alone would also be true of a simple checksum. Three further properties make the difference, and all three mean "no practical way is known":'
+          ar: 'تحوّل دالة التجزئة التعموية (cryptographic hash function) بيانات من أي طول إلى قيمة ثابتة الطول، وهي 256 بتًا في SHA-256. والبيانات نفسها تعطي القيمة نفسها دائمًا. وهذا وحده صحيح أيضًا في مجموع اختباري بسيط. لكن ثلاث خواص أخرى تصنع الفرق، ومعناها جميعًا أنه «لا تُعرف طريقة عملية»:'
+      - list:
+          - { en: 'to find data that belong to a given hash value;', ar: 'لإيجاد بيانات تقابل قيمة تجزئة معطاة؛' }
+          - { en: 'to find, for given data, other data with the same value;', ar: 'لإيجاد بيانات أخرى لها قيمة التجزئة نفسها التي لبيانات معطاة؛' }
+          - { en: 'to find any two different data with the same value, a collision.', ar: 'لإيجاد أي نصين مختلفين لهما القيمة نفسها، وهذا هو التصادم (collision).' }
+      - p:
+          en: 'Collisions exist without doubt, because there are more texts than values. The point is that nobody can find one. Once somebody can, the function is retired. That is why RFC 9155 of 2021 withdrew MD5 and SHA-1 for signatures in TLS 1.2. And the first property helps only if the data cannot be guessed: a hashed postcode is found by trying all postcodes.'
+          ar: 'لا شك في وجود التصادمات، لأن النصوص أكثر من القيم. والمهم أن أحدًا لا يستطيع إيجاد واحد منها. فإذا صار ذلك ممكنًا تُركت الدالة. ولهذا سحبت RFC 9155 الصادرة عام 2021 الدالتين MD5 وSHA-1 من توقيعات TLS 1.2. ولا تنفع الخاصية الأولى إلا إذا تعذر تخمين البيانات: فالرمز البريدي بعد تجزئته يُكتشف بتجربة كل الرموز البريدية.'
+      - p:
+          en: 'A hash contains no key. Whoever can replace the file can also replace the hash printed beside it. So a hash protects only if it reaches you by a way the attacker does not control. If two sides share a key, they let it enter the calculation, as HMAC does; the result is a tag that only they can compute.'
+          ar: 'لا تحتوي التجزئة على أي مفتاح. فمن يستطيع استبدال الملف يستطيع استبدال القيمة المكتوبة بجانبه أيضًا. لذلك لا تحمي القيمة إلا إذا وصلت إليك بطريق لا يتحكم فيه المهاجم. وإذا كان للطرفين مفتاح مشترك أدخلاه في الحساب كما تفعل HMAC، فتكون النتيجة رمزًا لا يستطيع حسابه سواهما.'
+  - title: { en: 'One key, or a pair, or both', ar: 'مفتاح واحد أو زوج أو كلاهما' }
+    body:
+      - p:
+          en: 'Symmetric encryption uses the same secret key to encrypt and to decrypt. It is fast enough for whole hard disks. Modern methods such as AES-GCM encrypt and also attach a tag, so that a changed ciphertext is rejected instead of being decrypted into nonsense. They demand one thing from you: a value called a nonce that is never used twice with the same key.'
+          ar: 'يستعمل التشفير المتماثل (symmetric encryption) المفتاح السري نفسه للتشفير ولفكّه. وهو سريع بما يكفي لأقراص كاملة. والطرق الحديثة مثل AES-GCM تشفّر وتضيف رمز مصادقة أيضًا، فيُرفض النص المشفّر إذا تغيّر بدل أن يُفك إلى كلام بلا معنى. وتطلب منك شيئًا واحدًا: قيمة تُسمّى nonce لا تُستعمل مرتين أبدًا مع المفتاح نفسه.'
+      - p:
+          en: 'The key itself has to get to the other side. A key pair solves that, but it is slow and suited only to short messages. So both are combined. A fresh symmetric key encrypts the data, and the public key of the receiver protects only this short key. That is hybrid encryption, and in one form or another it is how large data are encrypted for somebody whose public key is known.'
+          ar: 'ويجب أن يصل المفتاح نفسه إلى الطرف الآخر. يحل زوج المفاتيح ذلك، لكنه بطيء ولا يناسب إلا الرسائل القصيرة. لذلك يُجمع بينهما: مفتاح متماثل جديد يشفّر البيانات، والمفتاح العام للمستلم يحمي هذا المفتاح القصير فقط. هذا هو التشفير الهجين (hybrid encryption)، وبه في صورة أو أخرى تُشفَّر البيانات الكبيرة لمن نعرف مفتاحه العام.'
+  - title: { en: 'Signatures', ar: 'التوقيعات' }
+    body:
+      - p:
+          en: 'A signature turns the roles of the pair around. The owner signs with the private key, and everybody can verify with the public key. Because the calculation takes only short input, the hash of the message is signed, not the message itself. If one letter changes, the hash changes, and the verification fails. That is why a function with known collisions is unfit for signatures: a signature on one text would also be valid for its twin.'
+          ar: 'يعكس التوقيع دوري المفتاحين. يوقّع المالك بالمفتاح الخاص، ويستطيع الجميع التحقق بالمفتاح العام. ولأن الحساب لا يقبل إلا مدخلًا قصيرًا يُوقَّع ناتج تجزئة الرسالة لا الرسالة نفسها. فإذا تغيّر حرف واحد تغيّر الناتج وفشل التحقق. لذلك لا تصلح للتوقيع دالة تُعرف لها تصادمات: فالتوقيع على نص يكون صالحًا أيضًا لنظيره.'
+      - p:
+          en: 'A signature gives origin and integrity. It hides nothing: the signed text can be read by anybody. And it proves only that somebody with this private key has signed; a stolen key signs just as well. That the key belongs to the bank is a separate statement. A certificate makes it: a file in which an authority confirms by its own signature that this name and this public key belong together.'
+          ar: 'يثبت التوقيع المصدر والسلامة. لكنه لا يخفي شيئًا: فالنص الموقّع يقرؤه الجميع. وهو لا يثبت إلا أن من وقّع يملك هذا المفتاح الخاص، والمفتاح المسروق يوقّع مثله تمامًا. أما أن المفتاح يخص المصرف فقول آخر تقوله الشهادة الرقمية (certificate): ملف تؤكد فيه جهة، بتوقيعها هي، أن هذا الاسم وهذا المفتاح العام يخصان جهة واحدة.'
+  - title: { en: 'TLS: all of it in one connection', ar: 'TLS: كل ذلك في اتصال واحد' }
+    body:
+      - p:
+          en: 'When an address begins with https, TLS puts these parts together. In the handshake both sides agree on a fresh key; the server shows its certificate and signs what was exchanged, so that nobody in the middle can take its place. After that, the data travel in records, each protected with symmetric encryption and a tag. TLS 1.3 is described in RFC 9846 of July 2026, which replaced RFC 8446.'
+          ar: 'عندما يبدأ العنوان بـ https يجمع TLS هذه الأجزاء. في المصافحة (handshake) يتفق الطرفان على مفتاح جديد، ويقدّم الخادم شهادته ويوقّع ما جرى تبادله، حتى لا يحل أحد في الوسط محله. ثم تنتقل البيانات في سجلات يُحمى كل منها بتشفير متماثل ورمز مصادقة. وتصف الإصدار TLS 1.3 الوثيقة RFC 9846 الصادرة في يوليو 2026، وقد حلّت محل RFC 8446.'
+      - list:
+          - { en: 'Protected on the way: the content, against reading and against unnoticed change. Checked: the identity of the server. The client is authenticated only if both sides want it.', ar: 'ما يُحمى في الطريق: المحتوى، من القراءة ومن التغيير دون أن يُلاحَظ. وما يُتحقق منه: هوية الخادم. ولا يُتحقق من هوية العميل إلا إذا أراد الطرفان ذلك.' }
+          - { en: 'Not hidden: that there is a connection with this server, and roughly how much is sent.', ar: 'ما لا يُخفى: وجود اتصال بهذا الخادم، ومقدار ما يُرسل تقريبًا.' }
+          - { en: 'Not covered: whether the operator is honest, and what happens to the data after they arrive.', ar: 'ما لا يشمله: أمانة المشغّل، ومصير البيانات بعد وصولها.' }
+examples:
+  - id: ex-crypt-fingerprint
+    title: { en: 'One character changes everything', ar: 'رمز واحد يغيّر كل شيء' }
+    problem:
+      - p: { en: 'Compare the SHA-256 values of two orders that differ in one digit, and the length of the value for a very long text.', ar: 'قارن قيمتي SHA-256 لأمرين يختلفان في رقم واحد، وانظر إلى طول القيمة عندما يكون النص طويلًا جدًا.' }
+      - code:
+          lang: python
+          src: |
+            import hashlib
+
+            def fingerprint(text):
+                return hashlib.sha256(text.encode()).hexdigest()
+
+            a = fingerprint("Pay 100 to the choir")
+            b = fingerprint("Pay 900 to the choir")
+            long = fingerprint("la " * 100000)
+
+            print(a[:16], b[:16])
+            print("equal:", a == b)
+            print("different bits:", bin(int(a, 16) ^ int(b, 16)).count("1"), "of 256")
+            print("length:", len(a), len(long))
+          out: |
+            ed0a59ec377493a5 80486bfdf9096580
+            equal: False
+            different bits: 140 of 256
+            length: 64 64
+    steps:
+      - text: { en: 'The two values look unrelated. About half of the bits differ, as if both had been drawn at random. The value does not show how small the change was.', ar: 'لا تبدو بين القيمتين صلة. يختلف نحو نصف البتات كأن القيمتين اختيرتا عشوائيًا. ولا تكشف القيمة أن التغيير كان صغيرًا.' }
+      - text: { en: 'The value has 64 hexadecimal digits, whether the text has 20 characters or 300000.', ar: 'تتكون القيمة من 64 رقمًا ست عشريًا سواء كان النص من 20 رمزًا أو من 300000.' }
+    result: { en: '$140$ of $256$ bits differ, and the length is always $64$ digits.', ar: 'يختلف $140$ بتًا من $256$، والطول دائمًا $64$ رقمًا.' }
+    check: { by: code }
+  - id: ex-crypt-checksum
+    title: { en: 'A checksum is not enough', ar: 'المجموع الاختباري لا يكفي' }
+    problem:
+      - p: { en: 'A simple checksum adds the character codes. Does it notice that two numbers were exchanged? Compare with SHA-256.', ar: 'يجمع مجموع اختباري بسيط شيفرات الرموز. فهل يلاحظ تبديل عددين؟ قارن ذلك مع SHA-256.' }
+      - code:
+          lang: javascript
+          src: |
+            import { createHash } from 'node:crypto';
+
+            // a checksum: add the codes of all characters, keep the last three digits
+            const checksum = (text) => [...text].reduce((s, c) => s + c.codePointAt(0), 0) % 1000;
+            const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+
+            const first = 'room 12, seat 34';
+            const second = 'room 34, seat 12';
+            console.log(checksum(first), checksum(second));
+            console.log(sha256(first) === sha256(second));
+          out: |
+            216 216
+            false
+    steps:
+      - text: { en: 'The same characters in another order have the same sum. This is a collision, found without any effort.', ar: 'للرموز نفسها بترتيب آخر المجموع نفسه. هذا تصادم وُجد دون أي جهد.' }
+      - text: { en: 'Checksums are made against accidents on the line, not against people who choose the change on purpose.', ar: 'صُنعت المجاميع الاختبارية لكشف أخطاء النقل العارضة، لا لمواجهة من يختار التغيير عمدًا.' }
+    result: { en: 'Both texts have the checksum $216$, but different SHA-256 values.', ar: 'للنصين المجموع الاختباري نفسه $216$، لكن قيمتي SHA-256 مختلفتان.' }
+    check: { by: code }
+  - id: ex-crypt-tag
+    title: { en: 'A hash without a key does not show the sender', ar: 'التجزئة دون مفتاح لا تبيّن المرسل' }
+    problem:
+      - p: { en: 'Somebody on the way replaces the order. What does the bank notice if a plain hash is sent along, and what if a tag with a shared key is?', ar: 'استبدل أحدهم الأمر في الطريق. ماذا يلاحظ المصرف إذا أُرسلت مع الأمر قيمة تجزئة عادية، وماذا يلاحظ إذا أُرسل رمز محسوب بمفتاح مشترك؟' }
+      - code:
+          lang: python
+          src: |
+            import hashlib, hmac
+
+            key = b"known only to school and bank"
+            order = b"Pay 100 to the choir"
+            tag = hmac.new(key, order, hashlib.sha256).hexdigest()
+
+            # somebody on the way replaces the order and computes a new plain hash
+            changed = b"Pay 900 to the choir"
+            plain_hash = hashlib.sha256(changed).hexdigest()
+
+            print("plain hash accepted:", hashlib.sha256(changed).hexdigest() == plain_hash)
+            expected = hmac.new(key, changed, hashlib.sha256).hexdigest()
+            print("tag accepted:", hmac.compare_digest(expected, tag))
+          out: |
+            plain hash accepted: True
+            tag accepted: False
+    steps:
+      - text: { en: 'Everybody can compute a plain hash. The new one fits the changed order, and the bank sees no fault.', ar: 'يستطيع الجميع حساب التجزئة العادية. والقيمة الجديدة تطابق الأمر المغيَّر، فلا يرى المصرف خللًا.' }
+      - text: { en: 'For the tag the key would be needed. The old tag does not fit the new text, so the order is refused.', ar: 'أما الرمز فيحتاج حسابه إلى المفتاح. ولا يطابق الرمز القديم النص الجديد، فيُرفض الأمر.' }
+      - text: { en: 'A tag does not stop the same order from being sent a second time. For that the order needs a number or a date of its own inside the protected text.', ar: 'لا يمنع الرمز إرسال الأمر نفسه مرة ثانية. ولمنع ذلك يجب أن يحتوي النص المحمي على رقم أو تاريخ خاص بهذا الأمر.' }
+    result: { en: 'The plain hash accepts the changed order; the tag refuses it.', ar: 'تقبل التجزئة العادية الأمر المغيَّر، ويرفضه رمز المصادقة.' }
+    check: { by: code }
+  - id: ex-crypt-key-count
+    title: { en: 'How many keys for a team?', ar: 'كم مفتاحًا يحتاج الفريق؟' }
+    problem:
+      - p: { en: 'In a team of $20$ people any two want to exchange messages that the others cannot read. How many keys are there with symmetric encryption alone, and how many with key pairs?', ar: 'في فريق من $20$ شخصًا يريد كل اثنين تبادل رسائل لا يقرؤها الآخرون. كم مفتاحًا يلزم مع التشفير المتماثل وحده، وكم مفتاحًا مع أزواج المفاتيح؟' }
+    given: { n: 20 }
+    steps:
+      - text: { en: 'Symmetric: one key for each pair of people. The order in a pair does not matter.', ar: 'مع التشفير المتماثل: مفتاح لكل اثنين من الأشخاص، ولا أهمية للترتيب بينهما.' }
+        math: '\binom{20}{2} = \frac{20 \cdot 19}{2} = 190'
+      - text: { en: 'Key pairs: each person has a public and a private key.', ar: 'ومع أزواج المفاتيح: لكل شخص مفتاح عام ومفتاح خاص.' }
+        math: '2 \cdot 20 = 40'
+      - text: { en: 'A new member needs twenty new shared keys in the first case, one new pair in the second.', ar: 'يحتاج العضو الجديد في الحالة الأولى إلى عشرين مفتاحًا مشتركًا جديدًا، وفي الثانية إلى زوج واحد جديد.' }
+    result: { en: '$190$ secret keys, or $40$ keys in $20$ pairs, of which half are public.', ar: '$190$ مفتاحًا سريًا، أو $40$ مفتاحًا في $20$ زوجًا، نصفها عام.' }
+    answer: [190, 40]
+    check:
+      by: claims
+      claims:
+        - 'len([(i, j) for i in range(given.n) for j in range(i)]) == answer[0]'
+        - 'answer[1] / given.n == 2'
+  - id: ex-crypt-hybrid
+    title: { en: 'One file for three receivers', ar: 'ملف واحد لثلاثة مستلمين' }
+    problem:
+      - p: { en: 'A file of $5000000$ bytes goes to $3$ people. (a) It is encrypted separately for each. (b) Hybrid: it is encrypted once, and its short key is encrypted for each receiver, which takes $256$ bytes each time. How many bytes are sent in each case? Ignore the few bytes for nonce and tag.', ar: 'يُرسل ملف حجمه $5000000$ بايت إلى $3$ أشخاص. (أ) يُشفَّر لكل شخص على حدة. (ب) بالتشفير الهجين: يُشفَّر مرة واحدة، ويُشفَّر مفتاحه القصير لكل مستلم، ويشغل ذلك $256$ بايتًا في كل مرة. كم بايتًا يُرسل في كل حالة؟ أهمل البايتات القليلة اللازمة لقيمة nonce ولرمز المصادقة.' }
+    given: { size: 5000000, n: 3, k: 256 }
+    steps:
+      - text: { en: '(a) The whole file is sent for every person.', ar: '(أ) يُرسل الملف كله لكل شخص.' }
+        math: '3 \cdot 5000000 = 15000000'
+      - text: { en: '(b) The file once, the key three times.', ar: '(ب) الملف مرة واحدة والمفتاح ثلاث مرات.' }
+        math: '5000000 + 3 \cdot 256 = 5000768'
+      - text: { en: 'Each receiver opens one copy of the key with the matching private key, and then the common file. A fourth person costs 256 bytes, not five million.', ar: 'يفتح كل مستلم نسخته من المفتاح بمفتاحه الخاص، ثم يفتح الملف المشترك. والشخص الرابع يكلّف 256 بايتًا لا خمسة ملايين.' }
+    result: { en: '(a) $15000000$ bytes, (b) $5000768$ bytes.', ar: '(أ) $15000000$ بايت، (ب) $5000768$ بايتًا.' }
+    answer: [15000000, 5000768]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] / given.n == given.size'
+        - '(answer[1] - given.size) / given.k == given.n'
+  - id: ex-crypt-signature
+    title: { en: 'A signature in small numbers', ar: 'توقيع بأعداد صغيرة' }
+    problem:
+      - p: { en: 'A toy RSA key, unsafe for any real use: $n = 253$, public $e = 3$, private $d = 147$. The hash of a message has been reduced to the number $h = 26$. Sign it, verify the signature, and check it against a changed message with $h = 27$.', ar: 'مفتاح RSA تعليمي غير آمن لأي استعمال حقيقي: $n = 253$ والأس العام $e = 3$ والأس الخاص $d = 147$. وقد اختُزل ناتج تجزئة رسالة إلى العدد $h = 26$. وقّعه، ثم تحقق من التوقيع، ثم افحصه مع رسالة مغيّرة لها $h = 27$.' }
+    given: { n: 253, e: 3, d: 147, h: 26, changed: 27 }
+    steps:
+      - text: { en: 'Sign with the private exponent. Because $147 = 128 + 16 + 2 + 1$, the powers 26, 170, 59 and 163 are multiplied, found by repeated squaring.', ar: 'وقّع بالأس الخاص. لأن $147 = 128 + 16 + 2 + 1$ تُضرب القوى 26 و170 و59 و163، ونجدها بالتربيع المتكرر.' }
+        math: '26 \cdot 170 = 17 \cdot 253 + 119, \quad 119 \cdot 59 = 27 \cdot 253 + 190, \quad 190 \cdot 163 = 122 \cdot 253 + 104'
+      - text: { en: 'So the signature is this number. It is sent together with the message.', ar: 'إذن التوقيع هو هذا العدد، ويُرسل مع الرسالة.' }
+        math: 's = 104'
+      - text: { en: 'Verify with the public exponent. No secret is needed.', ar: 'تحقق بالأس العام. ولا حاجة إلى أي سر.' }
+        math: '104^2 = 10816 = 42 \cdot 253 + 190, \quad 190 \cdot 104 = 19760 = 78 \cdot 253 + 26'
+      - text: { en: 'The result 26 equals the hash of the genuine message. The changed message has the hash 27, so the signature does not fit it.', ar: 'النتيجة 26 تساوي ناتج تجزئة الرسالة الأصلية. أما الرسالة المغيّرة فناتجها 27، فلا يناسبها التوقيع.' }
+      - text: { en: 'Real RSA signatures use numbers with hundreds of digits, the full hash and a prescribed padding. This bare form can be forged.', ar: 'تستعمل توقيعات RSA الحقيقية أعدادًا من مئات الأرقام، وناتج التجزئة كاملًا، وحشوًا محددًا في المعيار. أما هذه الصيغة المجردة فيمكن تزويرها.' }
+    values: { s: 'given.h**given.d % given.n' }
+    result: { en: 'The signature is $104$. Verification gives $26$: valid for the genuine message, not for the changed one.', ar: 'التوقيع هو $104$، ويعطي التحقق $26$: فهو صالح للرسالة الأصلية لا للمغيّرة.' }
+    answer: [104, 26]
+    check:
+      by: claims
+      claims:
+        - 'answer[0]**given.e % given.n == given.h and 0 <= answer[0] < given.n'
+        - 'answer[1] == given.h and answer[1] != given.changed'
+  - id: ex-crypt-reused-key
+    title: { en: 'Why nothing may be used twice', ar: 'لماذا لا يُستعمل الشيء مرتين' }
+    problem:
+      - p: { en: 'Many ciphers add a stream of key bits to the message: equal bits give 0, different bits give 1, written $\oplus$. By mistake two messages, 1100 and 1010, get the same stream 0111. What does an observer learn who sees only the two ciphertexts?', ar: 'تضيف طرق تشفير كثيرة سلسلة من بتات المفتاح إلى الرسالة: البتان المتساويان يعطيان 0 والمختلفان يعطيان 1، ويُكتب ذلك $\oplus$. واستُعملت خطأً السلسلة نفسها 0111 لرسالتين هما 1100 و1010. ماذا يعرف من يرى النصين المشفّرين فقط؟' }
+    given: { m1: [1, 1, 0, 0], m2: [1, 0, 1, 0], k: [0, 1, 1, 1] }
+    stated: [m1, m2, k]
+    steps:
+      - text: { en: 'Encrypt both messages bit by bit: 1100 with 0111 gives 1011, and 1010 with 0111 gives 1101.', ar: 'شفّر الرسالتين بتًا بتًا: 1100 مع 0111 تعطي 1011، و1010 مع 0111 تعطي 1101.' }
+      - text: { en: 'Combine the two ciphertexts. The stream occurs twice and cancels, because every bit combined with itself gives 0.', ar: 'اجمع النصين المشفّرين بالعملية نفسها. ترد السلسلة مرتين فتُختصر، لأن كل بت مع نفسه يعطي 0.' }
+        math: 'c_1 \oplus c_2 = m_1 \oplus k \oplus m_2 \oplus k = m_1 \oplus m_2'
+      - text: { en: 'A 1 marks each place where the messages differ. Whoever knows or guesses one message can now read the other.', ar: 'يدل كل 1 على موضع تختلف فيه الرسالتان. ومن يعرف إحدى الرسالتين أو يخمّنها يستطيع الآن قراءة الأخرى.' }
+      - text: { en: 'The repair is a new nonce for every message; it gives a new stream each time. Good libraries can generate it for you.', ar: 'والإصلاح قيمة nonce جديدة لكل رسالة، فتنتج سلسلة جديدة كل مرة. وتستطيع المكتبات الجيدة توليدها بدلًا منك.' }
+    result: { en: 'The observer obtains $0, 1, 1, 0$: the messages differ in the second and third place and agree in the others.', ar: 'يحصل على $0, 1, 1, 0$: تختلف الرسالتان في الموضعين الثاني والثالث وتتفقان في غيرهما.' }
+    answer: [0, 1, 1, 0]
+    check:
+      by: claims
+      claims:
+        - '[((a + k) % 2 + (b + k) % 2) % 2 for a, b, k in zip(given.m1, given.m2, given.k)] == answer'
+applications:
+  - p:
+      en: 'Software updates are usually signed: your device holds the public key of the manufacturer and refuses an update whose signature does not fit. A backup is encrypted symmetrically, and the most important question is where its key is kept, for without the key the backup is lost.'
+      ar: 'تُوقَّع تحديثات البرامج عادةً: يحتفظ جهازك بالمفتاح العام للشركة المنتجة، ويرفض كل تحديث لا يطابقه توقيعه. وتُشفَّر النسخة الاحتياطية تشفيرًا متماثلًا، وأهم سؤال هو أين يُحفظ مفتاحها، فدون المفتاح تضيع النسخة.'
+  - p:
+      en: 'Cryptography is replaced from time to time, because computers get faster and attacks better. So note which method and which key length a system uses, and build it so that both can be changed.'
+      ar: 'تُستبدل طرق التشفير من حين إلى آخر، لأن الحواسيب تزداد سرعة والهجمات تتحسن. لذلك دوّن أي طريقة وأي طول مفتاح يستعمل النظام، وابنه بحيث يمكن تغييرهما.'
+mistakes:
+  - wrong: { en: 'Saying that a file was "encrypted with SHA-256".', ar: 'القول إن ملفًا «شُفّر بدالة SHA-256».' }
+    right: { en: 'A hash cannot be turned back, with or without a key. It is for comparing, not for hiding and recovering.', ar: 'لا يمكن الرجوع من ناتج التجزئة، بمفتاح أو دونه. فهي للمقارنة لا للإخفاء ثم الاستعادة.' }
+  - wrong: { en: 'Signing with the public key.', ar: 'التوقيع بالمفتاح العام.' }
+    right: { en: 'Then anybody could sign. The private key signs, the public key verifies.', ar: 'عندئذ يستطيع أي شخص أن يوقّع. المفتاح الخاص يوقّع، والمفتاح العام يتحقق.' }
+  - wrong: { en: 'Switching off the certificate check because a connection fails.', ar: 'إيقاف فحص الشهادة لأن الاتصال يفشل.' }
+    right: { en: 'The data are then encrypted for somebody unknown. Find out why the check fails and repair the cause, for example an expired certificate.', ar: 'عندئذ تُشفَّر البيانات لطرف مجهول. ابحث عن سبب فشل الفحص وأصلحه، كشهادة انتهت صلاحيتها مثلًا.' }
+  - wrong: { en: 'Writing a key into the program text.', ar: 'كتابة المفتاح داخل نص البرنامج.' }
+    right: { en: 'Everybody who gets the program gets the key. Keep it in a store for secrets, outside the source code.', ar: 'كل من يحصل على البرنامج يحصل على المفتاح. احفظه في مخزن للأسرار خارج الشيفرة المصدرية.' }
+summary:
+  - { en: 'A hash shows change, a tag shows a sharer of the key, a signature shows the holder of the private key, encryption hides.', ar: 'تكشف التجزئة التغيير، ويدل رمز المصادقة على شريك في المفتاح، ويدل التوقيع على حامل المفتاح الخاص، ويخفي التشفير المحتوى.' }
+  - { en: 'Hybrid encryption: a fast symmetric key for the data, a key pair for this key.', ar: 'التشفير الهجين: مفتاح متماثل سريع للبيانات، وزوج مفاتيح لهذا المفتاح.' }
+  - { en: 'TLS protects the way to the right server, not what happens there.', ar: 'يحمي TLS الطريق إلى الخادم الصحيح، لا ما يحدث عنده.' }
+  - { en: 'Use tested libraries and never your own cryptography.', ar: 'استعمل مكتبات مختبرة، ولا تستعمل تشفيرًا من صنعك أبدًا.' }
+checks:
+  - id: chk-crypt-pairs
+    ask:
+      - p: { en: 'Seven offices use symmetric encryption only, and every two of them have a key of their own. How many keys are there? Calculate with $7$ offices.', ar: 'تستعمل سبعة مكاتب التشفير المتماثل فقط، ولكل مكتبين مفتاح خاص بهما. كم مفتاحًا يوجد؟ احسب مع $7$ مكاتب.' }
+    form: { t: num, d: 1, c: ['21', '0', '0', '0'] }
+    given: { n: 7 }
+    explain:
+      en: '$\frac{7 \cdot 6}{2} = 21$. Without the division each key would be counted twice, once from each side.'
+      ar: '$\frac{7 \cdot 6}{2} = 21$. دون القسمة يُعدّ كل مفتاح مرتين، مرة من كل طرف.'
+    check: { by: claims, claims: ['len([(i, j) for i in range(given.n) for j in range(i)]) == answer'] }
+  - id: chk-crypt-verify
+    ask:
+      - p: { en: 'Toy RSA key, for practice only: $n = 33$, $e = 3$. The signature is $s = 14$. For which hash $h$ is it valid?', ar: 'مفتاح RSA تعليمي للتدريب فقط: $n = 33$ و$e = 3$. والتوقيع $s = 14$. لأي ناتج تجزئة $h$ يكون صالحًا؟' }
+    options:
+      - { en: '$h = 14$', ar: '$h = 14$' }
+      - { en: '$h = 5$', ar: '$h = 5$' }
+      - { en: '$h = 9$', ar: '$h = 9$' }
+    correct: [1]
+    given: { n: 33, e: 3, s: 14, options: [14, 5, 9] }
+    explain:
+      en: '$14^3 = 2744 = 83 \cdot 33 + 5$. The signature is not the hash itself, it leads back to it with the public key.'
+      ar: '$14^3 = 2744 = 83 \cdot 33 + 5$. ليس التوقيع هو ناتج التجزئة نفسه، بل يقود إليه بالمفتاح العام.'
+    check: { by: claims, claims: ['[i for i, h in enumerate(given.options) if (given.s**given.e - h) % given.n == 0] == [answer]'] }
+  - id: chk-crypt-which-key
+    ask:
+      - p: { en: 'Mira sends Omar a contract. Anybody may read it, but Omar must later be able to show that it comes from her. Which key does Mira use?', ar: 'ترسل Mira عقدًا إلى Omar. يجوز لأي شخص قراءته، لكن يجب أن يستطيع Omar لاحقًا إثبات أنه منها. أي مفتاح تستعمل Mira؟' }
+    options:
+      - { en: 'her private key, to sign', ar: 'مفتاحها الخاص، للتوقيع' }
+      - { en: 'her public key, to sign', ar: 'مفتاحها العام، للتوقيع' }
+      - { en: 'the public key of Omar, to encrypt', ar: 'مفتاح Omar العام، للتشفير' }
+      - { en: 'a key shared by both, for a tag', ar: 'مفتاحًا مشتركًا بينهما، لحساب رمز مصادقة' }
+    correct: [0]
+    explain:
+      en: 'Only she has the private key. With a shared key Omar could have made the tag himself, so it convinces him but nobody else. Encrypting for Omar would show nothing about the sender.'
+      ar: 'هي وحدها تملك المفتاح الخاص. أما مع المفتاح المشترك فكان يستطيع Omar أن يحسب الرمز بنفسه، فيقنعه هو ولا يقنع غيره. والتشفير له لا يبيّن شيئًا عن المرسل.'
+    check: { by: review, why: 'Choosing the tool for a described purpose is a question of meaning; there is nothing to compute.' }
+  - id: chk-crypt-padlock
+    ask:
+      - p: { en: 'The browser shows a valid TLS connection to `shop.example`. What follows from that?', ar: 'يعرض المتصفح اتصال TLS صالحًا مع `shop.example`. ماذا يُستنتج من ذلك؟' }
+    options:
+      - { en: 'The shop is honest.', ar: 'المتجر أمين.' }
+      - { en: 'The shop stores the data encrypted.', ar: 'يحفظ المتجر البيانات مشفّرة.' }
+      - { en: 'The data travel protected to a server that has shown a certificate for this name.', ar: 'تنتقل البيانات محمية إلى خادم قدّم شهادة لهذا الاسم.' }
+    correct: [2]
+    explain:
+      en: 'TLS speaks about the way and the name. A dishonest shop can have a certificate for its own name too, and after arrival the data are in its hands.'
+      ar: 'يخص TLS الطريق والاسم. وقد تكون لمتجر غير أمين شهادة لاسمه هو أيضًا، وبعد الوصول تكون البيانات بين يديه.'
+    check: { by: review, why: 'The question asks what a protocol guarantees; there is nothing to compute.' }
+practice: { categories: [CS14] }
+related: [les-cryptographic-mathematics, les-error-detection, les-authentication, les-security-foundations]
+references: [ref-rfc-9846, ref-rfc-9155]
+provenance: { text: original, data: synthetic }

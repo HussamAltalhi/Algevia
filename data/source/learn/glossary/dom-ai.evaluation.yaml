@@ -1,0 +1,94 @@
+- id: trm-overfitting
+  term: { en: 'overfitting', ar: 'فرط الملاءمة' }
+  definition:
+    en: 'A model has adapted to accidental details of its training data. Its error there is small, but clearly larger on new data of the same kind.'
+    ar: 'أن يتكيف النموذج مع تفاصيل عارضة في بيانات التدريب، فيكون خطؤه عليها صغيرًا، ويكون أكبر بوضوح على بيانات جديدة من النوع نفسه.'
+  domains: [dom-ai]
+  related: [trm-underfitting, trm-cross-validation]
+- id: trm-underfitting
+  term: { en: 'underfitting', ar: 'نقص الملاءمة' }
+  definition:
+    en: 'A model is too simple, or was trained too little, to follow the pattern in the data. Its error is large even on the training data.'
+    ar: 'أن يكون النموذج أبسط من أن يتبع النمط الموجود في البيانات، أو ألا ينال تدريبًا كافيًا، فيكون خطؤه كبيرًا حتى على بيانات التدريب.'
+  domains: [dom-ai]
+  related: [trm-overfitting]
+- id: trm-cross-validation
+  term: { en: 'cross-validation', ar: 'تحقق متقاطع' }
+  definition:
+    en: 'The training data are divided into parts (folds). Each part serves once as validation data while a model is trained on the others, and the results are averaged.'
+    ar: 'تُقسَّم بيانات التدريب إلى أجزاء (folds)، ويُستعمل كل جزء مرة واحدة للتحقق من نموذج دُرِّب على بقية الأجزاء، ثم يُحسب متوسط النتائج.'
+  domains: [dom-ai]
+  related: [trm-overfitting]
+- id: trm-confusion-matrix
+  term: { en: 'confusion matrix', ar: 'مصفوفة الالتباس' }
+  definition:
+    en: 'A table that counts, for every actual class, how often each class was predicted. The correct predictions stand on the diagonal.'
+    ar: 'جدول يعدّ، لكل فئة فعلية، عدد مرات التنبؤ بكل فئة. وتقع التنبؤات الصحيحة على القطر.'
+  context:
+    en: 'Some tools put the actual classes in the rows, others in the columns. Read the labels first.'
+    ar: 'تضع بعض الأدوات الفئات الفعلية في الصفوف، وتضعها أخرى في الأعمدة. فاقرأ العناوين أولًا.'
+  domains: [dom-ai]
+  related: [trm-precision, trm-recall, trm-classification-accuracy]
+- id: trm-classification-accuracy
+  term: { en: 'classification accuracy', ar: 'الصحة الكلية للتصنيف' }
+  definition:
+    en: 'The share of all records whose class was predicted correctly. It says little when one class is rare.'
+    ar: 'نسبة السجلات التي جرى التنبؤ بفئتها تنبؤًا صحيحًا من بين السجلات كلها. وهي لا تخبر بالكثير عندما تكون إحدى الفئات نادرة.'
+  domains: [dom-ai]
+  related: [trm-confusion-matrix]
+- id: trm-precision
+  term: { en: 'precision', ar: 'دقة إيجابية' }
+  definition:
+    en: 'Among the records predicted as positive, the share that really is positive. It is undefined when nothing was predicted as positive.'
+    ar: 'نسبة السجلات الإيجابية فعلًا من بين السجلات التي تنبأ النموذج بأنها إيجابية. وهي غير معرَّفة إذا لم يتنبأ النموذج بأي سجل إيجابي.'
+  domains: [dom-ai]
+  related: [trm-recall, trm-f1-score]
+- id: trm-recall
+  term: { en: 'recall', ar: 'استدعاء' }
+  definition:
+    en: 'Among the records that really are positive, the share that the model finds. Also called sensitivity or true positive rate.'
+    ar: 'نسبة السجلات التي يكتشفها النموذج من بين السجلات الإيجابية فعلًا. ويُسمّى أيضًا الحساسية أو معدل الإيجابي الصحيح.'
+  domains: [dom-ai]
+  related: [trm-precision, trm-f1-score]
+- id: trm-f1-score
+  term: { en: 'F1 score', ar: 'مقياس F1' }
+  abbr: F1
+  definition:
+    en: 'The harmonic mean of precision and recall. It is high only when both are high, and it does not use the true negatives.'
+    ar: 'المتوسط التوافقي للدقة الإيجابية والاستدعاء. لا يكون مرتفعًا إلا إذا ارتفع كلاهما، ولا يدخل فيه عدد السلبيات الصحيحة.'
+  domains: [dom-ai]
+  related: [trm-precision, trm-recall]
+- id: trm-roc-curve
+  term: { en: 'ROC curve', ar: 'منحنى ROC' }
+  abbr: ROC
+  definition:
+    en: 'The points (false positive rate, true positive rate) of a classifier for all thresholds, joined from $(0, 0)$ to $(1, 1)$. ROC stands for receiver operating characteristic.'
+    ar: 'نقاط المصنِّف (معدل الإيجابي الكاذب، معدل الإيجابي الصحيح) عند كل حدود القرار، موصولة من $(0, 0)$ إلى $(1, 1)$. والاختصار ROC من العبارة receiver operating characteristic.'
+  domains: [dom-ai]
+  related: [trm-auc, trm-recall]
+- id: trm-auc
+  term: { en: 'area under the ROC curve', ar: 'المساحة تحت منحنى ROC' }
+  abbr: AUC
+  definition:
+    en: 'The probability that a randomly chosen positive record gets a higher score than a randomly chosen negative one, with equal scores counted one half. It judges the ranking, not a threshold.'
+    ar: 'احتمال أن ينال سجل إيجابي مختار عشوائيًا درجة أعلى من سجل سلبي مختار عشوائيًا، مع حساب التعادل نصفًا. وهي تحكم على الترتيب لا على حد قرار بعينه.'
+  domains: [dom-ai]
+  related: [trm-roc-curve]
+- id: trm-explainability
+  term: { en: 'explainability', ar: 'قابلية التفسير' }
+  definition:
+    en: 'How far people can be shown in an understandable and correct way what a model''s output depends on, for one decision or for the model as a whole.'
+    ar: 'مدى إمكان أن نبيّن للناس، بطريقة مفهومة وصحيحة، ما الذي يتوقف عليه مخرج النموذج، في قرار واحد أو في النموذج كله.'
+  context:
+    en: 'An explanation describes the model. It does not prove what causes what in the world.'
+    ar: 'يصف التفسير النموذج، ولا يثبت ما الذي يسبّب ماذا في الواقع.'
+  domains: [dom-ai]
+- id: trm-data-drift
+  term: { en: 'data drift', ar: 'انزياح البيانات' }
+  definition:
+    en: 'A change over time in the distribution of a model''s input data, compared with the data it was trained and tested on.'
+    ar: 'تغيّر توزيع البيانات الداخلة إلى النموذج مع الزمن، مقارنةً بالبيانات التي دُرِّب عليها واختُبر بها.'
+  context:
+    en: 'If the relationship between input and correct answer changes instead, one speaks of concept drift. It can happen while the inputs look the same.'
+    ar: 'أما إذا تغيرت العلاقة بين المدخلات والجواب الصحيح فيُسمّى ذلك انزياح المفهوم (concept drift). وقد يحدث والمدخلات تبدو كما هي.'
+  domains: [dom-ai]

@@ -1,0 +1,268 @@
+id: les-regression-models
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Regression: predicting a number', ar: 'الانحدار: التنبؤ بعدد' }
+teaches: [con-ml-regression]
+intro:
+  - p:
+      en: 'Checking a long document takes longer than checking a short one. How much longer per page? Four finished jobs do not lie exactly on a straight line, so many lines seem possible. Which one is best, what does "best" mean, and how far may we trust it?'
+      ar: 'تستغرق مراجعة مستند طويل وقتًا أكثر من مراجعة مستند قصير. فكم تزيد المدة لكل صفحة؟ لدينا أربعة أعمال منتهية لا تقع تمامًا على خط مستقيم، فتبدو خطوط كثيرة ممكنة. أيها الأفضل؟ وما معنى «الأفضل»؟ وإلى أي حد نثق به؟'
+objectives:
+  - { en: 'Compute residuals and the mean squared error of a line.', ar: 'حساب البواقي ومتوسط مربع الخطأ لخط مستقيم.' }
+  - { en: 'Fit a line by least squares and explain where the two formulas come from.', ar: 'ملاءمة خط بالمربعات الصغرى وبيان مصدر الصيغتين.' }
+  - { en: 'Judge a fitted line against a simple baseline and on new data.', ar: 'تقييم الخط بالمقارنة مع نموذج مرجعي بسيط وعلى بيانات جديدة.' }
+  - { en: 'Recognise outliers, constant features and extrapolation as limits.', ar: 'معرفة حدود الطريقة: القيم المتطرفة والسمة الثابتة والتنبؤ خارج مجال البيانات.' }
+definitions: [trm-regression, trm-residual, trm-mean-squared-error, trm-outlier, trm-critical-point]
+theory:
+  - title: { en: 'A line and its errors', ar: 'الخط وأخطاؤه' }
+    body:
+      - p:
+          en: 'The model is $\hat{y} = wx + b$. The slope $w$ says by how much the prediction changes when the feature $x$ grows by $1$; $b$ is the prediction for $x = 0$. For every example the residual $r = y - \hat{y}$ tells how far the point lies above the line, measured vertically. Points below the line have a negative residual.'
+          ar: 'النموذج هو $\hat{y} = wx + b$. يبيّن الميل $w$ مقدار تغيّر التنبؤ عندما تزداد السمة $x$ بمقدار $1$، والحد الثابت $b$ هو التنبؤ عند $x = 0$. ولكل مثال باقٍ (residual) هو $r = y - \hat{y}$، ويبيّن بُعد النقطة فوق الخط مقيسًا رأسيًا. والنقاط التي تحت الخط باقيها سالب.'
+      - p:
+          en: 'The mean of the squared residuals is the mean squared error, MSE. Training means: choose $w$ and $b$ so that the MSE on the training data is as small as possible. This is the method of least squares. For minutes the MSE is in square minutes; its root, the RMSE, is in minutes again.'
+          ar: 'متوسط مربعات البواقي هو متوسط مربع الخطأ (MSE). ومعنى التدريب: اختيار $w$ و$b$ بحيث يكون MSE على بيانات التدريب أصغر ما يمكن. هذه هي طريقة المربعات الصغرى (least squares). إذا كانت التسمية بالدقائق كان MSE بالدقائق المربعة، أما جذره RMSE فيعود إلى الدقائق.'
+  - title: { en: 'Finding the lowest point', ar: 'إيجاد أخفض نقطة' }
+    body:
+      - p:
+          en: 'Fix any slope $w$ first. What is left is to choose one number $b$ for all values $y - wx$. With squared loss the best single number is their mean, so $b = \bar{y} - w\bar{x}$. In other words, the best line passes through the point of the means $(\bar{x}, \bar{y})$, and its residuals add up to $0$.'
+          ar: 'ثبّت أولًا أي ميل $w$. يبقى أن نختار عددًا واحدًا $b$ لكل القيم $y - wx$. ومع الخسارة التربيعية أفضل عدد واحد هو متوسطها، إذن $b = \bar{y} - w\bar{x}$. وبعبارة أخرى: يمر أفضل خط بنقطة المتوسطين $(\bar{x}, \bar{y})$، ومجموع بواقيه $0$.'
+      - p:
+          en: 'Now write everything as deviations from the means and collect three sums:'
+          ar: 'اكتب الآن كل شيء على صورة انحرافات عن المتوسطين، واجمع ثلاثة مجاميع:'
+      - math: 'S_{xx} = \sum (x_i - \bar{x})^2, \quad S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y}), \quad S_{yy} = \sum (y_i - \bar{y})^2'
+      - p:
+          en: 'The sum of the squared residuals is then a quadratic function of $w$ alone. If $S_{xx} > 0$, it is a parabola that opens upwards, and its only critical point is the smallest value:'
+          ar: 'عندئذ يصبح مجموع مربعات البواقي دالة تربيعية في $w$ وحده. وإذا كان $S_{xx} > 0$ فهي قطع مكافئ مفتوح إلى أعلى، ونقطته الحرجة الوحيدة هي موضع القيمة الصغرى:'
+      - math: 'S_{yy} - 2w\,S_{xy} + w^2 S_{xx}, \quad -2S_{xy} + 2w\,S_{xx} = 0, \quad w = \frac{S_{xy}}{S_{xx}}'
+      - p:
+          en: 'The graph shows the MSE for the points $(1, 1)$, $(2, 2)$ and $(3, a)$. The horizontal axis is the slope, and $b$ is always the best one for that slope. Move $a$: a single point shifts the best slope, and once the three points no longer lie on a line, the lowest value stays above $0$.'
+          ar: 'يبيّن الرسم MSE للنقاط $(1, 1)$ و$(2, 2)$ و$(3, a)$. المحور الأفقي هو الميل، و$b$ هو دائمًا الأفضل لذلك الميل. حرّك $a$: نقطة واحدة تزيح أفضل ميل، وحين لا تعود النقاط الثلاث على خط واحد تبقى أصغر قيمة فوق $0$.'
+      - tool: plot
+        preset: '((1-(3+a)/3+x)^2 + (2-(3+a)/3)^2 + (a-(3+a)/3-x)^2)/3; a=3 0:9; x -2:6; y -1:12'
+  - title: { en: 'What the line is worth', ar: 'ما قيمة هذا الخط' }
+    body:
+      - p:
+          en: 'An MSE alone says little. Compare it with a baseline: the model that ignores the feature and always predicts $\bar{y}$. On the training data its MSE is the variance of the labels (dividing by $n$). A line that is hardly better has found hardly any connection. And as with every model, the comparison counts only on data that were not used for the fit.'
+          ar: 'قيمة MSE وحدها لا تقول الكثير. قارنها بنموذج مرجعي (baseline) يتجاهل السمة ويتنبأ دائمًا بالقيمة $\bar{y}$. وقيمة MSE له على بيانات التدريب هي تباين التسميات (بالقسمة على $n$). فالخط الذي لا يكاد يتفوق عليه لم يجد علاقة تُذكر. وكما في كل نموذج، لا يُعتدّ بالمقارنة إلا على بيانات لم تُستعمل في الملاءمة.'
+      - p:
+          en: 'The line describes the range in which data were collected. Outside it, predictions are a guess, however small the MSE is. The line also says only how the values occur together. Whether changing $x$ would change $y$ is another question.'
+          ar: 'يصف الخط المجال الذي جُمعت فيه البيانات. أما خارجه فالتنبؤ تخمين مهما صغر MSE. ولا يبيّن الخط إلا كيف تظهر القيم معًا، وهل يؤدي تغيير $x$ إلى تغيّر $y$؟ هذا سؤال آخر.'
+      - p:
+          en: 'Several features are treated in the same way: $\hat{y} = w_1 x_1 + w_2 x_2 + b$. Here $w_1$ is the change of the prediction when $x_1$ grows by $1$ and $x_2$ stays fixed. A new feature such as $x^2$ even allows curves, although the calculation is still the same.'
+          ar: 'وتُعالج عدة سمات بالطريقة نفسها: $\hat{y} = w_1 x_1 + w_2 x_2 + b$. هنا $w_1$ هو تغيّر التنبؤ عندما تزداد $x_1$ بمقدار $1$ وتبقى $x_2$ ثابتة. بل إن سمة جديدة مثل $x^2$ تتيح منحنيات مع أن الحساب يبقى نفسه.'
+formulas: [fml-mse, fml-mean]
+examples:
+  - id: ex-reg-fit
+    title: { en: 'Fitting a line by hand', ar: 'ملاءمة خط يدويًا' }
+    problem:
+      - p: { en: 'Checking four documents of $1, 2, 4, 5$ pages took $6, 5, 13, 12$ minutes (made-up data). Find the least-squares line and its MSE.', ar: 'روجعت أربعة مستندات أعداد صفحاتها $1, 2, 4, 5$، وكانت مدد المراجعة بالدقائق $6, 5, 13, 12$ على الترتيب (بيانات مصطنعة). أوجد خط المربعات الصغرى وقيمة MSE له.' }
+    given: { x: [1, 2, 4, 5], y: [6, 5, 13, 12] }
+    steps:
+      - text: { en: 'The means are the point through which the line passes.', ar: 'المتوسطان هما النقطة التي يمر بها الخط.' }
+        math: '\bar{x} = \frac{12}{4} = 3, \quad \bar{y} = \frac{36}{4} = 9'
+      - text: { en: 'The deviations are $-2, -1, 1, 2$ for the pages and $-3, -4, 4, 3$ for the minutes.', ar: 'الانحرافات $-2, -1, 1, 2$ للصفحات و$-3, -4, 4, 3$ للدقائق.' }
+        math: 'S_{xx} = 4 + 1 + 1 + 4 = 10, \quad S_{xy} = 6 + 4 + 4 + 6 = 20'
+      - text: { en: 'Slope first, then $b$.', ar: 'الميل أولًا ثم $b$.' }
+        math: 'w = \frac{20}{10} = 2, \quad b = 9 - 2 \cdot 3 = 3'
+      - text: { en: 'The predictions are $5, 7, 11, 13$, so the residuals are $1, -2, 2, -1$. Their sum is $0$, as it must be.', ar: 'التنبؤات $5, 7, 11, 13$، فالبواقي $1, -2, 2, -1$. ومجموعها $0$ كما يجب.' }
+        math: '\mathrm{MSE} = \frac{1 + 4 + 4 + 1}{4} = \frac{5}{2}'
+    values:
+      '\bar{x}': 'sum(given.x) / 4'
+      '\bar{y}': 'sum(given.y) / 4'
+      'S_{xx}': 'sum(x**2 for x in given.x) - sum(given.x)**2 / 4'
+      'S_{xy}': 'sum(x*y for x, y in zip(given.x, given.y)) - sum(given.x) * sum(given.y) / 4'
+      'w': 'answer[0]'
+      'b': 'answer[1]'
+      '\mathrm{MSE}': 'answer[2]'
+    result: { en: 'The line is $\hat{y} = 2x + 3$: about $2$ minutes more per page. Its MSE is $\frac{5}{2}$ square minutes.', ar: 'الخط هو $\hat{y} = 2x + 3$: تزيد المدة بالدقائق بمقدار $2$ لكل صفحة تقريبًا. وقيمة MSE له $\frac{5}{2}$ دقيقة مربعة.' }
+    answer: [2, 3, '5/2']
+    check:
+      by: claims
+      claims:
+        - 'sum(y - answer[0]*x - answer[1] for x, y in zip(given.x, given.y)) == 0'
+        - 'sum(x * (y - answer[0]*x - answer[1]) for x, y in zip(given.x, given.y)) == 0'
+        - 'sum(y * (y - answer[0]*x - answer[1]) for x, y in zip(given.x, given.y)) == 4 * answer[2]'
+  - id: ex-reg-baseline
+    title: { en: 'Is the line better than no line?', ar: 'هل الخط أفضل من عدم وجود خط؟' }
+    problem:
+      - p: { en: 'The line for the four documents has the MSE $\frac{5}{2}$. The checking times were $6, 5, 13, 12$ minutes. Which MSE does the baseline have that always predicts the mean, and what fraction of it is left with the line?', ar: 'قيمة MSE لخط المستندات الأربعة هي $\frac{5}{2}$. وكانت مدد المراجعة $6, 5, 13, 12$ دقيقة. ما قيمة MSE للنموذج المرجعي الذي يتنبأ دائمًا بالمتوسط؟ وأي كسر منها يبقى مع الخط؟' }
+    given: { y: [6, 5, 13, 12], line: '5/2' }
+    steps:
+      - text: { en: 'The baseline always says $9$ minutes. Its residuals are the deviations from the mean.', ar: 'يجيب النموذج المرجعي دائمًا $9$ دقائق، وبواقيه هي الانحرافات عن المتوسط.' }
+        math: '\frac{(-3)^2 + (-4)^2 + 4^2 + 3^2}{4} = \frac{50}{4} = \frac{25}{2}'
+      - text: { en: 'Divide the value of the line by that of the baseline.', ar: 'اقسم قيمة الخط على قيمة النموذج المرجعي.' }
+        math: '\frac{5}{2} \cdot \frac{2}{25} = \frac{1}{5}'
+    result: { en: 'The baseline has the MSE $\frac{25}{2}$; the line leaves only $\frac{1}{5}$ of it. On these four documents the number of pages explains a large part of the differences.', ar: 'قيمة MSE للنموذج المرجعي $\frac{25}{2}$، ولا يُبقي الخط منها إلا $\frac{1}{5}$. في هذه المستندات الأربعة يفسّر عدد الصفحات جزءًا كبيرًا من الفروق.' }
+    answer: ['25/2', '1/5']
+    check:
+      by: claims
+      claims:
+        - 'sum((p - q)**2 for p in given.y for q in given.y) / 32 == answer[0]'
+        - 'answer[1] * answer[0] == given.line'
+  - id: ex-reg-outlier
+    title: { en: 'One typing error turns the line', ar: 'خطأ كتابة واحد يدير الخط' }
+    problem:
+      - p: { en: 'For $x = 0, 1, 2, 3, 4$ the values $1, 3, 5, 7, 9$ were measured; they lie exactly on $\hat{y} = 2x + 1$. The last value was typed as $19$. Which line does least squares give now?', ar: 'قيست عند $x = 0, 1, 2, 3, 4$ القيم $1, 3, 5, 7, 9$، وهي تقع تمامًا على $\hat{y} = 2x + 1$. ثم كُتبت القيمة الأخيرة خطأً $19$. أي خط تعطيه المربعات الصغرى الآن؟' }
+    given: { x: [0, 1, 2, 3, 4], y: [1, 3, 5, 7, 9], typed: 19 }
+    steps:
+      - text: { en: 'The means of the data as typed:', ar: 'متوسطا البيانات كما كُتبت:' }
+        math: '\bar{x} = 2, \quad \bar{y} = \frac{1 + 3 + 5 + 7 + 19}{5} = 7'
+      - text: { en: 'The two sums:', ar: 'المجموعان:' }
+        math: 'S_{xx} = 4 + 1 + 0 + 1 + 4 = 10, \quad S_{xy} = (-2)(-6) + (-1)(-4) + 0 \cdot (-2) + 1 \cdot 0 + 2 \cdot 12 = 40'
+      - text: { en: 'So the slope has doubled.', ar: 'إذن تضاعف الميل.' }
+        math: 'w = \frac{40}{10} = 4, \quad b = 7 - 4 \cdot 2 = -1'
+      - text: { en: 'The residuals are now $2, 0, -2, -4, 4$. The wrong point does not stand out: the correct point before it has a residual of the same size, because the line has moved towards the outlier. A look at a drawing of the data shows more than the residuals alone.', ar: 'أصبحت البواقي $2, 0, -2, -4, 4$. لا تبرز النقطة الخاطئة بينها: فللنقطة الصحيحة التي قبلها باقٍ بالمقدار نفسه، لأن الخط تحرك نحو القيمة المتطرفة. والنظر إلى رسم البيانات يكشف أكثر من البواقي وحدها.' }
+    values:
+      '\bar{x}': 'sum(given.x) / 5'
+      '\bar{y}': '(sum(given.y[:4]) + given.typed) / 5'
+      'S_{xx}': 'sum(x**2 for x in given.x) - sum(given.x)**2 / 5'
+      'S_{xy}': 'sum(x*y for x, y in zip(given.x, [*given.y[:4], given.typed])) - sum(given.x) * (sum(given.y[:4]) + given.typed) / 5'
+      'w': 'answer[0]'
+      'b': 'answer[1]'
+    result: { en: 'The slope is $4$ and $b$ is $-1$, so the line is $\hat{y} = 4x - 1$. Squaring gives a far-off point great power.', ar: 'الميل $4$ وقيمة $b$ هي $-1$، فالخط هو $\hat{y} = 4x - 1$. والتربيع يمنح النقطة البعيدة تأثيرًا كبيرًا.' }
+    answer: [4, -1]
+    check:
+      by: claims
+      claims:
+        - 'sum(y - answer[0]*x - answer[1] for x, y in zip(given.x, [*given.y[:4], given.typed])) == 0'
+        - 'sum(x * (y - answer[0]*x - answer[1]) for x, y in zip(given.x, [*given.y[:4], given.typed])) == 0'
+        - 'all(2*x + 1 == y for x, y in zip(given.x, given.y))'
+  - id: ex-reg-constant-feature
+    title: { en: 'When the slope cannot be found', ar: 'عندما يتعذر إيجاد الميل' }
+    problem:
+      - p: { en: 'Two examples have the same feature value: $(3, 4)$ and $(3, 8)$. Compute the MSE of $\hat{y} = 2x$ and of $\hat{y} = x + 3$. Which line is the least-squares line?', ar: 'لمثالين قيمة السمة نفسها: $(3, 4)$ و$(3, 8)$. احسب MSE للخط $\hat{y} = 2x$ وللخط $\hat{y} = x + 3$. أيهما خط المربعات الصغرى؟' }
+    given: { points: [[3, 4], [3, 8]], lines: [[2, 0], [1, 3]] }
+    stated: [lines]
+    steps:
+      - text: { en: 'Both lines predict $6$ at $x = 3$, so both have the residuals $-2$ and $2$.', ar: 'يتنبأ الخطان كلاهما بالقيمة $6$ عند $x = 3$، فبواقي كل منهما $-2$ و$2$.' }
+        math: '\frac{(-2)^2 + 2^2}{2} = 4'
+      - text: { en: 'At $x = 3$ no single prediction does better than the mean $6$. So every line through $(3, 6)$ is equally good.', ar: 'لا يوجد عند $x = 3$ تنبؤ واحد أفضل من المتوسط $6$. إذن كل خط يمر بالنقطة $(3, 6)$ جيد بالقدر نفسه.' }
+      - text: { en: 'The formula reports the same thing: $S_{xx} = 0$, and dividing by it is impossible. A feature that never changes cannot show what its change would do.', ar: 'والصيغة تقول الشيء نفسه: $S_{xx} = 0$ والقسمة عليه مستحيلة. فالسمة التي لا تتغير أبدًا لا تستطيع أن تبيّن أثر تغيّرها.' }
+    values: { 'S_{xx}': 'sum((p[0] - given.points[0][0])**2 for p in given.points)' }
+    result: { en: 'Both have the MSE $4$, and there is no unique least-squares line: infinitely many lines share this smallest value.', ar: 'قيمة MSE لكل منهما $4$، ولا يوجد خط وحيد للمربعات الصغرى: فهناك عدد لا نهائي من الخطوط لها هذه القيمة الصغرى.' }
+    answer: 4
+    check:
+      by: claims
+      claims:
+        - '[sum((y - w*x - b)**2 for x, y in given.points) / 2 for w, b in given.lines] == [answer, answer]'
+        - '(given.points[1][1] - given.points[0][1])**2 / 4 == answer'
+  - id: ex-reg-extrapolate
+    title: { en: 'A small error and a bad forecast', ar: 'خطأ صغير وتنبؤ سيئ' }
+    problem:
+      - p: { en: 'A ball rolls down a slope. After $1, 2, 3$ seconds it has covered $1, 4, 9$ decimetres (idealised data, distance $= x^2$). The least-squares line is $\hat{y} = 4x - \frac{10}{3}$. Find its MSE and its prediction for $x = 10$.', ar: 'تتدحرج كرة على سطح مائل. قطعت بعد $1, 2, 3$ ثوانٍ مسافة $1, 4, 9$ ديسيمترات (بيانات مثالية، المسافة $= x^2$). خط المربعات الصغرى هو $\hat{y} = 4x - \frac{10}{3}$. أوجد قيمة MSE له وتنبؤه عند $x = 10$.' }
+    given: { x: [1, 2, 3], y: [1, 4, 9], w: 4, c: '10/3', far: 10 }
+    steps:
+      - text: { en: 'The predictions are $\frac{2}{3}, \frac{14}{3}, \frac{26}{3}$, the residuals $\frac{1}{3}, -\frac{2}{3}, \frac{1}{3}$.', ar: 'التنبؤات $\frac{2}{3}, \frac{14}{3}, \frac{26}{3}$ والبواقي $\frac{1}{3}, -\frac{2}{3}, \frac{1}{3}$.' }
+        math: '\frac{1}{3} \cdot \left(\frac{1}{9} + \frac{4}{9} + \frac{1}{9}\right) = \frac{2}{9}'
+      - text: { en: 'Now ten seconds:', ar: 'والآن عشر ثوانٍ:' }
+        math: '4 \cdot 10 - \frac{10}{3} = \frac{110}{3} \approx 36.7'
+      - text: { en: 'By the law $x^2$ the ball has covered $100$ decimetres by then. The residuals could not warn us: for three equally spaced values of $x$ they always have the pattern $r, -2r, r$. With more points the bend would show, by positive residuals at both ends and negative ones in the middle. With $z = x^2$ as the feature, the line $\hat{y} = z$ fits exactly.', ar: 'بحسب القانون $x^2$ تكون الكرة قد قطعت عندئذ $100$ ديسيمتر. ولم يكن بوسع البواقي أن تنذرنا: فلثلاث قيم متساوية التباعد من $x$ يكون نمطها دائمًا $r, -2r, r$. ومع نقاط أكثر يظهر الانحناء في بواقٍ موجبة عند الطرفين وسالبة في الوسط. ولو كانت السمة $z = x^2$ لطابق الخط $\hat{y} = z$ البيانات تمامًا.' }
+    result: { en: 'The MSE is only $\frac{2}{9}$, but at $x = 10$ the line says $\frac{110}{3}$ instead of $100$.', ar: 'قيمة MSE هي $\frac{2}{9}$ فقط، لكن الخط يعطي عند $x = 10$ القيمة $\frac{110}{3}$ بدل $100$.' }
+    answer: ['2/9', '110/3']
+    check:
+      by: claims
+      claims:
+        - 'sum(y**2 for y in given.y) - 2*sum(y*(given.w*x - given.c) for x, y in zip(given.x, given.y)) + sum((given.w*x - given.c)**2 for x in given.x) == 3 * answer[0]'
+        - 'sum(y - given.w*x + given.c for x, y in zip(given.x, given.y)) == 0 and sum(x*(y - given.w*x + given.c) for x, y in zip(given.x, given.y)) == 0'
+        - 'answer[1] + given.c == given.w * given.far'
+  - id: ex-reg-program
+    title: { en: 'Fit on old jobs, measure on new ones', ar: 'الملاءمة على أعمال قديمة والقياس على جديدة' }
+    problem:
+      - p: { en: 'Python''s module `statistics` fits a line. The program compares the MSE of the line and of the baseline, on the four old documents and on two new ones (made-up data).', ar: 'تستطيع وحدة `statistics` في بايثون ملاءمة خط. يقارن البرنامج قيمة MSE للخط وللنموذج المرجعي على المستندات الأربعة القديمة وعلى مستندين جديدين (بيانات مصطنعة).' }
+      - code:
+          lang: python
+          src: |
+            from statistics import linear_regression, mean
+
+            old = [(1, 6), (2, 5), (4, 13), (5, 12)]
+            new = [(3, 12), (6, 14)]
+
+            pages, minutes = zip(*old)
+            w, b = linear_regression(pages, minutes)
+            centre = mean(minutes)
+
+            def mse(data, model):
+                return mean((y - model(x)) ** 2 for x, y in data)
+
+            print(f"line: {w:g} * pages + {b:g}")
+            for name, data in (("old", old), ("new", new)):
+                print(name, f"line {mse(data, lambda x: w * x + b):g}",
+                      f"baseline {mse(data, lambda x: centre):g}")
+          out: |
+            line: 2 * pages + 3
+            old line 2.5 baseline 12.5
+            new line 5 baseline 17
+    steps:
+      - text: { en: 'The baseline also comes from the old data: it uses their mean of 9 minutes, not that of the new documents.', ar: 'يأتي النموذج المرجعي أيضًا من البيانات القديمة: فهو يستعمل متوسطها وهو 9 دقائق، لا متوسط المستندات الجديدة.' }
+      - text: { en: 'For the new documents the line says 9 and 15 minutes, so it is wrong by 3 and by 1. That a model does worse on new data than on its training data is normal, because it was chosen to fit the old ones.', ar: 'يتنبأ الخط للمستندين الجديدين بمدة 9 و15 دقيقة، فيخطئ بمقدار 3 و1. ومن المعتاد أن يكون أداء النموذج على بيانات جديدة أسوأ منه على بيانات التدريب، لأنه اختير ليلائم القديمة.' }
+    result: { en: 'On new data the MSE of the line is $5$ instead of $2.5$, still clearly below the $17$ of the baseline. Two documents are of course far too few for a reliable judgement.', ar: 'قيمة MSE للخط على البيانات الجديدة $5$ بدل $2.5$، وتبقى أقل بوضوح من $17$ للنموذج المرجعي. ومستندان فقط أقل بكثير مما يلزم لحكم موثوق.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Lines are used where an approximate number is enough and the reason should stay visible: the time for a job, the electricity used at a given outside temperature, the price of a flat by its area. Each slope can be read as a sentence. Because fitting is so cheap, a line is also a fair opponent for more complicated models.'
+      ar: 'تُستعمل الخطوط حيث يكفي عدد تقريبي وينبغي أن يبقى السبب ظاهرًا: مدة عمل ما، واستهلاك الكهرباء عند درجة حرارة خارجية معينة، وسعر شقة بحسب مساحتها. ويمكن قراءة كل ميل جملةً مفهومة. ولأن حساب الخط سهل وسريع، فهو أيضًا منافس عادل للنماذج الأعقد.'
+mistakes:
+  - wrong: { en: 'Taking prediction minus label for the residual.', ar: 'حساب الباقي على أنه التنبؤ ناقص التسمية.' }
+    right: { en: 'It is label minus prediction. The square hides the difference, the interpretation does not: a positive residual means the model said too little.', ar: 'الباقي هو التسمية ناقص التنبؤ. يُخفي التربيع هذا الفرق لكنه يظهر في التفسير: الباقي الموجب يعني أن النموذج أعطى أقل من الواقع.' }
+  - wrong: { en: 'Reading $b$ as a real value although $x = 0$ lies far from all data.', ar: 'تفسير $b$ قيمةً واقعية مع أن $x = 0$ بعيد عن كل البيانات.' }
+    right: { en: 'Then $b$ only fixes the height of the line. A document with no pages needs no $3$ minutes.', ar: 'عندئذ لا يحدد $b$ إلا ارتفاع الخط. فمستند بلا صفحات لا يحتاج إلى $3$ دقائق.' }
+  - wrong: { en: 'Comparing the MSE of two tasks with different units.', ar: 'مقارنة MSE بين مهمتين وحداتهما مختلفة.' }
+    right: { en: 'Compare each model with the baseline of its own task.', ar: 'قارن كل نموذج بالنموذج المرجعي لمهمته.' }
+  - wrong: { en: 'Deleting a point because its residual is large.', ar: 'حذف نقطة لأن باقيها كبير.' }
+    right: { en: 'Look for the reason first. A typing error is corrected; a real exception stays and is reported.', ar: 'ابحث عن السبب أولًا. خطأ الكتابة يُصحَّح، والاستثناء الحقيقي يبقى ويُذكر.' }
+summary:
+  - { en: 'Residual: label minus prediction. MSE: mean of the squared residuals.', ar: 'الباقي: التسمية ناقص التنبؤ. وMSE: متوسط مربعات البواقي.' }
+  - { en: 'Least-squares line: $w = \frac{S_{xy}}{S_{xx}}$ and $b = \bar{y} - w\bar{x}$, only for $S_{xx} > 0$.', ar: 'خط المربعات الصغرى: $w = \frac{S_{xy}}{S_{xx}}$ و$b = \bar{y} - w\bar{x}$، عندما $S_{xx} > 0$ فقط.' }
+  - { en: 'Outliers have great influence, because errors are squared.', ar: 'للقيم المتطرفة تأثير كبير لأن الأخطاء تُربَّع.' }
+  - { en: 'Compare with the baseline, test on new data, and do not trust the line outside the range of the data.', ar: 'قارن بالنموذج المرجعي، واختبر على بيانات جديدة، ولا تثق بالخط خارج مجال البيانات.' }
+checks:
+  - id: chk-reg-residual
+    ask:
+      - p: { en: 'The model is $\hat{y} = 4x - 1$. Which residual does the example $(3, 8)$ have?', ar: 'النموذج هو $\hat{y} = 4x - 1$. ما باقي المثال $(3, 8)$؟' }
+    form: { t: num, d: 1, c: ['-3', '0', '0', '0'] }
+    given: { w: 4, c: 1, p: [3, 8] }
+    explain:
+      en: 'The prediction is $4 \cdot 3 - 1 = 11$, and $8 - 11 = -3$. The point lies below the line, so the residual is negative.'
+      ar: 'التنبؤ $4 \cdot 3 - 1 = 11$، و$8 - 11 = -3$. تقع النقطة تحت الخط، فالباقي سالب.'
+    check: { by: claims, claims: ['given.w * given.p[0] - given.c + answer == given.p[1]'] }
+  - id: chk-reg-fit
+    ask:
+      - p: { en: 'Find the least-squares line for $(0, 1)$, $(1, 2)$ and $(2, 6)$. Give first $w$, then $b$.', ar: 'أوجد خط المربعات الصغرى للنقاط $(0, 1)$ و$(1, 2)$ و$(2, 6)$. اكتب $w$ أولًا ثم $b$.' }
+    form: { t: tuple, items: [ { t: num, d: 1, c: ['5/2', '0', '0', '0'] }, { t: num, d: 1, c: ['1/2', '0', '0', '0'] } ] }
+    given: { points: [[0, 1], [1, 2], [2, 6]] }
+    explain:
+      en: 'The means are $1$ and $3$. Then $w = \frac{(-1)(-2) + 0 \cdot (-1) + 1 \cdot 3}{1 + 0 + 1} = \frac{5}{2}$ and $b = 3 - \frac{5}{2} = \frac{1}{2}$. The line does not have to pass through any of the points.'
+      ar: 'المتوسطان $1$ و$3$. إذن $w = \frac{(-1)(-2) + 0 \cdot (-1) + 1 \cdot 3}{1 + 0 + 1} = \frac{5}{2}$ و$b = 3 - \frac{5}{2} = \frac{1}{2}$. وليس من الضروري أن يمر الخط بأي من النقاط.'
+    check: { by: script }
+  - id: chk-reg-pattern
+    ask:
+      - p: { en: 'Somebody fitted $\hat{y} = wx + b$ by least squares to three examples with $x = 1, 2, 3$. Which residuals, in this order, are possible?', ar: 'لاءم شخص الخط $\hat{y} = wx + b$ بالمربعات الصغرى مع ثلاثة أمثلة فيها $x = 1, 2, 3$. أي البواقي ممكنة بهذا الترتيب؟' }
+    options:
+      - { en: '$1, 1, -1$', ar: '$1, 1, -1$' }
+      - { en: '$1, -2, 1$', ar: '$1, -2, 1$' }
+      - { en: '$-1, 0, 1$', ar: '$-1, 0, 1$' }
+      - { en: '$2, -1, 0$', ar: '$2, -1, 0$' }
+    correct: [1]
+    given: { x: [1, 2, 3], options: [[1, 1, -1], [1, -2, 1], [-1, 0, 1], [2, -1, 0]] }
+    explain:
+      en: 'The residuals must add up to $0$, which excludes $1, 1, -1$ and $2, -1, 0$. The values $-1, 0, 1$ rise evenly: a slope larger by $1$ would remove them completely, so that line was not the best one.'
+      ar: 'يجب أن يكون مجموع البواقي $0$، وهذا يستبعد $1, 1, -1$ و$2, -1, 0$. أما $-1, 0, 1$ فتزداد بانتظام: ولو زاد الميل بمقدار $1$ لاختفت كلها، فلم يكن ذلك الخط هو الأفضل.'
+    check: { by: claims, claims: ['[i for i, r in enumerate(given.options) if sum(r) == 0 and sum(a*b for a, b in zip(r, given.x)) == 0] == [answer]'] }
+  - id: chk-reg-units
+    ask:
+      - p: { en: 'A model predicts durations in hours. Labels and predictions are now converted to minutes (one hour is $60$ minutes). What happens to the MSE?', ar: 'يتنبأ نموذج بمدد زمنية بالساعات. حُوّلت التسميات والتنبؤات الآن إلى دقائق (الساعة $60$ دقيقة). ماذا يحدث لقيمة MSE؟' }
+    options:
+      - { en: 'It stays the same, since the model is the same.', ar: 'تبقى كما هي لأن النموذج نفسه لم يتغير.' }
+      - { en: 'It is multiplied by $60$.', ar: 'تُضرب في $60$.' }
+      - { en: 'It is multiplied by $3600$.', ar: 'تُضرب في $3600$.' }
+    correct: [2]
+    given: { factor: 60, options: [1, 60, 3600] }
+    stated: [options]
+    explain:
+      en: 'Every residual becomes $60$ times as large, its square $60^2 = 3600$ times. The model has become neither better nor worse, which shows that an MSE means nothing without its unit.'
+      ar: 'يُضرب كل باقٍ في $60$، ويُضرب مربعه في $60^2 = 3600$. لم يصبح النموذج أفضل ولا أسوأ، وهذا يبيّن أن MSE لا معنى له دون وحدته.'
+    check: { by: claims, claims: ['given.options[int(answer)] * sum(e**2 for e in (1, 2)) == sum((given.factor * e)**2 for e in (1, 2))'] }
+related: [les-supervised-learning, les-linear-programming, les-correlation-regression, les-gradient-descent, les-training-validation]
+provenance: { text: original, data: synthetic }

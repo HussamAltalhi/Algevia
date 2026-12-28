@@ -756,6 +756,26 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *Diagrams* (also those of the exercises) place labels and loops where no arrow or other label is in the way. The data
     of the exercises is unchanged.
   - No dataset, engine, Worker, D1 or synchronisation change; no new dependency.
+- **D-85** 2026-12-28 · **Data, AI, research and professional domains** (Algevia 4.0 Release V, brief §20–24, C01–C18).
+  - *Curriculum first.* Subjects, objectives, prerequisites and assessment of the four domains passed the validator before
+    a lesson was written. Every lesson has one place; joins, probability, algorithms and tests stay in the lessons of
+    Release U and are linked, not repeated.
+  - *No separate exercises for these domains.* Exercise datasets are unchanged; a lesson links to categories that train the
+    same skill, and each subject says how it is assessed.
+  - *Made-up data only.* All studies, companies and figures in examples are invented and marked as such; no lesson presents a
+    simulation as a measured result. No external AI model is used; every program is small and gives the same output each time.
+  - *Standards and laws were opened, not remembered.* `references.yaml` records version or date, address and day of access.
+    A law is described, never applied to a real case; no lesson gives legal advice or suggests certification.
+  - *Terms of the Saudi data protection law* for controller and processor (جهة التحكم، جهة المعالجة). One Arabic word for cost
+    (تكلفة) in all lessons, also in six of Release U.
+  - *Security lessons are defensive*: how to protect, detect and recover; no attack instructions.
+  - *Scenarios close to common textbooks were replaced* in the pattern lessons.
+  - *Limit of the precached learning index raised from 64 to 90 KB* (`budgets.json`); measured 77.9 KB for 156 lessons. The
+    shell precache keeps its limit (5,381 of 6,200 KB). Lessons themselves are still loaded on demand.
+  - *Learning paths are grouped by domain*, because 27 in one list were hard to scan.
+  - *Overlapping session checks* (`CloudSection.tsx`): an older check never replaces a newer result. The fault was there
+    before 4.0 and only affected the displayed status. Sign-in, tokens and requests are unchanged.
+  - No dataset, engine, Worker, D1 or synchronisation change; no new dependency.
 
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).

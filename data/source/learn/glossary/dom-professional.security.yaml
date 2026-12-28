@@ -1,0 +1,149 @@
+- id: trm-confidentiality
+  term: { en: 'confidentiality', ar: 'سرية البيانات' }
+  definition:
+    en: 'The security goal that data can be read only by those who are allowed to read them.'
+    ar: 'هدف أمني معناه ألا يقرأ البيانات إلا من يحق له قراءتها.'
+  domains: [dom-professional]
+  related: [trm-integrity, trm-availability, trm-encryption]
+- id: trm-integrity
+  term: { en: 'integrity', ar: 'سلامة البيانات' }
+  definition:
+    en: 'The security goal that data are correct and complete, and are changed only by those who may change them and in the intended way.'
+    ar: 'هدف أمني معناه أن تكون البيانات صحيحة كاملة، وألا يغيّرها إلا من يحق له ذلك وبالطريقة المقصودة.'
+  domains: [dom-professional]
+  related: [trm-confidentiality, trm-availability, trm-hash-function]
+- id: trm-availability
+  term: { en: 'availability', ar: 'توافر الخدمة' }
+  definition:
+    en: 'The security goal that data and services can be used when they are needed.'
+    ar: 'هدف أمني معناه أن تكون البيانات والخدمات قابلة للاستعمال عند الحاجة إليها.'
+  domains: [dom-professional]
+  related: [trm-confidentiality, trm-integrity]
+- id: trm-vulnerability
+  term: { en: 'vulnerability', ar: 'ثغرة أمنية' }
+  definition:
+    en: 'A weakness of a system or a procedure that allows a threat to cause harm, for example a missing update or a door that does not close.'
+    ar: 'نقطة ضعف في نظام أو إجراء تتيح لتهديد أن يسبب ضررًا، مثل تحديث لم يُثبَّت أو باب لا يُغلق.'
+  domains: [dom-professional]
+  related: [trm-risk]
+- id: trm-risk
+  term: { en: 'security risk', ar: 'خطر أمني' }
+  definition:
+    en: 'The possibility that a threat uses a vulnerability, judged by how likely this is and how much harm it would do.'
+    ar: 'إمكان أن يستغل تهديدٌ ثغرةً، ويُقدَّر باحتمال وقوع ذلك وبمقدار الضرر الذي يسببه.'
+  domains: [dom-professional]
+  related: [trm-vulnerability]
+- id: trm-authentication
+  term: { en: 'authentication', ar: 'مصادقة' }
+  definition:
+    en: 'Checking with evidence that somebody or something really is who or what it claims to be. It does not yet say what this person may do.'
+    ar: 'التحقق بدليل من أن الشخص أو الشيء هو حقًا ما يدّعي أنه هو. وهي لا تبيّن بعدُ ما يُسمح لهذا الشخص بفعله.'
+  domains: [dom-professional]
+  related: [trm-multi-factor, trm-authorisation]
+- id: trm-multi-factor
+  term: { en: 'multi-factor authentication', ar: 'مصادقة متعددة العوامل' }
+  abbr: 'MFA'
+  definition:
+    en: 'Authentication with evidence of at least two different kinds: something you know, something you have, something you are.'
+    ar: 'مصادقة بأدلة من نوعين مختلفين على الأقل: شيء تعرفه، أو شيء تملكه، أو شيء هو جزء منك.'
+  domains: [dom-professional]
+  related: [trm-authentication]
+- id: trm-salt
+  term: { en: 'salt', ar: 'قيمة تمليح' }
+  definition:
+    en: 'A random value, different for each account, that enters the hash calculation of a password and is stored beside the result. It makes equal passwords look different and precomputed tables useless. It need not be secret.'
+    ar: 'قيمة عشوائية تختلف من حساب إلى آخر، تدخل في حساب تجزئة كلمة المرور وتُحفظ بجانب النتيجة. تجعل كلمات المرور المتساوية تبدو مختلفة، وتُبطل فائدة الجداول المحسوبة مسبقًا. ولا يلزم أن تكون سرية.'
+  domains: [dom-professional]
+  related: [trm-authentication, trm-hash-function]
+- id: trm-authorisation
+  term: { en: 'authorisation', ar: 'تخويل' }
+  definition:
+    en: 'Deciding whether an authenticated person or program may carry out a certain action on a certain object.'
+    ar: 'تحديد ما إذا كان يحق لشخص أو برنامج ثبتت هويته أن ينفّذ فعلًا معيّنًا على شيء معيّن.'
+  domains: [dom-professional]
+  related: [trm-authentication, trm-rbac]
+- id: trm-least-privilege
+  term: { en: 'least privilege', ar: 'الحد الأدنى من الصلاحيات' }
+  definition:
+    en: 'The principle that every person and every program has only the permissions its task needs, and only for as long as it needs them.'
+    ar: 'مبدأ ألا يكون لأي شخص أو برنامج إلا ما تحتاج إليه مهمته من صلاحيات، وطوال مدة الحاجة إليها فقط.'
+  domains: [dom-professional]
+  related: [trm-authorisation, trm-rbac]
+- id: trm-rbac
+  term: { en: 'role-based access control', ar: 'تحكم في الوصول حسب الأدوار' }
+  abbr: 'RBAC'
+  definition:
+    en: 'Access control in which permissions are attached to roles and people receive roles. A person with several roles has the union of their permissions.'
+    ar: 'تحكم في الوصول تُربط فيه الصلاحيات بالأدوار ويُعطى الأشخاص أدوارًا. ومن له عدة أدوار يملك اتحاد صلاحياتها.'
+  domains: [dom-professional]
+  related: [trm-authorisation, trm-least-privilege]
+- id: trm-hash-function
+  term: { en: 'cryptographic hash function', ar: 'دالة تجزئة تعموية' }
+  definition:
+    en: 'A function that turns data of any length into a value of fixed length, for which no practical way is known to find data for a given value, or two different inputs with the same value. It uses no key.'
+    ar: 'دالة تحوّل بيانات من أي طول إلى قيمة ثابتة الطول، ولا تُعرف طريقة عملية لإيجاد بيانات تقابل قيمة معطاة، ولا لإيجاد مدخلين مختلفين لهما القيمة نفسها. وهي لا تستعمل مفتاحًا.'
+  domains: [dom-professional]
+  related: [trm-digital-signature, trm-salt, trm-checksum]
+- id: trm-digital-signature
+  term: { en: 'digital signature', ar: 'توقيع رقمي' }
+  definition:
+    en: 'A value computed from the hash of a message with a private key. With the public key anybody can verify that the holder of the private key signed exactly this message. It does not hide the message.'
+    ar: 'قيمة تُحسب من ناتج تجزئة الرسالة بالمفتاح الخاص. ويستطيع أي شخص بالمفتاح العام التحقق من أن حامل المفتاح الخاص وقّع هذه الرسالة بعينها. وهو لا يخفي الرسالة.'
+  domains: [dom-professional]
+  related: [trm-hash-function, trm-public-key, trm-private-key]
+- id: trm-symmetric-encryption
+  term: { en: 'symmetric encryption', ar: 'تشفير متماثل' }
+  definition:
+    en: 'Encryption in which the same secret key encrypts and decrypts. It is fast, but both sides must first have the key.'
+    ar: 'تشفير يُستعمل فيه المفتاح السري نفسه للتشفير ولفكّه. وهو سريع، لكن يجب أن يكون المفتاح عند الطرفين أولًا.'
+  domains: [dom-professional]
+  related: [trm-encryption, trm-public-key]
+- id: trm-personal-data
+  term: { en: 'personal data', ar: 'بيانات شخصية' }
+  definition:
+    en: 'Data about a person who is identified or can be identified, directly or together with other data. A name is not necessary.'
+    ar: 'بيانات تتعلق بشخص معروف أو يمكن التعرّف عليه، مباشرة أو بالاستعانة ببيانات أخرى. ولا يلزم وجود اسم.'
+  domains: [dom-professional]
+  related: [trm-data-minimisation, trm-pseudonymisation, trm-anonymisation]
+- id: trm-data-minimisation
+  term: { en: 'data minimisation', ar: 'تقليل البيانات' }
+  definition:
+    en: 'The principle of collecting and keeping only those personal data that a stated purpose needs, and only as precisely as it needs them.'
+    ar: 'مبدأ ألا يُجمع ويُحفظ من البيانات الشخصية إلا ما يحتاج إليه غرض معلن، وبالدقة اللازمة له فقط.'
+  domains: [dom-professional]
+  related: [trm-personal-data]
+- id: trm-pseudonymisation
+  term: { en: 'pseudonymisation', ar: 'استعمال الأسماء المستعارة' }
+  definition:
+    en: 'Replacing names and other direct identifiers by codes, while the information that connects codes and people is kept separately and protected. The data remain personal for everybody who can restore the connection.'
+    ar: 'استبدال الأسماء وغيرها من المعرّفات المباشرة برموز، مع حفظ المعلومات التي تربط الرموز بالأشخاص في مكان منفصل محمي. وتبقى البيانات شخصية بالنسبة إلى كل من يستطيع استعادة الصلة.'
+  domains: [dom-professional]
+  related: [trm-anonymisation, trm-personal-data]
+- id: trm-anonymisation
+  term: { en: 'anonymisation', ar: 'إخفاء الهوية' }
+  definition:
+    en: 'Changing data so that they can no longer be connected with a person by any means that somebody could realistically use. Deleting the names alone is usually not enough.'
+    ar: 'تغيير البيانات بحيث لا يعود ممكنًا ربطها بشخص بأي وسيلة يمكن أن يستعملها أحد في الواقع. ولا يكفي عادةً حذف الأسماء وحده.'
+  domains: [dom-professional]
+  related: [trm-pseudonymisation, trm-k-anonymity]
+- id: trm-k-anonymity
+  term: { en: 'k-anonymity', ar: 'خاصية k-إخفاء الهوية' }
+  definition:
+    en: 'The property of a table that every occurring combination of values of the chosen quasi-identifiers occurs in at least k rows. It says nothing about the variety of the sensitive values.'
+    ar: 'خاصية لجدول معناها أن كل تركيبة واردة من قيم أشباه المعرّفات المختارة ترد في k من الصفوف على الأقل. وهي لا تقول شيئًا عن تنوع القيم الحساسة.'
+  domains: [dom-professional]
+  related: [trm-anonymisation]
+- id: trm-data-controller
+  term: { en: 'data controller', ar: 'جهة التحكم' }
+  definition:
+    en: 'The person or organisation that decides, alone or together with others, why and how personal data are processed.'
+    ar: 'الشخص أو الجهة التي تقرر، وحدها أو مع غيرها، لماذا تُعالج البيانات الشخصية وكيف. وهذا لفظ النظام السعودي، وتُسمّى أيضًا «مراقب البيانات».'
+  domains: [dom-professional]
+  related: [trm-data-processor, trm-personal-data]
+- id: trm-data-processor
+  term: { en: 'data processor', ar: 'جهة المعالجة' }
+  definition:
+    en: 'The person or organisation that processes personal data on behalf of a controller and on its instructions.'
+    ar: 'الشخص أو الجهة التي تعالج البيانات الشخصية نيابة عن جهة التحكم وبحسب تعليماتها. وهذا لفظ النظام السعودي، وتُسمّى أيضًا «معالج البيانات».'
+  domains: [dom-professional]
+  related: [trm-data-controller]

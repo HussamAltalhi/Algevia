@@ -385,6 +385,32 @@ test('offline: the device stays signed in locally, no request is attempted; back
   await expectNothingStored(page, mock);
 });
 
+test('offline: an answer still under way when the connection ends does not replace the offline status', async ({
+  page,
+  context,
+}) => {
+  const mock = new MockApi(API, APP);
+  await mock.install(context);
+  await lang(page, 'en');
+  await signIn(page);
+  let release = () => undefined as void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(`${API}/v1/sessions`, async (r) => {
+    await held;
+    await r.fallback();
+  });
+  const asked = page.waitForRequest(`${API}/v1/sessions`);
+  await page.evaluate(() => dispatchEvent(new Event('online'))); // starts a check with the server
+  await asked;
+  await context.setOffline(true);
+  await expect(page.getByTestId('cloud-status')).toHaveText(/^Offline — signed in on this device/);
+  const answered = page.waitForResponse(`${API}/v1/sessions`);
+  release();
+  await (await answered).finished();
+  await page.waitForTimeout(500); // time for a late answer to be shown by mistake
+  await expect(page.getByTestId('cloud-status')).toHaveText(/^Offline — signed in on this device/);
+});
+
 test('two tabs: the second borrows a short-lived access token in memory, the refresh token never leaves the first; sign-out ends both', async ({
   page,
   context,

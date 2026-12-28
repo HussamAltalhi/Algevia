@@ -2,6 +2,39 @@
 
 Last update: 2026-12-28. Evidence links point to `reports/`.
 
+## 2026-12-28 — Algevia 4.0 Release V: data, AI, research and professional domains (D-85), on `release-v-domains`
+
+- **Content (REAL counts):** 72 new lessons — data 18, artificial intelligence 17, research and statistics 11, professional
+  technology 26 — with 479 worked examples and 286 knowledge checks. In all: 156 lessons, 1,063 worked examples, 603 checks,
+  452 terms, 116 formulas with an example each, 249 concepts, 27 paths. Content version 1.2.0. C01–C18 are fully implemented;
+  the published lessons were compared with the lists in sections 20–24 of the brief.
+- **Verification (REAL):** of 1,782 examples and checks 1,732 were executed (1,041 claims, 485 scripts, 206 programs); 50 are
+  editorial reviews. 1,988 displayed calculations were recomputed and 252 programs run. 1,553 formulas have no value to
+  compare (symbols, definitions) and were only read.
+- **Independent review:** a second AI agent recomputed each of the 13 batches and answered the review-only questions before
+  seeing the key. Corrected among others: a question on delivery order with a second right answer; a wrong statement on when Git
+  reports a conflict; "a container image runs everywhere"; the SQL standard's definition of `SERIALIZABLE`; an access check
+  that could be bypassed; an encryption example that seemed to reveal its key. Ten scenarios close to common textbooks were
+  replaced. No person has read all lessons.
+- **Sources:** 30 references with version or date, address and day of access; the reviewers opened the standards and laws
+  again. The Saudi implementing regulations were not examined, and the lesson says so.
+- **Found by tests, fixed:** answer fields for three numbers wider than a phone (also in exercises); with cloud sign-in on, a
+  session check still under way when the connection ended showed "Signed in" instead of "Offline" (older than 4.0; the new test
+  fails without the fix).
+- **Regression gate (REAL, local, Edge, `--full --run`):** 24 of 25 checks and the clean tree passed — unit 1224, Python 211,
+  Worker 121, cloud E2E 34, SymPy and steps on all seven datasets. The E2E check ended 186 of 187: the screenshot test for cut
+  formulas ran out of its two minutes on a busy machine. It now photographs the screen instead of the whole page (15 s instead
+  of 38–60 s, same comparison, its deliberately cut formula still detected); the complete E2E suite then passed 187 of 187.
+- **Size:** first load 204.7 KB gzip (limit 230), shell precache 5,381 KB (6,200), lesson index 77.9 KB (limit raised from 64 to
+  90 by D-85).
+- **Not done here:** no screen-reader review; no comparison with a textbook; legal lessons were not read by a lawyer.
+
+## 2026-12-28 — Algevia 4.0 Release U released (D-84)
+
+- **Released (REAL):** PR #36 merged with the owner's approval as `6bdafa8` (tree identical to the tested `b7d6498`), all six CI
+  checks and Pages run 52224399008 passed at the first attempt. Live `verify-deployment --all-chunks` passed (every dataset
+  chunk, 87 Learning Center files, content 1.1.0); Edge offline check of the live site 36/36. Rollback target: `5ce6da4`.
+
 ## 2026-12-28 — Algevia 4.0 Release U: Mathematics, Computer Science and Puzzle Academy (D-84), on `release-u-academy`
 
 - **Content (REAL counts):** 84 lessons (T: 9) for all 66 exercise categories and all 17 puzzle types, 584 worked examples

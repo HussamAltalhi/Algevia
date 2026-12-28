@@ -61,8 +61,9 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   or Markdown. The menu is grouped (Learn, Practise smarter, Puzzles, Your progress, App) and Home lists every
   section; every earlier page keeps its address. **Mixed Practice** draws one batch from several categories, and
   **Favorites** collects starred exercises.
-- **Learning Center (Algevia 4.0, in progress):** 84 bilingual lessons, one for every exercise category and a tutorial
-  for each of the 17 puzzle types, with worked examples that open step by step, short knowledge checks, learning paths,
+- **Learning Center (Algevia 4.0, in progress):** 156 bilingual lessons: one for every exercise category, a tutorial
+  for each of the 17 puzzle types, and 72 lessons on data, artificial intelligence, research and professional technology.
+  They come with worked examples that open step by step, short knowledge checks, learning paths,
   a formula library, a glossary, flashcards, a concept map and a step tutor. Examples are original and recomputed by an
   independent check; they are not counted as exercises.
   Rules: [`docs/EDUCATIONAL_CONTENT_SPEC.md`](docs/EDUCATIONAL_CONTENT_SPEC.md).

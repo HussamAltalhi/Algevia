@@ -1,0 +1,55 @@
+# Concepts of the domain Research and Statistics. Prerequisites may stand in another domain; they are not taught twice.
+- id: con-research-question
+  name: { en: 'Problem, question, objective and hypothesis', ar: 'المشكلة والسؤال والهدف والفرضية' }
+  requires: []
+- id: con-variables-research
+  name: { en: 'Independent, dependent and confounding variables', ar: 'المتغير المستقل والتابع والمربك' }
+  requires: [con-research-question]
+- id: con-literature-review
+  name: { en: 'Literature review and research gap', ar: 'مراجعة الأدبيات والفجوة البحثية' }
+  requires: [con-research-question, con-truth-table]
+- id: con-research-design
+  name: { en: 'Quantitative, qualitative and mixed methods', ar: 'المناهج الكمية والنوعية والمختلطة' }
+  requires: [con-variables-research]
+- id: con-experimental-design
+  name: { en: 'Experiments: control, randomisation, blocking', ar: 'التجارب: الضبط والتعيين العشوائي والتقسيم إلى كتل' }
+  requires: [con-variables-research, con-permutation]
+- id: con-sampling
+  name: { en: 'Population, frame and sampling methods', ar: 'المجتمع والإطار وطرق المعاينة' }
+  requires: [con-research-question, con-combination]
+- id: con-validity-reliability
+  name: { en: 'Validity and reliability', ar: 'الصدق والثبات' }
+  requires: [con-experimental-design]
+- id: con-reproducibility
+  name: { en: 'Reproducibility and replication', ar: 'إعادة الإنتاج وتكرار الدراسة' }
+  requires: [con-validity-reliability]
+- id: con-research-ethics
+  name: { en: 'Research ethics', ar: 'أخلاقيات البحث' }
+  requires: [con-research-design]
+- id: con-scientific-writing
+  name: { en: 'Structure of a scientific paper', ar: 'بنية الورقة العلمية' }
+  requires: [con-literature-review, con-research-design]
+- id: con-normal-distribution
+  name: { en: 'Normal distribution and z-values', ar: 'التوزيع الطبيعي والقيم المعيارية' }
+  requires: [con-variance, con-definite-integral]
+- id: con-standard-error
+  name: { en: 'Sampling distribution and standard error', ar: 'توزيع المعاينة والخطأ المعياري' }
+  requires: [con-normal-distribution, con-binomial-distribution]
+- id: con-confidence-interval
+  name: { en: 'Confidence interval and its meaning', ar: 'فترة الثقة ومعناها' }
+  requires: [con-standard-error]
+- id: con-hypothesis-test
+  name: { en: 'Null hypothesis, p-value and errors', ar: 'الفرضية الصفرية والقيمة الاحتمالية ونوعا الخطأ' }
+  requires: [con-standard-error, con-research-question]
+- id: con-correlation
+  name: { en: 'Correlation and the least-squares line', ar: 'الارتباط الخطي وخط المربعات الصغرى' }
+  requires: [con-variance]
+- id: con-causation
+  name: { en: 'Correlation is not causation', ar: 'الارتباط ليس سببية' }
+  requires: [con-correlation, con-variables-research]
+- id: con-effect-size
+  name: { en: 'Effect size and power', ar: 'حجم الأثر وقوة الاختبار' }
+  requires: [con-hypothesis-test, con-confidence-interval]
+- id: con-multiple-testing
+  name: { en: 'Many tests at once', ar: 'تعدد الاختبارات' }
+  requires: [con-hypothesis-test, con-probability]

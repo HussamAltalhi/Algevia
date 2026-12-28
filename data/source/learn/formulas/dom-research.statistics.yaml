@@ -1,0 +1,202 @@
+- id: fml-z-value
+  name: { en: 'z-value', ar: 'القيمة المعيارية' }
+  tex: 'z = \frac{x - \mu}{\sigma}, \quad x = \mu + z\sigma'
+  variables:
+    - { tex: 'x', means: { en: 'the value', ar: 'القيمة' } }
+    - { tex: '\mu', means: { en: 'the mean of the distribution', ar: 'متوسط التوزيع' } }
+    - { tex: '\sigma', means: { en: 'its standard deviation', ar: 'انحرافه المعياري' } }
+  conditions:
+    - { en: '$\sigma > 0$.', ar: 'الشرط $\sigma > 0$.' }
+    - { en: 'The z-value can be calculated in every distribution that has a mean and a standard deviation. The areas from the table of the normal distribution may be used only when the quantity is at least approximately normally distributed.', ar: 'يمكن حساب القيمة المعيارية في كل توزيع له متوسط وانحراف معياري. أما مساحات جدول التوزيع الطبيعي فلا تُستعمل إلا إذا كان توزيع المقدار طبيعيًا ولو تقريبًا.' }
+  example:
+    id: ex-fml-z-value
+    title: { en: 'Back from z to the value', ar: 'العودة من القيمة المعيارية إلى القيمة' }
+    problem:
+      - p: { en: 'A quantity has the mean $170$ and the standard deviation $8$. Which value has the z-value $-1.25$?', ar: 'متوسط مقدار ما $170$ وانحرافه المعياري $8$. ما القيمة التي قيمتها المعيارية $-1.25$؟' }
+    given: { mu: 170, sigma: 8, z: '-1.25' }
+    steps:
+      - text: { en: 'Go $1.25$ standard deviations down from the mean.', ar: 'انزل من المتوسط بمقدار $1.25$ من الانحراف المعياري.' }
+        math: '170 + (-1.25) \cdot 8 = 170 - 10 = 160'
+    result: { en: 'The value is $160$.', ar: 'القيمة هي $160$.' }
+    answer: 160
+    check: { by: claims, claims: ['(answer - given.mu) / given.sigma == given.z'] }
+- id: fml-standard-error
+  name: { en: 'Standard error of a mean', ar: 'الخطأ المعياري للمتوسط' }
+  tex: '\mathrm{SE} = \frac{\sigma}{\sqrt{n}}'
+  variables:
+    - { tex: '\sigma', means: { en: 'the standard deviation of the population', ar: 'الانحراف المعياري للمجتمع' } }
+    - { tex: 'n', means: { en: 'the number of values in the sample', ar: 'عدد القيم في العينة' } }
+  conditions:
+    - { en: 'The values are drawn at random and independently of each other. This holds approximately without replacement when the sample is a small part of the population.', ar: 'تُسحب القيم عشوائيًا ومستقلة بعضها عن بعض. ويصح ذلك تقريبًا عند السحب دون إرجاع إذا كانت العينة جزءًا صغيرًا من المجتمع.' }
+    - { en: 'If $\sigma$ is unknown, it is replaced by the standard deviation $s$ of the sample (divide by $n - 1$); the result is then an estimate itself.', ar: 'إذا كان $\sigma$ مجهولًا وُضع مكانه الانحراف المعياري للعينة $s$ (بالقسمة على $n - 1$)، وتكون النتيجة عندئذ تقديرًا أيضًا.' }
+  example:
+    id: ex-fml-standard-error
+    title: { en: 'Eighty-one measurements', ar: 'واحد وثمانون قياسًا' }
+    problem:
+      - p: { en: 'Single measurements have the standard deviation $6$. Find the standard error of the mean of $81$ independent measurements.', ar: 'الانحراف المعياري للقياسات المفردة $6$. أوجد الخطأ المعياري لمتوسط قياسات مستقلة عددها $81$.' }
+    given: { sigma: 6, n: 81 }
+    steps:
+      - text: { en: 'Divide by the root of the number, not by the number.', ar: 'اقسم على جذر العدد لا على العدد نفسه.' }
+        math: '\mathrm{SE} = \frac{6}{\sqrt{81}} = \frac{6}{9} = \frac{2}{3}'
+    values: { '\mathrm{SE}': 'given.sigma / sqrt(given.n)' }
+    result: { en: 'The standard error is $\frac{2}{3}$.', ar: 'الخطأ المعياري $\frac{2}{3}$.' }
+    answer: '2/3'
+    check: { by: claims, claims: ['answer**2 * given.n == given.sigma**2', 'answer > 0'] }
+- id: fml-confidence-interval
+  name: { en: 'Confidence interval for a mean', ar: 'فترة الثقة للمتوسط' }
+  tex: '\bar{x} \pm z^{*} \cdot \frac{\sigma}{\sqrt{n}}'
+  variables:
+    - { tex: '\bar{x}', means: { en: 'the mean of the sample', ar: 'متوسط العينة' } }
+    - { tex: 'z^{*}', means: { en: 'the critical value of the confidence level: about $1.645$ for 90 %, $1.96$ for 95 %, $2.576$ for 99 %', ar: 'القيمة الحرجة لمستوى الثقة: نحو $1.645$ عند 90 % و$1.96$ عند 95 % و$2.576$ عند 99 %' } }
+    - { tex: '\frac{\sigma}{\sqrt{n}}', means: { en: 'the standard error', ar: 'الخطأ المعياري' } }
+  conditions:
+    - { en: 'The values are drawn at random and independently, and their distribution is normal or $n$ is large.', ar: 'تُسحب القيم عشوائيًا ومستقلة بعضها عن بعض، ويكون توزيعها طبيعيًا أو يكون $n$ كبيرًا.' }
+    - { en: 'If $\sigma$ is unknown, use the sample value $s$ and, instead of $z^{*}$, the critical value of the t distribution with $n - 1$ degrees of freedom. For large $n$ the two critical values are almost equal.', ar: 'إذا كان $\sigma$ مجهولًا فاستعمل قيمة العينة $s$، واستعمل بدل $z^{*}$ القيمة الحرجة لتوزيع t بدرجات حرية عددها $n - 1$. وعندما يكون $n$ كبيرًا تتساوى القيمتان الحرجتان تقريبًا.' }
+  example:
+    id: ex-fml-confidence-interval
+    title: { en: 'A 90 % interval', ar: 'فترة ثقة 90 %' }
+    problem:
+      - p: { en: 'Known: $\sigma = 20$, $n = 100$, $\bar{x} = 340$. Find the 90 % interval with the critical value $1.645$.', ar: 'المعطيات: $\sigma = 20$ و$n = 100$ و$\bar{x} = 340$. أوجد فترة الثقة 90 % بالقيمة الحرجة $1.645$.' }
+    given: { sigma: 20, n: 100, mean: 340, level: 90, z: '1.645' }
+    steps:
+      - text: { en: 'The standard error is $\frac{20}{10} = 2$. The margin of error:', ar: 'الخطأ المعياري $\frac{20}{10} = 2$. وهامش الخطأ:' }
+        math: '1.645 \cdot 2 = 3.29'
+    result: { en: 'The interval is $[336.71, 343.29]$.', ar: 'الفترة هي $[336.71, 343.29]$.' }
+    answer: ['336.71', '343.29']
+    check:
+      by: claims
+      claims:
+        - '(answer[0] + answer[1]) / 2 == given.mean and answer[1] > answer[0]'
+        - '((answer[1] - answer[0]) / 2)**2 * given.n == (given.z * given.sigma)**2'
+        - 'abs(erf(given.z / sqrt(2)) - given.level / 100) < Rational(1, 10000)'
+- id: fml-sample-size
+  name: { en: 'Sample size for a margin of error', ar: 'حجم العينة اللازم لهامش خطأ' }
+  tex: 'n \ge \left(\frac{z^{*} \cdot \sigma}{E}\right)^2'
+  variables:
+    - { tex: 'E', means: { en: 'the largest margin of error that is acceptable', ar: 'أكبر هامش خطأ مقبول' } }
+    - { tex: 'z^{*}', means: { en: 'the critical value of the confidence level', ar: 'القيمة الحرجة لمستوى الثقة' } }
+    - { tex: '\sigma', means: { en: 'the standard deviation of the population, known or estimated in advance', ar: 'الانحراف المعياري للمجتمع، معلومًا أو مقدّرًا مسبقًا' } }
+  conditions:
+    - { en: 'Independent random draws. The result is rounded up to the next whole number, never down.', ar: 'سحوبات عشوائية مستقلة. وتُقرَّب النتيجة إلى العدد الصحيح الأكبر التالي، لا إلى الأصغر أبدًا.' }
+    - { en: 'With an estimated $\sigma$ the number is a plan, not a guarantee.', ar: 'إذا كان $\sigma$ مقدّرًا فالعدد خطة لا ضمان.' }
+  example:
+    id: ex-fml-sample-size
+    title: { en: 'A margin of five', ar: 'هامش قدره خمسة' }
+    problem:
+      - p: { en: 'Let $\sigma = 30$ and $z^{*} = 1.96$. How many values are needed for a margin of error of at most $5$?', ar: 'ليكن $\sigma = 30$ و$z^{*} = 1.96$. كم قيمة تلزم لكي لا يزيد هامش الخطأ على $5$؟' }
+    given: { sigma: 30, z: '1.96', E: 5 }
+    steps:
+      - text: { en: 'Insert, then round up.', ar: 'عوّض ثم قرّب إلى الأعلى.' }
+        math: '\left(\frac{1.96 \cdot 30}{5}\right)^2 = 11.76^2 = 138.2976'
+    result: { en: 'At least $139$ values are needed.', ar: 'عدد القيم اللازمة $139$ على الأقل.' }
+    answer: 139
+    check: { by: claims, claims: ['given.z**2 * given.sigma**2 / answer <= given.E**2 < given.z**2 * given.sigma**2 / (answer - 1)'] }
+- id: fml-correlation
+  name: { en: 'Correlation coefficient', ar: 'معامل الارتباط الخطي' }
+  tex: 'r = \frac{S_{xy}}{\sqrt{S_{xx} \cdot S_{yy}}}, \quad S_{xy} = \sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})'
+  variables:
+    - { tex: 'S_{xy}', means: { en: 'the sum of the products of the deviations', ar: 'مجموع حواصل ضرب الانحرافات' } }
+    - { tex: 'S_{xx},\; S_{yy}', means: { en: 'the sums of the squared deviations of $x$ and of $y$', ar: 'مجموعا مربعات انحرافات $x$ وانحرافات $y$' } }
+  conditions:
+    - { en: 'Neither quantity is constant, so $S_{xx} > 0$ and $S_{yy} > 0$.', ar: 'ليس أي من المقدارين ثابتًا، أي $S_{xx} > 0$ و$S_{yy} > 0$.' }
+    - { en: 'The coefficient describes a linear relationship. Look at the points before you interpret it.', ar: 'يصف المعامل علاقة خطية. فانظر إلى النقاط قبل تفسيره.' }
+  example:
+    id: ex-fml-correlation
+    title: { en: 'Three points', ar: 'ثلاث نقاط' }
+    problem:
+      - p: { en: 'Find $r$ for the points $(1, 2)$, $(2, 6)$ and $(3, 4)$.', ar: 'أوجد $r$ للنقاط $(1, 2)$ و$(2, 6)$ و$(3, 4)$.' }
+    given: { P: [[1, 2], [2, 6], [3, 4]] }
+    steps:
+      - text: { en: 'The means are $2$ and $4$. The deviations are $-1, 0, 1$ and $-2, 2, 0$.', ar: 'المتوسطان $2$ و$4$. والانحرافات $-1, 0, 1$ و$-2, 2, 0$.' }
+        math: 'S_{xy} = 2 + 0 + 0 = 2, \quad S_{xx} = 2, \quad S_{yy} = 8'
+      - text: { en: 'Insert.', ar: 'عوّض.' }
+        math: 'r = \frac{2}{\sqrt{2 \cdot 8}} = \frac{2}{4} = \frac{1}{2}'
+    values:
+      'S_{xy}': 'sum(x*y for x, y in given.P) - sum(x for x, y in given.P) * sum(y for x, y in given.P) / 3'
+      'S_{xx}': 'sum(x*x for x, y in given.P) - sum(x for x, y in given.P)**2 / 3'
+      'S_{yy}': 'sum(y*y for x, y in given.P) - sum(y for x, y in given.P)**2 / 3'
+      'r': 'answer'
+    result: { en: 'The coefficient is $r = \frac{1}{2}$.', ar: 'المعامل $r = \frac{1}{2}$.' }
+    answer: '1/2'
+    check:
+      by: claims
+      claims:
+        - 'eq(answer * sqrt(sum((x - u)**2 for x, y in given.P for u, v in given.P) * sum((y - v)**2 for x, y in given.P for u, v in given.P)), sum((x - u) * (y - v) for x, y in given.P for u, v in given.P))'
+- id: fml-regression-line
+  name: { en: 'Least-squares line', ar: 'خط المربعات الصغرى' }
+  tex: '\hat{y} = wx + b, \quad w = \frac{S_{xy}}{S_{xx}}, \quad b = \bar{y} - w\bar{x}'
+  variables:
+    - { tex: '\hat{y}', means: { en: 'the predicted value of $y$', ar: 'قيمة $y$ المتوقعة' } }
+    - { tex: 'w', means: { en: 'the slope: change of the prediction when $x$ grows by $1$', ar: 'الميل: مقدار تغيّر التنبؤ عندما يزداد $x$ بمقدار $1$' } }
+    - { tex: 'b', means: { en: 'the prediction for $x = 0$', ar: 'التنبؤ عند $x = 0$' } }
+    - { tex: 'S_{xy},\; S_{xx}', means: { en: 'the sum of the products of the deviations and the sum of the squared deviations of $x$', ar: 'مجموع حواصل ضرب الانحرافات ومجموع مربعات انحرافات $x$' } }
+  conditions:
+    - { en: '$S_{xx} > 0$: the values of $x$ are not all equal.', ar: 'الشرط $S_{xx} > 0$، أي أن قيم $x$ ليست كلها متساوية.' }
+    - { en: 'The line minimises the squared vertical distances and serves to predict $y$ from $x$, within the range of the data.', ar: 'يجعل هذا الخط مجموع مربعات المسافات الرأسية أصغر ما يمكن، ويفيد في التنبؤ بالمقدار $y$ من $x$ ضمن مجال البيانات.' }
+  example:
+    id: ex-fml-regression-line
+    title: { en: 'From sums to a line', ar: 'من المجاميع إلى الخط' }
+    problem:
+      - p: { en: 'Given are $\bar{x} = 5$, $\bar{y} = 7$, $S_{xx} = 8$ and $S_{xy} = -12$. Find the line.', ar: 'المعطيات $\bar{x} = 5$ و$\bar{y} = 7$ و$S_{xx} = 8$ و$S_{xy} = -12$. أوجد الخط.' }
+    given: { mx: 5, my: 7, sxx: 8, sxy: -12 }
+    steps:
+      - text: { en: 'The slope first:', ar: 'الميل أولًا:' }
+        math: 'w = \frac{-12}{8} = -\frac{3}{2}'
+      - text: { en: 'The line passes through the point of the means.', ar: 'يمر الخط بنقطة المتوسطين.' }
+        math: 'b = 7 - \left(-\frac{3}{2}\right) \cdot 5 = \frac{29}{2}'
+    values: { w: 'answer[0]', b: 'answer[1]' }
+    result: { en: 'The line is $\hat{y} = -\frac{3}{2}x + \frac{29}{2}$.', ar: 'الخط هو $\hat{y} = -\frac{3}{2}x + \frac{29}{2}$.' }
+    answer: ['-3/2', '29/2']
+    check: { by: claims, claims: ['answer[0] * given.sxx == given.sxy', 'answer[0] * given.mx + answer[1] == given.my'] }
+- id: fml-cohens-d
+  name: { en: 'Cohen''s d', ar: 'مقياس كوهين d' }
+  tex: 'd = \frac{\bar{x}_1 - \bar{x}_2}{s_p}, \quad s_p = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}'
+  variables:
+    - { tex: '\bar{x}_1,\; \bar{x}_2', means: { en: 'the means of the two groups', ar: 'متوسطا المجموعتين' } }
+    - { tex: 's_1^2,\; s_2^2', means: { en: 'the sample variances (dividing by one less than the group size)', ar: 'تباينا العينتين (بالقسمة على حجم المجموعة ناقص واحد)' } }
+    - { tex: 'n_1,\; n_2', means: { en: 'the group sizes', ar: 'حجما المجموعتين' } }
+    - { tex: 's_p', means: { en: 'the pooled standard deviation', ar: 'الانحراف المعياري المشترك' } }
+  conditions:
+    - { en: 'Two separate groups whose spreads are similar. For very different spreads, say which standard deviation is used.', ar: 'مجموعتان منفصلتان تشتتهما متقارب. وإذا اختلف التشتت كثيرًا فاذكر أي انحراف معياري استعملت.' }
+    - { en: '$s_p > 0$.', ar: 'الشرط $s_p > 0$.' }
+  example:
+    id: ex-fml-cohens-d
+    title: { en: 'Two groups of five', ar: 'مجموعتان في كل منهما خمسة' }
+    problem:
+      - p: { en: 'Two groups of $5$ and $5$ people have the means $21$ and $18$ and the sample variances $3$ and $5$. Find $d$.', ar: 'مجموعتان من $5$ و$5$ أشخاص، متوسطاهما $21$ و$18$ وتباينا العينتين $3$ و$5$. أوجد $d$.' }
+    given: { n: [5, 5], means: [21, 18], vars: [3, 5] }
+    steps:
+      - text: { en: 'Pool the variances, then take the root.', ar: 'ادمج التباينين ثم خذ الجذر.' }
+        math: '\frac{4 \cdot 3 + 4 \cdot 5}{5 + 5 - 2} = \frac{32}{8} = 4, \quad s_p = \sqrt{4} = 2'
+      - text: { en: 'Divide the difference by it.', ar: 'اقسم الفرق عليه.' }
+        math: 'd = \frac{21 - 18}{2} = \frac{3}{2}'
+    values: { s_p: 'sqrt(sum((n - 1) * v for n, v in zip(given.n, given.vars)) / (sum(given.n) - 2))', d: 'answer' }
+    result: { en: 'The groups differ by $d = 1.5$ standard deviations.', ar: 'تختلف المجموعتان بمقدار $d = 1.5$ من الانحراف المعياري.' }
+    answer: '1.5'
+    check:
+      by: claims
+      claims:
+        - 'answer**2 * sum((n - 1) * v for n, v in zip(given.n, given.vars)) == (given.means[0] - given.means[1])**2 * (sum(given.n) - 2)'
+        - 'answer * (given.means[0] - given.means[1]) > 0'
+- id: fml-familywise-error
+  name: { en: 'Error rate of several tests', ar: 'معدل الخطأ لعدة اختبارات' }
+  tex: 'P(X \ge 1) = 1 - (1 - \alpha)^m \le m\alpha'
+  variables:
+    - { tex: 'X', means: { en: 'the number of false alarms', ar: 'عدد الإنذارات الكاذبة' } }
+    - { tex: 'm', means: { en: 'the number of tests', ar: 'عدد الاختبارات' } }
+    - { tex: '\alpha', means: { en: 'the significance level of each test', ar: 'مستوى الدلالة لكل اختبار' } }
+  conditions:
+    - { en: 'All $m$ null hypotheses are true, the tests are independent, and each one rejects with probability $\alpha$.', ar: 'كل الفرضيات الصفرية وعددها $m$ صحيحة، والاختبارات مستقلة، وكل منها يرفض باحتمال $\alpha$.' }
+    - { en: 'Without independence the equation may fail, but the probability is still at most $m\alpha$. Testing each hypothesis at $\frac{\alpha}{m}$ therefore keeps it at or below $\alpha$ (Bonferroni correction).', ar: 'دون الاستقلال قد لا تصح المساواة، لكن الاحتمال يبقى غير زائد على $m\alpha$. ولذلك فإن اختبار كل فرضية عند $\frac{\alpha}{m}$ يبقيه غير زائد على $\alpha$ (تصحيح بونفيروني).' }
+  example:
+    id: ex-fml-familywise-error
+    title: { en: 'Four tests', ar: 'أربعة اختبارات' }
+    problem:
+      - p: { en: 'Let $m = 4$ independent tests be done at $\alpha = 0.1$, and let all null hypotheses be true. How likely is at least one false alarm?', ar: 'ليكن عدد الاختبارات المستقلة $m = 4$ عند $\alpha = 0.1$، ولتكن كل الفرضيات الصفرية صحيحة. ما احتمال إنذار كاذب واحد على الأقل؟' }
+    given: { m: 4, alpha: '0.1' }
+    steps:
+      - text: { en: 'No false alarm at all, then the complement:', ar: 'لا إنذار كاذبًا إطلاقًا، ثم الحدث المتمم:' }
+        math: '0.9^4 = 0.6561, \quad 1 - 0.6561 = 0.3439'
+    result: { en: 'The probability is $0.3439$.', ar: 'الاحتمال $0.3439$.' }
+    answer: '0.3439'
+    check: { by: claims, claims: ['sum(binomial(int(given.m), k) * given.alpha**k * (1 - given.alpha)**(int(given.m) - k) for k in range(1, int(given.m) + 1)) == answer'] }

@@ -1,0 +1,29 @@
+- id: fml-password-space
+  name: { en: 'Number of possible passwords', ar: 'عدد كلمات المرور الممكنة' }
+  tex: 'N = a^{L}, \quad \log_2 N = L \cdot \log_2 a'
+  variables:
+    - { tex: 'N', means: { en: 'the number of different passwords', ar: 'عدد كلمات المرور المختلفة' } }
+    - { tex: 'a', means: { en: 'the number of characters (or words) to choose from at each place', ar: 'عدد الرموز (أو الكلمات) المتاحة في كل موضع' } }
+    - { tex: 'L', means: { en: 'the number of places', ar: 'عدد المواضع' } }
+    - { tex: '\log_2 N', means: { en: 'the same size expressed in bits', ar: 'الحجم نفسه معبّرًا عنه بالبتات' } }
+  conditions:
+    - { en: '$a$ and $L$ are positive whole numbers, and all passwords have exactly the length $L$.', ar: 'العددان $a$ و$L$ صحيحان موجبان، ولكل كلمات المرور الطول $L$ نفسه تمامًا.' }
+    - { en: 'As a measure of strength it holds only if every place is chosen at random, uniformly and independently of the others.', ar: 'لا يصلح هذا العدد مقياسًا للقوة إلا إذا اختير كل موضع عشوائيًا باحتمالات متساوية ومستقلًا عن المواضع الأخرى.' }
+  example:
+    id: ex-fml-password-space
+    title: { en: 'A code in hexadecimal digits', ar: 'رمز بأرقام ست عشرية' }
+    problem:
+      - p: { en: 'A random code has $6$ places with $16$ possible characters each. How many codes are there, and how many bits is that?', ar: 'رمز عشوائي من $6$ مواضع، ولكل موضع $16$ رمزًا ممكنًا. كم رمزًا يوجد، وكم بتًا يعادل ذلك؟' }
+    given: { L: 6, a: 16 }
+    steps:
+      - text: { en: 'Multiply the choices of all places.', ar: 'اضرب عدد الاختيارات في كل المواضع.' }
+        math: '16^6 = 16777216'
+      - text: { en: 'Each place contributes $\log_2 16$ bits.', ar: 'يسهم كل موضع بعدد $\log_2 16$ من البتات.' }
+        math: '6 \cdot 4 = 24'
+    result: { en: 'There are $16777216$ codes, that is $24$ bits.', ar: 'يوجد $16777216$ رمزًا، أي $24$ بتًا.' }
+    answer: [16777216, 24]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == (given.a * given.a * given.a)**2 and given.L == 6'
+        - '2**answer[1] == answer[0]'

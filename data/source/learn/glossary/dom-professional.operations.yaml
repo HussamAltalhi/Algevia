@@ -1,0 +1,179 @@
+- id: trm-cloud-computing
+  term: { en: 'cloud computing', ar: 'حوسبة سحابية' }
+  definition:
+    en: 'The use of computing resources, such as servers, storage or finished programs, over a network and from a shared pool. The customer takes them when needed, gives them back afterwards, and the use is measured.'
+    ar: 'استعمال موارد حاسوبية، مثل الخوادم والتخزين والبرامج الجاهزة، عبر الشبكة ومن مجموعة موارد مشتركة. يأخذها العميل عند الحاجة ويعيدها بعد ذلك، ويُقاس استعمالها.'
+  domains: [dom-professional]
+  related: [trm-iaas, trm-paas, trm-saas]
+- id: trm-iaas
+  term: { en: 'infrastructure as a service', ar: 'البنية التحتية بوصفها خدمة' }
+  abbr: IaaS
+  definition:
+    en: 'A cloud service that provides computers, storage and networks. The customer chooses and looks after the operating system and everything that runs on it.'
+    ar: 'خدمة سحابية تقدّم حواسيب وتخزينًا وشبكات. ويختار العميل نظام التشغيل وكل ما يعمل عليه، ويعتني بهما.'
+  context:
+    en: 'The computers are usually virtual machines: several of them share one real computer.'
+    ar: 'يُكتب المصطلح أيضًا «البنية التحتية كخدمة». والحواسيب هنا آلات افتراضية عادةً، يتشارك عدد منها حاسوبًا حقيقيًا واحدًا.'
+  domains: [dom-professional]
+  related: [trm-paas, trm-saas]
+- id: trm-paas
+  term: { en: 'platform as a service', ar: 'المنصة بوصفها خدمة' }
+  abbr: PaaS
+  definition:
+    en: 'A cloud service on which customers run their own programs. The provider looks after the operating system and the environment in which the programs run.'
+    ar: 'خدمة سحابية يشغّل العملاء عليها برامجهم الخاصة. ويعتني المزوّد بنظام التشغيل وبالبيئة التي تعمل فيها البرامج.'
+  domains: [dom-professional]
+  related: [trm-iaas, trm-saas]
+- id: trm-saas
+  term: { en: 'software as a service', ar: 'البرمجيات بوصفها خدمة' }
+  abbr: SaaS
+  definition:
+    en: 'A finished program that customers use over the network. They change at most some of its settings.'
+    ar: 'برنامج جاهز يستعمله العملاء عبر الشبكة. ولا يغيّرون فيه إلا بعض الإعدادات على الأكثر.'
+  domains: [dom-professional]
+  related: [trm-iaas, trm-paas]
+- id: trm-shared-responsibility
+  term: { en: 'shared responsibility', ar: 'مسؤولية مشتركة' }
+  definition:
+    en: 'The split of the duties for the security and operation of a cloud service between provider and customer. As a rule, each side looks after the parts that it controls; the contract says exactly where the line is.'
+    ar: 'توزيع واجبات أمن الخدمة السحابية وتشغيلها بين المزوّد والعميل. والقاعدة أن يعتني كل طرف بالأجزاء التي يتحكم فيها، والعقد هو الذي يبيّن موضع الحد الفاصل بالضبط.'
+  domains: [dom-professional]
+  related: [trm-cloud-computing]
+- id: trm-component-redundancy
+  term: { en: 'redundancy of components', ar: 'تكرار احتياطي للمكونات' }
+  definition:
+    en: 'Having more components than the work needs, so that the system continues when one of them fails.'
+    ar: 'وجود مكونات أكثر مما يحتاج إليه العمل، حتى يستمر النظام عندما يتعطّل أحدها.'
+  context:
+    en: 'It helps only as far as the components do not fail for the same reason. The repetition of data in tables is something else.'
+    ar: 'لا يفيد إلا بقدر ما تتعطّل المكونات لأسباب مختلفة. وتكرار البيانات في الجداول أمر آخر.'
+  domains: [dom-professional]
+- id: trm-horizontal-scaling
+  term: { en: 'horizontal scaling', ar: 'توسع أفقي' }
+  definition:
+    en: 'Raising the capacity of a system with more computers of the same kind. Vertical scaling replaces a computer by a stronger one instead.'
+    ar: 'رفع سعة النظام بزيادة عدد الحواسيب من النوع نفسه. أما التوسع الرأسي فيستبدل بالحاسوب حاسوبًا أقوى.'
+  domains: [dom-professional]
+  related: [trm-elasticity]
+- id: trm-elasticity
+  term: { en: 'elasticity', ar: 'مرونة السعة' }
+  definition:
+    en: 'The ability of a system to raise its capacity quickly when the demand grows, and to give it back when the demand falls.'
+    ar: 'قدرة النظام على زيادة سعته بسرعة عندما يرتفع الطلب، وعلى إعادة الزائد منها عندما ينخفض.'
+  domains: [dom-professional]
+  related: [trm-horizontal-scaling, trm-cloud-computing]
+- id: trm-break-even
+  term: { en: 'break-even point', ar: 'نقطة التعادل' }
+  definition:
+    en: 'The amount of use at which two price models cost the same. Below it one of them is cheaper, above it the other.'
+    ar: 'مقدار الاستعمال الذي تتساوى عنده التكلفة في نموذجي تسعير. يكون أحدهما أرخص تحته، والآخر أرخص فوقه.'
+  domains: [dom-professional]
+- id: trm-version-control
+  term: { en: 'version control', ar: 'إدارة الإصدارات' }
+  definition:
+    en: 'Keeping every recorded state of a set of files together with its author, time and reason, so that states can be compared, restored and combined.'
+    ar: 'حفظ كل حالة مسجَّلة لمجموعة ملفات مع صاحبها ووقتها وسببها، بحيث يمكن المقارنة بين الحالات واستعادتها ودمجها.'
+  domains: [dom-professional]
+  related: [trm-commit]
+- id: trm-commit
+  term: { en: 'commit', ar: 'إيداع' }
+  definition:
+    en: 'One recorded state of all files of a project, with a message and with references to the commit or commits before it, its parents.'
+    ar: 'حالة واحدة مسجَّلة لكل ملفات المشروع، معها رسالة ومراجع إلى الإيداع أو الإيداعات التي تسبقها مباشرةً، وتُسمّى آباءها.'
+  domains: [dom-professional]
+  related: [trm-version-control, trm-merge-base]
+- id: trm-merge-base
+  term: { en: 'merge base', ar: 'أساس الدمج' }
+  definition:
+    en: 'For two commits: a common ancestor that is not an ancestor of another common ancestor. It is the state both sides are compared with when they are merged.'
+    ar: 'لإيداعين: سلف مشترك ليس سلفًا لسلف مشترك آخر. وهو الحالة التي يُقارن بها الطرفان عند دمجهما.'
+  context:
+    en: 'Usually there is exactly one. After branches have been merged into each other crosswise there can be several. A commit counts here as an ancestor of itself: if one branch has not moved on, its commit is the base.'
+    ar: 'يوجد عادةً أساس واحد فقط. وقد توجد عدة أسس إذا دُمج فرعان أحدهما في الآخر على التبادل. ويُعدّ الإيداع هنا سلفًا لنفسه: فإذا لم يتقدم أحد الفرعين كان إيداعه هو الأساس.'
+  domains: [dom-professional]
+  related: [trm-commit]
+- id: trm-continuous-integration
+  term: { en: 'continuous integration', ar: 'تكامل مستمر' }
+  abbr: CI
+  definition:
+    en: 'The practice of merging small changes into a shared branch often, at least daily, where every merged state is built and tested automatically.'
+    ar: 'ممارسة تُدمج فيها التغييرات الصغيرة في فرع مشترك مرارًا، مرة في اليوم على الأقل، وتُبنى كل حالة مدموجة وتُختبر آليًا.'
+  domains: [dom-professional]
+  related: [trm-version-control, trm-coverage]
+- id: trm-container-image
+  term: { en: 'container image', ar: 'صورة حاوية' }
+  definition:
+    en: 'A read-only package with everything a program needs to run except the kernel of the operating system: its files, libraries and runtime, and a note of what is to be started. It consists of layers.'
+    ar: 'حزمة للقراءة فقط فيها كل ما يحتاج إليه البرنامج كي يعمل ما عدا نواة نظام التشغيل: ملفاته ومكتباته وبيئة تشغيله، وبيان بما يجب تشغيله. وتتكون من طبقات.'
+  context:
+    en: 'It has nothing to do with pictures.'
+    ar: 'لا علاقة لها بالصور الفوتوغرافية. وتُسمّى أحيانًا «صورة» فقط.'
+  domains: [dom-professional]
+  related: [trm-container]
+- id: trm-container
+  term: { en: 'container', ar: 'حاوية' }
+  definition:
+    en: 'One or more processes started from a container image that normally see only their own files, processes and network, although they share the kernel of the operating system with others.'
+    ar: 'عملية أو أكثر بُدئت من صورة حاوية ولا ترى عادةً إلا ملفاتها وعملياتها وشبكتها هي، مع أنها تتشارك نواة نظام التشغيل مع غيرها.'
+  domains: [dom-professional]
+  related: [trm-container-image, trm-process]
+- id: trm-continuous-delivery
+  term: { en: 'continuous delivery', ar: 'تسليم مستمر' }
+  abbr: CD
+  definition:
+    en: 'The practice of keeping software in a state that can be released at any time: every change passes automatic stages, and only the decision to release is left to a person.'
+    ar: 'ممارسة تُبقي البرمجيات في حالة يمكن إصدارها في أي وقت: يمر كل تغيير بمراحل آلية، ولا يبقى للإنسان إلا قرار الإصدار.'
+  context:
+    en: 'If the release is automatic as well, one speaks of continuous deployment. Both are abbreviated CD.'
+    ar: 'وإذا كان الإصدار نفسه آليًا أيضًا سُمّي ذلك النشر المستمر (continuous deployment). ويُختصر الاثنان بالحرفين CD.'
+  domains: [dom-professional]
+  related: [trm-continuous-integration, trm-canary-release]
+- id: trm-canary-release
+  term: { en: 'canary release', ar: 'إصدار تجريبي محدود' }
+  definition:
+    en: 'Giving a new version only a small share of the real requests first and comparing it with the old one before it gets the rest.'
+    ar: 'إعطاء الإصدار الجديد أولًا حصة صغيرة من الطلبات الحقيقية ومقارنته بالقديم قبل أن يأخذ البقية.'
+  domains: [dom-professional]
+  related: [trm-continuous-delivery]
+- id: trm-infrastructure-as-code
+  term: { en: 'infrastructure as code', ar: 'البنية التحتية بوصفها شيفرة' }
+  definition:
+    en: 'Describing servers, networks and other resources in files under version control. A tool compares the description with reality and carries out the difference.'
+    ar: 'وصف الخوادم والشبكات والموارد الأخرى في ملفات تخضع لإدارة الإصدارات. وتقارن أداة هذا الوصف بالواقع وتنفّذ الفرق.'
+  domains: [dom-professional]
+  related: [trm-version-control]
+- id: trm-percentile
+  term: { en: 'percentile', ar: 'مئين' }
+  definition:
+    en: 'The $p$-th percentile is the smallest value of the data that at least $p$ percent of the values do not exceed (nearest-rank convention).'
+    ar: 'المئين ذو الرتبة $p$ هو أصغر قيمة في البيانات لا يتجاوزها $p$ في المئة من القيم على الأقل (اصطلاح أقرب رتبة).'
+  context:
+    en: 'Other conventions calculate a value between two neighbours, so programs can give slightly different results for few data.'
+    ar: 'تحسب اصطلاحات أخرى قيمة بين جارين، فقد تعطي البرامج نتائج مختلفة قليلًا عندما تكون البيانات قليلة.'
+  domains: [dom-professional]
+  related: [trm-median]
+- id: trm-slo
+  term: { en: 'service level objective', ar: 'هدف مستوى الخدمة' }
+  abbr: SLO
+  definition:
+    en: 'A target for a measured quality of a service over a stated period, for example: 99.9 % of the requests of 30 days are answered without an error.'
+    ar: 'هدف لصفة مقيسة من صفات الخدمة خلال مدة محددة، مثل: 99.9 % من طلبات 30 يومًا يُجاب عنها دون خطأ.'
+  context:
+    en: 'It is a goal the team sets for itself. A contract that promises something to customers is a service level agreement (SLA).'
+    ar: 'وهو هدف يضعه الفريق لنفسه. أما العقد الذي يَعِد العملاء بشيء فهو اتفاقية مستوى الخدمة (SLA).'
+  domains: [dom-professional]
+  related: [trm-error-budget]
+- id: trm-error-budget
+  term: { en: 'error budget', ar: 'ميزانية الخطأ' }
+  definition:
+    en: 'What the service level objective leaves free: the number of bad events, or the downtime, that is allowed in the period as a whole.'
+    ar: 'ما يتركه هدف مستوى الخدمة متاحًا: عدد الأحداث السيئة، أو زمن الانقطاع، المسموح به خلال المدة كلها.'
+  domains: [dom-professional]
+  related: [trm-slo, trm-burn-rate]
+- id: trm-burn-rate
+  term: { en: 'burn rate', ar: 'معدل استهلاك الميزانية' }
+  definition:
+    en: 'How fast the error budget is being used, as a multiple of the allowed speed. At the rate $1$ it lasts exactly for the period.'
+    ar: 'نسبة سرعة استهلاك ميزانية الخطأ إلى السرعة المسموح بها. وعند المعدل $1$ تكفي الميزانية المدة بالضبط.'
+  domains: [dom-professional]
+  related: [trm-error-budget]

@@ -192,7 +192,7 @@ examples:
     result: { en: 'From $3$ to $4$ frames, FIFO goes up from $9$ to $10$ page faults.', ar: 'عند الانتقال من $3$ إلى $4$ إطارات ترتفع أخطاء FIFO من $9$ إلى $10$.' }
     check: { by: code }
   - id: ex-mem-cost
-    title: { en: 'What a rare page fault costs', ar: 'كلفة خطأ صفحة نادر' }
+    title: { en: 'What a rare page fault costs', ar: 'تكلفة خطأ صفحة نادر' }
     problem:
       - p:
           en: 'Assumed values: a normal memory access takes $100$ ns; an access with a page fault takes $8000000$ ns in total, because the page has to be read from a disk. One access in $10000$ causes a page fault. How long does an access take on average?'
@@ -209,7 +209,7 @@ examples:
 applications:
   - p:
       en: 'Every process has its own page table. Two processes can use the same logical address and still reach different frames, and neither can reach a frame that is missing from its own table: address translation also protects programs from each other. The table has a cost of its own. With addresses of 32 bits and pages of $4096 = 2^{12}$ bytes there are $\frac{2^{32}}{2^{12}} = 1048576$ pages, each with an entry.'
-      ar: 'لكل عملية جدول صفحات خاص بها. قد تستعمل عمليتان العنوان المنطقي نفسه وتصلان مع ذلك إلى إطارين مختلفين، ولا تستطيع أي منهما بلوغ إطار غير موجود في جدولها: فترجمة العناوين تحمي البرامج بعضها من بعض أيضًا. وللجدول نفسه كلفة. مع عناوين طولها 32 بتًا وصفحات حجمها $4096 = 2^{12}$ بايت يوجد $\frac{2^{32}}{2^{12}} = 1048576$ صفحة، ولكل منها مدخل.'
+      ar: 'لكل عملية جدول صفحات خاص بها. قد تستعمل عمليتان العنوان المنطقي نفسه وتصلان مع ذلك إلى إطارين مختلفين، ولا تستطيع أي منهما بلوغ إطار غير موجود في جدولها: فترجمة العناوين تحمي البرامج بعضها من بعض أيضًا. وللجدول نفسه تكلفة. مع عناوين طولها 32 بتًا وصفحات حجمها $4096 = 2^{12}$ بايت يوجد $\frac{2^{32}}{2^{12}} = 1048576$ صفحة، ولكل منها مدخل.'
 mistakes:
   - wrong: { en: 'Not counting the faults while the frames are still filling up.', ar: 'عدم عدّ الأخطاء في أثناء امتلاء الإطارات.' }
     right: { en: 'The first access to every page is a page fault, also when a frame is free.', ar: 'أول وصول إلى أي صفحة خطأ صفحة، حتى لو وُجد إطار فارغ.' }

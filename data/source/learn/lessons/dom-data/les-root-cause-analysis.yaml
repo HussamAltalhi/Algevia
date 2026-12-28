@@ -1,0 +1,323 @@
+id: les-root-cause-analysis
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'From symptom to cause: root-cause analysis', ar: 'من العَرَض إلى السبب: تحليل السبب الجذري' }
+teaches: [con-root-cause]
+intro:
+  - p:
+      en: 'Every Monday somebody corrects the same wrong totals by hand. The report is right for a week, and on the next Monday the work begins again. The correction treats what is visible. To end the work, one must find out why the totals are wrong, and be able to show that this is really the reason.'
+      ar: 'كل يوم اثنين يصحح أحدهم المجاميع الخاطئة نفسها يدويًا. يبقى التقرير صحيحًا أسبوعًا ثم يبدأ العمل من جديد في الاثنين التالي. هذا التصحيح يعالج ما هو ظاهر. ولإنهاء المشكلة يجب أن نعرف لماذا تخطئ المجاميع، وأن نستطيع إثبات أن هذا هو السبب فعلًا.'
+objectives:
+  - { en: 'Tell a symptom, a cause and a root cause apart.', ar: 'التمييز بين العَرَض والسبب والسبب الجذري.' }
+  - { en: 'Narrow a fault down by comparing groups, times and processing steps.', ar: 'تضييق موضع العيب بمقارنة المجموعات والأوقات وخطوات المعالجة.' }
+  - { en: 'Test a suspected cause against the cases without a fault too.', ar: 'اختبار السبب المشتبه به على الحالات السليمة أيضًا.' }
+  - { en: 'Order causes with a Pareto table by number and by cost.', ar: 'ترتيب الأسباب في جدول باريتو بحسب العدد وبحسب التكلفة.' }
+definitions: [trm-root-cause, trm-pareto-chart, trm-data-profiling]
+theory:
+  - title: { en: 'A chain of effects', ar: 'سلسلة من الآثار' }
+    body:
+      - p:
+          en: 'The symptom is what somebody notices: a total is too low. Behind it stands a cause, and behind this one often another. Asking "why?" again and again leads backwards along the chain. A root cause is a point at which a change keeps the problem from returning.'
+          ar: 'العَرَض هو ما يلاحظه الناس: المجموع أقل من الصحيح. ووراءه سبب، ووراء هذا السبب سبب آخر في كثير من الأحيان. وتكرار السؤال «لماذا؟» يقود إلى الوراء على طول السلسلة. والسبب الجذري (root cause) هو موضع يمنع تغييره عودة المشكلة.'
+      - p:
+          en: 'Two cautions. The chain can branch: a fault arose, and in addition no check noticed it. And the chain has no natural end; stop at the last cause that you can change. "People make mistakes" is true, but nothing can be repaired there. "The form accepts a date in the future" can be repaired.'
+          ar: 'وهنا تنبيهان. قد تتفرع السلسلة: نشأ العيب، وفوق ذلك لم يلاحظه أي فحص. وليس للسلسلة نهاية طبيعية، فتوقّف عند آخر سبب تستطيع تغييره. عبارة «الناس يخطئون» صحيحة لكن لا شيء فيها يمكن إصلاحه، أما «الاستمارة تقبل تاريخًا في المستقبل» فيمكن إصلاحها.'
+  - title: { en: 'The search in six steps', ar: 'البحث في ست خطوات' }
+    body:
+      - ordered: true
+        list:
+          - { en: 'Describe the fault: what is wrong, since when, where, and where not?', ar: 'صف العيب: ما الخطأ، ومنذ متى، وأين يظهر، وأين لا يظهر؟' }
+          - { en: 'Limit the damage: mark the data or stop the report.', ar: 'حدّ من الضرر: ضع علامة على البيانات أو أوقف التقرير.' }
+          - { en: 'Compare groups that differ in one property: source, version, day, step.', ar: 'قارن بين مجموعات تختلف في صفة واحدة: المصدر أو الإصدار أو اليوم أو خطوة المعالجة.' }
+          - { en: 'State a cause that would explain the faulty and the sound cases.', ar: 'اذكر سببًا يفسّر الحالات المعيبة والحالات السليمة معًا.' }
+          - { en: 'Test it: produce the fault on purpose with a copy, or remove the cause and see whether the fault disappears.', ar: 'اختبره: أحدث العيب عمدًا في نسخة، أو أزل السبب وانظر هل يختفي العيب.' }
+          - { en: 'Remove the cause, repair the old data, and add a rule that would have reported the fault.', ar: 'أزل السبب، وأصلح البيانات القديمة، وأضف قاعدة كانت ستكشف العيب.' }
+      - p:
+          en: 'The question "where not?" is worth the most. A cause that is also present in all sound cases explains nothing on its own.'
+          ar: 'سؤال «أين لا يظهر؟» هو الأنفع. فالسبب الموجود أيضًا في كل الحالات السليمة لا يفسّر وحده شيئًا.'
+  - title: { en: 'Which cause first?', ar: 'أي سبب أولًا؟' }
+    body:
+      - p:
+          en: 'Usually there are more causes than time. Count the faults per cause, sort from the largest to the smallest number, and add up the shares. As a picture, bars with a line for the running total, this is a Pareto chart. It shows how far the work on the first few causes would reach.'
+          ar: 'الأسباب في العادة أكثر من الوقت المتاح. عُدّ العيوب لكل سبب، ورتّبها من العدد الأكبر إلى الأصغر، واجمع النسب تراكميًا. وعند رسمها أعمدةً مع خط للمجموع التراكمي نحصل على مخطط باريتو (Pareto chart). وهو يبيّن إلى أي مدى يصل العمل على الأسباب الأولى.'
+      - note:
+          en: 'It is often said that a fifth of the causes produces four fifths of the faults. That is a rule of thumb and no law. Calculate with your own numbers.'
+          ar: 'كثيرًا ما يقال إن خُمس الأسباب ينتج أربعة أخماس العيوب. هذه قاعدة تقريبية وليست قانونًا، فاحسب بأعدادك أنت.'
+      - p:
+          en: 'The number of faults is not always the right measure. A rare fault that takes an hour to repair can cost more than a frequent one that takes a minute. Then sort by number times cost.'
+          ar: 'وعدد العيوب ليس دائمًا المقياس المناسب. فالعيب النادر الذي يستغرق إصلاحه ساعة قد يكلف أكثر من عيب متكرر يستغرق دقيقة. عندئذ رتّب بحسب العدد مضروبًا في التكلفة.'
+examples:
+  - id: ex-cause-chain
+    title: { en: 'Two beginnings of one chain', ar: 'بدايتان لسلسلة واحدة' }
+    problem:
+      - p: { en: 'A team has written down what leads to what. Which statements are possible root causes?', ar: 'كتب فريق ما الذي يؤدي إلى ماذا. أي العبارات أسباب جذرية محتملة؟' }
+      - list:
+          - { en: 'A: The Monday report shows a total that is too low.', ar: 'A: يُظهر تقرير الاثنين مجموعًا أقل من الصحيح.' }
+          - { en: 'B: Some order lines are missing in the evaluation.', ar: 'B: بعض بنود الطلبات غائبة عن التحليل.' }
+          - { en: 'C: The join drops orders with an unknown product.', ar: 'C: يُسقط ربط الجداول الطلبات التي منتجها غير معروف.' }
+          - { en: 'D: The product list is loaded after the orders.', ar: 'D: تُحمَّل قائمة المنتجات بعد الطلبات.' }
+          - { en: 'E: No check compares the number of rows before and after.', ar: 'E: لا يقارن أي فحص عدد الصفوف قبل الربط وبعده.' }
+      - diagram:
+          kind: graph
+          directed: true
+          nodes: ['A', 'B', 'C', 'D', 'E']
+          edges: [[3, 2], [2, 1], [1, 0], [4, 0]]
+        alt: { en: 'Arrows for "leads to": D to C, C to B, B to A, and E to A.', ar: 'أسهم بمعنى «يؤدي إلى»: من D إلى C، ومن C إلى B، ومن B إلى A، ومن E إلى A.' }
+    given: { nodes: ['A', 'B', 'C', 'D', 'E'], edges: [['D', 'C'], ['C', 'B'], ['B', 'A'], ['E', 'A']] }
+    steps:
+      - text: { en: 'A is the symptom: it leads to nothing else in the list.', ar: 'A هي العَرَض: لا تؤدي إلى شيء آخر في القائمة.' }
+      - text: { en: 'Follow the arrows backwards. No arrow arrives at D or at E.', ar: 'اتبع الأسهم إلى الوراء. لا يصل إلى D ولا إلى E أي سهم.' }
+      - text: { en: 'D lets the fault arise, E lets it reach the report unnoticed. Changing only the join in C would keep the lines, but their product names would still be missing.', ar: 'بسبب D ينشأ العيب، وبسبب E يصل إلى التقرير دون أن يُكتشف. ولو غيّرنا الربط في C وحده لبقيت البنود، لكن أسماء منتجاتها تظل ناقصة.' }
+    result: { en: 'The possible root causes are D and E. Both can be changed.', ar: 'السببان الجذريان المحتملان هما D وE، وكلاهما يمكن تغييره.' }
+    answer: ['D', 'E']
+    check: { by: claims, claims: ['answer == [x for x in given.nodes if x not in [e[1] for e in given.edges]]'] }
+  - id: ex-cause-groups
+    title: { en: 'The property that separates', ar: 'الصفة التي تفرّق' }
+    problem:
+      - p: { en: 'Faulty rows come from the web shop and from the app, each in two versions. Compare the share of faults by version (invented data).', ar: 'تأتي الصفوف المعيبة من متجر الويب ومن التطبيق، ولكل منهما إصداران. قارن نسبة العيوب بحسب الإصدار (بيانات مصطنعة).' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE loads(source TEXT, version INTEGER, n INTEGER, faulty INTEGER);
+            INSERT INTO loads VALUES
+              ('web', 1, 300, 3), ('web', 2, 100, 20),
+              ('app', 1, 500, 5), ('app', 2, 100, 20);
+          src: |
+            SELECT version, SUM(n) AS n, SUM(faulty) AS faulty,
+                   100.0 * SUM(faulty) / SUM(n) AS percent
+            FROM loads
+            GROUP BY version
+            ORDER BY version;
+          out: |
+            version | n | faulty | percent
+            1 | 800 | 8 | 1.0
+            2 | 200 | 40 | 20.0
+    steps:
+      - text: { en: 'The two versions differ by a factor of $20$. By source the difference is small:', ar: 'يختلف الإصداران بعامل $20$. أما بحسب المصدر فالفرق صغير:' }
+        code:
+          lang: sql
+          setup: |
+            CREATE TABLE loads(source TEXT, version INTEGER, n INTEGER, faulty INTEGER);
+            INSERT INTO loads VALUES
+              ('web', 1, 300, 3), ('web', 2, 100, 20),
+              ('app', 1, 500, 5), ('app', 2, 100, 20);
+          src: |
+            SELECT source, SUM(n) AS n, SUM(faulty) AS faulty,
+                   ROUND(100.0 * SUM(faulty) / SUM(n), 1) AS percent
+            FROM loads
+            GROUP BY source
+            ORDER BY source;
+          out: |
+            source | n | faulty | percent
+            app | 600 | 25 | 4.2
+            web | 400 | 23 | 5.8
+      - text: { en: 'And this small difference comes only from the larger part of version 2 in the web shop: within one version both sources have the same share.', ar: 'وحتى هذا الفرق الصغير سببه أن حصة الإصدار 2 أكبر في متجر الويب، فداخل الإصدار الواحد تتساوى نسبتا المصدرين.' }
+      - text: { en: 'The comparison does not say what is wrong in version 2. It says where to look.', ar: 'لا تقول المقارنة ما الخطأ في الإصدار 2، بل تقول أين نبحث.' }
+    result: { en: 'Version $1$ has $1.0$ percent faults, version $2$ has $20.0$ percent.', ar: 'في الإصدار $1$ عيوب بنسبة $1.0$ بالمئة، وفي الإصدار $2$ بنسبة $20.0$ بالمئة.' }
+    check: { by: code }
+  - id: ex-cause-timeline
+    title: { en: 'What changed when it began?', ar: 'ماذا تغيّر عندما بدأ العيب؟' }
+    problem:
+      - p:
+          en: 'Of every $100$ records per day these numbers were faulty on days one to eight: $2, 1, 2, 2, 14, 15, 13, 14$. Three things happened in this time: new staff on day $3$, a new input form on day $5$, a move of the server on day $7$. Which event fits the beginning?'
+          ar: 'من كل $100$ سجل في اليوم كانت هذه الأعداد معيبة من اليوم الأول إلى الثامن: $2, 1, 2, 2, 14, 15, 13, 14$. ووقعت في هذه المدة ثلاثة أحداث: موظفون جدد في اليوم $3$، واستمارة إدخال جديدة في اليوم $5$، ونقل الخادم في اليوم $7$. أي حدث يوافق البداية؟'
+    given: { per: 100, faulty: [2, 1, 2, 2, 14, 15, 13, 14], events: [3, 5, 7] }
+    steps:
+      - text: { en: 'Up to day 4 at most $2$ records were faulty, from day 5 at least $13$. The change lies between them.', ar: 'حتى اليوم 4 لم يزد عدد السجلات المعيبة على $2$، ومنذ اليوم 5 لم يقل عن $13$. فالتغيّر بينهما.' }
+      - text: { en: 'The move on day 7 came too late: a cause does not follow its effect.', ar: 'نقل الخادم في اليوم 7 جاء متأخرًا، فالسبب لا يأتي بعد أثره.' }
+      - text: { en: 'The new staff could only be the reason if the effect set in with a delay. The form fits directly.', ar: 'ولا يكون الموظفون الجدد هم السبب إلا إذا ظهر الأثر متأخرًا. أما الاستمارة فتوافق البداية مباشرة.' }
+      - text: { en: 'Coincidence in time makes a suspicion, no proof. The test is to enter the same records with the old and with the new form.', ar: 'التزامن يولّد اشتباهًا لا دليلًا. والاختبار هو إدخال السجلات نفسها بالاستمارة القديمة وبالجديدة.' }
+    result: { en: 'The event of day $5$ fits: the new form is the first suspect.', ar: 'حدث اليوم $5$ يوافق البداية: الاستمارة الجديدة هي المشتبه به الأول.' }
+    answer: 5
+    check: { by: claims, claims: ['answer in given.events and max(given.faulty[:int(answer) - 1]) < min(given.faulty[int(answer) - 1:])'] }
+  - id: ex-cause-lost-rows
+    title: { en: 'Where do the rows disappear?', ar: 'أين تختفي الصفوف؟' }
+    problem:
+      - p: { en: 'Order lines are joined with the product list. Compare number and total before and after the join.', ar: 'تُربط بنود الطلبات بقائمة المنتجات. قارن العدد والمجموع قبل الربط وبعده.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE products(id INTEGER PRIMARY KEY, name TEXT);
+            CREATE TABLE lines(id INTEGER PRIMARY KEY, product INTEGER, amount INTEGER);
+            INSERT INTO products VALUES (1, 'lamp'), (2, 'chair');
+            INSERT INTO lines VALUES (1, 1, 30), (2, 2, 45), (3, 9, 60), (4, 1, 30), (5, 9, 60);
+          src: |
+            SELECT 'before' AS stage, COUNT(*) AS n, SUM(amount) AS total
+            FROM lines
+            UNION ALL
+            SELECT 'after', COUNT(*), SUM(l.amount)
+            FROM lines AS l JOIN products AS p ON p.id = l.product;
+          out: |
+            stage | n | total
+            before | 5 | 225
+            after | 3 | 105
+    steps:
+      - text: { en: 'The join loses two lines. Ask for the lines without a partner:', ar: 'يفقد الربط بندين. اسأل عن البنود التي لا مقابل لها:' }
+        code:
+          lang: sql
+          setup: |
+            CREATE TABLE products(id INTEGER PRIMARY KEY, name TEXT);
+            CREATE TABLE lines(id INTEGER PRIMARY KEY, product INTEGER, amount INTEGER);
+            INSERT INTO products VALUES (1, 'lamp'), (2, 'chair');
+            INSERT INTO lines VALUES (1, 1, 30), (2, 2, 45), (3, 9, 60), (4, 1, 30), (5, 9, 60);
+          src: |
+            SELECT l.product, COUNT(*) AS n, SUM(l.amount) AS total
+            FROM lines AS l LEFT JOIN products AS p ON p.id = l.product
+            WHERE p.id IS NULL
+            GROUP BY l.product;
+          out: |
+            product | n | total
+            9 | 2 | 120
+      - text: { en: 'One single product is responsible for the whole difference. The next question is why it is missing in the list: here the list had been loaded before the product was created.', ar: 'منتج واحد مسؤول عن الفرق كله. والسؤال التالي: لماذا ليس في القائمة؟ في هذا المثال حُمّلت القائمة قبل إنشاء المنتج.' }
+      - text: { en: 'Replacing `JOIN` by `LEFT JOIN` repairs the total. It does not repair the order of the loads.', ar: 'وضع `LEFT JOIN` مكان `JOIN` يصلح المجموع، لكنه لا يصلح ترتيب عمليات التحميل.' }
+    result: { en: 'The total falls from $225$ to $105$, and product $9$ explains the missing $120$ completely.', ar: 'ينخفض المجموع من $225$ إلى $105$، والمنتج $9$ يفسّر المبلغ الناقص $120$ كله.' }
+    check: { by: code }
+  - id: ex-cause-wrong-suspect
+    title: { en: 'The wrong suspect', ar: 'المشتبه به الخطأ' }
+    problem:
+      - p: { en: 'Of the records of one new employee $13$ out of $80$ are faulty, of those of the others $17$ out of $220$. Is the employee the cause? The table splits the records by input form.', ar: 'من سجلات موظف جديد $13$ من $80$ معيبة، ومن سجلات الآخرين $17$ من $220$. هل الموظف هو السبب؟ يقسم الجدول السجلات بحسب استمارة الإدخال.' }
+      - table:
+          head: [ { en: 'Form', ar: 'الاستمارة' }, { en: 'New: records', ar: 'الجديد: السجلات' }, { en: 'New: faulty', ar: 'الجديد: المعيبة' }, { en: 'Others: records', ar: 'الآخرون: السجلات' }, { en: 'Others: faulty', ar: 'الآخرون: المعيبة' } ]
+          rows:
+            - [ 'P', 20, 1, 180, 9 ]
+            - [ 'Q', 60, 12, 40, 8 ]
+    given: { totals: [13, 80, 17, 220], P: [20, 1, 180, 9], Q: [60, 12, 40, 8] }
+    steps:
+      - text: { en: 'Form P: both rates are the same.', ar: 'الاستمارة P: النسبتان متساويتان.' }
+        math: '\frac{1}{20} = \frac{9}{180}'
+      - text: { en: 'Form Q: they are the same again, but four times as high.', ar: 'الاستمارة Q: النسبتان متساويتان مرة أخرى، لكنهما أربعة أمثال السابقة.' }
+        math: '\frac{12}{60} = \frac{8}{40} = \frac{1}{5}'
+      - text: { en: 'The new employee works mostly with form Q, the others mostly with form P. On the same form the new employee makes mistakes exactly as often as the others. This speaks against the person as the cause, but it does not yet prove that the form is the cause: form Q might be used for the more difficult records.', ar: 'يعمل الموظف الجديد غالبًا بالاستمارة Q، ويعمل الآخرون غالبًا بالاستمارة P. وفي الاستمارة نفسها تتساوى نسبة أخطاء الموظف الجديد ونسبة أخطاء الآخرين. هذا لا يؤيد أن الموظف هو السبب، لكنه لا يثبت بعد أن الاستمارة هي السبب، فقد تُستعمل Q للسجلات الأصعب.' }
+    result: { en: 'The rate is $\frac{1}{20}$ with form P and $\frac{1}{5}$ with form Q, for the new employee and for the others alike. Examine form Q next, not the person.', ar: 'النسبة $\frac{1}{20}$ في الاستمارة P و$\frac{1}{5}$ في الاستمارة Q، للموظف الجديد وللآخرين على السواء. فالخطوة التالية فحص الاستمارة Q لا الشخص.' }
+    answer: ['1/20', '1/5']
+    check:
+      by: claims
+      claims:
+        - '[(x[1] + x[3]) / (x[0] + x[2]) for x in [given.P, given.Q]] == answer'
+        - 'all([x[1] * x[2] == x[3] * x[0] for x in [given.P, given.Q]])'
+        - '[given.P[1] + given.Q[1], given.P[0] + given.Q[0], given.P[3] + given.Q[3], given.P[2] + given.Q[2]] == given.totals'
+  - id: ex-cause-pareto
+    title: { en: 'A Pareto table', ar: 'جدول باريتو' }
+    problem:
+      - p: { en: 'In one month $120$ faulty records were assigned to five causes. How many causes must be removed to avoid at least $80$ percent of the faults?', ar: 'في شهر واحد نُسب $120$ سجلًا معيبًا إلى خمسة أسباب. كم سببًا يجب إزالته لتجنب $80$ بالمئة من العيوب على الأقل؟' }
+      - table:
+          head: [ { en: 'Cause', ar: 'السبب' }, { en: 'Faults', ar: 'العيوب' } ]
+          rows:
+            - [ { en: 'P: product code missing', ar: 'P: رمز المنتج ناقص' }, 54 ]
+            - [ { en: 'Q: date typed wrongly', ar: 'Q: التاريخ مكتوب خطأً' }, 36 ]
+            - [ { en: 'R: customer entered twice', ar: 'R: العميل مسجل مرتين' }, 15 ]
+            - [ { en: 'S: wrong unit', ar: 'S: الوحدة خاطئة' }, 9 ]
+            - [ { en: 'T: file incomplete', ar: 'T: الملف غير مكتمل' }, 6 ]
+    given: { total: 120, share: 80, counts: [54, 36, 15, 9, 6] }
+    steps:
+      - text: { en: 'The causes are already sorted. Add up and divide by $120$ each time.', ar: 'الأسباب مرتبة بالفعل. اجمع تراكميًا واقسم كل مرة على $120$.' }
+        math: '\frac{54}{120} = 0.45, \quad \frac{54 + 36}{120} = \frac{90}{120} = 0.75, \quad \frac{90 + 15}{120} = \frac{105}{120} = 0.875'
+      - text: { en: 'Two causes reach $75$ percent, three reach $87.5$ percent.', ar: 'يبلغ سببان $75$ بالمئة، وتبلغ ثلاثة أسباب $87.5$ بالمئة.' }
+      - text: { en: 'Three of five causes are far from "a fifth of the causes". The shape differs from table to table.', ar: 'ثلاثة أسباب من خمسة بعيدة عن «خُمس الأسباب». فالشكل يختلف من جدول إلى آخر.' }
+    result: { en: '$3$ causes must be removed; they account for $87.5$ percent.', ar: 'يجب إزالة $3$ أسباب، وهي مسؤولة عن $87.5$ بالمئة.' }
+    answer: [3, '87.5']
+    check:
+      by: claims
+      claims:
+        - 'sum(given.counts) == given.total and given.counts == sorted(given.counts)[::-1]'
+        - 'given.total - sum(given.counts[int(answer[0]):]) == answer[1] * given.total / 100'
+        - 'answer[1] >= given.share and sum(given.counts[:int(answer[0]) - 1]) * 100 < given.share * given.total'
+  - id: ex-cause-pareto-cost
+    title: { en: 'The same causes, sorted by work', ar: 'الأسباب نفسها مرتبة بحسب العمل' }
+    problem:
+      - p: { en: 'Repairing one record takes a different time for each cause. Which cause costs the most working time in total?', ar: 'يختلف زمن إصلاح السجل الواحد باختلاف السبب. أي سبب يكلف أكبر وقت عمل في المجموع؟' }
+      - table:
+          head: [ { en: 'Cause', ar: 'السبب' }, { en: 'Faults', ar: 'العيوب' }, { en: 'Minutes per fault', ar: 'الدقائق لكل عيب' } ]
+          rows:
+            - [ 'P', 54, 2 ]
+            - [ 'Q', 36, 5 ]
+            - [ 'R', 15, 20 ]
+            - [ 'S', 9, 10 ]
+            - [ 'T', 6, 40 ]
+    given: { names: ['P', 'Q', 'R', 'S', 'T'], counts: [54, 36, 15, 9, 6], minutes: [2, 5, 20, 10, 40] }
+    steps:
+      - text: { en: 'Multiply number and time for the causes P and Q:', ar: 'اضرب العدد في الزمن للسببين P وQ:' }
+        math: '54 \cdot 2 = 108, \quad 36 \cdot 5 = 180'
+      - text: { en: 'And for R, S and T:', ar: 'ثم للأسباب R وS وT:' }
+        math: '15 \cdot 20 = 300, \quad 9 \cdot 10 = 90, \quad 6 \cdot 40 = 240'
+      - text: { en: 'The new order is R, T, Q, P, S. The most frequent cause has moved to the fourth place.', ar: 'الترتيب الجديد هو R ثم T ثم Q ثم P ثم S. وانتقل السبب الأكثر تكرارًا إلى المرتبة الرابعة.' }
+    result: { en: 'Cause R costs the most, $300$ minutes, although it stands third by number.', ar: 'السبب R هو الأعلى تكلفة، $300$ دقيقة، مع أنه الثالث بحسب العدد.' }
+    answer: ['R', 300]
+    check: { by: claims, claims: ['[[n, c * m] for n, c, m in zip(given.names, given.counts, given.minutes) if all([c * m >= x * y for x, y in zip(given.counts, given.minutes)])] == [answer]'] }
+applications:
+  - p:
+      en: 'Teams keep a short report of each larger disturbance: what was noticed, since when, which data was affected, the chain of causes, the test that confirmed it, and the new check. The report names steps and systems, not guilty people, because whoever fears blame reports the next fault later.'
+      ar: 'تكتب الفرق تقريرًا قصيرًا عن كل خلل كبير: ماذا لوحظ، ومنذ متى، وأي بيانات تأثرت، وسلسلة الأسباب، والاختبار الذي أكدها، والفحص الجديد. ويسمّي التقرير الخطوات والأنظمة لا المذنبين، لأن من يخاف اللوم يتأخر في الإبلاغ عن العيب التالي.'
+mistakes:
+  - wrong: { en: 'Stopping at the first cause found, because the data looks right again.', ar: 'التوقف عند أول سبب لأن البيانات عادت تبدو سليمة.' }
+    right: { en: 'Ask whether the fault could return tomorrow. If so, the chain goes on.', ar: 'اسأل: هل يمكن أن يعود العيب غدًا؟ إذا كان الجواب نعم فالسلسلة لم تنتهِ.' }
+  - wrong: { en: 'Looking only at faulty records.', ar: 'النظر إلى السجلات المعيبة وحدها.' }
+    right: { en: 'If all faulty records come from the app, that says little when all records do. Compare with the sound ones.', ar: 'إذا جاءت كل السجلات المعيبة من التطبيق فهذا لا يعني الكثير ما دامت السجلات كلها تأتي منه. قارن بالسجلات السليمة.' }
+  - wrong: { en: 'Changing several things at once.', ar: 'تغيير عدة أشياء دفعة واحدة.' }
+    right: { en: 'If the fault disappears, nobody knows why. Change one thing and check.', ar: 'إذا اختفى العيب فلن يعرف أحد السبب. غيّر شيئًا واحدًا ثم افحص.' }
+summary:
+  - { en: 'The symptom is noticed; the root cause is changed.', ar: 'العَرَض نلاحظه، والسبب الجذري نغيّره.' }
+  - { en: 'Compare groups, times and steps until the place of the fault is narrow.', ar: 'قارن المجموعات والأوقات والخطوات حتى يضيق موضع العيب.' }
+  - { en: 'A cause must explain the faulty and the sound cases, and a test must confirm it.', ar: 'يجب أن يفسّر السبب الحالات المعيبة والسليمة، وأن يؤكده اختبار.' }
+  - { en: 'Pareto: sort, add up, begin where most can be gained, by number or by cost.', ar: 'باريتو: رتّب واجمع تراكميًا وابدأ حيث الفائدة أكبر، بحسب العدد أو بحسب التكلفة.' }
+checks:
+  - id: chk-cause-explains
+    ask:
+      - p: { en: 'Four shops send data; two of them send wrong amounts. Which suspected cause explains both the faulty and the sound shops?', ar: 'ترسل أربعة متاجر بياناتها، ويرسل اثنان منها مبالغ خاطئة. أي سبب مشتبه به يفسّر المتاجر المعيبة والسليمة معًا؟' }
+      - table:
+          caption: { en: '1 means yes, 0 means no', ar: 'يعني 1 نعم ويعني 0 لا' }
+          head: [ { en: 'Shop', ar: 'المتجر' }, { en: 'old software', ar: 'برنامج قديم' }, { en: 'foreign currency', ar: 'عملة أجنبية' }, { en: 'large shop', ar: 'متجر كبير' }, { en: 'wrong amounts', ar: 'مبالغ خاطئة' } ]
+          rows:
+            - [ 'P', 1, 1, 1, 1 ]
+            - [ 'Q', 0, 1, 0, 1 ]
+            - [ 'R', 1, 0, 0, 0 ]
+            - [ 'S', 0, 0, 1, 0 ]
+    options:
+      - { en: 'old software', ar: 'البرنامج القديم' }
+      - { en: 'foreign currency', ar: 'العملة الأجنبية' }
+      - { en: 'size of the shop', ar: 'حجم المتجر' }
+    correct: [1]
+    given: { rows: [[1, 1, 1, 1], [0, 1, 0, 1], [1, 0, 0, 0], [0, 0, 1, 0]] }
+    explain:
+      en: 'Shops P and Q use a foreign currency and are faulty; R and S do not and are sound. The old software runs in R without a fault, and Q is faulty without it. Four shops are few, so the suspicion still needs a test.'
+      ar: 'يستعمل المتجران P وQ عملة أجنبية وبياناتهما معيبة، ولا يستعملها R وS وبياناتهما سليمة. أما البرنامج القديم فيعمل في R دون عيب، وQ معيب من دونه. والمتاجر الأربعة عدد قليل، فالاشتباه ما زال يحتاج إلى اختبار.'
+    check: { by: claims, claims: ['[j for j in range(3) if all([r[j] == r[3] for r in given.rows])] == [answer]'] }
+  - id: chk-cause-steps
+    ask:
+      - p: { en: 'Every step of a pipeline should pass on all rows. The numbers after each step are: read 500, clean 500, join 470, convert 470, store 455. At which steps are rows lost?', ar: 'ينبغي أن تمرّر كل خطوة في خط البيانات الصفوف كلها. الأعداد بعد كل خطوة هي: القراءة 500، التنظيف 500، الربط 470، التحويل 470، التخزين 455. في أي الخطوات تضيع صفوف؟' }
+    options:
+      - { en: 'clean', ar: 'التنظيف' }
+      - { en: 'join', ar: 'الربط' }
+      - { en: 'convert', ar: 'التحويل' }
+      - { en: 'store', ar: 'التخزين' }
+    correct: [1, 3]
+    given: { after: [500, 500, 470, 470, 455] }
+    explain:
+      en: 'The join loses 30 rows and the storing another 15. These are two places and probably two causes. Whoever compares only the beginning with the end sees 45 lost rows and may stop after the first cause.'
+      ar: 'يفقد الربط 30 صفًا ويفقد التخزين 15 صفًا إضافيًا. هذان موضعان، والأرجح أن لهما سببين. ومن يقارن البداية بالنهاية فقط يرى 45 صفًا ضائعًا وقد يتوقف بعد السبب الأول.'
+    check: { by: claims, claims: ['answer == [i - 1 for i in range(1, 5) if given.after[i] < given.after[i - 1]]'] }
+  - id: chk-cause-payoff
+    ask:
+      - p: { en: 'Each day $30$ faulty rows are corrected by hand, $2$ minutes per row. Removing the cause would take $5$ hours of work once. After how many days has the repair saved as much time as it cost?', ar: 'يُصحَّح كل يوم $30$ صفًا معيبًا يدويًا، ويستغرق كل صف $2$ دقيقة. وإزالة السبب تحتاج إلى $5$ ساعات عمل مرة واحدة. بعد كم يومًا يكون الإصلاح قد وفّر من الوقت بقدر ما كلّف؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { rows: 30, minutes: 2, hours: 5 }
+    explain:
+      en: 'The daily correction costs $30 \cdot 2 = 60$ minutes, that is one hour. After $5$ days the five hours are recovered, and from then on time is gained every day.'
+      ar: 'يكلف التصحيح اليومي $30 \cdot 2 = 60$ دقيقة، أي ساعة واحدة. فبعد $5$ أيام تُسترد الساعات الخمس، ومنذ ذلك اليوم يُكسب وقت كل يوم.'
+    check: { by: claims, claims: ['answer * given.rows * given.minutes / 60 == given.hours'] }
+  - id: chk-cause-order
+    ask:
+      - p: { en: 'Cause P: $40$ faults, $3$ minutes each. Cause Q: $10$ faults, $15$ minutes each. Cause R: $25$ faults, $4$ minutes each. Which cause should be removed first if working time is to be saved and each removal is equally hard?', ar: 'السبب P: $40$ عيبًا، $3$ دقائق لكل منها. السبب Q: $10$ عيوب، $15$ دقيقة لكل منها. السبب R: $25$ عيبًا، $4$ دقائق لكل منها. أي سبب نزيله أولًا إذا أردنا توفير وقت العمل وكانت صعوبة الإزالة متساوية؟' }
+    options:
+      - { en: 'P', ar: 'P' }
+      - { en: 'Q', ar: 'Q' }
+      - { en: 'R', ar: 'R' }
+    correct: [1]
+    given: { P: [40, 3], Q: [10, 15], R: [25, 4] }
+    explain:
+      en: 'The products are $120$, $150$ and $100$ minutes. Q is the rarest cause and still the most expensive one.'
+      ar: 'حواصل الضرب هي $120$ و$150$ و$100$ دقيقة. فالسبب Q هو الأندر وهو مع ذلك الأعلى تكلفة.'
+    check: { by: claims, claims: ['[x[0] * x[1] for x in [given.P, given.Q, given.R]].index(max([x[0] * x[1] for x in [given.P, given.Q, given.R]])) == answer'] }
+related: [les-data-profiling-rules, les-quality-metrics-observability, les-exploratory-analysis, les-integration-lineage, les-debugging]
+provenance: { text: original, data: synthetic }

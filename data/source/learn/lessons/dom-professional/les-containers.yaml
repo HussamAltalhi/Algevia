@@ -1,0 +1,291 @@
+id: les-containers
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'Containers and images', ar: 'الحاويات والصور' }
+teaches: [con-container]
+intro:
+  - p:
+      en: '"It works on my computer." On the server the same program stops with an error, because the runtime there is two versions older and a library is missing. One can write a list of everything that has to be installed and hope that everybody follows it. Or one can pack the program together with its surroundings and start this package everywhere.'
+      ar: '«البرنامج يعمل على حاسوبي.» لكنه يتوقف على الخادم بخطأ، لأن بيئة التشغيل هناك أقدم بإصدارين، ولأن إحدى المكتبات غير موجودة. يمكن أن نكتب قائمة بكل ما يجب تثبيته ونأمل أن يلتزم بها الجميع. ويمكن أن نحزم البرنامج مع كل ما يحيط به، ونشغّل هذه الحزمة في كل مكان.'
+objectives:
+  - { en: 'Distinguish an image, a container and a virtual machine.', ar: 'التمييز بين الصورة والحاوية والآلة الافتراضية.' }
+  - { en: 'Say which files a container sees and which are only stored.', ar: 'تحديد الملفات التي تراها الحاوية والملفات المخزّنة فقط.' }
+  - { en: 'Order build steps so that as few as possible are repeated.', ar: 'ترتيب خطوات البناء بحيث يُعاد أقل عدد ممكن منها.' }
+  - { en: 'Decide which data must live outside a container.', ar: 'تحديد البيانات التي يجب أن تبقى خارج الحاوية.' }
+definitions: [trm-container-image, trm-container, trm-process]
+theory:
+  - title: { en: 'Image and container', ar: 'الصورة والحاوية' }
+    body:
+      - p:
+          en: 'An image is the finished package: files, libraries, runtime, and a note of what to start. It is never changed. A container is what runs: one or more processes started from the image. The relation is the one between a program and a process. One image can be started ten times, and that gives ten containers.'
+          ar: 'الصورة (image) هي الحزمة الجاهزة: ملفات ومكتبات وبيئة تشغيل وبيان بما يجب تشغيله، وهي لا تتغير أبدًا. والحاوية (container) هي ما يعمل فعلًا: عملية أو أكثر بُدئت من الصورة. والعلاقة بينهما كالعلاقة بين البرنامج والعملية. يمكن تشغيل الصورة الواحدة عشر مرات، فتنشأ عشر حاويات.'
+      - p:
+          en: 'Unless something else is set, the processes of a container see only their own files, their own processes and their own network. For the operating system outside they are ordinary processes that get processor time like all others. That is the difference from a virtual machine, which starts a complete operating system of its own:'
+          ar: 'ما لم يُضبط غير ذلك، لا ترى عمليات الحاوية إلا ملفاتها وعملياتها وشبكتها هي. أما نظام التشغيل في الخارج فيراها عمليات عادية تحصل على وقت المعالج كغيرها. وهذا هو الفرق بينها وبين الآلة الافتراضية (virtual machine) التي تشغّل نظام تشغيل كاملًا خاصًا بها:'
+      - table:
+          head:
+            - { en: 'Aspect', ar: 'الجانب' }
+            - { en: 'Container', ar: 'الحاوية' }
+            - { en: 'Virtual machine', ar: 'الآلة الافتراضية' }
+          rows:
+            - [ { en: 'kernel of the operating system', ar: 'نواة نظام التشغيل' }, { en: 'shared with the host', ar: 'مشتركة مع الحاسوب المضيف' }, { en: 'its own', ar: 'خاصة بها' } ]
+            - [ { en: 'start', ar: 'بدء التشغيل' }, { en: 'like starting a process', ar: 'كبدء عملية' }, { en: 'like starting a computer', ar: 'كتشغيل حاسوب' } ]
+            - [ { en: 'separation', ar: 'العزل' }, { en: 'weaker: a gap in the kernel concerns all', ar: 'أضعف: ثغرة في النواة تصيب الجميع' }, { en: 'stronger', ar: 'أقوى' } ]
+      - p:
+          en: 'The kernel is therefore not part of the image. An image made for Linux needs a Linux kernel, and it must fit the type of the processor. "Start it everywhere" means: on every computer that offers both.'
+          ar: 'فالنواة إذن ليست جزءًا من الصورة. والصورة المبنية لنظام Linux تحتاج إلى نواة Linux، ويجب أن تناسب نوع المعالج. وعبارة «نشغّلها في كل مكان» تعني: على كل حاسوب يتوفر فيه الأمران.'
+  - title: { en: 'An image is a stack of layers', ar: 'الصورة طبقات متراكمة' }
+    body:
+      - p:
+          en: 'An image is built in steps: start from a base, install libraries, copy the program. Every step that changes files adds a layer with exactly these changes. The container sees all layers from above, as if they were transparent sheets: for each file path, the topmost layer that mentions it counts. A deletion is only a mark in a higher layer; the file below it is hidden, not gone.'
+          ar: 'تُبنى الصورة على خطوات: نبدأ من أساس، ثم نثبّت المكتبات، ثم ننسخ البرنامج. وكل خطوة تغيّر ملفات تضيف طبقة (layer) فيها هذه التغييرات بالضبط. ترى الحاوية الطبقات كلها من الأعلى كأنها أوراق شفافة: لكل مسار ملف تُعتمد أعلى طبقة تذكره. والحذف مجرد علامة في طبقة أعلى، فالملف الذي تحتها محجوب ولم يزُل.'
+      - p:
+          en: 'Like a commit, a finished layer never changes. It is named by a hash value of its content, so equal layers are recognised and need to be stored and transferred only once, even if several images use them.'
+          ar: 'والطبقة الجاهزة، مثل الإيداع، لا تتغير أبدًا. وهي تُسمّى بقيمة تجزئة لمحتواها، فتُعرف الطبقات المتساوية، ويكفي تخزينها ونقلها مرة واحدة، حتى إن استعملتها عدة صور.'
+  - title: { en: 'Building again without doing everything again', ar: 'إعادة البناء دون إعادة كل شيء' }
+    body:
+      - p:
+          en: 'The build tool keeps the layers of the last build. A step is skipped if it is unchanged, if the files it copies are unchanged, and if all steps before it were skipped too. Each layer is built on the one below; so the first step with a change forces all later ones to run again. This gives the most important rule: what changes rarely goes to the top of the build file, what changes often to the end.'
+          ar: 'تحتفظ أداة البناء بطبقات البناء السابق. وتُتجاوز الخطوة إذا لم تتغير هي، ولم تتغير الملفات التي تنسخها، وتُجووزت كل الخطوات التي قبلها. فكل طبقة مبنية على ما تحتها، ولذلك فإن أول خطوة فيها تغيير تفرض إعادة كل ما بعدها. ومن هنا أهم قاعدة: ضع ما يندر تغيّره في أول ملف البناء، وما يكثر تغيّره في آخره.'
+      - note:
+          en: 'A skipped step also skips updates. An image that is never rebuilt from the beginning keeps its old libraries together with their known vulnerabilities. Rebuild it regularly.'
+          ar: 'تجاوز الخطوة يعني تجاوز التحديثات أيضًا. فالصورة التي لا يُعاد بناؤها من البداية تحتفظ بمكتباتها القديمة وبثغراتها المعروفة. أعد بناءها بانتظام.'
+        tone: warning
+  - title: { en: 'Containers are replaced, not repaired', ar: 'الحاويات تُستبدل ولا تُصلح' }
+    body:
+      - p:
+          en: 'Each container gets one thin layer of its own in which it may write. When the container is removed, this layer goes too. A new version is therefore not installed into a running container: one starts a container from a new image and removes the old one. Whatever must survive lies outside, in a database or in a volume, a storage area that is attached to the container. Settings, too, come from outside when it starts.'
+          ar: 'تحصل كل حاوية على طبقة رقيقة خاصة بها يجوز لها الكتابة فيها. وعند إزالة الحاوية تزول هذه الطبقة معها. لذلك لا يُثبَّت الإصدار الجديد داخل حاوية تعمل، بل تُشغَّل حاوية من صورة جديدة وتُزال القديمة. وكل ما يجب أن يبقى يوضع في الخارج: في قاعدة بيانات، أو في وحدة تخزين (volume) تُوصَل بالحاوية. والإعدادات أيضًا تأتي من الخارج عند بدء التشغيل.'
+      - list:
+          - { en: 'Take base images from a source you trust, and keep images small: what is not there cannot have a vulnerability.', ar: 'خذ الصور الأساسية من مصدر تثق به، واجعل الصور صغيرة: ما ليس موجودًا لا ثغرة فيه.' }
+          - { en: 'Run the process without administrator rights.', ar: 'شغّل العملية دون صلاحيات المدير.' }
+          - { en: 'Never copy a password into an image, not even to delete it in the next step.', ar: 'لا تنسخ كلمة مرور إلى صورة أبدًا، حتى إن كنت ستحذفها في الخطوة التالية.' }
+examples:
+  - id: ex-ctr-count
+    title: { en: 'One image, three containers', ar: 'صورة واحدة وثلاث حاويات' }
+    problem:
+      - p:
+          en: 'On one computer, $3$ containers run from the same image. In each one there are $1$ main process and $4$ workers. How many copies of the image, writable layers, processes and running kernels are there for these containers?'
+          ar: 'على حاسوب واحد تعمل $3$ حاويات من الصورة نفسها. في كل منها $1$ عملية رئيسة و$4$ عمليات عاملة. كم نسخة من الصورة، وكم طبقة قابلة للكتابة، وكم عملية، وكم نواة عاملة توجد لهذه الحاويات؟'
+    given: { containers: 3, main: 1, workers: 4 }
+    steps:
+      - text: { en: 'The image is read-only, so all three use the same copy. Only what a container writes is kept separately.', ar: 'الصورة للقراءة فقط، فتستعمل الثلاث النسخة نفسها. ولا يُحفظ منفصلًا إلا ما تكتبه كل حاوية.' }
+      - text: { en: 'The processes are ordinary processes of the one operating system.', ar: 'والعمليات عمليات عادية في نظام التشغيل الوحيد.' }
+        math: '3 \cdot (1 + 4) = 15'
+      - text: { en: 'Three virtual machines would bring three kernels of their own in addition.', ar: 'أما ثلاث آلات افتراضية فكانت ستضيف ثلاث نوى خاصة بها.' }
+    result: { en: '$1$ copy of the image, $3$ writable layers, $15$ processes and $1$ kernel.', ar: '$1$ نسخة من الصورة، و$3$ طبقات قابلة للكتابة، و$15$ عملية، و$1$ نواة.' }
+    answer: [1, 3, 15, 1]
+    check:
+      by: claims
+      claims:
+        - 'answer[1] == given.containers'
+        - 'answer[2] == given.containers * given.main + given.containers * given.workers'
+        - 'answer[0] == 1 and answer[3] == 1'
+  - id: ex-ctr-lookup
+    title: { en: 'What does the container see?', ar: 'ماذا ترى الحاوية؟' }
+    problem:
+      - p: { en: 'An image has three layers, written here from bottom to top. `None` marks a deletion. The program builds the view of the container.', ar: 'لصورة ثلاث طبقات، وهي مكتوبة هنا من الأسفل إلى الأعلى. وتدل `None` على الحذف. يبني البرنامج ما تراه الحاوية.' }
+      - code:
+          lang: python
+          src: |
+            layers = [
+                {"/app/main": "version 1", "/etc/zone": "UTC", "/tmp/log": "old notes"},
+                {"/app/main": "version 2"},
+                {"/tmp/log": None},
+            ]
+            view = {}
+            for layer in layers:
+                view.update(layer)
+            visible = {path: text for path, text in view.items() if text is not None}
+            stored = sum(text is not None for layer in layers for text in layer.values())
+
+            for path in visible:
+                print(path, "->", visible[path])
+            print("visible:", len(visible), "stored:", stored)
+          out: |
+            /app/main -> version 2
+            /etc/zone -> UTC
+            visible: 2 stored: 4
+    steps:
+      - text: { en: '`/app/main` stands in two layers; the upper one wins. `/etc/zone` is found only at the bottom and shines through.', ar: 'يوجد `/app/main` في طبقتين، والغلبة للعليا. أما `/etc/zone` فلا يوجد إلا في السفلى ويظهر من خلالها.' }
+      - text: { en: '`/tmp/log` is hidden by the mark. Its text is still part of the image.', ar: 'تحجب العلامة `/tmp/log`، لكن نصه ما زال جزءًا من الصورة.' }
+    result: { en: 'The container sees $2$ files, the image stores $4$.', ar: 'عدد الملفات التي تراها الحاوية $2$، وعدد الملفات المخزّنة في الصورة $4$.' }
+    check: { by: code }
+  - id: ex-ctr-cache
+    title: { en: 'The order of the build steps', ar: 'ترتيب خطوات البناء' }
+    problem:
+      - p: { en: 'Two build files produce the same image. Only the source code has changed since the last build; the list of libraries is the same. How long does the next build take in each case (made-up times)?', ar: 'ينتج ملفا بناء الصورة نفسها. لم يتغير منذ البناء السابق إلا الشيفرة، أما قائمة المكتبات فهي نفسها. كم يستغرق البناء التالي في كل حالة (أزمنة مصطنعة)؟' }
+      - table:
+          head:
+            - { en: 'Step', ar: 'الخطوة' }
+            - { en: 'File 1', ar: 'الملف 1' }
+            - { en: 'Seconds', ar: 'الثواني' }
+            - { en: 'File 2', ar: 'الملف 2' }
+            - { en: 'Seconds', ar: 'الثواني' }
+          rows:
+            - [ 1, { en: 'copy the source code and the list of libraries', ar: 'نسخ الشيفرة وقائمة المكتبات' }, 2, { en: 'copy the list of libraries', ar: 'نسخ قائمة المكتبات' }, 1 ]
+            - [ 2, { en: 'install the libraries', ar: 'تثبيت المكتبات' }, 90, { en: 'install the libraries', ar: 'تثبيت المكتبات' }, 90 ]
+            - [ 3, { en: 'compile', ar: 'الترجمة' }, 30, { en: 'copy the source code', ar: 'نسخ الشيفرة' }, 2 ]
+            - [ 4, '–', '–', { en: 'compile', ar: 'الترجمة' }, 30 ]
+    given: { one: [2, 90, 30], two: [1, 90, 2, 30], changedOne: 1, changedTwo: 3 }
+    stated: [changedOne, changedTwo]
+    steps:
+      - text: { en: 'In file 1 the very first step copies the changed code, so everything runs again.', ar: 'في الملف 1 تنسخ الخطوة الأولى نفسها الشيفرة المتغيرة، فيُعاد كل شيء.' }
+        math: '2 + 90 + 30 = 122'
+      - text: { en: 'In file 2 the first change comes in step 3. The installed libraries are taken from the last build.', ar: 'في الملف 2 يأتي أول تغيير في الخطوة 3، وتؤخذ المكتبات المثبّتة من البناء السابق.' }
+        math: '2 + 30 = 32'
+    result: { en: '$122$ seconds with file 1 and $32$ seconds with file 2.', ar: '$122$ ثانية مع الملف 1 و$32$ ثانية مع الملف 2.' }
+    answer: [122, 32]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == sum(t for i, t in enumerate(given.one, 1) if i >= given.changedOne)'
+        - 'answer[1] == sum(t for i, t in enumerate(given.two, 1) if i >= given.changedTwo)'
+  - id: ex-ctr-storage
+    title: { en: 'Three programs, one base', ar: 'ثلاثة برامج وأساس واحد' }
+    problem:
+      - p:
+          en: 'Three images use the same base layer ($80$ MB) and the same runtime layer ($120$ MB). Above them lie their programs with $15$, $25$ and $10$ MB. How much would three separate packages need, how much do the images need, and how much is transferred when a new version of the first program ($15$ MB) comes to a server that already has all three images?'
+          ar: 'تستعمل ثلاث صور طبقة الأساس نفسها ($80$ ميغابايت) وطبقة بيئة التشغيل نفسها ($120$ ميغابايت). وفوقهما برامجها، وأحجامها $15$ و$25$ و$10$ ميغابايت. كم تحتاج ثلاث حزم منفصلة؟ وكم تحتاج الصور؟ وكم يُنقل عندما يصل إصدار جديد من البرنامج الأول ($15$ ميغابايت) إلى خادم لديه الصور الثلاث؟'
+    given: { base: 80, runtime: 120, programs: [15, 25, 10], new: 15 }
+    steps:
+      - text: { en: 'Separate packages repeat the two lower layers.', ar: 'تكرر الحزم المنفصلة الطبقتين السفليين.' }
+        math: '3 \cdot (80 + 120) + 15 + 25 + 10 = 650'
+      - text: { en: 'Images store them once.', ar: 'وتخزّنهما الصور مرة واحدة.' }
+        math: '80 + 120 + 15 + 25 + 10 = 250'
+      - text: { en: 'For the new version only the top layer is different.', ar: 'وفي الإصدار الجديد لا تختلف إلا الطبقة العليا.' }
+    result: { en: '$650$ MB separately, $250$ MB as images, and only $15$ MB to transfer.', ar: '$650$ ميغابايت للحزم المنفصلة، و$250$ ميغابايت للصور، ولا يُنقل إلا $15$ ميغابايت.' }
+    answer: [650, 250, 15]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == sum(given.base + given.runtime + p for p in given.programs)'
+        - 'answer[0] - answer[1] == (len(given.programs) - 1) * (given.base + given.runtime)'
+        - 'answer[2] == given.new'
+  - id: ex-ctr-deleted-file
+    title: { en: 'Deleted and still there', ar: 'محذوف وما زال موجودًا' }
+    problem:
+      - p:
+          en: 'On a base of $80$ MB, step 1 downloads an archive of $300$ MB, step 2 unpacks it to $450$ MB, and step 3 deletes the archive. How large is the image? How large does it become if one single step downloads, unpacks and deletes?'
+          ar: 'فوق أساس حجمه $80$ ميغابايت تنزّل الخطوة 1 أرشيفًا حجمه $300$ ميغابايت، وتفكّه الخطوة 2 إلى $450$ ميغابايت، وتحذف الخطوة 3 الأرشيف. ما حجم الصورة؟ وكم يصبح إذا جمعنا التنزيل والفك والحذف في خطوة واحدة؟'
+    given: { base: 80, archive: 300, unpacked: 450 }
+    steps:
+      - text: { en: 'The third layer holds only the mark. The layer with the archive remains below it.', ar: 'لا تحتوي الطبقة الثالثة إلا العلامة، وتبقى طبقة الأرشيف تحتها.' }
+        math: '80 + 300 + 450 = 830'
+      - text: { en: 'A layer records the difference between before and after the whole step. An archive that comes and goes within one step never enters a layer.', ar: 'تسجّل الطبقة الفرق بين ما قبل الخطوة كلها وما بعدها. فالأرشيف الذي يأتي ويزول داخل خطوة واحدة لا يدخل أي طبقة.' }
+        math: '80 + 450 = 530'
+      - text: { en: 'What holds for size holds for secrets too: a password copied in one step and deleted in the next can still be read by everybody who has the image. If it happened, replace the password; a new image alone is not enough.', ar: 'وما يصح على الحجم يصح على الأسرار أيضًا: كلمة المرور التي تُنسخ في خطوة وتُحذف في التالية يستطيع قراءتها كل من لديه الصورة. وإذا حدث ذلك فغيّر كلمة المرور، فلا تكفي صورة جديدة وحدها.' }
+    result: { en: '$830$ MB with three steps, $530$ MB with one.', ar: '$830$ ميغابايت مع ثلاث خطوات، و$530$ ميغابايت مع خطوة واحدة.' }
+    answer: [830, 530]
+    check: { by: claims, claims: ['answer[0] - answer[1] == given.archive', 'answer[1] - given.base == given.unpacked'] }
+  - id: ex-ctr-volume
+    title: { en: 'Where did the orders go?', ar: 'أين ذهبت الطلبيات؟' }
+    problem:
+      - p: { en: 'A shop writes its orders to a file inside the container. Then the container is replaced by one with a new version. The program is a simulation: `start` gives a new container its storage.', ar: 'يكتب متجر طلبياته في ملف داخل الحاوية. ثم تُستبدل بالحاوية حاوية فيها إصدار جديد. البرنامج محاكاة: تعطي الدالة `start` الحاوية الجديدة مكان تخزينها.' }
+      - code:
+          lang: typescript
+          src: |
+            const volume: string[] = [];
+            const start = (withVolume: boolean): string[] => (withVolume ? volume : []);
+
+            for (const withVolume of [false, true]) {
+              const oldContainer = start(withVolume);
+              oldContainer.push('order 1', 'order 2', 'order 3');
+              const newContainer = start(withVolume);
+              console.log(`volume ${withVolume}: ${newContainer.length} orders after the update`);
+            }
+          out: |
+            volume false: 0 orders after the update
+            volume true: 3 orders after the update
+    steps:
+      - text: { en: 'Without a volume each container starts with an empty writable layer. The old one was removed together with its container.', ar: 'دون وحدة تخزين تبدأ كل حاوية بطبقة كتابة فارغة، أما القديمة فأُزيلت مع حاويتها.' }
+      - text: { en: 'With a volume both containers use the same storage outside. It does not replace a backup: a deletion by mistake arrives there as well.', ar: 'ومع وحدة التخزين تستعمل الحاويتان المكان نفسه في الخارج. لكنها لا تغني عن النسخة الاحتياطية: فالحذف الخاطئ يصل إليها أيضًا.' }
+    result: { en: '$0$ orders without and $3$ with a volume.', ar: '$0$ طلبيات دون وحدة تخزين، و$3$ معها.' }
+    check: { by: code }
+  - id: ex-ctr-density
+    title: { en: 'How many fit on one computer?', ar: 'كم يتسع لها حاسوب واحد؟' }
+    problem:
+      - p:
+          en: 'A computer has $60$ GB of memory to give away. Each copy of a program needs $1.5$ GB. A virtual machine needs $1$ GB more for its own operating system, a container only $0.05$ GB more (made-up numbers). How many copies fit in virtual machines, and how many in containers?'
+          ar: 'لدى حاسوب $60$ غيغابايت من الذاكرة المتاحة. تحتاج كل نسخة من برنامج إلى $1.5$ غيغابايت. وتحتاج الآلة الافتراضية إلى $1$ غيغابايت إضافية لنظام تشغيلها، أما الحاوية فإلى $0.05$ غيغابايت إضافية فقط (أعداد مصطنعة). كم نسخة تتسع لها الذاكرة في آلات افتراضية، وكم في حاويات؟'
+    given: { memory: 60, program: '1.5', vm: 1, container: '0.05' }
+    steps:
+      - text: { en: 'Virtual machines:', ar: 'الآلات الافتراضية:' }
+        math: '\frac{60}{1.5 + 1} = 24'
+      - text: { en: 'Containers, rounded down, because half a copy does not run:', ar: 'الحاويات، ونقرّب هنا إلى الأسفل لأن نصف نسخة لا يعمل:' }
+        math: '\frac{60}{1.5 + 0.05} \approx 38.7'
+      - text: { en: 'If the programs belong to strangers who must not reach each other, the stronger separation can be worth the price. Containers inside virtual machines combine both.', ar: 'إذا كانت البرامج لأطراف غريبة يجب ألا يصل بعضها إلى بعض فقد يستحق العزل الأقوى ثمنه. وتشغيل الحاويات داخل آلات افتراضية يجمع بين الأمرين.' }
+    result: { en: '$24$ virtual machines or $38$ containers.', ar: '$24$ آلة افتراضية أو $38$ حاوية.' }
+    answer: [24, 38]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == max(n for n in range(100) if n * (given.program + given.vm) <= given.memory)'
+        - 'answer[1] == max(n for n in range(100) if n * (given.program + given.container) <= given.memory)'
+applications:
+  - p:
+      en: 'Continuous integration runs its tests in fresh containers, so that no leftover of the last run can make a test pass. The same image that was tested is then started on the servers. For horizontal scaling, more containers of this image are started, and removed again when the rush is over.'
+      ar: 'يشغّل التكامل المستمر اختباراته في حاويات جديدة، حتى لا تجعل بقايا التشغيل السابق اختبارًا ينجح. ثم تُشغَّل على الخوادم الصورة نفسها التي اختُبرت. وفي التوسع الأفقي تُشغَّل حاويات أخرى من هذه الصورة، ثم تُزال عندما ينتهي الازدحام.'
+mistakes:
+  - wrong: { en: 'Opening a running container and correcting a file in it.', ar: 'فتح حاوية تعمل وتصحيح ملف داخلها.' }
+    right: { en: 'The next container starts from the image without the correction. Change the source, build a new image, replace the container.', ar: 'تبدأ الحاوية التالية من الصورة دون هذا التصحيح. غيّر المصدر، وابنِ صورة جديدة، واستبدل الحاوية.' }
+  - wrong: { en: 'Regarding a container as a small virtual machine with the same separation.', ar: 'اعتبار الحاوية آلة افتراضية صغيرة لها العزل نفسه.' }
+    right: { en: 'All containers of a computer use its kernel. Keep it up to date and give the processes few rights.', ar: 'تستعمل كل الحاويات على الحاسوب نواته. حدّثها باستمرار، وامنح العمليات أقل ما يكفي من الصلاحيات.' }
+  - wrong: { en: 'Always starting "the latest" image.', ar: 'تشغيل «أحدث» صورة دائمًا.' }
+    right: { en: 'The name can mean another image tomorrow. Name a fixed version or the hash value, so that every server starts the same.', ar: 'قد يدل هذا الاسم غدًا على صورة أخرى. حدّد إصدارًا ثابتًا أو قيمة التجزئة حتى تشغّل كل الخوادم الشيء نفسه.' }
+summary:
+  - { en: 'An image is a read-only package, a container a running instance of it with its own view of the system.', ar: 'الصورة حزمة للقراءة فقط، والحاوية نسخة عاملة منها لها رؤيتها الخاصة للنظام.' }
+  - { en: 'Containers share the kernel of the host; virtual machines bring their own.', ar: 'تتشارك الحاويات نواة الحاسوب المضيف، ولكل آلة افتراضية نواتها.' }
+  - { en: 'The topmost layer that mentions a file counts; deleting hides, but does not remove.', ar: 'تُعتمد أعلى طبقة تذكر الملف، والحذف يحجبه ولا يزيله.' }
+  - { en: 'The first changed step repeats all later ones, so put what changes rarely first.', ar: 'أول خطوة متغيرة تعيد كل ما بعدها، فضع ما يندر تغيّره أولًا.' }
+  - { en: 'Data and settings that must survive belong outside the container.', ar: 'البيانات والإعدادات التي يجب أن تبقى مكانها خارج الحاوية.' }
+checks:
+  - id: chk-ctr-rebuild
+    ask:
+      - p: { en: 'A build has four steps: base ($40$ s), libraries ($60$ s), copy the source ($5$ s), run the compiler ($20$ s). Only the source has changed. How many seconds does the next build take?', ar: 'في عملية بناء أربع خطوات: الأساس ($40$ ثانية)، والمكتبات ($60$ ثانية)، ونسخ الشيفرة ($5$ ثوانٍ)، وتشغيل المترجم ($20$ ثانية). لم تتغير إلا الشيفرة. كم ثانية يستغرق البناء التالي؟' }
+    form: { t: num, d: 1, c: ['25', '0', '0', '0'] }
+    given: { times: [40, 60, 5, 20], changed: 3 }
+    stated: [changed]
+    explain:
+      en: 'The third step copies changed files, so it and the one after it run again: $5 + 20 = 25$. The first two are taken from the last build.'
+      ar: 'تنسخ الخطوة الثالثة ملفات متغيرة، فتُعاد هي والخطوة التي بعدها: $5 + 20 = 25$. وتؤخذ الأوليان من البناء السابق.'
+    check: { by: claims, claims: ['answer == sum(given.times) - sum(t for i, t in enumerate(given.times, 1) if i < given.changed)'] }
+  - id: chk-ctr-new-container
+    ask:
+      - p: { en: 'In layer 1 of an image, the file `limit` holds 10, in layer 2 above it 20. A running container writes 30 into the file. A second container is now started from the same image. What does it read?', ar: 'في الطبقة 1 من صورة يحتوي الملف `limit` القيمة 10، وفي الطبقة 2 فوقها القيمة 20. تكتب حاوية تعمل القيمة 30 في الملف. ثم تُشغَّل حاوية ثانية من الصورة نفسها. ماذا تقرأ؟' }
+    options:
+      - { en: '10, because the lowest layer is the original', ar: '10، لأن الطبقة السفلى هي الأصل' }
+      - { en: '20, because the image is unchanged', ar: '20، لأن الصورة لم تتغير' }
+      - { en: '30, because it was written last', ar: '30، لأنها كُتبت آخر شيء' }
+    correct: [1]
+    given: { layers: [10, 20], written: 30, options: [10, 20, 30] }
+    explain:
+      en: 'The value 30 stands in the writable layer of the first container only. The second one sees the image from above and finds 20.'
+      ar: 'القيمة 30 موجودة في طبقة الكتابة للحاوية الأولى وحدها. أما الثانية فترى الصورة من الأعلى وتجد 20.'
+    check: { by: claims, claims: ['given.options[int(answer)] == given.layers[len(given.layers) - 1]'] }
+  - id: chk-ctr-storage
+    ask:
+      - p: { en: 'Five images use the same lower layers with $150$ MB in total. Each has a layer of its own with $20$ MB. How many MB do they need together?', ar: 'تستعمل خمس صور الطبقات السفلى نفسها، ومجموع حجمها $150$ ميغابايت. ولكل صورة طبقة خاصة بها حجمها $20$ ميغابايت. كم ميغابايت تحتاج كلها معًا؟' }
+    form: { t: num, d: 1, c: ['250', '0', '0', '0'] }
+    given: { shared: 150, own: 20, n: 5 }
+    stated: [n]
+    explain:
+      en: 'The shared layers are stored once: $150 + 5 \cdot 20 = 250$. Five separate packages would need $850$.'
+      ar: 'تُخزَّن الطبقات المشتركة مرة واحدة: $150 + 5 \cdot 20 = 250$. ولو كانت خمس حزم منفصلة لاحتاجت $850$.'
+    check: { by: claims, claims: ['given.n * (given.shared + given.own) - answer == (given.n - 1) * given.shared'] }
+  - id: chk-ctr-secret
+    ask:
+      - p: { en: 'Step 2 of a build copies a file with a password into the image, step 5 deletes it. The image was given to partners. What is the right reaction?', ar: 'تنسخ الخطوة 2 من البناء ملفًا فيه كلمة مرور إلى الصورة، وتحذفه الخطوة 5. وقد أُعطيت الصورة لشركاء. ما التصرف الصحيح؟' }
+    options:
+      - { en: 'None is needed: the finished container does not show the file.', ar: 'لا حاجة إلى شيء: فالحاوية النهائية لا تُظهر الملف.' }
+      - { en: 'Change the password, and build the image without ever copying it.', ar: 'تغيير كلمة المرور، وبناء الصورة دون نسخها إليها أصلًا.' }
+      - { en: 'Delete the file earlier, in step 3.', ar: 'حذف الملف مبكرًا، في الخطوة 3.' }
+      - { en: 'Build a new image and keep the password.', ar: 'بناء صورة جديدة مع إبقاء كلمة المرور.' }
+    correct: [1]
+    explain:
+      en: 'The layer of step 2 still contains the file, however early the deletion follows. The copies outside cannot be called back, so the password must become worthless.'
+      ar: 'ما زالت طبقة الخطوة 2 تحتوي الملف مهما كان الحذف مبكرًا. ولا يمكن استرجاع النسخ التي خرجت، لذلك يجب أن تصبح كلمة المرور بلا قيمة.'
+    check: { by: review, why: 'A decision about the right reaction to an incident; there is nothing to compute.' }
+related: [les-processes-threads, les-version-control-ci, les-continuous-delivery, les-cloud-cost-scaling, les-applied-cryptography]
+provenance: { text: original, data: synthetic }
