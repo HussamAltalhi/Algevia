@@ -46,11 +46,17 @@ for (const lang of ['en', 'ar'] as const)
       await expect(view).toBeVisible();
       const tabs = page.getByTestId('lab-tabs').getByRole('tab');
       for (let i = 0; i < Math.max(1, await tabs.count()); i++) {
-        if (await tabs.count()) await tabs.nth(i).click();
+        if (await tabs.count()) {
+          await tabs.nth(i).click();
+          await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true'); // the view changes together with the tab
+        }
         await expect(page.getByTestId('lab-exact')).toContainText(/\S{3}/);
         const presets = page.locator('[data-testid^=preset-]');
         for (let k = 0; k < Math.max(1, await presets.count()); k++) {
-          if (await presets.count()) await presets.nth(k).click();
+          if (await presets.count()) {
+            await presets.nth(k).click();
+            await expect(presets.nth(k)).toHaveAttribute('aria-pressed', 'true');
+          }
           await expect(view).toContainText(/\S/);
           const at = `view ${i + 1}, example ${k + 1}`;
           expect(leaks(await view.innerText()), at).toBeNull();

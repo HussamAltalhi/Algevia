@@ -23,6 +23,10 @@ Last update: 2026-12-28. Evidence links point to `reports/`.
   and a scenario of the skills test needed an open requirement. After the corrections (one label, tests, one script) the checks
   they can affect ran again and passed: types, lint, format, unit 1,505, skills 173, facts, requirements, build, artifact audit,
   budgets, E2E 247 of 247, clean tree. The other checks were not repeated.
+- **CI (REAL):** the first run on `ff81a6b` failed 2 of 247 E2E tests (linear algebra, both languages); all other checks passed, but
+  the cloud E2E did not start. After a click on the next tab the new test counted the examples of the previous view. Reproduced
+  by letting the page hear of a new address 400 ms late: the old test fails with the same message, the corrected one passes
+  for all 27 entries. The test now waits for the chosen tab and example. No application code changed.
 - **Size:** first load 205.8 KB gzip (limit 230), shell precache 6,029 KB (6,200), largest script 722.7 KB (760).
 - **Not done here:** no screen-reader review and no real phone; no native Arabic editor; Gauss–Seidel was checked only by its own
   tests; very long formulas in the LaTeX editor can take up to about 0.2 s per change.
