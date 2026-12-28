@@ -9,7 +9,7 @@ import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader } from '../parts.tsx';
 import { CrosswordView } from '../puzzles.tsx';
 import { CrosswordPlay } from '../play.tsx';
-import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import type { CrosswordState, PuzzleResume } from '../../learning/puzzleplay.ts';
 import { pausedFor, ResumeOffer } from '../resume.tsx';
 
@@ -18,7 +18,7 @@ const CROSSWORD_KIND = ['crossword'] as const;
 export default function CrosswordPage() {
   const t = useT();
   // 3.5.1 (D-80): a hand-over from Home or My Workspace (taken once, when the page opens)
-  const [init] = useState(() => takePuzzleResume(CROSSWORD_KIND));
+  const init = usePuzzleResume(CROSSWORD_KIND);
   const initC = init?.puzzle as Crossword | undefined;
   const [lang, setLang] = useState<Lang>(initC?.language ?? t.lang);
   const [level, setLevel] = useState<Difficulty>(initC?.difficulty ?? 2);

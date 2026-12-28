@@ -160,6 +160,27 @@ export interface TestConfig {
   timeLimitMin?: number;
   /** Release N (D-76): questions per level 1–5 (sums to `quantity`; `level` is then 'mixed'); absent = by `level` */
   distribution?: number[];
+  /** 4.0 Release X (D07, D-87): an exam with sections; `kind` stays standard and `categories` lists all of them, so an
+   *  earlier version of the app shows it as an ordinary test */
+  exam?: ExamSpec;
+  /** 4.0 Release X (D01): the learning path a diagnostic was started for (shown in its report) */
+  path?: string;
+}
+export interface ExamSection {
+  title: string;
+  categories: string[];
+  level: Difficulty | 'mixed';
+  quantity: number;
+  /** 0 = untimed */
+  minutes: number;
+}
+export interface ExamSpec {
+  title: string;
+  instructions: string;
+  sections: ExamSection[];
+  breakMin: number;
+  /** section: move freely within the open section; forward: a question left behind stays closed */
+  review: 'section' | 'forward';
 }
 
 /** Why an exercise was put into a Smart Practice, review or daily session (Release A, D-63); shown beside it. */
@@ -174,10 +195,13 @@ export type ReasonCode =
   | 'frontier'
   | 'retention'
   | 'balanced'
-  | 'daily';
+  | 'daily'
+  /** 4.0 Release X: practice of one concept (nextsteps.ts) */
+  | 'conceptWeak'
+  | 'conceptLittle';
 export interface Reason {
   code: ReasonCode;
-  /** overdue: days; littleEvidence: answers so far; weak/frontier: accuracy %; frontier/weak: level */
+  /** overdue: days; littleEvidence, conceptLittle: answers so far; weak, conceptWeak: accuracy %; the others: level */
   n?: number;
   level?: number;
 }
@@ -211,6 +235,15 @@ export interface LearningSession {
   origin?: SessionOrigin;
   /** Release B, timed tests: 'timeUp' when the clock submitted it (absent = submitted by the owner) */
   endReason?: 'timeUp';
+  /** 4.0 Release X, exams: questions per section, and when the learner ended a section or started one before its break was
+   *  over (by section index; null = the clock decided) */
+  exam?: {
+    counts: number[];
+    ended: (number | null)[];
+    started: (number | null)[];
+    /** the question on screen, so that a forward-only exam continues where it was left */
+    at?: number;
+  };
   /** Release N (D-76), practice: the batch on screen (at most MAX_RESUME exercises, in order), kept so a practice
    *  left before every exercise was tried stays 'active' (paused) and can be resumed; absent on earlier sessions */
   batch?: MathRef[];

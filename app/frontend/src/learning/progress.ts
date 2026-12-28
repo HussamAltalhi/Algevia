@@ -19,12 +19,11 @@
 //   puzzle records  = completed puzzles with no hint or reveal; times are compared only within one kind and level
 //                     (puzzle scores of different kinds are never averaged together).
 import { finalOutcome } from './scoring.ts';
-import { dayOf, itemMatches, scoredOutcome, sessionMatches, type Filters } from './metrics.ts';
+import { addDays, DAY, dayOf, itemMatches, scoredOutcome, sessionMatches, type Filters } from './metrics.ts';
 import type { LearningSession, MathItem, PuzzleItem, TestConfig } from './types.ts';
 
 /** Smallest denominator for which a percentage is shown. */
 export const MIN_RATE = 5;
-const DAY = 86_400_000;
 
 export interface Rate {
   correct: number;
@@ -181,14 +180,12 @@ export function learningCalendar(
   now = Date.now(),
   weeks = 26,
 ): CalendarDay[] {
-  const first = periodStart(now, 'week') - (weeks - 1) * 7 * DAY;
+  const first = addDays(periodStart(now, 'week'), -(weeks - 1) * 7);
   const days: CalendarDay[] = [];
   const index = new Map<number, CalendarDay>();
   for (let i = 0; i < weeks * 7; i++) {
-    // add whole days through the Date API so a daylight-saving change cannot shift a day
-    const d = new Date(first);
-    d.setDate(d.getDate() + i);
-    const c = { day: d.getTime(), studyMs: 0, answered: 0 };
+    // whole calendar days, so a daylight-saving change cannot shift a day
+    const c = { day: addDays(first, i), studyMs: 0, answered: 0 };
     days.push(c);
     index.set(c.day, c);
   }
@@ -391,7 +388,16 @@ export interface TestGroup {
 export function testSignature(c: TestConfig | undefined): string {
   if (!c) return 'unknown';
   const level = c.distribution ? `d${c.distribution.join('.')}` : String(c.level);
-  return [c.kind ?? 'standard', [...c.categories].sort().join('+'), level, c.quantity, c.timeLimitMin ?? 0].join('|');
+  const base = [c.kind ?? 'standard', [...c.categories].sort().join('+'), level, c.quantity, c.timeLimitMin ?? 0];
+  // Release X: an exam is the same exam only with the same sections, breaks and review rule
+  const exam = Array.isArray(c.exam?.sections) && [
+    c.exam.sections
+      .map((s) => [[...(s?.categories ?? [])].sort().join('+'), s?.level, s?.quantity, s?.minutes].join(','))
+      .join(';'),
+    c.exam.breakMin,
+    c.exam.review,
+  ];
+  return [...base, ...(exam || [])].join('|');
 }
 
 /** Submitted tests grouped by signature, groups with the latest run first, runs in time order. */

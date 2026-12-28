@@ -1,6 +1,6 @@
 // FB-05/FB-06 (owner feedback, D-62): Practice and Test modes on the Mathematics and Mixed Practice pages. Browse
 // mode (the existing page) never records anything; these two record learning sessions (src/learning).
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { ChevronLeft, ChevronRight, Flag, FlagOff, Lightbulb, ListChecks, RotateCcw, Send } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { answerSpec, emptyAnswer, isBlank, type Assessment, assess, type TypedAnswer } from '../../learning/assess.ts';
@@ -15,7 +15,7 @@ import {
 } from '../../learning/record.ts';
 import { finalOutcome } from '../../learning/scoring.ts';
 import { listSessions, saveSession } from '../../learning/store.ts';
-import { useActiveClock } from '../../learning/timer.ts';
+import { clockNow, useActiveClock } from '../../learning/timer.ts';
 import type {
   Confidence,
   LearningSession,
@@ -29,7 +29,9 @@ import {
   deadlineOf,
   diagnosticReport,
   kindOf,
+  loadTest,
   loadTestExercises,
+  mergeTest,
   pace,
   remainingMs,
   SPEED_DEFAULTS,
@@ -37,7 +39,7 @@ import {
   TIME_LIMITS,
 } from '../../learning/tests.ts';
 import { saveTemplate, TEMPLATE_KIND, templateConfig, type TestTemplate } from '../../learning/workspace.ts';
-import { useItems, type PersonalItem } from '../../learning/store.ts';
+import { subscribeResults, useItems, type PersonalItem } from '../../learning/store.ts';
 import { CollectionPicker, ConfidencePicker, NoteButton } from '../workspace.tsx';
 import { setFlag, useMarks } from '../../learning/marks.ts';
 import { exerciseKey } from '../../learning/review.ts';
@@ -46,10 +48,14 @@ import { ReasonChip } from '../learning.tsx';
 import { leaveStatus, MAX_RESUME } from '../../learning/continuity.ts';
 import { AnswerForm, AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
-import { Pager, TableFrame } from '../parts.tsx';
+import { Loading, Pager, TableFrame } from '../parts.tsx';
 import { catName } from '../learning.tsx';
 import { QuestionTex } from '../Diagram.tsx';
+import { examOf, examPhase, sectionRanges } from '../../learning/exam.ts';
+import { ExamBreak, ExamIntro, examParts, SectionTable } from './ExamRun.tsx';
 
+/** The second half of a double click: it must not confirm the question that the first half opened. */
+const again = (e: MouseEvent) => e.detail > 1;
 const blankFor = (ex: Exercise): TypedAnswer => {
   const s = answerSpec(ex);
   return s.assessable ? emptyAnswer(s) : {};
@@ -89,6 +95,8 @@ export function PracticeRunner({
   language,
   origin,
   resume,
+  complete,
+  onSession,
 }: {
   items: Exercise[];
   single: boolean;
@@ -97,6 +105,10 @@ export function PracticeRunner({
   origin?: SessionOrigin;
   /** Release N (D-76): a paused practice of exactly this batch, continued as the same session */
   resume?: LearningSession | null;
+  /** Release X, revision: leaving the batch by the page's own "finish" ends the session, even with questions untried */
+  complete?: RefObject<boolean>;
+  /** Release X: the id of the session, once the first answer is recorded */
+  onSession?: (id: string) => void;
 }) {
   const t = useT();
   const clock = useActiveClock();
@@ -124,7 +136,8 @@ export function PracticeRunner({
       const s = session.current;
       session.current = null;
       if (s && s.items.length) {
-        const status = leaveStatus(s);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- the value at the moment of leaving is meant
+        const status = complete?.current ? 'completed' : leaveStatus(s);
         void saveSession({
           ...s,
           status,
@@ -134,7 +147,7 @@ export function PracticeRunner({
         });
       }
     };
-  }, [items, clock]);
+  }, [items, clock, complete]);
   // Release N: continue a paused practice — the same session (id, items, answers, active time) for the same batch
   const resumed = useRef(false);
   useEffect(() => {
@@ -178,6 +191,7 @@ export function PracticeRunner({
         s = newSession('math', 'practice', language, [], origin ? { origin } : {});
         // Release N: the batch is kept (up to MAX_RESUME exercises) so an unfinished practice can be resumed
         if (items.length <= MAX_RESUME) s = { ...s, batch: items.map((e) => mathRef(e, dataset)) };
+        onSession?.(s.id);
       }
       const at = s.items.findIndex((i) => i.kind === 'math' && i.ref.id === ex.id);
       const prev = at >= 0 ? (s.items[at] as MathItem) : newMathItem(ex, dataset);
@@ -189,7 +203,7 @@ export function PracticeRunner({
       session.current = s;
       session.current = await saveSession(s);
     },
-    [clock, language, origin, items],
+    [clock, language, origin, items, onSession],
   );
 
   const st = (id: string, ex: Exercise): PracticeState =>
@@ -381,7 +395,14 @@ function FlagButton({ ex, on }: { ex: Exercise; on: boolean }) {
 
 // ------------------------------------------------------------------------------------------------ test
 
-type Phase = 'setup' | 'running' | 'review' | 'done';
+/** ready: the instructions of an exam, before its clock starts (Release X) */
+type Phase = 'setup' | 'ready' | 'running' | 'review' | 'done';
+interface Ready {
+  exercises: Exercise[];
+  config: TestConfig;
+  counts: number[];
+  repeatOf?: string;
+}
 
 export function TestRunner({
   config,
@@ -396,12 +417,23 @@ export function TestRunner({
   load: (quantity: number) => Promise<Exercise[]>;
   language: 'ar' | 'en';
   /** a test repeated from Results History */
-  launch?: { exercises: Exercise[]; repeatOf?: string; config?: TestConfig; resume?: string } | null;
+  launch?: {
+    exercises: Exercise[];
+    repeatOf?: string;
+    config?: TestConfig;
+    counts?: number[];
+    resume?: string;
+  } | null;
   onRetryIncorrect: (exercises: Exercise[]) => void;
 }) {
   const t = useT();
   const clock = useActiveClock();
-  const [phase, setPhase] = useState<Phase>('setup');
+  const [ready, setReady] = useState<Ready | null>(() => {
+    if (!launch?.config || launch.resume) return null;
+    const { config: cfg, counts } = examParts(launch.config, launch.counts, launch.exercises.length);
+    return counts && { exercises: launch.exercises, config: cfg, counts, repeatOf: launch.repeatOf };
+  });
+  const [phase, setPhase] = useState<Phase>(ready ? 'ready' : 'setup');
   const [session, setSession] = useState<LearningSession | null>(null);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [current, setCurrent] = useState(0);
@@ -424,6 +456,20 @@ export function TestRunner({
   );
   const [now, setNow] = useState(() => Date.now());
   const submitting = useRef(false);
+  const starting = useRef(false);
+  /** when the break began, on the active clock: a break is not working time */
+  const pausedAt = useRef<number | null>(null);
+  /** questions whose answer, mark or confidence was changed here and is not stored yet, with the number of the change */
+  const touched = useRef(new Map<number, number>());
+  /** an answer was typed after the last save */
+  const typed = useRef(false);
+  const touch = (i: number) => touched.current.set(i, (touched.current.get(i) ?? 0) + 1);
+  const newRun = () => {
+    submitting.current = false;
+    pausedAt.current = null;
+    touched.current.clear();
+    typed.current = false;
+  };
 
   /** The configuration of a new test from the page's selection and the choices above. */
   const setupConfig = (): TestConfig => {
@@ -444,8 +490,13 @@ export function TestRunner({
   }, [phase]);
 
   const begin = useCallback(
-    async (list: Exercise[], cfg: TestConfig, repeatOf?: string) => {
-      const dataset = await currentDatasetVersion();
+    async (list: Exercise[], cfg: TestConfig, repeatOf?: string, counts?: number[]) => {
+      if (starting.current) return; // a double click starts one test
+      starting.current = true;
+      const dataset = await currentDatasetVersion().catch((e: unknown) => {
+        starting.current = false;
+        throw e;
+      });
       clock.reset();
       questionStart.current = clock.ms();
       const s = await saveSession(
@@ -457,28 +508,40 @@ export function TestRunner({
           {
             config: cfg,
             ...(repeatOf ? { repeatOf } : {}),
+            ...(counts ? { exam: { counts, ended: counts.map(() => null), started: counts.map(() => null) } } : {}),
           },
         ),
-      );
+      ).finally(() => {
+        starting.current = false;
+      });
       setExercises(list);
       setAnswers(Object.fromEntries(list.map((ex) => [ex.id, blankFor(ex)])));
       setSession(s);
       setCurrent(0);
       setConfirm(false);
-      submitting.current = false;
+      newRun();
       setNow(Date.now());
       setPhase('running');
     },
     [clock, language],
   );
 
+  /** Starts these questions; an exam shows its instructions first. */
+  const startWith = async (list: Exercise[], cfg: TestConfig, counts?: number[], repeatOf?: string) => {
+    const e = examParts(cfg, counts, list.length);
+    if (!e.counts) return begin(list, e.config, repeatOf);
+    setReady({ exercises: list, config: e.config, counts: e.counts, repeatOf });
+    setPhase('ready');
+  };
+
   const launched = useRef(false);
   useEffect(() => {
-    if (launch && !launch.resume && !launched.current) {
+    if (launch && !launch.resume && !launched.current && !ready) {
       launched.current = true;
-      void begin(launch.exercises, launch.config ?? { ...config, quantity: launch.exercises.length }, launch.repeatOf);
+      const cfg = launch.config ?? { ...config, quantity: launch.exercises.length };
+      void begin(launch.exercises, examParts(cfg, launch.counts, launch.exercises.length).config, launch.repeatOf);
     }
-  }, [launch, begin, config]);
+  }, [launch, begin, config, ready]);
 
   const start = async () => {
     setBusy(true);
@@ -517,8 +580,9 @@ export function TestRunner({
       Object.fromEntries(list.map((ex, i) => [ex.id, (s.items[i] as MathItem).final?.answer ?? blankFor(ex)])),
     );
     setSession(s);
-    setCurrent(0);
-    submitting.current = false;
+    setCurrent(s.exam?.at ?? 0);
+    setConfirm(false);
+    newRun();
     setNow(Date.now());
     setPhase('running');
     setBusy(false);
@@ -529,10 +593,9 @@ export function TestRunner({
     setBusy(true);
     setNotice(null);
     try {
-      const cfg = templateConfig(tp);
-      const list = await loadTestExercises(cfg);
-      if (!list.length) throw new Error(t('practice.empty'));
-      await begin(list, { ...cfg, quantity: list.length });
+      const got = await loadTest(templateConfig(tp));
+      if (!got.exercises.length) throw new Error(t('practice.empty'));
+      await startWith(got.exercises, got.config, got.counts);
     } catch (e) {
       setNotice(String((e as Error).message ?? e));
     } finally {
@@ -550,9 +613,46 @@ export function TestRunner({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the hand-over
   }, [launch]);
 
+  /** Takes over what another tab stored for this test (learning/tests.ts, mergeTest). */
+  const follow = useCallback(
+    (stored: LearningSession) => {
+      if (stored.status === 'completed') {
+        setSession(stored);
+        setOpen(new Set());
+        setPhase('done');
+        return;
+      }
+      const own = new Set(touched.current.keys());
+      setSession((s) => (s?.status === 'active' ? mergeTest(stored, s, own) : s));
+      setAnswers((held) => {
+        const next = { ...held };
+        exercises.forEach((ex, i) => {
+          const it = stored.items[i];
+          const v = it?.kind === 'math' ? it.final?.answer : undefined;
+          if (v && !own.has(i) && !(isBlank(v) && isBlank(held[ex.id]))) next[ex.id] = v;
+        });
+        return next;
+      });
+    },
+    [exercises],
+  );
+  const running = session?.status === 'active' ? session.id : null;
+  useEffect(() => {
+    if (!running) return;
+    let here = true;
+    const off = subscribeResults(
+      () => void getSession(running).then((s) => here && s && s.status !== 'abandoned' && follow(s)),
+    );
+    return () => {
+      here = false;
+      off();
+    };
+  }, [running, follow]);
+
   /** Save the held answers (and the time spent on the current question) — the test can be resumed from here. */
   const persist = useCallback(
     async (s: LearningSession, ans: Record<string, TypedAnswer>, at: number, extra: Partial<LearningSession> = {}) => {
+      typed.current = false;
       const now = clock.ms();
       const spent = now - questionStart.current;
       questionStart.current = now;
@@ -562,26 +662,48 @@ export function TestRunner({
         const withTime = i === at ? { ...it, activeMs: it.activeMs + Math.max(0, spent) } : it;
         return ex ? setFinal(withTime, ex, ans[ex.id] ?? {}) : withTime;
       });
-      const next = await saveSession({ ...s, items, updatedAt: Date.now(), activeMs: now, ...extra });
+      const next = { ...s, items, updatedAt: Date.now(), activeMs: now, ...extra };
+      // shown at once: a save that ends later must not bring an earlier state back
       setSession(next);
-      return next;
+      const own = new Map(touched.current);
+      const stored = await getSession(next.id);
+      const saved = await saveSession(stored ? mergeTest(stored, next, new Set(own.keys())) : next);
+      for (const [i, n] of own) if (touched.current.get(i) === n) touched.current.delete(i);
+      // submitted in another tab while this one was still open
+      if (saved.status === 'completed' && next.status === 'active') follow(saved);
+      return saved;
     },
-    [clock, exercises],
+    [clock, exercises, follow],
   );
 
+  // ---------- Release X (D07): an exam. learning/exam.ts says which section is open; the runner only follows it
+  const exam = useMemo(() => (session?.status === 'active' ? examOf(session) : null), [session]);
+  const stage = exam && phase === 'running' ? examPhase(exam.spec, exam.marks, session!.startedAt, now) : null;
+  const [from, until] =
+    exam && stage?.phase === 'section' ? sectionRanges(exam.marks.counts)[stage.section] : [0, exercises.length];
+  const at = Math.max(from, Math.min(until - 1, current));
+  const forward = exam?.spec.review === 'forward';
+  const withMarks = (s: LearningSession, p: Partial<NonNullable<LearningSession['exam']>>): LearningSession => ({
+    ...s,
+    exam: { ...s.exam!, ...p },
+  });
+
   const go = (i: number) => {
-    if (session) void persist(session, answers, current);
-    setCurrent(Math.max(0, Math.min(exercises.length - 1, i)));
+    const next = Math.max(from, Math.min(until - 1, i));
+    if (forward && next < at) return;
+    if (session) void persist(exam ? withMarks(session, { at: next }) : session, answers, at);
+    setCurrent(next);
+    setConfirm(false);
     setPhase('running');
   };
 
-  const submit = async (reason?: 'timeUp') => {
+  const submit = async (reason?: 'timeUp', ended?: number) => {
     if (!session || submitting.current) return;
     submitting.current = true;
     const d = deadlineOf(session);
     // a timed test that ran out while the app was closed ends at its deadline, not when it was reopened
-    const end = reason === 'timeUp' && d !== null ? Math.min(Date.now(), d) : Date.now();
-    const done = await persist(session, answers, current, {
+    const end = ended ?? (reason === 'timeUp' && d !== null ? Math.min(Date.now(), d) : Date.now());
+    const done = await persist(session, answers, at, {
       status: 'completed',
       endedAt: end,
       ...(reason ? { endReason: reason } : {}),
@@ -591,27 +713,90 @@ export function TestRunner({
     setOpen(new Set());
   };
 
-  // Release B: the clock of a timed test (wall time from the start); at zero the held answers are submitted
-  const deadline = session && (phase === 'running' || phase === 'review') ? deadlineOf(session) : null;
+  // typed answers are saved a moment after the last key, and at once when the page is hidden or left
+  const saveTyped = useRef(() => {});
   useEffect(() => {
-    if (deadline === null) return;
+    saveTyped.current = () => {
+      if (typed.current && session?.status === 'active' && !submitting.current) void persist(session, answers, at);
+    };
+  });
+  useEffect(() => {
+    if (!typed.current) return;
+    const id = setTimeout(() => saveTyped.current(), 400);
+    return () => clearTimeout(id);
+  }, [answers]);
+  useEffect(() => {
+    const save = () => saveTyped.current();
+    const hidden = () => document.visibilityState === 'hidden' && save();
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', hidden);
+      save();
+    };
+  }, []);
+
+  // Release B: the clock of a timed test (wall time from the start); at zero the held answers are submitted
+  const deadline = session && !exam && (phase === 'running' || phase === 'review') ? deadlineOf(session) : null;
+  const ticking = deadline !== null || stage !== null;
+  useEffect(() => {
+    if (!ticking) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [deadline]);
+  }, [ticking]);
   useEffect(() => {
     if (deadline !== null && now >= deadline) void submit('timeUp');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- submit reads the current answers when it runs
   }, [deadline, now]);
 
+  /** The time of a break is taken off the active clock. */
+  const endPause = () => {
+    if (pausedAt.current === null) return;
+    clock.reset(pausedAt.current);
+    questionStart.current = clock.ms();
+    pausedAt.current = null;
+  };
+  /** The learner ends the open section (or the break before the next one); the clock may do the same later. */
+  const mark = (key: 'ended' | 'started', i: number) => {
+    if (!session || !exam) return;
+    endPause();
+    const list = exam.marks[key].slice();
+    while (list.length < i) list.push(null);
+    list[i] = Date.now();
+    void persist(withMarks(session, { [key]: list }), answers, at);
+    setNow(Date.now());
+  };
+  // a new stage: the held answers are saved, a break is not working time, and the last section submits the exam once
+  const stageKey = !stage ? null : stage.phase === 'section' ? `section-${stage.section}` : stage.phase;
+  const seen = useRef<string | null>(null);
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = stageKey;
+    if (!stage || !session || before === stageKey) return;
+    endPause();
+    if (stage.phase === 'over') return void submit(stage.timeUp ? 'timeUp' : undefined, stage.endedAt);
+    if (stage.phase === 'break') {
+      if (before) void persist(session, answers, current);
+      pausedAt.current = clock.ms();
+      return;
+    }
+    if (before?.startsWith('section')) void persist(session, answers, current);
+    questionStart.current = clock.ms();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is outside React
+    setCurrent((c) => Math.max(from, Math.min(until - 1, c)));
+    setConfirm(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stage, with the answers held at that moment
+  }, [stageKey]);
   /** Release B: change one question's mark or confidence (saved with the held answers). */
   const updateItem = (i: number, change: (it: MathItem) => MathItem) => {
     if (!session) return;
+    touch(i);
     const next = {
       ...session,
       items: session.items.map((it, k) => (k === i && it.kind === 'math' ? change(it) : it)),
     };
-    setSession(next);
-    void persist(next, answers, current);
+    void persist(next, answers, at);
   };
   const discard = async (s: LearningSession) => {
     await saveSession({ ...s, status: 'abandoned', endedAt: Date.now() });
@@ -736,8 +921,19 @@ export function TestRunner({
       </Card>
     );
 
+  if (phase === 'ready' && ready)
+    return (
+      <ExamIntro
+        exam={ready.config.exam!}
+        counts={ready.counts}
+        onStart={() => void begin(ready.exercises, ready.config, ready.repeatOf, ready.counts)}
+      />
+    );
   if (!session) return null;
-  const left = remainingMs(session, now);
+  if (stage?.phase === 'break')
+    return <ExamBreak left={fmtDuration(stage.until - now)} onSkip={() => mark('started', stage.next)} />;
+  if (stage?.phase === 'over') return <Loading lines={2} />;
+  const left = stage ? (stage.deadline === null ? null : Math.max(0, stage.deadline - now)) : remainingMs(session, now);
   const timer =
     phase !== 'done' && left !== null ? (
       <p
@@ -746,7 +942,7 @@ export function TestRunner({
         aria-live={left < 60_000 ? 'polite' : 'off'}
         data-testid="test-timer"
       >
-        {t('test.timeLeft', { time: fmtDuration(left) })}
+        {t(stage ? 'exam.timeLeft' : 'test.timeLeft', { time: fmtDuration(left) })}
       </p>
     ) : null;
   const markedCount = session.items.filter((it) => it.kind === 'math' && it.marked).length;
@@ -754,6 +950,7 @@ export function TestRunner({
   const navigator = (
     <nav aria-label={t('assess.test.questions')} className="flex flex-wrap gap-1" data-testid="test-nav">
       {exercises.map((ex, i) => {
+        if (i < from || i >= until) return null;
         const blank = isBlank(answers[ex.id]);
         const marked = (session.items[i] as MathItem | undefined)?.marked === true;
         return (
@@ -761,10 +958,11 @@ export function TestRunner({
             key={ex.id}
             type="button"
             onClick={() => go(i)}
-            aria-current={phase === 'running' && i === current ? 'step' : undefined}
+            disabled={forward && i !== at}
+            aria-current={phase === 'running' && i === at ? 'step' : undefined}
             aria-label={`${t('assess.test.question')} ${i + 1}${blank ? ` (${t('assess.outcome.unanswered')})` : ''}${marked ? ` (${t('test.marked')})` : ''}`}
             data-marked={marked || undefined}
-            className={`focus-ring relative h-8 min-w-8 rounded-md border px-1.5 text-sm ${phase === 'running' && i === current ? 'border-accent bg-accent text-accent-ink' : blank ? 'border-control bg-surface' : 'border-accent/60 bg-accent/10'} ${marked ? 'border-dashed ring-2 ring-accent/50' : ''}`}
+            className={`focus-ring relative h-8 min-w-8 rounded-md border px-1.5 text-sm ${phase === 'running' && i === at ? 'border-accent bg-accent text-accent-ink' : blank ? 'border-control bg-surface' : 'border-accent/60 bg-accent/10'} ${marked ? 'border-dashed ring-2 ring-accent/50' : ''}`}
           >
             {i + 1}
             {marked && <Flag size={9} aria-hidden className="absolute -top-1 end-0" />}
@@ -786,9 +984,9 @@ export function TestRunner({
     };
     return (
       <div className="flex flex-col gap-3">
-        <Card title={t('assess.test.result')}>
+        <Card title={t('assess.test.result')} arrive>
           <p className="mb-2 text-xs text-sub" data-testid="test-kind-label">
-            {t(`test.kind.${tk}`)}
+            {examOf(session) ? <bdi>{session.config!.exam!.title || t('exam.tab.exam')}</bdi> : t(`test.kind.${tk}`)}
             {session.config?.timeLimitMin ? ` · ${t('test.minutes', { n: session.config.timeLimitMin })}` : ''}
           </p>
           {session.endReason === 'timeUp' && (
@@ -820,6 +1018,7 @@ export function TestRunner({
               />
             )}
           </div>
+          <SectionTable s={session} />
           {conf.length > 0 && (
             <p className="mt-2 text-sm" data-testid="test-confidence">
               {(['sure', 'unsure', 'guess'] as Confidence[])
@@ -854,7 +1053,19 @@ export function TestRunner({
             </TableFrame>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Btn onClick={() => void begin(exercises, session.config ?? config, session.id)} data-testid="retake">
+            {session.config?.path && (
+              <a
+                href={`#/diagnostic?p=${session.config.path}`}
+                className="focus-ring inline-flex items-center rounded-md border border-transparent bg-accent px-2.5 py-1.5 text-sm font-medium text-accent-ink hover:opacity-90"
+                data-testid="diagnostic-back"
+              >
+                {t('dia.back')}
+              </a>
+            )}
+            <Btn
+              onClick={() => void startWith(exercises, session.config ?? config, session.exam?.counts, session.id)}
+              data-testid="retake"
+            >
               <RotateCcw size={14} /> {t('assess.test.retake')}
             </Btn>
             {sum.incorrect + sum.unanswered > 0 && (
@@ -961,7 +1172,7 @@ export function TestRunner({
           ) : (
             <Btn
               variant="primary"
-              onClick={() => void submit()}
+              onClick={(e) => !(confirm && again(e)) && void submit()}
               data-testid={confirm ? 'submit-anyway' : 'submit-test'}
             >
               <Send size={14} /> {confirm ? t('assess.test.submitAnyway') : t('assess.test.submit')}
@@ -979,10 +1190,36 @@ export function TestRunner({
       </Card>
     );
 
-  const ex = exercises[current];
+  const ex = exercises[at];
   const spec = answerSpec(ex);
+  /** An answer typed after the deadline of its section is not taken. */
+  const change = (v: TypedAnswer) => {
+    if (exam && stage?.phase === 'section') {
+      const real = examPhase(exam.spec, exam.marks, session.startedAt, clockNow());
+      if (real.phase !== 'section' || real.section !== stage.section) return setNow(clockNow());
+    }
+    touch(at);
+    typed.current = true;
+    setAnswers((a) => ({ ...a, [ex.id]: v }));
+  };
+  const openHere = exercises.slice(from, until).filter((e) => isBlank(answers[e.id])).length;
+  const last = !!exam && stage?.phase === 'section' && stage.section === exam.spec.sections.length - 1;
   return (
-    <Card title={`${t('assess.test.question')} ${current + 1} / ${exercises.length}`}>
+    // a new section is a new card: what is typed cannot run on into its first question, and its heading gets the focus
+    <Card
+      key={exam && stage?.phase === 'section' ? `section-${stage.section}` : 'test'}
+      title={`${t('assess.test.question')} ${at + 1} / ${exercises.length}`}
+      arrive={!!exam}
+    >
+      {exam && stage?.phase === 'section' && (
+        <p className="mb-1 font-medium" role="status" data-testid="exam-now" data-section={stage.section}>
+          {t(exam.spec.sections[stage.section].title ? 'exam.now' : 'exam.now.plain', {
+            i: stage.section + 1,
+            n: exam.spec.sections.length,
+            title: exam.spec.sections[stage.section].title,
+          })}
+        </p>
+      )}
       {timer}
       {navigator}
       <div className="mt-3" data-testid="test-question" data-id={ex.id}>
@@ -998,9 +1235,9 @@ export function TestRunner({
           <AnswerForm
             spec={spec}
             value={answers[ex.id] ?? emptyAnswer(spec)}
-            onChange={(v) => setAnswers((a) => ({ ...a, [ex.id]: v }))}
+            onChange={change}
             idPrefix={ex.id}
-            onSubmit={() => go(current + 1)}
+            onSubmit={() => go(at + 1)}
           />
         ) : (
           <p className="text-sm text-sub">{t('assess.unassessable')}</p>
@@ -1008,48 +1245,76 @@ export function TestRunner({
         <div className="mt-2 flex flex-wrap items-center gap-3">
           {spec.assessable && (
             <ConfidencePicker
-              value={(session.items[current] as MathItem | undefined)?.confidence}
+              value={(session.items[at] as MathItem | undefined)?.confidence}
               onChange={(c) =>
-                updateItem(current, (it) => {
+                updateItem(at, (it) => {
                   const { confidence: _old, ...rest } = it;
                   void _old;
                   return c ? { ...rest, confidence: c } : rest;
                 })
               }
-              idPrefix={`q${current}`}
+              idPrefix={`q${at}`}
             />
           )}
-          <button
-            type="button"
-            className="focus-ring inline-flex items-center gap-1 rounded-full border border-control px-2 py-0.5 text-xs"
-            aria-pressed={(session.items[current] as MathItem | undefined)?.marked === true}
-            onClick={() => updateItem(current, (it) => ({ ...it, marked: !it.marked }))}
-            data-testid="mark-question"
-          >
-            <Flag size={12} aria-hidden />{' '}
-            {t((session.items[current] as MathItem | undefined)?.marked ? 'test.unmark' : 'test.mark')}
-          </button>
+          {!forward && (
+            <button
+              type="button"
+              className="focus-ring inline-flex items-center gap-1 rounded-full border border-control px-2 py-0.5 text-xs"
+              aria-pressed={(session.items[at] as MathItem | undefined)?.marked === true}
+              onClick={() => updateItem(at, (it) => ({ ...it, marked: !it.marked }))}
+              data-testid="mark-question"
+            >
+              <Flag size={12} aria-hidden />{' '}
+              {t((session.items[at] as MathItem | undefined)?.marked ? 'test.unmark' : 'test.mark')}
+            </button>
+          )}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Btn onClick={() => go(current - 1)} disabled={current === 0}>
-          {t.lang === 'ar' ? <ChevronRight size={14} /> : <ChevronLeft size={14} />} {t('common.prev')}
+        {!forward && (
+          <Btn onClick={() => go(at - 1)} disabled={at === from}>
+            {t.lang === 'ar' ? <ChevronRight size={14} /> : <ChevronLeft size={14} />} {t('common.prev')}
+          </Btn>
+        )}
+        <Btn onClick={() => go(at + 1)} disabled={at >= until - 1} data-testid="test-next">
+          {t(forward ? 'exam.nextQuestion' : 'common.next')}{' '}
+          {t.lang === 'ar' ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
         </Btn>
-        <Btn onClick={() => go(current + 1)} disabled={current >= exercises.length - 1} data-testid="test-next">
-          {t('common.next')} {t.lang === 'ar' ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
-        </Btn>
-        <Btn
-          variant="primary"
-          onClick={() => {
-            void persist(session, answers, current);
-            setPhase('review');
-          }}
-          data-testid="review-test"
-        >
-          {t('assess.test.review')}
-        </Btn>
+        {exam && stage?.phase === 'section' ? (
+          <Btn
+            variant={at === until - 1 || confirm ? 'primary' : 'default'}
+            onClick={(e) => (!confirm ? setConfirm(true) : !again(e) && mark('ended', stage.section))}
+            data-testid={confirm ? 'exam-end-sure' : 'exam-end'}
+          >
+            {t(`exam.${last ? 'endLast' : 'endSection'}${confirm ? '.sure' : ''}`)}
+          </Btn>
+        ) : (
+          <Btn
+            variant="primary"
+            onClick={() => {
+              void persist(session, answers, at);
+              setPhase('review');
+            }}
+            data-testid="review-test"
+          >
+            {t('assess.test.review')}
+          </Btn>
+        )}
+        {exam && confirm && (
+          <Btn variant="ghost" onClick={() => setConfirm(false)}>
+            {t('practice.cancel')}
+          </Btn>
+        )}
       </div>
-      <p className="mt-2 text-xs text-sub">{t('assess.test.hiddenNote')}</p>
+      {exam && confirm && openHere > 0 && (
+        <p className="mt-2 text-sm" role="status" data-testid="exam-open">
+          {t('exam.open', { n: openHere })}
+        </p>
+      )}
+      {forward && <p className="mt-2 text-xs text-sub">{t('exam.forward')}</p>}
+      <p className="mt-2 text-xs text-sub">
+        {t(stage?.phase === 'section' && stage.deadline !== null ? 'exam.savedNote' : 'assess.test.hiddenNote')}
+      </p>
     </Card>
   );
 }

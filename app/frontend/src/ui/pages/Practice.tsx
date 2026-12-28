@@ -47,7 +47,7 @@ import {
   type PracticeSession,
 } from '../practiceSession.ts';
 import { useHashChoice } from '../useHashParam.ts';
-import { takeLaunch, type Launch } from '../../learning/launch.ts';
+import { useLaunch } from '../../learning/launch.ts';
 import { PracticeRunner, TestRunner } from './MathAssess.tsx';
 import { estimateRowPx } from '../rowEstimate.ts';
 import { QuestionTex } from '../Diagram.tsx';
@@ -130,7 +130,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
   const [seed, setSeed] = useState(saved?.seed ?? newSeed());
   const [mode, setMode] = useState<Mode>(saved?.mode ?? 'batch');
   // FB-05: a hand-over from Results History (retry incorrect / repeat a test) opens the right activity
-  const [launch] = useState<Launch | null>(() => takeLaunch());
+  const launch = useLaunch();
   const [activity, setActivity] = useState<Activity>(launch ? launch.activity : (saved?.activity ?? 'browse'));
   const [filter, setFilter] = useState(saved?.filter ?? '');
   const [levelFilter, setLevelFilter] = useState<number | 'all'>(saved?.levelFilter ?? 'all');

@@ -169,17 +169,22 @@ export function Toggle({
   );
 }
 
+/** A ref that moves the focus to its element when that appears. */
+export const focusIt = (el: HTMLElement | null) => el?.focus();
 export function Card({
   title,
   children,
   actions,
   className = '',
   id,
+  arrive = false,
 }: {
   title?: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
   className?: string;
+  /** the card takes the place of what had the focus (a finished step, a submitted test): its heading gets the focus */
+  arrive?: boolean;
   /** an anchor to scroll to (Release N: the My Workspace hub) */
   id?: string;
 }) {
@@ -187,7 +192,11 @@ export function Card({
     <section id={id} className={`scroll-mt-16 rounded-lg border border-line bg-surface p-4 shadow-card ${className}`}>
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="text-base font-semibold">{title}</h2>}
+          {title && (
+            <h2 className="text-base font-semibold outline-none" {...(arrive ? { tabIndex: -1, ref: focusIt } : {})}>
+              {title}
+            </h2>
+          )}
           {actions}
         </div>
       )}

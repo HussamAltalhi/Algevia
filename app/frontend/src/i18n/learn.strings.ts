@@ -26,6 +26,7 @@ const T: Record<string, [en: string, ar: string]> = {
     'هذا المحتوى غير محفوظ على هذا الجهاز. اتصل بالإنترنت ثم أعد المحاولة.',
   ],
   'learn.failed': ['The content could not be loaded.', 'تعذّر تحميل المحتوى.'],
+  'learn.someMissing': ['Lessons that could not be loaded, left out here: {n}', 'دروس تعذّر تحميلها ولم تظهر هنا: {n}'],
   'learn.older': [
     'You are offline: this is the earlier edition stored on this device.',
     'أنت غير متصل: هذه هي النسخة السابقة المحفوظة على هذا الجهاز.',
@@ -124,15 +125,6 @@ const T: Record<string, [en: string, ar: string]> = {
   'learn.tool.truth': ['Truth table', 'جدول الصواب'],
   'paths.none': ['No learning paths yet.', 'لا توجد مسارات بعد.'],
   'paths.diagnostic': ['Where should I start?', 'من أين أبدأ؟'],
-  'paths.diagnostic.note': [
-    'One question per lesson. The answers only suggest a starting point; they are not recorded and nothing is locked.',
-    'سؤال واحد لكل درس. الإجابات تقترح نقطة بداية فقط، ولا تُسجَّل ولا يُقفل أي درس.',
-  ],
-  'paths.startAt': ['Suggested start: {name}', 'البداية المقترحة: {name}'],
-  'paths.allKnown': [
-    'Every question was answered correctly. Start wherever you like.',
-    'أجبت عن كل الأسئلة بشكل صحيح. ابدأ من حيث تشاء.',
-  ],
   'formulas.count': ['Formulas: {n}', 'عدد القوانين: {n}'],
   'formulas.search': ['Search formulas', 'ابحث في القوانين'],
   'formulas.more': ['Details', 'التفاصيل'],

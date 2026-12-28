@@ -8,7 +8,7 @@ import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader } from '../parts.tsx';
 import { SudokuGrid } from '../puzzles.tsx';
 import { SudokuPlay } from '../play.tsx';
-import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import type { PuzzleResume, SudokuState } from '../../learning/puzzleplay.ts';
 import { pausedFor, ResumeOffer } from '../resume.tsx';
 
@@ -20,7 +20,7 @@ const SUDOKU_KIND = ['sudoku'] as const;
 export default function SudokuPage() {
   const t = useT();
   // 3.5.1 (D-80): a hand-over from Home or My Workspace (taken once, when the page opens)
-  const [init] = useState(() => takePuzzleResume(SUDOKU_KIND));
+  const init = usePuzzleResume(SUDOKU_KIND);
   const initP = init?.puzzle as SudokuPuzzle | undefined;
   const [size, setSize] = useState<SudokuSize>(9);
   const [level, setLevel] = useState<Difficulty | 'mixed'>(2);

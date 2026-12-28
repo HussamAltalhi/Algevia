@@ -47,7 +47,10 @@ Not for: the wording of a lesson (`algevia-lesson-authoring`), whether an exampl
    statistics and probability lessons, Advanced SQL to the SQL categories) and adds only what is new.
 5. **Nothing is locked.** Prerequisites advise; every lesson opens directly.
 6. **Planned is not published.** A planned lesson is visible as a plan only, and never counted as content.
-7. **A concept's evidence** names exercise categories that really test it; none is better than a loose one.
+7. **A concept's evidence** names the published exercise types that really test it (D-87): `C35/walks` is one type, `C35` every
+   type of the category. It becomes the concept's mastery, so a type that can be answered without the concept is false
+   evidence; none is better than a loose one. A type no concept describes stands in `UNTIED`
+   (`app/frontend/scripts/learn/exercise-types.ts`) with its reason.
 8. No certification syllabus, course outline or book table of contents is copied; the structure is original.
 
 ## Workflow
@@ -57,7 +60,8 @@ Not for: the wording of a lesson (`algevia-lesson-authoring`), whether an exampl
 2. Break subjects into topics and lessons of 5–25 minutes. Write the concepts each lesson teaches; if a lesson teaches
    more than four, split it.
 3. Connect concepts with `requires`, only to what is needed directly. Mark school knowledge as `assumed`.
-4. Map `covers` to exercise categories and puzzle kinds, and `evidence` to the categories that test a concept.
+4. Map `covers` to exercise categories and puzzle kinds, and `evidence` to the exercise types that test a concept (read
+   real exercises of each type first; the validator checks only that the type exists).
 5. Add lessons as `planned`; run the validator; change to `published` in the commit that adds the lesson file.
 6. Build paths from published lessons, prerequisites first; give each path a level and a one-sentence purpose.
 7. Review the order as a beginner: at every lesson, is each concept it uses already taught, assumed or linked?

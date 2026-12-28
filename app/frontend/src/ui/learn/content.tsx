@@ -251,6 +251,16 @@ export function Blocks({ list }: { list: Block[] }) {
 }
 
 /** Shows what was loaded; while loading, or when it failed, says so and offers another try. */
+/** Says how many lessons of a list could not be read (learn/content.ts, loadLessons). */
+export function SomeMissing({ list }: { list: readonly unknown[] }) {
+  const t = useT();
+  const n = list.filter((l) => !l).length;
+  return n > 0 ? (
+    <Alert tone="warning" testId="lessons-missing">
+      {t('learn.someMissing', { n })}
+    </Alert>
+  ) : null;
+}
 export function Show<T>({
   of,
   children,

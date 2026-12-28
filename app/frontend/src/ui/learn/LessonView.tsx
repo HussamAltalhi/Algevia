@@ -1,6 +1,6 @@
 // Algevia 4.0 Release T (A02, A08, A09): one lesson. The parts follow docs/EDUCATIONAL_CONTENT_SPEC.md §4; a part without
 // content does not appear. Opening and finishing are recorded as reading, never as mastery.
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BookOpenCheck, ChevronDown } from 'lucide-react';
 import { findPlace, loadLesson, loadReferences, useLoaded, type Place } from '../../learn/content.ts';
 import { conceptMap, prerequisitesOf, studyFirst } from '../../learn/graph.ts';
@@ -12,6 +12,7 @@ import { AnswerForm, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, MathTex, useT } from '../kit.tsx';
 import { catName } from '../learning.tsx';
 import { Alert, PageHeader } from '../parts.tsx';
+import { useHashValue } from '../useHashParam.ts';
 import { Blocks, CodeView, ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
 import { ConceptLine, LessonStatus, lessonHref, subjectHref, textLink, useRecords } from './shared.tsx';
 
@@ -290,6 +291,12 @@ function Lesson({
   const next = inSubject[inSubject.findIndex((e) => e.id === l.id) + 1];
   const related = (l.related ?? []).flatMap((id) => findPlace(x, id) ?? []);
   const part = (key: string, body: ReactNode) => <Card title={t(`learn.part.${key}`)}>{body}</Card>;
+  // #/learn?l=…&at=checks opens the lesson at its questions (Release X: a step that asks for them)
+  const questions = useRef<HTMLDivElement>(null);
+  const at = useHashValue('at');
+  useEffect(() => {
+    if (at === 'checks') questions.current?.scrollIntoView({ block: 'start' });
+  }, [at, l.id]);
   const bullets = (list: PubLesson['summary']) => (
     <ul className="flex list-disc flex-col gap-1.5 ps-5">
       {list.map((b, i) => (
@@ -381,14 +388,16 @@ function Lesson({
           </ul>,
         )}
       {part('summary', bullets(l.summary))}
-      {part(
-        'checks',
-        <div className="flex flex-col gap-5">
-          {l.checks.map((k, i) => (
-            <CheckView key={k.id} k={k} n={i + 1} onAnswer={(ok) => void answeredCheck(l.id, k.id, ok)} />
-          ))}
-        </div>,
-      )}
+      <div ref={questions} className="scroll-mt-16">
+        {part(
+          'checks',
+          <div className="flex flex-col gap-5">
+            {l.checks.map((k, i) => (
+              <CheckView key={k.id} k={k} n={i + 1} onAnswer={(ok) => void answeredCheck(l.id, k.id, ok)} />
+            ))}
+          </div>,
+        )}
+      </div>
       <Practise l={l} />
       <div className="no-print flex flex-wrap items-center gap-3">
         <Btn

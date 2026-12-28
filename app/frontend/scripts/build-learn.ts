@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT } from './evidence.ts';
+import { checkEvidence, readExerciseTypes } from './learn/exercise-types.ts';
 import { loadContent, validateContent } from './learn/model.ts';
 import { publish } from './learn/publish.ts';
 
@@ -19,13 +20,14 @@ const SOURCE = resolve(opt('--source') ?? join(REPO_ROOT, 'data/source/learn'));
 const OUT = resolve(opt('--out') ?? fileURLToPath(new URL('../public/data/learn', import.meta.url)));
 
 const { content, errors } = loadContent(SOURCE);
-errors.push(...validateContent(content).errors);
+const types = readExerciseTypes(fileURLToPath(new URL('../public/data', import.meta.url)));
+errors.push(...validateContent(content).errors, ...checkEvidence(content.concepts, types));
 if (errors.length) {
   for (const e of errors.slice(0, 40)) console.error(`FAIL ${e}`);
   console.error(`FAILED: ${errors.length} problem(s) in the source; nothing was published`);
   process.exit(1);
 }
-const files = publish(content, (s) => createHash('sha256').update(s, 'utf8').digest('hex'));
+const files = publish(content, types, (s) => createHash('sha256').update(s, 'utf8').digest('hex'));
 const walk = (d: string, at = ''): string[] =>
   existsSync(join(d, at))
     ? readdirSync(join(d, at), { withFileTypes: true }).flatMap((e) =>

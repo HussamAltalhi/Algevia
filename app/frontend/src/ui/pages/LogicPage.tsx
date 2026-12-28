@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Bookmark, BookmarkX, Dices, Link2, Play } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
-import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import { LOGIC_GROUPS, LOGIC_KINDS, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
@@ -73,7 +73,8 @@ export default function LogicPage() {
   const [puzzle, setPuzzle] = useState<LogicPuzzle | null>(null);
   // Release N: "Continue" hands over a paused session of the puzzle named by the address; 3.5.1: with the exact
   // puzzle for number search, sliding tiles and memory pairs (no regeneration needed)
-  const [resume, setResume] = useState<PuzzleHandover | null>(() => takePuzzleResume(LOGIC_KINDS));
+  const handover = usePuzzleResume(LOGIC_KINDS);
+  const [resume, setResume] = useState<PuzzleHandover | null>(handover);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState<Config[]>(() => read<Config[]>(SAVED, []).filter(valid).slice(0, MAX_SAVED));

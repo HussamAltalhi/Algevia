@@ -1,5 +1,8 @@
 // Release N (D-76): Performance Dashboard 3.0 calculations (learning/progress.ts). Hand-built sessions with known
 // outcomes: every number below is counted by hand from the fixtures.
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ALL_FILTERS } from '../../src/learning/metrics.ts';
 import {
@@ -184,6 +187,28 @@ describe('Performance Dashboard 3.0 (Release N, D-76)', () => {
     const day2 = cal.find((c) => c.day === new Date(2026, 10, 2).getTime())!;
     expect(day2.answered).toBe(4);
     expect(day2.studyMs).toBe(60_000);
+  });
+
+  it('keeps whole calendar days where the clock changes, also where midnight is skipped', () => {
+    // a process of its own: the time zone of a running process is fixed
+    const url = (f: string) => pathToFileURL(join(import.meta.dirname, '../../src/learning', f)).href;
+    const code = `
+      const { lastDays, dayOf } = await import('${url('metrics.ts')}');
+      const { learningCalendar } = await import('${url('progress.ts')}');
+      const wrong = [];
+      for (const zone of ['Europe/Berlin', 'America/Havana', 'Africa/Cairo']) {
+        process.env.TZ = zone;
+        for (let i = 0; i < 365; i++) {
+          const now = new Date(2026, 0, 1 + i, 13).getTime();
+          const cal = learningCalendar([{ startedAt: now, activeMs: 9, items: [] }], [], now);
+          const ok = lastDays(7, now).from === new Date(2026, 0, i - 5).getTime() &&
+            cal.length === 182 && cal.every((d) => d.day === dayOf(d.day)) && cal.some((d) => d.studyMs === 9);
+          if (!ok) wrong.push(zone + ' day ' + i);
+        }
+      }
+      console.log(JSON.stringify(wrong));`;
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' });
+    expect(JSON.parse(out)).toEqual([]);
   });
 
   it('study time by domain and mode; coverage per domain', () => {

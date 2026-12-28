@@ -16,6 +16,7 @@ import { Rng } from '../core/rng.ts';
 import { loadFromCorpus } from '../data/corpus.ts';
 import { generateBatch } from '../engines/math/registry.ts';
 import { masteryOf, type MasteryLevel, type MasteryMap } from './mastery.ts';
+import type { PracticeSpec } from './nextsteps.ts';
 import { resolveRef } from './record.ts';
 import { DAY, daysOverdue, dueEntries, dueState, type ReviewEntry, type ReviewEvent } from './review.ts';
 import type { Reason } from './types.ts';
@@ -201,10 +202,12 @@ export async function pickExercises(
   n: number,
   seed: string,
   avoid: Set<string>,
+  /** Release X: only these exercise types */
+  types: readonly string[] | null = null,
 ): Promise<Exercise[]> {
   if (n <= 0) return [];
   try {
-    const got = await loadFromCorpus(category, level, n * 3 + 10, seed);
+    const got = await loadFromCorpus(category, level, n * 3 + 10, seed, types);
     const out = got.filter((e) => !avoid.has(e.id)).slice(0, n);
     if (out.length >= n) return out;
   } catch {
@@ -213,10 +216,13 @@ export async function pickExercises(
   return generateBatch({
     categoryId: category,
     difficulty: level as Difficulty,
-    quantity: n,
+    // one type among several: make enough to choose from
+    quantity: types ? Math.min(100, n * 12) : n,
     seed: `${seed}|gen`,
     idPrefix: 'G-',
-  }).exercises.filter((e) => !avoid.has(e.id));
+  })
+    .exercises.filter((e) => !avoid.has(e.id) && (!types || types.includes(e.subcategory)))
+    .slice(0, n);
 }
 
 export interface Materialized {
@@ -285,6 +291,34 @@ export async function reviewExercises(entries: ReviewEntry[], now = Date.now()):
     }
     reasons[r.ex.id] = dueState(e, now) === 'upcoming' ? { code: 'selected' } : reviewReason(e, now);
     exercises.push(r.ex);
+  }
+  return { exercises, reasons, missing };
+}
+
+/** Release X (D-87): the exercises of planned practice steps (category, level and types), each with its reason. */
+export async function practiceExercises(
+  specs: readonly (PracticeSpec & { reason: Reason })[],
+  seed: string,
+  avoid: Set<string>,
+): Promise<Materialized> {
+  const used = new Set(avoid);
+  const reasons: Record<string, Reason> = {};
+  const exercises: Exercise[] = [];
+  let missing = 0;
+  for (const s of specs) {
+    const key = `${seed}|${s.category}|${s.level}|${s.types?.join('+') ?? '*'}`;
+    let got = await pickExercises(s.category, s.level, s.n, key, used, s.types);
+    // everything of this type was answered lately: a repetition is better than no exercise
+    if (got.length < s.n) {
+      const own = new Set([...exercises, ...got].map((e) => e.id));
+      got = [...got, ...(await pickExercises(s.category, s.level, s.n - got.length, `${key}|2`, own, s.types))];
+    }
+    missing += s.n - got.length;
+    for (const ex of got) {
+      used.add(ex.id);
+      reasons[ex.id] = s.reason;
+      exercises.push(ex);
+    }
   }
   return { exercises, reasons, missing };
 }

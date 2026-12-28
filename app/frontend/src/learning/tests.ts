@@ -5,6 +5,8 @@ import { Rng } from '../core/rng.ts';
 import type { Difficulty, Exercise } from '../core/types.ts';
 import { loadFromCorpus } from '../data/corpus.ts';
 import { runInWorker } from '../workers/client.ts';
+import { ALL_CATEGORIES } from '../engines/math/registry.ts';
+import { examUsedMs, readExam } from './exam.ts';
 import { finalOutcome } from './scoring.ts';
 import type { Confidence, LearningSession, MathItem, TestConfig, TestKind } from './types.ts';
 
@@ -28,6 +30,52 @@ export function deadlineOf(s: Pick<LearningSession, 'startedAt' | 'config'>): nu
 export function remainingMs(s: Pick<LearningSession, 'startedAt' | 'config'>, now: number): number | null {
   const d = deadlineOf(s);
   return d === null ? null : Math.max(0, d - now);
+}
+
+/** The exercises of an exam, section by section; an exercise appears once. */
+export async function loadExam(c: TestConfig): Promise<{ exercises: Exercise[]; counts: number[] }> {
+  const exercises: Exercise[] = [];
+  const counts: number[] = [];
+  const used = new Set<string>();
+  for (const [i, s] of c.exam!.sections.entries()) {
+    const part: Exercise[] = [];
+    // a repeated exercise is replaced from a second draw; a short category gives a shorter section, never a repeat
+    for (let round = 0; round < 3 && part.length < s.quantity; round++) {
+      const got = await loadTestExercises({
+        categories: s.categories,
+        level: s.level,
+        quantity: s.quantity,
+        source: c.source,
+        seed: `${c.seed}|S${i + 1}${round ? `|${round}` : ''}`,
+      });
+      for (const ex of got)
+        if (part.length < s.quantity && !used.has(ex.id)) {
+          used.add(ex.id);
+          part.push(ex);
+        }
+    }
+    exercises.push(...part);
+    counts.push(part.length);
+  }
+  return { exercises, counts };
+}
+
+/** The questions of any configuration; `counts` gives the size of each section of an exam. */
+export async function loadTest(
+  c: TestConfig,
+): Promise<{ exercises: Exercise[]; counts?: number[]; config: TestConfig }> {
+  if (!c.exam) {
+    const exercises = await loadTestExercises(c);
+    return { exercises, config: { ...c, quantity: exercises.length } };
+  }
+  // a template is stored data: an exam that cannot be read, or a section without questions, starts nothing
+  const exam = readExam(
+    c.exam,
+    ALL_CATEGORIES.map((k) => k.id),
+  );
+  const got = exam && (await loadExam({ ...c, exam }));
+  if (!got || got.counts.includes(0)) return { exercises: [], config: c };
+  return { ...got, config: { ...c, exam, quantity: got.exercises.length } };
 }
 
 /** The number of questions a configuration produces. */
@@ -170,6 +218,45 @@ export function validDistribution(c: TestConfig): number[] | null {
   return sum >= 1 && sum === questionCount(c) ? d : null;
 }
 
+/**
+ * One open test in two tabs (Release X): before a save, and when another tab saved, what is stored and what this tab holds
+ * are joined. A question changed here keeps this tab's answer, every other question the stored one; a section that was
+ * ended or started anywhere stays so. Returns `mine` itself when there is nothing to take over.
+ */
+export function mergeTest(
+  stored: LearningSession,
+  mine: LearningSession,
+  changed: ReadonlySet<number>,
+): LearningSession {
+  if (stored.id !== mine.id || stored.items.length !== mine.items.length) return mine;
+  const items = mine.items.map((it, i) => {
+    const old = stored.items[i];
+    return it.kind !== 'math' || old.kind !== 'math' || changed.has(i)
+      ? it
+      : { ...old, activeMs: Math.max(old.activeMs, it.activeMs) };
+  });
+  const first = (a: readonly (number | null)[] = [], b: readonly (number | null)[] = []) =>
+    Array.from({ length: Math.max(a.length, b.length) }, (_, i) => a[i] ?? b[i] ?? null);
+  const joined: LearningSession = {
+    ...mine,
+    items,
+    activeMs: Math.max(stored.activeMs, mine.activeMs),
+    ...(mine.exam
+      ? {
+          exam: {
+            ...mine.exam,
+            ended: first(stored.exam?.ended, mine.exam.ended),
+            started: first(stored.exam?.started, mine.exam.started),
+          },
+        }
+      : {}),
+  };
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  return same(joined.items, mine.items) && same(joined.exam, mine.exam) && joined.activeMs === mine.activeMs
+    ? mine
+    : joined;
+}
+
 const mathItems = (s: LearningSession) => s.items.filter((i): i is MathItem => i.kind === 'math');
 
 export interface Pace {
@@ -187,7 +274,9 @@ export interface Pace {
 export function pace(s: LearningSession): Pace {
   const answered = mathItems(s).filter((i) => finalOutcome(i, 'test') !== 'unanswered').length;
   const d = deadlineOf(s);
-  const usedMs = d !== null && s.endedAt !== null ? Math.min(s.endedAt, d) - s.startedAt : Math.max(0, s.activeMs);
+  const usedMs =
+    examUsedMs(s) ??
+    (d !== null && s.endedAt !== null ? Math.min(s.endedAt, d) - s.startedAt : Math.max(0, s.activeMs));
   const minutes = usedMs / 60_000;
   return {
     answered,

@@ -387,7 +387,7 @@ export function validateContent(c: Content): ContentReport {
     }
   for (const x of c.concepts) {
     for (const r of x.requires) link(x.id, 'required concept', r, concepts);
-    for (const k of x.evidence ?? []) category(x.id, k);
+    for (const k of x.evidence ?? []) category(x.id, k.split('/')[0]);
     if (x.assumed && taught.has(x.id)) err(x.id, `is marked as assumed knowledge but ${taught.get(x.id)} teaches it`);
     if (x.assumed && x.requires.length) err(x.id, 'assumed knowledge cannot require other concepts');
   }

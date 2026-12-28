@@ -325,8 +325,8 @@
           "evidence": {
             "type": "array",
             "uniqueItems": true,
-            "items": { "type": "string" },
-            "description": "exercise categories whose independent answers are evidence for this concept"
+            "items": { "type": "string", "pattern": "^C(S\\d{2}|\\d{2}(-[AB])?)(/[A-Za-z0-9_]+)?$" },
+            "description": "what tests this concept: an exercise category (C35) or one type of its exercises (C35/walks)"
           }
         }
       }

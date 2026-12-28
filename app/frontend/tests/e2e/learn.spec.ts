@@ -163,14 +163,16 @@ test('A02, A03, A08: steps on request, checks, finishing; the path moves on and 
 }) => {
   await open(page, 'paths?p=pth-linear-algebra-start');
   await expect(page.getByTestId('path-position')).toHaveText('0 of 5 lessons finished');
-  await expect(page.getByTestId('path-next')).toHaveAttribute('href', '#/learn?l=les-linear-equation');
+  const next = page.getByTestId('step').first();
+  await expect(next).toHaveAttribute('data-step', 'lesson:les-linear-equation');
+  await expect(next.getByTestId('step-go')).toHaveAttribute('href', '#/learn?l=les-linear-equation');
   await page.goto('./#/learn?l=les-linear-system');
   await expect(page.getByTestId('prerequisites').locator('[data-evidence=none]')).toHaveCount(1);
   await expect(page.getByTestId('study-first').getByRole('link')).toHaveAttribute(
     'href',
     '#/learn?l=les-linear-equation',
   );
-  await page.getByTestId('path-next').or(page.getByTestId('study-first').getByRole('link')).click();
+  await page.getByTestId('study-first').getByRole('link').click();
   const example = page.getByTestId('example').first();
   await expect(example.getByRole('listitem')).toHaveCount(0);
   await example.getByTestId('example-next').click();
@@ -189,7 +191,12 @@ test('A02, A03, A08: steps on request, checks, finishing; the path moves on and 
   await expect(page.getByTestId('lesson-status')).toHaveAttribute('data-state', 'finished');
   await page.goto('./#/paths?p=pth-linear-algebra-start');
   await expect(page.getByTestId('path-position')).toHaveText('1 of 5 lessons finished');
-  await expect(page.getByTestId('path-next')).toHaveAttribute('href', '#/learn?l=les-linear-system');
+  // the finished lesson is not a step again; practice that shows the concept may come before the next lesson
+  await expect(page.locator('[data-step="lesson:les-linear-equation"]')).toHaveCount(0);
+  await expect(page.locator('[data-step="lesson:les-linear-system"]').getByTestId('step-go')).toHaveAttribute(
+    'href',
+    '#/learn?l=les-linear-system',
+  );
   await page.goto('./#/learn?l=les-linear-system');
   await expect(page.getByTestId('prerequisites').locator('[data-evidence=read], [data-evidence=checked]')).toHaveCount(
     1,
@@ -228,22 +235,14 @@ test('A03: every path is listed once, under the domain of the lesson it leads to
   expect(listed).toBe(index.paths.length);
 });
 
-test('A03: the optional diagnostic suggests a start and locks nothing', async ({ page }) => {
+test('A03: a path leads to its optional diagnostic and locks nothing', async ({ page }) => {
   await open(page, 'paths?p=pth-computer-numbers');
   await page.getByTestId('path-diagnose').click();
-  const checks = page.getByTestId('diagnostic').getByTestId('check');
-  await expect(checks).toHaveCount(2);
-  await checks.nth(0).getByRole('textbox').fill('11'); // (1011)₂
-  await checks.nth(0).getByTestId('check-submit').click();
-  await expect(page.getByTestId('diagnostic-result')).toHaveCount(0);
-  await checks.nth(1).getByRole('textbox').fill('246'); // read without the sign: −10 is right
-  await checks.nth(1).getByTestId('check-submit').click();
-  await expect(page.getByTestId('diagnostic-result').getByRole('link')).toHaveAttribute(
-    'href',
-    '#/learn?l=les-binary-arithmetic',
-  );
-  await page.locator('[data-lesson=les-number-bases]').click();
-  await expect(page.getByTestId('example')).toHaveCount(5);
+  await expect(page.getByTestId('diagnostic-path-select')).toHaveValue('pth-computer-numbers');
+  await expect(page.getByTestId('diagnostic-result')).toContainText('Not enough evidence'); // more in personal.spec.ts
+  await page.getByTestId('diagnostic-path').click();
+  await page.locator('[data-lesson=les-binary-arithmetic]').click();
+  await expect(page.getByTestId('example').first()).toBeVisible();
 });
 
 test('A04, A05: formulas and terms are found in both languages', async ({ page }) => {

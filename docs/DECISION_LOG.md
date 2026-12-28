@@ -806,6 +806,34 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     (`Plot.tsx`, since 3.0); arrow labels of the automaton were dark on dark.
   - No dataset, Worker, D1 or synchronisation change; no new dependency.
 
+- **D-87** 2026-12-28 · **Personal learning** (Algevia 4.0 Release X, brief §28–31, D01–D10; rules in `docs/ASSESSMENT.md`
+  §24–§32).
+  - *Concept mastery needs exact links.* Concepts now name the exercise types that test them, not only the category. A category
+    such as C35 trains four different concepts; one number for all was not evidence for any of them. On the way three wrong
+    links were removed: joins were linked to a category without joins, the dot product and Boolean simplification to
+    categories that never ask for them. An independent review then compared every link with the published exercises: 19 types that
+    fit no concept are listed as `UNTIED` with their reason instead of being tied to a near one, and four concepts (base
+    conversion, binary addition, SQL `WITH`, window functions) keep only their knowledge questions as evidence. Lesson content
+    1.3.0; no exercise changed.
+  - *Two scales, one status.* Exercise answers and knowledge questions are never added. The later answer to a knowledge
+    question can repair a wrong one, but only on another day.
+  - *The diagnostic is the existing test.* It gained a path and knowledge questions for lessons without exercises. Its report of
+    §15 is unchanged. Placement is a suggestion.
+  - *A plan without pressure.* Schedule and dates are derived on every visit from choices and records. There is no overdue state, no
+    reminder and no penalty for a missed day.
+  - *Exam = standard test with sections.* The kind stays `standard`, new fields are optional, so older versions and the server
+    read these sessions. No second runner or scoring. Tests now store what is typed at once, and two tabs with one test are
+    joined question by question instead of the last save winning; this also holds for ordinary tests.
+  - *A page only reads the hand-over while it renders.* "Continue" was used up by a render that React may discard, so a test or
+    puzzle now and then opened as an empty page (since 3.0). It is now cleared when the page stands (`learning/launch.ts`).
+  - *Revision keeps five results apart* instead of one invented total.
+  - *Report and Performance share their functions,* so they cannot disagree. Three views were added to Performance; its first view
+    is unchanged.
+  - *Achievements are replayed, not stored,* and none is given for opening pages or reading.
+  - *Three new pages* (plan, diagnostic, revision). Home gained one link; it does not load the lesson references.
+  - *Storage:* choices use the synchronised kind `pref`; diagnostics and revision sessions are new kinds that stay on the device until
+    Release Z. No Worker, D1 or dataset change; no new dependency.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

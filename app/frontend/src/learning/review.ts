@@ -22,12 +22,12 @@
 //   status: box 0–2 "learning", 3–4 "reviewing", 5–6 "mastered" (still checked after 30 and 60 days).
 // Owner marks override the computed schedule until the next event after them: "review on <day>", "flag" (due at
 // once, shown as flagged) and "remove from review" (hidden until a new incorrect answer brings it back).
-import { dayOf } from './metrics.ts';
+import { addDays, DAY, dayOf } from './metrics.ts';
 import type { TypedAnswer } from './assess.ts';
 import type { Difficulty } from '../core/types.ts';
 import type { LearningSession, MathItem, MathRef, Mode, SessionOrigin } from './types.ts';
 
-export const DAY = 86_400_000;
+export { addDays, DAY };
 /** Interval in days after reaching box 1..6 (index = box). */
 export const INTERVALS = [1, 1, 3, 7, 14, 30, 60] as const;
 export const MAX_BOX = 6;
@@ -47,9 +47,6 @@ export interface ReviewEvent {
   wrongChecks: number;
   ref: MathRef;
 }
-
-/** Local midnight `n` calendar days after the local midnight `day` (safe across daylight-saving changes). */
-export const addDays = (day: number, n: number) => dayOf(day + n * DAY + DAY / 2);
 
 export const exerciseKey = (ref: Pick<MathRef, 'id' | 'fingerprint'>) => `${ref.id}|${ref.fingerprint}`;
 
@@ -128,6 +125,9 @@ export interface ReviewEntry {
   removed: boolean;
   /** due date set by the owner (in force) */
   overridden: boolean;
+  /** when the owner last set a day by hand, in force or not */
+  setAt?: number;
+  removedAt?: number;
 }
 
 export function intervalFor(box: number, lapses: number, difficulty: Difficulty | number): number {
@@ -207,6 +207,8 @@ export function scheduleEntry(key: string, events: ReviewEvent[], mark?: ReviewM
     flagged,
     removed,
     overridden,
+    ...(mark?.dueOverride ? { setAt: mark.dueOverride.at } : {}),
+    ...(removed ? { removedAt: mark!.removedAt } : {}),
   };
 }
 
@@ -274,4 +276,52 @@ export function completedReviews(bank: ReviewEntry[], since = 0): { entry: Revie
   return bank
     .flatMap((entry) => entry.reviews.filter((e) => e.at >= since).map((event) => ({ entry, event })))
     .sort((a, b) => b.event.at - a.event.at);
+}
+
+// ------------------------------------------------------------------------------------------------ review completion (4.0)
+
+export interface ReviewCompletion {
+  /** reviews whose day lies in the period: scheduled = onTime + late + open */
+  scheduled: number;
+  /** answered on the day or, when that already moved the schedule, before it */
+  onTime: number;
+  late: number;
+  /** the day has passed (or the period ended today) and the exercise is still unanswered */
+  open: number;
+}
+/**
+ * How the scheduled reviews of a period were done (Release X, docs/ASSESSMENT.md §31). The schedule is replayed with the
+ * rules of `advance`; each review counts in the period of the day it was due. Reviews due today that are still possible
+ * are not counted, nor is the answer to a day the owner set by hand, nor anything after an exercise left the bank.
+ */
+export function reviewCompletion(bank: ReviewEntry[], from: number, to: number, now = Date.now()): ReviewCompletion {
+  const c: ReviewCompletion = { scheduled: 0, onTime: 0, late: 0, open: 0 };
+  const today = dayOf(now);
+  const count = (due: number, k: 'onTime' | 'late' | 'open') => {
+    if (due < from || due >= to) return;
+    c.scheduled++;
+    c[k]++;
+  };
+  for (const e of bank) {
+    if (!e.firstMistake) continue;
+    let s: Leitner = { box: 0, lapses: 0, interval: 1, due: dayOf(e.firstMistake.at) };
+    s = advance(s, e.firstMistake.result, dayOf(e.firstMistake.at), e.firstMistake.ref.difficulty);
+    let before = e.firstMistake.at;
+    for (const r of e.reviews) {
+      const day = dayOf(r.at);
+      const next = advance(s, r.result, day, r.ref.difficulty);
+      const byHand = e.setAt !== undefined && e.setAt > before && e.setAt <= r.at;
+      before = r.at;
+      if (e.removedAt !== undefined && r.at > e.removedAt) break;
+      if (byHand) {
+        s = next;
+        continue;
+      }
+      if (day >= s.due) count(s.due, day === s.due ? 'onTime' : 'late');
+      else if (next.due !== s.due) count(s.due, 'onTime');
+      s = next;
+    }
+    if (!e.removed && !e.overridden && s.due < today) count(s.due, 'open');
+  }
+  return c;
 }

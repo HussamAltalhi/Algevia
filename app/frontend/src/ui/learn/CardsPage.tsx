@@ -12,7 +12,18 @@ import { ReadingSelect, Say, Show, Txt } from './content.tsx';
 import { lessonHref, MissingNote, textLink } from './shared.tsx';
 import { inSubject, SubjectSelect } from './SubjectSelect.tsx';
 
-function Round({ cards, onEnd }: { cards: Flashcard[]; onEnd: () => void }) {
+/** One round through the given cards. A revision session (Release X) also counts the grades and names its own way on. */
+export function Round({
+  cards,
+  onEnd,
+  onGrade,
+  end = 'cards.back',
+}: {
+  cards: Flashcard[];
+  onEnd: () => void;
+  onGrade?: (g: Grade) => void;
+  end?: string;
+}) {
   const t = useT();
   // the round is fixed when it starts; a card not known comes back at its end
   const [queue, setQueue] = useState(cards);
@@ -27,13 +38,14 @@ function Round({ cards, onEnd }: { cards: Flashcard[]; onEnd: () => void }) {
           {t('cards.result', { ...count })}
         </p>
         <Btn variant="primary" onClick={onEnd}>
-          {t('cards.back')}
+          {t(end)}
         </Btn>
       </Card>
     );
   const grade = (g: Grade) => {
     if (!seen.includes(c.id)) {
       void reviewCard(c.id, g); // the first judgement of the round is the evidence
+      onGrade?.(g);
       setSeen([...seen, c.id]);
       setCount({ ...count, [g]: count[g] + 1 });
     }

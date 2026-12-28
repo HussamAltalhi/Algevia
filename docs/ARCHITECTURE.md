@@ -7,7 +7,8 @@ Browser (static files only)
  │    math (C01–C36), cs (CS01–CS29), puzzles (Sudoku, crossword, word search), logic (fourteen kinds)
  ├─ labs                                             — calculations and registry of the laboratories and tools (docs/LABORATORIES.md)
  ├─ viz                                              — Graphing & Visualisation: bounded expression parser (no eval), numerics, SVG plots
- ├─ learning                                         — sessions, scoring, Mistake Bank, Smart Practice, tests, workspace, feedback notebook
+ ├─ learning                                         — sessions, scoring, Mistake Bank, Smart Practice, tests, workspace, feedback notebook;
+ │    personal learning (4.0, D-87): concept mastery, weak areas, diagnostic, next steps, plan, revision, exam, report, achievements
  ├─ learn (4.0, D-83)                                — Learning Center: index in the shell, lessons on demand, step tutor, flashcards
  ├─ data access (fetch)                              — manifests → only the needed 250-record chunks
  ├─ KaTeX (trust: math-sys)                          — math rendering, LTR-isolated

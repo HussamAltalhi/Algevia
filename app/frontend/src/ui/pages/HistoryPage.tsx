@@ -32,6 +32,7 @@ import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../k
 import { EmptyState, Loading, PageHeader, Pager } from '../parts.tsx';
 import { CrosswordPlay, SudokuPlay, WordSearchPlay } from '../play.tsx';
 import { FilterBar, useHistoryFilters } from './PerformancePage.tsx';
+import { SectionTable } from './ExamRun.tsx';
 import { fmtDuration } from './MathAssess.tsx';
 import { QuestionTex } from '../Diagram.tsx';
 
@@ -321,7 +322,7 @@ function SessionDetails({ s }: { s: LearningSession }) {
   const wrong = (i: MathItem) =>
     scoredOutcome(i, s.mode) !== 'correct' || (s.mode !== 'test' && !i.attempts.some((a) => a.outcome === 'correct'));
   const go = (activity: 'practice' | 'test', list: Exercise[]) => {
-    setLaunch({ activity, exercises: list, repeatOf: s.id, config: s.config });
+    setLaunch({ activity, exercises: list, repeatOf: s.id, config: s.config, counts: s.exam?.counts });
     location.hash = '#/math';
   };
 
@@ -374,6 +375,7 @@ function SessionDetails({ s }: { s: LearningSession }) {
           </Btn>
         )}
       </div>
+      <SectionTable s={s} />
       {math.length > 0 ? (
         !resolved ? (
           <Loading lines={2} />

@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { REPO_ROOT } from '../../scripts/evidence.ts';
+import { checkStates } from '../../src/learning/concepts.ts';
+import { readExerciseTypes } from '../../scripts/learn/exercise-types.ts';
 import { loadContent } from '../../scripts/learn/model.ts';
 import { publish } from '../../scripts/learn/publish.ts';
 import { ITEM_KINDS } from '../../src/cloud/protocol.ts';
@@ -16,10 +18,8 @@ import {
   conceptMap,
   evidenceFor,
   layoutMap,
-  nextInPath,
   prerequisitesOf,
   studyFirst,
-  suggestedStart,
   type Records,
 } from '../../src/learn/graph.ts';
 import { plainText, segments } from '../../src/learn/inline.ts';
@@ -27,7 +27,7 @@ import {
   answeredCheck,
   cardQueue,
   cardState,
-  checksPassed,
+  lessonAnswers,
   finishLesson,
   lessonRecords,
   openedLesson,
@@ -55,7 +55,7 @@ describe('published content', () => {
   it('is exactly what the source gives, and every file has the digest and size of the index', () => {
     const { content, errors } = loadContent(join(REPO_ROOT, 'data/source/learn'));
     expect(errors).toEqual([]);
-    const files = publish(content, sha);
+    const files = publish(content, readExerciseTypes(join(REPO_ROOT, 'app/frontend/public/data')), sha);
     const onDisk = readdirSync(DATA, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
     expect(onDisk.length).toBe(files.size);
     for (const [f, s] of files) expect(readFileSync(join(DATA, f), 'utf8') === s, f).toBe(true);
@@ -195,12 +195,6 @@ describe('prerequisites', () => {
     expect(studyFirst(m, ['c'], { ...nothing, finished: (l) => l === 'La' })).toEqual(['Lb']);
     expect(studyFirst(m, ['a'], nothing)).toEqual([]);
   });
-  it('a path continues at the first unfinished lesson; the diagnostic suggests the first unanswered one', () => {
-    expect(nextInPath(['x', 'y', 'z'], (l) => l === 'x' || l === 'z')).toBe('y');
-    expect(nextInPath(['x'], () => true)).toBeNull();
-    expect(suggestedStart(['x', 'y', 'z'], new Set(['x', 'z']))).toBe('y');
-    expect(suggestedStart(['x'], new Set(['x']))).toBeNull();
-  });
 });
 
 describe('concept map', () => {
@@ -262,7 +256,21 @@ describe('records of reading and flashcards', () => {
     const r = lessonRecords(await listItems('lesson')).get('les-x')!;
     expect(r).toMatchObject({ openedAt: T0, finishedAt: T0 + 4, version: 1 });
     expect(r.checks).toEqual({ k1: { ok: false, at: T0 + 1, tries: 2 }, k2: { ok: true, at: T0 + 2, tries: 1 } });
-    expect(checksPassed(r)).toBe(false); // the first answer counts
+    // the first answer of a day counts; a later day adds its own first answer
+    expect(checkStates(lessonAnswers(new Map([['les-x', r]]))).get('les-x')).toMatchObject({
+      asked: 2,
+      missed: ['k1'],
+    });
+    await answeredCheck('les-x', 'k1', true, T0 + DAY);
+    await answeredCheck('les-x', 'k1', false, T0 + DAY + 1);
+    const later = lessonRecords(await listItems('lesson'));
+    expect(later.get('les-x')!.checks.k1).toEqual({
+      ok: false,
+      at: T0 + 1,
+      tries: 4,
+      again: [{ ok: true, at: T0 + DAY }],
+    });
+    expect(checkStates(lessonAnswers(later)).get('les-x')).toMatchObject({ asked: 2, right: 2, missed: [] });
     expect(await listSessions()).toEqual(before);
     for (const i of await listItems()) expect(ITEM_KINDS as readonly string[]).not.toContain(i.kind);
     await finishLesson('les-x', null, T0 + 5);
