@@ -14,6 +14,8 @@ import type {
   PubLesson,
 } from '../../src/learn/types.ts';
 
+import { conceptTests, splitEvidence, type ExerciseTypes } from './exercise-types.ts';
+
 const checked = (c: Check): Checked => (c.by === 'review' ? 'review' : 'executed');
 const example = (e: Example): PubExample => ({
   id: e.id,
@@ -49,7 +51,7 @@ function lessonFile(l: Lesson, c: Content): PubLesson {
 }
 
 /** Every published file (path → text). `sha256` gives the hexadecimal digest of a text. */
-export function publish(c: Content, sha256: (s: string) => string): Map<string, string> {
+export function publish(c: Content, types: ExerciseTypes, sha256: (s: string) => string): Map<string, string> {
   const files = new Map<string, string>();
   const add = (path: string, value: unknown): FileStamp => {
     const s = text(value);
@@ -73,7 +75,16 @@ export function publish(c: Content, sha256: (s: string) => string): Map<string, 
           .filter((x) => home(x.id) === d.id)
           .map((x) => {
             const l = teacher.get(x.id);
-            return { ...x, ...(l ? { lesson: l.id, recall: l.summary } : {}) };
+            return {
+              ...x,
+              ...(x.evidence
+                ? {
+                    evidence: [...new Set(x.evidence.map((e) => splitEvidence(e).category))],
+                    tests: conceptTests(x, types),
+                  }
+                : {}),
+              ...(l ? { lesson: l.id, recall: l.summary } : {}),
+            };
           }),
         terms: c.glossary
           .filter((x) => home(x.id) === d.id)

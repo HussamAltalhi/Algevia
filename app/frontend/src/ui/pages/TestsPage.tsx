@@ -3,15 +3,16 @@
 // compare repeated tests side by side. The test itself still runs in the Mathematics page's test runner, with the
 // same scoring (scoring.ts); nothing here grades anything.
 import { useCallback, useMemo, useState } from 'react';
-import { useHashChoice } from '../useHashParam.ts';
+import { useHashChoice, useHashValue } from '../useHashParam.ts';
 import { Play, Save } from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { setLaunch } from '../../learning/launch.ts';
 import { testGroups } from '../../learning/progress.ts';
+import { readExam } from '../../learning/exam.ts';
 import { useItems, useSessions, type PersonalItem } from '../../learning/store.ts';
 import {
-  loadTestExercises,
+  loadTest,
   questionCount,
   resolveDistribution,
   SPEED_DEFAULTS,
@@ -28,12 +29,14 @@ import {
   type TestTemplate,
 } from '../../learning/workspace.ts';
 import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
-import { Loading, PageHeader, TableFrame } from '../parts.tsx';
+import { Loading, PageHeader, TableFrame, Tabs } from '../parts.tsx';
 import { catName } from '../learning.tsx';
+import { ExamSetup, newExam } from './ExamSetup.tsx';
 import { fmtDuration } from './MathAssess.tsx';
 
 type Domain = 'math' | 'cs';
 type LevelMode = 'fixed' | 'mixed' | 'counts' | 'percent';
+const CATEGORY_IDS = ALL_CATEGORIES.map((c) => c.id);
 const isCs = (id: string) => /^CS\d/.test(id);
 const LEVELS = [1, 2, 3, 4, 5] as const;
 const firstOf = (d: Domain) => ALL_CATEGORIES.find((c) => isCs(c.id) === (d === 'cs'))!.id;
@@ -41,8 +44,8 @@ const firstOf = (d: Domain) => ALL_CATEGORIES.find((c) => isCs(c.id) === (d === 
 const newSeed = () => String(Date.now());
 
 /** Opens the test runner with these exercises (the Computer Science page for a Computer Science test). */
-function openTest(exercises: Exercise[], config: TestConfig) {
-  setLaunch({ activity: 'test', exercises, config });
+function openTest(exercises: Exercise[], config: TestConfig, counts?: number[]) {
+  setLaunch({ activity: 'test', exercises, config, counts });
   location.hash = config.categories.every(isCs) ? '#/cs' : '#/math';
 }
 
@@ -63,6 +66,7 @@ export default function TestsPage() {
       setCats([id]);
     }, []),
   );
+  const view = useHashValue('v') === 'exam' ? 'exam' : 'test';
   const [kind, setKind] = useState<TestKind>('standard');
   const [levelMode, setLevelMode] = useState<LevelMode>('fixed');
   const [level, setLevel] = useState<Difficulty>(2);
@@ -71,6 +75,7 @@ export default function TestsPage() {
   const [source, setSource] = useState<'corpus' | 'generate'>('corpus');
   const [limit, setLimit] = useState(0);
   const [name, setName] = useState('');
+  const [draft, setDraft] = useState(newExam);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [group, setGroup] = useState<string>('');
@@ -102,10 +107,11 @@ export default function TestsPage() {
     setBusy(true);
     setMsg(null);
     try {
-      const exercises = await loadTestExercises(c);
-      if (!exercises.length) throw new Error(t('practice.empty'));
-      if (exercises.length < questionCount(c)) setMsg(t('tests.fewer', { n: exercises.length, q: questionCount(c) }));
-      openTest(exercises, { ...c, quantity: exercises.length });
+      const got = await loadTest(c);
+      const n = got.exercises.length;
+      if (!n) throw new Error(t('practice.empty'));
+      if (n < questionCount(c)) setMsg(t('tests.fewer', { n, q: questionCount(c) }));
+      openTest(got.exercises, got.config, got.counts);
     } catch (e) {
       setMsg(String((e as Error).message ?? e));
       setBusy(false);
@@ -115,9 +121,11 @@ export default function TestsPage() {
   const groups = useMemo(() => (sessions ? testGroups(sessions) : []), [sessions]);
   const repeated = groups.filter((g) => g.runs.length > 1);
   const chosen = repeated.find((g) => g.key === group) ?? repeated[0];
-  const groupLabel = (c: TestConfig) =>
-    [
-      t(`test.kind.${c.kind ?? 'standard'}`),
+  const groupLabel = (c: TestConfig) => {
+    const exam = c.exam && readExam(c.exam, CATEGORY_IDS); // stored values are untrusted
+    return [
+      exam ? exam.title || t('exam.tab.exam') : t(`test.kind.${c.kind ?? 'standard'}`),
+      exam ? t('exam.nSections', { n: exam.sections.length }) : '',
       c.categories.length > 2 ? t('tests.nCategories', { n: c.categories.length }) : c.categories.join(', '),
       c.distribution
         ? c.distribution
@@ -132,204 +140,234 @@ export default function TestsPage() {
     ]
       .filter(Boolean)
       .join(' · ');
+  };
   const date = (ms: number) =>
     new Date(ms).toLocaleDateString(t.lang === 'ar' ? 'ar' : 'en', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const message = (
+    <>
+      {busy && <Loading lines={1} className="mt-2" />}
+      {msg && (
+        <p className="mt-2 text-sm text-sub" role="status" data-testid="tests-message">
+          {msg}
+        </p>
+      )}
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="tests" title={t('nav.tests')} intro={t('tests.intro')} />
 
-      <Card title={t('tests.build')}>
-        <div className="flex flex-wrap items-end gap-3">
-          <Field label={t('perf.domain')}>
-            <Select
-              value={domain}
-              onChange={(e) => {
-                const d = e.target.value as Domain;
-                setDomain(d);
-                setCats([firstOf(d)]);
-              }}
-              data-testid="tests-domain"
-            >
-              <option value="math">{t('perf.activity.math')}</option>
-              <option value="cs">{t('nav.cs')}</option>
-            </Select>
-          </Field>
-          <Field label={t('tests.kind')}>
-            <Select value={kind} onChange={(e) => setKind(e.target.value as TestKind)} data-testid="tests-kind">
-              {TEST_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {t(`test.kind.${k}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {kind !== 'diagnostic' && (
-            <Field label={t('tests.difficulty')}>
+      <Tabs
+        label={t('nav.tests')}
+        testId="tests-view"
+        value={view}
+        onChange={(v) => void (location.hash = v === 'exam' ? '#/tests?v=exam' : '#/tests')}
+        items={[
+          { id: 'test', label: t('exam.tab.test') },
+          { id: 'exam', label: t('exam.tab.exam') },
+        ]}
+      />
+
+      {view === 'exam' && (
+        <ExamSetup
+          draft={draft}
+          onChange={setDraft}
+          busy={busy}
+          onStart={(c) => void start(c)}
+          onSave={(title, c) => void saveTemplate(title, c).then(() => setMsg(t('test.templateSaved')))}
+        />
+      )}
+      {view === 'exam' && message}
+      {view === 'test' && (
+        <Card title={t('tests.build')}>
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label={t('perf.domain')}>
               <Select
-                value={levelMode}
-                onChange={(e) => setLevelMode(e.target.value as LevelMode)}
-                data-testid="tests-level-mode"
+                value={domain}
+                onChange={(e) => {
+                  const d = e.target.value as Domain;
+                  setDomain(d);
+                  setCats([firstOf(d)]);
+                }}
+                data-testid="tests-domain"
               >
-                <option value="fixed">{t('tests.level.fixed')}</option>
-                <option value="mixed">{t('tests.level.mixed')}</option>
-                <option value="counts">{t('tests.level.counts')}</option>
-                <option value="percent">{t('tests.level.percent')}</option>
+                <option value="math">{t('perf.activity.math')}</option>
+                <option value="cs">{t('nav.cs')}</option>
               </Select>
             </Field>
-          )}
-          {kind !== 'diagnostic' && levelMode === 'fixed' && (
-            <Field label={t('common.level')}>
-              <Select value={level} onChange={(e) => setLevel(Number(e.target.value) as Difficulty)}>
-                {LEVELS.map((l) => (
-                  <option key={l} value={l}>
-                    {l}
+            <Field label={t('tests.kind')}>
+              <Select value={kind} onChange={(e) => setKind(e.target.value as TestKind)} data-testid="tests-kind">
+                {TEST_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {t(`test.kind.${k}`)}
                   </option>
                 ))}
               </Select>
             </Field>
-          )}
-          {kind !== 'diagnostic' && levelMode !== 'counts' && (
-            <Field label={t('tests.quantity')}>
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1))))}
-                className="focus-ring w-24 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
-                data-testid="tests-quantity"
-              />
+            {kind !== 'diagnostic' && (
+              <Field label={t('tests.difficulty')}>
+                <Select
+                  value={levelMode}
+                  onChange={(e) => setLevelMode(e.target.value as LevelMode)}
+                  data-testid="tests-level-mode"
+                >
+                  <option value="fixed">{t('tests.level.fixed')}</option>
+                  <option value="mixed">{t('tests.level.mixed')}</option>
+                  <option value="counts">{t('tests.level.counts')}</option>
+                  <option value="percent">{t('tests.level.percent')}</option>
+                </Select>
+              </Field>
+            )}
+            {kind !== 'diagnostic' && levelMode === 'fixed' && (
+              <Field label={t('common.level')}>
+                <Select value={level} onChange={(e) => setLevel(Number(e.target.value) as Difficulty)}>
+                  {LEVELS.map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
+            {kind !== 'diagnostic' && levelMode !== 'counts' && (
+              <Field label={t('tests.quantity')}>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1))))}
+                  className="focus-ring w-24 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+                  data-testid="tests-quantity"
+                />
+              </Field>
+            )}
+            <Field label={t('tests.source')}>
+              <Select value={source} onChange={(e) => setSource(e.target.value as 'corpus' | 'generate')}>
+                <option value="corpus">{t('tests.source.corpus')}</option>
+                <option value="generate">{t('tests.source.generate')}</option>
+              </Select>
             </Field>
-          )}
-          <Field label={t('tests.source')}>
-            <Select value={source} onChange={(e) => setSource(e.target.value as 'corpus' | 'generate')}>
-              <option value="corpus">{t('tests.source.corpus')}</option>
-              <option value="generate">{t('tests.source.generate')}</option>
-            </Select>
-          </Field>
-          <Field label={t('test.timeLimit')}>
-            <Select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
-              {TIME_LIMITS.map((m) => (
-                <option key={m} value={m}>
-                  {m ? t('test.minutes', { n: m }) : t('test.untimed')}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
+            <Field label={t('test.timeLimit')}>
+              <Select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
+                {TIME_LIMITS.map((m) => (
+                  <option key={m} value={m}>
+                    {m ? t('test.minutes', { n: m }) : t('test.untimed')}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
 
-        {kind !== 'diagnostic' && (levelMode === 'counts' || levelMode === 'percent') && (
-          <fieldset className="mt-3" data-testid="tests-distribution">
-            <legend className="text-sm text-sub">
-              {t(levelMode === 'counts' ? 'tests.dist.counts' : 'tests.dist.percent')}
-            </legend>
-            <div className="mt-1 flex flex-wrap items-end gap-3">
-              {LEVELS.map((l, i) => (
-                <Field key={l} label={`${t('common.level')} ${l}`}>
+          {kind !== 'diagnostic' && (levelMode === 'counts' || levelMode === 'percent') && (
+            <fieldset className="mt-3" data-testid="tests-distribution">
+              <legend className="text-sm text-sub">
+                {t(levelMode === 'counts' ? 'tests.dist.counts' : 'tests.dist.percent')}
+              </legend>
+              <div className="mt-1 flex flex-wrap items-end gap-3">
+                {LEVELS.map((l, i) => (
+                  <Field key={l} label={`${t('common.level')} ${l}`}>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={values[i]}
+                      onChange={(e) => {
+                        const v = values.slice();
+                        v[i] = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+                        setValues(v);
+                      }}
+                      className="focus-ring w-20 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+                      data-testid={`tests-dist-${l}`}
+                    />
+                  </Field>
+                ))}
+              </div>
+              <p className="mt-1 text-sm" role="status" data-testid="tests-dist-result">
+                {distError
+                  ? t(`tests.dist.error.${distError}`)
+                  : dist && 'counts' in dist
+                    ? t('tests.dist.result', {
+                        n: dist.quantity,
+                        parts: dist.counts
+                          .map((n, i) => (n ? `L${i + 1}: ${n}` : ''))
+                          .filter(Boolean)
+                          .join(' · '),
+                      })
+                    : ''}
+              </p>
+            </fieldset>
+          )}
+
+          <fieldset className="mt-3">
+            <legend className="text-sm text-sub">{t('tests.categories')}</legend>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1" data-testid="tests-categories">
+              {shown.map((c) => (
+                <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
                   <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={values[i]}
-                    onChange={(e) => {
-                      const v = values.slice();
-                      v[i] = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
-                      setValues(v);
-                    }}
-                    className="focus-ring w-20 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
-                    data-testid={`tests-dist-${l}`}
+                    type="checkbox"
+                    checked={cats.includes(c.id)}
+                    onChange={(e) =>
+                      setCats((x) =>
+                        e.target.checked
+                          ? shown.map((s) => s.id).filter((id) => id === c.id || x.includes(id))
+                          : x.filter((id) => id !== c.id),
+                      )
+                    }
+                    data-testid="tests-category"
+                    data-category={c.id}
                   />
-                </Field>
+                  {`${c.id} · ${catName(t, c.id)}`}
+                </label>
               ))}
             </div>
-            <p className="mt-1 text-sm" role="status" data-testid="tests-dist-result">
-              {distError
-                ? t(`tests.dist.error.${distError}`)
-                : dist && 'counts' in dist
-                  ? t('tests.dist.result', {
-                      n: dist.quantity,
-                      parts: dist.counts
-                        .map((n, i) => (n ? `L${i + 1}: ${n}` : ''))
-                        .filter(Boolean)
-                        .join(' · '),
-                    })
-                  : ''}
-            </p>
+            <div className="mt-1 flex gap-2 text-sm">
+              <Btn variant="ghost" onClick={() => setCats(shown.map((c) => c.id))}>
+                {t('tests.all')}
+              </Btn>
+              <Btn variant="ghost" onClick={() => setCats([])}>
+                {t('tests.none')}
+              </Btn>
+            </div>
           </fieldset>
-        )}
 
-        <fieldset className="mt-3">
-          <legend className="text-sm text-sub">{t('tests.categories')}</legend>
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1" data-testid="tests-categories">
-            {shown.map((c) => (
-              <label key={c.id} className="inline-flex items-center gap-1.5 text-sm">
-                <input
-                  type="checkbox"
-                  checked={cats.includes(c.id)}
-                  onChange={(e) =>
-                    setCats((x) =>
-                      e.target.checked
-                        ? shown.map((s) => s.id).filter((id) => id === c.id || x.includes(id))
-                        : x.filter((id) => id !== c.id),
-                    )
-                  }
-                  data-testid="tests-category"
-                  data-category={c.id}
-                />
-                {`${c.id} · ${catName(t, c.id)}`}
-              </label>
-            ))}
-          </div>
-          <div className="mt-1 flex gap-2 text-sm">
-            <Btn variant="ghost" onClick={() => setCats(shown.map((c) => c.id))}>
-              {t('tests.all')}
+          <p className="mt-3 text-sm text-sub">{t(`tests.kindNote.${kind}`)}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Btn
+              variant="primary"
+              onClick={() => void start(config())}
+              disabled={busy || invalid}
+              data-testid="tests-start"
+            >
+              <Play size={14} aria-hidden /> {t('tests.start')}
             </Btn>
-            <Btn variant="ghost" onClick={() => setCats([])}>
-              {t('tests.none')}
+            <input
+              className="focus-ring h-8 w-56 rounded-md border border-control bg-surface px-2 text-sm"
+              value={name}
+              maxLength={80}
+              placeholder={t('test.templateName')}
+              aria-label={t('test.templateName')}
+              onChange={(e) => setName(e.target.value)}
+              data-testid="tests-template-name"
+            />
+            <Btn
+              onClick={() =>
+                void saveTemplate(name || t(`test.kind.${kind}`), config()).then(() => {
+                  setName('');
+                  setMsg(t('test.templateSaved'));
+                })
+              }
+              disabled={invalid}
+              data-testid="tests-save-template"
+            >
+              <Save size={14} aria-hidden /> {t('test.templateSave')}
             </Btn>
           </div>
-        </fieldset>
-
-        <p className="mt-3 text-sm text-sub">{t(`tests.kindNote.${kind}`)}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Btn
-            variant="primary"
-            onClick={() => void start(config())}
-            disabled={busy || invalid}
-            data-testid="tests-start"
-          >
-            <Play size={14} aria-hidden /> {t('tests.start')}
-          </Btn>
-          <input
-            className="focus-ring h-8 w-56 rounded-md border border-control bg-surface px-2 text-sm"
-            value={name}
-            maxLength={80}
-            placeholder={t('test.templateName')}
-            aria-label={t('test.templateName')}
-            onChange={(e) => setName(e.target.value)}
-            data-testid="tests-template-name"
-          />
-          <Btn
-            onClick={() =>
-              void saveTemplate(name || t(`test.kind.${kind}`), config()).then(() => {
-                setName('');
-                setMsg(t('test.templateSaved'));
-              })
-            }
-            disabled={invalid}
-            data-testid="tests-save-template"
-          >
-            <Save size={14} aria-hidden /> {t('test.templateSave')}
-          </Btn>
-        </div>
-        {busy && <Loading lines={1} className="mt-2" />}
-        {msg && (
-          <p className="mt-2 text-sm text-sub" role="status">
-            {msg}
-          </p>
-        )}
-      </Card>
+          {message}
+        </Card>
+      )}
 
       <Card title={t('test.templates')}>
         {templates.length === 0 ? (

@@ -2,6 +2,35 @@
 
 Last update: 2026-12-28. Evidence links point to `reports/`.
 
+## 2026-12-28 — Algevia 4.0 Release X: personal learning (D-87), on `release-x-personal`
+
+- **Built (REAL):** D01–D10: diagnostic for a learning path, study plan and learning goals, next steps with their reasons, concept
+  mastery, weak areas, revision session, exam simulator, report, achievements. Three new pages (plan, diagnostic, revision), three
+  new views in Performance, one new view in Tests. Rules: `docs/ASSESSMENT.md` §24–§32. Lesson content 1.3.0: 117 concepts name the
+  exercise types that test them; no exercise, dataset, Worker or D1 change; no new dependency.
+- **Independent review:** three AI agents checked the calculations, the pages and the links between concepts and exercises.
+  Corrected among others: exercises counted for a concept they do not test (19 types are now listed without a concept); a plan that
+  never reached the lessons when a category goal filled a short day; a gap before the path that got no step; an exam section that
+  reopened when the clock was set back.
+- **Older faults found and fixed:** typed test answers were stored only on the next click, so a reload lost them; with one test in
+  two tabs the last save erased the other answers; "Continue" now and then opened an empty page; days and weeks moved by
+  one around a clock change in some time zones.
+- **Regression gate (REAL, local, Edge, `--full --run`):** the first full run passed 24 of 25 checks and the clean tree. One of 263
+  E2E tests failed (one exam in two tabs). The cause was the lost hand-over above, not the test: before the correction it
+  failed in 1 of 14 repetitions under load, after it in 0 of 60. After the correction the complete gate ran again:
+  25 of 25 checks passed and the working tree stayed clean (types, lint, format, unit 1,576, Python tests, SymPy and steps on
+  all seven datasets, lessons, Worker 121, E2E 263 of 263, cloud E2E among them).
+- **Size:** first load 206.7 KB gzip (limit 230), shell precache 6,155 KB (6,200, nearly used up), largest script 722.6 KB (760).
+- **Not done here:** no screen-reader review and no real phone; no native Arabic editor. Diagnostics and revision sessions
+  stay on the device until Release Z.
+
+## 2026-12-28 — Algevia 4.0 Release W released (D-86)
+
+- **Released (REAL):** PR #38 merged with the owner's approval as `d4a3e18` (tree identical to the tested `4dfe6d5`), after all six
+  CI checks had passed; Pages run 52274807069 passed at the first attempt. Live `verify-deployment --all-chunks` passed (every
+  dataset chunk, 163 Learning Center files, content 1.2.0); Edge offline check of the live site 38/38, with a laboratory and a
+  tool among them. Rollback target: `2a99476`.
+
 ## 2026-12-28 — Algevia 4.0 Release W: laboratories and tools (D-86), on `release-w-labs`
 
 - **Built (REAL counts):** 15 laboratories and 12 tools with 77 views, in one shared frame: goal, instructions, examples, reset,

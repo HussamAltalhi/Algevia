@@ -13,7 +13,7 @@ describe('menu groups', () => {
   const V351 =
     'dashboard math mixed cs viz smart tests review sudoku crosswords wordsearch logic workbook performance history workspace favorites feedback typography settings';
   // added by Algevia 4.0
-  const V4 = 'learn paths formulas glossary cards concepts tutor labs tools';
+  const V4 = 'learn paths formulas glossary cards concepts tutor labs tools diagnostic plan revision';
   it('every earlier route exists exactly once, next to the new ones', () => {
     expect([...ROUTES].sort()).toEqual(`${V351} ${V4}`.split(' ').sort());
     for (const r of ROUTES) expect(groupOf(r)).toBeDefined();

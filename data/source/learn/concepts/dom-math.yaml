@@ -14,7 +14,7 @@
 - id: con-linear-system
   name: { en: 'Elimination in a system of two equations', ar: 'الحذف في نظام من معادلتين' }
   requires: [con-linear-equation]
-  evidence: [C03]
+  evidence: [C03/two_equations_two_unknowns]
 - id: con-number-of-solutions
   name: { en: 'Number of solutions of a linear system', ar: 'عدد حلول النظام الخطي' }
   requires: [con-linear-equation]
@@ -35,19 +35,27 @@
 - id: con-truth-table
   name: { en: 'Truth value of a compound statement', ar: 'قيمة الصواب لعبارة مركبة' }
   requires: []
-  evidence: [C32]
+  evidence:
+    - C32/value
+    - C32/trueRows
+    - C32/classify
+    - C32/satCount
+    - C32/equivalence
+    - C33/countOnes
+    - CS02/truthTableTwo
+    - CS02/truthTableThree
+    - CS02/countFour
 - id: con-logical-equivalence
   name: { en: 'Logical equivalence', ar: 'التكافؤ المنطقي' }
   requires: [con-truth-table]
-  evidence: [C32]
+  evidence: [C32/equivalence]
 - id: con-place-value
   name: { en: 'Place value in any base', ar: 'القيمة المنزلية في أي أساس' }
   requires: [con-integer-arithmetic]
-  evidence: [C15]
+  evidence: [C15, CS01/shifts, CS01/binaryAddition, CS01/twosSubtraction]
 - id: con-base-conversion
   name: { en: 'Conversion between bases', ar: 'التحويل بين أنظمة العد' }
   requires: [con-place-value]
-  evidence: [C15]
 - id: con-equation-denominators
   name: { en: 'Clearing the denominators of an equation', ar: 'التخلص من مقامات المعادلة' }
   requires: [con-linear-equation, con-fractions]
@@ -63,31 +71,31 @@
 - id: con-discriminant
   name: { en: 'Discriminant and number of solutions', ar: 'المميز وعدد الحلول' }
   requires: [con-quadratic-solution]
-  evidence: [C21]
+  evidence: [C21/irrationalRoots, C21/complexRoots, C21/rearrange]
 - id: con-complex-arithmetic
   name: { en: 'Arithmetic with complex numbers', ar: 'الحساب بالأعداد المركبة' }
   requires: [con-equation-brackets]
-  evidence: [C22]
+  evidence: [C22/addSubtract, C22/multiply, C22/divide, C22/powers]
 - id: con-complex-modulus
   name: { en: 'Conjugate and modulus', ar: 'المرافق والمقياس' }
   requires: [con-complex-arithmetic]
-  evidence: [C22]
+  evidence: [C22/divide, C22/modulusQuotient]
 - id: con-exponent-laws
   name: { en: 'Laws of exponents, also with fractions', ar: 'قوانين الأسس ومنها الكسرية' }
   requires: [con-fractions]
-  evidence: [C25]
+  evidence: [C25/ratPower, C25/expEquation]
 - id: con-logarithm
   name: { en: 'Logarithm as the inverse of a power', ar: 'اللوغاريتم بوصفه عكس القوة' }
   requires: [con-exponent-laws, con-linear-equation]
-  evidence: [C25]
+  evidence: [C25/exactLog, C25/logLaws, C25/logEquation]
 - id: con-arithmetic-sequence
   name: { en: 'Arithmetic sequences and their sums', ar: 'المتتاليات الحسابية ومجاميعها' }
   requires: [con-linear-equation]
-  evidence: [C26]
+  evidence: [C26/arithTerm, C26/arithSum]
 - id: con-geometric-series
   name: { en: 'Geometric sequences and infinite series', ar: 'المتتاليات الهندسية والمتسلسلات غير المنتهية' }
   requires: [con-exponent-laws]
-  evidence: [C26]
+  evidence: [C26/geoTerm, C26/geoSum, C26/infiniteSum, C26/repeatingDecimal]
 - id: con-det-3x3
   name: { en: 'Determinant of a 3×3 matrix', ar: 'محدد مصفوفة 3×3' }
   requires: [con-det-2x2]
@@ -107,7 +115,7 @@
 - id: con-cofactor
   name: { en: 'Cofactor matrix and adjugate', ar: 'مصفوفة العوامل المرافقة والمصفوفة المرافقة' }
   requires: [con-det-3x3]
-  evidence: [C10]
+  evidence: [C10, C36/inverseEntry]
 - id: con-matrix-equality
   name: { en: 'Equality of matrices', ar: 'تساوي المصفوفات' }
   requires: [con-matrix-entry, con-linear-system]
@@ -115,7 +123,26 @@
 - id: con-matrix-sum
   name: { en: 'Sum and scalar multiple of matrices', ar: 'جمع المصفوفات وضربها في عدد' }
   requires: [con-matrix-entry]
-  evidence: [C14]
+  evidence:
+    - C14/scalar_and_addition_2x2
+    - C14/scalar_and_addition_3x3
+    - C14/fractions_both_sides_coupled_2x2
+    - C14/fractions_both_sides_coupled_3x3
+    - C13/basic_2x2
+    - C13/basic_3x3
+    - C13/scalar_2x2
+    - C13/scalar_3x3
+    - C13/both_sides_2x2
+    - C13/both_sides_3x3
+    - C13/multiple_known_2x2
+    - C13/multiple_known_3x3
+    - C13/parentheses_2x2
+    - C13/parentheses_3x3
+    - C13/nested_2x2
+    - C13/nested_3x3
+    - C13/transpose_2x2
+    - C13/transpose_3x3
+    - C13/fractional_2x2
 - id: con-matrix-equation
   name: { en: 'Solving a matrix equation', ar: 'حل معادلة مصفوفية' }
   requires: [con-matrix-sum, con-linear-equation, con-matrix-product, con-cofactor]
@@ -123,11 +150,11 @@
 - id: con-transpose
   name: { en: 'Transpose of a matrix', ar: 'منقول المصفوفة' }
   requires: [con-matrix-entry]
-  evidence: [C13]
+  evidence: [C13/transpose_2x2, C13/transpose_3x3]
 - id: con-matrix-product
   name: { en: 'Product of matrices', ar: 'ضرب المصفوفات' }
   requires: [con-matrix-sum]
-  evidence: [C09]
+  evidence: [C09, C36/power]
 - id: con-matrix-polynomial
   name: { en: 'Polynomial of a matrix', ar: 'كثيرة حدود لمصفوفة' }
   requires: [con-matrix-product]
@@ -139,7 +166,7 @@
 - id: con-dot-product
   name: { en: 'Dot product', ar: 'الضرب القياسي للمتجهات' }
   requires: [con-integer-arithmetic]
-  evidence: [C11]
+  evidence: [C36/projection]
 - id: con-cross-product
   name: { en: 'Cross product and triple product', ar: 'الضرب الاتجاهي والضرب الثلاثي' }
   requires: [con-dot-product, con-det-2x2]
@@ -147,51 +174,50 @@
 - id: con-rank
   name: { en: 'Rank and linear independence', ar: 'الرتبة والاستقلال الخطي' }
   requires: [con-reduced-row-echelon]
-  evidence: [C36]
+  evidence: [C36/rank]
 - id: con-eigenvector
   name: { en: 'Finding an eigenvector', ar: 'إيجاد متجه ذاتي' }
   requires: [con-eigenvalue, con-reduced-row-echelon]
-  evidence: [C36]
+  evidence: [C36/eigenvector]
 - id: con-projection
   name: { en: 'Orthogonal projection', ar: 'الإسقاط العمودي' }
   requires: [con-dot-product]
-  evidence: [C36]
+  evidence: [C36/projection]
 - id: con-iteration
   name: { en: 'Iterative solution of a system', ar: 'الحل التكراري لنظام' }
   requires: [con-linear-system]
-  evidence: [C12]
+  evidence: [C12/gs_2x2_three_iterations, C12/gs_3x3_three_iterations]
 - id: con-root-finding
   name: { en: 'Approximating a zero of a function', ar: 'تقريب صفر دالة' }
   requires: [con-iteration, con-derivative]
-  evidence: [C31]
+  evidence: [C31/bisection, C31/newton, C31/secant]
 - id: con-numerical-integration
   name: { en: 'Approximating an integral', ar: 'تقريب تكامل' }
   requires: [con-definite-integral]
-  evidence: [C31]
+  evidence: [C31/trapezoid]
 - id: con-gcd
   name: { en: 'Greatest common divisor with Euclid''s algorithm', ar: 'القاسم المشترك الأكبر بخوارزمية إقليدس' }
   requires: [con-integer-arithmetic]
-  evidence: [C17]
+  evidence: [C17/gcdTwoDigit, C17/gcdThreeDigit, C17/gcdThree]
 - id: con-lcm
   name: { en: 'Least common multiple', ar: 'المضاعف المشترك الأصغر' }
   requires: [con-gcd]
-  evidence: [C17]
+  evidence: [C17/lcmTwo, C17/lcmThree]
 - id: con-congruence
   name: { en: 'Calculating with remainders', ar: 'الحساب بالبواقي' }
   requires: [con-integer-arithmetic]
-  evidence: [C16]
+  evidence: [C16/reduce, C16/product, C16/power, C16/congruence, CS14/chineseRemainder]
 - id: con-modular-inverse
   name: { en: 'Inverse modulo n', ar: 'المعكوس الضربي بمقياس n' }
   requires: [con-congruence, con-gcd]
-  evidence: [C16]
+  evidence: [C16/inverse, C16/congruence, CS14/modularInverse, CS14/rsaKeys]
 - id: con-boolean-simplification
   name: { en: 'Simplifying a Boolean expression', ar: 'تبسيط تعبير بولياني' }
   requires: [con-logical-equivalence]
-  evidence: [C33]
 - id: con-minterm
   name: { en: 'Minterms, maxterms and normal forms', ar: 'الحدود الأصغرية والأعظمية والصيغ القياسية' }
   requires: [con-truth-table]
-  evidence: [C33]
+  evidence: [C33/sopMinterms, C33/posMaxterms, C33/maxterms, C33/combine]
 - id: con-set-operations
   name: { en: 'Union, intersection, difference and complement', ar: 'الاتحاد والتقاطع والفرق والمتممة' }
   requires: [con-integer-arithmetic]
@@ -203,72 +229,72 @@
 - id: con-permutation
   name: { en: 'Counting ordered selections', ar: 'عدّ الاختيارات المرتبة' }
   requires: [con-integer-arithmetic]
-  evidence: [C18]
+  evidence: [C18/permutations, C18/arrangements]
 - id: con-combination
   name: { en: 'Counting unordered selections', ar: 'عدّ الاختيارات غير المرتبة' }
   requires: [con-permutation]
-  evidence: [C18]
+  evidence: [C18/combinations, C18/atLeastOne]
 - id: con-graph
   name: { en: 'Vertices, edges and degrees', ar: 'الرؤوس والأضلاع والدرجات' }
   requires: [con-integer-arithmetic]
-  evidence: [C35]
+  evidence: [C35/handshake]
 - id: con-shortest-path
   name: { en: 'Shortest path and spanning tree', ar: 'أقصر مسار وشجرة الامتداد' }
   requires: [con-graph]
-  evidence: [C35]
+  evidence: [C35/dijkstra, C35/mst, CS20/mstEdges]
 - id: con-adjacency-matrix
   name: { en: 'Adjacency matrix and counting walks', ar: 'مصفوفة التجاور وعدّ المسارات' }
   requires: [con-graph, con-matrix-product]
-  evidence: [C35]
+  evidence: [C35/spanningTrees, C35/walks]
 - id: con-trig-ratios
   name: { en: 'Sine, cosine and tangent', ar: 'الجيب وجيب التمام والظل' }
   requires: [con-fractions]
-  evidence: [C29]
+  evidence: [C29/rightTriangle, C29/doubleAngle]
 - id: con-unit-circle
   name: { en: 'Angles on the unit circle and trigonometric equations', ar: 'الزوايا على دائرة الوحدة والمعادلات المثلثية' }
   requires: [con-trig-ratios, con-quadratic-solution]
-  evidence: [C29]
+  evidence: [C29/specialDeg, C29/specialRad, C29/expression, C29/equation, C29/doubleAngle]
 - id: con-derivative
   name: { en: 'Derivative as a rate of change', ar: 'المشتقة بوصفها معدل تغيّر' }
   requires: [con-equation-brackets, con-exponent-laws]
-  evidence: [C27]
+  evidence: [C27/poly, C27/tangent]
 - id: con-differentiation-rules
   name: { en: 'Product, quotient and chain rule', ar: 'قواعد الضرب والقسمة والسلسلة' }
   requires: [con-derivative]
-  evidence: [C27]
+  evidence: [C27/product, C27/quotient, C27/chain]
 - id: con-definite-integral
   name: { en: 'Definite integral and area', ar: 'التكامل المحدد والمساحة' }
   requires: [con-derivative]
-  evidence: [C28]
+  evidence: [C28/definite, C28/cubic, C28/area, C28/average]
 - id: con-substitution
   name: { en: 'Integration by substitution', ar: 'التكامل بالتعويض' }
   requires: [con-definite-integral, con-differentiation-rules]
-  evidence: [C28]
+  evidence: [C28/substitution]
 - id: con-probability
   name: { en: 'Probability of an event', ar: 'احتمال حدث' }
   requires: [con-fractions, con-combination]
-  evidence: [C23]
+  evidence: [C23/singleDraw, C23/twoDice]
 - id: con-conditional-probability
   name: { en: 'Conditional probability and independence', ar: 'الاحتمال الشرطي والاستقلال' }
   requires: [con-probability]
-  evidence: [C23]
+  evidence: [C23/twoDraws, C23/independentEvents]
 - id: con-binomial-distribution
   name: { en: 'Binomial distribution', ar: 'توزيع ذي الحدين' }
   requires: [con-conditional-probability, con-combination]
-  evidence: [C23]
+  evidence: [C23/binomial]
 - id: con-centre
   name: { en: 'Mean and median', ar: 'المتوسط والوسيط' }
   requires: [con-fractions]
-  evidence: [C24]
+  evidence: [C24/mean, C24/median, C24/weightedMean]
 - id: con-variance
   name: { en: 'Variance and standard deviation', ar: 'التباين والانحراف المعياري' }
   requires: [con-centre]
-  evidence: [C24]
+  evidence: [C24/pvariance, C24/svariance]
 - id: con-extreme-value
   name: { en: 'Largest and smallest value of a function', ar: 'القيمة العظمى والصغرى لدالة' }
   requires: [con-derivative, con-quadratic-solution]
-  evidence: [C30]
+  evidence: [C30/vertex, C30/interval, C30/fencing, C30/box]
 - id: con-linear-programming
   name: { en: 'Linear programme with two variables', ar: 'برنامج خطي بمتغيرين' }
   requires: [con-linear-system]
-  evidence: [C30]
+  evidence: [C30/lpMax, C30/lpMin]

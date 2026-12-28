@@ -2,66 +2,80 @@
 - id: con-binary-addition
   name: { en: 'Binary addition with carry', ar: 'الجمع الثنائي مع الحمل' }
   requires: [con-place-value]
-  evidence: [CS01]
 - id: con-twos-complement
   name: { en: "Two's complement", ar: 'المتمم الثنائي' }
   requires: [con-binary-addition, con-base-conversion]
-  evidence: [CS01]
+  evidence: [CS01/twosComplement]
 - id: con-overflow
   name: { en: 'Overflow', ar: 'الفيض' }
   requires: [con-twos-complement]
 - id: con-sql-filter
   name: { en: 'Choosing rows and columns with SQL', ar: 'اختيار الصفوف والأعمدة في SQL' }
   requires: [con-truth-table]
-  evidence: [CS03]
+  evidence:
+    - CS03/countWhere
+    - CS03/sumWhere
+    - CS03/minWhere
+    - CS03/maxWhere
+    - CS03/subqueryAverage
+    - CS10/orderLimit
+    - CS19/projectSelect
+    - CS19/distinct
+    - CS19/orderBy
+    - CS19/nulls
 - id: con-sql-group
   name: { en: 'Grouping and aggregate functions', ar: 'التجميع والدوال التجميعية' }
   requires: [con-sql-filter]
-  evidence: [CS03]
+  evidence: [CS03/groupByMax, CS10/groupHaving, CS19/groupBy, CS19/having]
 - id: con-sql-join
   name: { en: 'Joining two tables', ar: 'ربط جدولين' }
   requires: [con-sql-filter]
-  evidence: [CS03]
+  evidence: [CS10/joins, CS10/leftJoin, CS19/innerJoin, CS19/leftJoin]
 - id: con-logic-gate
   name: { en: 'Logic gates and circuits', ar: 'البوابات والدوائر المنطقية' }
   requires: [con-truth-table, con-place-value]
-  evidence: [CS02]
+  evidence: [CS02, CS01/bitwise]
 - id: con-binary-search
   name: { en: 'Binary search', ar: 'البحث الثنائي' }
   requires: [con-integer-arithmetic]
-  evidence: [CS04]
+  evidence: [CS04/binarySearch]
 - id: con-sorting
   name: { en: 'Simple sorting algorithms', ar: 'خوارزميات الفرز البسيطة' }
   requires: [con-integer-arithmetic]
-  evidence: [CS04]
+  evidence: [CS04/bubblePass, CS04/selectionPasses, CS04/insertionShifts, CS04/lomuto]
 - id: con-stack-queue
   name: { en: 'Stack and queue', ar: 'المكدس والطابور' }
   requires: [con-integer-arithmetic]
-  evidence: [CS05]
+  evidence: [CS05/stack, CS05/queue]
 - id: con-binary-tree
   name: { en: 'Binary search tree and heap', ar: 'شجرة البحث الثنائية والكومة' }
   requires: [con-binary-search]
-  evidence: [CS05]
+  evidence: [CS05/bstPreorder, CS05/bstPostorder, CS05/minHeap]
 - id: con-operation-count
   name: { en: 'Counting the steps of a loop', ar: 'عدّ خطوات الحلقة' }
   requires: [con-arithmetic-sequence, con-geometric-series]
-  evidence: [CS11]
+  evidence: [CS11/singleLoop, CS11/nestedLoops, CS11/logarithmicLoops, CS11/geometricHarmonic]
 - id: con-big-o
   name: { en: 'Big-O notation', ar: 'رمز O الكبير' }
   requires: [con-operation-count, con-logarithm]
-  evidence: [CS11]
+  evidence: [CS11/bigO]
 - id: con-graph-traversal
   name: { en: 'Breadth-first and depth-first search', ar: 'البحث بالعرض أولًا وبالعمق أولًا' }
   requires: [con-graph, con-stack-queue]
-  evidence: [CS20]
+  evidence: [CS20/bfsOrder, CS20/bfsTree, CS20/dfsTimes, CS20/dfsOrder]
 - id: con-topological-order
   name: { en: 'Topological order', ar: 'الترتيب الطوبولوجي' }
   requires: [con-graph-traversal]
-  evidence: [CS20]
+  evidence: [CS20/topoOrder]
 - id: con-dijkstra
   name: { en: 'Dijkstra''s and Bellman-Ford algorithms', ar: 'خوارزميتا دايكسترا وبلمان-فورد' }
   requires: [con-graph-traversal, con-shortest-path]
-  evidence: [CS20]
+  evidence:
+    - CS20/dijkstraOrder
+    - CS20/dijkstraTable
+    - CS20/bellmanFord
+    - CS23/dijkstraOrder
+    - CS23/shortestPathTree
 - id: con-sql-task-to-query
   name: { en: 'From a question to a query', ar: 'من السؤال إلى الاستعلام' }
   requires: [con-sql-group, con-sql-join]
@@ -69,39 +83,42 @@
 - id: con-sql-set-operations
   name: { en: 'Set operations and subqueries', ar: 'عمليات المجموعات والاستعلامات الفرعية' }
   requires: [con-sql-task-to-query, con-set-operations]
-  evidence: [CS19]
+  evidence: [CS19/setOps, CS19/aggSubquery, CS03/subqueryAverage]
 - id: con-sql-cte
   name: { en: 'Common table expressions', ar: 'تعابير الجداول المشتركة' }
   requires: [con-sql-set-operations]
-  evidence: [CS10]
 - id: con-sql-window
   name: { en: 'Window functions', ar: 'دوال النافذة' }
   requires: [con-sql-group]
-  evidence: [CS10]
 - id: con-er-model
   name: { en: 'Entities, relationships and cardinality', ar: 'الكيانات والارتباطات وعدديتها' }
   requires: [con-sql-filter]
-  evidence: [CS17]
+  evidence: [CS17/cardinality, CS17/participation]
 - id: con-er-mapping
   name: { en: 'From an ER model to tables', ar: 'من نموذج الكيانات إلى الجداول' }
   requires: [con-er-model, con-sql-join]
-  evidence: [CS17]
+  evidence: [CS17/tableCount, CS17/foreignKey, CS17/primaryKey, CS17/mappingTable]
 - id: con-functional-dependency
   name: { en: 'Functional dependency and closure', ar: 'الاعتمادية الوظيفية والانغلاق' }
   requires: [con-er-model, con-set-operations]
-  evidence: [CS18]
+  evidence:
+    - CS12/attributeClosure
+    - CS18/implication
+    - CS18/minimalCover
+    - CS18/preserving
+    - CS18/lostDependencies
 - id: con-lossless-decomposition
   name: { en: 'Lossless decomposition', ar: 'التفكيك غير الفاقد' }
   requires: [con-functional-dependency]
-  evidence: [CS18]
+  evidence: [CS18/lossless]
 - id: con-candidate-key
   name: { en: 'Candidate keys', ar: 'المفاتيح المرشحة' }
   requires: [con-functional-dependency]
-  evidence: [CS12]
+  evidence: [CS12/candidateKeys, CS12/primeAttributes]
 - id: con-normal-forms
   name: { en: 'Normal forms from 1NF to BCNF', ar: 'الصيغ المعيارية من 1NF إلى BCNF' }
   requires: [con-candidate-key, con-lossless-decomposition]
-  evidence: [CS12]
+  evidence: [CS12/normalForms, CS18/bcnfDecomposition]
 - id: con-cpu-scheduling
   name: { en: 'Waiting time under a scheduling strategy', ar: 'زمن الانتظار وفق استراتيجية جدولة' }
   requires: [con-centre]
@@ -109,71 +126,77 @@
 - id: con-preemption
   name: { en: 'Preemption and round robin', ar: 'المقاطعة والتناوب الدوري' }
   requires: [con-cpu-scheduling]
-  evidence: [CS06]
+  evidence: [CS06/roundRobin]
 - id: con-paging
   name: { en: 'Pages, frames and address translation', ar: 'الصفحات والإطارات وترجمة العناوين' }
   requires: [con-base-conversion]
-  evidence: [CS13]
+  evidence: [CS13/pageOffset, CS13/addressTranslation]
 - id: con-page-replacement
   name: { en: 'Page replacement', ar: 'استبدال الصفحات' }
   requires: [con-paging]
-  evidence: [CS13]
+  evidence: [CS13/fifoReplacement, CS13/lruReplacement, CS13/optimalReplacement]
 - id: con-process-states
   name: { en: 'Process states and fork', ar: 'حالات العملية وتفرعها' }
   requires: [con-cpu-scheduling]
-  evidence: [CS21]
+  evidence: [CS21/stateTransitions, CS21/processStateTable, CS21/forkPrints, CS21/forkProcesses]
 - id: con-race-condition
   name: { en: 'Interleaving and race condition', ar: 'التداخل وحالة التسابق' }
   requires: [con-process-states]
-  evidence: [CS21]
+  evidence: [CS21/threadInterleavings, CS21/raceValues, CS21/raceMinimum, CS21/raceMaximum]
 - id: con-semaphore
   name: { en: 'Mutual exclusion and semaphores', ar: 'الاستبعاد المتبادل والسيمافور' }
   requires: [con-race-condition]
-  evidence: [CS22]
+  evidence: [CS22/semaphoreBlocked, CS22/semaphoreValue, CS22/protocolTrace, CS22/criticalSection]
 - id: con-deadlock
   name: { en: 'Deadlock and the banker''s algorithm', ar: 'الاستعصاء وخوارزمية المصرفي' }
   requires: [con-semaphore, con-graph]
-  evidence: [CS22]
+  evidence: [CS22/deadlockDetection, CS22/bankersSafety, CS22/bankersRequest, CS22/bankersSequence]
 - id: con-modular-power
   name: { en: 'Fast modular powers', ar: 'القوى المعيارية السريعة' }
   requires: [con-congruence, con-base-conversion]
-  evidence: [CS14]
+  evidence: [CS14/modularPower, CS14/rsaMessages, CS14/diffieHellman, C16/power]
 - id: con-rsa
   name: { en: 'RSA and Diffie-Hellman with small numbers', ar: 'RSA وديفي-هيلمان بأعداد صغيرة' }
   requires: [con-modular-power, con-modular-inverse]
-  evidence: [CS14]
+  evidence: [CS14/rsaKeys, CS14/rsaMessages, CS14/diffieHellman]
 - id: con-ip-prefix
   name: { en: 'Network address, prefix and hosts', ar: 'عنوان الشبكة والبادئة والمضيفون' }
   requires: [con-base-conversion, con-logic-gate]
-  evidence: [CS07]
+  evidence: [CS07/networkByteBoundary, CS07/networkAddress, CS07/broadcastAddress, CS07/lastUsableHost]
 - id: con-subnetting
   name: { en: 'Dividing a network into subnets', ar: 'تقسيم شبكة إلى شبكات فرعية' }
   requires: [con-ip-prefix]
-  evidence: [CS07]
+  evidence: [CS07/equalSubnets]
 - id: con-hamming-code
   name: { en: 'Parity, Hamming distance and Hamming code', ar: 'التكافؤ ومسافة هامنغ وشيفرة هامنغ' }
   requires: [con-binary-addition]
-  evidence: [CS15]
+  evidence: [CS15/hammingDistance, CS15/hammingEncode, CS15/hammingCorrect]
 - id: con-crc
   name: { en: 'Cyclic redundancy check', ar: 'فحص التكرار الدوري' }
   requires: [con-hamming-code]
-  evidence: [CS15]
+  evidence: [CS15/crcRemainder]
 - id: con-longest-prefix
   name: { en: 'Longest prefix match', ar: 'مطابقة أطول بادئة' }
   requires: [con-ip-prefix]
-  evidence: [CS23]
+  evidence: [CS23/longestPrefix]
 - id: con-routing-algorithms
   name: { en: 'Distance-vector and link-state routing', ar: 'توجيه متجه المسافة وحالة الوصلة' }
   requires: [con-longest-prefix, con-dijkstra]
-  evidence: [CS23]
+  evidence: [CS23/routingTable, CS23/dvUpdate, CS23/dvRounds, CS23/shortestPathTree, CS23/dijkstraOrder]
 - id: con-protocol-layers
   name: { en: 'Protocol layers, DNS and HTTP', ar: 'طبقات البروتوكولات وDNS وHTTP' }
   requires: [con-ip-prefix]
-  evidence: [CS24]
+  evidence: [CS24/dnsResolution, CS24/httpStatus]
 - id: con-tcp
   name: { en: 'Reliable delivery with TCP', ar: 'التسليم الموثوق عبر TCP' }
   requires: [con-protocol-layers]
-  evidence: [CS24]
+  evidence:
+    - CS24/tcpSegments
+    - CS24/seqAck
+    - CS24/windowUtil
+    - CS24/stopAndWait
+    - CS24/throughput
+    - CS24/congestion
 - id: con-finite-automaton
   name: { en: 'Deterministic finite automaton', ar: 'الأوتوماتا المنتهي الحتمي' }
   requires: [con-set-operations]
@@ -181,56 +204,64 @@
 - id: con-nondeterminism
   name: { en: 'Nondeterminism and the subset construction', ar: 'اللاحتمية وإنشاء المجموعات الجزئية' }
   requires: [con-finite-automaton]
-  evidence: [CS25]
+  evidence: [CS25/nfaStates, CS25/nfaAccept, CS25/epsRun, CS25/epsClosure, CS25/subsetCount, CS25/subsetTable]
 - id: con-pushdown-automaton
   name: { en: 'Pushdown automaton', ar: 'أوتوماتا المكدس' }
   requires: [con-nondeterminism, con-stack-queue]
-  evidence: [CS25]
+  evidence: [CS25/pdaAccept, CS25/pdaStack]
 - id: con-turing-machine
   name: { en: 'Turing machine', ar: 'آلة تورنغ' }
   requires: [con-finite-automaton]
-  evidence: [CS25]
+  evidence: [CS25/tmHalt, CS25/tmConfig]
 - id: con-regular-expression
   name: { en: 'Regular expressions and languages', ar: 'التعابير النمطية واللغات' }
   requires: [con-finite-automaton]
-  evidence: [CS26]
+  evidence: [CS26/regexMatch, CS26/regexCount]
 - id: con-grammar
   name: { en: 'Grammars, derivations and the Chomsky hierarchy', ar: 'القواعد والاشتقاقات وتسلسل تشومسكي' }
   requires: [con-regular-expression]
-  evidence: [CS26]
+  evidence: [CS26/derivationOrder, CS26/derivation, CS26/cfgMember, CS26/grammarType, CS26/languageClass]
 - id: con-variable-type
   name: { en: 'Variables, types and precedence', ar: 'المتغيرات والأنواع وأولوية العمليات' }
   requires: [con-integer-arithmetic, con-truth-table]
-  evidence: [CS27]
+  evidence: [CS09/assignments, CS27/shortCircuit, CS27/precedence, CS27/typeErrors, CS27/expressionTypes]
 - id: con-function-scope
   name: { en: 'Functions, scope and references', ar: 'الدوال والنطاق والمراجع' }
   requires: [con-variable-type]
-  evidence: [CS27]
+  evidence:
+    - CS27/functionScope
+    - CS27/blockScope
+    - CS27/arrayAliasing
+    - CS27/valueVsReference
+    - CS27/returnValue
+    - CS27/callOrder
+    - CS27/callCount
+    - CS27/returnOrder
 - id: con-code-tracing
   name: { en: 'Tracing loops with a table', ar: 'تتبع الحلقات بجدول' }
   requires: [con-variable-type]
-  evidence: [CS09]
+  evidence: [CS09/forLoop, CS09/whileLoop, CS09/loopWithIf, CS09/nestedCount, CS16/debuggingOutput]
 - id: con-debugging
   name: { en: 'Finding the cause of a defect', ar: 'إيجاد سبب الخلل' }
   requires: [con-code-tracing, con-function-scope]
-  evidence: [CS16]
+  evidence: [CS16/debuggingTests]
 - id: con-cyclomatic-complexity
   name: { en: 'Control flow and cyclomatic complexity', ar: 'تدفق التحكم والتعقيد الدوري' }
   requires: [con-code-tracing, con-graph]
-  evidence: [CS16]
+  evidence: [CS16/cyclomaticComplexity, CS16/controlFlowPaths]
 - id: con-coupling-cohesion
   name: { en: 'Coupling and cohesion', ar: 'الاقتران والتماسك' }
   requires: [con-function-scope]
-  evidence: [CS28]
+  evidence: [CS28/couplingMatch, CS28/couplingOrder, CS28/cohesionOrder]
 - id: con-solid
   name: { en: 'SOLID principles and patterns', ar: 'مبادئ SOLID والأنماط' }
   requires: [con-coupling-cohesion]
-  evidence: [CS28]
+  evidence: [CS28/solidMatch, CS28/solidChoice, CS28/patternMatch, CS28/patternChoice]
 - id: con-equivalence-partition
   name: { en: 'Equivalence classes and boundary values', ar: 'فئات التكافؤ والقيم الحدية' }
   requires: [con-code-tracing]
-  evidence: [CS29]
+  evidence: [CS29/samePartition, CS29/partitionCount, CS29/boundaryPick, CS29/boundaryValues]
 - id: con-test-coverage
   name: { en: 'Coverage and mutation testing', ar: 'التغطية واختبار الطفرات' }
   requires: [con-equivalence-partition, con-cyclomatic-complexity]
-  evidence: [CS29]
+  evidence: [CS29/branchCoverage, CS29/minBranchTests, CS29/statementCoverage, CS29/killingTests, CS29/mutationScore]

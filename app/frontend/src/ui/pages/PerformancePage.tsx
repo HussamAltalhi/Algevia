@@ -1,14 +1,16 @@
 // FB-08 (owner feedback, D-62): Performance Dashboard — real results from this device's learning history (and the
 // owner's synced history when cloud sync is on). Distinct from the library Dashboard, which describes the corpus.
+import '../../i18n/personal.strings.ts';
 import { PUZZLE_KINDS } from '../../learning/types.ts';
 import { LOGIC_KINDS } from '../../engines/logic/common.ts';
 
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { ALL_FILTERS, computeMetrics, dayOf, lastDays, type Bucket, type Filters } from '../../learning/metrics.ts';
 import { resultsMemoryOnly, useSessions } from '../../learning/store.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
-import { ChartFrame, EmptyState, Loading, PageHeader, TableFrame } from '../parts.tsx';
+import { ChartFrame, EmptyState, Loading, PageHeader, TableFrame, Tabs } from '../parts.tsx';
+import { useHashValue } from '../useHashParam.ts';
 import { Stat, fmtDuration } from './MathAssess.tsx';
 import { LearningInsights } from './Insights.tsx';
 import { ProgressReport } from './Progress.tsx';
@@ -233,7 +235,39 @@ function Timeline({ days }: { days: { day: number; answered: number; correct: nu
   );
 }
 
+const KnowledgeView = lazy(() => import('./PerfKnowledge.tsx'));
+const ReportView = lazy(() => import('./PerfReport.tsx'));
+const AchievementsView = lazy(() => import('./PerfAchievements.tsx'));
+const VIEWS = ['overview', 'knowledge', 'report', 'achievements'] as const;
+type View = (typeof VIEWS)[number];
+
+/** Release X (D-87): the overview stays as it was; three more views answer other questions. */
 export default function PerformancePage() {
+  const t = useT();
+  const at = useHashValue('v') as View | null;
+  const view: View = at && VIEWS.includes(at) ? at : 'overview';
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader route="performance" title={t('nav.performance')} intro={t('perf.intro')} />
+      <Tabs
+        label={t('pv.views')}
+        testId="performance-view"
+        value={view}
+        onChange={(v) => void (location.hash = v === 'overview' ? '#/performance' : `#/performance?v=${v}`)}
+        items={VIEWS.map((id) => ({ id, label: t(`pv.${id}`) }))}
+      />
+      {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
+      <Suspense fallback={<Loading lines={6} />}>
+        {view === 'overview' && <Overview />}
+        {view === 'knowledge' && <KnowledgeView />}
+        {view === 'report' && <ReportView />}
+        {view === 'achievements' && <AchievementsView />}
+      </Suspense>
+    </div>
+  );
+}
+
+function Overview() {
   const t = useT();
   const sessions = useSessions();
   const f = useHistoryFilters();
@@ -255,8 +289,6 @@ export default function PerformancePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader route="performance" title={t('nav.performance')} intro={t('perf.intro')} />
-      {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
       <Card>
         <FilterBar f={f} />
       </Card>

@@ -1,53 +1,56 @@
-// Algevia 4.0 Release T (A03): learning paths. The position follows from the finished lessons; nothing is locked. The
-// diagnostic asks one question per lesson and only suggests where to start; it records nothing.
+// Algevia 4.0 Release T (A03) and X (D03): learning paths. Two measures stand side by side: lessons finished (reading) and
+// concepts shown (answers). The next steps carry their reasons; nothing is locked.
 import { useState } from 'react';
-import { findPlace, loadIndex, loadLesson, useLoaded, type Place } from '../../learn/content.ts';
-import { nextInPath, suggestedStart } from '../../learn/graph.ts';
+import { findPlace, loadIndex, useLoaded, type Place } from '../../learn/content.ts';
+import { pathsByDomain } from '../../learn/places.ts';
 import { useLessonRecords } from '../../learn/records.ts';
 import type { LearnIndex, Path } from '../../learn/types.ts';
+import { pathProgress } from '../../learning/pathprogress.ts';
+import { isFinished } from '../knowledge.ts';
 import { Btn, Card, useT } from '../kit.tsx';
-import { Alert, EmptyState, PageHeader, ProgressBar } from '../parts.tsx';
+import { EmptyState, PageHeader, ProgressBar } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
 import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
-import { CheckView } from './LessonView.tsx';
-import { LessonRow, lessonHref, textLink, tile } from './shared.tsx';
+import { LessonRow, linkButton, tile } from './shared.tsx';
+import { pathSteps, StepRow, World, type WorldData } from './world.tsx';
 
-function Diagnostic({ p, x }: { p: Path; x: LearnIndex }) {
+const SHOWN = 3;
+/** What to do next, from the answers, the finished lessons and the last diagnostic (docs/ASSESSMENT.md §27). */
+function NextSteps({ p, w }: { p: Path; w: WorldData }) {
   const t = useT();
-  const w = useWords();
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
-  const got = useLoaded(`diag-${p.id}`, () => Promise.all(p.lessons.map((l) => loadLesson(l))));
-  const correct = new Set(Object.keys(answers).filter((k) => answers[k]));
-  const start = suggestedStart(p.lessons, correct);
-  const place = start ? findPlace(x, start) : undefined;
+  const [all, setAll] = useState(false);
+  const { steps } = pathSteps(p, w);
+  const { concepts, shown } = pathProgress(p.lessons, w.map, w.states, isFinished(w.k));
+  const label = t('path.shown', { n: shown, total: concepts });
   return (
-    <Card title={t('paths.diagnostic')}>
-      <p className="mb-3 text-sm text-sub">{t('paths.diagnostic.note')}</p>
-      <Show of={got}>
-        {(lessons) => (
-          <div className="flex flex-col gap-5" data-testid="diagnostic">
-            {lessons.map((l, i) => (
-              <div key={l.id} className="flex flex-col gap-2">
-                <span className="text-xs text-sub">
-                  <Say b={l.title} />
-                </span>
-                <CheckView k={l.checks[0]} n={i + 1} onAnswer={(ok) => setAnswers((a) => ({ [l.id]: ok, ...a }))} />
-              </div>
-            ))}
-            {Object.keys(answers).length === lessons.length && (
-              <Alert tone="success" testId="diagnostic-result">
-                {place ? (
-                  <a href={lessonHref(place.entry.id)} className={textLink}>
-                    {t('paths.startAt', { name: w(place.entry.title) })}
-                  </a>
-                ) : (
-                  t('paths.allKnown')
-                )}
-              </Alert>
-            )}
-          </div>
-        )}
-      </Show>
+    <Card title={t('step.title')}>
+      <div className="mb-4 flex max-w-md flex-col gap-1 text-sm">
+        <span data-testid="path-shown">{label}</span>
+        <ProgressBar value={shown} max={concepts} label={label} />
+      </div>
+      {steps.length ? (
+        <ol className="flex flex-col divide-y divide-line" data-testid="steps">
+          {(all ? steps : steps.slice(0, SHOWN)).map((s, i) => (
+            <li key={s.id} className="py-3 first:pt-0">
+              <StepRow s={s} w={w} first={i === 0} />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p data-testid="steps-none">{t('step.none')}</p>
+      )}
+      {steps.length > SHOWN && (
+        <Btn
+          variant="ghost"
+          className="-ms-2.5"
+          onClick={() => setAll(!all)}
+          aria-expanded={all}
+          data-testid="steps-all"
+        >
+          {all ? t('step.less') : t('step.more', { n: steps.length })}
+        </Btn>
+      )}
+      <p className="mt-2 text-sm text-sub">{t('step.rule')}</p>
     </Card>
   );
 }
@@ -56,16 +59,13 @@ function PathView({ p, x }: { p: Path; x: LearnIndex }) {
   const t = useT();
   const w = useWords();
   const records = useLessonRecords();
-  const [diagnose, setDiagnose] = useState(false);
   const finished = (l: string) => !!records?.get(l)?.finishedAt;
   const places = p.lessons.flatMap((l): Place[] => {
     const q = findPlace(x, l);
     return q ? [q] : [];
   });
-  const next = nextInPath(p.lessons, finished);
   const n = p.lessons.filter(finished).length;
   const label = t('learn.finishedOf', { f: n, n: p.lessons.length });
-  const target = places.find((q) => q.entry.id === next);
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
@@ -79,21 +79,10 @@ function PathView({ p, x }: { p: Path; x: LearnIndex }) {
         <span data-testid="path-position">{label}</span>
         <ProgressBar value={n} max={p.lessons.length} label={label} />
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {target && (
-          <a
-            href={lessonHref(target.entry.id)}
-            data-testid="path-next"
-            className="focus-ring rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink hover:opacity-90"
-          >
-            {t('learn.next', { name: w(target.entry.title) })}
-          </a>
-        )}
-        <Btn onClick={() => setDiagnose(!diagnose)} aria-expanded={diagnose} data-testid="path-diagnose">
-          {t('paths.diagnostic')}
-        </Btn>
-      </div>
-      {diagnose && <Diagnostic p={p} x={x} />}
+      <a href={`#/diagnostic?p=${p.id}`} className={linkButton()} data-testid="path-diagnose">
+        {t('paths.diagnostic')}
+      </a>
+      <World>{(world) => <NextSteps p={p} w={world} />}</World>
       <ol className="flex flex-col gap-2">
         {places.map((q) => (
           <li key={q.entry.id}>
@@ -104,15 +93,6 @@ function PathView({ p, x }: { p: Path; x: LearnIndex }) {
     </div>
   );
 }
-
-/** Paths listed under the domain of their last lesson, the goal; many of them start in another domain. */
-const byDomain = (x: LearnIndex) =>
-  x.domains
-    .map((d) => ({
-      d,
-      paths: x.paths.filter((p) => findPlace(x, p.lessons[p.lessons.length - 1])?.domain.id === d.id),
-    }))
-    .filter((g) => g.paths.length);
 
 export default function PathsPage() {
   const t = useT();
@@ -127,7 +107,7 @@ export default function PathsPage() {
       <Show of={index}>
         {(x) =>
           x.paths.length ? (
-            byDomain(x).map(({ d, paths }) => (
+            pathsByDomain(x).map(({ d, paths }) => (
               <section key={d.id} aria-labelledby={`paths-${d.id}`} className="flex flex-col gap-3">
                 <h2 id={`paths-${d.id}`} className="text-lg font-semibold">
                   <Say b={d.title} />

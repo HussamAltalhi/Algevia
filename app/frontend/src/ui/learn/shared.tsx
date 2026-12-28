@@ -2,33 +2,40 @@
 import { useMemo } from 'react';
 import { BookOpenCheck, CircleCheck, CircleDashed } from 'lucide-react';
 import { evidenceFor, type Evidence, type Records } from '../../learn/graph.ts';
-import { checksPassed, useLessonRecords, type LessonRecord } from '../../learn/records.ts';
+import { useLessonRecords, type LessonRecord } from '../../learn/records.ts';
 import type { LearnIndex, LessonEntry, PubConcept } from '../../learn/types.ts';
-import { computeMastery, masteryOf } from '../../learning/mastery.ts';
+import { checkStates, conceptMastery } from '../../learning/concepts.ts';
+import { collectEvents } from '../../learning/review.ts';
 import { useSessions } from '../../learning/store.ts';
 import { Field, useT } from '../kit.tsx';
+import { useCheckAnswers } from '../knowledge.ts';
 import { Alert } from '../parts.tsx';
 import { Say } from './content.tsx';
 
 export const lessonHref = (id: string) => `#/learn?l=${id}`;
 export const subjectHref = (id: string) => `#/learn?s=${id}`;
 export const textLink = 'focus-ring rounded text-accent underline underline-offset-2 hover:no-underline';
+/** A link that looks like a button (kit.tsx Btn). */
+export const linkButton = (primary = false) =>
+  `focus-ring inline-flex w-fit items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium ${primary ? 'border-transparent bg-accent text-accent-ink hover:opacity-90' : 'border-control bg-surface hover:bg-muted'}`;
 export const tile = 'focus-ring block rounded-lg border border-line bg-surface p-3 hover:border-accent';
 
 /** What the concept evidence is read from (null while loading). */
 export function useRecords(): (Records & { lessons: Map<string, LessonRecord> }) | null {
   const sessions = useSessions();
   const lessons = useLessonRecords();
+  const answers = useCheckAnswers(lessons);
   return useMemo(() => {
-    if (!sessions || !lessons) return null;
-    const m = computeMastery(sessions);
+    if (!sessions || !lessons || !answers) return null;
+    const mastery = conceptMastery(collectEvents(sessions));
+    const checks = checkStates(answers);
     return {
       lessons,
-      mastery: (c) => masteryOf(m, c).level,
-      checked: (l) => checksPassed(lessons.get(l)),
+      mastery: (c) => mastery(c)?.level ?? 'none',
+      checked: (l) => checks.get(l)?.missed.length === 0,
       finished: (l) => !!lessons.get(l)?.finishedAt,
     };
-  }, [sessions, lessons]);
+  }, [sessions, lessons, answers]);
 }
 
 export function LessonStatus({ r }: { r: LessonRecord | undefined }) {

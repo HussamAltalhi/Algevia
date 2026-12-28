@@ -3,6 +3,9 @@
 // interaction resumes it. Elapsed wall time is never used as study time.
 import { useEffect, useState } from 'react';
 
+/** The time of an event, for handlers that React's purity rule cannot tell from rendering code. */
+export const clockNow = () => Date.now();
+
 export const IDLE_MS = 120_000;
 const TICK_MS = 1000;
 

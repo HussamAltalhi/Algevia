@@ -181,6 +181,8 @@ export async function loadFromCorpus(
   level: number | 'mixed',
   quantity: number,
   seed: string,
+  /** only these exercise types (4.0 Release X); a single level only */
+  types: readonly string[] | null = null,
 ): Promise<Exercise[]> {
   const man = await loadCategoryManifest(catId);
   const rng = new Rng(`corpus-pick|${catId}|${level}|${seed}`);
@@ -190,17 +192,25 @@ export async function loadFromCorpus(
     man.files.filter((f) => f.difficulty === level),
     quantity,
     rng,
+    types,
   );
 }
 
 /** Take up to `quantity` exercises from `files`: chunks in seeded order, a seeded sample of each chunk. */
-async function pickFromFiles(catId: string, files: FileEntry[], quantity: number, rng: Rng): Promise<Exercise[]> {
+async function pickFromFiles(
+  catId: string,
+  files: FileEntry[],
+  quantity: number,
+  rng: Rng,
+  types: readonly string[] | null = null,
+): Promise<Exercise[]> {
   const order = rng.shuffle(files.slice());
   const out: Exercise[] = [];
   for (const f of order) {
     if (out.length >= quantity) break;
     const ex = await loadChunk(catId, f);
-    out.push(...rng.shuffle(ex.slice()).slice(0, quantity - out.length));
+    const fit = types ? ex.filter((e) => types.includes(e.subcategory)) : ex.slice();
+    out.push(...rng.shuffle(fit).slice(0, quantity - out.length));
   }
   return out;
 }

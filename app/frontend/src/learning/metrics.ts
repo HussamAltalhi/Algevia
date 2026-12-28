@@ -95,7 +95,6 @@ export interface Metrics {
 
 /** Minimum answered questions before a category is called strong or weak. */
 export const MIN_EVIDENCE = 5;
-const DAY = 86_400_000;
 const rate = (c: number, n: number) => (n > 0 ? Math.round((c / n) * 1000) / 10 : null);
 
 export function sessionMatches(s: LearningSession, f: Filters): boolean {
@@ -125,6 +124,9 @@ export const dayOf = (ms: number) => {
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 };
+export const DAY = 86_400_000;
+/** Local midnight `n` calendar days after the local midnight `day` (safe across daylight-saving changes). */
+export const addDays = (day: number, n: number) => dayOf(day + n * DAY + DAY / 2);
 
 export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
   const seen = new Set<string>();
@@ -265,6 +267,6 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
 
 /** Filters for "the last n days" ending now. */
 export const lastDays = (n: number, now = Date.now()): Pick<Filters, 'from' | 'to'> => ({
-  from: dayOf(now) - (n - 1) * DAY,
+  from: addDays(dayOf(now), 1 - n),
   to: null,
 });

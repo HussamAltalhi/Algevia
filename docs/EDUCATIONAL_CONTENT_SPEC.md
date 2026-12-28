@@ -59,7 +59,10 @@ them: a published identifier is never changed or reused.
   `assumed: true` (school knowledge no lesson teaches) **[checked]**. A lesson's prerequisites are the lessons that teach
   what its concepts require; they are derived, never written.
 - Neither concepts nor lessons may form a cycle, and a path never lists a lesson before its prerequisite **[checked]**.
-- `evidence` names the exercise categories whose independent answers test the concept.
+- `evidence` names what tests the concept: an exercise category (`C04`, all its types) or single exercise types
+  (`C35/walks`). A type counts when the learner needs the concept to reach the answer. Each type must be published, and each
+  type of a used category must belong to a concept or be excused with a reason in `scripts/learn/exercise-types.ts`
+  **[checked]**.
 
 ## 4. A lesson
 

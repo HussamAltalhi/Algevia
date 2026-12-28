@@ -24,21 +24,21 @@ export function prerequisitesOf(m: ConceptMap, ids: readonly string[]): PubConce
 
 /**
  * What is known about a concept, from records only:
- *   practised  independent correct answers in an exercise category that tests it (mastery "proficient" or "strong")
- *   checked    the knowledge check of its lesson was answered correctly at the first try
+ *   practised  independent correct answers to exercises of the types that test it (mastery "proficient" or "strong")
+ *   checked    every answered question of its lesson was right, counting the first answer of the latest day
  *   read       its lesson was marked as finished: reading, not proof of understanding
  *   assumed    school knowledge that no lesson teaches; nothing is recorded about it
  *   none       nothing is recorded
  */
 export type Evidence = 'practised' | 'checked' | 'read' | 'assumed' | 'none';
 export interface Records {
-  /** category → mastery level, from learning/mastery.ts */
-  mastery: (category: string) => string;
+  /** the mastery level its exercises support (learning/concepts.ts), "none" when no exercise tests it */
+  mastery: (c: PubConcept) => string;
   checked: (lesson: string) => boolean;
   finished: (lesson: string) => boolean;
 }
 export function evidenceFor(c: PubConcept, r: Records): Evidence {
-  if (c.evidence?.some((k) => ['proficient', 'strong'].includes(r.mastery(k)))) return 'practised';
+  if (['proficient', 'strong'].includes(r.mastery(c))) return 'practised';
   if (c.lesson && r.checked(c.lesson)) return 'checked';
   if (c.lesson && r.finished(c.lesson)) return 'read';
   return c.assumed ? 'assumed' : 'none';
@@ -51,15 +51,6 @@ export function studyFirst(m: ConceptMap, teaches: readonly string[], r: Records
   const own = new Set(teaches.map((x) => m.get(x)?.lesson));
   return [...new Set(lessons)].filter((l) => !own.has(l));
 }
-
-// ------------------------------------------------------------------ learning paths
-
-/** The next lesson of a path: the first that is not finished. Null when all are. */
-export const nextInPath = (lessons: readonly string[], finished: (l: string) => boolean): string | null =>
-  lessons.find((l) => !finished(l)) ?? null;
-/** Where the optional diagnostic suggests to start: the first lesson whose question was not answered correctly. */
-export const suggestedStart = (lessons: readonly string[], correct: ReadonlySet<string>): string | null =>
-  lessons.find((l) => !correct.has(l)) ?? null;
 
 // ------------------------------------------------------------------ drawing
 

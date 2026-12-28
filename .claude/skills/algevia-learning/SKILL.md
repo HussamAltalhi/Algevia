@@ -17,8 +17,9 @@ description: >-
 Every number the owner sees about their learning must be reproducible from genuine evidence, explainable in one
 sentence, and identical on every device with the same synced results. Rules of record: `docs/ASSESSMENT.md` (§1–§6
 assessment, scoring, metrics, storage; §11 Mistake Bank and schedule; §12 mastery; §13 Smart Practice; §14 daily
-learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Workspace; §23 lessons, flashcards, tutor). Decisions: D-62 (results), D-63
-(Algevia 3.0), D-64 (Release B).
+learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Workspace; §23 lessons, flashcards, tutor; §24–§32 concept mastery, weak areas, diagnostic, next steps, plan and goals,
+revision, exam, report, achievements). Decisions: D-62 (results), D-63 (Algevia 3.0), D-64 (Release B), D-87 (personal
+learning).
 
 ## When to use
 
@@ -98,6 +99,11 @@ Not for: whether an exercise or its answer is right (`math-integrity`), whether 
     are pure functions of recorded evidence, the concept graph (`algevia-curriculum`), settings and the day; each one
     shows the rule that produced it, and says "not enough evidence" below the documented minimum.
 19. **Achievements are recomputable** from history and reflect demonstrated understanding, never page views.
+20. **Personal learning (D-87).** Concept status (`concepts.ts`) keeps exercise answers and knowledge questions apart and is the
+    only source for weak areas, next steps, paths and the report. The plan has no overdue state and stores choices only. An
+    exam is a `standard` test with optional `config.exam` and `session.exam`; `examPhase` alone decides which section is open,
+    and the runner submits once. A revision shows one result per part, never a total. Kinds `diagnostic` and `revision` stay
+    on the device until Release Z.
 
 ## Workflow
 
@@ -118,7 +124,9 @@ Not for: whether an exercise or its answer is right (`math-integrity`), whether 
 ```
 cd app/frontend
 npx vitest run tests/unit/learning.test.ts tests/unit/learning-review.test.ts tests/unit/learning-workspace.test.ts tests/unit/progress.test.ts tests/unit/puzzle-sessions.test.ts
+npx vitest run tests/unit/personal-learning.test.ts tests/unit/exam.test.ts   # D-87, synthetic sessions in tests/unit/support
 npx playwright test app.spec.ts -g "learning"     # needs `npx vite build`
+npx playwright test personal.spec.ts              # plan, diagnostic, revision, exam, report
 ```
 
 Acceptance checklist:

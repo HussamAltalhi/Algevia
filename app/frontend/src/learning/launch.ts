@@ -2,6 +2,9 @@
 // session with the same exercises) from Results History; Smart Practice, mistake review and the Daily Challenge
 // (a practice batch with its origin and reasons, Release A); "continue test" from Home (resume). Held in memory only;
 // consumed once.
+// React may throw away a page it is still building and start again. A page therefore only looks at the hand-over while it
+// renders, and it is cleared when the page stands (Release X: before, a test to continue was lost now and then).
+import { useEffect, useState } from 'react';
 import type { Exercise } from '../core/types.ts';
 import type { LearningSession, SessionOrigin, TestConfig } from './types.ts';
 
@@ -10,6 +13,8 @@ export interface Launch {
   exercises: Exercise[];
   repeatOf?: string;
   config?: TestConfig;
+  /** Release X, exam: questions per section */
+  counts?: number[];
   /** practice: where the batch came from, recorded in its session */
   origin?: SessionOrigin;
   /** test: resume this unfinished test session instead of starting one */
@@ -19,9 +24,13 @@ export interface Launch {
 }
 let pending: Launch | null = null;
 export const setLaunch = (l: Launch) => void (pending = l);
-export function takeLaunch(): Launch | null {
-  const l = pending;
-  pending = null;
+export const peekLaunch = () => pending;
+/** Clears this hand-over; one that was set later stays. */
+export const clearLaunch = (l: Launch | null) => void (pending === l && (pending = null));
+/** The hand-over for the page that opens now. */
+export function useLaunch(): Launch | null {
+  const [l] = useState(peekLaunch);
+  useEffect(() => clearLaunch(l), [l]);
   return l;
 }
 
@@ -37,10 +46,11 @@ export interface PuzzleHandover {
 }
 let puzzle: PuzzleHandover | null = null;
 export const setPuzzleResume = (h: PuzzleHandover) => void (puzzle = h);
-/** The hand-over, if it is for one of `kinds` (it is then consumed; otherwise it stays for the right page). */
-export function takePuzzleResume(kinds?: readonly string[]): PuzzleHandover | null {
-  const h = puzzle;
-  if (!h || (kinds && !kinds.includes(h.kind))) return null;
-  puzzle = null;
+/** The hand-over, if it is for one of `kinds`; otherwise it stays for the right page. */
+export const peekPuzzleResume = (kinds: readonly string[]) => (puzzle && kinds.includes(puzzle.kind) ? puzzle : null);
+export const clearPuzzleResume = (h: PuzzleHandover | null) => void (puzzle === h && (puzzle = null));
+export function usePuzzleResume(kinds: readonly string[]): PuzzleHandover | null {
+  const [h] = useState(() => peekPuzzleResume(kinds));
+  useEffect(() => clearPuzzleResume(h), [h]);
   return h;
 }

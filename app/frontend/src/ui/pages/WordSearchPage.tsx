@@ -20,7 +20,7 @@ import { passwordLengths, type WsPasswordResult } from '../../engines/puzzles/wo
 import { DICT_VERSION, dictionaryThemes, loadDictionary } from '../../data/dictionaries.ts';
 import { isNetworkFailure } from '../../data/io.ts';
 import { runInWorker } from '../../workers/client.ts';
-import { takePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import type { PuzzleResume, WordSearchState } from '../../learning/puzzleplay.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
 import { LessonLink } from '../lessonLink.tsx';
@@ -36,7 +36,7 @@ const WS_KIND = ['wordsearch'] as const;
 export default function WordSearchPage() {
   const t = useT();
   // 3.5.1 (D-80): a hand-over from Home or My Workspace (taken once, when the page opens)
-  const [init] = useState(() => takePuzzleResume(WS_KIND));
+  const init = usePuzzleResume(WS_KIND);
   const initW = init?.puzzle as WordSearch | undefined;
   const [mode, setMode] = useState<Mode>(initW ? (initW.mode === 'password' ? 'password' : 'classic') : 'password');
   const [lang, setLang] = useState<Lang>(initW?.language ?? t.lang);

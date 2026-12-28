@@ -210,9 +210,18 @@ export function TodayCard() {
             ) : (
               <p className="text-xs text-sub">{t('home.goalsOff')}</p>
             )}
-            <Btn className="mt-2" variant="ghost" onClick={() => setEditing((x) => !x)} data-testid="home-goals-edit">
-              {t('home.goalsEdit')}
-            </Btn>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3">
+              <Btn variant="ghost" onClick={() => setEditing((x) => !x)} data-testid="home-goals-edit">
+                {t('home.goalsEdit')}
+              </Btn>
+              <a
+                href="#/plan"
+                className="focus-ring rounded text-sm text-accent underline underline-offset-2 hover:no-underline"
+                data-testid="home-plan"
+              >
+                {t('plan.home')}
+              </a>
+            </div>
           </>
         </Card>
       </div>

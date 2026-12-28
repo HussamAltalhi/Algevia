@@ -6,9 +6,11 @@ import {
   Brain,
   Calculator,
   CalendarClock,
+  CalendarDays,
   ChartColumn,
   ChartSpline,
   ClipboardCheck,
+  Compass,
   Cpu,
   FlaskConical,
   FolderOpen,
@@ -21,6 +23,7 @@ import {
   MessageSquareText,
   Printer,
   Puzzle,
+  RefreshCw,
   Route as RouteIcon,
   Search,
   Settings as SettingsIcon,
@@ -42,6 +45,7 @@ export type Route =
   | 'cards'
   | 'concepts'
   | 'tutor'
+  | 'plan'
   | 'math'
   | 'mixed'
   | 'cs'
@@ -51,6 +55,8 @@ export type Route =
   | 'smart'
   | 'tests'
   | 'review'
+  | 'diagnostic'
+  | 'revision'
   | 'sudoku'
   | 'crosswords'
   | 'wordsearch'
@@ -86,6 +92,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { r: 'learn', icon: GraduationCap, label: 'nav.learn' },
       { r: 'paths', icon: RouteIcon, label: 'nav.paths' },
+      { r: 'plan', icon: CalendarDays, label: 'nav.plan' },
       { r: 'tutor', icon: ListChecks, label: 'nav.tutor' },
       { r: 'cards', icon: Layers, label: 'nav.cards' },
       { r: 'formulas', icon: Sigma, label: 'nav.formulas' },
@@ -112,8 +119,10 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: 'navg.assessment',
     items: [
+      { r: 'diagnostic', icon: Compass, label: 'nav.diagnostic' },
       { r: 'smart', icon: Brain, label: 'nav.smart' },
       { r: 'tests', icon: ClipboardCheck, label: 'nav.tests' },
+      { r: 'revision', icon: RefreshCw, label: 'nav.revision' },
       { r: 'review', icon: CalendarClock, label: 'nav.review' },
     ],
   },

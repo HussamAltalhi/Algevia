@@ -83,6 +83,7 @@ export interface Concept {
   name: Bi;
   requires: string[];
   assumed?: true;
+  /** what tests it: an exercise category ("C35") or one type of its exercises ("C35/walks"); published: categories */
   evidence?: string[];
 }
 export interface Term {
@@ -161,7 +162,10 @@ export type PubLesson = Omit<Lesson, 'examples' | 'checks' | 'references'> & {
   checks: PubCheck[];
   references?: Reference[];
 };
+/** exercises that test a concept: category, type ("*" = every type), the levels it is asked at */
+export type ConceptTest = [category: string, type: string, levels: number[]];
 export interface PubConcept extends Concept {
+  tests?: ConceptTest[];
   /** the lesson that teaches it (absent: assumed knowledge, or its lesson is not written yet) */
   lesson?: string;
   /** what to recall about it: the summary of that lesson */

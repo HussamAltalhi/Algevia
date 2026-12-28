@@ -2,6 +2,7 @@
 // algevia-results. Kinds "lesson" and "card" are not among the kinds the server accepts, so they stay on this device
 // (synchronisation is Release Z, with its own consent). Neither is evidence of exercise mastery: mastery, accuracy and
 // the Mistake Bank are computed from learning sessions, and nothing here writes a session.
+import type { CheckAnswer } from '../learning/concepts.ts';
 import { dayOf } from '../learning/metrics.ts';
 import { advance, type EventResult, type Leitner } from '../learning/review.ts';
 import { getItem, putItem, useItems, type PersonalItem } from '../learning/store.ts';
@@ -19,18 +20,32 @@ export interface LessonRecord {
   finishedAt?: number;
   /** the edition that was finished */
   version?: number;
-  /** knowledge checks: the first answer counts, later ones are only counted */
-  checks: Record<string, { ok: boolean; at: number; tries: number }>;
+  /** knowledge checks: the first answer, the number of tries and (Release X) the first answer of each later day */
+  checks: Record<string, CheckRecord>;
 }
+export interface CheckRecord {
+  ok: boolean;
+  at: number;
+  tries: number;
+  again?: { ok: boolean; at: number }[];
+}
+/** Later days kept per question: the latest decides, so older ones may go. */
+const MAX_AGAIN = 10;
 const blank = (now: number): LessonRecord => ({ openedAt: now, lastAt: now, checks: {} });
 /** Stored values are untrusted. */
 export function readLessonRecord(x: unknown): LessonRecord | null {
   const o = x as Partial<LessonRecord> | null;
   const time = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
   if (!o || typeof o !== 'object' || !time(o.openedAt) || !time(o.lastAt)) return null;
-  const checks = Object.entries(o.checks ?? {}).filter(
-    ([, c]) => !!c && typeof c.ok === 'boolean' && time(c.at) && typeof c.tries === 'number',
-  );
+  const answer = (c: unknown): c is { ok: boolean; at: number } => {
+    const a = c as { ok?: unknown; at?: unknown } | null;
+    return !!a && typeof a === 'object' && typeof a.ok === 'boolean' && time(a.at);
+  };
+  const checks = Object.entries(o.checks ?? {}).flatMap(([id, c]): [string, CheckRecord][] => {
+    if (!answer(c) || typeof c.tries !== 'number') return [];
+    const again = Array.isArray(c.again) ? c.again.filter(answer) : [];
+    return [[id, { ok: c.ok, at: c.at, tries: c.tries, ...(again.length ? { again } : {}) }]];
+  });
   return {
     openedAt: o.openedAt,
     lastAt: o.lastAt,
@@ -66,10 +81,13 @@ export const answeredCheck = (id: string, check: string, ok: boolean, now = Date
   change(
     id,
     (r) => {
-      const first = r.checks[check];
+      const c = r.checks[check];
+      if (!c) return { ...r, checks: { ...r.checks, [check]: { ok, at: now, tries: 1 } } };
+      const last = c.again?.at(-1) ?? c;
+      const again = dayOf(last.at) === dayOf(now) ? c.again : [...(c.again ?? []), { ok, at: now }].slice(-MAX_AGAIN);
       return {
         ...r,
-        checks: { ...r.checks, [check]: first ? { ...first, tries: first.tries + 1 } : { ok, at: now, tries: 1 } },
+        checks: { ...r.checks, [check]: { ...c, tries: c.tries + 1, ...(again ? { again } : {}) } },
       };
     },
     now,
@@ -88,11 +106,13 @@ export function useLessonRecords(): LessonRecords | null {
   const items = useItems(LESSON_KIND);
   return items && lessonRecords(items);
 }
-/** Every knowledge check that was answered was right at the first try, and there is at least one. */
-export const checksPassed = (r: LessonRecord | undefined) => {
-  const all = Object.values(r?.checks ?? {});
-  return all.length > 0 && all.every((c) => c.ok);
-};
+/** Every counted answer to the questions of the lessons (learning/concepts.ts decides which one is in force). */
+export const lessonAnswers = (records: LessonRecords): CheckAnswer[] =>
+  [...records].flatMap(([lesson, r]) =>
+    Object.entries(r.checks).flatMap(([check, c]) =>
+      [c, ...(c.again ?? [])].map(({ ok, at }) => ({ lesson, check, ok, at })),
+    ),
+  );
 
 // ------------------------------------------------------------------ flashcards
 

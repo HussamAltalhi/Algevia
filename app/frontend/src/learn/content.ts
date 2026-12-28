@@ -4,15 +4,8 @@
 // is stored when the learner asks for it. Nothing here is personal data and nothing is sent anywhere.
 import { useEffect, useState } from 'react';
 import { domainFiles } from './files.ts';
-import type {
-  DomainReference,
-  FileStamp,
-  IndexDomain,
-  IndexTopic,
-  LearnIndex,
-  LessonEntry,
-  PubLesson,
-} from './types.ts';
+import { allPlaces, findPlace, type Place } from './places.ts';
+import type { DomainReference, FileStamp, IndexDomain, LearnIndex, PubLesson } from './types.ts';
 
 const BASE = import.meta.env.BASE_URL;
 export const LEARN_CACHE = 'algevia-learn-v1';
@@ -87,20 +80,7 @@ async function load<T>(path: string, f: FileStamp): Promise<T & { older?: boolea
   throw new OfflineError(path);
 }
 
-export interface Place {
-  domain: IndexDomain;
-  subject: IndexDomain['subjects'][number];
-  topic: IndexTopic;
-  entry: LessonEntry;
-}
-/** Every published lesson with its place, in curriculum order. */
-export const allPlaces = (x: LearnIndex): Place[] =>
-  x.domains.flatMap((domain) =>
-    domain.subjects.flatMap((subject) =>
-      subject.topics.flatMap((topic) => topic.lessons.map((entry) => ({ domain, subject, topic, entry }))),
-    ),
-  );
-export const findPlace = (x: LearnIndex, lesson: string) => allPlaces(x).find((p) => p.entry.id === lesson);
+export { allPlaces, findPlace, type Place };
 
 export const loadLesson = (id: string): Promise<PubLesson & { older?: boolean }> =>
   loadIndex().then((x) => {
@@ -108,6 +88,20 @@ export const loadLesson = (id: string): Promise<PubLesson & { older?: boolean }>
     if (!p) throw new Error(`unknown lesson ${id}`);
     return once(`${id}@${p.entry.h}`, () => load<PubLesson>(`${p.domain.id}/${id}.json`, p.entry));
   });
+/** Several lessons; one that cannot be read now is null. Fails only when none can be read. */
+export async function loadLessons(ids: readonly string[]): Promise<(PubLesson | null)[]> {
+  let error: unknown;
+  const got = await Promise.all(
+    ids.map((id) =>
+      loadLesson(id).catch((e: unknown) => {
+        error = e;
+        return null;
+      }),
+    ),
+  );
+  if (ids.length && got.every((l) => !l)) throw error;
+  return got;
+}
 export const loadReference = (d: IndexDomain): Promise<DomainReference & { older?: boolean }> =>
   once(`${d.id}@${d.reference.h}`, () => load<DomainReference>(`${d.id}/reference.json`, d.reference));
 /** The references of all domains that can be read now, and the domains that cannot. */

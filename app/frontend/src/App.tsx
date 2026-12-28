@@ -28,6 +28,9 @@ const loadHistoryPage = () => import('./ui/pages/HistoryPage.tsx');
 const loadReviewPage = () => import('./ui/pages/ReviewPage.tsx');
 const loadSmartPage = () => import('./ui/pages/SmartPage.tsx');
 const loadTestsPage = () => import('./ui/pages/TestsPage.tsx');
+const loadPlanPage = () => import('./ui/pages/PlanPage.tsx');
+const loadDiagnosticPage = () => import('./ui/pages/DiagnosticPage.tsx');
+const loadRevisionPage = () => import('./ui/pages/RevisionPage.tsx');
 const loadWorkspacePage = () => import('./ui/pages/WorkspacePage.tsx');
 const loadFeedbackPage = () => import('./ui/pages/FeedbackPage.tsx');
 const loadLearnPage = () => import('./ui/learn/LearnPage.tsx');
@@ -54,6 +57,9 @@ const HistoryPage = lazy(loadHistoryPage);
 const ReviewPage = lazy(loadReviewPage);
 const SmartPage = lazy(loadSmartPage);
 const TestsPage = lazy(loadTestsPage);
+const PlanPage = lazy(loadPlanPage);
+const DiagnosticPage = lazy(loadDiagnosticPage);
+const RevisionPage = lazy(loadRevisionPage);
 const WorkspacePage = lazy(loadWorkspacePage);
 const FeedbackPage = lazy(loadFeedbackPage);
 const LearnPage = lazy(loadLearnPage);
@@ -97,6 +103,9 @@ const PAGE_CODE: Record<Route, () => Promise<unknown>> = {
   tools: loadLabsPage,
   smart: loadSmartPage,
   tests: loadTestsPage,
+  plan: loadPlanPage,
+  diagnostic: loadDiagnosticPage,
+  revision: loadRevisionPage,
   review: loadReviewPage,
   workspace: loadWorkspacePage,
   sudoku: loadSudokuPage,
@@ -353,6 +362,9 @@ export default function App() {
               {route === 'tools' && <LabsPage kind="tool" />}
               {route === 'smart' && <SmartPage />}
               {route === 'tests' && <TestsPage />}
+              {route === 'plan' && <PlanPage />}
+              {route === 'diagnostic' && <DiagnosticPage />}
+              {route === 'revision' && <RevisionPage />}
               {route === 'review' && <ReviewPage />}
               {route === 'workspace' && <WorkspacePage />}
               {route === 'sudoku' && <SudokuPage />}

@@ -146,6 +146,11 @@ pre,
   font-variant-ligatures: var(--code-liga);
   font-feature-settings: var(--code-feat, 'liga' 0, 'calt' 0);
 }
+/* A number cell is written left to right, but it stands under its heading: in an Arabic table the end of the row is on
+   the left, and "end" of an LTR cell would be the right. */
+[dir='rtl'] td.text-end[dir='ltr'] {
+  text-align: left;
+}
 /* mathematics: always LTR, isolated, own fonts (KaTeX), independent scale.
    A formula wider than its space scrolls on its own (never clipped, never widens the page).
    Inline padding: KaTeX ends stacked layouts (matrices, fractions) with a 2px strut (.vlist-s) pulled back by

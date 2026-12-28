@@ -9,7 +9,7 @@ import { setLaunch } from '../../learning/launch.ts';
 import { resolveRef } from '../../learning/record.ts';
 import { exerciseKey } from '../../learning/review.ts';
 import { useItems, type PersonalItem } from '../../learning/store.ts';
-import { loadTestExercises } from '../../learning/tests.ts';
+import { loadTest } from '../../learning/tests.ts';
 import type { MathRef, TestConfig } from '../../learning/types.ts';
 import {
   COLLECTION_KIND,
@@ -52,8 +52,8 @@ async function resolveAll(refs: MathRef[]): Promise<{ exercises: Exercise[]; mis
   return { exercises, missing };
 }
 
-function openTest(exercises: Exercise[], config: TestConfig) {
-  setLaunch({ activity: 'test', exercises, config });
+function openTest(exercises: Exercise[], config: TestConfig, counts?: number[]) {
+  setLaunch({ activity: 'test', exercises, config, counts });
   location.hash = '#/math';
 }
 
@@ -382,10 +382,9 @@ export default function WorkspacePage() {
   const startTemplate = async (tp: TestTemplate) => {
     setMsg(null);
     try {
-      const cfg = templateConfig(tp);
-      const exercises = await loadTestExercises(cfg);
+      const { exercises, counts, config } = await loadTest(templateConfig(tp));
       if (!exercises.length) throw new Error(t('practice.empty'));
-      openTest(exercises, { ...cfg, quantity: exercises.length });
+      openTest(exercises, config, counts);
     } catch (e) {
       setMsg(String((e as Error).message ?? e));
     }

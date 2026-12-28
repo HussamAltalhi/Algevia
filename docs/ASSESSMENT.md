@@ -590,15 +590,15 @@ Mistake Bank, mastery, goals and Smart Practice do not change. Both kinds are ou
 stay on the device until Release Z offers synchronisation with its own consent.
 
 - **Lesson record** (`records.ts`): first and last opening; *finished* only when the learner presses "I finished reading",
-  with the edition read; for each check the **first** answer and the number of tries.
+  with the edition read; for each check the **first** answer, the number of tries and, since Release X, the first answer of
+  each later day.
 - **Evidence for a concept** (`graph.ts`, `evidenceFor`), the strongest that is recorded:
-  *practised* (mastery *proficient* or *strong*, §12, in a category that tests the concept) → *checked* (every answered
-  check of its lesson was right at the first try) → *read* → *assumed* (school knowledge without a lesson) → *none*,
+  *practised* (*proficient* or *strong* by the exercise types that test the concept, §24) → *checked* (every answered
+  question of its lesson was right, §24) → *read* → *assumed* (school knowledge without a lesson) → *none*,
   shown as "No evidence yet". Nothing is estimated.
 - **"Start with"** lists the lessons of required concepts whose evidence is *none*, prerequisites first. Nothing is locked.
 - **Learning paths:** the position is the number of finished lessons, the next lesson is the first unfinished one. The
-  optional diagnostic asks the first check of every lesson and suggests the first lesson whose question was not answered
-  correctly. It is not stored.
+  diagnostic of a path is described in §26 (since Release X), the next steps in §27.
 - **Flashcards:** one card per term, formula and explained concept (`decks.ts`, no separate text). The learner judges the
   recall: *not known* = incorrect, *with effort* = assisted, *known* = correct, on the schedule of §11 at level 1. The state
   is replayed from the reviews, so it depends on nothing else. A day brings the due cards, longest overdue first, then at most ten
@@ -620,3 +620,164 @@ supported*, never *wrong*. Hints come in three steps: the idea, the operation, t
 kinds; it does not judge proofs.
 
 Tests: `tests/unit/tutor.test.ts`, `tests/unit/learn-center.test.ts`, `tests/e2e/learn.spec.ts`.
+
+## 24. Concept mastery (Algevia 4.0 Release X, D-87) — `src/learning/concepts.ts`
+
+A concept names what tests it: whole exercise categories (`C04`) or single exercise types (`C35/walks`). The published
+reference lists each type with the levels it is asked at; `build-learn.ts` refuses a type that is not published, and a type
+of a used category that no concept claims, unless `UNTIED` (`scripts/learn/exercise-types.ts`) lists it with the reason why no
+concept fits. An answer counts only for the concepts its exercise type tests; answers of one moment keep their order in the session.
+
+Two scales, never combined:
+
+| Scale | Evidence | Denominator |
+|---|---|---|
+| Exercises | independent outcomes of §12 (one per exercise per day), the last 30 of the concept's types | answers in that window |
+| Knowledge questions | answers in the lesson, a diagnostic or a revision session: the first of a day counts, the latest day decides | answered questions of the lesson |
+
+One status, the first that applies: *strong*, *proficient*, *developing* (the rule of §12, five answers or more) → *missed*
+(a question of its lesson was wrong last time) → *checked* (all answered questions right) → *insufficient* (one to four
+answers) → *read* → *assumed* → *none*. The levels of the counted answers are shown with it.
+
+A concept is **shown** when it is proficient or strong; when no exercise tests it, when it is *checked*. A lesson is
+**understood** when all its concepts are shown. Reading, opening and revealed answers never lead there.
+
+*Case:* C35 with five handshake questions (4 right) and six walk questions (3 right): "graph" is proficient (4/5), "adjacency
+matrix" is developing (3/6). Per category it would have been one number, 7/11, for both.
+
+## 25. Weak areas (Release X, D-87) — `src/learning/weakness.ts`
+
+*Weak* means *developing*: at least five independent answers, less than 70 % right. Below five answers nothing is called weak. A
+knowledge question answered wrongly is listed apart as "check again", because it is one answer.
+
+Each weak concept shows its evidence (right / answers, last date, levels), its open entries in the Mistake Bank and the
+required concepts that are weak, missed or have too little evidence. "Start with" names the first required concept, foundations
+first, that is itself weak or missed. Order: concepts that other weak concepts rest on, then lower accuracy, then the identifier.
+
+## 26. Diagnostic (Release X, D-87) — `src/learning/placement.ts`, `src/ui/pages/DiagnosticPage.tsx`
+
+A diagnostic belongs to a learning path and also covers what the path builds on directly. Topics with exercises are asked by
+the diagnostic test of §15 (two questions per category, levels 2 and 4; same runner and scoring); lessons without
+exercises by their first knowledge question, stored with its time as a personal item of the kind `diagnostic` on this device. As in
+§24, the first answer of a day counts and the latest day decides.
+
+| Placement of a lesson | Answers |
+|---|---|
+| known | the level 4 question, or the knowledge question, was right |
+| partly | only the level 2 question was right |
+| start here | answers, none right |
+| not enough evidence | asked, nothing answered |
+| not asked | no diagnostic asked about it |
+
+Suggested start: the first lesson "start here", else the first "partly"; else "no gap was found" when something was right, and
+"not enough evidence" when nothing was. The latest submitted diagnostic of a category counts. The test answers are ordinary
+evidence of §12; two answers never make a level. Nothing is locked.
+
+## 27. Next steps on a path (Release X, D-87) — `src/learning/nextsteps.ts`
+
+A list derived from the concept graph, the records and the day. Each step names the evidence that asked for it:
+
+| Step | When | Reason shown |
+|---|---|---|
+| Lesson | the path builds on it and nothing is recorded | needed first |
+| Lesson | not finished, not known, its concepts not shown | next, or the result of the diagnostic |
+| Lesson, practice | before the path, when the diagnostic found a gap there | the result of the diagnostic |
+| Questions | read, or known by the diagnostic, and a concept without exercises was never asked | confirm |
+| Questions | one was wrong last time | missed |
+| Practice | a tested concept has fewer than five answers: exactly the missing ones | n of 5 answers |
+| Practice | a tested concept is weak: five questions | right / answers |
+
+Practice takes the lowest level whose category × level cell (§12) is not proficient; after a diagnostic it starts at the
+level of §15 instead, except for a weak concept. Only exercise types that test the concept are used. A topic found weak or
+missed today comes after the others. The list ends when every concept of the path is shown.
+
+## 28. Study plan and learning goals (Release X, D-87) — `src/learning/plan.ts`, `src/learning/pathprogress.ts`
+
+Stored are only the owner's choices (`study-plan` and `learning-goals`, kind `pref`, synchronised under the existing
+workspace consent): domains, study days, minutes a day, review preferences, goals with an optional date.
+
+**Goals:** *finish the lessons* of a path (finished, or understood; labelled as reading) · *show understanding* of a path (concepts
+shown / concepts) · reach *proficient* or *strong* in a category (§12). The goals of §14 are unchanged.
+
+**Schedule** of 14 days, recomputed on every visit. A study day is filled in this order:
+1. Reviews due by that day, first mistakes, then cards, up to their share of the day's minutes, but at least one. Reviews
+   already done today count against the share.
+2. One category goal a day, the one practised longest ago first, then in turn: five questions, or as many as fit. A turn done
+   today is not planned again. On a day too short for a goal and a step, the two take turns by the calendar day.
+3. The steps of §27, goals with the nearest date first; a step shared by two goals appears once. A long step continues on the
+   next study day; no part is shorter than ten minutes (or half the day's minutes, if less), except the end of a step.
+
+A goal to finish the lessons asks only for the path's own lessons that are neither finished nor understood, also those a
+diagnostic found known, because the goal counts them. Without a path goal, the first unfinished path of the chosen domains is proposed. Today's minutes are reduced by the active
+time of today's sessions, by lessons finished and cards judged today.
+
+**Estimates:** lessons as published; a question takes the owner's mean time (five answers or more), else 2 minutes; a card 0.5; the
+questions of a lesson 3. **Date:** the day on which the last step would end at this pace, at most a year ahead; answers that
+turn out wrong add steps, so it moves. A later date than the target is stated neutrally; nothing is ever overdue.
+
+*Case:* Monday and Wednesday, 30 minutes, lessons of 20, 25 and 10 minutes: Monday 20 + 10, Wednesday 15 + 10.
+
+## 29. Revision session (Release X, D-87) — `src/learning/revision.ts`, `src/ui/pages/RevisionPage.tsx`
+
+Up to five parts: due mistakes, questions missed last time, due cards, short recaps of lessons, practice of weak concepts. The
+part with the least time so far gets the next item that still fits, so the parts receive equal time as long as they have
+material. Mistakes and practice are ordinary practice sessions (origins `review` and `smart`), cards use the card schedule, a
+recap is reading. Recaps come first from the lessons of weak or missed concepts, then from finished lessons not opened for 14
+days. *Finish this part* completes the practice session of the part, with untried questions left unanswered; leaving the page
+only pauses it. A part without an answer leaves no session. **There is no total:** each part shows its own result. The state is a local item of the kind `revision`, so
+a reload continues with the next open part.
+
+## 30. Exam simulator (Release X, D-87) — `src/learning/exam.ts`, `src/ui/pages/ExamSetup.tsx`
+
+An exam is a standard test with up to six sections (title, categories, level, questions, minutes; 100 questions in all),
+instructions, a break between sections and a review rule: *move freely in the open section*, or *forward only*. Runner, storage and
+scoring are those of §3 and §15. `examPhase` derives the open section from the start and the recorded marks:
+
+- A section ends at its deadline or when the learner ends it; an ended section never reopens.
+- The next one starts when the break is over, or earlier if the learner wants.
+- The clock is wall time and also runs while the app is closed. After the last section the held answers are submitted once, with
+  the time at which it ended. A recorded end or start is final, also when the computer's clock is set back.
+- What is typed is stored within half a second and when the page is hidden or left (also in ordinary tests). Two tabs with
+  the same test are joined (`mergeTest`): the last change of a question wins, an untouched question never erases an answer, and
+  a section ended in one tab is ended in both.
+
+The report adds one row per section with the same outcomes and denominator as the total. Working time excludes breaks; when a
+section has no limit, the active time is shown. Earlier
+versions of the app read such a session as an ordinary test.
+
+## 31. Report and period comparison (Release X, D-87) — `src/learning/report.ts`
+
+The report shows a period beside the same number of days before it. It calls the functions behind the Performance page, so equal
+names mean equal numbers. Every rate shows right / answers and has no percentage below five. Sections stay apart: study time,
+mathematics, Computer Science, reviews, reading and cards, puzzles. No overall score is formed.
+
+*Review completion:* the schedule of §11 is replayed; each review counts on the day it was due. On time = answered that day, or
+earlier when that already moved the schedule; late; open = the day has passed. Reviews due today, days set by hand and everything
+after an exercise was removed from the bank are not counted. Denominator = on time + late + open. A knowledge question counts
+once a day.
+
+*What changed* compares levels of categories and statuses of concepts at the start and end of the period; changes by reading
+alone are not listed. Markdown and JSON contain the rows of the screen and no personal data.
+
+*Case:* a mistake on day 0, right on days 1, 2 and 7: due on 1 (on time), 2 (on time), 5 (late): 2 of 3 on time.
+
+## 32. Achievements (Release X, D-87) — `src/learning/achievements.ts`
+
+Replayed from the history, with the time of the answer that reached each step; nothing is stored, announced or lost.
+
+| Achievement | Counts | Steps |
+|---|---|---|
+| Strong categories | categories that were *strong* once (§12) | 1, 5, 15 |
+| Paths understood | paths whose concepts were all shown at least once (§24) | 1, 3, 10 |
+| Mistakes mastered | exercises of the Mistake Bank that reached box 5 | 1, 10, 50 |
+| Long memory | any exercise answered right without help 14 days or more after its previous answer | 1, 10, 50 |
+| Series | independent right answers in a row (§18) | 10, 25, 50 |
+| Solved alone | different exercises solved without help | 100, 500, 2000 |
+| Hard ones | the same, levels 4 and 5 | 10, 50, 200 |
+| Tests | submitted tests, 10 questions or more, 90 % or more | 1, 5, 20 |
+| Puzzles | puzzles completed without help | 1, 25, 100 |
+
+A test counts as a whole: a step is reached when it was submitted. Opening pages, reading and help count for none of them.
+
+Tests for §24–§32: `tests/unit/personal-learning.test.ts`, `tests/unit/exam.test.ts`, `tests/unit/launch.test.ts`,
+`tests/unit/exercise-types.test.ts`, `tests/e2e/personal.spec.ts`.
