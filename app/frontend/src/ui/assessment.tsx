@@ -432,7 +432,7 @@ export function AnswerForm({
               </div>
             )}
             {p.layout === 'vector' && (
-              <div className="inline-flex items-center gap-1">
+              <div className="inline-flex flex-wrap items-center gap-1">
                 <span aria-hidden="true">⟨</span>
                 {p.expected.map((_, i) => (
                   <span key={i} className="inline-flex items-center gap-1">

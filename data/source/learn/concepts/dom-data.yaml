@@ -1,0 +1,82 @@
+# Concepts of the domain Data. Prerequisites may stand in another domain; they are not taught twice.
+- id: con-data-lifecycle
+  name: { en: 'Stages of the data lifecycle', ar: 'مراحل دورة حياة البيانات' }
+  requires: []
+- id: con-data-retention
+  name: { en: 'Retention and deletion', ar: 'الاحتفاظ بالبيانات وحذفها' }
+  requires: [con-data-lifecycle]
+- id: con-data-architecture
+  name: { en: 'Layers and flows of data', ar: 'طبقات البيانات وتدفقاتها' }
+  requires: [con-data-lifecycle]
+- id: con-operational-analytical
+  name: { en: 'Operational and analytical processing', ar: 'المعالجة التشغيلية والمعالجة التحليلية' }
+  requires: [con-data-architecture, con-sql-group]
+- id: con-metadata
+  name: { en: 'Technical, business and operational metadata', ar: 'البيانات الوصفية التقنية والمتعلقة بالعمل والتشغيلية' }
+  requires: [con-data-lifecycle]
+- id: con-master-data
+  name: { en: 'Master, reference and transaction data', ar: 'البيانات الرئيسية والمرجعية وبيانات المعاملات' }
+  requires: [con-metadata, con-sql-join]
+- id: con-record-matching
+  name: { en: 'Matching records and the golden record', ar: 'مطابقة السجلات والسجل الموحّد' }
+  requires: [con-master-data]
+- id: con-governance-model
+  name: { en: 'Centralised, decentralised and federated governance', ar: 'الحوكمة المركزية واللامركزية والاتحادية' }
+  requires: [con-data-lifecycle]
+- id: con-data-ownership
+  name: { en: 'Data owner, data steward and custodian', ar: 'مالك البيانات والمشرف عليها وأمينها التقني' }
+  requires: [con-governance-model]
+- id: con-data-catalog
+  name: { en: 'The data catalog and data classification', ar: 'دليل البيانات وتصنيفها' }
+  requires: [con-metadata, con-data-ownership, con-sql-join]
+- id: con-quality-dimensions
+  name: { en: 'Dimensions of data quality', ar: 'أبعاد جودة البيانات' }
+  requires: [con-fractions]
+- id: con-data-profiling
+  name: { en: 'Data profiling', ar: 'فحص خصائص البيانات' }
+  requires: [con-quality-dimensions, con-sql-group, con-centre]
+- id: con-validation-rule
+  name: { en: 'Validation rules', ar: 'قواعد التحقق' }
+  requires: [con-data-profiling, con-truth-table]
+- id: con-quality-metric
+  name: { en: 'Quality metrics, thresholds and weights', ar: 'مقاييس الجودة وحدودها وأوزانها' }
+  requires: [con-quality-dimensions, con-centre]
+- id: con-data-observability
+  name: { en: 'Data observability', ar: 'قابلية ملاحظة البيانات' }
+  requires: [con-quality-metric, con-variance]
+- id: con-root-cause
+  name: { en: 'Root-cause analysis and Pareto ordering', ar: 'تحليل السبب الجذري وترتيب باريتو' }
+  requires: [con-data-profiling]
+- id: con-etl-elt
+  name: { en: 'Extract, transform, load in two orders', ar: 'الاستخراج والتحويل والتحميل بترتيبين' }
+  requires: [con-operational-analytical]
+- id: con-pipeline-dag
+  name: { en: 'A pipeline as a directed acyclic graph', ar: 'خط البيانات مخططًا موجهًا بلا دورات' }
+  requires: [con-etl-elt, con-topological-order]
+- id: con-idempotent-load
+  name: { en: 'Repeatable and incremental loads', ar: 'التحميل القابل للتكرار والتحميل التزايدي' }
+  requires: [con-pipeline-dag]
+- id: con-star-schema
+  name: { en: 'Facts, dimensions and grain', ar: 'الحقائق والأبعاد ومستوى التفصيل' }
+  requires: [con-operational-analytical, con-normal-forms]
+- id: con-data-warehouse
+  name: { en: 'Data warehouse and its layers', ar: 'مستودع البيانات وطبقاته' }
+  requires: [con-star-schema]
+- id: con-changing-dimension
+  name: { en: 'Slowly changing dimensions', ar: 'الأبعاد بطيئة التغيّر' }
+  requires: [con-data-warehouse, con-sql-window]
+- id: con-data-integration
+  name: { en: 'Integrating several sources', ar: 'تكامل عدة مصادر' }
+  requires: [con-etl-elt, con-record-matching]
+- id: con-data-lineage
+  name: { en: 'Data lineage and impact analysis', ar: 'نسب البيانات وتحليل الأثر' }
+  requires: [con-pipeline-dag, con-graph-traversal]
+- id: con-analytics-question
+  name: { en: 'Questions, measures and denominators', ar: 'الأسئلة والمقاييس والمقامات' }
+  requires: [con-fractions, con-centre]
+- id: con-exploratory-analysis
+  name: { en: 'Distributions, groups and Simpson''s paradox', ar: 'التوزيعات والمجموعات ومفارقة سمبسون' }
+  requires: [con-analytics-question, con-variance]
+- id: con-chart-choice
+  name: { en: 'Choosing a chart for a question', ar: 'اختيار الرسم المناسب للسؤال' }
+  requires: [con-analytics-question]

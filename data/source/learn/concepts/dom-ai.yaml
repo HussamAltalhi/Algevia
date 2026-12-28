@@ -1,0 +1,70 @@
+# Concepts of the domain Artificial Intelligence. Prerequisites may stand in another domain; they are not taught twice.
+- id: con-ai-agent
+  name: { en: 'Agents, rules and learned models', ar: 'الوكلاء والقواعد والنماذج المتعلمة' }
+  requires: [con-truth-table]
+- id: con-state-space
+  name: { en: 'States, actions and search trees', ar: 'الحالات والأفعال وشجرة البحث' }
+  requires: [con-ai-agent, con-graph-traversal]
+- id: con-heuristic
+  name: { en: 'Heuristics and admissibility', ar: 'الدوال التقديرية وشرط عدم المبالغة' }
+  requires: [con-state-space, con-dijkstra]
+- id: con-minimax
+  name: { en: 'Minimax for two players', ar: 'ميني ماكس للاعبَين' }
+  requires: [con-state-space]
+- id: con-ai-responsibility
+  name: { en: 'Bias, uncertainty and human responsibility', ar: 'التحيز وعدم اليقين ومسؤولية الإنسان' }
+  requires: [con-ai-agent, con-conditional-probability]
+- id: con-supervised-learning
+  name: { en: 'Features, labels, model and loss', ar: 'السمات والتسميات والنموذج والخسارة' }
+  requires: [con-ai-agent, con-centre]
+- id: con-nearest-neighbour
+  name: { en: 'Nearest neighbours', ar: 'أقرب الجيران' }
+  requires: [con-supervised-learning]
+- id: con-preprocessing
+  name: { en: 'Missing values, scaling and encoding', ar: 'القيم الناقصة والتقييس والترميز' }
+  requires: [con-supervised-learning, con-variance]
+- id: con-data-leakage
+  name: { en: 'Data leakage', ar: 'تسرّب البيانات' }
+  requires: [con-preprocessing]
+- id: con-ml-regression
+  name: { en: 'Fitting a line by least squares as a model', ar: 'ملاءمة خط بالمربعات الصغرى نموذجًا' }
+  requires: [con-supervised-learning, con-extreme-value]
+- id: con-classifier
+  name: { en: 'Logistic regression and decision trees', ar: 'الانحدار اللوجستي وأشجار القرار' }
+  requires: [con-supervised-learning, con-logarithm]
+- id: con-k-means
+  name: { en: 'The k-means method', ar: 'طريقة المتوسطات k' }
+  requires: [con-nearest-neighbour, con-iteration]
+- id: con-train-validation-test
+  name: { en: 'Training, validation and test data', ar: 'بيانات التدريب والتحقق والاختبار' }
+  requires: [con-data-leakage]
+- id: con-overfitting
+  name: { en: 'Overfitting, underfitting and cross-validation', ar: 'فرط الملاءمة ونقصها والتحقق المتقاطع' }
+  requires: [con-train-validation-test, con-ml-regression]
+- id: con-confusion-matrix
+  name: { en: 'Confusion matrix, precision, recall and F1', ar: 'مصفوفة الالتباس والدقة الإيجابية والاستدعاء وF1' }
+  requires: [con-classifier, con-conditional-probability]
+- id: con-roc-auc
+  name: { en: 'ROC curve and AUC as a ranking measure', ar: 'منحنى ROC والمساحة AUC مقياسًا للترتيب' }
+  requires: [con-confusion-matrix]
+- id: con-explainability
+  name: { en: 'Basic explainability', ar: 'أساسيات تفسير النماذج' }
+  requires: [con-overfitting, con-confusion-matrix]
+- id: con-ml-data-quality
+  name: { en: 'Data quality and drift in ML pipelines', ar: 'جودة البيانات وانزياحها في خطوط التعلم' }
+  requires: [con-data-leakage, con-quality-dimensions]
+- id: con-neural-network
+  name: { en: 'Neurons, layers and forward pass', ar: 'العصبونات والطبقات والمرور الأمامي' }
+  requires: [con-classifier, con-matrix-product]
+- id: con-activation-function
+  name: { en: 'Activation functions', ar: 'دوال التنشيط' }
+  requires: [con-neural-network, con-derivative]
+- id: con-gradient-descent
+  name: { en: 'Gradient and learning rate', ar: 'التدرج ومعدل التعلم' }
+  requires: [con-ml-regression, con-differentiation-rules]
+- id: con-backpropagation
+  name: { en: 'Backpropagation', ar: 'الانتشار العكسي' }
+  requires: [con-activation-function, con-gradient-descent]
+- id: con-network-training
+  name: { en: 'Batches, epochs and regularisation', ar: 'الدفعات والحقب والتنظيم' }
+  requires: [con-backpropagation, con-overfitting]

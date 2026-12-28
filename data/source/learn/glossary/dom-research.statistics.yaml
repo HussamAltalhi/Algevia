@@ -1,0 +1,114 @@
+- id: trm-normal-distribution
+  term: { en: 'normal distribution', ar: 'توزيع طبيعي' }
+  definition:
+    en: 'A bell-shaped, symmetric distribution of a continuous quantity. Its mean $\mu$ says where the centre lies and its standard deviation $\sigma$ how wide the bell is; probabilities are areas under the curve.'
+    ar: 'توزيع متماثل لمقدار متصل، منحناه على شكل جرس. يحدد متوسطه $\mu$ موضع المركز، ويحدد انحرافه المعياري $\sigma$ عرض الجرس، والاحتمالات فيه مساحات تحت المنحنى.'
+  domains: [dom-research]
+  related: [trm-z-value, trm-standard-deviation]
+- id: trm-z-value
+  term: { en: 'z-value', ar: 'قيمة معيارية' }
+  definition:
+    en: 'The distance of a value from the mean, measured in standard deviations. It is negative for values below the mean.'
+    ar: 'بُعد القيمة عن المتوسط مقيسًا بالانحراف المعياري. وتكون سالبة للقيم الأصغر من المتوسط.'
+  domains: [dom-research]
+  related: [trm-normal-distribution, trm-standard-deviation]
+- id: trm-sampling-distribution
+  term: { en: 'sampling distribution', ar: 'توزيع المعاينة' }
+  definition:
+    en: 'The distribution of a sample result, for example the mean, over all samples of the same size that could have been drawn in the same way.'
+    ar: 'توزيع نتيجة محسوبة من العينة، كالمتوسط، على كل العينات التي لها الحجم نفسه وكان يمكن سحبها بالطريقة نفسها.'
+  domains: [dom-research]
+  related: [trm-standard-error]
+- id: trm-standard-error
+  term: { en: 'standard error', ar: 'خطأ معياري' }
+  abbr: SE
+  definition:
+    en: 'The standard deviation of a sampling distribution: how much a sample result, such as the mean, typically varies from sample to sample. It is not a mistake and does not describe the single values.'
+    ar: 'الانحراف المعياري لتوزيع المعاينة: مقدار تغيّر نتيجة العينة، كالمتوسط، من عينة إلى أخرى عادةً. وهو ليس غلطًا ولا يصف القيم المفردة.'
+  domains: [dom-research]
+  related: [trm-sampling-distribution, trm-standard-deviation]
+- id: trm-confidence-interval
+  term: { en: 'confidence interval', ar: 'فترة ثقة' }
+  abbr: CI
+  definition:
+    en: 'An interval calculated from a sample by a method that captures the true value in a stated share of all random samples, for example 95 %. The percentage belongs to the method, not to one finished interval.'
+    ar: 'فترة تُحسب من عينة بطريقة تشمل القيمة الحقيقية في نسبة معلنة من كل العينات العشوائية، مثل 95 %. هذه النسبة تصف الطريقة لا فترة بعينها بعد حسابها.'
+  domains: [dom-research]
+  related: [trm-margin-of-error, trm-standard-error]
+- id: trm-margin-of-error
+  term: { en: 'margin of error', ar: 'هامش الخطأ' }
+  definition:
+    en: 'Half the width of a symmetric confidence interval: the critical value times the standard error. It covers chance only, not mistakes in the selection or the questions.'
+    ar: 'نصف عرض فترة الثقة المتماثلة: القيمة الحرجة مضروبة في الخطأ المعياري. وهو يشمل أثر المصادفة فقط، لا الخلل في اختيار العينة أو في الأسئلة.'
+  domains: [dom-research]
+  related: [trm-confidence-interval, trm-standard-error]
+- id: trm-null-hypothesis
+  term: { en: 'null hypothesis', ar: 'فرضية صفرية' }
+  definition:
+    en: 'The assumption that a test calculates with, usually "no difference" or "no effect". It is rejected when the data fit it badly; if it is not rejected, it is not proved.'
+    ar: 'الافتراض الذي يجري عليه حساب الاختبار، وهو غالبًا «لا فرق» أو «لا أثر». يُرفض عندما تكون البيانات بعيدة عما يتوقعه، وعدم رفضه ليس برهانًا على صحته.'
+  domains: [dom-research]
+  related: [trm-p-value, trm-type-i-error]
+- id: trm-p-value
+  term: { en: 'p-value', ar: 'قيمة احتمالية' }
+  definition:
+    en: 'The probability of a result at least as extreme as the observed one, calculated under the assumption that the null hypothesis is true. It is not the probability that the null hypothesis is true.'
+    ar: 'احتمال نتيجة لا تقل تطرفًا عن النتيجة المشاهدة، محسوبًا بافتراض أن الفرضية الصفرية صحيحة. وهي ليست احتمال أن تكون الفرضية الصفرية صحيحة.'
+  domains: [dom-research]
+  related: [trm-null-hypothesis, trm-significance-level]
+- id: trm-type-i-error
+  term: { en: 'type I error', ar: 'خطأ من النوع الأول' }
+  definition:
+    en: 'Rejecting a null hypothesis that is true: a false alarm.'
+    ar: 'رفض فرضية صفرية صحيحة، أي إنذار كاذب.'
+  domains: [dom-research]
+  related: [trm-type-ii-error, trm-significance-level]
+- id: trm-type-ii-error
+  term: { en: 'type II error', ar: 'خطأ من النوع الثاني' }
+  definition:
+    en: 'Not rejecting a null hypothesis that is false: an existing effect is missed.'
+    ar: 'عدم رفض فرضية صفرية خاطئة، أي عدم اكتشاف أثر موجود.'
+  domains: [dom-research]
+  related: [trm-type-i-error]
+- id: trm-significance-level
+  term: { en: 'significance level', ar: 'مستوى الدلالة' }
+  definition:
+    en: 'The limit $\alpha$ for the p-value, fixed before the data are seen. If the null hypothesis is true, the test rejects it with a probability of at most $\alpha$.'
+    ar: 'الحد $\alpha$ الذي تُقارن به القيمة الاحتمالية، ويُحدَّد قبل رؤية البيانات. إذا كانت الفرضية الصفرية صحيحة فإن الاختبار يرفضها باحتمال لا يزيد على $\alpha$.'
+  domains: [dom-research]
+  related: [trm-p-value, trm-type-i-error]
+- id: trm-correlation
+  term: { en: 'correlation coefficient', ar: 'معامل الارتباط الخطي' }
+  definition:
+    en: 'A number $r$ from $-1$ to $1$ that says how closely the points of two measured quantities lie to a straight line, and in which direction it goes. The value $0$ rules out a linear trend only, not every relationship.'
+    ar: 'عدد $r$ بين $-1$ و$1$ يبيّن مدى قرب نقاط مقدارين مقيسين من خط مستقيم واتجاه هذا الخط. والقيمة $0$ تنفي الاتجاه الخطي فقط، لا كل علاقة.'
+  domains: [dom-research]
+  related: [trm-covariance, trm-standard-deviation]
+- id: trm-covariance
+  term: { en: 'covariance', ar: 'تغاير' }
+  definition:
+    en: 'The mean product of the deviations of two quantities from their means. For a sample, the sum of the products is divided by one less than the number of pairs. Its sign shows the direction; its size depends on the units.'
+    ar: 'متوسط حواصل ضرب انحرافات مقدارين عن متوسطيهما. وفي العينة يُقسم مجموع حواصل الضرب على عدد الأزواج ناقص واحد. تبيّن إشارته الاتجاه، أما مقداره فيتوقف على الوحدات.'
+  domains: [dom-research]
+  related: [trm-correlation, trm-variance]
+- id: trm-effect-size
+  term: { en: 'effect size', ar: 'حجم الأثر' }
+  definition:
+    en: 'How large a difference or relationship is, regardless of whether it is statistically significant: in the unit of the measurement, or without a unit as a multiple of the standard deviation.'
+    ar: 'مقدار الفرق أو العلاقة بصرف النظر عن الدلالة الإحصائية: إما بوحدة القياس، وإما دون وحدة منسوبًا إلى الانحراف المعياري.'
+  domains: [dom-research]
+  related: [trm-statistical-power, trm-correlation, trm-p-value]
+- id: trm-statistical-power
+  term: { en: 'statistical power', ar: 'قوة الاختبار' }
+  definition:
+    en: 'The probability that a test rejects the null hypothesis when an effect of a stated size really exists. It equals one minus the probability of a type II error and grows with the sample.'
+    ar: 'احتمال أن يرفض الاختبار الفرضية الصفرية عندما يوجد فعلًا أثر بحجم محدد. وتساوي واحدًا ناقص احتمال الخطأ من النوع الثاني، وتزداد بازدياد حجم العينة.'
+  domains: [dom-research]
+  related: [trm-type-ii-error, trm-effect-size]
+- id: trm-familywise-error
+  term: { en: 'familywise error rate', ar: 'معدل الخطأ العائلي' }
+  definition:
+    en: 'The probability of at least one false alarm (type I error) in a whole group of tests.'
+    ar: 'احتمال حدوث إنذار كاذب واحد على الأقل (خطأ من النوع الأول) في مجموعة كاملة من الاختبارات.'
+  domains: [dom-research]
+  related: [trm-type-i-error, trm-significance-level]

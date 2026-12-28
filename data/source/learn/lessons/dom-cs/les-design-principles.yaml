@@ -197,7 +197,7 @@ examples:
   - id: ex-design-open-closed
     title: { en: 'A new kind of delivery', ar: 'نوع توصيل جديد' }
     problem:
-      - p: { en: 'Before: the cost is chosen by a type code. Somebody sends a parcel of the new kind `express`. What happens?', ar: 'قبل التعديل: تُختار الكلفة بحسب رمز النوع. يرسل أحدهم طردًا من النوع الجديد `express`. ماذا يحدث؟' }
+      - p: { en: 'Before: the cost is chosen by a type code. Somebody sends a parcel of the new kind `express`. What happens?', ar: 'قبل التعديل: تُختار التكلفة بحسب رمز النوع. يرسل أحدهم طردًا من النوع الجديد `express`. ماذا يحدث؟' }
       - code:
           lang: typescript
           src: |
@@ -234,9 +234,9 @@ examples:
           out: |
             8
             24
-      - text: { en: '`express` was added below; `total` was not changed. The parcel now costs', ar: 'أُضيف `express` في الأسفل ولم تتغير `total`. كلفة الطرد الآن:' }
+      - text: { en: '`express` was added below; `total` was not changed. The parcel now costs', ar: 'أُضيف `express` في الأسفل ولم تتغير `total`. تكلفة الطرد الآن:' }
         math: '10 + 2 \cdot 3 = 16'
-    result: { en: 'Before, the new kind silently costs $0$. Afterwards the sum grows from $8$ to $24$ without an edit in `total`.', ar: 'قبل التعديل تكون كلفة النوع الجديد $0$ دون تنبيه. وبعده يزيد المجموع من $8$ إلى $24$ دون تعديل `total`.' }
+    result: { en: 'Before, the new kind silently costs $0$. Afterwards the sum grows from $8$ to $24$ without an edit in `total`.', ar: 'قبل التعديل تكون تكلفة النوع الجديد $0$ دون تنبيه. وبعده يزيد المجموع من $8$ إلى $24$ دون تعديل `total`.' }
     check: { by: code }
   - id: ex-design-substitution
     title: { en: 'A square that breaks a promise', ar: 'مربع يخلف وعدًا' }

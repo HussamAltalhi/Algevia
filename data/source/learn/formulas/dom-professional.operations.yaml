@@ -1,0 +1,56 @@
+- id: fml-availability-series
+  name: { en: 'Availability in series and in parallel', ar: 'التوافر على التوالي وعلى التوازي' }
+  tex: 'A_{\text{series}} = A_1 \cdot A_2 \cdots A_n, \quad A_{\text{parallel}} = 1 - (1 - A_1)(1 - A_2) \cdots (1 - A_n)'
+  variables:
+    - { tex: 'A_1, \dots, A_n', means: { en: 'the availabilities of the components, numbers from $0$ to $1$', ar: 'توافر كل مكوّن، وهو عدد من $0$ إلى $1$' } }
+    - { tex: 'A_{\text{series}}', means: { en: 'the availability when all components are needed', ar: 'التوافر عندما تلزم كل المكونات' } }
+    - { tex: 'A_{\text{parallel}}', means: { en: 'the availability when one component is enough', ar: 'التوافر عندما يكفي مكوّن واحد' } }
+  assumptions:
+    - { en: 'The components fail independently of each other.', ar: 'تتعطّل المكونات مستقلًا بعضها عن بعض.' }
+  conditions:
+    - { en: 'In parallel, each component alone can carry the whole load, and switching to it always works.', ar: 'على التوازي يستطيع كل مكوّن وحده أن يحمل العبء كله، وينجح التحويل إليه دائمًا.' }
+  example:
+    id: ex-fml-availability-series
+    title: { en: 'The same two parts, arranged twice', ar: 'الجزآن أنفسهما في ترتيبين' }
+    problem:
+      - p: { en: 'Two independent components have the availabilities $0.9$ and $0.8$. How available is the system if both are needed, and if one is enough?', ar: 'مكوّنان مستقلان توافرهما $0.9$ و$0.8$. ما توافر النظام إذا لزم الاثنان معًا، وما توافره إذا كفى أحدهما؟' }
+    given: { A: '0.9', B: '0.8' }
+    steps:
+      - text: { en: 'Both needed: multiply the availabilities.', ar: 'إذا لزم الاثنان: اضرب قيمتي التوافر.' }
+        math: '0.9 \cdot 0.8 = 0.72'
+      - text: { en: 'One is enough: multiply the unavailabilities and subtract from $1$.', ar: 'إذا كفى أحدهما: اضرب قيمتي عدم التوافر واطرح من $1$.' }
+        math: '1 - 0.1 \cdot 0.2 = 0.98'
+    result: { en: 'In series $0.72$, in parallel $0.98$.', ar: 'على التوالي $0.72$، وعلى التوازي $0.98$.' }
+    answer: ['0.72', '0.98']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == 1 - (1 - given.A) - (1 - given.B) + (1 - given.A) * (1 - given.B)'
+        - 'answer[1] == given.A + given.B - given.A * given.B'
+- id: fml-error-budget
+  name: { en: 'Error budget and burn rate', ar: 'ميزانية الخطأ ومعدل استهلاكها' }
+  tex: 'B = (1 - S) \cdot N, \quad r = \frac{e}{1 - S}'
+  variables:
+    - { tex: 'S', means: { en: 'the service level objective, a number below $1$', ar: 'هدف مستوى الخدمة، وهو عدد أصغر من $1$' } }
+    - { tex: 'N', means: { en: 'the number of requests in the period', ar: 'عدد الطلبات خلال المدة' } }
+    - { tex: 'B', means: { en: 'the error budget: the number of requests that may fail', ar: 'ميزانية الخطأ: عدد الطلبات التي يجوز أن تفشل' } }
+    - { tex: 'e', means: { en: 'the share of failed requests that is observed now', ar: 'نسبة الطلبات الفاشلة التي نلاحظها الآن' } }
+    - { tex: 'r', means: { en: 'the burn rate', ar: 'معدل الاستهلاك' } }
+  conditions:
+    - { en: 'Only for $S < 1$. For $S = 1$ the budget is $0$ and there is no burn rate.', ar: 'فقط عندما $S < 1$. وإذا كان $S = 1$ فالميزانية $0$ ولا يوجد معدل استهلاك.' }
+    - { en: 'A full budget lasts for the period divided by $r$, as long as the traffic and $e > 0$ stay the same.', ar: 'تكفي الميزانية الكاملة لمدة تساوي المدة الأصلية مقسومة على $r$، ما دام حجم الطلبات ثابتًا وبقيت $e > 0$ ثابتة.' }
+  example:
+    id: ex-fml-error-budget
+    title: { en: 'Budget and burn rate', ar: 'الميزانية ومعدل الاستهلاك' }
+    problem:
+      - p: { en: 'The objective is $0.99$ for $50000$ requests. At the moment $0.03$ of the requests fail. Find the budget and the burn rate.', ar: 'الهدف $0.99$ لعدد $50000$ من الطلبات. ويفشل في هذه اللحظة $0.03$ من الطلبات. أوجد الميزانية ومعدل الاستهلاك.' }
+    given: { S: '0.99', N: 50000, e: '0.03' }
+    steps:
+      - text: { en: 'One hundredth of the requests may fail.', ar: 'يجوز أن يفشل جزء من مئة من الطلبات.' }
+        math: 'B = 0.01 \cdot 50000 = 500'
+      - text: { en: 'Compare the observed share with the allowed one.', ar: 'قارن النسبة الملاحظة بالنسبة المسموح بها.' }
+        math: 'r = \frac{0.03}{0.01} = 3'
+    values: { B: 'given.N - given.S * given.N', r: 'given.e * given.N / (given.N - given.S * given.N)' }
+    result: { en: 'The budget is $500$ requests, and it is being used $3$ times as fast as allowed.', ar: 'الميزانية $500$ طلب، وهي تُستهلك بسرعة تساوي $3$ أمثال المسموح به.' }
+    answer: [500, 3]
+    check: { by: claims, claims: ['given.S * given.N + answer[0] == given.N', 'given.S + given.e / answer[1] == 1'] }

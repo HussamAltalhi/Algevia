@@ -69,26 +69,34 @@ export default function CloudSection() {
     pendingLogin = undefined;
     if (!enabled) return;
     let live = true;
+    // Checks overlap: an answer that was under way when the device went offline must not replace the newer result.
+    let started = 0;
+    let shown = 0;
+    const begin = () => {
+      const n = ++started;
+      return (st: Status) => {
+        if (!live || n < shown) return;
+        shown = n;
+        setStatus(st);
+      };
+    };
     void (async () => {
+      const show = begin();
       const m = await loadSession();
       try {
-        const st = login ? await m.completeSignIn(login) : await m.status();
-        if (live) setStatus(st);
+        show(login ? await m.completeSignIn(login) : await m.status());
       } catch (e) {
         if (live) {
           setNoteKey(`cloud.err.${e instanceof m.CloudError ? e.code : 'server'}`);
-          setStatus(await m.status().catch(() => ({ state: 'signed_out' }) as Status));
+          begin()(await m.status().catch(() => ({ state: 'signed_out' }) as Status));
         }
       }
     })();
     // going offline shows the local state; coming back online checks the session with the server again
-    const recheck = () =>
-      void loadSession().then((m) =>
-        m.status().then(
-          (st) => live && setStatus(st),
-          () => undefined,
-        ),
-      );
+    const recheck = () => {
+      const show = begin();
+      void loadSession().then((m) => m.status().then(show, () => undefined));
+    };
     addEventListener('online', recheck);
     addEventListener('offline', recheck);
     // a sign-in or sign-out in another tab of the app (the session is shared between tabs in memory, D-56)

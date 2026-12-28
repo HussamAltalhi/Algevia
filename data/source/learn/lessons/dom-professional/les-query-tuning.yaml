@@ -1,0 +1,312 @@
+id: les-query-tuning
+version: 1
+level: advanced
+minutes: 45
+title: { en: 'Reading a query plan', ar: 'قراءة خطة الاستعلام' }
+teaches: [con-query-plan]
+intro:
+  - p:
+      en: 'Yesterday a report took one second, today it takes four minutes, and nobody has changed the query. SQL says only what is wanted; how it is done is decided by the database anew. To find the cause, one has to see its decision. This lesson reads such decisions, calculates what they cost, and shows which changes to a query really help.'
+      ar: 'استغرق تقرير أمس ثانية واحدة، ويستغرق اليوم أربع دقائق، ولم يغيّر أحد الاستعلام. لا تحدد لغة SQL إلا ما هو المطلوب، أما كيفية تنفيذه فتقررها قاعدة البيانات بنفسها وقد تغيّر قرارها. ولمعرفة السبب يجب أن نرى هذا القرار. يقرأ هذا الدرس مثل هذه القرارات، ويحسب تكلفتها، ويبيّن أي تغييرات في الاستعلام تفيد حقًا.'
+objectives:
+  - { en: 'Read a plan from the inside outwards and find its most expensive step.', ar: 'قراءة الخطة من الداخل إلى الخارج وتحديد أغلى خطواتها.' }
+  - { en: 'Estimate row counts and say when the estimate goes wrong.', ar: 'تقدير أعداد الصفوف وبيان متى يخطئ التقدير.' }
+  - { en: 'Compare nested loop, index and hash join by the rows they touch.', ar: 'المقارنة بين الربط بحلقتين متداخلتين والربط بالفهرس والربط بالتجزئة بحسب الصفوف التي تمر بها.' }
+  - { en: 'Rewrite a condition so that an index can be used, without changing the result.', ar: 'إعادة كتابة شرط بحيث يمكن استعمال الفهرس، دون تغيير النتيجة.' }
+definitions: [trm-query-plan, trm-full-scan, trm-index, trm-selectivity]
+theory:
+  - title: { en: 'A plan is a tree of steps', ar: 'الخطة شجرة من الخطوات' }
+    body:
+      - p:
+          en: 'Most database systems have a command that shows the plan of a query, usually `EXPLAIN` in front of the query. The layout differs from system to system. The documentation of SQLite even warns that its output is meant for reading by people and may change with every version. In this lesson plans are therefore written in a notation of our own:'
+          ar: 'في أغلب أنظمة قواعد البيانات أمر يعرض خطة الاستعلام، وهو في العادة `EXPLAIN` قبل الاستعلام. ويختلف شكل العرض من نظام إلى آخر. بل إن توثيق SQLite ينبّه إلى أن مخرجاته موجهة إلى قارئ بشري وقد تتغير مع كل إصدار. لذلك نكتب الخطط في هذا الدرس بترميز خاص بنا:'
+      - code:
+          lang: text
+          src: |
+            sort by total                               4 rows
+              group by city                             4 rows
+                hash join on customer                 800 rows
+                  index search orders (day)           800 rows
+                  full scan customer                20000 rows
+      - p:
+          en: 'Each step receives the rows of the steps that are indented under it and hands its own rows to the step above. So a plan is read from the inside outwards: here 800 orders of a day are found through an index, all 20000 customers are read, both are joined, then grouped and sorted. The number says how many rows leave the step.'
+          ar: 'تتلقى كل خطوة صفوف الخطوات المزاحة إلى الداخل تحتها، وتسلّم صفوفها إلى الخطوة التي فوقها. لذلك تُقرأ الخطة من الداخل إلى الخارج: يُعثر هنا على 800 طلب من يوم واحد عبر فهرس، ويُقرأ العملاء كلهم وعددهم 20000، ثم يُربط الاثنان، ثم يُجمَّعان ويُرتَّبان. ويبيّن العدد كم صفًا يخرج من الخطوة.'
+  - title: { en: 'Where the numbers come from', ar: 'من أين تأتي الأعداد' }
+    body:
+      - p:
+          en: 'Before the query runs, the optimiser can only estimate these numbers. It keeps statistics: how many rows a table has, how many different values a column has, often also which values are frequent. For a condition `column = value` with $d$ different values, the simplest estimate is the selectivity $1/d$. If two conditions are joined by `AND`, their selectivities are multiplied.'
+          ar: 'قبل تشغيل الاستعلام لا يستطيع المحسِّن (optimiser) إلا أن يقدّر هذه الأعداد. وهو يحتفظ بإحصاءات: عدد صفوف الجدول، وعدد القيم المختلفة في العمود، وكثيرًا ما يعرف أيضًا القيم الشائعة. وللشرط `column = value` مع $d$ من القيم المختلفة يكون أبسط تقدير هو الانتقائية $1/d$. وإذا رُبط شرطان بـ `AND` ضُربت انتقائيتاهما.'
+      - p:
+          en: 'Two assumptions are hidden in this: all values are equally frequent, and the conditions are independent of each other. If one of them is wrong, the estimate can be wrong by orders of magnitude, and the plan is built on it. The same happens when a table has grown strongly since the statistics were collected. That is a common reason why an unchanged query suddenly becomes slow.'
+          ar: 'في ذلك فرضيتان خفيتان: أن القيم كلها متساوية التكرار، وأن الشرطين مستقلان أحدهما عن الآخر. فإذا لم تصح إحداهما فقد يبتعد التقدير عن الحقيقة عشرات المرات أو مئاتها، وعليه تُبنى الخطة. ويحدث الأمر نفسه إذا كبر الجدول كثيرًا منذ جمع الإحصاءات. وهذا سبب شائع لبطء مفاجئ في استعلام لم يتغير.'
+  - title: { en: 'Three ways to join', ar: 'ثلاث طرق للربط' }
+    body:
+      - p:
+          en: 'Let $a$ be the number of rows on one side and $b$ the number on the other.'
+          ar: 'ليكن $a$ عدد الصفوف في أحد الطرفين و$b$ عددها في الطرف الآخر.'
+      - table:
+          head:
+            - { en: 'Method', ar: 'الطريقة' }
+            - { en: 'What happens', ar: 'ماذا يحدث' }
+            - { en: 'Rows touched', ar: 'الصفوف التي يُمَرّ بها' }
+          rows:
+            - [ { en: 'nested loop', ar: 'حلقتان متداخلتان (nested loop)' }, { en: 'every row of one side is compared with every row of the other', ar: 'يُقارن كل صف في طرف بكل صف في الطرف الآخر' }, '$a \cdot b$' ]
+            - [ { en: 'nested loop with index', ar: 'حلقة مع فهرس' }, { en: 'for each of the $a$ rows, the partners are looked up in an index of the other table', ar: 'لكل صف من الصفوف وعددها $a$ يُبحث عن مقابلاته في فهرس الجدول الآخر' }, { en: '$a$ searches, plus the partners found', ar: '$a$ من عمليات البحث، إضافة إلى المقابلات الموجودة' } ]
+            - [ { en: 'hash join', ar: 'ربط بالتجزئة (hash join)' }, { en: 'the smaller side is put into a hash table in memory, then the other is read once', ar: 'يوضع الطرف الأصغر في جدول تجزئة في الذاكرة، ثم يُقرأ الآخر مرة واحدة' }, '$a + b$' ]
+      - p:
+          en: 'A hash join needs a condition with `=`, since a hash table finds only equal values. If both sides are already sorted by the join column, they can also be read side by side like two sorted lists; this is a merge join. None of the methods is always best. A few rows on one side speak for the index, many rows on both sides for the hash join.'
+          ar: 'يحتاج الربط بالتجزئة إلى شرط فيه `=`، لأن جدول التجزئة لا يجد إلا القيم المتساوية. وإذا كان الطرفان مرتبين أصلًا بحسب عمود الربط أمكن أن يُقرآ جنبًا إلى جنب كقائمتين مرتبتين، وهذا هو الربط بالدمج (merge join). ولا توجد طريقة هي الأفضل دائمًا: فقلة الصفوف في أحد الطرفين ترجّح الفهرس، وكثرتها في الطرفين ترجّح الربط بالتجزئة.'
+  - title: { en: 'Conditions that an index understands', ar: 'شروط يفهمها الفهرس' }
+    body:
+      - p:
+          en: 'An index is sorted by the stored values. It can jump to a value or to the start of a range of them. As soon as the column stands inside a function or a calculation, the query asks for something that is not sorted anywhere, and it has to be calculated for every row. The column must stand alone on one side:'
+          ar: 'الفهرس مرتب بحسب القيم المخزّنة، ويستطيع أن يقفز إلى قيمة أو إلى بداية مجال منها. وما إن يوضع العمود داخل دالة أو عملية حسابية حتى يصبح السؤال عن شيء غير مرتب في أي مكان، فيلزم الحساب لكل صف. لذلك يجب أن يقف العمود وحده في طرف:'
+      - table:
+          head:
+            - { en: 'Reads everything', ar: 'يقرأ كل شيء' }
+            - { en: 'Can use an index', ar: 'يستطيع استعمال الفهرس' }
+          rows:
+            - [ '`price * 2 > 100`', '`price > 50`' ]
+            - [ "`strftime('%Y', day) = '2026'`", "`day >= '2026-01-01' AND day < '2027-01-01'`" ]
+            - [ "`name LIKE '%berg'`", { en: "`name LIKE 'Berg%'`, if the sort order of the index fits (another question, of course)", ar: "`name LIKE 'Berg%'`، إذا كان ترتيب الفهرس مناسبًا (وهو سؤال مختلف طبعًا)" } ]
+      - p:
+          en: 'Some systems can also index the result of a function. And if an index contains all columns the query needs, the table is not read at all. Such an index is called covering for this query.'
+          ar: 'تستطيع بعض الأنظمة أيضًا أن تفهرس نتيجة دالة. وإذا احتوى الفهرس على كل الأعمدة التي يحتاج إليها الاستعلام فلا يُقرأ الجدول أصلًا. ويُسمى مثل هذا الفهرس مغطّيًا لهذا الاستعلام (covering index).'
+      - list:
+          - { en: 'Measure the slow query with realistic amounts of data, more than once: the second run often finds its pages in memory.', ar: 'قس الاستعلام البطيء على كمية واقعية من البيانات، وأكثر من مرة: فكثيرًا ما يجد التشغيل الثاني صفحاته في الذاكرة.' }
+          - { en: 'Compare estimated and real row counts step by step. The innermost step at which they differ widely is the place to look.', ar: 'قارن أعداد الصفوف المقدرة بالحقيقية خطوة خطوة. وأول خطوة من الداخل يتسع عندها الفرق هي موضع البحث.' }
+          - { en: 'Change one thing, for example the statistics, the condition or an index, and measure again.', ar: 'غيّر شيئًا واحدًا، كالإحصاءات أو الشرط أو فهرس، ثم قس من جديد.' }
+        ordered: true
+examples:
+  - id: ex-plan-suspect
+    title: { en: 'Is the full scan to blame?', ar: 'هل المسح الكامل هو السبب؟' }
+    problem:
+      - p:
+          en: 'In this plan 800 orders are joined with their customers. The customer table has 20000 rows, 50 per page. A colleague wants to replace the full scan with 800 index searches of 4 pages each. Does that help?'
+          ar: 'تُربط في هذه الخطة 800 طلب بعملائها. في جدول العملاء 20000 صف، في كل صفحة 50 منها. يريد زميل أن يستبدل بالمسح الكامل 800 عملية بحث في فهرس، تقرأ كل منها 4 صفحات. هل يفيد ذلك؟'
+      - code:
+          lang: text
+          src: |
+            hash join on customer             800 rows
+              index search orders (day)       800 rows
+              full scan customer            20000 rows
+    given: { rows: 20000, perPage: 50, searches: 800, pages: 4 }
+    steps:
+      - text: { en: 'The scan looks frightening because of its 20000 rows. What counts is the pages.', ar: 'يبدو المسح مخيفًا بصفوفه وعددها 20000. لكن المهم هو الصفحات.' }
+        math: '\frac{20000}{50} = 400'
+      - text: { en: 'The index searches read their pages one by one:', ar: 'وتقرأ عمليات البحث في الفهرس صفحاتها واحدة واحدة:' }
+        math: '800 \cdot 4 = 3200'
+      - text: { en: 'The upper pages of the index will soon be in memory. But 800 accesses to the customer table remain. If the customers are spread evenly, these hit most of its 400 pages anyway, only in scattered order instead of one after the other.', ar: 'ستكون الصفحات العليا من الفهرس في الذاكرة بعد قليل. لكن تبقى 800 عملية وصول إلى جدول العملاء. وإذا كان العملاء موزعين بالتساوي أصابت هذه العمليات أغلب صفحاته وعددها 400 على أي حال، لكنها تصيبها متفرقة لا واحدة بعد أخرى.' }
+    result: { en: 'No. The scan reads $400$ pages, the index searches up to $3200$. With 50 orders instead of 800 the answer would be different.', ar: 'لا. يقرأ المسح $400$ صفحة، وتقرأ عمليات البحث في الفهرس حتى $3200$. ولو كانت الطلبات 50 بدل 800 لاختلف الجواب.' }
+    answer: [400, 3200]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * given.perPage == given.rows and answer[1] / given.pages == given.searches'
+        - 'answer[0] < given.searches < answer[1]'
+        - '50 * given.pages < answer[0]'
+  - id: ex-plan-estimate
+    title: { en: 'An estimate that holds and one that does not', ar: 'تقدير يصح وآخر لا يصح' }
+    problem:
+      - p:
+          en: 'A table has 120000 orders. There are 4 states of an order, 30 cities and 300 postcodes; every postcode belongs to exactly one city, and all values are equally frequent. State and city are independent of each other. How many rows match (a) one state and one city, (b) one postcode and its city? What does the simple estimate say?'
+          ar: 'في جدول 120000 طلب. للطلب 4 حالات، وتوجد 30 مدينة و300 رمز بريدي. ينتمي كل رمز بريدي إلى مدينة واحدة بالضبط، والقيم كلها متساوية التكرار. والحالة والمدينة مستقلتان إحداهما عن الأخرى. كم صفًا يطابق (أ) حالة واحدة ومدينة واحدة، (ب) رمزًا بريديًا ومدينته؟ وماذا يقول التقدير البسيط؟'
+    given: { N: 120000, states: 4, cities: 30, postcodes: 300 }
+    steps:
+      - text: { en: '(a) The selectivities are multiplied. The conditions are independent, so the estimate is right.', ar: '(أ) تُضرب الانتقائيتان. والشرطان مستقلان، فالتقدير صحيح.' }
+        math: '120000 \cdot \frac{1}{4} \cdot \frac{1}{30} = 1000'
+      - text: { en: '(b) The same calculation gives a tiny number.', ar: '(ب) يعطي الحساب نفسه عددًا ضئيلًا.' }
+        math: '120000 \cdot \frac{1}{30} \cdot \frac{1}{300} = \frac{40}{3} \approx 13.3'
+      - text: { en: 'In truth the condition on the city says nothing new: whoever knows the postcode knows the city. Only the postcode counts.', ar: 'والحقيقة أن شرط المدينة لا يضيف شيئًا: فمن يعرف الرمز البريدي يعرف المدينة. لا يُحسب إلا الرمز البريدي.' }
+        math: '\frac{120000}{300} = 400'
+      - text: { en: 'The estimate is too small by a factor of 30. The optimiser will prefer a method for a handful of rows. Some systems can be told that two columns depend on each other.', ar: 'التقدير أصغر من الحقيقة 30 مرة. وسيفضّل المحسِّن طريقة تناسب عددًا قليلًا من الصفوف. ويمكن إخبار بعض الأنظمة بأن عمودين يعتمد أحدهما على الآخر.' }
+    result: { en: '(a) $1000$ rows, as estimated. (b) $400$ rows, although about 13 are estimated.', ar: '(أ) $1000$ صف كما في التقدير. (ب) $400$ صف مع أن التقدير نحو 13.' }
+    answer: [1000, 400]
+    check: { by: script }
+  - id: ex-plan-joins
+    title: { en: 'The same join, three costs', ar: 'الربط نفسه بثلاث تكاليف' }
+    problem:
+      - p:
+          en: 'A condition leaves 50 of 2500 customers. They are joined with 100000 orders; every customer has 40. How many rows does each of the three methods touch: nested loop, hash join, nested loop with an index on `orders(customer)`? Would the choice be the same for all 2500 customers?'
+          ar: 'يُبقي شرط 50 عميلًا من 2500. ويُربط هؤلاء بجدول فيه 100000 طلب، ولكل عميل 40 منها. كم صفًا تمر به كل من الطرق الثلاث: حلقتان متداخلتان، والربط بالتجزئة، وحلقة مع فهرس على `orders(customer)`؟ وهل يبقى الاختيار نفسه مع العملاء كلهم وعددهم 2500؟'
+    given: { a: 50, all: 2500, b: 100000, each: 40 }
+    steps:
+      - text: { en: 'The nested loop compares every pair.', ar: 'تقارن الحلقتان المتداخلتان كل زوج.' }
+        math: '50 \cdot 100000 = 5000000'
+      - text: { en: 'The hash join reads each side once.', ar: 'ويقرأ الربط بالتجزئة كل طرف مرة واحدة.' }
+        math: '50 + 100000 = 100050'
+      - text: { en: 'With the index there are 50 searches, and only the partners are fetched.', ar: 'ومع الفهرس توجد 50 عملية بحث، ولا تُجلب إلا المقابلات.' }
+        math: '50 \cdot 40 = 2000'
+      - text: { en: 'With all customers, the index would fetch all 100000 orders too, but in 2500 separate searches and from scattered pages. Then the hash join is cheaper: it reads the table from beginning to end.', ar: 'أما مع العملاء كلهم فيجلب الفهرس أيضًا الطلبات كلها وعددها 100000، لكن في 2500 عملية بحث منفصلة ومن صفحات متفرقة. عندئذ يكون الربط بالتجزئة أرخص، لأنه يقرأ الجدول من بدايته إلى نهايته.' }
+    result: { en: 'Nested loop $5000000$, hash join $100050$, with index $2000$ rows. For 50 customers the index is best, for all of them the hash join.', ar: 'الحلقتان المتداخلتان $5000000$ صف، والربط بالتجزئة $100050$، ومع الفهرس $2000$. الفهرس هو الأفضل مع 50 عميلًا، والربط بالتجزئة هو الأفضل معهم جميعًا.' }
+    answer: [5000000, 100050, 2000]
+    check: { by: script }
+  - id: ex-plan-order
+    title: { en: 'Begin with the small number', ar: 'ابدأ بالعدد الصغير' }
+    problem:
+      - p:
+          en: 'Wanted: all order lines of the customers in Harbour. There are 2000 customers, 10 of them in Harbour, 50 orders per customer and 4 lines per order. How many rows arise altogether as intermediate results if the plan (a) begins with the customers in Harbour, (b) first joins all orders with all lines? Count the rows after each step, including the last.'
+          ar: 'المطلوب بنود الطلبات كلها لعملاء مدينة Harbour. يوجد 2000 عميل، منهم 10 في Harbour، ولكل عميل 50 طلبًا، وفي كل طلب 4 بنود. كم صفًا ينشأ إجمالًا في النتائج الوسيطة إذا (أ) بدأت الخطة بعملاء Harbour، (ب) ربطت أولًا الطلبات كلها بالبنود كلها؟ عُدّ الصفوف بعد كل خطوة، ومنها الأخيرة.'
+    given: { customers: 2000, harbour: 10, orders: 50, lines: 4 }
+    steps:
+      - text: { en: '(a) 10 customers, their orders, the lines of these orders:', ar: '(أ) 10 عملاء، ثم طلباتهم، ثم بنود هذه الطلبات:' }
+        math: '10 + 10 \cdot 50 + 10 \cdot 50 \cdot 4 = 10 + 500 + 2000 = 2510'
+      - text: { en: '(b) The first join produces every line in the shop. Only then does the city sort out 199 of 200 rows.', ar: '(ب) ينتج الربط الأول كل بند في المتجر. وبعد ذلك فقط يستبعد شرط المدينة 199 من كل 200 صف.' }
+        math: '2000 \cdot 50 \cdot 4 + 2000 = 402000'
+      - text: { en: 'The result is the same. For inner joins, the optimiser may choose the order itself, however the query is written. It can only choose well if it knows that the condition on the city leaves so few customers.', ar: 'والنتيجة واحدة. وفي الربط الداخلي يجوز للمحسِّن أن يختار الترتيب بنفسه مهما كانت كتابة الاستعلام. لكنه لا يحسن الاختيار إلا إذا عرف أن شرط المدينة يُبقي عددًا قليلًا كهذا من العملاء.' }
+    result: { en: '(a) $2510$ rows, (b) $402000$ rows.', ar: '(أ) $2510$ صفوف، (ب) $402000$ صف.' }
+    answer: [2510, 402000]
+    check: { by: script }
+  - id: ex-plan-year
+    title: { en: 'One year, three conditions', ar: 'سنة واحدة وثلاثة شروط' }
+    problem:
+      - p:
+          en: 'How many visits fall in the year 2026? The first condition hides the column in a function. Which of the other two may replace it?'
+          ar: 'كم زيارة تقع في سنة 2026؟ يخفي الشرط الأول العمود داخل دالة. أي الشرطين الآخرين يجوز أن يحل محله؟'
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE visit(id INTEGER PRIMARY KEY, moment TEXT);
+            CREATE INDEX visit_moment ON visit(moment);
+            INSERT INTO visit VALUES
+              (1, '2025-12-31 23:50'), (2, '2026-01-01 00:05'), (3, '2026-06-14 09:30'),
+              (4, '2026-12-31 18:30'), (5, '2027-01-01 08:00');
+          src: |
+            SELECT
+              (SELECT COUNT(*) FROM visit WHERE strftime('%Y', moment) = '2026') AS with_function,
+              (SELECT COUNT(*) FROM visit WHERE moment BETWEEN '2026-01-01' AND '2026-12-31') AS with_between,
+              (SELECT COUNT(*) FROM visit WHERE moment >= '2026-01-01' AND moment < '2027-01-01') AS with_range;
+          out: |
+            with_function | with_between | with_range
+            3 | 2 | 3
+    steps:
+      - text: { en: 'The function has to be calculated for every row. The two others describe a range of the sorted column, so the index can jump to its beginning.', ar: 'يجب حساب الدالة لكل صف. أما الشرطان الآخران فيصفان مجالًا من العمود المرتب، فيستطيع الفهرس أن يقفز إلى بدايته.' }
+      - text: { en: '`BETWEEN` loses visit 4. Compared as text, `2026-12-31 18:30` is longer and therefore larger than `2026-12-31`: the last day ends at its very beginning.', ar: 'يُسقط `BETWEEN` الزيارة 4. فعند المقارنة بوصفهما نصين يكون `2026-12-31 18:30` أطول، وبذلك أكبر، من `2026-12-31`: أي إن اليوم الأخير ينتهي عند أول لحظة منه.' }
+      - text: { en: 'The half-open range includes the start and excludes the start of the next year. It is right however precise the times are. A faster query with another result is not an improvement, so compare the results too.', ar: 'يشمل المجال نصف المفتوح البداية ويستثني بداية السنة التالية، وهو صحيح مهما بلغت دقة الأوقات. والاستعلام الأسرع الذي يعطي نتيجة أخرى ليس تحسينًا، فقارن النتائج أيضًا.' }
+    result: { en: 'The half-open range finds $3$ visits like the function; `BETWEEN` finds only $2$.', ar: 'يجد المجال نصف المفتوح $3$ زيارات مثل الدالة، ولا يجد `BETWEEN` إلا $2$.' }
+    check: { by: code }
+  - id: ex-plan-covering
+    title: { en: 'When the index is enough', ar: 'عندما يكفي الفهرس وحده' }
+    problem:
+      - p:
+          en: 'Customer 17 has 300 orders, scattered over the table. The query is `SELECT SUM(amount) FROM orders WHERE customer = 17`. An index has 3 levels and 250 entries per leaf. How many pages are read at most with an index on `(customer)`, neglecting further leaves, and how many at most with an index on `(customer, amount)`?'
+          ar: 'للعميل 17 في الجدول 300 طلب متفرقة. والاستعلام هو `SELECT SUM(amount) FROM orders WHERE customer = 17`. للفهرس 3 مستويات، وفي كل ورقة 250 مدخلًا. كم صفحة تُقرأ على الأكثر مع فهرس على `(customer)` إذا أهملنا الأوراق الإضافية؟ وكم صفحة تُقرأ على الأكثر مع فهرس على `(customer, amount)`؟'
+    given: { m: 300, h: 3, f: 250 }
+    steps:
+      - text: { en: 'The first index knows the rows, but not the amounts. Each of the 300 amounts is fetched from the table.', ar: 'يعرف الفهرس الأول الصفوف لا المبالغ. فيُجلب كل مبلغ من المبالغ وعددها 300 من الجدول.' }
+        math: '3 + 300 = 303'
+      - text: { en: 'In the second index the amounts stand beside the customer. All 300 entries lie side by side. One leaf holds 250, so they stretch over two leaves, or over three if they begin near the end of the first one.', ar: 'وفي الفهرس الثاني تقف المبالغ بجانب العميل، والمداخل وعددها 300 متجاورة كلها. تتسع الورقة لعدد 250، فتمتد المداخل على ورقتين، أو على ثلاث إذا بدأت قرب نهاية الأولى.' }
+      - text: { en: 'The first of these leaves is already included in the 3 levels.', ar: 'والورقة الأولى منها محسوبة أصلًا ضمن المستويات وعددها 3.' }
+        math: '3 + 2 = 5'
+      - text: { en: 'The table is not touched. Some systems still look at it for rows that have just been changed. And the wider index has to be updated with every change of an amount.', ar: 'ولا يُمس الجدول. لكن بعض الأنظمة ترجع إليه مع الصفوف التي تغيرت للتو. كما يجب تحديث الفهرس الأعرض مع كل تغيير في المبلغ.' }
+    result: { en: 'At most $303$ pages with the first index, at most $5$ with the second.', ar: '$303$ صفحات على الأكثر مع الفهرس الأول، و$5$ على الأكثر مع الثاني.' }
+    answer: [303, 5]
+    check: { by: script }
+  - id: ex-plan-loop
+    title: { en: 'Every query is fast, the page is slow', ar: 'كل استعلام سريع، والصفحة بطيئة' }
+    problem:
+      - p:
+          en: 'A program lists orders with the names of the customers. It fetches the list and then asks for each name separately. The program counts the trips to the database; the data are made up.'
+          ar: 'يعرض برنامج الطلبات مع أسماء العملاء. يجلب القائمة، ثم يسأل عن كل اسم على حدة. يعدّ البرنامج الرحلات إلى قاعدة البيانات، والبيانات مختلقة.'
+      - code:
+          lang: javascript
+          src: |
+            const customers = new Map([[1, 'Mira'], [2, 'Omar'], [3, 'Lina']]);
+            const orders = [{ id: 10, customer: 2 }, { id: 11, customer: 1 }, { id: 12, customer: 2 }, { id: 13, customer: 3 }];
+            let trips = 0;
+            const ask = (answer) => { trips += 1; return answer; };
+
+            const list = ask(orders);
+            const single = list.map((o) => `${o.id} ${ask(customers.get(o.customer))}`);
+            console.log('one by one:', trips, 'trips');
+
+            trips = 0;
+            const joined = ask(orders.map((o) => `${o.id} ${customers.get(o.customer)}`));
+            console.log('one join:', trips, 'trip');
+            console.log('same result:', single.join() === joined.join());
+          out: |
+            one by one: 5 trips
+            one join: 1 trip
+            same result: true
+    steps:
+      - text: { en: 'One trip for the list and one for each of the 4 orders:', ar: 'رحلة للقائمة ورحلة لكل طلب من الطلبات وعددها 4:' }
+        math: '1 + 4 = 5'
+      - text: { en: 'With 200 orders and 4 milliseconds per trip, the page waits 804 milliseconds for the network alone.', ar: 'ومع 200 طلب و4 ملّي ثانية لكل رحلة تنتظر الصفحة 804 ملّي ثانية من أجل الشبكة وحدها.' }
+        math: '(1 + 200) \cdot 4 = 804'
+      - text: { en: 'No plan shows this, because each single plan is perfect. One has to count how often the queries are sent. The remedy is one query with a join.', ar: 'لا تُظهر أي خطة ذلك، لأن كل خطة على حدة ممتازة. يجب عدّ مرات إرسال الاستعلامات. والعلاج استعلام واحد فيه ربط.' }
+    result: { en: '$5$ trips against $1$, with the same result.', ar: '$5$ رحلات مقابل $1$، والنتيجة نفسها.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'When a page of a shop becomes slow, look first at how many queries it sends, then at the plan of the slowest one. Test with as many rows as there will be in a year: a full scan of 100 rows is fast on every developer''s computer.'
+      ar: 'عندما تصبح صفحة في متجر بطيئة فانظر أولًا إلى عدد الاستعلامات التي ترسلها، ثم إلى خطة أبطئها. واختبر بعدد الصفوف الذي ستبلغه بعد سنة: فالمسح الكامل لعدد 100 صف سريع على حاسوب كل مطوّر.'
+mistakes:
+  - wrong: { en: 'Wanting to remove every full scan.', ar: 'الرغبة في إزالة كل مسح كامل.' }
+    right: { en: 'For small tables and for conditions that keep many rows, it is the cheapest way.', ar: 'هو أرخص طريقة مع الجداول الصغيرة ومع الشروط التي تُبقي صفوفًا كثيرة.' }
+  - wrong: { en: 'Reading a plan from top to bottom, as if the first line came first.', ar: 'قراءة الخطة من أعلى إلى أسفل كأن السطر الأول يُنفَّذ أولًا.' }
+    right: { en: 'The rows come from the steps furthest inside. The top line delivers the result.', ar: 'تأتي الصفوف من الخطوات الأبعد إلى الداخل، ويسلّم السطر الأعلى النتيجة.' }
+  - wrong: { en: 'Creating an index and assuming that it is used.', ar: 'إنشاء فهرس وافتراض أنه مستعمل.' }
+    right: { en: 'Look at the plan again. A function around the column or an outdated estimate can prevent it.', ar: 'انظر في الخطة من جديد. فقد تمنع ذلك دالة حول العمود أو تقدير قديم.' }
+summary:
+  - { en: 'A plan is read from the inside outwards; the row counts between the steps decide the cost.', ar: 'تُقرأ الخطة من الداخل إلى الخارج، وأعداد الصفوف بين الخطوات هي التي تحدد التكلفة.' }
+  - { en: 'Estimates multiply selectivities and fail when conditions depend on each other or statistics are out of date.', ar: 'تضرب التقديرات الانتقائيات بعضها في بعض، وتخطئ إذا اعتمد شرط على آخر أو كانت الإحصاءات قديمة.' }
+  - { en: 'Few rows on one side: index. Many on both sides, with `=`: hash join.', ar: 'صفوف قليلة في أحد الطرفين: الفهرس. وصفوف كثيرة في الطرفين مع `=`: الربط بالتجزئة.' }
+  - { en: 'The column must stand alone in the condition for the index to find a starting point.', ar: 'يجب أن يقف العمود وحده في الشرط حتى يجد الفهرس موضعًا يبدأ منه.' }
+checks:
+  - id: chk-plan-condition
+    ask:
+      - p:
+          en: 'There is an index on `reader(name)`. With which condition can the database jump to one place in this index?'
+          ar: 'يوجد فهرس على `reader(name)`. مع أي شرط تستطيع قاعدة البيانات أن تقفز إلى موضع واحد في هذا الفهرس؟'
+    options:
+      - { en: "`upper(name) = 'LINA'`", ar: "`upper(name) = 'LINA'`" }
+      - { en: "`name LIKE '%na'`", ar: "`name LIKE '%na'`" }
+      - { en: "`name = 'Lina'`", ar: "`name = 'Lina'`" }
+      - { en: "`substr(name, 1, 2) = 'Li'`", ar: "`substr(name, 1, 2) = 'Li'`" }
+    correct: [2]
+    given:
+      setup: 'CREATE TABLE reader(id INTEGER PRIMARY KEY, name TEXT, city TEXT); CREATE INDEX reader_name ON reader(name);'
+      options: ["upper(name) = 'LINA'", "name LIKE '%na'", "name = 'Lina'", "substr(name, 1, 2) = 'Li'"]
+    explain:
+      en: 'Only here is a stored value compared. The names ending in "na" are scattered over the whole alphabet. The first two letters would lie together, but the database sees a function and does not know that.'
+      ar: 'هنا فقط تُقارن قيمة مخزّنة. والأسماء المنتهية بـ «na» متفرقة على الأبجدية كلها. أما الأسماء التي تشترك في أول حرفين فمتجاورة فعلًا، لكن قاعدة البيانات ترى دالة ولا تعرف ذلك.'
+    check: { by: script }
+  - id: chk-plan-rows
+    ask:
+      - p:
+          en: 'A table of 90000 products has 12 categories and 5 colours. The optimiser assumes equal frequency and independence. How many rows does it estimate for one category and one colour?'
+          ar: 'في جدول 90000 منتج، ولها 12 فئة و5 ألوان. يفترض المحسِّن تساوي التكرار والاستقلال. كم صفًا يقدّر لفئة واحدة ولون واحد؟'
+    form: { t: num, d: 1, c: ['1500', '0', '0', '0'] }
+    given: { N: 90000, d: [12, 5] }
+    explain:
+      en: '$\frac{90000}{12 \cdot 5} = 1500$. Whoever adds the selectivities instead of multiplying them calculates the case `OR`, and even that only roughly.'
+      ar: '$\frac{90000}{12 \cdot 5} = 1500$. ومن يجمع الانتقائيتين بدل ضربهما يحسب حالة `OR`، وحتى هذه بصورة تقريبية فقط.'
+    check: { by: claims, claims: ['answer * given.d[0] * given.d[1] == given.N'] }
+  - id: chk-plan-wrong-estimate
+    ask:
+      - p:
+          en: 'A plan joins two tables with one index search for each row of the first; a search reads 4 pages. The optimiser estimated 10 rows, but 80000 arrive. How many pages did it expect, and how many are read in the model, in this order? (A hash join would have read 5000.)'
+          ar: 'تربط خطة جدولين ببحث واحد في الفهرس لكل صف من الجدول الأول، ويقرأ البحث الواحد 4 صفحات. قدّر المحسِّن 10 صفوف، لكن وصل 80000. كم صفحة توقّع؟ وكم صفحة تُقرأ في النموذج؟ اكتبهما بهذا الترتيب. (كان الربط بالتجزئة سيقرأ 5000.)'
+    form: { t: tuple, items: [ { t: num, d: 1, c: ['40', '0', '0', '0'] }, { t: num, d: 1, c: ['320000', '0', '0', '0'] } ] }
+    given: { pages: 4, estimate: 10, real: 80000, hash: 5000 }
+    explain:
+      en: 'Expected were $10 \cdot 4 = 40$ pages, so the choice was sensible. In fact it is $80000 \cdot 4 = 320000$, far more than 5000. The plan is not to be repaired first but the estimate: collect the statistics anew.'
+      ar: 'كان المتوقع $10 \cdot 4 = 40$ صفحة، فالاختيار كان معقولًا. أما الواقع فهو $80000 \cdot 4 = 320000$، وهو أكثر بكثير من 5000. وما يُصلَح أولًا ليس الخطة بل التقدير: اجمع الإحصاءات من جديد.'
+    check: { by: script }
+  - id: chk-plan-hash
+    ask:
+      - p: { en: 'For which of these join conditions is a hash join not possible?', ar: 'مع أي شرط من شروط الربط هذه لا يمكن الربط بالتجزئة؟' }
+    options:
+      - { en: '`o.customer = c.id`', ar: '`o.customer = c.id`' }
+      - { en: '`a.shop = b.shop AND a.day = b.day`', ar: '`a.shop = b.shop AND a.day = b.day`' }
+      - { en: '`p.price BETWEEN t.low AND t.high`', ar: '`p.price BETWEEN t.low AND t.high`' }
+      - { en: '`a.shop = b.shop AND a.day < b.day`', ar: '`a.shop = b.shop AND a.day < b.day`' }
+    correct: [2]
+    given: { options: ['o.customer = c.id', 'a.shop = b.shop AND a.day = b.day', 'p.price BETWEEN t.low AND t.high', 'a.shop = b.shop AND a.day < b.day'] }
+    explain:
+      en: 'A hash table finds equal values, not neighbouring ones, and here no two columns are compared with `=`. In the last option the shop is enough for the hash table; the days are compared afterwards.'
+      ar: 'يجد جدول التجزئة القيم المتساوية لا المتجاورة، ولا يُقارن هنا أي عمودين بعلامة `=`. وفي الخيار الأخير يكفي المتجر لجدول التجزئة، ثم تُقارن الأيام بعد ذلك.'
+    check: { by: script }
+related: [les-indexing, les-sql-writing-queries, les-complexity, les-sql-select]
+references: [ref-sqlite-query-plan]
+provenance: { text: original, data: synthetic }

@@ -61,7 +61,7 @@ subjects:
   - id: sub-algorithms
     title: { en: 'Algorithms and data structures', ar: 'الخوارزميات وهياكل البيانات' }
     objectives:
-      - { en: 'Trace an algorithm by hand and state its cost.', ar: 'تتبع خوارزمية يدويًا وبيان كلفتها.' }
+      - { en: 'Trace an algorithm by hand and state its cost.', ar: 'تتبع خوارزمية يدويًا وبيان تكلفتها.' }
       - { en: 'Choose a data structure for a task.', ar: 'اختيار هيكل بيانات مناسب لمهمة.' }
     assessment:
       - { en: 'Verified exercises, tests and the knowledge checks of the lessons.', ar: 'تمارين متحقق منها واختبارات وأسئلة الفهم في الدروس.' }

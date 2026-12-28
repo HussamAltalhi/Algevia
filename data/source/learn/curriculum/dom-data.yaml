@@ -1,0 +1,116 @@
+id: dom-data
+title: { en: 'Data', ar: 'البيانات' }
+summary: { en: 'How data is described, governed, checked, moved and turned into answers.', ar: 'كيف توصف البيانات وتُحكم وتُفحص وتُنقل وتتحول إلى إجابات.' }
+subjects:
+  - id: sub-data-management
+    title: { en: 'Data management', ar: 'إدارة البيانات' }
+    objectives:
+      - { en: 'Follow a record from creation to deletion and name what each stage needs.', ar: 'تتبع سجل من إنشائه إلى حذفه وتسمية ما تحتاج إليه كل مرحلة.' }
+      - { en: 'Tell master, reference, transaction data and metadata apart.', ar: 'التمييز بين البيانات الرئيسية والمرجعية وبيانات المعاملات والبيانات الوصفية.' }
+    assessment:
+      - { en: 'Knowledge checks and worked examples of the lessons; there are no separate exercises.', ar: 'أسئلة الفهم والأمثلة المحلولة في الدروس؛ ولا توجد تمارين مستقلة.' }
+    topics:
+      - id: top-data-lifecycle
+        title: { en: 'The life of a data record', ar: 'دورة حياة البيانات' }
+        lessons:
+          - { id: les-data-lifecycle, status: published }
+      - id: top-data-architecture
+        title: { en: 'Data architecture: where data lives and how it flows', ar: 'معمارية البيانات: أين تُحفظ وكيف تنتقل' }
+        lessons:
+          - { id: les-data-architecture, status: published }
+      - id: top-metadata
+        title: { en: 'Metadata: data about data', ar: 'البيانات الوصفية: بيانات عن البيانات' }
+        lessons:
+          - { id: les-metadata, status: published }
+      - id: top-master-reference-data
+        title: { en: 'Master data and reference data', ar: 'البيانات الرئيسية والبيانات المرجعية' }
+        lessons:
+          - { id: les-master-reference-data, status: published }
+  - id: sub-data-governance
+    title: { en: 'Data governance', ar: 'حوكمة البيانات' }
+    objectives:
+      - { en: 'Compare governance models for a described organisation.', ar: 'المقارنة بين نماذج الحوكمة لمؤسسة موصوفة.' }
+      - { en: 'Assign decisions about data to the right role.', ar: 'إسناد القرارات المتعلقة بالبيانات إلى الدور الصحيح.' }
+    assessment:
+      - { en: 'Knowledge checks and worked examples of the lessons; there are no separate exercises.', ar: 'أسئلة الفهم والأمثلة المحلولة في الدروس؛ ولا توجد تمارين مستقلة.' }
+    topics:
+      - id: top-governance-models
+        title: { en: 'Who decides about data: governance models', ar: 'من يقرر بشأن البيانات: نماذج الحوكمة' }
+        lessons:
+          - { id: les-governance-models, status: published }
+      - id: top-data-stewardship
+        title: { en: 'Ownership, stewardship, policies and the catalog', ar: 'الملكية والإشراف والسياسات ودليل البيانات' }
+        lessons:
+          - { id: les-data-stewardship, status: published }
+  - id: sub-data-quality
+    title: { en: 'Data quality', ar: 'جودة البيانات' }
+    objectives:
+      - { en: 'Measure the quality of a table with stated rules.', ar: 'قياس جودة جدول بقواعد معلنة.' }
+      - { en: 'Trace a quality problem to its cause.', ar: 'تتبع مشكلة في الجودة حتى سببها.' }
+    assessment:
+      - { en: 'Knowledge checks and worked examples of the lessons; there are no separate exercises.', ar: 'أسئلة الفهم والأمثلة المحلولة في الدروس؛ ولا توجد تمارين مستقلة.' }
+    topics:
+      - id: top-quality-dimensions
+        title: { en: 'What good data means: quality dimensions', ar: 'متى تكون البيانات جيدة: أبعاد الجودة' }
+        lessons:
+          - { id: les-quality-dimensions, status: published }
+      - id: top-data-profiling-rules
+        title: { en: 'Profiling data and writing validation rules', ar: 'فحص خصائص البيانات وكتابة قواعد التحقق' }
+        lessons:
+          - { id: les-data-profiling-rules, status: published }
+      - id: top-quality-metrics-observability
+        title: { en: 'Measuring quality over time: metrics and observability', ar: 'قياس الجودة مع الزمن: المقاييس والمراقبة' }
+        lessons:
+          - { id: les-quality-metrics-observability, status: published }
+      - id: top-root-cause-analysis
+        title: { en: 'From symptom to cause: root-cause analysis', ar: 'من العَرَض إلى السبب: تحليل السبب الجذري' }
+        lessons:
+          - { id: les-root-cause-analysis, status: published }
+  - id: sub-data-engineering
+    title: { en: 'Data engineering', ar: 'هندسة البيانات' }
+    objectives:
+      - { en: 'Design a load that can be repeated without wrong results.', ar: 'تصميم تحميل يمكن تكراره دون نتائج خاطئة.' }
+      - { en: 'Model facts and dimensions for a question.', ar: 'نمذجة الحقائق والأبعاد لسؤال معيّن.' }
+    assessment:
+      - { en: 'Knowledge checks of the lessons, and the verified exercises on SQL and relational design.', ar: 'أسئلة الفهم في الدروس، والتمارين المتحقق منها في SQL وتصميم الجداول.' }
+    topics:
+      - id: top-etl-elt
+        title: { en: 'ETL and ELT', ar: 'ETL وELT: ترتيب التحويل والتحميل' }
+        lessons:
+          - { id: les-etl-elt, status: published }
+      - id: top-data-pipelines
+        title: { en: 'Pipelines that can be repeated', ar: 'خطوط بيانات يمكن إعادة تشغيلها' }
+        lessons:
+          - { id: les-data-pipelines, status: published }
+      - id: top-dimensional-modelling
+        title: { en: 'Facts and dimensions: the star schema', ar: 'الحقائق والأبعاد: المخطط النجمي' }
+        lessons:
+          - { id: les-dimensional-modelling, status: published }
+      - id: top-data-warehouse
+        title: { en: 'The data warehouse and changing dimensions', ar: 'مستودع البيانات والأبعاد المتغيرة' }
+        lessons:
+          - { id: les-data-warehouse, status: published }
+      - id: top-integration-lineage
+        title: { en: 'Integrating sources and tracing lineage', ar: 'تكامل المصادر وتتبع نسب البيانات' }
+        lessons:
+          - { id: les-integration-lineage, status: published }
+  - id: sub-data-analytics
+    title: { en: 'Data analytics', ar: 'تحليلات البيانات' }
+    objectives:
+      - { en: 'Turn a question into a measure with the right denominator.', ar: 'تحويل السؤال إلى مقياس بمقام صحيح.' }
+      - { en: 'Choose a chart that answers the question honestly.', ar: 'اختيار رسم يجيب عن السؤال بأمانة.' }
+    assessment:
+      - { en: 'Knowledge checks of the lessons, and the verified exercises on statistics.', ar: 'أسئلة الفهم في الدروس، والتمارين المتحقق منها في الإحصاء.' }
+    topics:
+      - id: top-analytics-questions
+        title: { en: 'From a question to a measure', ar: 'من سؤال إلى مقياس' }
+        lessons:
+          - { id: les-analytics-questions, status: published }
+      - id: top-exploratory-analysis
+        title: { en: 'Exploring data before explaining it', ar: 'استكشاف البيانات قبل تفسيرها' }
+        lessons:
+          - { id: les-exploratory-analysis, status: published }
+      - id: top-chart-communication
+        title: { en: 'Choosing a chart and telling the truth with it', ar: 'اختيار الرسم وعرض النتيجة بأمانة' }
+        lessons:
+          - { id: les-chart-communication, status: published }

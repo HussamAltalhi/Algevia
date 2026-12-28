@@ -105,6 +105,15 @@ function PathView({ p, x }: { p: Path; x: LearnIndex }) {
   );
 }
 
+/** Paths listed under the domain of their last lesson, the goal; many of them start in another domain. */
+const byDomain = (x: LearnIndex) =>
+  x.domains
+    .map((d) => ({
+      d,
+      paths: x.paths.filter((p) => findPlace(x, p.lessons[p.lessons.length - 1])?.domain.id === d.id),
+    }))
+    .filter((g) => g.paths.length);
+
 export default function PathsPage() {
   const t = useT();
   const index = useLoaded('index', loadIndex);
@@ -118,27 +127,34 @@ export default function PathsPage() {
       <Show of={index}>
         {(x) =>
           x.paths.length ? (
-            <ul className="grid gap-3 md:grid-cols-2">
-              {x.paths.map((q) => (
-                <li key={q.id}>
-                  <a href={`#/paths?p=${q.id}`} className={`${tile} h-full`} data-path={q.id}>
-                    <span className="font-medium">
-                      <Say b={q.title} />
-                    </span>
-                    <span className="mt-1 block text-sm text-sub">
-                      <Say b={q.summary} />
-                    </span>
-                    <span className="mt-2 block text-xs text-sub">
-                      {t(`learn.level.${q.level}`)} ·{' '}
-                      {t('learn.finishedOf', {
-                        f: q.lessons.filter((l) => records?.get(l)?.finishedAt).length,
-                        n: q.lessons.length,
-                      })}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            byDomain(x).map(({ d, paths }) => (
+              <section key={d.id} aria-labelledby={`paths-${d.id}`} className="flex flex-col gap-3">
+                <h2 id={`paths-${d.id}`} className="text-lg font-semibold">
+                  <Say b={d.title} />
+                </h2>
+                <ul className="grid gap-3 md:grid-cols-2">
+                  {paths.map((q) => (
+                    <li key={q.id}>
+                      <a href={`#/paths?p=${q.id}`} className={`${tile} h-full`} data-path={q.id}>
+                        <span className="font-medium">
+                          <Say b={q.title} />
+                        </span>
+                        <span className="mt-1 block text-sm text-sub">
+                          <Say b={q.summary} />
+                        </span>
+                        <span className="mt-2 block text-xs text-sub">
+                          {t(`learn.level.${q.level}`)} ·{' '}
+                          {t('learn.finishedOf', {
+                            f: q.lessons.filter((l) => records?.get(l)?.finishedAt).length,
+                            n: q.lessons.length,
+                          })}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
           ) : (
             <EmptyState>{t('paths.none')}</EmptyState>
           )

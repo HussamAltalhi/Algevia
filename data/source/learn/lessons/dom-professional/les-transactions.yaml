@@ -1,0 +1,306 @@
+id: les-transactions
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'Transactions and isolation', ar: 'المعاملات والعزل' }
+teaches: [con-transaction, con-serialisability]
+intro:
+  - p:
+      en: 'Eighty is to be moved from one account to another. That takes two statements: add here, subtract there. What if the power fails between them? And what if somebody else changes the same balances at the same moment? A database answers both questions with one idea: it lets you say which statements belong together, and it treats them as one step.'
+      ar: 'يُراد نقل ثمانين من حساب إلى آخر. يحتاج ذلك إلى تعليمتين: إضافة هنا وطرح هناك. فماذا لو انقطع التيار بينهما؟ وماذا لو غيّر شخص آخر الرصيدين في اللحظة نفسها؟ تجيب قاعدة البيانات عن السؤالين بفكرة واحدة: تتيح لك أن تحدد التعليمات التي ينتمي بعضها إلى بعض، ثم تعاملها كأنها خطوة واحدة.'
+objectives:
+  - { en: 'State what remains of a transaction after `COMMIT`, `ROLLBACK` or a crash.', ar: 'تحديد ما يبقى من المعاملة بعد `COMMIT` أو `ROLLBACK` أو الانهيار.' }
+  - { en: 'Recognise dirty reads, non-repeatable reads, phantoms, lost updates and write skew.', ar: 'تمييز القراءة غير المثبتة والقراءة غير القابلة للتكرار والصفوف الشبحية والتحديث المفقود وانحراف الكتابة.' }
+  - { en: 'Decide with a conflict graph whether a schedule is serialisable.', ar: 'الحكم بمخطط التعارض على قابلية جدول التنفيذ للتسلسل.' }
+definitions: [trm-transaction, trm-isolation-level, trm-serialisable, trm-race-condition]
+theory:
+  - title: { en: 'All or nothing', ar: 'الكل أو لا شيء' }
+    body:
+      - p:
+          en: 'A transaction starts with `BEGIN` and ends with `COMMIT` (keep everything) or `ROLLBACK` (take everything back). Some systems write the start differently. Without `BEGIN`, most systems treat each statement as a transaction of its own. Four properties are promised, and their initials give the word ACID:'
+          ar: 'تبدأ المعاملة بالتعليمة `BEGIN`، وتنتهي بالتعليمة `COMMIT` (احتفظ بكل شيء) أو `ROLLBACK` (ألغِ كل شيء). وتكتب بعض الأنظمة البداية بصورة أخرى. ودون `BEGIN` تعامل أغلب الأنظمة كل تعليمة كأنها معاملة مستقلة. وتَعِد قاعدة البيانات بأربع خصائص تشكّل حروفها الأولى بالإنجليزية كلمة ACID:'
+      - table:
+          head:
+            - { en: 'Property', ar: 'الخاصية' }
+            - { en: 'Promise', ar: 'الوعد' }
+          rows:
+            - [ { en: 'Atomicity', ar: 'الذرية (Atomicity)' }, { en: 'all changes or none', ar: 'التغييرات كلها أو لا شيء منها' } ]
+            - [ { en: 'Consistency', ar: 'الاتساق (Consistency)' }, { en: 'the declared rules, such as keys and `CHECK`, hold after every commit', ar: 'القواعد المعلنة، كالمفاتيح و`CHECK`، محققة بعد كل تثبيت' } ]
+            - [ { en: 'Isolation', ar: 'العزل (Isolation)' }, { en: 'transactions running at the same time disturb each other only as far as the isolation level allows', ar: 'لا تؤثر المعاملات المتزامنة بعضها في بعض إلا بقدر ما يسمح به مستوى العزل' } ]
+            - [ { en: 'Durability', ar: 'الدوام (Durability)' }, { en: 'what is committed survives a crash', ar: 'ما ثُبّت يبقى بعد الانهيار' } ]
+      - p:
+          en: 'In most systems, atomicity and durability come from a log. Before a changed page is written to the database, the change is written to the log, and `COMMIT` waits until its log entry is safely stored. After a crash the database reads the log: it repeats the changes of committed transactions and takes back those of all others.'
+          ar: 'تنشأ الذرية والدوام في أغلب الأنظمة من سجل للتغييرات (write-ahead log). فقبل أن تُكتب الصفحة المعدلة في قاعدة البيانات يُكتب التغيير في هذا السجل، وتنتظر `COMMIT` حتى يُحفظ مدخلها فيه بأمان. وبعد الانهيار تقرأ قاعدة البيانات السجل: تعيد تغييرات المعاملات المثبتة، وتلغي تغييرات كل ما سواها.'
+  - title: { en: 'What can go wrong side by side', ar: 'ما الذي يفسد عند التزامن' }
+    body:
+      - p:
+          en: 'Running transactions strictly one after the other would be safe but slow, since each would wait for the disk accesses of the others. If they are interleaved, these anomalies threaten:'
+          ar: 'تنفيذ المعاملات واحدة بعد أخرى بصرامة آمن لكنه بطيء، لأن كل معاملة تنتظر وصول الأخريات إلى القرص. وإذا تداخلت هددتها هذه الظواهر الشاذة:'
+      - list:
+          - { en: 'Dirty read: a value is read that another transaction has written but not committed. If that one is rolled back, the value never existed.', ar: 'القراءة غير المثبتة (dirty read): تُقرأ قيمة كتبتها معاملة أخرى ولم تثبّتها. فإذا تراجعت تلك المعاملة فكأن القيمة لم توجد قط.' }
+          - { en: 'Non-repeatable read: the same row is read twice and has changed in between.', ar: 'القراءة غير القابلة للتكرار (non-repeatable read): يُقرأ الصف نفسه مرتين وقد تغيّر بينهما.' }
+          - { en: 'Phantom: the same condition is evaluated twice, and in between rows have been added or have disappeared.', ar: 'الصفوف الشبحية (phantom): يُفحص الشرط نفسه مرتين، وتظهر بينهما صفوف جديدة أو تختفي صفوف.' }
+          - { en: 'Lost update: two transactions read a value, both calculate with it, and the second one to write overwrites the first.', ar: 'التحديث المفقود (lost update): تقرأ معاملتان قيمة وتحسبان منها، ثم تكتب الثانية فوق ما كتبته الأولى.' }
+          - { en: 'Write skew: two transactions check a common condition and then change different rows. Each change alone would be fine, both together break the condition.', ar: 'انحراف الكتابة (write skew): تفحص معاملتان شرطًا مشتركًا، ثم تعدّل كل منهما صفًا مختلفًا. كل تعديل وحده سليم، لكنهما معًا يُخلّان بالشرط.' }
+      - p:
+          en: 'The SQL standard defines three of its four isolation levels by the first three of these. Of the fourth, `SERIALIZABLE`, it demands more: no anomaly of any kind, so that some serial order explains everything that was read and written. The table shows what each level permits:'
+          ar: 'يعرّف معيار SQL ثلاثة من مستويات العزل الأربعة بالظواهر الثلاث الأولى. ويطلب من المستوى الرابع `SERIALIZABLE` أكثر من ذلك: ألا تقع أي ظاهرة شاذة، بحيث يوجد ترتيب متسلسل يفسّر كل ما قُرئ وما كُتب. ويبيّن الجدول ما يسمح به كل مستوى:'
+      - table:
+          caption: { en: 'What the standard permits', ar: 'ما يسمح به المعيار' }
+          head:
+            - { en: 'Level', ar: 'المستوى' }
+            - { en: 'Dirty read', ar: 'قراءة غير مثبتة' }
+            - { en: 'Non-repeatable read', ar: 'قراءة غير قابلة للتكرار' }
+            - { en: 'Phantom', ar: 'صفوف شبحية' }
+          rows:
+            - [ '`READ UNCOMMITTED`', { en: 'possible', ar: 'ممكنة' }, { en: 'possible', ar: 'ممكنة' }, { en: 'possible', ar: 'ممكنة' } ]
+            - [ '`READ COMMITTED`', { en: 'no', ar: 'لا' }, { en: 'possible', ar: 'ممكنة' }, { en: 'possible', ar: 'ممكنة' } ]
+            - [ '`REPEATABLE READ`', { en: 'no', ar: 'لا' }, { en: 'no', ar: 'لا' }, { en: 'possible', ar: 'ممكنة' } ]
+            - [ '`SERIALIZABLE`', { en: 'no', ar: 'لا' }, { en: 'no', ar: 'لا' }, { en: 'no', ar: 'لا' } ]
+      - p:
+          en: 'A system may be stricter than its level demands, and the defaults differ, so look them up. Two documented examples: in PostgreSQL 19 the default is `READ COMMITTED`, and `REPEATABLE READ` works on a snapshot, a frozen state of the data. No phantoms appear there, but write skew remains possible. SQLite lets only one transaction write at a time, and its transactions are serialisable, except in a special mode in which connections share a cache.'
+          ar: 'قد يكون النظام أشد صرامة مما يطلبه المستوى، وتختلف القيم الافتراضية، فارجع إلى التوثيق. ومثالان موثقان: القيمة الافتراضية في PostgreSQL 19 هي `READ COMMITTED`، ويعمل فيه `REPEATABLE READ` على لقطة (snapshot)، أي حالة مجمّدة من البيانات. لا تظهر هناك صفوف شبحية، لكن انحراف الكتابة يبقى ممكنًا. أما SQLite فلا يسمح إلا لمعاملة واحدة بالكتابة في الوقت الواحد، ومعاملاته قابلة للتسلسل، إلا في وضع خاص تتشارك فيه الاتصالات ذاكرة مؤقتة (cache).'
+  - title: { en: 'When is a mixture harmless?', ar: 'متى يكون التداخل غير ضار؟' }
+    body:
+      - p:
+          en: 'We write a schedule as a sequence of reads and writes: $r_1(x)$ means that transaction $T_1$ reads $x$, and $w_2(x)$ that $T_2$ writes $x$. If the transactions run one after the other, the schedule is serial, and nothing can go wrong between them. An interleaved schedule is just as good if it has the same effect as some serial one. It is then called serialisable. Which serial order that is does not matter.'
+          ar: 'نكتب جدول التنفيذ (schedule) تتابعًا من القراءات والكتابات: يعني $r_1(x)$ أن المعاملة $T_1$ تقرأ $x$، ويعني $w_2(x)$ أن $T_2$ تكتب $x$. إذا عملت المعاملات واحدة بعد أخرى فالجدول متسلسل، ولا يمكن أن يفسد شيء بينها. والجدول المتداخل جيد بالقدر نفسه إذا كان له أثر جدول متسلسل ما، ويُسمى عندئذ قابلًا للتسلسل (serialisable). ولا يهم أي ترتيب متسلسل هو.'
+      - p:
+          en: 'How do we find out? Two neighbouring operations of different transactions can be swapped without any effect unless they conflict. They conflict if they concern the same data item and at least one of them writes. Two reads never conflict. Besides the order inside each transaction, only the order of conflicting operations therefore has to be kept.'
+          ar: 'كيف نعرف ذلك؟ يمكن تبديل عمليتين متجاورتين من معاملتين مختلفتين دون أي أثر ما لم تتعارضا. وهما تتعارضان إذا تعلقتا بعنصر البيانات نفسه وكانت إحداهما على الأقل كتابة. ولا تتعارض قراءتان أبدًا. إذن لا يلزم الحفاظ، إلى جانب الترتيب داخل كل معاملة، إلا على ترتيب العمليات المتعارضة.'
+      - p:
+          en: 'The conflict graph records this: one vertex for each transaction, and an arrow $T_i \to T_j$ if an operation of $T_i$ comes before a conflicting operation of $T_j$. The arrow says "$T_i$ must come before $T_j$". If the graph has no cycle, every topological order is a serial schedule with the same effect. If it has one, the wishes contradict each other.'
+          ar: 'يسجل مخطط التعارض ذلك (والمخطط يُسمّى أيضًا الرسم البياني): رأس لكل معاملة، وسهم $T_i \to T_j$ إذا سبقت عملية من $T_i$ عملية تتعارض معها من $T_j$. ويقول السهم: «يجب أن تأتي $T_i$ قبل $T_j$». فإذا خلا المخطط من الدورات كان كل ترتيب طوبولوجي جدولًا متسلسلًا له الأثر نفسه. وإذا كانت فيه دورة ناقضت المطالب بعضها بعضًا.'
+      - note:
+          en: 'The test is on the safe side. If a third transaction overwrites everything without reading it, a schedule with a cycle can by chance still have the effect of a serial one. No system relies on that.'
+          ar: 'هذا الاختبار يميل إلى جانب الأمان. فإذا كتبت معاملة ثالثة فوق كل شيء دون أن تقرأه فقد يكون لجدول فيه دورة، مصادفةً، أثر جدول متسلسل. ولا يعتمد أي نظام على ذلك.'
+  - title: { en: 'How systems enforce it', ar: 'كيف تفرض الأنظمة ذلك' }
+    body:
+      - p:
+          en: 'One way uses locks: shared ones for reading, exclusive ones for writing. In two-phase locking, a transaction that has released its first lock may not take another. In practice the locks are kept until the end. That makes every schedule serialisable, provided that everything read is locked, including the place where a phantom could appear. The price is waiting, and sometimes a deadlock. The database then breaks off one of the transactions.'
+          ar: 'تستعمل إحدى الطرق الأقفال: أقفالًا مشتركة للقراءة وأقفالًا حصرية للكتابة. وفي القفل على مرحلتين (two-phase locking) لا يجوز للمعاملة التي حررت أول قفل لها أن تأخذ قفلًا آخر. وتُحفظ الأقفال عمليًا حتى النهاية. وهذا يجعل كل جدول قابلًا للتسلسل، بشرط أن يُقفل كل ما يُقرأ، ومنه الموضع الذي قد يظهر فيه صف شبحي. والثمن هو الانتظار، وأحيانًا الاستعصاء، وعندئذ تقطع قاعدة البيانات إحدى المعاملات.'
+      - p:
+          en: 'Many systems keep several versions of a row instead. Readers work on a snapshot and do not block writers. At the highest level some of them, such as PostgreSQL, watch for dangerous patterns and break off a transaction when one appears. In both cases the program must be prepared to repeat a transaction from the beginning, including everything it has read.'
+          ar: 'وتحتفظ أنظمة كثيرة بدلًا من ذلك بعدة إصدارات من الصف. يعمل القارئ على لقطة ولا يعطّل الكاتب. وفي أعلى مستوى يراقب بعضها، مثل PostgreSQL، الأنماط الخطرة ويقطع معاملة عند ظهور أحدها. وفي الحالتين يجب أن يكون البرنامج مستعدًا لإعادة المعاملة من أولها، ومعها كل ما قرأته.'
+examples:
+  - id: ex-tx-rollback
+    title: { en: 'A transfer that fails halfway', ar: 'تحويل يفشل في منتصفه' }
+    problem:
+      - p:
+          en: 'Mira has 50, Omar 20. The program tries to move 80 from Mira to Omar. A rule of the table forbids negative balances. What do the accounts look like in the middle and at the end?'
+          ar: 'لدى Mira رصيد 50، ولدى Omar رصيد 20. يحاول البرنامج نقل 80 من Mira إلى Omar. وتمنع قاعدة في الجدول الأرصدة السالبة. كيف يبدو الحسابان في الوسط وفي النهاية؟'
+      - code:
+          lang: python
+          src: |
+            import sqlite3
+
+            db = sqlite3.connect(":memory:", isolation_level=None)
+            db.execute("CREATE TABLE account(name TEXT, balance INTEGER CHECK (balance >= 0))")
+            db.execute("INSERT INTO account VALUES ('Mira', 50), ('Omar', 20)")
+
+            def show(label):
+                print(label, db.execute("SELECT name, balance FROM account ORDER BY name").fetchall())
+
+            db.execute("BEGIN")
+            try:
+                db.execute("UPDATE account SET balance = balance + 80 WHERE name = 'Omar'")
+                show("middle:")
+                db.execute("UPDATE account SET balance = balance - 80 WHERE name = 'Mira'")
+                db.execute("COMMIT")
+            except sqlite3.IntegrityError:
+                db.execute("ROLLBACK")
+            show("end:   ")
+          out: |
+            middle: [('Mira', 50), ('Omar', 100)]
+            end:    [('Mira', 50), ('Omar', 20)]
+    steps:
+      - text: { en: 'The first `UPDATE` succeeds. Within the transaction, the amount of 80 now exists twice.', ar: 'ينجح `UPDATE` الأول. وداخل المعاملة يوجد المبلغ 80 الآن مرتين.' }
+      - text: { en: 'The second would make the balance negative. `CHECK` refuses it, and the program jumps to `except`.', ar: 'أما الثاني فيجعل الرصيد سالبًا. ترفضه `CHECK`، وينتقل البرنامج إلى `except`.' }
+      - text: { en: '`ROLLBACK` also takes back the first change, although that one was valid. Without `BEGIN`, it would have been committed at once, and Omar would have kept the 100.', ar: 'تلغي `ROLLBACK` التغيير الأول أيضًا مع أنه كان صالحًا. ولولا `BEGIN` لثُبّت فورًا ولبقي لدى Omar رصيد 100.' }
+    result: { en: 'In the middle Omar has $100$; at the end both have their old balances, $50$ and $20$.', ar: 'في الوسط لدى Omar رصيد $100$، وفي النهاية يعود الرصيدان إلى ما كانا عليه: $50$ و$20$.' }
+    check: { by: code }
+  - id: ex-tx-two-answers
+    title: { en: 'The same question, three times', ar: 'السؤال نفسه ثلاث مرات' }
+    problem:
+      - p:
+          en: 'A table holds three payments: 50, 30 and 40. Transaction A adds them up three times, while two others commit in between. What does A see at the level `READ COMMITTED`, and what if A works on one snapshot?'
+          ar: 'في جدول ثلاث دفعات: 50 و30 و40. تجمعها المعاملة A ثلاث مرات، وتثبّت معاملتان أخريان تغييراتهما بين ذلك. ماذا ترى A عند المستوى `READ COMMITTED`؟ وماذا ترى لو عملت على لقطة واحدة؟'
+      - table:
+          head: [ { en: 'Step', ar: 'الخطوة' }, { en: 'A', ar: 'A' }, { en: 'B', ar: 'B' }, { en: 'C', ar: 'C' } ]
+          rows:
+            - [ 1, { en: 'adds up', ar: 'تجمع' }, '', '' ]
+            - [ 2, '', { en: 'changes 50 to 65, `COMMIT`', ar: 'تغيّر 50 إلى 65، ثم `COMMIT`' }, '' ]
+            - [ 3, { en: 'adds up', ar: 'تجمع' }, '', '' ]
+            - [ 4, '', '', { en: 'inserts 10, `COMMIT`', ar: 'تُدرج 10، ثم `COMMIT`' } ]
+            - [ 5, { en: 'adds up, `COMMIT`', ar: 'تجمع، ثم `COMMIT`' }, '', '' ]
+    given: { pay: [50, 30, 40], change: [50, 65], add: 10 }
+    steps:
+      - text: { en: 'At the start both ways give the same.', ar: 'في البداية تعطي الطريقتان الشيء نفسه.' }
+        math: '50 + 30 + 40 = 120'
+      - text: { en: '`READ COMMITTED` shows with every statement what has been committed by then. The change by B is a non-repeatable read for A.', ar: 'يعرض `READ COMMITTED` مع كل تعليمة ما ثُبّت حتى لحظتها. وتغيير B هو قراءة غير قابلة للتكرار عند A.' }
+        math: '65 + 30 + 40 = 135'
+      - text: { en: 'The new row from C is a phantom.', ar: 'والصف الجديد من C صف شبحي.' }
+        math: '65 + 30 + 40 + 10 = 145'
+      - text: { en: 'On a snapshot A sees the state at its beginning until it ends. Its three answers agree with each other, but they are no longer up to date.', ar: 'أما على اللقطة فترى A الحالة التي كانت عند بدايتها حتى تنتهي. تتفق إجاباتها الثلاث فيما بينها، لكنها لم تعد حديثة.' }
+    result: { en: 'With `READ COMMITTED` A sees $120$, $135$, $145$; on a snapshot $120$, $120$, $120$.', ar: 'مع `READ COMMITTED` ترى A القيم $120$ و$135$ و$145$، وعلى اللقطة $120$ و$120$ و$120$.' }
+    answer: [120, 135, 145, 120, 120, 120]
+    check: { by: script }
+  - id: ex-tx-lost-update
+    title: { en: 'Two bookings, one of them forgotten', ar: 'حجزان نُسي أحدهما' }
+    problem:
+      - p:
+          en: 'A concert has 10 free seats. $T_1$ books 3 and $T_2$ books 2. Each program reads the number, subtracts, and writes the result back. The schedule is $r_1, r_2, w_1, w_2$. Which number is stored at the end, and which would be right?'
+          ar: 'في حفل 10 مقاعد شاغرة. تحجز $T_1$ منها 3 وتحجز $T_2$ منها 2. يقرأ كل برنامج العدد ويطرح منه ثم يكتب الناتج. جدول التنفيذ هو $r_1, r_2, w_1, w_2$. أي عدد يُخزَّن في النهاية؟ وما العدد الصحيح؟'
+    given: { seats: 10, book: [3, 2] }
+    steps:
+      - text: { en: 'Both read 10. $T_1$ writes 7, and then $T_2$ overwrites this with its own result.', ar: 'تقرأ كلتاهما 10. تكتب $T_1$ العدد 7، ثم تكتب $T_2$ فوقه ناتجها.' }
+        math: '10 - 2 = 8'
+      - text: { en: 'One after the other, in either order, both bookings count.', ar: 'لو عملتا واحدة بعد أخرى، بأي ترتيب، لحُسب الحجزان.' }
+        math: '10 - 3 - 2 = 5'
+      - text: { en: 'Two locks around the single statements would not help, because the gap lies between reading and writing. The simplest repair leaves the calculation to the database, in one statement. If no row was changed, there were too few seats.', ar: 'لا ينفع قفلان حول كل تعليمة على حدة، لأن الفجوة تقع بين القراءة والكتابة. وأبسط إصلاح أن تُترك العملية الحسابية لقاعدة البيانات في تعليمة واحدة. فإذا لم يتغير أي صف فالمقاعد غير كافية.' }
+        code:
+          lang: sql
+          src: |
+            UPDATE concert SET free = free - 3 WHERE id = 1 AND free >= 3;
+    result: { en: 'The number stored is $8$; $5$ would be right.', ar: 'العدد المخزَّن هو $8$، والصحيح $5$.' }
+    answer: [8, 5]
+    check: { by: script }
+  - id: ex-tx-graph
+    title: { en: 'Mixed, but harmless', ar: 'متداخل لكنه غير ضار' }
+    problem:
+      - p: { en: 'Is this schedule serialisable? If so, in which order do the transactions run?', ar: 'هل جدول التنفيذ هذا قابل للتسلسل؟ وإن كان كذلك فبأي ترتيب تعمل المعاملات؟' }
+      - math: 'r_3(A),\; w_3(A),\; r_1(A),\; w_3(B),\; w_1(C),\; r_2(B),\; r_2(C)'
+    given: { schedule: ['r3(A)', 'w3(A)', 'r1(A)', 'w3(B)', 'w1(C)', 'r2(B)', 'r2(C)'] }
+    steps:
+      - text: { en: 'Go through the items one by one. On $A$, $w_3$ stands before $r_1$.', ar: 'افحص العناصر واحدًا واحدًا. على $A$ تقع $w_3$ قبل $r_1$.' }
+        math: 'T_3 \to T_1'
+      - text: { en: 'On $B$, $w_3$ stands before $r_2$, and on $C$, $w_1$ before $r_2$.', ar: 'وعلى $B$ تقع $w_3$ قبل $r_2$، وعلى $C$ تقع $w_1$ قبل $r_2$.' }
+        math: 'T_3 \to T_2, \quad T_1 \to T_2'
+      - text: { en: '$r_3(A)$ and $r_1(A)$ are both reads and give no arrow.', ar: 'العمليتان $r_3(A)$ و$r_1(A)$ قراءتان، فلا ينشأ منهما سهم.' }
+      - text: { en: 'There is no cycle. No arrow points to $T_3$, so it comes first; then only $T_1$ is possible, and $T_2$ is last.', ar: 'لا توجد دورة. لا يشير أي سهم إلى $T_3$ فتأتي أولًا، ثم لا تصلح إلا $T_1$، وتأتي $T_2$ أخيرًا.' }
+    result: { en: 'Yes, it has the effect of the serial order $T_3$, $T_1$, $T_2$.', ar: 'نعم، له أثر الترتيب المتسلسل $T_3$ ثم $T_1$ ثم $T_2$.' }
+    answer: [3, 1, 2]
+    check: { by: script }
+  - id: ex-tx-cycle
+    title: { en: 'Every pair is fine, all three are not', ar: 'كل اثنتين سليمتان، والثلاث معًا لا' }
+    problem:
+      - p: { en: 'Is this schedule serialisable? The figure shows its conflict graph; each arrow carries the item it comes from.', ar: 'هل جدول التنفيذ هذا قابل للتسلسل؟ يعرض الشكل مخطط تعارضه، وعلى كل سهم العنصر الذي نشأ منه.' }
+      - math: 'r_1(A),\; w_2(A),\; r_2(B),\; w_3(B),\; r_3(C),\; w_1(C)'
+      - diagram:
+          kind: graph
+          directed: true
+          nodes: [T1, T2, T3]
+          edges: [[0, 1, A], [1, 2, B], [2, 0, C]]
+        alt:
+          en: 'Conflict graph: an arrow from T1 to T2 because of A, from T2 to T3 because of B, and from T3 to T1 because of C.'
+          ar: 'مخطط التعارض: سهم من T1 إلى T2 بسبب A، ومن T2 إلى T3 بسبب B، ومن T3 إلى T1 بسبب C.'
+    given: { schedule: ['r1(A)', 'w2(A)', 'r2(B)', 'w3(B)', 'r3(C)', 'w1(C)'] }
+    steps:
+      - text: { en: '$T_1$ read $A$ before $T_2$ changed it, so $T_1$ belongs before $T_2$. In the same way $B$ and $C$ give one arrow each.', ar: 'قرأت $T_1$ العنصر $A$ قبل أن تغيّره $T_2$، فموضع $T_1$ قبل $T_2$. وبالطريقة نفسها ينشأ سهم من $B$ وسهم من $C$.' }
+        math: 'T_1 \to T_2, \quad T_2 \to T_3, \quad T_3 \to T_1'
+      - text: { en: 'The arrows form a cycle. Any two of the transactions could be ordered; for all three there is no order in which each one comes before its successor.', ar: 'تشكّل الأسهم دورة. يمكن ترتيب أي معاملتين منها، أما الثلاث معًا فلا يوجد ترتيب تسبق فيه كل واحدة التي تليها.' }
+      - text: { en: 'It is not enough, therefore, to compare transactions in pairs. The cycle can run through any number of them.', ar: 'لذلك لا تكفي مقارنة المعاملات مثنى مثنى. فقد تمر الدورة بأي عدد منها.' }
+    result: { en: 'No: the conflict graph has the cycle $T_1 \to T_2 \to T_3 \to T_1$.', ar: 'لا: في مخطط التعارض الدورة $T_1 \to T_2 \to T_3 \to T_1$.' }
+    answer: [1, 2, 3, 1]
+    check: { by: script }
+  - id: ex-tx-write-skew
+    title: { en: 'Nobody left on duty', ar: 'لم يبق أحد في المناوبة' }
+    problem:
+      - p:
+          en: 'At least one of two nurses, Rana and Sami, must be on duty; at the moment both are. Each of them asks to leave at the same time. The program counts who is on duty, and if there are 2, it sets the asking person to "off". Both transactions work on a snapshot. How many are on duty in the end, and how many if the transactions run one after the other?'
+          ar: 'يجب أن يكون أحد الممرضين Rana وSami على الأقل في المناوبة، وكلاهما فيها الآن. يطلب كل منهما المغادرة في الوقت نفسه. يعدّ البرنامج من هم في المناوبة، فإذا كانوا 2 جعل حالة صاحب الطلب «خارج المناوبة». تعمل المعاملتان على لقطة. كم شخصًا يبقى في المناوبة في النهاية؟ وكم يبقى لو عملت المعاملتان واحدة بعد أخرى؟'
+    given: { duty: 2 }
+    steps:
+      - text: { en: 'Both snapshots show 2 people. So both conditions hold, and each transaction changes its own row.', ar: 'تُظهر اللقطتان 2 في المناوبة. فيتحقق الشرط في الحالتين، وتعدّل كل معاملة صفها.' }
+        math: '2 - 1 - 1 = 0'
+      - text: { en: 'Nothing was overwritten, since the rows are different. This is why a check for lost updates notices nothing.', ar: 'لم يُكتب فوق شيء، لأن الصفين مختلفان. ولهذا لا يلاحظ فحص التحديث المفقود أي خلل.' }
+      - text: { en: 'One after the other, the second transaction counts 1 and refuses.', ar: 'أما واحدة بعد أخرى فتعدّ المعاملة الثانية 1 وترفض الطلب.' }
+      - text: { en: 'The remedy is the level `SERIALIZABLE`, at which one of the two is broken off and repeated, or a lock on all the rows that were counted.', ar: 'والعلاج هو المستوى `SERIALIZABLE`، حيث تُقطع إحدى المعاملتين وتُعاد، أو قفل على كل الصفوف التي شملها العدّ.' }
+    result: { en: 'On snapshots $0$ remain, one after the other $1$.', ar: 'على اللقطتين يبقى $0$، وواحدة بعد أخرى يبقى $1$.' }
+    answer: [0, 1]
+    check: { by: script }
+applications:
+  - p:
+      en: 'Whenever several rows only make sense together, they belong in one transaction: an order and its lines, a booking and the reduced number of seats. Keep transactions short. Whoever begins one and then waits for a person to click holds locks or old row versions for minutes, and everybody else notices.'
+      ar: 'كلما كانت عدة صفوف لا معنى لها إلا معًا فمكانها معاملة واحدة: الطلب وبنوده، والحجز وعدد المقاعد بعد إنقاصه. واجعل المعاملات قصيرة. فمن يبدأ معاملة ثم ينتظر نقرة من المستخدم يحجز أقفالًا أو إصدارات قديمة من الصفوف دقائق كاملة، ويشعر بذلك الجميع.'
+mistakes:
+  - wrong: { en: 'Reading a value in the program, calculating with it and writing it back, and trusting `BEGIN` and `COMMIT` to protect it.', ar: 'قراءة قيمة في البرنامج والحساب بها ثم كتابتها، والاعتماد على أن `BEGIN` و`COMMIT` يحميانها.' }
+    right: { en: 'At `READ COMMITTED` an update can still be lost. Calculate inside the `UPDATE`, lock the row when reading it, or use a stricter level and repeat on failure.', ar: 'قد يضيع التحديث مع ذلك عند `READ COMMITTED`. احسب داخل `UPDATE`، أو اقفل الصف عند قراءته، أو استعمل مستوى أشد صرامة وأعد المعاملة عند الفشل.' }
+  - wrong: { en: 'Repeating only the last statement after a transaction was broken off.', ar: 'إعادة التعليمة الأخيرة وحدها بعد قطع المعاملة.' }
+    right: { en: 'The values read earlier may be out of date. Repeat the whole transaction, starting with its first read.', ar: 'قد تكون القيم المقروءة قبل ذلك قديمة. أعد المعاملة كلها ابتداءً من أول قراءة.' }
+  - wrong: { en: 'Drawing an arrow for two reads of the same item.', ar: 'رسم سهم بين قراءتين للعنصر نفسه.' }
+    right: { en: 'Reads do not influence each other. At least one of the two operations must be a write.', ar: 'لا تؤثر القراءات بعضها في بعض. يجب أن تكون إحدى العمليتين على الأقل كتابة.' }
+summary:
+  - { en: 'A transaction takes effect as a whole or not at all, even across a crash.', ar: 'تسري المعاملة كاملة أو لا تسري أبدًا، حتى عند حدوث انهيار.' }
+  - { en: 'The isolation level decides which anomalies are excluded; names and defaults differ between systems.', ar: 'يحدد مستوى العزل الظواهر الشاذة المستبعدة، وتختلف الأسماء والقيم الافتراضية بين الأنظمة.' }
+  - { en: 'Operations conflict if they come from different transactions, touch the same item and one of them writes.', ar: 'تتعارض عمليتان إذا كانتا من معاملتين مختلفتين ومستا العنصر نفسه وكانت إحداهما كتابة.' }
+  - { en: 'If the conflict graph has no cycle, a topological order gives the equivalent serial schedule.', ar: 'إذا خلا مخطط التعارض من الدورات أعطى الترتيب الطوبولوجي الجدول المتسلسل المكافئ.' }
+checks:
+  - id: chk-tx-crash
+    ask:
+      - p:
+          en: 'At first $x = 100$ and $y = 50$. The log contains these entries when the computer crashes. Which values do $x$ and $y$ have after the restart, in this order?'
+          ar: 'في البداية $x = 100$ و$y = 50$. يحتوي السجل على هذه المداخل عند انهيار الحاسوب. ما قيمتا $x$ و$y$ بعد إعادة التشغيل بهذا الترتيب؟'
+      - code:
+          lang: text
+          src: |
+            A begins
+            B begins
+            A writes x: 100 -> 80
+            B writes y: 50 -> 65
+            A commits
+    form: { t: tuple, items: [ { t: num, d: 1, c: ['80', '0', '0', '0'] }, { t: num, d: 1, c: ['50', '0', '0', '0'] } ] }
+    given: { start: { x: 100, y: 50 }, log: [[A, x, 100, 80], [B, y, 50, 65]], committed: [A] }
+    explain:
+      en: 'A has committed, so its change is kept, even if the page with $x$ had not yet been written. B has not; its change is taken back.'
+      ar: 'ثبّتت A تغييرها فيبقى، حتى لو لم تكن الصفحة التي فيها $x$ قد كُتبت بعد. أما B فلم تثبّت، فيُلغى تغييرها.'
+    check: { by: script }
+  - id: chk-tx-anomaly
+    ask:
+      - p:
+          en: 'A reads the price of an article: 40. B sets it to 45 but has not committed yet. A reads again and gets 45. Then B is rolled back. What happened to A?'
+          ar: 'تقرأ A سعر سلعة: 40. تجعله B مساويًا 45 ولم تثبّت بعد. تقرأ A مرة أخرى فتحصل على 45. ثم تتراجع B. ما الذي حدث للمعاملة A؟'
+    options:
+      - { en: 'a dirty read', ar: 'قراءة غير مثبتة' }
+      - { en: 'a phantom', ar: 'صف شبحي' }
+      - { en: 'a lost update', ar: 'تحديث مفقود' }
+      - { en: 'write skew', ar: 'انحراف كتابة' }
+    correct: [0]
+    given: { log: [[A, read, 40], [B, write, 45], [A, read, 45], [B, rollback]] }
+    explain:
+      en: 'The 45 was never committed. If A calculates with it, the result rests on a price that never applied. Only the level `READ UNCOMMITTED` permits this.'
+      ar: 'لم تُثبَّت القيمة 45 قط. فإذا حسبت A بها قام الناتج على سعر لم يسرِ أبدًا. ولا يسمح بذلك إلا المستوى `READ UNCOMMITTED`.'
+    check: { by: script }
+  - id: chk-tx-stock
+    ask:
+      - p:
+          en: 'There are 20 boxes in stock. $T_1$ records a delivery of 5, $T_2$ a sale of 8. Both read the number first, calculate in the program and write the result back, in the order $r_1, r_2, w_2, w_1$. Which number is stored?'
+          ar: 'في المخزن 20 صندوقًا. تسجل $T_1$ توريد 5 وتسجل $T_2$ بيع 8. تقرأ كلتاهما العدد أولًا، وتحسبان في البرنامج، ثم تكتبان الناتج بالترتيب $r_1, r_2, w_2, w_1$. أي عدد يُخزَّن؟'
+    form: { t: num, d: 1, c: ['25', '0', '0', '0'] }
+    given: { stock: 20, plus: 5, minus: 8 }
+    explain:
+      en: '$T_1$ writes last and still calculates with the old number: $20 + 5 = 25$. The sale is lost; 17 would be right.'
+      ar: 'تكتب $T_1$ أخيرًا وما زالت تحسب بالعدد القديم: $20 + 5 = 25$. يضيع البيع، والصحيح 17.'
+    check: { by: script }
+  - id: chk-tx-schedules
+    ask:
+      - p: { en: 'Which of these schedules has a conflict graph without a cycle?', ar: 'أي جدول من جداول التنفيذ هذه يخلو مخطط تعارضه من الدورات؟' }
+    options:
+      - { en: '$r_1(x),\; r_2(x),\; w_1(x),\; w_2(x)$', ar: '$r_1(x),\; r_2(x),\; w_1(x),\; w_2(x)$' }
+      - { en: '$r_1(x),\; w_1(x),\; r_2(x),\; r_1(y),\; w_2(x),\; w_1(y)$', ar: '$r_1(x),\; w_1(x),\; r_2(x),\; r_1(y),\; w_2(x),\; w_1(y)$' }
+      - { en: '$r_1(x),\; w_2(x),\; w_2(y),\; r_1(y)$', ar: '$r_1(x),\; w_2(x),\; w_2(y),\; r_1(y)$' }
+      - { en: '$w_1(x),\; r_2(x),\; w_2(y),\; w_1(y)$', ar: '$w_1(x),\; r_2(x),\; w_2(y),\; w_1(y)$' }
+    correct: [1]
+    given:
+      options:
+        - ['r1(x)', 'r2(x)', 'w1(x)', 'w2(x)']
+        - ['r1(x)', 'w1(x)', 'r2(x)', 'r1(y)', 'w2(x)', 'w1(y)']
+        - ['r1(x)', 'w2(x)', 'w2(y)', 'r1(y)']
+        - ['w1(x)', 'r2(x)', 'w2(y)', 'w1(y)']
+    explain:
+      en: 'In the second schedule all conflicts lie on $x$ and point from $T_1$ to $T_2$; only $T_1$ uses $y$. In the others there is one arrow in each direction. That operations are interleaved says nothing yet.'
+      ar: 'في الجدول الثاني تقع التعارضات كلها على $x$ وتتجه من $T_1$ إلى $T_2$، ولا يستعمل $y$ إلا $T_1$. وفي الجداول الأخرى سهم في كل اتجاه. أما مجرد تداخل العمليات فلا يدل على شيء.'
+    check: { by: script }
+related: [les-synchronisation-deadlock, les-processes-threads, les-graph-algorithms, les-database-security-backup]
+references: [ref-postgresql-isolation, ref-sqlite-isolation]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,284 @@
+id: les-sampling-distribution
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'How much a sample mean varies', ar: 'كم يتغير متوسط العينة' }
+teaches: [con-normal-distribution, con-standard-error]
+intro:
+  - p:
+      en: 'Two teams measure the same thing. Each draws its own random sample from the same population, each calculates correctly, and the two means still differ. Which difference is normal, and which one should make us suspicious? To answer this we must know how much a mean varies from sample to sample, although we have only one sample.'
+      ar: 'يقيس فريقان الشيء نفسه. يسحب كل منهما عينة عشوائية خاصة به من المجتمع نفسه، ويحسب كل منهما حسابًا صحيحًا، ومع ذلك يختلف المتوسطان. أي فرق يُعد عاديًا؟ وأي فرق يثير الشك؟ للإجابة علينا أن نعرف كم يتغير المتوسط من عينة إلى أخرى، مع أن لدينا عينة واحدة فقط.'
+objectives:
+  - { en: 'Calculate z-values and compare values from different scales.', ar: 'حساب القيم المعيارية ومقارنة قيم من مقاييس مختلفة.' }
+  - { en: 'Read areas under a normal curve from a few table values and the symmetry.', ar: 'إيجاد مساحات تحت المنحنى الطبيعي من بضع قيم جدولية ومن التماثل.' }
+  - { en: 'Explain what a sampling distribution is and find it completely for a tiny population.', ar: 'شرح معنى توزيع المعاينة وإيجاده كاملًا لمجتمع صغير جدًا.' }
+  - { en: 'Calculate the standard error of a mean and of a proportion, and say when the formula holds.', ar: 'حساب الخطأ المعياري لمتوسط ولنسبة، وبيان متى تصح الصيغة.' }
+definitions: [trm-normal-distribution, trm-z-value, trm-sampling-distribution, trm-standard-error, trm-standard-deviation]
+theory:
+  - title: { en: 'Probabilities as areas', ar: 'الاحتمالات مساحات' }
+    body:
+      - p:
+          en: 'For a die we can list the outcomes. For a weight or a time this fails: between two values there is always another one, and each single exact value has the probability $0$. So we ask for intervals. A density curve lies above the axis and encloses the total area $1$; the probability of an interval is the area above it, that is, a definite integral.'
+          ar: 'يمكننا أن نكتب نواتج حجر النرد كلها. أما الوزن أو الزمن فلا يمكن فيه ذلك: بين كل قيمتين قيمة أخرى، واحتمال كل قيمة مفردة بعينها هو $0$. لذلك نسأل عن الفترات. يقع منحنى الكثافة (density) فوق المحور ويحصر مساحة كلية قدرها $1$، واحتمال الفترة هو المساحة التي فوقها، أي تكامل محدد.'
+      - p:
+          en: 'The most important density is the bell curve of the normal distribution. It is symmetric about its mean $\mu$, and its standard deviation $\sigma$ sets the width. One writes $N(\mu, \sigma^2)$; the second entry is the variance.'
+          ar: 'أهم منحنيات الكثافة هو المنحنى الجرسي للتوزيع الطبيعي (normal distribution). وهو متماثل حول متوسطه $\mu$، ويحدد انحرافه المعياري $\sigma$ عرضه. ويُكتب $N(\mu, \sigma^2)$، والعدد الثاني فيه هو التباين.'
+      - math: 'f(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{(x - \mu)^2}{2\sigma^2}}'
+      - p:
+          en: 'Move the mean $a$ and the standard deviation $b$. A narrower bell must be higher, because the area stays $1$.'
+          ar: 'حرّك المتوسط $a$ والانحراف المعياري $b$. كلما ضاق الجرس ارتفع، لأن المساحة تبقى $1$.'
+      - tool: plot
+        preset: 'exp(-(x-a)^2/(2*b^2))/(b*sqrt(2*pi)); a=0 -3:3; b=1 0.5:3; x -6:6; y 0:0.9'
+  - title: { en: 'One scale for all normal curves', ar: 'مقياس واحد لكل المنحنيات الطبيعية' }
+    body:
+      - p:
+          en: 'Is $130$ a high value? That depends on the centre and the spread. The z-value counts how many standard deviations a value lies above the mean: $z = \frac{x - \mu}{\sigma}$. The z-values of any data have the mean $0$ and the standard deviation $1$. For a normal quantity one table is therefore enough for all $\mu$ and $\sigma$. These rounded areas suffice for this lesson:'
+          ar: 'هل $130$ قيمة عالية؟ يتوقف ذلك على المركز والتشتت. تبيّن القيمة المعيارية (z-value) بُعد القيمة فوق المتوسط مقيسًا بالانحراف المعياري: $z = \frac{x - \mu}{\sigma}$. ومتوسط القيم المعيارية لأي بيانات $0$ وانحرافها المعياري $1$. ولهذا يكفي للمقدار ذي التوزيع الطبيعي جدول واحد لكل قيم $\mu$ و$\sigma$. وتكفي هذا الدرسَ المساحات المقرّبة الآتية:'
+      - table:
+          caption: { en: 'Standard normal distribution, rounded to four decimals', ar: 'التوزيع الطبيعي المعياري، مقرّبًا إلى أربع منازل عشرية' }
+          head:
+            - { en: 'z', ar: 'القيمة المعيارية' }
+            - { en: 'Area between −z and z', ar: 'المساحة بين القيمة وسالبها' }
+            - { en: 'Area above z', ar: 'المساحة فوق القيمة' }
+          rows:
+            - ['1', '0.6827', '0.1587']
+            - ['1.5', '0.8664', '0.0668']
+            - ['1.96', '0.9500', '0.0250']
+            - ['2', '0.9545', '0.0228']
+            - ['3', '0.9973', '0.0013']
+      - note:
+          en: 'A z-value can be calculated for any data. The areas in the table belong to the normal distribution only; for skewed data they can be badly wrong.'
+          ar: 'يمكن حساب القيمة المعيارية لأي بيانات. أما مساحات الجدول فتخص التوزيع الطبيعي وحده، وقد تبتعد كثيرًا عن الصواب إذا كانت البيانات ملتوية (skewed).'
+        tone: warning
+  - title: { en: 'The mean is a random quantity too', ar: 'المتوسط أيضًا مقدار عشوائي' }
+    body:
+      - p:
+          en: 'Imagine all samples of size $n$ that could have been drawn, and write down the mean of each. These means have a distribution of their own, the sampling distribution. Our one sample delivers one value from it. The standard deviation of this distribution is called the standard error.'
+          ar: 'تخيّل كل العينات ذات الحجم $n$ التي كان يمكن سحبها، واكتب متوسط كل منها. لهذه المتوسطات توزيع خاص بها هو توزيع المعاينة (sampling distribution)، وعينتنا الوحيدة تعطينا قيمة واحدة منه. ويسمى الانحراف المعياري لهذا التوزيع الخطأ المعياري (standard error).'
+      - p:
+          en: 'Why is it smaller than $\sigma$? When quantities are independent, their variances add up, so the sum of $n$ values has the variance $n\sigma^2$. Dividing by $n$ divides the standard deviation by $n$ and the variance by $n^2$:'
+          ar: 'لماذا يكون أصغر من $\sigma$؟ عندما تكون المقادير مستقلة تُجمع تبايناتها، فتباين مجموع $n$ من القيم هو $n\sigma^2$. والقسمة على $n$ تقسم الانحراف المعياري على $n$ والتباين على $n^2$:'
+      - math: '\frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}, \quad \mathrm{SE} = \frac{\sigma}{\sqrt{n}}'
+      - p:
+          en: 'On average the sample means hit $\mu$ exactly, whatever $n$ is. Only their spread shrinks, and it shrinks with the root of $n$: values above and below the mean partly cancel.'
+          ar: 'تصيب متوسطات العينات $\mu$ تمامًا في المتوسط، أيًا كان $n$. الذي يتقلص هو تشتتها فقط، ويتقلص مع جذر $n$، لأن القيم التي فوق المتوسط والتي تحته يلغي بعضها بعضًا جزئيًا.'
+  - title: { en: 'Which shape does it have?', ar: 'ما شكل هذا التوزيع؟' }
+    body:
+      - p:
+          en: 'If the population is normal, the mean of independent values is exactly normal for every $n$. If it is not, the distribution of the mean still approaches a normal curve as $n$ grows, provided the variance is finite. This is the central limit theorem. How large $n$ must be depends on the population: for a symmetric one a few values can suffice, for a very skewed one even a hundred may be too few.'
+          ar: 'إذا كان توزيع المجتمع طبيعيًا كان توزيع متوسط القيم المستقلة طبيعيًا تمامًا لكل $n$. وإن لم يكن كذلك فإن توزيع المتوسط يقترب من المنحنى الطبيعي كلما كبر $n$، بشرط أن يكون التباين منتهيًا. هذه هي مبرهنة النهاية المركزية (central limit theorem). ويتوقف مقدار $n$ الكافي على المجتمع: قد تكفي بضع قيم إذا كان متماثلًا، وقد لا تكفي مئة قيمة إذا كان شديد الالتواء.'
+      - p:
+          en: 'A proportion is a mean as well: write $1$ for a success and $0$ for a failure. Such a value has the mean $p$ and the variance $p(1 - p)$. The proportion of successes in $n$ independent trials therefore has the standard error $\sqrt{\frac{p(1 - p)}{n}}$. This is the binomial distribution again, divided by $n$.'
+          ar: 'والنسبة متوسط أيضًا: اكتب $1$ للنجاح و$0$ للإخفاق. متوسط هذه القيمة $p$ وتباينها $p(1 - p)$. إذن الخطأ المعياري لنسبة النجاحات في $n$ من التجارب المستقلة هو $\sqrt{\frac{p(1 - p)}{n}}$. وهذا هو توزيع ذي الحدين نفسه مقسومًا على $n$.'
+formulas: [fml-z-value, fml-standard-error, fml-population-variance]
+examples:
+  - id: ex-samp-z
+    title: { en: 'Which mark is better?', ar: 'أي الدرجتين أفضل؟' }
+    problem:
+      - p:
+          en: 'A student has $74$ points in test A (mean $62$, standard deviation $8$) and $81$ points in test B (mean $75$, standard deviation $5$). In which test is the student further ahead of the group?'
+          ar: 'حصل طالب على $74$ نقطة في الاختبار A (المتوسط $62$ والانحراف المعياري $8$) وعلى $81$ نقطة في الاختبار B (المتوسط $75$ والانحراف المعياري $5$). في أي الاختبارين كان أكثر تقدمًا على المجموعة؟'
+    given: { a: [74, 62, 8], b: [81, 75, 5] }
+    steps:
+      - text: { en: 'The points cannot be compared directly, because centre and spread differ. Calculate the z-value for A.', ar: 'لا تجوز مقارنة النقاط مباشرة، لأن المركز والتشتت مختلفان. احسب القيمة المعيارية في A.' }
+        math: 'z_A = \frac{74 - 62}{8} = \frac{3}{2}'
+      - text: { en: 'The same for B.', ar: 'وكذلك في B.' }
+        math: 'z_B = \frac{81 - 75}{5} = \frac{6}{5}'
+    values: { z_A: '(given.a[0] - given.a[1]) / given.a[2]', z_B: '(given.b[0] - given.b[1]) / given.b[2]' }
+    result: { en: 'In test A: $1.5$ standard deviations above the mean, against $1.2$ in B. This comparison needs no normal distribution; a statement such as "better than 93 % of the group" would need one.', ar: 'في الاختبار A: تبعد الدرجة فوق المتوسط $1.5$ من الانحراف المعياري، مقابل $1.2$ في B. لا تحتاج هذه المقارنة إلى توزيع طبيعي، لكن عبارة مثل «أفضل من 93 % من المجموعة» تحتاج إليه.' }
+    answer: ['1.5', '1.2']
+    check: { by: claims, claims: ['given.a[1] + answer[0] * given.a[2] == given.a[0]', 'given.b[1] + answer[1] * given.b[2] == given.b[0]'] }
+  - id: ex-samp-area
+    title: { en: 'Overfilled bags', ar: 'أكياس زائدة الوزن' }
+    problem:
+      - p:
+          en: 'A machine fills bags. The weight is normally distributed with the mean $500$ grams and the standard deviation $4$ grams (made-up values). What share of the bags weighs more than $504$ grams? Use the table value $0.6827$.'
+          ar: 'تملأ آلة أكياسًا. توزيع الوزن طبيعي، ومتوسطه $500$ غرام وانحرافه المعياري $4$ غرامات (قيم مفترضة). ما نسبة الأكياس التي يزيد وزنها على $504$ غرامات؟ استعمل القيمة الجدولية $0.6827$.'
+    given: { mu: 500, sigma: 4, x: 504, area: '0.6827' }
+    steps:
+      - text: { en: 'How far is the limit from the mean?', ar: 'كم يبعد هذا الحد عن المتوسط؟' }
+        math: 'z = \frac{504 - 500}{4} = 1'
+      - text: { en: 'The table gives the area in the middle, between $-1$ and $1$. Outside remain:', ar: 'يعطي الجدول المساحة الوسطى بين $-1$ و$1$. ويبقى خارجها:' }
+        math: '1 - 0.6827 = 0.3173'
+      - text: { en: 'By symmetry, half of this lies on the right.', ar: 'وبسبب التماثل يقع نصف ذلك في الجهة اليمنى.' }
+        math: '\frac{0.3173}{2} = 0.15865'
+    values: { z: '(given.x - given.mu) / given.sigma' }
+    result: { en: 'The share is $0.15865$, about 16 % of the bags. Whoever forgets the halving also counts the bags that are too light.', ar: 'النسبة $0.15865$، أي نحو 16 % من الأكياس. ومن ينسَ القسمة على اثنين يحسب الأكياس الناقصة الوزن أيضًا.' }
+    answer: '0.15865'
+    check: { by: claims, claims: ['abs((1 - erf((given.x - given.mu) / given.sigma / sqrt(2))) / 2 - answer) < Rational(1, 20000)'] }
+  - id: ex-samp-list
+    title: { en: 'A complete sampling distribution', ar: 'توزيع معاينة كامل' }
+    problem:
+      - p:
+          en: 'A population consists of the three values $0, 3, 6$. A sample of size $2$ is drawn with replacement. Find the mean and the variance of the sample mean by listing all samples, and compare with $\frac{\sigma^2}{n}$.'
+          ar: 'يتألف مجتمع من ثلاث قيم هي $0, 3, 6$. تُسحب عينة حجمها $2$ مع الإرجاع. أوجد متوسط متوسطات العينات وتباينها بكتابة كل العينات، ثم قارن مع $\frac{\sigma^2}{n}$.'
+    given: { xs: [0, 3, 6], n: 2 }
+    steps:
+      - text: { en: 'The population first. These values are all there is, so divide by $3$.', ar: 'المجتمع أولًا. هذه القيم هي المجتمع كله، فاقسم على $3$.' }
+        math: '\mu = 3, \quad \sigma^2 = \frac{(-3)^2 + 0^2 + 3^2}{3} = 6'
+      - text: { en: 'There are $9$ equally likely ordered samples. Their means are $0$ (once), $1.5$ (twice), $3$ (three times), $4.5$ (twice) and $6$ (once). All values of the population are equally likely, yet the means already pile up in the middle.', ar: 'هناك $9$ عينات مرتبة متساوية الاحتمال. ومتوسطاتها: $0$ (مرة واحدة) و$1.5$ (مرتين) و$3$ (ثلاث مرات) و$4.5$ (مرتين) و$6$ (مرة واحدة). قيم المجتمع كلها متساوية الاحتمال، ومع ذلك بدأت المتوسطات تتجمع في الوسط.' }
+      - text: { en: 'The mean of the means:', ar: 'متوسط المتوسطات:' }
+        math: '\frac{0 + 2 \cdot 1.5 + 3 \cdot 3 + 2 \cdot 4.5 + 6}{9} = \frac{27}{9} = 3'
+      - text: { en: 'Their variance, from the deviations $-3, -1.5, 0, 1.5, 3$:', ar: 'وتباينها من الانحرافات $-3, -1.5, 0, 1.5, 3$:' }
+        math: '\frac{9 + 2 \cdot 2.25 + 3 \cdot 0 + 2 \cdot 2.25 + 9}{9} = \frac{27}{9} = 3'
+    values: { '\mu': 'sum(given.xs) / 3', '\sigma^2': 'sum(x**2 for x in given.xs) / 3 - (sum(given.xs) / 3)**2' }
+    result: { en: 'The mean is $3$, equal to $\mu$. The variance is $3$, equal to $\frac{6}{2}$, so the standard error is $\sqrt{3} \approx 1.73$ while $\sigma = \sqrt{6} \approx 2.45$.', ar: 'المتوسط $3$ ويساوي $\mu$. والتباين $3$ ويساوي $\frac{6}{2}$، فالخطأ المعياري $\sqrt{3} \approx 1.73$ في حين أن $\sigma = \sqrt{6} \approx 2.45$.' }
+    answer: [3, 3]
+    check:
+      by: claims
+      claims:
+        - 'sum((x + y) / given.n for x in given.xs for y in given.xs) / 9 == answer[0]'
+        - 'sum(((x + y) / given.n)**2 for x in given.xs for y in given.xs) / 9 - answer[0]**2 == answer[1]'
+  - id: ex-samp-without
+    title: { en: 'The same population without replacement', ar: 'المجتمع نفسه دون إرجاع' }
+    problem:
+      - p:
+          en: 'From the population $0, 3, 6$ with the variance $6$, two different values are now drawn, without replacement. What is the variance of the sample mean? Does $\frac{\sigma^2}{n}$ still hold?'
+          ar: 'من المجتمع $0, 3, 6$ الذي تباينه $6$ تُسحب الآن قيمتان مختلفتان، أي دون إرجاع. ما تباين متوسط العينة؟ وهل ما زالت $\frac{\sigma^2}{n}$ صحيحة؟'
+    given: { xs: [0, 3, 6], var: 6 }
+    steps:
+      - text: { en: 'Three samples are possible, all equally likely: $0$ and $3$, $0$ and $6$, $3$ and $6$. Their means are $1.5$, $3$ and $4.5$.', ar: 'العينات الممكنة ثلاث، وكلها متساوية الاحتمال: $0$ و$3$، ثم $0$ و$6$، ثم $3$ و$6$. ومتوسطاتها $1.5$ و$3$ و$4.5$.' }
+        math: '\frac{(-1.5)^2 + 0^2 + 1.5^2}{3} = \frac{4.5}{3} = \frac{3}{2}'
+      - text: { en: 'The formula for independent draws would give:', ar: 'أما صيغة السحوبات المستقلة فتعطي:' }
+        math: '\frac{6}{2} = 3'
+      - text: { en: 'The second draw depends on the first: extreme samples such as $0$ and $0$ are impossible, and the mean varies less. For a population of $N$ values, multiply $\frac{\sigma^2}{n}$ by $\frac{N - n}{N - 1}$, where $\sigma^2$ divides by $N$. Here this factor is:', ar: 'يتوقف السحب الثاني على الأول: العينات المتطرفة مثل $0$ و$0$ مستحيلة، فيقل تغيّر المتوسط. لمجتمع عدد قيمه $N$ اضرب $\frac{\sigma^2}{n}$ في $\frac{N - n}{N - 1}$، ويُحسب $\sigma^2$ هنا بالقسمة على $N$. وهذا العامل هنا:' }
+        math: '\frac{3 - 2}{3 - 1} = \frac{1}{2}'
+    result: { en: 'The variance is $\frac{3}{2}$, only half of what the formula for independent draws gives. When the sample is a tiny part of the population, the factor is almost $1$ and is left out.', ar: 'التباين $\frac{3}{2}$، وهو نصف ما تعطيه صيغة السحوبات المستقلة. وعندما تكون العينة جزءًا صغيرًا جدًا من المجتمع يكاد العامل يساوي $1$ فيُهمل.' }
+    answer: '3/2'
+    check:
+      by: claims
+      claims:
+        - 'sum(((x + y) / 2)**2 for x in given.xs for y in given.xs if x < y) / 3 - (sum(given.xs) / 3)**2 == answer'
+        - 'given.var / 2 * (Rational(3) - 2) / (3 - 1) == answer'
+  - id: ex-samp-battery
+    title: { en: 'One battery or sixteen', ar: 'بطارية واحدة أو ست عشرة' }
+    problem:
+      - p:
+          en: 'The running time of a battery is normally distributed with the mean $50$ hours and the standard deviation $8$ hours (made-up values). How likely is less than $47$ hours for the mean of $16$ independently chosen batteries? Compare with a single battery.'
+          ar: 'توزيع مدة عمل بطارية طبيعي، ومتوسطه $50$ ساعة وانحرافه المعياري $8$ ساعات (قيم مفترضة). ما احتمال أن يقل متوسط مدد $16$ بطارية مختارة بصورة مستقلة عن $47$ ساعة؟ قارن مع بطارية واحدة.'
+    given: { mu: 50, sigma: 8, x: 47, n: 16 }
+    steps:
+      - text: { en: 'For a mean, the standard error is the measure, not $\sigma$.', ar: 'المقياس في حالة المتوسط هو الخطأ المعياري لا $\sigma$.' }
+        math: '\mathrm{SE} = \frac{8}{\sqrt{16}} = \frac{8}{4} = 2'
+      - text: { en: 'Then the z-value of the sample mean:', ar: 'ثم القيمة المعيارية لمتوسط العينة:' }
+        math: 'z = \frac{47 - 50}{2} = -\frac{3}{2}'
+      - text: { en: 'The area below $-1.5$ equals the area above $1.5$: the table gives $0.0668$.', ar: 'المساحة تحت $-1.5$ تساوي المساحة فوق $1.5$، ويعطي الجدول $0.0668$.' }
+      - text: { en: 'For one battery divide by $8$. A complete table, or software, gives the area below $-0.375$.', ar: 'لبطارية واحدة اقسم على $8$. ويعطي جدول كامل أو برنامج المساحة تحت $-0.375$.' }
+        math: '\frac{47 - 50}{8} = -0.375'
+    values: { '\mathrm{SE}': 'given.sigma / sqrt(given.n)', z: '(given.x - given.mu) * sqrt(given.n) / given.sigma' }
+    result: { en: 'For the mean of sixteen the probability is about $0.0668$, for a single battery about $0.354$. The same distance is nothing special for one value but rather rare for a mean.', ar: 'الاحتمال لمتوسط ست عشرة بطارية نحو $0.0668$، ولبطارية واحدة نحو $0.354$. فالبُعد نفسه عادي لقيمة واحدة، لكنه نادر نسبيًا لمتوسط.' }
+    answer: ['0.0668', '0.354']
+    check:
+      by: claims
+      claims:
+        - 'abs((1 + erf((given.x - given.mu) * sqrt(given.n) / given.sigma / sqrt(2))) / 2 - answer[0]) < Rational(1, 20000)'
+        - 'abs((1 + erf((given.x - given.mu) / given.sigma / sqrt(2))) / 2 - answer[1]) < Rational(1, 2000)'
+  - id: ex-samp-proportion
+    title: { en: 'How much does a proportion vary?', ar: 'كم تتغير النسبة؟' }
+    problem:
+      - p:
+          en: 'In a production, each part is defective with probability $0.2$, independently of the others (made-up value). A sample has $400$ parts. In which range does the share of defective parts lie in about 95 % of such samples?'
+          ar: 'في عملية إنتاج يكون كل جزء معيبًا باحتمال $0.2$ مستقلًا عن غيره (قيمة مفترضة). في العينة $400$ جزء. في أي مدى تقع نسبة الأجزاء المعيبة في نحو 95 % من هذه العينات؟'
+    given: { p: '0.2', n: 400, level: 95 }
+    steps:
+      - text: { en: 'A part counts as $1$ (defective) or $0$. The variance of such a value:', ar: 'يُحسب الجزء $1$ (معيب) أو $0$. وتباين هذه القيمة:' }
+        math: '0.2 \cdot (1 - 0.2) = 0.16'
+      - text: { en: 'The standard error of the share:', ar: 'الخطأ المعياري للنسبة:' }
+        math: '\mathrm{SE} = \sqrt{\frac{0.16}{400}} = \frac{0.4}{20} = 0.02'
+      - text: { en: 'With $400$ parts we expect $80$ defective and $320$ good ones. Both numbers are large, so the normal curve fits well, and $1.96$ standard errors on each side cover 95 %.', ar: 'مع $400$ جزء نتوقع $80$ معيبًا و$320$ سليمًا. العددان كبيران، فالمنحنى الطبيعي ملائم، ويغطي $1.96$ من الخطأ المعياري في كل جهة 95 %.' }
+        math: '1.96 \cdot 0.02 = 0.0392'
+    values: { '\mathrm{SE}': 'sqrt(given.p * (1 - given.p) / given.n)' }
+    result: { en: 'Between $0.1608$ and $0.2392$, that is, about 16 % to 24 %. A share of 23 % in one sample is therefore no sign of a worse production.', ar: 'بين $0.1608$ و$0.2392$، أي من 16 % إلى 24 % تقريبًا. فظهور نسبة 23 % في عينة واحدة ليس دليلًا على تراجع الإنتاج.' }
+    answer: ['0.1608', '0.2392']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] + answer[1] == 2 * given.p and answer[1] > answer[0]'
+        - '((answer[1] - answer[0]) / 2)**2 * given.n == Rational(196, 100)**2 * given.p * (1 - given.p)'
+        - 'abs(sum(binomial(int(given.n), k) * given.p**k * (1 - given.p)**(int(given.n) - k) for k in range(65, 96)) - given.level / 100) < Rational(1, 100)'
+  - id: ex-samp-precision
+    title: { en: 'Three times as precise', ar: 'دقة أكبر بثلاث مرات' }
+    problem:
+      - p:
+          en: 'A survey of $100$ people gives a mean with the standard error $3$. How many people are needed for the standard error $1$, if they are chosen in the same way?'
+          ar: 'يعطي استطلاع شمل $100$ شخص متوسطًا خطؤه المعياري $3$. كم شخصًا يلزم ليصبح الخطأ المعياري $1$ إذا اختيروا بالطريقة نفسها؟'
+    given: { n: 100, before: 3, after: 1 }
+    steps:
+      - text: { en: 'The number stands under a root. To make the standard error three times smaller, the root of $n$ must become three times larger.', ar: 'يقع العدد تحت الجذر. لكي يصغر الخطأ المعياري إلى الثلث يجب أن يكبر جذر $n$ إلى ثلاثة أمثاله.' }
+        math: '\sqrt{n} = 3 \cdot \sqrt{100} = 30'
+      - text: { en: 'Square it.', ar: 'ربّع الناتج.' }
+        math: 'n = 30^2 = 900'
+    values: { n: 'given.n * given.before**2 / given.after**2' }
+    result: { en: 'It takes $900$ people, nine times as many and not three times. With three times as many the standard error would only fall to about $1.73$.', ar: 'يلزم $900$ شخص، أي تسعة أمثال العدد لا ثلاثة أمثاله. ولو ضُرب العدد في ثلاثة لما نزل الخطأ المعياري إلا إلى نحو $1.73$.' }
+    answer: 900
+    check: { by: claims, claims: ['given.before**2 * given.n == given.after**2 * answer'] }
+applications:
+  - p:
+      en: 'Quality control watches the mean of small samples: a mean that lies more than three standard errors from the target is treated as a signal, because chance alone produces it very rarely. In reports, "mean ± something" is ambiguous. State whether the second number is the standard deviation (spread of the values) or the standard error (uncertainty of the mean), and give $n$.'
+      ar: 'يراقب قسم ضبط الجودة متوسطات عينات صغيرة: إذا بعُد المتوسط عن القيمة المستهدفة أكثر من ثلاثة أخطاء معيارية عُدّ ذلك إشارة، لأن المصادفة وحدها نادرًا جدًا ما تنتجه. أما في التقارير فعبارة «المتوسط ± عدد» ملتبسة. بيّن هل العدد الثاني هو الانحراف المعياري (تشتت القيم) أم الخطأ المعياري (عدم اليقين في المتوسط)، واذكر $n$.'
+mistakes:
+  - wrong: { en: 'Using $\sigma$ in the z-value of a sample mean.', ar: 'استعمال $\sigma$ في القيمة المعيارية لمتوسط عينة.' }
+    right: { en: 'For a mean of $n$ values, divide by $\frac{\sigma}{\sqrt{n}}$.', ar: 'لمتوسط $n$ من القيم اقسم على $\frac{\sigma}{\sqrt{n}}$.' }
+  - wrong: { en: 'Believing that many data make the data themselves normal.', ar: 'الاعتقاد أن كثرة البيانات تجعل البيانات نفسها ذات توزيع طبيعي.' }
+    right: { en: 'A skewed population gives skewed data in a large sample too. Only the distribution of the mean approaches the bell curve.', ar: 'المجتمع الملتوي يعطي بيانات ملتوية في العينة الكبيرة أيضًا. توزيع المتوسط وحده هو الذي يقترب من المنحنى الجرسي.' }
+  - wrong: { en: 'Hoping that a large sample repairs a bad selection.', ar: 'الأمل في أن تصلح العينة الكبيرة اختيارًا سيئًا.' }
+    right: { en: 'The standard error measures chance only. A systematic error of the selection stays, however large $n$ is.', ar: 'الخطأ المعياري يقيس أثر المصادفة وحدها. أما الخلل المنهجي في الاختيار فيبقى مهما كبر $n$.' }
+summary:
+  - { en: 'The z-value is the distance from the mean in standard deviations; areas from the table need a normal distribution.', ar: 'القيمة المعيارية هي البُعد عن المتوسط مقيسًا بالانحراف المعياري، ومساحات الجدول تتطلب توزيعًا طبيعيًا.' }
+  - { en: 'A sample mean has a distribution of its own, centred at $\mu$.', ar: 'لمتوسط العينة توزيع خاص به مركزه $\mu$.' }
+  - { en: 'Its spread is the standard error $\frac{\sigma}{\sqrt{n}}$ for independent draws: half the error costs four times the data.', ar: 'تشتته هو الخطأ المعياري $\frac{\sigma}{\sqrt{n}}$ في السحوبات المستقلة: تنصيف الخطأ يكلّف أربعة أمثال البيانات.' }
+  - { en: 'For large $n$ this distribution is approximately normal, even if the population is not.', ar: 'عندما يكبر $n$ يصبح هذا التوزيع طبيعيًا تقريبًا ولو لم يكن توزيع المجتمع طبيعيًا.' }
+checks:
+  - id: chk-samp-sigma
+    ask:
+      - p: { en: 'The means of independent samples of size $9$ have the standard deviation $4$. What is the standard deviation of the single values?', ar: 'الانحراف المعياري لمتوسطات عينات مستقلة حجم كل منها $9$ هو $4$. ما الانحراف المعياري للقيم المفردة؟' }
+    form: { t: num, d: 1, c: ['12', '0', '0', '0'] }
+    given: { n: 9, se: 4 }
+    explain:
+      en: 'The $4$ is already the standard error: $4 = \frac{\sigma}{3}$, so $\sigma = 12$. Single values vary more than means, so the answer must be larger than $4$.'
+      ar: 'العدد $4$ هو الخطأ المعياري نفسه: $4 = \frac{\sigma}{3}$، إذن $\sigma = 12$. القيم المفردة تتغير أكثر من المتوسطات، فلا بد أن يكون الجواب أكبر من $4$.'
+    check: { by: claims, claims: ['answer**2 / given.n == given.se**2', 'answer > 0'] }
+  - id: chk-samp-more-data
+    ask:
+      - p: { en: 'Values from a population with $\sigma = 12$ are collected independently. The sample grows from $100$ to $10000$ values. What is found then?', ar: 'تُجمع قيم من مجتمع فيه $\sigma = 12$ بصورة مستقلة. وتكبر العينة من $100$ إلى $10000$ قيمة. ماذا نجد عندئذ؟' }
+    options:
+      - { en: 'Standard deviation of the data about $0.12$, standard error of the mean about $0.12$', ar: 'الانحراف المعياري للبيانات نحو $0.12$، والخطأ المعياري للمتوسط نحو $0.12$' }
+      - { en: 'Standard deviation of the data about $12$, standard error of the mean about $0.12$', ar: 'الانحراف المعياري للبيانات نحو $12$، والخطأ المعياري للمتوسط نحو $0.12$' }
+      - { en: 'Standard deviation of the data about $12$, standard error of the mean about $12$', ar: 'الانحراف المعياري للبيانات نحو $12$، والخطأ المعياري للمتوسط نحو $12$' }
+      - { en: 'Standard deviation of the data about $1.2$, standard error of the mean about $0.012$', ar: 'الانحراف المعياري للبيانات نحو $1.2$، والخطأ المعياري للمتوسط نحو $0.012$' }
+    correct: [1]
+    given: { sigma: 12, small: 100, large: 10000, options: [['0.12', '0.12'], [12, '0.12'], [12, 12], ['1.2', '0.012']] }
+    explain:
+      en: 'More data describe the spread of the population better, but do not change it: it stays near $12$. The standard error falls from $1.2$ to $\frac{12}{100} = 0.12$.'
+      ar: 'المزيد من البيانات يصف تشتت المجتمع وصفًا أدق ولا يغيّره، فيبقى قريبًا من $12$. أما الخطأ المعياري فينخفض من $1.2$ إلى $\frac{12}{100} = 0.12$.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if o[0] == given.sigma and o[1]**2 * given.large == given.sigma**2] == [answer]'] }
+  - id: chk-samp-tail
+    ask:
+      - p: { en: 'A normal quantity has $\mu = 100$ and $\sigma = 15$. Between $-2$ and $2$ standard deviations lies the area $0.9545$. Which share of the values lies below $70$?', ar: 'لمقدار ذي توزيع طبيعي $\mu = 100$ و$\sigma = 15$. والمساحة بين $-2$ و$2$ من الانحراف المعياري هي $0.9545$. ما نسبة القيم التي تقل عن $70$؟' }
+    options:
+      - { en: 'about $0.0455$', ar: 'نحو $0.0455$' }
+      - { en: 'about $0.4773$', ar: 'نحو $0.4773$' }
+      - { en: 'about $0.0228$', ar: 'نحو $0.0228$' }
+      - { en: 'about $0.9545$', ar: 'نحو $0.9545$' }
+    correct: [2]
+    given: { mu: 100, sigma: 15, x: 70, options: ['0.0455', '0.4773', '0.0228', '0.9545'] }
+    explain:
+      en: 'The value $70$ has the z-value $-2$. Outside the middle lies $1 - 0.9545 = 0.0455$, and only half of it is on the left. The value $0.4773$ is the area between $70$ and the mean.'
+      ar: 'القيمة المعيارية للعدد $70$ هي $-2$. خارج المنطقة الوسطى يبقى $1 - 0.9545 = 0.0455$، ونصفه فقط في الجهة اليسرى. أما $0.4773$ فهي المساحة بين $70$ والمتوسط.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if abs((1 + erf((given.x - given.mu) / given.sigma / sqrt(2))) / 2 - o) < Rational(1, 10000)] == [answer]'] }
+  - id: chk-samp-die
+    ask:
+      - p: { en: 'A fair die with $6$ faces is rolled $6000$ times, and a bar chart of the $6000$ results is drawn. What does it look like?', ar: 'يُرمى حجر نرد منتظم له $6$ أوجه $6000$ مرة، ويُرسم مخطط أعمدة للنتائج وعددها $6000$. كيف يبدو؟' }
+    options:
+      - { en: 'A bell with its top near $3.5$, because the number of rolls is large', ar: 'جرس قمته قرب $3.5$، لأن عدد الرميات كبير' }
+      - { en: 'Bars of nearly equal height, each about $1000$', ar: 'أعمدة متساوية الارتفاع تقريبًا، ارتفاع كل منها نحو $1000$' }
+      - { en: 'One bar of height $6000$ at the mean', ar: 'عمود واحد ارتفاعه $6000$ عند المتوسط' }
+    correct: [1]
+    given: { faces: 6, rolls: [6000, 6000], options: ['3.5', 1000, 6000] }
+    explain:
+      en: 'The chart shows single results, and all faces stay equally likely: $\frac{6000}{6} = 1000$ each. A bell would appear if one took the mean of many rolls, again and again, and drew these means.'
+      ar: 'يعرض المخطط نتائج مفردة، وتبقى الأوجه كلها متساوية الاحتمال: $\frac{6000}{6} = 1000$ لكل منها. ويظهر الجرس لو أُخذ متوسط رميات كثيرة مرة بعد مرة ثم رُسمت هذه المتوسطات.'
+    check: { by: claims, claims: ['given.options[int(answer)] * given.faces == given.rolls[0]'] }
+practice: { categories: [C23, C24], tool: probability }
+related: [les-descriptive-statistics, les-probability, les-sampling-methods, les-confidence-intervals]
+provenance: { text: original, data: synthetic }

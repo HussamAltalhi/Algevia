@@ -60,7 +60,7 @@ theory:
     body:
       - p:
           en: 'To connect all vertices as cheaply as possible, cycles are a waste: an edge of a cycle can be left out, and everything stays connected. What remains is a spanning tree. Kruskal''s algorithm finds one with the smallest total weight: go through the edges from the lightest to the heaviest and take each edge unless it closes a cycle with those already taken. Stop after $|V| - 1$ edges. A graph that is not connected has no spanning tree.'
-          ar: 'لوصل كل الرؤوس بأقل كلفة تكون الدورات إسرافًا: إذ يمكن حذف حافة من الدورة ويبقى كل شيء متصلًا. وما يبقى هو شجرة امتداد (spanning tree). تجد خوارزمية كروسكال شجرة مجموع أوزانها أصغر ما يمكن: مرّ على الحواف من الأخف إلى الأثقل، وخذ كل حافة إلا إذا أغلقت دورة مع الحواف المأخوذة. وتوقف بعد أخذ $|V| - 1$ من الحواف. وليس للمخطط غير المترابط شجرة امتداد.'
+          ar: 'لوصل كل الرؤوس بأقل تكلفة تكون الدورات إسرافًا: إذ يمكن حذف حافة من الدورة ويبقى كل شيء متصلًا. وما يبقى هو شجرة امتداد (spanning tree). تجد خوارزمية كروسكال شجرة مجموع أوزانها أصغر ما يمكن: مرّ على الحواف من الأخف إلى الأثقل، وخذ كل حافة إلا إذا أغلقت دورة مع الحواف المأخوذة. وتوقف بعد أخذ $|V| - 1$ من الحواف. وليس للمخطط غير المترابط شجرة امتداد.'
       - p:
           en: 'How many spanning trees does a graph have at all? For a simple graph the matrix-tree theorem, also called Kirchhoff''s theorem, answers with a determinant. Put the degrees on the diagonal of a matrix, and $-1$ wherever two vertices are joined, $0$ elsewhere. This is the Laplacian matrix $L$. Delete one row and the column with the same number. The determinant of the rest is the number of spanning trees. For the complete graph, in which every two of the $n$ vertices are joined, it always gives $n^{n-2}$.'
           ar: 'وكم شجرة امتداد للمخطط أصلًا؟ إذا كان المخطط بسيطًا أجابت مبرهنة المصفوفة والشجرة، وتُسمّى أيضًا مبرهنة كيرشوف، بمحدد. ضع الدرجات على قطر مصفوفة، وضع $-1$ حيث يتصل رأسان، و$0$ في غير ذلك. وهذه هي مصفوفة لابلاس $L$. ثم احذف صفًا والعمود الذي له الرقم نفسه. محدد ما يبقى هو عدد أشجار الامتداد. وللمخطط التام، الذي يتصل فيه كل رأسين من الرؤوس التي عددها $n$، يعطي المحدد دائمًا $n^{n-2}$.'
@@ -135,7 +135,7 @@ examples:
     problem:
       - p:
           en: 'Six buildings are to be connected by cables. The possible lines and their costs are $\{1,2\}{:}\,7$, $\{1,3\}{:}\,3$, $\{2,3\}{:}\,5$, $\{2,4\}{:}\,9$, $\{3,4\}{:}\,11$, $\{3,5\}{:}\,8$, $\{4,5\}{:}\,4$, $\{4,6\}{:}\,6$ and $\{5,6\}{:}\,2$. What is the smallest total cost?'
-          ar: 'نريد وصل ستة مبانٍ بكابلات. الخطوط الممكنة وكلفها هي $\{1,2\}{:}\,7$ و$\{1,3\}{:}\,3$ و$\{2,3\}{:}\,5$ و$\{2,4\}{:}\,9$ و$\{3,4\}{:}\,11$ و$\{3,5\}{:}\,8$ و$\{4,5\}{:}\,4$ و$\{4,6\}{:}\,6$ و$\{5,6\}{:}\,2$. ما أصغر كلفة كلية؟'
+          ar: 'نريد وصل ستة مبانٍ بكابلات. الخطوط الممكنة وتكاليفها هي $\{1,2\}{:}\,7$ و$\{1,3\}{:}\,3$ و$\{2,3\}{:}\,5$ و$\{2,4\}{:}\,9$ و$\{3,4\}{:}\,11$ و$\{3,5\}{:}\,8$ و$\{4,5\}{:}\,4$ و$\{4,6\}{:}\,6$ و$\{5,6\}{:}\,2$. ما أصغر تكلفة كلية؟'
       - diagram: { kind: graph, directed: false, nodes: ['1', '2', '4', '6', '5', '3'], edges: [[0, 1, '7'], [0, 5, '3'], [1, 5, '5'], [1, 2, '9'], [5, 2, '11'], [5, 4, '8'], [2, 4, '4'], [2, 3, '6'], [4, 3, '2']] }
         alt:
           en: 'Weighted graph with the six vertices and nine edges listed in the text.'
@@ -146,7 +146,7 @@ examples:
       - text: { en: 'The edge $\{4,6\}$ with $6$ would close the cycle through $4, 5, 6$. The edge $\{1,2\}$ with $7$ would close the cycle through $1, 2, 3$. Skip both.', ar: 'الحافة $\{4,6\}$ بوزن $6$ تغلق الدورة المارة بالرؤوس $4, 5, 6$. والحافة $\{1,2\}$ بوزن $7$ تغلق الدورة المارة بالرؤوس $1, 2, 3$. تجاوز كلتيهما.' }
       - text: { en: 'The edge $\{3,5\}$ with $8$ joins the two parts. That is the fifth edge.', ar: 'الحافة $\{3,5\}$ بوزن $8$ تصل بين الجزأين. وهي الحافة الخامسة.' }
         math: '2 + 3 + 4 + 5 + 8 = 22'
-    result: { en: 'The smallest total cost is $22$.', ar: 'أصغر كلفة كلية هي $22$.' }
+    result: { en: 'The smallest total cost is $22$.', ar: 'أصغر تكلفة كلية هي $22$.' }
     answer: 22
     check: { by: script }
   - id: ex-graphth-matrix-tree
@@ -215,7 +215,7 @@ mistakes:
   - wrong: { en: 'Always going to the nearest neighbour to find a shortest path.', ar: 'الانتقال دائمًا إلى أقرب جار لإيجاد أقصر مسار.' }
     right: { en: 'Dijkstra compares distances from the start over all vertices that are not settled, not only from the current vertex.', ar: 'تقارن خوارزمية دايكسترا المسافات من البداية لكل الرؤوس غير المثبتة، لا من الرأس الحالي فقط.' }
   - wrong: { en: 'Expecting a minimum spanning tree to contain the shortest path between any two vertices.', ar: 'توقّع أن تحتوي شجرة الامتداد الصغرى على أقصر مسار بين كل رأسين.' }
-    right: { en: 'The tree makes the total cost small, not each single route. With the weights $2$, $2$ and $3$ in a triangle the tree leaves out the edge $3$, and the way around it has the length $4$.', ar: 'الشجرة تصغّر الكلفة الكلية لا كل طريق على حدة. ففي مثلث أوزانه $2$ و$2$ و$3$ تترك الشجرة الحافة ذات الوزن $3$، وطول الطريق البديل عنها $4$.' }
+    right: { en: 'The tree makes the total cost small, not each single route. With the weights $2$, $2$ and $3$ in a triangle the tree leaves out the edge $3$, and the way around it has the length $4$.', ar: 'الشجرة تصغّر التكلفة الكلية لا كل طريق على حدة. ففي مثلث أوزانه $2$ و$2$ و$3$ تترك الشجرة الحافة ذات الوزن $3$، وطول الطريق البديل عنها $4$.' }
   - wrong: { en: 'Reading the entries of $A^k$ as numbers of paths.', ar: 'قراءة عناصر $A^k$ على أنها أعداد مسارات.' }
     right: { en: 'They count walks, in which vertices and edges may be repeated.', ar: 'إنها تعدّ الممرات، ويجوز فيها تكرار الرؤوس والحواف.' }
 summary:

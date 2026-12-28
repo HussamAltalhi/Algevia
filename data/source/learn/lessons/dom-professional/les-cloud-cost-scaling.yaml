@@ -1,0 +1,290 @@
+id: les-cloud-cost-scaling
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Scaling and reasoning about cost', ar: 'التوسع وحساب التكلفة' }
+teaches: [con-scaling-cost]
+intro:
+  - p:
+      en: 'A ticket shop is quiet for weeks. Then the tickets for a concert go on sale, and within a minute there are twelve times as many visitors as usual. If the shop buys computers for that minute, they stand idle for the rest of the year. If it does not, the page breaks down at the very moment when it earns money. How much capacity is right, and which way of paying for it?'
+      ar: 'يمر على متجر تذاكر أسابيع هادئة. ثم يبدأ بيع تذاكر حفل، فيبلغ عدد الزوار خلال دقيقة اثني عشر ضعفًا للعدد المعتاد. إذا اشترى المتجر حواسيب تكفي لتلك الدقيقة بقيت بلا عمل بقية السنة. وإذا لم يشترها توقفت الصفحة في اللحظة التي تكسب فيها المال بالذات. فما السعة المناسبة، وما طريقة الدفع المناسبة لها؟'
+objectives:
+  - { en: 'Compare vertical and horizontal scaling and name their limits.', ar: 'المقارنة بين التوسع الرأسي والتوسع الأفقي وبيان حدود كل منهما.' }
+  - { en: 'Calculate the number of servers for a load, with a reserve.', ar: 'حساب عدد الخوادم اللازم لعبء معيّن مع سعة احتياطية.' }
+  - { en: 'Find the break-even point between a fixed price and payment by use.', ar: 'إيجاد نقطة التعادل بين السعر الثابت والدفع بقدر الاستعمال.' }
+  - { en: 'Compare the cost of a fixed and an elastic capacity for a day.', ar: 'المقارنة بين تكلفة السعة الثابتة وتكلفة السعة المرنة خلال يوم.' }
+definitions: [trm-horizontal-scaling, trm-elasticity, trm-break-even]
+theory:
+  - title: { en: 'Stronger or more', ar: 'أقوى أم أكثر' }
+    body:
+      - p:
+          en: 'When a computer is no longer enough, there are two ways out. Vertical scaling takes a stronger computer. Horizontal scaling puts more computers of the same kind side by side and spreads the requests over them.'
+          ar: 'عندما لا يعود حاسوب واحد كافيًا يوجد مخرجان. التوسع الرأسي (vertical scaling) يأخذ حاسوبًا أقوى. والتوسع الأفقي (horizontal scaling) يضع عدة حواسيب من النوع نفسه جنبًا إلى جنب، ويوزّع الطلبات عليها.'
+      - table:
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Vertical', ar: 'رأسي' }
+            - { en: 'Horizontal', ar: 'أفقي' }
+          rows:
+            - [ { en: 'Does the program have to change?', ar: 'هل يجب تغيير البرنامج؟' }, { en: 'usually not', ar: 'لا، عادةً' }, { en: 'often: no server may keep data that the others need', ar: 'كثيرًا ما يجب: لا يجوز أن يحتفظ خادم وحده ببيانات يحتاج إليها غيره' } ]
+            - [ { en: 'Where does it end?', ar: 'أين تقع نهايته؟' }, { en: 'at the strongest computer on offer', ar: 'عند أقوى حاسوب معروض' }, { en: 'at the first part that all servers share', ar: 'عند أول جزء تتشاركه كل الخوادم' } ]
+            - [ { en: 'What if one computer fails?', ar: 'ماذا لو تعطّل حاسوب؟' }, { en: 'everything stops', ar: 'يتوقف كل شيء' }, { en: 'the others go on, if there is a reserve', ar: 'تستمر البقية إن وُجد احتياط' } ]
+      - p:
+          en: 'Why must servers not keep data for themselves? The next request of the same visitor may arrive at another server. A shopping basket that lies in the memory of the first one is then gone. So such data are stored in one place that all servers read, for example a database.'
+          ar: 'لماذا لا يجوز أن يحتفظ الخادم بالبيانات لنفسه؟ لأن الطلب التالي من الزائر نفسه قد يصل إلى خادم آخر، فتضيع سلة المشتريات المحفوظة في ذاكرة الخادم الأول. لذلك تُخزَّن هذه البيانات في مكان واحد تقرأ منه كل الخوادم، مثل قاعدة بيانات.'
+  - title: { en: 'How many servers?', ar: 'كم خادمًا؟' }
+    body:
+      - p:
+          en: 'Let $L$ be the load in requests per second, $c$ what one server can do, and $u$ the utilisation you allow, for example $0.7$. The number of servers is the quotient, rounded up:'
+          ar: 'ليكن $L$ العبء بالطلبات في الثانية، و$c$ ما يستطيعه خادم واحد، و$u$ نسبة الإشغال التي تسمح بها، مثل $0.7$. عدد الخوادم هو ناتج القسمة مقرَّبًا إلى أعلى:'
+      - math: 'n = \left\lceil \frac{L}{u \cdot c} \right\rceil'
+      - p:
+          en: 'Why not plan with $u = 1$? Requests do not arrive evenly. A server that is fully busy on average has no room for a small rush, and the waiting line grows. If one server may fail, add one more.'
+          ar: 'ولماذا لا نخطط مع $u = 1$؟ لأن الطلبات لا تصل بانتظام. فالخادم المشغول كليًا في المتوسط لا مجال لديه لازدحام صغير، فيطول طابور الانتظار. وإذا أردت أن يتحمل النظام تعطّل خادم فأضف خادمًا آخر.'
+  - title: { en: 'Capacity that follows the demand', ar: 'سعة تتبع الطلب' }
+    body:
+      - p:
+          en: 'A fixed capacity has to be as large as the highest demand. An elastic one is raised and lowered during the day. You then pay for the sum over all hours of the servers in use instead of peak times 24. The larger the distance between peak and average, the more this saves. If the demand is the same all day, it saves nothing.'
+          ar: 'يجب أن تكون السعة الثابتة بقدر أعلى طلب. أما السعة المرنة فتُرفع وتُخفض خلال اليوم، فتدفع ثمن مجموع الخوادم المستعملة في كل الساعات، لا ثمن الذروة مضروبة في 24. وكلما ابتعدت الذروة عن المتوسط زاد التوفير. وإذا كان الطلب ثابتًا طوال اليوم فلا توفير.'
+  - title: { en: 'Fixed price or payment by use', ar: 'سعر ثابت أم دفع بقدر الاستعمال' }
+    body:
+      - p:
+          en: 'A server costs either the fixed amount $F$ per month, however much it runs, or the price $p$ for every hour of use. For $x$ hours the second way costs $p \cdot x$. Both are equal when $p \cdot x = F$, that is at'
+          ar: 'يكلّف الخادم إما مبلغًا ثابتًا $F$ في الشهر مهما كانت مدة عمله، وإما سعرًا $p$ عن كل ساعة استعمال. تكلفة $x$ ساعة بالطريقة الثانية هي $p \cdot x$. وتتساوى الطريقتان عندما $p \cdot x = F$، أي عند'
+      - math: 'x = \frac{F}{p} \quad (p > 0)'
+      - p:
+          en: 'This is the break-even point. In the graph, the height is the difference $p \cdot x - F$ for $x$ hours of a month, with $a$ as the price per hour and $b$ as the fixed price. Below the axis, payment by use is cheaper.'
+          ar: 'هذه هي نقطة التعادل (break-even point). في الرسم يمثل الارتفاع الفرق $p \cdot x - F$ عند $x$ ساعة في الشهر، حيث $a$ سعر الساعة و$b$ السعر الثابت. وتحت المحور يكون الدفع بقدر الاستعمال أرخص.'
+      - tool: plot
+        preset: 'a*x - b; a=0.15 0.05:0.4; b=90 20:150; x 0:720; y -150:200'
+      - note:
+          en: 'All prices in this lesson are made up and have no currency. Real bills also contain storage, data transfer and working time; include whatever changes with the decision.'
+          ar: 'كل الأسعار في هذا الدرس مصطنعة وبلا عملة. وتشمل الفواتير الحقيقية أيضًا التخزين ونقل البيانات ووقت العمل، فأدخل في الحساب كل ما يتغير مع القرار.'
+examples:
+  - id: ex-scale-count
+    title: { en: 'Servers for a peak', ar: 'خوادم تكفي للذروة' }
+    problem:
+      - p:
+          en: 'At the peak $2600$ requests per second arrive. One server handles $400$, but should be used to at most $0.7$ of that. How many servers are needed, and how many if one of them may fail?'
+          ar: 'عند الذروة يصل $2600$ طلب في الثانية. يعالج الخادم الواحد $400$ طلب، لكن ينبغي ألا يُستعمل منه أكثر من $0.7$. كم خادمًا يلزم، وكم خادمًا إذا أردنا تحمّل تعطّل واحد منها؟'
+    given: { L: 2600, c: 400, u: '0.7' }
+    steps:
+      - text: { en: 'One server is planned with this many requests:', ar: 'نخطط لكل خادم بهذا العدد من الطلبات:' }
+        math: '0.7 \cdot 400 = 280'
+      - text: { en: 'Divide and round up. With $9$ servers each one would be above the limit.', ar: 'اقسم وقرّب إلى أعلى. فمع $9$ خوادم يتجاوز كل خادم الحد.' }
+        math: '\frac{2600}{280} = \frac{65}{7} \approx 9.29'
+      - text: { en: 'If one fails, the other $10$ must still be enough.', ar: 'إذا تعطّل واحد وجب أن تكفي الخوادم الباقية وعددها $10$.' }
+        math: '10 + 1 = 11'
+    result: { en: '$10$ servers, or $11$ with a reserve.', ar: '$10$ خوادم، أو $11$ مع الاحتياط.' }
+    answer: [10, 11]
+    check:
+      by: claims
+      claims:
+        - 'min(n for n in range(1, 100) if given.L / n <= given.u * given.c) == answer[0]'
+        - 'min(n for n in range(2, 100) if given.L / (n - 1) <= given.u * given.c) == answer[1]'
+  - id: ex-scale-large-small
+    title: { en: 'One large or many small computers', ar: 'حاسوب كبير أم حواسيب صغيرة كثيرة' }
+    problem:
+      - p: { en: 'The load is $750$ requests per second. What does the cheapest solution of each kind cost per month, first without a reserve, then if one computer may fail?', ar: 'العبء $750$ طلبًا في الثانية. ما التكلفة الشهرية لأرخص حل من كل نوع، أولًا دون احتياط، ثم إذا أردنا تحمّل تعطّل حاسوب واحد؟' }
+      - table:
+          head:
+            - { en: 'Kind', ar: 'النوع' }
+            - { en: 'Requests per second', ar: 'الطلبات في الثانية' }
+            - { en: 'Price per month', ar: 'السعر في الشهر' }
+          rows:
+            - [ { en: 'small', ar: 'صغير' }, 100, 10 ]
+            - [ { en: 'large', ar: 'كبير' }, 800, 90 ]
+    given: { L: 750, small: [100, 10], large: [800, 90] }
+    steps:
+      - text: { en: 'Without a reserve: $8$ small ones or $1$ large one.', ar: 'دون احتياط: $8$ حواسيب صغيرة أو $1$ كبير.' }
+        math: '8 \cdot 10 = 80, \quad 1 \cdot 90 = 90'
+      - text: { en: 'With a reserve one computer is added in both cases. For the small kind that is an eighth more, for the large kind it is everything twice.', ar: 'مع الاحتياط نضيف حاسوبًا واحدًا في الحالتين. في النوع الصغير تزيد التكلفة بمقدار الثُمن، وفي النوع الكبير تتضاعف.' }
+        math: '9 \cdot 10 = 90, \quad 2 \cdot 90 = 180'
+    result: { en: 'Small and large cost $80$ and $90$ without a reserve, but $90$ and $180$ with one. The need for a reserve makes horizontal scaling attractive.', ar: 'يكلّف النوعان الصغير والكبير $80$ و$90$ دون احتياط، لكن $90$ و$180$ معه. فالحاجة إلى الاحتياط هي ما يجعل التوسع الأفقي مغريًا.' }
+    answer: [80, 90, 90, 180]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == min(n * given.small[1] for n in range(1, 50) if n * given.small[0] >= given.L)'
+        - 'answer[1] == min(n * given.large[1] for n in range(1, 50) if n * given.large[0] >= given.L)'
+        - 'answer[2] == min(n * given.small[1] for n in range(1, 50) if (n - 1) * given.small[0] >= given.L)'
+        - 'answer[3] == min(n * given.large[1] for n in range(1, 50) if (n - 1) * given.large[0] >= given.L)'
+  - id: ex-scale-break-even
+    title: { en: 'When is the fixed price worth it?', ar: 'متى يكون السعر الثابت مجديًا؟' }
+    problem:
+      - p:
+          en: 'A server costs $90$ per month at a fixed price, or $0.15$ per hour of use. Where is the break-even point? What does payment by use cost for a test server that runs $8$ hours a day on $22$ days, and for one that runs all $720$ hours of a month?'
+          ar: 'يكلّف خادم $90$ في الشهر بسعر ثابت، أو $0.15$ عن كل ساعة استعمال. أين تقع نقطة التعادل؟ وكم يكلّف الدفع بقدر الاستعمال لخادم اختبار يعمل $8$ ساعات يوميًا مدة $22$ يومًا، ولخادم يعمل ساعات الشهر كلها وعددها $720$؟'
+    given: { F: 90, p: '0.15', perDay: 8, days: 22, month: 720 }
+    steps:
+      - text: { en: 'Set both costs equal: $0.15x = 90$.', ar: 'ساوِ بين التكلفتين: $0.15x = 90$.' }
+        math: 'x = \frac{90}{0.15} = 600'
+      - text: { en: 'The test server runs $8 \cdot 22 = 176$ hours, far below $600$.', ar: 'يعمل خادم الاختبار $8 \cdot 22 = 176$ ساعة، وهي أقل بكثير من $600$.' }
+        math: '0.15 \cdot 176 = 26.4'
+      - text: { en: 'The other one runs above the break-even point.', ar: 'أما الخادم الآخر فيعمل فوق نقطة التعادل.' }
+        math: '0.15 \cdot 720 = 108'
+    values: { x: 'given.F / given.p' }
+    result: { en: 'Break-even at $600$ hours. The test server costs $26.4$ by use instead of $90$; the other one would cost $108$ and should take the fixed price.', ar: 'تقع نقطة التعادل عند $600$ ساعة. يكلّف خادم الاختبار $26.4$ بقدر الاستعمال بدلًا من $90$. أما الآخر فسيكلّف $108$، والأفضل له السعر الثابت.' }
+    answer: [600, '26.4', 108]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * given.p == given.F'
+        - 'answer[1] / given.p / given.perDay == given.days'
+        - 'answer[2] - given.F == (given.month - answer[0]) * given.p'
+  - id: ex-scale-day
+    title: { en: 'A day with a peak', ar: 'يوم فيه ذروة' }
+    problem:
+      - p:
+          en: 'A shop needs the numbers of servers in the table during a day. A server costs $0.2$ per hour. Compare a fixed capacity for the peak with an elastic capacity that follows the demand exactly.'
+          ar: 'يحتاج متجر خلال اليوم إلى أعداد الخوادم المبيّنة في الجدول. يكلّف الخادم $0.2$ في الساعة. قارن بين سعة ثابتة تكفي للذروة وسعة مرنة تتبع الطلب تمامًا.'
+      - table:
+          head:
+            - { en: 'Hours of the day', ar: 'عدد الساعات في اليوم' }
+            - { en: 'Servers needed', ar: 'الخوادم اللازمة' }
+          rows: [[16, 2], [6, 5], [2, 12]]
+    given: { price: '0.2', day: [[16, 2], [6, 5], [2, 12]] }
+    steps:
+      - text: { en: 'Fixed: twelve servers for the whole day.', ar: 'السعة الثابتة: اثنا عشر خادمًا طوال اليوم.' }
+        math: '12 \cdot 24 = 288, \quad 288 \cdot 0.2 = 57.6'
+      - text: { en: 'Elastic: add up the hours of all servers.', ar: 'السعة المرنة: اجمع ساعات عمل الخوادم كلها.' }
+        math: '16 \cdot 2 + 6 \cdot 5 + 2 \cdot 12 = 86, \quad 86 \cdot 0.2 = 17.2'
+      - text: { en: 'The fixed servers would be used for less than a third of their time.', ar: 'ولن تُستعمل الخوادم الثابتة إلا أقل من ثلث وقتها.' }
+        math: '\frac{86}{288} = \frac{43}{144} \approx 0.30'
+    result: { en: '$57.6$ per day fixed, $17.2$ elastic.', ar: 'التكلفة اليومية $57.6$ مع السعة الثابتة، و$17.2$ مع السعة المرنة.' }
+    answer: ['57.6', '17.2']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == sum(h for h, n in given.day) * max(n for h, n in given.day) * given.price'
+        - 'answer[0] - answer[1] == sum(h * (max(n for k, n in given.day) - m) for h, m in given.day) * given.price'
+  - id: ex-scale-mix
+    title: { en: 'Fixed base, elastic peak', ar: 'قاعدة ثابتة وذروة مرنة' }
+    problem:
+      - p:
+          en: 'The same day, but now a server may also be rented for the whole day at the lower price of $0.12$ per hour. How many servers should be fixed? The program tries the possibilities.'
+          ar: 'اليوم نفسه، لكن يمكن الآن أيضًا استئجار خادم لليوم كله بسعر أقل هو $0.12$ للساعة. كم خادمًا ينبغي أن يكون ثابتًا؟ يجرّب البرنامج الاحتمالات.'
+      - code:
+          lang: csharp
+          src: |
+            (int Hours, int Need)[] day = [(16, 2), (6, 5), (2, 12)];
+            for (int fixedCount = 0; fixedCount <= 5; fixedCount++)
+            {
+                decimal cost = fixedCount * 24 * 0.12m;
+                foreach (var part in day)
+                    cost += Math.Max(0, part.Need - fixedCount) * part.Hours * 0.20m;
+                Console.WriteLine($"{fixedCount} fixed: {cost:0.00}");
+            }
+          out: |
+            0 fixed: 17.20
+            1 fixed: 15.28
+            2 fixed: 13.36
+            3 fixed: 14.64
+            4 fixed: 15.92
+            5 fixed: 17.20
+    steps:
+      - text: { en: 'A fixed server costs $24 \cdot 0.12 = 2.88$ per day. By use it reaches this amount after $\frac{2.88}{0.2} = 14.4$ hours.', ar: 'يكلّف الخادم الثابت $24 \cdot 0.12 = 2.88$ في اليوم. ويبلغ الدفع بقدر الاستعمال هذا المبلغ بعد $\frac{2.88}{0.2} = 14.4$ ساعة.' }
+      - text: { en: 'The first two servers are needed for all 24 hours, so fixing them pays. The third one is needed for only $6 + 2 = 8$ hours, and every further one for no longer than that.', ar: 'الخادمان الأولان لازمان في الساعات كلها، أي 24، فمن المجدي تثبيتهما. أما الثالث فلا يلزم إلا $6 + 2 = 8$ ساعات، ولا يلزم أي خادم بعده مدة أطول.' }
+    result: { en: '$2$ fixed servers give the lowest cost, $13.36$ per day.', ar: '$2$ من الخوادم الثابتة يعطيان أقل تكلفة، وهي $13.36$ في اليوم.' }
+    check: { by: code }
+  - id: ex-scale-bottleneck
+    title: { en: 'More servers, no more tickets', ar: 'خوادم أكثر دون تذاكر أكثر' }
+    problem:
+      - p:
+          en: 'One server handles $400$ requests per second. Every request needs $2$ queries, and the shared database answers $5000$ queries per second. How many requests per second does the system manage with $6$, $7$ and $10$ servers?'
+          ar: 'يعالج الخادم الواحد $400$ طلب في الثانية. يحتاج كل طلب إلى $2$ من الاستعلامات، وتجيب قاعدة البيانات المشتركة عن $5000$ استعلام في الثانية. كم طلبًا في الثانية يعالج النظام مع $6$ و$7$ و$10$ خوادم؟'
+    given: { c: 400, q: 2, db: 5000, n: [6, 7, 10] }
+    steps:
+      - text: { en: 'The database sets a limit that does not depend on the number of servers.', ar: 'تفرض قاعدة البيانات حدًا لا يتوقف على عدد الخوادم.' }
+        math: '\frac{5000}{2} = 2500'
+      - text: { en: 'The servers alone could do $6 \cdot 400 = 2400$, $7 \cdot 400 = 2800$ and $10 \cdot 400 = 4000$. The smaller value counts each time.', ar: 'تستطيع الخوادم وحدها $6 \cdot 400 = 2400$ و$7 \cdot 400 = 2800$ و$10 \cdot 400 = 4000$. والمعتبر في كل مرة هو القيمة الأصغر.' }
+      - text: { en: 'After the seventh server, further ones cost money and change nothing. Now the database has to be relieved, for example with fewer queries per request.', ar: 'بعد الخادم السابع تكلّف الخوادم الإضافية مالًا ولا تغيّر شيئًا. والمطلوب الآن تخفيف العبء عن قاعدة البيانات، كأن يقلّ عدد الاستعلامات في كل طلب.' }
+    result: { en: '$2400$, $2500$ and $2500$ requests per second.', ar: '$2400$ و$2500$ و$2500$ طلب في الثانية.' }
+    answer: [2400, 2500, 2500]
+    check: { by: claims, claims: ['all(r == given.c * n and r * given.q <= given.db or r * given.q == given.db and r < given.c * n for r, n in zip(answer, given.n))'] }
+  - id: ex-scale-start-time
+    title: { en: 'The new server comes too late', ar: 'الخادم الجديد يصل متأخرًا' }
+    problem:
+      - p:
+          en: 'A system runs $5$ servers with $400$ requests per second each and is exactly full. The load now grows evenly, by $300$ requests per second every minute. A new server needs $4$ minutes until it can work. How many servers should have been running in reserve? Without a reserve, how many requests stay unanswered in these $4$ minutes?'
+          ar: 'يشغّل نظام $5$ خوادم يعالج كل منها $400$ طلب في الثانية، وهي مشغولة كليًا. يزداد العبء الآن بانتظام، كل دقيقة بمقدار $300$ طلب في الثانية. ويحتاج الخادم الجديد إلى $4$ دقائق حتى يستطيع العمل. كم خادمًا كان ينبغي أن يكون عاملًا على سبيل الاحتياط؟ وإذا لم يوجد احتياط فكم طلبًا يبقى بلا جواب في هذه الدقائق وعددها $4$؟'
+    given: { running: 5, c: 400, growth: 300, start: 4 }
+    steps:
+      - text: { en: 'While the new servers start, the load grows by', ar: 'في أثناء بدء تشغيل الخوادم الجديدة يزداد العبء بمقدار' }
+        math: '4 \cdot 300 = 1200'
+      - text: { en: 'That is the work of $\frac{1200}{400} = 3$ servers.', ar: 'وهذا عمل $\frac{1200}{400} = 3$ خوادم.' }
+      - text: { en: 'Without them, the excess rises evenly from $0$ to $1200$ requests per second, on average $600$, during $4 \cdot 60 = 240$ seconds.', ar: 'ومن دونها يرتفع الفائض بانتظام من $0$ إلى $1200$ طلب في الثانية، أي $600$ في المتوسط، خلال $4 \cdot 60 = 240$ ثانية.' }
+        math: '600 \cdot 240 = 144000'
+    result: { en: '$3$ servers in reserve. Otherwise $144000$ requests stay unanswered. Elastic does not mean immediate.', ar: '$3$ خوادم احتياطية. وإلا بقي $144000$ طلب بلا جواب. فالسعة المرنة لا تزيد في اللحظة نفسها.' }
+    answer: [3, 144000]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * given.c == given.growth * given.start'
+        - 'answer[1] == integrate(given.growth * Symbol("t"), (Symbol("t"), 0, given.start)) * 60'
+applications:
+  - p:
+      en: 'Useful figures relate the bill to the work done: cost per thousand requests, per customer or per order. A bill that rises is no problem while this figure stays the same. A limit on the number of servers and a message when the daily cost is unusual protect against a program that keeps starting servers by mistake.'
+      ar: 'الأرقام المفيدة تربط الفاتورة بالعمل المنجز: التكلفة لكل ألف طلب أو لكل عميل أو لكل طلبية. ولا مشكلة في ارتفاع الفاتورة ما دام هذا الرقم ثابتًا. أما الحد الأعلى لعدد الخوادم، والتنبيه عندما تكون التكلفة اليومية غير معتادة، فيحميان من برنامج يواصل تشغيل الخوادم عن طريق الخطأ.'
+mistakes:
+  - wrong: { en: 'Rounding the number of servers to the nearest whole number.', ar: 'تقريب عدد الخوادم إلى أقرب عدد صحيح.' }
+    right: { en: 'Always round up: $9.29$ means $10$ servers, because $9$ are not enough.', ar: 'قرّب إلى أعلى دائمًا: $9.29$ تعني $10$ خوادم، لأن $9$ لا تكفي.' }
+  - wrong: { en: '"Payment by use is always cheaper, because we pay only for what we use."', ar: '«الدفع بقدر الاستعمال أرخص دائمًا، لأننا لا ندفع إلا ثمن ما نستعمله.»' }
+    right: { en: 'Above the break-even point the fixed price is cheaper. A server that never stops usually lies above it.', ar: 'فوق نقطة التعادل يكون السعر الثابت أرخص. والخادم الذي لا يتوقف أبدًا يقع فوقها عادةً.' }
+  - wrong: { en: 'Planning with the average load.', ar: 'التخطيط بمتوسط العبء.' }
+    right: { en: 'Visitors arrive at the peak, and there the capacity must be enough.', ar: 'يأتي الزوار وقت الذروة، وعندها يجب أن تكفي السعة.' }
+summary:
+  - { en: 'Vertical means stronger, horizontal means more; the second needs servers that keep no data for themselves.', ar: 'الرأسي يعني أقوى، والأفقي يعني أكثر، ويحتاج الأفقي إلى خوادم لا تحتفظ ببيانات لنفسها.' }
+  - { en: 'Servers = load divided by planned capacity, rounded up, plus a reserve.', ar: 'عدد الخوادم = العبء مقسومًا على السعة المخططة، مقرَّبًا إلى أعلى، مع إضافة احتياط.' }
+  - { en: 'Elastic capacity pays when peak and average lie far apart.', ar: 'السعة المرنة مجدية عندما تبتعد الذروة كثيرًا عن المتوسط.' }
+  - { en: 'Break-even: fixed price divided by the price per hour.', ar: 'نقطة التعادل: السعر الثابت مقسومًا على سعر الساعة.' }
+checks:
+  - id: chk-scale-tariffs
+    ask:
+      - p:
+          en: 'Offer A costs $20$ per month plus $0.5$ per gigabyte. Offer B costs $80$ per month plus $0.2$ per gigabyte. For how many gigabytes per month do both cost the same?'
+          ar: 'يكلّف العرض A $20$ في الشهر و$0.5$ عن كل غيغابايت. ويكلّف العرض B $80$ في الشهر و$0.2$ عن كل غيغابايت. عند كم غيغابايت في الشهر تتساوى تكلفتهما؟'
+    form: { t: num, d: 1, c: ['200', '0', '0', '0'] }
+    given: { A: [20, '0.5'], B: [80, '0.2'] }
+    explain:
+      en: 'From $20 + 0.5x = 80 + 0.2x$ follows $0.3x = 60$, so $x = 200$. Below that A is cheaper, above it B.'
+      ar: 'من $20 + 0.5x = 80 + 0.2x$ ينتج $0.3x = 60$، إذن $x = 200$. تحت هذه القيمة العرض A أرخص، وفوقها العرض B.'
+    check: { by: claims, claims: ['given.A[0] + given.A[1] * answer == given.B[0] + given.B[1] * answer'] }
+  - id: chk-scale-servers
+    ask:
+      - p: { en: 'The load is $900$ requests per second, a server handles $250$ and should be used to at most $0.8$. How many servers are needed (without a reserve for failures)?', ar: 'العبء $900$ طلب في الثانية، ويعالج الخادم $250$ وينبغي ألا يُستعمل منه أكثر من $0.8$. كم خادمًا يلزم (دون احتياط للأعطال)؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { L: 900, c: 250, u: '0.8' }
+    explain:
+      en: '$0.8 \cdot 250 = 200$ requests are planned per server, and $\frac{900}{200} = 4.5$ is rounded up. Without the limit $0.8$ one would get $4$ servers, each used to 90 %.'
+      ar: 'نخطط لكل خادم بـ $0.8 \cdot 250 = 200$ طلب، ونقرّب $\frac{900}{200} = 4.5$ إلى أعلى. ومن دون الحد $0.8$ كنا سنحصل على $4$ خوادم إشغال كل منها 90 %.'
+    check: { by: claims, claims: ['min(n for n in range(1, 50) if given.L / n <= given.u * given.c) == answer'] }
+  - id: chk-scale-basket
+    ask:
+      - p: { en: 'A shop keeps the shopping baskets in the memory of its only server. After a second server has been added, baskets are sometimes empty. What removes the cause?', ar: 'يحفظ متجر سلال المشتريات في ذاكرة خادمه الوحيد. وبعد إضافة خادم ثانٍ صارت السلال فارغة أحيانًا. ما الذي يزيل السبب؟' }
+    options:
+      - { en: 'a third server, so that fewer requests meet on each one', ar: 'خادم ثالث، حتى يقلّ عدد الطلبات على كل خادم' }
+      - { en: 'more memory in both servers', ar: 'ذاكرة أكبر في الخادمين' }
+      - { en: 'storing the baskets in a database that both servers use', ar: 'تخزين السلال في قاعدة بيانات يستعملها الخادمان' }
+      - { en: 'a lower utilisation limit', ar: 'خفض الحد المسموح به للإشغال' }
+    correct: [2]
+    explain:
+      en: 'A request can reach the server that does not know the basket. More servers make that more frequent; more memory does not tell one server what the other one knows.'
+      ar: 'قد يصل الطلب إلى الخادم الذي لا يعرف السلة. وزيادة الخوادم تجعل ذلك أكثر تكرارًا، والذاكرة الأكبر لا تُطلع خادمًا على ما يعرفه الآخر.'
+    check: { by: review, why: 'The question is about the cause of a behaviour described in words; there is no data to compute from.' }
+  - id: chk-scale-constant
+    ask:
+      - p: { en: 'A service needs the same $4$ servers day and night. A server costs $100$ per month at a fixed price or $0.2$ per hour; the month has $720$ hours. What is cheaper?', ar: 'تحتاج خدمة ليلًا ونهارًا إلى العدد نفسه، وهو $4$ خوادم. يكلّف الخادم $100$ في الشهر بسعر ثابت أو $0.2$ في الساعة، وفي الشهر $720$ ساعة. أيهما أرخص؟' }
+    options:
+      - { en: 'payment by the hour, because only real use is paid', ar: 'الدفع بالساعة، لأننا لا ندفع إلا ثمن الاستعمال الفعلي' }
+      - { en: 'the fixed price', ar: 'السعر الثابت' }
+      - { en: 'both cost the same', ar: 'التكلفة واحدة' }
+    correct: [1]
+    given: { n: 4, F: 100, p: '0.2', hours: 720 }
+    explain:
+      en: 'By the hour a server costs $0.2 \cdot 720 = 144$, more than $100$. The number of servers does not change the comparison, because both sides are multiplied by $4$.'
+      ar: 'يكلّف الخادم بالساعة $0.2 \cdot 720 = 144$، وهذا أكثر من $100$. ولا يغيّر عدد الخوادم المقارنة، لأن الطرفين يُضربان في $4$.'
+    check: { by: claims, claims: ['[given.p * given.hours < given.F, given.p * given.hours > given.F, given.p * given.hours == given.F].index(True) == answer'] }
+practice: { tutor: equation }
+related: [les-linear-equation, les-cloud-reliability, les-cloud-models, les-architecture-qualities]
+provenance: { text: original, data: synthetic }

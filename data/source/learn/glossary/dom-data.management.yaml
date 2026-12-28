@@ -1,0 +1,133 @@
+- id: trm-data-lifecycle
+  term: { en: 'data lifecycle', ar: 'دورة حياة البيانات' }
+  definition:
+    en: 'The stages that data pass through from planning and collection to use, archiving and deletion. Each stage has its own tasks and its own risks.'
+    ar: 'المراحل التي تمر بها البيانات من التخطيط والجمع إلى الاستعمال والأرشفة والحذف. ولكل مرحلة مهامها ومخاطرها.'
+  context:
+    en: 'The number and the names of the stages differ from one model to another. What matters is that no stage is forgotten, above all the last one.'
+    ar: 'يختلف عدد المراحل وأسماؤها من نموذج إلى آخر. والمهم ألا تُنسى أي مرحلة، ولا سيما الأخيرة.'
+  domains: [dom-data]
+  related: [trm-data-retention]
+- id: trm-data-retention
+  term: { en: 'data retention', ar: 'الاحتفاظ بالبيانات' }
+  definition:
+    en: 'Keeping data for a fixed time after a named event, and then deleting them or deciding about them anew. A retention rule names the data, the event that starts the period, its length and what happens at the end.'
+    ar: 'إبقاء البيانات مدة محددة بعد حدث معيّن، ثم حذفها أو اتخاذ قرار جديد بشأنها. وتحدد قاعدة الاحتفاظ البياناتِ المقصودة، والحدث الذي تبدأ به المدة، وطولها، وما يحدث عند انتهائها.'
+  domains: [dom-data]
+  related: [trm-data-lifecycle]
+- id: trm-metadata
+  term: { en: 'metadata', ar: 'بيانات وصفية' }
+  definition:
+    en: 'Data that describe other data: their structure, their meaning, their origin, their processing. Without them a stored value cannot be interpreted reliably.'
+    ar: 'بيانات تصف بيانات أخرى: بنيتها ومعناها ومصدرها ومعالجتها. ودونها لا يمكن تفسير القيمة المخزّنة تفسيرًا موثوقًا.'
+  context:
+    en: 'Whether something is data or metadata depends on the use: the time at which a photo was taken describes the photo, but it is itself the object of a study of working hours.'
+    ar: 'يتوقف كون الشيء بيانات أو بيانات وصفية على استعماله: فوقت التقاط الصورة يصف الصورة، لكنه هو نفسه موضوع البحث في دراسة عن ساعات العمل.'
+  domains: [dom-data]
+  related: [trm-data-dictionary]
+- id: trm-data-dictionary
+  term: { en: 'data dictionary', ar: 'قاموس البيانات' }
+  definition:
+    en: 'A list that describes the columns of one or more tables: name, meaning, type, unit, permitted values and the way a missing value is written.'
+    ar: 'قائمة تصف أعمدة جدول أو أكثر: الاسم والمعنى والنوع والوحدة والقيم المسموحة وطريقة كتابة القيمة المفقودة.'
+  domains: [dom-data]
+  related: [trm-metadata, trm-data-type]
+- id: trm-data-architecture
+  term: { en: 'data architecture', ar: 'معمارية البيانات' }
+  definition:
+    en: 'The plan that states which systems hold which data, how the data flow between them and which copy is authoritative.'
+    ar: 'التصميم الذي يحدد أي الأنظمة تحفظ أي البيانات، وكيف تنتقل البيانات بينها، وأي النسخ هي المعتمدة.'
+  domains: [dom-data]
+  related: [trm-system-of-record, trm-data-lake]
+- id: trm-system-of-record
+  term: { en: 'system of record', ar: 'نظام السجل المعتمد' }
+  definition:
+    en: 'The one system whose value counts for a certain piece of data when copies contradict each other. Changes are made there first.'
+    ar: 'النظام الوحيد الذي تُعتمد قيمته لبيان معيّن عندما تتعارض النسخ. وتُجرى التعديلات فيه أولًا.'
+  context:
+    en: 'It is chosen per kind of data, not once for the whole organisation: prices may be authoritative in one system, stock levels in another.'
+    ar: 'يُختار لكل نوع من البيانات على حدة، لا مرة واحدة للمؤسسة كلها: فقد تُعتمد الأسعار من نظام وكميات المخزون من نظام آخر.'
+  domains: [dom-data]
+  related: [trm-data-architecture]
+- id: trm-data-lake
+  term: { en: 'data lake', ar: 'بحيرة بيانات' }
+  definition:
+    en: 'A store that keeps large amounts of data in their original form, as files of different kinds. The structure is imposed only when the data are read.'
+    ar: 'مخزن يحفظ كميات كبيرة من البيانات بشكلها الأصلي في ملفات متنوعة، ولا تُفرض البنية إلا عند القراءة.'
+  domains: [dom-data]
+  related: [trm-data-architecture, trm-metadata]
+- id: trm-master-data
+  term: { en: 'master data', ar: 'بيانات رئيسية' }
+  definition:
+    en: 'Data about the lasting things an organisation works with, such as customers, products or places, to which many events refer.'
+    ar: 'بيانات عن الأشياء الدائمة التي تعمل بها المؤسسة، كالعملاء والمنتجات والأماكن، وتشير إليها أحداث كثيرة.'
+  domains: [dom-data]
+  related: [trm-reference-data, trm-golden-record]
+- id: trm-reference-data
+  term: { en: 'reference data', ar: 'بيانات مرجعية' }
+  definition:
+    en: 'Agreed lists of permitted codes and their meaning, such as units, levels or country codes, used to classify other data.'
+    ar: 'قوائم متفق عليها برموز مسموحة ومعانيها، كالوحدات والمستويات ورموز الدول، تُستعمل لتصنيف بيانات أخرى.'
+  domains: [dom-data]
+  related: [trm-master-data, trm-data-dictionary]
+- id: trm-golden-record
+  term: { en: 'golden record', ar: 'سجل موحّد معتمد' }
+  definition:
+    en: 'The one record made from all records found to describe the same thing. Stated rules decide for each attribute which source supplies the value.'
+    ar: 'السجل الواحد الذي يُبنى من كل السجلات التي تبيّن أنها تصف الشيء نفسه. وتحدد قواعد معلنة لكل سمة المصدر الذي تؤخذ منه القيمة.'
+  context:
+    en: 'It also keeps the numbers of its source records, so that a wrong merge can be undone. The word "golden" stands for "authoritative"; it does not promise that every value is true.'
+    ar: 'ويحتفظ أيضًا بأرقام سجلاته الأصلية حتى يمكن التراجع عن دمج خاطئ. ويُسمّى أحيانًا «السجل الذهبي»، والمقصود أنه معتمد، لا أن كل قيمة فيه صحيحة حتمًا.'
+  domains: [dom-data]
+  related: [trm-master-data, trm-system-of-record]
+- id: trm-data-governance
+  term: { en: 'data governance', ar: 'حوكمة البيانات' }
+  definition:
+    en: 'The arrangement of who may decide what about data, by which rules, and how it is checked that the rules are kept.'
+    ar: 'تنظيم يحدد من يحق له أن يقرر ماذا بشأن البيانات، ووفق أي قواعد، وكيف يُتحقق من الالتزام بها.'
+  context:
+    en: 'Data governance decides and checks; data management carries out the daily work within these decisions.'
+    ar: 'تقرر حوكمة البيانات وتتحقق، أما إدارة البيانات فتنفّذ العمل اليومي ضمن هذه القرارات.'
+  domains: [dom-data]
+  related: [trm-operating-model]
+- id: trm-operating-model
+  term: { en: 'operating model', ar: 'نموذج التشغيل' }
+  definition:
+    en: 'The description of how data governance works in daily life: roles, bodies, paths of decisions, meetings and deadlines.'
+    ar: 'وصف لكيفية عمل حوكمة البيانات في الحياة اليومية: الأدوار والهيئات ومسارات القرار والاجتماعات والمُهَل.'
+  domains: [dom-data]
+  related: [trm-data-governance]
+- id: trm-data-owner
+  term: { en: 'data owner', ar: 'مالك البيانات' }
+  definition:
+    en: 'The role that answers for a set of data and decides about it: who gets access, what quality is needed, how long it is kept.'
+    ar: 'الدور المسؤول عن مجموعة بيانات وصاحب القرار بشأنها: من يحصل على الوصول، وما الجودة المطلوبة، وكم تُحفظ.'
+  context:
+    en: 'The word describes a responsibility inside an organisation, not property in the legal sense. Personal data in particular do not "belong" to the owner of the data set.'
+    ar: 'تصف الكلمة مسؤولية داخل المؤسسة، لا ملكية بالمعنى القانوني. والبيانات الشخصية خصوصًا ليست «ملكًا» لمالك مجموعة البيانات.'
+  domains: [dom-data]
+  related: [trm-data-steward, trm-data-governance]
+- id: trm-data-steward
+  term: { en: 'data steward', ar: 'مشرف البيانات' }
+  definition:
+    en: 'The role that cares for a set of data in daily work: it maintains definitions and catalog entries, watches the quality and answers questions of the users.'
+    ar: 'الدور الذي يعتني بمجموعة بيانات في العمل اليومي: يحدّث التعريفات ومدخلات الدليل، ويراقب الجودة، ويجيب عن أسئلة المستعملين.'
+  domains: [dom-data]
+  related: [trm-data-owner, trm-data-catalog]
+- id: trm-data-catalog
+  term: { en: 'data catalog', ar: 'دليل البيانات' }
+  definition:
+    en: 'A searchable directory of the data sets of an organisation. It tells what exists, what it means, where it lies, how fresh it is, how it is classified and who is responsible.'
+    ar: 'دليل يمكن البحث فيه يضم مجموعات البيانات في المؤسسة، ويبيّن ما هو موجود ومعناه ومكانه وحداثته وتصنيفه والمسؤول عنه.'
+  context:
+    en: 'It holds metadata, not the data themselves. It is not an index of a database, which only speeds up the search for rows.'
+    ar: 'يحوي بيانات وصفية لا البيانات نفسها. ويُسمّى أيضًا «فهرس البيانات»، لكن كلمة فهرس مخصصة هنا لفهرس قاعدة البيانات.'
+  domains: [dom-data]
+  related: [trm-metadata, trm-data-dictionary, trm-data-steward]
+- id: trm-data-policy
+  term: { en: 'data policy', ar: 'سياسة البيانات' }
+  definition:
+    en: 'A binding statement of what must hold for certain data and why. Rules that can be checked are derived from it.'
+    ar: 'نص مُلزم يبيّن ما يجب أن يتحقق في بيانات معيّنة وسبب ذلك. وتُشتق منه قواعد يمكن فحص الالتزام بها.'
+  domains: [dom-data]
+  related: [trm-data-governance, trm-data-retention]

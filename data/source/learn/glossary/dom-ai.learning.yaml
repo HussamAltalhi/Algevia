@@ -1,0 +1,143 @@
+- id: trm-supervised-learning
+  term: { en: 'supervised learning', ar: 'تعلم موجَّه' }
+  definition:
+    en: 'Learning from examples whose right answer, the label, is given. The result is a model that predicts the label of new cases.'
+    ar: 'التعلم من أمثلة إجابتها الصحيحة، أي تسميتها، معطاة. والناتج نموذج يتنبأ بتسمية حالات جديدة.'
+  context:
+    en: 'With a number as label it is a regression, with a class a classification.'
+    ar: 'إذا كانت التسمية عددًا فهو انحدار، وإذا كانت فئة فهو تصنيف.'
+  domains: [dom-ai]
+  related: [trm-label, trm-feature, trm-unsupervised-learning]
+- id: trm-unsupervised-learning
+  term: { en: 'unsupervised learning', ar: 'تعلم غير موجَّه' }
+  definition:
+    en: 'Looking for structure in data that have no labels, for example groups of similar rows.'
+    ar: 'البحث عن بنية في بيانات لا تسميات لها، مثل مجموعات من الصفوف المتشابهة.'
+  context:
+    en: 'There is no given answer to compare with, so judging the result needs more care.'
+    ar: 'لا توجد إجابة معطاة للمقارنة، لذلك يحتاج الحكم على النتيجة إلى عناية أكبر.'
+  domains: [dom-ai]
+  related: [trm-supervised-learning, trm-clustering]
+- id: trm-feature
+  term: { en: 'feature', ar: 'سمة النموذج' }
+  definition:
+    en: 'A quantity or property of a case that a model receives as input, for example the distance of a delivery.'
+    ar: 'مقدار أو صفة لحالة ما يستقبلها النموذج مدخلًا، مثل مسافة التوصيل. وتسمى أيضًا ميزة أو خاصية.'
+  context:
+    en: 'It must be known at the moment of the prediction.'
+    ar: 'يجب أن تكون معروفة لحظة التنبؤ.'
+  domains: [dom-ai]
+  related: [trm-label, trm-feature-engineering]
+- id: trm-label
+  term: { en: 'label', ar: 'تسمية المثال' }
+  definition:
+    en: 'The right answer that belongs to an example in supervised learning: a number or a class.'
+    ar: 'الإجابة الصحيحة الملحقة بمثال في التعلم الموجَّه، وهي عدد أو فئة.'
+  context:
+    en: 'Labels often come from people or from measurements and can be wrong.'
+    ar: 'كثيرًا ما تأتي التسميات من أشخاص أو من قياسات، وقد تكون خاطئة.'
+  domains: [dom-ai]
+  related: [trm-supervised-learning, trm-loss-function]
+- id: trm-loss-function
+  term: { en: 'loss function', ar: 'دالة الخسارة' }
+  definition:
+    en: 'A function that compares a prediction with the label and returns a number that says how bad the prediction is. Training looks for a model whose mean loss on the training data is small.'
+    ar: 'دالة تقارن التنبؤ بالتسمية وتعيد عددًا يبيّن مدى سوء التنبؤ. ويبحث التدريب عن نموذج يكون متوسط خسارته على بيانات التدريب صغيرًا.'
+  domains: [dom-ai]
+  related: [trm-label, trm-mean-squared-error]
+- id: trm-feature-engineering
+  term: { en: 'feature engineering', ar: 'هندسة السمات' }
+  definition:
+    en: 'Building features from raw data that show a model what matters, for example the price per square metre from price and area.'
+    ar: 'بناء سمات من البيانات الخام تُظهر للنموذج ما يهم، مثل سعر المتر المربع من السعر والمساحة.'
+  context:
+    en: 'It uses knowledge about the subject. Every feature must be available at the moment of the prediction.'
+    ar: 'تستفيد من المعرفة بالموضوع. ويجب أن تتوفر كل سمة لحظة التنبؤ.'
+  domains: [dom-ai]
+  related: [trm-feature, trm-one-hot-encoding, trm-data-leakage]
+- id: trm-one-hot-encoding
+  term: { en: 'one-hot encoding', ar: 'ترميز أحادي' }
+  definition:
+    en: 'Replacing a column of categories by one column per category, with $1$ in the column of the category that applies and $0$ in the others.'
+    ar: 'استبدال عمود من الأصناف بعدة أعمدة، لكل صنف عمود: يُكتب $1$ في عمود الصنف المنطبق و$0$ في بقية الأعمدة.'
+  context:
+    en: 'It avoids an order between categories that have none.'
+    ar: 'يتجنب فرض ترتيب على أصناف لا ترتيب بينها.'
+  domains: [dom-ai]
+  related: [trm-feature-engineering]
+- id: trm-data-leakage
+  term: { en: 'data leakage', ar: 'تسرّب البيانات' }
+  definition:
+    en: 'Information that will not be available at a real prediction gets into the training of a model, for example from the test data or from a column that is filled in only after the outcome. The measured quality is then usually too good.'
+    ar: 'دخول معلومات إلى تدريب النموذج لن تكون متاحة عند التنبؤ الفعلي، مثل معلومات من بيانات الاختبار أو من عمود لا يُملأ إلا بعد ظهور النتيجة. وعندئذ تبدو الجودة المقيسة غالبًا أفضل من حقيقتها.'
+  domains: [dom-ai]
+  related: [trm-feature-engineering, trm-supervised-learning]
+- id: trm-regression
+  term: { en: 'regression', ar: 'انحدار' }
+  definition:
+    en: 'Supervised learning in which the label is a number. In the simplest case the model is a straight line.'
+    ar: 'تعلم موجَّه تكون فيه التسمية عددًا. والنموذج في أبسط الحالات خط مستقيم.'
+  context:
+    en: 'Logistic regression is an exception in name: it predicts the probability of a class and is used for classification.'
+    ar: 'الانحدار اللوجستي استثناء في الاسم: فهو يتنبأ باحتمال فئة ويُستعمل للتصنيف.'
+  domains: [dom-ai]
+  related: [trm-residual, trm-mean-squared-error, trm-classification]
+- id: trm-residual
+  term: { en: 'residual', ar: 'باقٍ' }
+  definition:
+    en: 'The observed value minus the value the model predicts: $r = y - \hat{y}$. It is positive when the point lies above the line.'
+    ar: 'القيمة المشاهدة ناقص القيمة التي يتنبأ بها النموذج: $r = y - \hat{y}$. ويكون موجبًا عندما تقع النقطة فوق الخط.'
+  context:
+    en: 'For a system of equations, the same word means the difference between the two sides after the values are put in.'
+    ar: 'وفي أنظمة المعادلات تعني الكلمة نفسها الفرق بين الطرفين بعد التعويض بالقيم.'
+  domains: [dom-ai]
+  related: [trm-regression, trm-mean-squared-error]
+- id: trm-mean-squared-error
+  term: { en: 'mean squared error', ar: 'متوسط مربع الخطأ' }
+  abbr: MSE
+  definition:
+    en: 'The mean of the squared residuals over all examples. Its unit is the square of the unit of the label.'
+    ar: 'متوسط مربعات البواقي على كل الأمثلة. ووحدته مربع وحدة التسمية.'
+  context:
+    en: 'Its square root (RMSE) has the unit of the label again.'
+    ar: 'وجذره التربيعي (RMSE) يعود إلى وحدة التسمية.'
+  domains: [dom-ai]
+  related: [trm-residual, trm-loss-function]
+- id: trm-classification
+  term: { en: 'classification', ar: 'تصنيف' }
+  definition:
+    en: 'Supervised learning in which the label is one of finitely many classes. Many models return a probability for each class first.'
+    ar: 'تعلم موجَّه تكون فيه التسمية واحدة من عدد منتهٍ من الفئات. وتعطي نماذج كثيرة أولًا احتمالًا لكل فئة.'
+  domains: [dom-ai]
+  related: [trm-supervised-learning, trm-decision-tree, trm-regression]
+- id: trm-decision-tree
+  term: { en: 'decision tree', ar: 'شجرة قرار' }
+  definition:
+    en: 'A model that asks one question about a feature at each inner node and follows the answer down to a leaf, which holds the prediction.'
+    ar: 'نموذج يطرح في كل عقدة داخلية سؤالًا عن سمة ويتبع الجواب نزولًا حتى يصل إلى ورقة فيها التنبؤ.'
+  domains: [dom-ai]
+  related: [trm-gini-impurity, trm-classification]
+- id: trm-gini-impurity
+  term: { en: 'Gini impurity', ar: 'عدم نقاء جيني' }
+  definition:
+    en: 'The probability that two examples drawn at random with replacement from a group belong to different classes. It is $0$ for a group with a single class.'
+    ar: 'احتمال أن ينتمي مثالان مسحوبان عشوائيًا مع الإرجاع من مجموعة إلى فئتين مختلفتين. ويساوي $0$ لمجموعة من فئة واحدة.'
+  domains: [dom-ai]
+  related: [trm-decision-tree]
+- id: trm-clustering
+  term: { en: 'clustering', ar: 'تجميع عنقودي' }
+  definition:
+    en: 'Unsupervised learning that divides data into groups, called clusters, so that the members of a group are as similar to each other as possible and differ from the members of other groups.'
+    ar: 'تعلم غير موجَّه يقسم البيانات إلى مجموعات تسمى عناقيد، بحيث يتشابه أفراد كل منها قدر الإمكان ويختلفون عن أفراد المجموعات الأخرى.'
+  context:
+    en: 'What "similar" means is decided by the chosen distance and the scale of the features.'
+    ar: 'ومعنى «التشابه» تحدده المسافة المختارة ومقياس السمات.'
+  domains: [dom-ai]
+  related: [trm-centroid, trm-unsupervised-learning]
+- id: trm-centroid
+  term: { en: 'centroid', ar: 'مركز العنقود' }
+  definition:
+    en: 'The point whose coordinates are the means of the coordinates of all points of a cluster. It need not be one of the points.'
+    ar: 'النقطة التي إحداثياتها متوسطات إحداثيات كل نقاط العنقود. ولا يلزم أن تكون واحدة من النقاط.'
+  domains: [dom-ai]
+  related: [trm-clustering, trm-mean]

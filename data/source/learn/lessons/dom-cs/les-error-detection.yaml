@@ -276,7 +276,7 @@ examples:
 applications:
   - p:
       en: 'Correction pays where a repetition is impossible or slow, for example in memory chips or on a very long radio link. Where a new copy is quickly fetched, detection is cheaper: the Hamming code above adds 3 check bits to every 4 data bits, a CRC adds only a few to a whole frame.'
-      ar: 'يفيد التصحيح حيث تتعذر الإعادة أو تبطؤ، كما في شرائح الذاكرة أو في وصلة لاسلكية بعيدة جدًا. وحيث يسهل جلب نسخة جديدة يكون الاكتشاف أقل كلفة: تضيف شيفرة هامنغ أعلاه 3 بتات فحص إلى كل 4 بتات بيانات، أما CRC فيضيف بتات قليلة إلى الإطار كله.'
+      ar: 'يفيد التصحيح حيث تتعذر الإعادة أو تبطؤ، كما في شرائح الذاكرة أو في وصلة لاسلكية بعيدة جدًا. وحيث يسهل جلب نسخة جديدة يكون الاكتشاف أقل تكلفة: تضيف شيفرة هامنغ أعلاه 3 بتات فحص إلى كل 4 بتات بيانات، أما CRC فيضيف بتات قليلة إلى الإطار كله.'
 mistakes:
   - wrong: { en: 'Dividing the message without appending zeros.', ar: 'قسمة الرسالة دون إلحاق الأصفار.' }
     right: { en: 'The zeros keep the place in which the remainder is sent. Without them the finished frame is in general not divisible.', ar: 'تحجز الأصفار المكان الذي يُرسل فيه الباقي. ودونها لا يقبل الإطار الناتج القسمة عمومًا.' }

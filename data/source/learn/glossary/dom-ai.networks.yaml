@@ -1,0 +1,123 @@
+- id: trm-neural-network
+  term: { en: 'neural network', ar: 'شبكة عصبونية' }
+  definition:
+    en: 'A model made of many simple units, the neurons, arranged in layers. Each neuron forms a weighted sum of its inputs, adds a constant and applies an activation function. The result is passed on to the next layer.'
+    ar: 'نموذج مكوّن من وحدات بسيطة كثيرة هي العصبونات، مرتبة في طبقات. يحسب كل عصبون مجموعًا موزونًا لمدخلاته ويضيف إليه ثابتًا ثم يطبق دالة تنشيط، وتنتقل النتيجة إلى الطبقة التالية. وتُسمّى أيضًا شبكة عصبية.'
+  context:
+    en: 'The name recalls nerve cells, but the model is a mathematical function and does not describe a brain.'
+    ar: 'يذكّر الاسم بالخلايا العصبية، لكن النموذج دالة رياضية ولا يصف الدماغ.'
+  domains: [dom-ai]
+  related: [trm-activation-function, trm-neuron-bias]
+- id: trm-neuron-bias
+  term: { en: 'bias of a neuron', ar: 'حد الانحياز' }
+  definition:
+    en: 'The constant that a neuron adds to the weighted sum of its inputs. It shifts the point at which the activation function reacts.'
+    ar: 'الثابت الذي يضيفه العصبون إلى المجموع الموزون لمدخلاته. وهو يزيح الموضع الذي تستجيب عنده دالة التنشيط.'
+  context:
+    en: 'It has nothing to do with bias in the sense of an unfair or systematically wrong result.'
+    ar: 'لا علاقة له بالتحيز بمعنى النتيجة غير المنصفة أو الخطأ المنتظم.'
+  domains: [dom-ai]
+  related: [trm-neural-network]
+- id: trm-activation-function
+  term: { en: 'activation function', ar: 'دالة تنشيط' }
+  definition:
+    en: 'The function a neuron applies to its weighted sum. In the hidden layers it must not be a straight line, otherwise several layers can do no more than one.'
+    ar: 'الدالة التي يطبقها العصبون على مجموعه الموزون. ويجب ألا تكون خطًا مستقيمًا في الطبقات الخفية، وإلا فلن تستطيع عدة طبقات أكثر مما تستطيعه طبقة واحدة.'
+  domains: [dom-ai]
+  related: [trm-neural-network, trm-relu]
+- id: trm-relu
+  term: { en: 'rectified linear unit', ar: 'دالة ReLU' }
+  abbr: ReLU
+  definition:
+    en: 'The activation function $\max(0, z)$: positive values pass unchanged, all others become $0$.'
+    ar: 'دالة التنشيط $\max(0, z)$: تمر القيم الموجبة كما هي، ويصبح كل ما عداها $0$.'
+  context:
+    en: 'At $z = 0$ it has a corner and no derivative. Programs use a fixed value there; the lessons take $0$.'
+    ar: 'لها زاوية عند $z = 0$ ولا مشتقة لها هناك. تستعمل البرامج قيمة ثابتة في هذا الموضع، وتأخذ الدروس القيمة $0$.'
+  domains: [dom-ai]
+  related: [trm-activation-function]
+- id: trm-gradient
+  term: { en: 'gradient', ar: 'تدرج' }
+  definition:
+    en: 'The list of all partial derivatives of a function of several variables at one point. Where it is not zero, it points in the direction in which the function rises fastest.'
+    ar: 'قائمة كل المشتقات الجزئية لدالة ذات عدة متغيرات عند نقطة واحدة. وحيث لا يكون صفرًا يشير إلى الاتجاه الذي تزداد فيه الدالة بأسرع ما يمكن.'
+  context:
+    en: 'A partial derivative is the derivative with respect to one variable while all others are held fixed.'
+    ar: 'المشتقة الجزئية هي المشتقة بالنسبة إلى متغير واحد مع تثبيت بقية المتغيرات.'
+  domains: [dom-ai, dom-math]
+  related: [trm-derivative, trm-gradient-descent]
+- id: trm-gradient-descent
+  term: { en: 'gradient descent', ar: 'انحدار تدريجي' }
+  definition:
+    en: 'A method that looks for a small value of a function by taking repeated steps against its gradient.'
+    ar: 'طريقة تبحث عن قيمة صغيرة لدالة بخطوات متكررة في عكس اتجاه تدرجها.'
+  context:
+    en: 'It can stop at a point that is only the lowest one in its neighbourhood. It is not the same as regression, which is a kind of prediction.'
+    ar: 'قد تتوقف الطريقة عند نقطة ليست الأدنى إلا في جوارها. وهي غير الانحدار بمعنى التنبؤ بعدد (regression).'
+  domains: [dom-ai]
+  related: [trm-gradient, trm-learning-rate]
+- id: trm-learning-rate
+  term: { en: 'learning rate', ar: 'معدل التعلم' }
+  definition:
+    en: 'The positive number by which the gradient is multiplied to obtain the step of gradient descent. It is chosen before training and not learned from the data like a weight.'
+    ar: 'العدد الموجب الذي يُضرب فيه التدرج للحصول على خطوة الانحدار التدريجي. يُختار قبل التدريب ولا يُتعلم من البيانات كما تُتعلم الأوزان.'
+  domains: [dom-ai]
+  related: [trm-gradient-descent]
+- id: trm-backpropagation
+  term: { en: 'backpropagation', ar: 'انتشار عكسي' }
+  definition:
+    en: 'A way to compute the derivatives of the loss with respect to all weights of a network in one pass from the output back to the inputs. It applies the chain rule and reuses every intermediate result.'
+    ar: 'طريقة لحساب مشتقات الخسارة بالنسبة إلى كل أوزان الشبكة في مرور واحد من الناتج رجوعًا إلى المدخلات. تطبّق قاعدة السلسلة وتعيد استعمال كل نتيجة وسيطة.'
+  context:
+    en: 'It only computes the gradient. Changing the weights is the task of gradient descent.'
+    ar: 'هي تحسب التدرج فقط، أما تغيير الأوزان فمهمة الانحدار التدريجي.'
+  domains: [dom-ai]
+  related: [trm-gradient, trm-gradient-descent, trm-neural-network]
+- id: trm-mini-batch
+  term: { en: 'mini-batch', ar: 'دفعة صغيرة' }
+  definition:
+    en: 'A small group of training examples whose mean gradient is used for one step of the training.'
+    ar: 'مجموعة صغيرة من أمثلة التدريب يُستعمل متوسط تدرجاتها في خطوة تدريب واحدة.'
+  domains: [dom-ai]
+  related: [trm-epoch, trm-gradient-descent]
+- id: trm-epoch
+  term: { en: 'epoch', ar: 'حقبة تدريب' }
+  definition:
+    en: 'One pass of the training through all training examples. With mini-batches it consists of many steps.'
+    ar: 'مرور واحد للتدريب على كل أمثلة التدريب. ومع الدفعات الصغيرة يتكوّن من خطوات كثيرة.'
+  domains: [dom-ai]
+  related: [trm-mini-batch]
+- id: trm-vanishing-gradient
+  term: { en: 'vanishing gradient', ar: 'تلاشي التدرج' }
+  definition:
+    en: 'The effect that the error signal becomes smaller and smaller on its way back through many layers, so that the early layers hardly learn.'
+    ar: 'ظاهرة تضعف فيها إشارة الخطأ أكثر فأكثر في طريق عودتها عبر طبقات كثيرة، فلا تكاد الطبقات الأولى تتعلم.'
+  context:
+    en: 'If the signal grows instead, one speaks of an exploding gradient.'
+    ar: 'وإذا كبرت الإشارة بدل أن تصغر سُمّيت الظاهرة انفجار التدرج.'
+  domains: [dom-ai]
+  related: [trm-backpropagation, trm-activation-function]
+- id: trm-regularisation
+  term: { en: 'regularisation', ar: 'تنظيم النموذج' }
+  definition:
+    en: 'Any change to the training that is meant to make a model do better on new data, even if its loss on the training data becomes larger. Examples are a penalty on large weights and stopping early.'
+    ar: 'كل تعديل في التدريب يُراد به أن يعمل النموذج أفضل على بيانات جديدة، حتى لو زادت خسارته على بيانات التدريب. ومن أمثلته فرض عقوبة على الأوزان الكبيرة والإيقاف المبكر.'
+  domains: [dom-ai]
+  related: [trm-epoch]
+- id: trm-softmax
+  term: { en: 'softmax', ar: 'دالة softmax' }
+  definition:
+    en: 'The function that turns a list of scores into positive numbers with the sum $1$. Each number is $e$ to the power of its score, divided by the sum of all these powers.'
+    ar: 'الدالة التي تحوّل قائمة من الدرجات إلى أعداد موجبة مجموعها $1$. كل عدد منها هو $e$ مرفوعًا إلى درجته، مقسومًا على مجموع هذه القوى كلها.'
+  context:
+    en: 'The results are read as probabilities of the classes, but nothing guarantees that they are well estimated.'
+    ar: 'تُقرأ النواتج على أنها احتمالات الفئات، لكن لا شيء يضمن أنها مقدّرة تقديرًا جيدًا.'
+  domains: [dom-ai]
+  related: [trm-cross-entropy, trm-activation-function]
+- id: trm-cross-entropy
+  term: { en: 'cross-entropy', ar: 'إنتروبيا متقاطعة' }
+  definition:
+    en: 'A loss for predicted probabilities. When exactly one class is true, it is the negative logarithm of the probability given to this class.'
+    ar: 'خسارة للاحتمالات المتنبأ بها. عندما تكون فئة واحدة فقط هي الصحيحة تساوي سالب لوغاريتم الاحتمال المعطى لهذه الفئة.'
+  domains: [dom-ai]
+  related: [trm-softmax]

@@ -1,0 +1,287 @@
+id: les-validity-reliability
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Validity, reliability and reproducibility', ar: 'الصدق والثبات وقابلية إعادة الإنتاج' }
+teaches: [con-validity-reliability, con-reproducibility]
+intro:
+  - p:
+      en: 'A clock that is always seven minutes fast is dependable in its own way: it gives the same wrong answer every day. Another clock is right on average, but sometimes ten minutes early and sometimes ten minutes late. Both are bad, for different reasons, and the remedy differs as well. Questionnaires, tests and whole studies have the same two weaknesses.'
+      ar: 'ساعة تتقدم سبع دقائق دائمًا يمكن الاعتماد عليها بطريقتها: فهي تعطي الجواب الخاطئ نفسه كل يوم. وساعة أخرى صحيحة في المتوسط، لكنها تتقدم أحيانًا عشر دقائق وتتأخر أحيانًا عشرًا. كلتاهما سيئة ولكن لسببين مختلفين، ويختلف العلاج أيضًا. وللاستبيانات والاختبارات والدراسات كلها نقطتا الضعف نفساهما.'
+objectives:
+  - { en: 'Tell from data whether a measurement is reliable and whether it is valid.', ar: 'الحكم من البيانات على ثبات القياس وعلى صدقه.' }
+  - { en: 'Calculate percent agreement and Cohen''s kappa and explain why they differ.', ar: 'حساب نسبة الاتفاق ومعامل كابا وبيان سبب الفرق بينهما.' }
+  - { en: 'Name what others need in order to reproduce a result, and distinguish this from a replication.', ar: 'تحديد ما يحتاج إليه الآخرون لإعادة إنتاج نتيجة، والتمييز بين ذلك وبين تكرار الدراسة.' }
+definitions: [trm-reliability, trm-validity, trm-cohens-kappa, trm-reproducibility, trm-replication]
+theory:
+  - title: { en: 'The same again, or the right thing?', ar: 'النتيجة نفسها أم الشيء الصحيح؟' }
+    body:
+      - p:
+          en: 'Reliability asks: does the same thing give the same result again? It is checked by repeating, with the same people at two times, with two raters for the same material, or with several questions about the same subject. Validity asks: is this the thing we wanted to know? No repetition can answer that. It needs a comparison with something outside the measurement.'
+          ar: 'يسأل الثبات (reliability): هل يعطي الشيء نفسه النتيجة نفسها مرة أخرى؟ ونفحصه بالتكرار: مع الأشخاص أنفسهم في وقتين، أو بمقيّمَين للمادة نفسها، أو بعدة أسئلة عن الموضوع نفسه. ويسأل الصدق (validity): هل هذا هو ما أردنا معرفته؟ ولا يجيب أي تكرار عن ذلك، بل نحتاج إلى مقارنة بشيء خارج القياس.'
+      - table:
+          caption: { en: 'Three ways to support the validity of a test', ar: 'ثلاث طرق لدعم صدق اختبار' }
+          head:
+            - { en: 'Kind', ar: 'النوع' }
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Example: a test of reading', ar: 'مثال: اختبار القراءة' }
+          rows:
+            - [ { en: 'content', ar: 'صدق المحتوى' }, { en: 'Are all important parts covered?', ar: 'هل غُطيت كل الأجزاء المهمة؟' }, { en: 'short and long texts, facts and conclusions', ar: 'نصوص قصيرة وطويلة، ومعلومات واستنتاجات' } ]
+            - [ { en: 'criterion', ar: 'صدق المحك' }, { en: 'Does it agree with an accepted measure?', ar: 'هل يتفق مع مقياس مقبول؟' }, { en: 'comparison with a detailed individual assessment', ar: 'مقارنة بتقييم فردي مفصل' } ]
+            - [ { en: 'construct', ar: 'صدق البناء' }, { en: 'Does it behave as the theory expects?', ar: 'هل يسلك كما تتوقع النظرية؟' }, { en: 'practice in reading raises the score, practice in arithmetic does not', ar: 'التدرب على القراءة يرفع الدرجة، والتدرب على الحساب لا يرفعها' } ]
+      - p:
+          en: 'The two are not independent. If single readings scatter widely, one reading says little about the thing itself, so poor reliability limits validity. The reverse does not hold: the fast clock is reliable and wrong.'
+          ar: 'والاثنان غير مستقلين. فإذا تشتتت القراءات المفردة كثيرًا لم تقل القراءة الواحدة إلا القليل عن الشيء نفسه، ولذلك يحدّ ضعف الثبات من الصدق. والعكس لا يصح: فالساعة المتقدمة ثابتة وخاطئة.'
+      - p:
+          en: 'A study as a whole can be valid in two senses. Internal validity: the difference really comes from the supposed cause, not from practice, time or a confounder. External validity: the result also holds for other people, places and times. Strict control in a laboratory helps the first and may weaken the second.'
+          ar: 'وللدراسة كلها صدق بمعنيين. الصدق الداخلي: يأتي الفرق فعلًا من السبب المفترض، لا من التدرب أو الزمن أو متغير مربك. والصدق الخارجي: تنطبق النتيجة أيضًا على أشخاص آخرين وأماكن وأوقات أخرى. والضبط الصارم في المختبر يفيد الأول وقد يضعف الثاني.'
+  - title: { en: 'How much agreement is luck?', ar: 'كم من الاتفاق مجرد مصادفة؟' }
+    body:
+      - p:
+          en: 'Two people read the same texts and mark each as "complaint" or "no complaint". They agree on $80\%$. Is that good? Even two people who do not read at all, and only hand out the labels in the same proportions as these two, would agree on some texts. Call the observed share of agreement $p_o$ and the share expected by such luck $p_e$. For each category, the lucky share is the product of the two raters'' shares for it; add these products.'
+          ar: 'يقرأ شخصان النصوص نفسها ويصنّفان كلًا منها «شكوى» أو «ليس شكوى». ويتفقان في $80\%$ منها. هل هذا جيد؟ حتى شخصان لا يقرآن شيئًا، ويوزعان التصنيفين فقط بالنسب التي استعملها هذان، سيتفقان في بعض النصوص. لتكن $p_o$ نسبة الاتفاق الملاحظة و$p_e$ النسبة المتوقعة بهذه المصادفة. ولكل فئة تساوي نسبة المصادفة حاصل ضرب نسبتي المقيّمَين فيها، ثم تُجمع حواصل الضرب.'
+      - p:
+          en: 'The room for real agreement is $1 - p_e$. Cohen''s kappa says which part of this room was used:'
+          ar: 'المجال المتاح للاتفاق الحقيقي هو $1 - p_e$. ويبيّن معامل كابا (Cohen''s kappa) أي جزء من هذا المجال تحقق:'
+      - math: '\kappa = \frac{p_o - p_e}{1 - p_e}'
+      - p:
+          en: 'Full agreement gives $1$, agreement as by chance gives $0$, and less than that gives a negative value. There is no limit from which kappa is "good" everywhere. It also depends on how frequent the categories are, so report the table and $p_o$ as well. Low agreement often means that the instructions for the raters are unclear, and those can be improved.'
+          ar: 'الاتفاق التام يعطي $1$، والاتفاق الذي يساوي المصادفة يعطي $0$، وما دون ذلك يعطي قيمة سالبة. ولا يوجد حد يصبح معامل كابا «جيدًا» عنده في كل المجالات. وهو يتوقف أيضًا على مدى تكرار الفئات، لذلك اذكر معه الجدول و$p_o$. وكثيرًا ما يعني ضعف الاتفاق أن تعليمات المقيّمَين غير واضحة، وهذه يمكن تحسينها.'
+  - title: { en: 'Can others obtain it again?', ar: 'هل يحصل عليها الآخرون من جديد؟' }
+    body:
+      - p:
+          en: 'A result is reproducible if somebody else takes the same data, applies the same analysis and gets the same numbers. A replication goes further: new data are collected, and one sees whether the result appears again. Some fields use the two words differently, so look for the definition in each text.'
+          ar: 'تكون النتيجة قابلة لإعادة الإنتاج (reproducible) إذا أخذ شخص آخر البيانات نفسها وطبّق التحليل نفسه وحصل على الأعداد نفسها. أما تكرار الدراسة (replication) فيذهب أبعد من ذلك: تُجمع بيانات جديدة ويُنظر هل تظهر النتيجة ثانيةً. وتستعمل بعض التخصصات الكلمتين على نحو مختلف، فابحث عن التعريف في كل نص.'
+      - list:
+          - { en: 'Data: the raw values, or, when privacy forbids sharing them, a statement of who may get access and how.', ar: 'البيانات: القيم الأصلية، أو بيان من يستطيع الوصول إليها وكيف، إذا منعت الخصوصية نشرها.' }
+          - { en: 'Rules: every exclusion, conversion and rounding, with the reason.', ar: 'القواعد: كل استبعاد وتحويل وتقريب، مع السبب.' }
+          - { en: 'Program: the code, the versions of the software and the starting value of the random numbers.', ar: 'البرنامج: الشيفرة وإصدارات البرامج والقيمة الابتدائية للأعداد العشوائية.' }
+          - { en: 'Plan: what was decided before the data were seen, and what was added later. A public registration in advance makes this visible.', ar: 'الخطة: ما تقرر قبل رؤية البيانات وما أُضيف بعدها. والتسجيل العلني المسبق يجعل ذلك ظاهرًا.' }
+      - p:
+          en: 'A reproducible result can still be wrong, because the same error is simply repeated. And a replication that fails does not prove that the first study was careless: chance can mislead either of the two, and the people or the circumstances may differ.'
+          ar: 'وقد تكون النتيجة القابلة لإعادة الإنتاج خاطئة، لأن الخطأ نفسه يتكرر ببساطة. كما أن تكرارًا لم ينجح لا يبرهن أن الدراسة الأولى كانت مهملة: فقد تضلل المصادفة أيًا منهما، وقد يختلف الأشخاص أو الظروف.'
+formulas: [fml-cohens-kappa]
+examples:
+  - id: ex-valid-scales
+    title: { en: 'Two kitchen scales', ar: 'ميزانان للمطبخ' }
+    problem:
+      - p:
+          en: 'A mass of exactly $100$ g is weighed five times on each scale. Scale A shows $103, 102, 103, 104, 103$ and scale B shows $96, 104, 99, 103, 98$. Judge reliability and validity with the mean and the range (largest minus smallest value).'
+          ar: 'توزن كتلة مقدارها $100$ g بالضبط خمس مرات على كل ميزان. يُظهر الميزان A القيم $103, 102, 103, 104, 103$ ويُظهر الميزان B القيم $96, 104, 99, 103, 98$. احكم على الثبات والصدق بالمتوسط والمدى (أكبر قيمة ناقص أصغر قيمة).'
+    given: { mass: 100, A: [103, 102, 103, 104, 103], B: [96, 104, 99, 103, 98] }
+    steps:
+      - text: { en: 'Scale A: mean and range.', ar: 'الميزان A: المتوسط والمدى.' }
+        math: '\frac{103 + 102 + 103 + 104 + 103}{5} = \frac{515}{5} = 103, \quad 104 - 102 = 2'
+      - text: { en: 'Scale B: mean and range.', ar: 'الميزان B: المتوسط والمدى.' }
+        math: '\frac{96 + 104 + 99 + 103 + 98}{5} = \frac{500}{5} = 100, \quad 104 - 96 = 8'
+      - text: { en: 'A is reliable but always about $3$ g too high. If this holds for other masses too, one correction repairs it. B shows no systematic error, but no single reading can be trusted; only a mean of several readings helps.', ar: 'الميزان A ثابت لكنه يزيد دائمًا نحو $3$ g. وإذا انطبق ذلك على كتل أخرى كفى تصحيح واحد. أما B فليس فيه خطأ منهجي، لكن لا يمكن الوثوق بقراءة واحدة منه، ولا ينفع إلا متوسط عدة قراءات.' }
+    result: { en: 'Scale A has the mean $103$ and the range $2$: reliable, not valid. Scale B has the mean $100$ and the range $8$: right on average, not reliable.', ar: 'الميزان A متوسطه $103$ ومداه $2$: ثابت وغير صادق. والميزان B متوسطه $100$ ومداه $8$: صحيح في المتوسط وغير ثابت.' }
+    answer: [103, 2, 100, 8]
+    check:
+      by: claims
+      claims:
+        - 'sum([x - answer[0] for x in given.A]) == 0 and sum([x - answer[2] for x in given.B]) == 0'
+        - 'sorted(given.A)[4] - sorted(given.A)[0] == answer[1] and sorted(given.B)[4] - sorted(given.B)[0] == answer[3]'
+        - 'answer[2] == given.mass and answer[0] != given.mass'
+  - id: ex-valid-kappa
+    title: { en: 'Two raters read interviews', ar: 'مقيّمان يقرآن مقابلات' }
+    problem:
+      - p:
+          en: 'Two raters mark $40$ interview passages (invented). Find the percent agreement and Cohen''s kappa.'
+          ar: 'يصنّف مقيّمان $40$ مقطعًا من مقابلات (بيانات مختلقة). أوجد نسبة الاتفاق ومعامل كابا.'
+      - table:
+          head:
+            - { en: 'Number of passages', ar: 'عدد المقاطع' }
+            - { en: 'Rater 2: complaint', ar: 'المقيّم 2: شكوى' }
+            - { en: 'Rater 2: no complaint', ar: 'المقيّم 2: ليس شكوى' }
+          rows:
+            - [ { en: 'Rater 1: complaint', ar: 'المقيّم 1: شكوى' }, 18, 2 ]
+            - [ { en: 'Rater 1: no complaint', ar: 'المقيّم 1: ليس شكوى' }, 6, 14 ]
+    given: { n: 40, T: [[18, 2], [6, 14]] }
+    values: { p_o: '(given.T[0][0] + given.T[1][1]) / given.n', p_e: '(sum(given.T[0]) * (given.T[0][0] + given.T[1][0]) + sum(given.T[1]) * (given.T[0][1] + given.T[1][1])) / given.n ** 2' }
+    steps:
+      - text: { en: 'They agree in the two cells on the main diagonal.', ar: 'يتفقان في خليتي القطر الرئيس.' }
+        math: 'p_o = \frac{18 + 14}{40} = 0.8'
+      - text: { en: 'Rater 1 says "complaint" $20$ times out of $40$, rater 2 says it $24$ times. The shares are $0.5$ and $0.6$.', ar: 'يقول المقيّم 1 «شكوى» $20$ مرة من $40$، ويقولها المقيّم 2 عدد $24$ من المرات. فالنسبتان $0.5$ و$0.6$.' }
+      - text: { en: 'Agreement by chance: both say "complaint", or both say "no complaint".', ar: 'الاتفاق بالمصادفة: أن يقول كلاهما «شكوى»، أو كلاهما «ليس شكوى».' }
+        math: 'p_e = 0.5 \cdot 0.6 + 0.5 \cdot 0.4 = 0.3 + 0.2 = 0.5'
+      - text: { en: 'Which part of the remaining room was used?', ar: 'أي جزء من المجال الباقي تحقق؟' }
+        math: '\kappa = \frac{0.8 - 0.5}{1 - 0.5} = 0.6'
+    result: { en: 'They agree on $80\%$ of the passages, and kappa is $0.6$.', ar: 'يتفقان في $80\%$ من المقاطع، ومعامل كابا $0.6$.' }
+    answer: [80, '0.6']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * sum([sum(r) for r in given.T]) == 100 * (given.T[0][0] + given.T[1][1]) and sum([sum(r) for r in given.T]) == given.n'
+        - '2 * (given.T[0][0] * given.T[1][1] - given.T[0][1] * given.T[1][0]) == answer[1] * (sum(given.T[0]) * (given.T[0][1] + given.T[1][1]) + (given.T[0][0] + given.T[1][0]) * sum(given.T[1]))'
+  - id: ex-valid-rare
+    title: { en: 'High agreement that means nothing', ar: 'اتفاق مرتفع لا معنى له' }
+    problem:
+      - p:
+          en: 'Two raters check $100$ messages for spam. Both say "clean" $80$ times. In $10$ cases only rater 1 says "spam", in $10$ others only rater 2 does. They never say "spam" together. How large are the agreement and kappa?'
+          ar: 'يفحص مقيّمان $100$ رسالة بحثًا عن الرسائل المزعجة. يقول كلاهما «سليمة» $80$ مرة. وفي $10$ حالات يقول المقيّم 1 وحده «مزعجة»، وفي $10$ أخرى يقولها المقيّم 2 وحده. ولا يقولانها معًا أبدًا. ما نسبة الاتفاق وما معامل كابا؟'
+    given: { n: 100, clean: 80, only1: 10, only2: 10 }
+    values: { p_o: 'given.clean / given.n', p_e: '((given.clean + given.only1) * (given.clean + given.only2) + given.only1 * given.only2) / given.n ** 2' }
+    steps:
+      - text: { en: 'Observed agreement.', ar: 'الاتفاق الملاحظ.' }
+        math: 'p_o = \frac{80 + 0}{100} = 0.8'
+      - text: { en: 'Each of them says "clean" $90$ times. With such frequent labels, luck alone produces a lot of agreement.', ar: 'يقول كل منهما «سليمة» $90$ مرة. ومع تصنيف متكرر كهذا تنتج المصادفة وحدها اتفاقًا كثيرًا.' }
+        math: 'p_e = 0.9 \cdot 0.9 + 0.1 \cdot 0.1 = 0.81 + 0.01 = 0.82'
+      - text: { en: 'The observed value is below this.', ar: 'والقيمة الملاحظة أقل من ذلك.' }
+        math: '\kappa = \frac{0.8 - 0.82}{1 - 0.82} = \frac{-0.02}{0.18} = -\frac{1}{9}'
+    result: { en: 'They agree on $80\%$ of the messages, yet kappa is $-\frac{1}{9}$: on the question that matters, what is spam, they never agree.', ar: 'يتفقان في $80\%$ من الرسائل، ومع ذلك معامل كابا $-\frac{1}{9}$: ففي السؤال المهم، وهو أي الرسائل مزعجة، لا يتفقان أبدًا.' }
+    answer: [80, '-1/9']
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * given.n == 100 * given.clean and given.clean + given.only1 + given.only2 == given.n'
+        - '-2 * given.only1 * given.only2 == answer[1] * ((given.clean + given.only1) * given.only1 + (given.clean + given.only2) * given.only2)'
+  - id: ex-valid-practice
+    title: { en: 'Did the training do it?', ar: 'هل التدريب هو السبب؟' }
+    problem:
+      - p:
+          en: 'A group takes a memory test, trains for four weeks and takes the same test again: the mean rises from $52$ to $60$ points. A control group without training rises from $51$ to $57$. The numbers are invented, and chance formed the groups. How much of the gain can be put down to the training?'
+          ar: 'تؤدي مجموعة اختبارًا للذاكرة، ثم تتدرب أربعة أسابيع وتؤدي الاختبار نفسه ثانيةً: يرتفع المتوسط من $52$ إلى $60$ نقطة. وترتفع مجموعة ضابطة دون تدريب من $51$ إلى $57$. الأعداد مختلقة، والمصادفة هي التي كوّنت المجموعتين. كم من الزيادة يمكن أن يُعزى إلى التدريب؟'
+    given: { group: [52, 60], control: [51, 57] }
+    steps:
+      - text: { en: 'The gains of both groups.', ar: 'زيادة كل من المجموعتين.' }
+        math: '60 - 52 = 8, \quad 57 - 51 = 6'
+      - text: { en: 'The control group knows the test by now, too. Its gain shows what practice with the test and the passing of time do on their own.', ar: 'المجموعة الضابطة أيضًا صارت تعرف الاختبار. وتُظهر زيادتها ما يفعله الاعتياد على الاختبار ومرور الزمن وحدهما.' }
+        math: '8 - 6 = 2'
+      - text: { en: 'Whether a difference of $2$ points is more than chance has to be tested. Whether the training also helps memory in daily life is a question of external validity.', ar: 'أما هل الفرق البالغ $2$ من النقاط أكثر من مصادفة فيحتاج إلى اختبار إحصائي. وأما هل يفيد التدريب الذاكرة في الحياة اليومية أيضًا فسؤال عن الصدق الخارجي.' }
+    result: { en: 'Only $2$ of the $8$ points can be put down to the training. Without the control group, the internal validity would be poor: the whole gain would have been credited to the training.', ar: 'لا يُعزى إلى التدريب إلا $2$ من $8$ نقاط. ودون المجموعة الضابطة يكون الصدق الداخلي ضعيفًا، إذ كانت الزيادة كلها ستُنسب إلى التدريب.' }
+    answer: [2, 8]
+    check:
+      by: claims
+      claims: ['given.group[0] + given.control[1] - given.control[0] + answer[0] == given.group[1] and given.group[0] + answer[1] == given.group[1]']
+  - id: ex-repro-mean
+    title: { en: 'A number that cannot be obtained again', ar: 'عدد لا يمكن الحصول عليه من جديد' }
+    problem:
+      - p:
+          en: 'An invented report publishes its five values $12, 15, 9, 14, 10$ and states a mean of $12.5$. Can you reproduce it? If one value was left out silently, which one?'
+          ar: 'ينشر تقرير مختلق قيمه الخمس $12, 15, 9, 14, 10$ ويذكر أن متوسطها $12.5$. هل تستطيع إعادة إنتاجه؟ وإذا كانت قيمة واحدة قد أُسقطت دون ذكر ذلك، فأي قيمة هي؟'
+    given: { xs: [12, 15, 9, 14, 10], stated: '12.5' }
+    steps:
+      - text: { en: 'With all values.', ar: 'بالقيم كلها.' }
+        math: '\frac{12 + 15 + 9 + 14 + 10}{5} = \frac{60}{5} = 12'
+      - text: { en: 'With four values, the stated mean needs a certain sum.', ar: 'بأربع قيم يحتاج المتوسط المذكور إلى مجموع معين.' }
+        math: '4 \cdot 12.5 = 50, \quad 60 - 50 = 10'
+      - text: { en: 'There may be a good reason for the exclusion, for example a failed measurement. But it has to be stated, and the result with all values has to be given too.', ar: 'قد يكون للاستبعاد سبب وجيه، مثل قياس فاشل. لكن يجب ذكره، ويجب أيضًا إعطاء النتيجة بالقيم كلها.' }
+    result: { en: 'The published data give $12$, not $12.5$. The stated mean results if the value $10$ is left out.', ar: 'تعطي البيانات المنشورة $12$ لا $12.5$. وينتج المتوسط المذكور إذا أُسقطت القيمة $10$.' }
+    answer: [12, 10]
+    check:
+      by: claims
+      claims:
+        - 'sum([x - answer[0] for x in given.xs]) == 0'
+        - '[v for v in given.xs if sum([x - given.stated for x in given.xs if x != v]) == 0] == [answer[1]]'
+  - id: ex-repro-seed
+    title: { en: 'Random, and yet repeatable', ar: 'عشوائي وقابل للإعادة' }
+    problem:
+      - p:
+          en: 'A program draws $5$ of $100$ participants at random. How can somebody else draw the same five later?'
+          ar: 'يسحب برنامج $5$ من $100$ مشارك عشوائيًا. كيف يستطيع شخص آخر أن يسحب الخمسة أنفسهم فيما بعد؟'
+      - code:
+          lang: python
+          src: |
+            import random
+
+            def draw(seed):
+                return random.Random(seed).sample(range(1, 101), 5)
+
+            print("same seed, same people: ", draw(2024) == draw(2024))
+            print("other seed, same people:", draw(2024) == draw(2025))
+            print("people drawn:", len(set(draw(2024))))
+          out: |
+            same seed, same people:  True
+            other seed, same people: False
+            people drawn: 5
+    steps:
+      - text: { en: 'A computer calculates its random numbers from a starting value, the seed. The same seed leads to the same sequence.', ar: 'يحسب الحاسوب أعداده العشوائية من قيمة ابتدائية تسمى البذرة (seed). والبذرة نفسها تؤدي إلى المتتالية نفسها.' }
+      - text: { en: 'Fix the seed before the drawing and write it into the report, together with the version of the software. Another version may use another method.', ar: 'حدد البذرة قبل السحب واكتبها في التقرير مع إصدار البرنامج، فقد يستعمل إصدار آخر طريقة أخرى.' }
+      - text: { en: 'Trying several seeds until the groups look pleasant destroys the randomness. The report must not hide that.', ar: 'تجربة عدة بذور حتى تبدو المجموعات مُرضية تُفسد العشوائية، ولا يجوز أن يخفي التقرير ذلك.' }
+    result: { en: 'With the published seed and the same software, the same $5$ people are drawn again.', ar: 'بالبذرة المنشورة والبرنامج نفسه يُسحب الأشخاص أنفسهم وعددهم $5$ من جديد.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Raters are compared wherever people sort things: diagnoses from images, marks for essays, labels for training data. If two careful people hardly agree on the labels, a program trained with them has no clear goal either. It is then worth improving the instructions before collecting more material.'
+      ar: 'تُقارن أحكام المقيّمين حيثما يصنّف الناس الأشياء: تشخيص من صور، ودرجات للمقالات، وتسميات لبيانات التدريب. وإذا كاد شخصان دقيقان لا يتفقان على التسميات فلن يكون للبرنامج المدرَّب عليها هدف واضح أيضًا. عندئذ يفيد تحسين التعليمات قبل جمع مادة أكثر.'
+mistakes:
+  - wrong: { en: 'Concluding from good repeatability that a test measures the right thing.', ar: 'الاستنتاج من جودة التكرار أن الاختبار يقيس الشيء الصحيح.' }
+    right: { en: 'Repeatability shows reliability. For validity, compare with something outside the test.', ar: 'التكرار يُظهر الثبات. أما الصدق فيحتاج إلى مقارنة بشيء خارج الاختبار.' }
+  - wrong: { en: 'Reporting only the percent agreement when one category is very frequent.', ar: 'ذكر نسبة الاتفاق وحدها عندما تكون إحدى الفئات متكررة جدًا.' }
+    right: { en: 'Show the table and kappa as well, and look at the rare category separately.', ar: 'اعرض الجدول ومعامل كابا أيضًا، وانظر إلى الفئة النادرة على حدة.' }
+  - wrong: { en: 'Letting the raters discuss each case before both have decided.', ar: 'السماح للمقيّمَين بمناقشة كل حالة قبل أن يقرر كل منهما.' }
+    right: { en: 'First rate independently and calculate the agreement, then discuss the differences.', ar: 'يصنّف كل منهما أولًا بمفرده ويُحسب الاتفاق، ثم تُناقش الاختلافات.' }
+  - wrong: { en: 'Calling a result confirmed because the same data were analysed twice with the same program.', ar: 'اعتبار النتيجة مؤكدة لأن البيانات نفسها حُللت مرتين بالبرنامج نفسه.' }
+    right: { en: 'That shows reproducibility. Support from new observations needs a replication.', ar: 'هذا يُظهر قابلية إعادة الإنتاج. أما الدعم من ملاحظات جديدة فيحتاج إلى تكرار الدراسة.' }
+summary:
+  - { en: 'Reliable: the same result again. Valid: the right thing is measured. The first does not guarantee the second.', ar: 'الثبات: النتيجة نفسها من جديد. والصدق: قياس الشيء الصحيح. والأول لا يضمن الثاني.' }
+  - { en: 'Kappa compares the observed agreement with the agreement expected by chance.', ar: 'يقارن معامل كابا الاتفاق الملاحظ بالاتفاق المتوقع بالمصادفة.' }
+  - { en: 'Internal validity concerns the cause, external validity the transfer to other situations.', ar: 'الصدق الداخلي يخص السبب، والصدق الخارجي يخص الانتقال إلى مواقف أخرى.' }
+  - { en: 'Reproduction uses the same data, replication collects new data.', ar: 'إعادة الإنتاج تستعمل البيانات نفسها، وتكرار الدراسة يجمع بيانات جديدة.' }
+checks:
+  - id: chk-valid-thermometers
+    ask:
+      - p:
+          en: 'Water has a temperature of exactly 50 degrees. Four thermometers measure it four times each. Which one is reliable but not valid?'
+          ar: 'درجة حرارة الماء 50 بالضبط. تقيسها أربعة موازين حرارة، كل منها أربع مرات. أيها ثابت وغير صادق؟'
+    options:
+      - { en: '50, 51, 50, 49', ar: '50, 51, 50, 49' }
+      - { en: '43, 57, 46, 54', ar: '43, 57, 46, 54' }
+      - { en: '54, 54, 55, 54', ar: '54, 54, 55, 54' }
+      - { en: '40, 61, 55, 66', ar: '40, 61, 55, 66' }
+    correct: [2]
+    given: { true: 50, options: [[50, 51, 50, 49], [43, 57, 46, 54], [54, 54, 55, 54], [40, 61, 55, 66]] }
+    explain:
+      en: 'Its readings lie close together, but all of them are at least 4 degrees too high. The first thermometer is good in both respects. The second has the right mean and a wide scatter, and the last one fails in both.'
+      ar: 'قراءاته متقاربة، لكنها كلها أعلى من الصحيح بمقدار 4 درجات على الأقل. ميزان الحرارة الأول جيد في الأمرين. وللثاني متوسط صحيح وتشتت واسع، والأخير سيئ في الأمرين.'
+    check:
+      by: claims
+      claims: ['[i for i, r in enumerate(given.options) if max(r) - min(r) <= 2 and abs(sum(r) / 4 - 50) >= 3] == [answer]']
+  - id: chk-valid-kappa
+    ask:
+      - p:
+          en: 'Two raters judge $100$ essays as "passed" or "failed". Both say "passed" $36$ times and both say "failed" $46$ times. In $4$ cases only rater 1 says "passed", in $14$ cases only rater 2 does. Calculate kappa.'
+          ar: 'يحكم مقيّمان على $100$ مقالة بعبارة «ناجحة» أو «راسبة». يقول كلاهما «ناجحة» $36$ مرة وكلاهما «راسبة» $46$ مرة. وفي $4$ حالات يقول المقيّم 1 وحده «ناجحة»، وفي $14$ حالة يقولها المقيّم 2 وحده. احسب معامل كابا.'
+    form: { t: num, d: 1, c: ['16/25', '0', '0', '0'] }
+    given: { n: 100, a: 36, d: 46, b: 4, c: 14 }
+    explain:
+      en: 'Rater 1 says "passed" for $40$ essays, rater 2 for $50$. So $p_e = 0.4 \cdot 0.5 + 0.6 \cdot 0.5 = 0.5$, the observed share is $p_o = 0.82$, and $\kappa = \frac{0.82 - 0.5}{1 - 0.5} = 0.64$.'
+      ar: 'يقول المقيّم 1 «ناجحة» عن $40$ مقالة، والمقيّم 2 عن $50$. إذن $p_e = 0.4 \cdot 0.5 + 0.6 \cdot 0.5 = 0.5$، والنسبة الملاحظة $p_o = 0.82$، و$\kappa = \frac{0.82 - 0.5}{1 - 0.5} = 0.64$.'
+    check:
+      by: claims
+      claims:
+        - '2 * (given.a * given.d - given.b * given.c) == answer * ((given.a + given.b) * (given.b + given.d) + (given.a + given.c) * (given.c + given.d)) and given.a + given.b + given.c + given.d == given.n'
+  - id: chk-valid-undefined
+    ask:
+      - p:
+          en: 'Two raters look at $50$ passages, and both write "no complaint" every time. What is kappa?'
+          ar: 'ينظر مقيّمان في $50$ مقطعًا، ويكتب كلاهما «ليس شكوى» في كل مرة. ما معامل كابا؟'
+    options:
+      - { en: '$1$, because they always agree', ar: '$1$، لأنهما يتفقان دائمًا' }
+      - { en: '$0$, because this agreement is worth nothing', ar: '$0$، لأن هذا الاتفاق لا قيمة له' }
+      - { en: 'not defined', ar: 'غير معرَّف' }
+    correct: [2]
+    given: { n: 50, T: [[0, 0], [0, 50]] }
+    stated: [T]
+    explain:
+      en: 'Here $p_e = 1 \cdot 1 + 0 \cdot 0 = 1$, and the denominator $1 - p_e$ is $0$. The data contain no case that could show whether the raters recognise a complaint. Report the agreement and look for passages with complaints.'
+      ar: 'هنا $p_e = 1 \cdot 1 + 0 \cdot 0 = 1$، والمقام $1 - p_e$ يساوي $0$. فليس في البيانات أي حالة تبيّن هل يتعرف المقيّمان على الشكوى. اذكر نسبة الاتفاق وابحث عن مقاطع فيها شكاوى.'
+    check:
+      by: claims
+      claims:
+        - '[i for i, d in enumerate([[p != 1 and o == 1, p != 1 and o == p, p == 1] for o in [(given.T[0][0] + given.T[1][1]) / given.n] for p in [(sum(given.T[0]) * (given.T[0][0] + given.T[1][0]) + sum(given.T[1]) * (given.T[0][1] + given.T[1][1])) / given.n ** 2]][0]) if d] == [answer]'
+  - id: chk-valid-replication
+    ask:
+      - p: { en: 'Which of these is a replication?', ar: 'أي مما يلي تكرار للدراسة؟' }
+    options:
+      - { en: 'A reader downloads the data and the program and gets the published table.', ar: 'ينزّل قارئ البيانات والبرنامج ويحصل على الجدول المنشور.' }
+      - { en: 'A second team invites new participants, follows the published procedure and compares the results.', ar: 'يدعو فريق ثانٍ مشاركين جددًا، ويتبع الإجراء المنشور، ويقارن النتائج.' }
+      - { en: 'The authors calculate the means again and correct a rounding error.', ar: 'يحسب المؤلفون المتوسطات من جديد ويصححون خطأ في التقريب.' }
+    correct: [1]
+    explain:
+      en: 'Only the second team collects new data. The reader checks the reproducibility, and the authors correct their own analysis.'
+      ar: 'الفريق الثاني وحده يجمع بيانات جديدة. أما القارئ فيفحص قابلية إعادة الإنتاج، والمؤلفون يصححون تحليلهم.'
+    check: { by: review, why: 'Applying two definitions to described situations; there is nothing to compute.' }
+related: [les-research-designs, les-sampling-methods, les-descriptive-statistics, les-research-ethics-writing, les-hypothesis-testing]
+provenance: { text: original, data: synthetic }

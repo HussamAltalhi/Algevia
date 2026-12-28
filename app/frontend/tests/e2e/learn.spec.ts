@@ -213,6 +213,21 @@ test('A02, A03, A08: steps on request, checks, finishing; the path moves on and 
   expect(kinds.items.sort()).toEqual(['lesson:les-linear-equation', 'lesson:les-linear-system']);
 });
 
+test('A03: every path is listed once, under the domain of the lesson it leads to', async ({ page }) => {
+  await open(page, 'paths');
+  await expect(page.locator('[data-path]')).toHaveCount(index.paths.length);
+  let listed = 0;
+  for (const d of index.domains) {
+    const lessons = new Set(d.subjects.flatMap((s) => s.topics.flatMap((t) => t.lessons.map((l) => l.id))));
+    const paths = index.paths.filter((p) => lessons.has(p.lessons.at(-1)!));
+    listed += paths.length;
+    const group = page.getByRole('region', { name: d.title.en, exact: true });
+    if (!paths.length) await expect(group).toHaveCount(0);
+    for (const p of paths) await expect(group.locator(`[data-path=${p.id}]`)).toBeVisible();
+  }
+  expect(listed).toBe(index.paths.length);
+});
+
 test('A03: the optional diagnostic suggests a start and locks nothing', async ({ page }) => {
   await open(page, 'paths?p=pth-computer-numbers');
   await page.getByTestId('path-diagnose').click();

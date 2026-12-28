@@ -211,7 +211,7 @@ summary:
   - { en: 'Waiting time is completion minus arrival minus running time.', ar: 'زمن الانتظار هو وقت الاكتمال ناقص وقت الوصول ناقص مدة التنفيذ.' }
   - { en: 'FCFS and SJF choose only when the processor is free; SRTF also when a process arrives.', ar: 'لا تختار FCFS وSJF إلا عندما يكون المعالج شاغرًا، وتختار SRTF عند وصول عملية أيضًا.' }
   - { en: 'If all jobs are present at the start, shortest job first has the smallest total waiting time.', ar: 'إذا كانت كل المهام حاضرة منذ البداية فإن تقديم الأقصر يعطي أصغر مجموع انتظار.' }
-  - { en: 'Round robin gives everybody a turn; short slices react quickly but cost more switching.', ar: 'يعطي التناوب الدوري كل عملية دورًا، والشرائح القصيرة أسرع استجابة لكنها أكثر كلفة في التبديل.' }
+  - { en: 'Round robin gives everybody a turn; short slices react quickly but cost more switching.', ar: 'يعطي التناوب الدوري كل عملية دورًا، والشرائح القصيرة أسرع استجابة لكنها أكثر تكلفة في التبديل.' }
 checks:
   - id: chk-cpu-waiting
     ask:

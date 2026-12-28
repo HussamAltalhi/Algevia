@@ -1,0 +1,311 @@
+id: les-gradient-descent
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Gradient descent', ar: 'الانحدار التدريجي' }
+teaches: [con-gradient-descent]
+intro:
+  - p:
+      en: 'You stand on a hillside in thick fog and want to reach the valley. You cannot see it, but you feel the slope under your feet. So you take a step downhill, feel again, and go on. A model with thousands of weights is trained in the same way: the height is the loss, and nobody can see the whole landscape. In which direction is it steepest, and how long may a step be?'
+      ar: 'تقف على سفح في ضباب كثيف وتريد الوصول إلى الوادي. لا تراه، لكنك تحس بالميل تحت قدميك. فتخطو خطوة إلى الأسفل، ثم تتحسس الميل من جديد وتتابع. بالطريقة نفسها يُدرَّب نموذج فيه آلاف الأوزان: الارتفاع هو الخسارة، ولا أحد يرى التضاريس كلها. في أي اتجاه يكون الهبوط أشد، وكم يجوز أن يكون طول الخطوة؟'
+objectives:
+  - { en: 'Compute the gradient of a loss with several weights.', ar: 'حساب تدرج خسارة لها عدة أوزان.' }
+  - { en: 'Carry out steps of gradient descent by hand, also for a regression line.', ar: 'تنفيذ خطوات الانحدار التدريجي يدويًا، ومنها خطوة لخط الانحدار.' }
+  - { en: 'Predict for a parabola whether a learning rate converges, oscillates or diverges.', ar: 'التنبؤ في حالة القطع المكافئ بما يفعله معدل التعلم: تقارب أو تذبذب أو تباعد.' }
+  - { en: 'Say what a gradient of zero means and what it does not guarantee.', ar: 'بيان معنى التدرج الصفري وما لا يضمنه.' }
+definitions: [trm-gradient, trm-gradient-descent, trm-learning-rate]
+theory:
+  - title: { en: 'Against the slope', ar: 'عكس الميل' }
+    body:
+      - p:
+          en: 'For a straight line fitted by least squares, one sets the derivatives to zero and solves for the weights. For most larger models no such solution can be written down. But the slope at the current place can always be computed, as long as the loss has a derivative there.'
+          ar: 'عند ملاءمة خط مستقيم بالمربعات الصغرى نساوي المشتقات بالصفر ونحل لإيجاد الأوزان. أما معظم النماذج الأكبر فلا يمكن كتابة حل كهذا لها. لكن الميل في الموضع الحالي يمكن حسابه دائمًا ما دام للخسارة مشتقة هناك.'
+      - p:
+          en: 'Take a loss $L(w)$ with one weight. If $L''(w) > 0$, the loss grows to the right, so $w$ must become smaller. If $L''(w) < 0$, it must become larger. Both cases are covered by subtracting a multiple of the derivative:'
+          ar: 'خذ خسارة $L(w)$ لها وزن واحد. إذا كان $L''(w) > 0$ فالخسارة تزداد نحو اليمين، فيجب أن يصغر $w$. وإذا كان $L''(w) < 0$ وجب أن يكبر. ويشمل الحالتين طرحُ مضاعف للمشتقة:'
+      - math: 'w_{\text{new}} = w - \eta\,L''(w)'
+      - p:
+          en: 'The positive number $\eta$ (read: eta) is the learning rate. Near the minimum of a smooth loss the slope becomes flat, so the steps become shorter by themselves, even though $\eta$ stays the same.'
+          ar: 'العدد الموجب $\eta$ (ويُقرأ: إيتا) هو معدل التعلم (learning rate). وقرب القيمة الصغرى لخسارة ملساء يخف الميل، فتقصر الخطوات من تلقاء نفسها مع أن $\eta$ لا يتغير.'
+  - title: { en: 'Several weights: the gradient', ar: 'عدة أوزان: التدرج' }
+    body:
+      - p:
+          en: 'With two weights $u$ and $v$ there are two slopes. The partial derivative $\frac{\partial L}{\partial u}$ is the ordinary derivative with respect to $u$ while $v$ is treated as a fixed number. Both together form the gradient:'
+          ar: 'مع وزنين $u$ و$v$ يوجد ميلان. المشتقة الجزئية $\frac{\partial L}{\partial u}$ هي المشتقة المعتادة بالنسبة إلى $u$ مع معاملة $v$ على أنه عدد ثابت. والمشتقتان معًا تكوّنان التدرج (gradient):'
+      - math: '\nabla L = \left(\frac{\partial L}{\partial u}, \frac{\partial L}{\partial v}\right)'
+      - p:
+          en: 'Why step exactly against it? For a small step $\mathbf{s}$ the loss changes by about $\nabla L \cdot \mathbf{s}$, which is $|\nabla L|\,|\mathbf{s}|\cos\varphi$ with the angle $\varphi$ between the two arrows. For steps of the same length this is most negative when $\cos\varphi = -1$, that is, when the step points in the opposite direction of the gradient.'
+          ar: 'لماذا نخطو في عكس اتجاهه تمامًا؟ عند خطوة صغيرة $\mathbf{s}$ تتغير الخسارة بنحو $\nabla L \cdot \mathbf{s}$، أي $|\nabla L|\,|\mathbf{s}|\cos\varphi$ حيث $\varphi$ الزاوية بين السهمين. وبين الخطوات المتساوية الطول يبلغ هذا المقدار أشد قيمة سالبة عندما $\cos\varphi = -1$، أي عندما تشير الخطوة إلى عكس اتجاه التدرج.'
+      - p:
+          en: 'The word "small" matters. The gradient describes the slope only at the point where you stand. After a long step the ground may look quite different.'
+          ar: 'وكلمة «صغيرة» مهمة هنا. فالتدرج يصف الميل عند النقطة التي تقف عليها فقط، وقد تكون الأرض بعد خطوة طويلة مختلفة تمامًا.'
+  - title: { en: 'How long may a step be?', ar: 'كم يجوز أن يكون طول الخطوة؟' }
+    body:
+      - p:
+          en: 'A parabola shows it exactly. Let $L(w) = \frac{k}{2}(w - m)^2$ with $k > 0$. The minimum lies at $m$, and the second derivative $k$ says how strongly the curve bends. One step gives'
+          ar: 'يبيّن القطع المكافئ ذلك بدقة. لتكن $L(w) = \frac{k}{2}(w - m)^2$ حيث $k > 0$. تقع القيمة الصغرى عند $m$، وتبيّن المشتقة الثانية $k$ شدة انحناء المنحنى. تعطي الخطوة الواحدة'
+      - math: 'w_{\text{new}} - m = (w - m) - \eta k (w - m) = (1 - \eta k)(w - m)'
+      - p:
+          en: 'So every step multiplies the distance from the minimum by the same factor $q = 1 - \eta k$. Everything follows from this factor:'
+          ar: 'إذن تضرب كل خطوة البُعد عن القيمة الصغرى في العامل نفسه $q = 1 - \eta k$. ومن هذا العامل ينتج كل شيء:'
+      - table:
+          caption: { en: 'Behaviour on a parabola, for a start away from the minimum', ar: 'السلوك على قطع مكافئ عند البدء بعيدًا عن القيمة الصغرى' }
+          head:
+            - { en: 'Learning rate', ar: 'معدل التعلم' }
+            - { en: 'Factor', ar: 'العامل' }
+            - { en: 'Behaviour', ar: 'السلوك' }
+          rows:
+            - [ '$0 < \eta < \frac{1}{k}$', '$0 < q < 1$', { en: 'approaches the minimum from one side', ar: 'اقتراب من القيمة الصغرى من جهة واحدة' } ]
+            - [ '$\eta = \frac{1}{k}$', '$q = 0$', { en: 'reaches it in one step', ar: 'وصول إليها في خطوة واحدة' } ]
+            - [ '$\frac{1}{k} < \eta < \frac{2}{k}$', '$-1 < q < 0$', { en: 'oscillates around it and still approaches it', ar: 'تذبذب حولها مع اقتراب منها' } ]
+            - [ '$\eta = \frac{2}{k}$', '$q = -1$', { en: 'jumps between two points for ever', ar: 'قفز بين نقطتين بلا نهاية' } ]
+            - [ '$\eta > \frac{2}{k}$', '$q < -1$', { en: 'diverges: each step leads further away', ar: 'تباعد: كل خطوة تبتعد أكثر' } ]
+      - tool: plot
+        preset: '((1 - a*x)^2)^b; a=1 0.5:3; b=4 1:10; x 0:3; y 0:3'
+        caption: { en: 'Horizontal: the learning rate. Vertical: the share of the loss that is left after $b$ steps on a parabola with the second derivative $a$. More steps make the useful range flatter, but its end at $\frac{2}{a}$ does not move.', ar: 'المحور الأفقي: معدل التعلم. والمحور الرأسي: ما يبقى من الخسارة بعد $b$ خطوة على قطع مكافئ مشتقته الثانية $a$. كلما زادت الخطوات صار النطاق المفيد أكثر تسطحًا، لكن نهايته عند $\frac{2}{a}$ لا تتحرك.' }
+      - p:
+          en: 'Near a minimum, many other losses look almost like a parabola, so the same limits hold there approximately. With several weights the direction that bends most strongly sets the limit for all of them.'
+          ar: 'وتشبه خسائر أخرى كثيرة قرب قيمتها الصغرى القطعَ المكافئ، فتصحّ الحدود نفسها هناك على وجه التقريب. وعند وجود عدة أوزان يحدد الاتجاه الأشد انحناءً الحد الأعلى لها جميعًا.'
+  - title: { en: 'The factor in front of the loss', ar: 'العامل المضروب في الخسارة' }
+    body:
+      - p:
+          en: 'For $n$ examples with errors $e_i$, some texts use the mean $\frac{1}{n}\sum e_i^2$, some the sum $\sum e_i^2$, some a factor $\frac{1}{2}$ so that the $2$ from differentiating disappears. All have their minimum at the same place. The gradients differ by a constant factor, however, and so does the learning rate that fits. With the sum, the step also grows with the number of examples. This lesson uses the mean without the factor $\frac{1}{2}$ for regression.'
+          ar: 'عند $n$ من الأمثلة أخطاؤها $e_i$ تستعمل بعض المراجع المتوسط $\frac{1}{n}\sum e_i^2$، وبعضها المجموع $\sum e_i^2$، وبعضها عاملًا $\frac{1}{2}$ حتى يختفي العدد $2$ الناتج من الاشتقاق. تقع القيمة الصغرى في الموضع نفسه في كل الحالات. لكن التدرجات تختلف بعامل ثابت، فيختلف معها معدل التعلم المناسب. ومع المجموع يكبر طول الخطوة أيضًا بزيادة عدد الأمثلة. يستعمل هذا الدرس للانحدار المتوسط دون العامل $\frac{1}{2}$.'
+  - title: { en: 'Where the method stops', ar: 'أين تتوقف الطريقة' }
+    body:
+      - p:
+          en: 'Where the gradient is zero, the step is zero. This can be the lowest point of all, a point that is lowest only in its neighbourhood (a local minimum), a saddle point, or even a maximum on which one happens to start. For least squares with a linear model there is no danger: every point with gradient zero is a global minimum. For neural networks there is no such guarantee, and the start can decide the result.'
+          ar: 'حيث يكون التدرج صفرًا تكون الخطوة صفرًا. قد يكون ذلك أدنى نقطة على الإطلاق، أو نقطة هي الأدنى في جوارها فقط (قيمة صغرى محلية)، أو نقطة سرج، أو حتى قيمة عظمى صادف أن بدأنا منها. لا خطر من ذلك في المربعات الصغرى مع نموذج خطي، فكل نقطة تدرجها صفر هي قيمة صغرى مطلقة. أما في الشبكات العصبونية فلا يوجد ضمان كهذا، وقد تحدد نقطة البداية النتيجة.'
+      - p:
+          en: 'In practice one stops when the gradient or the improvement becomes very small, or after a fixed number of steps.'
+          ar: 'وعمليًا نتوقف عندما يصبح التدرج أو مقدار التحسن صغيرًا جدًا، أو بعد عدد محدد من الخطوات.'
+formulas: [fml-gradient-step]
+examples:
+  - id: ex-gd-one-weight
+    title: { en: 'Three steps with one weight', ar: 'ثلاث خطوات بوزن واحد' }
+    problem:
+      - p:
+          en: 'Let $L(w) = (w - 3)^2$. Start at $w_0 = 0$ and take three steps with $\eta = \frac{1}{4}$.'
+          ar: 'لتكن $L(w) = (w - 3)^2$. ابدأ من $w_0 = 0$ ونفّذ ثلاث خطوات حيث $\eta = \frac{1}{4}$.'
+    given: { m: 3, w0: 0, eta: '1/4' }
+    steps:
+      - text: { en: 'The derivative is $2(w - 3)$. At $0$ it is $-6$, so the weight grows.', ar: 'المشتقة هي $2(w - 3)$. قيمتها عند $0$ هي $-6$، فيكبر الوزن.' }
+        math: 'w_1 = 0 - \frac{1}{4} \cdot (-6) = \frac{3}{2}'
+      - text: { en: 'Compute the derivative again at the new place: $2 \cdot \left(\frac{3}{2} - 3\right) = -3$.', ar: 'احسب المشتقة من جديد في الموضع الجديد: $2 \cdot \left(\frac{3}{2} - 3\right) = -3$.' }
+        math: 'w_2 = \frac{3}{2} + \frac{3}{4} = \frac{9}{4}'
+      - text: { en: 'Now the derivative is $-\frac{3}{2}$.', ar: 'المشتقة الآن $-\frac{3}{2}$.' }
+        math: 'w_3 = \frac{9}{4} + \frac{3}{8} = \frac{21}{8}'
+      - text: { en: 'The distances from the minimum are $3, \frac{3}{2}, \frac{3}{4}, \frac{3}{8}$. Here $k = 2$, so the factor is $1 - \frac{1}{4} \cdot 2 = \frac{1}{2}$.', ar: 'الأبعاد عن القيمة الصغرى هي $3, \frac{3}{2}, \frac{3}{4}, \frac{3}{8}$. وهنا $k = 2$، فالعامل هو $1 - \frac{1}{4} \cdot 2 = \frac{1}{2}$.' }
+    values: { w_1: 'given.m - (given.m - given.w0) / 2', w_2: 'given.m - (given.m - given.w0) / 4', k: 'diff((symbols("w") - given.m)**2, symbols("w"), 2)' }
+    result: { en: '$w_3 = \frac{21}{8} = 2.625$. The minimum at $3$ is approached but never reached exactly.', ar: 'نصل إلى $w_3 = \frac{21}{8} = 2.625$. نقترب من القيمة الصغرى عند $3$ ولا نبلغها تمامًا أبدًا.' }
+    answer: '21/8'
+    check: { by: claims, claims: ['given.m + (1 - 2 * given.eta)**3 * (given.w0 - given.m) == answer'] }
+  - id: ex-gd-two-weights
+    title: { en: 'A step with two weights', ar: 'خطوة بوزنين' }
+    problem:
+      - p:
+          en: 'Let $L(u, v) = (u - 1)^2 + 2(v + 2)^2$. Take one step from $(3, 0)$ with $\eta = \frac{1}{8}$ and compare the loss before and after.'
+          ar: 'لتكن $L(u, v) = (u - 1)^2 + 2(v + 2)^2$. نفّذ خطوة واحدة من $(3, 0)$ حيث $\eta = \frac{1}{8}$، وقارن الخسارة قبلها وبعدها.'
+    given: { p: [3, 0], eta: '1/8' }
+    steps:
+      - text: { en: 'Differentiate with respect to $u$: the second term contains only $v$ and disappears. Then the other way round.', ar: 'اشتق بالنسبة إلى $u$: لا يحوي الحد الثاني إلا $v$ فيختفي. ثم افعل العكس.' }
+        math: '\frac{\partial L}{\partial u} = 2(u - 1), \quad \frac{\partial L}{\partial v} = 4(v + 2)'
+      - text: { en: 'At $(3, 0)$ the gradient is $(4, 8)$. Change both weights at once.', ar: 'التدرج عند $(3, 0)$ هو $(4, 8)$. غيّر الوزنين معًا.' }
+        math: '3 - \frac{1}{8} \cdot 4 = \frac{5}{2}, \quad 0 - \frac{1}{8} \cdot 8 = -1'
+      - text: { en: 'The loss before the step:', ar: 'الخسارة قبل الخطوة:' }
+        math: '2^2 + 2 \cdot 2^2 = 12'
+      - text: { en: 'The loss after it:', ar: 'والخسارة بعدها:' }
+        math: '\left(\frac{3}{2}\right)^2 + 2 \cdot 1^2 = \frac{17}{4}'
+    result: { en: 'The step leads to $\left(\frac{5}{2}, -1\right)$, and the loss falls from $12$ to $\frac{17}{4}$.', ar: 'تقود الخطوة إلى $\left(\frac{5}{2}, -1\right)$، وتنخفض الخسارة من $12$ إلى $\frac{17}{4}$.' }
+    answer: ['5/2', -1, 12, '17/4']
+    check: { by: script }
+  - id: ex-gd-regression
+    title: { en: 'One step towards a regression line', ar: 'خطوة نحو خط الانحدار' }
+    problem:
+      - p:
+          en: 'The line $y = wx + b$ is to fit the two points $(0, 1)$ and $(2, 5)$. The loss is the mean of the squared errors. Start with $w = 0$ and $b = 0$ and take one step with $\eta = 0.1$.'
+          ar: 'نريد ملاءمة المستقيم $y = wx + b$ للنقطتين $(0, 1)$ و$(2, 5)$. الخسارة هي متوسط مربع الخطأ. ابدأ من $w = 0$ و$b = 0$ ونفّذ خطوة واحدة حيث $\eta = 0.1$.'
+    given: { points: [[0, 1], [2, 5]], start: [0, 0], eta: '0.1' }
+    steps:
+      - text: { en: 'The error is prediction minus target. At the start all predictions are $0$, so the errors are $-1$ and $-5$. The loss is', ar: 'الخطأ هو التنبؤ ناقص الهدف. في البداية كل التنبؤات $0$، فالخطآن هما $-1$ و$-5$. والخسارة هي' }
+        math: '\frac{(-1)^2 + (-5)^2}{2} = 13'
+      - text: { en: 'By the chain rule each squared error contributes $2 \cdot \text{error} \cdot x$ to the derivative with respect to $w$, and $2 \cdot \text{error}$ to the one with respect to $b$. Take the mean of both contributions.', ar: 'حسب قاعدة السلسلة يسهم كل مربع خطأ بالمقدار $2 \cdot \text{الخطأ} \cdot x$ في المشتقة بالنسبة إلى $w$، وبالمقدار $2 \cdot \text{الخطأ}$ في المشتقة بالنسبة إلى $b$. خذ متوسط الإسهامين.' }
+        math: '\frac{\partial L}{\partial w} = \frac{2}{2} \cdot \left(-1 \cdot 0 - 5 \cdot 2\right) = -10, \quad \frac{\partial L}{\partial b} = \frac{2}{2} \cdot \left(-1 - 5\right) = -6'
+      - text: { en: 'Step against the gradient.', ar: 'اخطُ في عكس اتجاه التدرج.' }
+        math: '0 - 0.1 \cdot (-10) = 1, \quad 0 - 0.1 \cdot (-6) = 0.6'
+      - text: { en: 'The new predictions are $0.6$ and $2.6$, the errors $-0.4$ and $-2.4$.', ar: 'التنبؤان الجديدان $0.6$ و$2.6$، والخطآن $-0.4$ و$-2.4$.' }
+        math: '\frac{0.4^2 + 2.4^2}{2} = 2.96'
+    result: { en: 'After one step $w = 1$ and $b = 0.6$. The loss fell from $13$ to $2.96$.', ar: 'بعد خطوة واحدة $w = 1$ و$b = 0.6$. وانخفضت الخسارة من $13$ إلى $2.96$.' }
+    answer: [1, '0.6', 13, '2.96']
+    check: { by: script }
+  - id: ex-gd-learning-rates
+    title: { en: 'Four learning rates, four fates', ar: 'أربعة معدلات تعلم وأربعة مصائر' }
+    problem:
+      - p:
+          en: 'Let $L(w) = 2w^2$ and $w_0 = 8$. Where are you after $3$ steps with the learning rates $\frac{1}{8}$, $\frac{3}{8}$, $\frac{1}{2}$ and $\frac{3}{4}$?'
+          ar: 'لتكن $L(w) = 2w^2$ و$w_0 = 8$. أين تصل بعد $3$ خطوات مع معدلات التعلم $\frac{1}{8}$ و$\frac{3}{8}$ و$\frac{1}{2}$ و$\frac{3}{4}$؟'
+    given: { c: 2, w0: 8, steps: 3, rates: ['1/8', '3/8', '1/2', '3/4'] }
+    steps:
+      - text: { en: 'The derivative is $4w$ and the second derivative $k = 4$. Each step multiplies $w$ by $q = 1 - 4\eta$. The limit is $\frac{2}{k} = \frac{1}{2}$.', ar: 'المشتقة هي $4w$ والمشتقة الثانية $k = 4$. تضرب كل خطوة $w$ في $q = 1 - 4\eta$. والحد هو $\frac{2}{k} = \frac{1}{2}$.' }
+      - text: { en: 'For $\eta = \frac{1}{8}$ the factor is $\frac{1}{2}$: a calm approach.', ar: 'عندما $\eta = \frac{1}{8}$ يكون العامل $\frac{1}{2}$: اقتراب هادئ.' }
+        math: '8 \to 4 \to 2 \to 1'
+      - text: { en: 'For $\eta = \frac{3}{8}$ the factor is $-\frac{1}{2}$: every step jumps over the minimum, but lands closer to it.', ar: 'عندما $\eta = \frac{3}{8}$ يكون العامل $-\frac{1}{2}$: تقفز كل خطوة فوق القيمة الصغرى لكنها تقع أقرب إليها.' }
+        math: '8 \to -4 \to 2 \to -1'
+      - text: { en: 'For $\eta = \frac{1}{2}$ the factor is $-1$: the loss stays the same for ever.', ar: 'عندما $\eta = \frac{1}{2}$ يكون العامل $-1$: تبقى الخسارة على حالها إلى الأبد.' }
+        math: '8 \to -8 \to 8 \to -8'
+      - text: { en: 'For $\eta = \frac{3}{4}$ the factor is $-2$: the steps grow.', ar: 'عندما $\eta = \frac{3}{4}$ يكون العامل $-2$: تكبر الخطوات.' }
+        math: '8 \to -16 \to 32 \to -64'
+    values: { k: 'diff(given.c * symbols("w")**2, symbols("w"), 2)', '\frac{2}{k}': '2 / diff(given.c * symbols("w")**2, symbols("w"), 2)' }
+    result: { en: 'In the given order: $1$, $-1$, $-8$ and $-64$. The first two rates converge, the third oscillates without end, the last one diverges.', ar: 'بالترتيب المعطى: $1$ و$-1$ و$-8$ و$-64$. المعدلان الأولان يتقاربان، والثالث يتذبذب بلا نهاية، والأخير يتباعد.' }
+    answer: [1, -1, -8, -64]
+    check: { by: script }
+  - id: ex-gd-stationary
+    title: { en: 'The start decides', ar: 'نقطة البداية تحسم الأمر' }
+    problem:
+      - p:
+          en: 'Let $L(w) = w^4 - 2w^2$ and $\eta = \frac{1}{8}$. Take one step from each of the starts $0$, $\frac{1}{2}$ and $-\frac{1}{2}$.'
+          ar: 'لتكن $L(w) = w^4 - 2w^2$ و$\eta = \frac{1}{8}$. نفّذ خطوة واحدة من كل من البدايات $0$ و$\frac{1}{2}$ و$-\frac{1}{2}$.'
+    given: { eta: '1/8', starts: [0, '1/2', '-1/2'] }
+    steps:
+      - text: { en: 'The derivative is $4w^3 - 4w$. It is zero at $0$, $1$ and $-1$.', ar: 'المشتقة هي $4w^3 - 4w$. وهي صفر عند $0$ و$1$ و$-1$.' }
+      - text: { en: 'At $0$ the step is zero. But $L(0) = 0$ is larger than the values nearby, for example $L\left(\frac{1}{2}\right) = \frac{1}{16} - \frac{1}{2} = -\frac{7}{16}$. The method stands on a local maximum and does not notice.', ar: 'عند $0$ تكون الخطوة صفرًا. لكن $L(0) = 0$ أكبر من القيم المجاورة، مثل $L\left(\frac{1}{2}\right) = \frac{1}{16} - \frac{1}{2} = -\frac{7}{16}$. تقف الطريقة على قيمة عظمى محلية دون أن تلاحظ ذلك.' }
+      - text: { en: 'At $\frac{1}{2}$ the derivative is $\frac{4}{8} - 2 = -\frac{3}{2}$.', ar: 'عند $\frac{1}{2}$ المشتقة هي $\frac{4}{8} - 2 = -\frac{3}{2}$.' }
+        math: '\frac{1}{2} + \frac{1}{8} \cdot \frac{3}{2} = \frac{11}{16}'
+      - text: { en: 'At $-\frac{1}{2}$ only the signs change. Further steps lead to $1$ from the positive start and to $-1$ from the negative one.', ar: 'عند $-\frac{1}{2}$ لا تتغير إلا الإشارات. وتقود الخطوات التالية إلى $1$ من البداية الموجبة، وإلى $-1$ من البداية السالبة.' }
+    result: { en: 'The steps lead to $0$, $\frac{11}{16}$ and $-\frac{11}{16}$. One rule and one loss, but three different ends.', ar: 'تقود الخطوات إلى $0$ و$\frac{11}{16}$ و$-\frac{11}{16}$. القاعدة واحدة والخسارة واحدة، لكن النهايات ثلاث.' }
+    answer: [0, '11/16', '-11/16']
+    check: { by: script }
+  - id: ex-gd-narrow-valley
+    title: { en: 'Why features are scaled', ar: 'لماذا تُقيَّس السمات' }
+    problem:
+      - p:
+          en: 'One feature has values about $3$ times as large as another. In a simple model this gives the loss $L(u, v) = \frac{1}{2}(u^2 + 9v^2)$. Start at $(10, 1)$ with $\eta = \frac{1}{9}$. After how many steps is $u$ smaller than $1$ for the first time?'
+          ar: 'قيم إحدى السمتين نحو $3$ أمثال قيم الأخرى. ينتج من ذلك في نموذج بسيط الخسارة $L(u, v) = \frac{1}{2}(u^2 + 9v^2)$. ابدأ من $(10, 1)$ حيث $\eta = \frac{1}{9}$. بعد كم خطوة يصبح $u$ أصغر من $1$ لأول مرة؟'
+    given: { ratio: 3, k: 9, start: [10, 1], eta: '1/9', bound: 1 }
+    steps:
+      - text: { en: 'The second derivatives are $1$ in the direction of $u$ and $9$ in the direction of $v$: the loss is made of squares, so the ratio $3$ of the scales becomes $3^2 = 9$. The steep direction allows only $\eta < \frac{2}{9}$.', ar: 'المشتقتان الثانيتان هما $1$ في اتجاه $u$ و$9$ في اتجاه $v$: تتكون الخسارة من مربعات، فتصبح النسبة $3$ بين المقياسين $3^2 = 9$. ولا يسمح الاتجاه الشديد الانحناء إلا بقيم $\eta < \frac{2}{9}$.' }
+      - text: { en: 'With $\eta = \frac{1}{9}$ the two factors are', ar: 'عندما $\eta = \frac{1}{9}$ يكون العاملان' }
+        math: '1 - \frac{1}{9} \cdot 1 = \frac{8}{9}, \quad 1 - \frac{1}{9} \cdot 9 = 0'
+      - text: { en: 'So $v$ is finished after one step, while $u$ loses only a ninth each time. We need $10 \cdot \left(\frac{8}{9}\right)^n < 1$. After $19$ steps $u \approx 1.07$, after $20$ steps $u \approx 0.95$.', ar: 'ينتهي $v$ بعد خطوة واحدة، أما $u$ فلا يفقد إلا تُسع قيمته في كل مرة. نحتاج إلى $10 \cdot \left(\frac{8}{9}\right)^n < 1$. بعد $19$ خطوة $u \approx 1.07$، وبعد $20$ خطوة $u \approx 0.95$.' }
+      - text: { en: 'Bring both features to the same scale first. Then the loss is $\frac{1}{2}(u^2 + s^2)$ with $s = 3v$, both second derivatives are $1$, and $\eta = 1$ reaches the minimum in a single step.', ar: 'اجعل السمتين على مقياس واحد أولًا. عندئذ تصبح الخسارة $\frac{1}{2}(u^2 + s^2)$ حيث $s = 3v$، وتكون المشتقتان الثانيتان $1$، فيبلغ $\eta = 1$ القيمة الصغرى في خطوة واحدة.' }
+    result: { en: 'After $20$ steps. The slowness comes from the different scales, not from the size of the data.', ar: 'بعد $20$ خطوة. سبب البطء هو اختلاف المقاييس لا حجم البيانات.' }
+    answer: 20
+    check: { by: script }
+  - id: ex-gd-program
+    title: { en: 'The same line, many steps', ar: 'المستقيم نفسه بخطوات كثيرة' }
+    problem:
+      - p:
+          en: 'The program continues the regression through $(0, 1)$ and $(2, 5)$, once with the learning rate $0.1$ and once with $0.4$. The exact line is $y = 2x + 1$. What do the two runs show?'
+          ar: 'يتابع البرنامج الانحدار للنقطتين $(0, 1)$ و$(2, 5)$، مرة بمعدل التعلم $0.1$ ومرة بمعدل $0.4$. المستقيم الدقيق هو $y = 2x + 1$. ماذا تبيّن المرتان؟'
+      - code:
+          lang: javascript
+          src: |
+            const points = [[0, 1], [2, 5]];
+
+            function train(rate, steps) {
+              let w = 0, b = 0;
+              for (let i = 0; i < steps; i++) {
+                let dw = 0, db = 0;
+                for (const [x, t] of points) {
+                  const error = w * x + b - t;
+                  dw += 2 * error * x / points.length;
+                  db += 2 * error / points.length;
+                }
+                w -= rate * dw;   // both derivatives are complete
+                b -= rate * db;   // before any weight changes
+              }
+              const loss = points.reduce((s, [x, t]) => s + (w * x + b - t) ** 2, 0) / points.length;
+              console.log(rate, steps, w.toFixed(3), b.toFixed(3), loss.toFixed(3));
+            }
+
+            for (const steps of [1, 10, 100]) train(0.1, steps);
+            for (const steps of [1, 10, 100]) train(0.4, steps);
+          out: |
+            0.1 1 1.000 0.600 2.960
+            0.1 10 1.951 1.076 0.003
+            0.1 100 2.000 1.000 0.000
+            0.4 1 4.000 2.400 15.560
+            0.4 10 -2.673 -1.882 78.916
+            0.4 100 -15707.609 -9708.072 892901160.498
+    steps:
+      - text: { en: 'Each line shows the learning rate, the number of steps, $w$, $b$ and the loss, rounded to three decimals.', ar: 'يعرض كل سطر معدل التعلم وعدد الخطوات و$w$ و$b$ والخسارة، مقرّبة إلى ثلاث منازل عشرية.' }
+      - text: { en: 'With $0.1$ the weights settle at the exact line.', ar: 'مع $0.1$ تستقر الأوزان على المستقيم الدقيق.' }
+      - text: { en: 'With $0.4$ the first step already makes the loss larger than $13$, the value at the start, and it keeps growing. The strongest second derivative of this loss is about $5.24$, so the limit is about $0.38$.', ar: 'مع $0.4$ تجعل الخطوة الأولى الخسارة أكبر من قيمتها في البداية وهي $13$، ثم تستمر في الازدياد. أكبر مشتقة ثانية لهذه الخسارة نحو $5.24$، فالحد نحو $0.38$.' }
+    result: { en: 'The rate $0.1$ finds $w = 2$ and $b = 1$ to three decimals after $100$ steps. The rate $0.4$ diverges.', ar: 'يجد المعدل $0.1$ القيمتين $w = 2$ و$b = 1$ بدقة ثلاث منازل عشرية بعد $100$ خطوة. أما المعدل $0.4$ فيتباعد.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Gradient descent and its variants are the usual way to train neural networks. A curve of the loss over the steps is the first thing to look at: if it falls very slowly, the rate may be too small; if it jumps or grows, the rate is probably too large. Common practice is to try rates that differ by a factor of about $3$ or $10$ and then refine.'
+      ar: 'الانحدار التدريجي والطرق المتفرعة منه هو الأسلوب المعتاد لتدريب الشبكات العصبونية. وأول ما يُنظر إليه منحنى الخسارة مع تقدم الخطوات: إذا انخفض ببطء شديد فقد يكون المعدل أصغر مما ينبغي، وإذا قفز أو ارتفع فالمعدل على الأرجح أكبر مما ينبغي. والشائع تجربة معدلات يختلف بعضها عن بعض بعامل نحو $3$ أو $10$، ثم التدقيق بينها.'
+mistakes:
+  - wrong: { en: 'Changing the first weight and then computing the second partial derivative at the new point.', ar: 'تغيير الوزن الأول ثم حساب المشتقة الجزئية الثانية عند النقطة الجديدة.' }
+    right: { en: 'The gradient belongs to one point. Compute all partial derivatives first, then change all weights together.', ar: 'التدرج يخص نقطة واحدة. احسب كل المشتقات الجزئية أولًا، ثم غيّر كل الأوزان معًا.' }
+  - wrong: { en: 'Adding the gradient: $w + \eta L''(w)$.', ar: 'إضافة التدرج: $w + \eta L''(w)$.' }
+    right: { en: 'That climbs uphill. For a loss the step is $w - \eta L''(w)$.', ar: 'هذا صعود لا هبوط. الخطوة في حالة الخسارة هي $w - \eta L''(w)$.' }
+  - wrong: { en: 'A larger learning rate always saves time.', ar: 'معدل التعلم الأكبر يوفر الوقت دائمًا.' }
+    right: { en: 'On a parabola with one weight the best rate is $\frac{1}{k}$. Beyond it the steps overshoot, and from $\frac{2}{k}$ on they no longer converge.', ar: 'أفضل معدل على قطع مكافئ بوزن واحد هو $\frac{1}{k}$. وبعده تتجاوز الخطوات القيمة الصغرى، وابتداءً من $\frac{2}{k}$ لا تتقارب.' }
+  - wrong: { en: 'Copying a learning rate from another text without looking at its loss.', ar: 'نقل معدل تعلم من مرجع آخر دون النظر إلى خسارته.' }
+    right: { en: 'With the factor $\frac{1}{2}$ in the loss, the same step needs twice the rate.', ar: 'إذا كان في الخسارة العامل $\frac{1}{2}$ احتاجت الخطوة نفسها إلى ضعف المعدل.' }
+summary:
+  - { en: 'The gradient holds all partial derivatives and points in the direction of the steepest rise.', ar: 'يضم التدرج كل المشتقات الجزئية ويشير إلى اتجاه أشد صعود.' }
+  - { en: 'Gradient descent subtracts $\eta$ times the gradient, for all weights at the same time.', ar: 'يطرح الانحدار التدريجي التدرج مضروبًا في $\eta$ من كل الأوزان في الوقت نفسه.' }
+  - { en: 'On a parabola with the second derivative $k$ it converges for $0 < \eta < \frac{2}{k}$ and, above $\frac{1}{k}$, with oscillation.', ar: 'على قطع مكافئ مشتقته الثانية $k$ يتقارب عندما $0 < \eta < \frac{2}{k}$، ويكون التقارب مع تذبذب فوق $\frac{1}{k}$.' }
+  - { en: 'A gradient of zero stops the method, but does not prove that the lowest point was found.', ar: 'التدرج الصفري يوقف الطريقة، لكنه لا يثبت أننا وجدنا أدنى نقطة.' }
+checks:
+  - id: chk-gd-step
+    ask:
+      - p:
+          en: 'Let $L(w) = 3w^2 - 12w$. You are at $w = 1$ and take one step with $\eta = \frac{1}{3}$. Where do you arrive?'
+          ar: 'لتكن $L(w) = 3w^2 - 12w$. أنت عند $w = 1$ وتنفّذ خطوة واحدة حيث $\eta = \frac{1}{3}$. إلى أين تصل؟'
+    form: { t: num, d: 1, c: ['3', '0', '0', '0'] }
+    given: { a: 3, b: 12, w: 1, eta: '1/3' }
+    explain:
+      en: 'The derivative $6w - 12$ is $-6$ at $1$, so the step leads to $1 + 2 = 3$. The minimum lies at $2$ and was jumped over: here $k = 6$ and $\eta = \frac{2}{k}$. The next step would lead back to $1$.'
+      ar: 'المشتقة $6w - 12$ تساوي $-6$ عند $1$، فتقود الخطوة إلى $1 + 2 = 3$. تقع القيمة الصغرى عند $2$ وقد قفزنا فوقها: هنا $k = 6$ و$\eta = \frac{2}{k}$. والخطوة التالية تعود بنا إلى $1$.'
+    check: { by: claims, claims: ['limit((given.a * (given.w + symbols("h"))**2 - given.b * (given.w + symbols("h")) - given.a * given.w**2 + given.b * given.w) / symbols("h"), symbols("h"), 0) == (given.w - answer) / given.eta'] }
+  - id: chk-gd-rate
+    ask:
+      - p:
+          en: 'With which learning rate does gradient descent on $L(w) = 5w^2$ move away from the minimum, from every start except $0$?'
+          ar: 'مع أي معدل تعلم يبتعد الانحدار التدريجي عن القيمة الصغرى للدالة $L(w) = 5w^2$ من كل بداية ما عدا $0$؟'
+    options:
+      - { en: '$0.05$', ar: '$0.05$' }
+      - { en: '$0.1$', ar: '$0.1$' }
+      - { en: '$0.15$', ar: '$0.15$' }
+      - { en: '$0.25$', ar: '$0.25$' }
+    correct: [3]
+    given: { c: 5, options: ['0.05', '0.1', '0.15', '0.25'] }
+    explain:
+      en: 'The derivative is $10w$, so $k = 10$ and the limit is $0.2$. At $0.25$ the factor is $1 - 2.5 = -1.5$. The rate $0.15$ gives $-0.5$: it oscillates but converges. The rate $0.1$ reaches the minimum at once.'
+      ar: 'المشتقة هي $10w$، إذن $k = 10$ والحد هو $0.2$. عند $0.25$ يكون العامل $1 - 2.5 = -1.5$. أما المعدل $0.15$ فعامله $-0.5$: يتذبذب لكنه يتقارب. والمعدل $0.1$ يبلغ القيمة الصغرى فورًا.'
+    check: { by: claims, claims: ['[i for i, r in enumerate(given.options) if (1 - r * diff(given.c * symbols("w")**2, symbols("w"), 2))**2 > 1] == [answer]'] }
+  - id: chk-gd-direction
+    ask:
+      - p:
+          en: 'At the current point the gradient with respect to $(u, v)$ is $(-4, 3)$. What does the next step of gradient descent do?'
+          ar: 'التدرج بالنسبة إلى $(u, v)$ عند النقطة الحالية هو $(-4, 3)$. ماذا تفعل الخطوة التالية من الانحدار التدريجي؟'
+    options:
+      - { en: 'It makes $u$ larger and $v$ smaller.', ar: 'تكبّر $u$ وتصغّر $v$.' }
+      - { en: 'It makes $u$ smaller and $v$ larger.', ar: 'تصغّر $u$ وتكبّر $v$.' }
+      - { en: 'It makes both smaller.', ar: 'تصغّر كليهما.' }
+      - { en: 'It changes only $u$, because $4$ is larger than $3$.', ar: 'تغيّر $u$ وحده لأن $4$ أكبر من $3$.' }
+    correct: [0]
+    given: { gradient: [-4, 3], options: [[1, -1], [-1, 1], [-1, -1], [1, 0]] }
+    stated: [options]
+    explain:
+      en: 'The step is $-\eta$ times the gradient, that is $(4\eta, -3\eta)$. Every weight with a derivative different from zero moves; the larger derivative only gives the larger change.'
+      ar: 'الخطوة هي التدرج مضروبًا في $-\eta$، أي $(4\eta, -3\eta)$. يتحرك كل وزن مشتقته غير صفرية، ولا تعني المشتقة الأكبر إلا تغيرًا أكبر.'
+    check: { by: claims, claims: ['[i for i, s in enumerate(given.options) if all(d * g < 0 for d, g in zip(s, given.gradient))] == [answer]'] }
+  - id: chk-gd-together
+    ask:
+      - p:
+          en: 'Let $L(u, v) = (u + 2v - 3)^2$. Take one step from $(1, 0)$ with $\eta = \frac{1}{8}$. Give the new $u$ and the new $v$.'
+          ar: 'لتكن $L(u, v) = (u + 2v - 3)^2$. نفّذ خطوة واحدة من $(1, 0)$ حيث $\eta = \frac{1}{8}$. اكتب $u$ الجديد و$v$ الجديد.'
+    form: { t: tuple, items: [{ t: num, d: 1, c: ['3/2', '0', '0', '0'] }, { t: num, d: 1, c: ['1', '0', '0', '0'] }] }
+    given: { p: [1, 0], eta: '1/8' }
+    explain:
+      en: 'The bracket is $-2$, so the gradient is $(2 \cdot (-2), 4 \cdot (-2)) = (-4, -8)$ and the step leads to $\left(\frac{3}{2}, 1\right)$. Whoever changes $u$ first and then uses the new bracket $-\frac{3}{2}$ gets $\frac{3}{4}$ for $v$; that is a different method.'
+      ar: 'قيمة القوس $-2$، فالتدرج هو $(2 \cdot (-2), 4 \cdot (-2)) = (-4, -8)$ وتقود الخطوة إلى $\left(\frac{3}{2}, 1\right)$. ومن يغيّر $u$ أولًا ثم يستعمل القوس الجديد $-\frac{3}{2}$ يحصل على $\frac{3}{4}$ للوزن $v$، وهذه طريقة أخرى.'
+    check: { by: script }
+related: [les-regression-models, les-derivative, les-preprocessing-features, les-numerical-methods, les-backpropagation]
+provenance: { text: original, data: synthetic }

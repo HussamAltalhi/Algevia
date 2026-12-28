@@ -1,0 +1,316 @@
+id: les-backpropagation
+version: 1
+level: advanced
+minutes: 40
+title: { en: 'Backpropagation: the chain rule from the end', ar: 'الانتشار العكسي: قاعدة السلسلة من النهاية' }
+teaches: [con-backpropagation]
+intro:
+  - p:
+      en: 'A network has made a wrong prediction. Which of its weights is to blame, and by how much? One could move each weight a little and run the whole network again. With a million weights that means a million runs for a single step of gradient descent. There is a way to get all answers with about the work of two or three runs. It starts at the error and walks backwards.'
+      ar: 'أخطأت شبكة في تنبؤها. أي أوزانها مسؤول عن الخطأ، وبأي قدر؟ يمكن أن نحرّك كل وزن قليلًا ونشغّل الشبكة كلها من جديد. لكن مليون وزن يعني مليون تشغيل من أجل خطوة واحدة من الانحدار التدريجي. توجد طريقة تعطي كل الإجابات بجهد يقارب جهد مرتين أو ثلاث مرات من التشغيل. تبدأ من الخطأ وتسير إلى الوراء.'
+objectives:
+  - { en: 'Compute all derivatives of a small network by hand, from the output to the inputs.', ar: 'حساب كل مشتقات شبكة صغيرة يدويًا من الناتج إلى المدخلات.' }
+  - { en: 'Explain why the contributions of several paths are added.', ar: 'شرح سبب جمع إسهامات المسارات المتعددة.' }
+  - { en: 'Say what happens at a silent ReLU neuron and at a saturated one.', ar: 'بيان ما يحدث عند عصبون ReLU صامت وعند عصبون متشبّع.' }
+  - { en: 'Test a computed gradient with difference quotients.', ar: 'اختبار التدرج المحسوب بمعدلات التغير على فترات صغيرة.' }
+definitions: [trm-backpropagation, trm-gradient, trm-activation-function]
+theory:
+  - title: { en: 'Along a single chain', ar: 'على امتداد سلسلة واحدة' }
+    body:
+      - p:
+          en: 'Take the smallest network with a hidden neuron, first without biases: $z_1 = w_1 x$, $a_1 = g(z_1)$, $y = w_2 a_1$. For one example with the target $t$ we use the loss $L = \frac{1}{2}(y - t)^2$. The factor $\frac{1}{2}$ is a convention; thanks to it the derivative with respect to $y$ is simply $y - t$.'
+          ar: 'خذ أصغر شبكة فيها عصبون خفي، ودون حدود انحياز في البداية: $z_1 = w_1 x$ و$a_1 = g(z_1)$ و$y = w_2 a_1$. ولمثال واحد هدفه $t$ نستعمل الخسارة $L = \frac{1}{2}(y - t)^2$. العامل $\frac{1}{2}$ اصطلاح، وبفضله تكون المشتقة بالنسبة إلى $y$ هي $y - t$ فقط.'
+      - diagram: { kind: graph, directed: true, nodes: ['x', 'z1', 'a1', 'y', 'L'], edges: [[0, 1, 'w1'], [1, 2, "g'(z1)"], [2, 3, 'w2'], [3, 4, 'y - t']] }
+        alt:
+          en: 'Chain x, z1, a1, y, L. Each arrow carries the derivative of its end with respect to its start: w1, g''(z1), w2 and y - t.'
+          ar: 'سلسلة من x إلى z1 ثم a1 ثم y ثم L. يحمل كل سهم مشتقة نهايته بالنسبة إلى بدايته: w1 ثم g''(z1) ثم w2 ثم y - t.'
+      - p:
+          en: 'Each arrow shows how strongly its end reacts to its start. By the chain rule these factors are multiplied along the way:'
+          ar: 'يبيّن كل سهم مدى استجابة نهايته لتغير بدايته. وحسب قاعدة السلسلة تُضرب هذه العوامل على امتداد الطريق:'
+      - math: '\frac{\partial L}{\partial w_2} = (y - t) \cdot a_1, \quad \frac{\partial L}{\partial w_1} = (y - t) \cdot w_2 \cdot g''(z_1) \cdot x'
+      - p:
+          en: 'Both products begin with $y - t$. In a longer network the products for the early weights contain nearly everything that the later weights already needed. Whoever starts at the loss computes each common part only once. This is the whole idea of backpropagation.'
+          ar: 'يبدأ حاصلا الضرب كلاهما بالعامل $y - t$. وفي شبكة أطول تحوي حواصل الضرب الخاصة بالأوزان الأولى كل ما احتاجت إليه الأوزان المتأخرة تقريبًا. فمن يبدأ من الخسارة يحسب كل جزء مشترك مرة واحدة فقط. هذه هي فكرة الانتشار العكسي (backpropagation) كلها.'
+  - title: { en: 'The error signal of a neuron', ar: 'إشارة الخطأ في العصبون' }
+    body:
+      - p:
+          en: 'For every neuron, let $\delta$ be the derivative of the loss with respect to its sum $z$, taken before the activation function. If $\delta$ is known, the rest is easy: because $z = w_1 a_1 + w_2 a_2 + \cdots + b$, a small change of one weight changes $z$ by this change times the input behind it.'
+          ar: 'لتكن $\delta$ لكل عصبون مشتقة الخسارة بالنسبة إلى مجموعه $z$ قبل دالة التنشيط. إذا عُرفت $\delta$ صار الباقي سهلًا: بما أن $z = w_1 a_1 + w_2 a_2 + \cdots + b$ فإن أي تغير صغير في وزن واحد يغيّر $z$ بمقدار هذا التغير مضروبًا في المدخل المقابل للوزن.'
+      - math: '\frac{\partial L}{\partial w_i} = \delta \cdot a_i, \quad \frac{\partial L}{\partial b} = \delta'
+      - p:
+          en: 'How does $\delta$ reach a hidden neuron $j$? Its output $a_j$ feeds every neuron $k$ of the next layer. A small change of $a_j$ changes each $z_k$ by $w_{kj}$ times as much, and each of these changes affects the loss. The effects of all these paths add up:'
+          ar: 'كيف تصل $\delta$ إلى عصبون خفي $j$؟ يغذّي ناتجه $a_j$ كل عصبون $k$ في الطبقة التالية. يغيّر أي تغير صغير في $a_j$ كلَّ $z_k$ بمقدار هذا التغير مضروبًا في $w_{kj}$، ويؤثر كل تغير منها في الخسارة. وتُجمع آثار هذه المسارات كلها:'
+      - math: '\delta_j = g''(z_j) \sum_k w_{kj}\,\delta_k'
+      - p:
+          en: 'So the procedure is:'
+          ar: 'فالإجراء إذن:'
+      - list:
+          - { en: 'Forward pass: compute and store all $z$ and all $a$.', ar: 'المرور الأمامي: احسب كل قيم $z$ و$a$ واحفظها.' }
+          - { en: 'Output layer: for $L = \frac{1}{2}(y - t)^2$ with $y = g(z)$ this is $\delta = (y - t)\,g''(z)$; without an activation function $\delta = y - t$.', ar: 'طبقة الإخراج: للخسارة $L = \frac{1}{2}(y - t)^2$ حيث $y = g(z)$ تكون $\delta = (y - t)\,g''(z)$، ودون دالة تنشيط $\delta = y - t$.' }
+          - { en: 'Go back layer by layer: collect the $\delta$ of the next layer with the weights, then multiply by $g''(z)$ of the neuron itself.', ar: 'ارجع طبقة بعد طبقة: اجمع قيم $\delta$ في الطبقة التالية مضروبة في الأوزان، ثم اضرب في $g''(z)$ للعصبون نفسه.' }
+          - { en: 'In every layer: weight derivative is $\delta$ times input, bias derivative is $\delta$.', ar: 'في كل طبقة: مشتقة الوزن هي $\delta$ مضروبة في المدخل، ومشتقة حد الانحياز هي $\delta$.' }
+        ordered: true
+      - p:
+          en: 'With the weights of the next layer in a matrix $V$, one row for each of its neurons, the same rule for a whole layer reads as follows. The sign $\odot$ means multiplying entry by entry.'
+          ar: 'إذا وُضعت أوزان الطبقة التالية في المصفوفة $V$، صف لكل عصبون فيها، كُتبت القاعدة نفسها لطبقة كاملة كما يلي. وتعني العلامة $\odot$ الضرب عنصرًا بعنصر.'
+      - math: '\boldsymbol{\delta} = \left(V^{T} \boldsymbol{\delta}_{\text{next}}\right) \odot g''(\mathbf{z})'
+  - title: { en: 'What it costs', ar: 'ما تكلفته' }
+    body:
+      - p:
+          en: 'On the way forward every weight takes part in one multiplication. On the way back it takes part in about two: one carries $\delta$ through the weight, one gives the derivative of the weight itself. That is why the effort stays at a few forward passes, no matter how many weights there are. The price is memory, because the values of the forward pass must be kept until the way back.'
+          ar: 'في الذهاب يدخل كل وزن في عملية ضرب واحدة. وفي الإياب يدخل في عمليتين تقريبًا: واحدة تنقل $\delta$ عبر الوزن، وأخرى تعطي مشتقة الوزن نفسه. لذلك يبقى الجهد بمقدار بضعة مرورات أمامية مهما كان عدد الأوزان. والثمن هو الذاكرة، إذ يجب الاحتفاظ بقيم المرور الأمامي حتى الإياب.'
+      - p:
+          en: 'For several examples, the gradient of the mean loss is the mean of the gradients of the single examples.'
+          ar: 'وعند وجود عدة أمثلة يكون تدرج الخسارة المتوسطة هو متوسط تدرجات الأمثلة المفردة.'
+  - title: { en: 'Trust, but check', ar: 'تحقّق من الحساب' }
+    body:
+      - p:
+          en: 'A mistake in a gradient program rarely causes an error message; the network merely learns badly. So compare a few derivatives with the central difference quotient, which needs nothing but the loss:'
+          ar: 'نادرًا ما يسبب الخطأ في برنامج التدرج رسالة خطأ، بل تتعلم الشبكة تعلمًا سيئًا فحسب. لذلك قارن بعض المشتقات بمعدل التغير على فترة صغيرة حول الوزن، وهو لا يحتاج إلا إلى الخسارة:'
+      - math: '\frac{\partial L}{\partial w} \approx \frac{L(w + h) - L(w - h)}{2h}'
+      - p:
+          en: 'A small $h$ such as $10^{-5}$ is a sensible start. A much smaller one makes rounding errors dominate. Near the corner of ReLU the comparison can fail although the program is right, because no derivative exists there; at $z = 0$ itself we use $g''(0) = 0$ as agreed.'
+          ar: 'القيمة الصغيرة $h$ مثل $10^{-5}$ بداية معقولة. أما القيمة الأصغر منها بكثير فتجعل أخطاء التقريب هي الغالبة. وقد تفشل المقارنة قرب زاوية ReLU مع أن البرنامج صحيح، لأنه لا مشتقة هناك. وعند $z = 0$ نفسها نستعمل $g''(0) = 0$ كما اتفقنا.'
+examples:
+  - id: ex-bp-chain
+    title: { en: 'One hidden neuron', ar: 'عصبون خفي واحد' }
+    problem:
+      - p:
+          en: 'In a network $z = w_1 x + b$, $a = r(z)$ with ReLU, and $y = w_2 a$. The values are $x = 2$, $w_1 = 3$, $b = -1$, $w_2 = 2$, and the target is $t = 8$. Find the derivatives of $L = \frac{1}{2}(y - t)^2$ with respect to $w_2$, $w_1$ and $b$.'
+          ar: 'في شبكة $z = w_1 x + b$ و$a = r(z)$ بدالة ReLU و$y = w_2 a$. القيم هي $x = 2$ و$w_1 = 3$ و$b = -1$ و$w_2 = 2$، والهدف $t = 8$. أوجد مشتقات $L = \frac{1}{2}(y - t)^2$ بالنسبة إلى $w_2$ و$w_1$ و$b$.'
+    given: { x: 2, w1: 3, b: -1, w2: 2, t: 8 }
+    steps:
+      - text: { en: 'Forward: compute and keep every value.', ar: 'إلى الأمام: احسب كل قيمة واحتفظ بها.' }
+        math: 'z = 3 \cdot 2 - 1 = 5, \quad a = 5, \quad y = 2 \cdot 5 = 10'
+      - text: { en: 'The output has no activation function, so its signal is the error itself. Its input was $a = 5$.', ar: 'لا دالة تنشيط في الناتج، فإشارته هي الخطأ نفسه. ومدخله كان $a = 5$.' }
+        math: '\delta_y = 10 - 8 = 2, \quad \frac{\partial L}{\partial w_2} = 2 \cdot 5 = 10'
+      - text: { en: 'Carry the signal back through $w_2$. The sum $z$ is positive, so ReLU has the derivative $1$.', ar: 'انقل الإشارة إلى الوراء عبر $w_2$. المجموع $z$ موجب، فمشتقة ReLU هي $1$.' }
+        math: '\delta_z = 2 \cdot 2 \cdot 1 = 4'
+      - text: { en: 'Multiply by the input for the weight; the bias gets the signal unchanged.', ar: 'اضرب في المدخل للحصول على مشتقة الوزن. أما حد الانحياز فيأخذ الإشارة كما هي.' }
+        math: '\frac{\partial L}{\partial w_1} = 4 \cdot 2 = 8, \quad \frac{\partial L}{\partial b} = 4'
+    values: { z: 'given.w1 * given.x + given.b', a: 'given.w1 * given.x + given.b', y: 'given.w2 * (given.w1 * given.x + given.b)' }
+    result: { en: 'The derivatives with respect to $w_2$, $w_1$, $b$ are $10$, $8$, $4$. All are positive: the prediction is too large, and here smaller values lower it.', ar: 'المشتقات بالنسبة إلى $w_2$ و$w_1$ و$b$ هي $10$ و$8$ و$4$. كلها موجبة: التنبؤ أكبر من اللازم، والقيم الأصغر تخفضه هنا.' }
+    answer: [10, 8, 4]
+    check: { by: script }
+  - id: ex-bp-logistic
+    title: { en: 'A logistic output', ar: 'ناتج بالدالة اللوجستية' }
+    problem:
+      - p:
+          en: 'A single neuron computes $y = \sigma(wx + b)$ with $w = \frac{1}{2}$, $b = -2$ and $x = 4$. The target is $t = 1$. Find the derivatives of $L = \frac{1}{2}(y - t)^2$ with respect to $w$ and $b$.'
+          ar: 'يحسب عصبون واحد $y = \sigma(wx + b)$ حيث $w = \frac{1}{2}$ و$b = -2$ و$x = 4$. الهدف $t = 1$. أوجد مشتقتي $L = \frac{1}{2}(y - t)^2$ بالنسبة إلى $w$ و$b$.'
+    given: { w: '1/2', b: -2, x: 4, t: 1 }
+    steps:
+      - text: { en: 'Forward: the sum is $\frac{1}{2} \cdot 4 - 2 = 0$, so $y = \sigma(0) = \frac{1}{2}$.', ar: 'إلى الأمام: المجموع $\frac{1}{2} \cdot 4 - 2 = 0$، إذن $y = \sigma(0) = \frac{1}{2}$.' }
+      - text: { en: 'Now the activation function takes part. Its derivative is $y(1 - y)$.', ar: 'تشارك الآن دالة التنشيط. مشتقتها $y(1 - y)$.' }
+        math: '\delta = \left(\frac{1}{2} - 1\right) \cdot \frac{1}{2} \cdot \left(1 - \frac{1}{2}\right) = -\frac{1}{8}'
+      - text: { en: 'Multiply by the input $4$.', ar: 'اضرب في المدخل $4$.' }
+        math: '\frac{\partial L}{\partial w} = -\frac{1}{8} \cdot 4 = -\frac{1}{2}'
+    result: { en: 'The derivative with respect to $w$ is $-\frac{1}{2}$, the one with respect to $b$ is $-\frac{1}{8}$. Gradient descent will raise both and with them the output.', ar: 'المشتقة بالنسبة إلى $w$ هي $-\frac{1}{2}$، وبالنسبة إلى $b$ هي $-\frac{1}{8}$. سيرفع الانحدار التدريجي كليهما فيرتفع معهما الناتج.' }
+    answer: ['-1/2', '-1/8']
+    check:
+      by: claims
+      claims:
+        - '[eq(diff((1 / (1 + exp(-symbols("w") * given.x - symbols("b"))) - given.t)**2 / 2, s).subs({symbols("w"): given.w, symbols("b"): given.b}), a) for s, a in zip(symbols("w b"), answer)] == [True, True]'
+  - id: ex-bp-network
+    title: { en: 'A whole network with two hidden neurons', ar: 'شبكة كاملة بعصبونين خفيين' }
+    problem:
+      - p:
+          en: 'Two hidden ReLU neurons have the weights and biases'
+          ar: 'لعصبونين خفيين بدالة ReLU الأوزان وحدود الانحياز'
+      - math: 'W = \begin{bmatrix} 1 & 1 \\ 2 & -1 \end{bmatrix}, \quad \mathbf{b} = \begin{bmatrix} 0 \\ 1 \end{bmatrix}'
+      - p:
+          en: 'and the output is $y = 1 \cdot a_1 - 2 \cdot a_2$. For the inputs $x_1 = 1$ and $x_2 = 2$ the target is $3$. Find the derivatives of $L = \frac{1}{2}(y - t)^2$ with respect to the two output weights and all entries of $W$.'
+          ar: 'والناتج $y = 1 \cdot a_1 - 2 \cdot a_2$. الهدف للمدخلين $x_1 = 1$ و$x_2 = 2$ هو $3$. أوجد مشتقات $L = \frac{1}{2}(y - t)^2$ بالنسبة إلى وزني الإخراج وكل عناصر $W$.'
+    given: { W: [[1, 1], [2, -1]], b: [0, 1], v: [1, -2], x: [1, 2], t: 3 }
+    steps:
+      - text: { en: 'Forward: both sums are positive, so both neurons pass them on.', ar: 'إلى الأمام: المجموعان موجبان، فيمررهما العصبونان كما هما.' }
+        math: 'a_1 = 1 \cdot 1 + 1 \cdot 2 + 0 = 3, \quad a_2 = 2 \cdot 1 - 1 \cdot 2 + 1 = 1, \quad y = 3 - 2 = 1'
+      - text: { en: 'The output is too small by $2$. Its two inputs were $3$ and $1$, which gives the derivatives of the output weights.', ar: 'الناتج أصغر من الهدف بمقدار $2$. كان مدخلاه $3$ و$1$، ومنهما مشتقتا وزني الإخراج.' }
+        math: '\delta_y = 1 - 3 = -2, \quad -2 \cdot 3 = -6, \quad -2 \cdot 1 = -2'
+      - text: { en: 'Send the signal back through the output weights $1$ and $-2$. Both ReLU derivatives are $1$.', ar: 'أرسل الإشارة إلى الوراء عبر وزني الإخراج $1$ و$-2$. مشتقتا ReLU كلتاهما $1$.' }
+        math: '\delta_1 = 1 \cdot (-2) = -2, \quad \delta_2 = -2 \cdot (-2) = 4'
+      - text: { en: 'Each row of the result is the signal of one neuron times the inputs $1$ and $2$.', ar: 'كل صف في النتيجة هو إشارة عصبون واحد مضروبة في المدخلين $1$ و$2$.' }
+        math: '\begin{bmatrix} -2 \\ 4 \end{bmatrix} \begin{bmatrix} 1 & 2 \end{bmatrix} = \begin{bmatrix} -2 & -4 \\ 4 & 8 \end{bmatrix}'
+    values: { a_1: 'given.W[0][0] * given.x[0] + given.W[0][1] * given.x[1] + given.b[0]', a_2: 'given.W[1][0] * given.x[0] + given.W[1][1] * given.x[1] + given.b[1]' }
+    result:
+      en: 'Output weights: $-6$ and $-2$. Hidden weights: $\begin{bmatrix} -2 & -4 \\ 4 & 8 \end{bmatrix}$. The second neuron lowers the output, so the derivatives of its two hidden weights have the opposite sign to those of the first.'
+      ar: 'وزنا الإخراج: $-6$ و$-2$. والأوزان الخفية: $\begin{bmatrix} -2 & -4 \\ 4 & 8 \end{bmatrix}$. يخفض العصبون الثاني الناتج، ولذلك تخالف إشارة مشتقتي وزنيه الخفيين إشارة مشتقتي وزني العصبون الأول.'
+    answer: [-6, -2, [[-2, -4], [4, 8]]]
+    check: { by: script }
+  - id: ex-bp-silent
+    title: { en: 'A silent neuron learns nothing', ar: 'العصبون الصامت لا يتعلم شيئًا' }
+    problem:
+      - p:
+          en: 'Two hidden ReLU neurons compute $a_1 = r(x_1 + x_2)$ and $a_2 = r(2x_1 - x_2 + 1)$, and the output is $y = a_1 - 2a_2$. For $x_1 = 1$ and $x_2 = 4$ the target is $3$. Find the derivatives of $L = \frac{1}{2}(y - t)^2$ with respect to the four hidden weights.'
+          ar: 'يحسب عصبونان خفيان بدالة ReLU القيمتين $a_1 = r(x_1 + x_2)$ و$a_2 = r(2x_1 - x_2 + 1)$، والناتج $y = a_1 - 2a_2$. عندما $x_1 = 1$ و$x_2 = 4$ يكون الهدف $3$. أوجد مشتقات $L = \frac{1}{2}(y - t)^2$ بالنسبة إلى الأوزان الخفية الأربعة.'
+    given: { W: [[1, 1], [2, -1]], b: [0, 1], v: [1, -2], x: [1, 4], t: 3 }
+    stated: [W, b, v]
+    steps:
+      - text: { en: 'The second sum is negative, so this neuron gives $0$ and its ReLU derivative is $0$ as well.', ar: 'المجموع الثاني سالب، فيعطي هذا العصبون $0$، ومشتقة ReLU فيه $0$ أيضًا.' }
+        math: '1 + 4 = 5, \quad 2 \cdot 1 - 4 + 1 = -1'
+      - text: { en: 'The output is $5 - 2 \cdot 0 = 5$, and the error is $5 - 3 = 2$.', ar: 'الناتج $5 - 2 \cdot 0 = 5$ والخطأ $5 - 3 = 2$.' }
+      - text: { en: 'The signal reaches the first neuron. At the second it is multiplied by $0$.', ar: 'تصل الإشارة إلى العصبون الأول. أما عند الثاني فتُضرب في $0$.' }
+        math: '\delta_1 = 1 \cdot 2 \cdot 1 = 2, \quad \delta_2 = -2 \cdot 2 \cdot 0 = 0'
+      - text: { en: 'Multiply by the inputs $1$ and $4$.', ar: 'اضرب في المدخلين $1$ و$4$.' }
+        math: '\begin{bmatrix} 2 \\ 0 \end{bmatrix} \begin{bmatrix} 1 & 4 \end{bmatrix} = \begin{bmatrix} 2 & 8 \\ 0 & 0 \end{bmatrix}'
+    result:
+      en: 'The derivatives are $\begin{bmatrix} 2 & 8 \\ 0 & 0 \end{bmatrix}$. This example changes nothing in the second neuron. If a neuron is silent for all training examples, its own weights get the gradient zero. Gradient descent no longer moves them, as long as the inputs of the neuron stay the same; it is then called a dead neuron.'
+      ar: 'المشتقات هي $\begin{bmatrix} 2 & 8 \\ 0 & 0 \end{bmatrix}$. لا يغيّر هذا المثال شيئًا في العصبون الثاني. وإذا صمت عصبون في كل أمثلة التدريب كان تدرج أوزانه صفرًا، فلا يحرّكها الانحدار التدريجي ما دامت مدخلات العصبون لا تتغير، ويُسمّى عندئذ عصبونًا ميتًا.'
+    answer: [[2, 8], [0, 0]]
+    check: { by: script }
+  - id: ex-bp-shared
+    title: { en: 'One weight in two places', ar: 'وزن واحد في موضعين' }
+    problem:
+      - p:
+          en: 'The same weight $w$ is used twice in a row: $a = wx$ and $y = wa$. Let $x = 3$, $w = 2$ and $t = 10$. Find the derivative of $L = \frac{1}{2}(y - t)^2$ with respect to $w$.'
+          ar: 'يُستعمل الوزن نفسه $w$ مرتين متتاليتين: $a = wx$ و$y = wa$. ليكن $x = 3$ و$w = 2$ و$t = 10$. أوجد مشتقة $L = \frac{1}{2}(y - t)^2$ بالنسبة إلى $w$.'
+    given: { x: 3, w: 2, t: 10 }
+    steps:
+      - text: { en: 'Forward: $a = 2 \cdot 3 = 6$ and $y = 2 \cdot 6 = 12$. The error is $12 - 10 = 2$.', ar: 'إلى الأمام: $a = 2 \cdot 3 = 6$ و$y = 2 \cdot 6 = 12$. والخطأ $12 - 10 = 2$.' }
+      - text: { en: 'Treat the two uses as if they were two weights. The later one has the input $a$.', ar: 'عامل الاستعمالين كأنهما وزنان. مدخل الاستعمال الأخير هو $a$.' }
+        math: '2 \cdot 6 = 12'
+      - text: { en: 'The signal passes through the later use, a factor $2$, and meets the earlier one with the input $x$.', ar: 'تعبر الإشارة الاستعمال الأخير، أي تُضرب في $2$، ثم تصل إلى الاستعمال الأول الذي مدخله $x$.' }
+        math: '2 \cdot 2 \cdot 3 = 12'
+      - text: { en: 'It is one weight, so moving it moves both places. Add the contributions.', ar: 'هو وزن واحد، فتحريكه يحرّك الموضعين معًا. اجمع الإسهامين.' }
+        math: '12 + 12 = 24'
+    values: { a: 'given.w * given.x', y: 'given.w**2 * given.x' }
+    result: { en: 'The derivative is $24$. The direct way confirms it: $y = w^2 x$, and $(y - t) \cdot 2wx = 2 \cdot 12 = 24$.', ar: 'المشتقة $24$. ويؤكدها الحساب المباشر: $y = w^2 x$ و$(y - t) \cdot 2wx = 2 \cdot 12 = 24$.' }
+    answer: 24
+    check: { by: claims, claims: ['limit((((given.w + symbols("h"))**2 * given.x - given.t)**2 - (given.w**2 * given.x - given.t)**2) / (2 * symbols("h")), symbols("h"), 0) == answer'] }
+  - id: ex-bp-gradient-check
+    title: { en: 'Finding a wrong gradient', ar: 'كشف تدرج خاطئ' }
+    problem:
+      - p:
+          en: 'A network computes $y = v \cdot \sigma(wx)$. Two programmers derived the derivative with respect to $w$ and disagree. The difference quotient decides.'
+          ar: 'تحسب شبكة $y = v \cdot \sigma(wx)$. استنتج مبرمجان المشتقة بالنسبة إلى $w$ فاختلفا. يحسم الأمر معدل التغير على فترة صغيرة.'
+      - code:
+          lang: python
+          src: |
+            from math import exp
+
+            def sigma(z):
+                return 1 / (1 + exp(-z))
+
+            x, t = 2, 1
+            w, v = 0.5, 3
+
+            def loss(w, v):
+                return (v * sigma(w * x) - t) ** 2 / 2
+
+            a = sigma(w * x)            # forward
+            error = v * a - t           # backward
+            first = error * v * x
+            second = error * v * a * (1 - a) * x
+
+            h = 1e-5
+            quotient = (loss(w + h, v) - loss(w - h, v)) / (2 * h)
+            print(f"first    {first:.6f}")
+            print(f"second   {second:.6f}")
+            print(f"quotient {quotient:.6f}")
+          out: |
+            first    7.159054
+            second   1.407556
+            quotient 1.407556
+    steps:
+      - text: { en: 'The quotient uses only the loss. It knows nothing about the chain rule, so it cannot repeat a mistake made there.', ar: 'لا يستعمل معدل التغير إلا الخسارة. وهو لا يعرف شيئًا عن قاعدة السلسلة، فلا يمكن أن يكرر خطأ وقع فيها.' }
+      - text: { en: 'The first formula leaves out the derivative of the logistic function, $a(1 - a)$.', ar: 'تُسقط الصيغة الأولى مشتقة الدالة اللوجستية $a(1 - a)$.' }
+      - text: { en: 'The numbers are rounded to six decimals. Agreement at one point is no proof, so test several weights and several examples.', ar: 'الأعداد مقرّبة إلى ست منازل عشرية. والاتفاق عند نقطة واحدة ليس برهانًا، لذلك اختبر عدة أوزان وعدة أمثلة.' }
+    result: { en: 'The second formula is right: it gives $1.407556$, just like the quotient. The first one gives $7.159054$.', ar: 'الصيغة الثانية هي الصحيحة: تعطي $1.407556$ كما يعطي معدل التغير تمامًا. أما الأولى فتعطي $7.159054$.' }
+    check: { by: code }
+  - id: ex-bp-cost
+    title: { en: 'Counting the runs', ar: 'عدّ مرات التشغيل' }
+    problem:
+      - p:
+          en: 'A network has $64$ inputs, $10$ hidden neurons and $3$ outputs, all with biases. How many forward passes are needed for the central difference quotients of all parameters?'
+          ar: 'لشبكة $64$ مدخلًا و$10$ عصبونات خفية و$3$ نواتج، ولكل عصبون حد انحياز. كم مرورًا أماميًا يلزم لحساب معدلات التغير المركزية لكل المعاملات؟'
+    given: { sizes: [64, 10, 3] }
+    steps:
+      - text: { en: 'Count the parameters layer by layer.', ar: 'عُدّ المعاملات طبقة بعد طبقة.' }
+        math: '10 \cdot 65 + 3 \cdot 11 = 683'
+      - text: { en: 'Each parameter is moved once up and once down.', ar: 'يُحرَّك كل معامل مرة إلى أعلى ومرة إلى أسفل.' }
+        math: '2 \cdot 683 = 1366'
+      - text: { en: 'Backpropagation needs one forward pass and one backward pass for the same gradient. The quotients are good for spot checks, not for training.', ar: 'يحتاج الانتشار العكسي للتدرج نفسه إلى مرور أمامي واحد ومرور عكسي واحد. تصلح معدلات التغير لفحص عينات لا للتدريب.' }
+    result: { en: '$1366$ forward passes for a single gradient of one example.', ar: 'يلزم $1366$ مرورًا أماميًا لتدرج واحد لمثال واحد.' }
+    answer: 1366
+    check: { by: claims, claims: ['2 * sum(p * q + q for p, q in zip(given.sizes, given.sizes[1:])) == answer'] }
+applications:
+  - p:
+      en: 'Libraries for deep learning record the operations of the forward pass and carry out the backward pass automatically. This is called automatic differentiation. Whoever knows the steps can read its results: a layer whose derivatives are all zero points to silent neurons, very small ones to saturation, and one operation without a derivative rule stops the signal on its path.'
+      ar: 'تسجل مكتبات التعلم العميق عمليات المرور الأمامي وتنفّذ المرور العكسي آليًا، ويُسمّى ذلك الاشتقاق الآلي (automatic differentiation). ومن يعرف الخطوات يستطيع قراءة نتائجها: الطبقة التي كل مشتقاتها أصفار تشير إلى عصبونات صامتة، والمشتقات الصغيرة جدًا تشير إلى التشبّع، والعملية التي لا قاعدة اشتقاق لها توقف الإشارة على مسارها.'
+mistakes:
+  - wrong: { en: 'Leaving out $g''(z)$ on the way back.', ar: 'إسقاط $g''(z)$ في طريق العودة.' }
+    right: { en: 'The signal passes through the activation function too. Multiply by its derivative at the stored $z$.', ar: 'تعبر الإشارة دالة التنشيط أيضًا. اضرب في مشتقتها عند قيمة $z$ المحفوظة.' }
+  - wrong: { en: 'Changing $w_2$ at once and using the new value to compute $\delta$ of the layer before.', ar: 'تغيير $w_2$ فورًا ثم استعمال القيمة الجديدة لحساب $\delta$ في الطبقة السابقة.' }
+    right: { en: 'All derivatives belong to the weights of the forward pass. Finish the backward pass first, then change the weights.', ar: 'كل المشتقات تخص أوزان المرور الأمامي. أكمل المرور العكسي أولًا ثم غيّر الأوزان.' }
+  - wrong: { en: 'Multiplying the contributions of parallel paths.', ar: 'ضرب إسهامات المسارات المتوازية بعضها في بعض.' }
+    right: { en: 'Factors are multiplied along one path; different paths are added.', ar: 'تُضرب العوامل على امتداد المسار الواحد، وتُجمع المسارات المختلفة.' }
+  - wrong: { en: 'Calling backpropagation the method that changes the weights.', ar: 'وصف الانتشار العكسي بأنه الطريقة التي تغيّر الأوزان.' }
+    right: { en: 'It delivers the gradient. What is done with it, for example gradient descent, is a separate choice.', ar: 'هو يقدّم التدرج فقط. أما ما يُفعل به، كالانحدار التدريجي، فاختيار مستقل.' }
+summary:
+  - { en: 'The signal $\delta$ is the derivative of the loss with respect to the sum of a neuron.', ar: 'الإشارة $\delta$ هي مشتقة الخسارة بالنسبة إلى مجموع العصبون.' }
+  - { en: 'Weight derivative: $\delta$ times input. Bias derivative: $\delta$.', ar: 'مشتقة الوزن: $\delta$ مضروبة في المدخل. ومشتقة حد الانحياز: $\delta$.' }
+  - { en: 'Going back, multiply along a path, add over all paths, and do not forget $g''(z)$.', ar: 'في طريق العودة اضرب على امتداد المسار، واجمع على كل المسارات، ولا تنسَ $g''(z)$.' }
+  - { en: 'One forward and one backward pass give all derivatives; difference quotients are used to check them.', ar: 'مرور أمامي واحد ومرور عكسي واحد يعطيان كل المشتقات، وتُستعمل معدلات التغير على فترات صغيرة للتحقق منها.' }
+checks:
+  - id: chk-bp-chain
+    ask:
+      - p:
+          en: 'A network computes $y = w_2 \cdot r(w_1 x)$ with ReLU. The values are $x = 3$, $w_1 = 1$, $w_2 = -2$, and the target is $t = -4$. What is the derivative of $L = \frac{1}{2}(y - t)^2$ with respect to $w_1$?'
+          ar: 'تحسب شبكة $y = w_2 \cdot r(w_1 x)$ بدالة ReLU. القيم هي $x = 3$ و$w_1 = 1$ و$w_2 = -2$، والهدف $t = -4$. ما مشتقة $L = \frac{1}{2}(y - t)^2$ بالنسبة إلى $w_1$؟'
+    form: { t: num, d: 1, c: ['12', '0', '0', '0'] }
+    given: { x: 3, w1: 1, w2: -2, t: -4 }
+    explain:
+      en: 'Forward: $r(3) = 3$ and $y = -6$, so the error is $-6 - (-4) = -2$. Back: $-2 \cdot (-2) \cdot 1 \cdot 3 = 12$. Two negative factors give a positive derivative: a smaller $w_1$ brings $y$ up towards $-4$.'
+      ar: 'إلى الأمام: $r(3) = 3$ و$y = -6$، فالخطأ $-6 - (-4) = -2$. وإلى الوراء: $-2 \cdot (-2) \cdot 1 \cdot 3 = 12$. عاملان سالبان يعطيان مشتقة موجبة: يرفع تصغير $w_1$ الناتج $y$ نحو $-4$.'
+    check: { by: script }
+  - id: chk-bp-paths
+    ask:
+      - p:
+          en: 'A hidden neuron feeds two neurons of the next layer, through the weights $2$ and $-3$. Their signals are $4$ and $1$. The derivative of the activation function of the hidden neuron is $\frac{1}{2}$ here. What is its signal $\delta$?'
+          ar: 'يغذّي عصبون خفي عصبونين في الطبقة التالية عبر الوزنين $2$ و$-3$. وإشارتاهما $4$ و$1$. مشتقة دالة تنشيط العصبون الخفي هنا $\frac{1}{2}$. ما إشارته $\delta$؟'
+    options:
+      - { en: '$4$', ar: '$4$' }
+      - { en: '$5$', ar: '$5$' }
+      - { en: '$\frac{5}{2}$', ar: '$\frac{5}{2}$' }
+      - { en: '$\frac{11}{2}$', ar: '$\frac{11}{2}$' }
+    correct: [2]
+    given: { w: [2, -3], d: [4, 1], slope: '1/2', options: [4, 5, '5/2', '11/2'] }
+    explain:
+      en: 'Add both paths, then multiply by the derivative: $\frac{1}{2} \cdot (2 \cdot 4 - 3 \cdot 1) = \frac{5}{2}$. The answer $4$ follows only the first path, $5$ forgets the activation function, and $\frac{11}{2}$ loses the sign of the second weight.'
+      ar: 'اجمع المسارين ثم اضرب في المشتقة: $\frac{1}{2} \cdot (2 \cdot 4 - 3 \cdot 1) = \frac{5}{2}$. تتبع الإجابة $4$ المسار الأول وحده، وتنسى $5$ دالة التنشيط، وتُضيع $\frac{11}{2}$ إشارة الوزن الثاني.'
+    check: { by: claims, claims: ['given.options[int(answer)] == (Matrix([given.w]) * Matrix(given.d))[0] * given.slope'] }
+  - id: chk-bp-inputs
+    ask:
+      - p:
+          en: 'A neuron received the inputs $(2, 0, -1)$, and its signal is $\delta = 3$. What are the derivatives of the loss with respect to its three weights?'
+          ar: 'استقبل عصبون المدخلات $(2, 0, -1)$ وإشارته $\delta = 3$. ما مشتقات الخسارة بالنسبة إلى أوزانه الثلاثة؟'
+    options:
+      - { en: '$(3, 3, 3)$', ar: '$(3, 3, 3)$' }
+      - { en: '$(6, 0, -3)$', ar: '$(6, 0, -3)$' }
+      - { en: '$(5, 3, 2)$', ar: '$(5, 3, 2)$' }
+      - { en: '$(6, 3, -3)$', ar: '$(6, 3, -3)$' }
+    correct: [1]
+    given: { a: [2, 0, -1], delta: 3, options: [[3, 3, 3], [6, 0, -3], [5, 3, 2], [6, 3, -3]] }
+    explain:
+      en: 'Each weight gets $\delta$ times its own input. The weight behind the input $0$ had no influence on this prediction, so its derivative is $0$. Only the bias would get $3$ itself.'
+      ar: 'يحصل كل وزن على $\delta$ مضروبة في مدخله هو. الوزن المقابل للمدخل $0$ لم يؤثر في هذا التنبؤ، فمشتقته $0$. وحد الانحياز وحده يأخذ $3$ نفسها.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if all(p == diff(given.delta * sum(w * a for w, a in zip(symbols("w0:3"), given.a)), s) for p, s in zip(o, symbols("w0:3")))] == [answer]'] }
+  - id: chk-bp-convention
+    ask:
+      - p:
+          en: 'Someone uses the loss $(y - t)^2$ instead of $\frac{1}{2}(y - t)^2$ for a network with several layers. How do the derivatives change?'
+          ar: 'يستعمل أحدهم الخسارة $(y - t)^2$ بدل $\frac{1}{2}(y - t)^2$ في شبكة ذات عدة طبقات. كيف تتغير المشتقات؟'
+    options:
+      - { en: 'Only those of the last layer double.', ar: 'تتضاعف مشتقات الطبقة الأخيرة فقط.' }
+      - { en: 'They double again in every layer on the way back.', ar: 'تتضاعف من جديد في كل طبقة في طريق العودة.' }
+      - { en: 'They stay the same, because the minimum is the same.', ar: 'تبقى كما هي لأن القيمة الصغرى هي نفسها.' }
+      - { en: 'All of them double.', ar: 'تتضاعف جميعها.' }
+    correct: [3]
+    given: { options: [[1, 2], [4, 2], [1, 1], [2, 2]] }
+    stated: [options]
+    explain:
+      en: 'The factor $2$ enters once, at the output, and every path contains the output exactly once. A learning rate half as large gives the same steps as before.'
+      ar: 'يدخل العامل $2$ مرة واحدة عند الناتج، وكل مسار يمر بالناتج مرة واحدة بالضبط. ومعدل تعلم يساوي النصف يعطي الخطوات نفسها كما في السابق.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if all(expand(diff((symbols("v") * symbols("w") * symbols("x") - symbols("t"))**2, s) - f * diff((symbols("v") * symbols("w") * symbols("x") - symbols("t"))**2 / 2, s)) == 0 for f, s in zip(o, symbols("w v")))] == [answer]'] }
+related: [les-neural-networks, les-gradient-descent, les-derivative, les-numerical-methods, les-training-networks]
+provenance: { text: original, data: synthetic }

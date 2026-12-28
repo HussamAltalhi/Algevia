@@ -1,0 +1,285 @@
+id: les-data-stewardship
+version: 1
+level: intermediate
+minutes: 35
+title: { en: 'Ownership, stewardship, policies and the catalog', ar: 'الملكية والإشراف والسياسات ودليل البيانات' }
+teaches: [con-data-ownership, con-data-catalog]
+intro:
+  - p:
+      en: 'In a museum a new colleague needs the ticket sales per day. She finds four files with "sales" in their names, asks three people and receives three opinions. In the same week it turns out that a former employee can still open the addresses of the donors. Both problems have the same root: nobody was named who answers for these data, and nowhere is it written which data exist. The museum and its data are made up, the problems are common.'
+      ar: 'في متحف تحتاج زميلة جديدة إلى مبيعات التذاكر لكل يوم. تجد أربعة ملفات في أسمائها كلمة «sales»، وتسأل ثلاثة أشخاص فتسمع ثلاثة آراء. وفي الأسبوع نفسه يتبيّن أن موظفًا سابقًا ما زال يستطيع فتح عناوين المتبرعين. للمشكلتين أصل واحد: لم يُحدَّد شخص مسؤول عن هذه البيانات، ولم يُكتب في أي مكان ما البيانات الموجودة. المتحف وبياناته متخيَّلان، أما المشكلتان فشائعتان.'
+objectives:
+  - { en: 'Assign decisions and tasks to the data owner, the data steward and the custodian.', ar: 'إسناد القرارات والمهام إلى مالك البيانات ومشرف البيانات وأمين البيانات التقني.' }
+  - { en: 'Turn a policy into rules that can be checked, and estimate what a new rule affects.', ar: 'تحويل السياسة إلى قواعد يمكن فحصها، وتقدير ما تمسه قاعدة جديدة.' }
+  - { en: 'Use a data catalog to choose a data set and to find gaps in responsibility.', ar: 'استعمال دليل البيانات في اختيار مجموعة بيانات واكتشاف النقص في المسؤوليات.' }
+  - { en: 'Determine the classification of combined and derived data.', ar: 'تحديد تصنيف البيانات المدمجة والمشتقة.' }
+definitions: [trm-data-owner, trm-data-steward, trm-data-catalog, trm-data-policy, trm-metadata]
+theory:
+  - title: { en: 'Three roles', ar: 'ثلاثة أدوار' }
+    body:
+      - p:
+          en: 'A database administrator can give anybody access, but does not know whether the person should have it. The head of fundraising knows that, but cannot operate the database. So deciding, caring and operating are separated:'
+          ar: 'يستطيع مدير قاعدة البيانات أن يمنح أي شخص حق الوصول، لكنه لا يعرف هل ينبغي أن يحصل عليه. ومديرة التبرعات تعرف ذلك، لكنها لا تجيد تشغيل قاعدة البيانات. لذلك يُفصل بين القرار والعناية والتشغيل:'
+      - table:
+          caption: { en: 'Roles for the donor data', ar: 'الأدوار في بيانات المتبرعين' }
+          head:
+            - { en: 'Role', ar: 'الدور' }
+            - { en: 'Answers for', ar: 'المسؤولية' }
+            - { en: 'Example', ar: 'مثال' }
+          rows:
+            - [ { en: 'data owner', ar: 'مالك البيانات' }, { en: 'decisions: access, purpose, period, required quality', ar: 'القرارات: الوصول والغرض والمدة والجودة المطلوبة' }, { en: 'The head of fundraising approves that accounting sees the amounts.', ar: 'توافق مديرة التبرعات على أن ترى المحاسبة المبالغ.' } ]
+            - [ { en: 'data steward', ar: 'مشرف البيانات' }, { en: 'daily care: definitions, catalog, quality, questions', ar: 'العناية اليومية: التعريفات والدليل والجودة والأسئلة' }, { en: 'A member of the team finds donors without a postcode and corrects them.', ar: 'يكتشف عضو في الفريق متبرعين بلا رمز بريدي ويصحّح بياناتهم.' } ]
+            - [ { en: 'custodian', ar: 'أمين البيانات التقني (custodian)' }, { en: 'technology: storage, backup, carrying out approved access', ar: 'التقنية: التخزين والنسخ الاحتياطي وتنفيذ الوصول الموافق عليه' }, { en: 'The administrator sets up the access that was approved.', ar: 'يهيئ مدير قاعدة البيانات الوصول الذي تمت الموافقة عليه.' } ]
+      - p:
+          en: 'The names of the roles vary between organisations, and in a small one a single person may hold two of them. The owner should belong to the area that creates or uses the data and must have the authority to decide; a role without authority is only a name in a list.'
+          ar: 'تختلف أسماء الأدوار بين المؤسسات، وقد يجمع شخص واحد دورين في مؤسسة صغيرة. وينبغي أن ينتمي المالك إلى القسم الذي ينشئ البيانات أو يستعملها، وأن تكون له سلطة القرار، فالدور بلا سلطة مجرد اسم في قائمة.'
+  - title: { en: 'From policy to rule', ar: 'من السياسة إلى القاعدة' }
+    body:
+      - p:
+          en: 'A data policy says what must hold and why: "Only those who need the data of our donors for their work may see them." This cannot be checked yet. A rule makes it measurable: "Access ends at the latest one day after the last working day." A procedure describes how it is done and by whom. If a rule cannot be checked, nobody will ever learn that it is broken.'
+          ar: 'تقول سياسة البيانات (data policy) ما يجب أن يتحقق ولماذا: «لا يطّلع على بيانات المتبرعين إلا من يحتاج إليها في عمله». لا يمكن فحص ذلك بعد. فتجعله القاعدة قابلًا للقياس: «ينتهي حق الوصول بعد يوم واحد على الأكثر من آخر يوم عمل». ويصف الإجراء كيف يُنفَّذ ذلك ومن ينفّذه. والقاعدة التي لا يمكن فحصها لن يعلم أحد أنها خُولفت.'
+  - title: { en: 'The catalog', ar: 'دليل البيانات' }
+    body:
+      - p:
+          en: 'A data catalog collects the metadata of all data sets in one place: name, meaning, place, freshness, classification, owner, steward. It is a tool for searching and for controlling at the same time. A search answers "Is there already something about ticket sales?", a control "Which data sets have no owner?"'
+          ar: 'يجمع دليل البيانات (data catalog) البيانات الوصفية لكل مجموعات البيانات في مكان واحد: الاسم والمعنى والمكان والحداثة والتصنيف والمالك والمشرف. وهو أداة للبحث والرقابة معًا. فالبحث يجيب عن سؤال «هل لدينا شيء عن مبيعات التذاكر؟»، والرقابة عن سؤال «أي مجموعات البيانات لا مالك لها؟»'
+      - table:
+          caption: { en: 'Three things that are easily confused', ar: 'ثلاثة أشياء يسهل الخلط بينها' }
+          head:
+            - { en: 'Name', ar: 'الاسم' }
+            - { en: 'Describes', ar: 'ماذا يصف' }
+            - { en: 'Used by', ar: 'من يستعمله' }
+          rows:
+            - [ { en: 'data dictionary', ar: 'قاموس البيانات' }, { en: 'the columns of a table', ar: 'أعمدة جدول' }, { en: 'whoever reads this table', ar: 'من يقرأ هذا الجدول' } ]
+            - [ { en: 'data catalog', ar: 'دليل البيانات' }, { en: 'all data sets of an organisation', ar: 'كل مجموعات البيانات في مؤسسة' }, { en: 'whoever looks for data or answers for them', ar: 'من يبحث عن بيانات أو يُسأل عنها' } ]
+            - [ { en: 'database index', ar: 'فهرس قاعدة البيانات' }, { en: 'where rows with a certain value lie', ar: 'مواضع الصفوف ذات قيمة معيّنة' }, { en: 'the database, to find rows faster', ar: 'قاعدة البيانات لتجد الصفوف أسرع' } ]
+  - title: { en: 'Classification', ar: 'التصنيف' }
+    body:
+      - p:
+          en: 'Not every data set needs the same protection. Classification sorts them by the damage that would arise if the wrong people saw them. In this lesson there are three levels: public, internal, confidential. Rules are then attached to the level, not to every single table.'
+          ar: 'لا تحتاج كل مجموعات البيانات إلى الحماية نفسها. يرتّبها التصنيف بحسب الضرر الذي ينشأ لو اطّلع عليها من لا يحق له ذلك. وفي هذا الدرس ثلاث درجات: عام وداخلي وسري. ثم تُربط القواعد بالدرجة، لا بكل جدول على حدة.'
+      - p:
+          en: 'Whoever sees a combined table sees all its parts. It therefore gets at least the highest level of its parts. "At least", because a combination can reveal more than each part alone: a list of rooms and a list of shifts, both internal, show together who is alone in the building at night. As a cautious default, derived data inherit the level as well. In the museum only the owner may set a lower one, with a written reason.'
+          ar: 'من يرى جدولًا مدمجًا يرى كل أجزائه. لذلك لا تقل درجته عن أعلى درجة بين أجزائه. نقول «لا تقل» لأن الدمج قد يكشف أكثر مما يكشفه كل جزء وحده: فقائمة بالغرف وقائمة بالمناوبات، وكلتاهما داخلية، تبيّنان معًا من يكون وحده في المبنى ليلًا. والأصل من باب الحيطة أن ترث البيانات المشتقة الدرجة أيضًا. ولا يجوز في المتحف أن يخفضها إلا المالك، بسبب مكتوب.'
+examples:
+  - id: ex-steward-access
+    title: { en: 'Applying the access rules', ar: 'تطبيق قواعد الوصول' }
+    problem:
+      - p: { en: 'Rules of the museum: public data are open to everyone, internal data to every employee. Confidential data require three things: employee, approval by the owner, completed training. Which requests are granted?', ar: 'قواعد المتحف: البيانات العامة متاحة للجميع، والداخلية لكل موظف. أما السرية فتشترط ثلاثة أمور: أن يكون الطالب موظفًا، وأن يوافق المالك، وأن يكون التدريب مكتملًا. أي الطلبات تُقبل؟' }
+      - table:
+          head:
+            - { en: 'No.', ar: 'الرقم' }
+            - { en: 'Data', ar: 'البيانات' }
+            - { en: 'Level', ar: 'الدرجة' }
+            - { en: 'Employee', ar: 'موظف' }
+            - { en: 'Approval', ar: 'موافقة المالك' }
+            - { en: 'Training', ar: 'التدريب' }
+          rows:
+            - [ 1, { en: 'tickets per day', ar: 'التذاكر لكل يوم' }, { en: 'internal', ar: 'داخلي' }, { en: 'yes', ar: 'نعم' }, { en: 'no', ar: 'لا' }, { en: 'no', ar: 'لا' } ]
+            - [ 2, { en: 'donors', ar: 'المتبرعون' }, { en: 'confidential', ar: 'سري' }, { en: 'yes', ar: 'نعم' }, { en: 'yes', ar: 'نعم' }, { en: 'yes', ar: 'نعم' } ]
+            - [ 3, { en: 'donors', ar: 'المتبرعون' }, { en: 'confidential', ar: 'سري' }, { en: 'yes', ar: 'نعم' }, { en: 'yes', ar: 'نعم' }, { en: 'no', ar: 'لا' } ]
+            - [ 4, { en: 'opening hours', ar: 'مواعيد فتح المتحف' }, { en: 'public', ar: 'عام' }, { en: 'no', ar: 'لا' }, { en: 'no', ar: 'لا' }, { en: 'no', ar: 'لا' } ]
+            - [ 5, { en: 'tickets per day', ar: 'التذاكر لكل يوم' }, { en: 'internal', ar: 'داخلي' }, { en: 'no', ar: 'لا' }, { en: 'yes', ar: 'نعم' }, { en: 'yes', ar: 'نعم' } ]
+    given: { requests: [[1, internal, true, false, false], [2, confidential, true, true, true], [3, confidential, true, true, false], [4, public, false, false, false], [5, internal, false, true, true]] }
+    steps:
+      - text: { en: 'Look at the level first; it decides which conditions matter. For request 1 being an employee is enough.', ar: 'انظر إلى الدرجة أولًا، فهي تحدد الشروط المهمة. في الطلب 1 يكفي أن يكون الطالب موظفًا.' }
+      - text: { en: 'Request 2 meets all three conditions, request 3 only two. The approval of the owner does not replace the training.', ar: 'يحقق الطلب 2 الشروط الثلاثة، ويحقق الطلب 3 اثنين فقط. وموافقة المالك لا تغني عن التدريب.' }
+      - text: { en: 'Request 4 needs nothing. Request 5 fails: approval and training do not make a guest an employee.', ar: 'الطلب 4 لا يحتاج إلى شيء. والطلب 5 مرفوض، فالموافقة والتدريب لا يجعلان الضيف موظفًا.' }
+      - text: { en: 'If guests should be able to see the tickets, the owner asks for a change of the rule instead of making a silent exception.', ar: 'إذا كان ينبغي أن يرى الضيوف التذاكر فعلى المالك أن يطلب تعديل القاعدة، لا أن يمنح استثناء صامتًا.' }
+    result: { en: 'The requests $1$, $2$ and $4$.', ar: 'الطلبات $1$ و$2$ و$4$.' }
+    answer: [1, 2, 4]
+    check: { by: script }
+  - id: ex-catalog-choose
+    title: { en: 'Four data sets about sales', ar: 'أربع مجموعات بيانات عن المبيعات' }
+    problem:
+      - p: { en: 'The new colleague needs the sales per day of all houses up to `2026-05-09`, without test sales. The catalog lists four data sets. Which one fits?', ar: 'تحتاج الزميلة الجديدة إلى المبيعات لكل يوم في كل المباني حتى `2026-05-09`، دون مبيعات تجريبية. يعرض دليل البيانات أربع مجموعات. أيها تناسب حاجتها؟' }
+      - table:
+          head:
+            - { en: 'Data set', ar: 'مجموعة البيانات' }
+            - { en: 'Houses', ar: 'المباني' }
+            - { en: 'One row per', ar: 'صف لكل' }
+            - { en: 'Up to', ar: 'حتى' }
+            - { en: 'Test sales', ar: 'مبيعات تجريبية' }
+          rows:
+            - [ '`sales_raw`', { en: 'all', ar: 'كلها' }, { en: 'ticket', ar: 'تذكرة' }, '2026-05-09', { en: 'yes', ar: 'نعم' } ]
+            - [ '`sales_2025`', { en: 'all', ar: 'كلها' }, { en: 'day', ar: 'يوم' }, '2025-12-31', { en: 'no', ar: 'لا' } ]
+            - [ '`sales_day`', { en: 'all', ar: 'كلها' }, { en: 'day', ar: 'يوم' }, '2026-05-09', { en: 'no', ar: 'لا' } ]
+            - [ '`sales_north`', { en: 'North', ar: 'الشمالي' }, { en: 'day', ar: 'يوم' }, '2026-05-09', { en: 'no', ar: 'لا' } ]
+    given: { need: [all, day, '2026-05-09', 'no'], sets: [[sales_raw, all, ticket, '2026-05-09', 'yes'], [sales_2025, all, day, '2025-12-31', 'no'], [sales_day, all, day, '2026-05-09', 'no'], [sales_north, 'North', day, '2026-05-09', 'no']] }
+    steps:
+      - text: { en: 'Write down the need as conditions: all houses, one row per day, current, no tests. Then go through the entries.', ar: 'اكتب الحاجة في صورة شروط: كل المباني، صف لكل يوم، بيانات حديثة، دون تجارب. ثم مرّ على المدخلات.' }
+      - text: { en: '`sales_2025` is too old, `sales_north` covers one house only.', ar: 'المجموعة `sales_2025` قديمة، والمجموعة `sales_north` تخص مبنى واحدًا فقط.' }
+      - text: { en: '`sales_raw` would be usable with work: remove the tests, sum per day. The result would be a fifth version of the same numbers, and the next search would be harder.', ar: 'يمكن استعمال `sales_raw` مع بعض العمل: حذف التجارب والجمع لكل يوم. لكن الناتج نسخة خامسة من الأعداد نفسها، ويصبح البحث التالي أصعب.' }
+      - text: { en: 'None of this can be seen in the data themselves. A total of `sales_north` looks just as credible.', ar: 'لا يظهر شيء من ذلك في البيانات نفسها. فمجموع `sales_north` يبدو معقولًا بالقدر نفسه.' }
+    result: { en: 'The data set `sales_day`.', ar: 'مجموعة البيانات `sales_day`.' }
+    answer: sales_day
+    check: { by: claims, claims: ['[s[0] for s in given.sets if s[1:] == given.need] == [answer]'] }
+  - id: ex-catalog-gaps
+    title: { en: 'Data sets nobody answers for', ar: 'مجموعات لا مسؤول عنها' }
+    problem:
+      - p:
+          en: 'A small catalog is a table, so it can be queried. The query compares the owners with the list of employees; an entry in `left_on` means that the person has left the museum. Which data sets have no active owner?'
+          ar: 'دليل البيانات الصغير جدول، فيمكن الاستعلام عنه. يقارن الاستعلام أسماء المالكين بقائمة الموظفين، ووجود قيمة في `left_on` يعني أن الشخص ترك المتحف. أي مجموعات البيانات ليس لها مالك على رأس عمله؟'
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE person(name TEXT PRIMARY KEY, left_on TEXT);
+            CREATE TABLE catalog(data_set TEXT PRIMARY KEY, owner TEXT);
+            INSERT INTO person VALUES ('Dalia', NULL), ('Farid', '2026-03-31'), ('Mona', NULL);
+            INSERT INTO catalog VALUES
+              ('donors', 'Dalia'), ('exhibits', 'Farid'), ('tickets', 'Mona'),
+              ('visitor_wifi', NULL), ('loans', 'Dalia');
+          src: |
+            SELECT c.data_set, c.owner, p.left_on
+            FROM catalog AS c
+            LEFT JOIN person AS p ON p.name = c.owner
+            WHERE p.name IS NULL OR p.left_on IS NOT NULL
+            ORDER BY c.data_set;
+          out: |
+            data_set | owner | left_on
+            exhibits | Farid | 2026-03-31
+            visitor_wifi | NULL | NULL
+    steps:
+      - text: { en: '`LEFT JOIN` puts the matching person beside every data set and also keeps data sets for which nobody is found.', ar: 'يضع `LEFT JOIN` بجانب كل مجموعة بيانات الشخص المطابق، ويُبقي أيضًا المجموعات التي لم يوجد لها أحد.' }
+      - text: { en: 'The condition finds two different gaps: `visitor_wifi` never had an owner, `exhibits` lost one when Farid left.', ar: 'يكشف الشرط نوعين من النقص: المجموعة `visitor_wifi` لم يكن لها مالك قط، والمجموعة `exhibits` فقدت مالكها عندما ترك Farid العمل.' }
+      - text: { en: 'The second gap returns with every departure. It helps to enter a position such as "head of the collection" as owner and to keep in one place who holds it.', ar: 'يتكرر النقص الثاني مع كل مغادرة. لذلك يفيد أن يُسجَّل منصب مثل «رئيس قسم المقتنيات» مالكًا، وأن يُحفظ في موضع واحد من يشغل هذا المنصب.' }
+    result: { en: 'Two data sets: `exhibits` and `visitor_wifi`.', ar: 'مجموعتان: `exhibits` و`visitor_wifi`.' }
+    check: { by: code }
+  - id: ex-class-highest
+    title: { en: 'The level of a combined table', ar: 'درجة الجدول المدمج' }
+    problem:
+      - p: { en: 'A list for the reception is to contain the floor plan number (public), the name of the employee (internal) and a private emergency contact (confidential). Which level does the list get at least? Which one if the contact is left out?', ar: 'ستتضمن قائمة للاستقبال رقم مخطط الطابق (عام) واسم الموظف (داخلي) ورقمًا خاصًا للطوارئ (سري). ما أدنى درجة تُعطى للقائمة؟ وما الدرجة إذا حُذف رقم الطوارئ؟' }
+    given: { levels: [public, internal, confidential], columns: [public, internal, confidential], without: [public, internal] }
+    stated: [levels]
+    steps:
+      - text: { en: 'Order the levels: public, internal, confidential. The list gets the highest one among its columns, not the most frequent one and not an average.', ar: 'رتّب الدرجات: عام ثم داخلي ثم سري. تأخذ القائمة أعلى درجة بين أعمدتها، لا الدرجة الأكثر تكرارًا ولا درجة وسطى.' }
+      - text: { en: 'One confidential column is enough to make the whole list confidential.', ar: 'يكفي عمود سري واحد لتصبح القائمة كلها سرية.' }
+      - text: { en: 'Without it the name is the highest: internal. If the reception does not need the contact, leaving it out is better than protecting the whole list more strictly.', ar: 'ودون هذا العمود يكون الاسم هو الأعلى: داخلي. وإذا لم يحتج الاستقبال إلى رقم الطوارئ فحذفه أفضل من تشديد حماية القائمة كلها.' }
+    result: { en: 'At least confidential; without the contact at least internal.', ar: 'سري على الأقل، ودون رقم الطوارئ داخلي على الأقل.' }
+    answer: [confidential, internal]
+    check:
+      by: claims
+      claims:
+        - '[given.levels[max([i for i, l in enumerate(given.levels) if l in part])] for part in (given.columns, given.without)] == answer'
+  - id: ex-class-derived
+    title: { en: 'Inherited levels', ar: 'درجات موروثة' }
+    problem:
+      - p:
+          en: 'Reports are made from data sets, and other reports from these. The TypeScript program follows the origins and passes the levels on. The owner has decided that the yearly overview `yearly`, which shows only monthly totals, is internal. What does the program print?'
+          ar: 'تُبنى تقارير من مجموعات بيانات، وتُبنى منها تقارير أخرى. يتتبع هذا البرنامج المكتوب بلغة TypeScript المصادر وينقل الدرجات. وقد قرر المالك أن النظرة السنوية `yearly`، التي لا تعرض إلا مجاميع شهرية، داخلية. ماذا يطبع البرنامج؟'
+      - code:
+          lang: typescript
+          src: |
+            type Level = 'public' | 'internal' | 'confidential';
+            const order: Level[] = ['public', 'internal', 'confidential'];
+            const own: Record<string, Level> = { hours: 'public', tickets: 'internal', donors: 'confidential' };
+            const madeFrom: Record<string, string[]> = {
+              poster: ['hours'],
+              report: ['tickets', 'donors'],
+              yearly: ['report'],
+            };
+
+            function levelOf(name: string, decided: Record<string, Level>): Level {
+              if (name in decided) return decided[name];
+              if (name in own) return own[name];
+              const ranks = madeFrom[name].map((source) => order.indexOf(levelOf(source, decided)));
+              return order[Math.max(...ranks)];
+            }
+
+            for (const name of Object.keys(madeFrom))
+              console.log(name, levelOf(name, {}), levelOf(name, { yearly: 'internal' }));
+          out: |
+            poster public public
+            report confidential confidential
+            yearly confidential internal
+    steps:
+      - text: { en: '`report` is made from an internal and a confidential source, so it is confidential.', ar: 'بُني `report` من مصدر داخلي ومصدر سري، فهو سري.' }
+      - text: { en: '`yearly` inherits from `report`. The first column of levels shows the state without a decision.', ar: 'يرث `yearly` درجته من `report`. ويعرض عمود الدرجات الأول الحالة دون أي قرار.' }
+      - text: { en: 'The second column takes the decision of the owner into account. It changes `yearly` only; the source stays confidential.', ar: 'ويراعي العمود الثاني قرار المالك. ولا يتغير به إلا `yearly`، أما المصدر فيبقى سريًا.' }
+      - text: { en: 'Before such a decision the owner checks small groups. If there was only one donor in January, the "total" of January is the donation of one person.', ar: 'قبل مثل هذا القرار يفحص المالك المجموعات الصغيرة. فإذا لم يوجد في يناير إلا متبرع واحد فإن «مجموع» يناير هو تبرع شخص واحد.' }
+    result: { en: 'Without a decision `yearly` would be confidential; the owner lowers it to internal.', ar: 'دون قرار تكون `yearly` سرية، ويخفضها المالك إلى داخلية.' }
+    check: { by: code }
+  - id: ex-policy-impact
+    title: { en: 'What does a new rule affect?', ar: 'ماذا تمس القاعدة الجديدة؟' }
+    problem:
+      - p: { en: 'A rule is proposed for confidential data: the access rights were reviewed at most 90 days ago, and no record is older than 24 months. Before it is adopted the steward looks into the catalog. To how many data sets does the rule apply, and how many of them break it today?', ar: 'اقتُرحت قاعدة للبيانات السرية: أن تكون آخر مراجعة لصلاحيات الوصول قبل 90 يومًا على الأكثر، وألا يزيد عمر أي سجل على 24 شهرًا. وقبل إقرارها ينظر المشرف في دليل البيانات. على كم مجموعة تنطبق القاعدة، وكم مجموعة منها تخالفها اليوم؟' }
+      - table:
+          head:
+            - { en: 'Data set', ar: 'مجموعة البيانات' }
+            - { en: 'Level', ar: 'الدرجة' }
+            - { en: 'Days since the review', ar: 'الأيام منذ المراجعة' }
+            - { en: 'Oldest record, months', ar: 'أقدم سجل بالأشهر' }
+          rows:
+            - [ '`tickets`', { en: 'internal', ar: 'داخلي' }, 200, 60 ]
+            - [ '`donors`', { en: 'confidential', ar: 'سري' }, 40, 30 ]
+            - [ '`applications`', { en: 'confidential', ar: 'سري' }, 120, 10 ]
+            - [ '`salaries`', { en: 'confidential', ar: 'سري' }, 75, 24 ]
+            - [ '`incidents`', { en: 'confidential', ar: 'سري' }, 90, 36 ]
+    given: { days: 90, months: 24, sets: [[tickets, internal, 200, 60], [donors, confidential, 40, 30], [applications, confidential, 120, 10], [salaries, confidential, 75, 24], [incidents, confidential, 90, 36]] }
+    steps:
+      - text: { en: '`tickets` has the largest numbers, but the rule does not apply to internal data. Four data sets remain.', ar: 'في `tickets` أكبر الأعداد، لكن القاعدة لا تنطبق على البيانات الداخلية. فتبقى أربع مجموعات.' }
+      - text: { en: '`donors` and `incidents` hold records that are too old, `applications` was not reviewed in time.', ar: 'في `donors` و`incidents` سجلات أقدم من المسموح، و`applications` لم تُراجع في الموعد.' }
+      - text: { en: '`salaries` meets both conditions; 24 months are still allowed. The 90 days of `incidents` are allowed as well, but its age is not.', ar: 'المجموعة `salaries` تحقق الشرطين، فالمدة 24 شهرًا ما زالت مسموحة. وكذلك مدة 90 يومًا في `incidents` مسموحة، أما عمر سجلاتها فلا.' }
+      - text: { en: 'Now the discussion is concrete: is there a reason to keep `incidents` longer? Then the rule needs a separate period for them, before it comes into force.', ar: 'صار النقاش الآن محددًا: هل هناك سبب لحفظ `incidents` مدة أطول؟ عندئذ تحتاج القاعدة إلى مدة خاصة بها قبل أن تسري.' }
+    result: { en: 'The rule applies to $4$ data sets, and $3$ of them break it.', ar: 'تنطبق القاعدة على $4$ مجموعات، وتخالفها $3$ منها.' }
+    answer: [4, 3]
+    check:
+      by: claims
+      claims:
+        - 'len([s for s in given.sets if s[1] == "confidential"]) == answer[0]'
+        - 'answer[0] - len([s for s in given.sets if s[1] == "confidential" and max(s[2] / given.days, s[3] / given.months) <= 1]) == answer[1]'
+applications:
+  - p:
+      en: 'Start small: list the ten most used data sets, name an owner and a steward for each, give each a level and one sentence about its meaning. A spreadsheet is enough for that. Software for catalogs can read technical metadata automatically. The sentence about the meaning has to be written or confirmed by someone who knows the data, and naming the responsible person remains a decision.'
+      ar: 'ابدأ بخطوة صغيرة: اكتب أكثر عشر مجموعات بيانات استعمالًا، وعيّن لكل منها مالكًا ومشرفًا، وأعطها درجة وجملة واحدة عن معناها. ويكفي لذلك جدول إلكتروني. تستطيع البرامج المخصصة لذلك أن تقرأ البيانات الوصفية التقنية آليًا. أما جملة المعنى فيكتبها أو يؤكدها من يعرف البيانات، ويبقى تعيين الشخص المسؤول قرارًا.'
+mistakes:
+  - wrong: { en: 'Making the IT department the owner of all data.', ar: 'جعل القسم التقني مالكًا لكل البيانات.' }
+    right: { en: 'IT is usually the custodian. Whether a value is right and who needs it is known by the area that works with it.', ar: 'القسم التقني عادةً هو الأمين التقني. أما صحة القيمة ومن يحتاج إليها فيعرفهما القسم الذي يعمل بها.' }
+  - wrong: { en: 'Classifying everything as confidential, to be safe.', ar: 'تصنيف كل شيء على أنه سري من باب الاحتياط.' }
+    right: { en: 'Then people get used to exceptions, and the really sensitive data lose their special protection.', ar: 'عندئذ يعتاد الناس الاستثناءات، وتفقد البيانات الحساسة فعلًا حمايتها الخاصة.' }
+  - wrong: { en: 'Filling the catalog once, as a project.', ar: 'ملء الدليل مرة واحدة على أنه مشروع وانتهى.' }
+    right: { en: 'An entry is checked whenever the data set changes, and at fixed intervals. The date of the last check belongs in the entry.', ar: 'يُراجع المدخل كلما تغيّرت مجموعة البيانات، وعلى فترات ثابتة أيضًا. ويُكتب فيه تاريخ آخر مراجعة.' }
+summary:
+  - { en: 'The owner decides, the steward cares, the custodian operates.', ar: 'المالك يقرر، والمشرف يعتني، والأمين التقني يشغّل.' }
+  - { en: 'A policy states the aim; only a rule with a number, a date or a yes-or-no condition can be checked.', ar: 'تذكر السياسة الهدف، ولا يمكن أن يُفحص إلا قاعدة فيها عدد أو تاريخ أو شرط جوابه نعم أو لا.' }
+  - { en: 'The catalog shows what exists, what it means and who is responsible.', ar: 'يبيّن دليل البيانات ما هو موجود ومعناه والمسؤول عنه.' }
+  - { en: 'Combined and derived data get at least the highest level of their sources, unless the owner decides otherwise with a reason.', ar: 'لا تقل درجة البيانات المدمجة والمشتقة عن أعلى درجة بين مصادرها، إلا بقرار معلل من المالك.' }
+checks:
+  - id: chk-steward-role
+    ask:
+      - p: { en: 'The education department asks for the addresses of the donors in order to invite them to a workshop. Who decides?', ar: 'يطلب قسم التعليم عناوين المتبرعين ليدعوهم إلى ورشة. من يقرر؟' }
+    options:
+      - { en: 'the database administrator, who can set up the access', ar: 'مدير قاعدة البيانات، لأنه يستطيع تهيئة الوصول' }
+      - { en: 'the data steward, who knows the table best', ar: 'مشرف البيانات، لأنه الأعرف بالجدول' }
+      - { en: 'the data owner, who answers for the purpose and the access', ar: 'مالك البيانات، لأنه المسؤول عن الغرض والوصول' }
+      - { en: 'the education department, because it needs the data', ar: 'قسم التعليم، لأنه يحتاج إلى البيانات' }
+    correct: [2]
+    explain:
+      en: 'An invitation is a new purpose, so a decision is needed, not only a technical step. The steward can advise and the administrator carries out what was approved.'
+      ar: 'الدعوة غرض جديد، فالأمر يحتاج إلى قرار لا إلى خطوة تقنية فقط. ويستطيع المشرف أن يقدم المشورة، وينفّذ مدير قاعدة البيانات ما تمت الموافقة عليه.'
+    check: { by: review, why: 'The task is to assign a decision to a role as defined in the lesson; there is nothing to compute.' }
+  - id: chk-steward-coverage
+    ask:
+      - p: { en: 'The catalog has 42 data sets, and 35 of them have an owner. The aim is that at least 95 per cent have one. For how many more must an owner be named at least?', ar: 'في دليل البيانات 42 مجموعة، ولـ35 منها مالك. والهدف أن يكون لنسبة 95 بالمئة منها على الأقل مالك. لكم مجموعة أخرى على الأقل يجب تعيين مالك؟' }
+    form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
+    given: { all: 42, owned: 35, goal: 95 }
+    explain:
+      en: '$0.95 \cdot 42 = 39.9$, so at least 40 data sets need an owner, and $40 - 35 = 5$. With 39 the share would be about 92.9 per cent.'
+      ar: '$0.95 \cdot 42 = 39.9$، فيجب أن يكون لـ40 مجموعة على الأقل مالك، و$40 - 35 = 5$. ومع 39 تكون النسبة نحو 92.9 بالمئة.'
+    check: { by: claims, claims: ['min(k for k in range(given["all"]) if 100 * (given.owned + k) >= given.goal * given["all"]) == answer'] }
+  - id: chk-steward-leavers
+    ask:
+      - p: { en: 'Rule: access ends at the latest one day after the last working day. The check takes place on `2026-04-21`. In which cases is the rule already broken?', ar: 'القاعدة: ينتهي حق الوصول بعد يوم واحد على الأكثر من آخر يوم عمل. ويجري الفحص في `2026-04-21`. في أي الحالات خُولفت القاعدة فعلًا؟' }
+    options:
+      - { en: 'last day `2026-04-03`, access ended `2026-04-04`', ar: 'آخر يوم عمل `2026-04-03`، وانتهى الوصول في `2026-04-04`' }
+      - { en: 'last day `2026-04-10`, access ended `2026-04-15`', ar: 'آخر يوم عمل `2026-04-10`، وانتهى الوصول في `2026-04-15`' }
+      - { en: 'last day `2026-04-20`, access still active', ar: 'آخر يوم عمل `2026-04-20`، والوصول ما زال ممكنًا' }
+      - { en: 'last day `2026-04-12`, access still active', ar: 'آخر يوم عمل `2026-04-12`، والوصول ما زال ممكنًا' }
+    correct: [1, 3]
+    given: { today: '2026-04-21', options: [['2026-04-03', '2026-04-04'], ['2026-04-10', '2026-04-15'], ['2026-04-20', null], ['2026-04-12', null]] }
+    explain:
+      en: 'In the second case the access ended five days after the last working day, that is four days after the deadline. In the last one it should have ended on 13 April. In the third case the deadline is the day of the check itself, so there is still time.'
+      ar: 'في الحالة الثانية انتهى الوصول بعد آخر يوم عمل بخمسة أيام، أي متأخرًا أربعة أيام عن المهلة. وفي الحالة الأخيرة كان يجب أن ينتهي في 13 أبريل. أما في الحالة الثالثة فالمهلة تنتهي يوم الفحص نفسه، فما زال هناك وقت.'
+    check: { by: script }
+related: [les-governance-models, les-metadata, les-access-control, les-anonymisation, les-sql-select]
+provenance: { text: original, data: synthetic }

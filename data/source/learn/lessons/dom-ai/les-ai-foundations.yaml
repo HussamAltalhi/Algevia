@@ -1,0 +1,280 @@
+id: les-ai-foundations
+version: 1
+level: beginner
+minutes: 25
+title: { en: 'What artificial intelligence is and is not', ar: 'ما الذكاء الاصطناعي وما ليس منه' }
+teaches: [con-ai-agent]
+intro:
+  - p:
+      en: 'A thermostat, a chess program and a spam filter all decide something without asking anybody. Which of them is intelligent? People argue about the word. Three other questions have clear answers: what does the system perceive, what can it do, and where does its rule come from?'
+      ar: 'منظّم الحرارة وبرنامج الشطرنج ومرشّح الرسائل المزعجة كلها تتخذ قرارات دون أن تسأل أحدًا. أيها ذكي؟ يختلف الناس في الكلمة نفسها. لكن هناك ثلاثة أسئلة أخرى إجاباتها واضحة: ماذا يستشعر النظام؟ وماذا يستطيع أن يفعل؟ ومن أين جاءت قاعدته؟'
+objectives:
+  - { en: 'Describe a system by its percepts, its actions and the measure of its success.', ar: 'وصف نظام بما يستشعره وبأفعاله وبمقياس نجاحه.' }
+  - { en: 'Find gaps and contradictions in a set of rules with a truth table.', ar: 'إيجاد الفجوات والتناقضات في مجموعة قواعد بجدول الصواب.' }
+  - { en: 'Say what a person wrote and what was learned from data.', ar: 'التمييز بين ما كتبه إنسان وما تعلّمه النموذج من البيانات.' }
+  - { en: 'Recognise a question that a learned model cannot answer reliably.', ar: 'تمييز السؤال الذي لا يستطيع نموذج متعلَّم أن يجيب عنه إجابة موثوقة.' }
+definitions: [trm-artificial-intelligence, trm-agent, trm-truth-table]
+theory:
+  - title: { en: 'Perceive, choose, act', ar: 'الاستشعار ثم الاختيار ثم الفعل' }
+    body:
+      - p:
+          en: 'Anything that perceives its environment and acts on it is called an agent. What it perceives at one moment is a percept. To judge an agent we also need a measure of success, and that measure is chosen by people.'
+          ar: 'كل ما يستشعر بيئته ويؤثر فيها يُسمّى وكيلًا (agent). وما يستشعره في لحظة واحدة هو مُدرَك (percept). وللحكم على الوكيل نحتاج أيضًا إلى مقياس للنجاح، وهذا المقياس يختاره الناس.'
+      - table:
+          caption: { en: 'Three agents', ar: 'ثلاثة وكلاء' }
+          head:
+            - { en: 'Agent', ar: 'الوكيل' }
+            - { en: 'Percepts', ar: 'المُدرَكات' }
+            - { en: 'Actions', ar: 'الأفعال' }
+            - { en: 'A possible measure', ar: 'مقياس ممكن' }
+          rows:
+            - [ { en: 'thermostat', ar: 'منظّم الحرارة' }, { en: 'temperature', ar: 'درجة الحرارة' }, { en: 'heater on, heater off', ar: 'تشغيل المدفأة، إطفاؤها' }, { en: 'time inside the wanted range', ar: 'الوقت ضمن المجال المطلوب' } ]
+            - [ { en: 'chess program', ar: 'برنامج الشطرنج' }, { en: 'the position on the board', ar: 'الوضع على الرقعة' }, { en: 'the legal moves', ar: 'النقلات القانونية' }, { en: 'games won', ar: 'عدد المباريات التي فاز بها' } ]
+            - [ { en: 'spam filter', ar: 'مرشّح الرسائل المزعجة' }, { en: 'the text of a message', ar: 'نص الرسالة' }, { en: 'mark, let through', ar: 'وضع علامة، تمرير' }, { en: 'cost of its mistakes', ar: 'تكلفة أخطائه' } ]
+      - p:
+          en: 'Agents differ in what they use for the choice. The simplest ones look only at the current percept. Others keep a memory of earlier percepts. Still others compare what would happen after several actions and pick a plan that reaches a goal; the next lesson is about them.'
+          ar: 'يختلف الوكلاء في ما يعتمدون عليه عند الاختيار. أبسطهم ينظر إلى المُدرَك الحالي فقط. وبعضهم يحتفظ بذاكرة لمُدرَكات سابقة. وبعضهم الآخر يقارن بين نتائج عدة أفعال متتالية ويختار خطة تصل إلى هدف، وعن هؤلاء يتحدث الدرس التالي.'
+  - title: { en: 'A working definition', ar: 'تعريف عملي' }
+    body:
+      - p:
+          en: 'There is no single accepted definition of artificial intelligence (AI). Some describe it by the task: whatever would take a person some thinking. By that reading a pocket calculator would belong to it, which few people would say. In these lessons the word names the methods: AI is the design of agents that choose their actions by searching ahead, by applying knowledge written as rules, or with a model learned from data. Read literally, even a thermostat with its one rule qualifies: the word marks no sharp border, and nothing in these lessons depends on one. Machine learning is one part of AI, not another name for it.'
+          ar: 'لا يوجد تعريف واحد متفق عليه للذكاء الاصطناعي (artificial intelligence أو AI). يصفه بعضهم بالمهمة: كل ما يتطلب من الإنسان تفكيرًا. وبهذا الفهم تكون الآلة الحاسبة منه، وقلّ من يقول ذلك. أما في هذه الدروس فيدل الاسم على الطرائق: الذكاء الاصطناعي هو تصميم وكلاء يختارون أفعالهم بالبحث في ما يمكن أن يحدث، أو بتطبيق معرفة مكتوبة في قواعد، أو بنموذج متعلَّم من البيانات. وإذا أُخذ التعريف حرفيًا شمل حتى منظّم الحرارة ذا القاعدة الواحدة: فالكلمة لا ترسم حدًا فاصلًا دقيقًا، ولا يتوقف عليه شيء في هذه الدروس. وتعلم الآلة جزء من الذكاء الاصطناعي وليس اسمًا آخر له.'
+  - title: { en: 'Written rules', ar: 'القواعد المكتوبة' }
+    body:
+      - p:
+          en: 'In a rule-based agent a person writes every condition. That makes it easy to explain and to correct. The danger lies between the rules: a case that no rule covers, or a case in which two rules demand opposite actions. With yes-or-no conditions a truth table finds both.'
+          ar: 'في الوكيل القائم على القواعد يكتب إنسان كل شرط. لذلك يسهل شرحه وتصحيحه. ويكمن الخطر بين القواعد: حالة لا تشملها أي قاعدة، أو حالة تطلب فيها قاعدتان فعلين متعاكسين. وعندما تكون الشروط من نوع نعم أو لا يكشف جدول الصواب الأمرين.'
+      - p:
+          en: 'Take a door with the conditions $A$, "the card is valid", and $B$, "it is night". The first column is the rule "open", the second the rule "stay closed". A row with two zeros is a gap; a row with two ones would be a contradiction.'
+          ar: 'خذ بابًا له الشرطان $A$ «البطاقة صالحة» و$B$ «الوقت ليل». العمود الأول هو قاعدة «افتح»، والثاني قاعدة «ابقَ مغلقًا». الصف الذي فيه صفران فجوة، والصف الذي فيه واحدان تناقض.'
+      - tool: truth
+        preset: 'A & !B; !A'
+        caption: { en: 'A valid card at night: neither rule says anything.', ar: 'بطاقة صالحة في الليل: لا تقول أي من القاعدتين شيئًا.' }
+  - title: { en: 'Learned models', ar: 'النماذج المتعلمة' }
+    body:
+      - p:
+          en: 'For many tasks nobody can write the conditions down: which patterns of pixels show a cat? Here a person chooses only the form of the rule and leaves some numbers open. A training procedure then picks these numbers so that the rule makes few errors on examples with known answers. The result is a learned model. What it can do depends on the examples as much as on the program.'
+          ar: 'في مهام كثيرة لا يستطيع أحد كتابة الشروط: أي أنماط من النقاط الملوّنة تُظهر قطة؟ هنا يختار الإنسان شكل القاعدة فقط، ويترك بعض الأعداد دون تحديد. ثم يختار إجراء التدريب (training) هذه الأعداد بحيث تقل أخطاء القاعدة على أمثلة إجاباتها معروفة. والناتج نموذج متعلَّم. وما يقدر عليه يتوقف على الأمثلة بقدر ما يتوقف على البرنامج.'
+      - table:
+          caption: { en: 'Two sources of behaviour', ar: 'مصدران للسلوك' }
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'Written rules', ar: 'قواعد مكتوبة' }
+            - { en: 'Learned model', ar: 'نموذج متعلَّم' }
+          rows:
+            - [ { en: 'Who fixes the details?', ar: 'من يحدد التفاصيل؟' }, { en: 'a person', ar: 'إنسان' }, { en: 'training on examples', ar: 'التدريب على أمثلة' } ]
+            - [ { en: 'How is an error corrected?', ar: 'كيف يُصحَّح الخطأ؟' }, { en: 'change the rule', ar: 'تُغيَّر القاعدة' }, { en: 'change examples or form, then train again', ar: 'تُغيَّر الأمثلة أو شكل القاعدة ثم يُعاد التدريب' } ]
+            - [ { en: 'Typical weakness', ar: 'نقطة ضعف معتادة' }, { en: 'cases nobody thought of', ar: 'حالات لم تخطر على بال أحد' }, { en: 'cases unlike the examples', ar: 'حالات لا تشبه الأمثلة' } ]
+      - note:
+          en: 'Unless it was built to refuse, a learned model gives an answer to every input of the right format, also to a senseless one. A text generator is a learned model too: it produces a likely continuation, and likely is not the same as true.'
+          ar: 'يعطي النموذج المتعلَّم، ما لم يُصمَّم ليمتنع عن الإجابة، جوابًا عن كل مدخل صيغته صحيحة، حتى لو كان بلا معنى. ومولّد النصوص نموذج متعلَّم أيضًا: فهو ينتج تتمة محتملة، والمحتمل ليس هو الصحيح بالضرورة.'
+        tone: warning
+examples:
+  - id: ex-aif-thermostat
+    title: { en: 'The same percept, two actions', ar: 'مُدرَك واحد وفعلان' }
+    problem:
+      - p:
+          en: 'After every reading a thermostat sends one of two signals to the heater: "on" below 19 degrees, "off" above 21 degrees, and in between the same signal as last time. Before the first reading the signal was "off". The readings are $20, 18, 20, 22, 20$. Which signals does it send?'
+          ar: 'يرسل منظّم الحرارة إلى المدفأة بعد كل قراءة إحدى إشارتين: «تشغيل» تحت 19 درجة، و«إطفاء» فوق 21 درجة، وبين ذلك الإشارة نفسها التي أرسلها في المرة السابقة. كانت الإشارة قبل القراءة الأولى «إطفاء». القراءات هي $20, 18, 20, 22, 20$. ما الإشارات التي يرسلها؟'
+    given: { low: 19, high: 21, readings: [20, 18, 20, 22, 20] }
+    steps:
+      - text: { en: 'The first 20 lies in between: the signal stays "off". Then 18 is below 19: "on".', ar: 'القراءة الأولى 20 تقع في الوسط: تبقى الإشارة «إطفاء». ثم 18 أقل من 19: «تشغيل».' }
+      - text: { en: 'At the second 20 it stays "on". At 22 it changes to "off", and at the last 20 it stays so.', ar: 'عند القراءة 20 الثانية تبقى «تشغيل». وعند 22 تصبح «إطفاء»، وعند 20 الأخيرة تبقى كذلك.' }
+      - text: { en: 'The reading 20 occurs three times, and the signal is not always the same. This agent needs a memory: it must know its last signal.', ar: 'تظهر القراءة 20 ثلاث مرات، والإشارة ليست واحدة دائمًا. يحتاج هذا الوكيل إلى ذاكرة: عليه أن يعرف إشارته الأخيرة.' }
+    result: { en: 'The signals are off, on, on, off, off.', ar: 'الإشارات بالترتيب: إطفاء، تشغيل، تشغيل، إطفاء، إطفاء.' }
+    answer: ['off', 'on', 'on', 'off', 'off']
+    check: { by: script }
+  - id: ex-aif-rules
+    title: { en: 'A gap and a contradiction', ar: 'فجوة وتناقض' }
+    problem:
+      - p:
+          en: 'A watering system knows three conditions: $A$ "the soil is dry", $B$ "rain is forecast", $C$ "there is frost". In how many of the 8 cases do its rules contradict each other, and in how many is no rule responsible?'
+          ar: 'يعرف نظام ريّ ثلاثة شروط: $A$ «التربة جافة»، و$B$ «يُتوقع مطر»، و$C$ «يوجد صقيع». في كم حالة من الحالات وعددها 8 تتناقض قواعده؟ وفي كم حالة لا تنطبق أي قاعدة؟'
+      - list:
+          - { en: 'If the soil is dry and no rain is forecast, water.', ar: 'إذا كانت التربة جافة ولا يُتوقع مطر فاسقِ.' }
+          - { en: 'If the soil is not dry, do not water.', ar: 'إذا لم تكن التربة جافة فلا تسقِ.' }
+          - { en: 'If there is frost, do not water.', ar: 'إذا وُجد صقيع فلا تسقِ.' }
+    given: { cases: 8 }
+    steps:
+      - text: { en: '"Water" is demanded in the cases with $A = 1$ and $B = 0$. There are two of them: with and without frost.', ar: 'يُطلب السقي في الحالات التي فيها $A = 1$ و$B = 0$. وهما حالتان: مع الصقيع وبدونه.' }
+      - text: { en: '"Do not water" is demanded when $A = 0$ (four cases) and when $A = 1$, $C = 1$ (two cases). Dry soil, no rain and frost belong to both sides: a contradiction.', ar: 'ويُطلب عدم السقي عندما $A = 0$ (أربع حالات) وعندما $A = 1$ و$C = 1$ (حالتان). والتربة الجافة بلا مطر ومع صقيع تقع في الجانبين: هذا تناقض.' }
+      - text: { en: 'Dry soil, rain forecast and no frost appear on neither side: a gap.', ar: 'والتربة الجافة مع توقع مطر وبلا صقيع لا تقع في أي جانب: هذه فجوة.' }
+      - text: { en: 'Repair: ask the rules in a fixed order, frost first, and end with "otherwise do not water". Now every case has exactly one answer, and water flows only when the soil is dry, no rain is forecast and there is no frost.', ar: 'الإصلاح: اسأل القواعد بترتيب ثابت يبدأ بالصقيع، واختم بالقاعدة «وإلا فلا تسقِ». صار لكل حالة جواب واحد بالضبط، ولا يجري الماء إلا إذا كانت التربة جافة ولا يُتوقع مطر ولا يوجد صقيع.' }
+    result: { en: 'Contradictory cases: $1$. Cases without a rule: $1$.', ar: 'عدد الحالات المتناقضة $1$، وعدد الحالات التي لا قاعدة لها $1$.' }
+    answer: [1, 1]
+    check: { by: script }
+  - id: ex-aif-learned-threshold
+    title: { en: 'Where the number comes from', ar: 'من أين يأتي العدد' }
+    problem:
+      - p:
+          en: 'A filter marks a message as unwanted when it holds at least $t$ links. Nobody writes down $t$. The program tries several values on made-up examples and keeps the one with the fewest errors.'
+          ar: 'يضع مرشّح علامة «مزعجة» على الرسالة إذا كان فيها $t$ من الروابط على الأقل. لا يكتب أحد قيمة $t$. يجرّب البرنامج عدة قيم على أمثلة مصطنعة لغرض التعليم، ويُبقي القيمة ذات أقل عدد من الأخطاء.'
+      - code:
+          lang: python
+          src: |
+            wanted = [0, 1, 1, 2, 4]      # links in wanted messages
+            unwanted = [3, 3, 5, 6, 8]    # links in unwanted messages
+
+            def errors(t):
+                false_alarms = sum(x >= t for x in wanted)
+                missed = sum(x < t for x in unwanted)
+                return false_alarms + missed
+
+            for t in range(1, 7):
+                print(t, errors(t))
+            print("chosen:", min(range(1, 7), key=errors))
+          out: |
+            1 4
+            2 2
+            3 1
+            4 3
+            5 2
+            6 3
+            chosen: 3
+    steps:
+      - text: { en: 'A person decided the form of the rule, "at least $t$ links", and the measure, the number of errors.', ar: 'قرّر إنسان شكل القاعدة، وهو «$t$ من الروابط على الأقل»، وقرّر المقياس، وهو عدد الأخطاء.' }
+      - text: { en: 'The examples decided the number. With other examples the same program might choose another $t$. If two values tied, `min` would take the smaller one.', ar: 'أما العدد فقررته الأمثلة. ومع أمثلة أخرى قد يختار البرنامج نفسه قيمة أخرى للحد $t$. ولو تعادلت قيمتان لأخذت `min` الأصغر منهما.' }
+      - text: { en: 'One error remains: the wanted message with 4 links. No value of $t$ separates these examples completely.', ar: 'يبقى خطأ واحد: الرسالة المرغوبة التي فيها 4 روابط. لا توجد قيمة للحد $t$ تفصل بين هذه الأمثلة فصلًا تامًا.' }
+    result: { en: 'The learned threshold is $3$, with $1$ error on the examples.', ar: 'حد القرار المتعلَّم هو $3$، مع عدد أخطاء على الأمثلة يساوي $1$.' }
+    check: { by: code }
+  - id: ex-aif-measure
+    title: { en: 'Fewer errors, and still the worse agent', ar: 'أخطاء أقل، ومع ذلك وكيل أسوأ' }
+    problem:
+      - p:
+          en: 'Two filters were tried on the same made-up messages. Losing a wanted message counts as 5 points, letting an unwanted one through as one point. Which filter costs less?'
+          ar: 'جُرّب مرشّحان على الرسائل المصطنعة نفسها. ضياع رسالة مرغوبة يُحسب 5 نقاط، وتمرير رسالة مزعجة يُحسب نقطة واحدة. أي المرشّحين أقل تكلفة؟'
+      - table:
+          head:
+            - { en: 'Filter', ar: 'المرشّح' }
+            - { en: 'Wanted messages lost', ar: 'رسائل مرغوبة ضاعت' }
+            - { en: 'Unwanted messages let through', ar: 'رسائل مزعجة مرّت' }
+          rows:
+            - [ 'P', 4, 6 ]
+            - [ 'Q', 1, 12 ]
+    given: { lost: 5, passed: 1, P: [4, 6], Q: [1, 12] }
+    stated: [passed]
+    steps:
+      - text: { en: 'Counted plainly, P makes 10 errors and Q makes 13.', ar: 'بالعدّ المجرد يرتكب P من الأخطاء 10، ويرتكب Q منها 13.' }
+      - text: { en: 'Weighted by what the errors cost, P gives', ar: 'وعند وزن الأخطاء بتكلفتها يعطي P' }
+        math: '4 \cdot 5 + 6 \cdot 1 = 26'
+      - text: { en: 'and Q gives', ar: 'ويعطي Q' }
+        math: '1 \cdot 5 + 12 \cdot 1 = 17'
+      - text: { en: 'The filters did not change, only the measure. Which measure is right cannot be calculated; people have to decide it.', ar: 'لم يتغير المرشّحان، بل تغيّر المقياس فقط. ولا يمكن حساب أي المقاييس هو الصحيح، بل على الناس أن يقرروه.' }
+    result: { en: 'P costs $26$ points and Q only $17$, although Q makes more errors.', ar: 'تكلفة P هي $26$ نقطة وتكلفة Q هي $17$ فقط، مع أن أخطاء Q أكثر.' }
+    answer: [26, 17]
+    check:
+      by: claims
+      claims:
+        - '(Matrix([given.P, given.Q]) * Matrix([given.lost, given.passed])).T.tolist()[0] == answer'
+  - id: ex-aif-table
+    title: { en: 'Why not simply store every case?', ar: 'لماذا لا نخزّن كل الحالات ببساطة؟' }
+    problem:
+      - p:
+          en: 'A machine reports 10 yes-or-no signals. Somebody has recorded 40 observations with the right reaction and wants to look up every future case in this list. What share of the possible cases is missing at least?'
+          ar: 'ترسل آلة 10 إشارات من نوع نعم أو لا. سجّل شخص 40 مشاهدة مع رد الفعل الصحيح، ويريد أن يبحث عن كل حالة قادمة في هذه القائمة. ما نسبة الحالات الممكنة الناقصة على الأقل؟'
+    given: { signals: 10, seen: 40 }
+    steps:
+      - text: { en: 'Each signal doubles the number of cases.', ar: 'تضاعف كل إشارة عدد الحالات.' }
+        math: '2^{10} = 1024'
+      - text: { en: 'Even if no observation repeats another, only 40 cases are covered.', ar: 'حتى لو لم تتكرر أي مشاهدة فلا تُغطّى إلا 40 حالة.' }
+        math: '1024 - 40 = 984, \quad \frac{984}{1024} = \frac{123}{128}'
+      - text: { en: 'The list makes no error on what it has seen, and has no answer to the rest. A model must generalise: it assumes that similar cases need similar answers. This is what makes learning useful, and it is also why a model can be wrong.', ar: 'لا تخطئ القائمة في ما رأته، ولا جواب لديها عن الباقي. على النموذج أن يعمّم: فهو يفترض أن الحالات المتشابهة تحتاج إلى إجابات متشابهة. هذا ما يجعل التعلم مفيدًا، وهو أيضًا سبب إمكان الخطأ.' }
+    result: { en: 'At least $\frac{123}{128}$ of the cases are missing, about 96 %.', ar: 'تنقص $\frac{123}{128}$ من الحالات على الأقل، أي نحو 96 %.' }
+    answer: '123/128'
+    check: { by: claims, claims: ['(1 - answer) * len([1 for m in range(2 ** int(given.signals))]) == given.seen'] }
+  - id: ex-aif-outside
+    title: { en: 'An answer to a senseless question', ar: 'جواب عن سؤال بلا معنى' }
+    problem:
+      - p:
+          en: 'From bicycle rides in a town, a model has learned the time in minutes from the distance $x$ in kilometres: $m(x) = 3x + 4$. The made-up examples were 2 km in 10 minutes, 5 km in 19 minutes and 8 km in 28 minutes. What does the model say for 6 km, for 0 km and for 100 km?'
+          ar: 'تعلّم نموذج من رحلات دراجات في مدينة أن يحسب الزمن بالدقائق من المسافة $x$ بالكيلومترات: $m(x) = 3x + 4$. والأمثلة المصطنعة هي 2 كم في 10 دقائق، و5 كم في 19 دقيقة، و8 كم في 28 دقيقة. ماذا يقول النموذج عن 6 كم وعن 0 كم وعن 100 كم؟'
+    given: { rides: [[2, 10], [5, 19], [8, 28]], ask: [6, 0, 100] }
+    steps:
+      - text: { en: 'The model fits its three examples exactly. For 6 km, between the examples, the answer is plausible.', ar: 'يطابق النموذج أمثلته الثلاثة تمامًا. وعند 6 كم، أي بين الأمثلة، يكون الجواب معقولًا.' }
+        math: '3 \cdot 6 + 4 = 22'
+      - text: { en: 'For 0 km it still charges the 4 minutes, which may have stood for traffic lights and parking.', ar: 'وعند 0 كم يحسب مع ذلك 4 دقائق، وربما كانت تعبّر عن الإشارات الضوئية وركن الدراجة.' }
+        math: '3 \cdot 0 + 4 = 4'
+      - text: { en: 'For 100 km it promises the pace of a short ride for more than five hours, without a rest and without a warning.', ar: 'وعند 100 كم يَعِد بسرعة الرحلة القصيرة أكثر من خمس ساعات، دون استراحة ودون تحذير.' }
+        math: '3 \cdot 100 + 4 = 304'
+      - text: { en: 'Repair: put a written rule in front of the model. If $x$ lies outside 2 to 8 km, the agent answers "not known". Many good systems combine rules and a model like this.', ar: 'الإصلاح: ضع قاعدة مكتوبة أمام النموذج. إذا وقعت $x$ خارج المجال من 2 إلى 8 كم أجاب الوكيل «غير معروف». وتجمع أنظمة جيدة كثيرة بين القواعد والنموذج على هذا النحو.' }
+    result: { en: 'The model says $22$, $4$ and $304$ minutes. Only the first answer is backed by examples.', ar: 'يقول النموذج $22$ و$4$ و$304$ من الدقائق. والجواب الأول وحده تسنده الأمثلة.' }
+    answer: [22, 4, 304]
+    check: { by: script }
+applications:
+  - p:
+      en: 'Written rules suit tasks in which every decision must be justified and the conditions are known: checking a form, limiting the speed of a machine. Learned models suit tasks with many examples and no clear conditions: recognising speech, sorting pictures. In practice, rules often surround a model and decide when its answer may be used.'
+      ar: 'تناسب القواعد المكتوبة المهام التي يجب تعليل كل قرار فيها وتكون شروطها معروفة: التحقق من استمارة، أو تحديد سرعة آلة. وتناسب النماذج المتعلمة المهام التي أمثلتها كثيرة وشروطها غير واضحة: التعرف على الكلام، أو فرز الصور. وفي التطبيق العملي كثيرًا ما تحيط القواعد بالنموذج وتقرر متى يجوز استعمال جوابه.'
+mistakes:
+  - wrong: { en: 'Using "AI" and "machine learning" as two names for one thing.', ar: 'استعمال «الذكاء الاصطناعي» و«تعلم الآلة» اسمين لشيء واحد.' }
+    right: { en: 'A route planner that searches a map learns nothing and still counts as AI under the definition used here.', ar: 'برنامج الملاحة الذي يبحث في خريطة لا يتعلم شيئًا، ومع ذلك يُعد من الذكاء الاصطناعي وفق التعريف المستعمل هنا.' }
+  - wrong: { en: 'Believing that a program which plays one game brilliantly can reason about other things too.', ar: 'الظن أن برنامجًا يلعب لعبة واحدة ببراعة يستطيع التفكير في أمور أخرى أيضًا.' }
+    right: { en: 'The result holds for the task and the measure it was tested with. Another task needs its own test.', ar: 'تصح النتيجة للمهمة وللمقياس اللذين اختُبر بهما. وكل مهمة أخرى تحتاج إلى اختبار خاص بها.' }
+  - wrong: { en: 'Thinking that a learned model contains no human decisions.', ar: 'الظن أن النموذج المتعلَّم لا يحوي قرارات بشرية.' }
+    right: { en: 'People choose the examples, the form of the rule and the measure of success.', ar: 'يختار الناس الأمثلة وشكل القاعدة ومقياس النجاح.' }
+summary:
+  - { en: 'An agent perceives and acts; a measure chosen by people says how well.', ar: 'الوكيل يستشعر ويفعل، ويبيّن مقياس يختاره الناس مدى نجاحه.' }
+  - { en: 'Written rules are checked for gaps and contradictions with a truth table.', ar: 'تُفحص القواعد المكتوبة بجدول الصواب بحثًا عن الفجوات والتناقضات.' }
+  - { en: 'In a learned model, people fix the form and the examples fix the numbers.', ar: 'في النموذج المتعلَّم يحدد الناس الشكل وتحدد الأمثلة الأعداد.' }
+  - { en: 'A model also answers questions far from its examples; such answers deserve no trust without a test.', ar: 'يجيب النموذج أيضًا عن أسئلة بعيدة عن أمثلته، ولا تستحق هذه الإجابات الثقة دون اختبار.' }
+checks:
+  - id: chk-aif-memory
+    ask:
+      - p:
+          en: 'Three heaters write a log: temperature, then action. Which log cannot come from an agent that looks only at the current temperature and always follows the same rule?'
+          ar: 'تكتب ثلاث مدافئ سجلًا: درجة الحرارة ثم الفعل. أي سجل لا يمكن أن يأتي من وكيل ينظر إلى درجة الحرارة الحالية فقط ويتبع القاعدة نفسها دائمًا؟'
+    options:
+      - { en: '17 on, 23 off, 17 on', ar: '17 تشغيل، 23 إطفاء، 17 تشغيل' }
+      - { en: '19 on, 20 off, 21 on', ar: '19 تشغيل، 20 إطفاء، 21 تشغيل' }
+      - { en: '18 on, 20 on, 20 off', ar: '18 تشغيل، 20 تشغيل، 20 إطفاء' }
+    correct: [2]
+    given: { options: [[[17, 'on'], [23, 'off'], [17, 'on']], [[19, 'on'], [20, 'off'], [21, 'on']], [[18, 'on'], [20, 'on'], [20, 'off']]] }
+    explain:
+      en: 'At 20 degrees the third heater acts once in one way and once in the other, so something else must play a part, for example a memory. The rule behind the second log is odd, but it is a rule: every temperature has one action.'
+      ar: 'عند 20 درجة تتصرف المدفأة الثالثة مرة على وجه ومرة على الوجه الآخر، فلا بد من عامل آخر، كالذاكرة. أما القاعدة وراء السجل الثاني فغريبة، لكنها قاعدة: لكل درجة حرارة فعل واحد.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if any(x[0] == y[0] and x[1] != y[1] for x in o for y in o)] == [answer]'] }
+  - id: chk-aif-gap
+    ask:
+      - p:
+          en: 'An alarm has two rules: "If there is movement and nobody is at home, sound the alarm" and "If somebody is at home, stay silent". In which case does no rule apply?'
+          ar: 'لجهاز إنذار قاعدتان: «إذا وُجدت حركة ولا أحد في البيت فأطلق الإنذار» و«إذا كان في البيت أحد فابقَ صامتًا». في أي حالة لا تنطبق أي قاعدة؟'
+    options:
+      - { en: 'movement, somebody at home', ar: 'توجد حركة، وفي البيت أحد' }
+      - { en: 'movement, nobody at home', ar: 'توجد حركة، ولا أحد في البيت' }
+      - { en: 'no movement, somebody at home', ar: 'لا حركة، وفي البيت أحد' }
+      - { en: 'no movement, nobody at home', ar: 'لا حركة، ولا أحد في البيت' }
+    correct: [3]
+    given: { cases: [[1, 1], [1, 0], [0, 1], [0, 0]] }
+    stated: [cases]
+    explain:
+      en: 'The first rule needs movement, the second needs a person. People would read the missing case as "stay silent", but a program does only what it was told; the rule set needs an "otherwise".'
+      ar: 'تحتاج القاعدة الأولى إلى حركة، وتحتاج الثانية إلى شخص. يفهم الناس الحالة الناقصة على أنها «ابقَ صامتًا»، لكن البرنامج لا يفعل إلا ما قيل له، فمجموعة القواعد تحتاج إلى «وإلا».'
+    check: { by: claims, claims: ['[i for i, (m, h) in enumerate(given.cases) if not (m == 1 and h == 0) and not h == 1] == [answer]'] }
+  - id: chk-aif-best-threshold
+    ask:
+      - p:
+          en: 'Wanted messages held 1, 2, 2 and 5 links, unwanted ones 4, 6 and 7. A message is marked when it has at least $t$ links. How many errors on these examples does the best choice of $t$ make?'
+          ar: 'في الرسائل المرغوبة 1 و2 و2 و5 من الروابط، وفي المزعجة 4 و6 و7. توضع العلامة على الرسالة إذا كان فيها $t$ من الروابط على الأقل. كم خطأ على هذه الأمثلة ترتكب أفضل قيمة للحد $t$؟'
+    form: { t: num, d: 1, c: ['1', '0', '0', '0'] }
+    given: { wanted: [1, 2, 2, 5], unwanted: [4, 6, 7] }
+    explain:
+      en: 'With $t = 4$ only the wanted message with 5 links is wrong; with $t = 6$ only the unwanted one with 4 links. No $t$ gets both right, because 4 is smaller than 5.'
+      ar: 'مع $t = 4$ تخطئ القاعدة في الرسالة المرغوبة التي فيها 5 روابط فقط، ومع $t = 6$ تخطئ في المزعجة التي فيها 4 روابط فقط. ولا توجد قيمة $t$ تصيب في الاثنتين، لأن 4 أصغر من 5.'
+    check: { by: claims, claims: ['min(len([x for x in given.wanted if x >= t]) + len([x for x in given.unwanted if x < t]) for t in range(0, 10)) == answer'] }
+  - id: chk-aif-new-examples
+    ask:
+      - p:
+          en: 'Program P marks a message with 3 or more links; a person wrote the 3. Program Q marks a message with $t$ or more links and chooses $t$ so that it makes the fewest errors on its examples. Now both get new examples: wanted 0, 1, 4 links, unwanted 6, 7 links, and Q is trained again. Which program lets a message with 4 links through?'
+          ar: 'يضع البرنامج P علامة على كل رسالة فيها 3 روابط أو أكثر، وقد كتب إنسان العدد 3. ويضع البرنامج Q علامة على كل رسالة فيها $t$ من الروابط أو أكثر، ويختار $t$ بحيث تكون أخطاؤه على أمثلته أقل ما يمكن. والآن يحصل كلاهما على أمثلة جديدة: مرغوبة فيها 0 و1 و4 من الروابط، ومزعجة فيها 6 و7، ويُدرَّب Q من جديد. أي برنامج يمرّر رسالة فيها 4 روابط؟'
+    options:
+      - { en: 'only P', ar: 'P فقط' }
+      - { en: 'only Q', ar: 'Q فقط' }
+      - { en: 'both', ar: 'كلاهما' }
+      - { en: 'neither', ar: 'لا هذا ولا ذاك' }
+    correct: [1]
+    given: { fixed: 3, wanted: [0, 1, 4], unwanted: [6, 7], links: 4 }
+    explain:
+      en: 'Every $t$ above 4 and up to 6 separates the new examples without an error, so Q lets the message through. P does not look at examples: 4 is at least 3, so it marks the message until a person changes the rule.'
+      ar: 'كل $t$ أكبر من 4 ولا تتجاوز 6 تفصل الأمثلة الجديدة بلا خطأ، فيمرّر Q الرسالة. أما P فلا ينظر إلى الأمثلة: 4 ليست أقل من 3، فيضع العلامة إلى أن يغيّر إنسان القاعدة.'
+    check: { by: script }
+related: [les-propositional-logic, les-state-space-search, les-supervised-learning, les-ai-limits-ethics]
+provenance: { text: original, data: synthetic }

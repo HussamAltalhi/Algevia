@@ -1,0 +1,355 @@
+id: les-etl-elt
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'ETL and ELT', ar: 'ETL وELT: ترتيب التحويل والتحميل' }
+teaches: [con-etl-elt]
+intro:
+  - p:
+      en: 'A bakery with several shops wants one report on all sales. One till writes prices as text, another writes the day before the month, and a third sends some receipts twice. The report must not run on the tills, because they are needed for selling. So the data is copied to another place and cleaned. Should it be cleaned on the way, or after it has arrived? The answer decides what can still be repaired or asked next year.'
+      ar: 'يريد مخبز له عدة فروع تقريرًا واحدًا عن كل المبيعات. صندوق بيع يكتب الأسعار نصًا، وآخر يكتب اليوم قبل الشهر، وثالث يرسل بعض الإيصالات مرتين. ولا يصح أن يعمل التقرير على صناديق البيع نفسها لأن عملها هو البيع. لذلك تُنسخ البيانات إلى مكان آخر وتُنظَّف. فهل تُنظَّف في الطريق أم بعد وصولها؟ يتوقف على الجواب ما يمكن إصلاحه أو السؤال عنه في العام القادم.'
+objectives:
+  - { en: 'Assign the work of a data transfer to extracting, transforming and loading.', ar: 'توزيع أعمال نقل البيانات على الاستخراج والتحويل والتحميل.' }
+  - { en: 'Choose between ETL and ELT from the requirements and justify the choice.', ar: 'الاختيار بين ETL وELT انطلاقًا من المتطلبات مع تعليل الاختيار.' }
+  - { en: 'Use a staging area and account for every row that was read.', ar: 'استعمال منطقة التجهيز وبيان مصير كل صف قُرئ.' }
+definitions: [trm-etl, trm-staging-area]
+theory:
+  - title: { en: 'Three steps with different risks', ar: 'ثلاث خطوات لكل منها مخاطرها' }
+    body:
+      - p:
+          en: 'Every transfer from an operational system to an analytical one contains the same three kinds of work. It helps to keep them apart, because each fails in its own way.'
+          ar: 'في كل نقل من نظام تشغيلي إلى نظام تحليلي ثلاثة أنواع من العمل. ويفيد الفصل بينها لأن لكل منها طريقته في الفشل.'
+      - table:
+          caption: { en: 'The steps', ar: 'الخطوات' }
+          head:
+            - { en: 'Step', ar: 'الخطوة' }
+            - { en: 'Work', ar: 'العمل' }
+            - { en: 'Typical failure', ar: 'الفشل المعتاد' }
+          rows:
+            - [ { en: 'extract (E)', ar: 'الاستخراج (E)' }, { en: 'read from the source without changing it', ar: 'القراءة من المصدر دون تغييره' }, { en: 'the source is slowed down, or a part is not read', ar: 'إبطاء المصدر، أو عدم قراءة جزء منه' } ]
+            - [ { en: 'transform (T)', ar: 'التحويل (T)' }, { en: 'convert types, units and codes, remove duplicates, join, calculate', ar: 'تحويل الأنواع والوحدات والرموز، وحذف المكرر، والربط، والحساب' }, { en: 'a bad value silently becomes a plausible wrong one', ar: 'تتحول قيمة فاسدة إلى قيمة خاطئة تبدو معقولة دون أي تنبيه' } ]
+            - [ { en: 'load (L)', ar: 'التحميل (L)' }, { en: 'write to the target', ar: 'الكتابة في الهدف' }, { en: 'rows arrive twice or only in part', ar: 'وصول الصفوف مرتين أو وصول بعضها فقط' } ]
+  - title: { en: 'Two orders', ar: 'ترتيبان' }
+    body:
+      - p:
+          en: 'With ETL a separate program transforms the data, and the target receives finished rows only. With ELT the target receives the raw rows, and its own database engine transforms them, usually in SQL. The rules may be word for word the same. What differs is the place of the work, and above all what the target still knows afterwards.'
+          ar: 'في ETL يحوّل برنامج مستقل البيانات، ولا يتلقى الهدف إلا صفوفًا جاهزة. أما في ELT فيتلقى الهدف الصفوف الخام، ثم يحوّلها محرك قاعدة بياناته نفسه، بلغة SQL غالبًا. وقد تكون القواعد هي نفسها حرفيًا. والفرق في مكان العمل، والأهم منه ما يبقى معروفًا لدى الهدف بعد ذلك.'
+      - table:
+          caption: { en: 'ETL and ELT compared', ar: 'مقارنة بين ETL وELT' }
+          head:
+            - { en: 'Question', ar: 'السؤال' }
+            - { en: 'ETL', ar: 'ETL' }
+            - { en: 'ELT', ar: 'ELT' }
+          rows:
+            - [ { en: 'Who does the converting?', ar: 'من يقوم بالتحويل؟' }, { en: 'a program before the target', ar: 'برنامج يسبق الهدف' }, { en: 'the engine of the target', ar: 'محرك الهدف نفسه' } ]
+            - [ { en: 'What does the target hold?', ar: 'ماذا يوجد في الهدف؟' }, { en: 'only the finished rows', ar: 'الصفوف الجاهزة فقط' }, { en: 'raw rows and finished rows', ar: 'الصفوف الخام والصفوف الجاهزة' } ]
+            - [ { en: 'A rule turns out to be wrong', ar: 'تبيّن أن قاعدة ما خاطئة' }, { en: 'extract again, if the source still has the data', ar: 'استخراج جديد إن بقيت البيانات في المصدر' }, { en: 'transform the stored raw rows again', ar: 'تحويل الصفوف الخام المخزنة من جديد' } ]
+            - [ { en: 'A field must never reach the target', ar: 'حقل لا يجوز أن يصل إلى الهدف' }, { en: 'can be removed on the way', ar: 'يمكن حذفه في الطريق' }, { en: 'arrives with the raw rows', ar: 'يصل مع الصفوف الخام' } ]
+            - [ { en: 'Cost', ar: 'التكلفة' }, { en: 'a second place where programs run', ar: 'مكان ثانٍ تعمل فيه البرامج' }, { en: 'storage and computing time in the target', ar: 'مساحة تخزين وزمن حوسبة في الهدف' } ]
+      - note:
+          en: 'The table describes the plain forms. An ETL program can also keep the files it extracted, and then a wrong rule can be repaired as with ELT. Mixed forms are common: remove or mask sensitive fields first, load, and do the rest in the target.'
+          ar: 'يصف الجدول الصورتين البسيطتين. فقد يحتفظ برنامج ETL بالملفات التي استخرجها، وعندها يمكن إصلاح القاعدة الخاطئة كما في ELT. والصور المختلطة شائعة: تُحذف الحقول الحساسة أو تُخفى أولًا، ثم يجري التحميل، ثم تُنجز بقية التحويلات في الهدف.'
+  - title: { en: 'The staging area', ar: 'منطقة التجهيز' }
+    body:
+      - p:
+          en: 'Extracted rows are first stored exactly as they came, with columns of type text if the source cannot be trusted. Two columns are added: where the row came from and when it was read. This gives three advantages: the source is occupied only for reading, a failed transformation starts again without a second extraction, and every finished value can be compared with its original.'
+          ar: 'توضع الصفوف المستخرجة أولًا كما جاءت تمامًا، في أعمدة نصية إذا كان المصدر غير موثوق. ويضاف عمودان: من أين جاء الصف، ومتى قُرئ. وفي ذلك ثلاث فوائد: لا يُشغَل المصدر إلا وقت القراءة، ويُعاد التحويل الفاشل دون استخراج ثانٍ، ويمكن مقارنة كل قيمة نهائية بأصلها.'
+      - p:
+          en: 'Raw data also means raw personal data. The staging area needs its own access rules and a date on which its content is deleted.'
+          ar: 'والبيانات الخام تعني أيضًا بيانات شخصية خامًا. لذلك تحتاج منطقة التجهيز إلى قواعد وصول خاصة بها، وإلى موعد يُحذف فيه محتواها.'
+  - title: { en: 'No row disappears without a reason', ar: 'لا يختفي صف بلا سبب' }
+    body:
+      - p:
+          en: 'A row that breaks a rule is not simply left out. It goes to a table of rejected rows together with the reason. If each row read ends in exactly one of three places, the counts of a run must satisfy this equation:'
+          ar: 'الصف الذي يخالف قاعدة لا يُسقَط ببساطة، بل يوضع في جدول الصفوف المرفوضة مع ذكر السبب. وإذا انتهى كل صف مقروء إلى مكان واحد بالضبط من ثلاثة، فلا بد أن تحقق أعداد التشغيل هذه المعادلة:'
+      - math: '\text{read} = \text{loaded} + \text{rejected} + \text{duplicates}'
+      - p:
+          en: 'If the two sides differ, rows were lost or multiplied. If they agree, that alone does not prove that the values are right; totals of an amount column should be compared as well.'
+          ar: 'إذا اختلف الطرفان فقد ضاعت صفوف أو تضاعفت. أما تساويهما فلا يثبت وحده أن القيم صحيحة، لذلك ينبغي أيضًا مقارنة مجموع عمود المبالغ.'
+examples:
+  - id: ex-etl-steps
+    title: { en: 'A small ETL program', ar: 'برنامج ETL صغير' }
+    problem:
+      - p: { en: 'A till exports three made-up lines: price, day/month/year, shop. The target expects a sortable date and whole cents. How does ETL deliver them?', ar: 'يصدّر صندوق بيع ثلاثة أسطر مختلقة: السعر، ثم اليوم/الشهر/السنة، ثم الفرع. ويتوقع الهدف تاريخًا قابلًا للترتيب ومبلغًا بعدد صحيح من السنتات. كيف يوصلها ETL؟' }
+      - code:
+          lang: python
+          src: |
+            source = ["12.50;01/03/2026;harbour",
+                      "3.20;01/03/2026;market",
+                      "7.05;02/03/2026;harbour"]
+
+            def transform(line):
+                price, day, shop = line.split(";")
+                euros, cents = price.split(".")
+                d, m, y = day.split("/")
+                return f"{y}-{m}-{d}", shop, int(euros) * 100 + int(cents)
+
+            extracted = list(source)                       # E
+            finished = [transform(x) for x in extracted]   # T
+            target = []
+            target.extend(finished)                        # L
+
+            for row in target:
+                print(*row)
+            print("total", sum(row[2] for row in target))
+          out: |
+            2026-03-01 harbour 1250
+            2026-03-01 market 320
+            2026-03-02 harbour 705
+            total 2275
+    steps:
+      - text: { en: 'The date is rearranged to year-month-day. Written this way, text order and time order agree.', ar: 'يُعكس التاريخ إلى سنة-شهر-يوم. وبهذه الكتابة يتفق الترتيب النصي مع الترتيب الزمني.' }
+      - text: { en: 'The price becomes a whole number of cents, so sums stay exact.', ar: 'يصبح السعر عددًا صحيحًا من السنتات، فتبقى المجاميع دقيقة.' }
+      - text: { en: '`target` never sees the original text. If `transform` is wrong, `target` alone cannot show it.', ar: 'لا يرى `target` النص الأصلي أبدًا. فإذا كان في `transform` خطأ فلا يمكن اكتشافه من `target` وحده.' }
+    result: { en: 'Three finished rows with a total of $2275$ cents.', ar: 'ثلاثة صفوف جاهزة مجموعها $2275$ سنتًا.' }
+    check: { by: code }
+  - id: ex-etl-elt-order
+    title: { en: 'The same rules after loading', ar: 'القواعد نفسها بعد التحميل' }
+    problem:
+      - p: { en: 'Now the same three lines are loaded as text into the table `stg_sales`. The database does the converting. Do the totals agree?', ar: 'تُحمَّل الآن الأسطر الثلاثة نفسها نصًا في الجدول `stg_sales`، وتقوم قاعدة البيانات بالتحويل. هل تتفق المجاميع؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE stg_sales(price TEXT, day TEXT, shop TEXT);
+            INSERT INTO stg_sales VALUES
+              ('12.50', '01/03/2026', 'harbour'),
+              ('3.20', '01/03/2026', 'market'),
+              ('7.05', '02/03/2026', 'harbour');
+          src: |
+            CREATE TABLE sales AS
+            SELECT substr(day, 7, 4) || '-' || substr(day, 4, 2)
+                     || '-' || substr(day, 1, 2) AS day,
+                   shop,
+                   CAST(replace(price, '.', '') AS INTEGER) AS cents
+            FROM stg_sales;
+
+            SELECT shop, MIN(day) AS first_day, SUM(cents) AS cents
+            FROM sales
+            GROUP BY shop
+            ORDER BY shop;
+          out: |
+            shop | first_day | cents
+            harbour | 2026-03-01 | 1955
+            market | 2026-03-01 | 320
+    steps:
+      - text: { en: 'Loading was trivial: three text columns, no rule applied.', ar: 'كان التحميل بسيطًا: ثلاثة أعمدة نصية دون تطبيق أي قاعدة.' }
+      - text: { en: 'Removing the point turns 12.50 into 1250. This is right only because every price has exactly two decimals; 3.2 would become 32.', ar: 'حذف النقطة يحوّل 12.50 إلى 1250. ويصح ذلك فقط لأن لكل سعر خانتين عشريتين بالضبط، فلو كُتب 3.2 لصار 32.' }
+      - text: { en: 'The two shops together have as many cents as the ETL program delivered.', ar: 'مجموع الفرعين من السنتات يساوي ما أوصله برنامج ETL.' }
+        math: '1955 + 320 = 2275'
+      - text: { en: '`stg_sales` is still there. A better rule can be applied to it tomorrow.', ar: 'ما زال `stg_sales` موجودًا، ويمكن أن تُطبَّق عليه غدًا قاعدة أفضل.' }
+    result: { en: 'Harbour has $1955$ cents, market $320$. The order of the steps does not change the result; it changes what remains afterwards.', ar: 'لدى harbour ‏$1955$ سنتًا، ولدى market ‏$320$. لا يغيّر ترتيب الخطوات النتيجة، بل يغيّر ما يبقى بعدها.' }
+    check: { by: code }
+  - id: ex-etl-new-question
+    title: { en: 'A question nobody had expected', ar: 'سؤال لم يتوقعه أحد' }
+    problem:
+      - p: { en: 'So far, a rule dropped cancelled orders, and the report table `revenue` holds one total per shop. Now management asks what share of the orders is cancelled in each shop. The raw orders were kept.', ar: 'كانت قاعدة ما تُسقط الطلبات الملغاة حتى الآن، وفي جدول التقرير `revenue` مجموع واحد لكل فرع. وتسأل الإدارة الآن عن نسبة الطلبات الملغاة في كل فرع. وقد حُفظت الطلبات الخام.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE stg_orders(id INTEGER, shop TEXT, cents INTEGER, status TEXT);
+            INSERT INTO stg_orders VALUES
+              (1, 'harbour', 900, 'paid'), (2, 'harbour', 400, 'cancelled'),
+              (3, 'harbour', 650, 'paid'), (4, 'harbour', 300, 'paid'),
+              (5, 'market', 500, 'cancelled'), (6, 'market', 750, 'paid');
+            CREATE TABLE revenue AS
+              SELECT shop, SUM(cents) AS cents FROM stg_orders
+              WHERE status = 'paid' GROUP BY shop;
+          src: |
+            SELECT shop,
+                   COUNT(*) AS orders,
+                   SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
+            FROM stg_orders
+            GROUP BY shop
+            ORDER BY shop;
+          out: |
+            shop | orders | cancelled
+            harbour | 4 | 1
+            market | 2 | 1
+    steps:
+      - text: { en: '`revenue` has the columns `shop` and `cents`. The number of orders cannot be recovered from a sum.', ar: 'في `revenue` العمودان `shop` و`cents`. ولا يمكن استرجاع عدد الطلبات من مجموع.' }
+      - text: { en: 'The raw table still holds every order with its status, so a new query is enough. With finished rows only, the past would be lost, unless the source still had it.', ar: 'ما زال الجدول الخام يحوي كل طلب مع حالته، فيكفي استعلام جديد. ولو لم تبق إلا الصفوف الجاهزة لضاع الماضي، ما لم يكن المصدر ما زال يحتفظ به.' }
+    result: { en: 'In harbour $1$ of $4$ orders was cancelled, in market $1$ of $2$.', ar: 'أُلغي في harbour ‏$1$ من $4$ طلبات، وفي market ‏$1$ من $2$.' }
+    check: { by: code }
+  - id: ex-etl-silent-zero
+    title: { en: 'The conversion that never complains', ar: 'التحويل الذي لا يعترض أبدًا' }
+    problem:
+      - p: { en: 'A staging column of quantities holds the texts 4, 5, n/a and an empty text. What do sum and average say before and after bad values are set aside?', ar: 'في عمود كميات بمنطقة التجهيز النصوص 4 و5 وn/a ونص فارغ. ماذا يعطي المجموع والمتوسط قبل عزل القيم الفاسدة وبعده؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE stg_items(line INTEGER, qty TEXT);
+            INSERT INTO stg_items VALUES (1, '4'), (2, '5'), (3, 'n/a'), (4, '');
+          src: |
+            SELECT 'all rows' AS rule, COUNT(*) AS n,
+                   SUM(CAST(qty AS INTEGER)) AS total,
+                   AVG(CAST(qty AS INTEGER)) AS average
+            FROM stg_items
+            UNION ALL
+            SELECT 'digits only', COUNT(*),
+                   SUM(CAST(qty AS INTEGER)), AVG(CAST(qty AS INTEGER))
+            FROM stg_items
+            WHERE qty <> '' AND qty NOT GLOB '*[^0-9]*';
+          out: |
+            rule | n | total | average
+            all rows | 4 | 9 | 2.25
+            digits only | 2 | 9 | 4.5
+    steps:
+      - text: { en: 'SQLite turns a text that does not begin with a number into 0, without an error. Many other systems stop with an error instead; look it up for yours.', ar: 'يحوّل SQLite النص الذي لا يبدأ بعدد إلى 0 دون أي خطأ. وتتوقف أنظمة أخرى كثيرة برسالة خطأ بدلًا من ذلك، فراجع سلوك نظامك.' }
+      - text: { en: 'The sum looks right, because adding 0 changes nothing. Only the average shows the damage: two unknown quantities were counted as zero.', ar: 'يبدو المجموع صحيحًا لأن إضافة 0 لا تغيّر شيئًا. والمتوسط وحده يكشف الضرر: عُدّت كميتان مجهولتان صفرًا.' }
+      - text: { en: 'The condition accepts a text only if it is not empty and contains no character other than a digit. `GLOB` is a pattern comparison of SQLite; other systems have their own operators for it. The other rows belong among the rejected ones.', ar: 'لا يقبل الشرط النص إلا إذا كان غير فارغ ولا يحوي سوى أرقام. و`GLOB` مقارنة بنمط خاصة بنظام SQLite، وللأنظمة الأخرى معاملاتها لهذا الغرض. ومكان الصفوف الأخرى بين الصفوف المرفوضة.' }
+    result: { en: 'The average over the $2$ usable rows is $4.5$, not $2.25$.', ar: 'متوسط الصفوف الصالحة، وعددها $2$، هو $4.5$ وليس $2.25$.' }
+    check: { by: code }
+  - id: ex-etl-reconcile
+    title: { en: 'Accounting for every row', ar: 'مصير كل صف' }
+    problem:
+      - p: { en: 'Each receipt should arrive once, with a whole number as quantity and a known shop. Sort the made-up rows into loaded, rejected and duplicate, and test the count.', ar: 'ينبغي أن يصل كل إيصال مرة واحدة، بكمية هي عدد صحيح وبفرع معروف. وزّع الصفوف المختلقة على محمَّل ومرفوض ومكرر، ثم افحص العدد.' }
+      - code:
+          lang: python
+          src: |
+            rows = [(501, "harbour", "2"), (502, "market", "n/a"),
+                    (503, "market", "1"), (501, "harbour", "2"),
+                    (504, "habour", "5"), (505, "station", "3")]
+            shops = {"harbour", "market", "station"}
+            loaded, rejected, duplicates = {}, [], 0
+
+            for receipt, shop, qty in rows:
+                if not qty.isdecimal():
+                    rejected.append((receipt, "quantity"))
+                elif shop not in shops:
+                    rejected.append((receipt, "unknown shop"))
+                elif receipt in loaded:
+                    duplicates += 1
+                else:
+                    loaded[receipt] = (shop, int(qty))
+
+            print("loaded", list(loaded))
+            print("rejected", rejected)
+            print("counts", len(rows), len(loaded), len(rejected), duplicates)
+            print("balanced", len(rows) == len(loaded) + len(rejected) + duplicates)
+          out: |
+            loaded [501, 503, 505]
+            rejected [(502, 'quantity'), (504, 'unknown shop')]
+            counts 6 3 2 1
+            balanced True
+    steps:
+      - text: { en: 'The branches of the `if` exclude each other, so each row is counted once.', ar: 'فروع `if` يستبعد بعضها بعضًا، فيُعدّ كل صف مرة واحدة.' }
+      - text: { en: 'Receipt 504 has a typing error in the name of the shop. The reason in the list tells somebody what to correct at the source.', ar: 'في الإيصال 504 خطأ كتابي في اسم الفرع. والسبب المسجّل في القائمة يدل على ما ينبغي تصحيحه عند المصدر.' }
+      - text: { en: 'The four numbers fit together.', ar: 'الأعداد الأربعة متوافقة.' }
+        math: '6 = 3 + 2 + 1'
+    result: { en: 'Of $6$ rows, $3$ are loaded, $2$ rejected and $1$ is a duplicate.', ar: 'من $6$ صفوف: ‏$3$ محمَّلة، و$2$ مرفوضان، و$1$ مكرر.' }
+    check: { by: code }
+  - id: ex-etl-allow-list
+    title: { en: 'A new column at the source', ar: 'عمود جديد في المصدر' }
+    problem:
+      - p: { en: 'Names of customers must not reach the target. One team removes the field `name`; another passes on only the fields the report needs. One day the source gets the new field `phone`. What arrives in each case?', ar: 'لا يجوز أن تصل أسماء العملاء إلى الهدف. فريق يحذف الحقل `name`، وفريق آخر لا يمرر إلا الحقول التي يحتاج إليها التقرير. وذات يوم يُضاف إلى المصدر الحقل الجديد `phone`. ماذا يصل في كل حالة؟' }
+      - code:
+          lang: javascript
+          src: |
+            const row = { name: "Sample Person", phone: "000-000", product: "bread", qty: 2 };
+            const forbidden = ["name"];
+            const needed = ["product", "qty"];
+
+            const blockList = Object.keys(row).filter(f => !forbidden.includes(f));
+            const allowList = Object.keys(row).filter(f => needed.includes(f));
+
+            console.log("without forbidden:", blockList.join(", "));
+            console.log("only needed:", allowList.join(", "));
+          out: |
+            without forbidden: phone, product, qty
+            only needed: product, qty
+    steps:
+      - text: { en: 'A list of forbidden fields knows only the fields that existed when it was written. Everything new passes through.', ar: 'لا تعرف قائمة الحقول الممنوعة إلا الحقول التي كانت موجودة عند كتابتها، فيمرّ كل حقل جديد.' }
+      - text: { en: 'A list of needed fields stops anything unknown. The transfer should report the new field, so that somebody decides about it.', ar: 'أما قائمة الحقول اللازمة فتوقف كل مجهول. وينبغي أن يُبلَّغ عن الحقل الجديد أثناء النقل كي يتخذ شخص ما قرارًا بشأنه.' }
+      - text: { en: 'The filter must run before the load. In pure ELT, name and phone would already be in the raw tables.', ar: 'يجب أن يعمل الترشيح قبل التحميل. ففي ELT الخالص يكون الاسم والهاتف قد دخلا الجداول الخام من قبل.' }
+    result: { en: 'The list of needed fields lets only `product` and `qty` through; the other one also lets `phone` through.', ar: 'لا تمرّر قائمة الحقول اللازمة إلا `product` و`qty`، أما القائمة الأخرى فتمرّر `phone` أيضًا.' }
+    check: { by: code }
+  - id: ex-etl-source-window
+    title: { en: 'How long is the source occupied?', ar: 'كم من الوقت يبقى المصدر مشغولًا؟' }
+    problem:
+      - p: { en: 'A made-up source has $3600000$ rows. It can deliver $4000$ rows per second; the transformation manages $1000$ rows per second. Plan A transforms each row while reading. Plan B first writes everything to a staging area that keeps up with the reading, then transforms from there. Compare how long the source is occupied and when the transformation is finished.', ar: 'في مصدر مختلق $3600000$ صف. يستطيع المصدر تسليم $4000$ صف في الثانية، ويعالج التحويل $1000$ صف في الثانية. تحوّل الخطة A كل صف أثناء القراءة. أما الخطة B فتكتب كل شيء أولًا في منطقة تجهيز تواكب سرعة القراءة، ثم تحوّله من هناك. قارن مدة انشغال المصدر ووقت انتهاء التحويل.' }
+    given: { rows: 3600000, read: 4000, transform: 1000 }
+    steps:
+      - text: { en: 'In plan A the slower part sets the pace, and the source has to wait for it.', ar: 'في الخطة A يحدد الجزء الأبطأ السرعة، وعلى المصدر أن ينتظره.' }
+        math: 'A = \frac{3600000}{1000} = 3600'
+      - text: { en: 'In plan B the source works at its own speed and is then free.', ar: 'في الخطة B يعمل المصدر بسرعته ثم يتفرغ.' }
+        math: 'B = \frac{3600000}{4000} = 900'
+      - text: { en: 'But plan B transforms only afterwards, so it finishes later as a whole.', ar: 'لكن الخطة B لا تبدأ التحويل إلا بعد ذلك، فتنتهي في المجمل بعد الخطة A.' }
+        math: 'T_B = 900 + 3600 = 4500'
+    values:
+      'A': 'given.rows / given.transform'
+      'B': 'given.rows / given.read'
+      'T_B': 'given.rows / given.read + given.rows / given.transform'
+    result: { en: 'The source is occupied for $3600$ s in plan A and $900$ s in plan B. Plan B is finished after $4500$ s, plan A after 3600 s. Staging protects the source and costs total time.', ar: 'ينشغل المصدر $3600$ ثانية في الخطة A و$900$ ثانية في الخطة B. وتنتهي الخطة B بعد $4500$ ثانية، والخطة A بعد 3600 ثانية. فمنطقة التجهيز تحمي المصدر مقابل زيادة في الزمن الكلي.' }
+    answer: [3600, 900, 4500]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] * min(given.read, given.transform) == given.rows'
+        - 'answer[1] * given.read == given.rows'
+        - '(answer[2] - answer[1]) * given.transform == given.rows'
+applications:
+  - p:
+      en: 'Whoever builds reports from several systems faces this decision: a clinic that combines appointments and invoices, a town that brings together the counts of its bicycle stations, a shop with an online and a physical till. Where a report reads from a file that somebody corrects by hand every month, there is a transformation too, only an undocumented one.'
+      ar: 'يواجه هذا القرارَ كل من يبني تقارير من عدة أنظمة: عيادة تجمع بين المواعيد والفواتير، ومدينة تجمع قراءات محطات عدّ الدراجات، ومتجر له بيع إلكتروني وصندوق بيع في الفرع. وحين يقرأ التقرير من ملف يصححه شخص بيده كل شهر فهناك تحويل أيضًا، لكنه غير موثّق.'
+mistakes:
+  - wrong: { en: 'Overwriting the raw rows with the cleaned ones.', ar: 'كتابة الصفوف المنظّفة فوق الصفوف الخام.' }
+    right: { en: 'Write the cleaned rows to another table. Only then can a rule be corrected and applied again.', ar: 'اكتب الصفوف المنظّفة في جدول آخر. عندها فقط يمكن تصحيح القاعدة وتطبيقها من جديد.' }
+  - wrong: { en: 'Letting a report read directly from the staging area because the data is there earlier.', ar: 'جعل التقرير يقرأ من منطقة التجهيز مباشرة لأن البيانات تصل إليها أبكر.' }
+    right: { en: 'There it is unchecked and may be half complete. Reports read the finished tables.', ar: 'البيانات هناك غير مفحوصة وقد تكون ناقصة. تقرأ التقارير من الجداول الجاهزة.' }
+  - wrong: { en: 'Choosing ELT and planning to delete forbidden fields later in the target.', ar: 'اختيار ELT مع التخطيط لحذف الحقول الممنوعة لاحقًا في الهدف.' }
+    right: { en: 'By then they have been stored, and perhaps copied into a backup. Such fields are removed before the load.', ar: 'تكون عندها قد خُزّنت، وربما نُسخت في نسخة احتياطية. تُحذف هذه الحقول قبل التحميل.' }
+summary:
+  - { en: 'ETL transforms before the target, ELT inside it; the rules can be the same.', ar: 'يجري التحويل في ETL قبل الهدف، وفي ELT داخله، وقد تكون القواعد نفسها.' }
+  - { en: 'Kept raw rows make it possible to correct rules and to answer new questions.', ar: 'الاحتفاظ بالصفوف الخام يتيح تصحيح القواعد والإجابة عن أسئلة جديدة.' }
+  - { en: 'What must not be stored in the target is removed before loading.', ar: 'ما لا يجوز تخزينه في الهدف يُحذف قبل التحميل.' }
+  - { en: 'A staging area relieves the source and allows a restart without a new extraction.', ar: 'تخفف منطقة التجهيز العبء عن المصدر وتتيح إعادة المحاولة دون استخراج جديد.' }
+  - { en: 'Every row read is loaded, rejected with a reason, or recognised as a duplicate.', ar: 'كل صف مقروء إما محمَّل، وإما مرفوض مع السبب، وإما معروف بأنه مكرر.' }
+checks:
+  - id: chk-etl-forbidden-field
+    ask:
+      - p: { en: 'A field with health data must never be stored in the target, not even for a short time. Which sequences meet this condition?', ar: 'حقل فيه بيانات صحية لا يجوز أن يُخزَّن في الهدف أبدًا، ولو لوقت قصير. أي التسلسلات يحقق هذا الشرط؟' }
+    options:
+      - { en: 'extract, load into raw tables, remove the field there', ar: 'استخراج، ثم تحميل في جداول خام، ثم حذف الحقل هناك' }
+      - { en: 'extract, remove the field, load, do the other transformations in the target', ar: 'استخراج، ثم حذف الحقل، ثم تحميل، ثم بقية التحويلات في الهدف' }
+      - { en: 'extract, load into raw tables, hide the field from the reports', ar: 'استخراج، ثم تحميل في جداول خام، ثم إخفاء الحقل عن التقارير' }
+      - { en: 'extract, remove the field, do the other transformations, load', ar: 'استخراج، ثم حذف الحقل، ثم بقية التحويلات، ثم تحميل' }
+    correct: [1, 3]
+    given: { options: [[extract, load, remove], [extract, remove, load, transform], [extract, load, hide], [extract, remove, transform, load]] }
+    explain:
+      en: 'What counts is that the removal comes before the load. The mixed form does that as well as pure ETL. Deleting or hiding afterwards comes too late: the field was stored.'
+      ar: 'المهم أن يسبق الحذفُ التحميلَ. وتحقق الصورة المختلطة ذلك كما يحققه ETL الخالص. أما الحذف أو الإخفاء بعد التحميل فيأتي متأخرًا لأن الحقل قد خُزّن.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if "remove" in o[:o.index("load")]] == list(answer)'] }
+  - id: chk-etl-missing-rows
+    ask:
+      - p: { en: 'A run reports: $5000$ rows read, $4870$ loaded, $83$ rejected, $12$ duplicates. For how many rows is there no explanation?', ar: 'أبلغ تشغيل عن: $5000$ صف مقروء، و$4870$ محمَّل، و$83$ مرفوض، و$12$ مكرر. كم صفًا لا تفسير له؟' }
+    form: { t: num, d: 1, c: ['35', '0', '0', '0'] }
+    given: { read: 5000, loaded: 4870, rejected: 83, duplicates: 12 }
+    explain:
+      en: '$4870 + 83 + 12 = 4965$, and $5000 - 4965 = 35$. These rows left the run without a trace, so the run should not be published before the cause is known.'
+      ar: '$4870 + 83 + 12 = 4965$، و$5000 - 4965 = 35$. خرجت هذه الصفوف من التشغيل دون أثر، فلا ينبغي نشر نتيجته قبل معرفة السبب.'
+    check: { by: claims, claims: ['given.loaded + given.rejected + given.duplicates + answer == given.read'] }
+  - id: chk-etl-still-answerable
+    ask:
+      - p: { en: 'An ETL job kept only the table `daily(shop, day, total)` with the revenue of each shop and day; the extracted receipts were deleted. Which question can still be answered?', ar: 'لم تُبقِ عملية ETL إلا الجدول `daily(shop, day, total)`، وفيه إيراد كل فرع في كل يوم، وحُذفت الإيصالات المستخرجة. أي سؤال ما زالت الإجابة عنه ممكنة؟' }
+    options:
+      - { en: 'At what hour is the shop fullest?', ar: 'في أي ساعة يكون الفرع أكثر ازدحامًا؟' }
+      - { en: 'How large is the average receipt?', ar: 'ما متوسط قيمة الإيصال؟' }
+      - { en: 'Which shop took the most money in March?', ar: 'أي فرع كانت إيراداته الأعلى في مارس؟' }
+      - { en: 'Which product is sold most?', ar: 'ما المنتج الأكثر مبيعًا؟' }
+    correct: [2]
+    given: { have: [shop, day, total], options: [[shop, hour, receipt], [total, receipt], [shop, day, total], [product, qty]] }
+    explain:
+      en: 'Days can be added up to months. Hour, receipt and product were lost in the summing, and no query brings them back.'
+      ar: 'يمكن جمع الأيام في أشهر. أما الساعة والإيصال والمنتج فضاعت عند الجمع، ولا يعيدها أي استعلام.'
+    check: { by: claims, claims: ['[i for i, o in enumerate(given.options) if all(x in given.have for x in o)] == [answer]'] }
+  - id: chk-etl-repair-range
+    ask:
+      - p: { en: 'A rule has been wrong for $90$ days. The source keeps the last $30$ days, the staging area the last $60$. For how many days can the finished table be corrected?', ar: 'كانت إحدى القواعد خاطئة طوال $90$ يومًا. يحتفظ المصدر بآخر $30$ يومًا، وتحتفظ منطقة التجهيز بآخر $60$ يومًا. لكم يومًا يمكن تصحيح الجدول النهائي؟' }
+    form: { t: num, d: 1, c: ['60', '0', '0', '0'] }
+    given: { wrong: 90, source: 30, staging: 60 }
+    explain:
+      en: 'Both keep the most recent days, so the 30 days of the source are contained in the 60 of the staging area. They must not be added. The oldest 30 days stay wrong and should be marked as such.'
+      ar: 'يحتفظ كلاهما بأحدث الأيام، فأيام المصدر وعددها 30 واقعة ضمن أيام منطقة التجهيز وعددها 60. ولا يجوز جمعهما. وتبقى أقدم 30 يومًا خاطئة، وينبغي تمييزها بذلك.'
+    check: { by: claims, claims: ['len([d for d in range(1, int(given.wrong) + 1) if d <= given.source or d <= given.staging]) == answer'] }
+related: [les-data-architecture, les-data-pipelines, les-data-profiling-rules, les-sql-select]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,300 @@
+id: les-architecture-styles
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'Architectural styles', ar: 'الأنماط المعمارية' }
+teaches: [con-architecture-style]
+intro:
+  - p:
+      en: 'A team splits its working program into twelve services, because that is said to be modern. Afterwards every page is slower, one failing service stops five others, and a small change needs four releases. Another team does the same and is glad about it. The style was the same; the reasons were not. What does a style give, and what does it take?'
+      ar: 'يقسّم فريق برنامجه العامل إلى اثنتي عشرة خدمة لأن ذلك يُعد حديثًا. وبعدها تصبح كل صفحة أبطأ، ويوقف تعطل خدمة واحدة خمس خدمات أخرى، ويحتاج تغيير صغير إلى أربع عمليات نشر. ويفعل فريق آخر الشيء نفسه ويسعد به. النمط واحد، لكن الأسباب مختلفة. فماذا يعطي النمط، وماذا يأخذ؟'
+objectives:
+  - { en: 'Check the dependencies of a program against the rule of its layers.', ar: 'فحص اعتماديات برنامج وفق قاعدة طبقاته.' }
+  - { en: 'Calculate what a chain of network calls costs in time and availability.', ar: 'حساب ما تكلّفه سلسلة من استدعاءات الشبكة من زمن وتوافر.' }
+  - { en: 'Decide whether splitting a program into services pays in a described case.', ar: 'الحكم في حالة موصوفة: هل يفيد تقسيم البرنامج إلى خدمات؟' }
+  - { en: 'Handle events that arrive late or twice.', ar: 'التعامل مع أحداث تصل متأخرة أو مكررة.' }
+definitions: [trm-layered-architecture, trm-monolith, trm-microservices, trm-event-driven]
+theory:
+  - title: { en: 'A style is a restriction', ar: 'النمط تقييد' }
+    body:
+      - p:
+          en: 'If every module may use every other one, nobody can say what a change will touch. An architectural style forbids some connections and gains a property in return. The names are conventions, and real systems mix styles: services that are layered inside and exchange events outside are common. So do not ask which style is the best one. Ask which restriction buys the quality you need.'
+          ar: 'إذا جاز لكل وحدة أن تستعمل أي وحدة أخرى فلن يعرف أحد ما الذي سيمسه التغيير. يمنع النمط المعماري بعض الصلات ويكسب مقابل ذلك خاصية. والأسماء اصطلاحات، والأنظمة الحقيقية تمزج الأنماط: فمن الشائع أن تكون الخدمات طبقات من الداخل وأن تتبادل الأحداث في الخارج. لذلك لا تسأل عن أفضل نمط، بل اسأل: أي تقييد يمنحك الجودة التي تحتاج إليها؟'
+  - title: { en: 'Layers: dependencies point downwards', ar: 'الطبقات: الاعتماديات تتجه إلى الأسفل' }
+    body:
+      - p:
+          en: 'A layered architecture sorts the modules by task, often presentation at the top, then the rules of the business, then storage. A module may use its own layer and those below, never one above. This is the relaxed form. In the strict form it may use, besides its own layer, only the next one below. The gain: a layer can be exchanged or tested without the ones above. The price: some requests are only passed on, and a new field on the page often needs an edit in every layer.'
+          ar: 'ترتّب معمارية الطبقات (layered architecture) الوحدات بحسب مهمتها: العرض في الأعلى غالبًا، ثم قواعد العمل، ثم التخزين. يجوز للوحدة أن تستعمل طبقتها وما تحتها، ولا يجوز لها أن تستعمل طبقة أعلى منها. وهذه هي الصيغة المرنة. وفي الصيغة الصارمة لا تستعمل، إلى جانب طبقتها، إلا الطبقة التي تحتها مباشرة. المكسب: يمكن تبديل طبقة أو اختبارها دون الطبقات التي فوقها. والثمن: طلبات لا يحدث فيها سوى التمرير، وكثيرًا ما يحتاج حقل جديد في الصفحة إلى تعديل في كل طبقة.'
+  - title: { en: 'One program or many services', ar: 'برنامج واحد أم خدمات كثيرة' }
+    body:
+      - p:
+          en: 'A monolith is released as one unit. That does not mean disorder: divided into modules with narrow interfaces, it keeps most changes local. Calls inside it are fast, they do not fail on the way, and one database transaction can cover several modules.'
+          ar: 'يُنشر التطبيق الأحادي (monolith) وحدةً واحدة. ولا يعني هذا الفوضى: فإذا قُسّم إلى وحدات ذات واجهات ضيقة بقيت معظم التغييرات في موضعها. والاستدعاءات داخله سريعة ولا تضيع في الطريق، ويمكن لمعاملة واحدة في قاعدة البيانات أن تشمل عدة وحدات.'
+      - p:
+          en: 'Microservices put the borders into the network. Each service runs, is released and is scaled on its own and keeps its own data. This helps when parts really differ: in their load, in the rhythm of their changes, in the teams that own them. In exchange, every call can be slow or fail, there is no simple common transaction, and there is more to operate and to watch. Splitting is therefore not an improvement in itself. If two services always have to be changed and released together, they have the price of both worlds.'
+          ar: 'تنقل الخدمات المصغّرة (microservices) الحدود إلى الشبكة. تعمل كل خدمة وتُنشر وتُوسَّع وحدها، وتحتفظ ببياناتها. وهذا مفيد حين تختلف الأجزاء فعلًا: في حملها، أو في إيقاع تغييرها، أو في الفرق المسؤولة عنها. وفي المقابل قد يبطئ أي استدعاء أو يفشل، ولا توجد معاملة مشتركة بسيطة، ويزيد ما يجب تشغيله ومراقبته. فالتقسيم إذن ليس تحسينًا في ذاته. وإذا كان لا بد دائمًا من تغيير خدمتين ونشرهما معًا فقد جمعتا عيوب الطريقتين.'
+  - title: { en: 'Asking and waiting, or announcing', ar: 'السؤال والانتظار أم الإعلان' }
+    body:
+      - p:
+          en: 'In a synchronous call the caller waits for the answer. So it inherits the time and the failures of everything it calls. If all $n$ services of a chain are needed, and they fail independently of each other, their availabilities multiply:'
+          ar: 'في الاستدعاء المتزامن ينتظر المستدعي الرد، فيرث زمن كل ما يستدعيه وأعطاله. إذا كانت كل خدمات السلسلة لازمة وعددها $n$، وكانت أعطالها مستقلة بعضها عن بعض، فإن قيم توافرها تُضرب:'
+      - math: 'A = A_1 \cdot A_2 \cdots A_n'
+      - p:
+          en: 'In an event-driven architecture a part announces what has happened, for example "order 17 placed". Usually an intermediary, the broker, stores the message and passes it on to all subscribers. The sender does not wait and does not know them. A new receiver can be added without touching the sender. The price is paid by the receivers:'
+          ar: 'في المعمارية الموجَّهة بالأحداث (event-driven architecture) يعلن الجزء ما حدث، مثل «سُجّل الطلب 17». وفي العادة يخزّن وسيط (broker) الرسالة ويمررها إلى كل المشتركين. لا ينتظر المُرسل ولا يعرفهم، ويمكن إضافة مستقبل جديد دون المساس بالمُرسل. أما الثمن فيدفعه المستقبلون:'
+      - list:
+          - { en: 'For a while the parts hold different data, and only later do they agree. This is called eventual consistency.', ar: 'تختلف البيانات بين الأجزاء مدة من الزمن، ثم تتوافق. ويسمى هذا الاتساق اللاحق (eventual consistency).' }
+          - { en: 'Depending on the broker and its settings, a message can arrive twice or after a later one.', ar: 'قد تصل الرسالة مرتين أو بعد رسالة أحدث منها، ويتوقف ذلك على الوسيط وإعداداته.' }
+          - { en: 'No single place shows the whole course of an order. Finding an error takes more work.', ar: 'لا يوجد موضع واحد يعرض مسار الطلب كله، فيحتاج العثور على الخطأ إلى جهد أكبر.' }
+      - p:
+          en: 'An event is a fact in the past, and the sender expects nothing. A command ("charge 20") wants something from one particular receiver. Whoever needs the result before going on needs a call or a command with an answer, not an event.'
+          ar: 'الحدث واقعة مضت، ولا يتوقع مُرسله شيئًا. أما الأمر (command)، مثل «اخصم 20»، فيطلب شيئًا من مستقبل معيّن. ومن يحتاج إلى النتيجة قبل أن يتابع فهو يحتاج إلى استدعاء أو إلى أمر له رد، لا إلى حدث.'
+      - table:
+          caption: { en: 'What is bought, and with what', ar: 'ماذا نشتري وبماذا' }
+          head:
+            - { en: 'Style', ar: 'النمط' }
+            - { en: 'Gain', ar: 'المكسب' }
+            - { en: 'Price', ar: 'الثمن' }
+            - { en: 'A good sign for it', ar: 'علامة على ملاءمته' }
+          rows:
+            - [ { en: 'layers', ar: 'الطبقات' }, { en: 'clear direction of dependencies', ar: 'اتجاه واضح للاعتماديات' }, { en: 'requests that are only passed on', ar: 'طلبات تُمرَّر فحسب' }, { en: 'one team, one release', ar: 'فريق واحد ونشر واحد' } ]
+            - [ { en: 'microservices', ar: 'الخدمات المصغّرة' }, { en: 'separate release, load and data', ar: 'نشر وحمل وبيانات منفصلة' }, { en: 'network, operation, no common transaction', ar: 'الشبكة والتشغيل وغياب المعاملة المشتركة' }, { en: 'parts with very different load or rhythm', ar: 'أجزاء يختلف حملها أو إيقاعها كثيرًا' } ]
+            - [ { en: 'events', ar: 'الأحداث' }, { en: 'sender independent of receivers, peaks are absorbed', ar: 'استقلال المُرسل عن المستقبلين وامتصاص الذروة' }, { en: 'data differ for a while, order and repetition', ar: 'اختلاف البيانات مؤقتًا، والترتيب والتكرار' }, { en: 'the reaction may come later', ar: 'يجوز أن تأتي الاستجابة لاحقًا' } ]
+examples:
+  - id: ex-style-layers
+    title: { en: 'Which arrow breaks the rule?', ar: 'أي سهم يخالف القاعدة؟' }
+    problem:
+      - p:
+          en: 'Page and Form belong to layer 1 (presentation), Order and Price to layer 2 (rules), Table to layer 3 (storage). The arrows show who uses whom: Page→Order, Form→Price, Form→Table, Order→Price, Order→Table, Price→Table, Table→Price. How many arrows are forbidden in the relaxed form, and how many in the strict form?'
+          ar: 'تنتمي Page وForm إلى الطبقة 1 (العرض)، وOrder وPrice إلى الطبقة 2 (القواعد)، وTable إلى الطبقة 3 (التخزين). تبيّن الأسهم من يستعمل من: Page→Order وForm→Price وForm→Table وOrder→Price وOrder→Table وPrice→Table وTable→Price. كم سهمًا ممنوعًا في الصيغة المرنة، وكم سهمًا في الصيغة الصارمة؟'
+      - diagram:
+          kind: graph
+          directed: true
+          nodes: [Page, Order, Table, Price, Form]
+          edges: [[0, 1], [4, 3], [4, 2], [1, 3], [1, 2], [3, 2], [2, 3]]
+        alt: { en: 'Directed graph with the seven arrows named in the text. Between Price and Table there is an arrow in each direction.', ar: 'مخطط موجَّه (ويُسمّى أيضًا رسمًا بيانيًا موجَّهًا) فيه الأسهم السبعة المذكورة في النص. وبين Price وTable سهم في كل اتجاه.' }
+    given:
+      layer: { Page: 1, Form: 1, Order: 2, Price: 2, Table: 3 }
+      uses: [[Page, Order], [Form, Price], [Form, Table], [Order, Price], [Order, Table], [Price, Table], [Table, Price]]
+    stated: [layer]
+    steps:
+      - text: { en: 'Compare the layer numbers of every arrow. Only Table→Price leads upwards: storage asks the rules.', ar: 'قارن رقمي الطبقتين عند كل سهم. لا يصعد إلا Table→Price: التخزين يسأل القواعد.' }
+      - text: { en: 'Order→Price stays in its layer, which is allowed. Form→Table skips a layer. That is forbidden only in the strict form.', ar: 'يبقى Order→Price داخل طبقته، وهذا جائز. ويقفز Form→Table فوق طبقة، وهذا ممنوع في الصيغة الصارمة وحدها.' }
+      - text: { en: 'The upward arrow also closes a cycle, Price→Table→Price. Neither of the two can be tested or exchanged alone any more. Repair: Price reads the raw value from Table and calculates with it itself.', ar: 'يُغلق السهم الصاعد أيضًا دورة هي Price→Table→Price، فلا يمكن اختبار أي منهما أو تبديله وحده. الإصلاح: تقرأ Price القيمة الخام من Table وتجري الحساب بنفسها.' }
+    result: { en: 'Relaxed: $1$ forbidden arrow. Strict: $2$ forbidden arrows.', ar: 'في الصيغة المرنة سهم ممنوع واحد ($1$)، وفي الصارمة سهمان ($2$).' }
+    answer: [1, 2]
+    check:
+      by: claims
+      claims:
+        - 'len([1 for a, b in given.uses if given.layer[b] < given.layer[a]]) == answer[0]'
+        - 'len([1 for a, b in given.uses if given.layer[b] - given.layer[a] not in (0, 1)]) == answer[1]'
+  - id: ex-style-chatty
+    title: { en: 'Six small questions over the network', ar: 'ستة أسئلة صغيرة عبر الشبكة' }
+    problem:
+      - p:
+          en: 'A page needs 6 values, one after another, and each takes 2 ms to calculate. Inside one program the call itself costs almost nothing (we count 0). Now the calculation moves to a service, and every trip there and back takes 5 ms (made-up figures). Compare: one program, six separate requests, and one request that asks for all 6 values.'
+          ar: 'تحتاج صفحة إلى 6 قيم على التتابع، ويستغرق حساب كل منها 2 ms. داخل البرنامج الواحد لا يكلّف الاستدعاء نفسه شيئًا يُذكر (نحسبه 0). والآن يُنقل الحساب إلى خدمة، وتستغرق كل رحلة ذهاب وإياب 5 ms (أرقام مختلقة). قارن بين: برنامج واحد، وستة طلبات منفصلة، وطلب واحد يسأل عن القيم كلها وعددها 6.'
+    given: { asked: 6, work: 2, local: 0, trip: 5 }
+    steps:
+      - text: { en: 'One program: only the calculation counts.', ar: 'برنامج واحد: لا يُحسب إلا الحساب نفسه.' }
+        math: '6 \cdot 2 = 12'
+      - text: { en: 'Six requests: each pays for a trip.', ar: 'ستة طلبات: يدفع كل منها ثمن رحلة.' }
+        math: '6 \cdot (2 + 5) = 42'
+      - text: { en: 'One combined request pays for the trip once.', ar: 'الطلب المجمّع يدفع ثمن الرحلة مرة واحدة.' }
+        math: '6 \cdot 2 + 5 = 17'
+      - text: { en: 'An interface that was comfortable inside a program can be too fine for a network. Borders between services belong where few and complete questions cross them.', ar: 'قد تكون الواجهة المريحة داخل البرنامج مفرطة التجزئة عبر الشبكة. ضع الحدود بين الخدمات حيث تعبرها أسئلة قليلة ومكتملة.' }
+    result: { en: 'One program needs $12$ ms, six requests $42$ ms, the combined request $17$ ms.', ar: 'يحتاج البرنامج الواحد إلى $12$ ms، والطلبات الستة إلى $42$ ms، والطلب المجمّع إلى $17$ ms.' }
+    answer: [12, 42, 17]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == sum(given.work + given.local for i in range(int(given.asked)))'
+        - 'answer[1] == sum(given.work + given.trip for i in range(int(given.asked)))'
+        - 'answer[1] - answer[2] == (given.asked - 1) * given.trip'
+  - id: ex-style-availability
+    title: { en: 'The availability of a chain', ar: 'توافر سلسلة' }
+    problem:
+      - p:
+          en: 'Placing an order calls payment and delivery synchronously. Each of the 3 services (order, payment, delivery) is available 99 % of the time, and they fail independently of each other. For how many of the 720 hours of a month can no order be placed on average? What if the order is only stored and announced as an event?'
+          ar: 'يستدعي تسجيل الطلب خدمتي الدفع والتوصيل استدعاءً متزامنًا. كل خدمة من الخدمات الثلاث (الطلب والدفع والتوصيل)، وعددها 3، متوافرة 99 % من الوقت، وأعطالها مستقلة بعضها عن بعض. في كم ساعة من ساعات الشهر، وعددها 720، لا يمكن في المتوسط تسجيل أي طلب؟ وماذا لو خُزّن الطلب فقط وأُعلن حدثًا؟'
+    given: { services: 3, percent: 99, hours: 720 }
+    steps:
+      - text: { en: 'All three must work at the same time.', ar: 'يجب أن تعمل الثلاث في الوقت نفسه.' }
+        math: '0.99^3 = 0.970299'
+      - text: { en: 'The rest of the time no order gets through.', ar: 'وفي بقية الوقت لا يمر أي طلب.' }
+        math: '720 \cdot (1 - 0.970299) = 21.38472 \approx 21.4'
+      - text: { en: 'With an event only the order service must work (we assume that its broker shares its failures). Payment and delivery catch up later.', ar: 'مع الحدث يكفي أن تعمل خدمة الطلب (ونفترض أن الوسيط لا يتعطل إلا معها). أما الدفع والتوصيل فيلحقان لاحقًا.' }
+        math: '720 \cdot 0.01 = 7.2'
+      - text: { en: 'The assumption matters. If all three always failed together, for example in the same power cut, the chain would lose only 7.2 hours as well. And the event has its price: a customer may get a confirmation and later hear that the payment was refused.', ar: 'الافتراض مهم. فلو كانت الثلاث تتعطل دائمًا معًا، في انقطاع الكهرباء نفسه مثلًا، لما خسرت السلسلة أيضًا إلا 7.2 ساعة. وللحدث ثمنه: قد يتلقى العميل تأكيدًا ثم يعلم لاحقًا أن الدفع رُفض.' }
+    result: { en: 'The chain is out for $21.38472$ hours, about 21.4. With the event it is $7.2$ hours.', ar: 'تتعطل السلسلة $21.38472$ ساعة، أي نحو 21.4. ومع الحدث $7.2$ ساعة.' }
+    answer: ['21.38472', '7.2']
+    check:
+      by: claims
+      claims:
+        - '1 - answer[0] / given.hours == Rational(given.percent, 100) ** given.services'
+        - 'answer[1] * 100 == given.hours * (100 - given.percent)'
+  - id: ex-style-split
+    title: { en: 'The same split, once useful and once not', ar: 'التقسيم نفسه، مفيد مرة وغير مفيد مرة' }
+    problem:
+      - p:
+          en: 'A made-up program needs 900 MB for its general part and 100 MB for converting pictures. As two services, each running copy needs 50 MB more for the code that talks to the other service. Case A: the pictures need 6 copies, the general part 1. Case B: both parts need 2 copies. How much memory does the undivided and how much the divided version need?'
+          ar: 'يحتاج برنامج مختلق إلى 900 MB لجزئه العام و100 MB لتحويل الصور. وإذا صار خدمتين احتاجت كل نسخة عاملة إلى 50 MB إضافية للشيفرة التي تخاطب الخدمة الأخرى. الحالة A: تحتاج الصور إلى 6 نسخ، ويحتاج الجزء العام إلى نسخة واحدة (1). الحالة B: يحتاج كل جزء إلى نسختين (2). كم تحتاج الصيغة غير المقسّمة من الذاكرة، وكم تحتاج المقسّمة؟'
+    given: { main: 900, pictures: 100, extra: 50, copies: { A: [1, 6], B: [2, 2] } }
+    stated: [copies]
+    steps:
+      - text: { en: 'Undivided, every copy contains both parts, and the greater need decides. Case A:', ar: 'دون تقسيم تحوي كل نسخة الجزأين معًا، والحاجة الأكبر هي الحاسمة. الحالة A:' }
+        math: '6 \cdot (900 + 100) = 6000'
+      - text: { en: 'Divided, each part gets as many copies as it needs. Case A:', ar: 'مع التقسيم ينال كل جزء ما يحتاج إليه من النسخ. الحالة A:' }
+        math: '1 \cdot (900 + 50) + 6 \cdot (100 + 50) = 1850'
+      - text: { en: 'Case B: here both parts grow in step.', ar: 'الحالة B: هنا ينمو الجزآن معًا.' }
+        math: '2 \cdot 1000 = 2000, \quad 2 \cdot 950 + 2 \cdot 150 = 2200'
+      - text: { en: 'In case B the split costs memory, and network calls and a second release come on top. A different load is a reason to split; a wish to be modern is not.', ar: 'في الحالة B يكلّف التقسيم ذاكرة إضافية، وتضاف إليها استدعاءات الشبكة ونشر ثانٍ. اختلاف الحمل سبب للتقسيم، أما الرغبة في الحداثة فلا.' }
+    result: { en: 'Case A: $6000$ MB undivided against $1850$ MB. Case B: $2000$ MB undivided against $2200$ MB.', ar: 'الحالة A: دون تقسيم $6000$ MB مقابل $1850$ MB. الحالة B: دون تقسيم $2000$ MB مقابل $2200$ MB.' }
+    answer: [6000, 1850, 2000, 2200]
+    check:
+      by: claims
+      claims:
+        - '[answer[0], answer[2]] == [max(c) * (given.main + given.pictures) for c in (given.copies.A, given.copies.B)]'
+        - '[answer[1], answer[3]] == [c[0] * given.main + c[1] * given.pictures + sum(c) * given.extra for c in (given.copies.A, given.copies.B)]'
+  - id: ex-style-events
+    title: { en: 'An event arrives late, another one twice', ar: 'حدث يصل متأخرًا وآخر يصل مرتين' }
+    problem:
+      - p: { en: 'A shop has 10 bicycles. The sales are announced as events with a number, the amount sold and the amount left. Event 2 arrives last and event 3 twice. Both naive receivers end with a wrong stock. Which stock is right, and how do they get it?', ar: 'لدى متجر 10 دراجات. تُعلن المبيعات أحداثًا، لكل منها رقم والعدد المبيع والعدد المتبقي. يصل الحدث 2 أخيرًا، ويصل الحدث 3 مرتين. ينتهي المستقبلان الساذجان كلاهما إلى مخزون خاطئ. ما المخزون الصحيح، وكيف يصلان إليه؟' }
+      - code:
+          lang: typescript
+          src: |
+            type Sale = { nr: number; sold: number; left: number };
+            const arrived: Sale[] = [
+              { nr: 1, sold: 2, left: 8 },
+              { nr: 3, sold: 1, left: 3 },
+              { nr: 3, sold: 1, left: 3 },
+              { nr: 2, sold: 4, left: 4 },
+            ];
+
+            let copied = 10;
+            let counted = 10;
+            for (const e of arrived) {
+              copied = e.left;
+              counted = counted - e.sold;
+            }
+            console.log(copied, counted);
+          out: |
+            4 2
+    steps:
+      - text: { en: 'In the true order the stock went from 10 to 8, 4 and 3. The first receiver copies the last message and shows the older value 4. The second subtracts event 3 twice and arrives at 2.', ar: 'بالترتيب الحقيقي انتقل المخزون من 10 إلى 8 ثم 4 ثم 3. ينسخ المستقبل الأول آخر رسالة فيعرض القيمة الأقدم 4. ويطرح الثاني الحدث 3 مرتين فيصل إلى 2.' }
+      - text: { en: 'Repair: whoever copies a state ignores every message that is not newer. Whoever adds up changes remembers the numbers already handled. The order does not matter to the second one, because sums do not depend on it.', ar: 'الإصلاح: من ينسخ حالة يتجاهل كل رسالة ليست أحدث. ومن يجمع التغييرات يتذكر الأرقام التي عالجها. ولا يهم الترتيب في الحالة الثانية، لأن المجموع لا يتوقف عليه.' }
+        code:
+          lang: typescript
+          src: |
+            const arrived = [
+              { nr: 1, sold: 2, left: 8 },
+              { nr: 3, sold: 1, left: 3 },
+              { nr: 3, sold: 1, left: 3 },
+              { nr: 2, sold: 4, left: 4 },
+            ];
+
+            let copied = 10;
+            let newest = 0;
+            let counted = 10;
+            const done = new Set<number>();
+            for (const e of arrived) {
+              if (e.nr > newest) {
+                copied = e.left;
+                newest = e.nr;
+              }
+              if (!done.has(e.nr)) {
+                counted = counted - e.sold;
+                done.add(e.nr);
+              }
+            }
+            console.log(copied, counted);
+          out: |
+            3 3
+    result: { en: 'The naive receivers show $4$ and $2$, the careful ones both $3$. A repeated event no longer changes anything.', ar: 'يعرض المستقبلان الساذجان $4$ و$2$، ويعرض الحذران كلاهما $3$. ولم يعد تكرار الحدث يغيّر شيئًا.' }
+    check: { by: code }
+  - id: ex-style-queue
+    title: { en: 'A queue absorbs the rush', ar: 'طابور يمتص الذروة' }
+    problem:
+      - p:
+          en: 'For 60 seconds, 30 events per second arrive; the receiver handles 20 per second. After that only 5 per second arrive. How many events are waiting at the end of the rush, and how many seconds later is the queue empty?'
+          ar: 'تصل الأحداث مدة 60 ثانية بمعدل 30 حدثًا في الثانية، ويعالج المستقبل 20 في الثانية. وبعد ذلك لا يصل إلا 5 في الثانية. كم حدثًا ينتظر عند نهاية الذروة، وبعد كم ثانية أخرى يفرغ الطابور؟'
+    given: { seconds: 60, rush: 30, rate: 20, later: 5 }
+    steps:
+      - text: { en: 'During the rush the queue grows by the difference.', ar: 'أثناء الذروة ينمو الطابور بمقدار الفرق.' }
+        math: '60 \cdot (30 - 20) = 600'
+      - text: { en: 'Afterwards it shrinks, but new events still take part of the capacity.', ar: 'وبعدها يتقلص، لكن الأحداث الجديدة ما زالت تأخذ جزءًا من القدرة.' }
+        math: '\frac{600}{20 - 5} = 40'
+      - text: { en: 'The last event of the rush has about 600 others before it and waits about 30 seconds. For a statistic this is harmless, for a login it is not. If the arrivals stayed at 20 per second or more, the queue would never empty.', ar: 'آخر حدث في الذروة يسبقه نحو 600 حدث، فينتظر نحو 30 ثانية. لا ضرر في هذا للإحصاءات، لكنه ضار لتسجيل الدخول. ولو بقي الوصول 20 في الثانية أو أكثر لما فرغ الطابور أبدًا.' }
+        math: '\frac{600}{20} = 30'
+    result: { en: '$600$ events are waiting; after another $40$ seconds the queue is empty.', ar: 'ينتظر $600$ حدث، ويفرغ الطابور بعد $40$ ثانية أخرى.' }
+    answer: [600, 40]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] + given.seconds * given.rate == given.seconds * given.rush'
+        - 'given.rush * given.seconds + given.later * answer[1] == given.rate * (given.seconds + answer[1])'
+applications:
+  - p:
+      en: 'A cautious way starts with one program of clearly separated modules. When a module shows a need of its own, for instance a very different load, a service can be cut out along the existing border. Events suit follow-up work such as mails, statistics and search indexes. The companies and figures here are made up.'
+      ar: 'الطريق الحذر يبدأ ببرنامج واحد وحداته واضحة الفصل. وعندما تظهر لوحدة حاجة خاصة بها، كحمل مختلف جدًا، يمكن اقتطاع خدمة على طول الحد القائم. وتناسب الأحداث الأعمال اللاحقة، كرسائل البريد والإحصاءات وفهارس البحث. الشركات والأرقام هنا مختلقة.'
+mistakes:
+  - wrong: { en: 'Several services write to the same tables.', ar: 'تكتب عدة خدمات في الجداول نفسها.' }
+    right: { en: 'Then they are coupled through the data and cannot be changed separately. Give each table one owner and let the others ask it.', ar: 'عندئذ تقترن عبر البيانات ولا يمكن تغييرها منفصلة. اجعل لكل جدول مالكًا واحدًا، ولتسأله الخدمات الأخرى.' }
+  - wrong: { en: 'Taking three services with 99 % each for a system with 99 %.', ar: 'عدّ ثلاث خدمات توافر كل منها 99 % نظامًا توافره 99 %.' }
+    right: { en: 'If all are needed and fail independently, the values multiply and the result is smaller than each of them.', ar: 'إذا كانت كلها لازمة وأعطالها مستقلة ضُربت القيم، وكان الناتج أصغر من كل منها.' }
+  - wrong: { en: 'Sending an event and then waiting until somebody has reacted.', ar: 'إرسال حدث ثم انتظار أن يستجيب أحد.' }
+    right: { en: 'That is a call in disguise, only harder to follow. Use a call when the answer is needed.', ar: 'هذا استدعاء متنكر، لكن تتبعه أصعب. استعمل الاستدعاء حين تحتاج إلى الرد.' }
+summary:
+  - { en: 'A style forbids connections and gains a property. It is never free.', ar: 'يمنع النمط بعض الصلات ويكسب خاصية، ولا يكون ذلك مجانًا أبدًا.' }
+  - { en: 'In layers, dependencies point downwards and form no cycle between layers.', ar: 'في الطبقات تتجه الاعتماديات إلى الأسفل، ولا تكوّن دورة بين الطبقات.' }
+  - { en: 'Services pay off when parts differ in load, rhythm or responsibility. Every synchronous call adds time and a possible failure.', ar: 'تفيد الخدمات حين تختلف الأجزاء في الحمل أو الإيقاع أو المسؤولية. وكل استدعاء متزامن يضيف زمنًا واحتمال عطل.' }
+  - { en: 'Events free the sender from waiting. Receivers must bear late and repeated messages.', ar: 'تُعفي الأحداث المُرسل من الانتظار، وعلى المستقبلين أن يتحملوا الرسائل المتأخرة والمكررة.' }
+checks:
+  - id: chk-style-availability
+    ask:
+      - p: { en: 'Service P calls Q and R synchronously and needs both answers. To make the numbers easy, each of the 3 services is available 90 % of the time, and failures are independent. How large is the availability of the whole request?', ar: 'تستدعي الخدمة P الخدمتين Q وR استدعاءً متزامنًا وتحتاج إلى الردين معًا. لتسهيل الأرقام: كل خدمة من الخدمات الثلاث، وعددها 3، متوافرة 90 % من الوقت، والأعطال مستقلة. كم يبلغ توافر الطلب كله؟' }
+    options:
+      - { en: '90 %', ar: '90 %' }
+      - { en: '70 %', ar: '70 %' }
+      - { en: '72.9 %', ar: '72.9 %' }
+      - { en: '99.9 %', ar: '99.9 %' }
+    correct: [2]
+    given: { n: 3, percent: 90, options: [90, 70, '72.9', '99.9'] }
+    explain:
+      en: '$0.9 \cdot 0.9 \cdot 0.9 = 0.729$. Subtracting 10 three times (70 %) counts common failures more than once. The value 99.9 % would hold if a single working service were enough.'
+      ar: '$0.9 \cdot 0.9 \cdot 0.9 = 0.729$. طرح 10 ثلاث مرات (70 %) يحسب الأعطال المشتركة أكثر من مرة. أما 99.9 % فتصح لو كانت خدمة واحدة عاملة تكفي.'
+    check: { by: claims, claims: ['given.options[int(answer)] / 100 == (given.percent / 100) ** given.n'] }
+  - id: chk-style-layers
+    ask:
+      - p: { en: 'Layers from top to bottom: 1 screen, 2 rules, 3 storage. Module A is in layer 1, B and C in layer 2, D in layer 3. Arrows: A→B, A→D, B→C, C→D, D→B, C→A. How many arrows does the relaxed form forbid?', ar: 'الطبقات من الأعلى إلى الأسفل: 1 الشاشة، 2 القواعد، 3 التخزين. الوحدة A في الطبقة 1، وB وC في الطبقة 2، وD في الطبقة 3. الأسهم: A→B وA→D وB→C وC→D وD→B وC→A. كم سهمًا تمنعه الصيغة المرنة؟' }
+    form: { t: num, d: 1, c: ['2', '0', '0', '0'] }
+    given: { layer: { A: 1, B: 2, C: 2, D: 3 }, uses: [[A, B], [A, D], [B, C], [C, D], [D, B], [C, A]] }
+    stated: [layer]
+    explain:
+      en: 'Only D→B and C→A point upwards. A→D skips a layer, which only the strict form forbids; B→C stays inside its layer.'
+      ar: 'لا يصعد إلا D→B وC→A. ويقفز A→D فوق طبقة، ولا تمنع ذلك إلا الصيغة الصارمة، ويبقى B→C داخل طبقته.'
+    check: { by: claims, claims: ['len([1 for a, b in given.uses if given.layer[a] > given.layer[b]]) == answer'] }
+  - id: chk-style-choice
+    ask:
+      - p: { en: 'Three developers start a new product. All parts have a similar, small load, and nearly every change concerns several parts at once. Which start fits best?', ar: 'يبدأ ثلاثة مطورين منتجًا جديدًا. حمل كل الأجزاء متقارب وصغير، ويخص كل تغيير تقريبًا عدة أجزاء معًا. أي بداية هي الأنسب؟' }
+    options:
+      - { en: 'One service per table, because small services are always easier to change.', ar: 'خدمة لكل جدول، لأن تغيير الخدمات الصغيرة أسهل دائمًا.' }
+      - { en: 'One program with separated modules and narrow interfaces.', ar: 'برنامج واحد وحداته منفصلة وواجهاته ضيقة.' }
+      - { en: 'One program without inner borders, because it will be split later anyway.', ar: 'برنامج واحد بلا حدود داخلية، لأنه سيُقسَّم لاحقًا على أي حال.' }
+      - { en: 'Services that share one database, so that the data always agree.', ar: 'خدمات تتشارك قاعدة بيانات واحدة حتى لا تختلف البيانات.' }
+    correct: [1]
+    explain:
+      en: 'None of the reasons for services is present: the load is alike, the team is small, and changes cross the borders. Modules keep changes local and leave a later split possible. Without inner borders there would be no line along which to split. A shared database couples the services again.'
+      ar: 'لا يوجد أي سبب من أسباب الخدمات: الحمل متشابه، والفريق صغير، والتغييرات تعبر الحدود. تُبقي الوحدات التغييرات في موضعها وتترك التقسيم اللاحق ممكنًا. ودون حدود داخلية لا يوجد خط يمكن التقسيم على طوله. أما قاعدة البيانات المشتركة فتعيد الاقتران بين الخدمات.'
+    check: { by: review, why: 'Weighing the reasons for a style in a described situation is a judgement; there is no value to compute.' }
+  - id: chk-style-backlog
+    ask:
+      - p: { en: 'For 20 seconds, 40 messages per second arrive; the receiver handles 25 per second. Then nothing more arrives. After how many further seconds is the queue empty?', ar: 'تصل الرسائل مدة 20 ثانية بمعدل 40 رسالة في الثانية، ويعالج المستقبل 25 في الثانية. ثم لا يصل شيء بعدها. بعد كم ثانية أخرى يفرغ الطابور؟' }
+    form: { t: num, d: 1, c: ['12', '0', '0', '0'] }
+    given: { seconds: 20, rush: 40, rate: 25 }
+    explain:
+      en: 'After the rush $20 \cdot (40 - 25) = 300$ messages are waiting, and $300 / 25 = 12$. The difference of 15 is the speed of growth, not of emptying.'
+      ar: 'ينتظر $20 \cdot (40 - 25) = 300$ رسالة، و$300 / 25 = 12$. الفرق 15 هو سرعة النمو لا سرعة التفريغ.'
+    check: { by: claims, claims: ['(given.seconds + answer) * given.rate == given.seconds * given.rush'] }
+related: [les-design-principles, les-architecture-qualities, les-architecture-decisions, les-behavioural-patterns, les-cloud-reliability, les-data-pipelines]
+provenance: { text: original, data: synthetic }

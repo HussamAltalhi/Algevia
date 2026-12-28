@@ -1,0 +1,23 @@
+- id: fml-search-tree-size
+  name: { en: 'Number of nodes of a search tree', ar: 'عدد عقد شجرة البحث' }
+  tex: 'N = 1 + b + b^2 + \dots + b^d = \frac{b^{d+1} - 1}{b - 1}'
+  variables:
+    - { tex: 'N', means: { en: 'the number of nodes from the root down to depth $d$', ar: 'عدد العقد من الجذر حتى العمق $d$' } }
+    - { tex: 'b', means: { en: 'the branching factor: children per node', ar: 'معامل التفرع: عدد الأبناء لكل عقدة' } }
+    - { tex: 'd', means: { en: 'the depth of the last level; the root has depth 0', ar: 'عمق المستوى الأخير، وعمق الجذر 0' } }
+  conditions:
+    - { en: 'Every node above depth $d$ has exactly $b$ children. If $b$ is only the largest number of children, $N$ is an upper bound.', ar: 'لكل عقدة عمقها أقل من $d$ عدد من الأبناء يساوي $b$ بالضبط. وإذا كان $b$ أكبر عدد للأبناء فقط فإن $N$ حد أعلى.' }
+    - { en: 'The fraction needs $b \ne 1$. For $b = 1$ the tree is a single path with $d + 1$ nodes.', ar: 'يتطلب الكسر أن يكون $b \ne 1$. وعندما $b = 1$ تكون الشجرة طريقًا واحدًا عدد عقده $d + 1$.' }
+  example:
+    id: ex-fml-search-tree-size
+    title: { en: 'Five actions, four steps', ar: 'خمسة أفعال وأربع خطوات' }
+    problem:
+      - p: { en: 'In every state 5 actions are possible. How many nodes does the search tree have down to depth 4?', ar: 'في كل حالة 5 أفعال ممكنة. كم عقدة في شجرة البحث حتى العمق 4؟' }
+    given: { b: 5, d: 4 }
+    steps:
+      - text: { en: 'Put the numbers in.', ar: 'عوّض بالأعداد.' }
+        math: '\frac{5^{5} - 1}{5 - 1} = \frac{3124}{4} = 781'
+      - text: { en: 'The last level alone has $5^4 = 625$ nodes, about 80 % of the tree. Most of the work lies at the bottom.', ar: 'في المستوى الأخير وحده $5^4 = 625$ عقدة، أي نحو 80 % من الشجرة. فمعظم العمل يقع في الأسفل.' }
+    result: { en: 'The tree has $781$ nodes.', ar: 'في الشجرة $781$ عقدة.' }
+    answer: 781
+    check: { by: claims, claims: ['sum(given.b ** k for k in range(int(given.d) + 1)) == answer'] }

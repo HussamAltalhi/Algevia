@@ -1,0 +1,299 @@
+id: les-privacy-law
+version: 1
+level: intermediate
+minutes: 45
+title: { en: 'Privacy law: reading the source', ar: 'قانون الخصوصية: قراءة المصدر' }
+teaches: [con-privacy-law]
+intro:
+  - p:
+      en: 'A colleague says: "The law forbids it." A website says the opposite. Both may even be right, one about a different country, the other about a version that no longer applies. The way out is the text itself. This lesson shows how to find the right text, how to see which version it is, and how to read an article without missing its exception.'
+      ar: 'يقول زميل: «القانون يمنع ذلك». ويقول موقع إلكتروني العكس. وقد يكون كلاهما على حق، أحدهما عن بلد آخر، والثاني عن نص لم يعد ساريًا. والمخرج هو النص نفسه. يبيّن هذا الدرس كيف تجد النص الصحيح، وكيف تعرف أي نسخة هو، وكيف تقرأ المادة دون أن يفوتك استثناؤها.'
+objectives:
+  - { en: 'Describe a legal source by title, date, version and place of publication.', ar: 'وصف المصدر القانوني بعنوانه وتاريخه ونسخته ومكان نشره.' }
+  - { en: 'Take a citation apart and work out from which day a rule applies.', ar: 'تفكيك الإحالة إلى أجزائها وتحديد اليوم الذي تسري القاعدة منه.' }
+  - { en: 'Tell controller and processor apart.', ar: 'التمييز بين جهة التحكم وجهة المعالجة.' }
+  - { en: 'Find legal bases, rights and their exceptions in two real laws.', ar: 'إيجاد الأسس القانونية والحقوق واستثناءاتها في قانونين حقيقيين.' }
+definitions: [trm-data-controller, trm-data-processor, trm-personal-data]
+theory:
+  - title: { en: 'What this lesson is and is not', ar: 'ما هذا الدرس وما ليس هو' }
+    body:
+      - note:
+          en: 'This is an exercise in reading, not legal advice. It simplifies, it was written on the state of 28 December 2026, and it covers only a few articles. For a real decision read the version in force and ask a qualified person.'
+          ar: 'هذا تدريب على القراءة وليس استشارة قانونية. وهو يبسّط، وقد كُتب بحسب الحال في 28 ديسمبر 2026، ولا يتناول إلا مواد قليلة. وعند اتخاذ قرار حقيقي اقرأ النص الساري واسأل مختصًا.'
+        tone: warning
+  - title: { en: 'The identity card of a source', ar: 'بطاقة تعريف المصدر' }
+    body:
+      - p:
+          en: 'Before reading the first article, note six things: the full title with its number, who issued it, when, where it was officially published, from when it applies, and what has been changed since. Add the day on which you opened it. Without these notes a quotation cannot be checked.'
+          ar: 'قبل قراءة المادة الأولى دوّن ستة أشياء: العنوان الكامل مع الرقم، ومن أصدره، ومتى، وأين نُشر رسميًا، ومتى بدأ سريانه، وما الذي عُدّل فيه بعد ذلك. وأضف اليوم الذي فتحته فيه. ودون هذه البيانات لا يمكن التحقق من الاقتباس.'
+      - table:
+          caption: { en: 'Two sources, opened on 28 December 2026', ar: 'مصدران فُتحا في 28 ديسمبر 2026' }
+          head:
+            - { en: 'Note', ar: 'البيان' }
+            - { en: 'European Union', ar: 'الاتحاد الأوروبي' }
+            - { en: 'Saudi Arabia', ar: 'المملكة العربية السعودية' }
+          rows:
+            - [ { en: 'title', ar: 'العنوان' }, { en: 'Regulation (EU) 2016/679, General Data Protection Regulation (GDPR)', ar: 'اللائحة (الاتحاد الأوروبي) 2016/679، اللائحة العامة لحماية البيانات (GDPR)' }, { en: 'Personal Data Protection Law', ar: 'نظام حماية البيانات الشخصية' } ]
+            - [ { en: 'issued', ar: 'الإصدار' }, { en: 'by Parliament and Council, 27 April 2016', ar: 'من البرلمان والمجلس، 27 أبريل 2016' }, { en: 'by Royal Decree M/19, 9/2/1443 H (16 September 2021)', ar: 'بالمرسوم الملكي م/19، 9/2/1443 هـ (16 سبتمبر 2021)' } ]
+            - [ { en: 'published', ar: 'النشر' }, { en: 'Official Journal `L 119`, 4 May 2016', ar: 'الجريدة الرسمية `L 119`، 4 مايو 2016' }, { en: '17/2/1443 H (24 September 2021)', ar: '17/2/1443 هـ (24 سبتمبر 2021)' } ]
+            - [ { en: 'applies from', ar: 'بدء التطبيق' }, { en: '25 May 2018 (Article 99)', ar: '25 مايو 2018 (المادة 99)' }, { en: '720 days after publication (Article 43 as amended)', ar: 'بعد 720 يومًا من النشر (المادة 43 بعد تعديلها)' } ]
+            - [ { en: 'changes', ar: 'التعديلات' }, { en: 'corrections; two proposals to amend were listed, but a proposal is not yet law', ar: 'تصويبات؛ وذُكر مقترحان للتعديل، لكن المقترح ليس قانونًا بعد' }, { en: 'amended by Royal Decree M/148, 5/9/1444 H', ar: 'عُدّل بالمرسوم الملكي م/148، 5/9/1444 هـ' } ]
+      - p:
+          en: 'Look closely at how a page shows changes. The official Saudi page prints the original wording of an article first and the amended wording below it. Whoever stops after the first paragraph reads a rule that has been replaced. The site of the European Union offers a separate "consolidated" text, in which later changes have been worked in. It is a reading aid without legal effect; what counts is the Official Journal.'
+          ar: 'وانتبه إلى الطريقة التي تعرض بها الصفحة التعديلات. فالصفحة الرسمية السعودية تطبع الصياغة الأصلية للمادة أولًا، ثم الصياغة المعدّلة تحتها. ومن يتوقف عند الفقرة الأولى يقرأ قاعدة قد استُبدلت. أما موقع الاتحاد الأوروبي فيقدّم نصًا مستقلًا «مجمّعًا» أُدخلت فيه التغييرات اللاحقة. وهو وسيلة للقراءة لا أثر قانونيًا لها، والمعتمد هو الجريدة الرسمية.'
+      - p:
+          en: 'Language matters too. The Bureau of Experts, which publishes the Saudi laws, has official English translations of some of them. In that of the Basic Law of Governance it notes that the translation is for guidance and the Arabic text governs. So an English version helps, but does not decide. In Arabic a Saudi law is called "nizam", a word that also means a computer system; here it means a law. The European regulation was published in the official languages of the Union. For its Court of Justice the language versions of such texts are equally authentic (Case 283/81, paragraph 18). Arabic is not among them.'
+          ar: 'واللغة مهمة أيضًا. تنشر هيئة الخبراء بمجلس الوزراء الأنظمة السعودية، ولبعضها ترجمة إنجليزية رسمية. وتذكر الهيئة في ترجمة النظام الأساسي للحكم أن الترجمة للاسترشاد وأن النص المعتمد هو العربي. فالنسخة الإنجليزية تساعد ولا تحسم. وتُسمّى القوانين في السعودية «أنظمة»، فالمقصود بكلمة «النظام» في هذا الدرس قانون لا نظام حاسوب. أما اللائحة الأوروبية فنُشرت باللغات الرسمية للاتحاد. والصيغ اللغوية لمثل هذه النصوص متساوية الحجية عند محكمة العدل الأوروبية (القضية 283/81، الفقرة 18). وليست العربية من هذه اللغات.'
+  - title: { en: 'Reading an article in five steps', ar: 'قراءة المادة في خمس خطوات' }
+    body:
+      - list:
+          - { en: 'Scope: does the law cover this case at all? (GDPR Articles 2 and 3, Saudi law Article 2)', ar: 'النطاق: هل يشمل القانون هذه الحالة أصلًا؟ (المادتان 2 و3 من GDPR، والمادة 2 من النظام السعودي)' }
+          - { en: 'Definitions: a word means what the law says, not what everyday language says. (Article 4, Article 1)', ar: 'التعريفات: معنى الكلمة ما يقوله القانون لا ما تقوله اللغة اليومية. (المادة 4، والمادة 1)' }
+          - { en: 'Rule: who must do what, for whom, by when?', ar: 'القاعدة: من يجب عليه أن يفعل ماذا، ولمن، وحتى متى؟' }
+          - { en: 'Exception: look for "unless", "except", "shall not apply", often two paragraphs further down.', ar: 'الاستثناء: ابحث عن «ما لم» و«باستثناء» و«لا يسري»، وكثيرًا ما يكون بعد فقرتين.' }
+          - { en: 'References: follow every "in accordance with". The Saudi law often leaves details to its implementing regulations, which are then the second text to read.', ar: 'الإحالات: تتبّع كل عبارة «وفقًا لـ». وكثيرًا ما يترك النظام السعودي التفاصيل للوائحه التنفيذية، فتكون هي النص الثاني الواجب قراءته.' }
+        ordered: true
+  - title: { en: 'Two roles', ar: 'دوران' }
+    body:
+      - p:
+          en: 'Who has to keep the promises? Both laws ask who decides. The controller determines why and how personal data are processed. The processor works on behalf of the controller. GDPR defines them in Article 4, points 7 and 8, the Saudi law in Article 1. Who owns the server or types in the data is not decisive.'
+          ar: 'من الذي عليه الوفاء بالالتزامات؟ يسأل القانونان: من الذي يقرر؟ جهة التحكم (controller) هي التي تحدد لماذا تُعالج البيانات الشخصية وكيف. وجهة المعالجة (processor) تعمل نيابة عنها. تعرّفهما GDPR في المادة 4، النقطتين 7 و8، ويعرّفهما النظام السعودي في المادة 1. ولا يهم من يملك الخادم أو من يُدخل البيانات.'
+      - p:
+          en: 'Handing work to a processor does not hand over the responsibility. Both laws demand that the controller choose one that can guarantee lawful processing (GDPR Article 28, Saudi law Article 8). One organisation can have both roles: controller for its own staff data, processor for the data of its customers.'
+          ar: 'وتسليم العمل إلى جهة معالجة لا ينقل المسؤولية إليها. فالقانونان يوجبان على جهة التحكم أن تختار جهة قادرة على ضمان معالجة مشروعة (المادة 28 من GDPR، والمادة 8 من النظام السعودي). وقد يكون للمؤسسة الواحدة الدوران: جهة تحكم في بيانات موظفيها، وجهة معالجة لبيانات عملائها.'
+  - title: { en: 'On what basis?', ar: 'على أي أساس؟' }
+    body:
+      - p:
+          en: 'Processing needs a legal basis. GDPR lists six in Article 6(1), and at least one must apply:'
+          ar: 'تحتاج المعالجة إلى أساس قانوني. وتذكر GDPR ستة أسس في المادة 6(1)، ويجب أن ينطبق واحد منها على الأقل:'
+      - table:
+          caption: { en: 'GDPR Article 6(1), in short words of our own', ar: 'المادة 6(1) من GDPR، باختصار وبصياغتنا' }
+          head:
+            - { en: 'Point', ar: 'النقطة' }
+            - { en: 'Basis', ar: 'الأساس' }
+          rows:
+            - [ 'a', { en: 'consent for stated purposes', ar: 'موافقة لأغراض محددة' } ]
+            - [ 'b', { en: 'necessary for a contract with the person, or for steps the person asked for before it', ar: 'ضرورية لعقد مع الشخص، أو لخطوات طلبها قبل العقد' } ]
+            - [ 'c', { en: 'necessary for a legal duty of the controller', ar: 'ضرورية لالتزام قانوني على جهة التحكم' } ]
+            - [ 'd', { en: 'necessary to protect the vital interests of a person', ar: 'ضرورية لحماية المصالح الحيوية لشخص' } ]
+            - [ 'e', { en: 'necessary for a public task', ar: 'ضرورية لمهمة عامة' } ]
+            - [ 'f', { en: 'necessary for legitimate interests of the controller or somebody else, unless those of the person weigh more; not for public authorities in their tasks', ar: 'ضرورية لمصالح مشروعة لجهة التحكم أو لغيرها، ما لم ترجح عليها مصالح الشخص؛ ولا تسري على السلطات العامة في أداء مهامها' } ]
+      - p:
+          en: 'The Saudi law is built the other way round. Article 5 makes consent the rule, and Article 6 lists the cases without it. The original text had three; the amendment added a fourth, legitimate interests of the controller, but not where the rights or interests of the person suffer and not for sensitive data. Same topic, different structure: a sentence that is right for one law must not be carried over to the other.'
+          ar: 'أما النظام السعودي فبناؤه معكوس. تجعل المادة 5 الموافقة هي القاعدة، وتعدّد المادة 6 الحالات التي لا تلزم فيها. كانت في النص الأصلي ثلاثًا، وأضاف التعديل حالة رابعة هي المصالح المشروعة لجهة التحكم، بشرط ألا تتضرر حقوق الشخص أو مصالحه، وألا تكون البيانات حساسة. الموضوع واحد والبناء مختلف: فلا يجوز نقل جملة صحيحة في أحد القانونين إلى الآخر.'
+  - title: { en: 'Rights, and where they stand', ar: 'الحقوق وأين تجدها' }
+    body:
+      - table:
+          caption: { en: 'Where to start reading; the rights are similar, not equal', ar: 'من أين تبدأ القراءة؛ الحقوق متشابهة وليست متطابقة' }
+          head:
+            - { en: 'Right of the person', ar: 'حق الشخص' }
+            - { en: 'GDPR', ar: 'GDPR' }
+            - { en: 'Saudi law, amended Article 4', ar: 'النظام السعودي، المادة 4 المعدّلة' }
+          rows:
+            - [ { en: 'to be informed', ar: 'العلم بالمعالجة' }, { en: 'Articles 13, 14', ar: 'المادتان 13 و14' }, { en: 'item 1', ar: 'البند 1' } ]
+            - [ { en: 'access to the data', ar: 'الوصول إلى البيانات' }, { en: 'Article 15', ar: 'المادة 15' }, { en: 'item 2', ar: 'البند 2' } ]
+            - [ { en: 'a copy or readable form', ar: 'نسخة أو صيغة مقروءة' }, { en: 'Article 15(3)', ar: 'المادة 15(3)' }, { en: 'item 3', ar: 'البند 3' } ]
+            - [ { en: 'correction', ar: 'التصحيح' }, { en: 'Article 16', ar: 'المادة 16' }, { en: 'item 4', ar: 'البند 4' } ]
+            - [ { en: 'erasure', ar: 'المحو أو الإتلاف' }, { en: 'Article 17', ar: 'المادة 17' }, { en: 'item 5', ar: 'البند 5' } ]
+      - p:
+          en: 'Every right has conditions. Under GDPR the controller must answer a request without delay, within one month at the latest; if requests are complex or numerous, two more months can be added (Article 12(3)). The Saudi law leaves the period to its implementing regulations (Article 21), which this lesson has not examined. And the right to erasure ends where a law requires the data to be kept (GDPR Article 17(3)(b), Saudi law Article 18).'
+          ar: 'ولكل حق شروط. توجب GDPR على جهة التحكم أن ترد على الطلب دون تأخير، وخلال شهر واحد على الأكثر؛ وإذا كانت الطلبات معقدة أو كثيرة جازت إضافة شهرين آخرين (المادة 12(3)). ويترك النظام السعودي المدة للوائحه التنفيذية (المادة 21)، ولم يفحصها هذا الدرس. وينتهي حق المحو حيث يوجب قانون الاحتفاظ بالبيانات (المادة 17(3)(b) من GDPR، والمادة 18 من النظام السعودي).'
+examples:
+  - id: ex-law-citation
+    title: { en: 'Taking a citation apart', ar: 'تفكيك إحالة' }
+    problem:
+      - p: { en: 'A report says: "The processing is based on GDPR Article 6(1)(b)." Where exactly do you look, and what does the passage say?', ar: 'جاء في تقرير: «تستند المعالجة إلى المادة 6(1)(b) من GDPR». أين تبحث بالضبط، وماذا يقول الموضع؟' }
+    given: { citation: '6(1)(b)' }
+    steps:
+      - text: { en: 'The number without brackets is the article: 6, on the lawfulness of processing.', ar: 'الرقم دون قوسين هو المادة: 6، وموضوعها مشروعية المعالجة.' }
+      - text: { en: 'The first bracket is the paragraph, the second the point in its list.', ar: 'القوس الأول هو الفقرة، والثاني هو النقطة في قائمتها.' }
+      - text: { en: 'The passage speaks of processing necessary for a contract to which the person is a party. Now the claim can be tested: is there a contract with this person, and is each field necessary for it?', ar: 'يتحدث الموضع عن معالجة ضرورية لعقد يكون الشخص طرفًا فيه. والآن يمكن فحص القول: هل يوجد عقد مع هذا الشخص، وهل كل حقل ضروري له؟' }
+    result: { en: 'Article $6$, paragraph $1$, point (b): necessity for a contract.', ar: 'المادة $6$، الفقرة $1$، النقطة (b): الضرورة لعقد.' }
+    answer: [6, 1, '(b)']
+    check: { by: claims, claims: ['str(answer[0]) + "(" + str(answer[1]) + ")" + answer[2] == given.citation'] }
+  - id: ex-law-two-dates
+    title: { en: 'In force is not the same as applicable', ar: 'النفاذ ليس هو بدء التطبيق' }
+    problem:
+      - p: { en: 'Article 99 of GDPR says: in force on the twentieth day after publication, applicable from 25 May 2018. It was published on 4 May 2016. Compute the first date and the time left for preparation.', ar: 'تنص المادة 99 من GDPR على النفاذ في اليوم العشرين بعد النشر، وعلى التطبيق ابتداءً من 25 مايو 2018. وقد نُشرت في 4 مايو 2016. احسب التاريخ الأول والمدة المتاحة للاستعداد.' }
+      - code:
+          lang: python
+          src: |
+            from datetime import date, timedelta
+
+            published = date(2016, 5, 4)
+            in_force = published + timedelta(days=20)
+            applies = date(2018, 5, 25)
+
+            print("in force:", in_force)
+            print("applies: ", applies)
+            print("days between:", (applies - in_force).days)
+          out: |
+            in force: 2016-05-24
+            applies:  2018-05-25
+            days between: 731
+    steps:
+      - text: { en: 'The page of the official database shows the same two dates: 24 May 2016 and 25 May 2018.', ar: 'تعرض صفحة قاعدة البيانات الرسمية التاريخين نفسيهما: 24 مايو 2016 و25 مايو 2018.' }
+      - text: { en: 'So a text can exist, be in force, and still not have to be followed. Always look for the last articles; the dates usually stand there.', ar: 'إذن قد يوجد النص ويكون نافذًا دون أن يجب العمل به بعد. ابحث دائمًا في المواد الأخيرة، ففيها تكون التواريخ عادةً.' }
+    result: { en: 'In force on 2016-05-24, applicable from 2018-05-25, $731$ days later.', ar: 'النفاذ في 2016-05-24، والتطبيق ابتداءً من 2018-05-25، أي بعد $731$ يومًا.' }
+    check: { by: code }
+  - id: ex-law-amended
+    title: { en: 'The first paragraph is out of date', ar: 'الفقرة الأولى لم تعد سارية' }
+    problem:
+      - p: { en: 'Under Article 43 the official Saudi page first shows "after 180 days from publication" and below it, as amended by Royal Decree M/148, "after 720 days". The law was published on 24 September 2021. What date follows from each wording, counting the days from the day of publication?', ar: 'تعرض الصفحة الرسمية السعودية تحت المادة 43 أولًا مدة 180 يومًا من النشر، وتحتها، بعد التعديل بالمرسوم الملكي م/148، مدة 720 يومًا. وقد نُشر النظام في 24 سبتمبر 2021. ما التاريخ الناتج من كل صياغة، مع عدّ الأيام من يوم النشر؟' }
+      - code:
+          lang: python
+          src: |
+            from datetime import date, timedelta
+
+            published = date(2021, 9, 24)
+            for wording, days in [("original", 180), ("amended", 720)]:
+                print(f"{wording}: {days} days ->", published + timedelta(days=days))
+          out: |
+            original: 180 days -> 2022-03-23
+            amended: 720 days -> 2023-09-14
+    steps:
+      - text: { en: 'The two results lie almost a year and a half apart. Whoever read only the upper paragraph would apply the law to a time when it was not yet in force.', ar: 'بين النتيجتين نحو سنة ونصف. ومن قرأ الفقرة العليا وحدها طبّق النظام على زمن لم يكن فيه ساريًا بعد.' }
+      - text: { en: 'The decree of amendment is a source of its own. Note its number and date next to the article you quote. Read the decree that issued the law as well: its third item gave controllers up to one more year to adapt, and extensions were possible.', ar: 'ومرسوم التعديل مصدر قائم بذاته. دوّن رقمه وتاريخه بجانب المادة التي تقتبسها. واقرأ أيضًا المرسوم الذي صدر به النظام: فقد منح بنده الثالث جهات التحكم مدة لا تزيد على سنة أخرى لتعديل أوضاعها، مع إمكان تمديدها لبعضها.' }
+      - text: { en: 'This calculation is a reading aid. Whether the first or the last day counts is settled by the law and the authorities, not by a program.', ar: 'هذا الحساب وسيلة مساعدة على القراءة. أما هل يُحسب اليوم الأول أو الأخير فيحسمه القانون والجهات المختصة لا البرنامج.' }
+    result: { en: 'The wording in force leads to September 2023, the replaced one to March 2022.', ar: 'تقود الصياغة السارية إلى سبتمبر 2023، والصياغة المستبدلة إلى مارس 2022.' }
+    check: { by: code }
+  - id: ex-law-roles
+    title: { en: 'Who is the controller?', ar: 'من هي جهة التحكم؟' }
+    problem:
+      - p: { en: 'A made-up case. A training centre decides which data of its teachers are used to pay them, and why. An accounting firm calculates the salaries as instructed. A hosting company stores the files for the centre. Assign the roles for this processing.', ar: 'حالة مختلقة. يقرر مركز تدريب أي بيانات معلميه تُستعمل لصرف رواتبهم ولماذا. ويحسب مكتب محاسبة الرواتب بحسب التعليمات. وتخزّن شركة استضافة الملفات لحساب المركز. حدّد الأدوار في هذه المعالجة.' }
+      - table:
+          head:
+            - { en: 'Organisation', ar: 'المؤسسة' }
+            - { en: 'Decides why and how?', ar: 'هل تقرر لماذا وكيف؟' }
+            - { en: 'Handles the data?', ar: 'هل تتعامل مع البيانات؟' }
+          rows:
+            - [ { en: 'training centre', ar: 'مركز التدريب' }, { en: 'yes', ar: 'نعم' }, { en: 'yes', ar: 'نعم' } ]
+            - [ { en: 'accounting firm', ar: 'مكتب المحاسبة' }, { en: 'no', ar: 'لا' }, { en: 'yes', ar: 'نعم' } ]
+            - [ { en: 'hosting company', ar: 'شركة الاستضافة' }, { en: 'no', ar: 'لا' }, { en: 'yes', ar: 'نعم' } ]
+    given: { decides: [true, false, false], handles: [true, true, true] }
+    steps:
+      - text: { en: 'Only the centre determines purpose and means. It is the controller, even if it never touches the files itself.', ar: 'المركز وحده يحدد الغرض والوسيلة. فهو جهة التحكم، حتى لو لم يلمس الملفات بنفسه أبدًا.' }
+      - text: { en: 'The two others handle data on its behalf: processors.', ar: 'والآخران يتعاملان مع البيانات نيابة عنه، فكل منهما جهة معالجة.' }
+      - text: { en: 'If the accounting firm used the addresses to advertise its own services, it would decide on a purpose itself. For this use GDPR Article 28(10) treats it as a controller, and it would have broken the rules as well.', ar: 'ولو استعمل مكتب المحاسبة العناوين للإعلان عن خدماته لقرر غرضًا بنفسه. وتعامله المادة 28(10) من GDPR في هذا الاستعمال على أنه جهة تحكم، ويكون قد خالف القواعد أيضًا.' }
+    result: { en: '$1$ controller, the centre, and $2$ processors.', ar: 'عدد جهات التحكم $1$ وهي المركز، وعدد جهات المعالجة $2$.' }
+    answer: [1, 2]
+    check:
+      by: claims
+      claims:
+        - 'sum([1 for d in given.decides if d]) == answer[0]'
+        - 'sum([1 for d, h in zip(given.decides, given.handles) if h and not d]) == answer[1]'
+  - id: ex-law-hours
+    title: { en: 'A period in hours', ar: 'مدة بالساعات' }
+    problem:
+      - p: { en: 'GDPR Article 33(1) in our own words: the controller reports a personal data breach to the authority promptly, if at all possible within 72 hours of learning of it. No report is needed if people are hardly at risk. A made-up controller learns of a breach on Friday, 7 May 2027, at 16:30. When do the hours end?', ar: 'المادة 33(1) من GDPR بصياغتنا: تُبلغ جهة التحكم السلطة بخرق البيانات الشخصية سريعًا، وخلال 72 ساعة من علمها به متى أمكن ذلك. ولا يلزم الإبلاغ إذا كاد الخطر على الناس ينعدم. علمت جهة تحكم في حالة مختلقة بخرق يوم الجمعة 7 مايو 2027 في الساعة 16:30. متى تنتهي الساعات؟' }
+      - code:
+          lang: csharp
+          src: |
+            var aware = new DateTime(2027, 5, 7, 16, 30, 0);
+            var latest = aware.AddHours(72);
+            Console.WriteLine($"{latest:yyyy-MM-dd HH:mm} {latest.DayOfWeek}");
+          out: |
+            2027-05-10 16:30 Monday
+    steps:
+      - text: { en: 'Hours run through the weekend. "Three working days" would be another rule. This is plain clock time; for a real case also look up the official rules for counting periods.', ar: 'تستمر الساعات خلال عطلة نهاية الأسبوع. أما «ثلاثة أيام عمل» فقاعدة أخرى. وهذا حساب بالساعة فقط، وفي الحالة الحقيقية ارجع أيضًا إلى القواعد الرسمية لحساب المدد.' }
+      - text: { en: 'The clock starts when the controller becomes aware, not when the breach happened. So write down this moment.', ar: 'يبدأ العدّ عند علم جهة التحكم لا عند وقوع الخرق. لذلك دوّن هذه اللحظة.' }
+      - text: { en: 'Read on: a later notification must give reasons for the delay, and the processor has to inform the controller (paragraph 2). The Saudi law has its rule in Article 20 and leaves the details to the implementing regulations.', ar: 'وتابع القراءة: يجب أن يذكر الإبلاغ المتأخر أسباب التأخر، وعلى جهة المعالجة أن تُعلم جهة التحكم (الفقرة 2). وقاعدة النظام السعودي في المادة 20، وهي تترك التفاصيل للوائح التنفيذية.' }
+    result: { en: 'On 2027-05-10 at 16:30, a Monday.', ar: 'في 2027-05-10 الساعة 16:30، وهو يوم اثنين.' }
+    check: { by: code }
+  - id: ex-law-erasure
+    title: { en: 'Erasure and its exception', ar: 'المحو واستثناؤه' }
+    problem:
+      - p: { en: 'A former customer of a made-up shop asks for the erasure of all data. For each item two questions have been answered. Which items are erased, reading GDPR Article 17(1) as the rule and Article 17(3)(b), a legal duty to keep, as the exception?', ar: 'يطلب عميل سابق لمتجر مختلق محو كل بياناته. وقد أُجيب عن سؤالين لكل بيان. أي البيانات يُمحى إذا قرأنا المادة 17(1) من GDPR على أنها القاعدة، والمادة 17(3)(b)، أي الالتزام القانوني بالاحتفاظ، على أنها الاستثناء؟' }
+      - table:
+          head:
+            - { en: 'Item', ar: 'البيان' }
+            - { en: 'Is there a ground for erasure?', ar: 'هل يوجد سبب للمحو؟' }
+            - { en: 'Must it be kept by law?', ar: 'هل يوجب قانون الاحتفاظ به؟' }
+          rows:
+            - [ { en: 'newsletter address, consent withdrawn', ar: 'عنوان النشرة، وقد سُحبت الموافقة' }, { en: 'yes', ar: 'نعم' }, { en: 'no', ar: 'لا' } ]
+            - [ { en: 'list of old visits, no longer needed', ar: 'قائمة الزيارات القديمة، لم تعد لازمة' }, { en: 'yes', ar: 'نعم' }, { en: 'no', ar: 'لا' } ]
+            - [ { en: 'last invoice, no longer needed by the shop', ar: 'آخر فاتورة، لم يعد المتجر يحتاج إليها' }, { en: 'yes', ar: 'نعم' }, { en: 'yes', ar: 'نعم' } ]
+            - [ { en: 'address for a repair still running', ar: 'عنوان لإصلاح ما زال جاريًا' }, { en: 'no', ar: 'لا' }, { en: 'no', ar: 'لا' } ]
+    given: { ground: [true, true, true, false], duty: [false, false, true, false] }
+    steps:
+      - text: { en: 'Rule and exception together: erase if there is a ground and no exception.', ar: 'القاعدة مع الاستثناء: يُمحى البيان إذا وُجد سبب ولم يوجد استثناء.' }
+        math: '\text{ground} \land \lnot\, \text{duty}'
+      - text: { en: 'The first two items meet this. The invoice falls under the exception. For the repair the rule itself does not apply yet.', ar: 'يحقق البيانان الأولان ذلك. وتقع الفاتورة تحت الاستثناء. أما بيان الإصلاح فلا تنطبق عليه القاعدة نفسها بعد.' }
+      - text: { en: 'So the answer to such a request is rarely a plain yes or no. It is given item by item, with the reason. The article has further grounds and exceptions, which a real case has to go through.', ar: 'لذلك نادرًا ما يكون جواب طلب كهذا نعم أو لا فقط، بل يُعطى لكل بيان مع السبب. وفي المادة أسباب واستثناءات أخرى يجب المرور عليها في الحالة الحقيقية.' }
+    result: { en: '$2$ items are erased, $2$ stay: the invoice because of the exception, the address because it is still needed.', ar: 'يُمحى $2$ ويبقى $2$: الفاتورة بسبب الاستثناء، والعنوان لأنه ما زال لازمًا.' }
+    answer: [2, 2]
+    check:
+      by: claims
+      claims:
+        - 'sum([1 for g, d in zip(given.ground, given.duty) if g and not d]) == answer[0]'
+        - 'sum([1 for g, d in zip(given.ground, given.duty) if d or not g]) == answer[1]'
+applications:
+  - p:
+      en: 'Teams that work with personal data keep a short table of sources: rule, article, version, date of access, what follows from it for the system. When a law changes, the table shows which decisions have to be looked at again.'
+      ar: 'تحتفظ الفرق التي تعمل ببيانات شخصية بجدول قصير للمصادر: القاعدة، والمادة، والنسخة، وتاريخ الاطلاع، وما يترتب عليها في النظام التقني. وعند تغيّر القانون يبيّن الجدول أي القرارات يجب مراجعته.'
+mistakes:
+  - wrong: { en: 'Quoting a summary, a slide or a chatbot as "the law".', ar: 'اقتباس ملخص أو شريحة عرض أو روبوت محادثة على أنه «القانون».' }
+    right: { en: 'Use them to find the article, then read the article at the official place.', ar: 'استعملها للوصول إلى المادة، ثم اقرأ المادة في الموضع الرسمي.' }
+  - wrong: { en: 'Thinking that everything needs consent under GDPR.', ar: 'الظن أن كل شيء يحتاج إلى موافقة بحسب GDPR.' }
+    right: { en: 'Consent is one of six bases. Asking for it although the data must be processed anyway misleads people, because their no would change nothing.', ar: 'الموافقة واحد من ستة أسس. وطلبها مع أن البيانات ستُعالج في كل حال يضلل الناس، لأن رفضهم لن يغيّر شيئًا.' }
+  - wrong: { en: 'Assuming that a law stops at the border of the country.', ar: 'افتراض أن القانون يقف عند حدود البلد.' }
+    right: { en: 'Read the article on scope. Under certain conditions both laws also reach organisations outside, if the data concern people inside.', ar: 'اقرأ مادة النطاق. فبشروط معيّنة يشمل القانونان أيضًا جهات في الخارج إذا كانت البيانات تخص أشخاصًا في الداخل.' }
+summary:
+  - { en: 'Note title, issuer, date, publication, start and amendments, and the day you read the text.', ar: 'دوّن العنوان والجهة المصدِرة والتاريخ والنشر وبدء السريان والتعديلات، ويوم قراءتك للنص.' }
+  - { en: 'Read scope, definition, rule, exception and reference, in this order.', ar: 'اقرأ النطاق ثم التعريف ثم القاعدة ثم الاستثناء ثم الإحالة.' }
+  - { en: 'The controller decides why and how; the processor acts on its behalf.', ar: 'تقرر جهة التحكم لماذا وكيف، وتعمل جهة المعالجة نيابة عنها.' }
+  - { en: 'Laws on the same topic differ in structure, so quote each one from its own text.', ar: 'تختلف القوانين في البناء وإن اتحد موضوعها، فاقتبس كلًا منها من نصه هو.' }
+checks:
+  - id: chk-law-version
+    ask:
+      - p: { en: 'A made-up law has applied since 2018-01-01. Amended versions have applied since 2021-05-01 and 2024-09-01. An event took place on 2023-02-10. If the law contains no transitional rule, which text do you read for the rules in force on that day?', ar: 'قانون مختلق يسري منذ 2018-01-01. وسرت نسختاه المعدّلتان منذ 2021-05-01 و2024-09-01. ووقع حدث في 2023-02-10. إذا لم يتضمن القانون حكمًا انتقاليًا فأي نص تقرأ لمعرفة القواعد السارية في ذلك اليوم؟' }
+    options:
+      - { en: 'the version of 2018-01-01', ar: 'نسخة 2018-01-01' }
+      - { en: 'the version of 2021-05-01', ar: 'نسخة 2021-05-01' }
+      - { en: 'the version of 2024-09-01', ar: 'نسخة 2024-09-01' }
+    correct: [1]
+    given: { event: [2023, 2, 10], options: [[2018, 1, 1], [2021, 5, 1], [2024, 9, 1]] }
+    explain:
+      en: 'It is the latest version that had begun by the day of the event. The newest text was not yet in force, the first one had already been replaced.'
+      ar: 'هي أحدث نسخة كان سريانها قد بدأ يوم الحدث. فالنص الأجدد لم يكن ساريًا بعد، والأول كان قد استُبدل.'
+    check: { by: claims, claims: ['max([d for d in given.options if d <= given.event]) == given.options[int(answer)]'] }
+  - id: chk-law-start
+    ask:
+      - p: { en: 'A made-up law is published on 1 March 2027. It applies after 45 days, counted from the day of publication. Which date do you get by adding the days?', ar: 'نُشر قانون مختلق في 1 مارس 2027، ويبدأ تطبيقه بعد 45 يومًا محسوبة من يوم النشر. ما التاريخ الناتج من إضافة الأيام؟' }
+    options:
+      - { en: '1 April 2027', ar: '1 أبريل 2027' }
+      - { en: '15 April 2027', ar: '15 أبريل 2027' }
+      - { en: '16 April 2027', ar: '16 أبريل 2027' }
+    correct: [1]
+    given: { day: 1, days: 45, options: [1, 15, 16] }
+    explain:
+      en: 'March has 31 days, so 31 March is 30 days later. Fifteen more days lead to 15 April.'
+      ar: 'شهر مارس 31 يومًا، فيوم 31 مارس يأتي بعد 30 يومًا. وخمسة عشر يومًا أخرى تصل إلى 15 أبريل.'
+    check: { by: claims, claims: ['given.options[int(answer)] == given.day + given.days - 31'] }
+  - id: chk-law-role
+    ask:
+      - p: { en: 'A printing house receives a list of addresses from a club and prints invitations exactly as ordered. Afterwards it deletes the list. Which role does it have for this list?', ar: 'تتلقى مطبعة قائمة عناوين من نادٍ وتطبع الدعوات كما طُلب منها تمامًا، ثم تحذف القائمة. ما دورها بالنسبة إلى هذه القائمة؟' }
+    options:
+      - { en: 'controller, because it holds the data', ar: 'جهة تحكم، لأن البيانات عندها' }
+      - { en: 'processor, because it acts on behalf of the club', ar: 'جهة معالجة، لأنها تعمل نيابة عن النادي' }
+      - { en: 'neither, because it deletes the list', ar: 'لا هذا ولا ذاك، لأنها تحذف القائمة' }
+    correct: [1]
+    explain:
+      en: 'The club decided on the invitation and its purpose. Printing and deleting are processing too, but on instruction.'
+      ar: 'النادي هو من قرر الدعوة وغرضها. والطباعة والحذف معالجة أيضًا، لكن بناءً على تعليمات.'
+    check: { by: review, why: 'The question applies a legal definition to a described case; there is nothing to compute.' }
+  - id: chk-law-consent
+    ask:
+      - p: { en: 'A shop needs the delivery address of a customer in order to send the ordered goods. Which basis in GDPR Article 6(1) fits most directly?', ar: 'يحتاج متجر إلى عنوان التوصيل لإرسال ما طلبه العميل. أي أساس في المادة 6(1) من GDPR ينطبق انطباقًا مباشرًا أكثر من غيره؟' }
+    options:
+      - { en: 'point (a), consent, because all processing needs consent', ar: 'النقطة (a)، الموافقة، لأن كل معالجة تحتاج إلى موافقة' }
+      - { en: 'point (b), necessary for the contract with the customer', ar: 'النقطة (b)، الضرورة للعقد مع العميل' }
+      - { en: 'point (d), vital interests, because the customer wants the goods', ar: 'النقطة (d)، المصالح الحيوية، لأن العميل يريد البضاعة' }
+    correct: [1]
+    explain:
+      en: 'Without the address the contract cannot be fulfilled. Using the same address for advertising would be another purpose and would need its own basis.'
+      ar: 'دون العنوان لا يمكن تنفيذ العقد. أما استعمال العنوان نفسه للإعلان فغرض آخر يحتاج إلى أساس خاص به.'
+    check: { by: review, why: 'The question assigns a described case to an entry of a legal list; there is nothing to compute.' }
+related: [les-privacy-principles, les-anonymisation, les-data-lifecycle, les-propositional-logic]
+references: [ref-gdpr, ref-saudi-pdpl, ref-saudi-basic-law-translation, ref-cjeu-283-81]
+provenance: { text: original, data: synthetic }

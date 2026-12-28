@@ -21,8 +21,9 @@
 10. **دفتر الملاحظات** (في القائمة): اكتب ملاحظاتك عن التطبيق (مشكلة، فكرة، محتوى، أخرى) واربطها بصفحة. تبقى على هذا الجهاز ولا تُزامَن ولا تُرسَل؛ علّم الملاحظة «منجزة» أو احذفها، وصدّر الدفتر بصيغة JSON أو Markdown.
 11. **التعلّم** (المجموعة الأولى في القائمة):
    - **مركز التعلّم:** مجال ثم موضوع ثم درس. في الأمثلة المحلولة تفتح الخطوات واحدة بعد أخرى لتجرّب بنفسك أولًا، وفي آخر الدرس أسئلة قصيرة وروابط إلى التمارين. «أنهيت القراءة» تسجّل القراءة فقط ولا تغيّر إتقانك.
+   - **المجالات:** الرياضيات، وعلوم الحاسوب، والبيانات، والذكاء الاصطناعي، والبحث والإحصاء، والتقنية المهنية، وأكاديمية الألغاز. بيانات الأمثلة مصطنعة للتعليم. ودروس القانون والأمن تشرح المبادئ، وليست استشارة قانونية ولا تمنح شهادة.
    - **لغة القراءة:** لغة الواجهة أو العربية أو الإنجليزية أو كلتاهما جنبًا إلى جنب.
-   - **المسارات التعليمية** ترتّب الدروس، و«من أين أبدأ؟» يقترح نقطة بداية. لا شيء مقفل.
+   - **المسارات التعليمية**، مرتبة بحسب المجال، ترتّب الدروس، و«من أين أبدأ؟» يقترح نقطة بداية. لا شيء مقفل.
    - **المعلّم خطوة بخطوة:** اكتب السطر التالي في الحل، ويُقبل كل سطر صحيح. ما لا يستطيع المعلّم الحكم عليه يصفه بأنه غير مدعوم.
    - **البطاقات التعليمية** و**مكتبة القوانين** و**المصطلحات** (بالعربية والإنجليزية) و**خريطة المفاهيم**؛ ويمكن قصر كل منها على مادة واحدة.
    - لكل تصنيف من التمارين ولكل نوع من الألغاز رابط إلى درسه. ويشرح درس اللغز قواعده، ويحل أمثلة خطوة بخطوة على شبكة اللغز، ثم يعيدك إلى اللغز.
@@ -34,8 +35,11 @@
 - *Learning Center:* choose a domain, a subject and a lesson. The steps of a worked example open one by one, so you can try
   each first. A lesson ends with short questions and links to its exercises. *I finished reading* records reading only; it
   does not change your mastery.
+- *Domains:* mathematics, computer science, data, artificial intelligence, research and statistics, professional technology
+  and the Puzzle Academy. The data in the examples is made up. The lessons on law and security explain principles; they are
+  no legal advice and lead to no certificate.
 - *Reading language:* the interface language, Arabic, English, or both side by side (one below the other on a phone).
-- *Learning paths* put lessons in order; the optional diagnostic suggests where to start. Nothing is locked.
+- *Learning paths*, listed by domain, put lessons in order; the optional diagnostic suggests where to start. Nothing is locked.
 - *Step-by-step tutor:* write the next line of a solution yourself; every correct line is accepted. What the tutor cannot
   decide it calls unsupported, not wrong.
 - *Flashcards*, *Formula library*, *Glossary* (Arabic and English) and *Concept map*; each can be narrowed to one subject.

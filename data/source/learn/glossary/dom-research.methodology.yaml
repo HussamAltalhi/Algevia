@@ -1,0 +1,192 @@
+- id: trm-research-question
+  term: { en: 'research question', ar: 'سؤال بحثي' }
+  definition:
+    en: 'A question that names whom or what is studied and what is observed, and that can be answered with evidence.'
+    ar: 'سؤال يحدد من يُدرس أو ما يُدرس وما الذي يُلاحظ، ويمكن الإجابة عنه بالأدلة.'
+  domains: [dom-research]
+  related: [trm-hypothesis]
+- id: trm-hypothesis
+  term: { en: 'research hypothesis', ar: 'فرضية البحث' }
+  definition:
+    en: 'A statement about the expected answer to a research question, made before the data are examined and worded so that observations could speak against it.'
+    ar: 'جملة تذكر الإجابة المتوقعة عن سؤال بحثي، وتُكتب قبل فحص البيانات وبصياغة تسمح بأن تأتي ملاحظات تخالفها.'
+  context:
+    en: 'Open, exploratory questions do not need one. The null hypothesis of a statistical test is something else.'
+    ar: 'لا تحتاج الأسئلة المفتوحة الاستكشافية إلى فرضية. والفرضية الصفرية في الاختبار الإحصائي شيء آخر.'
+  domains: [dom-research]
+  related: [trm-research-question]
+- id: trm-independent-variable
+  term: { en: 'independent variable', ar: 'متغير مستقل' }
+  definition:
+    en: 'The variable whose influence is examined. In an experiment the researcher sets its values.'
+    ar: 'المتغير الذي يُدرس تأثيره. وفي التجربة يحدد الباحث قيمه.'
+  domains: [dom-research]
+  related: [trm-dependent-variable, trm-confounder]
+- id: trm-dependent-variable
+  term: { en: 'dependent variable', ar: 'متغير تابع' }
+  definition:
+    en: 'The variable that is measured as the outcome and is expected to change with the independent variable.'
+    ar: 'المتغير الذي يُقاس بوصفه النتيجة، ويُتوقع أن يتغير بتغير المتغير المستقل.'
+  domains: [dom-research]
+  related: [trm-independent-variable, trm-confounder]
+- id: trm-confounder
+  term: { en: 'confounding variable', ar: 'متغير مربك' }
+  definition:
+    en: 'A variable that influences both the supposed cause and the outcome. It can create, hide or reverse a relationship between the two.'
+    ar: 'متغير يؤثر في السبب المفترض وفي النتيجة معًا. وقد يُظهر علاقة بينهما لا وجود لها، أو يخفي علاقة قائمة، أو يعكس اتجاهها.'
+  context:
+    en: 'A step on the way from the cause to the outcome is not a confounder.'
+    ar: 'الخطوة الواقعة على الطريق من السبب إلى النتيجة ليست متغيرًا مربكًا.'
+  domains: [dom-research]
+  related: [trm-independent-variable, trm-dependent-variable]
+- id: trm-literature-review
+  term: { en: 'literature review', ar: 'مراجعة الأدبيات' }
+  definition:
+    en: 'A planned search for the published work on a question, together with a comparison that says what is known, how it is known, where the results disagree and what is missing.'
+    ar: 'بحث مخطط عن الأعمال المنشورة في سؤال ما، مع مقارنة تبيّن ما هو معروف، وكيف عُرف، وأين تختلف النتائج، وما الذي ينقص.'
+  context:
+    en: 'In a systematic review the search and the selection rules are fixed in advance and reported, so that others can repeat them.'
+    ar: 'في المراجعة المنهجية تُحدَّد خطة البحث وقواعد الاختيار مسبقًا وتُذكر في التقرير، حتى يستطيع الآخرون تكرارها.'
+  domains: [dom-research]
+  related: [trm-research-gap, trm-research-question]
+- id: trm-research-gap
+  term: { en: 'research gap', ar: 'فجوة بحثية' }
+  definition:
+    en: 'Something relevant to a question that the published work has not settled, because it was not studied, was studied with weak methods or led to contradictory results.'
+    ar: 'أمر مهم للسؤال لم تحسمه الأعمال المنشورة، لأنه لم يُدرس، أو دُرس بطرق ضعيفة، أو كانت نتائجه متعارضة.'
+  domains: [dom-research]
+  related: [trm-literature-review]
+- id: trm-experiment
+  term: { en: 'controlled experiment', ar: 'تجربة مضبوطة' }
+  definition:
+    en: 'A study in which the researcher sets the values of the independent variable, keeps the other conditions as equal as possible and compares the outcomes with those of a control group or control condition.'
+    ar: 'دراسة يحدد فيها الباحث قيم المتغير المستقل، ويُبقي الظروف الأخرى متساوية قدر الإمكان، ويقارن النتائج بنتائج مجموعة ضابطة أو حالة ضابطة.'
+  domains: [dom-research]
+  related: [trm-randomisation, trm-independent-variable, trm-confounder]
+- id: trm-randomisation
+  term: { en: 'random assignment', ar: 'تعيين عشوائي' }
+  definition:
+    en: 'A chance procedure decides which participant gets which condition. Neither the participants nor the researcher choose.'
+    ar: 'إجراء قائم على المصادفة يقرر أي مشارك يحصل على أي معالجة، فلا يختار المشاركون ولا الباحث.'
+  context:
+    en: 'Random sampling is something else: there chance decides who enters the study at all.'
+    ar: 'المعاينة العشوائية شيء آخر: ففيها تقرر المصادفة من يدخل الدراسة أصلًا.'
+  domains: [dom-research]
+  related: [trm-experiment]
+- id: trm-qualitative-research
+  term: { en: 'qualitative research', ar: 'بحث نوعي' }
+  definition:
+    en: 'Research that works with words, images and observed situations in order to understand meanings, experiences and processes.'
+    ar: 'بحث يعتمد على الكلمات والصور والمواقف الملاحظة لفهم المعاني والخبرات والعمليات. ويسمى أيضًا البحث الكيفي.'
+  domains: [dom-research]
+  related: [trm-quantitative-research]
+- id: trm-quantitative-research
+  term: { en: 'quantitative research', ar: 'بحث كمي' }
+  definition:
+    en: 'Research that counts or measures variables and analyses the numbers, for example to estimate a share or to compare groups.'
+    ar: 'بحث يَعُدّ متغيرات أو يقيسها ويحلل الأعداد، مثلًا لتقدير نسبة أو للمقارنة بين مجموعات.'
+  domains: [dom-research]
+  related: [trm-qualitative-research]
+- id: trm-population
+  term: { en: 'population', ar: 'مجتمع الدراسة' }
+  definition:
+    en: 'All people, objects or events about which a study wants to say something. It does not have to consist of people.'
+    ar: 'كل الأشخاص أو الأشياء أو الأحداث التي تريد الدراسة أن تقول عنها شيئًا. ولا يُشترط أن يتكون من أشخاص. ويُختصر إلى «المجتمع».'
+  domains: [dom-research]
+  related: [trm-sample, trm-sampling-frame]
+- id: trm-sampling-frame
+  term: { en: 'sampling frame', ar: 'إطار المعاينة' }
+  definition:
+    en: 'The list or procedure from which the sample is actually drawn. It may miss members of the population or contain entries that do not belong to it.'
+    ar: 'القائمة أو الطريقة التي تُسحب منها العينة فعلًا. وقد ينقصها أفراد من مجتمع الدراسة، أو تضم ما لا ينتمي إليه.'
+  domains: [dom-research]
+  related: [trm-population, trm-sample]
+- id: trm-sample
+  term: { en: 'sample', ar: 'عينة' }
+  definition:
+    en: 'The part of the population that is actually examined in order to learn something about the whole.'
+    ar: 'الجزء الذي يُفحص فعلًا من مجتمع الدراسة لمعرفة شيء عن الكل.'
+  domains: [dom-research]
+  related: [trm-population, trm-sampling-bias]
+- id: trm-stratified-sampling
+  term: { en: 'stratified sampling', ar: 'معاينة طبقية' }
+  definition:
+    en: 'The population is divided into groups without overlap, called strata, and a separate random sample is drawn from every stratum.'
+    ar: 'يُقسم مجتمع الدراسة إلى مجموعات غير متداخلة تسمى طبقات، وتُسحب من كل طبقة عينة عشوائية مستقلة.'
+  context:
+    en: 'In cluster sampling, by contrast, only some of the groups are drawn, and these are examined.'
+    ar: 'أما في المعاينة العنقودية فتُسحب بعض المجموعات فقط، وهي التي تُفحص.'
+  domains: [dom-research]
+  related: [trm-sample, trm-population]
+- id: trm-sampling-bias
+  term: { en: 'sampling bias', ar: 'تحيز المعاينة' }
+  definition:
+    en: 'A systematic error that arises because the way of selection favours some members of the population. It does not shrink when the sample grows.'
+    ar: 'خطأ منهجي ينشأ لأن طريقة الاختيار تفضّل بعض أفراد مجتمع الدراسة على غيرهم. ولا يصغر هذا الخطأ بزيادة حجم العينة.'
+  domains: [dom-research]
+  related: [trm-sample, trm-sampling-frame]
+- id: trm-validity
+  term: { en: 'validity', ar: 'صدق القياس' }
+  definition:
+    en: 'The degree to which a measurement captures what it is meant to capture. For a whole study: the degree to which its conclusions are justified.'
+    ar: 'مدى قياس الأداة لما يُراد قياسه بها فعلًا. وصدق الدراسة كلها هو مدى وجود ما يبرر استنتاجاتها.'
+  context:
+    en: 'Internal validity asks whether the difference really comes from the supposed cause, external validity whether the result holds for other people and situations.'
+    ar: 'يسأل الصدق الداخلي هل يأتي الفرق فعلًا من السبب المفترض، ويسأل الصدق الخارجي هل تنطبق النتيجة على أشخاص آخرين ومواقف أخرى.'
+  domains: [dom-research]
+  related: [trm-reliability]
+- id: trm-reliability
+  term: { en: 'reliability of a measurement', ar: 'ثبات القياس' }
+  definition:
+    en: 'The degree to which repeated measurements of the same thing under the same conditions agree, for example at two times or by two raters.'
+    ar: 'مدى اتفاق القياسات المتكررة للشيء نفسه في الظروف نفسها، مثل القياس في وقتين أو على يد مقيّمين اثنين.'
+  context:
+    en: 'A reliable measurement can still be wrong every time by the same amount.'
+    ar: 'قد يكون القياس ثابتًا ومع ذلك يخطئ في كل مرة بالمقدار نفسه.'
+  domains: [dom-research]
+  related: [trm-validity, trm-cohens-kappa]
+- id: trm-reproducibility
+  term: { en: 'reproducibility', ar: 'قابلية إعادة الإنتاج' }
+  definition:
+    en: 'The property of a result that others obtain it again when they apply the same analysis to the same data.'
+    ar: 'خاصية نتيجة يحصل عليها الآخرون من جديد إذا طبّقوا التحليل نفسه على البيانات نفسها.'
+  context:
+    en: 'A replication, by contrast, collects new data. Some fields use the two words differently, so check how a text defines them.'
+    ar: 'أما تكرار الدراسة فتُجمع فيه بيانات جديدة. ويختلف استعمال المصطلحين بين التخصصات، فانظر كيف يعرّفهما النص الذي تقرؤه.'
+  domains: [dom-research]
+  related: [trm-replication]
+- id: trm-replication
+  term: { en: 'replication of a study', ar: 'تكرار الدراسة' }
+  definition:
+    en: 'Carrying out a study again with newly collected data in order to see whether the result appears once more.'
+    ar: 'إجراء الدراسة مرة أخرى ببيانات تُجمع من جديد لمعرفة هل تظهر النتيجة ثانيةً.'
+  domains: [dom-research]
+  related: [trm-reproducibility]
+- id: trm-cohens-kappa
+  term: { en: 'Cohen''s kappa', ar: 'معامل كابا' }
+  abbr: 'κ'
+  definition:
+    en: 'A measure of the agreement of two raters who sort the same items into the same categories. It compares the observed agreement with the agreement expected by chance.'
+    ar: 'مقياس لاتفاق مقيّمَين يصنّفان العناصر نفسها في الفئات نفسها. وهو يقارن الاتفاق الملاحظ بالاتفاق المتوقع بالمصادفة. ويسمى أيضًا كابا كوهين.'
+  domains: [dom-research]
+  related: [trm-reliability]
+- id: trm-informed-consent
+  term: { en: 'informed consent', ar: 'موافقة مستنيرة' }
+  definition:
+    en: 'The voluntary agreement of a person to take part in a study, given after the person has understood its purpose, procedure, risks and use of data. It can be withdrawn.'
+    ar: 'موافقة الشخص الطوعية على المشاركة في دراسة بعد أن يفهم غرضها وإجراءاتها ومخاطرها وكيفية استعمال البيانات. ويستطيع أن يسحب موافقته.'
+  context:
+    en: 'Who can consent, and in which form, is laid down by the law of the country and the rules of the institution.'
+    ar: 'يحدد قانون البلد وقواعد المؤسسة من يستطيع أن يوافق وبأي شكل.'
+  domains: [dom-research]
+  related: [trm-experiment]
+- id: trm-plagiarism
+  term: { en: 'plagiarism', ar: 'انتحال' }
+  definition:
+    en: 'Presenting the words, ideas, data or pictures of others as one''s own, because the source is not named or a quotation is not marked.'
+    ar: 'تقديم كلمات الآخرين أو أفكارهم أو بياناتهم أو صورهم على أنها من عمل الكاتب، بإغفال المصدر أو بعدم تمييز الاقتباس.'
+  context:
+    en: 'It can also happen by carelessness, and it includes translated passages.'
+    ar: 'وقد يقع بسبب الإهمال أيضًا، ويشمل المقاطع المترجمة.'
+  domains: [dom-research]
+  related: [trm-literature-review]

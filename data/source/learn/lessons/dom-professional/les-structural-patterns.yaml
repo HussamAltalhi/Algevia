@@ -1,0 +1,484 @@
+id: les-structural-patterns
+version: 1
+level: intermediate
+minutes: 40
+title: { en: 'Patterns for combining objects', ar: 'أنماط تركيب الكائنات' }
+teaches: [con-structural-pattern]
+intro:
+  - p:
+      en: 'You have a finished part that does nearly what you need. It has the wrong method names, or one small ability is missing, or you need many of it that act as one. You could edit the part, but it may belong to somebody else, and others rely on it. The three patterns of this lesson leave it untouched and put something around it.'
+      ar: 'لديك جزء جاهز يفعل ما تحتاج إليه تقريبًا. لكن أسماء دواله غير مناسبة، أو تنقصه قدرة صغيرة، أو تحتاج إلى عدد منه يعمل كأنه واحد. يمكنك تعديل الجزء، لكنه قد يكون ملكًا لغيرك، وقد يعتمد عليه آخرون. تترك الأنماط الثلاثة في هذا الدرس الجزء كما هو وتضع حوله شيئًا.'
+objectives:
+  - { en: 'Connect a part with an unsuitable interface through an adapter, and translate the meaning too, not only the name.', ar: 'وصل جزء واجهته غير مناسبة بواسطة محوّل، مع ترجمة المعنى أيضًا لا الاسم وحده.' }
+  - { en: 'Add abilities with decorators and predict the effect of their order.', ar: 'إضافة قدرات بالمزخرفات، وتوقّع أثر ترتيبها.' }
+  - { en: 'Treat a tree of parts and groups like a single part.', ar: 'معاملة شجرة من الأجزاء والمجموعات كأنها جزء واحد.' }
+  - { en: 'Decide when a function is enough.', ar: 'تحديد متى تكفي دالة.' }
+definitions: [trm-adapter-pattern, trm-decorator-pattern, trm-composite-pattern, trm-interface, trm-design-pattern]
+theory:
+  - title: { en: 'Three wrappers, three purposes', ar: 'ثلاثة أغلفة وثلاثة أغراض' }
+    body:
+      - p:
+          en: 'All three patterns consist of an object that holds other objects and passes calls on. In code they look alike. They differ in what the caller notices:'
+          ar: 'يتكوّن كل نمط من الثلاثة من كائن يحمل كائنات أخرى ويمرر إليها الاستدعاءات. وتبدو في الشيفرة متشابهة، لكنها تختلف فيما يلاحظه المستدعي:'
+      - table:
+          caption: { en: 'How to tell them apart', ar: 'كيف نميّز بينها' }
+          head:
+            - { en: 'Pattern', ar: 'النمط' }
+            - { en: 'Holds', ar: 'يحمل' }
+            - { en: 'Interface outside', ar: 'الواجهة الخارجية' }
+            - { en: 'Purpose', ar: 'الغرض' }
+          rows:
+            - [ { en: 'adapter', ar: 'المحوّل' }, { en: 'one object', ar: 'كائنًا واحدًا' }, { en: 'another one than the object has', ar: 'غير واجهة الكائن' }, { en: 'make it fit', ar: 'جعله مناسبًا' } ]
+            - [ { en: 'decorator', ar: 'المزخرف' }, { en: 'one object', ar: 'كائنًا واحدًا' }, { en: 'the same', ar: 'الواجهة نفسها' }, { en: 'add something', ar: 'إضافة شيء' } ]
+            - [ { en: 'composite', ar: 'المركّب' }, { en: 'any number of objects', ar: 'أي عدد من الكائنات' }, { en: 'the same', ar: 'الواجهة نفسها' }, { en: 'treat many as one', ar: 'معاملة الكثير كأنه واحد' } ]
+  - title: { en: 'Adapter: fitting without editing', ar: 'المحوّل: الملاءمة دون تعديل' }
+    body:
+      - p:
+          en: 'An adapter offers the interface your program expects and translates each call for the foreign part. All knowledge about the foreign interface stands in this one class. If the part is replaced one day, only the adapter changes. It should translate and nothing else. Nobody will look for business rules in an adapter.'
+          ar: 'يقدّم المحوّل (adapter) الواجهة التي يتوقعها برنامجك، ويترجم كل استدعاء إلى الجزء الغريب. وتجتمع كل المعرفة بالواجهة الغريبة في هذا الصنف وحده. فإذا استُبدل الجزء يومًا تغيّر المحوّل فقط. وينبغي أن يترجم ولا يفعل غير ذلك، فلن يبحث أحد عن قواعد العمل في محوّل.'
+      - p:
+          en: 'The compiler can check names and types. It cannot check the meaning: seconds or minutes, price with or without tax, an empty list or an error when nothing is found. This is where the real work of an adapter lies.'
+          ar: 'يستطيع مترجم البرامج (compiler) فحص الأسماء والأنواع، ولا يستطيع فحص المعنى: ثوانٍ أم دقائق، وسعر مع الضريبة أم دونها، وقائمة فارغة أم خطأ عند عدم العثور على شيء. وهنا يكمن العمل الحقيقي للمحوّل.'
+  - title: { en: 'Decorator: adding in layers', ar: 'المزخرف: الإضافة في طبقات' }
+    body:
+      - p:
+          en: 'A decorator has the same interface as the object it wraps. The caller therefore does not notice it, and a decorator can wrap another decorator. With inheritance, every combination of extras needs its own class; with decorators, every extra needs one class, and the combination is chosen when the objects are created.'
+          ar: 'للمزخرف (decorator) الواجهة نفسها التي للكائن الذي يغلّفه. لذلك لا يلاحظه المستدعي، ويمكن أن يغلّف مزخرف مزخرفًا آخر. مع الوراثة تحتاج كل تركيبة من الإضافات إلى صنف خاص، ومع المزخرفات تحتاج كل إضافة إلى صنف واحد، وتُختار التركيبة عند إنشاء الكائنات.'
+      - p:
+          en: 'The price: many small objects, a longer path to follow when searching for an error, and an order that matters. A decorator must also keep the promise of the interface. If it swallows a result, it is no longer interchangeable.'
+          ar: 'الثمن: كائنات صغيرة كثيرة، وطرق أطول عند البحث عن خطأ، وترتيب له أثر. وعلى المزخرف أيضًا أن يفي بوعد الواجهة. فإذا ابتلع نتيجة لم يعد قابلًا للتبديل.'
+  - title: { en: 'Composite: a tree with one question', ar: 'المركّب: شجرة لها سؤال واحد' }
+    body:
+      - p:
+          en: 'The composite pattern, a tree of parts and wholes, gives single parts (the leaves) and groups the same interface. A group answers a question by asking its parts and combining their answers. A part of a group may itself be a group, so the depth does not matter to the caller. This is recursion spread over objects. It ends because leaves answer by themselves, provided that no group contains itself, neither directly nor through other groups.'
+          ar: 'يعطي نمط المركّب (composite)، وهو شجرة الجزء والكل، الأجزاءَ المفردة، أي الأوراق، والمجموعات واجهة واحدة. تجيب المجموعة عن السؤال بأن تسأل أجزاءها وتجمع أجوبتها. وقد يكون جزء المجموعة مجموعة أيضًا، فلا يهم المستدعي عمق الشجرة. هذا استدعاء ذاتي (recursion) موزع على كائنات. وهو ينتهي لأن الأوراق تجيب بنفسها، بشرط ألا تحوي أي مجموعة نفسها، لا مباشرةً ولا عبر مجموعات أخرى.'
+      - p:
+          en: 'The pattern suits questions that make sense for a part and for the whole: how long, how heavy, how expensive. If most methods are meaningless for a leaf, such as "add a part", the common interface promises too much.'
+          ar: 'يناسب النمط الأسئلة التي لها معنى للجزء وللكل: كم المدة، وكم الوزن، وكم الثمن. أما إذا كانت معظم الدوال بلا معنى للورقة، مثل «أضف جزءًا»، فالواجهة المشتركة تعد بأكثر مما ينبغي.'
+examples:
+  - id: ex-struct-adapter
+    title: { en: 'An old timer in a new plan', ar: 'مؤقّت قديم في خطة جديدة' }
+    problem:
+      - p: { en: '`total` adds durations in minutes. `OldTimer` comes from a library that must not be changed, and answers with a text. How does it get into the sum?', ar: 'تجمع `total` مددًا بالدقائق. ويأتي `OldTimer` من مكتبة لا يجوز تغييرها، ويجيب بنص. كيف يدخل في المجموع؟' }
+      - code:
+          lang: typescript
+          src: |
+            interface Duration { minutes(): number }
+
+            function total(items: Duration[]): number {
+              return items.reduce((sum, item) => sum + item.minutes(), 0);
+            }
+            class OldTimer {
+              text = "1:45";
+              read() { return this.text; }
+            }
+            const lesson: Duration = { minutes: () => 45 };
+            console.log(total([lesson]), new OldTimer().read());
+          out: |
+            45 1:45
+    steps:
+      - text: { en: 'The adapter fulfils `Duration`, holds the timer and translates its answer: 1:45 is 105 minutes.', ar: 'يحقق المحوّل الواجهة `Duration`، ويحمل المؤقّت ويترجم جوابه: 1:45 هي 105 دقائق.' }
+        code:
+          lang: typescript
+          src: |
+            interface Duration { minutes(): number }
+
+            function total(items: Duration[]): number {
+              return items.reduce((sum, item) => sum + item.minutes(), 0);
+            }
+            class OldTimer {
+              text = "1:45";
+              read() { return this.text; }
+            }
+            class TimerAdapter implements Duration {
+              private readonly timer: OldTimer;
+              constructor(timer: OldTimer) { this.timer = timer; }
+              minutes() {
+                const [hours, rest] = this.timer.read().split(":").map(Number);
+                return hours * 60 + rest;
+              }
+            }
+            const lesson: Duration = { minutes: () => 45 };
+            const timer = new OldTimer();
+            const items = [lesson, new TimerAdapter(timer)];
+            console.log(total(items));
+            timer.text = "2:00";
+            console.log(total(items));
+          out: |
+            150
+            165
+      - text: { en: '`total` and `OldTimer` are unchanged. The second line shows that the adapter asks the timer again each time.', ar: 'لم تتغير `total` ولا `OldTimer`. ويبيّن السطر الثاني أن المحوّل يسأل المؤقّت من جديد في كل مرة.' }
+      - text: { en: 'If the value is needed only once, a function that turns the text into a number is enough. The class is worthwhile when others keep the object and ask it again.', ar: 'إذا لزمت القيمة مرة واحدة فقط كفت دالة تحوّل النص إلى عدد. ويفيد الصنف حين يحتفظ آخرون بالكائن ويسألونه مرة أخرى.' }
+    result: { en: 'The sum is $150$ minutes, and after the timer has moved on it is $165$.', ar: 'المجموع $150$ دقيقة، ويصبح $165$ بعد أن يتقدم المؤقّت.' }
+    check: { by: code }
+  - id: ex-struct-meaning
+    title: { en: 'It fits, and it is wrong', ar: 'مناسب شكلًا وخاطئ معنى' }
+    problem:
+      - p: { en: 'Two scales have the same method. The kitchen scale answers in grams, the luggage scale in kilograms. What does the sum say?', ar: 'لميزانين الدالة نفسها. يجيب ميزان المطبخ بالغرام، وميزان الحقائب بالكيلوغرام. ماذا يقول المجموع؟' }
+      - code:
+          lang: python
+          src: |
+            class KitchenScale:
+                def weight(self):
+                    return 500
+
+            class LuggageScale:
+                def weight(self):
+                    return 2
+
+            def total(scales):
+                return sum(scale.weight() for scale in scales)
+
+            print(total([KitchenScale(), LuggageScale()]))
+          out: |
+            502
+    steps:
+      - text: { en: 'The program runs without an error message, because the names agree. Grams and kilograms were added.', ar: 'يعمل البرنامج دون رسالة خطأ لأن الأسماء متطابقة. لكن جُمعت غرامات مع كيلوغرامات.' }
+      - text: { en: 'Here too an adapter is needed, although the interface seems to fit. It says the unit in its name.', ar: 'يلزم محوّل هنا أيضًا مع أن الواجهة تبدو مناسبة. وهو يذكر الوحدة في اسمه.' }
+        code:
+          lang: python
+          src: |
+            class KitchenScale:
+                def weight(self):
+                    return 500
+
+            class LuggageScale:
+                def weight(self):
+                    return 2
+
+            class KilogramsToGrams:
+                def __init__(self, scale):
+                    self.scale = scale
+                def weight(self):
+                    return self.scale.weight() * 1000
+
+            def total(scales):
+                return sum(scale.weight() for scale in scales)
+
+            print(total([KitchenScale(), KilogramsToGrams(LuggageScale())]))
+          out: |
+            2500
+    result: { en: 'Without translation the sum is $502$, a number without a meaningful unit; with it, $2500$ grams.', ar: 'دون ترجمة يكون المجموع $502$، وهو عدد بلا وحدة ذات معنى، ومعها $2500$ غرام.' }
+    check: { by: code }
+  - id: ex-struct-decorator-order
+    title: { en: 'The same two wrappers in a different order', ar: 'الغلافان نفساهما بترتيب آخر' }
+    problem:
+      - p: { en: '`Book` looks up a word, which we imagine to be slow. `Remembered` keeps answers, `Counted` counts the calls that reach it. Four questions are asked. Which number does the counter show outside, which inside?', ar: 'يبحث `Book` عن كلمة، ونتخيل أن ذلك بطيء. ويحفظ `Remembered` الأجوبة، ويعدّ `Counted` الاستدعاءات التي تصل إليه. تُطرح أربعة أسئلة. أي عدد يعرضه العدّاد في الخارج، وأي عدد في الداخل؟' }
+      - code:
+          lang: csharp
+          src: |
+            string[] asked = { "sun", "moon", "sun", "sun" };
+
+            var outer = new Counted(new Remembered(new Book()));
+            var inner = new Counted(new Book());
+            var around = new Remembered(inner);
+            foreach (var word in asked)
+            {
+                outer.Find(word);
+                around.Find(word);
+            }
+            Console.WriteLine(outer.Calls + " " + inner.Calls);
+
+            interface IWords
+            {
+                string Find(string word);
+            }
+            class Book : IWords
+            {
+                public string Find(string word) => "page of " + word;
+            }
+            class Remembered : IWords
+            {
+                private readonly IWords next;
+                private readonly Dictionary<string, string> known = new();
+                public Remembered(IWords next) { this.next = next; }
+                public string Find(string word)
+                {
+                    if (!known.ContainsKey(word)) known[word] = next.Find(word);
+                    return known[word];
+                }
+            }
+            class Counted : IWords
+            {
+                private readonly IWords next;
+                public int Calls { get; private set; }
+                public Counted(IWords next) { this.next = next; }
+                public string Find(string word)
+                {
+                    Calls++;
+                    return next.Find(word);
+                }
+            }
+          out: |
+            4 2
+    steps:
+      - text: { en: 'Outside, the counter sees every question, whether it is answered from memory or not.', ar: 'في الخارج يرى العدّاد كل سؤال، سواء أُجيب من الذاكرة أم لا.' }
+      - text: { en: 'Inside, behind the memory, it sees only the first question for `sun` and the one for `moon`.', ar: 'وفي الداخل خلف الذاكرة لا يرى إلا السؤال الأول عن `sun` والسؤال عن `moon`.' }
+      - text: { en: 'Both arrangements are correct; they answer different questions: "how often are we asked?" and "how often is the book used?" `Book` knows nothing of either.', ar: 'الترتيبان صحيحان، لكنهما يجيبان عن سؤالين مختلفين: «كم مرة سُئلنا؟» و«كم مرة استُعمل الكتاب؟». ولا يعرف `Book` شيئًا عن أي منهما.' }
+    result: { en: 'Outside the counter shows $4$, inside $2$.', ar: 'يعرض العدّاد $4$ في الخارج و$2$ في الداخل.' }
+    check: { by: code }
+  - id: ex-struct-swallowed
+    title: { en: 'A wrapper that swallows the result', ar: 'غلاف يبتلع النتيجة' }
+    problem:
+      - p: { en: 'In Python a function can be wrapped as well; the line with `@` is the notation for it. After the wrapping the calculation no longer works. Why?', ar: 'في Python يمكن تغليف الدالة أيضًا، والسطر الذي فيه `@` هو طريقة كتابته. بعد التغليف لم يعد الحساب يعمل. لماذا؟' }
+      - code:
+          lang: python
+          src: |
+            def logged(function):
+                def wrapper(x):
+                    print("called with", x)
+                    function(x)
+                return wrapper
+
+            @logged
+            def days_left(used):
+                return 30 - used
+
+            print(days_left(6))
+          out: |
+            called with 6
+            None
+    steps:
+      - text: { en: '`days_left` now means the wrapper. It calls the original but does not pass its result on, so the caller receives `None`.', ar: 'صار `days_left` اسمًا للغلاف. وهو يستدعي الأصل لكنه لا يمرر نتيجته، فيتلقى المستدعي `None`.' }
+      - text: { en: 'A wrapper has to accept everything the original accepts, positional arguments (`*args`) and named ones (`**named`), and return what it returns.', ar: 'على الغلاف أن يقبل كل ما يقبله الأصل، من معاملات بحسب الموضع (`*args`) ومعاملات مسمّاة (`**named`)، وأن يعيد ما يعيده.' }
+        code:
+          lang: python
+          src: |
+            def logged(function):
+                def wrapper(*args, **named):
+                    print("called with", *args)
+                    return function(*args, **named)
+                return wrapper
+
+            @logged
+            def days_left(used):
+                return 30 - used
+
+            @logged
+            def seats(rows, per_row):
+                return rows * per_row
+
+            print(days_left(6))
+            print(seats(3, 5))
+          out: |
+            called with 6
+            24
+            called with 3 5
+            15
+      - text: { en: 'For a single operation such a function replaces a whole decorator class. The class is needed when the interface has several methods that belong together.', ar: 'لعملية واحدة تُغني مثل هذه الدالة عن صنف مزخرف كامل. ويلزم الصنف حين تكون في الواجهة عدة دوال مترابطة.' }
+    result: { en: 'Before, the caller gets `None`. Afterwards the calls give $24$ and $15$.', ar: 'قبل التعديل يحصل المستدعي على `None`. وبعده يعطي الاستدعاءان $24$ و$15$.' }
+    check: { by: code }
+  - id: ex-struct-classes
+    title: { en: 'Counting the classes', ar: 'عدّ الأصناف' }
+    problem:
+      - p:
+          en: 'A source delivers measured values, plainly or with any choice of 3 extras: gaps filled, outliers removed, values smoothed (each value is replaced by the mean of itself and its neighbours). How many classes are needed if inheritance has one class for every combination, and how many with decorators? In how many different ways can the extras be wrapped, if the order counts and each is used at most once?'
+          ar: 'يعطي مصدرٌ قيمًا مقيسة دون إضافات أو مع أي اختيار من 3 إضافات: سدّ الفجوات، وحذف القيم المتطرفة، وتنعيم القيم (يحل محل كل قيمة متوسطها مع جاراتها). كم صنفًا يلزم إذا كان لكل تركيبة صنف بالوراثة، وكم صنفًا مع المزخرفات؟ وبكم طريقة مختلفة يمكن تغليف الإضافات إذا كان الترتيب مهمًا واستُعملت كل إضافة مرة على الأكثر؟'
+    given: { extras: 3 }
+    steps:
+      - text: { en: 'Each extra is there or not. The plain source is one of the combinations.', ar: 'كل إضافة موجودة أو غير موجودة. والمصدر دون إضافات إحدى التركيبات.' }
+        math: '2^3 = 8'
+      - text: { en: 'With decorators: the plain source and one class for each extra (a common interface comes on top).', ar: 'مع المزخرفات: صنف المصدر البسيط وصنف لكل إضافة (وتُضاف واجهة مشتركة).' }
+        math: '1 + 3 = 4'
+      - text: { en: 'Ordered: choose none, one, two or three extras in turn.', ar: 'مع الترتيب: اختر على التوالي لا شيء ثم إضافة ثم اثنتين ثم ثلاثًا.' }
+        math: '1 + 3 + 3 \cdot 2 + 3 \cdot 2 \cdot 1 = 16'
+      - text: { en: 'Not all of these are sensible. If the values are smoothed first, an outlier has already spread into the means of its neighbours, and removing it comes too late. A decorator does not prevent the wrong order; the place where the objects are created must know it.', ar: 'ليست كلها معقولة. فإذا نُعّمت القيم أولًا تكون القيمة المتطرفة قد أثّرت في متوسطات جاراتها، ويأتي حذفها متأخرًا. ولا يمنع المزخرف الترتيب الخاطئ، بل يجب أن يعرفه الموضع الذي تُنشأ فيه الكائنات.' }
+    result: { en: 'Inheritance needs $8$ classes, decorators need $4$, and these allow $16$ arrangements.', ar: 'تحتاج الوراثة إلى $8$ أصناف، والمزخرفات إلى $4$، وهي تتيح $16$ ترتيبًا.' }
+    answer: [8, 4, 16]
+    check:
+      by: claims
+      claims:
+        - 'answer[0] == sum(binomial(given.extras, k) for k in range(0, int(given.extras) + 1))'
+        - 'answer[1] == given.extras + 1'
+        - 'answer[2] == sum(factorial(given.extras) / factorial(given.extras - k) for k in range(0, int(given.extras) + 1))'
+  - id: ex-struct-composite
+    title: { en: 'How long does the study day take?', ar: 'كم يستغرق يوم الدراسة؟' }
+    problem:
+      - p: { en: 'A plan consists of tasks (numbers) and blocks (lists). Before: the function asks each entry what it is. A block inside a block cannot be written down.', ar: 'تتكوّن الخطة من مهام (أعداد) وكتل (قوائم). قبل التعديل: تسأل الدالة كل عنصر ما نوعه. ولا يمكن كتابة كتلة داخل كتلة.' }
+      - code:
+          lang: typescript
+          src: |
+            function total(plan: (number | number[])[]): number {
+              let sum = 0;
+              for (const entry of plan) {
+                if (typeof entry === "number") sum += entry;
+                else for (const minutes of entry) sum += minutes;
+              }
+              return sum;
+            }
+            console.log(total([30, [25, 25]]));
+          out: |
+            80
+    steps:
+      - text: { en: 'After: tasks and blocks answer the same question. In addition there should be a break of 5 minutes between two parts of a block. This rule now stands in the only class it concerns.', ar: 'بعد التعديل: تجيب المهام والكتل عن السؤال نفسه. والمطلوب أيضًا استراحة 5 دقائق بين كل جزأين من الكتلة. وصارت هذه القاعدة في الصنف الوحيد الذي تخصه.' }
+        code:
+          lang: typescript
+          src: |
+            interface Part { minutes(): number }
+
+            class Task implements Part {
+              private readonly length: number;
+              constructor(length: number) { this.length = length; }
+              minutes() { return this.length; }
+            }
+            class Block implements Part {
+              private readonly parts: Part[];
+              constructor(...parts: Part[]) { this.parts = parts; }
+              minutes() {
+                let sum = 5 * Math.max(0, this.parts.length - 1);
+                for (const part of this.parts) sum += part.minutes();
+                return sum;
+              }
+            }
+            const morning = new Block(new Task(25), new Task(25));
+            const day = new Block(morning, new Task(30));
+            console.log(morning.minutes(), day.minutes(), new Block().minutes());
+          out: |
+            55 90 0
+      - text: { en: 'The day asks two parts and does not know that one of them is a block:', ar: 'يسأل اليوم جزأين ولا يعرف أن أحدهما كتلة:' }
+        math: '(25 + 25 + 5) + 30 + 5 = 90'
+      - text: { en: 'The empty block is the exceptional case. Without `Math.max` it would last −5 minutes.', ar: 'الكتلة الفارغة هي الحالة الخاصة. فدون `Math.max` كانت ستستغرق −5 دقائق.' }
+    result: { en: 'The morning takes $55$ minutes, the whole day $90$, the empty block $0$.', ar: 'يستغرق الصباح $55$ دقيقة، واليوم كله $90$، والكتلة الفارغة $0$.' }
+    check: { by: code }
+  - id: ex-struct-cycle
+    title: { en: 'A group inside itself', ar: 'مجموعة داخل نفسها' }
+    problem:
+      - p: { en: 'Groups may contain groups. By mistake `club` is put into `choir`, although `choir` already belongs to `club`. What happens when the members are counted?', ar: 'يجوز أن تحوي المجموعات مجموعات. وُضعت `club` خطأً داخل `choir` مع أن `choir` تابعة أصلًا للمجموعة `club`. ماذا يحدث عند عدّ الأعضاء؟' }
+      - code:
+          lang: python
+          src: |
+            class Group:
+                def __init__(self, name, members):
+                    self.name, self.members, self.parts = name, members, []
+                def add(self, part):
+                    self.parts.append(part)
+                def size(self):
+                    return self.members + sum(part.size() for part in self.parts)
+
+            club, choir = Group("club", 12), Group("choir", 8)
+            club.add(choir)
+            print(club.size())
+            choir.add(club)
+            try:
+                print(club.size())
+            except RecursionError:
+                print("no end")
+          out: |
+            20
+            no end
+    steps:
+      - text: { en: '`club` asks `choir`, `choir` asks `club`, and so on, until Python gives up. The tree has become a cycle.', ar: 'تسأل `club` المجموعة `choir`، وتسأل `choir` المجموعة `club`، وهكذا إلى أن تتوقف Python. لقد تحولت الشجرة إلى دورة.' }
+      - text: { en: 'The error is caused in `add`, so it should be noticed there: a part that already contains this group is refused.', ar: 'ينشأ الخطأ في `add`، فينبغي أن يُكتشف هناك: يُرفض الجزء الذي يحوي هذه المجموعة أصلًا.' }
+        code:
+          lang: python
+          src: |
+            class Group:
+                def __init__(self, name, members):
+                    self.name, self.members, self.parts = name, members, []
+                def contains(self, other):
+                    return self is other or any(part.contains(other) for part in self.parts)
+                def add(self, part):
+                    if part.contains(self):
+                        raise ValueError(part.name + " already contains " + self.name)
+                    self.parts.append(part)
+                def size(self):
+                    return self.members + sum(part.size() for part in self.parts)
+
+            club, choir = Group("club", 12), Group("choir", 8)
+            club.add(choir)
+            for group, part in [(choir, club), (club, club)]:
+                try:
+                    group.add(part)
+                except ValueError as error:
+                    print(error)
+            print(club.size())
+          out: |
+            club already contains choir
+            club already contains club
+            20
+    result: { en: 'Before, the second count finds no end. Afterwards the wrong step is refused, and `club` still has $20$ members.', ar: 'قبل التعديل لا ينتهي العد الثاني. وبعده تُرفض الخطوة الخاطئة، ويبقى في المجموعة `club` عدد $20$ من الأعضاء.' }
+    check: { by: code }
+applications:
+  - p:
+      en: 'Adapters stand at the edges of a program, where libraries, files and foreign services begin. Decorators often add things that many parts need: measuring time, repeating a failed call, checking permissions. Composites appear in drawings, menus, organisation charts and parts lists. All examples here are made up.'
+      ar: 'تقف المحوّلات عند أطراف البرنامج، حيث تبدأ المكتبات والملفات والخدمات الخارجية. وكثيرًا ما تضيف المزخرفات أمورًا تحتاج إليها أجزاء كثيرة: قياس الزمن، وإعادة استدعاء فشل، وفحص الصلاحيات. وتظهر المركّبات في الرسوم والقوائم والهياكل التنظيمية وقوائم القطع. كل الأمثلة هنا مختلقة.'
+mistakes:
+  - wrong: { en: 'Writing an adapter between two classes of your own.', ar: 'كتابة محوّل بين صنفين كلاهما لك.' }
+    right: { en: 'If you may change both, make the interfaces agree. An adapter is for parts you cannot or do not want to touch.', ar: 'إذا كان بإمكانك تغيير كليهما فاجعل الواجهتين متفقتين. المحوّل للأجزاء التي لا يمكنك المساس بها أو لا تريد ذلك.' }
+  - wrong: { en: 'Asking in the calling code whether a part is a leaf or a group.', ar: 'السؤال في الشيفرة المستدعية هل الجزء ورقة أم مجموعة.' }
+    right: { en: 'Then the pattern is lost. Put the different behaviour into the two classes.', ar: 'عندئذ يضيع النمط. ضع السلوك المختلف داخل الصنفين.' }
+  - wrong: { en: 'Putting the same part into two groups and expecting a correct total.', ar: 'وضع الجزء نفسه في مجموعتين وتوقّع مجموع صحيح.' }
+    right: { en: 'It is counted once for every way that leads to it. A total by simple adding needs a tree, in which every part has one place.', ar: 'يُحسب مرة عن كل طريق يؤدي إليه. فالجمع البسيط يحتاج إلى شجرة لكل جزء فيها مكان واحد.' }
+summary:
+  - { en: 'The adapter changes the interface and keeps the ability; it must also translate units and special cases.', ar: 'يغيّر المحوّل الواجهة ويُبقي القدرة، وعليه أن يترجم الوحدات والحالات الخاصة أيضًا.' }
+  - { en: 'The decorator keeps the interface and adds an ability. The order of the layers can change the result.', ar: 'يُبقي المزخرف الواجهة ويضيف قدرة. وقد يغيّر ترتيب الطبقات النتيجة.' }
+  - { en: 'The composite makes a tree answer like a single part. It must not contain a cycle.', ar: 'يجعل المركّب الشجرة تجيب كأنها جزء مفرد. ويجب ألا تحوي دورة.' }
+  - { en: 'For one value or one operation, a function is often enough.', ar: 'لقيمة واحدة أو عملية واحدة تكفي دالة في أحيان كثيرة.' }
+checks:
+  - id: chk-struct-order
+    ask:
+      - p: { en: 'A plan for a school kitchen counts portions. What does the program print?', ar: 'تعدّ خطة لمطبخ مدرسة الوجبات. ماذا يطبع البرنامج؟' }
+      - code:
+          lang: python
+          src: &orderSrc |
+            class Guests:
+                def portions(self):
+                    return 20
+
+            class Spare:
+                def __init__(self, inner):
+                    self.inner = inner
+                def portions(self):
+                    return self.inner.portions() + 5
+
+            class TwoDays:
+                def __init__(self, inner):
+                    self.inner = inner
+                def portions(self):
+                    return self.inner.portions() * 2
+
+            print(TwoDays(Spare(Guests())).portions())
+    options:
+      - { en: '40', ar: '40' }
+      - { en: '45', ar: '45' }
+      - { en: '50', ar: '50' }
+    correct: [2]
+    given: { src: *orderSrc, options: [40, 45, 50] }
+    explain:
+      en: 'The outermost object is called first, but it has to wait for the inner ones. `Spare` delivers 25, and `TwoDays` doubles all of it: $25 \cdot 2 = 50$. The other nesting, `Spare(TwoDays(...))`, gives $20 \cdot 2 + 5 = 45$, one reserve for both days. Whoever leaves out the inner wrapper gets 40.'
+      ar: 'يُستدعى الكائن الخارجي أولًا، لكن عليه أن ينتظر الكائنات الداخلية. يعيد `Spare` العدد 25، ويضاعفه `TwoDays` كله: $25 \cdot 2 = 50$. أما التداخل الآخر `Spare(TwoDays(...))` فيعطي $20 \cdot 2 + 5 = 45$، أي احتياطًا واحدًا لليومين معًا. ومن يُسقط الغلاف الداخلي يحصل على 40.'
+    check: { by: script }
+  - id: chk-struct-calls
+    ask:
+      - p: { en: 'A counter stands between a memory and a slow service: the memory asks the counter, the counter asks the service. The memory keeps every answer. The questions are, one after another, a, b, a, c, b, a. What does the counter show?', ar: 'يقف عدّاد بين ذاكرة وخدمة بطيئة: تسأل الذاكرةُ العدّادَ، ويسأل العدّادُ الخدمةَ. وتحفظ الذاكرة كل جواب. وتُطرح على التوالي الأسئلة a ثم b ثم a ثم c ثم b ثم a. ماذا يعرض العدّاد؟' }
+    form: { t: num, d: 1, c: ['3', '0', '0', '0'] }
+    given: { asked: [a, b, a, c, b, a] }
+    explain:
+      en: 'Only the first question for each of a, b and c gets past the memory. Placed outside the memory, the counter would show 6.'
+      ar: 'لا يتجاوز الذاكرة إلا السؤال الأول عن كل من a وb وc. ولو وُضع العدّاد خارج الذاكرة لعرض 6.'
+    check: { by: claims, claims: ['sum(1 for i, q in enumerate(given.asked) if q not in given.asked[:i]) == answer'] }
+  - id: chk-struct-weight
+    ask:
+      - p: { en: 'The main hose of a garden loses 2 litres of water per hour. It feeds 3 beds that need 6 litres each and a side hose, which loses 1 litre itself and feeds 4 pots that need 5 litres each. Every object answers `demand()`: a bed or a pot with its need, a hose with its own loss plus the demand of everything it feeds. What does the main hose answer, in litres per hour?', ar: 'يفقد الخرطوم الرئيسي في حديقة لترين (2) من الماء في الساعة. وهو يغذّي 3 أحواض يحتاج كل منها إلى 6 لترات، وخرطومًا فرعيًا يفقد هو نفسه لترًا واحدًا (1) ويغذّي 4 أصص يحتاج كل منها إلى 5 لترات. يجيب كل كائن عن `demand()`: الحوض أو الأصيص بحاجته، والخرطوم بما يفقده زائد حاجة كل ما يغذّيه. بماذا يجيب الخرطوم الرئيسي باللتر في الساعة؟' }
+    form: { t: num, d: 1, c: ['41', '0', '0', '0'] }
+    given: { own: [2, 1], beds: [3, 6], pots: [4, 5] }
+    explain:
+      en: 'The side hose answers $1 + 4 \cdot 5 = 21$, the main hose $2 + 3 \cdot 6 + 21 = 41$. Whoever forgets the loss of the side hose gets 40.'
+      ar: 'يجيب الخرطوم الفرعي بالعدد $1 + 4 \cdot 5 = 21$، ويجيب الرئيسي بالعدد $2 + 3 \cdot 6 + 21 = 41$. ومن ينسَ ما يفقده الخرطوم الفرعي يحصل على 40.'
+    check: { by: claims, claims: ['answer - given.own[0] - given.own[1] == Matrix([given.beds[0], given.pots[0]]).dot(Matrix([given.beds[1], given.pots[1]]))'] }
+  - id: chk-struct-which
+    ask:
+      - p: { en: 'Your program calls `store(item)` in thirty places. A new library, which you may not change, offers only `writeAll(list)`, which adds all items of a list to its store. What fits best?', ar: 'يستدعي برنامجك `store(item)` في ثلاثين موضعًا. وتقدّم مكتبة جديدة لا يجوز لك تغييرها `writeAll(list)` فقط، وهي تضيف كل عناصر القائمة إلى مخزنها. ما الأنسب؟' }
+    options:
+      - { en: 'a decorator that adds `store` to the library', ar: 'مزخرف يضيف `store` إلى المكتبة' }
+      - { en: 'a composite, because a list has several parts', ar: 'مركّب، لأن القائمة فيها عدة أجزاء' }
+      - { en: 'an adapter whose `store(item)` calls `writeAll([item])`', ar: 'محوّل تستدعي دالته `store(item)` الدالة `writeAll([item])`' }
+      - { en: 'thirty edits, so that no extra class is needed', ar: 'ثلاثون تعديلًا حتى لا يلزم صنف إضافي' }
+    correct: [2]
+    explain:
+      en: 'The ability is there, only the interface differs: that is the case for an adapter. A decorator keeps the interface of the wrapped object, so it would still offer `writeAll`. The thirty edits would tie all places to this library. If single writes turn out to be too slow, the adapter is also the place to collect items.'
+      ar: 'القدرة موجودة، والواجهة وحدها مختلفة، وهذه حالة المحوّل. أما المزخرف فيُبقي واجهة الكائن المغلَّف، فكان سيقدّم `writeAll` أيضًا. والتعديلات الثلاثون تربط كل المواضع بهذه المكتبة. وإذا تبيّن أن الكتابة المفردة بطيئة فالمحوّل هو أيضًا موضع تجميع العناصر.'
+    check: { by: review, why: 'Choosing the pattern for a described situation is a judgement about design; there is no value to compute.' }
+practice: { categories: [CS28] }
+related: [les-design-principles, les-creational-patterns, les-behavioural-patterns, les-data-structures]
+provenance: { text: original, data: synthetic }

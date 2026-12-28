@@ -1,0 +1,273 @@
+id: les-anonymisation
+version: 1
+level: intermediate
+minutes: 40
+title: { en: 'Anonymisation and its limits', ar: 'إخفاء الهوية وحدوده' }
+teaches: [con-anonymisation]
+intro:
+  - p:
+      en: 'A clinic wants to give a table to a research group. The names have been deleted; area, year of birth and illness are left. "Anonymous", says the head of the clinic. But a neighbour knows that Mira is in the table, lives in the south and was born in 1995. How many rows fit her? If it is only one, the neighbour has just learned her illness.'
+      ar: 'تريد عيادة إعطاء جدول لفريق بحثي. حُذفت الأسماء وبقيت المنطقة وسنة الميلاد والمرض. يقول مدير العيادة: «الجدول مجهول الهوية». لكن جارة تعرف أن Mira واردة في الجدول، وأنها تسكن في الجنوب ووُلدت عام 1995. كم صفًا يناسبها؟ إذا كان صفًا واحدًا فقد عرفت الجارة مرضها للتو.'
+objectives:
+  - { en: 'Tell pseudonymised from anonymised data.', ar: 'التمييز بين بيانات بأسماء مستعارة وبيانات أُخفيت هويتها.' }
+  - { en: 'Determine the k of a table with a query.', ar: 'تحديد قيمة k في جدول باستعلام.' }
+  - { en: 'Raise k by coarser values or by leaving out rows, and name the price.', ar: 'رفع قيمة k بقيم أقل دقة أو بحذف صفوف، وبيان ثمن ذلك.' }
+  - { en: 'Explain what a large k does not protect against.', ar: 'شرح ما لا تحمي منه قيمة k الكبيرة.' }
+definitions: [trm-pseudonymisation, trm-anonymisation, trm-k-anonymity, trm-personal-data]
+theory:
+  - title: { en: 'A second name is still a name', ar: 'الاسم الثاني اسم أيضًا' }
+    body:
+      - p:
+          en: 'Pseudonymisation replaces the name by a code, and the list that connects both is kept separately and protected. This is useful: the researcher can follow one patient over the years without knowing who it is. But whoever has the list, or can rebuild it, gets back to the person. For them the data remain personal. Whether this also holds for a receiver who has no way to the list is a legal question that depends on the case; plan as if it did.'
+          ar: 'يستبدل استعمال الأسماء المستعارة (pseudonymisation) بالاسم رمزًا، وتُحفظ القائمة التي تربط بينهما في مكان منفصل محمي. وهذا مفيد: يستطيع الباحث تتبع مريض واحد عبر السنين دون أن يعرف من هو. لكن من يملك القائمة، أو يستطيع إعادة بنائها، يعود إلى الشخص. فتبقى البيانات شخصية بالنسبة إليه. أما هل يسري ذلك أيضًا على مستلم لا سبيل له إلى القائمة فسؤال قانوني يتوقف على الحالة، فخطّط كأنه يسري.'
+      - p:
+          en: 'Anonymisation aims higher: nobody shall be able to connect a row with a person any more, whatever realistic means they use. Recital 26 of Regulation (EU) 2016/679 asks this question and also looks at cost, time and technology. It is a judgement about the table and about the world around it, not a function one calls once.'
+          ar: 'أما إخفاء الهوية (anonymisation) فهدفه أبعد: ألا يستطيع أحد بعد ذلك ربط صف بشخص، أيًا كانت الوسيلة الواقعية التي يستعملها. وتطرح الحيثية 26 من اللائحة (الاتحاد الأوروبي) 2016/679 هذا السؤال، وتنظر أيضًا إلى التكلفة والوقت والتقنية. وهو حكم على الجدول وعلى العالم المحيط به، وليس دالة تُستدعى مرة واحدة.'
+  - title: { en: 'The columns that betray', ar: 'الأعمدة التي تكشف' }
+    body:
+      - p:
+          en: 'Area, year of birth, profession: alone, each of these usually fits many people; together they may fit only one. Such columns are called quasi-identifiers. They are what an outsider could know from elsewhere. The other kind is the sensitive column, here the illness: what the outsider wants to find out.'
+          ar: 'المنطقة، وسنة الميلاد، والمهنة: كل منها وحده يناسب عادةً أشخاصًا كثيرين، لكنها مجتمعة قد لا تناسب إلا شخصًا واحدًا. تُسمّى هذه الأعمدة أشباه المعرّفات (quasi-identifiers). وهي ما قد يعرفه شخص من خارج الجدول. والنوع الآخر هو العمود الحساس، وهو هنا المرض: ما يريد ذلك الشخص أن يعرفه.'
+      - p:
+          en: 'A table is k-anonymous for the chosen quasi-identifiers if every combination of their values that occurs in it occurs in at least $k$ rows. So its k is the size of the smallest group, and `GROUP BY` finds it. If every person has one row, an outsider who knows only these columns cannot narrow a person in the table down to fewer than $k$ rows.'
+          ar: 'يحقق الجدول خاصية k-إخفاء الهوية (k-anonymity) بالنسبة إلى أشباه المعرّفات المختارة إذا كانت كل تركيبة واردة من قيمها ترد في $k$ من الصفوف على الأقل. إذن قيمة k هي حجم أصغر مجموعة، ويجدها `GROUP BY`. وإذا كان لكل شخص صف واحد فلا يستطيع من لا يعرف إلا هذه الأعمدة أن يحصر شخصًا موجودًا في الجدول في أقل من $k$ من الصفوف.'
+  - title: { en: 'Two ways to a larger k', ar: 'طريقان إلى قيمة k أكبر' }
+    body:
+      - list:
+          - { en: 'Generalise: a decade instead of the year, a region instead of the street. All rows stay, but every row says less.', ar: 'التعميم: العقد بدل السنة، والإقليم بدل الشارع. تبقى كل الصفوف، لكن كل صف يقول أقل.' }
+          - { en: 'Suppress: leave out rows whose group is too small. The rest stays exact, but the rare cases are missing, and results may be distorted.', ar: 'الحجب: حذف الصفوف التي مجموعتها أصغر من اللازم. يبقى الباقي دقيقًا، لكن الحالات النادرة تغيب وقد تتشوه النتائج.' }
+      - p:
+          en: 'Both cost information. A table with $k$ as large as the number of rows shows only totals. How much is lost has to be weighed against the purpose of the release.'
+          ar: 'وكلاهما يكلّف معلومات. فالجدول الذي تساوي فيه $k$ عدد الصفوف لا يعرض إلا المجاميع. ويجب أن توازن بين ما يضيع وبين الغرض من نشر البيانات.'
+  - title: { en: 'What k does not see', ar: 'ما لا تراه قيمة k' }
+    body:
+      - list:
+          - { en: 'If all rows of a group have the same illness, it does not matter which row belongs to the person.', ar: 'إذا كان لكل صفوف المجموعة المرض نفسه فلا يهم أي صف يخص الشخص.' }
+          - { en: 'If the outsider knows more than assumed, for example the day of a visit, then a column that was counted as harmless becomes a quasi-identifier.', ar: 'إذا كان الشخص الخارجي يعرف أكثر مما افتُرض، كيوم الزيارة مثلًا، تحوّل عمود عُدّ غير ضار إلى شبه معرّف.' }
+          - { en: 'Two releases, each harmless alone, can reveal a person through their difference.', ar: 'قد تكشف مجموعتان منشورتان شخصًا بالفرق بينهما، مع أن كلًا منهما غير ضارة وحدها.' }
+      - note:
+          en: 'So k-anonymity is a minimum test, not a proof of anonymity. If you can manage with totals, publish totals; if you must hand over rows, limit who gets them and what for. And test only your own releases: never try to recognise people in the data of others.'
+          ar: 'إذن خاصية k-إخفاء الهوية اختبار للحد الأدنى وليست برهانًا على إخفاء الهوية. إذا كانت المجاميع تكفي فانشر المجاميع، وإذا وجب تسليم الصفوف فقيّد من يحصل عليها ولأي غرض. واختبر ما تنشره أنت فقط: لا تحاول أبدًا التعرّف على أشخاص في بيانات غيرك.'
+        tone: warning
+examples:
+  - id: ex-anon-groups
+    title: { en: 'Reading k from a table', ar: 'قراءة قيمة k من جدول' }
+    problem:
+      - p: { en: 'A made-up survey, counted by area and age group. What is the k of the table for these two columns, and which group determines it?', ar: 'استبيان مختلق معدود بحسب المنطقة والفئة العمرية. ما قيمة k للجدول بالنسبة إلى هذين العمودين، وأي مجموعة تحددها؟' }
+      - table:
+          head:
+            - { en: 'Area', ar: 'المنطقة' }
+            - { en: 'Age group', ar: 'الفئة العمرية' }
+            - { en: 'Rows', ar: 'عدد الصفوف' }
+          rows:
+            - [ { en: 'North', ar: 'الشمال' }, '20–29', 7 ]
+            - [ { en: 'North', ar: 'الشمال' }, '30–39', 4 ]
+            - [ { en: 'South', ar: 'الجنوب' }, '20–29', 9 ]
+            - [ { en: 'South', ar: 'الجنوب' }, '30–39', 2 ]
+    given: { n: [7, 4, 9, 2] }
+    steps:
+      - text: { en: 'The weakest group counts, not the average: a person there is hidden among the fewest others.', ar: 'المهم أضعف مجموعة لا المتوسط: ففيها يختفي الشخص بين أقل عدد من الآخرين.' }
+      - text: { en: 'The average group size would be 5.5 and would sound much better than it is.', ar: 'متوسط حجم المجموعة 5.5، وهو يوحي بحال أفضل بكثير من الواقع.' }
+        math: '\frac{7 + 4 + 9 + 2}{4} = 5.5'
+    result: { en: '$k = 2$, determined by the group South, 30–39.', ar: '$k = 2$، وتحددها مجموعة الجنوب 30–39.' }
+    answer: 2
+    check: { by: claims, claims: ['answer in given.n and all([answer <= x for x in given.n])'] }
+  - id: ex-anon-generalise
+    title: { en: 'From the year to the decade', ar: 'من السنة إلى العقد' }
+    problem:
+      - p: { en: 'Six made-up rows of the clinic. Compute k for area and exact year of birth, then for area and decade.', ar: 'ستة صفوف مختلقة من العيادة. احسب k للمنطقة مع سنة الميلاد بالضبط، ثم للمنطقة مع العقد.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE survey(area TEXT, born INTEGER, illness TEXT);
+            INSERT INTO survey VALUES
+              ('North', 1981, 'asthma'), ('North', 1984, 'diabetes'), ('North', 1987, 'asthma'),
+              ('South', 1992, 'migraine'), ('South', 1995, 'migraine'), ('South', 1998, 'migraine');
+          src: |
+            SELECT
+              (SELECT MIN(n) FROM (SELECT COUNT(*) AS n FROM survey GROUP BY area, born)) AS k_year,
+              (SELECT MIN(n) FROM (SELECT COUNT(*) AS n FROM survey GROUP BY area, born / 10)) AS k_decade;
+          out: |
+            k_year | k_decade
+            1 | 3
+    steps:
+      - text: { en: 'With the exact year every row stands alone. Deleting the names has achieved almost nothing.', ar: 'مع السنة الدقيقة يقف كل صف وحده. ولم يحقق حذف الأسماء شيئًا يُذكر.' }
+      - text: { en: '`born / 10` divides whole numbers and drops the remainder, so 1992, 1995 and 1998 fall into the same group.', ar: 'تقسم `born / 10` أعدادًا صحيحة وتُسقط الباقي، فتقع 1992 و1995 و1998 في المجموعة نفسها.' }
+      - text: { en: 'The table now says less: a question about people born in exactly 1995 can no longer be answered.', ar: 'صار الجدول يقول أقل: لم تعد الإجابة ممكنة عن سؤال يخص مواليد 1995 بالضبط.' }
+    result: { en: 'k rises from $1$ to $3$.', ar: 'ترتفع k من $1$ إلى $3$.' }
+    check: { by: code }
+  - id: ex-anon-neighbour
+    title: { en: 'What the neighbour sees', ar: 'ماذا ترى الجارة' }
+    problem:
+      - p: { en: 'Before publishing, the clinic tests its own table. It invents a list of people as an outsider might know them, and counts how many rows fit each of them.', ar: 'تختبر العيادة جدولها قبل نشره. تختلق قائمة أشخاص كما قد يعرفهم شخص من الخارج، وتعدّ الصفوف التي تناسب كلًا منهم.' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE survey(area TEXT, born INTEGER, illness TEXT);
+            INSERT INTO survey VALUES
+              ('North', 1981, 'asthma'), ('North', 1984, 'diabetes'), ('North', 1987, 'asthma'),
+              ('South', 1992, 'migraine'), ('South', 1995, 'migraine'), ('South', 1998, 'migraine');
+            CREATE TABLE known(name TEXT, area TEXT, born INTEGER);
+            INSERT INTO known VALUES ('Lina', 'West', 1990), ('Mira', 'South', 1995), ('Omar', 'North', 1984);
+          src: |
+            SELECT c.name,
+                   (SELECT COUNT(*) FROM survey AS s
+                    WHERE s.area = c.area AND s.born = c.born) AS by_year,
+                   (SELECT COUNT(*) FROM survey AS s
+                    WHERE s.area = c.area AND s.born / 10 = c.born / 10) AS by_decade
+            FROM known AS c
+            ORDER BY c.name;
+          out: |
+            name | by_year | by_decade
+            Lina | 0 | 0
+            Mira | 1 | 3
+            Omar | 1 | 3
+    steps:
+      - text: { en: 'With the exact year, one row is left for Mira and one for Omar. Whoever knows that the two are in the table can simply read off their illnesses.', ar: 'مع السنة الدقيقة يبقى صف واحد لكل من Mira وOmar. ومن يعرف أنهما في الجدول يقرأ مرض كل منهما مباشرة.' }
+      - text: { en: 'With the decade, each of them is one of three.', ar: 'ومع العقد يصبح كل منهما واحدًا من ثلاثة.' }
+      - text: { en: 'For Lina there are no rows. That is information too: she is not in the table.', ar: 'ولا يوجد أي صف لـ Lina. وهذه معلومة أيضًا: هي ليست في الجدول.' }
+    result: { en: 'The number of rows that fit Mira, and likewise Omar, is $1$ by year and $3$ by decade.', ar: 'بحسب السنة عدد الصفوف التي تناسب كلًا من Mira وOmar هو $1$، وبحسب العقد هو $3$.' }
+    check: { by: code }
+  - id: ex-anon-same-value
+    title: { en: 'k is large enough, the secret is out', ar: 'قيمة k كافية والسر مكشوف' }
+    problem:
+      - p: { en: 'Take the generalised table with $k = 3$. How many different illnesses does each group contain?', ar: 'خذ الجدول المعمَّم وفيه $k = 3$. كم مرضًا مختلفًا في كل مجموعة؟' }
+      - code:
+          lang: sql
+          setup: |
+            CREATE TABLE survey(area TEXT, born INTEGER, illness TEXT);
+            INSERT INTO survey VALUES
+              ('North', 1981, 'asthma'), ('North', 1984, 'diabetes'), ('North', 1987, 'asthma'),
+              ('South', 1992, 'migraine'), ('South', 1995, 'migraine'), ('South', 1998, 'migraine');
+          src: |
+            SELECT area, born / 10 * 10 AS decade,
+                   COUNT(*) AS people, COUNT(DISTINCT illness) AS illnesses
+            FROM survey
+            GROUP BY area, born / 10
+            ORDER BY area;
+          out: |
+            area | decade | people | illnesses
+            North | 1980 | 3 | 2
+            South | 1990 | 3 | 1
+    steps:
+      - text: { en: 'In the group South nobody knows which row is Mira''s. It does not matter, because all three say migraine.', ar: 'في مجموعة الجنوب لا يعرف أحد أي صف يخص Mira. لكن هذا لا يهم، لأن الصفوف الثلاثة كلها تقول الصداع النصفي.' }
+      - text: { en: 'In the group North two values are left. Omar has asthma or diabetes; that is not certain, but more than before.', ar: 'وفي مجموعة الشمال تبقى قيمتان. لدى Omar الربو أو السكري؛ ليس هذا يقينًا، لكنه أكثر مما كان معروفًا.' }
+      - text: { en: 'A second test therefore demands several different sensitive values in every group. The group South would have to be merged with another one or left out.', ar: 'لذلك يشترط اختبار ثانٍ وجود عدة قيم حساسة مختلفة في كل مجموعة. ويجب دمج مجموعة الجنوب مع غيرها أو حذفها.' }
+    result: { en: 'North has $2$ different illnesses, South only $1$: there the table reveals the illness of everybody, although $k = 3$.', ar: 'عدد الأمراض المختلفة في الشمال $2$، وفي الجنوب $1$ فقط: وهناك يكشف الجدول مرض الجميع مع أن $k = 3$.' }
+    check: { by: code }
+  - id: ex-anon-suppress
+    title: { en: 'Leaving out small groups', ar: 'حذف المجموعات الصغيرة' }
+    problem:
+      - p: { en: 'The groups of a table have the sizes $14, 9, 6, 2, 1$. The rule demands at least $5$ rows per group. How many rows are left if small groups are left out, and what share is lost?', ar: 'أحجام مجموعات جدول هي $14, 9, 6, 2, 1$. وتشترط القاعدة $5$ صفوف على الأقل في كل مجموعة. كم صفًا يبقى إذا حُذفت المجموعات الصغيرة، وما النسبة الضائعة؟' }
+    given: { n: [14, 9, 6, 2, 1], k: 5 }
+    steps:
+      - text: { en: 'The last two groups are too small.', ar: 'المجموعتان الأخيرتان أصغر من اللازم.' }
+        math: '14 + 9 + 6 = 29, \quad 2 + 1 = 3'
+      - text: { en: 'Share of all rows:', ar: 'النسبة من كل الصفوف:' }
+        math: '\frac{3}{32} \approx 0.094'
+      - text: { en: 'Merging the two would not help: three rows are still fewer than five. And the loss is not random, it hits exactly the rare cases.', ar: 'ولا ينفع دمج المجموعتين: فثلاثة صفوف ما زالت أقل من خمسة. والخسارة ليست عشوائية، بل تصيب الحالات النادرة بالذات.' }
+    result: { en: '$29$ rows are left, and $\frac{3}{32}$ of the data are lost, about $9$ percent. The new k is $6$.', ar: 'يبقى $29$ صفًا، ويضيع $\frac{3}{32}$ من البيانات، أي نحو $9$ بالمئة. وتصبح قيمة k الجديدة $6$.' }
+    answer: [29, '3/32', 6]
+    check:
+      by: claims
+      claims:
+        - 'sum([x for x in given.n if x >= given.k]) == answer[0]'
+        - '1 - answer[0] / sum(given.n) == answer[1]'
+        - 'min([x for x in given.n if x >= given.k]) == answer[2]'
+  - id: ex-anon-hashed-number
+    title: { en: 'A hashed number is not anonymous', ar: 'رقم بعد التجزئة ليس مجهول الهوية' }
+    problem:
+      - p: { en: 'A firm replaces the $4$-digit staff numbers by their hash values and calls the list anonymous. A computer calculates $1000000$ hash values per second. How long does it take to hash every possible number and so rebuild the connection?', ar: 'تستبدل شركة بأرقام الموظفين المكوّنة من $4$ أرقام قيم تجزئتها، وتسمي القائمة مجهولة الهوية. ويحسب حاسوب $1000000$ قيمة تجزئة في الثانية. كم يستغرق حساب تجزئة كل الأرقام الممكنة، وبذلك إعادة بناء الصلة؟' }
+    given: { digits: 4, speed: 1000000 }
+    steps:
+      - text: { en: 'So many staff numbers are possible at all:', ar: 'عدد أرقام الموظفين الممكنة أصلًا:' }
+        math: '10^4 = 10000'
+      - text: { en: 'Divide by the speed.', ar: 'اقسم على السرعة.' }
+        math: '\frac{10000}{1000000} = \frac{1}{100}'
+      - text: { en: 'That a hash cannot be turned back helps only if the inputs cannot be tried out. The repair: draw a random code for each person, keep the connecting list separately, and delete it when it is no longer needed. Until then the data are pseudonymised, not anonymous, and even afterwards the other columns must be examined.', ar: 'لا ينفع تعذر الرجوع من ناتج التجزئة إلا إذا تعذرت تجربة المدخلات كلها. والإصلاح: اختر لكل شخص رمزًا عشوائيًا، واحفظ قائمة الربط منفصلة، واحذفها عندما تنتهي الحاجة إليها. وحتى ذلك الحين تكون البيانات بأسماء مستعارة لا مجهولة الهوية، وبعده أيضًا يجب فحص الأعمدة الأخرى.' }
+    result: { en: 'After $\frac{1}{100}$ second every number is known.', ar: 'بعد $\frac{1}{100}$ من الثانية تصبح كل الأرقام معروفة.' }
+    answer: '1/100'
+    check: { by: claims, claims: ['answer * given.speed == 10**given.digits'] }
+  - id: ex-anon-difference
+    title: { en: 'Two averages reveal one salary', ar: 'متوسطان يكشفان راتبًا واحدًا' }
+    problem:
+      - p: { en: 'A team page shows only averages. In May $5$ people earned $4200$ riyals on average, in June, after Omar has left, $4$ people earned $4300$. The other salaries have not changed. What did Omar earn?', ar: 'تعرض صفحة فريق المتوسطات فقط. في مايو كان متوسط رواتب $5$ أشخاص $4200$ ريال، وفي يونيو بعد مغادرة Omar صار متوسط رواتب $4$ أشخاص $4300$. ولم تتغير الرواتب الأخرى. كم كان راتب Omar؟' }
+    given: { n1: 5, m1: 4200, n2: 4, m2: 4300 }
+    steps:
+      - text: { en: 'Turn the averages back into totals.', ar: 'حوّل المتوسطين إلى مجموعين.' }
+        math: '5 \cdot 4200 = 21000, \quad 4 \cdot 4300 = 17200'
+      - text: { en: 'The difference is exactly one salary.', ar: 'والفرق راتب واحد بالضبط.' }
+        math: '21000 - 17200 = 3800'
+      - text: { en: 'Each number alone is harmless. The repair: publish averages only for larger groups and not after every single change, for example once a year.', ar: 'كل عدد وحده غير ضار. والإصلاح: لا تُنشر المتوسطات إلا لمجموعات أكبر، ولا تُنشر بعد كل تغيير منفرد، بل مرة في السنة مثلًا.' }
+    result: { en: 'Omar earned $3800$ riyals.', ar: 'كان راتب Omar $3800$ ريال.' }
+    answer: 3800
+    check: { by: claims, claims: ['(given.n2 * given.m2 + answer) / given.n1 == given.m1'] }
+applications:
+  - p:
+      en: 'Before a table is passed on, four questions belong on paper: Which columns could an outsider know? How small is the smallest group? Are the sensitive values in each group varied enough? What has already been published about the same people?'
+      ar: 'قبل أن يغادر الجدول المؤسسة تُكتب أربعة أسئلة: أي الأعمدة قد يعرفها شخص من الخارج؟ ما حجم أصغر مجموعة؟ هل تتنوع القيم الحساسة في كل مجموعة بما يكفي؟ وماذا نُشر من قبل عن الأشخاص أنفسهم؟'
+mistakes:
+  - wrong: { en: 'Calling a table anonymous because the column with the names is gone.', ar: 'وصف جدول بأنه مجهول الهوية لأن عمود الأسماء حُذف.' }
+    right: { en: 'Look at the combinations of the remaining columns and count their rows.', ar: 'انظر إلى تركيبات الأعمدة الباقية وعُدّ صفوفها.' }
+  - wrong: { en: 'Stating k without naming the columns.', ar: 'ذكر قيمة k دون تسمية الأعمدة.' }
+    right: { en: 'k always belongs to a choice of quasi-identifiers. With one more column it can only stay the same or fall.', ar: 'ترتبط k دائمًا باختيار معيّن لأشباه المعرّفات. وبإضافة عمود آخر لا يمكن إلا أن تبقى كما هي أو تنخفض.' }
+  - wrong: { en: 'Taking a pseudonymised table for free of all rules.', ar: 'اعتبار الجدول ذي الأسماء المستعارة خارجًا عن كل القواعد.' }
+    right: { en: 'As long as the connection can be restored, purpose, access and deletion are still to be regulated.', ar: 'ما دام يمكن استعادة الصلة فيجب أن يبقى الغرض والوصول والحذف خاضعًا للقواعد.' }
+summary:
+  - { en: 'Pseudonymised data can be led back to people; anonymised data shall not be.', ar: 'يمكن إرجاع البيانات ذات الأسماء المستعارة إلى أصحابها، أما البيانات التي أُخفيت هويتها فيجب ألا يمكن ذلك فيها.' }
+  - { en: 'k is the size of the smallest group with equal quasi-identifiers.', ar: 'قيمة k هي حجم أصغر مجموعة تتساوى فيها أشباه المعرّفات.' }
+  - { en: 'Coarser values and omitted rows raise k and cost information.', ar: 'ترفع القيمُ الأقل دقة والصفوفُ المحذوفة قيمةَ k، وتكلّف معلومات.' }
+  - { en: 'Equal sensitive values, extra knowledge and several releases can still reveal people.', ar: 'قد يُكشف الأشخاص مع ذلك بسبب تساوي القيم الحساسة أو معرفة إضافية أو تعدد مرات النشر.' }
+checks:
+  - id: chk-anon-k
+    ask:
+      - p: { en: 'Seven rows have these pairs of city and age group: (A, 20), (A, 20), (A, 30), (A, 30), (A, 30), (B, 20), (B, 20). What is k?', ar: 'لسبعة صفوف هذه الأزواج من المدينة والفئة العمرية: (A, 20) و(A, 20) و(A, 30) و(A, 30) و(A, 30) و(B, 20) و(B, 20). ما قيمة k؟' }
+    form: { t: num, d: 1, c: ['2', '0', '0', '0'] }
+    given: { rows: [[A, 20], [A, 20], [A, 30], [A, 30], [A, 30], [B, 20], [B, 20]] }
+    explain:
+      en: 'The groups have the sizes $2, 3, 2$; the smallest one decides. The pair (B, 30) does not occur, and a combination that does not occur is not a group.'
+      ar: 'أحجام المجموعات $2, 3, 2$، وأصغرها هو الحاسم. والزوج (B, 30) غير وارد، والتركيبة غير الواردة ليست مجموعة.'
+    check: { by: claims, claims: ['min([sum([1 for r in given.rows if r == q]) for q in given.rows]) == answer'] }
+  - id: chk-anon-bands
+    ask:
+      - p: { en: 'Six people have the ages $21, 24, 27, 33, 36, 38$. Which of these divisions is the finest that gives $k = 3$ for the age?', ar: 'أعمار ستة أشخاص هي $21, 24, 27, 33, 36, 38$. ما أدق تقسيم من التقسيمات الآتية يعطي $k = 3$ لعمود العمر؟' }
+    options:
+      - { en: 'the exact age', ar: 'العمر بالضبط' }
+      - { en: 'groups of $5$ years: 20–24, 25–29, …', ar: 'فئات من $5$ سنوات: 20–24، 25–29، …' }
+      - { en: 'groups of $10$ years: 20–29, 30–39, …', ar: 'فئات من $10$ سنوات: 20–29، 30–39، …' }
+      - { en: 'groups of $20$ years: 20–39, …', ar: 'فئات من $20$ سنة: 20–39، …' }
+    correct: [2]
+    given: { ages: [21, 24, 27, 33, 36, 38], k: 3, options: [1, 5, 10, 20] }
+    stated: [options]
+    explain:
+      en: 'With five years, 27 stands alone. With ten years there are two groups of three. Twenty years would also be safe enough, but loses more than necessary.'
+      ar: 'مع خمس سنوات يبقى العمر 27 وحده. ومع عشر سنوات تتكون مجموعتان في كل منهما ثلاثة. وعشرون سنة تكفي أيضًا، لكنها تُضيع أكثر من اللازم.'
+    check:
+      by: claims
+      claims:
+        - '[i for i, w in enumerate(given.options) if min([sum([1 for b in given.ages if b // w == a // w]) for a in given.ages]) >= given.k][0] == answer'
+  - id: chk-anon-pseudonym
+    ask:
+      - p: { en: 'A hospital gives researchers codes instead of names and keeps the list "code – name" in its safe. Which statement is right?', ar: 'يعطي مستشفى الباحثين رموزًا بدل الأسماء، ويحتفظ بقائمة «الرمز – الاسم» في خزنته. أي عبارة صحيحة؟' }
+    options:
+      - { en: 'The data are anonymous for everybody, because the researchers do not have the list.', ar: 'البيانات مجهولة الهوية للجميع، لأن القائمة ليست عند الباحثين.' }
+      - { en: 'The data are pseudonymised, and for the hospital they are still personal.', ar: 'البيانات بأسماء مستعارة، وما زالت شخصية بالنسبة إلى المستشفى.' }
+      - { en: 'The codes have no use, because the list exists.', ar: 'لا فائدة من الرموز، لأن القائمة موجودة.' }
+    correct: [1]
+    explain:
+      en: 'The connection still exists, and the hospital can use it. The codes are useful all the same: a stolen research table does not show any names.'
+      ar: 'الصلة ما زالت موجودة، ويستطيع المستشفى استعمالها. ومع ذلك فالرموز مفيدة: جدول الباحثين إذا سُرق لا يُظهر أي اسم.'
+    check: { by: review, why: 'The question classifies a described procedure by the definitions; there is nothing to compute.' }
+  - id: chk-anon-total
+    ask:
+      - p: { en: 'A page shows on Monday: $6$ members, total age $174$. On Tuesday, after one member has left: $5$ members, total age $133$. How old is the member who left?', ar: 'تعرض صفحة يوم الاثنين: $6$ أعضاء ومجموع أعمارهم $174$. ويوم الثلاثاء بعد مغادرة عضو: $5$ أعضاء ومجموع أعمارهم $133$. كم عمر العضو الذي غادر؟' }
+    form: { t: num, d: 1, c: ['41', '0', '0', '0'] }
+    given: { n1: 6, before: 174, n2: 5, after: 133 }
+    explain:
+      en: '$174 - 133 = 41$. Totals of two moments that differ by one person are data about this person.'
+      ar: '$174 - 133 = 41$. المجموعان في لحظتين تختلفان بشخص واحد هما بيانات عن هذا الشخص.'
+    check: { by: claims, claims: ['given.after + answer == given.before and given.n1 - given.n2 == 1'] }
+practice: { categories: [CS03] }
+related: [les-privacy-principles, les-sql-select, les-sql-writing-queries, les-privacy-law, les-applied-cryptography]
+references: [ref-gdpr]
+provenance: { text: original, data: synthetic }

@@ -1,0 +1,517 @@
+id: les-creational-patterns
+version: 1
+level: intermediate
+minutes: 40
+title: { en: 'Patterns for creating objects', ar: 'أنماط إنشاء الكائنات' }
+teaches: [con-creational-pattern]
+intro:
+  - p:
+      en: 'A program may work with an interface everywhere, but at one point somebody has to write down a real class: `new Product(3, 5)`. If such lines are scattered, every new kind of object means a search through the whole program. So who should decide which object is created, when it is complete, and how many of it there are? Three patterns answer these three questions. For each of them there is also a simpler answer that is often enough.'
+      ar: 'قد يعمل البرنامج مع واجهة برمجية في كل مكان، لكن لا بد أن يكتب أحد في موضع ما صنفًا حقيقيًا: `new Product(3, 5)`. وإذا تبعثرت مثل هذه الأسطر صار كل نوع جديد من الكائنات يعني بحثًا في البرنامج كله. فمن يقرر أي كائن يُنشأ، ومتى يكتمل، وكم كائنًا يوجد منه؟ تجيب ثلاثة أنماط عن هذه الأسئلة الثلاثة. ولكل منها أيضًا جواب أبسط يكفي في أحيان كثيرة.'
+objectives:
+  - { en: 'Collect scattered creation in one place, and tell a factory function from a factory method.', ar: 'جمع الإنشاء المبعثر في موضع واحد، والتمييز بين دالة تصنع الكائنات وطريقة المصنع.' }
+  - { en: 'Build an object in steps so that nobody ever sees it half finished.', ar: 'بناء كائن على خطوات بحيث لا يراه أحد ناقصًا.' }
+  - { en: 'Explain what a singleton costs, and pass on a shared object instead.', ar: 'شرح ثمن المثيل الوحيد، وتمرير كائن مشترك بدلًا منه.' }
+  - { en: 'Recognise when a plain function or named parameters are enough.', ar: 'تمييز الحالات التي تكفي فيها دالة بسيطة أو معاملات مسمّاة.' }
+definitions: [trm-factory-method, trm-builder-pattern, trm-singleton-pattern, trm-interface, trm-design-pattern]
+theory:
+  - title: { en: 'Which object? The factory', ar: 'أي كائن؟ المصنع' }
+    body:
+      - p:
+          en: 'The simplest remedy for scattered creation is a function that receives a description and returns a suitable object. It is called a factory function. All callers use it, and a new kind is entered in one place.'
+          ar: 'أبسط علاج للإنشاء المبعثر دالة تتلقى وصفًا وتعيد كائنًا مناسبًا، وتسمى دالة مصنع (factory function). يستعملها كل المستدعين، ويُضاف النوع الجديد في موضع واحد.'
+      - p:
+          en: 'The factory method is more specific. A base class contains a finished sequence, but at one step it needs an object whose class it does not know. It calls a method for this, and each subclass fills the method in. The sequence is written once, and the subclass decides about the object. The price is a subclass for every kind. In languages in which functions can be passed as values, the sequence can receive the creating function as a parameter. Then no subclass is needed.'
+          ar: 'أما طريقة المصنع (factory method) فأخص من ذلك. يحوي الصنف الأب تسلسلًا مكتملًا، لكنه يحتاج في إحدى الخطوات إلى كائن لا يعرف صنفه. فيستدعي لذلك دالة يكتب كل صنف فرعي مضمونها. يُكتب التسلسل مرة واحدة، ويقرر الصنف الفرعي الكائن. والثمن صنف فرعي لكل نوع. وفي اللغات التي يمكن فيها تمرير الدوال قيمًا يستطيع التسلسل أن يتلقى دالة الإنشاء معاملًا، فلا يلزم أي صنف فرعي.'
+  - title: { en: 'When is it complete? The builder', ar: 'متى يكتمل؟ الباني' }
+    body:
+      - p:
+          en: 'Some objects need many details, and some details become known only step by step. If the object is created empty and filled later, there is a time in which it is invalid, and somebody may use it then. A builder keeps the details to itself. Only its last step, usually named `build`, checks them and hands over a finished object that need not change any more.'
+          ar: 'تحتاج بعض الكائنات إلى تفاصيل كثيرة، ولا يُعرف بعضها إلا خطوة بعد خطوة. فإذا أُنشئ الكائن فارغًا ثم مُلئ لاحقًا مرّ بمدة يكون فيها غير صالح، وقد يستعمله أحد خلالها. أما الباني (builder) فيحتفظ بالتفاصيل لنفسه، ولا يفحصها ويسلّم كائنًا مكتملًا إلا في خطوته الأخيرة، واسمها عادة `build`. ولا يحتاج هذا الكائن إلى تغيير بعد ذلك.'
+      - p:
+          en: 'If all details are known at once and the language has named parameters with default values, a builder adds only code. It is worthwhile when parts are collected in a loop, when the order of the steps matters, or when a check needs all parts together at the end.'
+          ar: 'إذا كانت كل التفاصيل معروفة دفعة واحدة، وكانت في اللغة معاملات مسمّاة لها قيم افتراضية، فلا يضيف الباني إلا شيفرة زائدة. ويفيد حين تُجمع الأجزاء في حلقة، أو حين يهم ترتيب الخطوات، أو حين يحتاج الفحص إلى الأجزاء كلها معًا في النهاية.'
+  - title: { en: 'How many? The singleton', ar: 'كم كائنًا؟ المثيل الوحيد' }
+    body:
+      - p:
+          en: 'A singleton makes two decisions at once: there is only one object, and everybody can reach it from everywhere. The first is sometimes a real need, for instance one pool of connections for the whole program. The second is a global variable with a better name. It hides a dependency: a function that uses the singleton does not show this in its parameters, and tests influence each other through the shared state.'
+          ar: 'يتخذ المثيل الوحيد (singleton) قرارين معًا: لا يوجد إلا كائن واحد، ويستطيع الجميع الوصول إليه من كل مكان. القرار الأول حاجة حقيقية أحيانًا، كمجموعة اتصالات واحدة للبرنامج كله. أما الثاني فمتغير عام باسم أجمل. وهو يُخفي اعتمادية: فالدالة التي تستعمل المثيل الوحيد لا تُظهر ذلك في معاملاتها، وتؤثر الاختبارات بعضها في بعض عبر الحالة المشتركة.'
+      - p:
+          en: 'The two decisions can be separated. Create the object once at the start of the program and pass it on to those who need it. Then there is still only one, but every dependency is visible, and a test can pass a different one.'
+          ar: 'يمكن الفصل بين القرارين. أنشئ الكائن مرة واحدة عند بدء البرنامج، ومرّره إلى من يحتاج إليه. يبقى الكائن واحدًا، لكن كل اعتمادية تصبح ظاهرة، ويستطيع الاختبار أن يمرر كائنًا آخر.'
+      - table:
+          caption: { en: 'Pattern, need and simpler answer', ar: 'النمط والحاجة والجواب الأبسط' }
+          head:
+            - { en: 'Pattern', ar: 'النمط' }
+            - { en: 'Suitable when', ar: 'يناسب حين' }
+            - { en: 'Often enough', ar: 'يكفي غالبًا' }
+          rows:
+            - [ { en: 'factory method', ar: 'طريقة المصنع' }, { en: 'a common sequence creates objects of different classes', ar: 'ينشئ تسلسل مشترك كائنات من أصناف مختلفة' }, { en: 'a function as a parameter, or a table from name to class', ar: 'دالة تُمرَّر معاملًا، أو جدول من الاسم إلى الصنف' } ]
+            - [ { en: 'builder', ar: 'الباني' }, { en: 'parts arrive in steps, and the whole must be checked', ar: 'تصل الأجزاء على خطوات ويجب فحص الكل' }, { en: 'named parameters with default values', ar: 'معاملات مسمّاة لها قيم افتراضية' } ]
+            - [ { en: 'singleton', ar: 'المثيل الوحيد' }, { en: 'a second object would really be an error', ar: 'يكون وجود كائن ثانٍ خطأً فعلًا' }, { en: 'one object, created at the start and passed on', ar: 'كائن واحد يُنشأ عند البدء ثم يُمرَّر' } ]
+examples:
+  - id: ex-create-scattered
+    title: { en: 'A device that was forgotten once', ar: 'جهاز نُسي مرة واحدة' }
+    problem:
+      - p: { en: 'Two kinds of thermometers send whole numbers: one sends tenths of a degree, the other the degrees plus 40. `show` knows both. `frost` was written earlier and knows only the first. The second device sends 42. What is printed?', ar: 'يرسل نوعان من موازين الحرارة أعدادًا صحيحة: يرسل الأول أعشار الدرجة، ويرسل الثاني الدرجات مضافًا إليها 40. تعرف `show` النوعين. أما `frost` فكُتبت قبل ذلك ولا تعرف إلا الأول. يرسل الجهاز الثاني 42. ماذا يُطبع؟' }
+      - code:
+          lang: python
+          src: |
+            class Tenths:
+                def __init__(self, raw):
+                    self.raw = raw
+                def celsius(self):
+                    return self.raw / 10
+
+            class Shifted:
+                def __init__(self, raw):
+                    self.raw = raw
+                def celsius(self):
+                    return self.raw - 40
+
+            def show(kind, raw):
+                reading = Shifted(raw) if kind == "shifted" else Tenths(raw)
+                return reading.celsius()
+
+            def frost(kind, raw):
+                return Tenths(raw).celsius() < 4
+
+            print(show("shifted", 42), frost("shifted", 42))
+          out: |
+            2 False
+    steps:
+      - text: { en: 'It is 2 degrees, but no frost warning comes: `frost` creates the wrong object and calculates with 4.2.', ar: 'درجة الحرارة 2، لكن لا يظهر تحذير من الصقيع: تنشئ `frost` الكائن الخاطئ وتحسب بالقيمة 4.2.' }
+        math: '\frac{42}{10} = 4.2'
+      - text: { en: 'A factory function takes over the choice. An unknown kind is reported instead of being treated as the first one.', ar: 'تتولى دالة مصنع الاختيار. ويُبلَّغ عن النوع المجهول بدلًا من معاملته كأنه الأول.' }
+        code:
+          lang: python
+          src: |
+            class Tenths:
+                def __init__(self, raw):
+                    self.raw = raw
+                def celsius(self):
+                    return self.raw / 10
+
+            class Shifted:
+                def __init__(self, raw):
+                    self.raw = raw
+                def celsius(self):
+                    return self.raw - 40
+
+            KINDS = {"tenths": Tenths, "shifted": Shifted}
+
+            def make_reading(kind, raw):
+                if kind not in KINDS:
+                    raise ValueError("unknown device: " + kind)
+                return KINDS[kind](raw)
+
+            def frost(kind, raw):
+                return make_reading(kind, raw).celsius() < 4
+
+            print(make_reading("shifted", 42).celsius(), frost("shifted", 42))
+            try:
+                make_reading("radio", 42)
+            except ValueError as error:
+                print(error)
+          out: |
+            2 True
+            unknown device: radio
+      - text: { en: 'A third device now needs its class and one entry in `KINDS`. No pattern with subclasses was necessary.', ar: 'يحتاج جهاز ثالث الآن إلى صنفه وإلى مدخل واحد في `KINDS`. ولم يلزم أي نمط فيه أصناف فرعية.' }
+    result: { en: 'Before, the program shows $2$ degrees and no frost. Afterwards every reading comes from the same factory function, and the warning appears.', ar: 'قبل التعديل يعرض البرنامج $2$ من الدرجات دون صقيع. وبعده تأتي كل قراءة من دالة المصنع نفسها ويظهر التحذير.' }
+    check: { by: code }
+  - id: ex-create-factory-method
+    title: { en: 'One sequence, different tasks', ar: 'تسلسل واحد ومهام مختلفة' }
+    problem:
+      - p: { en: 'A practice program shows tasks and their answers. The loop creates `Product` objects itself. Now there should also be tasks with a gap. How can this be done without copying the loop?', ar: 'يعرض برنامج تدريب مهام وإجاباتها. تنشئ الحلقة كائنات `Product` بنفسها. والمطلوب الآن مهام فيها فراغ أيضًا. كيف يتم ذلك دون نسخ الحلقة؟' }
+      - code:
+          lang: csharp
+          src: |
+            Run(2);
+
+            static void Run(int count)
+            {
+                for (int nr = 1; nr <= count; nr++)
+                {
+                    var task = new Product(3, nr + 4);
+                    Console.WriteLine(task.Ask() + " -> " + task.Answer());
+                }
+            }
+
+            record Product(int A, int B)
+            {
+                public string Ask() => A + " * " + B + " = ?";
+                public int Answer() => A * B;
+            }
+          out: |
+            3 * 5 = ? -> 15
+            3 * 6 = ? -> 18
+    steps:
+      - text: { en: 'Only one line of the loop depends on the kind of task. It becomes the factory method `Create`, which every subclass fills in.', ar: 'سطر واحد في الحلقة يتوقف على نوع المهمة. فيصير طريقة المصنع `Create` التي يكتب كل صنف فرعي مضمونها.' }
+        code:
+          lang: csharp
+          src: |
+            new ProductDrill().Run(2);
+            new GapDrill().Run(2);
+
+            interface ITask
+            {
+                string Ask();
+                int Answer();
+            }
+            record Product(int A, int B) : ITask
+            {
+                public string Ask() => A + " * " + B + " = ?";
+                public int Answer() => A * B;
+            }
+            record Gap(int A, int B) : ITask
+            {
+                public string Ask() => A + " * ? = " + A * B;
+                public int Answer() => B;
+            }
+            abstract class Drill
+            {
+                protected abstract ITask Create(int nr);
+                public void Run(int count)
+                {
+                    for (int nr = 1; nr <= count; nr++)
+                    {
+                        ITask task = Create(nr);
+                        Console.WriteLine(task.Ask() + " -> " + task.Answer());
+                    }
+                }
+            }
+            class ProductDrill : Drill
+            {
+                protected override ITask Create(int nr) => new Product(3, nr + 4);
+            }
+            class GapDrill : Drill
+            {
+                protected override ITask Create(int nr) => new Gap(7, nr + 1);
+            }
+          out: |
+            3 * 5 = ? -> 15
+            3 * 6 = ? -> 18
+            7 * ? = 14 -> 2
+            7 * ? = 21 -> 3
+      - text: { en: 'The two drill classes contain nothing but the creation. C# can pass a function, so they are not needed:', ar: 'لا يحوي صنفا التدريب إلا الإنشاء. وتستطيع لغة C# تمرير دالة، فلا حاجة إليهما:' }
+        code:
+          lang: csharp
+          src: |
+            Run(2, nr => new Product(3, nr + 4));
+            Run(2, nr => new Gap(7, nr + 1));
+
+            static void Run(int count, Func<int, ITask> create)
+            {
+                for (int nr = 1; nr <= count; nr++)
+                {
+                    ITask task = create(nr);
+                    Console.WriteLine(task.Ask() + " -> " + task.Answer());
+                }
+            }
+
+            interface ITask
+            {
+                string Ask();
+                int Answer();
+            }
+            record Product(int A, int B) : ITask
+            {
+                public string Ask() => A + " * " + B + " = ?";
+                public int Answer() => A * B;
+            }
+            record Gap(int A, int B) : ITask
+            {
+                public string Ask() => A + " * ? = " + A * B;
+                public int Answer() => B;
+            }
+          out: |
+            3 * 5 = ? -> 15
+            3 * 6 = ? -> 18
+            7 * ? = 14 -> 2
+            7 * ? = 21 -> 3
+      - text: { en: 'The subclass is the better choice when a kind changes several steps of the sequence, not only the creation.', ar: 'الصنف الفرعي أفضل حين يغيّر النوع عدة خطوات من التسلسل، لا الإنشاء وحده.' }
+    result: { en: 'Both versions print the same four lines; the last one is the gap in $7 \cdot 3 = 21$. The loop exists once in each version.', ar: 'تطبع الصيغتان الأسطر الأربعة نفسها، وآخرها الفراغ في $7 \cdot 3 = 21$. والحلقة مكتوبة مرة واحدة في كل صيغة.' }
+    check: { by: code }
+  - id: ex-create-builder
+    title: { en: 'A walk that is never half finished', ar: 'مسار مشي لا يُرى ناقصًا أبدًا' }
+    problem:
+      - p: { en: 'A walk consists of a start and several legs that are added one by one. Before: the object is filled from outside, and somebody uses it too early.', ar: 'يتكوّن مسار المشي من نقطة بداية ومن عدة مقاطع تُضاف واحدًا بعد آخر. قبل التعديل: يُملأ الكائن من الخارج، ويستعمله أحد قبل الأوان.' }
+      - code:
+          lang: typescript
+          src: |
+            class Walk {
+              start = "";
+              metres = 0;
+            }
+            const walk = new Walk();
+            walk.metres += 300;
+            console.log(`from ${walk.start}: ${walk.metres} m`);
+            walk.start = "Gate";
+          out: |
+            from : 300 m
+    steps:
+      - text: { en: 'Nothing prevents the use of a walk without a start. After: the builder collects, `build` checks, and the finished walk cannot be written to.', ar: 'لا شيء يمنع استعمال مسار بلا بداية. بعد التعديل: يجمع الباني، وتفحص `build`، ولا يمكن الكتابة في المسار المكتمل.' }
+        code:
+          lang: typescript
+          src: |
+            type Walk = { readonly start: string; readonly metres: number; readonly breaks: number };
+
+            class WalkBuilder {
+              private start = "";
+              private metres = 0;
+              private breaks = 0;
+              from(place: string) { this.start = place; return this; }
+              go(metres: number) { this.metres += metres; return this; }
+              rest() { this.breaks += 1; return this; }
+              build(): Walk {
+                if (this.start === "") throw new Error("a walk needs a start");
+                if (this.metres === 0) throw new Error("a walk needs a leg");
+                return { start: this.start, metres: this.metres, breaks: this.breaks };
+              }
+            }
+
+            const walk = new WalkBuilder().from("Gate").go(300).rest().go(450).build();
+            console.log(`from ${walk.start}: ${walk.metres} m, breaks: ${walk.breaks}`);
+            try {
+              new WalkBuilder().go(300).build();
+            } catch (error) {
+              console.log((error as Error).message);
+            }
+          out: |
+            from Gate: 750 m, breaks: 1
+            a walk needs a start
+      - text: { en: 'Every step returns `this`, so the calls can be written in a chain. That is a convenience and not the point; the point is the single place where a walk comes into being. (`readonly` is checked by the TypeScript compiler, not while the program runs.)', ar: 'تعيد كل خطوة `this`، فيمكن كتابة الاستدعاءات في سلسلة. وهذا تسهيل لا أكثر، أما الجوهر فهو الموضع الوحيد الذي ينشأ فيه المسار. (يفحص مترجم TypeScript الكلمة `readonly`، ولا تُفحص أثناء عمل البرنامج.)' }
+    result: { en: 'Before, a walk of $300$ m without a start is printed. Afterwards the complete walk has $750$ m, and the incomplete one is refused with a message.', ar: 'قبل التعديل يُطبع مسار طوله $300$ m بلا بداية. وبعده يبلغ المسار المكتمل $750$ m، ويُرفض الناقص برسالة.' }
+    check: { by: code }
+  - id: ex-create-named
+    title: { en: 'Named parameters instead of a builder', ar: 'معاملات مسمّاة بدلًا من الباني' }
+    problem:
+      - p: { en: 'A label has a text and three optional settings. Somebody wants a bold label and writes `Label("Exit", True)`. What is the result?', ar: 'للافتة نص وثلاثة إعدادات اختيارية. يريد أحدهم لافتة بخط عريض فيكتب `Label("Exit", True)`. فما النتيجة؟' }
+      - code:
+          lang: python
+          src: |
+            class Label:
+                def __init__(self, text, width=20, bold=False, frame=False):
+                    self.text, self.width = text, width
+                    self.bold, self.frame = bold, frame
+
+            label = Label("Exit", True)
+            print("width:", label.width, "bold:", label.bold)
+          out: |
+            width: True bold: False
+    steps:
+      - text: { en: 'The value went to the second parameter, the width. Python reports nothing.', ar: 'ذهبت القيمة إلى المعامل الثاني، وهو العرض. ولا تُبلّغ Python عن شيء.' }
+      - text: { en: 'A builder with `bold()`, `frame()` and `build()` would help, but all details are known at once here. The star in the parameter list is enough: everything after it must be named.', ar: 'كان بانٍ فيه `bold()` و`frame()` و`build()` سيفيد، لكن كل التفاصيل معروفة هنا دفعة واحدة. وتكفي النجمة في قائمة المعاملات: كل ما بعدها يجب أن يُذكر باسمه.' }
+        code:
+          lang: python
+          src: |
+            class Label:
+                def __init__(self, text, *, width=20, bold=False, frame=False):
+                    if width < len(text):
+                        raise ValueError("too narrow")
+                    self.text, self.width = text, width
+                    self.bold, self.frame = bold, frame
+
+            label = Label("Exit", bold=True)
+            print("width:", label.width, "bold:", label.bold)
+            try:
+                Label("Exit", True)
+            except TypeError:
+                print("refused: name the setting")
+            try:
+                Label("Exit", width=3)
+            except ValueError as error:
+                print("refused:", error)
+          out: |
+            width: 20 bold: True
+            refused: name the setting
+            refused: too narrow
+      - text: { en: 'The constructor also does the check that was the task of `build` in the last example. The object is complete from its first moment.', ar: 'تجري دالة الإنشاء (constructor) أيضًا الفحص الذي كان مهمة `build` في المثال السابق. فالكائن مكتمل منذ لحظته الأولى.' }
+    result: { en: 'Before, the label has the width `True`. Afterwards it has the width $20$ and is bold, and the ambiguous call is refused.', ar: 'قبل التعديل يكون عرض اللافتة `True`. وبعده يكون عرضها $20$ وخطها عريضًا، ويُرفض الاستدعاء الملتبس.' }
+    check: { by: code }
+  - id: ex-create-singleton
+    title: { en: '"There will only ever be one"', ar: '«لن يوجد إلا واحد أبدًا»' }
+    problem:
+      - p: { en: 'A museum gives out numbers for the queue. There was one hall, so the counter became a singleton. Then hall B was opened; its numbers should start at 1. What happens?', ar: 'يوزّع متحف أرقام انتظار. كانت فيه قاعة واحدة فجُعل العدّاد مثيلًا وحيدًا. ثم افتُتحت القاعة B، وينبغي أن تبدأ أرقامها من 1. ماذا يحدث؟' }
+      - code:
+          lang: csharp
+          src: |
+            Console.WriteLine(new Desk("A").Take());
+            Console.WriteLine(new Desk("A").Take());
+            Console.WriteLine(new Desk("B").Take());
+
+            class Numbers
+            {
+                public static readonly Numbers Shared = new Numbers();
+                private int last = 0;
+                private Numbers() { }
+                public int Next() => ++last;
+            }
+            class Desk
+            {
+                private readonly string hall;
+                public Desk(string hall) { this.hall = hall; }
+                public string Take() => hall + Numbers.Shared.Next();
+            }
+          out: |
+            A1
+            A2
+            B3
+    steps:
+      - text: { en: 'Nothing in `new Desk("B")` shows that it shares a counter with hall A. A test of the desk would also get another number each time, depending on the tests before it.', ar: 'لا شيء في `new Desk("B")` يُظهر أنه يتشارك العدّاد مع القاعة A. وكان اختبار المكتب سيحصل أيضًا على رقم مختلف في كل مرة بحسب الاختبارات التي سبقته.' }
+      - text: { en: 'After: `Numbers` is an ordinary class, and the desk receives its counter. Whether desks share one is now decided where the program is put together.', ar: 'بعد التعديل: `Numbers` صنف عادي، ويتلقى المكتب عدّاده. وصار القرار بشأن مشاركة العدّاد في الموضع الذي يُركَّب فيه البرنامج.' }
+        code:
+          lang: csharp
+          src: |
+            var numbersA = new Numbers();
+            var left = new Desk("A", numbersA);
+            var right = new Desk("A", numbersA);
+            var other = new Desk("B", new Numbers());
+            Console.WriteLine(left.Take());
+            Console.WriteLine(right.Take());
+            Console.WriteLine(other.Take());
+
+            class Numbers
+            {
+                private int last = 0;
+                public int Next() => ++last;
+            }
+            class Desk
+            {
+                private readonly string hall;
+                private readonly Numbers numbers;
+                public Desk(string hall, Numbers numbers)
+                {
+                    this.hall = hall;
+                    this.numbers = numbers;
+                }
+                public string Take() => hall + numbers.Next();
+            }
+          out: |
+            A1
+            A2
+            B1
+    result: { en: 'Before, hall B starts with `B3`; afterwards with `B1`. The two desks of hall A still share one counter.', ar: 'قبل التعديل تبدأ القاعة B بالرقم `B3`، وبعده بالرقم `B1`. وما زال مكتبا القاعة A يتشاركان عدّادًا واحدًا.' }
+    check: { by: code }
+  - id: ex-create-race
+    title: { en: 'Two threads, two "only" objects', ar: 'خيطان وكائنان «وحيدان»' }
+    problem:
+      - p:
+          en: 'A singleton is created only at the first use: step 1 checks whether the object exists, step 2 creates it if the check said no. Now 2 threads run these 2 steps, each in its own order, but their steps can be mixed in any way. How many orders are there, and in how many are two objects created?'
+          ar: 'لا يُنشأ المثيل الوحيد إلا عند أول استعمال: تفحص الخطوة 1 هل الكائن موجود، وتنشئه الخطوة 2 إذا كان جواب الفحص لا. والآن ينفذ عدد 2 من الخيوط (threads) هاتين الخطوتين وعددهما 2، كل خيط منهما بالترتيب، لكن خطوات الخيطين قد تتداخل بأي شكل. كم ترتيبًا ممكنًا، وفي كم منها يُنشأ كائنان؟'
+    given: { threads: 2, steps: 2 }
+    steps:
+      - text: { en: 'There are 4 places in a row. Choose the 2 places of the first thread; the other thread gets the rest.', ar: 'هناك 4 مواضع متتالية. اختر للخيط الأول 2 منها، ويأخذ الخيط الآخر الباقي.' }
+        math: '\binom{4}{2} = 6'
+      - text: { en: 'Only if one thread finishes both steps before the other one begins does the second check find the object. That is possible in 2 orders.', ar: 'لا يجد الفحص الثاني الكائن إلا إذا أنهى أحد الخيطين خطوتيه قبل أن يبدأ الآخر. وهذا ممكن في 2 من الترتيبات.' }
+        math: '6 - 2 = 4'
+      - text: { en: 'In the other 4 orders both checks come before the first creation. This does not mean "in two thirds of all runs": the orders are not equally frequent. Such an error can stay hidden for months.', ar: 'في الترتيبات الأخرى وعددها 4 يسبق الفحصان كلاهما أول إنشاء. ولا يعني هذا «في ثلثي مرات التشغيل»، فالترتيبات ليست متساوية التكرار. وقد يبقى مثل هذا الخطأ مختفيًا شهورًا.' }
+      - text: { en: 'Repair: make check and creation one inseparable step, with a lock or with a means of the language. In C#, a `static readonly` field as in the last example is initialised only once by the runtime, also with several threads.', ar: 'الإصلاح: اجعل الفحص والإنشاء خطوة واحدة لا تتجزأ، بقفل أو بوسيلة من اللغة. وفي C# تضمن بيئة التشغيل تهيئة حقل `static readonly`، كما في المثال السابق، مرة واحدة فقط حتى مع عدة خيوط.' }
+    result: { en: 'There are $6$ orders, and in $4$ of them two objects are created.', ar: 'هناك $6$ ترتيبات، ويُنشأ كائنان في $4$ منها.' }
+    answer: [6, 4]
+    check:
+      by: claims
+      claims:
+        - 'len([1 for i in range(int(given.threads * given.steps)) for j in range(i + 1, int(given.threads * given.steps))]) == answer[0]'
+        - 'len([1 for i in range(4) for j in range(i + 1, 4) for k, l in [[x for x in range(4) if x not in (i, j)]] if max(i, k) < min(j, l)]) == answer[1]'
+applications:
+  - p:
+      en: 'Many programs have one place, close to their start, where all objects are created and connected; it is often called the composition root. Some frameworks fill this place automatically; the part that does so is often called a container. The idea stays the same: classes receive what they need instead of fetching it. The devices, halls and walks here are made up.'
+      ar: 'في كثير من البرامج موضع واحد قريب من بدايتها تُنشأ فيه كل الكائنات وتُوصل بعضها ببعض، ويسمى غالبًا جذر التركيب (composition root). وتملأ بعض أطر العمل هذا الموضع آليًا، ويسمى الجزء المسؤول عن ذلك غالبًا حاوية (container). والفكرة واحدة: يتلقى الصنف ما يحتاج إليه بدلًا من أن يجلبه. الأجهزة والقاعات والمسارات هنا مختلقة.'
+mistakes:
+  - wrong: { en: 'Writing a factory for a class that has only one kind and a simple constructor.', ar: 'كتابة مصنع لصنف ليس له إلا نوع واحد وإنشاؤه بسيط.' }
+    right: { en: 'A direct `new` is clearer. Introduce the factory together with the second kind.', ar: 'استعمال `new` مباشرة أوضح. أدخل المصنع مع ظهور النوع الثاني.' }
+  - wrong: { en: 'Using one builder for two objects without starting afresh.', ar: 'استعمال بانٍ واحد لكائنين دون البدء من جديد.' }
+    right: { en: 'The parts of the first object are still in it. Take a new builder, or let `build` empty it.', ar: 'ما زالت أجزاء الكائن الأول فيه. خذ بانيًا جديدًا، أو اجعل `build` تفرغه.' }
+  - wrong: { en: 'Making a class a singleton only because one object is enough today.', ar: 'جعل الصنف مثيلًا وحيدًا لمجرد أن كائنًا واحدًا يكفي اليوم.' }
+    right: { en: '"One is enough" is not "two would be wrong". Create one and pass it on.', ar: '«واحد يكفي» لا تعني «الاثنان خطأ». أنشئ واحدًا ومرّره.' }
+summary:
+  - { en: 'A factory decides in one place which class is used. The factory method leaves this decision to a subclass.', ar: 'يقرر المصنع في موضع واحد أي صنف يُستعمل. وتترك طريقة المصنع هذا القرار للصنف الفرعي.' }
+  - { en: 'A builder collects parts and hands over only complete, checked objects.', ar: 'يجمع الباني الأجزاء ولا يسلّم إلا كائنات مكتملة مفحوصة.' }
+  - { en: 'A singleton hides a dependency and shares state. Passing on one object keeps the benefit without the hiding.', ar: 'يُخفي المثيل الوحيد اعتمادية ويجعل الحالة مشتركة. وتمرير كائن واحد يحفظ الفائدة دون إخفاء.' }
+  - { en: 'A function, a table or named parameters are often enough.', ar: 'كثيرًا ما تكفي دالة أو جدول أو معاملات مسمّاة.' }
+checks:
+  - id: chk-create-combinations
+    ask:
+      - p: { en: 'An object has 5 optional settings, and each may be given or left out. Somebody wants a separate constructor for every combination. How many constructors would that be?', ar: 'لكائن 5 إعدادات اختيارية، ويمكن ذكر كل منها أو إغفاله. يريد أحدهم دالة إنشاء مستقلة لكل تركيبة. كم دالة إنشاء تلزم؟' }
+    form: { t: num, d: 1, c: ['32', '0', '0', '0'] }
+    given: { settings: 5 }
+    explain:
+      en: 'Each setting doubles the number: $2^5 = 32$. Named parameters with default values need one constructor, a builder one method per setting.'
+      ar: 'يضاعف كل إعداد العدد: $2^5 = 32$. أما المعاملات المسمّاة ذات القيم الافتراضية فتحتاج إلى دالة إنشاء واحدة، ويحتاج الباني إلى دالة لكل إعداد.'
+    check: { by: claims, claims: ['sum(binomial(given.settings, k) for k in range(0, int(given.settings) + 1)) == answer'] }
+  - id: chk-create-shared
+    ask:
+      - p: { en: 'The function always returns the same object. What does the program print?', ar: 'تعيد الدالة الكائن نفسه دائمًا. ماذا يطبع البرنامج؟' }
+      - code:
+          lang: python
+          src: &sharedSrc |
+            _only = []
+
+            def settings():
+                if not _only:
+                    _only.append({"size": 10})
+                return _only[0]
+
+            a = settings()
+            a["size"] = 14
+            b = settings()
+            b["size"] = b["size"] + 1
+            print(a["size"])
+    form: { t: num, d: 1, c: ['15', '0', '0', '0'] }
+    given: { src: *sharedSrc }
+    explain:
+      en: '`a` and `b` are two names for one object. The second call creates nothing, so the size is 14 and not 10 again, and the change through `b` is visible through `a`.'
+      ar: 'الاسمان `a` و`b` لكائن واحد. لا ينشئ الاستدعاء الثاني شيئًا، فالحجم 14 ولا يعود إلى 10، والتغيير الذي جرى عبر `b` يظهر عبر `a`.'
+    check: { by: script }
+  - id: chk-create-subclass
+    ask:
+      - p: { en: '`run` is written only in the base class. What does the program print?', ar: 'الدالة `run` مكتوبة في الصنف الأب وحده. ماذا يطبع البرنامج؟' }
+      - code:
+          lang: python
+          src: &subclassSrc |
+            class Small:
+                def points(self):
+                    return 3
+
+            class Big:
+                def points(self):
+                    return 5
+
+            class Round:
+                def create(self):
+                    return Small()
+                def run(self):
+                    return self.create().points() + self.create().points()
+
+            class BigRound(Round):
+                def create(self):
+                    return Big()
+
+            print(BigRound().run())
+    options:
+      - { en: '6, because `run` belongs to `Round`', ar: '6، لأن `run` تابعة للصنف `Round`' }
+      - { en: '8, one small and one big object', ar: '8، كائن صغير وآخر كبير' }
+      - { en: '10', ar: '10' }
+    correct: [2]
+    given: { src: *subclassSrc, options: [6, 8, 10] }
+    explain:
+      en: 'The object is a `BigRound`, so both calls of `self.create()` reach the method of the subclass: $5 + 5 = 10$. This is what makes the factory method work.'
+      ar: 'الكائن من الصنف `BigRound`، فيصل استدعاءا `self.create()` كلاهما إلى دالة الصنف الفرعي: $5 + 5 = 10$. وعلى هذا يقوم عمل طريقة المصنع.'
+    check: { by: script }
+  - id: chk-create-choice
+    ask:
+      - p: { en: 'A program reads a file line by line. Each line adds one item to a bill, and only after the last line is it known whether the bill is valid. What fits best for creating the bill?', ar: 'يقرأ برنامج ملفًا سطرًا بعد سطر. يضيف كل سطر بندًا إلى فاتورة، ولا يُعرف إلا بعد السطر الأخير هل الفاتورة صالحة. ما الأنسب لإنشاء الفاتورة؟' }
+    options:
+      - { en: 'a singleton, because only one file is read at a time', ar: 'مثيل وحيد، لأن ملفًا واحدًا يُقرأ في كل مرة' }
+      - { en: 'a builder', ar: 'بانٍ' }
+      - { en: 'a constructor with named parameters, called with the first line', ar: 'دالة إنشاء ذات معاملات مسمّاة تُستدعى مع السطر الأول' }
+      - { en: 'a subclass of the bill for every file', ar: 'صنف فرعي من الفاتورة لكل ملف' }
+    correct: [1]
+    explain:
+      en: 'The parts arrive in steps and the check needs all of them: that is the task of a builder. After the first line a constructor would have to create an incomplete bill. That one file is read at a time does not make a second bill an error.'
+      ar: 'تصل الأجزاء على خطوات، ويحتاج الفحص إليها كلها، وهذه مهمة الباني. أما دالة الإنشاء بعد السطر الأول فكانت ستنشئ فاتورة ناقصة. وقراءة ملف واحد في كل مرة لا تجعل وجود فاتورة ثانية خطأً.'
+    check: { by: review, why: 'Matching a described situation with a pattern is a judgement about design; there is no value to compute.' }
+practice: { categories: [CS28] }
+related: [les-design-principles, les-structural-patterns, les-behavioural-patterns, les-synchronisation-deadlock]
+provenance: { text: original, data: synthetic }

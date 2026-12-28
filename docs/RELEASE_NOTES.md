@@ -1,6 +1,6 @@
 # Release notes
 
-## 2026-12-28 — Algevia 4.0 in progress: design, Learning Center, lessons (D-82 … D-84)
+## 2026-12-28 — Algevia 4.0 in progress: design, Learning Center, lessons (D-82 … D-85)
 
 - **A new look:** one design for all pages, a menu in groups that fold, search with Ctrl+K, a Home page you arrange
   yourself, and a second page design for puzzle PDFs.
@@ -8,6 +8,12 @@
   questions; learning paths; a step tutor; flashcards; formulas; glossary; concept map; study guides.
 - **A lesson for every exercise category and a tutorial for every puzzle type:** 84 lessons with 584 worked examples. Each
   exercise and puzzle page links to its lesson. The Sudoku tutorial goes from the first single to the X-Wing.
+- **Four new domains:** data; artificial intelligence; research and statistics; professional technology (security, privacy,
+  cloud, delivery, architecture, patterns, databases). 72 more lessons with 479 worked examples and 12 more learning paths,
+  now grouped by domain. All data in the examples is made up. The lessons are for personal study: they are no legal advice
+  and lead to no certificate.
+- **Fixed:** answer fields for several numbers no longer stick out on narrow phones; with cloud sign-in on, a late answer
+  no longer shows "Signed in" after the connection has ended.
 - **Filter by subject** in formulas, glossary, flashcards and concept map.
 - **Clearer drawings** of graphs and state machines, also in the exercises: no label is cut off or covered.
 - **Unchanged:** all 129,000 exercises, your results, saved puzzles and settings. Reading a lesson never changes mastery.

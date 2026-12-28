@@ -161,7 +161,7 @@
   term: { en: 'edge', ar: 'حافة' }
   definition:
     en: 'A connection between two vertices of a graph. It may carry a weight, such as a length or a cost.'
-    ar: 'صلة بين رأسين في مخطط. وقد يكون لها وزن، مثل طول أو كلفة.'
+    ar: 'صلة بين رأسين في مخطط. وقد يكون لها وزن، مثل طول أو تكلفة.'
   context:
     en: 'An edge from a vertex to itself is called a loop.'
     ar: 'تُسمّى أيضًا ضلع المخطط. والحافة التي تصل رأسًا بنفسه تُسمّى عروة.'

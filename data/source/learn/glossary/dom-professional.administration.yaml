@@ -1,0 +1,133 @@
+- id: trm-index
+  term: { en: 'database index', ar: 'فهرس قاعدة البيانات' }
+  definition:
+    en: 'An additional structure beside a table. It keeps the values of one or more columns, usually sorted, each with a reference to its row, so that rows can be found without reading the whole table.'
+    ar: 'بنية إضافية بجانب الجدول تحفظ قيم عمود أو أكثر، مرتبة في العادة، ومع كل قيمة مرجع إلى صفها. وبذلك يُعثر على الصفوف دون قراءة الجدول كله.'
+  context:
+    en: 'An index changes the time a query takes, not its result. Every insertion, deletion or change of an indexed value must also be carried out in the index.'
+    ar: 'يغيّر الفهرس زمن الاستعلام لا نتيجته. وكل إدراج أو حذف أو تعديل لقيمة مفهرسة يجب أن يُنفَّذ في الفهرس أيضًا.'
+  domains: [dom-professional]
+  related: [trm-b-tree, trm-selectivity]
+- id: trm-b-tree
+  term: { en: 'B-tree', ar: 'شجرة B' }
+  definition:
+    en: 'A search tree whose nodes are whole pages with many sorted keys. All its leaves lie at the same depth. A page that becomes too full is split in two.'
+    ar: 'شجرة بحث كل عقدة فيها صفحة كاملة تضم مفاتيح مرتبة كثيرة، وأوراقها كلها على العمق نفسه. والصفحة التي تزيد محتوياتها على سعتها تنقسم إلى صفحتين.'
+  context:
+    en: 'Databases mostly use the variant in which all entries stand in the leaves and the pages above only show the way (B+ tree). The B does not stand for "binary".'
+    ar: 'تستعمل قواعد البيانات غالبًا الصورة التي تقع فيها المداخل كلها في الأوراق، ولا تفعل الصفحات التي فوقها إلا أن تدل على الطريق (B+ tree). والحرف B لا يعني «ثنائية» (binary).'
+  domains: [dom-professional]
+  related: [trm-index, trm-binary-search-tree]
+- id: trm-selectivity
+  term: { en: 'selectivity', ar: 'انتقائية الشرط' }
+  definition:
+    en: 'The proportion of the rows of a table that a condition keeps: matching rows divided by all rows, a number from 0 to 1.'
+    ar: 'نسبة صفوف الجدول التي يُبقيها الشرط: عدد الصفوف المطابقة مقسومًا على عدد الصفوف كلها، وهي عدد من 0 إلى 1.'
+  context:
+    en: 'The smaller this number, the more selective the condition is called. A condition with the value 0.001 is therefore highly selective.'
+    ar: 'كلما صغر هذا العدد وُصف الشرط بأنه أشد انتقاءً. فالشرط الذي قيمته 0.001 شديد الانتقاء.'
+  domains: [dom-professional]
+  related: [trm-index]
+- id: trm-transaction
+  term: { en: 'transaction', ar: 'معاملة' }
+  definition:
+    en: 'A group of database statements that counts as one unit: either all of its changes become valid with `COMMIT`, or none of them does.'
+    ar: 'مجموعة تعليمات في قاعدة البيانات تُعدّ وحدة واحدة: إما أن تصبح تغييراتها كلها سارية مع `COMMIT`، وإما ألا يسري أي منها.'
+  context:
+    en: '`ROLLBACK` ends a transaction and takes back what it has changed. After a crash, the database does the same with every transaction that was not yet committed.'
+    ar: 'تنهي `ROLLBACK` المعاملة وتلغي ما غيّرته. وبعد الانهيار تفعل قاعدة البيانات الشيء نفسه مع كل معاملة لم تُثبَّت بعد.'
+  domains: [dom-professional]
+  related: [trm-isolation-level, trm-serialisable]
+- id: trm-isolation-level
+  term: { en: 'isolation level', ar: 'مستوى العزل' }
+  definition:
+    en: 'A setting that determines which effects of other transactions running at the same time a transaction may see.'
+    ar: 'إعداد يحدد أي آثار للمعاملات الأخرى الجارية في الوقت نفسه يجوز للمعاملة أن تراها.'
+  context:
+    en: 'A higher level excludes more anomalies, but transactions wait more often or have to be repeated. The same name does not mean exactly the same thing in every system.'
+    ar: 'يستبعد المستوى الأعلى مزيدًا من الظواهر الشاذة، لكن المعاملات تنتظر أكثر أو تحتاج إلى الإعادة. والاسم نفسه لا يعني الشيء نفسه تمامًا في كل نظام.'
+  domains: [dom-professional]
+  related: [trm-transaction, trm-serialisable, trm-race-condition]
+- id: trm-serialisable
+  term: { en: 'serialisable schedule', ar: 'جدول تنفيذ قابل للتسلسل' }
+  definition:
+    en: 'An interleaved order of the operations of several transactions that has the same effect as running these transactions one after the other in some order.'
+    ar: 'ترتيب متداخل لعمليات عدة معاملات له الأثر نفسه الذي ينتج عن تنفيذ هذه المعاملات واحدة بعد أخرى بترتيب ما.'
+  context:
+    en: 'The usual test is the conflict graph: if it has no cycle, the schedule is serialisable. A few schedules with a cycle are serialisable too, but database systems do without them.'
+    ar: 'الاختبار المعتاد هو مخطط التعارض: إذا خلا من الدورات فالجدول قابل للتسلسل. وتوجد جداول قليلة فيها دورة وهي قابلة للتسلسل أيضًا، لكن أنظمة قواعد البيانات تستغني عنها.'
+  domains: [dom-professional]
+  related: [trm-transaction, trm-isolation-level, trm-directed-acyclic-graph]
+- id: trm-backup
+  term: { en: 'backup', ar: 'نسخة احتياطية' }
+  definition:
+    en: 'A separate copy of the data in the state of an earlier point in time, from which the database can be restored.'
+    ar: 'نسخة منفصلة من البيانات بحالتها في وقت سابق، يمكن استعادة قاعدة البيانات منها.'
+  context:
+    en: 'A full backup contains everything. A differential one contains all changes since the last full backup, an incremental one only the changes since the last backup of any kind.'
+    ar: 'تضم النسخة الكاملة كل شيء. وتضم النسخة التفاضلية كل التغييرات منذ آخر نسخة كاملة، أما النسخة التزايدية فتضم التغييرات منذ آخر نسخة من أي نوع فقط.'
+  domains: [dom-professional]
+  related: [trm-rpo, trm-rto]
+- id: trm-rpo
+  term: { en: 'recovery point objective', ar: 'هدف نقطة الاستعادة' }
+  abbr: RPO
+  definition:
+    en: 'A limit on the loss of data: how far the restored state may lie before the moment of the failure. An RPO of one hour accepts that at most the changes of the last hour are lost.'
+    ar: 'حد لفقدان البيانات: أبعد مسافة زمنية يجوز أن تفصل الحالة المستعادة عن لحظة العطل. فهدف RPO مقداره ساعة واحدة يقبل فقدان تغييرات الساعة الأخيرة على الأكثر.'
+  domains: [dom-professional]
+  related: [trm-rto, trm-backup]
+- id: trm-rto
+  term: { en: 'recovery time objective', ar: 'هدف زمن الاستعادة' }
+  abbr: RTO
+  definition:
+    en: 'The longest time that recovery after a failure may take before the damage to the work that depends on the system becomes unacceptable.'
+    ar: 'أطول زمن يجوز أن تستغرقه الاستعادة بعد العطل قبل أن يصبح الضرر الواقع على العمل المعتمد على النظام غير مقبول.'
+  domains: [dom-professional]
+  related: [trm-rpo, trm-backup]
+- id: trm-parameterised-query
+  term: { en: 'parameterised query', ar: 'استعلام ذو معامِلات' }
+  definition:
+    en: 'A query whose text contains placeholders instead of values. The values are handed over separately, so they can never be read as part of the command.'
+    ar: 'استعلام يحتوي نصه على مواضع محجوزة بدل القيم. تُسلَّم القيم منفصلة عنه، فلا يمكن أن تُقرأ أبدًا بوصفها جزءًا من الأمر.'
+  context:
+    en: 'Parameters stand for values only, not for names of tables or columns and not for keywords.'
+    ar: 'المقصود هنا المعامِل (parameter) لا المعاملة (transaction). ويحل المعامِل محل القيم فقط، لا محل أسماء الجداول أو الأعمدة ولا محل الكلمات المحجوزة.'
+  domains: [dom-professional]
+  related: [trm-query]
+- id: trm-query-plan
+  term: { en: 'query plan', ar: 'خطة استعلام' }
+  definition:
+    en: 'The sequence of steps by which a database carries out a query: which table is read in which way, in which order tables are joined, and where rows are sorted or grouped.'
+    ar: 'تتابع الخطوات التي تنفّذ بها قاعدة البيانات استعلامًا: كيف يُقرأ كل جدول، وبأي ترتيب تُربط الجداول، وأين تُرتَّب الصفوف أو تُجمَّع.'
+  context:
+    en: 'The part of the database that compares possible plans and chooses the one with the smallest estimated cost is called the optimiser.'
+    ar: 'يُسمى الجزء من قاعدة البيانات الذي يقارن الخطط الممكنة ويختار أقلها تكلفة تقديرية المحسِّن (optimiser).'
+  domains: [dom-professional]
+  related: [trm-query, trm-full-scan, trm-index]
+- id: trm-full-scan
+  term: { en: 'full table scan', ar: 'مسح كامل للجدول' }
+  definition:
+    en: 'Reading a table from the first page to the last and testing every row. The cost does not depend on how many rows match.'
+    ar: 'قراءة الجدول من أول صفحة إلى آخر صفحة وفحص كل صف. ولا تتوقف التكلفة على عدد الصفوف المطابقة.'
+  domains: [dom-professional]
+  related: [trm-query-plan, trm-index, trm-selectivity]
+- id: trm-recursive-cte
+  term: { en: 'recursive common table expression', ar: 'تعبير جدول مشترك تكراري' }
+  definition:
+    en: 'A common table expression that refers to itself. It starts with first rows and keeps adding rows calculated from the rows just found, until no new ones arise.'
+    ar: 'تعبير جدول مشترك يشير إلى نفسه. يبدأ بصفوف أولى، ثم يضيف باستمرار صفوفًا محسوبة من الصفوف التي عُثر عليها للتو، إلى أن لا ينشأ أي صف جديد.'
+  context:
+    en: 'It is needed for hierarchies and networks whose depth is not known in advance. It is written with `WITH RECURSIVE`; some systems leave out the second word.'
+    ar: 'يُحتاج إليه في التسلسلات الهرمية والشبكات التي لا يُعرف عمقها مسبقًا. ويُكتب بالكلمتين `WITH RECURSIVE`، وتُسقط بعض الأنظمة الكلمة الثانية.'
+  domains: [dom-professional]
+  related: [trm-common-table-expression, trm-breadth-first-search]
+- id: trm-moving-average
+  term: { en: 'moving average', ar: 'متوسط متحرك' }
+  definition:
+    en: 'The mean of a fixed number of neighbouring values of a series, calculated anew for each position. It smooths short fluctuations.'
+    ar: 'متوسط عدد ثابت من القيم المتجاورة في سلسلة، يُحسب من جديد عند كل موضع. وهو يخفف التقلبات القصيرة.'
+  context:
+    en: 'The usual form takes the current value and those before it. Then the first positions have too few predecessors, and it must be decided whether they stay empty.'
+    ar: 'تأخذ الصورة المعتادة القيمة الحالية وما قبلها. ولذلك لا تجد المواضع الأولى قيمًا سابقة كافية، ويجب أن يُحسم هل تبقى فارغة.'
+  domains: [dom-professional]
+  related: [trm-window-function]
