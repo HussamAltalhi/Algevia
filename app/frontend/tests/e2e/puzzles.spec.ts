@@ -82,6 +82,13 @@ const stored = <T>(page: Page, store: string) =>
   );
 /** the recorded sessions of this browser */
 const sessions = (page: Page) => stored<Recorded>(page, 'sessions');
+/** The same as soon as all `n` attempts are stored as completed: the page shows a result a moment before it is written. */
+const finished = async (page: Page, n = 1) => {
+  await expect
+    .poll(async () => (await sessions(page)).map((s) => s.status))
+    .toEqual(new Array<string>(n).fill('completed'));
+  return sessions(page);
+};
 
 // ------------------------------------------------------------------------------------------------ chess (F02)
 
@@ -135,8 +142,7 @@ test.describe('chess', () => {
       await expect(page.getByTestId('chess-why'), `level ${level}`).toBeVisible();
       await expect(page.getByTestId('logic-hint')).toBeDisabled();
     }
-    const done = await sessions(page);
-    expect(done).toHaveLength(5);
+    const done = await finished(page, 5);
     for (const s of done) expect(s.items[0]).toMatchObject({ completed: true, hints: 0, revealed: false });
     for (const s of done) expect(s.items[0].correct).toBe(s.items[0].total);
   });
@@ -154,7 +160,7 @@ test.describe('chess', () => {
     await page.getByTestId('chess-move').fill(p.line[0]);
     await page.getByTestId('chess-move').press('Enter');
     await expect(page.getByTestId('chess-why')).toBeVisible();
-    const [s] = await sessions(page);
+    const [s] = await finished(page);
     expect(s.items[0]).toMatchObject({ completed: true });
     expect(s.items[0].correct).toBe(s.items[0].total - 1); // found, but not at the first try
   });
@@ -179,7 +185,7 @@ test.describe('chess', () => {
     await page.getByTestId('logic-restart').click();
     await expect(status).toContainText('wrong tries: 0');
     await solve();
-    const all = await sessions(page);
+    const all = await finished(page, 2);
     const total = all[0].items[0].total;
     expect(all.map((s) => [s.items[0].correct, s.items[0].again]).sort()).toEqual([
       [total - 1, undefined],
@@ -213,9 +219,8 @@ test.describe('cryptogram and anagram', () => {
         await pressLetter(cell(k), letter(k));
       }
       await expect(page.getByTestId('cryptogram-solution')).toHaveText(p.text);
-      const all = await sessions(page);
-      expect(all).toHaveLength(1);
-      expect(all[0].items[0]).toMatchObject({ completed: true, hints: 0, correct: open_.length, total: open_.length });
+      const [s] = await finished(page);
+      expect(s.items[0]).toMatchObject({ completed: true, hints: 0, correct: open_.length, total: open_.length });
     });
 
   test('anagram: another listed word is right, a listed non-anagram is not', async ({ page }) => {
@@ -252,7 +257,7 @@ test.describe('cryptogram and anagram', () => {
       await expect(page.locator(`#anagram-${i}`)).toBeDisabled();
     }
     await expect(page.getByTestId('logic-hint')).toBeDisabled();
-    expect((await sessions(page))[0].items[0]).toMatchObject({ completed: true, hints: 0 });
+    expect((await finished(page))[0].items[0]).toMatchObject({ completed: true, hints: 0 });
   });
 });
 
@@ -282,7 +287,7 @@ test.describe('arithmetic crossword and mental arithmetic', () => {
       await pad(p.solution[i]).click();
     }
     await expect(page.getByTestId('logic-hint')).toBeDisabled();
-    const [s] = await sessions(page);
+    const [s] = await finished(page);
     expect(s.items[0]).toMatchObject({ completed: true, hints: 1, correct: cells.length });
   });
 
@@ -336,7 +341,7 @@ test.describe('arithmetic crossword and mental arithmetic', () => {
     await expect(page.getByTestId('mental-accuracy')).toHaveText(`${Math.round(((n - 1) / n) * 100)}%`);
     await expect(page.getByTestId('mental-time')).toHaveText(/^\d+:\d\d$/);
     await expect(page.getByTestId('mental-mistakes').locator('li')).toHaveCount(1);
-    const [s] = await sessions(page);
+    const [s] = await finished(page);
     expect(s.items[0]).toMatchObject({ completed: true, correct: n - 1, total: n });
     expect(s.items[0].activeMs).toBeGreaterThan(0);
 
@@ -893,7 +898,7 @@ test.describe('puzzle editor', () => {
       await page.getByTestId('editor-delete-confirm').click();
       await expect(page.getByTestId('editor-item')).toHaveCount(0);
       await expect.poll(async () => (await sessions(page)).map((s) => s.status)).toEqual(['abandoned']);
-      expect(await stored(page, 'play')).toEqual([]);
+      await expect.poll(() => stored(page, 'play')).toEqual([]);
       await page.goto('./#/workspace');
       await expect(page.getByTestId('unfinished-item')).toHaveCount(0);
     });

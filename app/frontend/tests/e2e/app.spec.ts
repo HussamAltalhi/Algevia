@@ -1772,6 +1772,8 @@ test.describe('logic puzzles (Release F, D-68)', () => {
       await page.getByRole('tab', { name: tab }).click();
       await expect(page.getByTestId('logic-play')).toHaveAttribute('data-kind', kind);
       await page.getByTestId('logic-level').selectOption('5');
+      // the level stays 5 from kind to kind: the puzzle before is still on screen until the new one is generated
+      await expect(page.getByTestId('logic-level')).toBeEnabled();
       await expect(page.getByTestId('logic-id')).toHaveText(new RegExp(`-L5-[0-9A-F]{8}$`));
       await expect(page.getByTestId('logic-rules')).not.toBeEmpty();
     }
@@ -1799,6 +1801,7 @@ test.describe('logic puzzles (Release F, D-68)', () => {
       await page.getByRole('tab', { name }).click();
       await expect(page.getByTestId('logic-play')).toBeVisible();
       await page.getByTestId('logic-level').selectOption('5');
+      await expect(page.getByTestId('logic-level')).toBeEnabled(); // the new puzzle is there
       await expect(page.getByTestId('logic-id')).toHaveText(/-L5-/);
       await expect(page.getByTestId('logic-board')).toHaveAttribute('dir', 'ltr');
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
@@ -1829,6 +1832,7 @@ test.describe('puzzle groups B and C (Release L, D-74)', () => {
       await expect(page.getByTestId('logic-play')).toHaveAttribute('data-kind', kind);
       for (const level of ['1', '5']) {
         await page.getByTestId('logic-level').selectOption(level);
+        await expect(page.getByTestId('logic-level')).toBeEnabled(); // the new puzzle is there
         await expect(page.getByTestId('logic-id')).toHaveText(new RegExp(`-L${level}-[0-9A-F]{8}$`));
       }
       await expect(page.getByTestId('logic-rules')).not.toBeEmpty();
@@ -2908,6 +2912,8 @@ test.describe('resumable puzzles (3.5.1, D-80)', () => {
       await expect(item).toHaveCount(1);
       await expect(item).toHaveAttribute('data-kind', 'puzzle');
       await expect(item).toContainText('Paused puzzle');
+      const msLeft = (await dbSessions(page))[0].activeMs; // stored when the page was left
+      const back = Date.now();
       await item.getByTestId('continue-resume').click();
       await expect.poll(() => c.sig(page)).toBe(before);
       // 6. refresh — 7. the page offers the puzzle again and restores it exactly
@@ -2918,8 +2924,10 @@ test.describe('resumable puzzles (3.5.1, D-80)', () => {
       await expect.poll(() => c.sig(page)).toBe(before);
       const sessions = await dbSessions(page);
       expect(sessions).toHaveLength(1); // one session throughout, never a copy
-      expect(sessions[0].activeMs).toBeGreaterThanOrEqual(msBefore);
-      expect(sessions[0].activeMs - msBefore).toBeLessThan(2000); // the 2.5 s away were not added
+      expect(msLeft).toBeGreaterThanOrEqual(msBefore);
+      expect(sessions[0].activeMs).toBeGreaterThanOrEqual(msLeft);
+      // at most the time since the return was added, however slow the computer is: the 2.5 s away were not
+      expect(sessions[0].activeMs - msLeft).toBeLessThanOrEqual(Date.now() - back);
       // 11. complete it — 12. exactly one completed result
       await c.finish(page);
       await expect.poll(async () => (await dbSessions(page)).map((s) => s.status)).toEqual(['completed']);
@@ -3014,8 +3022,9 @@ test.describe('resumable puzzles (3.5.1, D-80)', () => {
     await list.first().getByTestId('unfinished-restart-confirm').click();
     await expect(page).toHaveURL(/#\/logic\?k=sliding/);
     await expect(page.getByTestId('sliding-moves')).toContainText('moves: 0');
-    const st = (await dbSessions(page)).map((s) => s.status).sort();
-    expect(st).toEqual(['abandoned', 'completed']);
+    await expect
+      .poll(async () => (await dbSessions(page)).map((s) => s.status).sort())
+      .toEqual(['abandoned', 'completed']);
     await page.goto('./#/history');
     await expect(page.getByTestId('history-row')).toHaveCount(1); // abandoned sessions are not listed as results
   });

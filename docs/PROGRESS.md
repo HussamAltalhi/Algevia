@@ -44,6 +44,11 @@ Last update: 2026-12-29. Evidence links point to `reports/`.
   1,752, Python 216, SymPy and steps on all seven datasets, lessons, chess proofs, Worker 121, E2E 302, cloud E2E 34 among them). Sizes: first
   load 209.1 of 230 KB, shell precache 5,985.6 of 6,200 KB, largest script 718.8 of 760 KB. On the local build the deployment check
   passed, and the offline check, which now also opens the pack and the editor, passed 49 of 49.
+- **CI of PR #40:** on the first commit one of the two web runs failed 1 of 302 browser tests, the other passed all. The test read the
+  stored result in the moment the page showed it, before the last save was written; the app was right. Seven places in the new tests wait for the
+  save now; 111 repeated runs with eight browsers at once passed. The next local gate failed one older test in a similar way (it saved the puzzle on
+  screen and read the number of the one generated after it; reproduced by holding back the generator). Three tests wait for the new puzzle now, three
+  more reads of the store wait too, and a check of playing time no longer assumes a fast computer.
 - **Cloud service:** the Worker knows the five new kinds (`PUZZLE_ACTIVITIES`), tested on local D1; no migration. **Not yet deployed:** it has
   to be deployed before the site.
 - **Not done here:** no screen-reader review and no real phone; the Arabic texts were reviewed by AI only. The clues of self-made
