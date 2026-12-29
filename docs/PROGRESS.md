@@ -2,6 +2,18 @@
 
 Last update: 2026-12-29. Evidence links point to `reports/`.
 
+## 2026-12-29 — Algevia 4.0 Release Y released (D-88)
+
+- **Cloud service first (REAL, with the owner's approval):** the Worker accepts the five new puzzle kinds. `npm run check` passed (121 tests).
+  Staging version `e49c8e49`: 18 of 18 smoke checks. Production version `1e28a815`: 23 of 23, health schema 7, no migration. The row
+  counts of every table were the same before and after (production: learning 2, puzzles 0, favourites 2).
+- **Released (REAL):** PR #40 merged with the owner's approval as `2ea881c` (tree identical to the tested `8651544`), after all six
+  CI checks had passed; Pages run 52462202787 passed. Live `verify-deployment --all-chunks` passed (every dataset chunk, 169
+  Learning Center files, content 1.4.0); the offline check passed 49 of 49, and the 37 tests of `puzzles.spec.ts` passed against the
+  live site (Edge, synthetic records). Rollback targets: site `12c2d14`, Worker `ec5ab148`.
+- **Not verified:** no result of a new puzzle kind has travelled through the live service yet, because that needs the owner's sign-in; the
+  tests cover it on a local D1.
+
 ## 2026-12-29 — Algevia 4.0 Release Y: puzzles (D-88), on `release-y-puzzles`
 
 - **Built (REAL):** F02–F10: chess puzzles, cryptograms, anagrams, arithmetic crosswords, mental arithmetic; daily puzzle pack;
