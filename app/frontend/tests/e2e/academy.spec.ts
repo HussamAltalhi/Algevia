@@ -615,6 +615,9 @@ test('a puzzle that is open in another tab goes on there: it is not discarded, r
   // once the other tab has left it, it can be ended here
   await page.goto('./#/dashboard');
   await expect(board).toHaveCount(0);
+  // (that is when its last state is stored, a moment after the board has gone)
+  const held = () => other.evaluate(async () => (await navigator.locks.query()).held!.map((l) => l.name));
+  await expect.poll(held).not.toContainEqual(expect.stringMatching(/^algevia-puzzle:/));
   await other.getByTestId('continue-end').click();
   await expect(other.getByTestId('continue-end')).toHaveCount(0);
   expect((await session()).map((s) => s.status)).toEqual(['completed']);

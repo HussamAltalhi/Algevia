@@ -85,6 +85,15 @@ await step('app shell cached', async () =>
     return { keys, entries: (await (await caches.open(keys[0])).keys()).length };
   }),
 );
+await step('the stored start page names only stored files', async () =>
+  page.evaluate(async () => {
+    const [name] = (await caches.keys()).filter((k) => k.startsWith('algevia-shell-'));
+    const shell = await caches.open(name);
+    const files = (await (await shell.match('index.html')).text()).match(/assets\/[^"']+/g);
+    for (const f of files) if (!(await shell.match(f))) throw new Error(`${f} is not in ${name}`);
+    return files.length;
+  }),
+);
 /** Downloads one pack of the page "Offline content" (Release Z); `list` and `group` say where it stands. */
 const download = async (id, list, group) => {
   await go('#/offline');

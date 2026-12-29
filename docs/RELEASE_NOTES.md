@@ -23,7 +23,7 @@
   puzzles".
 - **When the browser has no space left,** the app says on every page how many entries exist only in the open tab, and stores them as soon as it can.
 - **Corrected:** an exercise category that was downloaded alone could not always be opened offline. Favourites, history and imports did not
-  recognise Computer Science exercises by their identifier. An update that took over without a connection could remove the app's offline copy.
+  recognise Computer Science exercises by their identifier. After an update the app could fail to open without a connection.
 - **Corrected in synchronisation:** results could be missing after the page was closed at the wrong moment; results deleted on one device could come back
   from another; changes of a device with a slow clock could be ignored; a solved puzzle could be replaced by an attempt that was only
   ended elsewhere; a deletion could be lost when the page was closed during a synchronisation. Switching a choice off now also stops an

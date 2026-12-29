@@ -33,8 +33,8 @@ How it works today:
 | Piece | Where | Notes |
 |---|---|---|
 | Base path | `app/frontend/vite.config.ts` (`ALGEVIA_BASE`, default `./`) | Pages build uses `/<repo>/` from `actions/configure-pages` |
-| Precache list | `algevia-precache-manifest` plugin in `vite.config.ts` → `dist/precache-manifest.json` | shell version = hash of file list; includes the **current** crossword/word-search dictionaries (`data/dictionaries/*-3.json`, D-71); the plugin stamps `// shell <version>` on the first line of `dist/sw.js` |
-| Service worker | `app/frontend/public/sw.js` | shell cache `algevia-shell-<version>` (older ones deleted on activate, never the one in use: the published shell if stored, else the newest complete one, D-89); fonts cache-first; `/data/` manifests network-first (stored copy only offline), chunks cache-first by versioned URL (`?v=` + SHA-256 prefix), offline fallback to an unversioned entry (downloads made before R-004); data stored **only** by an explicit download, except older dictionary versions (`algevia-dictionaries`, stored when a replay uses them; files are frozen per version); navigations network-first |
+| Precache list | `algevia-precache-manifest` plugin in `vite.config.ts` → `dist/precache-manifest.json` | shell version = hash of the file names and of the checksums of the files whose name never changes; includes the **current** crossword/word-search dictionaries (`data/dictionaries/*-3.json`, D-71); `stampWorker` writes version, names and checksums into `dist/sw.js`, whose first line is `// shell <version>` |
+| Service worker | `app/frontend/public/sw.js` | shell cache `algevia-shell-<version>`, installed whole or not at all; on activate the shells made before it are deleted, without a request (D-89); fonts cache-first; `/data/` manifests network-first (stored copy only offline), chunks cache-first by versioned URL (`?v=` + SHA-256 prefix), offline fallback to an unversioned entry (downloads made before R-004); data stored **only** by an explicit download, except older dictionary versions (`algevia-dictionaries`, stored when a replay uses them; files are frozen per version); navigations network-first, the stored start page without a connection, after 4 s, or when the answer is older |
 | Data loading | `app/frontend/src/data/corpus.ts` (`dataUrl`, `loadFromCorpus`, `cacheCategory`, `categoryStates`) | chunks of 250 records, SHA-256 per file in manifests; a chunk is used only if its SHA-256 equals the manifest's; downloads are `none` / `part` / `current` / `outdated` (the page `#/offline` offers "Update") |
 | Downloads (4.0 Z, G07, D-89) | `app/frontend/src/data/packs.ts` (states, running downloads), `src/ui/pages/OfflinePage.tsx`; lessons `src/learn/content.ts` (`storeLessons`, `removeLessons`, `learnStates`), exercises `corpus.ts`, print fonts `src/pdf/font-files.ts` | the one place that downloads or removes; a finished download of lessons leaves a mark `kept/<id>` so that new lessons count as an update; `names.json` and `graph.json` are stored on first use or with a download |
 | Import/export | `app/frontend/src/data/io.ts` | JSON files; size limits and prototype-pollution guard; `validateExercise` requires **every field a view reads** — when a view starts reading a new field, require it there and add a case to `app/frontend/tests/unit/import-validation.test.ts` (AUD-008). Well-formed is not trusted: `app/frontend/src/data/importCheck.ts` compares every record with the published record or its regeneration and refuses the file on any difference; offline it falls back to the verifier and flags the record (AUD-012, `app/frontend/tests/unit/import-reverify.test.ts`) |
@@ -57,6 +57,12 @@ Rules: never remove the build stamp; `app/frontend/scripts/audit-public.ts` refu
 browser pane refuses every service worker (any site) — check offline behaviour in real Edge or Chrome (Playwright
 `channel: 'msedge'`, or the live script described in `docs/PROGRESS.md` 2026-12-19), never conclude from the pane.
 A network failure is detected with `isNetworkFailure` (`src/data/io.ts`), not `navigator.onLine` alone.
+
+**Old files after a release (D-89, fixed 2026-12-29).** For ten minutes GitHub Pages and the browser may answer with a file
+of the release before, whatever the request says. Rules: store no shell file without comparing it (`part` in `sw.js`); an
+older start page never replaces the stored one (`<meta name="built">`); no request on activate; the build time stays out of
+`sw.js`. A test of an update renames the scripts, answers 404 for the old names and still delivers old copies
+(`twoReleases` in `offline.spec.ts`); a server that only knows the new files hid this defect from D-71 to Release Z.
 
 ## Constraints
 

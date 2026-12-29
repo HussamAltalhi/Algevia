@@ -47,7 +47,7 @@ In Git Bash prefix the commands with `MSYS_NO_PATHCONV=1`, otherwise `/Algevia/`
 ## Rollback
 
 A failed run leaves the previous deployment online. To undo a bad release, `git revert <sha>` and push, or re-run
-the last good *Deploy to GitHub Pages* run. The service worker picks up the new shell on the next visit.
+the last good *Deploy to GitHub Pages* run. Devices get it like any release (`docs/OFFLINE_OPERATION.md`, "How a new version arrives").
 
 ## Limits and notes
 

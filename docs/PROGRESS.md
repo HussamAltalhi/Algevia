@@ -38,15 +38,29 @@ Last update: 2026-12-29. Evidence links point to `reports/`.
   afterwards; after a restored backup every puzzle that had gone on was presented as a choice between two versions, and one that was discarded
   shortly before came back; a deletion during a running cycle could remove a later edit of another device.
 - **Older faults found and fixed (in the published app until this release):** an exercise category downloaded alone could not always be opened
-  offline; favourites, history and imports did not recognise Computer Science exercises by their identifier; an update that took over without
-  a connection deleted the offline copy of the app; and in the synchronisation of results: rows that were never written, deleted results that
+  offline; favourites, history and imports did not recognise Computer Science exercises by their identifier; after an update the app could fail to
+  open without a connection; and in the synchronisation of results: rows that were never written, deleted results that
   came back, a deletion that was lost when the page closed during a synchronisation, changes of a device with a slow clock that were ignored,
   a solved puzzle that gave way to an attempt only ended elsewhere, a choice that did not stop a running upload.
-- **Continuous integration:** the cloud browser tests are a job of their own, because they take longer now and the web job has a time limit.
-- **Regression gate (REAL, local, Edge, `--full --run`, 1,226 s):** 26 of 26 checks passed and the working tree stayed clean (types, lint, format, unit
-  1,994, Python 216, all datasets with SymPy and step verification, lessons, chess, schemas, content, build, audit, licences, skills, 326
-  browser tests, 41 cloud browser tests, 150 Worker tests). Sizes: first load 215.8 of 230 KB, shell 6,134.8 of 6,200 KB. Afterwards one test was added
-  (what a device with a wrong clock wrote can be deleted on another one); types, lint, format and all 1,995 unit tests ran again.
+- **The update rehearsed (REAL, Edge):** the published version (`2ea881c`) was used with synthetic data of every kind, then the new version was delivered at
+  the same address to the same browser profile, once at the root and once under `/Algevia/`.
+  - The first run found a defect of every version since D-71: after the update the app did not open without a connection. The new shell held the start
+    page of the version before, from the browser's cache. Cause and correction: D-89, "A version is installed whole or not at all".
+  - After the correction nothing was lost or changed: 22 sessions, 10 personal items, 9 stored games, 5 settings. 20 unfinished puzzles were listed as
+    before, and one of each of 20 types was compared and continues exactly. Older downloads are recognised, and the app opens without a connection.
+  - The way back was rehearsed too: the published version opens with everything the new one had written (a formatted note with tags, a bookmark,
+    reading places, another Home), changes none of it and works without a connection; then the new version takes over again.
+  - Five browser tests repeat an update as GitHub Pages delivers it (renamed scripts, the old ones gone, old copies for ten minutes); all five fail on
+    the version before the correction. 20 unit tests cover the service worker; 22 of its rules were broken on purpose and each was noticed.
+- **Release workflow:** the check of the live site now waits until the server delivers exactly the release that was built. Before, it could have
+  confirmed the release before, or a mixture of the two.
+- **Continuous integration:** the cloud browser tests are a job of their own, because they take longer now and the web job has a time limit. On the first
+  commit (`8af7dd1`) seven of the eight checks passed; one of the two runs of the browser tests failed 1 of 326. The test ended a puzzle from a second
+  tab while the first tab was still storing its last state. The app was right; the test waits for that now.
+- **Regression gate (REAL, local, Edge, `--full --run`), twice:** before the first commit, and again after the corrections that followed the rehearsal.
+  Both times 26 of 26 checks passed and the working tree stayed clean. The last run (1,711 s): types, lint, format, unit 2,010, Python 216, all datasets
+  with SymPy and step verification, lessons, chess, schemas, content, build, audit, licences, skills, 329 browser tests, 41 cloud browser tests, 150
+  Worker tests. Sizes: first load 215.8 of 230 KB, shell 6,135 of 6,200 KB. On the local build the offline check passed 56 of 56.
 - **Not done here:** nothing was tested on the staging service yet. No Safari, no screen reader, no real phone; the Arabic texts were reviewed by AI only.
   A note edited on two devices while both were offline keeps the later edit; a puzzle open in two tabs of one device keeps the later save.
 

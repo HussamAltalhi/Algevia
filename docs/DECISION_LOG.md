@@ -915,6 +915,12 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *Downloads have a page of their own* (`#/offline`) with domains, subjects, exercise categories and the print fonts. A pack that was wanted
     is marked in the cache, so that new lessons of a downloaded subject are offered as an update, and "partly downloaded" is a state of
     its own. Removing a pack touches caches only. The list in Settings became a link.
+  - *A version is installed whole or not at all.* The update was rehearsed with the published and the new version in one browser profile, and
+    afterwards the app did not open without a connection: the start page in the new shell came from the browser's cache and named scripts of the
+    version before. GitHub Pages lets every copy live ten minutes, and its servers ignore a query string and `no-cache` (measured on the live site), so
+    an older file cannot be avoided, only recognised. The service worker therefore carries the list of its files, stores nothing that is not on it,
+    and asks no network when it takes over. The start page says when it was built; an older one never replaces the stored one. That time is not in
+    `sw.js`, so that a deployment without changes offers no update. Rules: `docs/OFFLINE_OPERATION.md`, "How a new version arrives".
   - *One Home, not two.* G09 and H03 are one feature. The one part "today" became seven parts that can be hidden and moved, new
     parts show recommended lessons, concepts and the last diagnostic, and four ready-made arrangements exist. An arrangement made before
     keeps its order and its hidden parts; whoever never arranged anything gets the new standard. Every number comes from the function
@@ -929,7 +935,8 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
       on the baseline manifest (since 3.0).
     - Published Computer Science exercises were never found by their identifier, so their favourites, history reviews and imports were skipped
       or refused (since Computer Science was added).
-    - A new version that took over without a connection deleted every stored app shell; the app then no longer opened offline.
+    - A new version that was installed within ten minutes of the last visit could store the start page of the version before, and one that took
+      over without a connection deleted every stored app shell. After either, the app no longer opened offline (since D-71).
     - Synchronisation of results and workspace: a row could be counted as received although the page closed or the storage refused before it was
       written; results deleted on another device came back when the choice was switched on; changes of a device whose clock was behind
       could be ignored for ever; a solved puzzle could give way to an attempt that was only ended on another device; a deletion of a note was

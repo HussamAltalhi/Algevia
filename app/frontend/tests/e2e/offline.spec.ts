@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -154,70 +154,141 @@ const TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm',
 };
-/** The build as two releases, one after the other, from a server that can be switched off. */
+/** The build as two releases, one after the other, from a server like GitHub Pages: the browser may keep every answer for
+ * ten minutes, the scripts of the release before are gone, and for a while the start page can still be the old one. */
 async function twoReleases() {
   const dist = join(import.meta.dirname, '../../dist');
+  const shell = JSON.parse(readFileSync(join(dist, 'precache-manifest.json'), 'utf8')) as {
+    version: string;
+    files: string[];
+  };
+  const scripts = new Set(shell.files.filter((f) => f.startsWith('assets/')).map((f) => f.slice(7)));
   let release = 1;
-  const second: Record<string, (s: string) => string> = {
-    '/sw.js': (s) => s.replace(/^\/\/ shell [0-9a-f]+/, '// shell 000000000002'),
-    '/precache-manifest.json': (s) => JSON.stringify({ ...JSON.parse(s), version: '000000000002' }),
-    '/index.html': (s) => s.replace('<head>', '<head><meta name="release" content="2">'),
+  let late = false;
+  /** Scripts and styles are named by their content: in the second release all of them have another name. */
+  const renamed = (s: string) =>
+    s.replace(/([\w.-]+-[\w-]{8})(\.\w+)/g, (all, name: string, ext: string) =>
+      scripts.has(all) ? name + '_2' + ext : all,
+    );
+  const second = (path: string, s: string) => {
+    const t = renamed(s).replaceAll(shell.version, '000000000002');
+    if (path !== '/index.html') return t;
+    return t
+      .replace('<head>', '<head><meta name="release" content="2">')
+      .replace(/(name="built" content=")(\d+)/, (_, a: string, n: string) => a + (Number(n) + 1));
   };
   const server = createServer((req, res) => {
     const path = new URL(req.url!, 'http://x').pathname.replace(/^\/$/, '/index.html');
-    const file = join(dist, path);
-    if (!file.startsWith(dist) || !existsSync(file)) return void res.writeHead(404).end();
+    const two = release === 2 && !(late && path === '/index.html');
+    const name = path.replace(/_2(\.\w+)$/, '$1');
+    const file = join(dist, name);
+    const gone = scripts.has(name.replace('/assets/', '')) && two !== (name !== path);
+    if (!file.startsWith(dist) || !existsSync(file) || gone) return void res.writeHead(404).end();
+    const type = TYPES[extname(file)] ?? 'application/octet-stream';
     const body = readFileSync(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    res.end(release === 2 && second[path] ? second[path](body.toString()) : body);
+    res.writeHead(200, { 'content-type': type, 'cache-control': 'max-age=600' });
+    res.end(two && /javascript|css|html|json/.test(type) ? second(name, body.toString()) : body);
   });
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`,
     publish: () => void (release = 2),
+    /** the start page of the first release is still delivered */
+    late: (on: boolean) => void (late = on),
     off: () => {
       server.close();
       server.closeAllConnections();
     },
   };
 }
+/** Opens the first release and waits until it works offline. */
+async function firstRelease(context: BrowserContext, url: string) {
+  await context.addInitScript(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' })));
+  const page = await context.newPage();
+  await page.goto(url);
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  expect(await shells(page)).toHaveLength(1);
+  return page;
+}
+const shells = (page: Page) =>
+  page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('algevia-shell-')));
+const offered = (page: Page) => page.getByText('A new version is available');
+/** The app runs, and it is this release. */
+const runs = async (page: Page, release: 1 | 2) => {
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('meta[name=release]')).toHaveCount(release - 1);
+};
+
 for (const way of ['with the button', 'at the next start'] as const)
-  test(`Release Z: a new version takes over ${way} without a connection, and the app still opens`, async ({
-    context,
-  }) => {
-    await context.addInitScript(() => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' })));
-    const site = await twoReleases();
-    try {
-      let page = await context.newPage();
-      await page.goto(site.url);
-      await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
-      await page.reload();
-      await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-      const shells = () =>
-        page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('algevia-shell-')));
-      expect(await shells()).toHaveLength(1);
+  for (const line of ['with a connection', 'without one'] as const)
+    test(`Release Z: a new version takes over ${way} ${line}, and the app opens with and without a connection`, async ({
+      context,
+    }) => {
+      const site = await twoReleases();
+      try {
+        let page = await firstRelease(context, site.url);
+        site.publish();
+        // found without loading the page again: its first version is what the browser keeps for ten minutes
+        await page.evaluate(async () => void (await (await navigator.serviceWorker.ready).update()));
+        await expect(offered(page)).toBeVisible({ timeout: 60_000 });
+        expect(await shells(page)).toHaveLength(2);
 
-      site.publish();
-      await page.reload();
-      await expect(page.getByText('A new version is available')).toBeVisible({ timeout: 60_000 });
-      expect(await shells()).toHaveLength(2);
-
-      site.off();
-      if (way === 'with the button') await page.getByRole('button', { name: 'Reload', exact: true }).click();
-      else {
-        await page.close();
-        page = await context.newPage();
-        await page.goto(`${site.url}#/tools`);
+        if (line === 'without one') site.off();
+        if (way === 'with the button') await page.getByRole('button', { name: 'Reload', exact: true }).click();
+        else {
+          await page.close();
+          page = await context.newPage();
+          await page.goto(`${site.url}#/tools`);
+        }
+        // (the page reloads itself when the new version is in charge; it cannot be asked at that moment)
+        await expect
+          .poll(() => shells(page).catch(() => null), { timeout: 30_000 })
+          .toEqual(['algevia-shell-000000000002']);
+        await runs(page, 2);
+        site.off();
+        await page.reload();
+        await runs(page, 2);
+        await page.goto(site.url + labHref(LABS[0])); // a page whose script was not loaded before
+        await expect(page.getByRole('heading', { level: 1, name: LABS[0].title.en, exact: true })).toBeVisible();
+        await expect(page.getByTestId('lab-view')).toContainText(/\S/);
+      } finally {
+        site.off();
       }
-      // (the page reloads itself when the new version is in charge; it cannot be asked at that moment)
-      await expect.poll(() => shells().catch(() => null), { timeout: 30_000 }).toEqual(['algevia-shell-000000000002']);
-      await page.reload();
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page.locator('meta[name=release]')).toHaveAttribute('content', '2');
-    } finally {
-      site.off();
-    }
-  });
+    });
+
+test('Release Z: a server that still delivers the start page of the version before neither spoils the new version nor stops the app', async ({
+  context,
+}) => {
+  const site = await twoReleases();
+  try {
+    const page = await firstRelease(context, site.url);
+    const look = () =>
+      page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.update().catch(() => undefined);
+        while (reg.installing) await new Promise((r) => setTimeout(r, 50));
+        return !!reg.waiting;
+      });
+    site.publish();
+    site.late(true);
+    expect(await look()).toBe(false); // the files do not belong together: not installed
+    await page.reload();
+    await runs(page, 1);
+    site.late(false);
+    expect(await look()).toBe(true); // tried again
+    await page.getByRole('button', { name: 'Reload', exact: true }).click();
+    await expect.poll(() => shells(page).catch(() => null)).toEqual(['algevia-shell-000000000002']);
+    await runs(page, 2);
+    // the old start page once more; its scripts are gone from the server and from this device
+    site.late(true);
+    await page.reload();
+    await runs(page, 2);
+  } finally {
+    site.off();
+  }
+});
 
 test('Release W: every laboratory and tool opens offline although none was visited before', async ({
   page,

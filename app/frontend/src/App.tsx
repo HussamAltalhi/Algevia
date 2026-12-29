@@ -192,6 +192,7 @@ function useApplySettings(dark: boolean) {
 /** The new version takes over first, then the page starts again with it: a page started before that would lose its files
  *  while it loads. */
 function applyUpdate(sw: ServiceWorker) {
+  if (sw.state === 'activated') return location.reload(); // another tab has already let it take over
   let begun = false;
   const again = () => {
     if (begun) return;

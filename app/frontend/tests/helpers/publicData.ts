@@ -39,6 +39,12 @@ class MemoryCache {
   async add(req: string | URL | Request) {
     await this.put(req, await fetch(abs(req)));
   }
+  /** all of them or none, as a browser does it */
+  async addAll(list: string[]) {
+    const all = await Promise.all(list.map(async (f) => [f, await fetch(abs(f))] as const));
+    if (!all.every(([, res]) => res.ok)) throw new TypeError('Request failed');
+    for (const [f, res] of all) await this.put(f, res);
+  }
   async delete(req: string | URL | Request) {
     return this.entries.delete(abs(req));
   }
@@ -63,6 +69,13 @@ export function installMemoryCaches() {
     },
     async delete(name: string) {
       return stores.delete(name);
+    },
+    async match(req: string | URL | Request, options?: MultiCacheQueryOptions) {
+      for (const [name, cache] of stores)
+        if (!options?.cacheName || options.cacheName === name) {
+          const hit = await cache.match(req, options);
+          if (hit) return hit;
+        }
     },
   };
   Object.assign(globalThis, { caches: storage, location: new URL(ORIGIN) });

@@ -1,7 +1,7 @@
 # Offline Operation
 
 - First visit to the production site installs the app shell (all JS/CSS chunks and compact copies of the current crossword/word-search dictionaries, D-88) — the app, all 22 puzzle types, the daily puzzle pack and the puzzle editor then work offline.
-- Each release reaches an installed device as a service-worker update (the build stamps the shell version into `sw.js`, D-71); the app offers "New version available" and reloads into it. When the new version takes over, older stored shells are deleted, but never the one in use: the published shell when it is stored, otherwise the newest complete one (Release Z; before, a version that took over without a connection deleted all of them). Older dictionary versions are kept on the device once a replay has used them.
+- Each release reaches an installed device as a service-worker update, see *How a new version arrives* below. Older dictionary versions are kept on the device once a replay has used them.
 - Fonts are cached when first used (Typography status shows "Available offline").
 - Print fonts are separate files. They are fetched and kept when the PDF Workbook page or an own puzzle is opened online; printing then works
   offline too. On the very first visit that happens as soon as the service worker is installed. Without them the page says that a font is missing and a connection is needed once. They are not part of the shell (Release Y, D-88). All of them can be downloaded under *Offline content* (Release Z).
@@ -18,7 +18,17 @@
     (`src/data/packs.ts`, test G07 in `tests/e2e/offline.spec.ts`). A file that another download needs stays.
 - **Search, Home and related topics offline:** the index of lessons belongs to the shell. The names of concepts, terms and formulas (67 KB) and the concept graph
   (36 KB) are stored when they are first used or with the first download of lessons; without them the search says that it is incomplete.
-- Updates: a banner offers "Reload" when a new version is installed; old shell caches are deleted; font/data caches are kept.
+- **How a new version arrives** (D-71, D-89): the build writes the version, the names of its files and the SHA-256 of the files whose name never changes
+  into `sw.js`, so every release is a new service worker.
+  - *Installing:* all files are stored before the version is offered. For ten minutes after a release GitHub Pages and the browser may still answer
+    with files of the release before (`max-age=600`, whatever a request says). A file that does not belong to the version ends the installation:
+    nothing is changed, the version in use stays, and the browser tries again at the next start.
+  - *Taking over:* with "Reload" in the notice "New version available", or at the next start after all pages of the app were closed. The shells
+    stored before it are deleted; fonts, downloads and dictionaries are kept. This needs no connection.
+  - *Opening:* the start page comes from the network. The stored one opens without a connection, when no answer comes within four seconds, and
+    when the answer is older than the stored one (`<meta name="built">` in `index.html`).
+  - *Going back to an earlier release* is a new deployment and arrives in the same way. A release from before Release Z does not say when it was built and
+    counts as older: devices change with the notice or at the next start, not at once.
 - Dataset updates (R-004): online, the published manifests are always used, so a corpus update reaches a downloaded category at once; its stored copy keeps working offline. *Offline content* (and the dataset table on Home) shows "Update available" when the stored copy is from another dataset version; "Update" fetches only the changed files and removes the old ones. Every data file is checked against the SHA-256 in its manifest before it is used or stored, so files from different versions are never mixed.
 - Storage used: Cache API (shell, fonts, downloaded datasets and lessons), LocalStorage (settings, favourites, workbook templates
   and history) and the IndexedDB database `algevia-results` (learning sessions and personal items, including the

@@ -71,7 +71,8 @@ export function puzzleLabel(t: T, s: LearningSession): string {
     puzzleName(t, it.kind) +
     (it.kind === 'wordsearch' && it.ref.params.mode === 'password' ? ` (${t('ws.mode.password')})` : '');
   const level = levelText(t, it);
-  const lang = it.ref.language ? ` · ${it.ref.language === 'ar' ? 'العربية' : 'English'}` : '';
+  // isolated: a number after a word of the other script would change sides
+  const lang = it.ref.language ? ` · \u2068${it.ref.language === 'ar' ? 'العربية' : 'English'}\u2069` : '';
   return t('cont.puzzle', {
     kind,
     level: level ? ` · ${level}` : '',

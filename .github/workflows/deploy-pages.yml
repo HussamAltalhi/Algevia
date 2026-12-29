@@ -30,6 +30,8 @@ jobs:
     permissions:
       contents: read
       pages: read
+    outputs:
+      shell: ${{ steps.shell.outputs.version }}
     defaults:
       run:
         working-directory: app/frontend
@@ -58,6 +60,9 @@ jobs:
         run: node scripts/audit-public.ts
         env:
           ALGEVIA_API_ORIGIN: ${{ vars.ALGEVIA_API_ORIGIN }}
+      - id: shell
+        name: Version of the app shell, for the check of the live site
+        run: echo "version=$(jq -r .version dist/precache-manifest.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: app/frontend/dist
@@ -81,9 +86,9 @@ jobs:
 
   smoke:
     name: Post-deployment smoke check
-    needs: deploy
+    needs: [build, deploy]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20 # it waits up to 12 minutes until the server delivers this release only (D-89)
     steps:
       - uses: actions/checkout@v7
         with:
@@ -92,4 +97,4 @@ jobs:
         with:
           node-version: 22
       - name: Verify the live site (shell, assets, service worker, datasets, checksums)
-        run: node app/frontend/scripts/verify-deployment.mjs "${{ needs.deploy.outputs.page_url }}"
+        run: node app/frontend/scripts/verify-deployment.mjs "${{ needs.deploy.outputs.page_url }}" --shell "${{ needs.build.outputs.shell }}"

@@ -1,6 +1,8 @@
 // Public artifact safety audit for the static build (dist/). Explicit allowlist; fails on anything else.
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
+import type { ShellBuild } from '../vite.config.ts';
 import { outputPath, shown } from './evidence.ts';
 const DIST = process.env.AUDIT_DIST ?? 'dist';
 const ALLOW = new Set(['.html', '.js', '.css', '.json', '.woff', '.woff2', '.svg', '.webmanifest', '.txt']);
@@ -75,6 +77,21 @@ try {
     seen.add(f);
     if (f !== './' && !files.includes(join(DIST, f))) problems.push(`precache entry missing from dist: ${f}`);
   }
+  // Release Z (D-89): the worker carries its own file list and installs only what belongs to it. With a list or a
+  // checksum that does not fit this build it would never install.
+  const build = JSON.parse(/^const BUILD = (\{.*\});$/m.exec(sw)?.[1] ?? '{}') as Partial<ShellBuild>;
+  if (build.version !== pre.version || JSON.stringify(build.files) !== JSON.stringify(pre.files))
+    problems.push('sw.js does not carry the file list of this build');
+  for (const f of pre.files)
+    if (f !== './' && f !== 'index.html' && !/^assets\/.+-[\w-]{8}\.\w+$/.test(f)) {
+      const sum = createHash('sha256').update(readFileSync(join(DIST, f)));
+      if (build.sums?.[f] !== sum.digest('hex')) problems.push(`sw.js has no valid checksum of ${f}`);
+    }
+  const page = readFileSync(join(DIST, 'index.html'), 'utf8');
+  const named = [...page.matchAll(/assets\/[^"']+/g)].map((m) => m[0]);
+  if (!named.length || !named.every((f) => pre.files.includes(f)))
+    problems.push('index.html names a script or style that is not part of the shell');
+  if (!/<meta name="built" content="\d{13}"/.test(page)) problems.push('index.html does not say when it was built');
 } catch (e) {
   problems.push(`precache-manifest.json unreadable: ${(e as Error).message}`);
 }
