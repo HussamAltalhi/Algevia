@@ -1,7 +1,7 @@
 // AUD-020: two crosswords per page — placement keeps the order, fills halves, and gives a crossword whose clues do not
 // fit half a page a page of its own.
 import { describe, expect, it } from 'vitest';
-import { placeCrosswords } from '../../src/pdf/layout.ts';
+import { placeCrosswords, wrapWords } from '../../src/pdf/layout.ts';
 
 describe('placeCrosswords', () => {
   it('one per page: every crossword starts a new page', () => {
@@ -123,5 +123,25 @@ describe('answer-key shelf packing', () => {
   it('right to left for Arabic workbooks', () => {
     const p = packShelves(items.slice(0, 3), box, true, 10);
     expect(p.map((x) => x.x)).toEqual([210, 110, 10]);
+  });
+});
+
+describe('wrapWords (clues and instructions)', () => {
+  const width = (s: string) => s.length;
+  it('fills the lines, loses nothing, and no line is wider than allowed', () => {
+    expect(wrapWords('one two three four five', 9, width, 1)).toEqual([['one', 'two'], ['three'], ['four', 'five']]);
+    expect(wrapWords('  ', 9, width, 1)).toEqual([]);
+  });
+  it('cuts a word that is wider than the line (a clue without spaces ran into the next column)', () => {
+    const long = 'x'.repeat(120);
+    const lines = wrapWords(`see ${long} here`, 30, width, 1);
+    for (const l of lines) expect(l.join(' ').length).toBeLessThanOrEqual(30);
+    expect(lines.flat().join('')).toBe(`see${long}here`);
+    // a letter keeps its marks: Arabic with vowel signs, and signs made of several characters
+    for (const x of ['بِسُرْعَةٍ', '👩‍🏫👩‍🏫👩‍🏫']) {
+      const parts = wrapWords(x, 6, width, 1).flat();
+      expect(parts.join('')).toBe(x);
+      for (const y of parts) expect(y).not.toMatch(/^[\p{M}\u200d]/u);
+    }
   });
 });

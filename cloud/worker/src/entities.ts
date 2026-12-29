@@ -151,6 +151,12 @@ export const PUZZLE_ACTIVITIES = [
   'mines',
   'sliding',
   'memory',
+  // Algevia 4.0 Release Y (D-88)
+  'chess',
+  'cryptogram',
+  'anagram',
+  'arithcross',
+  'mental',
 ] as const;
 export const SESSION_ACTIVITIES = ['math', 'sudoku', 'crossword', 'wordsearch', ...PUZZLE_ACTIVITIES] as const;
 /** The table a session of this activity lives in. */

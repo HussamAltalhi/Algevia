@@ -3,16 +3,26 @@
 // (kind, level, seed), proven to have exactly one solution by its solver, and checked by an independent rule checker.
 // The identity link (#/logic?k=…&l=…&s=…) reproduces the same puzzle anywhere; the last choice and saved puzzles
 // are small LocalStorage settings on this device. Results are recorded as puzzle sessions, never as grades.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bookmark, BookmarkX, Dices, Link2, Play } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
-import { LOGIC_GROUPS, LOGIC_KINDS, levelSize, type LogicKind, type LogicPuzzle } from '../../engines/logic/index.ts';
-import { runInWorker } from '../../workers/client.ts';
+import {
+  LANGUAGE_KINDS,
+  LOGIC_GROUPS,
+  LOGIC_KINDS,
+  levelSize,
+  type LogicKind,
+  type LogicPuzzle,
+} from '../../engines/logic/index.ts';
+import { MENTAL_COUNTS, MENTAL_LIMITS, MENTAL_OPS, mentalText, parseMental } from '../../engines/logic/mental.ts';
+import '../../i18n/puzzles.strings.ts';
+import { openLogic } from '../logic/open.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
 import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader, Tabs } from '../parts.tsx';
 import { LogicPlay } from '../logic/LogicPlay.tsx';
+import { logicAddress } from '../nav.ts';
 import { ResumeOffer } from '../resume.tsx';
 
 const LAST = 'algevia.logic.last';
@@ -22,6 +32,10 @@ interface Config {
   kind: LogicKind;
   level: Difficulty;
   seed: string;
+  /** Release Y: the language of a cryptogram or anagram; without it the language of the interface */
+  lang?: 'ar' | 'en';
+  /** Release Y: the options of a mental arithmetic round (engines/logic/mental.ts, mentalText) */
+  opts?: string;
 }
 const newSeed = () => Math.random().toString(36).slice(2, 8);
 const isKind = (k: unknown): k is LogicKind => (LOGIC_KINDS as readonly unknown[]).includes(k);
@@ -46,17 +60,29 @@ function write(key: string, v: unknown) {
 const valid = (c: Partial<Config> | null): c is Config =>
   !!c && isKind(c.kind) && isLevel(Number(c.level)) && typeof c.seed === 'string' && cleanSeed(c.seed) === c.seed;
 
-/** The configuration named by the address (#/logic?k=&l=&s=), if any. */
+/** Keeps only what belongs to the kind, so that one puzzle has one address. */
+const tidy = (c: Config, ui: 'ar' | 'en'): Config => ({
+  kind: c.kind,
+  level: c.level,
+  seed: c.seed,
+  ...(LANGUAGE_KINDS.includes(c.kind) ? { lang: c.lang ?? ui } : {}),
+  ...(c.kind === 'mental' ? { opts: mentalText(parseMental(c.opts)) } : {}),
+});
+
+/** The configuration named by the address (#/logic?k=&l=&s=, for some kinds &g=language or &o=options), if any. */
 function fromHash(): Config | null {
   const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
   const c = {
     kind: q.get('k') as LogicKind,
     level: Number(q.get('l')) as Difficulty,
     seed: cleanSeed(q.get('s') ?? ''),
+    ...(q.get('g') === 'ar' || q.get('g') === 'en' ? { lang: q.get('g') as 'ar' | 'en' } : {}),
+    ...(q.get('o') ? { opts: mentalText(parseMental(q.get('o'))) } : {}),
   };
   return valid(c) && c.seed ? c : null;
 }
-const linkOf = (c: Config) => `#/logic?k=${c.kind}&l=${c.level}&s=${encodeURIComponent(c.seed)}`;
+const linkOf = (c: Config) => logicAddress(c);
+const sameConfig = (a: Config, b: Config) => linkOf(a) === linkOf(b);
 
 export default function LogicPage() {
   const t = useT();
@@ -65,6 +91,8 @@ export default function LogicPage() {
     if (h) return h;
     const last = read<Partial<Config> | null>(LAST, null);
     return {
+      ...(last?.lang === 'ar' || last?.lang === 'en' ? { lang: last.lang } : {}),
+      ...(typeof last?.opts === 'string' ? { opts: mentalText(parseMental(last.opts)) } : {}),
       kind: last && isKind(last.kind) ? last.kind : 'futoshiki',
       level: last && isLevel(Number(last.level)) ? (Number(last.level) as Difficulty) : 1,
       seed: newSeed(),
@@ -80,23 +108,29 @@ export default function LogicPage() {
   const [saved, setSaved] = useState<Config[]>(() => read<Config[]>(SAVED, []).filter(valid).slice(0, MAX_SAVED));
   const [copied, setCopied] = useState(false);
 
-  const generate = async (c: Config, h: PuzzleHandover | null = null) => {
-    setCfg(c);
+  const run = useRef(0);
+  const generate = async (config: Config, h: PuzzleHandover | null = null) => {
+    const mine = ++run.current; // the latest address or choice wins, whichever generation ends first
+    // the choices of the other kinds are kept for the next visit, but do not belong to this puzzle's address
+    const c = tidy(config, t.lang);
+    const keep = { lang: config.lang ?? cfg.lang, opts: config.opts ?? cfg.opts };
+    setCfg({ ...keep, ...c });
     setResume(h);
     setNote('');
     setCopied(false);
-    write(LAST, { kind: c.kind, level: c.level });
+    write(LAST, { ...keep, kind: c.kind, level: c.level });
     history.replaceState(null, '', linkOf(c));
     const kept = h?.puzzle as LogicPuzzle | undefined;
     if (kept && kept.kind === c.kind && kept.seed === c.seed) {
       // the puzzle as it was played, never regenerated (3.5.1)
       setPuzzle(kept);
+      setBusy(false);
       return;
     }
     setBusy(true);
-    const job = runInWorker<LogicPuzzle | null>({ type: 'logic', kind: c.kind, level: c.level, seed: c.seed });
     try {
-      const { result, ms } = await job.promise;
+      const { result, ms } = await openLogic(c.kind, c.level, c.seed, { language: c.lang, options: c.opts });
+      if (mine !== run.current) return;
       if (result) {
         setPuzzle(result);
         setNote(`${Math.round(ms)} ms`);
@@ -105,15 +139,23 @@ export default function LogicPage() {
         setNote(t('logic.noPuzzle'));
       }
     } catch (e) {
-      setNote(String(e));
+      if (mine === run.current) setNote(String(e));
     } finally {
-      setBusy(false);
+      if (mine === run.current) setBusy(false);
     }
   };
   // open the puzzle named by the address, and follow later identity links
   useEffect(() => {
-    const first = window.setTimeout(() => void generate(cfg, resume), 0);
+    const first = window.setTimeout(() => {
+      // the address may have changed since the first render: to another puzzle, or to another page (its event is on
+      // the way; writing this page's address now would undo the move)
+      if (!/^#\/?logic(\?|$)/.test(location.hash)) return;
+      const h = fromHash();
+      const changed = h && !sameConfig(tidy(h, t.lang), tidy(cfg, t.lang));
+      void (changed ? generate(h) : generate(cfg, resume));
+    }, 0);
     const on = () => {
+      window.clearTimeout(first);
       const h = fromHash();
       if (h) void generate(h);
     };
@@ -125,16 +167,14 @@ export default function LogicPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const isSaved = (c: Config) => saved.some((x) => x.kind === c.kind && x.level === c.level && x.seed === c.seed);
+  const isSaved = (c: Config) => saved.some((x) => sameConfig(x, c));
   const toggleSave = (c: Config) => {
-    const next = isSaved(c)
-      ? saved.filter((x) => !(x.kind === c.kind && x.level === c.level && x.seed === c.seed))
-      : [{ kind: c.kind, level: c.level, seed: c.seed }, ...saved].slice(0, MAX_SAVED);
+    const next = isSaved(c) ? saved.filter((x) => !sameConfig(x, c)) : [c, ...saved].slice(0, MAX_SAVED);
     setSaved(next);
     write(SAVED, next);
   };
   const copyLink = async () => {
-    const url = `${location.origin}${location.pathname}${linkOf(cfg)}`;
+    const url = `${location.origin}${location.pathname}${linkOf(current ?? tidy(cfg, t.lang))}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -142,15 +182,24 @@ export default function LogicPage() {
       setNote(url);
     }
   };
-  const current = puzzle && { kind: puzzle.kind, level: puzzle.level, seed: puzzle.seed };
+  const current: Config | null = puzzle && {
+    kind: puzzle.kind,
+    level: puzzle.level,
+    seed: puzzle.seed,
+    ...('language' in puzzle ? { lang: puzzle.language } : {}),
+    ...(puzzle.kind === 'mental' ? { opts: mentalText(puzzle) } : {}),
+  };
   const openHandover = (h: PuzzleHandover) => {
     const ref = h.session?.items[0];
     const p = h.puzzle as LogicPuzzle | undefined;
     const kind = (p?.kind ?? h.kind) as LogicKind;
     const level = Number(p?.level ?? (ref && ref.kind !== 'math' ? ref.ref.params.level : 1)) as Difficulty;
     const seed = p?.seed ?? (ref && ref.kind !== 'math' ? ref.ref.seed : newSeed());
-    void generate({ kind, level, seed }, h);
+    const lang = p && 'language' in p ? p.language : undefined;
+    const opts = p?.kind === 'mental' ? mentalText(p) : undefined;
+    void generate({ kind, level, seed, ...(lang ? { lang } : {}), ...(opts ? { opts } : {}) }, h);
   };
+  const mental = parseMental(cfg.opts);
 
   return (
     <div className="flex flex-col gap-4">
@@ -167,7 +216,7 @@ export default function LogicPage() {
               labelledBy={`logic-group-${g.id}`}
               value={g.kinds.includes(cfg.kind) ? cfg.kind : null}
               disabled={busy}
-              onChange={(kind) => void generate({ kind, level: cfg.level, seed: newSeed() })}
+              onChange={(kind) => void generate({ ...cfg, kind, seed: newSeed() })}
               items={g.kinds.map((id) => ({ id, label: t(`logic.kind.${id}`) }))}
             />
           </div>
@@ -190,11 +239,89 @@ export default function LogicPage() {
               >
                 {([1, 2, 3, 4, 5] as const).map((l) => (
                   <option key={l} value={l}>
-                    {`${t('logic.level', { n: l })} · ${levelSize(cfg.kind, l)}`}
+                    {/* isolated left to right: in Arabic text a sign such as ≤ would otherwise be mirrored */}
+                    {`${t('logic.level', { n: l })} · \u2066${levelSize(cfg.kind, l)}\u2069`}
                   </option>
                 ))}
               </Select>
             </Field>
+            {LANGUAGE_KINDS.includes(cfg.kind) && (
+              <Field label={t('logic.language')}>
+                <Select
+                  value={cfg.lang ?? t.lang}
+                  disabled={busy}
+                  onChange={(e) => void generate({ ...cfg, lang: e.target.value as 'ar' | 'en', seed: newSeed() })}
+                  data-testid="logic-language"
+                >
+                  <option value="ar">{t('logic.lang.ar')}</option>
+                  <option value="en">{t('logic.lang.en')}</option>
+                </Select>
+              </Field>
+            )}
+            {cfg.kind === 'mental' && (
+              <>
+                <Field label={t('men.count')}>
+                  <Select
+                    value={mental.count}
+                    disabled={busy}
+                    onChange={(e) =>
+                      void generate({
+                        ...cfg,
+                        opts: mentalText({ ...mental, count: Number(e.target.value) }),
+                        seed: newSeed(),
+                      })
+                    }
+                    data-testid="mental-count"
+                  >
+                    {MENTAL_COUNTS.map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label={t('men.time.limit')}>
+                  <Select
+                    value={mental.limit}
+                    disabled={busy}
+                    onChange={(e) =>
+                      void generate({
+                        ...cfg,
+                        opts: mentalText({ ...mental, limit: Number(e.target.value) }),
+                        seed: newSeed(),
+                      })
+                    }
+                    data-testid="mental-limit"
+                  >
+                    {MENTAL_LIMITS.map((n) => (
+                      <option key={n} value={n}>
+                        {n ? t('men.minutes', { n }) : t('men.none')}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <fieldset className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" disabled={busy}>
+                  <legend className="mb-1 text-xs font-semibold text-sub">{t('men.ops')}</legend>
+                  {MENTAL_OPS.map((op) => {
+                    const on = mental.ops.includes(op);
+                    return (
+                      <label key={op} className="flex min-h-9 items-center gap-1.5">
+                        <input
+                          type="checkbox"
+                          className="focus-ring h-4 w-4"
+                          checked={on}
+                          disabled={on && mental.ops.length === 1}
+                          onChange={() => {
+                            const ops = MENTAL_OPS.filter((x) => (x === op ? !on : mental.ops.includes(x)));
+                            void generate({ ...cfg, opts: mentalText({ ...mental, ops }), seed: newSeed() });
+                          }}
+                          data-testid={`mental-op-${op}`}
+                        />
+                        {t(`men.op.${op}`)}
+                      </label>
+                    );
+                  })}
+                </fieldset>
+              </>
+            )}
             <Field label={t('common.seed')}>
               <input
                 className="focus-ring h-9 w-28 rounded-md border border-control bg-surface px-2"
@@ -222,7 +349,7 @@ export default function LogicPage() {
           </div>
           {current && (
             <div className="flex flex-wrap items-center gap-2 text-xs text-sub">
-              <code data-testid="logic-id">{puzzle.id}</code>
+              <code data-testid="logic-id">{puzzle?.id}</code>
               <Btn variant="ghost" onClick={() => void copyLink()}>
                 <Link2 size={14} /> {copied ? t('logic.linkCopied') : t('logic.copyLink')}
               </Btn>
@@ -251,7 +378,7 @@ export default function LogicPage() {
         <Card title={t('logic.saved')}>
           <ul className="flex flex-col gap-1 text-sm" data-testid="logic-saved">
             {saved.map((c) => (
-              <li key={`${c.kind}-${c.level}-${c.seed}`} className="flex flex-wrap items-center gap-2">
+              <li key={linkOf(c)} className="flex flex-wrap items-center gap-2">
                 <a href={linkOf(c)} className="focus-ring underline">
                   {`${t(`logic.kind.${c.kind}`)} · ${t('logic.level', { n: c.level })} · `}
                   <span dir="ltr">{c.seed}</span>

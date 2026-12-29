@@ -283,6 +283,111 @@ def x_wings(p, groups):
 STRATEGIES = [pointing_pairs, box_line_reductions, naked_pairs, hidden_pairs, x_wings]
 
 
+# ---- the strategies of the second Sudoku tutorial
+def naked_triples(p, groups):
+    """three cells of a unit that together hold three digits"""
+    out = []
+    for u in [u for g in groups for u in g]:
+        for cells in itertools.combinations([x for x in u if 2 <= len(p.get(x, ())) <= 3], 3):
+            digits = set().union(*(p[x] for x in cells))
+            gone = {(x, v) for v in digits for x in places(p, u, v) if x not in cells}
+            if len(digits) == 3 and gone:
+                out.append((set(cells), tuple(sorted(digits)), gone))
+    return out
+
+
+def hidden_triples(p, groups):
+    """three digits of a unit that fit into three cells only"""
+    out = []
+    for u in [u for g in groups for u in g]:
+        for digits in itertools.combinations([v for v in range(1, 10) if len(places(p, u, v)) in (2, 3)], 3):
+            cells = set().union(*(places(p, u, v) for v in digits))
+            gone = {(x, k) for x in cells for k in p[x] - set(digits)}
+            if len(cells) == 3 and gone:
+                out.append((cells, digits, gone))
+    return out
+
+
+def swordfish(p, groups):
+    """a digit whose places in three rows lie in the same three columns (or with rows and columns exchanged)"""
+    out = []
+    for lines, axis in ((groups[0], 1), (groups[1], 0)):
+        for v in range(1, 10):
+            for three in itertools.combinations([w for u in lines if len(w := places(p, u, v)) in (2, 3)], 3):
+                cells = set().union(*three)
+                across = {x[axis] for x in cells}
+                gone = {(x, v) for x in p if v in p[x] and x[axis] in across and x not in cells}
+                if len(across) == 3 and gone:
+                    out.append((cells, (v,), gone))
+    return out
+
+
+def sees(a, b, groups):
+    return a != b and any(a in u and b in u for g in groups for u in g)
+
+
+def wings(p, groups, size):
+    out = []
+    for pivot in [x for x in p if len(p[x]) == size]:
+        near = [x for x in p if len(p[x]) == 2 and sees(x, pivot, groups)]
+        for a, b in itertools.combinations(near, 2):
+            z = p[a] & p[b]
+            if len(z) != 1 or p[pivot] - z != p[a] ^ p[b] or (size == 3) != (z <= p[pivot]):
+                continue
+            seen = [a, b] + [pivot] * (size == 3)
+            gone = {(x, v) for v in z for x in p if v in p[x] and x != pivot and all(sees(x, y, groups) for y in seen)}
+            if gone:
+                out.append(({pivot, a, b}, (*sorted(p[pivot] - z), *z), gone))
+    return out
+
+
+def xy_wings(p, groups):
+    return wings(p, groups, 2)
+
+
+def xyz_wings(p, groups):
+    return wings(p, groups, 3)
+
+
+def colour_chains(p, groups):
+    """[(digit, one colour, other colour)]: units with exactly two places for the digit link these places"""
+    out = []
+    for v in range(1, 10):
+        links = {frozenset(w) for g in groups for u in g if len(w := places(p, u, v)) == 2}
+        while links:
+            sides = tuple({x} for x in links.pop())
+            while True:
+                more = [k for k in links if k & (sides[0] | sides[1])]
+                if not more:
+                    break
+                for k in more:
+                    links.discard(k)
+                    for x in k:
+                        for i in (0, 1):
+                            if x in sides[i]:
+                                sides[1 - i].update(k - {x})
+            out.append((v, *sides))
+    return out
+
+
+def colouring(p, groups):
+    """a cell that sees both colours loses the digit; so does a colour with two cells that see each other"""
+    out = []
+    for v, one, two in colour_chains(p, groups):
+        if len(one | two) < 4:
+            continue
+        for a in (one, two):
+            if any(sees(x, y, groups) for x in a for y in a):
+                out.append((one | two, (v,), {(x, v) for x in a}))
+        both = {(x, v) for x in p if v in p[x] and x not in one | two and all(any(sees(x, y, groups) for y in a) for a in (one, two))}
+        if both:
+            out.append((one | two, (v,), both))
+    return out
+
+
+ALL_STRATEGIES = [*STRATEGIES[:-1], naked_triples, hidden_triples, x_wings, swordfish, xy_wings, xyz_wings, colouring]
+
+
 def one_solution(given):
     """(solution, digits, units, pencil marks) of the shown grid, or what is wrong with it"""
     board = given.board
@@ -328,8 +433,9 @@ def sudoku_hidden_column(given, answer):
     return sudoku_hidden_single(given, [given.row, answer])
 
 
-def by_strategy(strategy):
+def by_strategy(strategy, order=STRATEGIES):
     """The step boards show: the pattern (highlighted), the marks after the removal, the digit that follows.
+    No strategy that comes earlier in the order removes anything from the grid.
     answer: the digits of the pattern, then row, column and digit of the cell that is solved."""
 
     def check(given, answer):
@@ -339,7 +445,7 @@ def by_strategy(strategy):
         solution, digits, groups, p = r
         if naked_singles(p, groups) or hidden_singles(p, groups):
             return "a single already solves a cell of this grid"
-        for simpler in STRATEGIES[: STRATEGIES.index(strategy)]:
+        for simpler in order[: order.index(strategy)]:
             if simpler(p, groups):
                 return f"{simpler.__name__}: a simpler strategy already removes a candidate"
         pattern, after, solved = given.stepBoards
@@ -362,6 +468,102 @@ def by_strategy(strategy):
         return tuple(int(a) for a in answer[:-3]) == values or f"the digits of the pattern are {values}"
 
     return check
+
+
+def coloured(given, answer):
+    """as by_strategy, with a second board that highlights one of the two colours of the chain"""
+    first, colour, *rest = given.stepBoards
+    r = one_solution(given)
+    if isinstance(r, str):
+        return r
+    chains = colour_chains(r[3], r[2])
+    if not any(a | b == highlighted(first) and highlighted(colour) in (a, b) for _, a, b in chains):
+        return "the second board does not highlight one colour of the chain"
+    if colour.rows != first.rows:
+        return "the first two boards differ"
+    return by_strategy(colouring, ALL_STRATEGIES)(types.SimpleNamespace(board=given.board, stepBoards=[first, *rest]), answer)
+
+
+def sudoku_refuted(given, answer):
+    """An assumed digit, the digits it forces, a row without a place for a digit. The step boards show: the marks of the
+    grid, the assumed digits, the marks with them, the cell with the digit that is left. No other strategy helps.
+    answer: assumed digit, row, column, digit that is left"""
+    start, forced, clash, solved = given.stepBoards
+    r = one_solution(types.SimpleNamespace(board=given.board, stepBoards=[start, solved]))
+    if isinstance(r, str):
+        return r
+    solution, digits, groups, p = r
+    if naked_singles(p, groups) or hidden_singles(p, groups) or any(f(p, groups) for f in ALL_STRATEGIES):
+        return "an easier strategy makes progress"
+    row, column, v = (int(k) for k in given.assume)
+    x = (row - 1, column - 1)
+    if v not in p[x] or solution[x] == v:
+        return "the assumption is no wrong candidate of this cell"
+    now = {**digits, x: v}
+    for a, b, d in given.chain:
+        q = pencil(now, groups)
+        if ((int(a) - 1, int(b) - 1), int(d)) not in naked_singles(q, groups) | hidden_singles(q, groups):
+            return f"{d} in row {a}, column {b} is not forced"
+        now[int(a) - 1, int(b) - 1] = int(d)
+    q, unit, d = pencil(now, groups), groups[0][int(given.clash.row) - 1], int(given.clash.digit)
+    if places(q, unit, d) or d in (now.get(y) for y in unit):
+        return "the row still has a place for the digit"
+    if given_cells(forced.rows) != now or given_cells(clash.rows) != now:
+        return "the boards in between do not show exactly the assumed digits"
+    if any(p[y] != m for b in (start, forced) for y, m in marks(b).items()) or any(q[y] != m for y, m in marks(clash).items()):
+        return "marks that are not those of the grid"
+    if given_cells(solved.rows) != {**digits, x: solution[x]} or len(p[x]) != 2:
+        return "the last board does not show exactly the solved cell"
+    return [v, row, column, solution[x]] == [int(a) for a in answer] or "another cell or digit"
+
+
+def sudoku_triple_sets(given, answer):
+    """options: the marks of three cells of one row; a naked triple uses the same three digits in every arrangement"""
+
+    def used_up(cells):
+        cells = [str(c) for c in cells]
+        ways = {frozenset(w) for w in itertools.product(*cells) if len(set(w)) == 3}
+        return len(ways) == 1 and set("".join(cells)) == set(*ways)
+
+    return [i for i, o in enumerate(given.options) if used_up(o)] == [int(a) for a in answer] or "other options are triples"
+
+
+def sudoku_wing_digit(given, answer):
+    """the digit that one of the wings holds in every arrangement of the three cells"""
+    ways = [(a, b) for v in given.pivot for a in given.wings[0] for b in given.wings[1] if v not in (a, b)]
+    sure = {int(z) for w in given.wings for z in w if all(z in k for k in ways)}
+    return sure == {int(answer)} or f"always present: {sorted(sure)}"
+
+
+def sudoku_wing_cells(given, answer):
+    """options: cells; correct are those that see the digit in every arrangement of the highlighted cells"""
+    groups, m = units(given.board), marks(given.board)
+    pattern = sorted(highlighted(given.board))
+    ways = [
+        dict(zip(pattern, w))
+        for w in itertools.product(*(m[x] for x in pattern))
+        if all(a != b or not sees(x, y, groups) for (x, a), (y, b) in itertools.combinations(zip(pattern, w), 2))
+    ]
+    v = int(given.digit)
+    gone = [all(any(k[x] == v and sees(x, (int(a) - 1, int(b) - 1), groups) for x in pattern) for k in ways) for a, b in given.options]
+    return [i for i, g in enumerate(gone) if g] == [int(a) for a in answer] or f"the digit goes: {gone}"
+
+
+def sudoku_colour_cells(given, answer):
+    """options: the only places of the digit in the given rows and columns; correct are those of the only arrangement"""
+    groups = units(given.board)
+    cells = [(int(a) - 1, int(b) - 1) for a, b in given.options]
+    if set(cells) != highlighted(given.board):
+        return "the options are not the highlighted cells"
+    full = [groups[0][int(k) - 1] for k in given.rows] + [groups[1][int(k) - 1] for k in given.columns]
+    if any(sum(x in u for x in cells) != 2 for u in full):
+        return "a row or column without exactly two places"
+    ways = []
+    for k in itertools.product((False, True), repeat=len(cells)):
+        on = [x for x, t in zip(cells, k) if t]
+        if all(sum(x in u for x in on) == 1 for u in full) and not any(sees(a, b, groups) for a in on for b in on):
+            ways.append([i for i, t in enumerate(k) if t])
+    return ways == [[int(a) for a in answer]] or f"possible: {ways}"
 
 
 def sudoku_removed(given, answer):
@@ -715,6 +917,17 @@ CHECKS |= {
     "ex-sudoku-naked-pair": by_strategy(naked_pairs),
     "ex-sudoku-hidden-pair": by_strategy(hidden_pairs),
     "ex-sudoku-x-wing": by_strategy(x_wings),
+    "ex-sudoku-naked-triple": by_strategy(naked_triples, ALL_STRATEGIES),
+    "ex-sudoku-hidden-triple": by_strategy(hidden_triples, ALL_STRATEGIES),
+    "ex-sudoku-swordfish": by_strategy(swordfish, ALL_STRATEGIES),
+    "ex-sudoku-xy-wing": by_strategy(xy_wings, ALL_STRATEGIES),
+    "ex-sudoku-xyz-wing": by_strategy(xyz_wings, ALL_STRATEGIES),
+    "ex-sudoku-colouring": coloured,
+    "ex-sudoku-refute": sudoku_refuted,
+    "chk-sudoku-triples": sudoku_triple_sets,
+    "chk-sudoku-xy-digit": sudoku_wing_digit,
+    "chk-sudoku-xyz-cells": sudoku_wing_cells,
+    "chk-sudoku-colours": sudoku_colour_cells,
     "chk-sudoku-row": sudoku_hidden_column,
     "chk-sudoku-pair": row_marks,
     "chk-sudoku-pointing": sudoku_removed,

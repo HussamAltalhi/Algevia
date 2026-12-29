@@ -18,7 +18,7 @@ Every number the owner sees about their learning must be reproducible from genui
 sentence, and identical on every device with the same synced results. Rules of record: `docs/ASSESSMENT.md` (§1–§6
 assessment, scoring, metrics, storage; §11 Mistake Bank and schedule; §12 mastery; §13 Smart Practice; §14 daily
 learning; §15 advanced tests and confidence; §16 Dashboard 2.0; §17 My Workspace; §23 lessons, flashcards, tutor; §24–§32 concept mastery, weak areas, diagnostic, next steps, plan and goals,
-revision, exam, report, achievements). Decisions: D-62 (results), D-63 (Algevia 3.0), D-64 (Release B), D-87 (personal
+revision, exam, report, achievements; §33–§36 the puzzles of Release Y, daily pack, staged hints, custom puzzles). Decisions: D-62 (results), D-63 (Algevia 3.0), D-64 (Release B), D-87 (personal
 learning).
 
 ## When to use
@@ -104,6 +104,10 @@ Not for: whether an exercise or its answer is right (`math-integrity`), whether 
     exam is a `standard` test with optional `config.exam` and `session.exam`; `examPhase` alone decides which section is open,
     and the runner submits once. A revision shows one result per part, never a total. Kinds `diagnostic` and `revision` stay
     on the device until Release Z.
+21. **Puzzles of 4.0 (D-88).** Results of custom puzzles (`isCustom`) stand in History only: every new figure over puzzle
+    sessions leaves them out. A chess task or a mental round can be completed with wrong answers, so records and
+    achievements use `solvedAlone` (`progress.ts`), never `completed` alone. Mental arithmetic keeps accuracy and time apart and
+    compares times only within the same options. A daily-pack puzzle is an ordinary session with the origin `pack`.
 
 ## Workflow
 

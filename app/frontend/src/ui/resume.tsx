@@ -4,14 +4,16 @@
 //  - Resume: the same session continues (same id, hints, reveal state and active time) with its checked play record.
 //  - Restart (after confirmation): the paused session is ended with what it holds — it stays in the history as an
 //    unfinished attempt, never as solved — and the very same puzzle opens as a new attempt (the documented
-//    new-attempt rule: a result is never replaced).
+//    new-attempt rule: a result is never replaced). The new attempt at a puzzle of a daily pack belongs to that pack.
 //  - Discard (after confirmation): the session is kept in the history as abandoned (never counted) and its play record
 //    is removed from this device.
 import { useMemo, useState, type ReactNode } from 'react';
 import { Play, RotateCcw, Trash2 } from 'lucide-react';
 import { discarded, ended, unfinishedSessions } from '../learning/continuity.ts';
-import { setPuzzleResume, type PuzzleHandover } from '../learning/launch.ts';
-import { checkPlay, isPlayKind, type PlayProblem } from '../learning/puzzleplay.ts';
+import { isCustom } from '../learning/custom.ts';
+import { setPuzzleResume, setRestarted, type PuzzleHandover } from '../learning/launch.ts';
+import type { ChessPuzzle } from '../engines/logic/chess.ts';
+import { checkPlay, isPlayKind, type ChessState, type PlayProblem } from '../learning/puzzleplay.ts';
 import {
   deletePlay,
   getPlay,
@@ -21,10 +23,12 @@ import {
   playChanged,
   saveSession,
   useSessionsWithPlay,
+  type PlayRecord,
 } from '../learning/store.ts';
 import type { LearningSession, PuzzleItem } from '../learning/types.ts';
 import { Btn, Field, Select, useT } from './kit.tsx';
 import { fmtTime } from './logic/shared.tsx';
+import { logicAddress } from './nav.ts';
 
 type T = ReturnType<typeof useT>;
 export type ResumeProblem = PlayProblem | 'finished';
@@ -76,10 +80,25 @@ export function puzzleLabel(t: T, s: LearningSession): string {
 
 /** Where a puzzle type is played. */
 export function routeOf(it: PuzzleItem): string {
+  if (it.ref.params.custom != null) return `#/editor?c=${encodeURIComponent(String(it.ref.params.custom))}`;
   if (it.kind === 'sudoku') return '#/sudoku';
   if (it.kind === 'crossword') return '#/crosswords';
   if (it.kind === 'wordsearch') return '#/wordsearch';
-  return `#/logic?k=${it.kind}&l=${String(it.ref.params.level)}&s=${encodeURIComponent(it.ref.seed)}`;
+  const { level, options } = it.ref.params;
+  return logicAddress({
+    kind: it.kind,
+    level: Number(level),
+    seed: it.ref.seed,
+    lang: it.ref.language,
+    opts: options ? String(options) : undefined,
+  });
+}
+
+/** The moves of a paused chess game are legal and have not ended it. The rules are loaded only for this. */
+async function legalGame(rec: PlayRecord): Promise<boolean> {
+  const { legalMoves, positionAfter } = await import('../engines/logic/chess-board.ts');
+  const p = positionAfter((rec.puzzle as ChessPuzzle).fen, (rec.state as ChessState).moves);
+  return !!p && legalMoves(p).length > 0;
 }
 
 /** The hand-over that continues a paused puzzle, after checking that it is still unfinished and that its play record
@@ -94,6 +113,7 @@ export async function resumeOf(
   const rec = await getPlay(fresh.id);
   const c = checkPlay(fresh, rec);
   if (!c.ok || !rec) return { ok: false, problem: c.ok ? 'state' : c.problem };
+  if (it.kind === 'chess' && !(await legalGame(rec))) return { ok: false, problem: 'state' };
   return { ok: true, h: { kind: it.kind, session: fresh, puzzle: rec.puzzle, state: rec.state } };
 }
 
@@ -141,6 +161,11 @@ export async function restartPuzzle(s: LearningSession): Promise<ResumeProblem |
   }
   await saveSession(ended(s));
   await deletePlay(s.id);
+  setRestarted({
+    id: it.ref.id,
+    ...(s.origin?.kind === 'pack' ? { origin: s.origin } : {}),
+    ...(it.again || it.kind === 'mental' ? { again: true } : {}),
+  });
   openPuzzle({ kind: it.kind, ...(puzzle ? { puzzle } : {}) }, it);
   return null;
 }
@@ -209,7 +234,11 @@ function useUnfinished(kinds?: readonly string[]) {
     () =>
       data
         ? unfinishedSessions(data.sessions, Number.MAX_SAFE_INTEGER, data.play)
-            .filter((u) => u.kind === 'puzzle' && (!kinds || kinds.includes(itemOf(u.session).kind)))
+            // a puzzle of the owner's own is continued in the puzzle editor, not on the page of its type
+            .filter(
+              (u) =>
+                u.kind === 'puzzle' && (!kinds || (kinds.includes(itemOf(u.session).kind) && !isCustom(u.session))),
+            )
             .map((u) => u.session)
         : null,
     [data, kinds],

@@ -17,6 +17,7 @@ import {
   type LogicPuzzle,
   type PrintableLogic,
 } from '../../src/engines/logic/index.ts';
+import { make } from './support/logic-context.ts';
 
 const LEVELS: Difficulty[] = [1, 2, 3, 4, 5];
 const SEEDS = ['a', 'b', 'c', 'd'];
@@ -71,8 +72,8 @@ describe('logic puzzles: determinism, rules and uniqueness (Release F, D-68)', (
   it('the same kind, level and seed give the same puzzle; ids carry the kind and level', () => {
     for (const kind of LOGIC_KINDS)
       for (const level of LEVELS) {
-        const a = generateLogic(kind, level, 'same')!;
-        const b = generateLogic(kind, level, 'same')!;
+        const a = make(kind, level, 'same');
+        const b = make(kind, level, 'same');
         expect(a.fingerprint).toBe(b.fingerprint);
         expect(a.id).toMatch(new RegExp(`^[A-Z]{3}-L${level}-[0-9A-F]{8}$`));
         expect(cellsToFill(a)).toBeGreaterThan(0);
@@ -81,7 +82,7 @@ describe('logic puzzles: determinism, rules and uniqueness (Release F, D-68)', (
 
   it('different seeds give different puzzles', () => {
     for (const kind of LOGIC_KINDS) {
-      const prints = new Set(['s1', 's2', 's3', 's4', 's5', 's6'].map((s) => generateLogic(kind, 3, s)!.fingerprint));
+      const prints = new Set(['s1', 's2', 's3', 's4', 's5', 's6'].map((s) => make(kind, 3, s).fingerprint));
       expect(prints.size, kind).toBeGreaterThanOrEqual(5);
     }
   });

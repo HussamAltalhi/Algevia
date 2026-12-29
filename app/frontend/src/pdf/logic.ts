@@ -8,9 +8,10 @@
 // have no paper form and stay screen-only.
 import { LineCapStyle, rgb, type PDFPage } from 'pdf-lib';
 import type { PrintableLogic as LogicPuzzle } from '../engines/logic/index.ts';
-import { LETTERS } from '../engines/logic/cryptarithm.ts';
+import { letterOf } from '../engines/logic/cryptarithm.ts';
 import { clueText, itemLabel, type Translate } from '../engines/logic/logicgrid-text.ts';
 import type { Box } from './layout.ts';
+import { drawNew, newDims, newKeyMinUnit } from './logic-y.ts';
 
 /** The part of the workbook's Ink this module needs. */
 export interface TextInk {
@@ -110,11 +111,27 @@ export function logicDims(p: LogicPuzzle, key = false): { w: number; h: number }
       const width = Math.max(...p.terms.map((t) => t.length)) + 1;
       return { w: Math.max(width, 6), h: p.terms.length + 1.6 };
     }
+    default:
+      return newDims(p, key);
   }
 }
 
 /** Smallest unit of a compact answer key: boards that print words or long numbers need room to stay legible. */
-export const logicKeyMinUnit = (p: LogicPuzzle) => (p.kind === 'logicgrid' ? 24 : p.kind === 'pattern' ? 20 : 0);
+export function logicKeyMinUnit(p: LogicPuzzle): number {
+  switch (p.kind) {
+    case 'logicgrid':
+      return 24;
+    case 'pattern':
+      return 20;
+    case 'chess':
+    case 'cryptogram':
+    case 'anagram':
+    case 'arithcross':
+      return newKeyMinUnit(p);
+    default:
+      return 0;
+  }
+}
 
 /** Puzzle-per-page choices offered for logic sections. */
 export const LOGIC_PER_PAGE = [1, 2, 4, 6] as const;
@@ -279,6 +296,12 @@ export function drawLogic(
   const digit = (v: number, cx: number, cy: number, given: boolean, scale = 0.55) =>
     centeredIn(page, ink, String(v), cx, cy, u * scale, given);
   switch (p.kind) {
+    case 'chess':
+    case 'cryptogram':
+    case 'anagram':
+    case 'arithcross':
+      drawNew(page, ink, p, x, yTop, u, o, solution);
+      return;
     case 'numberpath':
     case 'consecutive': {
       const n = p.n;
@@ -557,7 +580,6 @@ export function drawLogic(
       return;
     }
     case 'cryptarithm': {
-      const L = LETTERS[o.language];
       const width = Math.max(...p.terms.map((tm) => tm.length));
       const sz = u * 0.5;
       const ops = p.terms.slice(0, -1);
@@ -566,7 +588,7 @@ export function drawLogic(
       const drawTerm = (term: number[], r: number) =>
         term.forEach((id, k) => {
           const col = width - term.length + k + 1;
-          const s = solution ? String(p.solution[id]) : L[p.pool[id]];
+          const s = solution ? String(p.solution[id]) : letterOf(p, id, o.language);
           centeredIn(page, ink, s, x + (col + 0.5) * u, rowY(r), sz, solution);
         });
       ops.forEach((term, r) => {
@@ -577,7 +599,7 @@ export function drawLogic(
       drawTerm(result, ops.length + 0.1);
       // the letters' digits: givens on the puzzle, every letter on the key
       const parts = p.solution
-        .map((d, id) => (solution || p.givens[id] >= 0 ? `${L[p.pool[id]]}=${d}` : null))
+        .map((d, id) => (solution || p.givens[id] >= 0 ? `${letterOf(p, id, o.language)}=${d}` : null))
         .filter((s): s is string => s !== null);
       if (parts.length) {
         const s = parts.join('  ');

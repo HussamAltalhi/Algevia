@@ -16,6 +16,7 @@ import { CATEGORIES } from '../engines/math/registry.ts';
 import { pickExercises } from './adaptive.ts';
 import { dayOf } from './metrics.ts';
 import { addDays, collectEvents, DAY } from './review.ts';
+import { isCustom } from './custom.ts';
 import type { LearningSession, PuzzleItem } from './types.ts';
 
 export const DAILY_LEVELS = [2, 3, 3, 4, 4] as const;
@@ -102,7 +103,7 @@ export function progress(sessions: LearningSession[], now = Date.now()): Progres
   let weekMs = 0;
   const seen = new Set<string>();
   for (const s of sessions) {
-    if (seen.has(s.id) || s.status === 'abandoned') continue;
+    if (seen.has(s.id) || s.status === 'abandoned' || isCustom(s)) continue;
     seen.add(s.id);
     if (s.startedAt >= addDays(today, -6)) weekMs += s.activeMs;
     if (s.activity !== 'math' && (s.items[0] as PuzzleItem | undefined)?.completed)

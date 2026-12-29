@@ -56,7 +56,15 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   paths with and without diagonals (Hidato- and Numbrix-style), number search (calculations from level 4), a logic grid
   with seats and clues, number patterns, mine detection (no guessing needed), sliding tiles (exact fewest moves on 3×3)
   and memory pairs (a calculation and its value). Same checks, hints, reveal, restart, timer, links and results.
-- **Workbook Builder (Algevia 3.0 Release G):** PDF workbooks of Sudoku, crosswords, word search and the six logic
+- **Chess, words and mental arithmetic (Algevia 4.0 Release Y, [`docs/PUZZLE_POLICY.md`](docs/PUZZLE_POLICY.md)):** 300 original chess
+  puzzles (mates in one to three and tactics, each with exactly one key move, proved by two programs), cryptograms and
+  anagrams in Arabic and English, arithmetic crosswords with exactly one solution, and mental arithmetic with accuracy and time
+  as separate figures. Hints come in stages (where, why, value); a solved Sudoku explains every step with its strategy, up to
+  X-Wing, swordfish and colouring.
+- **Daily puzzle pack and puzzle editor (Algevia 4.0 Release Y):** three or five puzzles a day of different types, the same on every
+  device without a download; and an editor for eight types that lets a puzzle be played only when its check accepts it. Own
+  puzzles stay on the device and count in no statistic.
+- **Workbook Builder (Algevia 3.0 Release G):** PDF workbooks of Sudoku, crosswords, word search and sixteen logic
   puzzle types, in mixed sections with a cover and contents, answer keys, ink saving, spacing, named templates and a
   build history whose *Rebuild* reproduces a workbook from its seed. Crosswords and word search draw on reviewed
   dictionaries (version 3.0: 930 Arabic, 437 English entries); puzzles made before keep rebuilding from 2.0.
@@ -65,8 +73,8 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   or Markdown. The menu is grouped (Learn, Practise smarter, Puzzles, Your progress, App) and Home lists every
   section; every earlier page keeps its address. **Mixed Practice** draws one batch from several categories, and
   **Favorites** collects starred exercises.
-- **Learning Center (Algevia 4.0, in progress):** 156 bilingual lessons: one for every exercise category, a tutorial
-  for each of the 17 puzzle types, and 72 lessons on data, artificial intelligence, research and professional technology.
+- **Learning Center (Algevia 4.0, in progress):** 162 bilingual lessons: one for every exercise category, a tutorial
+  for each of the 22 puzzle types, and 72 lessons on data, artificial intelligence, research and professional technology.
   They come with worked examples that open step by step, short knowledge checks, learning paths,
   a formula library, a glossary, flashcards, a concept map and a step tutor. Examples are original and recomputed by an
   independent check; they are not counted as exercises.
@@ -91,7 +99,7 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   Arabic (RTL) and English, playable on screen and printable as **PDF workbooks** (1–9 Sudoku per page, 0–30 mm
   margins, compact/standard/full answer keys, cover page). PDF is offered for puzzles only.
   Word search has two games: **Hidden Password** (no filler letters — the letters left after crossing out every word
-  spell a secret word) and the classic one (3.5.1). Every puzzle (all 17 types) **resumes** where it was left, also
+  spell a secret word) and the classic one (3.5.1). Every puzzle (all 22 types) **resumes** where it was left, also
   after closing the browser or offline; unfinished puzzles are managed in My Workspace.
 - **Typography:** independent Arabic, English, code and math settings; Aref Ruqaa, Aref Ruqaa Ink and Baloo
   Bhaijaan 2 included; every font is self-hosted.
@@ -125,7 +133,7 @@ From `app/frontend`:
 | `npx vitest run` | unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts` | end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts` | end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/check-budgets.ts` | size limits of the build (`budgets.json`) |
 | `node scripts/validate-content.ts` | educational content source (from Algevia 4.0) |
@@ -151,7 +159,8 @@ app/frontend/            React + TypeScript + Vite static app
   src/engines/math       21 category generators + independent verifiers (15 baseline, 6 extension), generation options
   src/engines/cs         Computer Science generators + independent verifiers (CS01–CS09)
   src/engines/puzzles    Sudoku, crossword, word search, Arabic normalisation
-  src/engines/logic      fourteen logic puzzles (groups A, B, C): generators, rule checkers, uniqueness solvers
+  src/engines/logic      nineteen logic puzzles: generators, rule checkers, uniqueness solvers, staged hints
+  src/engines/custom.ts  puzzles made in the editor: checks and verdicts (docs/PUZZLE_POLICY.md)
   src/labs               laboratories and tools: registry and calculations (docs/LABORATORIES.md)
   src/viz                Graphing & Visualisation: bounded expression parser, numerics, models
   src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice, tests, workspace, insights, feedback notebook

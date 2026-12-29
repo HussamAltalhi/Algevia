@@ -2,9 +2,9 @@
 
 Algevia is a bilingual (Arabic/English), offline-first mathematics and puzzle practice library: a static React +
 TypeScript + Vite app with 100,000 pre-verified mathematics exercises in JSON (51,000 in dataset 2.1.0 + 10,500 in extension dataset 3.0.0 + 6,000 in extension dataset 3.1.0 + 32,500 in extension dataset 3.2.0, answer forms) plus 29,000 Computer Science exercises (dataset `algevia-cs` 1.0.0, `public/data/cs/`, CS01–CS09, 9,000; `algevia-cs-11` 1.1.0, `public/data/cs-11/`, CS10–CS16, 7,000, D-73; `algevia-cs-12` 1.2.0, `public/data/cs-12/`, CS17–CS29, 13,000, D-78, with multiple selection, matching, ordering, tables and query-result answers; never counted as mathematics; local SQL sandbox and SQL lab in a worker), in-browser generation, Graphing & Visualisation, learning tools (Mistake Bank, Smart Practice, tests, workspace, local feedback
-notebook), Sudoku, crosswords, word search and fourteen logic puzzles (17 puzzle types, 15 printable) with puzzle-only PDF workbooks. App version 3.5.1.
+notebook), Sudoku, crosswords, word search and nineteen logic puzzles (22 puzzle types, 19 printable), a daily puzzle pack and a puzzle editor, with puzzle-only PDF workbooks. App version 3.5.1.
 Programmes so far: 3.0 (D-63 … D-70), 3.1 (D-71 … D-75), 3.5 (D-76 … D-79, `docs/ALGEVIA_3_5_FINAL_REPORT.md`), 3.5.1 (D-80, Hidden Password and resumable puzzles, `docs/ALGEVIA_3_5_1_REPORT.md`).
-**Algevia 4.0 (Personal Learning Academy, D-81) is in progress:** 99 requirements in `docs/ALGEVIA_4_REQUIREMENTS.md`, releases R (engineering skills) → S (design system) → T (Learning Center) → U, V (content) → W (laboratories, tools) → X (personal learning) → Y (puzzles) → Z (workspace, offline, sync) → AA (integration and final report), then stop and wait for the owner. R, S, T, U, V and W are released; state per release in `docs/ROADMAP.md`. `node .claude/skills/regression-gate/scripts/project-facts.mjs` prints the current numbers.
+**Algevia 4.0 (Personal Learning Academy, D-81) is in progress:** 99 requirements in `docs/ALGEVIA_4_REQUIREMENTS.md`, releases R (engineering skills) → S (design system) → T (Learning Center) → U, V (content) → W (laboratories, tools) → X (personal learning) → Y (puzzles) → Z (workspace, offline, sync) → AA (integration and final report), then stop and wait for the owner. R, S, T, U, V, W and X are released; state per release in `docs/ROADMAP.md`. `node .claude/skills/regression-gate/scripts/project-facts.mjs` prints the current numbers.
 Public repo `HussamAltalhi/Algevia`, deployed to https://hussamaltalhi.github.io/Algevia/.
 Specification: V2.0 (`Prompt1.md`); requirement status `docs/REQUIREMENTS_TRACEABILITY.md`; plan `docs/ROADMAP.md`.
 Communicate with the owner in the language of their latest brief (**English** since D-62/D-63; chat, docs and code comments); the app UI stays bilingual.
@@ -26,6 +26,8 @@ Process: `regression-gate` (run before every commit) · `algevia-audit` (read-on
 
 Educational content (4.0): authored as YAML in `data/source/learn/`, rules in `docs/EDUCATIONAL_CONTENT_SPEC.md`; identifiers are permanent; an example counts as verified only when a check was executed; lessons are never counted as exercises and never enter D1. Published by `build-learn.ts` to `public/data/learn/`; reading, flashcards and the tutor never change mastery (D-83, `docs/ASSESSMENT.md` §23). Every exercise category and puzzle type has a lesson (D-84); a new one needs its lesson too (`validate-content.ts --coverage`). Lessons use the Arabic words of the exercises (`bilingual-terminology.md` of algevia-lesson-authoring). Personal learning (D-87, `docs/ASSESSMENT.md` §24–§32) reads concept mastery from the exercise types that concepts name in `evidence`; plan, diagnostic, revision, exam, report and achievements are derived from the records, never stored as results.
 
+Puzzles (4.0, D-88): rules, proofs and the capability of each type in `docs/PUZZLE_POLICY.md`, results in `docs/ASSESSMENT.md` §33–§36. The chess bank, the cryptogram sentences and the groups of the daily pack are final (append or reorder only under a new version). Custom puzzles stay on the device and count in no statistic. A new puzzle kind reaches the Worker (`PUZZLE_ACTIVITIES`) before the site.
+
 ## Commands (from `app/frontend` unless noted)
 ```
 npm ci                                            # after any lockfile change or odd "binary file" errors
@@ -35,7 +37,7 @@ npx prettier --check .                            # format check; `npx prettier 
 npx vitest run                                    # unit, property and integrity tests
 node scripts/validate-data.ts                     # JSON Schema check of every published data file
 npx vite build                                    # production build (ALGEVIA_BASE=/Algevia/ for Pages)
-npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts --fully-parallel --workers=4   # E2E (needs a build; Edge locally, Chromium in CI)
+npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts --fully-parallel --workers=4   # E2E (needs a build; Edge locally, Chromium in CI)
 npx playwright test --config tests/cloud/cloud.config.ts   # cloud E2E on a build with ALGEVIA_API_ORIGIN (sign-in with a mock Worker, sync with the real Worker on local D1; builds dist-cloud/)
 VISUAL_OUT=../../reports/visual/<label> npx playwright test --config tests/visual/visual.config.ts   # before/after UI evidence
 node scripts/build-corpus.ts                      # rebuild corpus (deterministic) — only on purpose
@@ -46,6 +48,7 @@ node scripts/build-ext.ts --dataset m32           # rebuild mathematics extensio
 node scripts/build-ext.ts --dataset cs11          # rebuild Computer Science dataset 1.1.0 (CS10–CS16, deterministic) — only on purpose
 node scripts/build-ext.ts --dataset cs12          # rebuild Computer Science dataset 1.2.0 (CS17–CS29, deterministic) — only on purpose
 node scripts/build-option-table.ts                # re-measure generation options (after an engine version bump; ~4 min) — only on purpose
+node scripts/build-app-dictionaries.ts            # compact dictionary copies for the app, after build_dictionaries.py (--check only compares)
 node scripts/build-brand-assets.ts                # regenerate the PNG icons and link-preview image from public/icon.svg — only on purpose
 node scripts/audit-public.ts                      # public artifact allowlist audit
 node scripts/check-budgets.ts                     # size budgets of the build (budgets.json; raise a limit only by decision)
@@ -59,6 +62,7 @@ node .claude/skills/regression-gate/scripts/lint-skills.mjs         # skills and
 node .claude/skills/regression-gate/scripts/project-facts.mjs --check   # stated numbers equal the source
 node .claude/skills/regression-gate/scripts/check-requirements.mjs  # 4.0 matrix: ids, statuses, evidence
 runtime\python312\python.exe -I -B scripts\verify\verify_lessons.py   # lesson examples, calculations, programs
+runtime\python312\python.exe -I -B scripts\verify\chess_puzzles.py --jobs 4   # all chess positions, by a second program
 node .claude/skills/math-integrity/scripts/corpus-inventory.mjs
 runtime\python312\python.exe -I scripts\verify\verify_corpus_sympy.py [--stamp]
 runtime\python312\python.exe -I scripts\verify\verify_steps.py   # every worked-solution step, exact re-derivation

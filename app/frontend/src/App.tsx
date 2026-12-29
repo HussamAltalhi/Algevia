@@ -24,6 +24,8 @@ const loadPerformancePage = () => import('./ui/pages/PerformancePage.tsx');
 const loadVizPage = () => import('./ui/pages/VizPage.tsx');
 const loadLabsPage = () => import('./ui/pages/LabsPage.tsx');
 const loadLogicPage = () => import('./ui/pages/LogicPage.tsx');
+const loadPackPage = () => import('./ui/pages/PackPage.tsx');
+const loadEditorPage = () => import('./ui/pages/EditorPage.tsx');
 const loadHistoryPage = () => import('./ui/pages/HistoryPage.tsx');
 const loadReviewPage = () => import('./ui/pages/ReviewPage.tsx');
 const loadSmartPage = () => import('./ui/pages/SmartPage.tsx');
@@ -53,6 +55,8 @@ const PerformancePage = lazy(loadPerformancePage);
 const VizPage = lazy(loadVizPage);
 const LabsPage = lazy(loadLabsPage);
 const LogicPage = lazy(loadLogicPage);
+const PackPage = lazy(loadPackPage);
+const EditorPage = lazy(loadEditorPage);
 const HistoryPage = lazy(loadHistoryPage);
 const ReviewPage = lazy(loadReviewPage);
 const SmartPage = lazy(loadSmartPage);
@@ -112,6 +116,8 @@ const PAGE_CODE: Record<Route, () => Promise<unknown>> = {
   crosswords: loadCrosswordPage,
   wordsearch: loadWordSearchPage,
   logic: loadLogicPage,
+  pack: loadPackPage,
+  editor: loadEditorPage,
   performance: loadPerformancePage,
   history: loadHistoryPage,
   workbook: loadWorkbook,
@@ -371,6 +377,8 @@ export default function App() {
               {route === 'crosswords' && <CrosswordPage />}
               {route === 'wordsearch' && <WordSearchPage />}
               {route === 'logic' && <LogicPage />}
+              {route === 'pack' && <PackPage />}
+              {route === 'editor' && <EditorPage />}
               {route === 'performance' && <PerformancePage />}
               {route === 'history' && <HistoryPage />}
               {route === 'workbook' && <Workbook />}

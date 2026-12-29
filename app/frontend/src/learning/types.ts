@@ -31,6 +31,12 @@ export const PUZZLE_KINDS = [
   'mines',
   'sliding',
   'memory',
+  // Algevia 4.0 Release Y (D-88)
+  'chess',
+  'cryptogram',
+  'anagram',
+  'arithcross',
+  'mental',
 ] as const;
 export type Mode = 'practice' | 'test' | 'play';
 export type SessionStatus = 'active' | 'completed' | 'abandoned';
@@ -109,6 +115,12 @@ export interface PuzzleItem {
   /** Sudoku: the player's digits, row-major ("0" = empty); crossword: letters per cell; word search: found word ids */
   progress?: string;
   activeMs: number;
+  /** Release Y: the same puzzle had just been finished on this page and was started again, so its solution was known;
+   *  or a round of mental arithmetic was started again, whose answers are shown one by one
+   *  (docs/ASSESSMENT.md §33); absent in older results */
+  again?: true;
+  /** Release Y, mental arithmetic: why the round ended before its last question */
+  stopped?: 'time' | 'player';
 }
 
 export type SessionItem = MathItem | PuzzleItem;
@@ -207,9 +219,12 @@ export interface Reason {
 }
 /** Where a practice session came from (optional; absent for ordinary practice and for every session before 3.0). */
 export interface SessionOrigin {
-  kind: 'smart' | 'review' | 'daily' | 'collection';
-  /** daily challenge: the local date it belongs to, YYYY-MM-DD */
+  /** 'pack' (Release Y): a puzzle of the daily puzzle pack */
+  kind: 'smart' | 'review' | 'daily' | 'collection' | 'pack';
+  /** daily challenge and puzzle pack: the local date it belongs to, YYYY-MM-DD */
   date?: string;
+  /** puzzle pack: version and options (learning/pack.ts, packCode) */
+  pack?: string;
   /** Release N (D-76), Smart Practice: the planned length in active minutes (a guide; it never ends the session) */
   minutes?: number;
   /** exercise id → reason */

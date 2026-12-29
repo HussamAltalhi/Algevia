@@ -4,6 +4,7 @@
 // and CSS, single series, each with a text or table equivalent; nothing is fetched, so everything works offline.
 import { TableFrame } from '../parts.tsx';
 import { useMemo, useState } from 'react';
+import { parseMental } from '../../engines/logic/mental.ts';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import type { Filters } from '../../learning/metrics.ts';
 import {
@@ -60,6 +61,12 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
         : k === 'wordsearch'
           ? t('nav.wordsearch')
           : t(`logic.kind.${k}`);
+  /** the options of a round of mental arithmetic; times are compared only within them */
+  const roundText = (options: string) => {
+    const o = parseMental(options);
+    const ops = `\u2066${o.ops.map((x) => ({ '+': '+', '-': '−', '*': '×', '/': '÷' })[x]).join(' ')}\u2069`;
+    return t('prog.rec.round', { n: o.count, ops }) + (o.limit ? ` · ${t('prog.rec.limit', { n: o.limit })}` : '');
+  };
   const studyTotal = study.math + study.cs + study.puzzles;
 
   return (
@@ -221,7 +228,7 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
               <ul className="text-sm" data-testid="prog-fastest">
                 {records.fastest.map((f) => (
                   <li key={f.key}>
-                    {`${kindName(f.kind)}${f.level ? ` · ${f.level}` : ''} — ${fmtDuration(f.ms)} · ${date(f.at)}`}
+                    {`${kindName(f.kind)}${f.level ? ` · ${f.level}` : ''}${f.options ? ` · ${roundText(f.options)}` : ''} — ${fmtDuration(f.ms)} · ${date(f.at)}`}
                   </li>
                 ))}
               </ul>

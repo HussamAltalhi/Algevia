@@ -8,12 +8,13 @@ decision O-09 (opt-in IndexedDB + optional D1) are designed in `docs/cloud/DATAB
 |---|---|---|---|
 | Verified corpus | `app/frontend/public/data/mathematics/<slug>/level-<n>/part-NNN.json` | JSON, 250 records/chunk | yes |
 | Manifests | `public/data/manifest.json`, `…/<slug>/manifest.json`, `difficulty-levels.json` | JSON | yes |
-| Crossword dictionaries | `public/data/dictionaries/{ar,en}.json` + `manifest.json` | JSON | yes |
+| Crossword dictionaries | `public/data/dictionaries/{ar,en}.json` (2.0), `{ar,en}-3.json` (3.0) + `manifest.json`; compact copies of 3.0 for the app in `dictionaries/app/` (D-88) | JSON | yes |
 | Dictionary sources | `data/source/dictionaries/` | JSON | repo only |
 | Legacy DB exports | `data/private/legacy-migration/` | JSONL + manifest | **no** (git-ignored) |
 | Library catalogs | `library/_catalog/`, `catalog/` | JSON + CSV | **no** |
 | Settings, favorites, recent categories | browser LocalStorage `algevia:v2:*` | JSON (versioned, sanitized) | per browser |
 | Practice batches | user-downloaded files (`Save batch (JSON)`) | JSON | user's disk |
+| Puzzles made in the editor | IndexedDB `algevia-results`, store `items`, kind `custom-puzzle`; never synchronised (D-88) | JSON records | this browser only |
 | Offline copies | Cache API: `algevia-shell-*`, `algevia-fonts`, `algevia-data-v2` | HTTP responses | per browser |
 | In-flight state | React memory | — | — |
 

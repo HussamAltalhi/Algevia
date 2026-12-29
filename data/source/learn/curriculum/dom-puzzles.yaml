@@ -14,6 +14,7 @@ subjects:
         covers: [sudoku]
         lessons:
           - { id: les-puzzle-sudoku, status: published }
+          - { id: les-puzzle-sudoku-advanced, status: published }
       - id: top-puzzle-kakuro
         title: { en: 'Sum grid', ar: 'شبكة المجاميع' }
         covers: [kakuro]
@@ -34,6 +35,16 @@ subjects:
         covers: [magic]
         lessons:
           - { id: les-puzzle-magic, status: published }
+      - id: top-puzzle-arithcross
+        title: { en: 'Arithmetic crossword', ar: 'المعادلات المتقاطعة' }
+        covers: [arithcross]
+        lessons:
+          - { id: les-puzzle-arithcross, status: published }
+      - id: top-puzzle-mental
+        title: { en: 'Mental arithmetic', ar: 'الحساب الذهني' }
+        covers: [mental]
+        lessons:
+          - { id: les-puzzle-mental, status: published }
       - id: top-puzzle-cryptarithm
         title: { en: 'Letter sums', ar: 'جمع الحروف' }
         covers: [cryptarithm]
@@ -71,6 +82,16 @@ subjects:
         covers: [wordsearch]
         lessons:
           - { id: les-puzzle-wordsearch, status: published }
+      - id: top-puzzle-cryptogram
+        title: { en: 'Cryptograms', ar: 'النصوص المشفرة' }
+        covers: [cryptogram]
+        lessons:
+          - { id: les-puzzle-cryptogram, status: published }
+      - id: top-puzzle-anagram
+        title: { en: 'Anagrams', ar: 'ترتيب الحروف' }
+        covers: [anagram]
+        lessons:
+          - { id: les-puzzle-anagram, status: published }
   - id: sub-logic-puzzles
     title: { en: 'Logic puzzles', ar: 'ألغاز المنطق' }
     objectives:
@@ -108,3 +129,8 @@ subjects:
         covers: [memory]
         lessons:
           - { id: les-puzzle-memory, status: published }
+      - id: top-puzzle-chess
+        title: { en: 'Chess puzzles', ar: 'ألغاز الشطرنج' }
+        covers: [chess]
+        lessons:
+          - { id: les-puzzle-chess, status: published }

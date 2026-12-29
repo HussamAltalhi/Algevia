@@ -13,8 +13,8 @@
     en: 'A digit that an empty cell can still hold, because nothing known so far rules it out.'
     ar: 'رقم ما زال يمكن أن يوضع في خانة فارغة، لأن ما نعرفه حتى الآن لا يستبعده.'
   context:
-    en: 'Candidates are written small in the cell as pencil marks.'
-    ar: 'تُكتب الأرقام الممكنة صغيرة في الخانة على شكل علامات قلم.'
+    en: 'Candidates are written small in the cell as pencil marks. The Sudoku page uses the same name.'
+    ar: 'تُكتب الأرقام الممكنة صغيرة في الخانة على شكل علامات قلم. وتسميها صفحة السودوكو: المرشّحات.'
   domains: [dom-puzzles]
   related: [trm-naked-single, trm-hidden-single]
 - id: trm-naked-single
@@ -75,6 +75,48 @@
     ar: 'رقم له موضعان بالضبط في كل من صفين، والموضعان في العمودين نفسيهما في المرتين. عندئذ يُحذف الرقم من الخانات الأخرى في هذين العمودين. ويصح ذلك أيضًا إذا تبادلت الصفوف والأعمدة الأدوار.'
   domains: [dom-puzzles]
   related: [trm-pointing-pair, trm-naked-pair]
+- id: trm-naked-triple
+  term: { en: 'naked triple', ar: 'ثلاثي ظاهر' }
+  definition:
+    en: 'Three cells of the same row, column or box that together hold only three candidates. The other cells there lose these digits. A single cell need not hold all three.'
+    ar: 'ثلاث خانات في صف واحد أو عمود واحد أو مربع واحد ليس فيها معًا إلا ثلاثة أرقام ممكنة. فتُحذف هذه الأرقام من الخانات الأخرى هناك. ولا يلزم أن تحمل خانة واحدة الأرقام الثلاثة كلها.'
+  domains: [dom-puzzles]
+  related: [trm-naked-pair, trm-hidden-triple]
+- id: trm-hidden-triple
+  term: { en: 'hidden triple', ar: 'ثلاثي مخفي' }
+  definition:
+    en: 'Three digits that fit only into the same three cells of a row, column or box. These cells lose all other candidates.'
+    ar: 'ثلاثة أرقام لا تقع في صف أو عمود أو مربع إلا في الخانات الثلاث نفسها. فيُحذف من هذه الخانات كل رقم ممكن آخر.'
+  domains: [dom-puzzles]
+  related: [trm-hidden-pair, trm-naked-triple]
+- id: trm-swordfish
+  term: { en: 'swordfish', ar: 'سمكة السيف' }
+  definition:
+    en: 'A digit whose places in three rows all lie in the same three columns. The digit can then be removed from the other cells of these columns. The same holds with rows and columns exchanged.'
+    ar: 'رقم لا تخرج مواضعه في ثلاثة صفوف عن الأعمدة الثلاثة نفسها. عندئذ يُحذف الرقم من الخانات الأخرى في هذه الأعمدة. ويصح ذلك أيضًا إذا تبادلت الصفوف والأعمدة الأدوار.'
+  domains: [dom-puzzles]
+  related: [trm-x-wing]
+- id: trm-xy-wing
+  term: { en: 'XY-Wing', ar: 'جناح XY' }
+  definition:
+    en: 'A pivot cell with the candidates $x$ and $y$ sees a cell with $x$ and $z$ and a cell with $y$ and $z$. One of these two wings is $z$ in any case, so cells that see both lose $z$.'
+    ar: 'خانة محور فيها الرقمان الممكنان $x$ و$y$ ترى خانة فيها $x$ و$z$ وخانة فيها $y$ و$z$. أحد هذين الجناحين $z$ في كل حال، فيُحذف $z$ من الخانات التي ترى الجناحين.'
+  domains: [dom-puzzles]
+  related: [trm-xyz-wing, trm-candidate]
+- id: trm-xyz-wing
+  term: { en: 'XYZ-Wing', ar: 'جناح XYZ' }
+  definition:
+    en: 'An XY-Wing whose pivot holds $z$ as a third candidate. Only cells that see the pivot and both wings lose $z$.'
+    ar: 'جناح XY يحمل محوره $z$ رقمًا ممكنًا ثالثًا. ولا يُحذف $z$ إلا من الخانات التي ترى المحور والجناحين معًا.'
+  domains: [dom-puzzles]
+  related: [trm-xy-wing]
+- id: trm-sudoku-colouring
+  term: { en: 'colouring (Sudoku)', ar: 'التلوين' }
+  definition:
+    en: 'A chain of places of one digit, linked by rows, columns and boxes with exactly two places, gets two colours in turn. One colour is right everywhere, the other wrong everywhere.'
+    ar: 'سلسلة من مواضع رقم واحد تربط بينها صفوف وأعمدة ومربعات فيها موضعان بالضبط، وتأخذ لونين بالتناوب. أحد اللونين صحيح في كل مكان، والآخر خاطئ في كل مكان.'
+  domains: [dom-puzzles]
+  related: [trm-x-wing, trm-contradiction]
 - id: trm-run
   term: { en: 'run of cells', ar: 'امتداد الخانات' }
   definition:

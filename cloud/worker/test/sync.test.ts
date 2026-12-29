@@ -609,7 +609,7 @@ describe('learning sessions (D-62)', () => {
   it('malformed session payloads are refused whole (400)', async () => {
     const bad = [
       { session: { ...session('not-a-ulid', 'active') } },
-      { session: { ...session(ulid(), 'active'), activity: 'chess' } },
+      { session: { ...session(ulid(), 'active'), activity: 'draughts' } },
       { session: { ...session(ulid(), 'active'), status: 'graded' } },
       { session: { ...session(ulid(), 'active'), startedAt: -1 } },
       { session: 'text' },
@@ -701,9 +701,10 @@ describe('logic-puzzle sessions (Release F, D-68)', () => {
   });
 
   it('every new puzzle activity is accepted; finality, supersession and deletion work as for other sessions', async () => {
-    // Release F kinds, then Release L (D-74) groups B and C
+    // Release F kinds, then Release L (D-74) groups B and C, then Algevia 4.0 Release Y (D-88)
     const kinds = ['nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'];
     kinds.push('numberpath', 'consecutive', 'numsearch', 'logicgrid', 'pattern', 'mines', 'sliding', 'memory');
+    kinds.push('chess', 'cryptogram', 'anagram', 'arithcross', 'mental');
     for (const a of kinds) await ok(DEVICE_A, [sess(ulid(), 'upsert', T0, puzzleSession(ulid(), a, 'completed'))]);
     expect(await rows('SELECT count(*) AS n FROM puzzle_sessions')).toEqual([{ n: kinds.length }]);
     const sid = ulid();

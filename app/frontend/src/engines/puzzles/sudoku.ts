@@ -21,6 +21,8 @@ export interface SudokuPuzzle {
   seed: string;
   generatorVersion: string;
   fingerprint: string;
+  /** made in the puzzle editor (D-88): the id of the stored puzzle; absent on generated puzzles */
+  custom?: string;
 }
 
 export type Technique =

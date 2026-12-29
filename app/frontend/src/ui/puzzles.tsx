@@ -36,6 +36,10 @@ export function SudokuGrid({ p, showSolution, cell = 2.1 }: { p: SudokuPuzzle; s
   );
 }
 
+/** The side of a crossword cell: smaller on a narrow screen, never below 24 px; a wider board scrolls in its own frame. */
+export const crosswordCell = (cols: number, rem = 2.2) =>
+  `min(${rem}rem, max(1.5rem, calc((100vw - 4.5rem) / ${cols})))`;
+
 export function CrosswordView({
   cw,
   showSolution,
@@ -50,36 +54,39 @@ export function CrosswordView({
 }) {
   const t = useT();
   const dir = cw.language === 'ar' ? 'rtl' : 'ltr';
+  const side = crosswordCell(cw.cols, cell);
   return (
-    <div className="flex flex-col gap-4 lg:flex-row" lang={cw.language} dir={dir}>
+    <div className="flex min-w-0 flex-col gap-4 lg:flex-row" lang={cw.language} dir={dir}>
       {!gridHidden && (
-        <div
-          role="grid"
-          aria-label={cw.id}
-          dir={dir}
-          className="inline-grid self-start border border-ink"
-          style={{ gridTemplateColumns: `repeat(${cw.cols}, ${cell}rem)` }}
-          data-testid="crossword-grid"
-        >
-          {cw.grid.flatMap((row, r) =>
-            row.map((ch, c) => (
-              <div
-                key={`${r}-${c}`}
-                role="gridcell"
-                className={`relative border border-line ${ch === null ? 'bg-ink' : 'bg-surface'}`}
-                style={{ height: `${cell}rem` }}
-              >
-                {cw.numbers[r][c] !== null && (
-                  <span className="absolute start-0.5 top-0 text-[0.6rem] leading-none text-sub" dir="ltr">
-                    {cw.numbers[r][c]}
-                  </span>
-                )}
-                {ch !== null && showSolution && (
-                  <span className="flex h-full items-center justify-center text-lg font-semibold">{ch}</span>
-                )}
-              </div>
-            )),
-          )}
+        <div className="max-w-full self-start overflow-x-auto">
+          <div
+            role="grid"
+            aria-label={cw.id}
+            dir={dir}
+            className="inline-grid border border-ink"
+            style={{ gridTemplateColumns: `repeat(${cw.cols}, ${side})` }}
+            data-testid="crossword-grid"
+          >
+            {cw.grid.flatMap((row, r) =>
+              row.map((ch, c) => (
+                <div
+                  key={`${r}-${c}`}
+                  role="gridcell"
+                  className={`relative border border-line ${ch === null ? 'bg-ink' : 'bg-surface'}`}
+                  style={{ height: side }}
+                >
+                  {cw.numbers[r][c] !== null && (
+                    <span className="absolute start-0.5 top-0 text-[0.6rem] leading-none text-sub" dir="ltr">
+                      {cw.numbers[r][c]}
+                    </span>
+                  )}
+                  {ch !== null && showSolution && (
+                    <span className="flex h-full items-center justify-center text-lg font-semibold">{ch}</span>
+                  )}
+                </div>
+              )),
+            )}
+          </div>
         </div>
       )}
       <div className="grid flex-1 gap-4 sm:grid-cols-2">
@@ -92,7 +99,7 @@ export function CrosswordView({
                   <span className="min-w-6 font-semibold" dir="ltr">
                     {c.number}.
                   </span>
-                  <span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
                     {c.clue}{' '}
                     <span className="text-sub" dir="ltr">
                       ({c.length}

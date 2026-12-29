@@ -8,24 +8,44 @@
 //    generated puzzle itself (so a resumed puzzle never depends on regenerating it with a newer dictionary or
 //    generator) and the puzzle-specific state below (pencil marks, found words, tile arrangement, …). It stays on this
 //    device and is removed when the session is completed, ended or discarded.
-//  - Six puzzles use it: Sudoku, crosswords, word search, number search, sliding tiles and memory pairs. The twelve
-//    logic boards keep resuming from the session's `progress` (Release N), unchanged.
+//  - Eleven puzzles use it: Sudoku, crosswords, word search, number search, sliding tiles and memory pairs, and since
+//    Release Y chess, cryptograms, anagrams, arithmetic crosswords and mental arithmetic. The eleven other logic boards
+//    keep resuming from the session's `progress` (Release N), unchanged.
 //  - Every record is checked before it is resumed (checkPlay): a record that does not match its session, its puzzle or
 //    the rules of the puzzle (a changed given digit, an impossible tile arrangement, …) is never "repaired" — the page
 //    explains it and offers to discard it; the data stays until the owner discards it.
+import { normalizeArabic, normalizeEnglish } from '../engines/puzzles/arabic.ts';
 import type { SudokuPuzzle } from '../engines/puzzles/sudoku.ts';
 import type { Crossword } from '../engines/puzzles/crossword.ts';
 import type { WordSearch } from '../engines/puzzles/wordsearch.ts';
 import type { NumberSearchPuzzle } from '../engines/logic/numsearch.ts';
 import type { SlidingPuzzle } from '../engines/logic/sliding.ts';
 import type { MemoryPuzzle } from '../engines/logic/memory.ts';
+import type { ChessPuzzle } from '../engines/logic/chess.ts';
+import type { CryptogramPuzzle } from '../engines/logic/cryptogram.ts';
+import type { AnagramPuzzle } from '../engines/logic/anagram.ts';
+import type { ArithCrossPuzzle } from '../engines/logic/arithcross.ts';
+import type { MentalPuzzle } from '../engines/logic/mental.ts';
 import type { PlayRecord } from './store.ts';
 import type { LearningSession, PuzzleItem } from './types.ts';
 
 /** Version of the play-state format; a record with another version is reported as unsupported, never guessed at. */
 export const PLAY_SCHEMA = 1;
 /** The puzzles resumed from a play record. */
-export const PLAY_KINDS = ['sudoku', 'crossword', 'wordsearch', 'numsearch', 'sliding', 'memory'] as const;
+export const PLAY_KINDS = [
+  'sudoku',
+  'crossword',
+  'wordsearch',
+  'numsearch',
+  'sliding',
+  'memory',
+  // Algevia 4.0 Release Y (D-88); the shapes of the kinds above are unchanged
+  'chess',
+  'cryptogram',
+  'anagram',
+  'arithcross',
+  'mental',
+] as const;
 export type PlayKind = (typeof PLAY_KINDS)[number];
 export const isPlayKind = (k: string): k is PlayKind => (PLAY_KINDS as readonly string[]).includes(k);
 
@@ -82,8 +102,60 @@ export interface MemoryState {
   moves: number;
   hints: number;
 }
-export type PlayState = SudokuState | CrosswordState | WordSearchState | NumSearchState | SlidingState | MemoryState;
-export type PlayPuzzle = SudokuPuzzle | Crossword | WordSearch | NumberSearchPuzzle | SlidingPuzzle | MemoryPuzzle;
+export interface ChessState {
+  /** the moves of both sides so far, as "e2e4" */
+  moves: string[];
+  /** wrong tries */
+  tries: number;
+  /** own moves (0, 1, …) found only after a wrong try or after the hint that names the move */
+  missed: number[];
+  hints: number;
+}
+export interface CryptogramState {
+  /** the letter entered for each letter id: index into the alphabet + 1, 0 = open */
+  vals: number[];
+  hints: number;
+}
+export interface AnagramState {
+  /** the accepted answers as typed, '' = open */
+  answers: string[];
+  /** hint stages used per word */
+  help: number[];
+  hints: number;
+}
+export interface ArithCrossState {
+  /** the numbers on the board, row-major (0 = empty or no number cell) */
+  vals: number[];
+  hints: number;
+}
+export interface MentalState {
+  /** the answers given so far, in order */
+  answers: number[];
+}
+export type PlayState =
+  | SudokuState
+  | CrosswordState
+  | WordSearchState
+  | NumSearchState
+  | SlidingState
+  | MemoryState
+  | ChessState
+  | CryptogramState
+  | AnagramState
+  | ArithCrossState
+  | MentalState;
+export type PlayPuzzle =
+  | SudokuPuzzle
+  | Crossword
+  | WordSearch
+  | NumberSearchPuzzle
+  | SlidingPuzzle
+  | MemoryPuzzle
+  | ChessPuzzle
+  | CryptogramPuzzle
+  | AnagramPuzzle
+  | ArithCrossPuzzle
+  | MentalPuzzle;
 
 export type PlayProblem = 'schema' | 'mismatch' | 'puzzle' | 'state';
 export type PlayCheck = { ok: true } | { ok: false; problem: PlayProblem };
@@ -123,6 +195,14 @@ export function reachable(start: readonly number[], board: readonly number[], n:
   const zb = board.indexOf(0);
   const dist = Math.abs(Math.floor(zs / n) - Math.floor(zb / n)) + Math.abs((zs % n) - (zb % n));
   return parity(perm) === dist % 2;
+}
+
+/** The letters of each alphabet (engines/logic/cryptogram.ts, ALPHABET). */
+export const CRYPTOGRAM_LETTERS = { ar: 33, en: 26 } as const;
+/** An answer counts as found only when it is one of the accepted words (engines/logic/anagram.ts, checkAnagram). */
+function found(w: AnagramPuzzle['words'][number], answer: string, language: 'ar' | 'en'): boolean {
+  const same = language === 'ar' ? normalizeArabic : normalizeEnglish;
+  return Array.isArray(w.accepted) && w.accepted.some((x) => same(x) === same(answer));
 }
 
 function checkState(kind: PlayKind, puzzle: unknown, state: unknown): boolean {
@@ -194,6 +274,67 @@ function checkState(kind: PlayKind, puzzle: unknown, state: unknown): boolean {
       const m = new Set(s.matched);
       // matched cards come in whole pairs, and each pair took at least one turn
       return s.matched.every((i) => m.has(p.partner[i])) && isInt(s.moves, s.matched.length / 2) && isInt(s.hints);
+    }
+    case 'chess': {
+      const p = puzzle as unknown as ChessPuzzle;
+      const s = state as unknown as ChessState;
+      if (typeof p.fen !== 'string' || !Array.isArray(p.line) || !Array.isArray(s.moves)) return false;
+      const own = p.goal === 'mate' ? p.moves : 1;
+      // the opponent answers at once, so a paused game has an even number of moves; whether they are legal needs the
+      // rules of chess, which are loaded only for that (ui/resume.tsx)
+      return (
+        s.moves.length % 2 === 0 &&
+        s.moves.length < 2 * own &&
+        s.moves.every((m) => typeof m === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)) &&
+        distinctInts(s.missed, own) &&
+        isInt(s.tries) &&
+        isInt(s.hints)
+      );
+    }
+    case 'cryptogram': {
+      const p = puzzle as unknown as CryptogramPuzzle;
+      const s = state as unknown as CryptogramState;
+      return (
+        Array.isArray(p.givens) &&
+        Array.isArray(p.words) &&
+        intArray(s.vals, p.givens.length, 0, CRYPTOGRAM_LETTERS[p.language]) &&
+        p.givens.every((g, i) => g === 0 || s.vals[i] === g) &&
+        isInt(s.hints)
+      );
+    }
+    case 'anagram': {
+      const p = puzzle as unknown as AnagramPuzzle;
+      const s = state as unknown as AnagramState;
+      if (!Array.isArray(p.words) || !Array.isArray(s.answers) || s.answers.length !== p.words.length) return false;
+      return (
+        s.answers.every((a, i) => a === '' || (typeof a === 'string' && found(p.words[i], a, p.language))) &&
+        intArray(s.help, p.words.length, 0, 24) &&
+        isInt(s.hints)
+      );
+    }
+    case 'arithcross': {
+      const p = puzzle as unknown as ArithCrossPuzzle;
+      const s = state as unknown as ArithCrossState;
+      return (
+        Array.isArray(p.givens) &&
+        Array.isArray(p.bank) &&
+        Array.isArray(p.solution) &&
+        intArray(s.vals, p.givens.length, 0, 99) &&
+        p.givens.every((g, i) => g === 0 || s.vals[i] === g) &&
+        // a number stands only in a number cell, and it comes from the list
+        s.vals.every((v, i) => v === 0 || p.givens[i] > 0 || (p.solution[i] > 0 && p.bank.includes(v))) &&
+        isInt(s.hints)
+      );
+    }
+    case 'mental': {
+      const p = puzzle as unknown as MentalPuzzle;
+      const s = state as unknown as MentalState;
+      return (
+        Array.isArray(p.questions) &&
+        Array.isArray(s.answers) &&
+        s.answers.length < p.questions.length &&
+        s.answers.every((a) => isInt(a, 0, 999_999))
+      );
     }
   }
 }

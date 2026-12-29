@@ -1,5 +1,23 @@
 # Release notes
 
+## 2026-12-29 — Algevia 4.0 in progress: puzzles (D-88)
+
+- **Chess puzzles:** 300 original positions in five levels: mate in one, two and three moves, and winning material. Move by
+  tapping, with the keyboard or by typing the move. A wrong move is taken back and you see the reply that refutes it; the
+  solution comes with an explanation.
+- **Cryptograms and anagrams** in Arabic and English. An anagram accepts every word of the word list with the same letters.
+- **Arithmetic crosswords:** equations that cross, with exactly one solution.
+- **Mental arithmetic:** choose the operations, the number of questions and a time limit. Accuracy and time are shown separately.
+- **Hints in stages:** where to look, then why, then the value. This holds for Sudoku and most logic puzzles.
+- **Sudoku strategies:** a solved Sudoku shows every step with the name of its strategy, and a second Sudoku lesson explains
+  triples, swordfish, wings and colouring.
+- **Daily Puzzle Pack:** three or five puzzles of different types for every day, the same on all your devices.
+- **Puzzle Editor:** make your own puzzles of eight types, have them checked, play and print them. They stay on your device.
+- **Printing:** chess puzzles, cryptograms, anagrams and arithmetic crosswords can be added to PDF workbooks.
+- **Six new tutorials** and a learning path for word puzzles.
+- **Best times** in mental arithmetic and chess count only when every answer was right.
+- **Unchanged:** the 17 earlier puzzle types with their saved games, results and workbooks; all 129,000 exercises.
+
 ## 2026-12-28 — Algevia 4.0 in progress: design, Learning Center, lessons, laboratories, personal learning (D-82 … D-87)
 
 - **A new look:** one design for all pages, a menu in groups that fold, search with Ctrl+K, a Home page you arrange

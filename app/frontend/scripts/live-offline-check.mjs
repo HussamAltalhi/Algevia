@@ -128,6 +128,8 @@ for (const r of [
   'review',
   'sudoku',
   'logic',
+  'pack',
+  'editor',
   'workbook',
   'history',
   'performance',
@@ -137,6 +139,14 @@ for (const r of [
   'viz',
   'labs?l=linear-algebra',
   'tools?l=matrix-calculator',
+  'paths?p=pth-linear-algebra-start',
+  'plan',
+  'diagnostic?p=pth-computer-numbers',
+  'revision',
+  'tests?v=exam',
+  'performance?v=knowledge',
+  'performance?v=report',
+  'performance?v=achievements',
 ]) {
   await step(`OFFLINE: route #/${r}`, async () => {
     await go(`#/${r}`);
@@ -204,6 +214,29 @@ await step('OFFLINE: word search generates', async () => {
   await visible(page.getByTestId('ws-grid'), 20000);
   return true;
 });
+await step(
+  'OFFLINE: an exam from downloaded data starts, keeps a typed answer over a reload, and is submitted',
+  async () => {
+    await go('#/tests?v=exam');
+    await page.getByTestId('exam-section-category').first().selectOption('C04');
+    await page.getByTestId('exam-section-quantity').first().fill('2');
+    await page.getByTestId('exam-prepare').click();
+    await page.getByTestId('exam-begin').click();
+    const field = page.getByTestId('answer-form').locator('input').first();
+    await visible(field, 60000);
+    await field.fill('999999');
+    await page.waitForTimeout(1500); // typed answers are stored shortly after the last key
+    await page.reload();
+    await go('#/dashboard');
+    await page.getByTestId('home-resume').click();
+    await visible(field);
+    if ((await field.inputValue()) !== '999999') throw new Error('the typed answer was lost');
+    await page.getByTestId('exam-end').click();
+    await page.getByTestId('exam-end-sure').click();
+    await visible(page.getByTestId('exam-section-row').or(page.getByTestId('retake')));
+    return 'typed answer kept, exam submitted';
+  },
+);
 await step('OFFLINE: Smart Practice starts and records an answer', async () => {
   await go('#/smart');
   // the selection changes with the day and may hold any kind of answer: typed fields, options, an order. Answer until

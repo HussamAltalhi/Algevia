@@ -276,7 +276,8 @@ the reference implementation. Each rule below names the module that holds it; th
   - An optional cover page with contents.
   - Page numbers continue across puzzles and keys.
 
-PDF stays limited to Sudoku, crosswords and word search: mathematics exercises are not exported to PDF.
+PDF stays limited to puzzles: Sudoku, crosswords, word search and the logic puzzles that suit paper (table in `docs/PUZZLE_POLICY.md`
+§5). Mathematics exercises, mental arithmetic included, are not exported to PDF.
 
 ## 9. Known limitations
 
@@ -473,7 +474,7 @@ synchronised copy is never counted twice; abandoned sessions never count.
 | Learning calendar | study time and answered questions per day, 26 weeks | days without a session are empty |
 | Study time | active time of sessions (ActiveClock: idle and hidden time excluded), by mathematics, Computer Science, puzzles and by mode | a session mixing mathematics and CS questions is split by the questions' own active time |
 | Coverage | categories with at least one answered question | categories published in that subject (mathematics 24, CS 16); the levels practised are listed |
-| Personal records | best submitted test score; most answers in a day; longest and current streak of study days; longest run of independent correct answers in time order; fastest completed puzzle without hint or reveal | puzzle times only within one kind and level; puzzle completion rates are never averaged with mathematics or across kinds |
+| Personal records | best submitted test score; most answers in a day; longest and current streak of study days; longest run of independent correct answers in time order; fastest puzzle solved alone (§33) | puzzle times only within one kind and level, in mental arithmetic also within the same options; puzzle completion rates are never averaged with mathematics or across kinds |
 | Test history | submitted tests, score as `scoring.ts`, change in percentage points against the previous run of the same repeat chain | timed tests are marked |
 
 Charts are inline CSS bars and a CSS grid (no chart library), each with a table or text equivalent and an accessible
@@ -531,9 +532,11 @@ a phone.
 
 ## 22. Resumable puzzles (3.5.1, FB-11 … FB-17, D-80) — `src/learning/puzzleplay.ts`, `src/ui/play.tsx`, `src/ui/resume.tsx`
 
-- **All 17 puzzle types resume** where they were left: the eleven logic boards (since Release N, through the session's
+- **Every puzzle type resumes** where it was left. The 17 types of 3.5.1: the eleven logic boards (since Release N, through the session's
   `progress`) and, since 3.5.1, Sudoku, crosswords, word search (both games), number search, sliding tiles and memory
-  pairs. Leaving the page, refreshing, closing and reopening the browser, and working offline all keep the puzzle.
+  pairs. The five types of Release Y (D-88) keep a play record too: chess (moves, wrong tries, hints), cryptogram (letters), anagram (answers
+  and hints per word), arithmetic crossword (numbers and hints), mental arithmetic (answers; the clock continues, one try per question as before).
+  Leaving the page, refreshing, closing and reopening the browser, and working offline all keep the puzzle.
 - **Model.** The learning session (`LearningSession`, unchanged shape and `SESSION_SCHEMA` 1) stays the record of the
   attempt: stable id, puzzle reference (id, fingerprint, generator version, seed, language, parameters including the
   dictionary version and difficulty), progress, hints, reveal, active time, created/updated and status. For the six
@@ -775,9 +778,102 @@ Replayed from the history, with the time of the answer that reached each step; n
 | Solved alone | different exercises solved without help | 100, 500, 2000 |
 | Hard ones | the same, levels 4 and 5 | 10, 50, 200 |
 | Tests | submitted tests, 10 questions or more, 90 % or more | 1, 5, 20 |
-| Puzzles | puzzles completed without help | 1, 25, 100 |
+| Puzzles | puzzles solved alone (§33) | 1, 25, 100 |
 
 A test counts as a whole: a step is reached when it was submitted. Opening pages, reading and help count for none of them.
 
 Tests for §24–§32: `tests/unit/personal-learning.test.ts`, `tests/unit/exam.test.ts`, `tests/unit/launch.test.ts`,
 `tests/unit/exercise-types.test.ts`, `tests/e2e/personal.spec.ts`.
+
+## 33. The puzzle types of Release Y (D-88) — `src/ui/logic/{ChessPlay,WordNumberPlay}.tsx`, `src/learning/puzzleplay.ts`
+
+Five kinds joined the puzzles of §7 and §22: `chess`, `cryptogram`, `anagram`, `arithcross`, `mental`. Session shape, active
+clock, one result per attempt and resuming are the same as for every other puzzle. The exact state is a play record
+(§22), checked by `checkPlay` before it is continued.
+
+| Kind | `total` | `correct` | `completed` |
+|---|---|---|---|
+| Chess | the player's own moves in the line (1 to 3) | own moves found without a wrong try before them and without a hint that names the move | the task is solved |
+| Cryptogram | letters to find (without the given ones) | of these, right in the moment of saving | the whole sentence is right |
+| Anagram | words of the round | words answered with a listed word | all words are found |
+| Arithmetic crossword | numbers of the list | numbers in their place | every equation is true |
+| Mental arithmetic | questions of the round | right answers | every question was answered, right or wrong |
+
+- **Chess.** A legal move that does not solve the task is taken back together with the reply that refutes it, and counted as a
+  wrong try. A move the rules forbid is not a try, and neither is a typed text that fits several moves: the page
+  asks which one is meant. Any move that keeps the forced mate in the stated number of moves counts as right.
+  "Restart" within an attempt puts the pieces back but keeps its wrong tries and hints.
+- **Anagram.** Right letters without a listed word are answered as "not in the list". That is no error: nothing is counted.
+- **Mental arithmetic: accuracy and time stay apart (brief §33).** The result shows right answers of answered questions, accuracy,
+  active time, and active time per answer. They are never combined into one number. One try per question. The time limit (none, 1, 2, 3 or
+  5 minutes) runs on active time. A round that is stopped or runs out of time is saved with what was answered and with the
+  reason (`stopped`: `player` or `time`), and is not *completed*. A round without an answer is no result. The answers are shown one by one; a round
+  that is started again before its end, on the page or from the workspace, therefore stays in the history without being a result, and the
+  new round is marked as a second attempt (`again`). Rounds with other operations, another number of questions or another limit are
+  other exercises: **a best time is compared only within the same options and level.**
+  Results History shows *right / answered* and the accuracy of each round next to its progress (right of all questions). Performance adds up
+  all rounds of the filter: accuracy = right / answered (from 5 answers on, the minimum of §18), and active time / answered. The time of a
+  round that was stopped includes the question that was left open.
+- **Solved alone** (personal records of §18, achievement "Puzzles" of §32) means completed without a hint or a reveal, at the first attempt. A
+  chess task and a round of mental arithmetic can be finished with wrong answers on the way; they are solved alone only when every answer
+  was right at once.
+- **A second attempt right after the end.** A solved or revealed board takes no more input. "Restart" then begins a new attempt with its own
+  hints and time. The solution was just seen, so the session is marked (`again: true`): it stands in the history, and is neither a
+  personal record nor "solved alone". Before Release Y a changed cell of a finished board was recorded as another quick result.
+- **Continuing.** `checkPlay` accepts a stored board only if it could have been reached: letters of the alphabet, listed anagram answers, numbers of
+  the list in number cells, answers of the round. For chess the moves are replayed by the rules. Anything else is explained and never repaired (§22).
+- Mental arithmetic counts as a puzzle and never as mathematics evidence: it changes no accuracy, mastery, Mistake Bank or
+  review date of §3–§13.
+
+## 34. Daily puzzle pack (Release Y, D-88) — `src/learning/pack.ts`, `src/ui/pages/PackPage.tsx`
+
+- **The plan is a function of the date and the choices:** 3 or 5 puzzles, easy, medium or hard, and the language of the word
+  puzzles. The 22 types stand in five groups; a pack of five takes one type of each group, a pack of three takes three neighbouring
+  groups. A group moves on by one type each time it is taken, so every type comes up within five days in packs of five and within nine
+  days in packs of three, and no type stands in the packs of two days in a row. The date is the local calendar day; at midnight the page goes on to the new
+  day unless a day was chosen. `PACK_VERSION` is part of the plan; the groups are never changed or reordered under the same version.
+- **An ordinary puzzle.** Each place is a normal puzzle with a seed made from the date. It is generated on the device: no
+  download, no request. Its session has the origin `{kind: 'pack', date, pack: '1/5/medium/ar'}`.
+- **One result per puzzle.** The state of a place is read from the sessions of that day. *Finished*: the puzzle was solved, its solution was
+  shown, or a round of mental arithmetic was stopped or ran out of time. *Paused*: the board is on this device and continues as the same session. *Away*: it was begun
+  on another device and only its result was synchronised; the page says so and offers a new start here. A finished place is
+  not offered again; if two devices finished it, the first result is shown. "End" and "Restart" in the workspace, and "Restart" in the middle of
+  a round of mental arithmetic, end an attempt without a result; the new attempt belongs to the pack again. A puzzle played again after it was finished is ordinary practice without the origin.
+- **The choices of a day are fixed by its first puzzle.** Until then they can be changed. They are a personal setting (item `pref`, id
+  `pack`) and synchronise with the other settings under the existing consent.
+- **After the whole pack** one suggestion is shown with its reason: the type that went least well one level lower; else the one
+  with the most hints one level lower; else, when everything was solved without help, the hardest one level higher. At level 1
+  or level 5 the level stays, and the text says that it is the lowest or highest one. The suggestion can be ignored.
+- The pack is separate from the Daily Challenge (§14). It adds no streak and no reminder; its puzzles count in Performance
+  like any other puzzle, once.
+
+## 35. Staged hints (Release Y, D-88) — `src/engines/logic/hints.ts`, `src/engines/puzzles/sudoku-steps.ts`
+
+- **Where, why, value.** The first press marks the place, the second gives the reason, the third fills in the value. **Each press
+  counts as one hint.** Entering a value before the last stage leaves the count as it is.
+- A wrong entry is named first; then the reason stage is skipped, because the entry is simply not right. If no short argument exists, the hint
+  says so and gives a value without a reason.
+- Sudoku counts checks and hints together, as before (`hints` of the session); its solving path (every step with its strategy) opens
+  only after the puzzle is solved or revealed.
+- **Meaning of existing results unchanged.** A result with any hint was *with help* before and still is. Older results are not touched. What
+  changed is the number of presses until a value appears, so counts from before Release Y are not comparable one to one with later ones.
+- Which types have stages: `docs/PUZZLE_POLICY.md` §5.
+
+## 36. Custom puzzles (Release Y, D-88) — `src/engines/custom.ts`, `src/learning/custom.ts`, `src/ui/pages/EditorPage.tsx`
+
+- Stored as personal items of the kind `custom-puzzle` on this device only. The kind is not synchronised, and neither are the sessions
+  of custom puzzles; the preview before synchronisation is turned on does not count them. The workspace export contains them.
+- Saving stores what the form showed when the button was pressed. What is typed during the check stays in the form as a change that is not
+  saved. Deleting a puzzle ends its paused game; finished results stay in the history. After a change to the puzzle, a game paused on the earlier
+  version cannot be continued and can be discarded.
+- **No evidence.** The player wrote the solution, so a result says nothing about solving. It stands in Results History with the
+  mark "custom" and counts nowhere else: not in metrics, study time, records, streak, daily goals, achievements, reports or the daily pack.
+  In the CSV export it is marked in the last column (`own_puzzle`).
+- Only a puzzle that passed the check of its type can be played (`docs/PUZZLE_POLICY.md` §4). The check runs again when the puzzle is
+  opened, so a changed or damaged item is refused instead of played. A check that could not run or took too long is no verdict: the
+  same button makes it again.
+- A game keeps the puzzle it was opened with while its moves are saved. A puzzle that is still being made and is not saved is not replaced
+  by another one without a question.
+
+Tests for §33–§36: `tests/unit/{chess,chess-proof-mate,chess-proof-win,words-numbers,hints,sudoku-steps,pack,custom,puzzle-lessons,puzzle-policy}.test.ts`,
+`tests/e2e/puzzles.spec.ts`, `scripts/verify/chess_puzzles.py`.

@@ -12,9 +12,12 @@
 //   study time     = sum of active time of every session (all activities); time per question = active time of
 //                    mathematics sessions / answered questions;
 //   assisted       = a hint or the solution was shown before the scored answer (practice) or used at all;
-//   puzzle completion rate = completed puzzles / played puzzles (puzzles are never mixed into mathematics scores).
+//   puzzle completion rate = completed puzzles / played puzzles (puzzles are never mixed into mathematics scores);
+//   mental arithmetic = right answers / answers given in all rounds, and active time / answers given: two figures, kept
+//                    apart from each other and from mathematics accuracy; a round without an answer counts for neither.
 // A session is counted once (sessions are keyed by their id, so synchronised copies cannot double).
 import { PUZZLE_KINDS, type LearningSession, type MathItem, type PuzzleItem } from './types.ts';
+import { isCustom } from './custom.ts';
 import { finalOutcome } from './scoring.ts';
 
 export interface Filters {
@@ -89,9 +92,14 @@ export interface Metrics {
     PuzzleItem['kind'],
     { played: number; completed: number; assisted: number; avgPercent: number | null }
   >;
+  /** the answers of all rounds of mental arithmetic (Release Y, §33); accuracy null below MIN_EVIDENCE answers */
+  mental: { answered: number; correct: number; accuracy: number | null; msPerAnswer: number | null };
   strongest: Bucket[];
   needsPractice: Bucket[];
 }
+
+/** The questions answered in a round of mental arithmetic, right or wrong: its answers stand in `progress`. */
+export const mentalAnswers = (it: Pick<PuzzleItem, 'progress'>) => (it.progress ? it.progress.split(',').length : 0);
 
 /** Minimum answered questions before a category is called strong or weak. */
 export const MIN_EVIDENCE = 5;
@@ -125,15 +133,15 @@ export const dayOf = (ms: number) => {
   return d.getTime();
 };
 export const DAY = 86_400_000;
-/** Local midnight `n` calendar days after the local midnight `day` (safe across daylight-saving changes). */
-export const addDays = (day: number, n: number) => dayOf(day + n * DAY + DAY / 2);
+/** Local midnight `n` calendar days after the day of `at` — any time of that day (safe across daylight-saving changes). */
+export const addDays = (at: number, n: number) => dayOf(dayOf(at) + n * DAY + DAY / 2);
 
 export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
   const seen = new Set<string>();
   const sessions = all.filter((s) => {
     if (seen.has(s.id)) return false;
     seen.add(s.id);
-    return sessionMatches(s, f);
+    return !isCustom(s) && sessionMatches(s, f);
   });
   const m: Metrics = {
     sessions: sessions.length,
@@ -161,6 +169,7 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
     puzzles: Object.fromEntries(
       PUZZLE_KINDS.map((k) => [k, { played: 0, completed: 0, assisted: 0, avgPercent: null }]),
     ) as Metrics['puzzles'],
+    mental: { answered: 0, correct: 0, accuracy: null, msPerAnswer: null },
     strongest: [],
     needsPractice: [],
   };
@@ -169,6 +178,7 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
   const days = new Map<number, Bucket & { day: number }>();
   const solved = new Set<string>();
   const testScores: number[] = [];
+  let mentalMs = 0;
   const puzzlePct: Record<string, number[]> = Object.fromEntries(PUZZLE_KINDS.map((k) => [k, []]));
   const bump = (map: Map<string, Bucket>, key: string, ok: boolean) => {
     const b = map.get(key) ?? { key, answered: 0, correct: 0, accuracy: null };
@@ -240,6 +250,11 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
       if (it.completed) p.completed++;
       if (it.hints > 0 || it.revealed) p.assisted++;
       if (it.total > 0) puzzlePct[it.kind].push((it.correct / it.total) * 100);
+      if (it.kind === 'mental' && mentalAnswers(it)) {
+        m.mental.answered += mentalAnswers(it);
+        m.mental.correct += it.correct;
+        mentalMs += s.activeMs;
+      }
     }
   }
   m.uniqueSolved = solved.size;
@@ -253,6 +268,8 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
     const xs = puzzlePct[k];
     m.puzzles[k].avgPercent = xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null;
   }
+  if (m.mental.answered >= MIN_EVIDENCE) m.mental.accuracy = rate(m.mental.correct, m.mental.answered);
+  if (m.mental.answered) m.mental.msPerAnswer = Math.round(mentalMs / m.mental.answered);
   const fin = (b: Bucket) => ({ ...b, accuracy: rate(b.correct, b.answered) });
   m.byCategory = [...cats.values()].map(fin).sort((a, b) => a.key.localeCompare(b.key));
   m.byDifficulty = [...levels.values()].map(fin).sort((a, b) => a.key.localeCompare(b.key));

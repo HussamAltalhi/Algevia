@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { achievements } from '../../src/learning/achievements.ts';
 import { ALL_FILTERS } from '../../src/learning/metrics.ts';
 import {
   accuracySplit,
@@ -234,6 +235,52 @@ describe('Performance Dashboard 3.0 (Release N, D-76)', () => {
     expect(r.longestRun).toBe(2);
   });
 
+  it('a chess task with a wrong try or a mental round with a wrong answer is no record and no achievement (D-88)', () => {
+    const at = (kind: 'mental' | 'chess', ms: number, correct: number, options?: string): LearningSession => {
+      const s = puzzle(D(2026, 11, 20), ms, true);
+      const it = s.items[0] as PuzzleItem;
+      return {
+        ...s,
+        activity: kind,
+        items: [
+          {
+            ...it,
+            kind,
+            total: 3,
+            correct,
+            ref: { ...it.ref, params: { ...it.ref.params, kind, ...(options ? { options } : {}) } },
+          },
+        ],
+      };
+    };
+    const all = [
+      at('mental', 9_000, 1, 'asmd-20-0'), // fastest, but two answers were wrong
+      at('mental', 40_000, 3, 'asmd-20-0'),
+      at('mental', 30_000, 3, 'asmd-20-0'),
+      at('mental', 12_000, 3, 'a-10-0'), // another exercise: only additions, half as many
+      at('chess', 5_000, 2),
+      at('chess', 25_000, 3),
+    ];
+    expect(personalRecords(all, [], D(2026, 11, 20)).fastest.map((f) => [f.kind, f.options, f.ms])).toEqual([
+      ['chess', undefined, 25_000],
+      ['mental', 'a-10-0', 12_000],
+      ['mental', 'asmd-20-0', 30_000],
+    ]);
+    const puzzles = achievements({ sessions: all, bank: [], paths: [], answers: [], map: null }).find(
+      (a) => a.id === 'puzzles',
+    );
+    expect(puzzles?.value).toBe(4);
+  });
+
+  it('a second attempt right after the first is no record and no achievement (D-88)', () => {
+    const first = puzzle(D(2026, 11, 21), 80_000, true);
+    const second = puzzle(D(2026, 11, 21), 6_000, true);
+    const again = { ...second, items: [{ ...(second.items[0] as PuzzleItem), again: true as const }] };
+    expect(personalRecords([first, again], [], D(2026, 11, 21)).fastest.map((f) => f.ms)).toEqual([80_000]);
+    const solved = achievements({ sessions: [first, again], bank: [], paths: [], answers: [], map: null });
+    expect(solved.find((a) => a.id === 'puzzles')?.value).toBe(1);
+  });
+
   it('test history: submitted tests only, repeated tests linked with their change', () => {
     const tr = testTrend(matched);
     expect(tr.map((p) => p.pct)).toEqual([50, 100]);
@@ -389,6 +436,17 @@ describe('note links and Smart Practice subject (Release N, D-76)', () => {
       kind: 'kakuro',
       level: 3,
       seed: 'ab_1',
+    });
+    // Release Y: the language of the words and the options of a round belong to the puzzle; anything else is dropped
+    const words = { type: 'puzzle', kind: 'cryptogram', level: 2, seed: 'a', lang: 'ar' };
+    expect(cleanLink(words)).toEqual(words);
+    const round = { type: 'puzzle', kind: 'mental', level: 1, seed: 'b', opts: 'as-10-1' };
+    expect(cleanLink({ ...round, more: 1 })).toEqual(round);
+    expect(cleanLink({ ...round, lang: 'fr', opts: '<b>' })).toEqual({
+      type: 'puzzle',
+      kind: 'mental',
+      level: 1,
+      seed: 'b',
     });
     expect(cleanLink({ type: 'puzzle', kind: 'kakuro', level: 9, seed: 'x' })).toBeUndefined();
     expect(cleanLink({ type: 'puzzle', kind: 'kakuro', level: 2, seed: '<b>' })).toBeUndefined();

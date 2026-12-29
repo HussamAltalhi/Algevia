@@ -12,6 +12,11 @@ entry of 3.0 has theme labels in both languages; the build refuses a clue that c
 of all 992 entries (AUD-029) was model-assisted with every finding checked by hand; root-sharing leaks can only be
 found by review, the build catches whole-word ones.
 
+**Compact copies (D-88).** The app loads `dictionaries/app/{ar,en}-3.json`: the same entries without the fields it never reads
+(normalised form where equal, length, source, licence, review status), with each theme label stored once. They are built from the full
+files by `app/frontend/scripts/build-app-dictionaries.ts`; `--check` and `tests/unit/dictionaries.test.ts` compare both. The full
+files stay published as the record of every entry. A new dictionary version needs the compact copies rebuilt.
+
 Version 2.0:
 
 | Language | Entries | Source | License | Status |

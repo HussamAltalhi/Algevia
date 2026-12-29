@@ -65,7 +65,8 @@ function currentDictionaryFiles(): string[] {
     dictionaries: { file: string; version: string }[];
   };
   const newest = m.dictionaries.map((d) => d.version).sort((a, b) => Number(b) - Number(a))[0];
-  return m.dictionaries.filter((d) => d.version === newest).map((d) => `data/dictionaries/${d.file}`);
+  // Release Y (D-88): the compact copies, which are the files the app loads
+  return m.dictionaries.filter((d) => d.version === newest).map((d) => `data/dictionaries/app/${d.file}`);
 }
 
 /** CL-003 (O-09): origin of the optional private Worker API. Absent — the default, and the Pages build today — means

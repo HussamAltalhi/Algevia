@@ -39,6 +39,7 @@ import { GOALS_ID, normalizeGoals, type Goals } from '../../learning/daily.ts';
 import { Btn, Card, DeleteButton, LevelBadge, useT } from '../kit.tsx';
 import { PageHeader } from '../parts.tsx';
 import { catName, fmtDay, startPractice } from '../learning.tsx';
+import { logicAddress } from '../nav.ts';
 
 /** Exercises of a list of references (those that cannot be read now are counted, not shown). */
 async function resolveAll(refs: MathRef[]): Promise<{ exercises: Exercise[]; missing: number }> {
@@ -156,11 +157,7 @@ function readStored(key: string): unknown[] {
     return [];
   }
 }
-interface PuzzleConfig {
-  kind: string;
-  level: number;
-  seed: string;
-}
+type PuzzleConfig = Parameters<typeof logicAddress>[0];
 const savedPuzzles = () =>
   readStored('algevia.logic.saved').filter(
     (c): c is PuzzleConfig =>
@@ -169,11 +166,16 @@ const savedPuzzles = () =>
       typeof (c as PuzzleConfig).kind === 'string' &&
       typeof (c as PuzzleConfig).seed === 'string',
   );
-const puzzleHash = (c: PuzzleConfig) => `#/logic?k=${c.kind}&l=${c.level}&s=${encodeURIComponent(c.seed)}`;
+const LANGUAGE = { ar: 'العربية', en: 'English' } as const;
+/** What a puzzle is called in a note: type, level, the language of a puzzle with words, and seed. */
+const configText = (t: ReturnType<typeof useT>, c: PuzzleConfig) =>
+  [activityName(t, c.kind), `${t('common.level')} ${c.level}`, c.lang && LANGUAGE[c.lang], `\u2066${c.seed}\u2069`]
+    .filter(Boolean)
+    .join(' · ');
 
 function linkKey(l: NoteLink | null): string {
   if (!l) return '';
-  return l.type === 'category' ? `c|${l.id}` : l.type === 'session' ? `s|${l.id}` : `p|${l.kind}|${l.level}|${l.seed}`;
+  return l.type === 'category' ? `c|${l.id}` : l.type === 'session' ? `s|${l.id}` : `p|${logicAddress(l)}`;
 }
 
 /** Release N (D-76): what a note refers to, shown on the note (a link where there is a page to open). */
@@ -193,8 +195,8 @@ function LinkChip({ link }: { link: NoteLink }) {
       </a>
     );
   return (
-    <a href={puzzleHash(link)} className={`${cls} focus-ring underline`} data-testid="note-link">
-      {`${activityName(t, link.kind)} · ${t('common.level')} ${link.level} · ${link.seed}`}
+    <a href={logicAddress(link)} className={`${cls} focus-ring underline`} data-testid="note-link">
+      {configText(t, link)}
     </a>
   );
 }
@@ -221,11 +223,17 @@ function NoteEditor({ item, onDone }: { item?: PersonalItem<Note>; onDone: () =>
         link: { type: 'session' as const, id: s.id, label: label.slice(0, 120) },
       };
     }),
-    ...puzzles.map((c) => ({
-      key: `p|${c.kind}|${c.level}|${c.seed}`,
-      label: `${t('ws.link.puzzle')}: ${activityName(t, c.kind)} · ${c.level} · ${c.seed}`,
-      link: { type: 'puzzle' as const, kind: c.kind, level: Number(c.level), seed: c.seed },
-    })),
+    ...puzzles.map(({ kind, level, seed, lang, opts }) => {
+      const link: NoteLink = {
+        type: 'puzzle',
+        kind,
+        level: Number(level),
+        seed,
+        ...(lang ? { lang } : {}),
+        ...(opts ? { opts } : {}),
+      };
+      return { key: linkKey(link), label: `${t('ws.link.puzzle')}: ${configText(t, link)}`, link };
+    }),
   ];
   // a stored link that is no longer offered (an older result) stays selectable as it is
   if (link && !options.some((o) => o.key === linkKey(link)))

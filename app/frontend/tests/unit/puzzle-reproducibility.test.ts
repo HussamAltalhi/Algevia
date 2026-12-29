@@ -12,7 +12,8 @@ const recorded = JSON.parse(readFileSync(FIXTURE, 'utf8')) as Golden[];
 describe('historical puzzle reproducibility (D-75)', () => {
   it('every recorded case regenerates the same puzzle at the same generator version', () => {
     const now = new Map(goldenNow().map((g) => [g.case, g]));
-    expect(recorded.length).toBe(78); // 14 logic kinds × 5 levels, 4 crosswords, 4 word searches
+    // 14 logic kinds × 5 levels, 4 crosswords, 4 word searches; Release Y: 3 kinds × 5 and 2 kinds × 2 languages × 5
+    expect(recorded.length).toBe(78 + 15 + 20);
     for (const r of recorded) {
       const g = now.get(r.case);
       expect(g, r.case).toBeDefined();

@@ -197,9 +197,8 @@ test('D01: a lesson without exercises is placed by one question, which is no exe
   await expect(page.locator('[data-testid=placement][data-placement=notAsked]')).toHaveCount(
     (await page.getByTestId('placement').count()) - 1,
   );
+  await expect.poll(async () => ((await stored(page, 'items')) as Item[]).map((i) => i.kind)).toEqual(['diagnostic']);
   expect(await sessionsOf(page)).toEqual([]);
-  const items = (await stored(page, 'items')) as Item[];
-  expect(items.map((i) => i.kind)).toEqual(['diagnostic']);
 });
 
 // ------------------------------------------------------------------ D02, D09

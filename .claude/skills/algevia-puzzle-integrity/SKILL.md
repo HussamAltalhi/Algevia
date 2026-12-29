@@ -28,7 +28,8 @@ Worker (`algevia-sync`).
 
 - The engine and its header comment (rules, uniqueness method), `app/frontend/src/engines/logic/common.ts` (kinds, base
   fields, printable kinds), `app/frontend/src/learning/puzzleplay.ts` (`checkPlay`).
-- `docs/SUDOKU_SPECIFICATION.md`, `docs/CROSSWORD_SPECIFICATION.md`, `docs/ASSESSMENT.md` §7 and §22, D-68, D-74, D-80.
+- `docs/SUDOKU_SPECIFICATION.md`, `docs/CROSSWORD_SPECIFICATION.md`, `docs/ASSESSMENT.md` §7, §22 and §33–§36,
+  `docs/PUZZLE_POLICY.md` (proof and capability of every type), D-68, D-74, D-80, D-88.
 - For 4.0 work, rows F01–F10 of `docs/ALGEVIA_4_REQUIREMENTS.md`.
 
 ## Constraints
@@ -47,14 +48,14 @@ Worker (`algevia-sync`).
    cannot explain a step offers no explanation instead of a guess.
 7. **Original content.** No newspaper, book, app or game-database puzzle, layout or artwork. Word lists, texts and chess
    positions are original or carry a recorded licence.
-8. The 17 existing types, their results and saved games keep working unchanged; a new game is a new kind or mode, never
+8. The existing types, their results and saved games keep working unchanged; a new game is a new kind or mode, never
    a reinterpretation of an old puzzle.
 9. **A new kind** is registered in `LogicKind` or `PUZZLE_KINDS` and in the Worker's `PUZZLE_ACTIVITIES`; the Worker is
    deployed before the app release that uses it.
 10. **Custom puzzles** are validated by the same checker and solver, marked as custom, stored locally, and never counted
     as published or generated content. A type without a sound validator gets no editor.
 
-Type-specific rules for the 4.0 types: [references/new-types.md](references/new-types.md).
+Type-specific rules for the 4.0 types and tools: [references/new-types.md](references/new-types.md).
 
 ## Workflow
 
@@ -75,8 +76,11 @@ Type-specific rules for the 4.0 types: [references/new-types.md](references/new-
 ```
 cd app/frontend
 npx vitest run tests/unit/puzzles.test.ts tests/unit/logic.test.ts tests/unit/logic-l.test.ts tests/unit/wordsearch.test.ts tests/unit/wordsearch-password.test.ts tests/unit/puzzle-reproducibility.test.ts tests/unit/puzzle-sessions.test.ts
-npx playwright test app.spec.ts -g "puzzle" --fully-parallel --workers=4     # needs `npx vite build`
+npx vitest run tests/unit/chess tests/unit/words-numbers tests/unit/hints tests/unit/sudoku-steps tests/unit/pack tests/unit/custom tests/unit/puzzle-policy     # types and tools of D-88
+npx playwright test app.spec.ts puzzles.spec.ts -g "puzzle" --fully-parallel --workers=4     # needs `npx vite build`
 ```
+
+Chess (root): `runtime\python312\python.exe -I -B scripts/verify/chess_puzzles.py --jobs 4`.
 
 `node .claude/skills/regression-gate/scripts/project-facts.mjs --check` (root) confirms that the app and the Worker know
 the same kinds.

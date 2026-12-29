@@ -2,6 +2,9 @@
 // cell sizing and styling, and the active-time clock.
 import { useEffect, useState } from 'react';
 import type { LogicPuzzle } from '../../engines/logic/index.ts';
+import type { Say } from '../../engines/logic/hints.ts';
+import type { Translate } from '../../engines/logic/logicgrid-text.ts';
+import { mentalText } from '../../engines/logic/mental.ts';
 import type { PuzzleRef } from '../../learning/types.ts';
 import { useT } from '../kit.tsx';
 
@@ -11,9 +14,26 @@ export function logicRef(p: LogicPuzzle): PuzzleRef {
     fingerprint: p.fingerprint,
     generatorVersion: p.generatorVersion,
     seed: p.seed,
-    params: { kind: p.kind, level: p.level },
+    // Release Y: what the puzzle was made from besides level and seed
+    ...('language' in p ? { language: p.language } : {}),
+    params: {
+      kind: p.kind,
+      level: p.level,
+      ...(p.kind === 'anagram' ? { dict: p.dictionary } : {}),
+      ...(p.kind === 'mental' ? { options: mentalText(p) } : {}),
+      ...(p.custom ? { custom: p.custom } : {}),
+    },
   };
 }
+
+/** A sentence made by an engine (key and values) in the reader's language; "@key" stands for a translated value. */
+export const sayText = (t: Translate, s: Say) =>
+  t(
+    s.k,
+    Object.fromEntries(
+      Object.entries(s.v ?? {}).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('@') ? t(v.slice(1)) : v]),
+    ),
+  );
 
 export type CellProps = (i: number, label: string) => Record<string, unknown>;
 export const cellSize = (cols: number, rem: number) => `min(${rem}rem, calc((100vw - 4.5rem) / ${cols}))`;

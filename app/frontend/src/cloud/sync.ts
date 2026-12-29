@@ -62,6 +62,7 @@ import {
   saveSession,
   type PersonalItem,
 } from '../learning/store.ts';
+import { isCustom } from '../learning/custom.ts';
 import type { LearningSession } from '../learning/types.ts';
 import { resolveFavorites } from './resolve.ts';
 import { dropAccessToken, getAccessToken, CloudError } from './session.ts';
@@ -227,6 +228,7 @@ async function sessionChanges(records: LocalRecord[]): Promise<{ changes: LocalC
   const changes: LocalChange[] = [];
   let tooLarge = 0;
   for (const s of await listSessions()) {
+    if (isCustom(s)) continue; // a puzzle of the owner's own stays on this device (D-88)
     const rec = known.get(s.id);
     const theirs = rec && 'session' in rec.data ? rec.data.session : null;
     if (rec?.deleted) continue;
@@ -476,7 +478,7 @@ export interface Preview {
 export async function preview(display: boolean): Promise<Preview> {
   const cfg = await getSyncConfig();
   const plan = await planDifferences({ display });
-  const sessions = (await listSessions()).length;
+  const sessions = (await listSessions()).filter((s) => !isCustom(s)).length; // puzzles of the owner's own are never sent
   const items = (await listItems()).filter(syncableItem).length; // local-only kinds (feedback notes) are never sent
   const { LEARNING_KEYS, DISPLAY_KEYS } = await import('./protocol.ts');
   return {

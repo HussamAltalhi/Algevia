@@ -5,6 +5,8 @@
 /** The authored form. Cells are named rNcM: row N from the top, column M from the start of the row, counted from 1. */
 export interface BoardSource {
   rows: string[];
+  /** a chess position: eight rows from rank 8 down, white pieces KQRBNP, black kqrbnp; `mark` names squares (e4, d1-d8) */
+  chess?: boolean;
   boxes?: string;
   regions?: string[];
   mark?: string;
@@ -32,6 +34,7 @@ export interface Board {
   left: string[] | null;
   axes: boolean;
   dir: 'ltr' | 'rtl';
+  chess: boolean;
 }
 
 export const key = (r: number, c: number) => `r${r + 1}c${c + 1}`;
@@ -51,7 +54,14 @@ export function readBoard(src: unknown): Board | null {
   const h = cells.length;
   const w = cells[0].length;
   if (h > MAX || w > MAX || w < 1 || cells.some((r) => r.length !== w || r.some((x) => x.length > 10))) return null;
+  const chess = s.chess === true;
+  if (chess) {
+    if (h !== 8 || w !== 8 || cells.some((r) => r.some((x) => !/^[KQRBNPkqrbnp]?$/.test(x)))) return null;
+    // the names of ranks and files are always shown, and nothing else belongs on a chess board
+    if (Object.keys(s).some((k) => !['rows', 'chess', 'mark'].includes(k))) return null;
+  } else if (s.chess !== undefined) return null;
   const cell = (ref: string): Cell | null => {
+    if (chess) return /^[a-h][1-8]$/.test(ref) ? [8 - Number(ref[1]), 'abcdefgh'.indexOf(ref[0])] : null;
     const m = /^r(\d+)c(\d+)$/.exec(ref);
     if (!m) return null;
     const [r, c] = [Number(m[1]) - 1, Number(m[2]) - 1];
@@ -123,5 +133,6 @@ export function readBoard(src: unknown): Board | null {
     left,
     axes: !!s.axes,
     dir: s.dir ?? 'ltr',
+    chess,
   };
 }

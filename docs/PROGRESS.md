@@ -1,6 +1,67 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-28. Evidence links point to `reports/`.
+Last update: 2026-12-29. Evidence links point to `reports/`.
+
+## 2026-12-29 — Algevia 4.0 Release Y: puzzles (D-88), on `release-y-puzzles`
+
+- **Built (REAL):** F02–F10: chess puzzles, cryptograms, anagrams, arithmetic crosswords, mental arithmetic; daily puzzle pack;
+  puzzle editor for eight types; explained Sudoku steps with 14 strategies; hints in stages. 22 puzzle types, 19 of them
+  printable; 17 and 15 before. Two new pages (`#/pack`, `#/editor`). Rules: `docs/PUZZLE_POLICY.md`, `docs/ASSESSMENT.md`
+  §33–§36. The generators, versions and stored samples of the earlier types are unchanged.
+- **Learning Center:** six new tutorials (one per new type, a second for Sudoku), a path for word puzzles, content 1.4.0: 162 lessons,
+  1,218 worked examples, 623 knowledge questions. Lesson verification: 1,841 items, 2,044 displayed calculations, 252 programs,
+  0 failures, 50 items by review only.
+- **Chess (REAL):** 300 positions, each with exactly one key. Proved by the app's search in the unit tests, and again by
+  `scripts/verify/chess_puzzles.py` with another board model, after five published perft counts.
+- **Offline storage:** the shell precache had 45 KB left at the start. Compact copies of the two dictionaries made room; the limit
+  stays 6,200 KB.
+- **Independent review:** AI agents checked the lessons and word lists, the engines (11 findings) and the pages with printing (24
+  findings). All were corrected, with tests where a test can show the fault; the last one is the order of the release (cloud service
+  first). Corrected among others:
+  - *Puzzles:* four chess positions whose tactic failed in a deeper search were replaced; cryptograms with a second reading, because
+    82 frequent Arabic words were missing from the list that proves the reading; reasons in hints that were not true on the board
+    (cryptarithms, arithmetic crosswords) or were missing (nonograms); own cryptarithms and word searches without a fair solution.
+  - *Daily pack:* in the afternoon the page offered tomorrow's pack; packs of three never offered 4 of the 22 types; a puzzle begun on
+    another device was called damaged; a page left open over midnight stayed on yesterday.
+  - *Editor:* what was typed during a check was lost; "Continue" stayed on Home after a puzzle was deleted.
+  - *Results:* rounds of mental arithmetic had no accuracy in History and Performance.
+  - *Printing:* arithmetic crosswords failed with a layout that was offered; a clue without spaces ran into the next column; signs that the
+    print fonts lack are now named; without a connection the page says that a font is missing.
+  - *Phones:* the ends of long words were hidden in cryptograms; touch screens stretched the cells of older boards.
+- **Older faults found and fixed:** a solved Sudoku or crossword could still be changed, and each change was recorded as another quick
+  result; a restarted puzzle kept the hints and time of the finished one; a note about a word puzzle opened it in the language of the
+  interface; opening a second address while a puzzle was being made could show the first one.
+- **Check of the corrections:** a third AI agent tested the corrected app against the 34 findings: 33 were gone, one partly. It found six more
+  faults. All are corrected, and each has a test that fails on the build before:
+  - own puzzles of six types (Sudoku, crossword, picture logic, inequality grid, letter sums, cryptogram) started again after every saved
+    move, so entries and hints were lost. The first two reviews and the tests had missed it, because the tests played without a pause. A new test lets
+    every own type rest after each move; the 22 types on their own pages were checked the same way once, without a fault;
+  - a round of mental arithmetic started again from the workspace gave the pack the ended round as its result;
+  - a check that could not run could not be repeated; a puzzle in the making was replaced without a question;
+  - a legal chess move typed without its starting square ("Rg1" with two rooks) was called illegal;
+  - on the very first visit the print fonts were not kept, although the page said so.
+- **Regression gate (REAL, local, Edge, `--full --run`):** 26 of 26 checks passed and the working tree stayed clean (types, lint, format, unit
+  1,752, Python 216, SymPy and steps on all seven datasets, lessons, chess proofs, Worker 121, E2E 302, cloud E2E 34 among them). Sizes: first
+  load 209.1 of 230 KB, shell precache 5,985.6 of 6,200 KB, largest script 718.8 of 760 KB. On the local build the deployment check
+  passed, and the offline check, which now also opens the pack and the editor, passed 49 of 49.
+- **CI of PR #40:** on the first commit one of the two web runs failed 1 of 302 browser tests, the other passed all. The test read the
+  stored result in the moment the page showed it, before the last save was written; the app was right. Seven places in the new tests wait for the
+  save now; 111 repeated runs with eight browsers at once passed. The next local gate failed one older test in a similar way (it saved the puzzle on
+  screen and read the number of the one generated after it; reproduced by holding back the generator). Three tests wait for the new puzzle now, three
+  more reads of the store wait too, and a check of playing time no longer assumes a fast computer.
+- **Cloud service:** the Worker knows the five new kinds (`PUZZLE_ACTIVITIES`), tested on local D1; no migration. **Not yet deployed:** it has
+  to be deployed before the site.
+- **Not done here:** no screen-reader review and no real phone; the Arabic texts were reviewed by AI only. The clues of self-made
+  crosswords are not checked by the app, and it says so.
+
+## 2026-12-28 — Algevia 4.0 Release X released (D-87)
+
+- **Released (REAL):** PR #39 merged with the owner's approval as `12c2d14` (tree identical to the tested `2d87928`), after all six
+  CI checks had passed; Pages run 52379779849 passed. Live `verify-deployment --all-chunks` passed (every dataset chunk, 163
+  Learning Center files, content 1.3.0); the 16 tests of `personal.spec.ts` passed against the live site (Edge, synthetic records).
+  Rollback target: `d4a3e18`.
+- **Offline check extended:** `scripts/live-offline-check.mjs` now opens the pages of Release X and takes an exam without a network,
+  with a reload in between. 47 of 47 passed in Edge, on the local build and on the live site.
 
 ## 2026-12-28 — Algevia 4.0 Release X: personal learning (D-87), on `release-x-personal`
 

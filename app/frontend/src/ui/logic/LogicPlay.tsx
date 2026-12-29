@@ -6,15 +6,9 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Eraser, Eye, Lightbulb, ListChecks, RotateCcw } from 'lucide-react';
 import { cellsToFill, type LogicPuzzle } from '../../engines/logic/index.ts';
-import { checkCages } from '../../engines/logic/cages.ts';
-import { checkCryptarithm, LETTERS } from '../../engines/logic/cryptarithm.ts';
-import { checkFutoshiki } from '../../engines/logic/futoshiki.ts';
-import { checkKakuro } from '../../engines/logic/kakuro.ts';
-import { checkMagic } from '../../engines/logic/magic.ts';
-import { checkNonogram } from '../../engines/logic/nonogram.ts';
-import { checkLogicGrid } from '../../engines/logic/logicgrid.ts';
-import { checkMines } from '../../engines/logic/mines.ts';
-import { checkPath } from '../../engines/logic/numberpath.ts';
+import { nextHint, type Hint } from '../../engines/logic/hints.ts';
+import { letterOf } from '../../engines/logic/cryptarithm.ts';
+import { DIGIT, digitOf } from '../digits.ts';
 import { Btn, useT } from '../kit.tsx';
 import { usePuzzleSession } from '../play.tsx';
 import type { LearningSession } from '../../learning/types.ts';
@@ -27,16 +21,18 @@ import {
   NumberSearchPlay,
   PathBoard,
   PatternBoard,
-  PATTERN_BLANK,
   SlidingPlay,
 } from './LogicPlayL.tsx';
+import { ChessPlay } from './ChessPlay.tsx';
+import { AnagramPlay, ArithCrossPlay, CryptogramPlay, MentalPlay } from './WordNumberPlay.tsx';
 import { itemLabel } from '../../engines/logic/logicgrid-text.ts';
-import { Clock, cellClass, cellSize, logicRef, type CellProps } from './shared.tsx';
+import { HintBox } from './frame.tsx';
+import { modelOf, type GridPuzzle } from './model.ts';
+import { Clock, cellClass, cellSize, logicRef, sayText, type CellProps } from './shared.tsx';
+import '../../i18n/puzzles.strings.ts';
 
 export { logicRef } from './shared.tsx';
 
-/** Release L (D-74): number search, sliding tiles and memory pairs have their own players; the rest share one model. */
-type GridPuzzle = Exclude<LogicPuzzle, { kind: 'numsearch' | 'sliding' | 'memory' }>;
 export function LogicPlay({ p, resume }: { p: LogicPuzzle; resume?: PuzzleHandover | null }) {
   // 3.5.1 (D-80): number search, sliding tiles and memory pairs resume from their checked play record
   const r =
@@ -50,117 +46,21 @@ export function LogicPlay({ p, resume }: { p: LogicPuzzle; resume?: PuzzleHandov
       return <SlidingPlay key={p.id} p={p} resume={r} />;
     case 'memory':
       return <MemoryPlay key={p.id} p={p} resume={r} />;
+    case 'chess':
+      return <ChessPlay key={p.id} p={p} resume={r} />;
+    case 'cryptogram':
+      return <CryptogramPlay key={p.id} p={p} resume={r} />;
+    case 'anagram':
+      return <AnagramPlay key={p.id} p={p} resume={r} />;
+    case 'arithcross':
+      return <ArithCrossPlay key={p.id} p={p} resume={r} />;
+    case 'mental':
+      return <MentalPlay key={p.id} p={p} resume={r} />;
     default:
       return <GridPlay p={p} resume={resume?.session} />;
   }
 }
 
-interface Model {
-  initial: number[];
-  editable: (i: number) => boolean;
-  /** the value a hint or the reveal puts in cell i */
-  expected: (i: number) => number;
-  right: (i: number, v: number) => boolean;
-  entered: (v: number) => boolean;
-  /** the value of an empty cell */
-  blank: number;
-  solved: (vals: readonly number[]) => boolean;
-  correct: (vals: readonly number[]) => number;
-}
-
-function modelOf(p: GridPuzzle): Model {
-  const generic = (initial: number[], editable: (i: number) => boolean, solved: Model['solved'], blank = 0): Model => ({
-    initial,
-    editable,
-    expected: (i) => p.solution[i],
-    right: (i, v) => v === p.solution[i],
-    entered: (v) => v !== blank,
-    blank,
-    solved,
-    correct: (vals) => vals.filter((v, i) => editable(i) && v === p.solution[i]).length,
-  });
-  switch (p.kind) {
-    case 'kakuro':
-      return generic(
-        p.givens.slice(),
-        (i) => !p.block[i] && !p.givens[i],
-        (v) => checkKakuro(p, v),
-      );
-    case 'futoshiki':
-      return generic(
-        p.givens.slice(),
-        (i) => !p.givens[i],
-        (v) => checkFutoshiki(p, v),
-      );
-    case 'magic':
-      return generic(
-        p.givens.slice(),
-        (i) => !p.givens[i],
-        (v) => checkMagic(p, v),
-      );
-    case 'cages':
-      return generic(
-        new Array<number>(p.n * p.n).fill(0),
-        () => true,
-        (v) => checkCages(p, v),
-      );
-    case 'cryptarithm':
-      return generic(
-        p.givens.slice(),
-        (i) => p.givens[i] < 0,
-        (v) => v.every((d) => d >= 0) && checkCryptarithm(p, v),
-        -1,
-      );
-    case 'numberpath':
-    case 'consecutive':
-      return generic(
-        p.givens.slice(),
-        (i) => !p.givens[i],
-        (v) => checkPath(p, v),
-      );
-    case 'logicgrid':
-      return generic(
-        new Array<number>(p.solution.length).fill(0),
-        () => true,
-        (v) => checkLogicGrid(p, v),
-      );
-    case 'pattern':
-      // the rows are checked one by one (checkPatternRow proves each answer unique within the declared families)
-      return generic(
-        new Array<number>(p.rows.length).fill(PATTERN_BLANK),
-        () => true,
-        (v) => v.every((x, i) => x === p.solution[i]),
-        PATTERN_BLANK,
-      );
-    case 'mines':
-      // clue cells are fixed; 0 = not decided, 1 = mine, 2 = marked safe
-      return {
-        initial: new Array<number>(p.n * p.n).fill(0),
-        editable: (i) => p.clues[i] < 0,
-        expected: (i) => (p.solution[i] === 1 ? 1 : 2),
-        right: (i, v) => v !== 0 && (v === 1) === (p.solution[i] === 1),
-        entered: (v) => v !== 0,
-        blank: 0,
-        solved: (v) => checkMines(p, v),
-        correct: (v) => v.filter((x, i) => p.clues[i] < 0 && x !== 0 && (x === 1) === (p.solution[i] === 1)).length,
-      };
-    case 'nonogram':
-      // 0 = not decided, 1 = shaded, 2 = marked empty
-      return {
-        initial: new Array<number>(p.n * p.n).fill(0),
-        editable: () => true,
-        expected: (i) => (p.solution[i] === 1 ? 1 : 2),
-        right: (i, v) => (v === 1) === (p.solution[i] === 1),
-        entered: (v) => v !== 0,
-        blank: 0,
-        solved: (v) => checkNonogram(p, v),
-        correct: (v) => v.filter((x, i) => x === 1 && p.solution[i] === 1).length,
-      };
-  }
-}
-
-const DIGIT = /^[0-9٠-٩]$/;
-const digitOf = (k: string) => (/[٠-٩]/.test(k) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(k) : Number(k));
 function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | null }) {
   const t = useT();
   const model = useMemo(() => modelOf(p), [p]);
@@ -185,6 +85,8 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
   const [hints, setHints] = useState(saved?.hints ?? 0);
   const [revealed, setRevealed] = useState(false);
   const [tool, setTool] = useState<1 | 2>(1);
+  // Release Y (F10): the current hint and how much of it is told: 1 where, 2 why, 3 the cell is filled
+  const [tip, setTip] = useState<{ h: Hint; stage: 1 | 2 | 3 } | null>(null);
   const [shown, setShown] = useState(p);
   const typed = useRef({ cell: -1, at: 0, text: '' });
   if (shown !== p) {
@@ -199,12 +101,14 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
     setChecked(false);
     setHints(0);
     setRevealed(false);
+    setTip(null);
   }
   const solved = model.solved(vals);
   const locked = revealed || solved;
   const commit = (next: number[], h = hints) => {
     setVals(next);
     setChecked(false);
+    setTip(null); // the board has changed: the next hint starts again with where to look
     const done = model.solved(next);
     record({ correct: model.correct(next), completed: done, hints: h, revealed, progress: next.join(',') }, done);
   };
@@ -216,16 +120,22 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
   };
   const hint = () => {
     if (locked) return;
-    const target =
-      model.editable(sel) && !model.right(sel, vals[sel])
-        ? sel
-        : vals.findIndex((v, i) => model.editable(i) && !model.right(i, v));
-    if (target < 0) return;
-    const next = vals.slice();
-    next[target] = model.expected(target);
+    const now = tip && tip.stage < 3 ? tip : null;
+    const h = now?.h ?? nextHint(p, vals, sel, model);
+    if (!h) return;
     setHints(hints + 1);
-    setSel(target);
+    if (!now || (now.stage === 1 && h.why)) {
+      const stage = now ? 2 : 1;
+      if (stage === 2 && !h.hidden) setSel(h.target);
+      setTip({ h, stage });
+      record({ correct: model.correct(vals), completed: false, hints: hints + 1, revealed, progress: vals.join(',') });
+      return;
+    }
+    const next = vals.slice();
+    next[h.target] = h.value;
+    setSel(h.target);
     commit(next, hints + 1);
+    setTip({ h, stage: 3 });
   };
   const check = () => {
     setChecked(true);
@@ -233,15 +143,21 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
     record({ correct: model.correct(vals), completed: solved, hints: hints + 1, revealed, progress: vals.join(',') });
   };
   const reveal = () => {
+    setTip(null);
     const next = vals.map((v, i) => (model.editable(i) ? model.expected(i) : v));
     setRevealed(true);
     setVals(next);
     record({ correct: model.correct(vals), completed: false, hints, revealed: true, progress: vals.join(',') }, true);
   };
   const restart = () => {
+    setTip(null);
     setVals(model.initial.slice());
     setChecked(false);
+    if (!locked) return;
+    // a new attempt at a finished puzzle has its own hints and time (Release Y)
+    setHints(0);
     setRevealed(false);
+    clock.reset();
   };
   const wrong = (i: number) => checked && model.editable(i) && model.entered(vals[i]) && !model.right(i, vals[i]);
   const wrongCount = checked ? vals.filter((_, i) => wrong(i)).length : 0;
@@ -347,8 +263,15 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
     commit(vals);
   };
 
+  // stage 1 marks the place (and the cell itself where there is no reason to give), stage 2 also the cell it is about
+  const marked = (i: number) => {
+    if (!tip) return undefined;
+    if (i === tip.h.target && (tip.stage === 3 || (tip.stage === 2 && !tip.h.hidden) || !tip.h.why)) return 'cell';
+    return tip.stage < 3 && tip.h.cells.includes(i) ? 'area' : undefined;
+  };
   const cellProps = (i: number, label: string) => ({
     'data-cell': i,
+    'data-hint': marked(i),
     role: 'gridcell',
     tabIndex: i === sel ? 0 : -1,
     'aria-label': label,
@@ -502,6 +425,21 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
         {checked && !solved && <span>{t('logic.wrongCount', { n: wrongCount })}</span>}
         <Clock ms={() => clock.ms()} />
       </div>
+      {tip && !locked && (
+        <HintBox>
+          {tip.stage === 3 ? (
+            t('hint.filled', { n: hints })
+          ) : (
+            <>
+              <p>{sayText(t, tip.h.where)}</p>
+              {tip.stage === 2 && tip.h.why && <p className="mt-1">{sayText(t, tip.h.why)}</p>}
+              <p className="mt-1 text-xs text-sub">
+                {t(tip.stage === 1 && tip.h.why ? 'hint.nextWhy' : 'hint.nextValue')}
+              </p>
+            </>
+          )}
+        </HintBox>
+      )}
       <div className="flex flex-wrap gap-2">
         <Btn onClick={check} disabled={locked} data-testid="logic-check">
           <ListChecks size={14} /> {t('assess.check')}
@@ -838,7 +776,7 @@ function CryptarithmBoard({
   lang,
 }: BoardProps<Extract<LogicPuzzle, { kind: 'cryptarithm' }>> & { lang: 'ar' | 'en' }) {
   const t = useT();
-  const letter = (id: number) => LETTERS[lang][p.pool[id]];
+  const letter = (id: number) => letterOf(p, id, lang);
   const width = Math.max(...p.terms.map((x) => x.length));
   const ops = p.terms.slice(0, -1);
   const result = p.terms[p.terms.length - 1];

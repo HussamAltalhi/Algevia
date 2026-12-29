@@ -6,7 +6,8 @@
 | Full tests | `scripts\windows\Run-Tests.ps1` |
 | Rebuild corpus (after engine changes) | `scripts\windows\Generate-Exercises.ps1` (runs SymPy verification after) |
 | Verify corpus only | `scripts\windows\Validate-Exercises.ps1` |
-| Rebuild dictionaries | `runtime\python312\python.exe -I scripts\data\build_dictionaries.py` |
+| Rebuild dictionaries | `runtime\python312\python.exe -I scripts\data\build_dictionaries.py`, then `node scripts/build-app-dictionaries.ts` in `app\frontend` (compact copies for the app; `--check` compares only) |
+| Verify the chess puzzles | `runtime\python312\python.exe -I -B scripts\verify\chess_puzzles.py --jobs 4` (about a minute) |
 | Licenses + SBOM | `scripts\windows\Check-Licenses.ps1` (writes to `reports\local\latest\`; to refresh the tracked report and SBOM: `$env:ALGEVIA_EVIDENCE = '1'` first, then `Remove-Item env:ALGEVIA_EVIDENCE`) |
 | Storage | `scripts\windows\Check-Storage.ps1` |
 | Backup | `scripts\windows\Backup-Algevia.ps1` |

@@ -68,6 +68,19 @@ first mention.
 | data controller / data processor | جهة التحكم / جهة المعالجة (words of the Saudi law) | مراقب البيانات / معالج البيانات |
 | cost | تكلفة، تكاليف | كلفة، كلف |
 
+### Puzzles (D-88)
+
+| English | Arabic | Not (name once at most) |
+|---|---|---|
+| rank, file, square (chess) | صف، عمود، مربع | خانة for a chess square |
+| check / checkmate / stalemate | كش / كش مات / خنق الملك | تعادل alone (a draw has other causes too) |
+| fork / pin / skewer / discovered attack | شوكة / تثبيت / سيخ / هجوم مكشوف | ربط |
+| move / key move | نقلة / النقلة المفتاحية | حركة |
+| cryptogram / pattern of a word | نص مشفر / نمط الكلمة | شيفرة |
+| anagram (the puzzle) | ترتيب الحروف | |
+| inverse operation / compensation | العملية العكسية / التعويض في الحساب | |
+| naked, hidden triple / colouring (Sudoku) | ثلاثي ظاهر، مخفي / التلوين | |
+
 ## Sentences
 
 - Write Arabic from the meaning: verb-first where natural, active, short. A sentence that only works when one knows the

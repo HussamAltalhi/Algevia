@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { LearnIndex, DomainReference } from '../../src/learn/types.ts';
+import { PUZZLE_KINDS } from '../../src/learning/types.ts';
 
 const index = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../public/data/learn/manifest.json', import.meta.url)), 'utf8'),
@@ -68,19 +69,25 @@ test('A01: a category leads to its lesson', async ({ page }) => {
 test('F01: every puzzle type leads to its tutorial, and the tutorial back to the puzzle', async ({ page }) => {
   await open(page, 'dashboard');
   const topics = index.domains.find((d) => d.id === 'dom-puzzles')!.subjects.flatMap((s) => s.topics);
-  expect(topics).toHaveLength(17);
+  expect(topics.flatMap((t) => t.covers ?? []).sort()).toEqual([...PUZZLE_KINDS].sort());
   const own: Record<string, string> = { sudoku: 'sudoku', crossword: 'crosswords', wordsearch: 'wordsearch' };
   for (const { covers, lessons: tutorials } of topics) {
     const kind = covers![0];
     await page.goto(`./#/${own[kind] ?? `logic?k=${kind}&l=1&s=tutorial`}`);
-    const link = page.getByTestId('lesson-link').getByRole('link');
-    await expect(link).toHaveAttribute('href', `#/learn?l=${tutorials[0].id}`);
-    await link.click();
-    await expect(page.getByTestId('board').first()).toBeVisible();
-    await expect(page.getByTestId('lesson-practice').getByRole('link')).toHaveAttribute(
-      'href',
-      new RegExp(own[kind] ? `#/${own[kind]}$` : `k=${kind}&`),
-    );
+    const links = page.getByTestId('lesson-link').getByRole('link');
+    await expect(links).toHaveCount(tutorials.length); // Sudoku has two
+    for (const [i, lesson] of tutorials.entries()) {
+      await expect(links.nth(i)).toHaveAttribute('href', `#/learn?l=${lesson.id}`);
+      await links.nth(i).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.title.en);
+      // calculations and jumbled letters need no board
+      if (kind !== 'mental' && kind !== 'anagram') await expect(page.getByTestId('board').first()).toBeVisible();
+      await expect(page.getByTestId('lesson-practice').getByRole('link')).toHaveAttribute(
+        'href',
+        new RegExp(own[kind] ? `#/${own[kind]}$` : `k=${kind}&`),
+      );
+      await page.goBack();
+    }
   }
 });
 

@@ -7,6 +7,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
+import { compactDictionary } from './build-app-dictionaries.ts';
 import { fileURLToPath } from 'node:url';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import { domainFiles } from '../src/learn/files.ts';
@@ -143,13 +144,19 @@ export function validateData(dataDir: string): DataReport {
   }
 
   const dictManPath = join(dataDir, 'dictionaries', 'manifest.json');
-  const dictMan = read(dictManPath) as { dictionaries: { language: string; file: string }[] } | undefined;
+  const dictMan = read(dictManPath) as
+    { dictionaries: { language: string; file: string; version: string }[] } | undefined;
   if (check('dictionary-manifest', dictManPath, dictMan))
     for (const d of dictMan!.dictionaries) {
       const p = join(dataDir, 'dictionaries', d.file);
       const doc = read(p) as { language: string } | undefined;
       if (check('dictionary', p, doc) && doc!.language !== d.language)
         errors.push(`${rel(p)}: language ${doc!.language}, manifest ${d.language}`);
+      // the compact copy of the current version (D-88) must hold exactly the entries of the full file
+      const app = join(dataDir, 'dictionaries', 'app', d.file);
+      if (doc && existsSync(app) && read(app) !== undefined)
+        if (compactDictionary(readFileSync(p, 'utf8'), d.version) !== readFileSync(app, 'utf8'))
+          errors.push(`${rel(app)}: differs from ${d.file} (run scripts/build-app-dictionaries.ts)`);
     }
   const levelsPath = join(dataDir, 'difficulty-levels.json');
   check('difficulty-levels', levelsPath, read(levelsPath));

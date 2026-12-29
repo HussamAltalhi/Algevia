@@ -11,6 +11,7 @@ import {
   generateWordSearch,
   WS_DIFFICULTIES,
   WS_SIZES,
+  WS_LEVEL,
   WS_WORDS,
   type WordSearch,
   type WsDifficulty,
@@ -21,6 +22,7 @@ import { DICT_VERSION, dictionaryThemes, loadDictionary } from '../../data/dicti
 import { isNetworkFailure } from '../../data/io.ts';
 import { runInWorker } from '../../workers/client.ts';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import { puzzleAddress } from '../nav.ts';
 import type { PuzzleResume, WordSearchState } from '../../learning/puzzleplay.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
 import { LessonLink } from '../lessonLink.tsx';
@@ -39,10 +41,12 @@ export default function WordSearchPage() {
   const init = usePuzzleResume(WS_KIND);
   const initW = init?.puzzle as WordSearch | undefined;
   const [mode, setMode] = useState<Mode>(initW ? (initW.mode === 'password' ? 'password' : 'classic') : 'password');
-  const [lang, setLang] = useState<Lang>(initW?.language ?? t.lang);
-  const [size, setSize] = useState<WsSize>(initW?.size ?? 10);
-  const [difficulty, setDifficulty] = useState<WsDifficulty>(initW?.difficulty ?? 'easy');
-  const [words, setWords] = useState(initW?.requestedWords ?? WS_WORDS[10].def);
+  const [named] = useState(puzzleAddress);
+  const [size0, difficulty0] = WS_LEVEL[named.level ?? 2];
+  const [lang, setLang] = useState<Lang>(initW?.language ?? named.lang ?? t.lang);
+  const [size, setSize] = useState<WsSize>(initW?.size ?? size0);
+  const [difficulty, setDifficulty] = useState<WsDifficulty>(initW?.difficulty ?? difficulty0);
+  const [words, setWords] = useState(initW?.requestedWords ?? WS_WORDS[size0].def);
   const [theme, setTheme] = useState(initW?.theme ?? '');
   const [themes, setThemes] = useState<{ id: string; label: string; n: number }[]>([]);
   const [seed, setSeed] = useState(() => initW?.seed ?? newSeed());

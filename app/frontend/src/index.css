@@ -32,6 +32,12 @@
   --info: 3 98 151;
   --info-soft: 226 241 252;
   /* highlighter marks of the word puzzles (used at 70 % under text) */
+  /* chess board (Release Y): the same in both themes, because the pieces are white and dark */
+  --chess-light: 230 235 244;
+  --chess-dark: 138 155 184;
+  --chess-ink: 29 36 51;
+  --chess-paper: 255 255 255;
+  --chess-moved: 242 200 75;
   --mark-1: 252 211 77;
   --mark-2: 125 211 252;
   --mark-3: 110 231 183;
@@ -280,6 +286,18 @@ pre,
 .on-bar .focus-ring {
   @apply focus-visible:ring-bar-ink ring-offset-bar;
 }
+/* a "please wait" that appears only when the work takes longer than a moment (chess moves are usually judged at once) */
+@keyframes waits {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+.waits {
+  animation: waits 0s 0.3s both;
+}
 /* AUD-022: off screen until it receives the keyboard focus, then above the header */
 .skip-link {
   @apply absolute z-50 rounded-md border border-control bg-surface px-3 py-2 text-sm font-medium text-ink;
@@ -303,6 +321,12 @@ pre,
   nav a {
     display: flex;
     align-items: center;
+  }
+  /* Release Y: the cells of a board have the size of the board (at least 24 px), or its rows and columns no longer
+     line up; before, Sudoku and crossword cells were stretched on a touch screen */
+  :is([role='grid'], .board) :is(input, button) {
+    min-height: 0 !important;
+    min-width: 0 !important;
   }
 }
 .density-compact .cell {
@@ -377,6 +401,13 @@ textarea {
     background-color var(--motion),
     border-color var(--motion),
     box-shadow var(--motion);
+}
+/* the cells a hint points at (Release Y): a frame, so that it is seen besides the colours of right and wrong */
+[data-hint='area'] {
+  box-shadow: inset 0 0 0 2px rgb(var(--warning) / 0.45);
+}
+[data-hint='cell'] {
+  box-shadow: inset 0 0 0 3px rgb(var(--warning));
 }
 @media (prefers-reduced-motion: reduce) {
   :root {

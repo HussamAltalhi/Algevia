@@ -3,34 +3,30 @@
 // (always as NEW sessions; the original result is never changed), puzzle reconstruction and CSV/JSON export.
 import { practiceUnfinished, puzzleUnfinished } from '../../learning/continuity.ts';
 import type { Difficulty } from '../../core/types.ts';
-import { generateLogic, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { LOGIC_KINDS, type LogicKind } from '../../engines/logic/common.ts';
-import { LogicPlay } from '../logic/LogicPlay.tsx';
+import { openLogic } from '../logic/open.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Download, RotateCcw, Trash2 } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
-import { CROSSWORD_LEGACY_VERSION, generateCrossword, type Crossword } from '../../engines/puzzles/crossword.ts';
-import {
-  generateWordSearch,
-  type WordSearch,
-  type WsDifficulty,
-  type WsSize,
-} from '../../engines/puzzles/wordsearch.ts';
+import { CROSSWORD_LEGACY_VERSION, generateCrossword } from '../../engines/puzzles/crossword.ts';
+import { generateWordSearch, type WsDifficulty, type WsSize } from '../../engines/puzzles/wordsearch.ts';
 import { generatePasswordWordSearch } from '../../engines/puzzles/wordsearch-password.ts';
 import type { SudokuPuzzle } from '../../engines/puzzles/sudoku.ts';
 import { dictVersionOf, loadDictionary } from '../../data/dictionaries.ts';
 import { download } from '../../data/io.ts';
 import { answerSpec } from '../../learning/assess.ts';
 import { setLaunch } from '../../learning/launch.ts';
-import { scoredOutcome, sessionMatches } from '../../learning/metrics.ts';
+import { mentalAnswers, scoredOutcome, sessionMatches } from '../../learning/metrics.ts';
 import { resolveRef, type Resolved } from '../../learning/record.ts';
-import { deleteSession, resultsMemoryOnly, useSessions } from '../../learning/store.ts';
+import { CUSTOM_ITEM, isCustom, type CustomRecord } from '../../learning/custom.ts';
+import { deleteSession, getItem, resultsMemoryOnly, useSessions } from '../../learning/store.ts';
+import { checkInWorker } from '../editor/check.ts';
 import type { LearningSession, MathItem, PuzzleItem } from '../../learning/types.ts';
 import { AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
 import { EmptyState, Loading, PageHeader, Pager } from '../parts.tsx';
-import { CrosswordPlay, SudokuPlay, WordSearchPlay } from '../play.tsx';
+import { PuzzlePlayer, type AnyPuzzle } from '../player.tsx';
 import { FilterBar, useHistoryFilters } from './PerformancePage.tsx';
 import { SectionTable } from './ExamRun.tsx';
 import { fmtDuration } from './MathAssess.tsx';
@@ -120,6 +116,8 @@ export default function HistoryPage() {
         'points',
         'possible',
         'active_seconds',
+        // Release Y: puzzles made in the editor, which count in no statistic; empty for exercises
+        'own_puzzle',
       ],
     ];
     for (const s of list)
@@ -141,6 +139,7 @@ export default function HistoryPage() {
             String(o === 'correct' ? i.points : 0),
             String(o === 'unassessable' ? 0 : i.points),
             String(Math.round(i.activeMs / 1000)),
+            '',
           ]);
         } else
           rows.push([
@@ -158,6 +157,7 @@ export default function HistoryPage() {
             String(i.correct),
             String(i.total),
             String(Math.round(s.activeMs / 1000)),
+            String(isCustom(s)),
           ]);
       }
     const csv = rows
@@ -252,6 +252,8 @@ function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolea
   const t = useT();
   const when = new Date(s.startedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en');
   const sum = s.summary;
+  // accuracy of a round of mental arithmetic: of the answers given, not of all questions (§33)
+  const given = s.activity === 'mental' ? mentalAnswers(s.items[0] as PuzzleItem) : 0;
   // a practice session is open while its batch is on screen; after an hour without activity it is shown as ended,
   // unless it can be continued (Release N: a test, a paused practice or a paused logic board), then as paused
   const status =
@@ -279,6 +281,14 @@ function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolea
             {`${t('history.completion')}: ${sum.correct}/${sum.total}${sum.completed ? ` · ${t('perf.completed')}` : ''}`}
           </span>
         )}
+        {given > 0 && (
+          <span className="text-sub" data-testid="row-mental">
+            {t('perf.col.counts')}:{' '}
+            <bdi dir="ltr" className="tabular-nums">
+              {`${sum.correct}/${given} · ${Math.round((sum.correct / given) * 1000) / 10}%`}
+            </bdi>
+          </span>
+        )}
         {sum.kind === 'math' && (
           <span className="text-sub">
             {t('history.counts', { c: sum.correct, i: sum.incorrect, u: sum.unanswered, a: sum.assisted })}
@@ -287,6 +297,11 @@ function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolea
         <span className="text-sub">{fmtDuration(s.activeMs)}</span>
         <span className="text-xs text-sub">{t(`history.status.${status}`)}</span>
         {s.repeatOf && <span className="text-xs text-sub">{t('history.repeat')}</span>}
+        {isCustom(s) && (
+          <span className="text-xs text-sub" data-testid="row-custom">
+            {t('history.custom')}
+          </span>
+        )}
         {s.origin && (
           <span className="text-xs text-sub" data-testid="row-origin">
             {t(`history.origin.${s.origin.kind}`)}
@@ -457,7 +472,7 @@ function MathItemReview({ n, it, r, mode }: { n: number; it: MathItem; r: Resolv
  * parameters (checked against the recorded fingerprint). Playing it again starts a new session. */
 function PuzzleReview({ it }: { it: PuzzleItem }) {
   const t = useT();
-  const [puzzle, setPuzzle] = useState<SudokuPuzzle | Crossword | WordSearch | LogicPuzzle | null | 'failed'>(null);
+  const [puzzle, setPuzzle] = useState<AnyPuzzle | null | 'failed'>(null);
   // the generator version this app has, when it differs from the one the result names (Release M, D-75)
   const [current, setCurrent] = useState<string | null>(null);
   const [play, setPlay] = useState(false);
@@ -469,7 +484,14 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
   };
   const rebuild = async () => {
     try {
-      if (it.kind === 'sudoku' && it.ref.snapshot) {
+      if (it.ref.params.custom != null) {
+        // Release Y: from the stored puzzle; one that was changed or deleted since is not the played one any more
+        const id = String(it.ref.params.custom);
+        const input = (await getItem<CustomRecord>(`${CUSTOM_ITEM}:${id}`))?.data.input;
+        const r = input ? await checkInWorker(input) : null;
+        const p = r && typeof r === 'object' ? r.puzzle : null;
+        setPuzzle(same(p && { ...p, custom: id }));
+      } else if (it.kind === 'sudoku' && it.ref.snapshot) {
         const N = Number(it.ref.params.size) as 4 | 6 | 9;
         const digits = (s: string) => [...s].map(Number);
         const puzzle = digits(it.ref.snapshot.puzzle);
@@ -528,7 +550,18 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
         setPuzzle(r === 'failed' ? r : { ...r, dict });
       } else if (isLogicKind(it.kind)) {
         // Release F: regenerate from kind, level and seed; the fingerprint proves it is the same puzzle
-        setPuzzle(same(generateLogic(it.kind as LogicKind, Number(it.ref.params.level) as Difficulty, it.ref.seed)));
+        // (Release Y: with the language, word list or options it was made from)
+        const { result } = await openLogic(
+          it.kind as LogicKind,
+          Number(it.ref.params.level) as Difficulty,
+          it.ref.seed,
+          {
+            language: it.ref.language,
+            ...(it.ref.params.dict == null ? {} : { dict: it.ref.params.dict }),
+            ...(it.ref.params.options == null ? {} : { options: String(it.ref.params.options) }),
+          },
+        );
+        setPuzzle(same(result));
       } else setPuzzle('failed');
     } catch {
       setPuzzle('failed');
@@ -554,9 +587,11 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
       )}
       {puzzle === 'failed' && (
         <p className="text-sub" data-testid="rebuild-failed">
-          {current
-            ? t('history.otherGenerator', { recorded: it.ref.generatorVersion, current })
-            : t('history.rebuildFailed')}
+          {it.ref.params.custom != null
+            ? t('history.customGone')
+            : current
+              ? t('history.otherGenerator', { recorded: it.ref.generatorVersion, current })
+              : t('history.rebuildFailed')}
         </p>
       )}
       {puzzle && puzzle !== 'failed' && !play && (
@@ -565,12 +600,8 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
         </Btn>
       )}
       {puzzle && puzzle !== 'failed' && play && (
-        <>
-          {it.kind === 'sudoku' && <SudokuPlay p={puzzle as SudokuPuzzle} />}
-          {it.kind === 'crossword' && <CrosswordPlay cw={puzzle as Crossword} />}
-          {it.kind === 'wordsearch' && <WordSearchPlay key={(puzzle as WordSearch).id} ws={puzzle as WordSearch} />}
-          {isLogicKind(it.kind) && <LogicPlay p={puzzle as LogicPuzzle} />}
-        </>
+        // Release Y: the shared player, which shows the clues of a crossword too (they were missing here)
+        <PuzzlePlayer kind={it.kind} puzzle={puzzle} />
       )}
     </div>
   );

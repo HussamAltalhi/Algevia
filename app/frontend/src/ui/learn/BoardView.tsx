@@ -1,8 +1,11 @@
 // Algevia 4.0 Release U (F01): a puzzle board in a lesson (src/learn/board.ts), as a real table, so that a screen reader
 // reads it row by row. It keeps the reading direction of the puzzle itself, in both interface languages.
+import { lazy, Suspense } from 'react';
 import type { Board, Sign } from '../../learn/board.ts';
 import { key } from '../../learn/board.ts';
 import { useT } from '../kit.tsx';
+
+const ChessView = lazy(() => import('./ChessView.tsx'));
 
 const SIGN: Record<Sign, string> = { '<': 'M8 1 2 5l6 4', '>': 'M2 1l6 4-6 4', '^': 'M1 8 5 2l4 6', v: 'M1 2l4 6 4-6' };
 /** a sign on the line between two cells; its point faces the smaller number */
@@ -25,6 +28,16 @@ function SignMark({ s, className }: { s: Sign; className: string }) {
 }
 
 export function BoardView({ b, label }: { b: Board; label?: string }) {
+  return b.chess ? (
+    <Suspense fallback={<div className="h-[18.2rem] sm:h-[23.2rem]" />}>
+      <ChessView b={b} label={label} />
+    </Suspense>
+  ) : (
+    <TableView b={b} label={label} />
+  );
+}
+
+function TableView({ b, label }: { b: Board; label?: string }) {
   const t = useT();
   const h = b.cells.length;
   const w = b.cells[0].length;
@@ -44,6 +57,8 @@ export function BoardView({ b, label }: { b: Board; label?: string }) {
         : `${cell} sm:h-10 sm:w-10`;
   const head = 'px-1.5 text-center text-xs font-normal text-sub';
   const rowHead = !!b.left || b.axes;
+  // equations: the signs are part of the board, not cells to fill
+  const sums = b.cells.some((r) => r.includes('='));
   const say = (x: string) =>
     x === ''
       ? t('learn.board.empty')
@@ -111,7 +126,9 @@ export function BoardView({ b, label }: { b: Board; label?: string }) {
                         ? 'bg-muted text-xs'
                         : b.mark.has(k)
                           ? 'bg-info-soft font-semibold text-ink'
-                          : 'bg-surface text-ink';
+                          : sums && /^[+−×÷=]$/.test(x)
+                            ? 'bg-muted text-sub'
+                            : 'bg-surface text-ink';
                   return (
                     <td
                       key={c}

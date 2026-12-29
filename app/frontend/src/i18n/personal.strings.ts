@@ -363,7 +363,10 @@ const T: Record<string, [en: string, ar: string]> = {
     'اختبارات مُسلَّمة من عشرة أسئلة أو أكثر بنسبة 90% على الأقل.',
   ],
   'ach.puzzles': ['Puzzles', 'الألغاز'],
-  'ach.puzzles.rule': ['Puzzles completed without help.', 'ألغاز اكتملت دون مساعدة.'],
+  'ach.puzzles.rule': [
+    'Puzzles completed without help. A chess task or a round of mental arithmetic counts when no answer was wrong.',
+    'ألغاز اكتملت دون مساعدة. ويُحسب لغز الشطرنج أو جولة الحساب الذهني إذا لم تكن فيهما إجابة خاطئة.',
+  ],
   'ach.now': ['Now: {n}', 'الآن: {n}'],
   'ach.next': ['Next step: {n}', 'الخطوة التالية: {n}'],
   'ach.all': ['All steps reached', 'بلغت كل الخطوات'],

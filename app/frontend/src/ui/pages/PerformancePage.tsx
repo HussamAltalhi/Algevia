@@ -435,6 +435,23 @@ function Overview() {
                 </tbody>
               </table>
             </TableFrame>
+            {m.mental.answered > 0 && (
+              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="perf-mental">
+                <span className="font-semibold">{t('logic.kind.mental')}</span>
+                <span>
+                  {t('perf.col.counts')}:{' '}
+                  <bdi dir="ltr" className="tabular-nums">
+                    {`${m.mental.correct} / ${m.mental.answered}`}
+                  </bdi>
+                </span>
+                <span>
+                  {t('perf.accuracy')}: <bdi dir="ltr">{pct(m.mental.accuracy)}</bdi>
+                </span>
+                <span>
+                  {t('perf.mental.time')}: {t('perf.mental.seconds', { n: (m.mental.msPerAnswer! / 1000).toFixed(1) })}
+                </span>
+              </p>
+            )}
             <p className="mt-2 text-xs text-sub">{t('perf.puzzleNote')}</p>
           </Card>
         </>

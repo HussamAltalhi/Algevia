@@ -234,3 +234,39 @@ export function placeCrosswords(fitsHalf: readonly boolean[], perPage: number): 
     return { newPage: true, slot: 0 };
   });
 }
+
+/** A word that is wider than the line, cut into pieces that fit (a long address in the clue of an own puzzle). */
+function pieces(word: string, max: number, width: (s: string) => number): string[] {
+  const out: string[] = [];
+  let cur = '';
+  for (const { segment } of new Intl.Segmenter().segment(word)) {
+    if (cur && width(cur + segment) > max) {
+      out.push(cur);
+      cur = '';
+    }
+    cur += segment;
+  }
+  return cur ? [...out, cur] : out;
+}
+/** Greedy word wrap; returns lines of words. */
+export function wrapWords(text: string, max: number, width: (s: string) => number, space: number): string[][] {
+  const lines: string[][] = [];
+  let cur: string[] = [];
+  let w = 0;
+  for (const whole of text.split(/\s+/).filter(Boolean)) {
+    const full = width(whole);
+    const parts = full > max ? pieces(whole, max, width) : [whole];
+    for (const word of parts) {
+      const ww = parts.length > 1 ? width(word) : full;
+      if (cur.length && w + space + ww > max) {
+        lines.push(cur);
+        cur = [];
+        w = 0;
+      }
+      w += (cur.length ? space : 0) + ww;
+      cur.push(word);
+    }
+  }
+  if (cur.length) lines.push(cur);
+  return lines;
+}

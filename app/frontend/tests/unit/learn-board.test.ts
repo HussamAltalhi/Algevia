@@ -43,8 +43,24 @@ describe('boards of puzzle lessons', () => {
     ]);
   });
 
+  const mate = ['..R...k.', '.b...ppp', 'p.......', '........', '........', 'P.......', '.r...PPP', '......K.'];
+  it('a chess position has its squares named as in chess, rank 8 above and file a on the left', () => {
+    const b = readBoard({ chess: true, rows: mate, mark: 'c1-c8 g8' })!;
+    expect(b.chess).toBe(true);
+    expect([b.cells[0][2], b.cells[0][6], b.cells[7][6], b.cells[3][3]]).toEqual(['R', 'k', 'K', '']);
+    expect([...b.mark]).toEqual(['r8c3', 'r7c3', 'r6c3', 'r5c3', 'r4c3', 'r3c3', 'r2c3', 'r1c3', 'r1c7']);
+    expect(readBoard({ rows: ['12'] })!.chess).toBe(false);
+  });
+
   it.each<[string, unknown]>([
     ['no rows', { rows: [] }],
+    ['a chess board of seven rows', { chess: true, rows: mate.slice(1) }],
+    ['a piece that does not exist', { chess: true, rows: ['x.......', ...mate.slice(1)] }],
+    ['a cell name on a chess board', { chess: true, rows: mate, mark: 'r1c1' }],
+    ['a square name on another board', { rows: ['12', '12'], mark: 'a1' }],
+    ['a square outside the board', { chess: true, rows: mate, mark: 'i1' }],
+    ['numbers around a chess board', { chess: true, rows: mate, axes: true }],
+    ['a chess board that is none', { chess: false, rows: mate }],
     ['rows of different length', { rows: ['12', '1'] }],
     ['boxes that do not fit', { rows: ['123', '123', '123'], boxes: '2x2' }],
     ['regions of another size', { rows: ['12', '12'], regions: ['aa'] }],

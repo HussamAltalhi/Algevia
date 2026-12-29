@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DICT_VERSION, dictVersionOf } from '../../src/data/dictionaries.ts';
+import { compactDictionary } from '../../scripts/build-app-dictionaries.ts';
+import { DICT_VERSION, dictionaryEntries, dictVersionOf } from '../../src/data/dictionaries.ts';
 import { isValidArabicAnswer, normalizeArabic, normalizeEnglish } from '../../src/engines/puzzles/arabic.ts';
 import { generateCrossword, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
 import { generateWordSearch } from '../../src/engines/puzzles/wordsearch.ts';
@@ -40,6 +41,20 @@ describe('crossword dictionaries 2.0 (frozen) and 3.0 (AUD-029, D-69)', () => {
   it('2.0 is byte-identical to the published files stored puzzles were made from', () => {
     expect(sha('ar.json')).toBe('196d03bf66bda8925666dc773be4f16d8f9fa61d793c441150c562b83e909521');
     expect(sha('en.json')).toBe('3c6cc5379d6294bc7a90f442273a5d88fa177c7a115f986dd0cd78997b14f0b2');
+  });
+
+  it('the compact copies the app loads hold every entry of the full files, in the same order (D-88)', () => {
+    for (const f of ['ar-3.json', 'en-3.json']) {
+      const text = bytes(`app/${f}`).toString('utf8');
+      expect(compactDictionary(bytes(f).toString('utf8'), '3.0'), 'run scripts/build-app-dictionaries.ts').toBe(text);
+      const got = dictionaryEntries(JSON.parse(text) as Parameters<typeof dictionaryEntries>[0]);
+      const full = entries(f).map((e) => {
+        const rest: Partial<Entry> = { ...e };
+        for (const k of ['source', 'license', 'verificationStatus'] as const) delete rest[k];
+        return rest;
+      });
+      expect(got).toEqual(full);
+    }
   });
 
   it('the manifest lists both versions with matching sizes and hashes', () => {

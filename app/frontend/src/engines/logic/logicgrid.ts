@@ -80,6 +80,72 @@ export function checkLogicGrid(
   });
 }
 
+/**
+ * Narrows the seats of every item (d: bit masks, changed in place) by the given clues and by "one item per seat and
+ * category" until nothing changes; false when an item has no seat left.
+ */
+export function narrowSeats(m: number, k: number, clues: readonly Clue[], d: number[]): boolean {
+  const full = (1 << m) - 1;
+  const idx = (r: Ref) => r[0] * m + r[1];
+  const highBit = (x: number) => 31 - Math.clz32(x);
+  const near = (x: number) => ((x << 1) | (x >> 1)) & full;
+  for (let changed = true; changed;) {
+    changed = false;
+    const set = (i: number, v: number) => {
+      if (v !== d[i]) {
+        d[i] = v;
+        changed = true;
+      }
+    };
+    for (const cl of clues) {
+      const a = idx(cl.a);
+      if ('p' in cl) set(a, cl.t === 'at' ? d[a] & (1 << cl.p) : d[a] & ~(1 << cl.p));
+      else {
+        const b = idx(cl.b);
+        if (cl.t === 'same') {
+          set(a, d[a] & d[b]);
+          set(b, d[a] & d[b]);
+        } else if (cl.t === 'not') {
+          if (popcount(d[a]) === 1) set(b, d[b] & ~d[a]);
+          if (popcount(d[b]) === 1) set(a, d[a] & ~d[b]);
+        } else if (cl.t === 'next') {
+          set(a, d[a] & near(d[b]));
+          set(b, d[b] & near(d[a]));
+        } else if (cl.t === 'right') {
+          set(b, d[b] & (d[a] << 1) & full);
+          set(a, d[a] & (d[b] >> 1));
+        } else {
+          // before: seat(a) < seat(b)
+          if (d[b]) set(a, d[a] & ((1 << highBit(d[b])) - 1));
+          if (d[a]) set(b, d[b] & ~((1 << (lowBit(d[a]) + 1)) - 1));
+        }
+      }
+      if (d[a] === 0) return false;
+    }
+    // every category: each seat holds exactly one item
+    for (let c = 0; c < k; c++) {
+      for (let i = 0; i < m; i++) {
+        const x = d[c * m + i];
+        if (x === 0) return false;
+        if (popcount(x) === 1)
+          for (let j = 0; j < m; j++) if (j !== i && d[c * m + j] & x) set(c * m + j, d[c * m + j] & ~x);
+      }
+      for (let q = 0; q < m; q++) {
+        let who = -1;
+        let seen = 0;
+        for (let i = 0; i < m; i++)
+          if (d[c * m + i] & (1 << q)) {
+            seen++;
+            who = i;
+          }
+        if (seen === 0) return false;
+        if (seen === 1) set(c * m + who, 1 << q);
+      }
+    }
+  }
+  return true;
+}
+
 /** Counts solutions up to `limit`: seat domains (bitmasks) per item, propagation, smallest-domain branching. */
 export function solveLogicGrid(
   m: number,
@@ -89,71 +155,12 @@ export function solveLogicGrid(
   budget = Infinity,
 ): { count: number; solution: number[] | null; exhausted: boolean } {
   const full = (1 << m) - 1;
-  const idx = (r: Ref) => r[0] * m + r[1];
   const start = new Array<number>(k * m).fill(full);
   let count = 0;
   let first: number[] | null = null;
   let nodes = 0;
   let exhausted = false;
-  const highBit = (x: number) => 31 - Math.clz32(x);
-  const near = (x: number) => ((x << 1) | (x >> 1)) & full;
-  const propagate = (d: number[]): boolean => {
-    for (let changed = true; changed;) {
-      changed = false;
-      const set = (i: number, v: number) => {
-        if (v !== d[i]) {
-          d[i] = v;
-          changed = true;
-        }
-      };
-      for (const cl of clues) {
-        const a = idx(cl.a);
-        if ('p' in cl) set(a, cl.t === 'at' ? d[a] & (1 << cl.p) : d[a] & ~(1 << cl.p));
-        else {
-          const b = idx(cl.b);
-          if (cl.t === 'same') {
-            set(a, d[a] & d[b]);
-            set(b, d[a] & d[b]);
-          } else if (cl.t === 'not') {
-            if (popcount(d[a]) === 1) set(b, d[b] & ~d[a]);
-            if (popcount(d[b]) === 1) set(a, d[a] & ~d[b]);
-          } else if (cl.t === 'next') {
-            set(a, d[a] & near(d[b]));
-            set(b, d[b] & near(d[a]));
-          } else if (cl.t === 'right') {
-            set(b, d[b] & (d[a] << 1) & full);
-            set(a, d[a] & (d[b] >> 1));
-          } else {
-            // before: seat(a) < seat(b)
-            if (d[b]) set(a, d[a] & ((1 << highBit(d[b])) - 1));
-            if (d[a]) set(b, d[b] & ~((1 << (lowBit(d[a]) + 1)) - 1));
-          }
-        }
-        if (d[a] === 0) return false;
-      }
-      // every category: each seat holds exactly one item
-      for (let c = 0; c < k; c++) {
-        for (let i = 0; i < m; i++) {
-          const x = d[c * m + i];
-          if (x === 0) return false;
-          if (popcount(x) === 1)
-            for (let j = 0; j < m; j++) if (j !== i && d[c * m + j] & x) set(c * m + j, d[c * m + j] & ~x);
-        }
-        for (let q = 0; q < m; q++) {
-          let who = -1;
-          let seen = 0;
-          for (let i = 0; i < m; i++)
-            if (d[c * m + i] & (1 << q)) {
-              seen++;
-              who = i;
-            }
-          if (seen === 0) return false;
-          if (seen === 1) set(c * m + who, 1 << q);
-        }
-      }
-    }
-    return true;
-  };
+  const propagate = (d: number[]) => narrowSeats(m, k, clues, d);
   const rec = (d: number[]) => {
     if (count >= limit || exhausted) return;
     if (++nodes > budget) {

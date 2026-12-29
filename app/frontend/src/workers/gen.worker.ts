@@ -4,8 +4,9 @@ import { generateBatch } from '../engines/math/registry.ts';
 import { generateSudokuBatch, type SudokuSize } from '../engines/puzzles/sudoku.ts';
 import type { Difficulty } from '../core/types.ts';
 import type { GenConstraints } from '../engines/math/options.ts';
-import { generateLogic, type LogicKind } from '../engines/logic/index.ts';
+import { generateLogic, type LogicContext, type LogicKind } from '../engines/logic/index.ts';
 import { generatePasswordWordSearch, type WsPasswordOptions } from '../engines/puzzles/wordsearch-password.ts';
+import { checkCustom, type CustomInput } from '../engines/custom.ts';
 import type { DictEntry } from '../engines/puzzles/crossword.ts';
 
 export type WorkerRequest =
@@ -21,9 +22,11 @@ export type WorkerRequest =
     }
   | { type: 'mixed'; categories: string[]; difficulty: Difficulty | 'mixed'; quantity: number; seed: string }
   | { type: 'sudoku'; size: SudokuSize; difficulty: Difficulty | 'mixed'; quantity: number; seed: string }
-  | { type: 'logic'; kind: LogicKind; level: Difficulty; seed: string }
+  | { type: 'logic'; kind: LogicKind; level: Difficulty; seed: string; ctx?: LogicContext }
   // 3.5.1 (D-80): the Hidden Password search is bounded but can take a moment on large grids
-  | { type: 'wspassword'; entries: DictEntry[]; options: WsPasswordOptions };
+  | { type: 'wspassword'; entries: DictEntry[]; options: WsPasswordOptions }
+  // Release Y (D-88): the check of a puzzle made in the editor; `entries` = word list of an anagram
+  | { type: 'custom'; input: CustomInput; entries: DictEntry[] };
 
 const post = (m: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m);
 
@@ -71,8 +74,10 @@ self.onmessage = (ev: MessageEvent<WorkerRequest>) => {
       });
     } else if (r.type === 'wspassword') {
       post({ type: 'done', result: generatePasswordWordSearch(r.entries, r.options), ms: performance.now() - t0 });
+    } else if (r.type === 'custom') {
+      post({ type: 'done', result: checkCustom(r.input, r.entries), ms: performance.now() - t0 });
     } else if (r.type === 'logic') {
-      post({ type: 'done', result: generateLogic(r.kind, r.level, r.seed), ms: performance.now() - t0 });
+      post({ type: 'done', result: generateLogic(r.kind, r.level, r.seed, r.ctx), ms: performance.now() - t0 });
     } else {
       const res = generateSudokuBatch(r.size, r.difficulty, r.quantity, r.seed, (n) => post({ type: 'progress', n }));
       post({ type: 'done', result: res, ms: performance.now() - t0 });

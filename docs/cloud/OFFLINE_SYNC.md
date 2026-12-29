@@ -323,6 +323,11 @@ and English at 360/390/1366 px without sideways scroll.
 - The Worker stores them in `puzzle_sessions` (migration `0007_puzzle_sessions.sql`, schema 7) and the other
   activities in `learning_sessions`; a session's activity never changes, so its id lives in exactly one table. The
   change feed reads both; the client protocol and the device database are unchanged.
+- Later kinds use the same path without a migration: eight in Algevia 3.1 (D-74) and five in Algevia 4.0 Release Y (D-88: `chess`,
+  `cryptogram`, `anagram`, `arithcross`, `mental`). The Worker refuses a push that names a kind it does not know, so the Worker is
+  deployed before the site that offers the kind.
+- **Custom puzzles never leave the device** (D-88): sessions with `ref.params.custom` are not queued, and the item kind `custom-puzzle`
+  is not synchronised. The options of the daily pack are a setting (`pref`) and follow the settings.
 - Known limitation: an app version from before Release F that is still open on another device receives these
   sessions too; its History labels them as word search and its Performance page fails on the unknown kind until
   that device loads the current version (the service worker offers it on the next visit). Personal use (D-61),
