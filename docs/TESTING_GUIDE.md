@@ -70,10 +70,21 @@ What to write instead:
 - A page shows a choice at once and stores it a moment later. Before `page.reload()`, before closing a page and before reading the database wait
   until it is stored: `save-state` = `saved`, or `expect.poll()` on the record.
 - After a reload the page starts empty and fills again: compare lists with `expect.poll()`, not at once.
+- With no page open a waiting service worker takes over. A page opened in that very moment never loads while a test tool is attached to the
+  workers (Chromium issue 589233823, Playwright issue 44287; 4 of about 250 runs here, once on GitHub). Wait until the new version is in charge before
+  opening the app again: `takenOver` in `offline.spec.ts`.
+- A message is not proof that it stays. "Your session has expired" was replaced after 0.4 s, and the test passed whenever it looked in time. Do
+  what follows (here: a second look at the server) and expect the message again.
+- What React does after drawing (`useEffect`) and the next drawn frame (`requestAnimationFrame`) come late on a busy computer. What a person can do
+  at once must not wait for them. Such a failure is a fault of the app: register keys in a layout effect (`useShortcuts`), and set the caret or
+  the focus right after `flushSync`.
 
 To find such tests, run the suite while a second connection keeps the results database busy (transactions of 100 to 250 ms, one after the
 other) and the files of the app arrive 60 to 260 ms late. Under that condition the goal test of Release X failed 3 of 5 times before its correction and
 0 of 8 times after it. More load does not show them: with slowed processors and eight browsers at once all three passed.
+Late effects need a build of their own: a temporary Vite configuration replaces `scheduler` by a copy that delays every task that is not a bound
+function (React's rendering is one, its late effects are not) and every drawn frame by 350 ms. R-017 in `math-layout.spec.ts` runs out of time there, because
+it reads more than a thousand frames.
 
 ## Tests that never finish (AUD-031)
 

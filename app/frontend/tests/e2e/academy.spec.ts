@@ -507,6 +507,58 @@ test('G08: the list with "?", pages with G, lesson keys; nothing while typing, o
   await expect(leave).toHaveCount(0);
 });
 
+test('G08: the keys of a lesson work from the moment it is shown', async ({ page }) => {
+  await open(page, 'learn?l=les-det-2x2');
+  await expect(page.getByTestId('lesson')).toBeVisible();
+  // a quick reader: P in the very moment in which the next lesson appears
+  await page.evaluate(() => {
+    const press = (key: string) =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    new MutationObserver((_, me) => {
+      const shown = document.querySelector('[data-lesson]')?.getAttribute('data-lesson');
+      if (!shown || shown === 'les-det-2x2') return;
+      me.disconnect();
+      press('p');
+      document.body.dataset.pressedOn = shown;
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+    press('n');
+  });
+  await expect(page.locator('body')).toHaveAttribute('data-pressed-on', /^les-/);
+  await expect(page).toHaveURL(/l=les-det-2x2/);
+});
+
+test('G02, A10: what is typed right after a mark or a symbol stands where it belongs, also when the page is drawn late', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => frame(() => setTimeout(() => f(performance.now()), 500));
+  });
+  await open(page, 'workspace');
+  await page.getByTestId('ws-new-note').click();
+  const body = page.getByTestId('note-body');
+  await body.fill('minus');
+  await body.press('Control+a');
+  await body.press('Control+b');
+  await body.press('End');
+  await body.pressSequentially(' one two', { delay: 120 });
+  await expect(body).toHaveValue('**minus** one two');
+  // the chosen word stays chosen between its marks
+  await body.press('Control+a');
+  await page.getByTestId('note-f-italic').click();
+  await body.pressSequentially('new');
+  await expect(body).toHaveValue('*new*');
+
+  await page.goto('./#/tutor?k=boolean');
+  const line = page.getByTestId('tutor-line-0');
+  await line.fill('ab');
+  await line.press('Home');
+  await line.press('ArrowRight');
+  await page.getByRole('button', { name: '∧', exact: true }).click();
+  await line.pressSequentially('c');
+  await expect(line).toHaveValue('a∧cb');
+});
+
 for (const language of ['en', 'ar'])
   test(`Release Z parts in ${language}: complete texts and no sideways scroll at 360 px`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });

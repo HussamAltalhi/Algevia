@@ -82,6 +82,7 @@ async function expectNothingStored(page: Page, mock: MockApi) {
 }
 
 const NOT_SIGNED_IN = 'Not signed in.';
+const ENDED = 'Your session has expired or was ended. Practice is not affected; sign in again to continue.';
 const SIGNED_IN = /^Signed in as the owner \(.+\)\. Active sessions: \d+\.$/;
 
 /** Leaves the settings page and comes back (same document: the in-memory session is kept; the card checks again). */
@@ -332,7 +333,7 @@ test('server unavailable (503): shown as such, not as offline or expired; the se
   await expect(page.getByTestId('cloud-status')).toHaveText(SIGNED_IN);
 });
 
-test('session ended on the server: "expired", the session is forgotten, practice unaffected', async ({
+test('session ended on the server: "expired" is said until the next sign-in, the session is forgotten, practice unaffected', async ({
   page,
   context,
 }) => {
@@ -342,11 +343,12 @@ test('session ended on the server: "expired", the session is forgotten, practice
   await signIn(page);
   mock.revokeAll(); // revoked from another device, idle limit, or a restore
   await revisit(page); // the access token is refused, and so is the refresh
-  await expect(page.getByTestId('cloud-status')).toHaveText(
-    'Your session has expired or was ended. Practice is not affected; sign in again to continue.',
-  );
+  await expect(page.getByTestId('cloud-status')).toHaveText(ENDED);
   await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
   await expectNothingStored(page, mock);
+  // the reason stays (until Release Z "Not signed in." took its place after 0.4 s)
+  await revisit(page);
+  await expect(page.getByTestId('cloud-status')).toHaveText(ENDED);
   await page.goto('./#/math');
   await page.locator('select').first().selectOption('C13');
   await page.getByRole('button', { name: 'New batch' }).click();
@@ -381,7 +383,7 @@ test('offline: the device stays signed in locally, no request is attempted; back
   await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toHaveCount(0);
   mock.revokeAll(); // the session ends on the server while the device is offline
   await context.setOffline(false); // the "online" event checks again: access refused, refresh refused
-  await expect(page.getByTestId('cloud-status')).toHaveText(/^Your session has expired/);
+  await expect(page.getByTestId('cloud-status')).toHaveText(ENDED);
   await expectNothingStored(page, mock);
 });
 
@@ -439,6 +441,25 @@ test('two tabs: the second borrows a short-lived access token in memory, the ref
   await expect(second.getByTestId('cloud-status')).toHaveText(NOT_SIGNED_IN);
   await expect(page.getByTestId('cloud-status')).toHaveText(NOT_SIGNED_IN);
   expect([...mock.sessions.values()][0]!.revoked).toBe(true);
+  expect(mock.problems).toEqual([]);
+});
+
+test('two tabs: a session ended on the server is said in both, whichever tab notices it', async ({ page, context }) => {
+  const mock = new MockApi(API, APP);
+  await mock.install(context);
+  await lang(page, 'en');
+  await signIn(page);
+  const second = await context.newPage();
+  await second.goto('./#/settings');
+  await expect(second.getByTestId('cloud-status')).toHaveText(SIGNED_IN);
+  mock.revokeAll();
+  await revisit(second); // refused; the first tab tries one refresh for it, which is refused too
+  for (const tab of [second, page]) {
+    await expect(tab.getByTestId('cloud-status')).toHaveText(ENDED);
+    await revisit(tab);
+    await expect(tab.getByTestId('cloud-status')).toHaveText(ENDED);
+    await expect(tab.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+  }
   expect(mock.problems).toEqual([]);
 });
 

@@ -30,6 +30,7 @@ import { sayText } from '../logic/shared.tsx';
 import { Alert, EmptyState, Loading, PageHeader, TableFrame } from '../parts.tsx';
 import { PuzzlePlayer } from '../player.tsx';
 import { ConfirmBtn, puzzleName, resumeOf } from '../resume.tsx';
+import { useHashValue } from '../useHashParam.ts';
 
 type Stored = PersonalItem<CustomRecord>;
 const readable = (i: PersonalItem): i is Stored =>
@@ -47,8 +48,6 @@ interface Draft {
 }
 /** What is being edited survives a visit to another page (until the app is closed). */
 let working: Draft | null = null;
-
-const current = () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('c');
 
 /** The draft holds something that is not in the list. */
 function unsaved(d: Draft, mine: readonly Stored[]): boolean {
@@ -74,14 +73,9 @@ export default function EditorPage() {
   );
   // "Continue" in the workspace names the puzzle in the address; the paused session is found from it
   usePuzzleResume(CUSTOM_KINDS);
-  const [playing, setPlaying] = useState<string | null>(current);
+  const playing = useHashValue('c');
   const [draft, setDraft] = useState<Draft | null>(() => working);
   useEffect(() => void (working = draft), [draft]);
-  useEffect(() => {
-    const on = () => setPlaying(current());
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
-  }, []);
   const open = playing ? mine?.find((i) => idOf(i) === playing) : undefined;
   const edit = (i: Stored) => {
     location.hash = '#/editor';

@@ -943,6 +943,12 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
       written; results deleted on another device came back when the choice was switched on; changes of a device whose clock was behind
       could be ignored for ever; a solved puzzle could give way to an attempt that was only ended on another device; a deletion of a note was
       lost when the page was closed while a synchronisation was running; switching a choice off did not stop an upload that was running.
+    - When the server had ended a session, "Your session has expired or was ended" gave way to "Not signed in." after 0.4 s. The reason now stays, in every
+      tab, until the next sign-in.
+    - "Try again" on the error page could not help when a file of the app had not arrived. It loads the app again now, unless something is still only
+      in this tab.
+    - In the tutor the caret went to its place behind an inserted symbol only with the next drawn frame (since Release T). What was typed before that stood
+      at the end of the line.
   - *Known limits.* A note edited on two devices while both were offline keeps the later edit. A puzzle opened in two tabs of one device keeps the later save.
   - No dataset change; no new dependency; no limit of `budgets.json` raised.
 

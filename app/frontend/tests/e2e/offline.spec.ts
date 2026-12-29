@@ -215,6 +215,20 @@ async function firstRelease(context: BrowserContext, url: string) {
 const shells = (page: Page) =>
   page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('algevia-shell-')));
 const offered = (page: Page) => page.getByText('A new version is available');
+/** Waits until the waiting version is in charge, as it is soon after the last page of the app was closed. Nobody opens the
+ *  app again before that; a test does, and in that very moment the browser can stop the version before although it has to
+ *  answer: with a test tool attached to the workers the page then never opens (Chromium issue 589233823, Playwright
+ *  issue 44287), otherwise it can stay empty until it is reloaded. */
+async function takenOver(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  const state = new Map<string, string>();
+  cdp.on('ServiceWorker.workerVersionUpdated', (e) => e.versions.forEach((v) => state.set(v.versionId, v.status)));
+  await cdp.send('ServiceWorker.enable');
+  await expect
+    .poll(() => [...state.values()].filter((s) => s !== 'redundant'), { timeout: 30_000 })
+    .toEqual(['activated']);
+  await cdp.detach();
+}
 /** The app runs, and it is this release. */
 const runs = async (page: Page, release: 1 | 2) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -240,6 +254,7 @@ for (const way of ['with the button', 'at the next start'] as const)
         else {
           await page.close();
           page = await context.newPage();
+          await takenOver(page);
           await page.goto(`${site.url}#/tools`);
         }
         // (the page reloads itself when the new version is in charge; it cannot be asked at that moment)

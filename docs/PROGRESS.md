@@ -63,13 +63,40 @@ Last update: 2026-12-29. Evidence links point to `reports/`.
   not decide. The whole suite therefore also ran under a condition made to show such faults: a second connection kept the results database busy, and
   the files of the app arrived 60 to 260 ms late. The test of the goals had failed 3 of 5 times under it; after the correction all 329 passed. How
   to write such tests: `docs/TESTING_GUIDE.md`, "Browser tests that read too early".
+- **The third commit (`0b290e2`)** passed six of the eight checks. One of the two runs of the browser tests failed 1 of 329, one of the two runs of the
+  cloud browser tests 1 of 41. Both causes were found on this machine:
+  - *A message that vanished.* When the server had ended the session, the app said so for 0.4 s and then "Not signed in."; the test failed when it looked
+    later. The published version has the same fault. The reason now stays in every tab until the next sign-in. Two tests look twice; both
+    fail on the published version.
+  - *An app that did not open.* The update test closed the last page and opened the app again at once, while the new version was taking over. In that
+    moment Chromium can stop the version before although it still has to answer (known and open: Chromium issue 589233823, Playwright issue
+    44287); with a test tool attached the page then never opens (4 of about 250 runs here). The test now waits until the new version is in charge, as
+    in real use: 120 of 120 runs passed. Without any test tool, in an ordinary Edge on an overloaded computer, 2 of 300 updates left an
+    empty page when the app was opened again within 0.04 s, and 1 of 238 showed the error page when it was opened after 0.1 to 0.5 s. Loading the page
+    again opened the app every time.
+  - *What this search also showed:* "Try again" on the error page could not help when a file of the app had not arrived, and a missing file of the new
+    search or of the new list of shortcuts took the whole app with it. After an update both can happen in a second tab that is still open. "Try
+    again" loads the app again now, and the two dialogs are closed with a notice. Three tests; all three fail on the build before.
+- **Before the fourth commit** the first full gate passed 24 of 26 checks. On the computer under full load 2 of 332 browser tests and 1 of 150 Worker
+  tests failed, each for a reason of its own:
+  - *The caret came a frame late.* After "bold" in a note (new), and after a symbol button of the tutor (published since Release T), the caret was set
+    with the next drawn frame. What was typed before that replaced the marked word or stood at the end of the line. It is set at once now.
+  - *A key that nobody heard.* The keys of a lesson (N, P, B; new) were registered after the lesson had been drawn; a key pressed in between did nothing.
+    They are registered together with the lesson now. For the same reason the puzzle editor reads its address like the other pages and the daily
+    pack moves the focus to an opened puzzle at once.
+  - *A refused request.* The Worker refuses a body that is too large before it has read it. Under load the closed connection reached the test before the
+    answer did. Only the helper of the tests was changed: it sends such a request again.
+  - Two new tests make these moments happen every time: 12 of 12 runs failed on the build before, 12 of 12 passed after the correction.
+  - *The search for more of them:* on a trial build everything that React does "after drawing", and every drawn frame, comes 350 ms later. 333 of 334
+    browser tests and 42 of 42 cloud browser tests passed on it. The remaining one (R-017) reads more than a thousand drawn frames and only ran
+    out of time; in the ordinary gate it needs 32 of its 120 s.
 - **A write counts at once:** both databases now end a write explicitly (`commit`). When a tab was closed at once after a write, 6 of 15 were lost before
   and 1 of 15 after the change (Edge). A unit test closes the page at every moment; 2,000 random histories of several devices passed again.
-- **Regression gate (REAL, local, Edge, `--full --run`), three times:** before each of the three commits: the release, the corrections that followed the
-  rehearsal, and the correction of the browser tests. Each time 26 of 26 checks passed and the working tree stayed clean. The last run (1,167 s): types,
-  lint, format, unit 2,011, Python 216, all datasets with SymPy and step verification, lessons, chess, schemas, content, build, audit, licences, skills,
-  329 browser tests, 41 cloud browser tests, 150 Worker tests. Sizes: first load 215.9 of 230 KB, shell 6,135 of 6,200 KB. On the last local build the
-  offline check passed 56 of 56.
+- **Regression gate (REAL, local, Edge, `--full --run`):** before each of the four commits 26 of 26 checks passed and the working tree stayed clean; before
+  the fourth only after the corrections above. The last run (1,232 s): types, lint, format, unit 2,011, Python 216, all datasets with SymPy and step
+  verification, lessons, chess, schemas, content, build, audit, licences, skills, 334 browser tests, 42 cloud browser tests, 150 Worker tests. Sizes: first
+  load 216.1 of 230 KB, shell 6,136 of 6,200 KB. On the last local build the offline check passed 56 of 56, and the update from the published
+  version, the way back and forward again were rehearsed once more: no record was lost or changed.
 - **Not done here:** nothing was tested on the staging service yet. No Safari, no screen reader, no real phone; the Arabic texts were reviewed by AI only.
   A note edited on two devices while both were offline keeps the later edit; a puzzle open in two tabs of one device keeps the later save.
 

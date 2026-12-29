@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Focus, Menu, Minimize2, Search, Languages, Sun, Moon } from 'lucide-react';
 import { ROUTES, type Route } from './ui/nav.ts';
 import { SideNav } from './ui/SideNav.tsx';
-import { Dialog, Overlays } from './ui/overlay.tsx';
+import { Dialog, notify, Overlays } from './ui/overlay.tsx';
 import { useLayout } from './settings/layout.ts';
 import { API_ORIGIN, cloudEnabled } from './cloud/config.ts';
 import { REOPEN } from './learning/launch.ts';
@@ -14,7 +14,7 @@ import { onShortcut, SHORTCUTS, useShortcuts } from './ui/shortcuts.ts';
 import { familyStack, loadFont } from './typography/fonts.ts';
 import { useT } from './ui/i18n.ts';
 import { PageSkeleton } from './ui/parts.tsx';
-import { PageErrorBoundary } from './ui/PageErrorBoundary.tsx';
+import { DialogBoundary, PageErrorBoundary } from './ui/PageErrorBoundary.tsx';
 
 const loadDashboard = () => import('./ui/pages/Dashboard.tsx');
 const loadPractice = () => import('./ui/pages/Practice.tsx');
@@ -305,6 +305,10 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [help, setHelp] = useState(false);
+  const failed = (set: (open: boolean) => void) => {
+    set(false);
+    notify(t('error.dialog'), 'danger');
+  };
   const focus = useFocusMode();
   const { rail } = useLayout();
   const update = useServiceWorker();
@@ -448,14 +452,18 @@ export default function App() {
           </nav>
         </Dialog>
         {search && (
-          <Suspense fallback={null}>
-            <SearchDialog onClose={() => setSearch(false)} />
-          </Suspense>
+          <DialogBoundary onFail={() => failed(setSearch)}>
+            <Suspense fallback={null}>
+              <SearchDialog onClose={() => setSearch(false)} />
+            </Suspense>
+          </DialogBoundary>
         )}
         {help && (
-          <Suspense fallback={null}>
-            <ShortcutsDialog onClose={() => setHelp(false)} />
-          </Suspense>
+          <DialogBoundary onFail={() => failed(setHelp)}>
+            <Suspense fallback={null}>
+              <ShortcutsDialog onClose={() => setHelp(false)} />
+            </Suspense>
+          </DialogBoundary>
         )}
         <main
           id="main-content"

@@ -2,6 +2,7 @@
 // (#/workspace?n=<note>) and, as a dialog, on the pages a note can refer to.
 import '../i18n/notes.strings.ts';
 import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Bold, Code, Heading, Italic, Link, List, Pin, Quote, Sigma } from 'lucide-react';
 import {
   contentOf,
@@ -125,9 +126,10 @@ function NoteEditor({
     el.setSelectionRange(from, b);
     // the browser's own way to type keeps "undo" working; without it the text is set
     if (!document.execCommand('insertText', false, text))
-      change({ text: el.value.slice(0, from) + text + el.value.slice(b) });
+      flushSync(() => change({ text: el.value.slice(0, from) + text + el.value.slice(b) }));
     const at = m.line ? from + text.length : from + before.length;
-    requestAnimationFrame(() => el.setSelectionRange(at, at + (m.line ? 0 : chosen.length)));
+    // at once: a frame later the writer may be somewhere else already, and what is typed would replace the word
+    el.setSelectionRange(at, at + (m.line ? 0 : chosen.length));
   };
   const onKey = (e: KeyboardEvent) => {
     const pressed = keyOf(e.nativeEvent); // by the place of the key on a keyboard of another script

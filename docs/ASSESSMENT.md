@@ -123,8 +123,8 @@ the reference implementation. Each rule below names the module that holds it; th
     everything that this tab reads. The app says so in its frame, with "Try again" and a way to free space, and every later write
     tries again, too; one failed write no longer switches the whole tab to memory (Release Z). Notes, imports and kept versions of a
     puzzle are not held in this way: the page that still has the text or the file reports the failure.
-  - A choice is shown at once and stored a moment later. Every write is ended explicitly (`commit`), so it also counts when the page is
-    closed right after the click (Release Z).
+  - A choice is shown at once and stored a moment later. Every write is ended explicitly (`commit`, Release Z), so it is rarely lost when the
+    page is closed right after the click (1 of 15 in a trial, before 6 of 15).
 - **Synchronisation** is optional and only for the owner. It applies only when:
   - the owner is signed in;
   - cloud sync is on; and

@@ -1,4 +1,5 @@
 import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react';
+import { unsavedCount } from '../learning/store.ts';
 
 interface Labels {
   title: string;
@@ -18,6 +19,11 @@ interface State {
   attempt: number;
 }
 
+/** A file of the app did not arrive (Chromium and Firefox, Safari, a style sheet): the connection failed, or an update has
+ *  replaced it. React keeps such a failure as long as the page is loaded. */
+const fileMissing = (e: Error) =>
+  /dynamically imported module|importing a module script|unable to preload css/i.test(e.message);
+
 /** Catches render errors of one page so the rest of Algevia (header, navigation, other pages) keeps working.
  * Before AUD-008 there was no boundary: one bad record turned the whole application into a blank page. */
 export class PageErrorBoundary extends Component<Props, State> {
@@ -35,7 +41,11 @@ export class PageErrorBoundary extends Component<Props, State> {
     if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null });
   }
 
-  retry = () => this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
+  retry = () => {
+    // only loading everything again helps; not while something exists in this tab only (the notice above offers to store it)
+    if (this.state.error && fileMissing(this.state.error) && !unsavedCount()) location.reload();
+    else this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
+  };
 
   render() {
     const { error, attempt } = this.state;
@@ -63,5 +73,24 @@ export class PageErrorBoundary extends Component<Props, State> {
         </details>
       </div>
     );
+  }
+}
+
+/** Around a dialog of the frame that is loaded when it is opened (search, shortcuts). It stands outside the page, so without
+ *  this a file that did not arrive would take the whole application with it. */
+export class DialogBoundary extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error('Algevia dialog error:', error);
+    this.props.onFail();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
   }
 }

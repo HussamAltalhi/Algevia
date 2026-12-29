@@ -1,6 +1,7 @@
 // Algevia 4.0 Release Y (F07, D-88): the daily puzzle pack. The plan, its progress and the suggestion come from
 // learning/pack.ts; this page generates the puzzle that is opened and plays it in place.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Check, Pause, Play } from 'lucide-react';
 import { dateKey } from '../../learning/daily.ts';
 import {
@@ -141,8 +142,8 @@ export default function PackPage() {
         setProblem({ n: slot.n, text: t('logic.noPuzzle') });
         return;
       }
-      setOpen({ slot, puzzle, resume, origin });
-      window.setTimeout(() => area.current?.focus(), 0);
+      flushSync(() => setOpen({ slot, puzzle, resume, origin }));
+      area.current?.focus();
     } catch (e) {
       if (mine === run.current)
         setProblem({ n: slot.n, text: isNetworkFailure(e) ? t('puzzle.offlineDictionary') : String(e) });

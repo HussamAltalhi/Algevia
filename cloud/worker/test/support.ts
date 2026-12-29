@@ -85,8 +85,19 @@ export async function startWorker(
     mf,
     db,
     logs,
-    fetch: async (path, init) =>
-      (await mf.dispatchFetch(`http://localhost${path}`, init as never)) as unknown as Response,
+    fetch: async (path, init) => {
+      // A body that is too large is refused before it has been read. The local server then closes the connection, and under
+      // heavy load that can reach this side before the answer does; the request is sent again.
+      const large = typeof init?.body === 'string' && init.body.length > 4096;
+      for (let left = large ? 4 : 0; ; left--)
+        try {
+          return (await mf.dispatchFetch(`http://localhost${path}`, init as never)) as unknown as Response;
+        } catch (e) {
+          // the same event under the names of the operating systems and of the HTTP client
+          const code = (e as { cause?: { code?: string } }).cause?.code ?? '';
+          if (!left || !/^(ECONNRESET|EPIPE|UND_ERR_SOCKET)$/.test(code)) throw e;
+        }
+    },
   };
 }
 

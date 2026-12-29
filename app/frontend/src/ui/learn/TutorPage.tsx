@@ -3,6 +3,7 @@
 // place to try, and hints or a shown solution would make its results no evidence of mastery.
 import '../../i18n/learn.strings.ts';
 import { useCallback, useId, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CircleCheck, Lightbulb } from 'lucide-react';
 import {
   boolText,
@@ -79,9 +80,10 @@ function Input({
   const insert = (sym: string) => {
     const el = document.getElementById(`${id}-${last}`) as HTMLInputElement;
     const at = el.selectionStart ?? el.value.length;
-    put(last, value[last].slice(0, at) + sym + value[last].slice(el.selectionEnd ?? at));
+    // shown at once, so that the next key or symbol already finds the right place
+    flushSync(() => put(last, value[last].slice(0, at) + sym + value[last].slice(el.selectionEnd ?? at)));
     el.focus();
-    requestAnimationFrame(() => el.setSelectionRange(at + sym.length, at + sym.length));
+    el.setSelectionRange(at + sym.length, at + sym.length);
   };
   return (
     <div className="flex flex-col gap-2">

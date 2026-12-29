@@ -90,6 +90,42 @@ test.describe('AUD-008 robustness', () => {
   });
 });
 
+test.describe('a file of the app that did not arrive', () => {
+  test.use({ serviceWorkers: 'block' }); // so that the test decides what arrives
+  test('Release Z: "Try again" opens the page once the file is there (before, the failure was kept)', async ({
+    page,
+  }) => {
+    await useSettings(page, { language: 'en' });
+    const file = /\/assets\/LabsPage-/;
+    await page.route(file, (r) => r.abort());
+    await page.goto('./#/tools');
+    const alert = page.getByRole('alert').filter({ hasText: 'Something went wrong on this page' });
+    await expect(alert).toBeVisible();
+    await page.unroute(file);
+    await alert.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+  for (const [what, file, key] of [
+    ['search', /\/assets\/SearchDialog-/, 'Control+k'],
+    ['list of shortcuts', /\/assets\/ShortcutList-/, '?'],
+  ] as const)
+    test(`Release Z: when the ${what} did not arrive the app stays and says so`, async ({ page }) => {
+      const runs = () => expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+      await useSettings(page, { language: 'en' });
+      await runs();
+      await page.route(file, (r) => r.abort());
+      await page.keyboard.press(key);
+      await expect(page.getByTestId('toast')).toContainText('This window could not be opened. Reload the page');
+      await runs();
+      await page.unroute(file);
+      await page.reload();
+      await runs();
+      await page.keyboard.press(key);
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+});
+
 test.describe('AUD-012 imported exercises are re-checked', () => {
   const batchFile = (exercises: unknown[]) =>
     Buffer.from(

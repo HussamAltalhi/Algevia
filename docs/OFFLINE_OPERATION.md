@@ -25,6 +25,11 @@
     nothing is changed, the version in use stays, and the browser tries again at the next start.
   - *Taking over:* with "Reload" in the notice "New version available", or at the next start after all pages of the app were closed. The shells
     stored before it are deleted; fonts, downloads and dictionaries are kept. This needs no connection.
+  - *The moment of taking over:* the browser stops the version before. When the app is opened again in that very moment, browsers based on
+    Chromium can stop it although it still has to answer; the page then stays empty, or says that something went wrong. Loading it again helps. In trials on
+    an overloaded computer this happened to 2 of 300 updates with less than 0.04 s between closing and opening, and to 1 of 238 with 0.1 to 0.5 s. It is a
+    fault of the browser (Chromium issue 589233823 describes it for the time a debugger is attached) and does not touch what is stored.
+  - *A file that did not arrive:* "Try again" on the error page loads the app again, because the failure of a file is kept until then (Release Z).
   - *Opening:* the start page comes from the network. The stored one opens without a connection, when no answer comes within four seconds, and
     when the answer is older than the stored one (`<meta name="built">` in `index.html`).
   - *Going back to an earlier release* is a new deployment and arrives in the same way. A release from before Release Z does not say when it was built and

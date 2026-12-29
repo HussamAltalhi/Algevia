@@ -2,7 +2,7 @@
 // (ShortcutList.tsx) and the tests read it. A page says what a shortcut does while it is open.
 // Single keys work only outside fields, puzzle boards and other elements with keys of their own (`data-keys`), and never
 // while a dialog is open. Everything can be turned off in Settings.
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { getSettings } from '../settings/store.ts';
 
 export const SHORTCUTS = {
@@ -87,17 +87,17 @@ export function onShortcut(e: KeyboardEvent): void {
   f();
 }
 
-/** What the shortcuts of a group do while this component is on the page. */
+/** What the shortcuts of a group do while this component is on the page: from the moment it is shown (layout effects). */
 export function useShortcuts<G extends Group>(
   group: G,
   what: Partial<Record<keyof (typeof SHORTCUTS)[G], () => void>>,
 ) {
   const now = useRef(what);
-  useEffect(() => {
+  useLayoutEffect(() => {
     now.current = what;
   });
   const ids = Object.keys(what).join(' ');
-  useEffect(() => {
+  useLayoutEffect(() => {
     const mine = ids.split(' ').flatMap((id) => {
       const key = (SHORTCUTS[group] as Record<string, string>)[id];
       if (!key) return [];
