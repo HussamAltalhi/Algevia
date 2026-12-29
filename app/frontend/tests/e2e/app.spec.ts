@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { outputDir } from '../../scripts/evidence.ts';
 import { generateCrossword, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
+import { ROUTES } from '../../src/ui/nav.ts';
 import { generateMemory } from '../../src/engines/logic/memory.ts';
 import { generateNumberSearch } from '../../src/engines/logic/numsearch.ts';
 import { generateSliding } from '../../src/engines/logic/sliding.ts';
@@ -1724,7 +1725,8 @@ test.describe('logic puzzles (Release F, D-68)', () => {
     await expect(empty).toHaveText('');
     await page.getByTestId('logic-check').click();
     await expect(page.getByTestId('logic-status')).toContainText('0 incorrect');
-    for (let k = 0; k < 16 && !(await page.getByTestId('logic-status').textContent())!.includes('Solved'); k++)
+    // a hint names a place, then the reason, then the value: at most three clicks for each cell (Release Y, F10)
+    for (let k = 0; k < 48 && !(await page.getByTestId('logic-status').textContent())!.includes('Solved'); k++)
       await page.getByTestId('logic-hint').click();
     await expect(page.getByTestId('logic-status')).toContainText('Solved — every rule holds.');
     await expect(page.getByTestId('logic-hint')).toBeDisabled();
@@ -1817,6 +1819,11 @@ test.describe('puzzle groups B and C (Release L, D-74)', () => {
       ['Mine detection', 'mines'],
       ['Sliding tiles', 'sliding'],
       ['Memory pairs', 'memory'],
+      ['Chess puzzles', 'chess'],
+      ['Cryptograms', 'cryptogram'],
+      ['Anagrams', 'anagram'],
+      ['Arithmetic crossword', 'arithcross'],
+      ['Mental arithmetic', 'mental'],
     ]) {
       await page.getByRole('tab', { name: tab, exact: true }).click();
       await expect(page.getByTestId('logic-play')).toHaveAttribute('data-kind', kind);
@@ -1826,7 +1833,7 @@ test.describe('puzzle groups B and C (Release L, D-74)', () => {
       }
       await expect(page.getByTestId('logic-rules')).not.toBeEmpty();
     }
-    await expect(page.getByRole('tablist')).toHaveCount(3);
+    await expect(page.getByRole('tablist')).toHaveCount(4);
   });
 
   test('number search: selecting a number from its first to its last digit finds it', async ({ page }) => {
@@ -1892,7 +1899,7 @@ test.describe('puzzle groups B and C (Release L, D-74)', () => {
       // a hash change keeps the page: wait until the new puzzle replaced the previous (solved) one
       await expect(page.getByTestId('logic-id')).toHaveText(new RegExp(`^${prefix}-L${level}-`));
       await expect(page.getByTestId('logic-status')).not.toContainText('Solved');
-      for (let k = 0; k < 40 && (await page.getByTestId('logic-hint').isEnabled()); k++)
+      for (let k = 0; k < 120 && (await page.getByTestId('logic-hint').isEnabled()); k++)
         await page.getByTestId('logic-hint').click();
       await expect(page.getByTestId('logic-status')).toContainText('Solved — every rule holds.');
     }
@@ -1979,7 +1986,7 @@ test.describe('refinements (Release M, D-75)', () => {
     expect(opts).toEqual(expect.arrayContaining(['fractional_2x2 · rare', 'fractional_3x3 · rare', 'AX_3x3']));
   });
 
-  test('the Workbook prints the six Release L boards with a compact key; sliding and memory stay screen-only', async ({
+  test('the Workbook prints the six Release L boards with a compact key; sliding, memory and mental arithmetic stay screen-only', async ({
     page,
   }) => {
     await setLocal(page, { language: 'en' });
@@ -1994,6 +2001,7 @@ test.describe('refinements (Release M, D-75)', () => {
     expect(offered).toEqual(expect.arrayContaining(kinds));
     expect(offered).not.toContain('sliding');
     expect(offered).not.toContain('memory');
+    expect(offered).not.toContain('mental');
     for (let i = 0; i < kinds.length; i++) {
       await wbSection(page, i).getByTestId('wb-logic-kind').selectOption(kinds[i]);
       await wbSet(page, i, 'Difficulty', '5'); // the largest boards
@@ -2002,6 +2010,7 @@ test.describe('refinements (Release M, D-75)', () => {
       expect(await per.locator('option').allTextContents()).toEqual(expect.arrayContaining(['1', '2']));
       await per.selectOption('1');
     }
+    await expect(page.getByTestId('wb-screen-only')).toContainText('Sliding tiles, Memory pairs, Mental arithmetic');
     const bytes = await buildPdf(page, 'workbook-release-l-boards');
     const { count, footers } = await renderPdf(page, bytes, 'workbook-release-l', [7, 13, 14, 15, 16, 17, 18]);
     expect(count).toBeGreaterThan(12); // 12 puzzle pages and the compact key
@@ -2184,7 +2193,7 @@ test.describe('navigation, Home and the feedback notebook (Release H, D-70)', ()
     ])
       await expect(menu.getByRole('button', { name: g, exact: true })).toHaveAttribute('aria-expanded', 'true');
     // each group is a labelled list, so a screen reader announces the group with its pages
-    await expect(menu.getByRole('list', { name: 'Puzzles' }).getByRole('link')).toHaveCount(4);
+    await expect(menu.getByRole('list', { name: 'Puzzles' }).getByRole('link')).toHaveCount(6);
     const sections = page.getByTestId('home-sections');
     const routes = [
       'learn',
@@ -2204,6 +2213,8 @@ test.describe('navigation, Home and the feedback notebook (Release H, D-70)', ()
       'crosswords',
       'wordsearch',
       'logic',
+      'pack',
+      'editor',
       'workbook',
       'performance',
       'history',
@@ -2487,7 +2498,7 @@ test.describe('personal learning experience (Algevia 3.5 Release N, D-76)', () =
 // ---------------------------------------------------------------- Algevia 3.5 Release Q3 (D-79)
 
 test.describe('puzzle and print regression (Release Q3, D-79)', () => {
-  test('one workbook prints all 15 printable types at a 30 mm margin with a compact key', async ({ page }) => {
+  test('one workbook prints all 19 printable types at a 30 mm margin with a compact key', async ({ page }) => {
     test.setTimeout(240_000);
     await setLocal(page, { language: 'en' });
     await page.goto('./#/workbook');
@@ -2504,21 +2515,25 @@ test.describe('puzzle and print regression (Release Q3, D-79)', () => {
       'logicgrid',
       'pattern',
       'mines',
+      'chess',
+      'cryptogram',
+      'anagram',
+      'arithcross',
     ];
     await page.getByRole('button', { name: 'Crossword', exact: true }).click();
     await page.getByRole('button', { name: 'Word Search', exact: true }).click();
     for (let i = 0; i < logic.length; i++) await page.getByTestId('wb-add-logic').click();
-    await expect(page.getByTestId('wb-section')).toHaveCount(15); // Sudoku, crossword, word search + 12 logic kinds
+    await expect(page.getByTestId('wb-section')).toHaveCount(19); // Sudoku, crossword, word search + 16 logic kinds
     await expect(wbSection(page, 0).getByRole('combobox', { name: 'Puzzle type' })).toHaveValue('sudoku');
     await expect(wbSection(page, 1).getByRole('combobox', { name: 'Puzzle type' })).toHaveValue('crossword');
     await expect(wbSection(page, 2).getByRole('combobox', { name: 'Puzzle type' })).toHaveValue('wordsearch');
-    // the logic kind list offers exactly the 12 printable kinds; sliding and memory stay screen-only
+    // the logic kind list offers exactly the 16 printable kinds; sliding, memory and mental stay screen-only
     const offered = await wbSection(page, 3)
       .getByTestId('wb-logic-kind')
       .locator('option')
       .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
     expect([...offered].sort()).toEqual([...logic].sort());
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 19; i++) {
       if (i >= 3)
         await wbSection(page, i)
           .getByTestId('wb-logic-kind')
@@ -2529,12 +2544,12 @@ test.describe('puzzle and print regression (Release Q3, D-79)', () => {
     }
     await page.getByTestId('wb-margin').fill('30');
     await expect(page.getByTestId('wb-key-layout')).toHaveValue('compact');
-    const bytes = await buildPdf(page, 'workbook-all-15-30mm');
+    const bytes = await buildPdf(page, 'workbook-all-19-30mm');
     const sizes = await pageSizes(bytes);
     expect(sizes.every(([w, h]) => Math.abs(w - 595.28) < 1 && Math.abs(h - 841.89) < 1)).toBe(true); // A4 portrait
-    expect(sizes.length).toBeGreaterThan(15); // 15 puzzle pages and the compact key
+    expect(sizes.length).toBeGreaterThan(19); // 19 puzzle pages and the compact key
     // pdf.js renders every page (the footer comparison of other tests assumes 15 mm; here the number sits higher)
-    const { count } = await renderPdf(page, bytes, 'workbook-all-15-30mm', [1, 8, 15, 16]);
+    const { count } = await renderPdf(page, bytes, 'workbook-all-19-30mm', [1, 8, 16, 17, 18, 19, 20]);
     expect(count).toBe(sizes.length);
   });
 
@@ -2560,35 +2575,6 @@ test.describe('puzzle and print regression (Release Q3, D-79)', () => {
 });
 
 test.describe('UI review sweep (Release Q2, D-79)', () => {
-  const ROUTES = [
-    'dashboard',
-    'learn',
-    'paths',
-    'tutor',
-    'cards',
-    'formulas',
-    'glossary',
-    'concepts',
-    'math',
-    'mixed',
-    'cs',
-    'viz',
-    'smart',
-    'tests',
-    'review',
-    'workspace',
-    'sudoku',
-    'crosswords',
-    'wordsearch',
-    'logic',
-    'performance',
-    'history',
-    'workbook',
-    'favorites',
-    'feedback',
-    'settings',
-    'typography',
-  ];
   for (const language of ['ar', 'en'] as const)
     for (const theme of ['light', 'dark'] as const)
       test(`every page on a 375 px phone (${language}, ${theme}): no page overflow, no formula error, no console error`, async ({

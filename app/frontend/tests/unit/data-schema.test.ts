@@ -64,7 +64,7 @@ describe('AUD-017 JSON Schema validation of the published data', () => {
         15 +
         220 +
         1 +
-        4 +
+        6 + // dictionaries: four full files and two compact copies (D-88)
         1 +
         (1 + 6 + 55) +
         (1 + 9 + 45) +

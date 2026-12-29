@@ -834,6 +834,45 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *Storage:* choices use the synchronised kind `pref`; diagnostics and revision sessions are new kinds that stay on the device until
     Release Z. No Worker, D1 or dataset change; no new dependency.
 
+- **D-88** 2026-12-29 · **Puzzles** (Algevia 4.0 Release Y, brief §32–36, F02–F10; rules in `docs/PUZZLE_POLICY.md` and
+  `docs/ASSESSMENT.md` §33–§36). The puzzle types grow from 17 to 22, the printable ones from 15 to 19.
+  - *The 17 existing types are untouched:* generators, versions, seeds and fingerprints; the stored samples of
+    `puzzle-reproducibility.test.ts` were only extended.
+  - *Chess: a small own rule engine, no engine from elsewhere.* 300 positions made for Algevia (60 per level: mate in one, mate in
+    two with a check, winning material by a named tactic, mate in two with a quiet move, mate in three). The level names the task, not a
+    rating. A move is judged by search, never by comparing it with the stored line; it runs in a worker. A second program with
+    another board model repeats the proofs before every release. The review found four level-3 positions whose tactic no longer held one or
+    two half-moves deeper; they were replaced before publication, and all 60 are now also proved at 5 and 6 half-moves.
+  - *Cryptograms: "one reading" means within the word list.* Whether another sentence of the language fits cannot be proved, and
+    the page says so. In Arabic the forms أ إ آ ا are one letter, as in the crosswords. The review found frequent Arabic words
+    missing from the list that proves the reading, which had allowed second readings; the list was completed before publication.
+  - *Anagrams accept every listed word.* Right letters without a listed word get "not in the word list", not "wrong", because the app
+    cannot judge every word of a language.
+  - *Mental arithmetic is a puzzle, not mathematics evidence,* and is never printed (D-62). Accuracy and active time are two
+    figures. Best times are compared only within the same options, and only when every answer was right.
+  - *Hints in stages: where, why, value.* Each stage counts as help. The reasons are derived from the rules and the board; where there
+    is no short argument, the hint says so. The value alone is no longer the first thing shown, so hint counts before and after this
+    release are not comparable one to one. Stored results are not changed.
+  - *Sudoku strategies are a module of their own* (`sudoku-strategies@1.0.0`, 14 strategies up to colouring and assume-and-refute).
+    The grader `sudoku@2.0.0` and all levels stay as they are, so no existing puzzle changes its level.
+  - *A finished board is finished.* Solved or revealed boards take no more input; "Restart" begins an attempt of its own that is marked as a
+    repetition and is no record. This also corrects the older types, where changing one cell of a solved board produced another quick result.
+  - *The daily pack is a function of the date and the choices.* Five groups of types, one type per group; a group moves
+    on each time it is taken, so every type comes within five days in packs of five and nine in packs of three. It
+    reuses the ordinary puzzles and sessions, makes no request, and is separate from the Daily Challenge. The choices of
+    a day are fixed once its first puzzle is started, otherwise a change would leave results that belong to no pack.
+  - *Editors only where the app can check the result* (8 of 22 types). A board with several solutions can be kept as a draft but never
+    played. Custom puzzles stay on the device and count in no statistic, because the player knows the solution.
+  - *Room in the offline storage without raising the limit.* The app now loads compact copies of the two dictionaries
+    (`public/data/dictionaries/app/`, built and compared by `scripts/build-app-dictionaries.ts`). The full files with source, licence and review
+    status stay published and unchanged. The limit of the shell precache stays 6,200 KB.
+  - *Lessons:* a tutorial for each new type and a second Sudoku lesson with the advanced strategies; a new path for word puzzles.
+    The existing path for number puzzles was left alone, so that finished paths stay finished. Lessons can now show chess boards.
+    Lesson content 1.4.0.
+  - *The Worker must accept the five new kinds before the site offers them* (`PUZZLE_ACTIVITIES`); no migration, no new table.
+  - *CI runs two browser tests at a time* instead of one, so that the longer suite stays within the time limit of the job.
+  - No dataset change; no new dependency.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

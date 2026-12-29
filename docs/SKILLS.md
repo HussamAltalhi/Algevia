@@ -57,7 +57,7 @@ All 11 existing skills were kept. Each was compared with the source, the decisio
 | all | no common form; most lacked activation limits, failure conditions or wrong-execution examples | standard sections, enforced by lint |
 | `pages-release` | live check asked for 61,500 and 9,000 exercises (totals of two programmes ago); no pull-request procedure although every release uses one | numbers come from the facts script; merge-with-approval procedure and offline check added; still owner-only |
 | `algevia-audit` | engine and puzzle counts outdated; only the 3.0 requirements named | counts from the facts script; 4.0 matrix |
-| `algevia-pdf` | outdated number of logic puzzles, "Sudoku/crossword only" in the output rule | 15 printable types; scope text corrected |
+| `algevia-pdf` | outdated number of logic puzzles, "Sudoku/crossword only" in the output rule | number and scope text corrected |
 | `regression-gate` | outdated PDF wording; checks ran one after another | invariants completed; parallel lanes; content, budgets, facts, matrix and skill checks added |
 | `algevia-learning` | owned puzzle correctness only by habit; no rule for reading as evidence | puzzle correctness moved to its own skill; evidence rules for lessons, cards and recommendations |
 | `algevia-ux` | fixed defects listed beside open ones; no design-system rules | Design System 2.0 rules; one open defect left (AUD-011) |

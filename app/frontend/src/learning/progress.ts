@@ -20,6 +20,7 @@
 //                     (puzzle scores of different kinds are never averaged together).
 import { finalOutcome } from './scoring.ts';
 import { addDays, DAY, dayOf, itemMatches, scoredOutcome, sessionMatches, type Filters } from './metrics.ts';
+import { isCustom } from './custom.ts';
 import type { LearningSession, MathItem, PuzzleItem, TestConfig } from './types.ts';
 
 /** Smallest denominator for which a percentage is shown. */
@@ -56,7 +57,7 @@ export function matchedSessions(all: LearningSession[], f: Filters): LearningSes
   return all.filter((s) => {
     if (seen.has(s.id)) return false;
     seen.add(s.id);
-    return sessionMatches(s, f);
+    return !isCustom(s) && sessionMatches(s, f);
   });
 }
 
@@ -258,9 +259,18 @@ export interface Records {
   currentStreak: number;
   /** longest run of consecutive independent correct answers (scored outcome, in time order) */
   longestRun: number;
-  /** fastest completed puzzle without hint or reveal, per kind and level ("kind|level") */
-  fastest: { key: string; kind: PuzzleItem['kind']; level: string; ms: number; at: number }[];
+  /** fastest puzzle solved alone, per kind and level ("kind|level"); mental arithmetic also per options of the round */
+  fastest: { key: string; kind: PuzzleItem['kind']; level: string; options?: string; ms: number; at: number }[];
 }
+/** Completed without a hint or reveal, and not as a second attempt right after the first. A round of mental arithmetic and
+ *  a chess task can be finished with wrong answers on the way; these count only when every answer was right at once
+ *  (docs/ASSESSMENT.md §33). */
+export const solvedAlone = (it: PuzzleItem) =>
+  it.completed &&
+  !it.hints &&
+  !it.revealed &&
+  !it.again &&
+  ((it.kind !== 'mental' && it.kind !== 'chess') || it.correct === it.total);
 const levelOf = (it: PuzzleItem) => String(it.ref.params.level ?? it.ref.params.difficulty ?? it.ref.params.size ?? '');
 
 export function personalRecords(sessions: LearningSession[], recs: QuestionRecord[], now = Date.now()): Records {
@@ -294,13 +304,15 @@ export function personalRecords(sessions: LearningSession[], recs: QuestionRecor
   }
   const fast = new Map<string, Records['fastest'][number]>();
   for (const s of sessions) {
-    if (s.activity === 'math') continue;
+    if (s.activity === 'math' || isCustom(s)) continue;
     const it = s.items[0] as PuzzleItem | undefined;
-    if (!it || !it.completed || it.hints > 0 || it.revealed || s.activeMs <= 0) continue;
+    if (!it || !solvedAlone(it) || s.activeMs <= 0) continue;
     const level = levelOf(it);
-    const key = `${it.kind}|${level}`;
+    const options = it.kind === 'mental' ? String(it.ref.params.options ?? '') : '';
+    const key = `${it.kind}|${level}${options && `|${options}`}`;
     const cur = fast.get(key);
-    if (!cur || s.activeMs < cur.ms) fast.set(key, { key, kind: it.kind, level, ms: s.activeMs, at: s.startedAt });
+    if (!cur || s.activeMs < cur.ms)
+      fast.set(key, { key, kind: it.kind, level, ...(options ? { options } : {}), ms: s.activeMs, at: s.startedAt });
   }
   return {
     bestTest,

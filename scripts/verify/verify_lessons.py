@@ -321,6 +321,8 @@ CLOSE = re.compile(r"\\right(?![a-z])\\?.|\\rangle(?![a-z])|\\\}|\\end\{\w+\*?\}
 STATEMENT = re.compile(r"\\q?quad(?![a-zA-Z])|\\(?:Rightarrow|Leftrightarrow|implies|iff|to|mapsto)(?![a-zA-Z])|\\\\|[,;]")
 RELATION = re.compile(r"\\(?:approx|neq?|leq?|geq?|equiv|sim|in|notin|mid|subseteq|subset|text)(?![a-zA-Z])|[<>]")
 EQUALS = re.compile("=")
+# a quotient of two plain numbers becomes a fraction; the rest of the formula keeps its order: 2 times 12 div 4 is 2 times 12/4
+QUOTIENT = re.compile(r"(?<![\d.^}])(\d+(?:\.\d+)?)\s*\\div\s*(\d+(?:\.\d+)?)(?![\d.]|\s*\^)")
 
 
 def split_outside(tex, sep):
@@ -344,6 +346,7 @@ def statements(tex):
     """The equality chains of a formula, each a list of its parts: lines of an aligned block, statements between commas and
     arrows, the pieces between other relations (a = b < c = d says a = b and c = d)."""
     tex = re.sub(r"(?<=\d)\{,\}(?=\d{3}(?!\d))", "", tex.strip())
+    tex = QUOTIENT.sub(r"\\frac{\1}{\2}", tex)
     block = re.fullmatch(r"\\begin\{(aligned|gathered|align\*?)\}(.*)\\end\{\1\}", tex, re.S)
     if block:
         # a line that starts with a relation continues the one before it

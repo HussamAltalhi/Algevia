@@ -81,7 +81,7 @@ theory:
             - [2, { en: 'also hidden singles', ar: 'ومعها المواضع الوحيدة' }, { en: 'Hidden single', ar: 'مفرد مخفي' }]
             - [3, { en: 'also pointing pairs and box-line reduction', ar: 'ومعها الأزواج المشيرة واختزال المربع والخط' }, { en: 'Locked candidates', ar: 'مرشحات مقفلة' }]
             - [4, { en: 'also naked and hidden pairs', ar: 'ومعها الأزواج الظاهرة والمخفية' }, { en: 'Naked pair, Hidden pair', ar: 'زوج ظاهر، زوج مخفي' }]
-            - [5, { en: 'X-Wing or strategies beyond this tutorial', ar: 'نمط X-Wing أو استراتيجيات لا يشملها هذا الدرس' }, { en: 'X-Wing, Trial', ar: 'إكس-وينغ، تجربة' }]
+            - [5, { en: 'X-Wing or the strategies of the second Sudoku tutorial', ar: 'نمط X-Wing أو استراتيجيات درس السودوكو الثاني' }, { en: 'X-Wing, Trial or an advanced strategy', ar: 'إكس-وينغ، تجربة أو استراتيجية متقدمة' }]
 examples:
   - id: ex-sudoku-elimination
     title: { en: 'The candidates of a cell', ar: 'الأرقام الممكنة في خانة' }
@@ -676,5 +676,5 @@ checks:
       ar: 'في الصف $2$ يمكن أن يقع $4$ في العمود $4$ أيضًا. وعندئذ لا يكفي الصف $3$ وحده للعمودين، وقد يحتاج العمود $5$ إلى $4$ في الصف $6$. وفي حل هذه الشبكة يقع الرقم هناك فعلًا.'
     check: { by: script }
 practice: { puzzle: sudoku }
-related: [les-puzzle-kakuro, les-puzzle-cages, les-puzzle-futoshiki]
+related: [les-puzzle-sudoku-advanced, les-puzzle-kakuro, les-puzzle-cages, les-puzzle-futoshiki]
 provenance: { text: original, data: none }

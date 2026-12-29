@@ -44,10 +44,10 @@ selectable/searchable — accepted trade-off. Keep it unless the owner decides o
 ## Constraints
 
 **Scope is an owner decision (O-02 in `docs/DECISION_LOG.md`, restated in `docs/PDF_GENERATION_POLICY.md`):** PDF
-export exists for Sudoku, crosswords, (since D-62, owner feedback FB-03) word search and (since D-63/D-69 and D-75) the logic boards in
-`PRINTABLE_KINDS`: 15 printable puzzle types in all. Mathematics exercises are shown on screen with answers and worked solutions.
-The Workbook offers only `PRINTABLE_KINDS` (`src/engines/logic/common.ts`). Sliding tiles and
-memory pairs are screen-only. `logicDims(p, key)` may be smaller for a key (logic-grid clues and the number-search
+export exists for Sudoku, crosswords, (since D-62, owner feedback FB-03) word search and (since D-63/D-69, D-75 and D-88) the logic boards in
+`PRINTABLE_KINDS`: 19 printable puzzle types in all. Mathematics exercises are shown on screen with answers and worked solutions.
+The Workbook offers only `PRINTABLE_KINDS` (`src/engines/logic/common.ts`). Sliding tiles, memory
+pairs and mental arithmetic are screen-only. `logicDims(p, key)` may be smaller for a key (logic-grid clues and the number-search
 list are left out); text that varies in length (logic-grid clues, shared with the screen through
 `engines/logic/logicgrid-text.ts`) is wrapped and shrunk inside its reserved lines, never measured outside the box.
 
@@ -67,7 +67,7 @@ questions-only and detailed-solutions views. Pointing the owner to the browser's
 (a print stylesheet hides navigation and `.no-print` toolbars), but say it is untested and do not build a PDF feature
 for those categories without approval.
 
-**Kept by every change (4.0, H11 and §36):** the 15 printable puzzle types, Sudoku 1–9 per page, both orientations,
+**Kept by every change (4.0, H11 and §36):** the 19 printable puzzle types, Sudoku 1–9 per page, both orientations,
 A4 and Letter, 0–30 mm margins, compact, standard and full keys, Arabic and English layouts, the Hidden Password
 rules, and the rebuild of older workbooks. A screen-only game stays screen-only unless it has a sensible paper form;
 the Workbook page names which types are printable.

@@ -10,6 +10,7 @@ import { PageHeader } from '../parts.tsx';
 import { CrosswordView } from '../puzzles.tsx';
 import { CrosswordPlay } from '../play.tsx';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import { puzzleAddress } from '../nav.ts';
 import type { CrosswordState, PuzzleResume } from '../../learning/puzzleplay.ts';
 import { pausedFor, ResumeOffer } from '../resume.tsx';
 
@@ -20,8 +21,8 @@ export default function CrosswordPage() {
   // 3.5.1 (D-80): a hand-over from Home or My Workspace (taken once, when the page opens)
   const init = usePuzzleResume(CROSSWORD_KIND);
   const initC = init?.puzzle as Crossword | undefined;
-  const [lang, setLang] = useState<Lang>(initC?.language ?? t.lang);
-  const [level, setLevel] = useState<Difficulty>(initC?.difficulty ?? 2);
+  const [lang, setLang] = useState<Lang>(() => initC?.language ?? puzzleAddress().lang ?? t.lang);
+  const [level, setLevel] = useState<Difficulty>(() => initC?.difficulty ?? puzzleAddress().level ?? 2);
   const [theme, setTheme] = useState<string>(initC?.theme ?? '');
   const [themes, setThemes] = useState<{ id: string; label: string; n: number }[]>([]);
   const [seed, setSeed] = useState(() => initC?.seed ?? Math.random().toString(36).slice(2, 8));

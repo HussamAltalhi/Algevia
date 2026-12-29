@@ -62,7 +62,7 @@ jobs:
       - name: Install Chromium for E2E
         run: npx playwright install --with-deps chromium
       - name: E2E (Arabic RTL, fonts, visibility, routing, Sudoku/crossword PDF, offline, math typography + batch layout, robustness, mixed difficulty)
-        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts
+        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts --fully-parallel --workers=2
         env:
           PLAYWRIGHT_CHANNEL: chromium
       - name: Worker dependencies for the sync E2E (Miniflare runs the real Worker on an in-memory local D1; CL-004)
@@ -149,6 +149,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Lesson examples, displayed calculations and programs (D-81)
         run: python -I scripts/verify/verify_lessons.py
+      - name: Chess puzzles — own move generator with perft counts, every forced line and every other first move (D-88)
+        run: python -I scripts/verify/chess_puzzles.py --jobs 4
       - name: SymPy verification of all published exercises (no --stamp)
         run: python -I scripts/verify/verify_corpus_sympy.py
       - name: Independent verification of every worked-solution step (406k steps)

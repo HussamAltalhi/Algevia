@@ -13,6 +13,7 @@
 // found words, tile arrangement, …) of an unfinished puzzle session, keyed by the session id. It stays on this device:
 // it is never passed to the sync hook, so no new category of personal data is uploaded (learning/puzzleplay.ts).
 import { useEffect, useState } from 'react';
+import { isCustom } from './custom.ts';
 import { summarize } from './scoring.ts';
 import type { LearningSession } from './types.ts';
 
@@ -146,7 +147,8 @@ export async function saveSession(s: LearningSession, opts: { remote?: boolean }
     memory.set(full.id, full);
   }
   changed();
-  if (!opts.remote) await hook?.saved(full);
+  // the result of a puzzle of the owner's own stays on this device, like the puzzle itself (D-88)
+  if (!opts.remote && !isCustom(full)) await hook?.saved(full);
   return full;
 }
 

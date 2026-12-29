@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { LOGIC_KINDS } from '../engines/logic/index.ts';
+import { LOGIC_KINDS } from '../engines/logic/common.ts';
 import { ALL_CATEGORIES } from '../engines/math/registry.ts';
 import { labHref, LABS } from '../labs/registry.ts';
 import { translate } from '../i18n/strings.ts';

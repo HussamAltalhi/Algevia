@@ -9,6 +9,7 @@ import { PageHeader } from '../parts.tsx';
 import { SudokuGrid } from '../puzzles.tsx';
 import { SudokuPlay } from '../play.tsx';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
+import { puzzleAddress } from '../nav.ts';
 import type { PuzzleResume, SudokuState } from '../../learning/puzzleplay.ts';
 import { pausedFor, ResumeOffer } from '../resume.tsx';
 
@@ -23,7 +24,7 @@ export default function SudokuPage() {
   const init = usePuzzleResume(SUDOKU_KIND);
   const initP = init?.puzzle as SudokuPuzzle | undefined;
   const [size, setSize] = useState<SudokuSize>(9);
-  const [level, setLevel] = useState<Difficulty | 'mixed'>(2);
+  const [level, setLevel] = useState<Difficulty | 'mixed'>(() => puzzleAddress().level ?? 2);
   const [qty, setQty] = useState(4);
   const [seed, setSeed] = useState(() => Math.random().toString(36).slice(2, 8));
   const [list, setList] = useState<SudokuPuzzle[]>(() => (initP ? [initP] : []));

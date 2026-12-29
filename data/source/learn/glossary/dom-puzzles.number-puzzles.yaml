@@ -52,3 +52,22 @@
     en: 'Under $1, 4, 9, 16$ stand $3, 5, 7$, and under these $2, 2$.'
     ar: 'تحت $1, 4, 9, 16$ تقع $3, 5, 7$، وتحت هذه $2, 2$.'
   domains: [dom-puzzles, dom-math]
+- id: trm-inverse-operation
+  term: { en: 'inverse operation', ar: 'العملية العكسية' }
+  definition:
+    en: 'The operation that undoes another one: subtraction undoes addition, and division undoes multiplication.'
+    ar: 'العملية التي تلغي أثر عملية أخرى: الطرح يلغي أثر الجمع، والقسمة تلغي أثر الضرب.'
+  context:
+    en: 'From $x + 7 = 12$ follows $x = 12 - 7 = 5$.'
+    ar: 'من $x + 7 = 12$ ينتج $x = 12 - 7 = 5$.'
+  domains: [dom-puzzles, dom-math]
+- id: trm-compensation
+  term: { en: 'compensation (arithmetic)', ar: 'التعويض في الحساب' }
+  definition:
+    en: 'Calculating with a convenient nearby number and correcting the result afterwards.'
+    ar: 'الحساب بعدد قريب يسهل التعامل معه، ثم تصحيح الناتج.'
+  context:
+    en: '$46 + 29 = 46 + 30 - 1 = 75$'
+    ar: '$46 + 29 = 46 + 30 - 1 = 75$'
+  domains: [dom-puzzles]
+  related: [trm-inverse-operation]

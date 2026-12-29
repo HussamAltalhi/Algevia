@@ -5,8 +5,9 @@ import type { ConceptMap } from '../learn/graph.ts';
 import { checkStates, KNOWN, testedBy, type CheckAnswer } from './concepts.ts';
 import { CATEGORY_WINDOW, classify, evidence, type MasteryLevel } from './mastery.ts';
 import { ALL_FILTERS, dayOf } from './metrics.ts';
-import { answeredRecords } from './progress.ts';
+import { answeredRecords, solvedAlone } from './progress.ts';
 import { MASTERED_BOX, addDays, collectEvents, scheduleEntry, type ReviewEntry, type ReviewEvent } from './review.ts';
+import { isCustom } from './custom.ts';
 import type { LearningSession, PuzzleItem } from './types.ts';
 
 export const RULES = {
@@ -155,8 +156,8 @@ export function achievements(x: AchievementInput): Achievement[] {
       : [];
   });
   const puzzles = sessions.flatMap((s) => {
-    const it = s.activity === 'math' ? undefined : (s.items[0] as PuzzleItem | undefined);
-    return it?.completed && !it.hints && !it.revealed ? [s.endedAt ?? s.updatedAt] : [];
+    const it = s.activity === 'math' || isCustom(s) ? undefined : (s.items[0] as PuzzleItem | undefined);
+    return it && solvedAlone(it) ? [s.endedAt ?? s.updatedAt] : [];
   });
   return [
     steps('strongCategories', firstStrong(ev)),

@@ -11,6 +11,7 @@ import type { Crossword } from '../engines/puzzles/crossword.ts';
 import type { WordSearch } from '../engines/puzzles/wordsearch.ts';
 import { visualRuns } from './bidi.ts';
 import { guardNullAnchors } from './fontkitFix.ts';
+import { fontFile } from './font-files.ts';
 import { pdfOutlineFont } from './fonts.ts';
 import { translate } from '../i18n/strings.ts';
 
@@ -21,6 +22,7 @@ type FKFont = {
     glyphs: { path: FKPath; advanceWidth: number }[];
     positions: { xAdvance: number; xOffset: number; yOffset: number }[];
   };
+  hasGlyphForCodePoint: (c: number) => boolean;
 };
 type FKPath = {
   translate: (x: number, y: number) => FKPath;
@@ -28,35 +30,23 @@ type FKPath = {
   toSVG: () => string;
 };
 
-const FONT_FILES = import.meta.glob(
-  [
-    '/node_modules/@fontsource/{aref-ruqaa,baloo-bhaijaan-2,noto-sans-arabic,noto-naskh-arabic,ibm-plex-sans-arabic,cairo,tajawal,amiri,almarai,readex-pro,vazirmatn,noto-kufi-arabic,lateef,scheherazade-new}/files/*-arabic-400-normal.woff',
-    '/node_modules/@fontsource/{noto-sans,inter,roboto,source-serif-4}/files/*-latin-{400,700}-normal.woff',
-  ],
-  { query: '?url', import: 'default' },
-) as Record<string, () => Promise<string>>;
-
 export { PDF_ARABIC_FONTS, PDF_LATIN_FONTS } from './fonts.ts';
 
 const fontCache = new Map<string, Promise<FKFont>>();
 async function loadFk(id: string, subset: 'arabic' | 'latin', weight = 400): Promise<FKFont> {
-  const key = `/node_modules/@fontsource/${id}/files/${id}-${subset}-${weight}-normal.woff`;
-  if (!fontCache.has(key)) {
-    const loader = FONT_FILES[key];
-    if (!loader) throw new Error(`PDF font not available: ${id} ${subset} ${weight}`);
-    fontCache.set(
-      key,
-      loader()
-        .then((url) => fetch(url))
-        .then((r) => r.arrayBuffer())
-        .then((b) => {
-          const font = fontkit.create(new Uint8Array(b));
-          guardNullAnchors(font); // R-015: Aref Ruqaa Ink's final "ج" crashed fontkit
-          return font as unknown as FKFont;
-        }),
-    );
+  const key = `${id}-${subset}-${weight}`;
+  let font = fontCache.get(key);
+  if (!font) {
+    font = fontFile(id, subset, weight).then((b) => {
+      const f = fontkit.create(new Uint8Array(b));
+      guardNullAnchors(f); // R-015: Aref Ruqaa Ink's final "ج" crashed fontkit
+      return f as unknown as FKFont;
+    });
+    fontCache.set(key, font);
+    // a font that could not be loaded is asked for again the next time
+    font.catch(() => fontCache.delete(key));
   }
-  return fontCache.get(key)!;
+  return font;
 }
 
 const AR = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
@@ -152,30 +142,26 @@ class Ink {
     const total = words.reduce((s, w) => s + this.width(w, size, bold, rtl), 0) + space * (words.length - 1);
     this.line(page, words, cx - total / 2, cx + total / 2, y, size, rtl, bold);
   }
-  /** Greedy word wrap; returns lines of words. */
-  wrap(text: string, maxWidth: number, size: number, rtl = AR.test(text)): string[][] {
+  /** Width of a text drawn by `line`. */
+  textWidth(text: string, size: number, bold = false, rtl = AR.test(text)): number {
     const words = text.split(/\s+/).filter(Boolean);
     const space = this.width(' ', size) || size * 0.3;
-    const lines: string[][] = [];
-    let cur: string[] = [];
-    let w = 0;
-    for (const word of words) {
-      const ww = this.width(word, size, false, rtl);
-      if (cur.length && w + space + ww > maxWidth) {
-        lines.push(cur);
-        cur = [];
-        w = 0;
-      }
-      w += (cur.length ? space : 0) + ww;
-      cur.push(word);
-    }
-    if (cur.length) lines.push(cur);
-    return lines;
+    return words.reduce((s, w) => s + this.width(w, size, bold, rtl), 0) + space * (words.length - 1);
+  }
+  wrap(text: string, maxWidth: number, size: number, rtl = AR.test(text)): string[][] {
+    return wrapWords(text, maxWidth, (s) => this.width(s, size, false, rtl), this.width(' ', size) || size * 0.3);
   }
 }
 
 import type { PrintableLogic as LogicPuzzle } from '../engines/logic/index.ts';
-import { drawLogic, logicArrangement, logicDims, logicKeyMinUnit, type LogicDrawOptions } from './logic.ts';
+import {
+  drawLogic,
+  LOGIC_PER_PAGE,
+  logicArrangement,
+  logicDims,
+  logicKeyMinUnit,
+  type LogicDrawOptions,
+} from './logic.ts';
 import {
   GAP_PT,
   KEY_CELL,
@@ -192,6 +178,7 @@ import {
   placeCrosswords,
   sudokuLayoutFits,
   wordSearchArrangement,
+  wrapWords,
   wsListLayout,
   WS_PW_BOX,
   type Box,
@@ -245,8 +232,11 @@ function addPage(cx: Ctx, title: string): PDFPage {
   if (refined(cx.o)) {
     // title at the reading start with a rule under it, inside the title band that contentBox reserves
     const { x0, x1, y1 } = cx.box;
-    const size = cx.o.titleSize;
-    cx.ink.line(page, title.split(/\s+/), x0, x1, cx.H - m - size * 0.8, size, cx.o.language === 'ar', true);
+    const rtl = cx.o.language === 'ar';
+    // the title of an own puzzle can be longer than the line
+    const wide = cx.ink.textWidth(title, cx.o.titleSize, true, rtl);
+    const size = cx.o.titleSize * Math.min(1, (x1 - x0) / wide);
+    cx.ink.line(page, title.split(/\s+/), x0, x1, cx.H - m - size * 0.8, size, rtl, true);
     page.drawLine({ start: { x: x0, y: y1 + 7 }, end: { x: x1, y: y1 + 7 }, thickness: 0.8, color: RULE });
     return page;
   }
@@ -830,14 +820,38 @@ const logicUnits = (list: LogicPuzzle[], key = false) =>
     { w: 1, h: 1 },
   );
 
-/** Whether `perPage` boards of this section stay legible (cell >= MIN_CELL_PT) on the page geometry. */
+/** Whether `perPage` boards of this section stay legible (cell >= MIN_CELL_PT) on the page geometry; with `key`, the
+ *  same for the answers at full size. */
 export function logicLayoutFits(
   list: LogicPuzzle[],
   perPage: number,
   o: Parameters<typeof contentBox>[0] & { gapPt?: number },
+  key = false,
 ) {
-  const { w, h } = logicUnits(list);
+  const { w, h } = logicUnits(list, key);
   return logicArrangement(perPage, contentBox(o), w, h, o.gapPt ?? GAP_PT, LABEL_PT).unit >= MIN_CELL_PT;
+}
+/** Boards per page for these very puzzles: the number asked for, or the largest smaller choice at which every one of them
+ *  is legible (Release Y). The choices are offered from the size of one sample board, and another board of the same level
+ *  can be larger. */
+export function logicPerPage(list: LogicPuzzle[], wanted: number, o: WorkbookOptions): number {
+  const full = o.answerKey !== 'none' && o.keyLayout === 'full';
+  return (
+    LOGIC_PER_PAGE.filter(
+      (n) => n <= wanted && logicLayoutFits(list, n, o) && (!full || logicLayoutFits(list, n, o, true)),
+    ).pop() ?? wanted
+  );
+}
+/** Characters of the texts that the print fonts do not contain; a PDF shows an empty box for each. */
+export async function missingGlyphs(texts: string[], arabicFont: string, latinFont: string): Promise<string[]> {
+  const [ar, en] = await Promise.all([loadFk(pdfOutlineFont(arabicFont), 'arabic'), loadFk(latinFont, 'latin')]);
+  const out = new Set<string>();
+  for (const { segment } of new Intl.Segmenter().segment(texts.join(' ')))
+    if (!/^\s+$/.test(segment)) {
+      const f = AR.test(segment) ? ar : en;
+      if (![...segment].every((c) => f.hasGlyphForCodePoint(c.codePointAt(0)!))) out.add(segment);
+    }
+  return [...out];
 }
 
 async function logicPages(

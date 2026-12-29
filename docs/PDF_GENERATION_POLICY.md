@@ -1,6 +1,6 @@
 # PDF Generation Policy
 
-1. PDF output exists **only** for puzzles: Sudoku, crossword and word-search puzzles (Workbook Builder, `src/pdf/workbook.ts`; word search added by D-62) and the six logic puzzles of D-68 (`src/pdf/logic.ts`; added by D-69 under D-63's "new printable puzzle types"). All other exercises are displayed on screen; structured exports (JSON/Markdown/LaTeX/text) are allowed for backup and portability.
+1. PDF output exists **only** for puzzles: Sudoku, crossword and word-search puzzles (Workbook Builder, `src/pdf/workbook.ts`; word search added by D-62) and sixteen logic puzzles (`src/pdf/logic.ts`, `src/pdf/logic-y.ts`; six by D-69 under D-63's "new printable puzzle types", six by D-75, four by D-88). `PRINTABLE_KINDS` (`src/engines/logic/common.ts`) is the list; the table in `docs/PUZZLE_POLICY.md` §5 names all printable and screen-only types. Sliding tiles, memory pairs and mental arithmetic are never printed. A puzzle made in the editor prints like a generated one. All other exercises are displayed on screen; structured exports (JSON/Markdown/LaTeX/text) are allowed for backup and portability.
 2. PDFs are generated on demand in the browser and downloaded by the user; none are stored on the host.
 3. Historical general-workbook PDFs from the previous phase are preserved in `archive/legacy-9999` (not deleted, not used).
 4. No LaTeX installation is required (none was found installed; the legacy pipeline used headless Edge, now archived).

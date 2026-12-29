@@ -32,27 +32,31 @@ async function batch(page: Page, cat: string, level: string, quantity = '10') {
 }
 
 test.describe('AUD-005 mathematical typography', () => {
-  test('every glyph inside a formula is drawn with a KaTeX font, under every Arabic and English UI font', async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(browserName !== 'chromium', 'uses the Chromium DevTools protocol to read the fonts actually used');
-    const runs = [
-      ...registryFonts('arabic').map((font) => ({ lang: 'ar', key: 'arabic', font })),
-      ...registryFonts('latin').map((font) => ({ lang: 'en', key: 'english', font })),
-    ];
-    expect(runs.length).toBeGreaterThanOrEqual(27);
-    const problems: string[] = [];
-    for (const r of runs) {
-      await useSettings(page, { language: r.lang, [r.key]: { family: r.font } });
-      await page.goto('./#/math');
-      await injectFixture(page);
-      for (const f of await platformFontsIn(page, '#math-fixture'))
-        if (!f.family.startsWith('KaTeX_'))
-          problems.push(`${r.lang}/${r.font}: ${f.glyphs} glyph(s) in ${f.family} (${f.sample.slice(0, 20)})`);
-    }
-    expect(problems).toEqual([]);
+  // one test per interface language, so that the two halves run side by side (together over 100 s on a busy machine)
+  const UI_FONTS = [
+    { lang: 'ar', key: 'arabic', fonts: registryFonts('arabic') },
+    { lang: 'en', key: 'english', fonts: registryFonts('latin') },
+  ];
+  test('the font list of the two tests below is complete', () => {
+    expect(UI_FONTS.flatMap((x) => x.fonts).length).toBeGreaterThanOrEqual(27);
   });
+  for (const { lang, key, fonts } of UI_FONTS)
+    test(`every glyph inside a formula is drawn with a KaTeX font, under every UI font (${lang})`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName !== 'chromium', 'uses the Chromium DevTools protocol to read the fonts actually used');
+      const problems: string[] = [];
+      for (const font of fonts) {
+        await useSettings(page, { language: lang, [key]: { family: font } });
+        await page.goto('./#/math');
+        await injectFixture(page);
+        for (const f of await platformFontsIn(page, '#math-fixture'))
+          if (!f.family.startsWith('KaTeX_'))
+            problems.push(`${lang}/${font}: ${f.glyphs} glyph(s) in ${f.family} (${f.sample.slice(0, 20)})`);
+      }
+      expect(problems).toEqual([]);
+    });
 
   test('digits and operators keep KaTeX_Main and the ≠ glyph is present (computed style, any browser)', async ({
     page,

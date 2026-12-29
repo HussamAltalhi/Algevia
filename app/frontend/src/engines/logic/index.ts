@@ -1,5 +1,11 @@
 // Release F (D-68): one entry point for the logic puzzles, used by the page, the worker and History replay.
 import type { Difficulty } from '../../core/types.ts';
+import type { DictEntry } from '../puzzles/crossword.ts';
+import { ANAGRAM_ROUND, generateAnagram, type AnagramPuzzle } from './anagram.ts';
+import { arithCrossLevel, generateArithCross, type ArithCrossPuzzle } from './arithcross.ts';
+import { chessKey, generateChess, ownMoves, type ChessPuzzle } from './chess.ts';
+import { generateCryptogram, type CryptogramPuzzle } from './cryptogram.ts';
+import { DEFAULT_MENTAL, generateMental, type MentalOptions, type MentalPuzzle } from './mental.ts';
 import { generateCages, type CagesPuzzle } from './cages.ts';
 import type { LogicKind } from './common.ts';
 import { generateCryptarithm, type CryptarithmPuzzle } from './cryptarithm.ts';
@@ -28,13 +34,37 @@ export type LogicPuzzle =
   | PatternPuzzle
   | MinesPuzzle
   | SlidingPuzzle
-  | MemoryPuzzle;
+  | MemoryPuzzle
+  | ChessPuzzle
+  | CryptogramPuzzle
+  | AnagramPuzzle
+  | ArithCrossPuzzle
+  | MentalPuzzle;
 import type { PrintableKind } from './common.ts';
-export { LOGIC_GROUPS, LOGIC_KINDS, PRINTABLE_KINDS, type LogicKind, type PrintableKind } from './common.ts';
+export {
+  LANGUAGE_KINDS,
+  LOGIC_GROUPS,
+  LOGIC_KINDS,
+  PRINTABLE_KINDS,
+  type LogicKind,
+  type PrintableKind,
+} from './common.ts';
+/** What some kinds need besides level and seed (Release Y): the language, the word list with its version, the options. */
+export interface LogicContext {
+  language?: 'ar' | 'en';
+  dictionary?: string;
+  entries?: readonly Pick<DictEntry, 'id' | 'word' | 'clue' | 'category'>[];
+  mental?: MentalOptions;
+}
 /** A puzzle the PDF Workbook can print. */
 export type PrintableLogic = Extract<LogicPuzzle, { kind: PrintableKind }>;
 
-export function generateLogic(kind: LogicKind, level: Difficulty, seed: string): LogicPuzzle | null {
+export function generateLogic(
+  kind: LogicKind,
+  level: Difficulty,
+  seed: string,
+  ctx: LogicContext = {},
+): LogicPuzzle | null {
   switch (kind) {
     case 'kakuro':
       return generateKakuro(level, seed);
@@ -63,8 +93,24 @@ export function generateLogic(kind: LogicKind, level: Difficulty, seed: string):
       return generateSliding(level, seed);
     case 'memory':
       return generateMemory(level, seed);
+    case 'chess':
+      return generateChess(level, seed);
+    case 'cryptogram':
+      return generateCryptogram(level, seed, ctx.language ?? 'en');
+    case 'anagram':
+      // without the word list there is no puzzle: the caller loads it (data/dictionaries.ts)
+      return ctx.entries ? generateAnagram(level, seed, ctx.language ?? 'en', ctx.entries, ctx.dictionary ?? '') : null;
+    case 'arithcross':
+      return generateArithCross(level, seed);
+    case 'mental':
+      return generateMental(level, seed, ctx.mental ?? DEFAULT_MENTAL);
   }
 }
+
+/** What makes two puzzles the same one for a player: the sentence of a cryptogram whatever its code, a chess position whatever
+ *  its mirrored form, otherwise the puzzle itself. A workbook and a daily pack never repeat it. */
+export const sameAs = (p: LogicPuzzle): string =>
+  p.kind === 'cryptogram' ? p.text : p.kind === 'chess' ? chessKey(p.fen) : p.fingerprint;
 
 /** Number of cells (or letters) the player fills: the denominator of a puzzle's completion rate. */
 export function cellsToFill(p: LogicPuzzle): number {
@@ -95,6 +141,16 @@ export function cellsToFill(p: LogicPuzzle): number {
       return p.n * p.n - 1;
     case 'memory':
       return p.cards.length / 2;
+    case 'chess':
+      return ownMoves(p);
+    case 'cryptogram':
+      return p.givens.filter((g) => !g).length;
+    case 'anagram':
+      return p.words.length;
+    case 'arithcross':
+      return p.bank.length;
+    case 'mental':
+      return p.questions.length;
   }
 }
 
@@ -114,7 +170,18 @@ const SIZES: Record<LogicKind, Record<Difficulty, string>> = {
   mines: { 1: '5×5', 2: '6×6', 3: '7×7', 4: '8×8', 5: '9×9' },
   sliding: { 1: '3×3', 2: '3×3', 3: '3×3', 4: '4×4', 5: '4×4' },
   memory: { 1: '6', 2: '8', 3: '10', 4: '12', 5: '15' },
+  // chess problems are named by their task: mate in n (#n) or a gain of material (+)
+  chess: { 1: '#1', 2: '#2', 3: '+', 4: '#2', 5: '#3' },
+  cryptogram: { 1: '≤ 42', 2: '≤ 56', 3: '≤ 64', 4: '≤ 86', 5: '≤ 107' },
+  anagram: { 1: '4', 2: '5', 3: '6', 4: '7', 5: '8+' },
+  arithcross: levels((l) => `${arithCrossLevel(l).eqs} · ≤ ${arithCrossLevel(l).max}`),
+  mental: { 1: '≤ 50', 2: '≤ 100', 3: '≤ 300', 4: '≤ 1100', 5: '≤ 2401' },
 };
+function levels(f: (l: Difficulty) => string): Record<Difficulty, string> {
+  return { 1: f(1), 2: f(2), 3: f(3), 4: f(4), 5: f(5) };
+}
+/** Words of an anagram round, for texts. */
+export { ANAGRAM_ROUND };
 export function levelSize(kind: LogicKind, level: Difficulty): string {
   return SIZES[kind][level];
 }

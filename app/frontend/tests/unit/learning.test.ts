@@ -17,7 +17,7 @@ import {
 } from '../../src/learning/assess.ts';
 import { addAttempt, newMathItem, setFinal } from '../../src/learning/record.ts';
 import { finalOutcome, mathSummary, puzzleSummary, summarize } from '../../src/learning/scoring.ts';
-import { ALL_FILTERS, computeMetrics, scoredOutcome } from '../../src/learning/metrics.ts';
+import { ALL_FILTERS, computeMetrics, mentalAnswers, scoredOutcome } from '../../src/learning/metrics.ts';
 import { ActiveClock, IDLE_MS } from '../../src/learning/timer.ts';
 import type { LearningSession, MathItem, PuzzleItem } from '../../src/learning/types.ts';
 
@@ -278,6 +278,29 @@ describe('dashboard metrics (FB-08)', () => {
     expect(m.puzzles.nonogram.played).toBe(0);
     expect(m.puzzles.wordsearch.played).toBe(1);
     expect(m.answered).toBe(4); // puzzles never enter mathematics accuracy
+  });
+
+  it('mental arithmetic (Release Y): accuracy of the answers given and time per answer, two figures of their own', () => {
+    const round = (progress: string | undefined, correct: number, activeMs: number, at = 0) =>
+      session({
+        activity: 'mental',
+        mode: 'play',
+        status: 'completed',
+        activeMs,
+        ...(at ? { startedAt: at } : {}),
+        items: [{ ...(puzzle.items[0] as PuzzleItem), kind: 'mental', total: 20, correct, completed: false, progress }],
+      });
+    // one minute, eight answers, all right; then four answers with one wrong; then a round without an answer
+    const rounds = [round('7,12,5,9,20,3,8,11', 8, 60_000), round('4,5,6,7', 3, 30_000), round(undefined, 0, 50_000)];
+    expect(rounds.map((s) => mentalAnswers(s.items[0] as PuzzleItem))).toEqual([8, 4, 0]);
+    const m = computeMetrics([...all, ...rounds], ALL_FILTERS);
+    // 11 of 12 = 91.7 %, 90 s / 12 = 7.5 s; the progress of the table is another number: (40 + 15 + 0) / 3
+    expect(m.mental).toEqual({ answered: 12, correct: 11, accuracy: 91.7, msPerAnswer: 7_500 });
+    expect(m.puzzles.mental.avgPercent).toBe(18.3);
+    expect(m.accuracy).toBe(computeMetrics(all, ALL_FILTERS).accuracy); // never mixed with mathematics
+    // too few answers: the counts are shown, no rate
+    expect(computeMetrics([rounds[1]], ALL_FILTERS).mental).toMatchObject({ answered: 4, correct: 3, accuracy: null });
+    expect(computeMetrics(all, ALL_FILTERS).mental).toMatchObject({ answered: 0, accuracy: null, msPerAnswer: null });
   });
 
   it('filters: date range, mode and language', () => {

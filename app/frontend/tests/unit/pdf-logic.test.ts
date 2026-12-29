@@ -9,9 +9,14 @@ import {
   type PrintableKind as LogicKind,
   type PrintableLogic,
 } from '../../src/engines/logic/index.ts';
+import { numberedLine, sanLine } from '../../src/engines/logic/chess-board.ts';
 import type { Difficulty } from '../../src/core/types.ts';
+import { normalizeWord } from '../../src/engines/puzzles/wordsearch.ts';
 import { translate } from '../../src/i18n/strings.ts';
-import { GAP_PT, LABEL_PT, MIN_CELL_PT, contentBox } from '../../src/pdf/layout.ts';
+import { checkCustom } from '../../src/engines/custom.ts';
+import { GAP_PT, LABEL_PT, MIN_CELL_PT, contentBox, type WorkbookOptions } from '../../src/pdf/layout.ts';
+import { newSectionDims } from '../../src/pdf/logic-y.ts';
+import { logicLayoutFits, logicPerPage } from '../../src/pdf/workbook.ts';
 import {
   LOGIC_PER_PAGE,
   drawLogic,
@@ -20,6 +25,7 @@ import {
   type LogicDrawOptions,
   type TextInk,
 } from '../../src/pdf/logic.ts';
+import { make } from './support/logic-context.ts';
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 const LEVELS = [1, 2, 3, 4, 5] as Difficulty[];
@@ -79,7 +85,7 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
     it(`${kind}: every board and answer key stays inside its logicDims box, all levels`, async () => {
       for (const level of LEVELS)
         for (const seed of ['a', 'b', 'c']) {
-          const p = generateLogic(kind, level, `pdf/${seed}`) as PrintableLogic | null;
+          const p = make(kind, level, `pdf/${seed}`, seed === 'b' ? 'ar' : 'en') as PrintableLogic | null;
           expect(p, `${kind} L${level} ${seed}`).not.toBeNull();
           for (const solution of [false, true]) {
             const d = logicDims(p!, solution);
@@ -99,9 +105,12 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
     });
 
   it('the answer key prints the whole solution (more drawn than the puzzle)', async () => {
-    // a logic-grid or number-search key leaves out the clues and the list, so these two are checked below
-    for (const kind of LOGIC_KINDS.filter((k) => k !== 'logicgrid' && k !== 'numsearch')) {
-      const p = generateLogic(kind, 3, 'key') as PrintableLogic;
+    // a logic-grid or number-search key leaves out the clues and the list, and the keys of chess, anagrams and
+    // arithmetic crosswords leave out the board, the letters or the numbers to place: these are checked below
+    for (const kind of LOGIC_KINDS.filter(
+      (k) => !['logicgrid', 'numsearch', 'chess', 'anagram', 'arithcross'].includes(k),
+    )) {
+      const p = make(kind, 3, 'key') as PrintableLogic;
       const count = async (solution: boolean) => {
         const r = await recorder();
         // characters drawn plus filled cells (a nonogram key shades cells instead of printing digits)
@@ -170,6 +179,100 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
     expect(logicDims(p, false).h).toBeGreaterThan(logicDims(p, true).h);
   });
 
+  it('Release Y (D-88): the room planned for a section holds every puzzle of its kind and level', () => {
+    // the size of one sample decided before, so a larger arithmetic crossword stopped the whole workbook
+    for (const kind of ['arithcross', 'cryptogram', 'anagram', 'chess'] as const)
+      for (const lang of ['en', 'ar'] as const)
+        for (const level of [...LEVELS, 'mixed'] as const) {
+          const room = newSectionDims(kind, level, lang);
+          for (let s = 0; s < (kind === 'arithcross' ? 150 : 25); s++) {
+            const p = make(kind, level === 'mixed' ? LEVELS[s % 5] : level, `room${s}`, lang) as PrintableLogic;
+            const d = logicDims(p);
+            expect(d.w, p.id).toBeLessThanOrEqual(room.w);
+            expect(d.h, p.id).toBeLessThanOrEqual(room.h);
+          }
+        }
+  });
+  it('Release Y (D-88): puts fewer puzzles on a page when one of them would not be legible', () => {
+    const o = {
+      pageSize: 'A4',
+      orientation: 'portrait',
+      marginMm: 30,
+      titleSize: 16,
+      gridLine: 0.8,
+      pageNumbers: true,
+      answerKey: 'appended',
+      keyLayout: 'full',
+      language: 'en',
+    } as WorkbookOptions;
+    let fewer = 0;
+    for (const level of LEVELS)
+      for (const wanted of LOGIC_PER_PAGE) {
+        const list = Array.from({ length: 12 }, (_, i) => make('arithcross', level, `page${i}`) as PrintableLogic);
+        const n = logicPerPage(list, wanted, o);
+        expect(n).toBeLessThanOrEqual(wanted);
+        expect(logicLayoutFits(list, n, o) && logicLayoutFits(list, n, o, true), `L${level} ${wanted}`).toBe(true);
+        if (n < wanted) fewer++;
+      }
+    expect(fewer).toBeGreaterThan(0);
+  });
+  it('Release Y (D-88): a word longer than the line of a cryptogram goes on in the next line', async () => {
+    const r = checkCustom({
+      kind: 'cryptogram',
+      language: 'en',
+      level: 1,
+      text: 'a pneumonoultramicroscopicsilicovolcanoconiosis case',
+    });
+    const p = r.puzzle as Extract<PrintableLogic, { kind: 'cryptogram' }>;
+    const { page, ink, ext } = await recorder();
+    drawLogic(page, ink, p, 0, 700, 20, opts(), true);
+    expect(ext.x1).toBeLessThanOrEqual(logicDims(p).w * 20 + 1);
+    expect(ext.y0).toBeGreaterThanOrEqual(700 - logicDims(p).h * 20 - 1);
+  });
+  it('Release Y (D-88): the puzzle never prints the answer; the key prints all of it', async () => {
+    const texts = async (p: PrintableLogic, solution: boolean) => {
+      const r = await recorder();
+      const seen: string[] = [];
+      for (const how of ['draw', 'centered'] as const) {
+        const f = r.ink[how] as ((...a: unknown[]) => void) | undefined;
+        if (f)
+          (r.ink as unknown as Record<string, unknown>)[how] = (...a: unknown[]) => {
+            seen.push(a[1] as string);
+            f(...a);
+          };
+      }
+      drawLogic(r.page, r.ink, p, 0, 700, 20, opts(), solution);
+      return seen;
+    };
+    for (const level of LEVELS)
+      for (const lang of ['en', 'ar'] as const) {
+        const chess = make('chess', level, `y${lang}`) as Extract<PrintableLogic, { kind: 'chess' }>;
+        const line = sanLine(chess.fen, chess.line);
+        expect((await texts(chess, true)).join(' ')).toBe(numberedLine(chess.fen, line));
+        expect((await texts(chess, false)).filter((x) => line.includes(x))).toEqual([]);
+        const ana = make('anagram', level, 'y', lang) as Extract<PrintableLogic, { kind: 'anagram' }>;
+        const key = (await texts(ana, true)).join(' ');
+        // the key prints the words as they are written (القرآن), the puzzle only letters without marks
+        for (const w of ana.words) for (const x of w.accepted) expect(key).toContain(x);
+        const open = (await texts(ana, false)).map((x) => normalizeWord(x, lang));
+        for (const w of ana.words) expect(open).not.toContain(w.answer);
+        const arc = make('arithcross', level, `y${lang}`) as Extract<PrintableLogic, { kind: 'arithcross' }>;
+        const numbers = (xs: string[]) =>
+          xs
+            .filter((x) => /^\d+$/.test(x))
+            .map(Number)
+            .sort((a, b) => a - b);
+        const all = arc.solution.filter(Boolean).sort((a, b) => a - b);
+        // the puzzle lists the numbers to place under the board, so both print the same numbers, the key in their cells
+        expect(numbers(await texts(arc, true))).toEqual(all);
+        expect(numbers(await texts(arc, false))).toEqual(all);
+        const cry = make('cryptogram', level, 'y', lang) as Extract<PrintableLogic, { kind: 'cryptogram' }>;
+        const cells = cry.words.flat();
+        expect((await texts(cry, true)).length).toBe(2 * cells.length);
+        expect((await texts(cry, false)).length).toBe(cells.length + cells.filter((id) => cry.givens[id]).length);
+      }
+  });
+
   it('ink saving: Kakuro clue numbers are drawn in an explicit colour on the block fill', async () => {
     const p = generateLogic('kakuro', 2, 'ink') as PrintableLogic;
     for (const inkSaving of [false, true]) {
@@ -189,7 +292,7 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
       gridLine: 0.8,
     });
     for (const kind of LOGIC_KINDS as readonly LogicKind[]) {
-      const d = logicDims(generateLogic(kind, 5, 'arr') as PrintableLogic);
+      const d = logicDims(make(kind, 5, 'arr') as PrintableLogic);
       for (const n of LOGIC_PER_PAGE) {
         const a = logicArrangement(n, box, d.w, d.h, GAP_PT, LABEL_PT);
         expect(a.cols * a.rows).toBeGreaterThanOrEqual(n);

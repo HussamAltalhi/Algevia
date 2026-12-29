@@ -8,11 +8,18 @@ import { generateSudoku, type SudokuPuzzle } from '../../src/engines/puzzles/sud
 import { generateCrossword, type Crossword, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
 import { generateWordSearch, type WordSearch } from '../../src/engines/puzzles/wordsearch.ts';
 import { generateLogic } from '../../src/engines/logic/index.ts';
+import type { AnagramPuzzle } from '../../src/engines/logic/anagram.ts';
+import type { ArithCrossPuzzle } from '../../src/engines/logic/arithcross.ts';
+import { positionAfter } from '../../src/engines/logic/chess-board.ts';
+import type { ChessPuzzle } from '../../src/engines/logic/chess.ts';
+import { ALPHABET, type CryptogramPuzzle } from '../../src/engines/logic/cryptogram.ts';
+import type { MentalPuzzle } from '../../src/engines/logic/mental.ts';
 import { slide, movable, type SlidingPuzzle } from '../../src/engines/logic/sliding.ts';
 import type { MemoryPuzzle } from '../../src/engines/logic/memory.ts';
 import type { NumberSearchPuzzle } from '../../src/engines/logic/numsearch.ts';
 import {
   checkPlay,
+  CRYPTOGRAM_LETTERS,
   noteDigits,
   PLAY_KINDS,
   PLAY_SCHEMA,
@@ -23,6 +30,7 @@ import {
 import { discarded, leaveStatus, unfinishedSessions } from '../../src/learning/continuity.ts';
 import type { PlayRecord } from '../../src/learning/store.ts';
 import type { LearningSession, PuzzleItem } from '../../src/learning/types.ts';
+import { make } from './support/logic-context.ts';
 
 const dict = (l: 'ar' | 'en') =>
   JSON.parse(readFileSync(`public/data/dictionaries/${l}-3.json`, 'utf8')).entries as DictEntry[];
@@ -81,8 +89,11 @@ const memory = generateLogic('memory', 2, 'resume-1') as MemoryPuzzle;
 const numsearch = generateLogic('numsearch', 2, 'resume-1') as NumberSearchPuzzle;
 
 describe('play records (3.5.1, D-80)', () => {
-  it('the six resumable kinds without a progress board', () => {
-    expect([...PLAY_KINDS]).toEqual(['sudoku', 'crossword', 'wordsearch', 'numsearch', 'sliding', 'memory']);
+  it('the resumable kinds without a progress board', () => {
+    expect([...PLAY_KINDS]).toEqual([
+      ...['sudoku', 'crossword', 'wordsearch', 'numsearch', 'sliding', 'memory'],
+      ...['chess', 'cryptogram', 'anagram', 'arithcross', 'mental'],
+    ]);
   });
 
   it('Sudoku: digits and pencil marks restore; a changed given digit or a bad mark is refused', () => {
@@ -184,6 +195,49 @@ describe('play records (3.5.1, D-80)', () => {
     expect(checkPlay(s, record(s, shuffled, { matched: [], moves: 0, hints: 0 }))).toEqual({ ok: true });
   });
 
+  it('chess, cryptogram, anagram, arithmetic crossword, mental: only states that the page can reach', () => {
+    const of = (kind: PlayKind, p: { id: string; fingerprint: string }, state: object) => {
+      const s = sessionFor(kind, p);
+      return checkPlay(s, record(s, p, state)).ok;
+    };
+    const chess = make('chess', 4, 'state') as ChessPuzzle;
+    const state = { moves: [], tries: 1, missed: [0], hints: 2 };
+    expect(of('chess', chess, state)).toBe(true);
+    expect(of('chess', chess, { ...state, moves: chess.line })).toBe(false); // the game is over
+    // whether the moves are legal is asked when the game is continued, with the rules of chess
+    expect(positionAfter(chess.fen, chess.line.slice(0, 2))).not.toBeNull();
+    expect(positionAfter(chess.fen, ['a1a1', 'h8h8'])).toBeNull();
+    expect(of('chess', chess, { ...state, missed: [2] })).toBe(false);
+    for (const lang of ['ar', 'en'] as const) {
+      expect(CRYPTOGRAM_LETTERS[lang]).toBe(ALPHABET[lang].length);
+      const c = make('cryptogram', 5, 'state', lang) as CryptogramPuzzle;
+      const free = c.givens.findIndex((g) => !g);
+      const vals = c.givens.map((g, i) => (i === free ? CRYPTOGRAM_LETTERS[lang] : g));
+      expect(of('cryptogram', c, { vals, hints: 0 })).toBe(true);
+      vals[free]++;
+      expect(of('cryptogram', c, { vals, hints: 0 })).toBe(false);
+      const a = make('anagram', 2, 'state', lang) as AnagramPuzzle;
+      const help = a.words.map(() => 0);
+      const second = (s: string) =>
+        of('anagram', a, { answers: a.words.map((_, i) => (i === 1 ? s : '')), help, hints: 0 });
+      expect(second(a.words[1].word)).toBe(true);
+      expect(second(a.words[1].letters)).toBe(false);
+      expect(second(a.words[0].word)).toBe(false);
+    }
+    const x = make('arithcross', 2, 'state') as ArithCrossPuzzle;
+    const open = x.solution.findIndex((v, i) => v > 0 && !x.givens[i]);
+    const block = x.solution.findIndex((v) => !v);
+    const foreign = Array.from({ length: 99 }, (_, i) => i + 1).find((v) => !x.bank.includes(v))!;
+    const put = (i: number, v: number) =>
+      of('arithcross', x, { vals: x.givens.map((g, k) => (k === i ? v : g)), hints: 0 });
+    // a number of the list may stand in the wrong cell, but not outside the number cells, and no other number appears
+    for (const v of x.bank) expect(put(open, v)).toBe(true);
+    expect(put(open, foreign)).toBe(false);
+    expect(put(block, x.bank[0])).toBe(false);
+    const m = make('mental', 1, 'state') as MentalPuzzle;
+    expect(of('mental', m, { answers: [0, 7] })).toBe(true);
+    expect(of('mental', m, { answers: m.solution })).toBe(false); // a finished round is no paused one
+  });
   it('lifecycle: an unsolved puzzle stays paused on leaving; a discarded one is abandoned, never counted or listed', () => {
     const s = sessionFor('memory', memory);
     expect(leaveStatus(s)).toBe('active');

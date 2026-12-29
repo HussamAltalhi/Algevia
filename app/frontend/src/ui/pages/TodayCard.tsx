@@ -25,9 +25,18 @@ import {
 } from '../../learning/daily.ts';
 import { unfinishedSessions } from '../../learning/continuity.ts';
 import { useSessionsWithPlay } from '../../learning/store.ts';
+import { useToday } from '../../learning/timer.ts';
 import { ContinueList } from '../continue.tsx';
 import { masteryOf } from '../../learning/mastery.ts';
 import { dueEntries, queueCounts } from '../../learning/review.ts';
+import {
+  normalizePack,
+  PACK_ITEM,
+  packOptionsOf,
+  packPlan,
+  packStatus,
+  type PackOptions,
+} from '../../learning/pack.ts';
 import { getItem, putItem } from '../../learning/store.ts';
 import { Btn, Card, useT } from '../kit.tsx';
 import { Loading, ProgressBar } from '../parts.tsx';
@@ -41,13 +50,15 @@ export function TodayCard() {
   const data = useLearning();
   // 3.5.1: paused printable and game puzzles are listed only with their play record on this device
   const playIds = useSessionsWithPlay()?.play;
-  const [now] = useState(() => Date.now());
+  const now = useToday();
   const [goals, setGoals] = useState<Goals | null>(null);
+  const [packWish, setPackWish] = useState(() => normalizePack(undefined, 'en'));
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
     void getItem<Partial<Goals>>(GOALS_ID).then((i) => setGoals(normalizeGoals(i?.data)));
+    void getItem<Partial<PackOptions>>(PACK_ITEM).then((i) => i && setPackWish(normalizePack(i.data, 'en')));
   }, []);
   const saveGoals = (p: Partial<Goals>) => {
     const g = normalizeGoals({ ...goals, ...p });
@@ -59,6 +70,12 @@ export function TodayCard() {
     if (!data) return null;
     const counts = queueCounts(data.bank, now);
     const daily = dailyStatus(data.sessions, today);
+    // Release Y: the puzzle pack of today, with the choices it was started with or the stored ones
+    const plan = packPlan(today, packOptionsOf(data.sessions, today) ?? packWish);
+    const pack = {
+      total: plan.length,
+      n: packStatus(data.sessions, today, plan).filter((p) => p.state === 'done').length,
+    };
     const prog = progress(data.sessions, now);
     const unfinished = unfinishedSessions(data.sessions, 3, playIds).length > 0;
     // recommendation: the category that needs practice most (weight, then lower accuracy, then registry order)
@@ -66,8 +83,8 @@ export function TodayCard() {
       .map((x) => ({ ...x, acc: masteryOf(data.mastery, x.c).accuracy ?? 101 }))
       .sort((a, b) => b.need.weight - a.need.weight || a.acc - b.acc || a.i - b.i)[0];
     const recent = data.sessions.filter((s) => s.status !== 'abandoned').slice(0, 3);
-    return { counts, daily, prog, unfinished, rec, recent };
-  }, [data, now, today, playIds]);
+    return { counts, daily, pack, prog, unfinished, rec, recent };
+  }, [data, now, today, playIds, packWish]);
 
   const run = async (label: string, fn: () => Promise<void>) => {
     setBusy(label);
@@ -165,6 +182,11 @@ export function TodayCard() {
                   : 'home.dailyContinue',
             )}
           </Btn>
+          <p className="mt-3 border-t border-line pt-2 text-sm">
+            <a href="#/pack" className="focus-ring underline" data-testid="home-pack">
+              {t('home.pack', { n: derived.pack.n, total: derived.pack.total })}
+            </a>
+          </p>
         </Card>
         <Card>
           <p className="flex items-center gap-1.5 text-sm text-sub">

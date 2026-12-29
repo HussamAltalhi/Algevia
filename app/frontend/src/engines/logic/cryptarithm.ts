@@ -23,11 +23,17 @@ export interface CryptarithmPuzzle extends LogicBase {
   terms: number[][];
   /** pool index (into LETTERS.en / LETTERS.ar) of each letter id */
   pool: number[];
+  /** the letters themselves, by letter id (puzzle editor, D-88); absent = the letters of the pool */
+  letters?: string[];
   /** digit of each letter id given in advance, or -1 */
   givens: number[];
   /** digit of each letter id */
   solution: number[];
 }
+
+/** The letter shown for a letter id. */
+export const letterOf = (p: Pick<CryptarithmPuzzle, 'pool' | 'letters'>, id: number, lang: 'ar' | 'en') =>
+  p.letters?.[id] ?? LETTERS[lang][p.pool[id]];
 
 const NUM = (terms: number[][], digits: readonly number[]) =>
   terms.map((t) => t.reduce((acc, l) => acc * 10 + digits[l], 0));
@@ -63,6 +69,7 @@ export function solveCryptarithm(
   for (const g of digit) if (g >= 0) usedDigit[g] = true;
   const leading = new Set<number>();
   for (const t of [...addends, result]) if (t.length > 1) leading.add(t[0]);
+  if ([...leading].some((l) => digit[l] === 0)) return { count: 0, solutions: [] };
   const width = Math.max(result.length, ...addends.map((a) => a.length));
   const at = (t: number[], col: number) => (col < t.length ? t[t.length - 1 - col] : -1);
   const solutions: number[][] = [];

@@ -4,16 +4,17 @@
 Browser (static files only)
  ├─ index.html + Vite bundle (React 19, TS)          — hash router, pages lazy-loaded
  ├─ engines (TS, exact BigInt rationals)             — generators + independent verifiers (also run in a Web Worker):
- │    math (C01–C36), cs (CS01–CS29), puzzles (Sudoku, crossword, word search), logic (fourteen kinds)
+ │    math (C01–C36), cs (CS01–CS29), puzzles (Sudoku, crossword, word search), logic (nineteen kinds),
+ │    custom puzzles (4.0, D-88: the editor's checks, docs/PUZZLE_POLICY.md); chess is judged in a worker of its own
  ├─ labs                                             — calculations and registry of the laboratories and tools (docs/LABORATORIES.md)
  ├─ viz                                              — Graphing & Visualisation: bounded expression parser (no eval), numerics, SVG plots
  ├─ learning                                         — sessions, scoring, Mistake Bank, Smart Practice, tests, workspace, feedback notebook;
- │    personal learning (4.0, D-87): concept mastery, weak areas, diagnostic, next steps, plan, revision, exam, report, achievements
+ │    personal learning (4.0, D-87): concept mastery, weak areas, diagnostic, next steps, plan, revision, exam, report, achievements; daily puzzle pack (D-88)
  ├─ learn (4.0, D-83)                                — Learning Center: index in the shell, lessons on demand, step tutor, flashcards
  ├─ data access (fetch)                              — manifests → only the needed 250-record chunks
  ├─ KaTeX (trust: math-sys)                          — math rendering, LTR-isolated
  ├─ typography                                       — lazy Fontsource CSS per face
- ├─ pdf (lazy chunk: pdf-lib + fontkit)              — puzzle PDFs only (15 printable types), glyph-outline text
+ ├─ pdf (lazy chunk: pdf-lib + fontkit)              — puzzle PDFs only (19 printable types), glyph-outline text
  ├─ ui/nav.ts                                        — routes and the grouped menu (Release H)
  ├─ LocalStorage (settings, favorite ids, workbook templates/history) — namespaced, versioned, sanitized
  ├─ IndexedDB algevia-results                        — learning sessions and personal items, incl. local-only feedback notes (D-62/D-63)

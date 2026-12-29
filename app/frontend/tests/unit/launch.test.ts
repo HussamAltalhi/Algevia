@@ -10,6 +10,8 @@ import {
   peekPuzzleResume,
   setLaunch,
   setPuzzleResume,
+  setRestarted,
+  takeRestarted,
   useLaunch,
   usePuzzleResume,
 } from '../../src/learning/launch.ts';
@@ -37,4 +39,14 @@ it('a paused puzzle waits for the page of its kind', () => {
   expect(peekPuzzleResume(['sudoku'])).toBe(h);
   clearPuzzleResume(h);
   expect(peekPuzzleResume(['sudoku'])).toBeNull();
+});
+
+it('a restarted puzzle of a daily pack belongs to that pack again, once and only this puzzle', () => {
+  const origin = { kind: 'pack' as const, date: '2026-12-29', pack: '1/5/medium/ar' };
+  setRestarted({ id: 'KAK-L2-1', origin });
+  expect(takeRestarted('KAK-L2-1')).toEqual({ id: 'KAK-L2-1', origin });
+  expect(takeRestarted('KAK-L2-1')).toBeNull();
+  setRestarted({ id: 'KAK-L2-1', origin });
+  expect(takeRestarted('SDK9-L1-2')).toBeNull(); // another puzzle was opened instead
+  expect(takeRestarted('KAK-L2-1')).toBeNull();
 });

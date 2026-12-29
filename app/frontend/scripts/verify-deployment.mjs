@@ -253,8 +253,10 @@ for (const X of EXTRA) {
 }
 for (const lang of ['ar', 'en']) {
   const d = await get(`data/dictionaries/${lang}.json`);
-  if (d.body && JSON.parse(d.body).entries?.length > 0) ok(`crossword dictionary ${lang}`);
-  else fail(`crossword dictionary ${lang}`, d.error ?? 'no entries');
+  const app = await get(`data/dictionaries/app/${lang}-3.json`); // the compact copy the app loads (D-88)
+  if (d.body && app.body && [d, app].every((x) => JSON.parse(x.body).entries?.length > 0))
+    ok(`crossword dictionary ${lang}`);
+  else fail(`crossword dictionary ${lang}`, d.error ?? app.error ?? 'no entries');
 }
 
 {

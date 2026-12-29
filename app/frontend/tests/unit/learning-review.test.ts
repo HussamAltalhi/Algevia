@@ -211,6 +211,8 @@ describe('spaced-repetition schedule (Release A)', () => {
     expect(addDays(D(0), 1)).toBe(D(1));
     expect(addDays(D(0), -1)).toBe(D(-1));
     expect(addDays(D(0), 0)).toBe(D(0));
+    // and from any time of the day, not only from midnight
+    for (const h of [1, 11.9, 12.1, 23.9]) expect(addDays(D(0) + h * 3_600_000, -1), `${h} h`).toBe(D(-1));
   });
 });
 

@@ -73,6 +73,11 @@
   summary: { en: 'Learn to work with candidates in Sudoku, then use the same reasoning in four other grids.', ar: 'تعلّم التعامل مع المرشحات في السودوكو، ثم استعمل الاستدلال نفسه في أربع شبكات أخرى.' }
   level: beginner
   lessons: [les-puzzle-sudoku, les-puzzle-futoshiki, les-puzzle-kakuro, les-puzzle-cages, les-puzzle-magic]
+- id: pth-word-puzzles
+  title: { en: 'Words and letters', ar: 'الكلمات والحروف' }
+  summary: { en: 'From the parts of a single word to crossing words, hidden words and a sentence in which every letter is replaced.', ar: 'من أجزاء الكلمة الواحدة إلى الكلمات المتقاطعة والكلمات المخفية، ثم جملة استُبدل كل حرف فيها.' }
+  level: beginner
+  lessons: [les-puzzle-anagram, les-puzzle-crossword, les-puzzle-wordsearch, les-puzzle-cryptogram]
 - id: pth-data-governance
   title: { en: 'Data you can trust', ar: 'بيانات يمكن الوثوق بها' }
   summary: { en: 'Know what data you hold, who decides about it, and measure whether it is good enough.', ar: 'اعرف ما لديك من بيانات ومن يقرر بشأنها، ثم قِس هل جودتها كافية.' }

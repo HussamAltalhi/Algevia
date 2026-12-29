@@ -7,14 +7,14 @@
    - **خيارات التوليد** (مع «توليد جديد» لتصنيف واحد): التصنيف الفرعي، أصغر وأكبر قيمة في الإجابة، السماح بالقيم السالبة وبالصفر، حجم المصفوفة وعدد المجاهيل. تختار الخيارات من بين تمارين متحقق منها ولا تخفف التحقق؛ إذا ضاقت الخيارات يظهر عدد أقل مع رسالة توضح ذلك.
    - **علوم الحاسب** (من القائمة) تعمل بالطريقة نفسها لتسعة تصنيفات (9,000 تمرين متحقق منه، منفصلة عن الرياضيات)؛ الإجابات التي هي قوائم (مصفوفة، ترتيب مرور، خانات عنوان IP الأربع) تُكتب قيمة في كل خانة بالترتيب.
    - **الرسوم البيانية والتمثيل** (من القائمة): ارسم حتى ثلاث دوال (مثل `x^2 - 2` أو `a*sin(b x)` مع منزلقات للمعاملات)، وجرّب المشتقة والمماس والنهايات والتكامل، والتحويلات الخطية، ومحاكاة النرد والعملات بجانب الاحتمالات الدقيقة، وجداول الحقيقة والمخططات والآلات. لا يُنفَّذ أي نص مكتوب كشيفرة، وكل شيء يعمل دون اتصال.
-   - **ألغاز منطقية** (من القائمة): ستة أنواع أصلية في خمسة مستويات — شبكة المجاميع، الصورة المنطقية، الأقفاص الحسابية، شبكة المتباينات، المربع السحري، جمع الحروف. لكل لغز حل واحد بالضبط، ويُولَّد على جهازك من بذرة؛ الرابط أو «احفظ اللغز» يعيد فتحه نفسه. العب بالفأرة أو اللمس أو لوحة المفاتيح (الأسهم والأرقام وBackspace؛ المسافة وX في الصورة المنطقية، والسحب يظلّل خطًا كاملًا)، مع «تحقق» و«تلميح» و«اعرض الحل» و«ابدأ من جديد» ومؤقت للوقت الفعلي. تظهر النتائج في السجل والأداء كنسب إكمال، منفصلة عن درجات الرياضيات.
+   - **ألغاز منطقية** (من القائمة): تسعة عشر نوعًا في خمسة مستويات. اللعب بالفأرة أو اللمس أو لوحة المفاتيح، مع «تلميح» و«اعرض الحل» و«ابدأ من جديد» ومؤقت للوقت الفعلي. يُولَّد اللغز على جهازك من بذرة، والرابط أو «احفظ اللغز» يعيد فتحه نفسه. تظهر النتائج في السجل والأداء كنسب إكمال، منفصلة عن درجات الرياضيات. وتفصيل الأنواع في البند 13.
 3. تظهر التمارين في جدول: الرقم، المعرّف، التمرين، **الإجابة النهائية بجانبه**، والحل.
    - رمز العين 👁 يُظهر/يخفي إجابة تمرين واحد فقط؛ زر «الحل» يفتح الحل المفصل لذلك التمرين.
    - أزرار عامة: إظهار/إخفاء كل الإجابات، توسيع/طي كل الحلول. إخفاء كل الإجابات يُخفي الحلول أيضًا.
    - تغيير طريقة العرض (تمرين واحد، الأسئلة فقط، الحلول المفصلة) لا يغيّر التمارين ولا ترتيبها.
 4. اختصارات: Alt+A إظهار الكل، Alt+H إخفاء الكل، Alt+E توسيع الحلول، Alt+C طي الحلول، Alt+N دفعة جديدة، Alt+S نسخ المحدد، `/` للتصفية، Alt+T الخطوط، وفي وضع التمرين الواحد Alt+← للتمرين التالي وAlt+→ للسابق.
 5. **النسخ:** اختر «الأسئلة فقط» حتى لا تُنسخ الإجابات، وصيغة نص/Markdown/LaTeX/JSON.
-6. **سودوكو** و**الكلمات المتقاطعة** و**البحث عن الكلمات**: توليد فوري مع إظهار/إخفاء الحل واللعب على الشاشة. **منشئ الكراسات** يُنشئ ملف PDF للألغاز فقط (السودوكو والكلمات المتقاطعة والبحث عن الكلمات والألغاز المنطقية الستة)، بأقسام مختلطة وغلاف وفهرس ومفاتيح حل. «توفير الحبر» يطبع الخانات المظللة بالرمادي، و«التباعد» يضبط المسافة بين الألغاز. احفظ إعداداتك كـ«قالب» باسم، وتجد آخر الكراسات في «أُنشئت مؤخرًا»: «أعد الإنشاء» يصنع الكراسة نفسها من بذرتها. القواميس في الإصدار 3.0 (930 مدخلًا عربيًا و437 إنجليزيًا) بعد مراجعة كل التلميحات.
+6. **سودوكو** و**الكلمات المتقاطعة** و**البحث عن الكلمات**: توليد فوري مع إظهار/إخفاء الحل واللعب على الشاشة. **منشئ الكراسات** يُنشئ ملف PDF للألغاز فقط (السودوكو والكلمات المتقاطعة والبحث عن الكلمات وستة عشر نوعًا من الألغاز المنطقية)، بأقسام مختلطة وغلاف وفهرس ومفاتيح حل. «توفير الحبر» يطبع الخانات المظللة بالرمادي، و«التباعد» يضبط المسافة بين الألغاز. احفظ إعداداتك كـ«قالب» باسم، وتجد آخر الكراسات في «أُنشئت مؤخرًا»: «أعد الإنشاء» يصنع الكراسة نفسها من بذرتها. القواميس في الإصدار 3.0 (930 مدخلًا عربيًا و437 إنجليزيًا) بعد مراجعة كل التلميحات.
 7. **الخطوط:** صفحة «الخطوط» لاختيار الخط العربي (منها رقعة عارف، رقعة عارف إنك، بالو بهيجان 2) والإنجليزي وخط البرمجة بشكل مستقل، مع معاينة حية.
 8. **العمل دون اتصال:** من الإعدادات نزّل التصنيفات التي تريدها. صدّر الإعدادات والمفضلة إلى ملف JSON للاحتفاظ بنسخة؛ قد يمسح المتصفح بياناته.
 9. **القائمة** مقسّمة إلى مجموعات تُطوى وتُفتح (الرياضيات، المختبرات، التقييم، الأداء، الألغاز، مساحة عملي، الإعدادات). زر **بحث** في الأعلى أو Ctrl+K يفتح أي صفحة أو تصنيف أو مختبر أو لغز بالاسم العربي أو الإنجليزي أو بالمعرّف. زر **ترتيب** في الصفحة الرئيسية يُخفي أجزاءها أو يغيّر ترتيبها على هذا الجهاز. الروابط القديمة ما زالت تعمل.
@@ -34,6 +34,15 @@
    - **دقة النتائج:** العلامة = لقيمة تامة، و≈ لقيمة مقرّبة، و~ لنتيجة محاكاة. وتحت كل عرض سطر يذكر حدوده.
    - كل شيء يعمل على جهازك ودون اتصال، ولا يُرسَل ما تكتبه ولا يُنفَّذ كشيفرة. ومحاكاة الشبكات وأنظمة التشغيل نماذج للتعليم فقط.
    - تجد رابط المختبر في الدرس وفي صفحة التمارين أيضًا.
+13. **الألغاز** (مجموعة في القائمة): 22 نوعًا، ولكل نوع درس يشرح قواعده.
+   - **الأنواع:** سودوكو، والكلمات المتقاطعة، والبحث عن الكلمات، وفي صفحة الألغاز المنطقية: شبكة المجاميع، والصورة المنطقية، والأقفاص الحسابية، وشبكة المتباينات، والمربع السحري، وجمع الحروف، ومسارا الأعداد، والبحث عن الأعداد، وشبكة الاستنتاج، وأنماط الأعداد، وكشف الألغام، والبلاطات المنزلقة، وأزواج الذاكرة، وألغاز الشطرنج، والنصوص المشفرة، وترتيب الحروف، والمعادلات المتقاطعة، والحساب الذهني.
+   - **ألغاز الشطرنج:** ابحث عن النقلة التي تفرض كش مات أو تكسب المادة. اختر القطعة ثم المربع، أو اكتب النقلة، وتُقبل كل نقلة تؤدي إلى كش مات في العدد المطلوب من النقلات. النقلة التي لا تحل اللغز تُسحب مع بيان الرد عليها.
+   - **النصوص المشفرة وترتيب الحروف:** بالعربية أو الإنجليزية. في ترتيب الحروف تُقبل كل كلمة من قائمة الكلمات تتكون من الحروف نفسها.
+   - **الحساب الذهني:** اختر العمليات وعدد الأسئلة وحد الوقت. تظهر الدقة والوقت الفعلي رقمين منفصلين.
+   - **التلميحات على مراحل:** الأول يحدد المكان، والثاني يعطي السبب، والثالث يملأ الخانة (ولبعض الأنواع مرحلتان). كل مرحلة تُحسب تلميحًا. وبعد حل السودوكو يمكنك عرض خطوات الحل كلها مع اسم كل استراتيجية.
+   - **حزمة ألغاز اليوم:** ثلاثة ألغاز أو خمسة من أنواع مختلفة يحددها التاريخ، وتكون نفسها على كل أجهزتك. تختار المستوى والعدد، وبعد إنهاء الحزمة تظهر توصية يمكنك تجاهلها.
+   - **محرر الألغاز:** اصنع لغزك من ثمانية أنواع: سودوكو، والصورة المنطقية، وشبكة المتباينات، وجمع الحروف، والكلمات المتقاطعة، والبحث عن الكلمات، والنصوص المشفرة، وترتيب الحروف. لا يُلعب اللغز إلا بعد أن يقبله الفحص، وغير المكتمل يُحفظ مسودة. تبقى ألغازك على هذا الجهاز، ولا تدخل نتائجها في إحصاءاتك.
+   - كل لغز يكمل من حيث توقفت، وكل شيء يعمل دون اتصال.
 ملاحظة: إخفاء الإجابات وسيلة تدريب وليس حماية؛ الإجابات موجودة في ملفات البيانات.
 
 ## English
@@ -75,18 +84,39 @@ slider per parameter), explore derivatives, tangents, limits and integrals, 2×2
 coin simulations beside the exact probabilities, truth tables, graph searches and finite automata. Nothing you type
 is run as code, and everything works offline.
 
-**Logic Puzzles** (menu): six original puzzle types in five levels — sum grids (Kakuro-style), picture logic
-(nonograms), arithmetic cages, inequality grids (Futoshiki), magic squares and letter sums (cryptarithms). Every
-puzzle has exactly one solution and is generated on your device from a seed; its link or *Save puzzle* reopens the
-same one. Play with the mouse, touch or keyboard (arrows, digits, Backspace; Space and X in picture logic, where a
-drag shades a whole line), with Check, Hint, Reveal solution, Restart and a timer of active time. Results appear in
-History and Performance as completion rates, apart from mathematics scores.
+**Puzzles** (menu group): 22 types, each with a tutorial that explains its rules. Everything is made on your device, works
+offline and continues where you left it. Results appear in History and Performance as completion rates, apart from
+mathematics scores.
+- *Own pages:* Sudoku, Crosswords and Word Search.
+- *Logic Puzzles,* nineteen types in five levels: sum grid, picture logic, arithmetic cages, inequality grid, magic square,
+  letter sums, two kinds of number path, number search, logic grid, number patterns, mine detection, sliding tiles, memory
+  pairs, chess puzzles, cryptograms, anagrams, arithmetic crossword and mental arithmetic. Play with the mouse, touch or
+  keyboard (arrows, digits, Backspace; Space and X in picture logic, where a drag shades a whole line). A link or *Save
+  puzzle* reopens the same puzzle.
+- *Chess puzzles:* find the move that forces mate or wins material. Choose a piece and then a square, or type the move. Every
+  move that mates in the stated number of moves is accepted; a move that does not solve the task is taken back, with the
+  reply that refutes it.
+- *Cryptograms and anagrams* come in Arabic and English. An anagram accepts every word of the word list with the same letters.
+- *Mental arithmetic:* choose the operations, the number of questions and a time limit. Accuracy and active time are two
+  separate figures, on the result, in History and in Performance.
+- *Restart* in the middle of a round of mental arithmetic begins the round again; the answers given so far stay in History.
+- *Restart* on a finished puzzle begins a new attempt with its own time and hints. It appears in History, but is no personal record,
+  because the solution was just seen.
+- *Hints come in stages:* the first shows where to look, the second says why, the third fills in the value (some
+  types have two stages). Each stage counts as a hint. After a solved Sudoku you can open every step of the solution with the name of its strategy.
+- *Daily Puzzle Pack:* three or five puzzles of different types, chosen by the date, so they are the same on all your
+  devices. You choose the level and the number. After the whole pack one suggestion appears, which you can ignore. A puzzle
+  begun on one device cannot be continued on another; the page says so and offers a new start.
+- *Puzzle Editor:* make your own puzzle of eight types (Sudoku, picture logic, inequality grid, letter sums, crossword, word
+  search, cryptogram, anagram). It can be played only after the check accepts it; anything unfinished is kept as a draft. Your
+  puzzles stay on this device, and their results do not enter your statistics.
 
-**Workbook Builder** (menu): PDF workbooks of puzzles only — Sudoku, crosswords, word search and the six logic
-puzzles — in mixed sections with a cover and contents and answer keys (compact, standard or full). *Ink saving* prints
+**Workbook Builder** (menu): PDF workbooks of puzzles only — Sudoku, crosswords, word search and sixteen logic
+puzzle types — in mixed sections with a cover and contents and answer keys (compact, standard or full). *Ink saving* prints
 shaded cells in light grey; *Spacing* sets the gap between boards; *Page design* offers the refined pages
 or the classic ones of earlier versions. Save the settings as a named *template*; *Recently
-built* lists the last 10 workbooks, and *Rebuild* makes the same one again from its seed. Crosswords and word search
+built* lists the last 10 workbooks, and *Rebuild* makes the same one again from its seed. To print without a connection later,
+open this page once while you are online, so that the print fonts are kept. Crosswords and word search
 use the reviewed dictionaries 3.0 (930 Arabic, 437 English entries).
 
 **Menu, search and Home:** the menu groups (Learn, Mathematics, Laboratories, Assessment, Performance, Puzzles, My Workspace,

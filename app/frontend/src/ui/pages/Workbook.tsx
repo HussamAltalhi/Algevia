@@ -44,13 +44,19 @@ import { Btn, Card, Field, IconBtn, Select, Toggle, formatBytes, useT } from '..
 import { Alert, PageHeader } from '../parts.tsx';
 import { SUDOKU_LEVELS } from './SudokuPage.tsx';
 import {
+  LANGUAGE_KINDS,
+  LOGIC_KINDS,
   PRINTABLE_KINDS,
   generateLogic,
   levelSize,
+  sameAs,
   type PrintableKind as LogicKind,
   type PrintableLogic as LogicPuzzle,
 } from '../../engines/logic/index.ts';
 import { LOGIC_PER_PAGE, logicArrangement, logicDims } from '../../pdf/logic.ts';
+import { newSectionDims } from '../../pdf/logic-y.ts';
+import { keepPrintFonts } from '../../pdf/font-files.ts';
+import { contextFor } from '../logic/open.ts';
 import { GAP_PT, MIN_CELL_PT } from '../../pdf/layout.ts';
 
 const QUANTITIES = [1, 5, 10, 25, 50, 100];
@@ -85,7 +91,16 @@ type SectionCfg =
       /** print the password's dictionary clue under the puzzle (default yes) */
       clue?: boolean;
     }
-  | { key: string; type: 'logic'; kind: LogicKind; level: Difficulty | 'mixed'; qty: number; perPage: number };
+  | {
+      key: string;
+      type: 'logic';
+      kind: LogicKind;
+      level: Difficulty | 'mixed';
+      qty: number;
+      perPage: number;
+      /** cryptograms and anagrams (Release Y): the language of the puzzles; absent = the language of the page */
+      lang?: Lang;
+    };
 type SectionType = SectionCfg['type'];
 
 // Release G (D-69): spacing between puzzles, named templates and a history of built workbooks (LocalStorage, this
@@ -139,6 +154,8 @@ function writeList(key: string, v: unknown[]) {
   }
 }
 const SECTION_TYPES: SectionType[] = ['sudoku', 'crossword', 'wordsearch', 'logic'];
+/** Named on the page, so nobody looks for them in the list (brief §36). */
+const SCREEN_ONLY = LOGIC_KINDS.filter((k) => !(PRINTABLE_KINDS as readonly string[]).includes(k));
 /** A stored configuration is accepted only in the shape this version writes. */
 function validConfig(c: unknown): c is WorkbookConfig {
   const x = c as WorkbookConfig;
@@ -156,7 +173,9 @@ function validConfig(c: unknown): c is WorkbookConfig {
 }
 /** Board size of a logic section's largest level, for the puzzles-per-page choices (cached; generation is fast). */
 const dimsCache = new Map<string, { w: number; h: number }>();
-function logicSectionDims(kind: LogicKind, level: Difficulty | 'mixed') {
+function logicSectionDims(kind: LogicKind, level: Difficulty | 'mixed', lang: Lang) {
+  if (kind === 'chess' || kind === 'cryptogram' || kind === 'anagram' || kind === 'arithcross')
+    return newSectionDims(kind, level, lang);
   const lv = (level === 'mixed' ? 5 : level) as Difficulty;
   const k = `${kind}/${lv}`;
   let d = dimsCache.get(k);
@@ -167,6 +186,10 @@ function logicSectionDims(kind: LogicKind, level: Difficulty | 'mixed') {
   }
   return d;
 }
+
+/** The language of a section's words, or null for puzzles without words. */
+const langOf = (sec: SectionCfg): Lang | null =>
+  sec.type === 'sudoku' ? null : sec.type === 'logic' && !LANGUAGE_KINDS.includes(sec.kind) ? null : (sec.lang ?? null);
 
 let nextKey = 1;
 function newSection(type: SectionType, lang: Lang): SectionCfg {
@@ -265,6 +288,8 @@ export default function Workbook() {
   const [out, setOut] = useState<{ main: Blob; key?: Blob; name: string } | null>(null);
   // fewer unique puzzles than requested: reported, never padded with duplicates (AUD-020)
   const [short, setShort] = useState<{ n: number; req: number } | null>(null);
+  // sections whose puzzles need more room than the choice "puzzles per page" gives them (Release Y)
+  const [fewer, setFewer] = useState<{ name: string; n: number; m: number }[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
   const [inkSaving, setInkSaving] = useState(false);
   const [spacing, setSpacing] = useState<Spacing>('standard');
@@ -335,6 +360,9 @@ export default function Workbook() {
   useEffect(() => {
     void Promise.all([dictionaryThemes('ar'), dictionaryThemes('en')]).then(([ar, en]) => setThemes({ ar, en }));
   }, []);
+  // the chosen fonts are fetched now, so that this page can also print later without a connection (Release Y)
+  const gridFont = PDF_LATIN_FONTS.includes(s.pdf.gridFont) ? s.pdf.gridFont : enFont;
+  useEffect(() => void keepPrintFonts({ arabicFont: arFont, latinFont: enFont, gridFont }), [arFont, enFont, gridFont]);
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -359,7 +387,7 @@ export default function Workbook() {
     if (sec.type === 'sudoku') return SUDOKU_PER_PAGE.filter((n) => sudokuLayoutFits(sec.size, n, geometry).fits);
     if (sec.type === 'crossword') return [...CROSSWORD_LAYOUTS];
     if (sec.type === 'logic') {
-      const d = logicSectionDims(sec.kind, sec.level);
+      const d = logicSectionDims(sec.kind, sec.level, langOf(sec) ?? t.lang);
       const box = contentBox(geometry);
       return LOGIC_PER_PAGE.filter((n) => logicArrangement(n, box, d.w, d.h, geometry.gapPt, 12).unit >= MIN_CELL_PT);
     }
@@ -384,9 +412,9 @@ export default function Workbook() {
       return ys;
     });
 
-  // labels follow the puzzles' language when every section is a crossword/word search in one language
+  // labels follow the puzzles' language when every section holds words of one language
   const pdfLang: Lang = (() => {
-    const langs = new Set(sections.map((x) => (x.type === 'sudoku' || x.type === 'logic' ? null : x.lang)));
+    const langs = new Set(sections.map(langOf));
     return langs.size === 1 && !langs.has(null) ? [...langs][0]! : t.lang;
   })();
   const L = (k: string) => translate(pdfLang, k);
@@ -396,6 +424,7 @@ export default function Workbook() {
     setErr('');
     setOut(null);
     setShort(null);
+    setFewer([]);
     const seed = given ?? Math.random().toString(36).slice(2, 8);
     const o: WorkbookOptions = {
       pageSize,
@@ -413,7 +442,7 @@ export default function Workbook() {
       language: pdfLang,
       arabicFont: arFont,
       latinFont: enFont,
-      gridFont: PDF_LATIN_FONTS.includes(s.pdf.gridFont) ? s.pdf.gridFont : enFont,
+      gridFont,
       inkSaving,
       gapPt: SPACING[spacing],
       design,
@@ -434,8 +463,9 @@ export default function Workbook() {
       },
     };
     try {
-      const { buildWorkbookPdf } = await import('../../pdf/workbook.ts');
+      const { buildWorkbookPdf, logicPerPage } = await import('../../pdf/workbook.ts');
       const built: WorkbookSection[] = [];
+      const less: typeof fewer = [];
       let produced = 0;
       let requested = 0;
       for (const [si, sec] of sections.entries()) {
@@ -466,20 +496,23 @@ export default function Workbook() {
           built.push({ type: 'crossword', title, perPage, puzzles: list });
         } else if (sec.type === 'logic') {
           // the same seed scheme as the other sections; "mixed" cycles levels 1–5 evenly
+          const ctx = await contextFor(sec.kind, { language: langOf(sec) ?? t.lang, dict });
           const list: LogicPuzzle[] = [];
           const seen = new Set<string>();
           for (let i = 0; list.length < sec.qty && i < sec.qty * 3; i++) {
             const lv = (sec.level === 'mixed' ? (i % 5) + 1 : sec.level) as Difficulty;
-            const p = generateLogic(sec.kind, lv, `${seed}/${si}/${i}`) as LogicPuzzle | null;
-            if (p && !seen.has(p.fingerprint)) {
-              seen.add(p.fingerprint);
+            const p = generateLogic(sec.kind, lv, `${seed}/${si}/${i}`, ctx) as LogicPuzzle | null;
+            if (p && !seen.has(sameAs(p))) {
+              seen.add(sameAs(p));
               list.push(p);
             }
             setBusy(t('practice.generating', { n: produced + list.length }));
             await new Promise((r) => setTimeout(r, 0));
           }
           produced += list.length;
-          built.push({ type: 'logic', title, perPage, puzzles: list });
+          const n = logicPerPage(list, perPage, o);
+          if (n < perPage) less.push({ name: title, n, m: perPage });
+          built.push({ type: 'logic', title, perPage: n, puzzles: list });
         } else {
           const entries = await loadDictionary(sec.lang, dict);
           const list: WordSearch[] = [];
@@ -556,10 +589,11 @@ export default function Workbook() {
       setHistory(next);
       writeList(HISTORY, next);
       setShort(produced < requested ? { n: produced, req: requested } : null);
+      setFewer(less);
       if (preview) URL.revokeObjectURL(preview);
       setPreview(URL.createObjectURL(main));
     } catch (e) {
-      setErr(String((e as Error).message ?? e));
+      setErr((e as Error).name === 'PdfFontError' ? t('pdf.fontOffline') : String((e as Error).message ?? e));
     } finally {
       setBusy('');
     }
@@ -646,7 +680,11 @@ export default function Workbook() {
                     <Field label={t('wb.puzzleType')}>
                       <Select
                         value={sec.kind}
-                        onChange={(e) => update(sec.key, { kind: e.target.value as LogicKind })}
+                        onChange={(e) => {
+                          const kind = e.target.value as LogicKind;
+                          const lang = LANGUAGE_KINDS.includes(kind) ? (sec.lang ?? t.lang) : undefined;
+                          update(sec.key, { kind, lang });
+                        }}
                         data-testid="wb-logic-kind"
                       >
                         {PRINTABLE_KINDS.map((k) => (
@@ -657,11 +695,15 @@ export default function Workbook() {
                       </Select>
                     </Field>
                   )}
-                  {(sec.type === 'crossword' || sec.type === 'wordsearch') && (
+                  {langOf(sec) && (
                     <Field label={t('cw.language')}>
                       <Select
-                        value={sec.lang}
-                        onChange={(e) => update(sec.key, { lang: e.target.value as Lang, theme: '' })}
+                        value={langOf(sec)!}
+                        onChange={(e) => {
+                          const lang = e.target.value as Lang;
+                          update(sec.key, sec.type === 'logic' ? { lang } : { lang, theme: '' });
+                        }}
+                        data-testid="wb-language"
                       >
                         <option value="ar">العربية</option>
                         <option value="en">English</option>
@@ -746,7 +788,7 @@ export default function Workbook() {
                             disabled={sec.type === 'sudoku' && !SUDOKU_LEVELS[sec.size].includes(l as Difficulty)}
                           >
                             {sec.type === 'logic'
-                              ? `L${l} · ${levelSize(sec.kind, l as Difficulty)}`
+                              ? `L${l} · \u2066${levelSize(sec.kind, l as Difficulty)}\u2069`
                               : `L${l} · ${t(`level.${l}`)}`}
                           </option>
                         ))}
@@ -843,6 +885,11 @@ export default function Workbook() {
             </Btn>
           ))}
         </div>
+        <p className="mt-2 text-xs text-sub" data-testid="wb-screen-only">
+          {t('wb.screenOnly', {
+            list: SCREEN_ONLY.map((k) => t(`logic.kind.${k}`)).join(t.lang === 'ar' ? '، ' : ', '),
+          })}
+        </p>
       </Card>
       <Card title={t('wb.printOptions')}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -1096,6 +1143,11 @@ export default function Workbook() {
               {t('wb.shortfall', short)}
             </p>
           )}
+          {fewer.map((f) => (
+            <p key={f.name} className="mb-2 text-sm text-sub" role="status" data-testid="wb-fewer">
+              {t('wb.fewer', f)}
+            </p>
+          ))}
           {preview && (
             <iframe
               title={t('wb.preview')}

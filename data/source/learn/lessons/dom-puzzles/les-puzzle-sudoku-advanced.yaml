@@ -1,0 +1,633 @@
+id: les-puzzle-sudoku-advanced
+version: 1
+level: advanced
+minutes: 45
+title: { en: 'Advanced Sudoku strategies', ar: 'استراتيجيات السودوكو المتقدمة' }
+teaches: [con-sudoku-triples, con-sudoku-wings, con-sudoku-colouring, con-refutation]
+intro:
+  - p:
+      en: 'The first Sudoku tutorial ends with the X-Wing, and some grids go no further with it. Here are seven strategies for that case. Each is shown in a grid where none of the easier ones removes a candidate.'
+      ar: 'ينتهي درس السودوكو الأول بنمط X-Wing، ومن الشبكات ما لا يتقدم به. إليك سبع استراتيجيات لهذه الحالة، ولكل منها شبكة لا تحذف فيها أي من الاستراتيجيات الأسهل رقمًا ممكنًا.'
+objectives:
+  - { en: 'Recognise a triple, also when no cell holds all three digits.', ar: 'التعرف على الثلاثي حتى إذا لم تحمل أي خانة الأرقام الثلاثة كلها.' }
+  - { en: 'Remove candidates with the swordfish, the wings and a colour chain, and say why this is allowed.', ar: 'حذف أرقام ممكنة بسمكة السيف والأجنحة وسلسلة الألوان، مع بيان سبب جواز الحذف.' }
+  - { en: 'Prove that a candidate is impossible, and recognise when a trial proves nothing.', ar: 'إثبات أن رقمًا ممكنًا مستحيل، ومعرفة متى لا تثبت التجربة شيئًا.' }
+definitions: [trm-naked-triple, trm-hidden-triple, trm-swordfish, trm-xy-wing, trm-xyz-wing, trm-sudoku-colouring, trm-contradiction]
+theory:
+  - title: { en: 'Overview', ar: 'نظرة عامة' }
+    body:
+      - p: { en: 'All of them need complete pencil marks, and all of them remove candidates; the digit follows afterwards. The hints and the solving path on the Sudoku page try them in this order and use these names. Two cells see each other when they share a row, a column or a box.', ar: 'تحتاج كلها إلى علامات قلم كاملة، وكلها تحذف أرقامًا ممكنة، ثم يأتي الرقم بعد ذلك. وتجربها التلميحات ومسار الحل في صفحة سودوكو بهذا الترتيب وبهذه الأسماء. نقول إن خانة ترى خانة أخرى إذا اشتركتا في صف أو عمود أو مربع.' }
+      - table:
+          head: [{ en: 'Strategy', ar: 'الاستراتيجية' }, { en: 'What you look for', ar: 'ما تبحث عنه' }, { en: 'What goes', ar: 'ما يُحذف' }]
+          rows:
+            - [{ en: 'Naked triple', ar: 'ثلاثي ظاهر' }, { en: 'three cells of one row, column or box that together hold only three digits', ar: 'ثلاث خانات في صف أو عمود أو مربع واحد ليس فيها معًا إلا ثلاثة أرقام' }, { en: 'these digits, from its other cells', ar: 'هذه الأرقام من بقية خاناته' }]
+            - [{ en: 'Hidden triple', ar: 'ثلاثي مخفي' }, { en: 'three digits that fit, in one row, column or box, only into the same three cells', ar: 'ثلاثة أرقام لا تقع في صف أو عمود أو مربع إلا في الخانات الثلاث نفسها' }, { en: 'all other digits, from these cells', ar: 'كل الأرقام الأخرى من هذه الخانات' }]
+            - [{ en: 'Swordfish', ar: 'سمكة السيف' }, { en: 'a digit whose places in three rows all lie in the same three columns', ar: 'رقم لا يقع في ثلاثة صفوف إلا في الأعمدة الثلاثة نفسها' }, { en: 'the digit, from the rest of these columns', ar: 'الرقم من بقية هذه الأعمدة' }]
+            - [{ en: 'XY-Wing', ar: 'جناح XY' }, { en: 'a pivot with $x$ and $y$ that sees two wings: one with $x$ and $z$, one with $y$ and $z$', ar: 'محور فيه $x$ و$y$ يرى جناحين: في أحدهما $x$ و$z$ وفي الآخر $y$ و$z$' }, { en: '$z$, from cells that see both wings', ar: '$z$ من الخانات التي ترى الجناحين' }]
+            - [{ en: 'XYZ-Wing', ar: 'جناح XYZ' }, { en: 'the same, but the pivot holds $z$ too', ar: 'الأمر نفسه، لكن $z$ في المحور أيضًا' }, { en: '$z$, from cells that see all three', ar: '$z$ من الخانات التي ترى الخانات الثلاث' }]
+            - [{ en: 'Colouring', ar: 'التلوين' }, { en: 'a chain of places of one digit, two by two', ar: 'سلسلة من مواضع رقم واحد، زوجًا زوجًا' }, { en: 'the digit, from cells that see both colours', ar: 'الرقم من الخانات التي ترى اللونين' }]
+            - [{ en: 'Assume and refute', ar: 'افتراض ثم نقض' }, { en: 'a candidate that leads to a contradiction', ar: 'رقم ممكن يؤدي إلى تناقض' }, { en: 'this candidate', ar: 'هذا الرقم' }]
+  - title: { en: 'Counting: triples and the swordfish', ar: 'العدّ: الثلاثيات وسمكة السيف' }
+    body:
+      - p: { en: 'Three cells of the same row, column or box take three different digits. If only three digits are available to them, all three are used up, in whatever order. It does not matter that a cell offers only two of them. The hidden triple is the same argument from the side of the digits.', ar: 'تأخذ ثلاث خانات في صف أو عمود أو مربع واحد ثلاثة أرقام مختلفة. فإذا لم يكن متاحًا لها إلا ثلاثة أرقام استُنفدت كلها مهما كان الترتيب، ولا يضر أن تعرض خانة رقمين منها فقط. والثلاثي المخفي هو الاستدلال نفسه من جهة الأرقام.' }
+      - p: { en: 'The swordfish counts rows and columns instead. Three rows need three different columns for their digit. If only three columns are available, these are used up. The X-Wing is the same with two rows, and everything holds with rows and columns exchanged.', ar: 'أما سمكة السيف (swordfish) فتعدّ الصفوف والأعمدة. تحتاج ثلاثة صفوف إلى ثلاثة أعمدة مختلفة لرقمها، فإذا لم يكن متاحًا إلا ثلاثة أعمدة استُنفدت كلها. ونمط X-Wing هو الأمر نفسه بصفين، ويصح كل ذلك إذا تبادلت الصفوف والأعمدة الأدوار.' }
+  - title: { en: 'Going through the cases: wings', ar: 'دراسة الحالات: الأجنحة' }
+    body:
+      - p: { en: 'The pivot is a cell with two or three candidates that sees two cells with two candidates each, the wings. Take the candidates of the pivot in turn and look at the wings. If the same digit appears somewhere in the pattern in every case, no cell that sees all those places can hold it. You never need to know which case is the true one.', ar: 'المحور خانة فيها رقمان ممكنان أو ثلاثة، وترى خانتين في كل منهما رقمان ممكنان، هما الجناحان. خذ أرقام المحور واحدًا بعد آخر وانظر إلى الجناحين. إذا ظهر الرقم نفسه في موضع من النمط في كل حالة، فلا يمكن أن يقع في خانة ترى كل تلك المواضع. ولا تحتاج أبدًا إلى معرفة الحالة الصحيحة.' }
+  - title: { en: 'Two colours for one digit', ar: 'لونان لرقم واحد' }
+    body:
+      - p: { en: 'If a digit has exactly two places in a row, column or box, one of them is right and the other wrong. Pairs that share a cell form a chain, and along the chain right and wrong alternate. That is why two colours are enough: one colour is right everywhere, the other wrong everywhere.', ar: 'إذا كان لرقم موضعان بالضبط في صف أو عمود أو مربع، فأحدهما صحيح والآخر خاطئ. والأزواج التي تشترك في خانة تكوّن سلسلة يتناوب عليها الصحيح والخاطئ. لذلك يكفي لونان: أحدهما صحيح في كل مكان، والآخر خاطئ في كل مكان.' }
+      - list:
+          - { en: 'A cell that sees both colours cannot hold the digit.', ar: 'الخانة التي ترى اللونين لا يمكن أن تحمل الرقم.' }
+          - { en: 'If two cells of one colour see each other, this colour is wrong everywhere.', ar: 'إذا رأت خانتان من لون واحد إحداهما الأخرى فهذا اللون خاطئ في كل مكان.' }
+  - title: { en: 'A proof, not a guess', ar: 'برهان لا تخمين' }
+    body:
+      - p: { en: 'Assume a candidate and write only what is then forced. If a cell has no candidate left, or a digit has no place left in a row, column or box, the assumption is refuted and the candidate goes. If you get stuck without a contradiction, nothing is proved: take back the assumption and everything that followed from it.', ar: 'افترض رقمًا ممكنًا، ولا تكتب إلا ما يصبح محتومًا بعده. إذا لم يبق في خانة أي رقم ممكن، أو لم يبق لرقم موضع في صف أو عمود أو مربع، فقد نُقض الافتراض ويُحذف الرقم. أما إذا توقفت دون تناقض فلم يثبت شيء: امحُ الافتراض وكل ما نتج عنه.' }
+      - p: { en: 'This decides most grids that the other strategies leave open, though not every one, and the chain can be long and hard to check. That is why it comes last.', ar: 'يحسم ذلك معظم الشبكات التي تتوقف عندها الاستراتيجيات الأخرى، لكن ليس كل شبكة، وقد تطول السلسلة ويصعب التحقق منها. لذلك تأتي هذه الاستراتيجية في الآخر.' }
+examples:
+  - id: ex-sudoku-naked-triple
+    title: { en: 'Naked triple', ar: 'ثلاثي ظاهر' }
+    problem:
+      - p: { en: 'No single, no pair and no digit confined to a line or box helps here. Look at the candidates of the last box, bottom right.', ar: 'لا تفيد هنا خانة وحيدة الاحتمال ولا موضع وحيد ولا زوج ولا رقم محصور في خط أو مربع. انظر إلى الأرقام الممكنة في المربع الأخير، أسفل اليمين.' }
+      - board:
+          rows:
+            - '849732...'
+            - '136958247'
+            - '572164839'
+            - '715349628'
+            - '368275...'
+            - '294681..3'
+            - '.87593..2'
+            - '.51.273..'
+            - '.23.16...'
+          boxes: '3x3'
+          axes: true
+    steps:
+      - text: { en: 'Three cells of the box hold $1$ and $4$, $1$ and $6$, $4$ and $6$. Together these are only three digits. No cell holds all three, and that is not necessary.', ar: 'في ثلاث خانات من المربع الأرقام الممكنة $1$ و$4$، ثم $1$ و$6$، ثم $4$ و$6$. وهي معًا ثلاثة أرقام فقط. لا توجد خانة تحمل الثلاثة كلها، وليس ذلك ضروريًا.' }
+        board:
+          rows:
+            - '8 4 9 7 3 2 . . .'
+            - '1 3 6 9 5 8 2 4 7'
+            - '5 7 2 1 6 4 8 3 9'
+            - '7 1 5 3 4 9 6 2 8'
+            - '3 6 8 2 7 5 . . .'
+            - '2 9 4 6 8 1 . . 3'
+            - '. 8 7 5 9 3 :14 :16 2'
+            - '. 5 1 . 2 7 3 :689 :46'
+            - '. 2 3 . 1 6 :4579 :5789 :45'
+          boxes: '3x3'
+          axes: true
+          mark: 'r7c7 r7c8 r8c9'
+      - text: { en: 'Three cells need three different digits, so $1$, $4$ and $6$ are used up here. The other cells of the box lose them: a $6$ goes in row $8$ and a $4$ twice in row $9$.', ar: 'تحتاج ثلاث خانات إلى ثلاثة أرقام مختلفة، فتُستنفد $1$ و$4$ و$6$ هنا. وتُحذف من بقية خانات المربع: يُحذف $6$ من خانة في الصف $8$، ويُحذف $4$ من خانتين في الصف $9$.' }
+        board:
+          rows:
+            - '8 4 9 7 3 2 . . .'
+            - '1 3 6 9 5 8 2 4 7'
+            - '5 7 2 1 6 4 8 3 9'
+            - '7 1 5 3 4 9 6 2 8'
+            - '3 6 8 2 7 5 . . .'
+            - '2 9 4 6 8 1 . . 3'
+            - '. 8 7 5 9 3 :14 :16 2'
+            - '. 5 1 . 2 7 3 :89 :46'
+            - '. 2 3 . 1 6 :579 :5789 :5'
+          boxes: '3x3'
+          axes: true
+          mark: 'r8c8 r9c7 r9c9'
+      - text: { en: 'The last cell of the grid keeps only $5$.', ar: 'لا يبقى في آخر خانة من الشبكة إلا $5$.' }
+        board:
+          rows:
+            - '849732...'
+            - '136958247'
+            - '572164839'
+            - '715349628'
+            - '368275...'
+            - '294681..3'
+            - '.87593..2'
+            - '.51.273..'
+            - '.23.16..5'
+          boxes: '3x3'
+          axes: true
+          mark: 'r9c9'
+    result: { en: 'The triple $1$, $4$, $6$ solves row $9$, column $9$: it holds $5$.', ar: 'الثلاثي $1$ و$4$ و$6$ يحل الخانة في الصف $9$ والعمود $9$: فيها $5$.' }
+    answer: [1, 4, 6, 9, 9, 5]
+    check: { by: script }
+  - id: ex-sudoku-hidden-triple
+    title: { en: 'Hidden triple', ar: 'ثلاثي مخفي' }
+    problem:
+      - p: { en: 'Nothing easier helps here. Look at the box in the middle at the bottom and ask where each digit can stand.', ar: 'لا يفيد هنا شيء أسهل. انظر إلى المربع الأوسط في الأسفل، واسأل عن مواضع كل رقم فيه.' }
+      - board:
+          rows:
+            - '.17...384'
+            - '2....4791'
+            - '948137265'
+            - '789..6132'
+            - '3647..859'
+            - '125398476'
+            - '......928'
+            - '8..2..543'
+            - '4.2..3617'
+          boxes: '3x3'
+          axes: true
+    steps:
+      - text: { en: 'The digits $4$, $6$ and $7$ fit into three cells of the box only. The cells look full because they hold other candidates as well.', ar: 'لا تقع الأرقام $4$ و$6$ و$7$ إلا في ثلاث خانات من المربع. وتبدو الخانات مزدحمة لأن فيها أرقامًا ممكنة أخرى.' }
+        board:
+          rows:
+            - '. 1 7 . . . 3 8 4'
+            - '2 . . . . 4 7 9 1'
+            - '9 4 8 1 3 7 2 6 5'
+            - '7 8 9 . . 6 1 3 2'
+            - '3 6 4 7 . . 8 5 9'
+            - '1 2 5 3 9 8 4 7 6'
+            - '. . . :456 :14567 :15 9 2 8'
+            - '8 . . 2 :167 :19 5 4 3'
+            - '4 . 2 :589 :58 3 6 1 7'
+          boxes: '3x3'
+          axes: true
+          mark: 'r7c4 r7c5 r8c5'
+      - text: { en: 'Three digits need the three cells, so all other candidates leave them. In the fifth column the $1$ loses two of its places.', ar: 'تحتاج الأرقام الثلاثة إلى الخانات الثلاث، فيُحذف منها كل رقم ممكن آخر. ويخسر الرقم $1$ موضعين في العمود الخامس.' }
+        board:
+          rows:
+            - '. 1 7 . :256 . 3 8 4'
+            - '2 . . . :568 4 7 9 1'
+            - '9 4 8 1 3 7 2 6 5'
+            - '7 8 9 . :45 6 1 3 2'
+            - '3 6 4 7 :12 . 8 5 9'
+            - '1 2 5 3 9 8 4 7 6'
+            - '. . . :46 :467 :15 9 2 8'
+            - '8 . . 2 :67 :19 5 4 3'
+            - '4 . 2 :589 :58 3 6 1 7'
+          boxes: '3x3'
+          axes: true
+          mark: 'r7c4 r7c5 r8c5'
+      - text: { en: 'Only one place is left in this column for the $1$.', ar: 'لا يبقى للرقم $1$ في هذا العمود إلا موضع واحد.' }
+        board:
+          rows:
+            - '.17...384'
+            - '2....4791'
+            - '948137265'
+            - '789..6132'
+            - '36471.859'
+            - '125398476'
+            - '......928'
+            - '8..2..543'
+            - '4.2..3617'
+          boxes: '3x3'
+          axes: true
+          mark: 'r5c5'
+    result: { en: 'The hidden triple $4$, $6$, $7$ solves row $5$, column $5$: it holds $1$.', ar: 'الثلاثي المخفي $4$ و$6$ و$7$ يحل الخانة في الصف $5$ والعمود $5$: فيها $1$.' }
+    answer: [4, 6, 7, 5, 5, 1]
+    check: { by: script }
+  - id: ex-sudoku-swordfish
+    title: { en: 'Swordfish', ar: 'سمكة السيف' }
+    problem:
+      - p: { en: 'Follow the $7$ here. No two rows form an X-Wing, but look at three rows together: $2$, $3$ and $9$.', ar: 'تتبّع الرقم $7$ هنا. لا يكوّن أي صفين نمط X-Wing، لكن انظر إلى ثلاثة صفوف معًا: $2$ و$3$ و$9$.' }
+      - board:
+          rows:
+            - '25.368...'
+            - '1982.463.'
+            - '6.39.12.8'
+            - '561792483'
+            - '482613.7.'
+            - '739845162'
+            - '8..52.3.6'
+            - '3.618...4'
+            - '9.54368..'
+          boxes: '3x3'
+          axes: true
+    steps:
+      - text: { en: 'Row $2$ has the $7$ in column $5$ or $9$, row $3$ in column $2$ or $5$, row $9$ in column $2$ or $9$. Together these are only three columns.', ar: 'يقع $7$ في الصف $2$ في العمود $5$ أو $9$، وفي الصف $3$ في العمود $2$ أو $5$، وفي الصف $9$ في العمود $2$ أو $9$. وهي معًا ثلاثة أعمدة فقط.' }
+        board:
+          rows:
+            - '2 5 . 3 6 8 . . :179'
+            - '1 9 8 2 :57 4 6 3 :57'
+            - '6 :47 3 9 :57 1 2 :45 8'
+            - '5 6 1 7 9 2 4 8 3'
+            - '4 8 2 6 1 3 . 7 :59'
+            - '7 3 9 8 4 5 1 6 2'
+            - '8 :147 . 5 2 . 3 . 6'
+            - '3 :27 6 1 8 . . . 4'
+            - '9 :127 5 4 3 6 8 :12 :17'
+          boxes: '3x3'
+          axes: true
+          mark: 'r2c5 r2c9 r3c2 r3c5 r9c2 r9c9'
+      - text: { en: 'No two rows can share a column, so each of the three takes a different one. The columns $2$, $5$ and $9$ get their $7$ from these rows, and every other $7$ in them goes.', ar: 'لا يمكن أن يشترك صفان في عمود واحد، فيأخذ كل من الصفوف الثلاثة عمودًا مختلفًا. إذن تحصل الأعمدة $2$ و$5$ و$9$ على الرقم $7$ من هذه الصفوف، ويُحذف منها كل $7$ آخر.' }
+        board:
+          rows:
+            - '2 5 . 3 6 8 . . :19'
+            - '1 9 8 2 :57 4 6 3 :57'
+            - '6 :47 3 9 :57 1 2 :45 8'
+            - '5 6 1 7 9 2 4 8 3'
+            - '4 8 2 6 1 3 . 7 :59'
+            - '7 3 9 8 4 5 1 6 2'
+            - '8 :14 . 5 2 . 3 . 6'
+            - '3 :2 6 1 8 . . . 4'
+            - '9 :127 5 4 3 6 8 :12 :17'
+          boxes: '3x3'
+          axes: true
+          mark: 'r1c9 r7c2 r8c2'
+      - text: { en: 'In row $8$ the cell of the second column keeps only $2$.', ar: 'في الصف $8$ لا يبقى في خانة العمود الثاني إلا $2$.' }
+        board:
+          rows:
+            - '25.368...'
+            - '1982.463.'
+            - '6.39.12.8'
+            - '561792483'
+            - '482613.7.'
+            - '739845162'
+            - '8..52.3.6'
+            - '32618...4'
+            - '9.54368..'
+          boxes: '3x3'
+          axes: true
+          mark: 'r8c2'
+    result: { en: 'The swordfish on $7$ solves row $8$, column $2$: it holds $2$.', ar: 'سمكة السيف للرقم $7$ تحل الخانة في الصف $8$ والعمود $2$: فيها $2$.' }
+    answer: [7, 8, 2, 2]
+    check: { by: script }
+  - id: ex-sudoku-xy-wing
+    title: { en: 'XY-Wing', ar: 'جناح XY' }
+    problem:
+      - p: { en: 'Now three cells with two candidates each. Begin with row $5$, column $7$.', ar: 'والآن ثلاث خانات في كل منها رقمان ممكنان. ابدأ بالخانة في الصف $5$ والعمود $7$.' }
+      - board:
+          rows:
+            - '193265874'
+            - '265478931'
+            - '847913265'
+            - '972631458'
+            - '..8749.12'
+            - '4..58279.'
+            - '329856147'
+            - '7..324.89'
+            - '.84197.2.'
+          boxes: '3x3'
+          axes: true
+    steps:
+      - text: { en: 'This cell holds $3$ or $6$; it is the pivot. In its row it sees a cell with $3$ and $5$, in its column a cell with $5$ and $6$.', ar: 'فيها $3$ أو $6$، وهي خانة المحور. ترى في صفها خانة فيها $3$ و$5$، وفي عمودها خانة فيها $5$ و$6$.' }
+        board:
+          rows:
+            - '1 9 3 2 6 5 8 7 4'
+            - '2 6 5 4 7 8 9 3 1'
+            - '8 4 7 9 1 3 2 6 5'
+            - '9 7 2 6 3 1 4 5 8'
+            - '. :35 8 7 4 9 :36 1 2'
+            - '4 . . 5 8 2 7 9 .'
+            - '3 2 9 8 5 6 1 4 7'
+            - '7 :15 . 3 2 4 :56 8 9'
+            - '. 8 4 1 9 7 . 2 .'
+          boxes: '3x3'
+          axes: true
+          mark: 'r5c7 r5c2 r8c7'
+      - text: { en: 'If the pivot is $3$, the wing in the row becomes $5$. If it is $6$, the wing in the column becomes $5$. So one of the wings is $5$ in any case, and a cell that sees both cannot be $5$.', ar: 'إذا كان المحور $3$ صار الجناح الذي في الصف $5$، وإذا كان $6$ صار الجناح الذي في العمود $5$. إذن أحد الجناحين $5$ في كل حال، ولا يمكن أن يقع $5$ في خانة ترى الجناحين معًا.' }
+        board:
+          rows:
+            - '1 9 3 2 6 5 8 7 4'
+            - '2 6 5 4 7 8 9 3 1'
+            - '8 4 7 9 1 3 2 6 5'
+            - '9 7 2 6 3 1 4 5 8'
+            - '. :35 8 7 4 9 :36 1 2'
+            - '4 . . 5 8 2 7 9 .'
+            - '3 2 9 8 5 6 1 4 7'
+            - '7 :1 . 3 2 4 :56 8 9'
+            - '. 8 4 1 9 7 . 2 .'
+          boxes: '3x3'
+          axes: true
+          mark: 'r8c2'
+      - text: { en: 'The cell in row $8$, column $2$ stands in the row of one wing and in the column of the other. It keeps only $1$.', ar: 'تقع الخانة في الصف $8$ والعمود $2$ في صف أحد الجناحين وفي عمود الآخر. فلا يبقى فيها إلا $1$.' }
+        board:
+          rows:
+            - '193265874'
+            - '265478931'
+            - '847913265'
+            - '972631458'
+            - '..8749.12'
+            - '4..58279.'
+            - '329856147'
+            - '71.324.89'
+            - '.84197.2.'
+          boxes: '3x3'
+          axes: true
+          mark: 'r8c2'
+    result: { en: 'The XY-Wing on $3$, $6$ and the common digit $5$ solves row $8$, column $2$: it holds $1$.', ar: 'جناح XY للرقمين $3$ و$6$ والرقم المشترك $5$ يحل الخانة في الصف $8$ والعمود $2$: فيها $1$.' }
+    answer: [3, 6, 5, 8, 2, 1]
+    check: { by: script }
+  - id: ex-sudoku-xyz-wing
+    title: { en: 'XYZ-Wing: the pivot holds the common digit too', ar: 'جناح XYZ: الرقم المشترك في المحور أيضًا' }
+    problem:
+      - p: { en: 'The first cell of the grid holds three candidates. What follows from the two wings?', ar: 'في أول خانة من الشبكة ثلاثة أرقام ممكنة. ماذا ينتج من الجناحين؟' }
+      - board:
+          rows:
+            - '....94536'
+            - '956731824'
+            - '..4.65791'
+            - '487529613'
+            - '...416278'
+            - '612378459'
+            - '...653142'
+            - '263147985'
+            - '.4.982367'
+          boxes: '3x3'
+          axes: true
+    steps:
+      - text: { en: 'The pivot holds $1$, $7$ or $8$. In its row stands a cell with $1$ and $8$, in its column a cell with $7$ and $8$.', ar: 'في المحور $1$ أو $7$ أو $8$. وفي صفه خانة فيها $1$ و$8$، وفي عموده خانة فيها $7$ و$8$.' }
+        board:
+          rows:
+            - ':178 . :18 . 9 4 5 3 6'
+            - '9 5 6 7 3 1 8 2 4'
+            - ':38 . 4 . 6 5 7 9 1'
+            - '4 8 7 5 2 9 6 1 3'
+            - '. . . 4 1 6 2 7 8'
+            - '6 1 2 3 7 8 4 5 9'
+            - ':78 . . 6 5 3 1 4 2'
+            - '2 6 3 1 4 7 9 8 5'
+            - '. 4 . 9 8 2 3 6 7'
+          boxes: '3x3'
+          axes: true
+          mark: 'r1c1 r1c3 r7c1'
+      - text: { en: 'If the pivot is $1$, the wing in the row is $8$; if it is $7$, the wing in the column is $8$; otherwise the pivot itself is $8$. So a cell that sees all three cannot be $8$.', ar: 'إذا كان المحور $1$ كان الجناح الذي في الصف $8$، وإذا كان $7$ كان الجناح الذي في العمود $8$، وإلا فالمحور نفسه $8$. إذن لا يمكن أن يقع $8$ في خانة ترى الخانات الثلاث كلها.' }
+        board:
+          rows:
+            - ':178 . :18 . 9 4 5 3 6'
+            - '9 5 6 7 3 1 8 2 4'
+            - ':3 . 4 . 6 5 7 9 1'
+            - '4 8 7 5 2 9 6 1 3'
+            - '. . . 4 1 6 2 7 8'
+            - '6 1 2 3 7 8 4 5 9'
+            - ':78 . . 6 5 3 1 4 2'
+            - '2 6 3 1 4 7 9 8 5'
+            - '. 4 . 9 8 2 3 6 7'
+          boxes: '3x3'
+          axes: true
+          mark: 'r3c1'
+      - text: { en: 'That is stricter than with the XY-Wing: only cells in the box of the pivot come into question. Here one of them keeps only $3$.', ar: 'هذا أشد من شرط جناح XY: لا تصلح إلا خانات في مربع المحور. وهنا لا يبقى في إحداها إلا $3$.' }
+        board:
+          rows:
+            - '....94536'
+            - '956731824'
+            - '3.4.65791'
+            - '487529613'
+            - '...416278'
+            - '612378459'
+            - '...653142'
+            - '263147985'
+            - '.4.982367'
+          boxes: '3x3'
+          axes: true
+          mark: 'r3c1'
+    result: { en: 'The XYZ-Wing on $1$, $7$ and the common digit $8$ solves row $3$, column $1$: it holds $3$.', ar: 'جناح XYZ للرقمين $1$ و$7$ والرقم المشترك $8$ يحل الخانة في الصف $3$ والعمود $1$: فيها $3$.' }
+    answer: [1, 7, 8, 3, 1, 3]
+    check: { by: script }
+  - id: ex-sudoku-colouring
+    title: { en: 'Colouring', ar: 'التلوين' }
+    problem:
+      - p: { en: 'Follow the $3$. In which rows, columns and boxes does it have exactly two places?', ar: 'تتبّع الرقم $3$. في أي الصفوف والأعمدة والمربعات له موضعان بالضبط؟' }
+      - board:
+          rows:
+            - '6..859213'
+            - '...47.965'
+            - '5.91.6487'
+            - '..894.156'
+            - '95.68.342'
+            - '.6.5..798'
+            - '..2365879'
+            - '..6294531'
+            - '395718624'
+          boxes: '3x3'
+          axes: true
+    steps:
+      - text: { en: 'In the third column it has two places, in the box on the left in the middle two, and in the fourth row two. These three pairs share cells, so they form a chain of four cells.', ar: 'له موضعان في العمود الثالث، وموضعان في المربع الأوسط من جهة اليسار، وموضعان في الصف الرابع. وتشترك هذه الأزواج الثلاثة في خانات، فتكوّن سلسلة من أربع خانات.' }
+        board:
+          rows:
+            - '6 . :47 8 5 9 2 1 3'
+            - '. . :13 4 7 :23 9 6 5'
+            - '5 . 9 1 . 6 4 8 7'
+            - ':27 :237 8 9 4 :237 1 5 6'
+            - '9 5 :17 6 8 . 3 4 2'
+            - ':124 6 :134 5 . . 7 9 8'
+            - '. . 2 3 6 5 8 7 9'
+            - '. . 6 2 9 4 5 3 1'
+            - '3 9 5 7 1 8 6 2 4'
+          boxes: '3x3'
+          axes: true
+          mark: 'r2c3 r6c3 r4c2 r4c6'
+      - text: { en: 'Colour the chain alternately. Colour A is marked here; the other two cells have colour B. In each pair exactly one cell holds the $3$, so either both cells of A hold it or both cells of B.', ar: 'لوّن السلسلة بالتناوب. اللون A هو المظلل هنا، وللخانتين الأخريين اللون B. في كل زوج خانة واحدة بالضبط تحمل $3$، فإما أن تحمله خانتا A كلتاهما وإما أن تحمله خانتا B كلتاهما.' }
+        board:
+          rows:
+            - '6 . :47 8 5 9 2 1 3'
+            - '. . :13 4 7 :23 9 6 5'
+            - '5 . 9 1 . 6 4 8 7'
+            - ':27 :237 8 9 4 :237 1 5 6'
+            - '9 5 :17 6 8 . 3 4 2'
+            - ':124 6 :134 5 . . 7 9 8'
+            - '. . 2 3 6 5 8 7 9'
+            - '. . 6 2 9 4 5 3 1'
+            - '3 9 5 7 1 8 6 2 4'
+          boxes: '3x3'
+          axes: true
+          mark: 'r2c3 r4c2'
+      - text: { en: 'The cell in row $2$, column $6$ sees a cell of A in its row and a cell of B in its column. One of the two is $3$, so this cell is not.', ar: 'ترى الخانة في الصف $2$ والعمود $6$ خانة من A في صفها وخانة من B في عمودها. إحدى الخانتين $3$، فليست هذه الخانة كذلك.' }
+        board:
+          rows:
+            - '6 . :47 8 5 9 2 1 3'
+            - '. . :13 4 7 :2 9 6 5'
+            - '5 . 9 1 . 6 4 8 7'
+            - ':27 :237 8 9 4 :237 1 5 6'
+            - '9 5 :17 6 8 . 3 4 2'
+            - ':124 6 :134 5 . . 7 9 8'
+            - '. . 2 3 6 5 8 7 9'
+            - '. . 6 2 9 4 5 3 1'
+            - '3 9 5 7 1 8 6 2 4'
+          boxes: '3x3'
+          axes: true
+          mark: 'r2c6'
+      - text: { en: 'It keeps only $2$. Which colour is true stays open, and it does not matter.', ar: 'لا يبقى فيها إلا $2$. ولا نعرف بعد أي اللونين هو الصحيح، وليس ذلك مهمًا.' }
+        board:
+          rows:
+            - '6..859213'
+            - '...472965'
+            - '5.91.6487'
+            - '..894.156'
+            - '95.68.342'
+            - '.6.5..798'
+            - '..2365879'
+            - '..6294531'
+            - '395718624'
+          boxes: '3x3'
+          axes: true
+          mark: 'r2c6'
+    result: { en: 'The colour chain of the digit $3$ solves row $2$, column $6$: it holds $2$.', ar: 'سلسلة الألوان للرقم $3$ تحل الخانة في الصف $2$ والعمود $6$: فيها $2$.' }
+    answer: [3, 2, 6, 2]
+    check: { by: script }
+  - id: ex-sudoku-refute
+    title: { en: 'Assume and refute', ar: 'افتراض ثم نقض' }
+    problem:
+      - p: { en: 'None of the strategies above removes a candidate here. The cell in row $7$, column $2$ holds $1$ or $4$. Assume $1$ and see what is forced.', ar: 'لا تحذف أي من الاستراتيجيات السابقة رقمًا ممكنًا هنا. في الخانة الواقعة في الصف $7$ والعمود $2$ إما $1$ وإما $4$. افترض $1$ وانظر ما الذي يصبح محتومًا.' }
+      - board:
+          rows:
+            - '634178295'
+            - '891526347'
+            - '257943168'
+            - '7.568.9.3'
+            - '.6973.58.'
+            - '3.8.5967.'
+            - '..386.7.9'
+            - '.76.9.83.'
+            - '982317456'
+          boxes: '3x3'
+          axes: true
+    given: { assume: [7, 2, 1], chain: [[7, 8, 2], [4, 8, 1]], clash: { row: 6, digit: 1 } }
+    stated: [assume, chain, clash]
+    steps:
+      - text: { en: 'These are the cells that will matter. The assumed cell is marked.', ar: 'هذه هي الخانات التي ستهمنا. والخانة المفترضة مظللة.' }
+        board:
+          rows:
+            - '6 3 4 1 7 8 2 9 5'
+            - '8 9 1 5 2 6 3 4 7'
+            - '2 5 7 9 4 3 1 6 8'
+            - '7 . 5 6 8 . 9 :12 3'
+            - '. 6 9 7 3 . 5 8 .'
+            - '3 :124 8 :24 5 9 6 7 :124'
+            - '. :14 3 8 6 . 7 :12 9'
+            - '. 7 6 . 9 . 8 3 .'
+            - '9 8 2 3 1 7 4 5 6'
+          boxes: '3x3'
+          axes: true
+          mark: 'r7c2'
+      - text: { en: 'With $1$ there, row $7$, column $8$ can only be $2$, and then row $4$, column $8$ can only be $1$. The three marked digits are assumed, not proved.', ar: 'مع $1$ هناك لا يبقى في الصف $7$ والعمود $8$ إلا $2$، ثم لا يبقى في الصف $4$ والعمود $8$ إلا $1$. الأرقام الثلاثة المظللة مفترضة لا مثبتة.' }
+        board:
+          rows:
+            - '6 3 4 1 7 8 2 9 5'
+            - '8 9 1 5 2 6 3 4 7'
+            - '2 5 7 9 4 3 1 6 8'
+            - '7 . 5 6 8 . 9 1 3'
+            - '. 6 9 7 3 . 5 8 .'
+            - '3 :124 8 :24 5 9 6 7 :124'
+            - '. 1 3 8 6 . 7 2 9'
+            - '. 7 6 . 9 . 8 3 .'
+            - '9 8 2 3 1 7 4 5 6'
+          boxes: '3x3'
+          axes: true
+          mark: 'r7c2 r7c8 r4c8'
+      - text: { en: 'Row $6$ still needs a $1$. One of its cells now sees the $1$ in the second column, another the $1$ in its box, and the third never had it. No place is left: a contradiction.', ar: 'ما زال الصف $6$ يحتاج إلى $1$. لكن إحدى خاناته ترى الآن $1$ في العمود الثاني، وأخرى ترى $1$ في مربعها، ولم يكن الرقم ممكنًا في الثالثة أصلًا. لا يبقى له موضع: هذا تناقض.' }
+        board:
+          rows:
+            - '6 3 4 1 7 8 2 9 5'
+            - '8 9 1 5 2 6 3 4 7'
+            - '2 5 7 9 4 3 1 6 8'
+            - '7 . 5 6 8 . 9 1 3'
+            - '. 6 9 7 3 . 5 8 .'
+            - '3 :24 8 :24 5 9 6 7 :24'
+            - '. 1 3 8 6 . 7 2 9'
+            - '. 7 6 . 9 . 8 3 .'
+            - '9 8 2 3 1 7 4 5 6'
+          boxes: '3x3'
+          axes: true
+          mark: 'r6c1-r6c9'
+      - text: { en: 'So the assumption was false. Take back all three digits; the $1$ leaves the cell and $4$ is left.', ar: 'إذن كان الافتراض خاطئًا. امحُ الأرقام الثلاثة كلها، واحذف $1$ من الخانة، فلا يبقى فيها إلا $4$.' }
+        board:
+          rows:
+            - '634178295'
+            - '891526347'
+            - '257943168'
+            - '7.568.9.3'
+            - '.6973.58.'
+            - '3.8.5967.'
+            - '.4386.7.9'
+            - '.76.9.83.'
+            - '982317456'
+          boxes: '3x3'
+          axes: true
+          mark: 'r7c2'
+    result: { en: 'A $1$ in row $7$, column $2$ leads to a contradiction, so the cell holds $4$.', ar: 'وضع $1$ في الصف $7$ والعمود $2$ يؤدي إلى تناقض، ففي الخانة $4$.' }
+    answer: [1, 7, 2, 4]
+    check: { by: script }
+mistakes:
+  - wrong: { en: 'Rejecting a triple because no cell holds all three digits.', ar: 'رفض الثلاثي لأن أي خانة لا تحمل الأرقام الثلاثة كلها.' }
+    right: { en: 'Count the digits of the three cells together. Three are enough.', ar: 'عُدّ أرقام الخانات الثلاث معًا. يكفي أن تكون ثلاثة.' }
+  - wrong: { en: 'Removing the common digit of a wing from a cell that sees only one of the wings.', ar: 'حذف الرقم المشترك من خانة لا ترى إلا أحد الجناحين.' }
+    right: { en: 'The cell has to see both wings, and with the XYZ-Wing the pivot as well.', ar: 'يجب أن ترى الخانة الجناحين معًا، وأن ترى المحور أيضًا في جناح XYZ.' }
+  - wrong: { en: 'Linking two cells of a colour chain where the digit has a third place.', ar: 'ربط خانتين في سلسلة الألوان مع أن للرقم موضعًا ثالثًا هناك.' }
+    right: { en: 'Only a row, column or box with exactly two places makes a link.', ar: 'لا يصنع الرابط إلا صف أو عمود أو مربع فيه موضعان بالضبط.' }
+  - wrong: { en: 'Keeping an assumed digit because nothing went wrong so far.', ar: 'الإبقاء على رقم مفترض لأن شيئًا لم يتعارض حتى الآن.' }
+    right: { en: 'As long as the grid is not full, only a contradiction decides, and it decides against the assumption.', ar: 'ما دامت الشبكة غير مكتملة فلا يحسم إلا التناقض، وهو ينقض الافتراض.' }
+summary:
+  - { en: 'Triples and the swordfish compare two numbers: three cells and three digits, three rows and three columns.', ar: 'تقارن الثلاثيات وسمكة السيف بين عددين: ثلاث خانات وثلاثة أرقام، وثلاثة صفوف وثلاثة أعمدة.' }
+  - { en: 'Wings go through all cases of the pivot and use what is common to them.', ar: 'تمر الأجنحة على كل حالات المحور وتستعمل ما هو مشترك بينها.' }
+  - { en: 'Colouring needs rows, columns or boxes with exactly two places for the digit.', ar: 'يحتاج التلوين إلى صفوف أو أعمدة أو مربعات فيها موضعان بالضبط للرقم.' }
+  - { en: 'An assumption that leads to a contradiction is refuted; getting stuck proves nothing.', ar: 'الافتراض الذي يؤدي إلى تناقض منقوض، أما التوقف دون تناقض فلا يثبت شيئًا.' }
+checks:
+  - id: chk-sudoku-triples
+    ask:
+      - p: { en: 'Each option gives the candidates of three cells in one row. Select every option that is a naked triple.', ar: 'يذكر كل خيار الأرقام الممكنة في ثلاث خانات من صف واحد. اختر كل خيار يمثل ثلاثيًا ظاهرًا.' }
+    options:
+      - { en: '`14`, `47`, `17`', ar: '`14`، `47`، `17`' }
+      - { en: '`12`, `23`, `34`', ar: '`12`، `23`، `34`' }
+      - { en: '`358`, `38`, `58`', ar: '`358`، `38`، `58`' }
+      - { en: '`26`, `269`, `279`', ar: '`26`، `269`، `279`' }
+    correct: [0, 2]
+    given: { options: [['14', '47', '17'], ['12', '23', '34'], ['358', '38', '58'], ['26', '269', '279']] }
+    stated: [options]
+    explain:
+      en: 'Count the different digits. The first group has $1$, $4$, $7$ and the third $3$, $5$, $8$. The other two groups have four digits each, so nothing is used up.'
+      ar: 'عُدّ الأرقام المختلفة. في المجموعة الأولى $1$ و$4$ و$7$، وفي الثالثة $3$ و$5$ و$8$. أما المجموعتان الأخريان ففي كل منهما أربعة أرقام، فلا يُستنفد شيء.'
+    check: { by: script }
+  - id: chk-sudoku-xy-digit
+    ask:
+      - p: { en: 'The pivot of an XY-Wing holds $2$ and $5$. One wing holds $2$ and $9$, the other $5$ and $9$. Which digit goes from the cells that see both wings?', ar: 'في محور جناح XY الرقمان $2$ و$5$. وفي أحد الجناحين $2$ و$9$، وفي الآخر $5$ و$9$. أي رقم يُحذف من الخانات التي ترى الجناحين؟' }
+    form: { t: num, d: 1, c: ['9', '0', '0', '0'] }
+    given: { pivot: [2, 5], wings: [[2, 9], [5, 9]] }
+    explain:
+      en: 'If the pivot is $2$, the first wing is $9$. If it is $5$, the second wing is $9$. The digits of the pivot decide nothing for other cells.'
+      ar: 'إذا كان المحور $2$ كان الجناح الأول $9$، وإذا كان $5$ كان الجناح الثاني $9$. ولا يحسم رقما المحور شيئًا في الخانات الأخرى.'
+    check: { by: script }
+  - id: chk-sudoku-xyz-cells
+    ask:
+      - p: { en: 'The three marked cells form an XYZ-Wing. Select every cell that must lose the $8$.', ar: 'تكوّن الخانات الثلاث المظللة جناح XYZ. اختر كل خانة يجب أن يُحذف منها $8$.' }
+      - board:
+          rows:
+            - '. . . . . . . . .'
+            - '. . . . . . . . .'
+            - '. . . . . . . . .'
+            - '. . . . . :58 . . .'
+            - ':28 . . . :258 . . . .'
+            - '. . . . . . . . .'
+            - '. . . . . . . . .'
+            - '. . . . . . . . .'
+            - '. . . . . . . . .'
+          boxes: '3x3'
+          axes: true
+          mark: 'r5c1 r5c5 r4c6'
+    options:
+      - { en: 'row $5$, column $4$', ar: 'الصف $5$ والعمود $4$' }
+      - { en: 'row $4$, column $2$', ar: 'الصف $4$ والعمود $2$' }
+      - { en: 'row $5$, column $6$', ar: 'الصف $5$ والعمود $6$' }
+      - { en: 'row $4$, column $5$', ar: 'الصف $4$ والعمود $5$' }
+    correct: [0, 2]
+    given: { digit: 8, options: [[5, 4], [4, 2], [5, 6], [4, 5]] }
+    stated: [options]
+    explain:
+      en: 'Row $4$, column $2$ sees both wings but not the pivot, and the pivot may be the $8$. Row $4$, column $5$ does not see the wing in the first column. The other two cells see all three.'
+      ar: 'الخانة في الصف $4$ والعمود $2$ ترى الجناحين ولا ترى المحور، وقد يكون المحور نفسه $8$. والخانة في الصف $4$ والعمود $5$ لا ترى الجناح الذي في العمود الأول. أما الخانتان الأخريان فتريان الخانات الثلاث.'
+    check: { by: script }
+  - id: chk-sudoku-colours
+    ask:
+      - p: { en: 'The $6$ has exactly two places in row $1$, in row $9$, in column $2$ and in column $8$; these cells are marked. Select every marked cell that holds the $6$.', ar: 'للرقم $6$ موضعان بالضبط في الصف $1$ وفي الصف $9$ وفي العمود $2$ وفي العمود $8$، وهذه الخانات مظللة. اختر كل خانة مظللة تحمل $6$.' }
+      - board:
+          rows: ['.........', '.........', '.........', '.........', '.........', '.........', '.........', '.........', '.........']
+          boxes: '3x3'
+          axes: true
+          mark: 'r1c2 r1c8 r7c8 r9c2 r9c9'
+    options:
+      - { en: 'row $1$, column $2$', ar: 'الصف $1$ والعمود $2$' }
+      - { en: 'row $1$, column $8$', ar: 'الصف $1$ والعمود $8$' }
+      - { en: 'row $7$, column $8$', ar: 'الصف $7$ والعمود $8$' }
+      - { en: 'row $9$, column $2$', ar: 'الصف $9$ والعمود $2$' }
+      - { en: 'row $9$, column $9$', ar: 'الصف $9$ والعمود $9$' }
+    correct: [1, 3]
+    given: { digit: 6, rows: [1, 9], columns: [2, 8], options: [[1, 2], [1, 8], [7, 8], [9, 2], [9, 9]] }
+    stated: [options]
+    explain:
+      en: 'Along the chain the first, third and last cell of the list have one colour. The cells in row $7$ and in row $9$, column $9$ share the last box, so this colour is wrong. The other colour is right.'
+      ar: 'على طول السلسلة للخانة الأولى والثالثة والأخيرة من القائمة لون واحد. والخانة التي في الصف $7$ والخانة التي في الصف $9$ والعمود $9$ في المربع الأخير معًا، فهذا اللون خاطئ. إذن اللون الآخر هو الصحيح.'
+    check: { by: script }
+practice: { puzzle: sudoku }
+related: [les-puzzle-sudoku, les-puzzle-logicgrid]
+provenance: { text: original, data: none }

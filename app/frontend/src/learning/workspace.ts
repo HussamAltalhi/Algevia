@@ -31,7 +31,9 @@ export interface Note {
 export type NoteLink =
   | { type: 'category'; id: string }
   | { type: 'session'; id: string; label: string }
-  | { type: 'puzzle'; kind: string; level: number; seed: string };
+  /** Release Y: `lang` = the language of a puzzle with words, `opts` = the options of a round of mental arithmetic;
+   *  without them such a link would open another puzzle */
+  | { type: 'puzzle'; kind: string; level: number; seed: string; lang?: 'ar' | 'en'; opts?: string };
 /** A link is kept only in one of these shapes (anything else is dropped, never stored). */
 export function cleanLink(l: unknown): NoteLink | undefined {
   if (!l || typeof l !== 'object') return undefined;
@@ -50,7 +52,14 @@ export function cleanLink(l: unknown): NoteLink | undefined {
     typeof x.seed === 'string' &&
     /^[0-9A-Za-z_-]{1,24}$/.test(x.seed)
   )
-    return { type: 'puzzle', kind: x.kind as string, level: x.level, seed: x.seed };
+    return {
+      type: 'puzzle',
+      kind: x.kind as string,
+      level: x.level,
+      seed: x.seed,
+      ...(x.lang === 'ar' || x.lang === 'en' ? { lang: x.lang } : {}),
+      ...(typeof x.opts === 'string' && /^[a-z]{1,4}-\d{1,3}-\d{1,3}$/.test(x.opts) ? { opts: x.opts } : {}),
+    };
   return undefined;
 }
 export interface TestTemplate {

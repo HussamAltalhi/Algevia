@@ -1,0 +1,204 @@
+id: les-puzzle-cryptogram
+version: 1
+level: intermediate
+minutes: 30
+title: { en: 'Cryptograms', ar: 'النصوص المشفرة' }
+teaches: [con-letter-patterns]
+intro:
+  - p:
+      en: 'Somebody has replaced every letter of a sentence by another one. Trying out all possibilities is hopeless, and yet such a text can be read in a few minutes. This tutorial shows what gives it away: short words, repeated letters and frequent letters.'
+      ar: 'استبدل أحدهم كل حرف في جملة بحرف آخر. لا أمل في تجربة كل الاحتمالات، ومع ذلك يمكن قراءة نص كهذا في دقائق. يبيّن هذا الدرس ما الذي يكشفه: الكلمات القصيرة والحروف المتكررة والحروف الكثيرة الورود.'
+objectives:
+  - { en: 'Compare the pattern of a printed word with words you know.', ar: 'مقارنة نمط كلمة مطبوعة بكلمات تعرفها.' }
+  - { en: 'Use short words, endings and frequent letters for a first guess.', ar: 'استعمال الكلمات القصيرة والنهايات والحروف الكثيرة الورود لأول تخمين.' }
+  - { en: 'Test a guess in the whole text and take it back completely when it fails.', ar: 'اختبار التخمين في النص كله، والتراجع عنه كاملًا إذا فشل.' }
+definitions: [trm-cryptogram, trm-letter-pattern]
+theory:
+  - title: { en: 'The rules', ar: 'القواعد' }
+    body:
+      - list:
+          - { en: 'The same letter is always replaced by the same letter.', ar: 'لكل حرف بديل واحد في النص كله.' }
+          - { en: 'Two different letters are never replaced by the same letter.', ar: 'لا يُستبدل حرفان مختلفان بحرف واحد أبدًا.' }
+          - { en: 'No letter is replaced by itself.', ar: 'لا يُستبدل أي حرف بنفسه.' }
+          - { en: 'In Arabic texts vowel marks are left out, and `أ`, `إ` and `آ` are written `ا`. The letters `ء`, `ؤ`, `ئ`, `ة` and `ى` remain letters of their own.', ar: 'في النصوص العربية تُحذف الحركات، وتُكتب `أ` و`إ` و`آ` على صورة `ا`. أما `ء` و`ؤ` و`ئ` و`ة` و`ى` فتبقى حروفًا مستقلة.' }
+      - p: { en: 'The small letter is printed; the letter you find goes above it, and it then appears everywhere at once. At level $1$ almost half of the different letters are given. Towards level $5$ the sentences grow longer and the help shrinks, until a letter is given only if there would be two readings without it.', ar: 'الحرف الصغير هو المطبوع، ويوضع الحرف الذي تجده فوقه، فيظهر في كل مواضعه دفعة واحدة. في المستوى $1$ يُعطى ما يقارب نصف الحروف المختلفة. وكلما اقتربت من المستوى $5$ طالت الجمل وقلّت المساعدة، حتى لا يُعطى إلا حرف لولاه لأمكنت قراءتان.' }
+  - title: { en: 'Short words and endings', ar: 'الكلمات القصيرة والنهايات' }
+    body:
+      - table:
+          head: [{ en: 'Language of the text', ar: 'لغة النص' }, { en: 'What to look for', ar: 'ما تبحث عنه' }]
+          rows:
+            - [{ en: 'English', ar: 'الإنجليزية' }, { en: 'one letter alone: `A` or `I`; three letters: `THE`, `AND`; endings: `ING`, `ED`, `S`', ar: 'حرف واحد وحده: `A` أو `I`؛ ثلاثة أحرف: `THE` و`AND`؛ نهايات: `ING` و`ED` و`S`' }]
+            - [{ en: 'Arabic', ar: 'العربية' }, { en: 'several words with the same two first letters: `ال`; short words: `من`, `في`, `على`; endings: `ة`, `ون`, `ات`', ar: 'كلمات عدة تبدأ بالحرفين نفسيهما: `ال`؛ كلمات قصيرة: `من` و`في` و`على`؛ نهايات: `ة` و`ون` و`ات`' }]
+  - title: { en: 'Patterns', ar: 'الأنماط' }
+    body:
+      - p: { en: 'Number the letters of a word in the order of their first appearance. The replacement changes the letters but not these numbers. A word with repeated letters therefore has few possible readings, and long words with a repetition are often the best place to begin.', ar: 'رقّم حروف الكلمة بترتيب ظهورها الأول. يغيّر الاستبدال الحروف ولا يغيّر هذه الأرقام. لذلك تكون القراءات الممكنة لكلمة فيها حروف متكررة قليلة، وكثيرًا ما تكون الكلمة الطويلة التي فيها تكرار أفضل بداية.' }
+  - title: { en: 'Frequent letters', ar: 'الحروف الكثيرة الورود' }
+    body:
+      - p: { en: 'In the $60$ English sentences of this puzzle `E` is the most frequent letter, followed by `T` and `A`. In the $60$ Arabic ones it is `ا`, followed by `ل` and `ي`. Below the text you can open a list of how often each printed letter occurs; it does not count as a hint.', ar: 'في جمل هذا اللغز الإنجليزية، وعددها $60$، أكثر الحروف ورودًا `E`، ثم `T` ثم `A`. وفي الجمل العربية، وعددها $60$ أيضًا، أكثرها `ا`، ثم `ل` ثم `ي`. وتحت النص قائمة يمكنك فتحها لترى عدد مرات ورود كل حرف مطبوع، ولا يُحسب فتحها تلميحًا.' }
+      - p: { en: 'That is an idea and not a proof. In $24$ of the English sentences another letter is more frequent than `E`, and in $10$ of the Arabic ones another letter than `ا`.', ar: 'هذه فكرة وليست برهانًا. ففي $24$ من الجمل الإنجليزية حرف آخر أكثر ورودًا من `E`، وفي $10$ من الجمل العربية حرف آخر أكثر ورودًا من `ا`.' }
+  - title: { en: 'Every guess is a test', ar: 'كل تخمين اختبار' }
+    body:
+      - p: { en: 'Enter a guessed word in the whole text and look for an impossible word, for one letter that would stand for two printed ones, or for a letter that would stand for itself. If you find one, take back every letter of the guess, not only the last.', ar: 'أدخل الكلمة المخمنة في النص كله، وابحث عن كلمة مستحيلة، أو حرف يمثله حرفان مطبوعان، أو حرف يمثل نفسه. إذا وجدت شيئًا من ذلك فتراجع عن كل حروف التخمين، لا عن آخرها فقط.' }
+      - p: { en: 'Can a text have two readings? In a natural language nobody can exclude it for certain. The app proves less, and says so: with the words of its word list there is only one reading. The examples below work in the same way, each with a short list.', ar: 'هل يمكن أن تكون للنص قراءتان؟ في اللغة الطبيعية لا يستطيع أحد نفي ذلك نفيًا قاطعًا. ويثبت التطبيق أقل من ذلك ويصرّح به: لا توجد بكلمات قائمته إلا قراءة واحدة. وتسير الأمثلة التالية على هذا النحو، ولكل منها قائمة قصيرة.' }
+examples:
+  - id: ex-cryptogram-pattern
+    title: { en: 'The pattern of a word', ar: 'نمط الكلمة' }
+    problem:
+      - p: { en: 'The lower row is printed. Which word of the list is it?', ar: 'الصف الأسفل هو المطبوع. أي كلمة من القائمة هي؟' }
+      - board: { rows: ['......', 'QXPPXM'] }
+      - p: { en: 'List of words: `BUTTER`, `KITTEN`, `LETTER`, `SUMMER`, `YELLOW`.', ar: 'قائمة الكلمات: `BUTTER`، `KITTEN`، `LETTER`، `SUMMER`، `YELLOW`.' }
+    given: { words: ['BUTTER', 'KITTEN', 'LETTER', 'SUMMER', 'YELLOW'] }
+    stated: [words]
+    steps:
+      - text: { en: 'Number the printed letters in the order in which they first appear: `Q` is $1$, `X` is $2$, `P` is $3$, `M` is $4$. This gives the pattern $1, 2, 3, 3, 2, 4$.', ar: 'رقّم الحروف المطبوعة بترتيب ظهورها الأول: `Q` رقمه $1$ و`X` رقمه $2$ و`P` رقمه $3$ و`M` رقمه $4$. ينتج النمط $1, 2, 3, 3, 2, 4$.' }
+        board: { rows: ['......', 'QXPPXM'], mark: 'r2c2 r2c5' }
+      - text: { en: 'All five words have a double letter in the middle. But here the second letter comes back in the fifth place as well, and only `LETTER` does that.', ar: 'في الكلمات الخمس كلها حرف مكرر في الوسط. لكن الحرف الثاني يعود هنا في الموضع الخامس أيضًا، ولا يحدث ذلك إلا في `LETTER`.' }
+        board: { rows: ['LETTER', 'QXPPXM'], mark: 'r1c2 r1c5' }
+    result: { en: 'The pattern is $1, 2, 3, 3, 2, 4$, and the word is `LETTER`.', ar: 'النمط $1, 2, 3, 3, 2, 4$، والكلمة `LETTER`.' }
+    answer: [1, 2, 3, 3, 2, 4, 'LETTER']
+    check: { by: script }
+  - id: ex-cryptogram-short-words
+    title: { en: 'Short words first', ar: 'الكلمات القصيرة أولًا' }
+    problem:
+      - p: { en: 'Five words, two of them with a single letter.', ar: 'خمس كلمات، اثنتان منها من حرف واحد.' }
+      - board: { rows: ['.#...#...', 'K#ZKR#KQV', '.#...####', 'K#VBH####'] }
+      - p: { en: 'List of words: `A`, `AND`, `ANY`, `ARE`, `CAT`, `DAY`, `DOG`, `I`, `MAN`, `WIN`.', ar: 'قائمة الكلمات: `A`، `AND`، `ANY`، `ARE`، `CAT`، `DAY`، `DOG`، `I`، `MAN`، `WIN`.' }
+    given: { words: ['A', 'AND', 'ANY', 'ARE', 'CAT', 'DAY', 'DOG', 'I', 'MAN', 'WIN'] }
+    stated: [words]
+    steps:
+      - text: { en: 'A word of one letter is `A` or `I`. The printed `K` stands alone twice and also begins the third word. No longer word of the list begins with `I`, so it is `A`.', ar: 'الكلمة المكونة من حرف واحد هي `A` أو `I`. والحرف المطبوع `K` يقف وحده مرتين ويبدأ الكلمة الثالثة أيضًا. لا توجد في القائمة كلمة أطول تبدأ بالحرف `I`، إذن هو `A`.' }
+        board: { rows: ['A#.A.#A..', 'K#ZKR#KQV', 'A#...####', 'K#VBH####'], mark: 'r1c1 r1c4 r1c7 r3c1' }
+      - text: { en: 'The third word is `AND`, `ANY` or `ARE`, and its last letter begins the last word. Nothing in the list begins with `Y` or `E`, so it is `AND`. The last word is `DOG`, because `DAY` would need the `A` in the middle.', ar: 'الكلمة الثالثة `AND` أو `ANY` أو `ARE`، وحرفها الأخير يبدأ الكلمة الأخيرة. لا شيء في القائمة يبدأ بالحرف `Y` أو `E`، إذن هي `AND`. والكلمة الأخيرة `DOG`، لأن `DAY` تحتاج إلى الحرف `A` في الوسط.' }
+        board: { rows: ['A#.A.#AND', 'K#ZKR#KQV', 'A#DOG####', 'K#VBH####'], mark: 'r1c7-r1c9 r3c3-r3c5' }
+      - text: { en: 'The second word has the `A` in the middle: `CAT`, `DAY` or `MAN`. The letters `D` and `N` already belong to other printed letters, so `CAT` is left.', ar: 'في وسط الكلمة الثانية `A`: إما `CAT` وإما `DAY` وإما `MAN`. والحرفان `D` و`N` صارا لحرفين مطبوعين آخرين، فلا يبقى إلا `CAT`.' }
+        board: { rows: ['A#CAT#AND', 'K#ZKR#KQV', 'A#DOG####', 'K#VBH####'], mark: 'r1c3-r1c5' }
+    result: { en: 'The text is `A CAT AND A DOG`.', ar: 'النص هو `A CAT AND A DOG`.' }
+    answer: ['A CAT AND A DOG']
+    check: { by: script }
+  - id: ex-cryptogram-article
+    title: { en: 'The article in an Arabic text', ar: 'أداة التعريف في نص عربي' }
+    problem:
+      - p: { en: 'An Arabic text is read from the right. Look at the two words with five letters.', ar: 'يُقرأ النص العربي من اليمين. انظر إلى الكلمتين المكونتين من خمسة أحرف.' }
+      - board: { rows: ['.....#....', 'كزعده#وفدع', '..#.....##', 'جط#كزعسف##'], dir: rtl }
+      - p: { en: 'List of words: `الباب`, `البحر`, `البيت`, `القمر`, `بعيد`, `كبير`, `قريب`, `من`.', ar: 'قائمة الكلمات: `الباب`، `البحر`، `البيت`، `القمر`، `بعيد`، `كبير`، `قريب`، `من`.' }
+    given: { words: ['الباب', 'البحر', 'البيت', 'القمر', 'بعيد', 'كبير', 'قريب', 'من'] }
+    stated: [words]
+    steps:
+      - text: { en: 'Both begin with the same two printed letters. In Arabic that is most often the article `ال`. The words of the list agree: every word with five letters has it.', ar: 'تبدأ الكلمتان بالحرفين المطبوعين نفسيهما. وهذا في العربية هو في الغالب أداة التعريف `ال`. والقائمة توافق ذلك، فكل كلمة فيها من خمسة أحرف تبدأ بها.' }
+        board: { rows: ['ال...#....', 'كزعده#وفدع', '..#ال...##', 'جط#كزعسف##'], dir: rtl, mark: 'r1c1-r1c2 r3c4-r3c5' }
+      - text: { en: 'The third letter is the same too. If one of the words were `القمر`, the other would also need `ق` in the third place, and no other word of the list has it there. That leaves words with `الب`. In `الباب` two letters come twice, which the printed words do not show. So the two words are `البيت` and `البحر`, in an order still open.', ar: 'والحرف الثالث واحد أيضًا. لو كانت إحداهما `القمر` للزم أن يكون `ق` ثالث حرف في الأخرى، ولا كلمة كذلك. فتبقى الكلمات التي تبدأ بـ`الب`. وفي `الباب` يتكرر حرفان، ولا يظهر ذلك في الكلمتين المطبوعتين. إذن الكلمتان هما `البيت` و`البحر`، ولم يُعرف ترتيبهما بعد.' }
+        board: { rows: ['الب..#...ب', 'كزعده#وفدع', '..#الب..##', 'جط#كزعسف##'], dir: rtl, mark: 'r1c3 r1c10 r3c6' }
+      - text: { en: 'The word with four letters ends with `ب`; in the list only `قريب` does. Its `ي` is the fourth letter of the first word, and its `ر` ends the last word. That settles the order.', ar: 'تنتهي الكلمة ذات الأحرف الأربعة بالحرف `ب`، ولا تنتهي به من القائمة إلا `قريب`. والحرف `ي` فيها هو رابع حرف في الكلمة الأولى، والحرف `ر` فيها ينهي الكلمة الأخيرة. وهكذا يُحسم الترتيب.' }
+        board: { rows: ['البيت#قريب', 'كزعده#وفدع', '..#البحر##', 'جط#كزعسف##'], dir: rtl, mark: 'r1c4 r1c9 r1c8 r3c8' }
+      - text: { en: 'Only `من` has two letters.', ar: 'ليس في القائمة كلمة من حرفين إلا `من`.' }
+        board: { rows: ['البيت#قريب', 'كزعده#وفدع', 'من#البحر##', 'جط#كزعسف##'], dir: rtl, mark: 'r3c1-r3c2' }
+    result: { en: 'The text is `البيت قريب من البحر`.', ar: 'النص هو `البيت قريب من البحر`.' }
+    answer: ['البيت قريب من البحر']
+    check: { by: script }
+  - id: ex-cryptogram-self
+    title: { en: 'No letter stands for itself', ar: 'لا حرف يمثل نفسه' }
+    problem:
+      - p: { en: 'Two pairs of words have the same pattern. Which pair is it?', ar: 'لزوجين من الكلمات النمط نفسه. أي الزوجين هو؟' }
+      - board: { rows: ['..#...', 'SE#SEE'] }
+      - p: { en: 'List of words: `BE`, `BEE`, `TO`, `TOO`.', ar: 'قائمة الكلمات: `BE`، `BEE`، `TO`، `TOO`.' }
+    given: { words: ['BE', 'BEE', 'TO', 'TOO'] }
+    stated: [words]
+    steps:
+      - text: { en: 'By the pattern both `BE BEE` and `TO TOO` fit.', ar: 'يصلح من جهة النمط `BE BEE` و`TO TOO` معًا.' }
+      - text: { en: 'In `BE BEE` the printed `E` would stand for itself. The rules exclude that, so the text is the other pair.', ar: 'في `BE BEE` يمثل الحرف المطبوع `E` نفسه. وتمنع القواعد ذلك، فالنص هو الزوج الآخر.' }
+        board: { rows: ['TO#TOO', 'SE#SEE'], mark: 'r1c2 r1c5 r1c6' }
+    result: { en: 'The text is `TO TOO`.', ar: 'النص هو `TO TOO`.' }
+    answer: ['TO TOO']
+    check: { by: script }
+  - id: ex-cryptogram-wrong-guess
+    title: { en: 'When the first guess fails', ar: 'حين يفشل التخمين الأول' }
+    problem:
+      - p: { en: 'A word with three letters is often `THE`. Is it here?', ar: 'كثيرًا ما تكون الكلمة ذات الأحرف الثلاثة `THE`. هل هي كذلك هنا؟' }
+      - board: { rows: ['...#.....', 'PWD#PLUYP'] }
+      - p: { en: 'List of words: `HER`, `SHE`, `SINGS`, `THE`, `TIGHT`, `TREAT`.', ar: 'قائمة الكلمات: `HER`، `SHE`، `SINGS`، `THE`، `TIGHT`، `TREAT`.' }
+    given: { words: ['HER', 'SHE', 'SINGS', 'THE', 'TIGHT', 'TREAT'], guess: THE }
+    stated: [words, guess]
+    steps:
+      - text: { en: 'Suppose it is. Then the second word begins and ends with `T`: `TIGHT` or `TREAT`.', ar: 'افترض ذلك. عندئذ تبدأ الكلمة الثانية بالحرف `T` وتنتهي به: `TIGHT` أو `TREAT`.' }
+      - text: { en: '`TIGHT` has the `H` in the fourth place. But `H` would be printed as `W`, and a `Y` stands there. `TREAT` has the `E` in the third place. But `E` would be printed as `D`, and a `U` stands there. Both fail, so the guess was wrong. Take back all three letters.', ar: 'في `TIGHT` يقع `H` في الموضع الرابع. لكن `H` يُطبع عندئذ `W`، وهناك `Y`. وفي `TREAT` يقع `E` في الموضع الثالث. لكن `E` يُطبع عندئذ `D`، وهناك `U`. فشلت الكلمتان، فالتخمين خاطئ. تراجع عن الحروف الثلاثة كلها.' }
+        board: { rows: ['...#.....', 'PWD#PLUYP'], mark: 'r2c7 r2c8' }
+      - text: { en: 'The second word begins and ends with the first letter of the first word. Besides the two words with `T` only `SINGS` does that, together with `SHE`.', ar: 'تبدأ الكلمة الثانية وتنتهي بأول حرف في الكلمة الأولى. ولا يحقق ذلك غير الكلمتين اللتين فيهما `T` إلا `SINGS` مع `SHE`.' }
+        board: { rows: ['SHE#SINGS', 'PWD#PLUYP'], mark: 'r1c1 r1c5 r1c9' }
+    result: { en: 'The text is `SHE SINGS`.', ar: 'النص هو `SHE SINGS`.' }
+    answer: ['SHE SINGS']
+    check: { by: script }
+  - id: ex-cryptogram-complete
+    title: { en: 'A complete text with one given letter', ar: 'نص كامل فيه حرف معطى واحد' }
+    problem:
+      - p: { en: 'Four words with five letters each. Only the `G` is given.', ar: 'أربع كلمات في كل منها خمسة أحرف. ولم يُعطَ إلا الحرف `G`.' }
+      - board: { rows: ['.....#.....', 'MCXCF#MTRBB', 'G....#.....', 'JZRHM#MBCCK'] }
+      - p: { en: 'List of words: `BOATS`, `COATS`, `GOATS`, `SEVEN`, `SHEEP`, `SLEEP`, `SMALL`, `SMELL`, `SPELL`.', ar: 'قائمة الكلمات: `BOATS`، `COATS`، `GOATS`، `SEVEN`، `SHEEP`، `SLEEP`، `SMALL`، `SMELL`، `SPELL`.' }
+    given: { words: ['BOATS', 'COATS', 'GOATS', 'SEVEN', 'SHEEP', 'SLEEP', 'SMALL', 'SMELL', 'SPELL'], unaided: 3 }
+    stated: [words, unaided]
+    steps:
+      - text: { en: 'The first word has the pattern $1, 2, 3, 2, 4$. Only `SEVEN` has it.', ar: 'نمط الكلمة الأولى $1, 2, 3, 2, 4$. وليس في القائمة بهذا النمط إلا `SEVEN`.' }
+        board: { rows: ['SEVEN#S....', 'MCXCF#MTRBB', 'G...S#S.EE.', 'JZRHM#MBCCK'], mark: 'r1c1-r1c5' }
+      - text: { en: 'The second word begins with `S` and ends in a double letter: `SMALL`, `SMELL` or `SPELL`. The two with an `E` are out, because the `E` is printed as `C`, and in the middle stands an `R`.', ar: 'تبدأ الكلمة الثانية بالحرف `S` وتنتهي بحرف مكرر: `SMALL` أو `SMELL` أو `SPELL`. تسقط الكلمتان اللتان فيهما `E`، لأن `E` يُطبع `C`، وفي الوسط هنا `R`.' }
+        board: { rows: ['SEVEN#SMALL', 'MCXCF#MTRBB', 'G.A.S#SLEE.', 'JZRHM#MBCCK'], mark: 'r1c7-r1c11' }
+      - text: { en: 'The last word now shows `S`, `L`, `E`, `E`. So it is `SLEEP` and not `SHEEP`.', ar: 'تُظهر الكلمة الأخيرة الآن `S` و`L` و`E` و`E`. إذن هي `SLEEP` لا `SHEEP`.' }
+        board: { rows: ['SEVEN#SMALL', 'MCXCF#MTRBB', 'G.A.S#SLEEP', 'JZRHM#MBCCK'], mark: 'r3c7-r3c11' }
+      - text: { en: '`BOATS`, `COATS` and `GOATS` differ only in the first letter. No reasoning could decide here; that is why the `G` was given.', ar: 'لا تختلف `BOATS` و`COATS` و`GOATS` إلا في الحرف الأول. ولا يحسم أي استدلال هنا، ولهذا أُعطي الحرف `G`.' }
+        board: { rows: ['SEVEN#SMALL', 'MCXCF#MTRBB', 'GOATS#SLEEP', 'JZRHM#MBCCK'], mark: 'r3c1-r3c5' }
+    result: { en: 'The text is `SEVEN SMALL GOATS SLEEP`.', ar: 'النص هو `SEVEN SMALL GOATS SLEEP`.' }
+    answer: ['SEVEN SMALL GOATS SLEEP']
+    check: { by: script }
+mistakes:
+  - wrong: { en: 'Trusting the most frequent letter without a second sign.', ar: 'الاعتماد على أكثر الحروف ورودًا دون علامة ثانية.' }
+    right: { en: 'Look for a short word or an ending that supports the guess.', ar: 'ابحث عن كلمة قصيرة أو نهاية تؤيد التخمين.' }
+  - wrong: { en: 'Correcting only one letter of a word that was guessed wrongly.', ar: 'تصحيح حرف واحد فقط من كلمة خُمنت خطأ.' }
+    right: { en: 'All letters that came from this guess are doubtful. Take them back together.', ar: 'كل الحروف التي جاءت من هذا التخمين مشكوك فيها. تراجع عنها معًا.' }
+summary:
+  - { en: 'Begin with short words, common endings and words with repeated letters.', ar: 'ابدأ بالكلمات القصيرة والنهايات الشائعة والكلمات التي فيها حروف متكررة.' }
+  - { en: 'A pattern survives the replacement; compare patterns instead of letters.', ar: 'يبقى النمط بعد الاستبدال، فقارن الأنماط لا الحروف.' }
+  - { en: 'A guess counts only when it fits everywhere.', ar: 'لا يُعتد بالتخمين إلا إذا صلح في كل المواضع.' }
+checks:
+  - id: chk-cryptogram-pattern
+    ask:
+      - p: { en: 'A word is printed as `XQQXM`. Select every word it can be.', ar: 'طُبعت كلمة على صورة `XQQXM`. اختر كل كلمة يمكن أن تكونها.' }
+    options:
+      - { en: '`TEETH`', ar: '`TEETH`' }
+      - { en: '`GEESE`', ar: '`GEESE`' }
+      - { en: '`TOOTH`', ar: '`TOOTH`' }
+      - { en: '`SEEDS`', ar: '`SEEDS`' }
+    correct: [0, 2]
+    given: { printed: XQQXM, options: [TEETH, GEESE, TOOTH, SEEDS] }
+    explain:
+      en: 'The pattern is $1, 2, 2, 1, 3$. `GEESE` has $1, 2, 2, 3, 2$ and `SEEDS` has $1, 2, 2, 3, 1$. The double letter alone does not decide.'
+      ar: 'النمط $1, 2, 2, 1, 3$. أما `GEESE` فنمطها $1, 2, 2, 3, 2$، و`SEEDS` نمطها $1, 2, 2, 3, 1$. ولا يكفي الحرف المكرر وحده للحسم.'
+    check: { by: script }
+  - id: chk-cryptogram-self
+    ask:
+      - p: { en: 'A word is printed as `TAP`. Select every word that the rules allow.', ar: 'طُبعت كلمة على صورة `TAP`. اختر كل كلمة تسمح بها القواعد.' }
+    options:
+      - { en: '`CAT`', ar: '`CAT`' }
+      - { en: '`POT`', ar: '`POT`' }
+      - { en: '`TIN`', ar: '`TIN`' }
+      - { en: '`APE`', ar: '`APE`' }
+    correct: [1, 3]
+    given: { printed: TAP, options: [CAT, POT, TIN, APE] }
+    explain:
+      en: 'In `CAT` the printed `A` would stand for itself, and in `TIN` the printed `T`. That a true letter is also used as a printed one elsewhere is no problem.'
+      ar: 'في `CAT` يمثل الحرف المطبوع `A` نفسه، وفي `TIN` يمثل الحرف المطبوع `T` نفسه. أما أن يُستعمل حرف حقيقي حرفًا مطبوعًا في موضع آخر فلا بأس به.'
+    check: { by: script }
+  - id: chk-cryptogram-alif
+    ask:
+      - p: { en: 'Which letters does an Arabic cryptogram treat as the same letter as `ا`? Select all.', ar: 'أي الحروف يعاملها النص المشفر العربي على أنها الحرف `ا` نفسه؟ اخترها كلها.' }
+    options:
+      - { en: '`أ`', ar: '`أ`' }
+      - { en: '`ى`', ar: '`ى`' }
+      - { en: '`إ`', ar: '`إ`' }
+      - { en: '`ء`', ar: '`ء`' }
+    correct: [0, 2]
+    given: { options: ['أ', 'ى', 'إ', 'ء'] }
+    explain:
+      en: 'Only the forms of alif with a hamza or a madda become `ا`. The letter `ى` at the end of `على` and the single `ء` keep a printed letter of their own.'
+      ar: 'لا يصير `ا` إلا صور الألف التي عليها همزة أو مدة. أما `ى` في آخر `على` و`ء` المنفردة فلكل منهما حرف مطبوع خاص.'
+    check: { by: script }
+practice: { puzzle: cryptogram }
+related: [les-puzzle-anagram, les-puzzle-crossword, les-puzzle-cryptarithm]
+provenance: { text: original, data: none }

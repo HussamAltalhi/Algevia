@@ -117,6 +117,7 @@ row, from 1.
 | `top`, `left` | clues above the columns and beside the rows (`'3 1'`) |
 | `axes` | `true`: row and column numbers |
 | `dir` | `rtl` for an Arabic word puzzle: column 1 is on the right |
+| `chess` | `true`: a chess position. Eight rows from rank 8 down, white pieces `KQRBNP`, black `kqrbnp`; `mark` then names squares (`e4 d1-d8`), and no other key is allowed |
 
 A board is written once: the verifier gives a check the boards of the problem as `given.board` (the first), `given.boards`,
 and those of the steps as `given.stepBoards`; `rows` and `regions` are lists of cells there. A puzzle example is checked by a

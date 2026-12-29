@@ -16,9 +16,10 @@ export interface DictEntry {
   clue: string;
   category: string;
   difficulty: number;
-  source: string;
-  license: string;
-  verificationStatus: string;
+  /** the record of an entry, in the full dictionary files only (the app loads compact copies, D-88) */
+  source?: string;
+  license?: string;
+  verificationStatus?: string;
 }
 export interface Placed {
   r: number;
@@ -32,6 +33,8 @@ export interface Crossword {
   id: string;
   /** dictionary version it was made from (D-69); set by the app, not part of the fingerprint */
   dict?: string;
+  /** made in the puzzle editor (D-88): the id of the stored puzzle */
+  custom?: string;
   language: Lang;
   difficulty: Difficulty;
   rows: number;
@@ -193,6 +196,69 @@ export function generateCrossword(
   }
   if (!best || best.words.length < cfg.words[0]) return null;
   return finish(best, lang, level, seed, theme, legacy);
+}
+
+/** Release Y (D-88), puzzle editor: a crossword of exactly these words, or as many as cross. Every word is tried at every
+ *  crossing; of `tries` arrangements the one with the most words, then the smallest one, is kept. */
+export function layoutCrossword(
+  entries: readonly DictEntry[],
+  lang: Lang,
+  level: Difficulty,
+  tries = 3000,
+): { cw: Crossword | null; left: string[] } {
+  const rng = new Rng(`cw-custom|${lang}|${entries.map((e) => e.normalized).join(',')}`);
+  const size = 15;
+  let best: Grid | null = null;
+  let area = 0;
+  const extent = (g: Grid) => {
+    const r = g.words.flatMap((w) => [w.r, w.dir === 'D' ? w.r + w.norm.length - 1 : w.r]);
+    const c = g.words.flatMap((w) => [w.c, w.dir === 'A' ? w.c + w.norm.length - 1 : w.c]);
+    return (Math.max(...r) - Math.min(...r) + 1) * (Math.max(...c) - Math.min(...c) + 1);
+  };
+  for (let t = 0; t < tries; t++) {
+    const g = new Grid(2 * size);
+    const queue = rng.shuffle([...entries]).sort((a, b) => b.length - a.length);
+    // every arrangement starts with another word
+    queue.unshift(...queue.splice(t % queue.length, 1));
+    const first = queue.shift()!;
+    g.place(first.normalized, size, Math.floor((2 * size - first.length) / 2), 'A', first);
+    for (let placed = true; placed && queue.length;) {
+      placed = false;
+      for (let q = 0; q < queue.length; q++) {
+        const e = queue[q];
+        let opts: { r: number; c: number; d: 'A' | 'D'; score: number }[] = [];
+        for (const w of g.words)
+          for (let j = 0; j < w.norm.length; j++)
+            for (let i = 0; i < e.length; i++) {
+              if (w.norm[j] !== e.normalized[i]) continue;
+              const d = w.dir === 'A' ? ('D' as const) : ('A' as const);
+              const r = d === 'D' ? w.r - i : w.r + j;
+              const c = d === 'D' ? w.c + j : w.c - i;
+              const cross = g.canPlace(e.normalized, r, c, d);
+              if (cross) opts.push({ r, c, d, score: cross * 10 + rng.next() });
+            }
+        opts = opts.filter((o) => fitsBox(g, o, e.length, size));
+        if (!opts.length) continue;
+        const o = opts.reduce((a, b) => (b.score > a.score ? b : a));
+        g.place(e.normalized, o.r, o.c, o.d, e);
+        queue.splice(q--, 1);
+        placed = true;
+      }
+    }
+    const a = extent(g);
+    if (!best || g.words.length > best.words.length || (g.words.length === best.words.length && a < area)) {
+      best = g;
+      area = a;
+    }
+    // once every word has its place, a few more arrangements are looked at for a smaller grid
+    if (best.words.length === entries.length && t >= 79) break;
+  }
+  if (!best || best.words.length < 2) return { cw: null, left: entries.map((e) => e.word) };
+  const placed = new Set(best.words.map((w) => w.norm));
+  return {
+    cw: finish(best, lang, level, 'custom', null, false),
+    left: entries.filter((e) => !placed.has(e.normalized)).map((e) => e.word),
+  };
 }
 
 function fitsBox(g: Grid, o: { r: number; c: number; d: 'A' | 'D' }, len: number, size: number): boolean {

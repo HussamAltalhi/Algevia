@@ -2,6 +2,7 @@
 // IDLE_MS (pointer, key, touch or scroll). A hidden tab, a locked screen or a long pause stops the clock; the next
 // interaction resumes it. Elapsed wall time is never used as study time.
 import { useEffect, useState } from 'react';
+import { dayOf } from './metrics.ts';
 
 /** The time of an event, for handlers that React's purity rule cannot tell from rendering code. */
 export const clockNow = () => Date.now();
@@ -42,6 +43,22 @@ export class ActiveClock {
     this.last = this.now();
     this.lastInput = this.last;
   }
+}
+
+/** The time a page works with. It is taken when the page opens, and again when the calendar day has changed: at midnight,
+ *  or when the page is looked at again on a later day. */
+export function useToday(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const look = () => setNow((x) => (dayOf(Date.now()) === dayOf(x) ? x : Date.now()));
+    const id = window.setInterval(look, 20_000);
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, []);
+  return now;
 }
 
 /** A clock bound to the page's interactions while the component is mounted. */

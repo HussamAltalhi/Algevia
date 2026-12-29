@@ -117,6 +117,10 @@ export function lastAnswers(s: LearningSession): Map<string, MathItem> {
   return m;
 }
 
+/** Release Y: an attempt with a result: solved, given up by showing the solution, or a round of mental arithmetic that the
+ *  player stopped or whose time ran out. An attempt that was only ended ("End", "Restart") stands in the history without. */
+export const hasResult = (it: PuzzleItem): boolean => it.completed || it.revealed || !!it.stopped;
+
 /** "Discard" (3.5.1): an unfinished puzzle set aside — kept in the history as abandoned, never counted. */
 export const discarded = (s: LearningSession, now = Date.now()): LearningSession => ({
   ...s,

@@ -21,6 +21,8 @@ import {
   LayoutDashboard,
   ListChecks,
   MessageSquareText,
+  PackageOpen,
+  PencilRuler,
   Printer,
   Puzzle,
   RefreshCw,
@@ -61,6 +63,8 @@ export type Route =
   | 'crosswords'
   | 'wordsearch'
   | 'logic'
+  | 'pack'
+  | 'editor'
   | 'workbook'
   | 'performance'
   | 'history'
@@ -136,10 +140,12 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: 'navg.puzzles',
     items: [
+      { r: 'pack', icon: PackageOpen, label: 'nav.pack' },
       { r: 'sudoku', icon: Grid3x3, label: 'nav.sudoku' },
       { r: 'crosswords', icon: BookOpen, label: 'nav.crosswords' },
       { r: 'wordsearch', icon: Search, label: 'nav.wordsearch' },
       { r: 'logic', icon: Puzzle, label: 'nav.logic' },
+      { r: 'editor', icon: PencilRuler, label: 'nav.editor' },
     ],
   },
   { title: 'nav.workbook', items: [{ r: 'workbook', icon: Printer, label: 'nav.workbook' }] },
@@ -164,6 +170,25 @@ export const plainLink = (g: NavGroup): NavItem | null =>
   g.items.length === 1 && (g.title === null || g.title === g.items[0].label) ? g.items[0] : null;
 
 export const ROUTES: Route[] = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.r));
+
+/** The level and language a link to a puzzle page names (#/sudoku?l=3, #/crosswords?l=2&g=ar). */
+export function puzzleAddress(): { level?: 1 | 2 | 3 | 4 | 5; lang?: 'ar' | 'en' } {
+  const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  const level = ([1, 2, 3, 4, 5] as const).find((n) => String(n) === q.get('l'));
+  const lang = (['ar', 'en'] as const).find((x) => x === q.get('g'));
+  return { ...(level ? { level } : {}), ...(lang ? { lang } : {}) };
+}
+
+/** The address of a logic puzzle: its type, level and seed; for a puzzle with words also its language, and for a round of
+ *  mental arithmetic its options — without them the page takes the language of the interface and the usual round. */
+export const logicAddress = (c: {
+  kind: string;
+  level: number;
+  seed: string;
+  lang?: 'ar' | 'en';
+  opts?: string;
+}): string =>
+  `#/logic?k=${c.kind}&l=${c.level}&s=${encodeURIComponent(c.seed)}${c.lang ? `&g=${c.lang}` : ''}${c.opts ? `&o=${c.opts}` : ''}`;
 
 /** The group a route belongs to (for the menu's open section). */
 export const groupOf = (r: Route): NavGroup | undefined => NAV_GROUPS.find((g) => g.items.some((i) => i.r === r));

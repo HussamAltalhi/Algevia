@@ -23,15 +23,26 @@ export type LogicKind =
   | 'pattern'
   | 'mines'
   | 'sliding'
-  | 'memory';
-/** The groups of the brief: A (Release F), B (number and reasoning), C (games); the page shows them in this order. */
-export const LOGIC_GROUPS: readonly { id: 'a' | 'b' | 'c'; kinds: readonly LogicKind[] }[] = [
+  | 'memory'
+  // Algevia 4.0 Release Y (D-88): group D (words, numbers and chess)
+  | 'chess'
+  | 'cryptogram'
+  | 'anagram'
+  | 'arithcross'
+  | 'mental';
+/** The groups: A (Release F), B (number and reasoning), C (games), D (Release Y); the page shows them in this order. */
+export const LOGIC_GROUPS: readonly { id: 'a' | 'b' | 'c' | 'd'; kinds: readonly LogicKind[] }[] = [
   { id: 'a', kinds: ['kakuro', 'nonogram', 'cages', 'futoshiki', 'magic', 'cryptarithm'] },
   { id: 'b', kinds: ['numberpath', 'consecutive', 'numsearch', 'logicgrid', 'pattern'] },
   { id: 'c', kinds: ['mines', 'sliding', 'memory'] },
+  { id: 'd', kinds: ['chess', 'cryptogram', 'anagram', 'arithcross', 'mental'] },
 ];
+/** Kinds whose content depends on a language: the puzzle records it, and the page lets the player choose it. */
+export const LANGUAGE_KINDS: readonly LogicKind[] = ['cryptogram', 'anagram'];
 export const LOGIC_KINDS: readonly LogicKind[] = LOGIC_GROUPS.flatMap((g) => g.kinds);
-/** Kinds the PDF Workbook can print (D-62, D-69; the Release L boards since D-75; sliding and memory are screen-only). */
+/** Kinds the PDF Workbook can print (D-62, D-69; the Release L boards since D-75; four kinds of Release Y, D-88).
+ *  Screen-only: sliding and memory, which are moves and not a board to fill, and mental arithmetic, because exercises in
+ *  mathematics are never exported as PDF (D-62). */
 export const PRINTABLE_KINDS = [
   'kakuro',
   'nonogram',
@@ -45,6 +56,10 @@ export const PRINTABLE_KINDS = [
   'logicgrid',
   'pattern',
   'mines',
+  'chess',
+  'cryptogram',
+  'anagram',
+  'arithcross',
 ] as const;
 export type PrintableKind = (typeof PRINTABLE_KINDS)[number];
 
@@ -55,6 +70,8 @@ export interface LogicBase {
   seed: string;
   generatorVersion: string;
   fingerprint: string;
+  /** made in the puzzle editor (D-88): the id of the stored puzzle; absent on generated puzzles */
+  custom?: string;
 }
 
 /** Bit count of a small mask. */

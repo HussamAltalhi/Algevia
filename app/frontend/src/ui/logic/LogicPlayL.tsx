@@ -3,8 +3,8 @@
 // restart, completion by the independent rule checker); their boards are here. Number search, sliding tiles and memory
 // pairs are not cell puzzles and have their own players below, with the same controls and the same result record
 // (completion rates, never grades). 3.5.1 (D-80): all three can be left and resumed exactly (learning/puzzleplay.ts).
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Eye, Flag, Lightbulb, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Flag } from 'lucide-react';
 import type { LogicGridPuzzle } from '../../engines/logic/logicgrid.ts';
 import { clueText, itemLabel } from '../../engines/logic/logicgrid-text.ts';
 import type { MemoryPuzzle } from '../../engines/logic/memory.ts';
@@ -13,10 +13,12 @@ import type { PathPuzzle } from '../../engines/logic/numberpath.ts';
 import type { NumberSearchPuzzle } from '../../engines/logic/numsearch.ts';
 import type { PatternPuzzle } from '../../engines/logic/pattern.ts';
 import { bestMove, goalOf, isGoal, movable, slide, type SlidingPuzzle } from '../../engines/logic/sliding.ts';
-import { Btn, MathTex, useT } from '../kit.tsx';
-import { SaveNote, usePuzzleSession, type SaveState } from '../play.tsx';
+import { MathTex, useT } from '../kit.tsx';
+import { usePuzzleSession } from '../play.tsx';
 import type { MemoryState, NumSearchState, PuzzleResume, SlidingState } from '../../learning/puzzleplay.ts';
-import { Clock, cellClass, cellSize, logicRef, type CellProps } from './shared.tsx';
+import { GameFrame } from './frame.tsx';
+import { PATTERN_BLANK } from './model.ts';
+import { cellClass, cellSize, logicRef, type CellProps } from './shared.tsx';
 
 interface BoardProps<P> {
   p: P;
@@ -174,9 +176,6 @@ export function LogicGridBoard({ p, vals, sel, wrong, cellProps }: BoardProps<Lo
 
 // ---------------------------------------------------------------- pattern recognition
 
-/** The value of an empty answer (any integer is a possible answer, so the blank is outside their range). */
-export const PATTERN_BLANK = Number.MIN_SAFE_INTEGER;
-
 export function PatternBoard({
   p,
   vals,
@@ -243,61 +242,6 @@ export function PatternBoard({
   );
 }
 const parse = (s: string) => (/^-?[0-9]+$/.test(s) ? Number(s) : PATTERN_BLANK);
-
-// ---------------------------------------------------------------- shared frame of the three games
-
-function GameFrame({
-  kind,
-  id,
-  board,
-  status,
-  ms,
-  saveState,
-  locked,
-  onHint,
-  onReveal,
-  onRestart,
-}: {
-  kind: string;
-  id: string;
-  board: ReactNode;
-  status: ReactNode;
-  ms: () => number;
-  saveState: SaveState;
-  locked: boolean;
-  onHint: () => void;
-  onReveal: () => void;
-  onRestart: () => void;
-}) {
-  const t = useT();
-  return (
-    <div className="flex flex-col gap-3" data-testid="logic-play" data-kind={kind}>
-      <div
-        aria-label={`${t(`logic.kind.${kind}`)} ${id}`}
-        role="group"
-        className="w-full max-w-full overflow-x-auto pb-1"
-      >
-        {board}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" role="status" data-testid="logic-status">
-        {status}
-        <Clock ms={ms} />
-        <SaveNote state={saveState} />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Btn onClick={onHint} disabled={locked} data-testid="logic-hint">
-          <Lightbulb size={14} /> {t('logic.hint')}
-        </Btn>
-        <Btn onClick={onReveal} disabled={locked} data-testid="logic-reveal">
-          <Eye size={14} /> {t('logic.reveal')}
-        </Btn>
-        <Btn onClick={onRestart} data-testid="logic-restart">
-          <RotateCcw size={14} /> {t('logic.restart')}
-        </Btn>
-      </div>
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------- number search
 
@@ -402,8 +346,11 @@ export function NumberSearchPlay({
     setStart(null);
     setHintAt(null);
     setMiss(false);
-    if (!locked) save([], hints, false);
+    if (!locked) return save([], hints, false);
+    // a new attempt at a finished puzzle has its own hints and time (Release Y)
+    setHints(0);
     setRevealed(false);
+    clock.reset();
   };
   const size = cellSize(n, 2.2);
   const COLORS = ['bg-mark-1/70', 'bg-mark-2/70', 'bg-mark-3/70', 'bg-mark-4/70', 'bg-mark-5/70', 'bg-mark-8/70'];
@@ -560,8 +507,10 @@ export function SlidingPlay({
     setMoves(0);
     setHintTile(null);
     setNoHint(false);
-    if (!locked) save(p.start.slice(), hints, false, 0);
+    if (!locked) return save(p.start.slice(), hints, false, 0);
+    setHints(0);
     setRevealed(false);
+    clock.reset();
   };
   const size = cellSize(n, 4);
   const can = new Set(movable(board, n));
@@ -712,8 +661,10 @@ export function MemoryPlay({
     setMatched([]);
     setMoves(0);
     setPeek([]);
-    if (!locked) save([], hints, false, 0);
+    if (!locked) return save([], hints, false, 0);
+    setHints(0);
     setRevealed(false);
+    clock.reset();
   };
   const view = (
     <div

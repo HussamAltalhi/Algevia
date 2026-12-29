@@ -220,7 +220,7 @@ Requirements, acceptance criteria, statuses and evidence: `docs/ALGEVIA_4_REQUIR
 | V | Data, AI, research and professional domains | C01–C18 | **released** 2026-12-28 (PR #37 → `2a99476`, deploy run 52244181745, live and offline checks passed) |
 | W | Laboratories and tools | B01–B15, E01–E12 | **released** 2026-12-28 (PR #38 → `d4a3e18`, deploy run 52274807069, live and offline checks passed) |
 | X | Personal learning | D01–D10 | **released** 2026-12-28 (PR #39 → `12c2d14`, deploy run 52379779849, live and offline checks passed) |
-| Y | Puzzles | F02–F10 | open |
+| Y | Puzzles | F02–F10 | built and checked on `release-y-puzzles` (D-88), pull request open |
 | Z | Workspace, search, offline packs, synchronisation | G01–G10 | open |
 | AA | Integration, regression, final report; then stop and wait for the owner | brief §44–50 | open |
 

@@ -22,7 +22,8 @@ export interface MagicPuzzle extends LogicBase {
   solution: number[];
 }
 
-function lines(n: number): number[][] {
+/** The rows, the columns and the two main diagonals, in this order. */
+export function magicLines(n: number): number[][] {
   const out: number[][] = [];
   for (let r = 0; r < n; r++) out.push(Array.from({ length: n }, (_, c) => r * n + c));
   for (let c = 0; c < n; c++) out.push(Array.from({ length: n }, (_, r) => r * n + c));
@@ -43,7 +44,7 @@ export function solveMagic(
   limit = 2,
   order?: (xs: number[]) => number[],
 ): { count: number; solution: number[] | null } {
-  const L = lines(n);
+  const L = magicLines(n);
   const of = Array.from({ length: n * n }, () => [] as number[]);
   L.forEach((ln, k) => ln.forEach((i) => of[i].push(k)));
   const grid = givens.slice();
@@ -146,7 +147,7 @@ export function checkMagic(
   const b = p.values.slice().sort((x, y) => x - y);
   if (a.some((v, i) => v !== b[i])) return false;
   if (p.givens.some((g, i) => g !== 0 && values[i] !== g)) return false;
-  return lines(p.n).every((ln) => ln.reduce((s, i) => s + values[i], 0) === p.magic);
+  return magicLines(p.n).every((ln) => ln.reduce((s, i) => s + values[i], 0) === p.magic);
 }
 
 export function generateMagic(level: Difficulty, seed: string): MagicPuzzle {

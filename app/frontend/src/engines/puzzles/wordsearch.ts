@@ -45,6 +45,15 @@ export const DIRECTIONS: Record<WsDifficulty, readonly Dir[]> = {
   hard: ALL_DIRS,
 };
 
+/** Levels 1 to 5 where a word search stands beside other puzzles (daily pack, its suggestion): grid size and directions. */
+export const WS_LEVEL: Record<1 | 2 | 3 | 4 | 5, readonly [WsSize, WsDifficulty]> = {
+  1: [8, 'easy'],
+  2: [10, 'easy'],
+  3: [12, 'medium'],
+  4: [12, 'hard'],
+  5: [15, 'hard'],
+};
+
 /** Default and maximum word counts per grid size. */
 export const WS_WORDS: Record<WsSize, { def: number; max: number }> = {
   8: { def: 6, max: 8 },
@@ -75,6 +84,8 @@ export interface WordSearch {
   id: string;
   /** dictionary version it was made from (D-69); set by the app, not part of the fingerprint */
   dict?: string;
+  /** made in the puzzle editor (D-88): the id of the stored puzzle */
+  custom?: string;
   kind: 'wordsearch';
   language: Lang;
   size: WsSize;

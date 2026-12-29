@@ -1,0 +1,81 @@
+- id: trm-key-move
+  term: { en: 'key move', ar: 'النقلة المفتاحية' }
+  definition:
+    en: 'The first move that solves a chess puzzle. A sound puzzle has exactly one.'
+    ar: 'النقلة الأولى التي تحل لغز الشطرنج. وللغز السليم نقلة مفتاحية واحدة فقط.'
+  domains: [dom-puzzles]
+- id: trm-checkmate
+  term: { en: 'checkmate', ar: 'كش مات' }
+  definition:
+    en: 'A check without an answer: the king has no safe square, and neither a capture nor a piece stepping in between ends the attack. The game is over.'
+    ar: 'كش لا رد عليه: لا مربع آمنًا للملك، ولا ينهي الهجومَ أخذ القطعة المهاجمة ولا وضع قطعة بينهما. وبه تنتهي المباراة.'
+  domains: [dom-puzzles]
+  related: [trm-stalemate]
+- id: trm-stalemate
+  term: { en: 'stalemate', ar: 'خنق الملك' }
+  definition:
+    en: 'The side to move is not in check but has no legal move. The game is a draw.'
+    ar: 'ليس صاحب الدور في حالة كش، لكن ليست له أي نقلة قانونية. وتكون المباراة تعادلًا.'
+  domains: [dom-puzzles]
+  related: [trm-checkmate]
+- id: trm-chess-fork
+  term: { en: 'fork (chess)', ar: 'شوكة' }
+  definition:
+    en: 'One piece attacks two targets at the same time, and usually the opponent can save only one of them.'
+    ar: 'تهاجم قطعة واحدة هدفين في وقت واحد، ولا يستطيع الخصم في الغالب أن ينقذ إلا أحدهما.'
+  domains: [dom-puzzles]
+  related: [trm-discovered-attack]
+- id: trm-chess-pin
+  term: { en: 'pin (chess)', ar: 'تثبيت' }
+  definition:
+    en: 'A piece cannot leave the line of a rook, bishop or queen without loss, because something more valuable stands behind it. If that is the king, the move is not even legal.'
+    ar: 'لا تستطيع قطعة ترك خط رخ أو فيل أو وزير دون خسارة، لأن خلفها ما هو أثمن منها. وإذا كان خلفها الملك فالنقلة غير قانونية أصلًا.'
+  context:
+    en: 'Arabic also uses the word `الربط`; the app writes `التثبيت`.'
+    ar: 'يسمى أيضًا `الربط`، ويستعمل التطبيق كلمة `التثبيت`.'
+  domains: [dom-puzzles]
+  related: [trm-chess-skewer]
+- id: trm-chess-skewer
+  term: { en: 'skewer', ar: 'سيخ' }
+  definition:
+    en: 'The reverse of a pin: the more valuable piece stands in front, and when it leaves the line, the piece behind it is lost.'
+    ar: 'عكس التثبيت: تقف القطعة الأثمن في الأمام، وحين تترك الخط تضيع القطعة التي خلفها.'
+  domains: [dom-puzzles]
+  related: [trm-chess-pin]
+- id: trm-discovered-attack
+  term: { en: 'discovered attack', ar: 'هجوم مكشوف' }
+  definition:
+    en: 'A piece moves away and so opens the line of a piece behind it, which now attacks something. The moving piece can make a threat of its own.'
+    ar: 'تتحرك قطعة فتفتح خط قطعة خلفها، فتهاجم هذه شيئًا. وتستطيع القطعة المتحركة أن تهدد بشيء آخر.'
+  domains: [dom-puzzles]
+  related: [trm-chess-fork]
+- id: trm-cryptogram
+  term: { en: 'cryptogram', ar: 'نص مشفر' }
+  definition:
+    en: 'A text in which every letter has one substitute, the same in the whole text. The task is to find the original text without the key.'
+    ar: 'نص استُبدل كل حرف فيه بحرف آخر، ولكل حرف بديل واحد في النص كله. والمهمة إيجاد النص الأصلي دون معرفة المفتاح.'
+  context:
+    en: 'It is a puzzle and protects nothing: such a replacement is broken with pencil and paper.'
+    ar: 'هو لغز ولا يحمي شيئًا، فاستبدال كهذا يُكشف بورقة وقلم.'
+  domains: [dom-puzzles]
+  related: [trm-letter-pattern]
+- id: trm-letter-pattern
+  term: { en: 'pattern of a word', ar: 'نمط الكلمة' }
+  definition:
+    en: 'Its letters written as numbers: each new letter gets the next number, and a repeated letter keeps its number. Replacing the letters does not change it.'
+    ar: 'حروفها مكتوبة أرقامًا: يأخذ كل حرف جديد الرقم التالي، ويحتفظ الحرف المتكرر برقمه. ولا يغيره استبدال الحروف.'
+  context:
+    en: '`NOON` and `ABBA` both have the pattern $1, 2, 2, 1$.'
+    ar: 'للكلمتين `NOON` و`ABBA` النمط نفسه $1, 2, 2, 1$.'
+  domains: [dom-puzzles]
+  related: [trm-cryptogram]
+- id: trm-anagram
+  term: { en: 'anagram', ar: 'ترتيب آخر لحروف كلمة' }
+  definition:
+    en: 'A word made from all letters of another word, each used exactly once.'
+    ar: 'كلمة تتكون من كل حروف كلمة أخرى، ويُستعمل كل حرف مرة واحدة بالضبط.'
+  context:
+    en: '`OCEAN` and `CANOE` are anagrams, and so are `بحر` and `حبر`.'
+    ar: 'مثل `OCEAN` و`CANOE`، ومثل `بحر` و`حبر`.'
+  domains: [dom-puzzles]
+  related: [trm-permutation]

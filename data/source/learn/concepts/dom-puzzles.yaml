@@ -11,6 +11,18 @@
 - id: con-sudoku-x-wing
   name: { en: 'X-Wing', ar: 'نمط X-Wing' }
   requires: [con-sudoku-pairs]
+- id: con-sudoku-triples
+  name: { en: 'Triples and the swordfish', ar: 'الثلاثيات وسمكة السيف' }
+  requires: [con-sudoku-pairs, con-sudoku-x-wing]
+- id: con-sudoku-wings
+  name: { en: 'XY-Wing and XYZ-Wing', ar: 'جناح XY وجناح XYZ' }
+  requires: [con-sudoku-pairs]
+- id: con-sudoku-colouring
+  name: { en: 'Two colours for the places of a digit', ar: 'لونان لمواضع رقم واحد' }
+  requires: [con-sudoku-x-wing]
+- id: con-refutation
+  name: { en: 'Refuting an assumption', ar: 'نقض الافتراض' }
+  requires: [con-candidates]
 - id: con-sum-combinations
   name: { en: 'Sums with few possible digit sets', ar: 'المجاميع ذات المجموعات القليلة' }
   requires: [con-candidates, con-integer-arithmetic]
@@ -65,3 +77,18 @@
 - id: con-memory-strategy
   name: { en: 'Order in which cards are turned', ar: 'ترتيب قلب البطاقات' }
   requires: [con-integer-arithmetic]
+- id: con-crossing-equations
+  name: { en: 'Equations that share a number', ar: 'معادلات تشترك في عدد' }
+  requires: [con-integer-arithmetic]
+- id: con-mental-strategies
+  name: { en: 'Rearranging a calculation', ar: 'إعادة ترتيب الحساب' }
+  requires: [con-integer-arithmetic]
+- id: con-letter-patterns
+  name: { en: 'Patterns and frequencies of letters', ar: 'أنماط الحروف وتكرارها' }
+  requires: []
+- id: con-word-structure
+  name: { en: 'Building a word from its letters', ar: 'بناء الكلمة من حروفها' }
+  requires: []
+- id: con-forced-lines
+  name: { en: 'Forced lines: an answer to every reply', ar: 'النقلات الإجبارية: جواب لكل رد' }
+  requires: []

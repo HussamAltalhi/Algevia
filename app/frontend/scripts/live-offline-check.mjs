@@ -128,6 +128,8 @@ for (const r of [
   'review',
   'sudoku',
   'logic',
+  'pack',
+  'editor',
   'workbook',
   'history',
   'performance',

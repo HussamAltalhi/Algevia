@@ -44,6 +44,22 @@ export interface PuzzleHandover {
   puzzle?: unknown;
   state?: unknown;
 }
+/** Release Y: what the new attempt at a restarted puzzle takes over from the one before: its place in a daily pack, and that
+ *  answers were already shown (then it is a second attempt, docs/ASSESSMENT.md §33). */
+export interface Restarted {
+  /** the puzzle */
+  id: string;
+  origin?: SessionOrigin;
+  again?: true;
+}
+let restarted: Restarted | null = null;
+export const setRestarted = (r: Restarted) => void (restarted = r);
+/** Taken once, and only by this very puzzle. */
+export function takeRestarted(id: string): Restarted | null {
+  const r = restarted;
+  restarted = null;
+  return r?.id === id ? r : null;
+}
 let puzzle: PuzzleHandover | null = null;
 export const setPuzzleResume = (h: PuzzleHandover) => void (puzzle = h);
 /** The hand-over, if it is for one of `kinds`; otherwise it stays for the right page. */

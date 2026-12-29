@@ -36,9 +36,9 @@ function gen<T extends LogicPuzzle>(kind: T['kind'], level: Difficulty, seed: st
 }
 
 describe('Release L kinds are registered everywhere (D-74)', () => {
-  it('groups A, B, C list every kind once; every kind is a puzzle activity', () => {
-    expect(LOGIC_GROUPS.map((g) => g.kinds.length)).toEqual([6, 5, 3]);
-    expect(new Set(LOGIC_KINDS).size).toBe(14);
+  it('groups A to D list every kind once; every kind is a puzzle activity', () => {
+    expect(LOGIC_GROUPS.map((g) => g.kinds.length)).toEqual([6, 5, 3, 5]);
+    expect(new Set(LOGIC_KINDS).size).toBe(19);
     for (const k of LOGIC_KINDS) expect(PUZZLE_KINDS as readonly string[]).toContain(k);
   });
 });
