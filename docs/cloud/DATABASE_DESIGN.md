@@ -2,7 +2,7 @@
 
 Status: **design (CL-001, revised after the CL-001 review on 2026-12-09); migrations 0001–0003 implemented and run on
 local D1 only (CL-002–CL-004). Since D-61 the production database `algevia-personal` exists; later additive
-migrations (0005–0007) are recorded in `docs/PROGRESS.md`.** The SQL below is the starting point for
+migrations (0005–0008) are recorded in `docs/PROGRESS.md`.** The SQL below is the starting point for
 `cloud/worker/migrations/`. Each table is created by the phase
 that first needs it (§6), not all at once.
 
@@ -42,6 +42,8 @@ that first needs it (§6), not all at once.
 | Saved batches, collections | **Merged:** `collections` (kind `collection` / `saved_batch`) + `collection_items` | A saved batch is a collection with a generation spec |
 | Study goals | `goals` | Small, explicit targets |
 | Personal preferences | `preferences` (key → JSON) | Allow-listed synced settings only |
+| Unfinished puzzles (G06, D-89) | `puzzle_snapshots`: one document per unfinished puzzle, tombstone when it ends | `puzzle_sessions` holds results, which are final and last-writer-wins; a snapshot needs a base revision and conflicts instead. Two consents also need two rows |
+| Lesson, flashcard, diagnostic and revision records, bookmarks (D-89) | `learning_items`: the columns of `personal_items` and `base_rev` | Two devices add to one record, so a write names the revision it continues. The kind list of `personal_items` is a `CHECK` that only a rebuild could change; a rebuild would touch existing records |
 | Sync mutations | **No table.** Writes are idempotent by construction (insert-by-id, last-writer-wins upserts) and each row keeps the `mutation_id` it was last written by | A log plus its pruning would cost more writes than every other part of a push |
 | Sync checkpoints | **No table.** `meta.rev` (global counter) and `meta.epoch` (changes on restore); each browser keeps its own checkpoint | Server stays stateless per browser |
 | Deletion tombstones | **Column** `deleted_at`, pruned after 180 days; `meta.horizon_rev` / `meta.horizon_time` record the pruning point | No second table to keep in step |
@@ -87,13 +89,13 @@ erDiagram
 ## 5. Proposed initial schema (SQL, SQLite dialect)
 
 Confirmed in CL-002 against local D1 (Miniflare/workerd, 2026-12-09; `cloud/worker/test/design-schema.test.ts`
-applies this whole block): all 13 tables are created (14 since D-62 added `learning_sessions`, 15 since D-63 added `personal_items`, 16 since D-68 added `puzzle_sessions`); `PRAGMA foreign_keys` is 1 and a missing parent fails with
+applies this whole block): all 13 tables are created (14 since D-62 added `learning_sessions`, 15 since D-63 added `personal_items`, 16 since D-68 added `puzzle_sessions`, 18 since D-89 added `puzzle_snapshots` and `learning_items`); `PRAGMA foreign_keys` is 1 and a missing parent fails with
 "FOREIGN KEY constraint failed"; `json_valid` works in `CHECK`; a 300-statement `batch()` succeeds. The statements
 avoid `STRICT`, partial indexes and `RETURNING`. Migration 0001 is implemented in
 `cloud/worker/migrations/0001_foundation.sql`, 0002 (CL-003) in `0002_auth.sql` and 0003 (CL-004) in
 `0003_personal_core.sql`, 0004 (CL-004 security closure, D-56) in `0004_memory_sessions.sql` and 0005 (owner feedback
 FB-07, D-62) in `0005_learning_results.sql` and 0006 (Algevia 3.0 Release B, D-63) in `0006_personal_items.sql`
-and 0007 (Release F, D-68) in `0007_puzzle_sessions.sql` (each identical to the block below apart from comments, checked by the test). The three `proposal_*` blocks are the
+0007 (Release F, D-68) in `0007_puzzle_sessions.sql` and 0008 (Algevia 4.0 Release Z, D-89) in `0008_learning_and_puzzles.sql` (each identical to the block below apart from comments, checked by the test). The three `proposal_*` blocks are the
 original CL-006/CL-008/CL-010 designs; D-62 and D-63 replaced them with session documents and one generic
 personal-item table, so they are not planned (kept to measure the design's costs).
 
@@ -223,6 +225,34 @@ CREATE TABLE puzzle_sessions (
 );
 CREATE INDEX puzzle_sessions_rev ON puzzle_sessions (rev);
 
+-- 0008_learning_and_puzzles.sql (Algevia 4.0 Release Z, D-89; identical to cloud/worker/migrations/0008_learning_and_puzzles.sql apart from comments)
+CREATE TABLE puzzle_snapshots (
+  id          TEXT PRIMARY KEY CHECK (length(id) = 26),
+  activity    TEXT NOT NULL CHECK (length(activity) BETWEEN 3 AND 24 AND activity NOT GLOB '*[^a-z]*' AND activity <> 'math'),
+  ended       TEXT CHECK (ended IS NULL OR ended IN ('completed', 'abandoned', 'deleted')),
+  base_rev    INTEGER NOT NULL CHECK (typeof(base_rev) = 'integer' AND base_rev >= 0),
+  body        TEXT NOT NULL CHECK (length(body) <= 49152 AND json_valid(body)),
+  device_id   TEXT NOT NULL CHECK (length(device_id) = 26),
+  mutation_id TEXT NOT NULL CHECK (length(mutation_id) = 26),
+  changed_at  INTEGER NOT NULL,
+  rev         INTEGER NOT NULL,
+  deleted_at  INTEGER,
+  CHECK ((ended IS NULL) = (deleted_at IS NULL))
+);
+CREATE INDEX puzzle_snapshots_rev ON puzzle_snapshots (rev);
+CREATE TABLE learning_items (
+  id          TEXT PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 160),
+  kind        TEXT NOT NULL CHECK (length(kind) BETWEEN 3 AND 24 AND kind NOT GLOB '*[^a-z-]*' AND kind NOT IN ('review', 'pref', 'collection', 'note', 'test-template')),
+  base_rev    INTEGER NOT NULL CHECK (typeof(base_rev) = 'integer' AND base_rev >= 0),
+  body        TEXT NOT NULL CHECK (length(body) <= 32768 AND json_valid(body)),
+  device_id   TEXT NOT NULL CHECK (length(device_id) = 26),
+  mutation_id TEXT NOT NULL CHECK (length(mutation_id) = 26),
+  changed_at  INTEGER NOT NULL,
+  rev         INTEGER NOT NULL,
+  deleted_at  INTEGER
+);
+CREATE INDEX learning_items_rev ON learning_items (rev);
+
 -- proposal_history.sql (CL-006, proposed per-attempt history; not planned — D-62 records results as session documents above)
 CREATE TABLE practice_sessions (
   id          TEXT PRIMARY KEY CHECK (length(id) = 26),
@@ -347,6 +377,8 @@ Notes:
 | 0004 | CL-004 security closure (D-56) | `sessions` replaced (no device key; previous refresh hash) |
 | 0005 | Owner feedback FB-07 (D-62) | `learning_sessions` (one document per practice, test or puzzle session) |
 | 0006 | Algevia 3.0 Release B (D-63) | `personal_items` (one document per review mark, preference, collection, note or test template) |
+| 0007 | Algevia 3.0 Release F (D-68) | `puzzle_sessions` (results of the puzzle types added since 3.0) |
+| 0008 | Algevia 4.0 Release Z (D-89) | `puzzle_snapshots` (unfinished puzzles), `learning_items` (lesson and card progress, bookmarks) |
 
 The earlier proposals (`practice_sessions`/`attempts`, `review_flags`, `notes`/`collections`/`collection_items`/`goals`)
 are not planned: sessions are documents (0005) and the other records are personal items (0006).

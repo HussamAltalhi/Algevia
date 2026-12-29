@@ -1,28 +1,15 @@
 // Algevia 4.0 Release T (A01, A12): the Learning Center. The address says what is open, so every place can be linked:
-// #/learn · #/learn?s=<subject> (lessons, or its study guide with &g=1) · #/learn?l=<lesson>.
-import { useEffect, useState } from 'react';
-import { CloudDownload, Trash2 } from 'lucide-react';
-import {
-  allPlaces,
-  domainBytes,
-  domainFiles,
-  findPlace,
-  loadIndex,
-  loadLesson,
-  loadReference,
-  removeDomain,
-  storeDomain,
-  storedCount,
-  useLoaded,
-} from '../../learn/content.ts';
+// #/learn · #/learn?d=<domain> · #/learn?s=<subject> (lessons, or its study guide with &g=1) · #/learn?l=<lesson>.
+import { findPlace, loadIndex, loadLesson, loadReference, useLoaded } from '../../learn/content.ts';
 import { useLessonRecords, type LessonRecords } from '../../learn/records.ts';
 import type { IndexDomain, LearnIndex } from '../../learn/types.ts';
-import { Btn, Card, MathTex, formatBytes, useT } from '../kit.tsx';
+import { Card, MathTex, useT } from '../kit.tsx';
 import { catName } from '../learning.tsx';
-import { notify } from '../overlay.tsx';
+import { domainPack, PackControls, useLearnStates } from '../offline.tsx';
 import { EmptyState, PageHeader, ProgressBar, Tabs } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
 import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
+import { continueReading } from './ContinueReading.tsx';
 import LessonView, { puzzleHref } from './LessonView.tsx';
 import { LessonRow, lessonHref, subjectHref, textLink, tile } from './shared.tsx';
 
@@ -30,97 +17,74 @@ type Subject = IndexDomain['subjects'][number];
 const lessonsOf = (s: Subject) => s.topics.flatMap((t) => t.lessons);
 const finishedIn = (s: Subject, r: LessonRecords | null) => lessonsOf(s).filter((l) => r?.get(l.id)?.finishedAt).length;
 
-/** Keep a whole domain on the device, or remove it (learning records are never touched). */
-function Keep({ d }: { d: IndexDomain }) {
+/** Keep a whole domain on the device (G07); learning records are never touched. */
+function Keep({ x, d, states }: { x: LearnIndex; d: IndexDomain; states: ReturnType<typeof useLearnStates> }) {
   const t = useT();
-  const total = domainFiles(d).length;
-  const [stored, setStored] = useState<number | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const count = () => void storedCount(d).then(setStored);
-  useEffect(count, [d]);
-  if (stored === null || typeof caches === 'undefined') return null;
-  const run = async (f: () => Promise<void>, done: string) => {
-    setBusy('…');
-    try {
-      await f();
-      notify(t(done));
-    } catch {
-      notify(t('learn.keep.failed'), 'danger');
-    }
-    setBusy(null);
-    count();
-  };
-  return (
-    <span
-      className="flex items-center gap-2 text-xs text-sub"
-      data-testid="keep"
-      data-stored={stored}
-      data-total={total}
-    >
-      {stored >= total ? (
-        <>
-          {t('learn.keep.stored')}
-          <Btn variant="ghost" onClick={() => void run(() => removeDomain(d), 'learn.keep.removed')} disabled={!!busy}>
-            <Trash2 size={14} aria-hidden /> {t('learn.keep.remove')}
-          </Btn>
-        </>
-      ) : (
-        <Btn
-          onClick={() => void run(() => storeDomain(d, (a, b) => setBusy(`${a}/${b}`)), 'learn.keep.done')}
-          disabled={!!busy}
-        >
-          <CloudDownload size={14} aria-hidden />
-          {busy ?? t('learn.keep.store', { size: formatBytes(domainBytes(d)) })}
-        </Btn>
-      )}
-    </span>
-  );
+  if (!states || typeof caches === 'undefined') return null;
+  return <PackControls pack={domainPack(t, x, d)} state={states[d.id]} />;
 }
 
+function Subjects({ d, records }: { d: IndexDomain; records: LessonRecords | null }) {
+  const t = useT();
+  return (
+    <>
+      <Txt b={d.summary} className="mb-3 text-sm text-sub" />
+      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {d.subjects
+          .filter((s) => lessonsOf(s).length)
+          .map((s) => {
+            const n = lessonsOf(s).length;
+            const f = finishedIn(s, records);
+            const label = t('learn.finishedOf', { f, n });
+            return (
+              <li key={s.id}>
+                <a href={subjectHref(s.id)} className={`${tile} h-full`} data-subject={s.id}>
+                  <span className="font-medium">
+                    <Say b={s.title} />
+                  </span>
+                  <span className="mb-1.5 mt-1 block text-xs text-sub">{label}</span>
+                  <ProgressBar value={f} max={n} label={label} />
+                </a>
+              </li>
+            );
+          })}
+      </ul>
+    </>
+  );
+}
+function DomainView({ x, d }: { x: LearnIndex; d: IndexDomain }) {
+  const t = useT();
+  const states = useLearnStates(x);
+  const w = useWords();
+  const records = useLessonRecords();
+  return (
+    <div className="flex flex-col gap-4" data-testid="domain" data-domain={d.id}>
+      <PageHeader
+        route="learn"
+        title={w(d.title)}
+        trail={[{ label: t('nav.learn'), href: '#/learn' }]}
+        actions={<Keep x={x} d={d} states={states} />}
+      />
+      <Card>
+        <Subjects d={d} records={records} />
+      </Card>
+    </div>
+  );
+}
 function Center({ x }: { x: LearnIndex }) {
   const t = useT();
   const records = useLessonRecords();
-  const open = allPlaces(x)
-    .filter((p) => records?.get(p.entry.id) && !records.get(p.entry.id)!.finishedAt)
-    .sort((a, b) => records!.get(b.entry.id)!.lastAt - records!.get(a.entry.id)!.lastAt)
-    .slice(0, 3);
+  const open = continueReading(x, records);
+  const states = useLearnStates(x);
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="learn" title={t('nav.learn')} />
-      {open.length > 0 && (
-        <Card title={t('learn.continue')}>
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3" data-testid="learn-continue">
-            {open.map((p) => (
-              <LessonRow key={p.entry.id} entry={p.entry} r={records!.get(p.entry.id)} />
-            ))}
-          </div>
-        </Card>
-      )}
+      {open && <Card title={t('learn.continue')}>{open}</Card>}
       {x.domains
         .filter((d) => d.subjects.some((s) => lessonsOf(s).length))
         .map((d) => (
-          <Card key={d.id} title={<Say b={d.title} />} actions={<Keep d={d} />}>
-            <Txt b={d.summary} className="mb-3 text-sm text-sub" />
-            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {d.subjects
-                .filter((s) => lessonsOf(s).length)
-                .map((s) => {
-                  const n = lessonsOf(s).length;
-                  const f = finishedIn(s, records);
-                  const label = t('learn.finishedOf', { f, n });
-                  return (
-                    <li key={s.id}>
-                      <a href={subjectHref(s.id)} className={`${tile} h-full`} data-subject={s.id}>
-                        <span className="font-medium">
-                          <Say b={s.title} />
-                        </span>
-                        <span className="mb-1.5 mt-1 block text-xs text-sub">{label}</span>
-                        <ProgressBar value={f} max={n} label={label} />
-                      </a>
-                    </li>
-                  );
-                })}
-            </ul>
+          <Card key={d.id} title={<Say b={d.title} />} actions={<Keep x={x} d={d} states={states} />}>
+            <Subjects d={d} records={records} />
           </Card>
         ))}
     </div>
@@ -263,6 +227,7 @@ export default function LearnPage() {
   const index = useLoaded('index', loadIndex);
   const lesson = useHashValue('l');
   const subject = useHashValue('s');
+  const domain = useHashValue('d');
   if (index.state !== 'ready')
     return (
       <div className="flex flex-col gap-4">
@@ -274,7 +239,9 @@ export default function LearnPage() {
   if (lesson && findPlace(x, lesson)) return <LessonView id={lesson} x={x} />;
   const d = x.domains.find((q) => q.subjects.some((s) => s.id === subject));
   if (d) return <SubjectView d={d} s={d.subjects.find((s) => s.id === subject)!} />;
-  if (lesson || subject)
+  const whole = x.domains.find((q) => q.id === domain);
+  if (whole) return <DomainView x={x} d={whole} />;
+  if (lesson || subject || domain)
     return (
       <div className="flex flex-col gap-4">
         <PageHeader route="learn" title={t('nav.learn')} />

@@ -10,7 +10,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { compactDictionary } from './build-app-dictionaries.ts';
 import { fileURLToPath } from 'node:url';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
-import { domainFiles } from '../src/learn/files.ts';
+import { commonFiles, domainFiles } from '../src/learn/files.ts';
 import type { LearnIndex } from '../src/learn/types.ts';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -170,9 +170,9 @@ export function validateData(dataDir: string): DataReport {
     if (x && (x.format !== 'algevia-learn' || x.schemaVersion !== 1 || !Array.isArray(x.domains)))
       errors.push(`${rel(indexPath)}: not an index of the Learning Center (format, schemaVersion, domains)`);
     else if (x)
-      for (const [file, stamp] of x.domains.flatMap(domainFiles)) {
+      for (const [file, stamp] of [...commonFiles(x), ...x.domains.flatMap(domainFiles)]) {
         const p = join(learnDir, file);
-        if (read(p) === undefined) continue;
+        if (!stamp || read(p) === undefined) continue;
         const buf = readFileSync(p);
         if (buf.length !== stamp.b || !createHash('sha256').update(buf).digest('hex').startsWith(stamp.h))
           errors.push(`${rel(p)}: size or digest differs from the index`);

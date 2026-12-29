@@ -3,6 +3,7 @@
 // feedback FB-07) learning sessions: one document per practice, test or puzzle session, final once completed — a
 // completed session is never overwritten (only deleted), by the decision below and by the SQL guard — and since
 // Algevia 3.0 Release B (D-63) personal items (review marks, goals, settings, collections, notes, test templates).
+// Release Z (D-89): the one thing that replaces a completed session is a better end of the same one (entities.ts, endRank).
 //
 // Push, per request (the owner's token is already verified, HMAC and expiry, without D1): (1) the whole body is
 // validated (400 before any D1 access); (2) ONE read batch runs the owner's session check first (checked before any
@@ -17,21 +18,33 @@
 //
 // The change feed reads each synced table from its rev index, merges by rev and returns at most `limit` changes.
 // `since=0` (and `snapshot=1` to continue one) is a snapshot: live rows only, never 410.
+//
+// Algevia 4.0 Release Z (D-89) adds learning items (like personal items, own table and consent) and unfinished puzzles.
+// For these two the last writer does not win: the mutation names the revision it was made from, and no clock is compared.
+//  - A learning item made from an older revision is answered with `superseded` and the current row; the device joins the two
+//    records and sends the result (docs/cloud/OFFLINE_SYNC.md §19). Only for a deletion, or a deleted row, the time decides.
+//  - A puzzle's state that continues another revision is answered with `conflict` and the current row (§18). An ended puzzle
+//    is final.
+// The feed returns both only to a device that asks.
 import type { OwnerCheck } from './auth.ts';
 import { CURRENT_REV_SQL, type Meta } from './db.ts';
-import { CHANGES_SESSION_LIMIT } from './config.ts';
+import { CHANGES_SESSION_LIMIT, CHANGES_SNAPSHOT_LIMIT } from './config.ts';
 import {
+  endRank,
   favoriteKey,
+  LEARNING_ITEM_KINDS,
   preferenceValueAllowed,
   validateFavoriteData,
   validateItemData,
   sessionTable,
   validatePreferenceData,
   validateSessionData,
+  validateSnapshotData,
   type FavoriteData,
   type ItemData,
   type PreferenceData,
   type SessionData,
+  type SnapshotData,
 } from './entities.ts';
 import { ApiError, json } from './http.ts';
 import { classifyChangedAt, validatePushRequest, type ChangesQuery, type ExerciseRef } from './validate.ts';
@@ -59,6 +72,11 @@ interface SessionMutation {
   changed_at: number;
   data: SessionData;
 }
+interface LearningMutation extends Omit<ItemMutation, 'entity'> {
+  entity: 'learning_item';
+  /** the last revision this device joined; 0 = it never had one */
+  base_rev: number;
+}
 interface ItemMutation {
   id: string;
   entity: 'personal_item';
@@ -66,7 +84,17 @@ interface ItemMutation {
   changed_at: number;
   data: ItemData;
 }
-export type SyncMutation = FavoriteMutation | PreferenceMutation | SessionMutation | ItemMutation;
+interface SnapshotMutation {
+  id: string;
+  entity: 'puzzle_snapshot';
+  op: Op;
+  changed_at: number;
+  /** the revision this state continues; 0 = the account never had it */
+  base_rev: number;
+  data: SnapshotData;
+}
+export type SyncMutation =
+  FavoriteMutation | PreferenceMutation | SessionMutation | ItemMutation | LearningMutation | SnapshotMutation;
 
 export interface ParsedPush {
   device_id: string;
@@ -77,23 +105,31 @@ export interface ParsedPush {
 /** A server row as the client sees it: the same shape in push results (`current`) and in the change feed. */
 export interface Change {
   rev: number;
-  entity: 'favorite' | 'preference' | 'practice_session' | 'personal_item';
+  entity: SyncMutation['entity'];
   key: string;
   deleted: boolean;
   changed_at: number;
   device_id: string;
   /** learning sessions: the stored document as JSON text (not re-parsed here: the Worker's CPU stays flat) */
-  data?: { exercise: ExerciseRef } | { key: string; value: unknown } | { session_json: string } | { item_json: string };
+  data?:
+    | { exercise: ExerciseRef }
+    | { key: string; value: unknown }
+    | { session_json: string }
+    | { item_json: string }
+    | { snapshot_json: string }
+    /** an unfinished puzzle that ended: how, and the revision the ender knew */
+    | { ended: string; base_rev: number };
 }
 
 export type Result =
   | { id: string; status: 'applied' | 'duplicate'; rev: number }
-  | { id: string; status: 'superseded'; rev: number; current: Change }
-  | { id: string; status: 'rejected'; reason: 'future' | 'too_old' | 'invalid_value' | 'too_large' };
+  | { id: string; status: 'superseded' | 'conflict'; rev: number; current: Change }
+  | { id: string; status: 'rejected'; reason: 'future' | 'too_old' | 'invalid_value' | 'too_large' | 'unknown_base' };
 
 /** Structural validation plus each enabled entity's payload rules; throws 400/413 for a malformed request. */
 export function parsePush(body: unknown): ParsedPush {
   const req = validatePushRequest(body);
+  const puzzles = new Set<string>();
   const mutations = req.mutations.map((m, i): SyncMutation => {
     const p = `mutations[${i}].data`;
     if (m.entity === 'favorite')
@@ -128,6 +164,29 @@ export function parsePush(body: unknown): ParsedPush {
         changed_at: m.changed_at,
         data: validateItemData(m.data, m.op, p),
       };
+    if (m.entity === 'learning_item')
+      return {
+        id: m.id,
+        entity: 'learning_item',
+        op: m.op,
+        changed_at: m.changed_at,
+        base_rev: m.base_rev ?? 0,
+        data: validateItemData(m.data, m.op, p, LEARNING_ITEM_KINDS),
+      };
+    if (m.entity === 'puzzle_snapshot') {
+      const data = validateSnapshotData(m.data, m.op, p);
+      // the app joins its changes of one puzzle before sending; a second one here would continue an unknown revision
+      if (puzzles.has(data.id)) throw new ApiError('invalid_request', `${p}.snapshot.id: one change per puzzle`);
+      puzzles.add(data.id);
+      return {
+        id: m.id,
+        entity: 'puzzle_snapshot',
+        op: m.op,
+        changed_at: m.changed_at,
+        base_rev: m.base_rev ?? 0,
+        data,
+      };
+    }
     // validatePushRequest refuses every entity that is not enabled; this line is unreachable
     throw new ApiError('invalid_request', `mutations[${i}].entity: not enabled on this server`);
   });
@@ -156,19 +215,32 @@ const INSERT_REFS = `INSERT INTO exercise_refs (kind, exercise_id, fingerprint, 
 // The guard compares the (changed_at, device_id) tuples, so a write that lost a race to a newer one changes nothing.
 const UPSERT_FAVORITES = `INSERT INTO favorites (ref_id, device_id, mutation_id, changed_at, rev, deleted_at) SELECT r.id, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j JOIN exercise_refs r ON r.exercise_id = ${J('exercise_id')} AND r.fingerprint = ${J('fingerprint')} AND r.generator_version = ${J('generator_version')} WHERE true ORDER BY j.key ON CONFLICT (ref_id) DO UPDATE SET device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (favorites.changed_at, favorites.device_id)`;
 // Learning sessions (D-62): set-based like favourites. The guard adds the finality rule: a completed, live session
-// is changed only by a deletion. A deletion stores '{}' as the body: the document itself is removed, only the
-// tombstone's sync columns remain.
+// is changed only by a deletion or by a better end (Release Z). A deletion stores '{}' as the body: the document itself is
+// removed, only the tombstone's sync columns remain.
 const SESSION_COLUMNS =
   'rev, changed_at, device_id, mutation_id, deleted_at, id, activity, mode, status, started_at, body';
 // Release F (D-68): logic-puzzle sessions live in puzzle_sessions (0007); a session's activity never changes, so its
 // id is in exactly one of the two tables. Reads look in both; writes go to the table of the activity.
 const SELECT_SESSIONS = `SELECT ${SESSION_COLUMNS} FROM learning_sessions WHERE id IN (SELECT value FROM json_each(?1)) UNION ALL SELECT ${SESSION_COLUMNS} FROM puzzle_sessions WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
-const UPSERT_SESSIONS = `INSERT INTO learning_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('sid')}, ${J('activity')}, ${J('mode')}, ${J('status')}, ${J('started_at')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, mode = excluded.mode, status = excluded.status, started_at = excluded.started_at, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (learning_sessions.changed_at, learning_sessions.device_id) AND (learning_sessions.status <> 'completed' OR learning_sessions.deleted_at IS NOT NULL OR excluded.deleted_at IS NOT NULL)`;
-const UPSERT_PUZZLE_SESSIONS = `INSERT INTO puzzle_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('sid')}, ${J('activity')}, ${J('mode')}, ${J('status')}, ${J('started_at')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, mode = excluded.mode, status = excluded.status, started_at = excluded.started_at, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (puzzle_sessions.changed_at, puzzle_sessions.device_id) AND (puzzle_sessions.status <> 'completed' OR puzzle_sessions.deleted_at IS NOT NULL OR excluded.deleted_at IS NOT NULL)`;
+const RANK = (r: string) =>
+  `CASE WHEN ${r}.status <> 'completed' THEN 0 WHEN ${r}.mode <> 'play' THEN 1 WHEN json_extract(${r}.body, '$.items[0].completed') = 1 THEN 3 WHEN json_extract(${r}.body, '$.items[0].revealed') = 1 OR json_extract(${r}.body, '$.items[0].stopped') IS NOT NULL THEN 2 ELSE 1 END`;
+const SESSION_GUARD = (t: string) =>
+  `CASE WHEN excluded.deleted_at IS NOT NULL OR ${t}.deleted_at IS NOT NULL OR (excluded.status <> 'completed' AND ${t}.status <> 'completed') THEN (excluded.changed_at, excluded.device_id) > (${t}.changed_at, ${t}.device_id) ELSE ${RANK('excluded')} > ${RANK(t)} END`;
+const UPSERT_SESSIONS = `INSERT INTO learning_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('sid')}, ${J('activity')}, ${J('mode')}, ${J('status')}, ${J('started_at')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, mode = excluded.mode, status = excluded.status, started_at = excluded.started_at, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE ${SESSION_GUARD('learning_sessions')}`;
+const UPSERT_PUZZLE_SESSIONS = `INSERT INTO puzzle_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('sid')}, ${J('activity')}, ${J('mode')}, ${J('status')}, ${J('started_at')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, mode = excluded.mode, status = excluded.status, started_at = excluded.started_at, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE ${SESSION_GUARD('puzzle_sessions')}`;
 // Personal items (Release B, D-63): set-based like sessions, plain last-writer-wins guard (no finality rule).
 const ITEM_COLUMNS = 'rev, changed_at, device_id, mutation_id, deleted_at, id, kind, body';
 const SELECT_ITEMS = `SELECT ${ITEM_COLUMNS} FROM personal_items WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
 const UPSERT_ITEMS = `INSERT INTO personal_items (id, kind, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('iid')}, ${J('kind')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (personal_items.changed_at, personal_items.device_id)`;
+// Learning items (Release Z, D-89): the same statements on their own table; the guard compares revisions first.
+const SELECT_LEARNING = `SELECT ${ITEM_COLUMNS} FROM learning_items WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
+const UPSERT_LEARNING = `INSERT INTO learning_items (id, kind, base_rev, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('iid')}, ${J('kind')}, ${J('base_rev')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, base_rev = excluded.base_rev, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE excluded.base_rev >= learning_items.rev OR ((excluded.deleted_at IS NOT NULL OR learning_items.deleted_at IS NOT NULL) AND (excluded.changed_at, excluded.device_id) > (learning_items.changed_at, learning_items.device_id))`;
+// Unfinished puzzles (Release Z, G06): the guard compares revisions, never times. A live row is changed by a state or an end
+// that continues exactly its revision, or by the end of a finished puzzle; an ended row by nothing. An end that comes from
+// the device that wrote the row knew that row, even when it never saw the answer: the tombstone then names the row's rev.
+const SNAPSHOT_COLUMNS = 'rev, changed_at, device_id, mutation_id, deleted_at, id, activity, ended, base_rev, body';
+const SELECT_SNAPSHOTS = `SELECT ${SNAPSHOT_COLUMNS} FROM puzzle_snapshots WHERE id IN (SELECT value FROM json_each(?1)) LIMIT 100`;
+const UPSERT_SNAPSHOTS = `INSERT INTO puzzle_snapshots (id, activity, ended, base_rev, body, device_id, mutation_id, changed_at, rev, deleted_at) SELECT ${J('zid')}, ${J('activity')}, ${J('ended')}, ${J('base_rev')}, ${J('body')}, ?2, ${J('id')}, ${J('changed_at')}, ${REV_OF('?3', J('i'))}, ${J('deleted_at')} FROM json_each(?1) j WHERE true ORDER BY j.key ON CONFLICT (id) DO UPDATE SET activity = excluded.activity, ended = excluded.ended, base_rev = CASE WHEN excluded.deleted_at IS NOT NULL AND puzzle_snapshots.device_id = excluded.device_id THEN puzzle_snapshots.rev ELSE excluded.base_rev END, body = excluded.body, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE puzzle_snapshots.deleted_at IS NULL AND (excluded.base_rev = puzzle_snapshots.rev OR excluded.ended = 'completed')`;
 /** The set-based statements, for the query-plan test (each must use an index, never scan a table). */
 export const PUSH_SQL = {
   SELECT_FAVORITES,
@@ -180,6 +252,10 @@ export const PUSH_SQL = {
   UPSERT_PUZZLE_SESSIONS,
   SELECT_ITEMS,
   UPSERT_ITEMS,
+  SELECT_LEARNING,
+  UPSERT_LEARNING,
+  SELECT_SNAPSHOTS,
+  UPSERT_SNAPSHOTS,
 } as const;
 // Preferences are few (one row per setting key), so they keep one statement per mutation.
 const UPSERT_PREFERENCE = `INSERT INTO preferences (key, value, device_id, mutation_id, changed_at, rev, deleted_at) VALUES (?1, ?2, ?3, ?4, ?5, ${REV_OF('?7', '?8')}, ?6) ON CONFLICT (key) DO UPDATE SET value = excluded.value, device_id = excluded.device_id, mutation_id = excluded.mutation_id, changed_at = excluded.changed_at, rev = excluded.rev, deleted_at = excluded.deleted_at WHERE (excluded.changed_at, excluded.device_id) > (preferences.changed_at, preferences.device_id)`;
@@ -197,6 +273,10 @@ const FEED_PUZZLES_LIVE = `SELECT ${FEED_SESSION_COLUMNS} FROM puzzle_sessions W
 const FEED_ITEM_COLUMNS = `rev, changed_at, device_id, mutation_id, deleted_at, id, kind, CASE WHEN deleted_at IS NULL THEN body ELSE '{}' END AS body`;
 const FEED_ITEMS = `SELECT ${FEED_ITEM_COLUMNS} FROM personal_items WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
 const FEED_ITEMS_LIVE = `SELECT ${FEED_ITEM_COLUMNS} FROM personal_items WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
+const FEED_LEARNING = `SELECT ${FEED_ITEM_COLUMNS} FROM learning_items WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
+const FEED_LEARNING_LIVE = `SELECT ${FEED_ITEM_COLUMNS} FROM learning_items WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
+const FEED_SNAPSHOTS = `SELECT ${SNAPSHOT_COLUMNS} FROM puzzle_snapshots WHERE rev > ?1 ORDER BY rev LIMIT ?2`;
+const FEED_SNAPSHOTS_LIVE = `SELECT ${SNAPSHOT_COLUMNS} FROM puzzle_snapshots WHERE rev > ?1 AND deleted_at IS NULL ORDER BY rev LIMIT ?2`;
 
 interface Row {
   rev: number;
@@ -230,6 +310,15 @@ interface SessionRow extends Row {
   mode: string;
   status: string;
   started_at: number;
+  body: string;
+  /** known for a row that this push plans to write */
+  rank?: number;
+}
+interface SnapshotRow extends Row {
+  id: string;
+  activity: string;
+  ended: string | null;
+  base_rev: number;
   body: string;
 }
 
@@ -283,16 +372,29 @@ function sessionChange(r: SessionRow): Change {
   };
 }
 
-function itemChange(r: ItemRow): Change {
+function itemChange(r: ItemRow, entity: 'personal_item' | 'learning_item'): Change {
   const deleted = r.deleted_at !== null;
   return {
     rev: r.rev,
-    entity: 'personal_item',
+    entity,
     key: r.id,
     deleted,
     changed_at: r.changed_at,
     device_id: r.device_id,
     ...(deleted ? {} : { data: { item_json: r.body } }),
+  };
+}
+
+function snapshotChange(r: SnapshotRow): Change {
+  const deleted = r.deleted_at !== null;
+  return {
+    rev: r.rev,
+    entity: 'puzzle_snapshot',
+    key: r.id,
+    deleted,
+    changed_at: r.changed_at,
+    device_id: r.device_id,
+    data: deleted ? { ended: r.ended ?? 'deleted', base_rev: r.base_rev } : { snapshot_json: r.body },
   };
 }
 
@@ -305,28 +407,67 @@ const keyOf = (m: SyncMutation) =>
       ? `p:${m.data.key}`
       : m.entity === 'personal_item'
         ? `i:${m.data.id}`
-        : `s:${m.data.id}`;
+        : m.entity === 'learning_item'
+          ? `l:${m.data.id}`
+          : m.entity === 'puzzle_snapshot'
+            ? `z:${m.data.id}`
+            : `s:${m.data.id}`;
 
 function toChange(m: SyncMutation, row: Row | undefined): Change | undefined {
   if (row === undefined) return undefined;
   if (m.entity === 'favorite') return favoriteChange(row as FavoriteRow);
   if (m.entity === 'preference') return preferenceChange(row as PreferenceRow);
-  if (m.entity === 'personal_item') return itemChange(row as ItemRow);
+  if (m.entity === 'personal_item' || m.entity === 'learning_item') return itemChange(row as ItemRow, m.entity);
+  if (m.entity === 'puzzle_snapshot') return snapshotChange(row as SnapshotRow);
   return sessionChange(row as SessionRow);
 }
 
-/** At most two SELECTs (favourites, preferences) for all distinct targets; `rowsOf` maps the results back by key. */
+/** What happens to a change of an unfinished puzzle (docs/cloud/OFFLINE_SYNC.md §18); the SQL guard repeats it. */
+function snapshotVerdict(
+  m: SnapshotMutation,
+  row: SnapshotRow | undefined,
+): 'apply' | 'unknown_base' | 'superseded' | 'conflict' {
+  if (row === undefined) return m.op === 'upsert' && m.base_rev > 0 ? 'unknown_base' : 'apply';
+  if (row.deleted_at !== null) return 'superseded';
+  return m.base_rev === row.rev || m.data.ended === 'completed' ? 'apply' : 'conflict';
+}
+
+/** Does this change replace the row (every entity but unfinished puzzles)? The SQL guards repeat it. */
+function replaces(m: Exclude<SyncMutation, SnapshotMutation>, row: Row, device_id: string): boolean {
+  const live = m.op === 'upsert' && row.deleted_at === null;
+  if (m.entity === 'practice_session' && live) {
+    const r = row as SessionRow;
+    // an end comes before any unfinished state, and only a better end replaces an end; the stored document is read only then
+    if (r.status === 'completed')
+      return (
+        m.data.rank > 1 &&
+        m.data.rank > (r.rank ?? endRank(r.status, r.mode, (JSON.parse(r.body) as { items?: unknown }).items))
+      );
+    if (m.data.rank > 0) return true;
+  }
+  if (m.entity === 'learning_item') {
+    if (m.base_rev >= row.rev) return true;
+    if (live) return false;
+  }
+  return newer({ changed_at: m.changed_at, device_id }, row);
+}
+
+/** At most one SELECT per table for all distinct targets; `rowsOf` maps the results back by key. */
 function targetReads(db: D1Database, ms: SyncMutation[]) {
   const favs = new Map<string, Pick<ExerciseRef, 'exercise_id' | 'fingerprint' | 'generator_version'>>();
   const prefs = new Set<string>();
   const sessions = new Set<string>();
   const items = new Set<string>();
+  const learning = new Set<string>();
+  const puzzles = new Set<string>();
   for (const m of ms) {
     if (m.entity === 'favorite') {
       const { exercise_id, fingerprint, generator_version } = m.data.exercise;
       favs.set(keyOf(m), { exercise_id, fingerprint, generator_version });
     } else if (m.entity === 'preference') prefs.add(m.data.key);
     else if (m.entity === 'personal_item') items.add(m.data.id);
+    else if (m.entity === 'learning_item') learning.add(m.data.id);
+    else if (m.entity === 'puzzle_snapshot') puzzles.add(m.data.id);
     else sessions.add(m.data.id);
   }
   const statements: D1PreparedStatement[] = [];
@@ -334,6 +475,8 @@ function targetReads(db: D1Database, ms: SyncMutation[]) {
   if (prefs.size > 0) statements.push(db.prepare(SELECT_PREFERENCES).bind(JSON.stringify([...prefs])));
   if (sessions.size > 0) statements.push(db.prepare(SELECT_SESSIONS).bind(JSON.stringify([...sessions])));
   if (items.size > 0) statements.push(db.prepare(SELECT_ITEMS).bind(JSON.stringify([...items])));
+  if (learning.size > 0) statements.push(db.prepare(SELECT_LEARNING).bind(JSON.stringify([...learning])));
+  if (puzzles.size > 0) statements.push(db.prepare(SELECT_SNAPSHOTS).bind(JSON.stringify([...puzzles])));
   return {
     statements,
     rowsOf: (results: D1Result[]) => {
@@ -345,6 +488,8 @@ function targetReads(db: D1Database, ms: SyncMutation[]) {
         for (const r of results[i++]!.results as unknown as PreferenceRow[]) rows.set(`p:${r.key}`, r);
       if (sessions.size > 0) for (const r of results[i++]!.results as unknown as SessionRow[]) rows.set(`s:${r.id}`, r);
       if (items.size > 0) for (const r of results[i++]!.results as unknown as ItemRow[]) rows.set(`i:${r.id}`, r);
+      if (learning.size > 0) for (const r of results[i++]!.results as unknown as ItemRow[]) rows.set(`l:${r.id}`, r);
+      if (puzzles.size > 0) for (const r of results[i++]!.results as unknown as SnapshotRow[]) rows.set(`z:${r.id}`, r);
       return rows;
     },
   };
@@ -373,6 +518,8 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
   const prefs: D1PreparedStatement[] = [];
   const sessions: Record<string, unknown>[] = [];
   const items: Record<string, unknown>[] = [];
+  const learningItems: Record<string, unknown>[] = [];
+  const snapshots: Record<string, unknown>[] = [];
   planned.forEach((m, index) => {
     const i = index + 1;
     const deletedAt = m.op === 'delete' ? m.changed_at : null;
@@ -397,10 +544,24 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
         deleted_at: deletedAt,
         i,
       });
-    } else if (m.entity === 'personal_item') {
-      items.push({
+    } else if (m.entity === 'personal_item' || m.entity === 'learning_item') {
+      const item = {
         iid: m.data.id,
         kind: m.data.kind,
+        body: m.data.body,
+        id: m.id,
+        changed_at: m.changed_at,
+        deleted_at: deletedAt,
+        i,
+      };
+      if (m.entity === 'personal_item') items.push(item);
+      else learningItems.push({ ...item, base_rev: m.base_rev });
+    } else if (m.entity === 'puzzle_snapshot') {
+      snapshots.push({
+        zid: m.data.id,
+        activity: m.data.activity,
+        ended: m.data.ended,
+        base_rev: m.base_rev,
         body: m.data.body,
         id: m.id,
         changed_at: m.changed_at,
@@ -439,6 +600,9 @@ function writeStatements(db: D1Database, planned: SyncMutation[], deviceId: stri
   if (puzzles.length > 0)
     statements.push(db.prepare(UPSERT_PUZZLE_SESSIONS).bind(JSON.stringify(puzzles), deviceId, n));
   if (items.length > 0) statements.push(db.prepare(UPSERT_ITEMS).bind(JSON.stringify(items), deviceId, n));
+  if (learningItems.length > 0)
+    statements.push(db.prepare(UPSERT_LEARNING).bind(JSON.stringify(learningItems), deviceId, n));
+  if (snapshots.length > 0) statements.push(db.prepare(UPSERT_SNAPSHOTS).bind(JSON.stringify(snapshots), deviceId, n));
   return [...statements, ...prefs];
 }
 
@@ -465,6 +629,15 @@ export async function push(db: D1Database, body: unknown, owner: OwnerCheck, now
       decided.push({ id: m.id, status: 'duplicate', rev: row.rev });
       continue;
     }
+    if (m.entity === 'puzzle_snapshot') {
+      const verdict = snapshotVerdict(m, row as SnapshotRow | undefined);
+      if (m.data.custom) decided.push({ id: m.id, status: 'rejected', reason: 'invalid_value' });
+      else if (m.data.tooLarge) decided.push({ id: m.id, status: 'rejected', reason: 'too_large' });
+      else if (verdict === 'unknown_base') decided.push({ id: m.id, status: 'rejected', reason: verdict });
+      else if (verdict === 'apply') decided.push({ id: m.id, status: 'planned', m });
+      else decided.push({ id: m.id, status: verdict, rev: row!.rev, current: toChange(m, row)! });
+      continue;
+    }
     const time = classifyChangedAt(m.changed_at, now, meta.horizonTime);
     if (time !== 'ok') {
       decided.push({ id: m.id, status: 'rejected', reason: time });
@@ -474,33 +647,31 @@ export async function push(db: D1Database, body: unknown, owner: OwnerCheck, now
       decided.push({ id: m.id, status: 'rejected', reason: 'invalid_value' });
       continue;
     }
-    if ((m.entity === 'practice_session' || m.entity === 'personal_item') && m.data.tooLarge) {
+    if (
+      (m.entity === 'practice_session' || m.entity === 'personal_item' || m.entity === 'learning_item') &&
+      m.data.tooLarge
+    ) {
       decided.push({ id: m.id, status: 'rejected', reason: 'too_large' });
       continue;
     }
-    const incoming = { changed_at: m.changed_at, device_id: req.device_id };
-    // a completed session is final: only a deletion changes it (the SQL guard enforces the same under races)
-    const final =
-      m.entity === 'practice_session' &&
-      m.op === 'upsert' &&
-      row !== undefined &&
-      row.deleted_at === null &&
-      (row as SessionRow).status === 'completed';
-    if (row !== undefined && (final || !newer(incoming, row))) {
+    if (row !== undefined && !replaces(m, row, req.device_id)) {
       decided.push({ id: m.id, status: 'superseded', rev: row.rev, current: toChange(m, row)! });
       continue;
     }
     decided.push({ id: m.id, status: 'planned', m });
     const plannedRow: Row = {
-      ...incoming,
+      changed_at: m.changed_at,
+      device_id: req.device_id,
       mutation_id: m.id,
       rev: 0,
       deleted_at: m.op === 'delete' ? m.changed_at : null,
     };
-    // a later mutation of the same session in this push must see the planned status (finality)
+    // a later mutation of the same session in this push must see how the planned one ended
     state.set(
       k,
-      m.entity === 'practice_session' ? ({ ...plannedRow, status: m.data.status } as SessionRow) : plannedRow,
+      m.entity === 'practice_session'
+        ? ({ ...plannedRow, status: m.data.status, rank: m.data.rank } as SessionRow)
+        : plannedRow,
     );
   }
 
@@ -520,7 +691,8 @@ export async function push(db: D1Database, body: unknown, owner: OwnerCheck, now
     if (row !== undefined && row.mutation_id === d.id) return { id: d.id, status: 'applied', rev: row.rev };
     // a concurrent push (or a later mutation of this push) holds a newer value: report it like any superseded write
     if (row === undefined) throw new Error('row missing after write');
-    return { id: d.id, status: 'superseded', rev: row.rev, current: toChange(d.m, row)! };
+    const lost = d.m.entity === 'puzzle_snapshot' && row.deleted_at === null ? 'conflict' : 'superseded';
+    return { id: d.id, status: lost, rev: row.rev, current: toChange(d.m, row)! };
   });
   return json({ epoch: meta.epoch, results });
 }
@@ -530,28 +702,36 @@ export async function push(db: D1Database, body: unknown, owner: OwnerCheck, now
 export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck): Promise<Response> {
   const snapshot = q.since === 0 || q.snapshot;
   const sessionLimit = Math.min(q.limit, CHANGES_SESSION_LIMIT);
+  const snapshotLimit = Math.min(q.limit, CHANGES_SNAPSHOT_LIMIT);
+  const learning = q.with.has('learning_item');
+  const unfinished = q.with.has('puzzle_snapshot');
   const out = await db.batch<Record<string, unknown>>([
     ...owner.statements,
-    db.prepare("SELECT key, value FROM meta WHERE key IN ('epoch', 'horizon_rev') LIMIT 2"),
+    db.prepare("SELECT key, value FROM meta WHERE key IN ('rev', 'epoch', 'horizon_rev') LIMIT 3"),
     db.prepare(snapshot ? FEED_FAVORITES_LIVE : FEED_FAVORITES).bind(q.since, q.limit),
     db.prepare(snapshot ? FEED_PREFERENCES_LIVE : FEED_PREFERENCES).bind(q.since, q.limit),
     db.prepare(snapshot ? FEED_SESSIONS_LIVE : FEED_SESSIONS).bind(q.since, sessionLimit),
     db.prepare(snapshot ? FEED_ITEMS_LIVE : FEED_ITEMS).bind(q.since, q.limit),
     db.prepare(snapshot ? FEED_PUZZLES_LIVE : FEED_PUZZLES).bind(q.since, sessionLimit),
+    ...(learning ? [db.prepare(snapshot ? FEED_LEARNING_LIVE : FEED_LEARNING).bind(q.since, q.limit)] : []),
+    ...(unfinished ? [db.prepare(snapshot ? FEED_SNAPSHOTS_LIVE : FEED_SNAPSHOTS).bind(q.since, snapshotLimit)] : []),
   ]);
   owner.check(out); // 401 unless the session is live and current — before any other result is used
-  const [, , metaRows, favs, prefs, sess, its, puz] = out;
+  const [, , metaRows, favs, prefs, sess, its, puz, ...asked] = out;
   const meta = new Map((metaRows!.results as { key: string; value: number }[]).map((r) => [r.key, r.value]));
-  const epoch = meta.get('epoch');
-  const horizonRev = meta.get('horizon_rev');
-  if (typeof epoch !== 'number' || typeof horizonRev !== 'number') throw new Error('meta missing');
+  const [rev, epoch, horizonRev] = [meta.get('rev'), meta.get('epoch'), meta.get('horizon_rev')];
+  if (rev === undefined || epoch === undefined || horizonRev === undefined) throw new Error('meta missing');
   // a checkpoint below the pruning point may have missed deletions: the device must take a snapshot
   if (!snapshot && q.since < horizonRev) throw new ApiError('checkpoint_expired', 'take a snapshot (since=0)');
   const f = (favs!.results as unknown as FavoriteRow[]).map(favoriteChange);
   const p = (prefs!.results as unknown as PreferenceRow[]).map(preferenceChange);
   const s = (sess!.results as unknown as SessionRow[]).map(sessionChange);
-  const it = (its!.results as unknown as ItemRow[]).map(itemChange);
+  const it = (its!.results as unknown as ItemRow[]).map((r) => itemChange(r, 'personal_item'));
   const pz = (puz!.results as unknown as SessionRow[]).map(sessionChange);
+  const le = learning
+    ? (asked.shift()!.results as unknown as ItemRow[]).map((r) => itemChange(r, 'learning_item'))
+    : [];
+  const un = unfinished ? (asked.shift()!.results as unknown as SnapshotRow[]).map(snapshotChange) : [];
   // Each table contributed its own lowest revs. A table that filled its limit may have more rows above its last rev,
   // so the page stops there: everything returned is then the lowest overall and nothing in between is skipped.
   const full = [
@@ -560,13 +740,19 @@ export async function changes(db: D1Database, q: ChangesQuery, owner: OwnerCheck
     [s, sessionLimit],
     [it, q.limit],
     [pz, sessionLimit],
+    [le, q.limit],
+    [un, snapshotLimit],
   ] as const;
   let cut = Infinity;
   for (const [rows, lim] of full)
     if (rows.length === lim && rows.length > 0) cut = Math.min(cut, rows[rows.length - 1]!.rev);
-  const merged = [...f, ...p, ...s, ...it, ...pz].filter((c) => c.rev <= cut).sort((a, b) => a.rev - b.rev);
+  const merged = [...f, ...p, ...s, ...it, ...pz, ...le, ...un]
+    .filter((c) => c.rev <= cut)
+    .sort((a, b) => a.rev - b.rev);
   const page = merged.slice(0, q.limit);
   const more = merged.length > q.limit || cut !== Infinity;
   const next = page.length > 0 ? page[page.length - 1]!.rev : q.since;
-  return json({ epoch, changes: page, next, more, snapshot });
+  // `rev`, the newest revision at this moment: a snapshot has live rows only, so what is deleted while a device reads its
+  // pages is missing in all of them; the device asks for the changes since the `rev` of the first page afterwards
+  return json({ epoch, rev, changes: page, next, more, snapshot });
 }

@@ -141,9 +141,22 @@ label only). `epoch` is the server epoch the browser last synced with; if it dif
 `OFFLINE_SYNC.md` §7 (server restored). A browser that has never synced sends `epoch: 0` (first contact) and gets the
 same answer, then pushes with the epoch it learned.
 
+**Since Algevia 4.0 Release Z (D-89, schema 8):** two more entities. `learning_item` has the shape and size limit of `personal_item`
+for the kinds `lesson`, `card`, `bookmark`, `diagnostic`, `revision`, but not its rule: a change is applied when its `base_rev` is the
+row's `rev`, whatever the clocks say; one that continues an older revision is `superseded`, and the device joins the two records and sends the
+result (`OFFLINE_SYNC.md` §19). For or against a deletion `(changed_at, device_id)` decides. `puzzle_snapshot` carries an unfinished puzzle, `{snapshot: {id,
+activity, format, session, play, times}}` (≤ 48 KiB, else `rejected` with `too_large`; a puzzle of the owner's own `invalid_value`), or its
+end, `{snapshot: {id, activity, ended}}` with `ended` = `completed`, `abandoned` or `deleted`. The Worker checks that the session is
+active, in mode `play` and names exactly one puzzle of that kind, that `play` belongs to it, and that `times` gives whole milliseconds
+for 1 to 32 devices. It never looks at the board: whether that is legal, and whether the times add up, is checked by the device that takes
+the puzzle over. One change per puzzle and request. Both entities must carry `base_rev` (no other may);
+results `applied`, `duplicate`, `superseded`, `conflict` and `rejected` (`unknown_base`) as in `OFFLINE_SYNC.md` §18.
+
 **Since Release F (D-68, schema 7):** `learning_session` also carries the six logic-puzzle activities (`kakuro`,
 `nonogram`, `cages`, `futoshiki`, `magic`, `cryptarithm`, mode `play` only); the Worker stores them in
 `puzzle_sessions` and the feed returns them as `practice_session` changes like any other. Nothing changes for clients.
+Since Release Z a completed session gives way to a better end of the same session, whatever the clocks say (`endRank`: completed < solution
+shown < solved), and an end always replaces an unfinished state.
 
 **Since Release B (D-63, schema 6):** the entities are `favorite`, `preference`, `learning_session` (D-62) and
 `personal_item`. A `personal_item` upsert is `{item: {id, kind, updatedAt, data}}` (≤ 32 KiB, else `rejected` with
@@ -172,7 +185,7 @@ Response (`200` even when some mutations are superseded, in conflict or rejected
 | `applied` | Stored; `rev` assigned | Drop from outbox; store `rev` |
 | `duplicate` | The row already carries this `mutation_id` (a replay) or the attempt id exists | Drop; store `rev` |
 | `superseded` | Valid, but the server holds a newer `(changed_at, device_id)`; `current` is the server row | Drop; **apply `current` locally** |
-| `conflict` | A note edited from an older `base_rev` while the server text differs; `current` is the server row | Keep both: local text becomes a conflict copy, `current` is applied |
+| `conflict` | An unfinished puzzle that continues another revision than the server's; `current` is the server row, nothing was written (`OFFLINE_SYNC.md` §18) | Keep both; continue alone, take over or ask the owner |
 | `rejected` | Well-formed but not applicable: missing parent, `changed_at` before `meta.horizon_time`, future `changed_at`; `reason` given | Move to the local "needs attention" list; never silently delete |
 
 Processing:
@@ -208,6 +221,7 @@ CL-001 readiness review); the app pushes at most 50 per request. Measurements: `
 ```json
 {
   "epoch": 1,
+  "rev": 1042,
   "changes": [
     { "rev": 1041, "entity": "favorite", "key": "C02-L3-000017|…|…", "deleted": true, "changed_at": 1765270001000 },
     { "rev": 1042, "entity": "attempt", "key": "01JF5N7M3H8Q2R4T6V8X0Z2B4C", "deleted": false, "data": { "…": "…" } }
@@ -224,11 +238,16 @@ CL-001 readiness review); the app pushes at most 50 per request. Measurements: `
   returned. Correct because each table contributed its own lowest revs. Rows read are at most `limit` × tables.
 - `since=0` is a **snapshot**: it skips the horizon check and returns live rows only (no tombstones). `0 < since <
   meta.horizon_rev` → `410 checkpoint_expired`.
+- `rev` is the newest revision of the account at the moment of the answer (Release Z). A snapshot returns live rows only,
+  so a row that is deleted while a device reads the pages can be on the first page and in no later one; the device therefore
+  asks once more, incrementally, from the `rev` of the first page (`OFFLINE_SYNC.md` §7).
 - Tombstones are returned as `deleted: true` while they exist (180 days). A favourite tombstone keeps `data.exercise`
   (the browser maps it back to its exercise id); a preference tombstone has no data.
 - **As implemented (CL-004):** `snapshot=1` (with `since > 0`) continues a snapshot started with `since=0`: live rows
   only, no horizon check, so a snapshot longer than one page never meets `410`. Parameters are strict: `since`
-  (integer ≥ 0), `limit` (1–200, default 200), `snapshot` (`1` only); anything else is `400`. Each change is
+  (integer ≥ 0), `limit` (1–200, default 200), `snapshot` (`1` only) and, since schema 8, `with` (a comma-separated list of
+  `puzzle_snapshot` and `learning_item`: rows of these entities are returned only when they are named, so a device without the
+  consent, or with an older app, never receives them); anything else is `400`. Each change is
   `{rev, entity, key, deleted, changed_at, device_id, data?}`; `more` is true when any table filled its page, so the
   browser asks again from `next`.
 

@@ -10,7 +10,10 @@ Browser (static files only)
  ├─ viz                                              — Graphing & Visualisation: bounded expression parser (no eval), numerics, SVG plots
  ├─ learning                                         — sessions, scoring, Mistake Bank, Smart Practice, tests, workspace, feedback notebook;
  │    personal learning (4.0, D-87): concept mastery, weak areas, diagnostic, next steps, plan, revision, exam, report, achievements; daily puzzle pack (D-88)
- ├─ learn (4.0, D-83)                                — Learning Center: index in the shell, lessons on demand, step tutor, flashcards
+ ├─ learn (4.0, D-83)                                — Learning Center: index in the shell, lessons on demand, step tutor, flashcards;
+ │    reading place, bookmarks, related topics (D-89)
+ ├─ ui/search, ui/home, ui/shortcuts, ui/focus       — search over local lists, the parts of Home, one list of shortcuts, focus mode (D-89)
+ ├─ data/packs + #/offline                           — downloads of lessons, exercises and print fonts, the only place that stores or removes them (D-89)
  ├─ data access (fetch)                              — manifests → only the needed 250-record chunks
  ├─ KaTeX (trust: math-sys)                          — math rendering, LTR-isolated
  ├─ typography                                       — lazy Fontsource CSS per face
@@ -18,7 +21,8 @@ Browser (static files only)
  ├─ ui/nav.ts                                        — routes and the grouped menu (Release H)
  ├─ LocalStorage (settings, favorite ids, workbook templates/history) — namespaced, versioned, sanitized
  ├─ IndexedDB algevia-results                        — learning sessions and personal items, incl. local-only feedback notes (D-62/D-63)
- ├─ IndexedDB algevia-personal + cloud (opt-in)      — sync outbox and checkpoints for the private Worker + D1 (O-09, D-61)
+ ├─ IndexedDB algevia-personal + cloud (opt-in)      — sync outbox and checkpoints for the private Worker + D1 (O-09, D-61); unfinished puzzles
+ │    as snapshots with a base revision (cloud/puzzle-rules.ts, D-89)
  └─ Service worker (Cache API)                       — shell, fonts, explicitly downloaded datasets, lessons that were read
 Offline developer tooling (never deployed)
  ├─ Node: scripts/build-corpus.ts, build-learn.ts (YAML lessons → JSON), benchmark, audit-public, license-report

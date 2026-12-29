@@ -38,6 +38,10 @@ export class ActiveClock {
     this.tick();
     return Math.round(this.total);
   }
+  /** Time spent elsewhere (Release Z: the same puzzle on another device). */
+  add(ms: number) {
+    this.total += ms;
+  }
   reset(base = 0) {
     this.total = base;
     this.last = this.now();

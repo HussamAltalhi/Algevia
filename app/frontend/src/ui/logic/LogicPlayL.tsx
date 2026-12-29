@@ -320,7 +320,7 @@ export function NumberSearchPlay({
     else if (e.key === 'ArrowLeft') go(r, c - 1);
     else if (e.key === 'ArrowRight') go(r, c + 1);
     else if (e.key === 'Enter' || e.key === ' ') choose(cursor);
-    else if (e.key === 'Escape') setStart(null);
+    else if (e.key === 'Escape' && start !== null) setStart(null);
     else return;
     e.preventDefault();
   };
@@ -362,6 +362,7 @@ export function NumberSearchPlay({
         role="grid"
         aria-label={t('logic.kind.numsearch')}
         onKeyDown={onKey}
+        data-keys
         className="inline-grid w-fit border border-ink font-mono"
         style={{ gridTemplateColumns: `repeat(${n}, ${size})` }}
         data-testid="numsearch-grid"
@@ -519,6 +520,7 @@ export function SlidingPlay({
       dir="ltr"
       tabIndex={0}
       onKeyDown={onKey}
+      data-keys
       aria-label={t('logic.sl.board')}
       className="focus-ring inline-grid w-fit gap-1 rounded-md border border-ink bg-muted p-1"
       style={{ gridTemplateColumns: `repeat(${n}, ${size})` }}

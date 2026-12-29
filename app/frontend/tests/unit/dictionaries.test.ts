@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compactDictionary } from '../../scripts/build-app-dictionaries.ts';
-import { DICT_VERSION, dictionaryEntries, dictVersionOf } from '../../src/data/dictionaries.ts';
+import { DICT_ENTRIES, DICT_VERSION, dictionaryEntries, dictVersionOf } from '../../src/data/dictionaries.ts';
 import { isValidArabicAnswer, normalizeArabic, normalizeEnglish } from '../../src/engines/puzzles/arabic.ts';
 import { generateCrossword, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
 import { generateWordSearch } from '../../src/engines/puzzles/wordsearch.ts';
@@ -38,6 +38,12 @@ function leaks(e: Entry, lang: 'ar' | 'en') {
 }
 
 describe('crossword dictionaries 2.0 (frozen) and 3.0 (AUD-029, D-69)', () => {
+  it('the numbers on Home are those of the files', () => {
+    for (const lang of ['ar', 'en'] as const) {
+      const file = JSON.parse(bytes(`app/${lang}-3.json`).toString('utf8')) as Parameters<typeof dictionaryEntries>[0];
+      expect(DICT_ENTRIES[lang], lang).toBe(dictionaryEntries(file).length);
+    }
+  });
   it('2.0 is byte-identical to the published files stored puzzles were made from', () => {
     expect(sha('ar.json')).toBe('196d03bf66bda8925666dc773be4f16d8f9fa61d793c441150c562b83e909521');
     expect(sha('en.json')).toBe('3c6cc5379d6294bc7a90f442273a5d88fa177c7a115f986dd0cd78997b14f0b2');

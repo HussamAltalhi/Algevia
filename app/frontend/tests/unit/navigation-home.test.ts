@@ -2,7 +2,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STRINGS } from '../../src/i18n/strings.ts';
 import { ALL_CATEGORIES } from '../../src/engines/math/registry.ts';
-import { DEFAULT_LAYOUT, moveWidget, sanitizeLayout, WIDGETS } from '../../src/settings/layout.ts';
+import {
+  DEFAULT_LAYOUT,
+  moveWidget,
+  presetOf,
+  PRESETS,
+  sanitizeLayout,
+  storedLayout,
+  visible,
+  WIDGETS,
+  type Layout,
+} from '../../src/settings/layout.ts';
+import { WIDGET } from '../../src/ui/home/widgets.ts';
 import { groupOf, NAV_GROUPS, plainLink, ROUTES } from '../../src/ui/nav.ts';
 import { currentNotices, dismissNotice, notify } from '../../src/ui/overlay.tsx';
 import { tabAfterKey } from '../../src/ui/parts.tsx';
@@ -13,7 +24,8 @@ describe('menu groups', () => {
   const V351 =
     'dashboard math mixed cs viz smart tests review sudoku crosswords wordsearch logic workbook performance history workspace favorites feedback typography settings';
   // added by Algevia 4.0
-  const V4 = 'learn paths formulas glossary cards concepts tutor labs tools diagnostic plan revision pack editor';
+  const V4 =
+    'learn paths formulas glossary cards concepts tutor labs tools diagnostic plan revision pack editor offline';
   it('every earlier route exists exactly once, next to the new ones', () => {
     expect([...ROUTES].sort()).toEqual(`${V351} ${V4}`.split(' ').sort());
     for (const r of ROUTES) expect(groupOf(r)).toBeDefined();
@@ -39,27 +51,66 @@ describe('menu groups', () => {
 });
 
 describe('arrangement of Home', () => {
+  const kept = (l: Layout) => sanitizeLayout(JSON.parse(JSON.stringify(storedLayout(l))));
   it('anything stored becomes a complete arrangement', () => {
-    for (const bad of [null, 5, 'x', [], { order: 'today', hidden: [1], closed: [{}] }])
+    for (const bad of [null, 5, 'x', [], { order: 'today', hidden: [1], closed: [{}] }, { order: ['gone'] }])
       expect(sanitizeLayout(bad)).toEqual(DEFAULT_LAYOUT);
     const l = sanitizeLayout({
       rail: true,
-      order: ['datasets', 'datasets', 'gone', 'today'],
-      hidden: ['library', 'gone'],
+      order: ['datasets', 'datasets', 'gone', 'goals'],
+      hidden: ['goals', 'gone'],
     });
     expect(l.rail).toBe(true);
     expect([...l.order].sort()).toEqual([...WIDGETS].sort());
-    expect(l.hidden).toEqual(['library']);
-    expect(l.order.indexOf('datasets')).toBeLessThan(l.order.indexOf('today')); // the learner's order is kept
-    expect(l.order.indexOf('sections')).toBe(l.order.indexOf('today') + 1); // a missing one follows its neighbour
+    // what the learner chose stays: order, hidden parts, and parts that a later version adds are not shown unasked
+    expect(visible(l)).toEqual(['datasets']);
+    expect(l.order.indexOf('datasets')).toBeLessThan(l.order.indexOf('goals'));
+  });
+  it('every part has a name and one place in every ready-made arrangement', () => {
+    for (const [name, p] of Object.entries(PRESETS)) {
+      expect([...p.order].sort(), name).toEqual([...WIDGETS].sort());
+      expect(visible(p).length, name).toBeGreaterThan(0);
+      expect(presetOf(p), name).toBe(name);
+      expect(kept({ ...DEFAULT_LAYOUT, ...p }), name).toEqual({ ...DEFAULT_LAYOUT, ...p });
+    }
+    for (const w of WIDGETS)
+      for (const lang of ['en', 'ar'] as const) expect(STRINGS[lang][WIDGET[w].title as 'nav.cs'], w).toBeTruthy();
+  });
+  it('the arrangement of version 3.5.1 and Release S goes over: the one part "today" becomes its parts', () => {
+    const old = (order: string[], hidden: string[] = []) => sanitizeLayout({ rail: true, order, hidden });
+    const today = ['continue', 'reviews', 'daily', 'practice', 'goals', 'puzzles', 'results'];
+    // stored by every change of the menu, not a choice about Home
+    expect(old(['today', 'sections', 'library', 'recent', 'datasets'])).toEqual({ ...DEFAULT_LAYOUT, rail: true });
+    expect(visible(old(['library', 'today', 'sections', 'recent', 'datasets'], ['datasets']))).toEqual([
+      'library',
+      ...today,
+      'sections',
+      'recent',
+    ]);
+    expect(visible(old(['today', 'sections', 'library', 'recent', 'datasets'], ['today']))).toEqual([
+      'sections',
+      'library',
+      'recent',
+      'datasets',
+    ]);
+    expect(visible(old(['datasets', 'today']))).toEqual(['datasets', ...today, 'sections', 'library', 'recent']);
+    const l = old(['library', 'today'], ['sections']);
+    expect(kept(l)).toEqual(l); // and stays so once it is stored in the new form
+  });
+  it('the standard arrangement is not stored, so that it follows the next version', () => {
+    expect(storedLayout({ ...DEFAULT_LAYOUT, rail: true })).toEqual({ reading: 'app', rail: true, closed: [] });
+    const mine = moveWidget(DEFAULT_LAYOUT, 'lessons', -1);
+    expect(storedLayout(mine)).toEqual(mine);
+    expect(presetOf(mine)).toBeNull();
+    expect(presetOf(moveWidget(mine, 'lessons', 1))).toBe('standard');
   });
   it('a widget moves past the next visible one, and stops at the ends', () => {
-    const l = { ...DEFAULT_LAYOUT, hidden: ['sections' as const] };
-    const down = moveWidget(l, 'today', 1);
-    expect(down.order.filter((w) => w !== 'sections')).toEqual(['library', 'today', 'recent', 'datasets']);
-    expect(moveWidget(down, 'today', -1).order).toEqual(l.order);
-    expect(moveWidget(l, 'today', -1)).toBe(l);
-    expect(moveWidget(l, 'datasets', 1)).toBe(l);
+    const l: Layout = { ...DEFAULT_LAYOUT, order: ['goals', 'sections', ...WIDGETS.filter((w) => w !== 'goals' && w !== 'sections')], hidden: ['sections'] }; // prettier-ignore
+    const down = moveWidget(l, 'goals', 1);
+    expect(visible(down).slice(0, 2)).toEqual(['continue', 'goals']);
+    expect(moveWidget(down, 'goals', -1).order).toEqual(l.order);
+    expect(moveWidget(l, 'goals', -1)).toBe(l);
+    expect(moveWidget(l, visible(l).at(-1)!, 1)).toBe(l);
     expect(moveWidget(l, 'sections', 1)).toBe(l);
   });
 });

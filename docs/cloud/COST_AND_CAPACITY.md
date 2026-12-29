@@ -125,7 +125,7 @@ maximum 15.1 ms, 0 errors. The peaks fall in the minutes with sign-ins and first
 |---|---|---|---|
 | Weekly, with the backup | Rows read/written per day, storage | Dashboard → Storage & Databases → D1 → `algevia-personal` → Metrics; or `npx wrangler d1 info algevia-personal --config wrangler.deploy.jsonc --env production` | the 20 % / 60 % rows above |
 | Weekly | Requests, errors, CPU time per invocation | Dashboard → Workers & Pages → `algevia-personal-api-production` → Metrics | > 20,000 requests/day; any Error 1027 (daily limit) or 1102 (CPU) |
-| After each release | `node scripts/verify-worker.mjs <url> --mode on --schema 4` | owner's machine | any FAIL |
+| After each release | `node scripts/verify-worker.mjs <url> --mode on --schema <n>` | owner's machine | any FAIL |
 | Always | The app's sync card (queue length, last sync, "Cloud unavailable") | the app | queue not draining for a day |
 
 Usage e-mail notifications: the Workers pricing page mentions spending limits and e-mail alerts only for paid usage;
@@ -164,3 +164,25 @@ GitHub Pages traffic and Actions minutes (unchanged by this track); GitHub OAuth
   separate Free account for Algevia (`CL-005_RELEASE_GUIDE.md` §2).
 - CL-002 measured storage per attempt, rows written/read per attempt mutation, change-feed probes, batch size and
   validation time (above). The remaining [estimate] rows become measured values in CL-006 (first month of real use).
+
+## 8. Unfinished puzzles and learning progress (Algevia 4.0 Release Z, D-89)
+
+**Measured on local D1** (`design-schema.test.ts`, a 20 KB crossword state): the first state of a puzzle writes 4 rows, each
+later one and the end 3 (table row, `rev` index, revision counter); 6–10 rows are read. Checking a request filled with
+the largest states (156 KB) takes 1.3 ms median, 2.6 ms at the 99th percentile (Node, a proxy for the Worker).
+
+**Size.** A state takes 1.3–20.5 KB (measured per puzzle type), at most 48 KiB; the tombstone of an ended puzzle keeps no
+board. A hundred unfinished puzzles stay below 2.1 MB of the 500 MB.
+
+**Rate, per day.** A state is sent when a puzzle is left or hidden and otherwise at most every 2 minutes while it is played;
+unchanged states are never sent. One cycle is a push and a pull.
+
+| Use | States | Rows written | Requests | Rows read |
+|---|---|---|---|---|
+| Two hours of puzzles, 20 breaks | ~80 | ~240 (0.2 %) | ~160 (0.2 %) | ~2,000 (0.04 %) |
+| Twelve hours on two devices, 200 breaks | ~920 | ~2,800 (2.8 %) | ~1,850 (1.9 %) | ~23,000 (0.5 %) |
+| Around the clock on two devices (bound) | ~1,440 | ~4,300 (4.3 %) | ~2,900 (2.9 %) | ~36,000 (0.7 %) |
+
+The table is an **[estimate]** from the measured rows and the limits in the code. Every line stays below the 20 % at which §5
+asks for an investigation. Lesson and card records are written like other personal items (§2); a pull reads one more row
+for each of the two tables, only when the device asked for them.

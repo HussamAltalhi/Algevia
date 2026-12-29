@@ -2,7 +2,7 @@
 // concept graph, the records and the day: no randomness and no score of its own. Every step carries the evidence that
 // asked for it, in the order of the path, and nothing is locked: the learner may open any lesson at any time.
 import type { ConceptMap } from '../learn/graph.ts';
-import type { ConceptTest, PubConcept } from '../learn/types.ts';
+import type { ConceptTest, GraphConcept } from '../learn/types.ts';
 import { shown, type ConceptState } from './concepts.ts';
 import { cellKey, MIN_OUTCOMES, type MasteryMap } from './mastery.ts';
 import { dayOf } from './metrics.ts';
@@ -83,7 +83,7 @@ export function practiceFor(
 
 /** Everything left to do until each concept of the path is shown by evidence, in order. */
 export function nextSteps(x: StepInput): NextStep[] {
-  const taught = new Map<string, PubConcept[]>();
+  const taught = new Map<string, GraphConcept[]>();
   for (const c of x.map.values()) if (c.lesson) taught.set(c.lesson, [...(taught.get(c.lesson) ?? []), c]);
   const today = dayOf(x.now);
   const now: NextStep[] = [];

@@ -3,7 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Difficulty } from '../../src/core/types.ts';
 import { CATEGORIES } from '../../src/engines/math/registry.ts';
-import { allocate, DEFAULT_SMART, normalizeConfig, planSmart, recentIds } from '../../src/learning/adaptive.ts';
+import {
+  allocate,
+  DEFAULT_SMART,
+  mostNeeded,
+  normalizeConfig,
+  planSmart,
+  recentIds,
+} from '../../src/learning/adaptive.ts';
 import { dailyPlan, dailyStatus, dateKey, dayNumber, normalizeGoals, progress } from '../../src/learning/daily.ts';
 import { computeMastery, masteryOf } from '../../src/learning/mastery.ts';
 import { dayOf } from '../../src/learning/metrics.ts';
@@ -293,6 +300,20 @@ describe('Smart Practice selection (Release A)', () => {
     expect([c04.length, c01.length]).toEqual([13, 7]); // weights 3 : 1.5
     expect(c04[0]).toMatchObject({ level: 1, reason: { code: 'weak', n: 0, level: 1 } });
     expect(c01[0]).toMatchObject({ level: 2, reason: { code: 'frontier', level: 2 } });
+  });
+
+  it('Home names the category that Smart Practice gives most to, with the same reason (Release Z)', () => {
+    expect(mostNeeded(mastery, ['C01-A', 'C04'])).toMatchObject({
+      category: 'C04',
+      reason: { code: 'weak', level: 1 },
+    });
+    // equal need: the lower accuracy, then the given order
+    const half = [
+      ...Array.from({ length: 6 }, (_, i) => practice(`A${i}`, [i < 2 ? 'ok' : 'bad'], 0, 'C05', 1)),
+      ...Array.from({ length: 6 }, (_, i) => practice(`B${i}`, [i < 1 ? 'ok' : 'bad'], 0, 'C06', 1)),
+    ];
+    expect(mostNeeded(computeMastery(half), ['C05', 'C06']).category).toBe('C06');
+    expect(mostNeeded(computeMastery([]), ['C07', 'C02']).category).toBe('C07');
   });
 
   it('not enough history: balanced selection, and says so', () => {

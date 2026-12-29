@@ -22,7 +22,8 @@ import { BOX, type SudokuPuzzle } from '../engines/puzzles/sudoku.ts';
 import { lineCells, matchSelection, normalizeWord, wordCells, type WordSearch } from '../engines/puzzles/wordsearch.ts';
 import { DICT_VERSION } from '../data/dictionaries.ts';
 import { newSession } from '../learning/record.ts';
-import { deletePlay, resultsMemoryOnly, savePlay, saveSession } from '../learning/store.ts';
+import { holdPuzzle, puzzleSync, useOpenHere, usePuzzleSync } from '../learning/puzzlesync.ts';
+import { isUnsaved, saveSession, useUnsaved } from '../learning/store.ts';
 import {
   isPlayKind,
   noteDigits,
@@ -38,6 +39,7 @@ import { useActiveClock } from '../learning/timer.ts';
 import { hasResult, leaveStatus } from '../learning/continuity.ts';
 import { takeRestarted } from '../learning/launch.ts';
 import type { LearningSession, PuzzleItem, PuzzleRef, SessionOrigin } from '../learning/types.ts';
+import '../i18n/versions.strings.ts';
 import { Btn, useT } from './kit.tsx';
 import { crosswordCell } from './puzzles.tsx';
 import { HintBox } from './logic/frame.tsx';
@@ -50,13 +52,22 @@ type Kind = PuzzleItem['kind'];
 /** How the last save of a puzzle went (3.5.1): shown beside the puzzle as a small status line. */
 export type SaveState = 'idle' | 'saving' | 'saved' | 'memory';
 
-/** The recorder and its active-time clock (Release F shows the clock while a logic puzzle is played).
- *  3.5.1 (D-80): with `snapshot` (the generated puzzle), every recorded move also writes the play record — the exact
- *  puzzle and the state passed to `update` — so the puzzle can be resumed after leaving the page, a refresh or a
- *  restart of the browser. The record stays on this device; it is removed when the session is completed. */
 /** Release Y: where the puzzles played below this point come from (the daily pack); recorded with a new session. */
 export const PlayOrigin = createContext<SessionOrigin | undefined>(undefined);
 
+const withTime = (s: LearningSession, activeMs: number): LearningSession => ({
+  ...s,
+  updatedAt: Date.now(),
+  activeMs,
+  items: s.items.map((i) => ({ ...i, activeMs })),
+});
+
+/** The recorder and its active-time clock (Release F shows the clock while a logic puzzle is played).
+ *  3.5.1 (D-80): with `snapshot` (the generated puzzle), every recorded move also writes the play record — the exact
+ *  puzzle and the state passed to `update` — so the puzzle can be resumed after leaving the page, a refresh or a
+ *  restart of the browser. It is removed when the session is completed.
+ *  Release Z (G06, D-89): while the puzzle is open here, it is held (learning/puzzlesync.ts), so that a version from another
+ *  device never replaces the board under the player's hands. */
 export function usePuzzleSession<S = unknown>(
   kind: Kind,
   ref: PuzzleRef,
@@ -72,41 +83,60 @@ export function usePuzzleSession<S = unknown>(
   /** the attempt that ended last on this page: a session that begins after it is a second attempt at the same puzzle, and
    *  takes over its place in a daily pack when it had no result */
   const over = useRef<{ id: string; result: boolean; origin: SessionOrigin | undefined } | null>(null);
-  const last = useRef<Omit<PuzzleItem, 'kind' | 'ref' | 'total' | 'activeMs'> | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const keeps = !!snapshot && isPlayKind(kind);
+  const release = useRef<(() => void) | null>(null);
+  /** another version of this puzzle takes its place: this page saves nothing any more */
+  const dropped = useRef(false);
+  const hold = useCallback(
+    (id: string) => {
+      release.current = holdPuzzle(id, async () => {
+        const s = session.current;
+        dropped.current = true;
+        session.current = null;
+        if (s) await saveSession(withTime(s, clock.ms()));
+      });
+    },
+    [clock],
+  );
+  /** the puzzle is not open here any more, once `saving` is stored */
+  const letGo = useCallback((saving: Promise<unknown> | null) => {
+    const free = release.current;
+    release.current = null;
+    void Promise.resolve(saving)
+      .catch(() => undefined)
+      .then(() => {
+        free?.();
+        if (saving) puzzleSync()?.left();
+      });
+  }, []);
+  /** Time spent on other devices that was added to the stored puzzle while it is open here belongs to it. */
+  const take = useCallback(
+    (saved: LearningSession) => {
+      const s = session.current;
+      if (s?.id !== saved.id || !saved.cloud) return;
+      clock.add(saved.cloud.added - (s.cloud?.added ?? 0));
+      session.current = { ...s, cloud: saved.cloud };
+    },
+    [clock],
+  );
   const finish = useCallback(() => {
     const s = session.current;
     session.current = null;
-    if (s && s.status === 'active') {
-      // an unsolved puzzle stays paused (active) so it can be continued (learning/continuity.ts)
-      const status = leaveStatus(s);
-      const ms = clock.ms();
-      void saveSession({
-        ...s,
-        status,
-        updatedAt: Date.now(),
-        activeMs: ms,
-        items: s.items.map((i) => ({ ...i, activeMs: ms })),
-        ...(status === 'completed' ? { endedAt: Date.now() } : {}),
-      });
-      if (status === 'completed') void deletePlay(s.id);
-    }
-  }, [clock]);
+    if (!s) return letGo(null);
+    // an unsolved puzzle stays paused (active) so it can be continued (learning/continuity.ts)
+    const status = leaveStatus(s);
+    const n = withTime(s, clock.ms());
+    letGo(saveSession({ ...n, status, ...(status === 'completed' ? { endedAt: n.updatedAt } : {}) }));
+  }, [clock, letGo]);
   // the active time is saved whenever the page is hidden or unloaded, not only on the next move (3.5.1)
   useEffect(() => {
     const flush = () => {
       const s = session.current;
-      if (!s || s.status !== 'active') return;
-      const ms = clock.ms();
-      const n: LearningSession = {
-        ...s,
-        updatedAt: Date.now(),
-        activeMs: ms,
-        items: s.items.map((i) => ({ ...i, activeMs: ms })),
-      };
+      if (!s) return;
+      const n = withTime(s, clock.ms());
       session.current = n;
-      void saveSession(n);
+      void saveSession(n).then(take);
     };
     const onVis = () => {
       if (document.visibilityState === 'hidden') flush();
@@ -117,7 +147,7 @@ export function usePuzzleSession<S = unknown>(
       removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', onVis);
     };
-  }, [clock]);
+  }, [clock, take]);
   // a new puzzle (or leaving the page) completes or pauses the previous puzzle's session
   const resumeId =
     resume &&
@@ -127,17 +157,18 @@ export function usePuzzleSession<S = unknown>(
       ? resume.id
       : null;
   useEffect(() => {
+    dropped.current = false;
     if (resumeId && resume) {
       session.current = resume;
       clock.reset(resume.activeMs);
+      hold(resumeId);
     } else clock.reset();
-    last.current = null;
     return finish;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the resumed session is read once, when its puzzle opens
-  }, [ref.id, clock, finish, resumeId]);
+  }, [ref.id, clock, finish, hold, resumeId]);
   const update = useCallback(
     (p: Omit<PuzzleItem, 'kind' | 'ref' | 'total' | 'activeMs'>, done = false, state?: S) => {
-      last.current = p;
+      if (dropped.current) return;
       const ms = clock.ms();
       const now = session.current;
       const before = !now && over.current?.id === ref.id ? over.current : null;
@@ -158,53 +189,58 @@ export function usePuzzleSession<S = unknown>(
         ...(done ? { status: 'completed', endedAt: Date.now() } : {}),
       };
       session.current = done ? null : s;
-      if (keeps) setSaveState('saving');
-      const saving = saveSession(s).then((saved) => {
-        if (!done && session.current?.id === saved.id) session.current = saved;
-        return saved;
-      });
-      if (!keeps) return;
-      void saving
-        .then(async (saved) => {
-          if (done || saved.status !== 'active') {
-            await deletePlay(s.id);
-            return !resultsMemoryOnly();
-          }
-          if (state === undefined) return !resultsMemoryOnly();
-          return savePlay({
-            id: s.id,
-            schema: PLAY_SCHEMA,
-            kind,
-            puzzleId: ref.id,
-            updatedAt: s.updatedAt,
-            puzzle: snapshot,
-            state,
-          });
-        })
-        .then((ok) => setSaveState(ok ? 'saved' : 'memory'))
-        .catch(() => setSaveState('memory'));
+      if (!now && !done) hold(s.id);
+      setSaveState('saving');
+      const saving = saveSession(
+        s,
+        keeps && !done && state !== undefined
+          ? {
+              play: {
+                id: s.id,
+                schema: PLAY_SCHEMA,
+                kind,
+                puzzleId: ref.id,
+                updatedAt: s.updatedAt,
+                puzzle: snapshot,
+                state,
+              },
+            }
+          : {},
+      );
+      saving.then(
+        (saved) => {
+          take(saved);
+          setSaveState(isUnsaved(saved.id) ? 'memory' : 'saved');
+        },
+        () => setSaveState('memory'),
+      );
+      if (done) letGo(saving);
     },
-    [kind, ref, total, language, clock, keeps, snapshot, origin],
+    [kind, ref, total, language, clock, keeps, snapshot, origin, hold, letGo, take],
   );
   return { update, clock, saveState };
 }
 
-/** Records one puzzle's play as a learning session (created on the first move, completed at the end). */
-export function usePuzzleRecorder(kind: Kind, ref: PuzzleRef, total: number, language: 'ar' | 'en') {
-  return usePuzzleSession(kind, ref, total, language).update;
-}
-
-/** "Saving… / Saved on this device / Unable to save" beside a resumable puzzle (3.5.1). */
-export function SaveNote({ state }: { state: SaveState }) {
+/** "Saving… / Saved on this device / Unable to save" beside a puzzle (3.5.1) and, when the owner continues puzzles on other
+ *  devices, what the account knows of it (Release Z). */
+export function SaveNote({ state: last }: { state: SaveState }) {
   const t = useT();
+  const unsaved = useUnsaved();
+  // what could not be stored at first can have been stored since (the notice above the page)
+  const state = last === 'memory' && unsaved === 0 ? 'saved' : last;
+  const sync = usePuzzleSync();
+  const id = useOpenHere().at(-1);
   if (state === 'idle') return null;
+  const account = state === 'saved' && sync?.on && id ? sync.info.get(id)?.state : undefined;
   return (
     <span
       className={`text-xs ${state === 'memory' ? 'font-semibold text-danger' : 'text-sub'}`}
       data-testid="save-state"
       data-state={state}
+      data-account={account}
     >
       {t(`save.${state}`)}
+      {account && ` · ${t(`version.state.${account}`)}`}
     </span>
   );
 }
@@ -419,7 +455,8 @@ export function WordSearchPlay({
         mark(null, null);
       }
     }
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && anchor) {
+      e.preventDefault();
       mark(null, null);
     }
   };
@@ -541,6 +578,7 @@ export function WordSearchPlay({
                     tabIndex={r === 0 && c === 0 ? 0 : -1}
                     aria-selected={sel || wi !== undefined}
                     onKeyDown={(e) => onKey(e, r, c)}
+                    data-keys
                     className={`focus-ring relative flex items-center justify-center border border-line/60 font-semibold ${sel ? 'bg-accent text-accent-ink' : wi !== undefined ? FOUND_COLORS[wi % FOUND_COLORS.length] : ''} ${hintStart.has(k) ? 'ring-2 ring-inset ring-accent' : ''} ${po ? 'bg-accent/15 ring-2 ring-inset ring-accent' : ''}`}
                     style={{ height: cellSize, fontSize: `calc(${cellSize} * 0.5)` }}
                   >

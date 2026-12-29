@@ -6,6 +6,8 @@ import { Btn, Card, MathTex, useT } from '../kit.tsx';
 import { EmptyState, PageHeader } from '../parts.tsx';
 import { normalizeText } from '../search.ts';
 import { useHashValue } from '../useHashParam.ts';
+import { BookmarkButton } from './BookmarkButton.tsx';
+import { ContentNotes } from './ContentNotes.tsx';
 import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
 import { ExampleView } from './LessonView.tsx';
 import { lessonHref, MissingNote, SearchField, textLink } from './shared.tsx';
@@ -31,9 +33,13 @@ function Formula({ f, x, open, onToggle }: { f: PubFormula; x: LearnIndex; open:
     <Card
       title={<Say b={f.name} />}
       actions={
-        <Btn variant="ghost" onClick={onToggle} aria-expanded={open} data-testid="formula-toggle">
-          {t(open ? 'formulas.less' : 'formulas.more')}
-        </Btn>
+        <span className="flex items-center gap-1">
+          <Btn variant="ghost" onClick={onToggle} aria-expanded={open} data-testid="formula-toggle">
+            {t(open ? 'formulas.less' : 'formulas.more')}
+          </Btn>
+          <BookmarkButton of={{ type: 'formula', id: f.id, title: f.name }} />
+          {open && <ContentNotes of={{ type: 'formula', id: f.id, title: f.name }} />}
+        </span>
       }
     >
       <div className="flex flex-col gap-3" data-testid="formula" data-formula={f.id}>

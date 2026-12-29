@@ -15,6 +15,7 @@ interface Project {
   dir: string;
   run: (args: string[]) => string;
   query: (sql: string) => Record<string, unknown>[];
+  queryEach: (sqls: string[]) => Record<string, unknown>[][];
 }
 const B = backup as {
   LOCAL_DB: string;
@@ -44,6 +45,8 @@ const PERSONAL = [
   'learning_sessions',
   'personal_items',
   'puzzle_sessions',
+  'puzzle_snapshots',
+  'learning_items',
   'sessions',
   'meta',
 ];
@@ -102,14 +105,30 @@ function seedSql(): string {
   lines.push(
     `INSERT INTO puzzle_sessions (id, activity, mode, status, started_at, body, device_id, mutation_id, changed_at, rev, deleted_at) VALUES ('${ULID(6)}', 'kakuro', 'play', 'completed', ${now}, '{"id":"${ULID(6)}","activity":"kakuro"}', '${ULID(1)}', '${ULID(304)}', ${now + 64}, 36, NULL);`,
   );
-  lines.push(`UPDATE meta SET value = 36 WHERE key = 'rev';`);
+  const snap = JSON.stringify({
+    id: ULID(7),
+    activity: 'sudoku',
+    format: 1,
+    session: { note: "it's" },
+    play: null,
+    times: { [ULID(1)]: 60_000 },
+  }).replace(/'/g, "''");
+  lines.push(
+    `INSERT INTO puzzle_snapshots (id, activity, ended, base_rev, body, device_id, mutation_id, changed_at, rev, deleted_at) VALUES ('${ULID(7)}', 'sudoku', NULL, 0, '${snap}', '${ULID(1)}', '${ULID(305)}', ${now + 65}, 37, NULL);`,
+    `INSERT INTO puzzle_snapshots (id, activity, ended, base_rev, body, device_id, mutation_id, changed_at, rev, deleted_at) VALUES ('${ULID(8)}', 'chess', 'completed', 37, '{}', '${ULID(1)}', '${ULID(306)}', ${now + 66}, 38, ${now + 66});`,
+    `INSERT INTO learning_items (id, kind, base_rev, body, device_id, mutation_id, changed_at, rev, deleted_at) VALUES ('lesson:drill', 'lesson', 12, '{"id":"lesson:drill","kind":"lesson","updatedAt":${now},"data":{}}', '${ULID(1)}', '${ULID(307)}', ${now + 67}, 39, NULL);`,
+  );
+  lines.push(`UPDATE meta SET value = 39 WHERE key = 'rev';`);
   return lines.join('\n') + '\n';
 }
 
-/** Content digest of a table (all columns, in primary-key order), to prove a restore is identical, not just as large. */
-function digest(p: Project, table: string): string {
-  const rows = p.query(`SELECT * FROM "${table}" ORDER BY 1`);
-  return createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+/** Content digests of the personal tables (all columns, in primary-key order), to prove a restore is identical, not just as
+ * large. */
+function digests(p: Project): Record<string, string> {
+  const rows = p.queryEach(PERSONAL.map((t) => `SELECT * FROM ${t} ORDER BY 1`));
+  return Object.fromEntries(
+    PERSONAL.map((t, i) => [t, createHash('sha256').update(JSON.stringify(rows[i])).digest('hex')]),
+  );
 }
 
 const dirs: string[] = [];
@@ -136,11 +155,12 @@ afterAll(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
 });
 
-describe('backup and restore drill (local, synthetic)', () => {
+// (many Wrangler commands one after the other: beside the browser tests of a full gate they take twice as long)
+describe('backup and restore drill (local, synthetic)', { timeout: 180_000 }, () => {
   it('export → manifest with SHA-256 → verify → restore into an isolated database: identical content', () => {
     const m = B.writeManifest(file, 'drill');
     expect(m.sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(m.schema_version).toBe(7);
+    expect(m.schema_version).toBe(8);
     expect(m.tables).toMatchObject({
       exercise_refs: 30,
       favorites: 25,
@@ -148,6 +168,8 @@ describe('backup and restore drill (local, synthetic)', () => {
       learning_sessions: 2,
       personal_items: 2,
       puzzle_sessions: 1,
+      puzzle_snapshots: 2,
+      learning_items: 1,
       sessions: 1,
       meta: 4,
     });
@@ -156,8 +178,8 @@ describe('backup and restore drill (local, synthetic)', () => {
     const r = B.restoreLocal(file, target.dir);
     expect(r.problems).toEqual([]);
     expect(r.ok).toBe(true);
-    expect(r.meta).toMatchObject({ epoch: 1, rev: 36 });
-    for (const t of PERSONAL) expect(digest(target, t), t).toBe(digest(source, t));
+    expect(r.meta).toMatchObject({ epoch: 1, rev: 39 });
+    expect(digests(target)).toEqual(digests(source));
     // the restored database serves the same tombstones: 5 deletions are kept, so they cannot come back
     expect(target.query('SELECT count(*) AS n FROM favorites WHERE deleted_at IS NOT NULL')[0]!.n).toBe(5);
     evidence.restore = { ok: r.ok, counts: r.counts, sha256: m.sha256, identical: PERSONAL };
@@ -188,7 +210,7 @@ describe('backup and restore drill (local, synthetic)', () => {
       "UPDATE meta SET value = value + 1 WHERE key = 'epoch'; UPDATE meta SET value = value + 1000 WHERE key = 'rev'",
     ]);
     const meta = Object.fromEntries(recovered.query('SELECT key, value FROM meta').map((x) => [x.key, x.value]));
-    expect(meta).toMatchObject({ epoch: 2, rev: 1036 });
+    expect(meta).toMatchObject({ epoch: 2, rev: 1039 });
     evidence.accidentalDeletion = { live: 0, restored: 25, epochAfter: meta.epoch };
   });
 

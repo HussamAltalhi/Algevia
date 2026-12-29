@@ -6,6 +6,7 @@ import { regenerate } from '../../engines/math/registry.ts';
 import { toggleFavorite, useFavorites } from '../../settings/store.ts';
 import { Card, IconBtn, LevelBadge, MathTex, Steps, useT } from '../kit.tsx';
 import { EmptyState, Loading, PageHeader } from '../parts.tsx';
+import { Bookmarks } from '../learn/Bookmarks.tsx';
 import { QuestionTex } from '../Diagram.tsx';
 
 export default function Favorites() {
@@ -32,6 +33,8 @@ export default function Favorites() {
   return (
     <div className="flex flex-col gap-3">
       <PageHeader route="favorites" title={t('fav.title')} />
+      <Bookmarks />
+      <h2 className="mt-2 text-lg font-semibold">{t('fav.exercises')}</h2>
       {favs.length === 0 && (
         <EmptyState action={{ href: '#/math', label: t('nav.mathematics') }}>{t('fav.empty')}</EmptyState>
       )}

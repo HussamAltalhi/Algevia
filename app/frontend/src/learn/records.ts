@@ -1,11 +1,12 @@
 // Algevia 4.0 Release T (A03, A06): what this device remembers about lessons and flashcards, as personal items in
-// algevia-results. Kinds "lesson" and "card" are not among the kinds the server accepts, so they stay on this device
-// (synchronisation is Release Z, with its own consent). Neither is evidence of exercise mastery: mastery, accuracy and
-// the Mistake Bank are computed from learning sessions, and nothing here writes a session.
+// algevia-results. They leave the device only with the owner's choice "lesson progress and bookmarks" (Release Z, D-89;
+// joined with the records of other devices by learning/itemmerge.ts). Neither is evidence of exercise mastery: mastery,
+// accuracy and the Mistake Bank are computed from learning sessions, and nothing here writes a session.
+import { useMemo } from 'react';
 import type { CheckAnswer } from '../learning/concepts.ts';
 import { dayOf } from '../learning/metrics.ts';
 import { advance, type EventResult, type Leitner } from '../learning/review.ts';
-import { getItem, putItem, useItems, type PersonalItem } from '../learning/store.ts';
+import { changeItem, useItems, type PersonalItem } from '../learning/store.ts';
 
 export const LESSON_KIND = 'lesson';
 export const CARD_KIND = 'card';
@@ -20,6 +21,11 @@ export interface LessonRecord {
   finishedAt?: number;
   /** the edition that was finished */
   version?: number;
+  /** Release Z: when that mark was last set or taken back */
+  markedAt?: number;
+  /** Release Z (G04): the part of the lesson where reading stopped, and the learning path it was last opened from */
+  place?: { part: string; at: number };
+  path?: { id: string; at: number };
   /** knowledge checks: the first answer, the number of tries and (Release X) the first answer of each later day */
   checks: Record<string, CheckRecord>;
 }
@@ -30,7 +36,7 @@ export interface CheckRecord {
   again?: { ok: boolean; at: number }[];
 }
 /** Later days kept per question: the latest decides, so older ones may go. */
-const MAX_AGAIN = 10;
+export const MAX_AGAIN = 10;
 const blank = (now: number): LessonRecord => ({ openedAt: now, lastAt: now, checks: {} });
 /** Stored values are untrusted. */
 export function readLessonRecord(x: unknown): LessonRecord | null {
@@ -46,35 +52,39 @@ export function readLessonRecord(x: unknown): LessonRecord | null {
     const again = Array.isArray(c.again) ? c.again.filter(answer) : [];
     return [[id, { ok: c.ok, at: c.at, tries: c.tries, ...(again.length ? { again } : {}) }]];
   });
+  const { place, path } = o;
   return {
     openedAt: o.openedAt,
     lastAt: o.lastAt,
     ...(time(o.finishedAt) ? { finishedAt: o.finishedAt } : {}),
     ...(typeof o.version === 'number' ? { version: o.version } : {}),
+    ...(time(o.markedAt) ? { markedAt: o.markedAt } : {}),
+    ...(place && typeof place.part === 'string' && time(place.at)
+      ? { place: { part: place.part.slice(0, 60), at: place.at } }
+      : {}),
+    ...(path && typeof path.id === 'string' && time(path.at)
+      ? { path: { id: path.id.slice(0, 60), at: path.at } }
+      : {}),
     checks: Object.fromEntries(checks),
   };
 }
-// changes to one lesson follow each other, so that a check answered while the opening is saved is not lost
-let queue: Promise<unknown> = Promise.resolve();
-function change(lesson: string, f: (r: LessonRecord) => LessonRecord, now: number): Promise<void> {
-  const next = queue.then(async () => {
-    const id = `${LESSON_KIND}:${lesson}`;
-    const r = readLessonRecord((await getItem(id))?.data) ?? blank(now);
-    await putItem({ id, kind: LESSON_KIND, updatedAt: now, data: f(r) });
-  });
-  queue = next.catch(() => {});
-  return next;
-}
-export const openedLesson = (id: string, now = Date.now()) => change(id, (r) => ({ ...r, lastAt: now }), now);
+// read and written in one transaction, so that a check answered while the opening is saved is not lost
+const change = (lesson: string, f: (r: LessonRecord) => LessonRecord, now: number): Promise<unknown> =>
+  changeItem(`${LESSON_KIND}:${lesson}`, LESSON_KIND, (data) => f(readLessonRecord(data) ?? blank(now)), { at: now });
+export const openedLesson = (id: string, now = Date.now(), path?: string) =>
+  change(id, (r) => ({ ...r, lastAt: now, ...(path ? { path: { id: path, at: now } } : {}) }), now);
+/** Reading stopped, or goes on, at this part (ui/learn/reading.ts). */
+export const readingAt = (id: string, part: string, now = Date.now()) =>
+  change(id, (r) => ({ ...r, lastAt: now, place: { part, at: now } }), now);
 export const finishLesson = (id: string, version: number | null, now = Date.now()) =>
   change(
     id,
-    ({ openedAt, lastAt, checks }) => ({
-      openedAt,
-      lastAt,
-      checks,
-      ...(version === null ? {} : { finishedAt: now, version }),
-    }),
+    (r) => {
+      const next: LessonRecord = { ...r, markedAt: now };
+      delete next.finishedAt;
+      delete next.version;
+      return version === null ? next : { ...next, finishedAt: now, version };
+    },
     now,
   );
 export const answeredCheck = (id: string, check: string, ok: boolean, now = Date.now()) =>
@@ -104,7 +114,7 @@ export const lessonRecords = (items: PersonalItem[]): LessonRecords =>
 /** Null while loading. */
 export function useLessonRecords(): LessonRecords | null {
   const items = useItems(LESSON_KIND);
-  return items && lessonRecords(items);
+  return useMemo(() => items && lessonRecords(items), [items]);
 }
 /** Every counted answer to the questions of the lessons (learning/concepts.ts decides which one is in force). */
 export const lessonAnswers = (records: LessonRecords): CheckAnswer[] =>
@@ -151,17 +161,12 @@ export const cardRecords = (items: PersonalItem[]): CardRecords =>
   new Map(items.map((i) => [i.id.slice(CARD_KIND.length + 1), readCardReviews(i.data)]));
 export function useCardRecords(): CardRecords | null {
   const items = useItems(CARD_KIND);
-  return items && cardRecords(items);
+  return useMemo(() => items && cardRecords(items), [items]);
 }
-export function reviewCard(card: string, g: Grade, now = Date.now()): Promise<void> {
-  const next = queue.then(async () => {
-    const id = `${CARD_KIND}:${card}`;
-    const reviews = [...readCardReviews((await getItem(id))?.data), { at: now, g }];
-    await putItem({ id, kind: CARD_KIND, updatedAt: now, data: { reviews } });
+export const reviewCard = (card: string, g: Grade, now = Date.now()): Promise<unknown> =>
+  changeItem(`${CARD_KIND}:${card}`, CARD_KIND, (data) => ({ reviews: [...readCardReviews(data), { at: now, g }] }), {
+    at: now,
   });
-  queue = next.catch(() => {});
-  return next;
-}
 /** Today's cards: due ones first (longest overdue first), then up to `fresh` cards never seen, in their given order. */
 export function cardQueue(ids: readonly string[], records: CardRecords, now: number, fresh = 10): string[] {
   const today = dayOf(now);

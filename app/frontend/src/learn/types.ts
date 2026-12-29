@@ -171,6 +171,11 @@ export interface PubConcept extends Concept {
   /** what to recall about it: the summary of that lesson */
   recall?: Bi[];
 }
+/** What the rules of personal learning read of a concept. graph.json holds this of every concept (Release Z, G09). */
+export type GraphConcept = Pick<PubConcept, 'id' | 'lesson' | 'requires' | 'tests' | 'assumed'>;
+export interface Graph {
+  concepts: GraphConcept[];
+}
 export type PubTerm = Omit<Term, 'variantOf'> & { lessons: string[] };
 export type PubFormula = Omit<Formula, 'example'> & { example: PubExample; lessons: string[] };
 /** <domain>/reference.json: everything of a domain except the lessons themselves */
@@ -193,6 +198,9 @@ export interface LessonEntry extends FileStamp {
   level: Lesson['level'];
   minutes: number;
   version: number;
+  /** Release Z (G10): the lessons that teach what this one requires, as positions in curriculum order (places.ts
+   *  allPlaces); computed from the concept graph, absent when there are none */
+  needs?: number[];
 }
 export interface IndexTopic {
   id: string;
@@ -216,4 +224,12 @@ export interface LearnIndex {
   contentVersion: string;
   domains: IndexDomain[];
   paths: Path[];
+  /** Release Z (G01): names.json, see Names */
+  names: FileStamp;
+  /** Release Z (G09): graph.json, see Graph: Home computes with it what the other pages read from the references */
+  graph: FileStamp;
 }
+/** Names of concepts, terms and formulas for the search, by domain: identifier, English, Arabic, abbreviation. The search
+ *  needs no more; the entries themselves are read from the reference file of their domain when one is opened. */
+export type Name = [id: string, en: string, ar: string, abbr?: string];
+export type Names = Record<string, { concepts: Name[]; terms: Name[]; formulas: Name[] }>;

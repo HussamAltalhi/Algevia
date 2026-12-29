@@ -27,8 +27,10 @@ export function servePublicData(override?: (url: string) => Uint8Array | string 
 
 class MemoryCache {
   entries = new Map<string, { body: ArrayBuffer; headers: [string, string][] }>();
-  async match(req: string | URL | Request) {
-    const e = this.entries.get(abs(req));
+  async match(req: string | URL | Request, options?: CacheQueryOptions) {
+    const path = (u: string) => u.split('?')[0];
+    const same = options?.ignoreSearch ? [...this.entries.keys()].find((u) => path(u) === path(abs(req))) : abs(req);
+    const e = same === undefined ? undefined : this.entries.get(same);
     return e ? new Response(e.body.slice(0), { headers: e.headers }) : undefined;
   }
   async put(req: string | URL | Request, res: Response) {

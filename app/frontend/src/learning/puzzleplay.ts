@@ -2,12 +2,13 @@
 //
 // Model (docs/ASSESSMENT.md §22):
 //  - The LearningSession stays the identity of a play: its id, the puzzle reference (id, fingerprint, generator
-//    version, seed, parameters), hints, reveal, progress and active time. It is unchanged in shape and synchronises
-//    exactly as before (only under the owner's "Also sync my learning results" choice).
+//    version, seed, parameters), hints, reveal, progress and active time. When finished it synchronises like every
+//    result (only under the owner's "Learning results" choice).
 //  - A PlayRecord (store "play" of algevia-results, keyed by the session id) adds what the session does not hold: the
 //    generated puzzle itself (so a resumed puzzle never depends on regenerating it with a newer dictionary or
-//    generator) and the puzzle-specific state below (pencil marks, found words, tile arrangement, …). It stays on this
-//    device and is removed when the session is completed, ended or discarded.
+//    generator) and the puzzle-specific state below (pencil marks, found words, tile arrangement, …). It is removed when
+//    the session is completed, ended or discarded, and leaves this device only together with its session, under the
+//    owner's separate choice "Unfinished puzzles" (Release Z, D-89, src/cloud/puzzles.ts).
 //  - Eleven puzzles use it: Sudoku, crosswords, word search, number search, sliding tiles and memory pairs, and since
 //    Release Y chess, cryptograms, anagrams, arithmetic crosswords and mental arithmetic. The eleven other logic boards
 //    keep resuming from the session's `progress` (Release N), unchanged.

@@ -102,7 +102,7 @@ npx wrangler d1 migrations list algevia-personal-staging --remote --config wrang
 npx wrangler d1 migrations apply algevia-personal-staging --remote --config wrangler.deploy.jsonc --env staging
 ```
 
-Migrations are forward-only and versioned (`migrations/0001`…`0007`); `SCHEMA_VERSION` in `src/config.ts` must equal
+Migrations are forward-only and versioned (`migrations/0001`…`0008`); `SCHEMA_VERSION` in `src/config.ts` must equal
 the newest. Before any later migration on production: export and manifest first (§8, level 5).
 
 ## 5. Staging
@@ -130,17 +130,18 @@ environment gets its own keys and its own OAuth App.
 
 ### 5.2 Staging checklist
 
-Completed on 2026-12-09 with the results in `CL-005_STAGING_REPORT.md` (D-58); kept as the procedure for repeats.
+Completed on 2026-12-09 with the results in `CL-005_STAGING_REPORT.md` (D-58); kept as the procedure for repeats. Here and
+below, `<n>` after `--schema` is the number of the newest file in `cloud/worker/migrations`.
 
 - [ ] `npm run check` passes; `node scripts/preflight.mjs --env staging` passes (with `CLOUD_MODE` `off` for now).
 - [ ] Migrations applied to `algevia-personal-staging` (§4).
 - [ ] `node scripts/new-key.mjs | npx wrangler secret put STATE_KEY …` and `… ACCESS_KEY …` (§5.1).
 - [ ] `npx wrangler deploy --config wrangler.deploy.jsonc --env staging` → note the address it prints.
-- [ ] `node scripts/verify-worker.mjs https://<staging host> --app-origin http://127.0.0.1:4174 --mode off --schema 4` → PASSED.
+- [ ] `node scripts/verify-worker.mjs https://<staging host> --app-origin http://127.0.0.1:4174 --mode off --schema <n>` → PASSED.
 - [ ] Register the staging OAuth App with callback `https://<staging host>/v1/auth/github/callback`
       (`GITHUB_OAUTH_SETUP.md` §1), fill its client id, set `GITHUB_CLIENT_SECRET` and `OWNER_GITHUB_ID`.
 - [ ] Set staging `CLOUD_MODE` to `on`, preflight, deploy again.
-- [ ] `node scripts/verify-worker.mjs https://<staging host> --app-origin http://127.0.0.1:4174 --client-id <staging id> --mode on --schema 4` → PASSED.
+- [ ] `node scripts/verify-worker.mjs https://<staging host> --app-origin http://127.0.0.1:4174 --client-id <staging id> --mode on --schema <n>` → PASSED.
 - [ ] Local build against staging (from `app/frontend`, new window):
 
       ```powershell
@@ -199,7 +200,7 @@ procedure that was used.
 - [ ] `npx wrangler d1 migrations apply algevia-personal --remote --config wrangler.deploy.jsonc --env production`.
 - [ ] `STATE_KEY` and `ACCESS_KEY` with `new-key.mjs` (new values, not staging's).
 - [ ] `npx wrangler deploy --config wrangler.deploy.jsonc --env production`.
-- [ ] `node scripts/verify-worker.mjs https://<production host> --mode off --schema 4` → PASSED.
+- [ ] `node scripts/verify-worker.mjs https://<production host> --mode off --schema <n>` → PASSED.
 
 ### 6.2 OAuth App and secrets
 
@@ -209,7 +210,7 @@ procedure that was used.
 ### 6.3 Cloud on at the Worker
 
 - [ ] Production `CLOUD_MODE` → `on`; preflight; deploy.
-- [ ] `node scripts/verify-worker.mjs https://<production host> --client-id <production id> --mode on --schema 4` → PASSED
+- [ ] `node scripts/verify-worker.mjs https://<production host> --client-id <production id> --mode on --schema <n>` → PASSED
       (it only reads; it starts but never completes a sign-in and writes nothing).
 
 ### 6.4 Frontend (two separate approvals)
@@ -227,7 +228,7 @@ procedure that was used.
 - [ ] Settings → cloud on → sign in → favourites/settings preview → consent → "Synced".
 - [ ] Second device (phone) signs in and receives them; the installed iPhone web app redirect is checked.
 - [ ] Reload → "Sign in to sync", queue kept; nothing stored in browser storage (DevTools).
-- [ ] `node scripts/verify-worker.mjs https://<production host> --mode on --schema 4` passes again.
+- [ ] `node scripts/verify-worker.mjs https://<production host> --mode on --schema <n>` passes again.
 - [ ] First backup: export, manifest, verify, restore-local, copy off the machine (`BACKUP_AND_RESTORE.md` §2).
 - [ ] Dashboard metrics checked once (`COST_AND_CAPACITY.md` §5). Weekly from then on.
 
@@ -241,6 +242,7 @@ Fastest first. None of them deletes anything on a device; queued changes wait.
 | 2. **Emergency stop (Worker)** | Anything suspicious; quota trouble; a bad release | Set `CLOUD_MODE` to `off` (everything but `/v1/health` answers `503`) or `read-only` (no pushes) in `wrangler.deploy.jsonc`, then `npx wrangler deploy --config wrangler.deploy.jsonc --env production`; check with `verify-worker.mjs --mode off` | set back to `on`, deploy |
 | 2b. Revoke every session | Suspected credential misuse | `node scripts/new-key.mjs \| npx wrangler secret put ACCESS_KEY --config wrangler.deploy.jsonc --env production` and `npx wrangler d1 execute algevia-personal --remote --config wrangler.deploy.jsonc --env production --command "UPDATE sessions SET revoked_at = unixepoch()*1000 WHERE revoked_at IS NULL"` | sign in again |
 | 3. Code rollback | A new Worker version is wrong | `npx wrangler versions list --config wrangler.deploy.jsonc --env production` (the 10 most recent versions), then `npx wrangler rollback <version-id> --config wrangler.deploy.jsonc --env production` (code only; never undoes a migration or data) | deploy the fixed version |
+| 3b. Site rollback | A new site version is wrong (its tag or commit is deployed again) | Roll back the site first, the Worker only afterwards: the site of Release Z sends entities that an older Worker refuses with `400`. A browser that has already opened the newer site keeps `algevia-personal` version 4, which an older site cannot open: the app works, synchronisation says "saved by a newer version" and waits | publish the newer site again |
 | 4. Frontend off | The cloud should disappear from the site | Delete the repository variable `ALGEVIA_API_ORIGIN` and re-run "Deploy to GitHub Pages" (or the next push to `main`): the build has no cloud code and the original CSP | set the variable again |
 | 5. Data | Wrong data on the server | Time Travel (≤ 7 days) or re-import the last verified export, then raise the epoch (`BACKUP_AND_RESTORE.md` §3). Before any production migration: `d1 export --remote` + `backup.mjs manifest` + `restore-local` | Time Travel to the bookmark printed before the restore |
 | 6. Remove | Stop using the cloud | Export + verify, then (separate decision) delete the Worker and the D1 database in the dashboard | irreversible after 7 days |

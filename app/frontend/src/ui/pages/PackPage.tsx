@@ -124,9 +124,9 @@ export default function PackPage() {
             ...(r.problem === 'finished'
               ? {}
               : {
-                  discard: () => {
-                    setProblem(null);
-                    void discardPuzzle(s);
+                  discard: async () => {
+                    const p = await discardPuzzle(s);
+                    setProblem(p && { n: slot.n, text: t(`resume.problem.${p}`) });
                   },
                 }),
           });

@@ -23,7 +23,7 @@ import { Btn, Card, Field, Select, useT } from '../kit.tsx';
 import { ReadingSelect, Say, Show, SomeMissing, useWords } from '../learn/content.tsx';
 import { CheckView } from '../learn/LessonView.tsx';
 import { lessonHref, linkButton, textLink } from '../learn/shared.tsx';
-import { PracticeButton, World, type WorldData } from '../learn/world.tsx';
+import { PracticeButton, StartHere, World, type WorldData } from '../learn/world.tsx';
 import { fmtDay } from '../learning.tsx';
 import { Alert, PageHeader } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
@@ -155,7 +155,6 @@ function Result({ p, place, w }: { p: Path; place: LessonPlacement[]; w: WorldDa
   const t = useT();
   const say = useWords();
   const start = startingPoint(place);
-  const lesson = start.lesson ? findPlace(w.x, start.lesson)?.entry : undefined;
   const asked = place.filter((q) => q.placement !== 'notAsked');
   const last = Math.max(0, ...asked.map((q) => q.at ?? 0));
   const line = (q: LessonPlacement) =>
@@ -173,16 +172,7 @@ function Result({ p, place, w }: { p: Path; place: LessonPlacement[]; w: WorldDa
         testId="diagnostic-result"
         still={!asked.length}
       >
-        {lesson ? (
-          <>
-            <a href={lessonHref(lesson.id)} className={textLink}>
-              {t('dia.start', { name: say(lesson.title) })}
-            </a>
-            <p>{t(`dia.why.${start.why}`)}</p>
-          </>
-        ) : (
-          t(`dia.${start.why}`)
-        )}
+        <StartHere place={place} x={w.x} />
       </Alert>
       {asked.length > 0 && (
         <>

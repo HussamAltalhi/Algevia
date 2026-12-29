@@ -457,7 +457,7 @@ test.describe('interface polish (AUD-022, AUD-024, AUD-025, AUD-026)', () => {
     await expect(page.getByTestId('offline-status')).toHaveText('Ready for offline use', { timeout: 20_000 });
     expect(seen.filter((s) => /not installed|production build/.test(s))).toEqual([]);
     // a category that is not downloaded says so instead of showing a bare dash
-    await expect(page.getByLabel('Not downloaded — Settings → Offline datasets').first()).toBeVisible();
+    await expect(page.locator('main table').getByLabel('Not downloaded', { exact: true }).first()).toBeVisible();
   });
 });
 
@@ -731,32 +731,33 @@ test('practice controls fit a small phone: no sideways page scroll at 280–360 
   expect(problems).toEqual([]);
 });
 
-// R-019: the offline-datasets list in Settings sized its single grid column to the widest row, so on phones the page
-// scrolled sideways (Arabic +25 px at 360, +105 at 280; English +128 at 390, +238 at 280) and in the two-column
-// layout English names were squeezed to 14 px (768) or 30 px (1024). Rows now wrap: name first, status and buttons on
-// their own line when both do not fit.
-test('offline-datasets list fits phones and keeps names readable (R-019)', async ({ page }) => {
+// R-019: the list of downloads (in Settings until Release Z) sized its single grid column to the widest row, so on
+// phones the page scrolled sideways (Arabic +25 px at 360, +105 at 280; English +128 at 390, +238 at 280) and in the
+// two-column layout English names were squeezed to 14 px (768) or 30 px (1024). Rows wrap: name first, status and
+// buttons on their own line when both do not fit.
+test('the list of downloads fits phones and keeps names readable (R-019)', async ({ page }) => {
   const problems: string[] = [];
   for (const lang of ['ar', 'en']) {
     await page.goto('./#/dashboard');
     await page.evaluate((l) => localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: l })), lang);
     for (const width of [280, 320, 360, 390, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('./#/settings');
+      await page.goto('./#/offline');
       await page.reload();
-      await expect(page.locator('main li:has(code)')).toHaveCount(66); // 37 mathematics + 29 computer science (Releases D, J, K, O, P)
+      const groups = page.locator('main li > div > button[aria-expanded=false]');
+      await expect(groups).toHaveCount(9); // seven domains of lessons, mathematics and computer science
+      await groups.evaluateAll((els) => els.forEach((e) => (e as HTMLElement).click()));
+      await expect(page.locator('main li li:has(code)')).toHaveCount(66); // 37 mathematics + 29 computer science (Releases D, J, K, O, P)
       const r = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
-        const rows = [...document.querySelectorAll<HTMLElement>('main li:has(code)')];
+        const rows = [...document.querySelectorAll<HTMLElement>('main li li')];
         const outside = rows.filter((row) =>
-          [row, ...row.querySelectorAll<HTMLElement>('*')]
-            .filter((e) => !e.parentElement?.closest('.truncate')) // text a truncated name hides on purpose
-            .some((e) => {
-              const b = e.getBoundingClientRect();
-              return b.width > 0 && (b.right > vw + 0.5 || b.left < -0.5);
-            }),
+          [row, ...row.querySelectorAll<HTMLElement>('*')].some((e) => {
+            const b = e.getBoundingClientRect();
+            return b.width > 0 && (b.right > vw + 0.5 || b.left < -0.5);
+          }),
         ).length;
-        const names = rows.map((row) => row.querySelector('.truncate')!.getBoundingClientRect().width);
+        const names = rows.map((row) => row.firstElementChild!.getBoundingClientRect().width);
         return { over: document.documentElement.scrollWidth - innerWidth, outside, minName: Math.min(...names) };
       });
       if (r.over > 0) problems.push(`${lang}/${width}px: page +${r.over}px`);
@@ -2491,7 +2492,9 @@ test.describe('personal learning experience (Algevia 3.5 Release N, D-76)', () =
     await page.goto('./#/workspace');
     await page.getByTestId('ws-new-note').click();
     await page.getByTestId('note-title').fill('Limits');
-    await page.getByTestId('note-link-select').selectOption('c|C04');
+    await page.getByTestId('note-link-add').click();
+    await page.getByTestId('note-link-picker').getByTestId('search-input').fill('C04');
+    await page.keyboard.press('Enter');
     await page.getByTestId('note-save-ws').click();
     await expect(page.getByTestId('note').getByTestId('note-link')).toContainText('C04');
     await page.reload();

@@ -166,6 +166,7 @@ export function CryptogramPlay({
         dir={rtl ? 'rtl' : 'ltr'}
         lang={p.language}
         onKeyDown={onKey}
+        data-keys
         className="board flex flex-wrap gap-x-5 gap-y-3"
         data-testid="cryptogram-text"
       >
@@ -673,6 +674,7 @@ export function ArithCrossPlay({
         role="grid"
         aria-label={t('logic.kind.arithcross')}
         onKeyDown={onKey}
+        data-keys
         className="inline-grid w-fit"
         style={{ gridTemplateColumns: Array.from({ length: p.cols }, (_, c) => (c % 2 ? small : size)).join(' ') }}
         data-testid="arithcross-grid"

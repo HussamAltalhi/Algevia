@@ -221,7 +221,7 @@ Requirements, acceptance criteria, statuses and evidence: `docs/ALGEVIA_4_REQUIR
 | W | Laboratories and tools | B01–B15, E01–E12 | **released** 2026-12-28 (PR #38 → `d4a3e18`, deploy run 52274807069, live and offline checks passed) |
 | X | Personal learning | D01–D10 | **released** 2026-12-28 (PR #39 → `12c2d14`, deploy run 52379779849, live and offline checks passed) |
 | Y | Puzzles | F02–F10 | **released** 2026-12-29 (Worker `1e28a815` first; PR #40 → `2ea881c`, deploy run 52462202787, live and offline checks passed) |
-| Z | Workspace, search, offline packs, synchronisation | G01–G10 | open |
+| Z | Workspace, search, offline packs, synchronisation | G01–G10 | built on `release-z-workspace` (D-89); the cloud service with migration `0008` first, then the site |
 | AA | Integration, regression, final report; then stop and wait for the owner | brief §44–50 | open |
 
 ## Recommended next task

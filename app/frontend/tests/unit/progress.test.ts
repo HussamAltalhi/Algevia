@@ -28,7 +28,7 @@ import {
 } from '../../src/learning/continuity.ts';
 import { resolveDistribution, validDistribution } from '../../src/learning/tests.ts';
 import { testGroups, testSignature } from '../../src/learning/progress.ts';
-import { cleanLink } from '../../src/learning/workspace.ts';
+import { cleanLink } from '../../src/learning/notes.ts';
 import { inSmartDomain } from '../../src/learning/adaptive.ts';
 import type { TestConfig } from '../../src/learning/types.ts';
 
@@ -354,6 +354,14 @@ describe('session continuity (Release N, D-76)', () => {
     const list = unfinishedSessions([test, paused, done, paused]);
     expect(list.map((u) => u.kind)).toEqual(['practice', 'test']);
     expect(list[0]).toMatchObject({ tried: 1, total: 3 });
+    // Home lists learning and puzzles apart; the limit counts what is listed (Release Z)
+    const p = puzzle(D(2026, 11, 25), 1000, false);
+    const open = { ...(p.items[0] as PuzzleItem), kind: 'kakuro' as const, completed: false, progress: '0,1' };
+    const board: LearningSession = { ...p, id: 'P1', activity: 'kakuro', status: 'active', items: [open] };
+    const all = [board, test, paused];
+    expect(unfinishedSessions(all, 1, undefined, ['test', 'practice']).map((u) => u.kind)).toEqual(['practice']);
+    expect(unfinishedSessions(all, 1, undefined, ['puzzle']).map((u) => u.session.id)).toEqual(['P1']);
+    expect(unfinishedSessions(all).map((u) => u.kind)).toEqual(['puzzle', 'practice', 'test']);
     const e = ended(paused, 5);
     expect(e).toMatchObject({ status: 'completed', endedAt: 5, id: paused.id });
     expect(e.items).toEqual(paused.items);

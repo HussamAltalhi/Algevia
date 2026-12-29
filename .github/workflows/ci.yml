@@ -62,20 +62,9 @@ jobs:
       - name: Install Chromium for E2E
         run: npx playwright install --with-deps chromium
       - name: E2E (Arabic RTL, fonts, visibility, routing, Sudoku/crossword PDF, offline, math typography + batch layout, robustness, mixed difficulty)
-        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts --fully-parallel --workers=2
+        run: npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts academy.spec.ts --fully-parallel --workers=2
         env:
           PLAYWRIGHT_CHANNEL: chromium
-      - name: Worker dependencies for the sync E2E (Miniflare runs the real Worker on an in-memory local D1; CL-004)
-        working-directory: cloud/worker
-        run: npm ci --no-audit --no-fund
-      - name: Cloud E2E on a build with ALGEVIA_API_ORIGIN (O-09; sign-in with a mock Worker, sync with the real Worker on local D1; no network) and its audit
-        run: |
-          npx playwright test --config tests/cloud/cloud.config.ts
-          node scripts/audit-public.ts
-        env:
-          PLAYWRIGHT_CHANNEL: chromium
-          AUDIT_DIST: dist-cloud
-          ALGEVIA_API_ORIGIN: https://api.algevia.test
       - name: Checks left the working tree unchanged (results go to the ignored reports/local/latest/, AUD-018)
         run: |
           git status --porcelain --untracked-files=all
@@ -85,6 +74,56 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results
+          path: app/frontend/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  cloud-e2e:
+    # A job of its own since Algevia 4.0 Release Z (D-89): two browsers with the real Worker take longer now, and the web job
+    # has a time limit. No network, no Cloudflare credentials.
+    name: Cloud E2E — sign-in with a mock Worker, sync of two browsers with the real Worker on local D1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app/frontend
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/frontend/package-lock.json
+            cloud/worker/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Worker dependencies (Miniflare runs the real Worker on an in-memory local D1; CL-004)
+        working-directory: cloud/worker
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for E2E
+        run: npx playwright install --with-deps chromium
+      - name: Cloud E2E on a build with ALGEVIA_API_ORIGIN (O-09; no network) and its audit
+        run: |
+          npx playwright test --config tests/cloud/cloud.config.ts --fully-parallel --workers=2
+          node scripts/audit-public.ts
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+          AUDIT_DIST: dist-cloud
+          ALGEVIA_API_ORIGIN: https://api.algevia.test
+      - name: Checks left the working tree unchanged (AUD-018)
+        working-directory: .
+        run: |
+          git status --porcelain --untracked-files=all
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Keep traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cloud-e2e-test-results
           path: app/frontend/test-results/
           retention-days: 7
           if-no-files-found: ignore

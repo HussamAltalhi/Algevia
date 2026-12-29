@@ -380,6 +380,10 @@ pre,
   height: 100dvh;
   max-height: 100dvh;
 }
+/* G05: focus mode shows the page without what leads elsewhere */
+.focus-mode .nav-part {
+  display: none;
+}
 /* H12: the place of something that is still loading */
 .skeleton {
   @apply block bg-line/70;

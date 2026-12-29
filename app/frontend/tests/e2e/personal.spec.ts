@@ -304,7 +304,138 @@ test('D04, D06: concepts show their evidence; reading is none, and few answers g
   await expect(page.getByTestId('practice-item').first()).toHaveAttribute('data-id', /^C03-/);
 });
 
+// ------------------------------------------------------------------ G09 (Release Z, D-89): the parts of Home
+
+test('G09: every part of Home shows what the page behind it shows', async ({ page }) => {
+  const { sessions, items } = MIXED();
+  const pref = (id: string, data: unknown): Item => ({ id, kind: 'pref', updatedAt: ago(1), data });
+  const goal = { id: 'g1', kind: 'understanding', target: 'pth-linear-algebra-start', createdAt: ago(1) };
+  // a diagnostic of a path: number bases on level 2 right and on level 4 wrong, binary arithmetic wrong
+  const asked = real(
+    exam(
+      ['C15', 'CS01'].flatMap((c) => [
+        ...many(c, c, 'x', 2, 1, c === 'C15' ? 1 : 0),
+        ...many(`${c}h`, c, 'x', 4, 1, 0),
+      ]),
+      ago(1),
+      { kind: 'diagnostic', path: 'pth-computer-numbers' },
+    ),
+  );
+  await open(page, 'dashboard', {
+    sessions: [...sessions, asked],
+    items: [...items, pref('learning-goals', { goals: [goal] })],
+  });
+  await page.getByTestId('home-arrange').click();
+  await page.getByTestId('home-preset-learning').click();
+  await page.keyboard.press('Escape');
+  const lessons = page.getByTestId('home-lessons').getByRole('listitem');
+  await expect(lessons).toHaveCount(3);
+  const attr = (l: Locator, name: string) => l.evaluateAll((els, n) => els.map((e) => e.getAttribute(n)!), name);
+  const numbers = async (l: Locator) => (await l.allInnerTexts()).map(Number);
+  const next = await lessons.getByRole('link').allInnerTexts();
+  const reached = await page.getByTestId('home-learning-goals').getByTestId('goal-progress').innerText();
+  const concepts = await numbers(page.getByTestId('home-concepts').locator('dd'));
+  const start = await attr(page.getByTestId('home-diagnostic').getByRole('link'), 'href');
+  const results = await attr(page.getByTestId('home-results').getByRole('listitem'), 'data-session');
+  const due = await page.getByTestId('home-due').innerText();
+  expect(Number(due)).toBeGreaterThan(0);
+
+  // the study plan has the same lessons in the same order, and the same progress of the goal
+  await page.goto('./#/plan');
+  await expect(page.getByTestId('goal-progress')).toHaveText(reached);
+  await expect(page.getByTestId('plan-day').first()).toBeVisible();
+  const days = page.getByTestId('plan-today').or(page.getByTestId('plan-day'));
+  const planned = (await days.allInnerTexts()).join('\n');
+  const places = next.map((title) => planned.indexOf(title));
+  expect(places[0]).toBeGreaterThanOrEqual(0);
+  expect(places).toEqual([...places].sort((a, b) => a - b));
+  // the numbers of the concepts are the sums over all subjects
+  await page.goto('./#/performance?v=knowledge');
+  await page.getByTestId('subjects-all').click();
+  const rows = await page.locator('tr[data-subject]').all();
+  expect(rows.length).toBeGreaterThan(5);
+  const sums = concepts.map(() => 0);
+  for (const row of rows) (await numbers(row.locator('td'))).slice(1).forEach((n, i) => (sums[i] += n));
+  expect(sums).toEqual(concepts);
+  // the diagnostic suggests the same lesson
+  await page.goto('./#/diagnostic?p=pth-computer-numbers');
+  // a lesson without a right answer comes before one that is partly known
+  expect(start).toEqual(['#/diagnostic?p=pth-computer-numbers', '#/learn?l=les-binary-arithmetic']);
+  await expect(page.getByTestId('diagnostic-result').getByRole('link')).toHaveAttribute('href', start[1]);
+  // the last results are the first rows of the history
+  await page.goto('./#/history');
+  await expect(page.getByTestId('history-row').first()).toBeVisible();
+  expect(results).toHaveLength(5);
+  expect((await attr(page.getByTestId('history-row'), 'data-session')).slice(0, 5)).toEqual(results);
+});
+
+for (const language of ['en', 'ar'])
+  test(`G09: Home on an empty device in ${language}: every part, no part, and no sideways scroll at 360 px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await open(page, 'dashboard', {}, { language });
+    await expect(page.getByTestId('home-nothing-begun')).toBeVisible();
+    await expect(page.getByTestId('home-lessons').getByRole('listitem')).toHaveCount(3);
+    const boxes = page.getByTestId('home-layout').getByRole('checkbox');
+    const parts = page.locator('main [data-widget]');
+    await page.getByTestId('home-arrange').click();
+    await expect(boxes).toHaveCount(14);
+    for (const box of await boxes.all()) await box.check();
+    await expect(parts).toHaveCount(14);
+    await expect(parts.last()).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(/\b(home|dash|pv|goal|cont|ws|learn)\.[a-z]+/);
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+    expect(await fits()).toBe(true);
+    for (const box of await boxes.all()) await box.uncheck();
+    await expect(parts).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await expect(page.getByTestId('home-arrange')).toBeVisible();
+    await expect(parts).toHaveCount(0);
+    await page.getByTestId('home-arrange').click();
+    await page.getByTestId('home-preset-short').click();
+    await expect(parts).toHaveCount(5);
+    expect(await fits()).toBe(true);
+  });
+
 // ------------------------------------------------------------------ D05, D10
+
+test('My Workspace lists a paused puzzle once; a puzzle type of a newer version is named as that', async ({ page }) => {
+  const board = (kind: string, id: string, hours: number): LearningSession =>
+    ({
+      ...practice([], ago(hours / 24)),
+      activity: kind,
+      mode: 'play',
+      status: 'active',
+      batch: undefined,
+      items: [
+        {
+          kind,
+          ref: { id, seed: 's1', generatorVersion: `${kind}@1.0.0`, params: { level: 2 } },
+          total: 25,
+          correct: 7,
+          completed: false,
+          hints: 0,
+          revealed: false,
+          progress: '1010',
+          activeMs: 60_000,
+        },
+      ],
+      summary: { kind: 'puzzle', completed: false, correct: 7, total: 25 },
+    }) as unknown as LearningSession;
+  // "tapa" stands for a type that a later version may bring to the account
+  await open(page, 'workspace', { sessions: [board('nonogram', 'NON-L2-1', 1), board('tapa', 'TAPA-L2-1', 2)] });
+  await expect(page.getByTestId('unfinished-item')).toHaveCount(1);
+  await expect(page.getByTestId('unfinished-item')).toContainText('Picture logic');
+  await expect(page.getByTestId('continue-item')).toHaveCount(0);
+  await expect(page.getByText('Nothing unfinished.')).toBeVisible();
+  const recent = page.getByTestId('ws-recent').locator('li');
+  await expect(recent).toHaveCount(2);
+  await expect(recent.nth(1)).toContainText('Puzzle from a newer version (tapa)');
+  await page.goto('./#/history');
+  await expect(page.getByTestId('history-row').nth(1)).toContainText('Puzzle from a newer version (tapa)');
+});
 
 test('D05: the report shows the numbers of the overview, on the page and in both files', async ({ page }) => {
   await open(page, 'performance?v=report', MIXED());

@@ -44,12 +44,19 @@ LocalStorage data.
    and says so (no credential is ever stored, D-56). The database is deleted with its personal data **only** by the explicit,
    confirmed "Delete this device's sync data" (`deleteDeviceData`).
 2. **Record + outbox in one transaction** (`durability: 'strict'`); the UI says "saved" only after it commits.
-3. **Idempotent and order-independent**: new ULID per mutation; attempts immutable; last-writer-wins on
-   `(changed_at, device_id)` with tombstones; notes use `base_rev` and conflict copies.
+3. **Idempotent and order-independent**: new ULID per mutation; last-writer-wins on `(changed_at, device_id)` with tombstones for
+   favourites, settings and personal items (a note edited on two devices keeps the later edit). A result keeps its better end
+   (`endRank`, equal in the app and the Worker). Unfinished puzzles and learning items name the revision they continue (`base_rev`):
+   a puzzle asks the owner, a learning item is joined and sent again. A change carries the time of the edit, not of the sending, and is
+   always later than the version it continues.
 4. **Never lose data silently**: push until the outbox is empty before pulling; `superseded` and `conflict` results
    carry the server row, which is applied locally; rejected mutations and conflicts go to `needs_attention`;
    `401`/`410` keep the outbox; a `410` or an epoch change (server restore, `docs/cloud/OFFLINE_SYNC.md` §7) leads to a
-   `since=0` snapshot that moves unknown records to a 30-day local trash; quota errors are surfaced (unlike `safeSet`).
+   `since=0` snapshot: unknown favourites and settings move to a 30-day local trash, unknown results and items are sent once more with their
+   old time, and the answer decides; quota errors are surfaced (unlike `safeSet`).
+4a. **Two databases, one checkpoint.** A row for `algevia-results` is marked `todo` in the transaction that moves the checkpoint and
+   unmarked only when it is stored there. One category, one puzzle or a full storage never stops the others.
+4b. **The owner's choices are read in the transaction that takes a batch or applies a page**, never remembered from the start of a cycle.
 5. **Existing data is migrated explicitly**: preview, export-first, consent box, LocalStorage never cleared, unresolved
    favourites listed; synced settings only from the allow-list (learning keys always, display/font keys only where the
    owner opts in; `docs/cloud/OFFLINE_SYNC.md` §13); "keep the account's settings" sends this device's settings only
@@ -70,19 +77,21 @@ LocalStorage data.
 9. **Every category has its own consent.** Favourites and settings, learning results, workspace items and unfinished
    puzzles (G06) are separate opt-ins; turning one on never uploads another, and a new kind starts switched off.
 
-### Cross-device puzzle resume (G06, Release Z — design rules, not built yet)
+### Cross-device puzzle resume (G06, Release Z, D-89 — `docs/cloud/OFFLINE_SYNC.md` §18)
 
 - Play records stay local-first and complete without the cloud. After the separate opt-in, a **snapshot** is queued on
   leaving, hiding or pausing a puzzle and at most once per bounded interval while playing; never per move.
 - A snapshot carries the session id, puzzle identity, generator and dictionary version, `PLAY_SCHEMA`, state, active
-  time, hints, and the revision it is based on. The server checks type, size and base revision; it never merges boards.
+  time by device, hints, and the revision it is based on. The server checks type, size and base revision; it never merges boards.
+- No clock decides between two states. The rules are pure functions (`src/cloud/puzzle-rules.ts`); a change to them needs a case in
+  `app/frontend/tests/unit/puzzle-sync.test.ts` and a run of random histories, not only the example that led to it.
 - **Divergence is shown, not resolved silently.** Two snapshots from the same base that both advanced are kept, and the
   owner chooses; the other one stays recoverable. A completed or abandoned session always wins over an active snapshot
   and deletes it; a snapshot never reopens a finished puzzle or writes a second result.
 - The received state passes `checkPlay` like a local one; a newer schema or unknown kind is kept and explained.
 - The status shown is one of: saved locally, pending, synchronised (confirmed by the server only), conflict, failed.
-- Measure rows and requests per day for heavy use against the Free plan before choosing the interval
-  (`docs/cloud/COST_AND_CAPACITY.md`); if it does not fit, change the design, not the plan.
+- Before changing an interval, measure rows and requests per day for heavy use against the Free plan
+  (`docs/cloud/COST_AND_CAPACITY.md` §8); if it does not fit, change the design, not the plan.
 
 ### Prohibited
 
@@ -104,7 +113,9 @@ owner decision; merging data across different owner ids; deleting local records 
 
 ## Validation
 
-- `cd app/frontend && npx vitest run tests/unit/cloud-sync-protocol.test.ts`
+- `cd app/frontend && npx vitest run tests/unit/cloud-sync-protocol.test.ts tests/unit/puzzle-sync.test.ts tests/unit/item-merge.test.ts tests/unit/sync-devices.test.ts tests/unit/sync-rules.test.ts tests/unit/results-store.test.ts`
+- A new rule gets a case in `app/frontend/tests/unit/sync-rules.test.ts`, a defect one in `app/frontend/tests/unit/sync-devices.test.ts` (several
+  whole devices, the Worker's own code, faults on demand).
 - `npx playwright test --config tests/cloud/cloud.config.ts --fully-parallel --workers=4` (real Worker on local D1)
 - `cd cloud/worker && npm test`
 - `node .claude/skills/regression-gate/scripts/project-facts.mjs --check` (item and puzzle kinds equal on both sides)

@@ -11,6 +11,7 @@
 import type { Exercise, ImportCheck } from '../core/types.ts';
 import { byId, regenerate } from '../engines/math/registry.ts';
 import { loadById } from './corpus.ts';
+import { GENERATED_ID, PUBLISHED_ID } from './ids.ts';
 
 export type RejectReason = 'modified' | 'regeneration' | 'unknown' | 'verifier';
 export interface Rejected {
@@ -24,9 +25,6 @@ export interface ImportCheckResult {
   accepted: Exercise[];
   rejected: Rejected[];
 }
-
-const CORPUS_ID = /^(C\d{2}(?:-[AB])?)-L([1-5])-\d{6}$/;
-const GENERATED_ID = /^G-(C\d{2}(?:-[AB])?)-L([1-5])-[0-9A-F]{10}$/;
 
 /** JSON text with object keys sorted: equal content ⇒ equal text, whatever the key order in the file. */
 function canonical(v: unknown): string {
@@ -94,7 +92,7 @@ export async function reverifyImported(
     const e = list[i];
     const reject = (reason: RejectReason, current?: Exercise) =>
       rejected.push({ index: i, id: e.id, reason, ...(current ? { current: mark(current, 'current') } : {}) });
-    const corpus = CORPUS_ID.exec(e.id);
+    const corpus = PUBLISHED_ID.exec(e.id);
     const gen = GENERATED_ID.exec(e.id);
     if (corpus) {
       if (corpus[1] !== e.category || Number(corpus[2]) !== e.difficulty) {

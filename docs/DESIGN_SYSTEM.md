@@ -49,10 +49,20 @@ The browser's own `confirm`, `alert` and `prompt` are not used.
 - Groups live in `nav.ts` in the order of the brief. A group without content does not exist yet: Learn, Data & AI Academy
   and Research & Professional Knowledge join with Releases T and V. A group with one page is a plain link.
 - Routes are permanent. `#/math?c=C07`, `#/cs?c=CS01` and `#/viz?t=linear` open a category or a laboratory.
-- Search (Ctrl+K) covers pages, categories, laboratories and puzzle types by name in both languages or by identifier. The
-  index of lessons and personal items is requirement G01.
+- Search (Ctrl+K) covers pages, categories, laboratories, puzzles, lessons, paths, concepts, terms, formulas and the learner's own notes and
+  collections, in both languages or by identifier (G01; rules in `docs/ASSESSMENT.md` §38). Another address closes it.
 - The arrangement of Home and of the menu is stored on the device only (`src/settings/layout.ts`, key `algevia:v2:layout`);
-  a stored value that is damaged or incomplete is completed, never trusted.
+  a stored value that is damaged or incomplete is completed, never trusted. The parts of Home: `docs/ASSESSMENT.md` §37.
+
+## Focus mode and keyboard (Release Z, G05, G08)
+
+- Focus mode (`src/ui/focus.ts`) hides the header, the menu and the breadcrumbs (`nav-part`); the page, its controls and one button to leave stay.
+  It lives in the memory of the tab, so a reload never starts in it. Escape leaves it unless something nearer uses the key.
+- Shortcuts stand in one list, `src/ui/shortcuts.ts`. A page says with `useShortcuts` what a key does while it is open; the help (`?`) and the tests
+  read the same list. A new key goes into that list, never into a listener of its own.
+- Single keys do nothing in fields, in elements marked `data-keys` (puzzle boards and everything else with keys of its own) and under a dialog. An
+  Arabic keyboard counts by the place of the key. No key of the browser is taken over except Ctrl+K and, only while a batch is shown one exercise at a
+  time, Alt+← and Alt+→ (previous and next exercise, as before; everywhere else they stay the browser's back and forward). Settings turn all of them off.
 
 ## Printed pages
 

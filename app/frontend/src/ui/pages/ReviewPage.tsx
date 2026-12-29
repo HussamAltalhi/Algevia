@@ -18,7 +18,6 @@ import {
   type ReviewEntry,
   type ReviewEvent,
 } from '../../learning/review.ts';
-import { resultsMemoryOnly } from '../../learning/store.ts';
 import { AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
 import { Loading, PageHeader, Pager } from '../parts.tsx';
@@ -107,7 +106,6 @@ export default function ReviewPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="review" title={t('nav.review')} intro={t('review.intro')} />
-      {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
       {!data ? (
         <Loading lines={4} />
       ) : (

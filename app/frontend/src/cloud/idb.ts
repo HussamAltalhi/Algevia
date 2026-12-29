@@ -10,10 +10,14 @@
 //   3 (D-56)    deletes "auth": the owner's credential-storage policy keeps no credential on the device (the session
 //               lives in the tab's memory, src/cloud/session.ts). The only deletion an upgrade makes; it removes
 //               credentials, never personal data.
+//   4 (Release Z)  records gains the index "todo": rows of the account that are not written into algevia-results yet. The new
+//               version also closes the connection of a tab that still runs an older app. All tabs share the checkpoint, and an
+//               older app moves it past rows it does not know. Results and items that are already known are marked, too:
+//               earlier versions could miss writing one of them.
 // No store holds a token or key; the personal-data export never holds one either.
 
 export const DB_NAME = 'algevia-personal';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 export type StoreName = 'records' | 'outbox' | 'attention' | 'meta';
 export const PERSONAL_STORES: StoreName[] = ['records', 'outbox', 'attention', 'meta'];
 
@@ -27,7 +31,7 @@ export class StorageError extends Error {
   }
 }
 
-function classify(e: unknown): StorageError {
+export function asStorageError(e: unknown): StorageError {
   if (e instanceof StorageError) return e;
   const name = e instanceof DOMException || e instanceof Error ? e.name : '';
   if (name === 'QuotaExceededError') return new StorageError('quota', 'storage is full');
@@ -37,7 +41,7 @@ function classify(e: unknown): StorageError {
 }
 
 /** Upgrade step for an old version → this one. Exported for the upgrade test's documentation only. */
-export function upgrade(db: IDBDatabase, oldVersion: number): void {
+export function upgrade(db: IDBDatabase, oldVersion: number, t: IDBTransaction): void {
   if (oldVersion < 2) {
     db.createObjectStore('records', { keyPath: 'id' });
     const outbox = db.createObjectStore('outbox', { keyPath: 'seq' });
@@ -47,9 +51,24 @@ export function upgrade(db: IDBDatabase, oldVersion: number): void {
   }
   // version 1 and 2 databases may still hold a CL-003 refresh token and device key: delete them (D-56)
   if (oldVersion < 3 && db.objectStoreNames.contains('auth')) db.deleteObjectStore('auth');
+  if (oldVersion < 4) {
+    const records = t.objectStore('records');
+    records.createIndex('todo', 'todo', { unique: false });
+    const known = records.getAll() as IDBRequest<{ entity: string }[]>;
+    known.onsuccess = () => {
+      for (const r of known.result) {
+        const todo = r.entity === 'practice_session' ? 'results' : r.entity === 'personal_item' ? 'items' : null;
+        if (todo) records.put({ ...r, todo });
+      }
+    };
+  }
 }
 
 let connection: Promise<IDBDatabase> | null = null;
+/** The database was deleted, by this page or another tab. What was still under way then must not create it again; only
+ *  setting up sync does (allowDatabase). */
+let deleted = false;
+export const allowDatabase = () => void (deleted = false);
 
 /** Opens (and upgrades) the database once per page; another tab's upgrade closes this connection cleanly. */
 export function openPersonalDb(): Promise<IDBDatabase> {
@@ -59,26 +78,30 @@ export function openPersonalDb(): Promise<IDBDatabase> {
     try {
       req = indexedDB.open(DB_NAME, DB_VERSION);
     } catch (e) {
-      reject(classify(e));
+      reject(asStorageError(e));
       return;
     }
-    req.onupgradeneeded = (ev) => upgrade(req.result, ev.oldVersion);
+    req.onupgradeneeded = (ev) => {
+      if (ev.oldVersion === 0 && deleted) req.transaction!.abort();
+      else upgrade(req.result, ev.oldVersion, req.transaction!);
+    };
     req.onsuccess = () => {
       const db = req.result;
-      db.onversionchange = () => {
+      db.onversionchange = (ev) => {
         db.close();
         connection = null;
+        if (ev.newVersion === null) deleted = true;
       };
       db.onclose = () => {
         connection = null;
       };
       resolve(db);
     };
-    req.onerror = () => reject(classify(req.error));
+    req.onerror = () => reject(asStorageError(req.error));
     req.onblocked = () => undefined; // another tab still has the old version open; it closes on versionchange
   }).catch((e: unknown) => {
     connection = null;
-    throw classify(e);
+    throw asStorageError(e);
   });
   return connection;
 }
@@ -121,25 +144,26 @@ export async function transact<T>(
           ? again.transaction(stores, mode, { durability: 'strict' })
           : again.transaction(stores, mode);
     } catch {
-      throw classify(e);
+      throw asStorageError(e);
     }
   }
   const done = new Promise<void>((resolve, reject) => {
     t.oncomplete = () => resolve();
-    t.onerror = () => reject(classify(t.error));
-    t.onabort = () => reject(classify(t.error ?? new DOMException('aborted', 'AbortError')));
+    t.onerror = () => reject(asStorageError(t.error));
+    t.onabort = () => reject(asStorageError(t.error ?? new DOMException('aborted', 'AbortError')));
   });
   let result: T;
   try {
     result = await body(t);
   } catch (e) {
+    const why = t.error; // the browser ended it, for example because the storage is full
     try {
       t.abort();
     } catch {
       /* already finished */
     }
     await done.catch(() => undefined);
-    throw e instanceof StorageError ? e : e instanceof DOMException ? classify(e) : e;
+    throw why ? asStorageError(why) : e instanceof DOMException ? asStorageError(e) : e;
   }
   await done;
   return result;
@@ -161,6 +185,7 @@ export async function hasDatabase(): Promise<boolean> {
 }
 
 export async function deleteDatabase(): Promise<void> {
+  deleted = true;
   await closePersonalDb();
   await new Promise<void>((resolve) => {
     const r = indexedDB.deleteDatabase(DB_NAME);

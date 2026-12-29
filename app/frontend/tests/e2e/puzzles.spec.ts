@@ -384,8 +384,8 @@ test.describe('arithmetic crossword and mental arithmetic', () => {
       await page.getByTestId('ws-new-note').click();
       await page.getByTestId('note-title').fill(title);
       await page.getByTestId('note-body').fill('Try again');
-      const option = page.getByTestId('note-link-select').locator('option', { hasText: name });
-      await page.getByTestId('note-link-select').selectOption((await option.getAttribute('value'))!);
+      await page.getByTestId('note-link-add').click();
+      await page.getByTestId('note-link-picker').getByRole('option', { name }).getByRole('button').click();
       await page.getByTestId('note-save-ws').click();
       await expect(page.getByTestId('note').filter({ hasText: title })).toHaveCount(1);
     }

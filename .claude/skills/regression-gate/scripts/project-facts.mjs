@@ -39,6 +39,7 @@ const facts = {
   printablePuzzleTypes: paper.length + 3,
   screenOnlyPuzzleTypes: puzzles.filter((k) => !paper.includes(k) && !['sudoku', 'crossword', 'wordsearch'].includes(k)),
   syncedItemKinds: list(`${SRC}/cloud/protocol.ts`, 'ITEM_KINDS'),
+  syncedLearningKinds: list(`${SRC}/cloud/protocol.ts`, 'LEARNING_ITEM_KINDS'),
   routes: [...read(`${SRC}/ui/nav.ts`).matchAll(/\{ r: '([\w-]+)'/g)].length,
   skills: readdirSync('.claude/skills').filter((d) => existsSync(join('.claude/skills', d, 'SKILL.md'))),
 };
@@ -56,6 +57,9 @@ const activities = list(worker, 'PUZZLE_ACTIVITIES');
 const logic = puzzles.filter((k) => !['sudoku', 'crossword', 'wordsearch'].includes(k));
 if (!same(activities, logic)) errors.push(`puzzle kinds differ between the app and the Worker: ${logic.filter((k) => !activities.includes(k)).concat(activities.filter((k) => !logic.includes(k))).join(', ')}`);
 if (!same(list(worker, 'ITEM_KINDS'), facts.syncedItemKinds)) errors.push('synchronised item kinds differ between the app and the Worker');
+if (!same(list(worker, 'LEARNING_ITEM_KINDS'), facts.syncedLearningKinds)) errors.push('synchronised learning kinds differ between the app and the Worker');
+// Home names the version it belongs to
+if (!read(`${SRC}/ui/pages/Dashboard.tsx`).includes(`APP_VERSION = '${facts.appVersion}'`)) errors.push('APP_VERSION in Dashboard.tsx is not the version of package.json');
 
 const int = (s) => Number(s.replace(/,/g, ''));
 const totals = new Set([facts.exercises, facts.mathematics, facts.computerScience, ...datasets.map((d) => d.exercises)]);

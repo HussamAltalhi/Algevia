@@ -7,31 +7,36 @@
 //    new-attempt rule: a result is never replaced). The new attempt at a puzzle of a daily pack belongs to that pack.
 //  - Discard (after confirmation): the session is kept in the history as abandoned (never counted) and its play record
 //    is removed from this device.
-import { useMemo, useState, type ReactNode } from 'react';
+// A puzzle that is open in another tab goes on there: it is neither restarted nor discarded from here (Release Z).
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { Play, RotateCcw, Trash2 } from 'lucide-react';
+import type { PuzzleInfo } from '../cloud/puzzle-rules.ts';
 import { discarded, ended, unfinishedSessions } from '../learning/continuity.ts';
 import { isCustom } from '../learning/custom.ts';
+import { needsChoice, openElsewhere, usePuzzleSync } from '../learning/puzzlesync.ts';
 import { setPuzzleResume, setRestarted, type PuzzleHandover } from '../learning/launch.ts';
 import type { ChessPuzzle } from '../engines/logic/chess.ts';
 import { checkPlay, isPlayKind, type ChessState, type PlayProblem } from '../learning/puzzleplay.ts';
 import {
-  deletePlay,
   getPlay,
   getSession,
   listPlayIds,
   listSessions,
-  playChanged,
   saveSession,
   useSessionsWithPlay,
   type PlayRecord,
 } from '../learning/store.ts';
-import type { LearningSession, PuzzleItem } from '../learning/types.ts';
+import { isPuzzleKind, type LearningSession, type PuzzleItem } from '../learning/types.ts';
+import '../i18n/versions.strings.ts';
 import { Btn, Field, Select, useT } from './kit.tsx';
 import { fmtTime } from './logic/shared.tsx';
 import { logicAddress } from './nav.ts';
 
+const VersionChoice = lazy(() => import('./versions.tsx').then((m) => ({ default: m.VersionChoice })));
+const KeptVersions = lazy(() => import('./versions.tsx').then((m) => ({ default: m.KeptVersions })));
+
 type T = ReturnType<typeof useT>;
-export type ResumeProblem = PlayProblem | 'finished';
+export type ResumeProblem = PlayProblem | 'finished' | 'open';
 
 const itemOf = (s: LearningSession) => s.items[0] as PuzzleItem;
 
@@ -40,7 +45,7 @@ export function puzzleName(t: T, kind: string): string {
   if (kind === 'sudoku') return t('nav.sudoku');
   if (kind === 'crossword') return t('nav.crosswords');
   if (kind === 'wordsearch') return t('nav.wordsearch');
-  return t(`logic.kind.${kind}`);
+  return isPuzzleKind(kind) ? t(`logic.kind.${kind}`) : t('history.newerKind', { kind });
 }
 
 /** Difficulty as the puzzle's own page names it. */
@@ -143,14 +148,15 @@ export function openPuzzle(h: PuzzleHandover, it: PuzzleItem) {
 }
 
 /** Discard: kept in the history as abandoned (never counted), play record removed from this device. */
-export async function discardPuzzle(s: LearningSession) {
+export async function discardPuzzle(s: LearningSession): Promise<ResumeProblem | null> {
+  if (await openElsewhere(s.id)) return 'open';
   await saveSession(discarded(s));
-  await deletePlay(s.id);
-  playChanged();
+  return null;
 }
 
 /** Restart: the paused session is ended with what it holds; the same puzzle opens as a new attempt. */
 export async function restartPuzzle(s: LearningSession): Promise<ResumeProblem | null> {
+  if (await openElsewhere(s.id)) return 'open';
   const it = itemOf(s);
   let puzzle: unknown;
   if (isPlayKind(it.kind)) {
@@ -160,7 +166,6 @@ export async function restartPuzzle(s: LearningSession): Promise<ResumeProblem |
     puzzle = rec.puzzle;
   }
   await saveSession(ended(s));
-  await deletePlay(s.id);
   setRestarted({
     id: it.ref.id,
     ...(s.origin?.kind === 'pack' ? { origin: s.origin } : {}),
@@ -214,7 +219,7 @@ function Problem({ problem, onDiscard }: { problem: ResumeProblem; onDiscard?: (
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm" role="status" data-testid="resume-problem">
       <span>{t(`resume.problem.${problem}`)}</span>
-      {onDiscard && problem !== 'finished' && (
+      {onDiscard && problem !== 'finished' && problem !== 'open' && (
         <ConfirmBtn
           label={t('resume.discard')}
           confirm={t('resume.discardConfirm')}
@@ -266,9 +271,10 @@ export function ResumeOffer({
   const [closed, setClosed] = useState(false);
   const [chosen, setChosen] = useState('');
   const [problem, setProblem] = useState<{ id: string; p: ResumeProblem } | null>(null);
-  // the list is taken once, when the page opens: puzzles started on this visit are not offered back
+  // the list is taken once, when the page opens: puzzles started on this visit are not offered back. One that arrives from
+  // another device meanwhile is offered too (Release Z)
   if (all && ids === null) setIds(all.map((s) => s.id));
-  const list = (all ?? []).filter((s) => ids?.includes(s.id));
+  const list = (all ?? []).filter((s) => ids?.includes(s.id) || (s.cloud?.line ?? 0) > 0);
   if (closed || hidden || !list.length) return null;
   const pick = list.find((s) => s.id === chosen) ?? list[0];
   const resume = async () => {
@@ -277,6 +283,10 @@ export function ResumeOffer({
     if (!r.ok) return setProblem({ id: pick.id, p: r.problem });
     setClosed(true);
     onResume(r.h);
+  };
+  const discard = async () => {
+    const p = await discardPuzzle(pick);
+    setProblem(p && { id: pick.id, p });
   };
   return (
     <section
@@ -309,23 +319,52 @@ export function ResumeOffer({
           {t('resume.manage')}
         </a>
       </div>
-      {problem && problem.id === pick.id && (
-        <Problem
-          problem={problem.p}
-          onDiscard={() => {
-            setProblem(null);
-            void discardPuzzle(pick);
-          }}
-        />
-      )}
+      {problem && problem.id === pick.id && <Problem problem={problem.p} onDiscard={() => void discard()} />}
       <p className="text-xs text-sub">{t('resume.localNote')}</p>
     </section>
   );
 }
 
-/** My Workspace: every unfinished puzzle, filtered by type and sorted by last played (FB-17). */
+/** My Workspace: the unfinished puzzles and, when the owner continues them on several devices, the versions that were not
+ *  continued (Release Z). */
 export function UnfinishedPuzzles() {
   const t = useT();
+  const sync = usePuzzleSync();
+  return (
+    <div className="flex flex-col gap-4">
+      <PuzzleList />
+      {!!sync?.unreadable && <p className="text-sm">{t('version.unreadable', { n: sync.unreadable })}</p>}
+      {!!sync?.kept.length && (
+        <Suspense fallback={null}>
+          <KeptVersions kept={sync.kept} />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+/** What the account knows of an unfinished puzzle, and the choice between two versions. */
+function Account({ id, info }: { id: string; info: PuzzleInfo | undefined }) {
+  const t = useT();
+  if (!info) return null;
+  if (needsChoice(info))
+    return (
+      <Suspense fallback={null}>
+        <VersionChoice id={id} info={info} />
+      </Suspense>
+    );
+  return (
+    <span className="text-xs text-sub" data-testid="unfinished-account" data-account={info.state}>
+      {t(`version.state.${info.state}`)}
+      {info.reason && ` (${t(`sync.why.${info.reason}`)})`}
+    </span>
+  );
+}
+
+/** Every unfinished puzzle, filtered by type and sorted by last played (FB-17). */
+function PuzzleList() {
+  const t = useT();
+  const sync = usePuzzleSync();
   const all = useUnfinished();
   const [kind, setKind] = useState('');
   const [order, setOrder] = useState<'new' | 'old'>('new');
@@ -342,9 +381,9 @@ export function UnfinishedPuzzles() {
     if (!r.ok) return setProblem({ id: s.id, p: r.problem });
     openPuzzle(r.h, itemOf(s));
   };
-  const restart = async (s: LearningSession) => {
+  const act = async (s: LearningSession, f: typeof discardPuzzle) => {
     setProblem(null);
-    const p = await restartPuzzle(s);
+    const p = await f(s);
     if (p) setProblem({ id: s.id, p });
   };
   return (
@@ -380,6 +419,7 @@ export function UnfinishedPuzzles() {
             data-kind={itemOf(s).kind}
           >
             <span>{puzzleLabel(t, s)}</span>
+            <Account info={sync?.info.get(s.id)} id={s.id} />
             <span className="flex flex-wrap items-center gap-2">
               <Btn variant="primary" onClick={() => void resume(s)} data-testid="unfinished-resume">
                 <Play size={14} aria-hidden /> {t('resume.resume')}
@@ -387,19 +427,19 @@ export function UnfinishedPuzzles() {
               <ConfirmBtn
                 label={t('resume.restart')}
                 confirm={t('resume.restartConfirm')}
-                onConfirm={() => void restart(s)}
+                onConfirm={() => void act(s, restartPuzzle)}
                 icon={<RotateCcw size={14} aria-hidden />}
                 testId="unfinished-restart"
               />
               <ConfirmBtn
                 label={t('resume.discard')}
-                confirm={t('resume.discardConfirm')}
-                onConfirm={() => void discardPuzzle(s)}
+                confirm={t(sync?.info.has(s.id) ? 'version.discardConfirm' : 'resume.discardConfirm')}
+                onConfirm={() => void act(s, discardPuzzle)}
                 icon={<Trash2 size={14} aria-hidden />}
                 testId="unfinished-discard"
               />
             </span>
-            {problem?.id === s.id && <Problem problem={problem.p} onDiscard={() => void discardPuzzle(s)} />}
+            {problem?.id === s.id && <Problem problem={problem.p} onDiscard={() => void act(s, discardPuzzle)} />}
           </li>
         ))}
       </ul>

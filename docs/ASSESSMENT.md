@@ -119,7 +119,10 @@ the reference implementation. Each rule below names the module that holds it; th
   - Results are kept in their own IndexedDB database `algevia-results`. It works signed out, offline and in builds
     without the cloud layer.
   - Browsing never creates the database.
-  - If IndexedDB is unavailable, results are kept in memory for the open tab and the pages say so.
+  - What the browser does not store (storage full, IndexedDB not available) stays in the open tab and lies over what is stored in
+    everything that this tab reads. The app says so in its frame, with "Try again" and a way to free space, and every later write
+    tries again, too; one failed write no longer switches the whole tab to memory (Release Z). Notes, imports and kept versions of a
+    puzzle are not held in this way: the page that still has the text or the file reports the failure.
 - **Synchronisation** is optional and only for the owner. It applies only when:
   - the owner is signed in;
   - cloud sync is on; and
@@ -127,19 +130,21 @@ the reference implementation. Each rule below names the module that holds it; th
     results* button.
 
   Without that choice nothing about results leaves the device, and the device does not download results either.
-  Turning it on later takes a snapshot, so the account's results arrive.
+  Turning it on later takes a snapshot, so the account's results arrive. Since Release Z (D-89) this choice covers results,
+  tests and practice; *unfinished puzzles* and *lesson progress* are two further choices (§22, §23).
 - **Upload path.**
   - The existing outbox, mutation ids, epochs, last-writer-wins and tombstones are reused (`src/cloud/sync.ts`,
     `local.ts`).
   - A changed or new session is queued. A deletion in Results History queues a deletion of the account's copy.
-  - An older copy never replaces a newer one, and a cleared results store never deletes the account's copies.
+  - An older copy never replaces a newer one, and a cleared results store never deletes the account's copies. A better end of the same
+    puzzle replaces another end (solved > solution shown > ended without a result; Release Z).
 - **Server** (migration `0005_learning_results.sql`, additive): table `learning_sessions`.
   - One row per session. The session document is stored as JSON, at most 60 KiB. It holds references, typed
     answers, outcomes and timing; no corpus text, answers or solutions are copied.
   - `activity`, `mode`, `status` and `started_at` are kept as columns.
   - Index on `rev`.
-  - A completed row is changed only by a deletion; this is enforced in the decision step and again in the SQL
-    `WHERE` guard.
+  - A completed row is changed only by a deletion or by a better end of the same session (`endRank`, Release Z); this is enforced in the
+    decision step and again in the SQL `WHERE` guard.
   - Pushes keep the D-59 bounds: at most 50 mutations, the device keeps a push under 200 KiB, and there are 2 D1
     batches per push.
   - The change feed returns at most 20 sessions per page.
@@ -384,11 +389,10 @@ selection* draws a new seed. Every question carries its reason, shown on the pla
   (offline and not downloaded).
 - The session records `origin.kind = "smart"` and the reason of each exercise. History shows the origin.
 
-## 14. Daily learning (Release A, D-63) — `src/learning/daily.ts`, `src/ui/pages/TodayCard.tsx`
+## 14. Daily learning (Release A, D-63) — `src/learning/daily.ts`, `src/ui/home/Day.tsx`
 
-- **Home** shows: reviews due (with *Review now*), the Daily Challenge, a recommended practice (the category that
-  needs practice most, with its reason, and *Start Smart Practice*), *Continue the test* for an unfinished test,
-  optional goals and streak, the last activity and quick links.
+- **Home** shows, among other parts (§37): reviews due (with *Review now*), the Daily Challenge, a recommended practice (the
+  category that needs practice most, with its reason, and *Start Smart Practice*), and optional goals and streak.
 - **Daily Challenge:** 5 published exercises chosen by the date alone, the same on every device. Categories rotate
   through the 15 in registry order, 5 a day (all 15 every 3 days); levels 2, 3, 3, 4, 4. Done when all 5 are checked
   in practice sessions started from that day's challenge (`origin.kind = "daily"`).
@@ -446,10 +450,11 @@ Personal items in `algevia-results` (store `items`, kinds `collection`, `note`, 
 `review` and `pref`):
 - **Collections** — up to 150 exercise *references* (id, fingerprint, dataset/generator version; never the exercise
   text), without duplicates. Practise (origin `collection`) or take as a test; rename, remove, delete.
-- **Notes** — up to 8,000 characters, optionally about one exercise (added from the practice card).
+- **Notes** — up to 8,000 characters, optionally about one exercise (added from the practice card). Since Release Z the
+  notebook of §38.
 - **Templates** — §15.
 - **Goals** — a summary of Release A's goals, edited on Home.
-- **Export** — every personal item as one JSON file (`algevia-workspace`, version 1).
+- **Export** — every personal item as one JSON file (`algevia-workspace`, version 1). Since Release Z it can be read back (§38).
 Items sync only on the owner's separate choice (`cloud/OFFLINE_SYNC.md` §16).
 
 Tests: `tests/unit/learning-workspace.test.ts` (§15–§17), the E2E block "tests, confidence, workspace and insights
@@ -503,7 +508,8 @@ a phone.
   correct). Nothing is finalised automatically; History shows a resumable session idle for an hour as "Paused".
 - **Counting once.** A resumed session keeps its id, so metrics, the Mistake Bank and synchronisation see one session;
   practice evidence was never tied to completion, so pausing changes no score. Two devices continuing the same synced
-  paused session concurrently keep the newer version (existing last-writer rule; a completed session is final).
+  paused practice concurrently keep the newer version (existing last-writer rule; a completed session is final). Unfinished
+  *puzzles* follow §22 instead since Release Z: there both versions are kept.
 
 ## 20. Tests page (Release N, D-76) — `src/ui/pages/TestsPage.tsx`, `src/learning/tests.ts`
 
@@ -577,11 +583,14 @@ a phone.
   (confirmation; the session becomes `abandoned`, kept in history but not counted; its play record is deleted). Each
   puzzle page offers "Resume puzzle / Start a new puzzle / Manage unfinished puzzles" when it has paused puzzles, and
   lets the owner choose when there are several. Generating a puzzle that is already paused continues it.
-- **Local and cloud.** Play records are local to this device and never uploaded; the interface says "Saved on this
-  device". The session itself syncs exactly as before, only under the owner's "Also sync my learning results" opt-in
-  (an active session was already synced since Release N); no new D1 table, migration or Worker change, no write per
-  move (sync stays debounced). Another device therefore sees a paused puzzle in history but can resume it only on the
-  device that holds its play record.
+- **Local and cloud.** Every move is saved on this device first, with or without the cloud. Since Release Z (G06, D-89) the owner can
+  choose "Also sync unfinished puzzles": then the session and its play record travel together as one snapshot, queued on leaving,
+  hiding or pausing and otherwise at most every two minutes, and the puzzle continues on another device with its board, hints and
+  time. The choice is off by default; without it the play record never leaves the device. The learning-results choice carries finished
+  puzzles only. Different progress on two devices is shown to the owner, who chooses; the other version is kept for 30 days. Rules,
+  states and limits: `docs/cloud/OFFLINE_SYNC.md` §18.
+- **Active time of several devices.** A session that was continued elsewhere keeps the time per device (`times`); a device adds only
+  what the other side does not contain yet, so no minute is lost and none counts twice.
 - **Compatibility.** Sessions from before 3.5.1 have no play record: they are not offered for resuming and are shown,
   completed or not, exactly as before. Puzzle ids, seeds, configurations, templates and results are unchanged.
 
@@ -589,12 +598,23 @@ a phone.
 
 **Reading is not mastery.** Opening and finishing a lesson, the answers to its knowledge checks and flashcard reviews are
 personal items of the kinds `lesson` and `card` in `algevia-results`. No learning session is written, so accuracy, the
-Mistake Bank, mastery, goals and Smart Practice do not change. Both kinds are outside the kinds the server accepts: they
-stay on the device until Release Z offers synchronisation with its own consent.
+Mistake Bank, mastery, goals and Smart Practice do not change. They stay on the device unless the owner chooses "Also sync my
+lesson progress and bookmarks" (Release Z, D-89): records of two devices are joined, not overwritten (`src/learning/itemmerge.ts`,
+`docs/cloud/OFFLINE_SYNC.md` §19).
 
 - **Lesson record** (`records.ts`): first and last opening; *finished* only when the learner presses "I finished reading",
   with the edition read; for each check the **first** answer, the number of tries and, since Release X, the first answer of
-  each later day.
+  each later day. The mark can be taken back.
+- **Reading place** (Release Z, G04; `useReadingPlace.ts`, `reading.ts`): the part of the lesson that stood on the reading line, a third
+  down the window, for two seconds. It is a part and not a scroll position, so it fits every width, language and edition; a part that no
+  longer exists is ignored. At the very top nothing is stored, so opening a lesson again does not lose the place. The page offers to
+  continue there and never jumps by itself. *Continue reading* lists lessons that were opened and not marked as finished, and paths a
+  lesson was read in, the latest first, with the first unfinished lesson as the next step.
+- **Bookmarks** (Release Z, G03; `bookmarks.ts`): lessons, paths, concepts, terms, formulas, laboratories and tools, one item each with
+  the title in both languages. Favourite exercises are a separate list and were not changed. A bookmark is evidence of nothing.
+- **Related topics** (Release Z, G10; `related.ts`): *builds on* = published lessons of the concepts that a lesson's concepts require,
+  *leads to* = the same relation backwards, *see also* = what the validated lesson names, *exercises* = the categories those lessons
+  cover. Nothing is written by hand, so a link always leads to a published lesson.
 - **Evidence for a concept** (`graph.ts`, `evidenceFor`), the strongest that is recorded:
   *practised* (*proficient* or *strong* by the exercise types that test the concept, §24) → *checked* (every answered
   question of its lesson was right, §24) → *read* → *assumed* (school knowledge without a lesson) → *none*,
@@ -661,8 +681,9 @@ first, that is itself weak or missed. Order: concepts that other weak concepts r
 
 A diagnostic belongs to a learning path and also covers what the path builds on directly. Topics with exercises are asked by
 the diagnostic test of §15 (two questions per category, levels 2 and 4; same runner and scoring); lessons without
-exercises by their first knowledge question, stored with its time as a personal item of the kind `diagnostic` on this device. As in
-§24, the first answer of a day counts and the latest day decides.
+exercises by their first knowledge question, stored with its time as a personal item of the kind `diagnostic` (it leaves the device only as
+in §23). As in §24, the first answer of a day counts and the latest day decides. A question can belong to several paths; the date that Home and
+Performance show for a path is the last time a diagnostic of *this* path was answered (`askedPaths`, Release Z).
 
 | Placement of a lesson | Answers |
 |---|---|
@@ -877,3 +898,55 @@ clock, one result per attempt and resuming are the same as for every other puzzl
 
 Tests for §33–§36: `tests/unit/{chess,chess-proof-mate,chess-proof-win,words-numbers,hints,sudoku-steps,pack,custom,puzzle-lessons,puzzle-policy}.test.ts`,
 `tests/e2e/puzzles.spec.ts`, `scripts/verify/chess_puzzles.py`.
+
+## 37. Parts of Home (Algevia 4.0 Release Z, G09, D-89) — `src/ui/home/`, `src/settings/layout.ts`
+
+Home calculates nothing of its own. Each part calls the function of the page it leads to, so the two cannot disagree:
+
+| Part | Shows | Function | Page |
+|---|---|---|---|
+| Continue | unfinished tests and practices, lessons and paths being read | `unfinishedSessions` (§19), `openLessons`, `openPaths` (§23) | the activity itself |
+| Lessons for you | the next 3 lessons with their reason | `nextLessons` | Learn |
+| Reviews | mistakes due today and overdue | `queueCounts` (§11) | Mistake Bank |
+| Daily Challenge | state of today's 5 exercises and of the puzzle pack | `dailyStatus` (§14), `packStatus` (§34) | Mathematics, Daily puzzles |
+| Practice | the category that needs practice most, with its reason | `mostNeeded` (§13) | Smart Practice |
+| Goals | today's questions and minutes, streak, learning goals | §14, §28 | Study plan |
+| Puzzles | unfinished puzzles | `unfinishedSessions` with the play records (§22) | My Workspace |
+| Results | the last 5 *completed* sessions | the session list of §6 | Results History |
+| Concepts | taught concepts by level of evidence | `countGroups` (§24) | Performance |
+| Diagnostic | the newest result and where to start | `diagnosed`, `placementText` (§26) | Diagnostic |
+| Library, Recent, Sections, Datasets | published numbers, last pages, links, downloads | manifests, `#/offline` | — |
+
+- **Arrangement.** Every part can be hidden and moved, also with the keyboard. Four ready-made arrangements exist: standard, learning,
+  puzzles, short. The arrangement describes one screen: it stays on the device and is not part of the exported settings.
+- **Earlier arrangements.** The former part "today" became seven parts in its place. Whoever arranged Home before keeps the order and
+  what was hidden; new parts are offered in the dialog and not shown unasked. Whoever arranged nothing gets the standard of the version.
+- **No records yet:** each part says what would appear there and offers the first step.
+- Reading appears under *Continue* and *Lessons for you* only, never as mastery.
+
+Tests: `tests/unit/{navigation-home,personal-learning,progress,learning-review}.test.ts`, "G09" in `tests/e2e/personal.spec.ts` (each part is
+compared with its page), the Home test in `tests/e2e/design-system.spec.ts`.
+
+## 38. Notebook and search (Release Z, G01, G02, D-89) — `src/learning/{notes,notetext,transfer}.ts`, `src/ui/{search,searchIndex}.ts`
+
+- **Note.** Title, text (≤ 8,000 characters), up to 8 links, up to 10 tags, pinned, formatted or plain. A note from an earlier version keeps
+  its shape: new fields appear only when they are used, and a single link that an earlier version can show stays where that version looks
+  for it. Links lead to an exercise, category, result, puzzle, lesson, path, concept, term, formula, laboratory or tool.
+- **Saving an edited note** compares the stored note with the one the editing began with. When it was changed or deleted meanwhile in another
+  tab or by the synchronisation, nothing is replaced: the text becomes a note of its own and the page says so. (Edits of two devices
+  that were both offline are decided by the account: the later one stays, `docs/cloud/OFFLINE_SYNC.md` §16.)
+- **Formatting** is a small part of Markdown (headings, lists, quotations, bold, italic, code, formulas, links). It is read into data and drawn as
+  elements; HTML stays text. A link leads to a page of the app or an https address. A formula passes the limits of the LaTeX editor, and at most 100 are
+  drawn in one note.
+- **Export and import.** The workspace file contains every personal item. An import first shows per kind what would be added, updated, left as it
+  is or refused, and changes nothing before it is confirmed. It never deletes; of two versions of one item the later one stays, and
+  learning records are joined as between two devices.
+- **Search** covers pages, categories, laboratories, tools, puzzles, lessons, paths, concepts, terms, formulas, notes with their text, tags and
+  links, collections, templates and own puzzles, in both languages at once.
+  - *Normalisation:* letter case, vowel marks, forms of alif, ى/ي, ة/ه, digits of both scripts, the Arabic article and joined particles.
+  - *Order:* the whole name, the beginning of the name, words of the name, other names, text. Results without filler words ("of", "the", «في»)
+    come after those that contain every word. One typing error is forgiven only when nothing matches otherwise, and the page says so.
+  - A query is not sent, not stored and not written into the address. Offline it works with what the device holds: the index of lessons
+    always, the names of concepts, terms and formulas once they were loaded.
+
+Tests: `tests/unit/{notebook,transfer,search,related,reading}.test.ts`, `tests/e2e/academy.spec.ts`.

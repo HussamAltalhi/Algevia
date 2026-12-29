@@ -5,7 +5,7 @@
  *    network-first (the stored copy answers only offline), chunks cache-first by their versioned URL (R-004)
  *  - algevia-dictionaries: an older crossword/word-search dictionary version, stored when first used (replays of
  *    puzzles made with it); the current version is part of the shell (Release I, D-71)
- * Old shell caches are deleted on activate; data, dictionary and font caches are kept.
+ * Older shell caches are deleted on activate, never the one that is used; data, dictionary and font caches are kept.
  * The build stamps the shell version on the first line, so every release is a service-worker update (D-71). */
 const SHELL_PREFIX = 'algevia-shell-';
 const FONT_CACHE = 'algevia-fonts';
@@ -27,12 +27,25 @@ self.addEventListener('message', (e) => {
   if (e.data === 'skipWaiting') self.skipWaiting();
 });
 
+// The shell to use: the published one when it is stored here, otherwise the newest complete one. A new version often
+// takes over without a connection, or while a still newer one is being published: until 4.0 Release Z every shell was
+// deleted then, and the app no longer opened offline.
+async function shellToUse(shells) {
+  const published = await fetch('precache-manifest.json', { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((m) => SHELL_PREFIX + m.version)
+    .catch(() => '');
+  for (const k of [published, ...[...shells].reverse()])
+    if (shells.includes(k) && (await (await caches.open(k)).match('index.html'))) return k;
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const res = await fetch('precache-manifest.json', { cache: 'no-store' }).catch(() => null);
-      const current = res ? SHELL_PREFIX + (await res.json()).version : null;
-      for (const k of await caches.keys()) if (k.startsWith(SHELL_PREFIX) && k !== current) await caches.delete(k);
+      const shells = (await caches.keys()).filter((k) => k.startsWith(SHELL_PREFIX)); // in the order they were made
+      const used = await shellToUse(shells);
+      // a later one may be the shell of a version that is being installed at this moment
+      if (used) for (const k of shells.slice(0, shells.indexOf(used))) await caches.delete(k);
       await self.clients.claim();
     })(),
   );

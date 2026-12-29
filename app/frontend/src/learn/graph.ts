@@ -1,15 +1,15 @@
 // Algevia 4.0 Release T (A03, A07, A08): the prerequisite graph of the concepts. The validator refuses cycles, so every
 // walk here ends; the walks still guard themselves, because the content is data. Rules: docs/ASSESSMENT.md §23.
-import type { PubConcept } from './types.ts';
+import type { GraphConcept } from './types.ts';
 
-export type ConceptMap = Map<string, PubConcept>;
-export const conceptMap = (all: { concepts: PubConcept[] }[]): ConceptMap =>
+export type ConceptMap<C extends GraphConcept = GraphConcept> = ReadonlyMap<string, C>;
+export const conceptMap = <C extends GraphConcept>(all: readonly { concepts: C[] }[]): ConceptMap<C> =>
   new Map(all.flatMap((r) => r.concepts.map((c) => [c.id, c] as const)));
 
 /** Everything the given concepts rest on, prerequisites first (the given concepts are not in the list). */
-export function prerequisitesOf(m: ConceptMap, ids: readonly string[]): PubConcept[] {
+export function prerequisitesOf<C extends GraphConcept>(m: ConceptMap<C>, ids: readonly string[]): C[] {
   const seen = new Set<string>();
-  const out: PubConcept[] = [];
+  const out: C[] = [];
   const visit = (id: string) => {
     if (seen.has(id)) return;
     seen.add(id);
@@ -33,11 +33,11 @@ export function prerequisitesOf(m: ConceptMap, ids: readonly string[]): PubConce
 export type Evidence = 'practised' | 'checked' | 'read' | 'assumed' | 'none';
 export interface Records {
   /** the mastery level its exercises support (learning/concepts.ts), "none" when no exercise tests it */
-  mastery: (c: PubConcept) => string;
+  mastery: (c: GraphConcept) => string;
   checked: (lesson: string) => boolean;
   finished: (lesson: string) => boolean;
 }
-export function evidenceFor(c: PubConcept, r: Records): Evidence {
+export function evidenceFor(c: GraphConcept, r: Records): Evidence {
   if (['proficient', 'strong'].includes(r.mastery(c))) return 'practised';
   if (c.lesson && r.checked(c.lesson)) return 'checked';
   if (c.lesson && r.finished(c.lesson)) return 'read';

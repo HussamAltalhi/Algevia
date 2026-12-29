@@ -101,9 +101,7 @@ export async function addFeedback(
 ): Promise<FeedbackItem | null> {
   const data = normalizeNote({ ...note, status: 'open', createdAt: now }, now);
   if (!data) return null;
-  const item: FeedbackItem = { id: newFeedbackId(now), kind: FEEDBACK_KIND, updatedAt: now, data };
-  await putItem(item);
-  return item;
+  return putItem({ id: newFeedbackId(now), kind: FEEDBACK_KIND, updatedAt: now, data });
 }
 
 export async function setFeedbackStatus(item: FeedbackItem, status: FeedbackStatus, now = Date.now()): Promise<void> {
@@ -121,9 +119,7 @@ export async function updateFeedback(
   if (!next) return null;
   const content = (['type', 'area', 'title', 'text', 'priority'] as const).some((k) => next[k] !== item.data[k]);
   if (content) next.editedAt = now;
-  const saved: FeedbackItem = { ...item, updatedAt: now, data: next };
-  await putItem<FeedbackNote>(saved);
-  return saved;
+  return putItem<FeedbackNote>({ ...item, updatedAt: now, data: next });
 }
 
 export interface FeedbackQuery {

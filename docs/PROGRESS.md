@@ -2,6 +2,54 @@
 
 Last update: 2026-12-29. Evidence links point to `reports/`.
 
+## 2026-12-29 — Algevia 4.0 Release Z: workspace, search, offline content, several devices (D-89), on `release-z-workspace`
+
+- **Built (REAL):** G01–G10. One search in both languages over lessons, concepts, terms, formulas, exercises, laboratories, tools, puzzles and own
+  records; notes with formatting, formulas, tags, several links and an import with a preview; bookmarks; lessons and paths that go on where
+  reading stopped; focus mode; keyboard shortcuts with a list; the page *Offline content* (`#/offline`); a Home of parts that can be hidden,
+  moved and arranged in four ready-made ways; related topics; unfinished puzzles and lesson progress on several devices, each on a consent of its
+  own. Rules: `docs/ASSESSMENT.md` §17, §23, §37, §38, `docs/OFFLINE_OPERATION.md`, `docs/cloud/OFFLINE_SYNC.md` §4 and §15–§19. No exercise,
+  dataset or lesson changed; no new dependency; no limit of `budgets.json` raised.
+- **Cloud service: built, not deployed.** Migration `0008` adds two tables and changes none. It has to be applied, and the Worker deployed,
+  before the site. On local D1 a state of an unfinished puzzle writes 3–4 rows; around the clock on two devices that is at most 4.3 % of the
+  rows a free plan may write in a day (`docs/cloud/COST_AND_CAPACITY.md` §8).
+- **Independent review:** three AI agents had the task to break it: synchronisation, downloads with Home, search with notebook. They reported 38
+  findings; all are corrected, each with a test where a test can show the fault. Among others:
+  - *Synchronisation:* a row counted as received although the page closed or the storage refused before it was written; the clock of one device
+    decided over answers it had never seen; a puzzle solved on one device could give way to an attempt only ended on another; one failed write
+    switched the whole tab to memory without a word; a deletion was lost when the page closed during a running cycle; a cycle that the owner
+    had paused still ended as "synchronised".
+  - *Downloads:* "Remove" was undone by a larger download that was still running; the search did not work offline after everything had been
+    removed and one subject downloaded again; sizes were not those of the files; "Stop" waited for a request that hangs.
+  - *Home:* two parts showed another number than the page behind them.
+  - *Notebook:* some mathematics typed as plain text was changed by the formatting; an edit could replace a newer version from another tab; one
+    damaged note took a page down.
+  - *Reading and search:* the reading place moved on without the reader; short Arabic nouns and plurals were not found.
+- **Several devices in one test:** `tests/unit/support/sync-lab.ts` runs the app's own synchronisation on two or three simulated devices against the
+  Worker's own code and SQL, with lost answers, closed pages, full storage, wrong clocks and an account restored from a backup. In random
+  histories no progress may be lost, all devices must end equal and nothing may be sent for ever.
+- **Are the tests good enough?** The rules of the storage and the synchronisation were broken on purpose, one at a time. The first run showed
+  that 65 of 115 such mistakes went unnoticed. `sync-rules.test.ts` and more cases in `results-store.test.ts` and `puzzle-sync.test.ts` close
+  the gap: of now 132 mistakes 127 are noticed; the other five change nothing that can be seen, because a second safeguard stands behind
+  them. The Worker's own tests notice all nine rules tried there, in the code and in the SQL guard that repeats them; the rule tests of
+  unfinished puzzles notice 31 of 31. Then 2,000 long random histories of devices and 20,000 of single puzzles passed.
+  Writing these tests showed five more faults, all corrected: a note that was deleted while its category was off did
+  not come back when an edit of it still waited; a note or result that had never been sent, deleted while its category was off, would have been sent
+  afterwards; after a restored backup every puzzle that had gone on was presented as a choice between two versions, and one that was discarded
+  shortly before came back; a deletion during a running cycle could remove a later edit of another device.
+- **Older faults found and fixed (in the published app until this release):** an exercise category downloaded alone could not always be opened
+  offline; favourites, history and imports did not recognise Computer Science exercises by their identifier; an update that took over without
+  a connection deleted the offline copy of the app; and in the synchronisation of results: rows that were never written, deleted results that
+  came back, a deletion that was lost when the page closed during a synchronisation, changes of a device with a slow clock that were ignored,
+  a solved puzzle that gave way to an attempt only ended elsewhere, a choice that did not stop a running upload.
+- **Continuous integration:** the cloud browser tests are a job of their own, because they take longer now and the web job has a time limit.
+- **Regression gate (REAL, local, Edge, `--full --run`, 1,226 s):** 26 of 26 checks passed and the working tree stayed clean (types, lint, format, unit
+  1,994, Python 216, all datasets with SymPy and step verification, lessons, chess, schemas, content, build, audit, licences, skills, 326
+  browser tests, 41 cloud browser tests, 150 Worker tests). Sizes: first load 215.8 of 230 KB, shell 6,134.8 of 6,200 KB. Afterwards one test was added
+  (what a device with a wrong clock wrote can be deleted on another one); types, lint, format and all 1,995 unit tests ran again.
+- **Not done here:** nothing was tested on the staging service yet. No Safari, no screen reader, no real phone; the Arabic texts were reviewed by AI only.
+  A note edited on two devices while both were offline keeps the later edit; a puzzle open in two tabs of one device keeps the later save.
+
 ## 2026-12-29 — Algevia 4.0 Release Y released (D-88)
 
 - **Cloud service first (REAL, with the owner's approval):** the Worker accepts the five new puzzle kinds. `npm run check` passed (121 tests).

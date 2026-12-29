@@ -10,6 +10,7 @@ import {
   ChartColumn,
   ChartSpline,
   ClipboardCheck,
+  CloudDownload,
   Compass,
   Cpu,
   FlaskConical,
@@ -72,7 +73,8 @@ export type Route =
   | 'favorites'
   | 'feedback'
   | 'settings'
-  | 'typography';
+  | 'typography'
+  | 'offline';
 
 export interface NavItem {
   r: Route;
@@ -162,6 +164,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { r: 'settings', icon: SettingsIcon, label: 'nav.settings' },
       { r: 'typography', icon: Type, label: 'nav.typography' },
+      { r: 'offline', icon: CloudDownload, label: 'nav.offline' },
     ],
   },
 ];

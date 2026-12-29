@@ -12,7 +12,9 @@ import { useCheckAnswers } from '../knowledge.ts';
 import { Alert } from '../parts.tsx';
 import { Say } from './content.tsx';
 
-export const lessonHref = (id: string) => `#/learn?l=${id}`;
+/** `at`: the part to open it at; `path`: the learning path it is read in. */
+export const lessonHref = (id: string, to: { at?: string; path?: string } = {}) =>
+  `#/learn?l=${id}${to.path ? `&p=${to.path}` : ''}${to.at ? `&at=${to.at}` : ''}`;
 export const subjectHref = (id: string) => `#/learn?s=${id}`;
 export const textLink = 'focus-ring rounded text-accent underline underline-offset-2 hover:no-underline';
 /** A link that looks like a button (kit.tsx Btn). */
@@ -38,26 +40,45 @@ export function useRecords(): (Records & { lessons: Map<string, LessonRecord> })
   }, [sessions, lessons, answers]);
 }
 
+const NAMED = ['objectives', 'before', 'definitions', 'formulas', 'applications', 'mistakes', 'summary', 'checks'];
+/** What a part of a lesson is called where only the index is loaded (the lesson page has the titles). */
+export function partName(t: ReturnType<typeof useT>, part: string | undefined): string | null {
+  const m = /^([se])([1-9]\d?)$/.exec(part ?? '');
+  if (m) return t(m[1] === 's' ? 'learn.at.section' : 'learn.at.example', { n: m[2] });
+  return part && NAMED.includes(part) ? t(`learn.part.${part}`) : null;
+}
 export function LessonStatus({ r }: { r: LessonRecord | undefined }) {
   const t = useT();
   const state = r?.finishedAt ? 'finished' : r ? 'started' : 'new';
   const Icon = state === 'finished' ? BookOpenCheck : CircleDashed;
   if (state === 'new') return null;
+  const part = state === 'started' ? partName(t, r?.place?.part) : null;
   return (
     <span
       className={`inline-flex items-center gap-1 text-xs ${state === 'finished' ? 'text-success' : 'text-sub'}`}
       data-testid="lesson-status"
       data-state={state}
     >
-      <Icon size={13} aria-hidden /> {t(`learn.status.${state}`)}
+      <Icon size={13} aria-hidden /> {part ? t('learn.at', { part }) : t(`learn.status.${state}`)}
     </span>
   );
 }
-export function LessonRow({ entry, r }: { entry: LessonEntry; r: LessonRecord | undefined }) {
+/** `resume`: the link goes on where reading stopped. */
+export function LessonRow({
+  entry,
+  r,
+  path,
+  resume = false,
+}: {
+  entry: LessonEntry;
+  r: LessonRecord | undefined;
+  path?: string;
+  resume?: boolean;
+}) {
   const t = useT();
   return (
     <a
-      href={lessonHref(entry.id)}
+      href={lessonHref(entry.id, { path, at: resume ? r?.place?.part : undefined })}
       className={`${tile} flex flex-wrap items-center gap-x-3 gap-y-1`}
       data-lesson={entry.id}
     >

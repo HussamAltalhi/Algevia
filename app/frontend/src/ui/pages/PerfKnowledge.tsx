@@ -2,7 +2,7 @@
 // §24–§26, §31). Every row names its evidence; reading has a column of its own and is never counted as shown.
 import { useMemo, useState, type ReactNode } from 'react';
 import { allPlaces } from '../../learn/places.ts';
-import { shown, STATUSES, type ConceptState } from '../../learning/concepts.ts';
+import { countGroups, GROUPS, STATUSES, type ConceptState } from '../../learning/concepts.ts';
 import { dayOf } from '../../learning/metrics.ts';
 import { practiceFor, WEAK_QUESTIONS } from '../../learning/nextsteps.ts';
 import { pathProgress } from '../../learning/pathprogress.ts';
@@ -14,8 +14,9 @@ import { useWords } from '../learn/content.tsx';
 import { lessonHref, linkButton, textLink } from '../learn/shared.tsx';
 import {
   ConceptLink,
+  diagnosed,
   openPractice,
-  pathSteps,
+  placementText,
   PracticeButton,
   practiceReason,
   StatusLabel,
@@ -119,7 +120,7 @@ function Weak({ w }: { w: WorldData }) {
           <ul className="flex flex-col gap-1.5" data-testid="missed">
             {lessons.map((l) => (
               <li key={l}>
-                <a href={`${lessonHref(l)}&at=checks`} className={textLink}>
+                <a href={lessonHref(l, { at: 'checks' })} className={textLink}>
                   {say(title.get(l)!)}
                 </a>
               </li>
@@ -133,30 +134,25 @@ function Weak({ w }: { w: WorldData }) {
 
 // ------------------------------------------------------------------ subjects
 
-const GROUPS = ['shown', 'weak', 'little', 'read', 'none'] as const;
-type Group = (typeof GROUPS)[number];
-/** Each concept stands in exactly one column. */
-export function groupOf(s: ConceptState): Group {
-  if (shown(s)) return 'shown';
-  if (s.status === 'developing' || s.status === 'missed') return 'weak';
-  if (s.status === 'insufficient' || s.status === 'checked') return 'little';
-  return s.status === 'read' ? 'read' : 'none';
-}
 function Subjects({ w }: { w: WorldData }) {
   const t = useT();
   const say = useWords();
   const [every, setEvery] = useState(false);
   const all = useMemo(() => {
     const subject = new Map(allPlaces(w.x).map((p) => [p.entry.id, p.subject]));
-    const out = new Map<string, { title: string; n: Record<Group, number> }>();
+    const out = new Map<string, { title: string; concepts: string[] }>();
     for (const c of w.map.values()) {
       const s = c.lesson && subject.get(c.lesson);
       if (!s) continue;
-      const row = out.get(s.id) ?? { title: say(s.title), n: { shown: 0, weak: 0, little: 0, read: 0, none: 0 } };
-      row.n[groupOf(w.states.get(c.id)!)]++;
-      out.set(s.id, row);
+      if (!out.has(s.id)) out.set(s.id, { title: say(s.title), concepts: [] });
+      out.get(s.id)!.concepts.push(c.id);
     }
-    return [...out].map(([id, r]) => ({ id, ...r, total: GROUPS.reduce((n, g) => n + r.n[g], 0) }));
+    return [...out].map(([id, { title, concepts }]) => ({
+      id,
+      title,
+      n: countGroups(concepts, w.states),
+      total: concepts.length,
+    }));
   }, [w, say]);
   const recorded = all.filter((r) => r.n.none < r.total);
   const rows = every ? all : recorded;
@@ -327,20 +323,7 @@ function Paths({ w }: { w: WorldData }) {
 function Diagnostics({ w }: { w: WorldData }) {
   const t = useT();
   const say = useWords();
-  const asked = new Set([
-    ...w.k.runs.map((r) => r.path),
-    ...w.k.sessions.flatMap((s) => (s.status === 'completed' && s.config?.path ? [s.config.path] : [])),
-  ]);
-  const rows = w.x.paths
-    .filter((p) => asked.has(p.id))
-    .map((p) => {
-      const { place } = pathSteps(p, w);
-      const n = (k: string) => place.filter((q) => q.placement === k).length;
-      const at = Math.max(...place.map((q) => q.at ?? 0));
-      return { p, at, k: n('known'), pl: n('partly'), s: n('start'), u: n('unanswered') + n('notAsked') };
-    })
-    // answers to questions the path no longer asks say nothing about it
-    .filter((r) => r.at > 0);
+  const rows = diagnosed(w);
   return (
     <Card title={t('pv.dia')}>
       {rows.length ? (
@@ -350,9 +333,7 @@ function Diagnostics({ w }: { w: WorldData }) {
               <a href={`#/diagnostic?p=${r.p.id}`} className={`${textLink} font-medium`}>
                 {say(r.p.title)}
               </a>
-              <span className="block text-sub">
-                {t('pv.dia.row', { d: fmtDay(t, r.at), k: r.k, p: r.pl, s: r.s, u: r.u })}
-              </span>
+              <span className="block text-sub">{placementText(t, r)}</span>
             </li>
           ))}
         </ul>

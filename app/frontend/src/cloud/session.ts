@@ -15,6 +15,7 @@
 // the previous refresh token is presented again (refresh-token reuse detection).
 import { API_ORIGIN, VERIFIER_KEY } from './config.ts';
 import { PERSONAL_STORES, deleteDatabase, hasDatabase, purgeLegacyCredentials, req, transact } from './idb.ts';
+import { withLock } from './lock.ts';
 
 // a device that ran a CL-003/CL-004 build may still hold a refresh token and key in IndexedDB: delete them now
 void purgeLegacyCredentials().catch(() => undefined);
@@ -373,15 +374,22 @@ export async function hasPersonalData(): Promise<boolean> {
 export async function forgetDevice(): Promise<{ kept: boolean }> {
   sessionStorage.removeItem(VERIFIER_KEY);
   await signOut();
-  if (!(await hasDatabase())) return { kept: false };
-  if (await hasPersonalData()) return { kept: true };
-  await deleteDatabase();
-  return { kept: false };
+  return withLock(async () => {
+    if (await hasPersonalData()) return { kept: true };
+    if (await hasDatabase()) await deleteDatabase();
+    return { kept: false };
+  });
 }
 
 /** Explicit, confirmed removal of everything this device holds for the cloud (the session and personal records). */
 export async function deleteDeviceData(): Promise<void> {
   await signOut();
   sessionStorage.removeItem(VERIFIER_KEY);
-  await deleteDatabase();
+  const { detachPuzzles } = await import('./puzzles.ts');
+  // not beside a running cycle, which would create the database again
+  await withLock(async () => {
+    // what the account knows of the unfinished puzzles stays with them; if that fails, the deletion still counts
+    if (await hasDatabase()) await detachPuzzles().catch(() => undefined);
+    await deleteDatabase();
+  });
 }

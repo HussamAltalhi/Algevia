@@ -7,7 +7,7 @@ import { LOGIC_KINDS } from '../../engines/logic/common.ts';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { ALL_FILTERS, computeMetrics, dayOf, lastDays, type Bucket, type Filters } from '../../learning/metrics.ts';
-import { resultsMemoryOnly, useSessions } from '../../learning/store.ts';
+import { useSessions } from '../../learning/store.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
 import { ChartFrame, EmptyState, Loading, PageHeader, TableFrame, Tabs } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
@@ -256,7 +256,6 @@ export default function PerformancePage() {
         onChange={(v) => void (location.hash = v === 'overview' ? '#/performance' : `#/performance?v=${v}`)}
         items={VIEWS.map((id) => ({ id, label: t(`pv.${id}`) }))}
       />
-      {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
       <Suspense fallback={<Loading lines={6} />}>
         {view === 'overview' && <Overview />}
         {view === 'knowledge' && <KnowledgeView />}

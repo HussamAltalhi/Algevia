@@ -16,9 +16,10 @@ import {
 import { PRINTABLE_KINDS } from '../../engines/logic/common.ts';
 import '../../i18n/puzzles.strings.ts';
 import { keepPrintFonts, printFonts } from '../../pdf/font-files.ts';
+import { discarded } from '../../learning/continuity.ts';
 import { CUSTOM_ITEM, isCustom, MAX_CUSTOM, MAX_TITLE, type CustomRecord } from '../../learning/custom.ts';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
-import { deleteItem, listSessions, putItem, useItems, type PersonalItem } from '../../learning/store.ts';
+import { deleteItem, listSessions, putItem, saveSession, useItems, type PersonalItem } from '../../learning/store.ts';
 import { PUZZLE_KINDS, type LearningSession, type PuzzleItem } from '../../learning/types.ts';
 import { getSettings } from '../../settings/store.ts';
 import { checkInWorker, CHECK_SECONDS } from '../editor/check.ts';
@@ -28,7 +29,7 @@ import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
 import { sayText } from '../logic/shared.tsx';
 import { Alert, EmptyState, Loading, PageHeader, TableFrame } from '../parts.tsx';
 import { PuzzlePlayer } from '../player.tsx';
-import { ConfirmBtn, discardPuzzle, puzzleName, resumeOf } from '../resume.tsx';
+import { ConfirmBtn, puzzleName, resumeOf } from '../resume.tsx';
 
 type Stored = PersonalItem<CustomRecord>;
 const readable = (i: PersonalItem): i is Stored =>
@@ -59,7 +60,8 @@ function unsaved(d: Draft, mine: readonly Stored[]): boolean {
 /** Deletes a puzzle. A paused attempt could no longer be continued without it and is set aside. */
 async function remove(i: Stored) {
   for (const s of await listSessions())
-    if (s.status === 'active' && isCustom(s) && itemOf(s).ref.params.custom === idOf(i)) await discardPuzzle(s);
+    if (s.status === 'active' && isCustom(s) && itemOf(s).ref.params.custom === idOf(i))
+      await saveSession(discarded(s));
   await deleteItem(i.id);
 }
 
@@ -474,7 +476,7 @@ function PlayCustom({
             <Btn
               variant="ghost"
               onClick={() => {
-                void discardPuzzle(older);
+                void saveSession(discarded(older));
                 setOlder(null);
               }}
             >
