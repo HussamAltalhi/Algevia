@@ -168,8 +168,19 @@ GitHub Pages traffic and Actions minutes (unchanged by this track); GitHub OAuth
 ## 8. Unfinished puzzles and learning progress (Algevia 4.0 Release Z, D-89)
 
 **Measured on local D1** (`design-schema.test.ts`, a 20 KB crossword state): the first state of a puzzle writes 4 rows, each
-later one and the end 3 (table row, `rev` index, revision counter); 6–10 rows are read. Checking a request filled with
-the largest states (156 KB) takes 1.3 ms median, 2.6 ms at the 99th percentile (Node, a proxy for the Worker).
+later one and the end 3 (table row, `rev` index, revision counter); 6–10 rows are read.
+
+**Computing time, measured in Node** (a proxy for the Worker; the Free plan allows 10 ms per request):
+
+| Request | Median | 99th percentile |
+|---|---|---|
+| Check of a push filled with the largest states (156 KB) | 1.3 ms | 2.6 ms |
+| Answer of a pull page, 20 ordinary puzzles (138 KB) | 0.8 ms | 1.7 ms |
+| Answer of a pull page, the 20 largest crosswords (540 KB) | 2.7 ms | 5.1 ms |
+| Answer of a pull page, 20 states at the size limit (1.25 MB), more than any puzzle type reaches | 5.6 ms | 21.7 ms |
+
+The time on Cloudflare itself has not been measured yet. If a page of a pull came near the limit there, `CHANGES_SNAPSHOT_LIMIT` (20) in
+`cloud/worker/src/config.ts` is the number to lower; the app follows every page size.
 
 **Size.** A state takes 1.3–20.5 KB (measured per puzzle type), at most 48 KiB; the tombstone of an ended puzzle keeps no
 board. A hundred unfinished puzzles stay below 2.1 MB of the 500 MB.

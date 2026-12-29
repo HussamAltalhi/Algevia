@@ -57,6 +57,24 @@ E2E tests that fake a failure of the app's own requests with `page.route()` must
 sight, so the fake failure would apply only when the worker had not yet taken control (D-30). Offline tests keep the
 worker and use `context.setOffline()`.
 
+## Browser tests that read too early
+
+The publishing workflow runs the browser tests again, so a test that fails by chance also stops a release. In Release Z three tests passed
+many times on this machine and failed on GitHub, because they read a page or left it before it was ready. The app was right each time.
+What to write instead:
+
+- `innerText()`, `allInnerTexts()`, `allTextContents()`, `evaluateAll()`, `count()` and `all()` do not wait. First wait with
+  `await expect(…)` for what is read: the number of rows, the text, the last part to arrive. Several parts of one page load on their own.
+- A row far down a long list is laid out late (`content-visibility`). Until then it counts as visible and `innerText()` is empty; use
+  `toHaveText()` and `textContent()`.
+- A page shows a choice at once and stores it a moment later. Before `page.reload()`, before closing a page and before reading the database wait
+  until it is stored: `save-state` = `saved`, or `expect.poll()` on the record.
+- After a reload the page starts empty and fills again: compare lists with `expect.poll()`, not at once.
+
+To find such tests, run the suite while a second connection keeps the results database busy (transactions of 100 to 250 ms, one after the
+other) and the files of the app arrive 60 to 260 ms late. Under that condition the goal test of Release X failed 3 of 5 times before its correction and
+0 of 8 times after it. More load does not show them: with slowed processors and eight browsers at once all three passed.
+
 ## Tests that never finish (AUD-031)
 
 `testTimeout` (120 s) fails a test that waits too long, but it is a timer on the test worker's event loop: code that

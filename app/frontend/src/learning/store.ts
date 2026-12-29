@@ -98,7 +98,8 @@ const rq = <T>(r: IDBRequest<T>) =>
   });
 type Stores = (name: string) => IDBObjectStore;
 /** Several requests in one transaction: all of them, or none. `body` waits for IndexedDB requests only. `durable`: it is on
- *  the disk when this returns. */
+ *  the disk when this returns. A write is ended at once instead of a turn later, so it also counts when the page is closed
+ *  right after a click. */
 async function atomic<T>(
   stores: string[],
   mode: IDBTransactionMode,
@@ -132,6 +133,12 @@ async function atomic<T>(
     }
     throw why ?? e;
   }
+  if (mode === 'readwrite')
+    try {
+      t.commit();
+    } catch {
+      /* it is already over */
+    }
   await done;
   return out;
 }

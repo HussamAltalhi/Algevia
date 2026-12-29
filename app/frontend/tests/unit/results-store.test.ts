@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { PersonalItem, Received } from '../../src/learning/store.ts';
 import type { LearningSession, PuzzleItem } from '../../src/learning/types.ts';
 import { day, practice } from './support/sessions.ts';
-import { Lab, type Page } from './support/sync-lab.ts';
+import { Lab, PageClosed, type Page } from './support/sync-lab.ts';
 
 const RESULTS = 'algevia-results';
 const MINUTE = 60_000;
@@ -152,6 +152,22 @@ describe('the browser does not store something', () => {
     expect(tab.app.store.unsavedCount()).toBe(0);
     expect(await shown(tab)).toEqual({ sessions: [], items: ['note:a'] });
     expect(await textOf(tab, 'a')).toBe('first');
+  });
+});
+
+describe('the page is closed right after a change', () => {
+  it('what it has written counts, also when it does not hear of it any more; before that nothing changes', async () => {
+    const found: (string | undefined)[] = [];
+    // closed while the store is read, before the change is carried out, after it
+    for (const steps of [0, 1, 2]) {
+      const [tab, other] = await twoTabs();
+      await tab.do((app) => app.store.putItem(note('a', 'before')));
+      tab.closeAfter(steps);
+      const saved = tab.do((app) => app.store.putItem(note('a', 'after', T + 1)));
+      await expect(saved).rejects.toThrow(PageClosed);
+      found.push(await textOf(other, 'a'));
+    }
+    expect(found).toEqual(['before', 'after', 'after']);
   });
 });
 

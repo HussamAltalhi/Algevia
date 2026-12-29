@@ -57,10 +57,19 @@ Last update: 2026-12-29. Evidence links point to `reports/`.
 - **Continuous integration:** the cloud browser tests are a job of their own, because they take longer now and the web job has a time limit. On the first
   commit (`8af7dd1`) seven of the eight checks passed; one of the two runs of the browser tests failed 1 of 326. The test ended a puzzle from a second
   tab while the first tab was still storing its last state. The app was right; the test waits for that now.
-- **Regression gate (REAL, local, Edge, `--full --run`), twice:** before the first commit, and again after the corrections that followed the rehearsal.
-  Both times 26 of 26 checks passed and the working tree stayed clean. The last run (1,711 s): types, lint, format, unit 2,010, Python 216, all datasets
-  with SymPy and step verification, lessons, chess, schemas, content, build, audit, licences, skills, 329 browser tests, 41 cloud browser tests, 150
-  Worker tests. Sizes: first load 215.8 of 230 KB, shell 6,135 of 6,200 KB. On the local build the offline check passed 56 of 56.
+- **Browser tests that failed by chance:** on the second commit (`b6fa06b`) six of the eight checks passed. Both runs of the browser tests failed, in 1
+  and in 2 of 329, in three tests that had always passed here. Each read a page or left it before it was ready; the app was right. They are corrected,
+  and every other place that reads at once was read again in all browser tests. Since the publishing workflow runs these tests once more, chance must
+  not decide. The whole suite therefore also ran under a condition made to show such faults: a second connection kept the results database busy, and
+  the files of the app arrived 60 to 260 ms late. The test of the goals had failed 3 of 5 times under it; after the correction all 329 passed. How
+  to write such tests: `docs/TESTING_GUIDE.md`, "Browser tests that read too early".
+- **A write counts at once:** both databases now end a write explicitly (`commit`). When a tab was closed at once after a write, 6 of 15 were lost before
+  and 1 of 15 after the change (Edge). A unit test closes the page at every moment; 2,000 random histories of several devices passed again.
+- **Regression gate (REAL, local, Edge, `--full --run`), three times:** before each of the three commits: the release, the corrections that followed the
+  rehearsal, and the correction of the browser tests. Each time 26 of 26 checks passed and the working tree stayed clean. The last run (1,167 s): types,
+  lint, format, unit 2,011, Python 216, all datasets with SymPy and step verification, lessons, chess, schemas, content, build, audit, licences, skills,
+  329 browser tests, 41 cloud browser tests, 150 Worker tests. Sizes: first load 215.9 of 230 KB, shell 6,135 of 6,200 KB. On the last local build the
+  offline check passed 56 of 56.
 - **Not done here:** nothing was tested on the staging service yet. No Safari, no screen reader, no real phone; the Arabic texts were reviewed by AI only.
   A note edited on two devices while both were offline keeps the later edit; a puzzle open in two tabs of one device keeps the later save.
 

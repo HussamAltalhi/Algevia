@@ -124,6 +124,9 @@ const stored = (page: Page, store: 'sessions' | 'items') =>
     store,
   );
 const sessionsOf = async (page: Page) => (await stored(page, 'sessions')) as LearningSession[];
+/** What the device holds under an id. A page shows a choice at once and stores it after that: wait before a reload. */
+const kept = async <T>(page: Page, id: string) =>
+  ((await stored(page, 'items')) as Item[]).find((i) => i.id === id)?.data as T | undefined;
 const openTest = async (page: Page) =>
   (await sessionsOf(page)).find((s) => s.mode === 'test' && s.status === 'active')!;
 
@@ -233,6 +236,7 @@ test('D02, D09: goals and free time become a plan that explains itself and force
   await page.getByTestId('goal-category').selectOption('C04');
   await page.getByTestId('goal-save').click();
   await expect(goal).toHaveCount(2);
+  await expect.poll(async () => (await kept<{ goals: [] }>(page, 'learning-goals'))?.goals.length).toBe(2);
   await page.reload();
   await expect(goal).toHaveCount(2);
   await expect(page.getByTestId('plan-minutes')).toHaveValue('45');
@@ -275,7 +279,7 @@ test('D03: the next steps of a path give their reason, and practice asks exactly
   expect(before).toContainEqual([WEAK, 'weak']);
   await page.reload();
   await page.getByTestId('steps-all').click();
-  expect(await list()).toEqual(before);
+  await expect.poll(list).toEqual(before);
   const weak = page.locator(`[data-step="${WEAK}"]`);
   await expect(weak).toContainText('3 of 8 answers right');
   await weak.getByTestId('step-go').click();
@@ -329,14 +333,21 @@ test('G09: every part of Home shows what the page behind it shows', async ({ pag
   await page.getByTestId('home-preset-learning').click();
   await page.keyboard.press('Escape');
   const lessons = page.getByTestId('home-lessons').getByRole('listitem');
+  // every part loads on its own: all of them are there before anything is read
+  const groups = page.getByTestId('home-concepts').locator('dd');
+  const diagnosed = page.getByTestId('home-diagnostic').getByRole('link');
+  const recent = page.getByTestId('home-results').getByRole('listitem');
   await expect(lessons).toHaveCount(3);
+  await expect(groups).toHaveCount(5);
+  await expect(diagnosed).toHaveCount(2);
+  await expect(recent).toHaveCount(5);
   const attr = (l: Locator, name: string) => l.evaluateAll((els, n) => els.map((e) => e.getAttribute(n)!), name);
   const numbers = async (l: Locator) => (await l.allInnerTexts()).map(Number);
   const next = await lessons.getByRole('link').allInnerTexts();
   const reached = await page.getByTestId('home-learning-goals').getByTestId('goal-progress').innerText();
-  const concepts = await numbers(page.getByTestId('home-concepts').locator('dd'));
-  const start = await attr(page.getByTestId('home-diagnostic').getByRole('link'), 'href');
-  const results = await attr(page.getByTestId('home-results').getByRole('listitem'), 'data-session');
+  const concepts = await numbers(groups);
+  const start = await attr(diagnosed, 'href');
+  const results = await attr(recent, 'data-session');
   const due = await page.getByTestId('home-due').innerText();
   expect(Number(due)).toBeGreaterThan(0);
 
@@ -352,8 +363,8 @@ test('G09: every part of Home shows what the page behind it shows', async ({ pag
   // the numbers of the concepts are the sums over all subjects
   await page.goto('./#/performance?v=knowledge');
   await page.getByTestId('subjects-all').click();
+  await expect(page.locator('tr[data-subject]').nth(5)).toBeVisible();
   const rows = await page.locator('tr[data-subject]').all();
-  expect(rows.length).toBeGreaterThan(5);
   const sums = concepts.map(() => 0);
   for (const row of rows) (await numbers(row.locator('td'))).slice(1).forEach((n, i) => (sums[i] += n));
   expect(sums).toEqual(concepts);
@@ -365,7 +376,6 @@ test('G09: every part of Home shows what the page behind it shows', async ({ pag
   // the last results are the first rows of the history
   await page.goto('./#/history');
   await expect(page.getByTestId('history-row').first()).toBeVisible();
-  expect(results).toHaveLength(5);
   expect((await attr(page.getByTestId('history-row'), 'data-session')).slice(0, 5)).toEqual(results);
 });
 

@@ -523,19 +523,19 @@ for (const language of ['en', 'ar'])
     await dialog.getByTestId('note-save-ws').click();
     await expect(dialog.getByTestId('note')).toHaveCount(1);
     await page.keyboard.press('Escape');
-    for (const hash of [
-      'workspace',
-      'favorites',
-      'learn',
-      'learn?d=dom-math',
-      'offline',
-      'labs?l=probability',
-      'cs?c=CS01',
+    // an address, and what is opened there
+    for (const [hash, ...closed] of [
+      ['workspace'],
+      ['favorites'],
+      ['learn'],
+      ['learn?d=dom-math'],
+      ['offline', 'offline-lessons', 'offline-exercises'],
+      ['labs?l=probability'],
+      ['cs?c=CS01', 'related-link'],
     ]) {
       await page.goto(`./#/${hash}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      for (const x of ['related-link', 'offline-lessons', 'offline-exercises'])
-        if (await page.getByTestId(x).count()) await page.getByTestId(x).locator('summary, button').first().click();
+      for (const x of closed) await page.getByTestId(x).locator('summary, button').first().click();
       await expect(page.locator('main')).not.toContainText(/\b(note|bm|search|tr|learn|learnlink|labs|off|ws)\.[a-z]+/);
       expect(await wide(page), hash).toBe(true);
     }
@@ -576,9 +576,10 @@ test('a Computer Science exercise of the published set stays in the favourites a
   await open(page, 'cs?c=CS01');
   await page.getByRole('button', { name: 'New batch' }).click();
   const first = page.locator('[data-testid=exercise]').first();
-  await expect(first).toBeVisible();
-  const id = (await first.locator('code').first().innerText()).trim();
-  expect(id).toMatch(/^CS01-L\d-\d{6}$/);
+  // a row far down is laid out late, and until then it has a text but no innerText
+  const code = first.locator('code').first();
+  await expect(code).toHaveText(/^\s*CS01-L\d-\d{6}\s*$/);
+  const id = (await code.textContent())!.trim();
   await first.getByRole('button', { name: 'Favorite', exact: true }).click();
   await page.goto('./#/favorites');
   await expect(page.locator('main').getByText(id)).toBeVisible();

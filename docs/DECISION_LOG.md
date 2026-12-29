@@ -910,6 +910,8 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *Consent is read at the moment of sending,* not at the start of a cycle.
   - *Storage that refuses is said, not hidden.* The records concerned stay in the tab, the app names their number on every page and tries again.
     Before, one failed write switched the whole tab to memory without a word.
+  - *A write is ended explicitly* (`commit`), in both databases. Without it the browser ends a write a turn later, and a page that is closed
+    in that turn loses it: when a tab was closed at once after a write, 6 of 15 were lost without `commit` and 1 of 15 with it (Edge).
   - *Migration `0008` only adds* two tables. The list of kinds in `personal_items` is a `CHECK` that SQLite cannot change without rebuilding the
     table; that table was left alone. The Worker is updated before the site.
   - *Downloads have a page of their own* (`#/offline`) with domains, subjects, exercise categories and the print fonts. A pack that was wanted

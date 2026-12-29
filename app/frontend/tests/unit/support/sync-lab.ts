@@ -161,6 +161,8 @@ class Transaction {
   private active = true;
   private aborted = false;
   private over = false;
+  /** ended by the page: what it asked for is done even if the page is gone */
+  private ending = false;
 
   constructor(page: Page, database: Database, mode: string, names: string[] | null) {
     this.page = page;
@@ -201,14 +203,20 @@ class Transaction {
     if (this.over || this.aborted) throw new DOMException('the transaction is over', 'InvalidStateError');
     this.aborted = true;
   }
+  commit(): void {
+    if (!this.active || this.over || this.aborted)
+      throw new DOMException('the transaction is over', 'InvalidStateError');
+    this.ending = true;
+    this.active = false;
+  }
   private async run(): Promise<boolean> {
     const { page } = this;
     await turn();
-    while (!page.closed && !this.aborted) {
+    while ((!page.closed || this.ending) && !this.aborted) {
       const next = this.requests.shift();
-      if (!next || !page.step()) break;
+      if (!next || (!page.step() && !this.ending)) break;
       const { request, work } = next;
-      this.active = true;
+      this.active = !this.ending;
       try {
         request.result = work();
       } catch (e) {
@@ -223,7 +231,7 @@ class Transaction {
       this.error = new DOMException('the storage is full', 'QuotaExceededError');
       this.aborted = true;
     }
-    if (page.closed || this.aborted) {
+    if ((page.closed && !this.ending) || this.aborted) {
       for (const back of this.undo.reverse()) back();
       for (const { request } of this.requests.splice(0)) {
         request.error = new DOMException('aborted', 'AbortError');

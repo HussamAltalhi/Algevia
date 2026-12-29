@@ -124,7 +124,8 @@ export function req<T>(r: IDBRequest<T>): Promise<T> {
 /**
  * Runs `body` in one transaction over `stores`; read-write transactions use `durability: 'strict'`, so a resolved
  * write is on disk. Either every write in the body is committed or none (the transaction aborts on any error, and
- * on a throw from `body`). Inside `body` await only IndexedDB requests (`req`), never the network or timers.
+ * on a throw from `body`). Inside `body` await only IndexedDB requests (`req`), never the network or timers. A write is
+ * ended at once instead of a turn later, so it also counts when the page is closed right after.
  */
 export async function transact<T>(
   stores: StoreName[],
@@ -165,6 +166,12 @@ export async function transact<T>(
     await done.catch(() => undefined);
     throw why ? asStorageError(why) : e instanceof DOMException ? asStorageError(e) : e;
   }
+  if (mode === 'readwrite')
+    try {
+      t.commit();
+    } catch {
+      /* already finished */
+    }
   await done;
   return result;
 }

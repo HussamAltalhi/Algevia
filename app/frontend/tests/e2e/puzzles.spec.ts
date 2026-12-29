@@ -428,8 +428,8 @@ test.describe('hints in stages', () => {
     const before = await values();
     for (let k = 1; k <= 3; k++) {
       await page.getByTestId('logic-hint').click();
-      texts.push((await page.getByTestId('logic-hint-text').textContent()) ?? '');
       await expect.poll(async () => (await sessions(page))[0]?.items[0].hints).toBe(k);
+      texts.push((await page.getByTestId('logic-hint-text').textContent()) ?? '');
     }
     expect(new Set(texts).size).toBe(3);
     expect(await values()).toBe(before + 1);
