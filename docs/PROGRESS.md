@@ -2,6 +2,24 @@
 
 Last update: 2026-12-30. Evidence links point to `reports/`.
 
+## 2026-12-30 — Algevia 4.0 Release Z released (D-89)
+
+- **Cloud service first (REAL, with the owner's approval),** after all eight checks of the commit `51ef563` had passed.
+  - *Staging:* version `0881b50f`, 18 of 18 health checks with schema 8, no row changed (migration `0008` was applied there before the measurement).
+  - *Backup:* a private export of the production database, verified by its checksum and restored into an isolated local database.
+  - *Production:* 23 of 23 health checks before. Migration `0008` applied. The row counts of every table are the same before and after it, and again after
+    the release (results 2, puzzles 0, favourites 2, settings 7; the two new tables are empty). The Worker before passed 23 of 23 on the new database, too.
+    New version `ade68163`: 23 of 23, health schema 8.
+- **Released (REAL):** PR #41 merged as `9bf1515` (tree identical to the tested `51ef563`); Pages run 52645904284 passed, all seven jobs. Its last job confirmed for
+  the first time that the server delivers exactly the release that was built.
+- **Live checks (REAL, Edge, synthetic records):** `verify-deployment --all-chunks` 35 of 35 (every dataset chunk, 169 Learning Center files, content 1.4.0; shell
+  `c40e3aa6ab8d`), the offline check 56 of 56, and the 61 tests of `academy.spec.ts` and `puzzles.spec.ts`. The live page may connect to its own origin and to the
+  Worker only.
+- **Rollback targets:** site `2ea881c` first, then Worker `1e28a815`. The two new tables can stay; older versions ignore them.
+- **Requirements:** G06 was the last open one; all 99 are fully implemented. Release AA checks them once more.
+- **Not verified:** no unfinished puzzle and no lesson progress has travelled through the live service yet, because that needs the owner's sign-in; the tests
+  cover it on a local D1, and synthetic puzzles travelled through a copy of the service on staging.
+
 ## 2026-12-29 — Algevia 4.0 Release Z: workspace, search, offline content, several devices (D-89), on `release-z-workspace`
 
 - **Built (REAL):** G01–G10. One search in both languages over lessons, concepts, terms, formulas, exercises, laboratories, tools, puzzles and own

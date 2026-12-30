@@ -221,12 +221,12 @@ Requirements, acceptance criteria, statuses and evidence: `docs/ALGEVIA_4_REQUIR
 | W | Laboratories and tools | B01–B15, E01–E12 | **released** 2026-12-28 (PR #38 → `d4a3e18`, deploy run 52274807069, live and offline checks passed) |
 | X | Personal learning | D01–D10 | **released** 2026-12-28 (PR #39 → `12c2d14`, deploy run 52379779849, live and offline checks passed) |
 | Y | Puzzles | F02–F10 | **released** 2026-12-29 (Worker `1e28a815` first; PR #40 → `2ea881c`, deploy run 52462202787, live and offline checks passed) |
-| Z | Workspace, search, offline packs, synchronisation | G01–G10 | built on `release-z-workspace` (D-89); the cloud service with migration `0008` first, then the site |
+| Z | Workspace, search, offline packs, synchronisation | G01–G10 | **released** 2026-12-30 (migration `0008` and Worker `ade68163` first; PR #41 → `9bf1515`, deploy run 52645904284, live and offline checks passed) |
 | AA | Integration, regression, final report; then stop and wait for the owner | brief §44–50 | open |
 
 ## Recommended next task
 
-**Current (2026-12-27):** Algevia 4.0, in the order above. The paragraphs below are history.
+**Current (2026-12-30):** Release AA of Algevia 4.0, when the owner starts it. The paragraphs below are history.
 
 R-001, AUD-005 … AUD-008, AUD-012, R-004, AUD-018 (with the font-test fix, D-30), R-008 (dataset 2.1.0), R-012 and
 AUD-031, AUD-019/AUD-010/AUD-013, R-011, AUD-017, R-006, AUD-023, AUD-022/AUD-024/AUD-025/AUD-026 and R-009 are

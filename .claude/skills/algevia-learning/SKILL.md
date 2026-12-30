@@ -102,8 +102,8 @@ Not for: whether an exercise or its answer is right (`math-integrity`), whether 
 20. **Personal learning (D-87).** Concept status (`concepts.ts`) keeps exercise answers and knowledge questions apart and is the
     only source for weak areas, next steps, paths and the report. The plan has no overdue state and stores choices only. An
     exam is a `standard` test with optional `config.exam` and `session.exam`; `examPhase` alone decides which section is open,
-    and the runner submits once. A revision shows one result per part, never a total. Kinds `diagnostic` and `revision` stay
-    on the device until Release Z.
+    and the runner submits once. A revision shows one result per part, never a total. Kinds `diagnostic` and `revision` leave the
+    device only with the consent for lesson progress (Release Z, D-89).
 21. **Puzzles of 4.0 (D-88).** Results of custom puzzles (`isCustom`) stand in History only: every new figure over puzzle
     sessions leaves them out. A chess task or a mental round can be completed with wrong answers, so records and
     achievements use `solvedAlone` (`progress.ts`), never `completed` alone. Mental arithmetic keeps accuracy and time apart and

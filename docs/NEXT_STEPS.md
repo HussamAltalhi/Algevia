@@ -1,10 +1,22 @@
 # Next Steps
 
-**2026-12-29 (D-81):** Algevia 4.0 is in progress (`docs/ROADMAP.md`, `docs/ALGEVIA_4_REQUIREMENTS.md`). Releases R
+**2026-12-30 (D-81):** Algevia 4.0 is in progress (`docs/ROADMAP.md`, `docs/ALGEVIA_4_REQUIREMENTS.md`). Releases R
 (engineering skills, educational content format, checks), S (Design System 2.0), T (Learning Center), U (lessons for
 every category and puzzle type), V (data, AI, research and professional domains), W (laboratories and tools), X
-(personal learning) and Y (puzzles) are released. Release Z (workspace, search, offline packs, synchronisation) is next, on
-the branch `release-z-workspace`; Release AA (integration and final report) follows.
+(personal learning), Y (puzzles) and Z (workspace, search, offline content, several devices) are released. Release AA
+(integration, regression, final report) is the last one. It begins when the owner says so; after it, development waits for
+the owner's feedback.
+
+Noticed while building R to Z, for Release AA to check and settle:
+- Text that fell behind: `docs/USER_GUIDE.md` (quick start, the English part, the Computer Science paragraph), `README.md` (opening line,
+  repository layout), `docs/cloud/DATABASE_DESIGN.md` and `docs/cloud/API_DESIGN.md` (their first lines), `docs/STORAGE_POLICY.md`, the title of
+  `docs/PROGRESS.md`, and the browser-test command in `docs/TESTING_GUIDE.md` (without `academy.spec.ts`).
+- During an exam the Mathematics page still shows the batch settings above the questions. The Arabic texts use two words for Computer
+  Science («علوم الحاسب», «علوم الحاسوب»).
+- `APP_VERSION` in `Dashboard.tsx` follows `package.json` when 4.0 is finished. Four exports are used by nobody (`prefValue`, `hasAccessToken`,
+  `_test` of `cloud/sync.ts`, `lastAnswers`).
+- Ideas, not requirements: pages of the change feed limited by bytes instead of numbers; both versions of a note that was edited on two
+  devices; a hint in the start page when the scripts do not arrive; an update that copies unchanged files from the version before.
 
 **2026-12-20 (D-80):** Algevia 3.5.1 (Hidden Password word search, resumable puzzles) is the current release. Wait
 for the owner's feedback. Known limits: the Hidden Password support table is tied to dictionary 3.0 (re-run
