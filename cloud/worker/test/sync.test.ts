@@ -1373,8 +1373,8 @@ describe('unfinished puzzles (Release Z, G06, D-89)', () => {
   });
 
   it('the feed pages states without skipping a change of another table', async () => {
-    const n = CHANGES_SNAPSHOT_LIMIT + 5;
-    for (let from = 0; from < n; from += 5)
+    const pushes = Math.floor(CHANGES_SNAPSHOT_LIMIT / 5) + 1; // of 5 states each: a few more than one page takes
+    for (let from = 0; from < pushes; from++)
       await ok(DEVICE_A, [
         ...Array.from({ length: 5 }, () => snap(state(ulid()), 0)),
         learn(ulid(), 'upsert', T0, item(`lesson:ls-${from}`, 'lesson', {})),
@@ -1394,7 +1394,7 @@ describe('unfinished puzzles (Release Z, G06, D-89)', () => {
       pages++;
       if (!f.more) break;
     }
-    expect(seen).toEqual(Array.from({ length: (n / 5) * 7 }, (_, i) => i + 1));
+    expect(seen).toEqual(Array.from({ length: pushes * 7 }, (_, i) => i + 1));
     expect(pages).toBe(2);
   });
 

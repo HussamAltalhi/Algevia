@@ -77,7 +77,9 @@ What to write instead:
   what follows (here: a second look at the server) and expect the message again.
 - What React does after drawing (`useEffect`) and the next drawn frame (`requestAnimationFrame`) come late on a busy computer. What a person can do
   at once must not wait for them. Such a failure is a fault of the app: register keys in a layout effect (`useShortcuts`), and set the caret or
-  the focus right after `flushSync`.
+  the focus right after `flushSync`. The same goes for what a first tap relies on: the session of a resumed puzzle, the focus of a board. To test
+  it, slow the processor down and tap from a `MutationObserver` in the moment in which the element appears ("a quick player on a slow
+  device" in `puzzles.spec.ts`).
 
 To find such tests, run the suite while a second connection keeps the results database busy (transactions of 100 to 250 ms, one after the
 other) and the files of the app arrive 60 to 260 ms late. Under that condition the goal test of Release X failed 3 of 5 times before its correction and

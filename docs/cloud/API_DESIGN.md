@@ -215,6 +215,8 @@ a 100-mutation push ran ~500 statements in 4 round trips and used 11–17 ms of 
 limit. The set-based push runs ~10 statements in 2 round trips, yet a 100-mutation push still measured up to
 8.6–12.3 ms, while 50 mutations stayed at or below 6.7 ms. The cap is therefore **50** (the fallback named in the
 CL-001 readiness review); the app pushes at most 50 per request. Measurements: `COST_AND_CAPACITY.md` §4.
+Size counts as well (D-89): requests of 147 KB used up to 13.8 ms. The app therefore fills a push to at most 64 KB (200 before Release Z; one
+larger change would still go alone). Measurements: `COST_AND_CAPACITY.md` §8.
 
 ## 5. `GET /v1/sync/changes`
 
@@ -236,6 +238,8 @@ CL-001 readiness review); the app pushes at most 50 per request. Measurements: `
   terms in a compound statement (D1 limits, verified 2026-12-09) and there are up to 9 synced tables.
 - The Worker merges the per-table results by `rev`, keeps the first `limit`, and returns `next` = the last `rev`
   returned. Correct because each table contributed its own lowest revs. Rows read are at most `limit` × tables.
+  Of learning sessions, puzzle results and unfinished puzzles a page takes at most 8 each (20 sessions before Release Z, D-89), because their
+  documents are large; a table that filled its number ends the page like one that filled `limit`.
 - `since=0` is a **snapshot**: it skips the horizon check and returns live rows only (no tombstones). `0 < since <
   meta.horizon_rev` → `410 checkpoint_expired`.
 - `rev` is the newest revision of the account at the moment of the answer (Release Z). A snapshot returns live rows only,

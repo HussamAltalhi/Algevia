@@ -932,6 +932,11 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
     and under dialogs; all can be turned off.
   - *Three reviews with the task to break it* read the synchronisation, the downloads with Home, and the search with the notebook. Every defect got a test that failed
     before the correction. Several whole devices now run in one test process against the Worker's own code (`tests/unit/support/sync-lab.ts`).
+  - *Requests are as large as the computing time allows.* The measurement on Cloudflare (staging, synthetic data) showed what a proxy in Node had not: a
+    request filled to the limits took up to 13.8 ms (sending) and 12.5 ms (receiving) of the 10 ms that the free plan allows. All were answered, but
+    nothing promises that. A push now takes at most 64 KB instead of 200, a page 8 unfinished puzzles and 8 sessions instead of 20 each.
+    Ordinary use needs 1–4 ms and does not notice it; a device that fetches a long history asks more often. The limits for pushes and for
+    sessions date from D-62, so results were concerned as well. Numbers: `docs/cloud/COST_AND_CAPACITY.md` §8.
   - *Older defects, in the published app until this release:*
     - A category of an extension dataset (for example CS01) that was downloaded alone could not be opened offline, because the loader insisted
       on the baseline manifest (since 3.0).
@@ -949,6 +954,9 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
       in this tab.
     - In the tutor the caret went to its place behind an inserted symbol only with the next drawn frame (since Release T). What was typed before that stood
       at the end of the line.
+    - What a puzzle board did only after it was drawn could come after the first tap on a busy device. The first tap was then lost (number and
+      word boards, chess), and a first tap on a paused puzzle that had just come back began a second unfinished attempt beside it (since
+      3.5; boards that count a press at once, such as Minesweeper). Both are done together with the drawing now.
   - *Known limits.* A note edited on two devices while both were offline keeps the later edit. A puzzle opened in two tabs of one device keeps the later save.
   - No dataset change; no new dependency; no limit of `budgets.json` raised.
 

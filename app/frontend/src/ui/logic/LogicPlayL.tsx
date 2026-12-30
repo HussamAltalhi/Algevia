@@ -18,7 +18,7 @@ import { usePuzzleSession } from '../play.tsx';
 import type { MemoryState, NumSearchState, PuzzleResume, SlidingState } from '../../learning/puzzleplay.ts';
 import { GameFrame } from './frame.tsx';
 import { PATTERN_BLANK } from './model.ts';
-import { cellClass, cellSize, logicRef, type CellProps } from './shared.tsx';
+import { cellClass, cellSize, logicRef, useFocusOn, type CellProps } from './shared.tsx';
 
 interface BoardProps<P> {
   p: P;
@@ -325,10 +325,7 @@ export function NumberSearchPlay({
     e.preventDefault();
   };
   const boardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = boardRef.current?.querySelector<HTMLElement>(`[data-cell="${cursor}"]`);
-    if (el && boardRef.current?.contains(document.activeElement)) el.focus();
-  }, [cursor]);
+  useFocusOn(boardRef, `[data-cell="${cursor}"]`);
   const hint = () => {
     const k = p.targets.findIndex((_, j) => !found.includes(j));
     if (k < 0) return;

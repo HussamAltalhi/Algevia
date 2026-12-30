@@ -5,8 +5,9 @@ import type { LearningSession } from '../learning/types.ts';
 import type { FavRef, Settings } from '../settings/store.ts';
 
 export const PUSH_LIMIT = 50; // mutations per push (the server's cap since D-59, for the 10 ms CPU limit)
-/** D-62: a push stays under this many bytes of mutations (the server accepts 256 KiB per request). */
-export const PUSH_BYTES = 200 * 1024;
+/** D-62: a push stays under this many bytes of mutations (the server accepts 256 KiB per request). 64 KiB since D-89: of the
+ *  10 ms of CPU that the Free plan allows, requests of 60–80 KB used 5–9 ms on Cloudflare (once 11.5), of 150 KB 8–14 ms. */
+export const PUSH_BYTES = 64 * 1024;
 /** D-62: largest learning session the server stores (cloud/worker MAX_SESSION_BYTES); larger ones stay local. */
 export const MAX_SESSION_BYTES = 60 * 1024;
 /** Release B (D-63): largest personal item the server stores (cloud/worker MAX_ITEM_BYTES); larger ones stay local. */

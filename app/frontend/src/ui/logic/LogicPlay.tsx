@@ -3,7 +3,7 @@
 // checker), one board per kind, and the same input everywhere: pointer or touch on a cell, arrow keys between cells,
 // digits to fill, Backspace or Delete to clear, plus an on-screen pad. Results are recorded as puzzle sessions
 // (completion rates, never grades), with the active time shown while playing.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Eraser, Eye, Lightbulb, ListChecks, RotateCcw } from 'lucide-react';
 import { cellsToFill, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { nextHint, type Hint } from '../../engines/logic/hints.ts';
@@ -28,7 +28,7 @@ import { AnagramPlay, ArithCrossPlay, CryptogramPlay, MentalPlay } from './WordN
 import { itemLabel } from '../../engines/logic/logicgrid-text.ts';
 import { HintBox } from './frame.tsx';
 import { modelOf, type GridPuzzle } from './model.ts';
-import { Clock, cellClass, cellSize, logicRef, sayText, type CellProps } from './shared.tsx';
+import { Clock, cellClass, cellSize, logicRef, sayText, useFocusOn, type CellProps } from './shared.tsx';
 import '../../i18n/puzzles.strings.ts';
 
 export { logicRef } from './shared.tsx';
@@ -280,12 +280,8 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
     onPointerDown: (e: PointerEvent) => onCellDown(i, e),
     onFocus: () => setSel(i),
   });
-  // keep keyboard focus on the selected cell
   const boardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = boardRef.current?.querySelector<HTMLElement>(`[data-cell="${sel}"]`);
-    if (el && boardRef.current?.contains(document.activeElement)) el.focus();
-  }, [sel]);
+  useFocusOn(boardRef, `[data-cell="${sel}"]`);
 
   const board = (() => {
     const common = { p, vals, sel, wrong, cellProps } as const;

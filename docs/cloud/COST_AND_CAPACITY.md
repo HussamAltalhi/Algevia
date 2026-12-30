@@ -170,17 +170,35 @@ GitHub Pages traffic and Actions minutes (unchanged by this track); GitHub OAuth
 **Measured on local D1** (`design-schema.test.ts`, a 20 KB crossword state): the first state of a puzzle writes 4 rows, each
 later one and the end 3 (table row, `rev` index, revision counter); 6–10 rows are read.
 
-**Computing time, measured in Node** (a proxy for the Worker; the Free plan allows 10 ms per request):
+**Computing time, measured on Cloudflare** (staging, 2026-12-29, synthetic data, a temporary copy of the Worker, Cloudflare analytics; the
+Free plan allows 10 ms per request). All 197 requests were answered, also the ones above 10 ms; the analytics hold the time of 190.
 
-| Request | Median | 99th percentile |
-|---|---|---|
-| Check of a push filled with the largest states (156 KB) | 1.3 ms | 2.6 ms |
-| Answer of a pull page, 20 ordinary puzzles (138 KB) | 0.8 ms | 1.7 ms |
-| Answer of a pull page, the 20 largest crosswords (540 KB) | 2.7 ms | 5.1 ms |
-| Answer of a pull page, 20 states at the size limit (1.25 MB), more than any puzzle type reaches | 5.6 ms | 21.7 ms |
+| Request | Requests | Median | Highest |
+|---|---|---|---|
+| *Usual use* | | | |
+| Push of one large crossword (16–20 KB) | 20 | 2.7 ms | 7.3 ms |
+| Pull with nothing new | 13 | 1.2 ms | 2.3 ms |
+| Pull with one large crossword | 10 | 1.3 ms | 1.8 ms |
+| Push of a finished puzzle's end | 5 | 1.5 ms | 2.5 ms |
+| Push of 50 flashcard records · pull of 200 | 8 · 7 | 3.0 · 1.8 ms | 3.7 · 2.4 ms |
+| *Filled to the limits before the measurement: 200 KB per push, 20 puzzles and 20 sessions per page* | | | |
+| Push of 147 KB, large crosswords | 10 | 10.0 ms | 13.8 ms |
+| Pull page, 20 large crosswords (441 KB) | 10 | 6.6 ms | 12.5 ms |
+| Pull page, 20 states near the size limit (989 KB), more than any puzzle type reaches | 10 | 14.1 ms | 21.7 ms |
+| *Filled a little more than the limits since then allow: 64 KB per push, 8 puzzles and 8 sessions per page* | | | |
+| Push of 60 KB, three of the largest crosswords | 10 | 6.2 ms | 8.7 ms |
+| Push of 75 KB, 15 ordinary puzzles | 9 | 6.7 ms | 11.5 ms |
+| Push of a session of 59 KB (200 questions) | 10 | 3.6 ms | 4.6 ms |
+| Pull page, 8 of the largest crosswords (216 KB) | 10 | 6.3 ms | 7.1 ms |
+| Pull page, 8 of the largest crosswords and 8 sessions of 20 KB (405 KB) | 5 | 5.6 ms | 7.1 ms |
+| Pull page, 10 sessions of 59 KB (699 KB) | 10 | 7.0 ms | 10.6 ms |
+| Pull page, 8 states at the size limit (504 KB), more than any puzzle type reaches | 8 | 11.6 ms | 16.6 ms |
 
-The time on Cloudflare itself has not been measured yet. If a page of a pull came near the limit there, `CHANGES_SNAPSHOT_LIMIT` (20) in
-`cloud/worker/src/config.ts` is the number to lower; the app follows every page size.
+Size is what counts: roughly 0.06 ms per KB of a push; per KB of a page 0.013 ms for puzzles and 0.005 ms for sessions, and 0.003 ms
+per KB that the database reads for it. The limits are `PUSH_BYTES` in `app/frontend/src/cloud/protocol.ts` and `CHANGES_SNAPSHOT_LIMIT` and
+`CHANGES_SESSION_LIMIT` in `cloud/worker/src/config.ts`; each side works with any value of the other. A new puzzle type whose states are much larger
+than 20 KB needs this measurement again. The same work measured in Node on the development machine took 1.3 ms instead of 10: such a proxy says nothing
+about the limit.
 
 **Size.** A state takes 1.3–20.5 KB (measured per puzzle type), at most 48 KiB; the tombstone of an ended puzzle keeps no
 board. A hundred unfinished puzzles stay below 2.1 MB of the 500 MB.

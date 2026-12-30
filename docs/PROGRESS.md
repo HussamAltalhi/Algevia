@@ -1,6 +1,6 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-29. Evidence links point to `reports/`.
+Last update: 2026-12-30. Evidence links point to `reports/`.
 
 ## 2026-12-29 — Algevia 4.0 Release Z: workspace, search, offline content, several devices (D-89), on `release-z-workspace`
 
@@ -10,8 +10,7 @@ Last update: 2026-12-29. Evidence links point to `reports/`.
   moved and arranged in four ready-made ways; related topics; unfinished puzzles and lesson progress on several devices, each on a consent of its
   own. Rules: `docs/ASSESSMENT.md` §17, §23, §37, §38, `docs/OFFLINE_OPERATION.md`, `docs/cloud/OFFLINE_SYNC.md` §4 and §15–§19. No exercise,
   dataset or lesson changed; no new dependency; no limit of `budgets.json` raised.
-- **Cloud service: built, not deployed.** Migration `0008` adds two tables and changes none. It has to be applied, and the Worker deployed,
-  before the site. On local D1 a state of an unfinished puzzle writes 3–4 rows; around the clock on two devices that is at most 4.3 % of the
+- **Cloud service:** migration `0008` adds two tables and changes none. It has to be applied, and the Worker deployed, before the site. On local D1 a state of an unfinished puzzle writes 3–4 rows; around the clock on two devices that is at most 4.3 % of the
   rows a free plan may write in a day (`docs/cloud/COST_AND_CAPACITY.md` §8).
 - **Independent review:** three AI agents had the task to break it: synchronisation, downloads with Home, search with notebook. They reported 38
   findings; all are corrected, each with a test where a test can show the fault. Among others:
@@ -90,14 +89,31 @@ Last update: 2026-12-29. Evidence links point to `reports/`.
   - *The search for more of them:* on a trial build everything that React does "after drawing", and every drawn frame, comes 350 ms later. 333 of 334
     browser tests and 42 of 42 cloud browser tests passed on it. The remaining one (R-017) reads more than a thousand drawn frames and only ran
     out of time; in the ordinary gate it needs 32 of its 120 s.
+- **The fourth commit (`bb24ac3`)** passed all eight checks. With the owner's approval the test service (staging) was updated then: migration `0008`
+  applied, the row counts of all other tables unchanged, 18 of 18 health checks before and after, 15 of 15 checks of the new tables with made-up
+  rows (removed again). Two faults were found before the live service was touched, both older than this release:
+  - *Requests above the computing time of the free plan.* On Cloudflare a request filled to the limits took up to 13.8 ms (sending) and 12.5 ms
+    (receiving) of the 10 ms that the free plan allows. All were answered, but nothing promises that. A push now takes at most 64 KB instead of 200, a
+    page 8 unfinished puzzles and 8 sessions instead of 20 each. The second measurement, filled a little more than that, stayed at 4.6 to 8.7 ms, with one
+    push of 75 KB at 11.5 ms and two pages of 10 sessions just above 10 ms. A page of 8 states at the size limit took up to 16.6 ms; no puzzle type
+    comes near that size. Ordinary use needs 1 to 4 ms. In all 197 requests; numbers:
+    `docs/cloud/COST_AND_CAPACITY.md` §8. The made-up rows and the temporary copy of the service were removed.
+  - *The first tap on a puzzle board.* On a busy device a board could be tapped before it had finished what it does after drawing. The first tap was
+    then lost (number and word boards, chess), or, on a paused puzzle that had just come back, began a second unfinished attempt. The
+    trial build with late drawing had shown it as one failed chess test. Both are done together with the drawing now. Five new browser tests tap in the
+    very moment the board appears: 15 of 15 runs failed on the build before, 25 of 25 passed after the correction.
+  - Random histories of several devices: 1,000 passed with sizes close to the new ones, 500 with exactly these, and 500 with one record per page
+    and requests of 1.5 KB. The 34 cloud browser tests of the published version (`2ea881c`) passed against the new service, so its users notice
+    nothing between the two steps of the release (local D1).
 - **A write counts at once:** both databases now end a write explicitly (`commit`). When a tab was closed at once after a write, 6 of 15 were lost before
   and 1 of 15 after the change (Edge). A unit test closes the page at every moment; 2,000 random histories of several devices passed again.
-- **Regression gate (REAL, local, Edge, `--full --run`):** before each of the four commits 26 of 26 checks passed and the working tree stayed clean; before
-  the fourth only after the corrections above. The last run (1,232 s): types, lint, format, unit 2,011, Python 216, all datasets with SymPy and step
-  verification, lessons, chess, schemas, content, build, audit, licences, skills, 334 browser tests, 42 cloud browser tests, 150 Worker tests. Sizes: first
+- **Regression gate (REAL, local, Edge, `--full --run`):** before each of the five commits 26 of 26 checks passed and the working tree stayed clean; before
+  the fourth only after the corrections above. The last run (1,228 s): types, lint, format, unit 2,012, Python 216, all datasets with SymPy and step
+  verification, lessons, chess, schemas, content, build, audit, licences, skills, 339 browser tests, 42 cloud browser tests, 150 Worker tests. Sizes: first
   load 216.1 of 230 KB, shell 6,136 of 6,200 KB. On the last local build the offline check passed 56 of 56, and the update from the published
   version, the way back and forward again were rehearsed once more: no record was lost or changed.
-- **Not done here:** nothing was tested on the staging service yet. No Safari, no screen reader, no real phone; the Arabic texts were reviewed by AI only.
+- **Not done here:** the owner's sign-in was not used, so no real unfinished puzzle has travelled through the deployed service; the tests cover it
+  on a local D1. No Safari, no screen reader, no real phone; the Arabic texts were reviewed by AI only.
   A note edited on two devices while both were offline keeps the later edit; a puzzle open in two tabs of one device keeps the later save.
 
 ## 2026-12-29 — Algevia 4.0 Release Y released (D-88)

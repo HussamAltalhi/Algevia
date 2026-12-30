@@ -3,7 +3,7 @@
 // taken out once, to see that a test here fails without it.
 import { describe, expect, it } from 'vitest';
 import type { Effects, LocalChange, LocalRecord, OutboxEntry } from '../../src/cloud/local.ts';
-import type { Change } from '../../src/cloud/protocol.ts';
+import { PUSH_BYTES, type Change } from '../../src/cloud/protocol.ts';
 import { practice } from './support/sessions.ts';
 import {
   accountItem,
@@ -645,6 +645,39 @@ describe('the queue and the pages of the account', () => {
       expect(await answered(20, 21, 'applied')).toEqual([21]);
       expect(await answered(30, 31, 'superseded')).toEqual([31]);
       expect(applied).toEqual([]);
+    });
+  });
+
+  it('a request takes what fits its size, and always at least one change', async () => {
+    const { page, apply } = await device();
+    await page.do(async ({ local }) => {
+      const large = (id: string, size: number): LocalChange => {
+        const item = { ...note(id, ''), data: { text: 'x'.repeat(size) } };
+        return {
+          entity: 'personal_item',
+          key: item.id,
+          op: 'upsert',
+          data: { item },
+          changed_at: Date.now(),
+        } as LocalChange;
+      };
+      const third = Math.floor(PUSH_BYTES / 3);
+      await local.queueChanges(
+        [large('a', third), large('b', third), large('c', third), large('d', 2 * PUSH_BYTES), large('e', 10)],
+        await local.deviceId(),
+      );
+      const requests: string[][] = [];
+      for (let rev = 1000; requests.length < 9;) {
+        const { entries } = await local.takeBatch();
+        if (entries.length === 0) break;
+        requests.push(entries.map((e) => (e.data as { item: { id: string } }).item.id));
+        await local.settlePush(
+          entries,
+          entries.map((e) => ({ id: e.mutation_id, status: 'applied', rev: ++rev })),
+          apply,
+        );
+      }
+      expect(requests).toEqual([['note:a', 'note:b'], ['note:c'], ['note:d'], ['note:e']]);
     });
   });
 

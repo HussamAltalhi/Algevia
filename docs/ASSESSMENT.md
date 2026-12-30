@@ -147,9 +147,9 @@ the reference implementation. Each rule below names the module that holds it; th
   - Index on `rev`.
   - A completed row is changed only by a deletion or by a better end of the same session (`endRank`, Release Z); this is enforced in the
     decision step and again in the SQL `WHERE` guard.
-  - Pushes keep the D-59 bounds: at most 50 mutations, the device keeps a push under 200 KiB, and there are 2 D1
-    batches per push.
-  - The change feed returns at most 20 sessions per page.
+  - Pushes keep the D-59 bounds: at most 50 mutations, the device keeps a push under 64 KiB (200 before Release Z, D-89), and
+    there are 2 D1 batches per push.
+  - The change feed returns at most 8 sessions per page (20 before Release Z).
   - A session over 60 KiB is rejected per mutation (`too_large`) and stays on the device.
 - **Privacy.**
   - Same owner-only authorisation as favourites.

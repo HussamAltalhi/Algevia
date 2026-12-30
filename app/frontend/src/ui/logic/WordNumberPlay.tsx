@@ -18,7 +18,7 @@ import type {
 import { Btn, useT } from '../kit.tsx';
 import { SaveNote, usePuzzleSession } from '../play.tsx';
 import { GameFrame } from './frame.tsx';
-import { cellSize, fmtTime, logicRef } from './shared.tsx';
+import { cellSize, fmtTime, logicRef, useFocusOn } from './shared.tsx';
 
 const latinDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 const OP = { '+': '+', '-': '−', '*': '×', '/': '÷' } as const;
@@ -93,10 +93,7 @@ export function CryptogramPlay({
       return;
     }
   };
-  useEffect(() => {
-    const el = boardRef.current?.querySelector<HTMLElement>(`[data-at="${at}"]`);
-    if (el && boardRef.current?.contains(document.activeElement)) el.focus();
-  }, [at]);
+  useFocusOn(boardRef, `[data-at="${at}"]`);
   const rtl = p.language === 'ar';
   const letterOf = (key: string) => {
     const k = p.language === 'ar' ? key.replace(/[أإآٱ]/, 'ا') : key.toUpperCase();
@@ -583,10 +580,7 @@ export function ArithCrossPlay({
     e.preventDefault();
   };
   const boardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = boardRef.current?.querySelector<HTMLElement>(`[data-cell="${sel}"]`);
-    if (el && boardRef.current?.contains(document.activeElement)) el.focus();
-  }, [sel]);
+  useFocusOn(boardRef, `[data-cell="${sel}"]`);
   const wrong = (i: number) => checked && !p.givens[i] && vals[i] > 0 && vals[i] !== p.solution[i];
   const eqText = (k: number) => {
     const e = p.eqs[k];

@@ -30,7 +30,7 @@ import { Btn, useT } from '../kit.tsx';
 import { usePuzzleSession } from '../play.tsx';
 import { GameFrame } from './frame.tsx';
 import { Piece } from './Piece.tsx';
-import { logicRef } from './shared.tsx';
+import { logicRef, useFocusOn } from './shared.tsx';
 
 type T = ReturnType<typeof useT>;
 type WithoutN<R> = R extends { n: number } ? Omit<R, 'n'> : never;
@@ -289,10 +289,7 @@ export function ChessPlay({ p, resume }: { p: ChessPuzzle; resume?: PuzzleResume
     clock.reset();
   };
   const boardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = boardRef.current?.querySelector<HTMLElement>(`[data-square="${squareName(cursor)}"]`);
-    if (el && boardRef.current?.contains(document.activeElement)) el.focus();
-  }, [cursor]);
+  useFocusOn(boardRef, `[data-square="${squareName(cursor)}"]`);
   const onKey = (e: KeyboardEvent) => {
     const d = side === 1 ? 1 : -1;
     const go = (dr: number, dc: number) => {

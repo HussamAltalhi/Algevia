@@ -9,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -156,7 +157,8 @@ export function usePuzzleSession<S = unknown>(
     (resume.items[0] as PuzzleItem).ref.id === ref.id
       ? resume.id
       : null;
-  useEffect(() => {
+  // before the board can be tapped (a layout effect): a tap that came earlier would begin a second attempt (D-89)
+  useLayoutEffect(() => {
     dropped.current = false;
     if (resumeId && resume) {
       session.current = resume;
