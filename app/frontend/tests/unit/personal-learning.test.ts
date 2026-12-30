@@ -7,11 +7,19 @@ import { REPO_ROOT } from '../../scripts/evidence.ts';
 import { conceptMap } from '../../src/learn/graph.ts';
 import type { DomainReference, LearnIndex, PubConcept } from '../../src/learn/types.ts';
 import { achievements, pathShownAt } from '../../src/learning/achievements.ts';
-import { checkStates, conceptStates, shown, understood, type CheckAnswer } from '../../src/learning/concepts.ts';
+import {
+  checkStates,
+  conceptStates,
+  countGroups,
+  shown,
+  understood,
+  type CheckAnswer,
+} from '../../src/learning/concepts.ts';
 import { computeMastery, evidence } from '../../src/learning/mastery.ts';
 import { nextSteps, practiceFor, type StepInput } from '../../src/learning/nextsteps.ts';
 import { goalProgress, pathProgress } from '../../src/learning/pathprogress.ts';
 import {
+  askedPaths,
   diagnosticPlan,
   placeLessons,
   readRun,
@@ -38,6 +46,7 @@ import { addDays, buildBank, collectEvents, reviewCompletion } from '../../src/l
 import { openPart, planRevision, planSize, readRevision, type RevisionInput } from '../../src/learning/revision.ts';
 import type { LearningSession } from '../../src/learning/types.ts';
 import { missedConcepts, weaknesses } from '../../src/learning/weakness.ts';
+import { diagnosed } from '../../src/ui/learn/world.tsx';
 import { day, exam, freeze, many, midnight, practice, type Q } from './support/sessions.ts';
 
 // ------------------------------------------------------------------ a small curriculum
@@ -117,6 +126,13 @@ describe('D04 concept mastery (§24)', () => {
     // the same session twice (a synchronised copy) changes nothing
     expect(statesOf([...s, s[0]])).toEqual(statesOf(s));
   });
+  it('counts every concept in exactly one group (Performance and Home, Release Z)', () => {
+    const s = [practice([...many('h', 'C35', 'handshake', 1, 5, 4), ...many('w', 'C35', 'walks', 5, 6, 3)], day(0))];
+    const x = statesOf(s, [], ['L-talk']);
+    // graph 4 of 5 right, walk 3 of 6, talk only read, eq nothing
+    expect(countGroups(['graph', 'walk', 'talk', 'eq'], x)).toEqual({ shown: 1, weak: 1, little: 0, read: 1, none: 1 });
+    expect(countGroups([], x)).toEqual({ shown: 0, weak: 0, little: 0, read: 0, none: 0 });
+  });
   it('reading and opening are shown as reading and never as understanding', () => {
     const x = statesOf([], [], ['L-eq', 'L-talk']);
     expect([x.get('eq')!.status, x.get('talk')!.status]).toEqual(['read', 'read']);
@@ -173,6 +189,48 @@ describe('D06 weak areas (§25)', () => {
 });
 
 // ------------------------------------------------------------------ D01
+
+describe('G09: which diagnostic was the last one', () => {
+  const answer = { lesson: 'L-talk', check: 'k', ok: true };
+  it('counts what was asked for the path itself, in both kinds of records', () => {
+    const c04: Q[] = [['a', 'C04', 'x', 2, 'ok']];
+    const sessions = [
+      exam(c04, day(3), { kind: 'diagnostic', path: 'by-exam' }),
+      exam(c04, day(6), { kind: 'diagnostic', path: 'open' }, { status: 'active' }),
+      exam(c04, day(7)),
+    ];
+    const runs: DiagnosticRun[] = [
+      { path: 'by-questions', at: day(1), answers: [answer, { ...answer, at: day(2) }] },
+      { path: 'by-exam', at: day(1), answers: [answer] },
+      { path: 'nothing-answered', at: day(8), answers: [] },
+    ];
+    expect([...askedPaths(sessions, runs)].sort()).toEqual([
+      ['by-exam', sessions[0].endedAt],
+      ['by-questions', day(2)],
+    ]);
+  });
+  it('an answer for one path does not make an older diagnostic of another path the last one', () => {
+    // both paths contain number bases (C15) and binary arithmetic (CS01)
+    const x = JSON.parse(readFileSync(join(REPO_ROOT, 'app/frontend/public/data/learn/manifest.json'), 'utf8')) as LearnIndex; // prettier-ignore
+    const both: Q[] = [
+      ['a', 'C15', 'x', 2, 'ok'],
+      ['b', 'CS01', 'x', 2, 'bad'],
+    ];
+    const sessions = [
+      exam(both, day(1), { kind: 'diagnostic', path: 'pth-computer-numbers' }),
+      exam(both, day(9), { kind: 'diagnostic', path: 'pth-inside-computer' }),
+    ];
+    const k = { sessions, runs: [], events: [], checks: new Map(), lessons: new Map(), mastery: new Map() };
+    const map = conceptMap([]);
+    const rows = diagnosed({ x, all: [], k: k as never, map, states: new Map(), now: day(10) });
+    expect(new Map(rows.map((r) => [r.p.id, r.at]))).toEqual(
+      new Map([
+        ['pth-computer-numbers', sessions[0].endedAt],
+        ['pth-inside-computer', sessions[1].endedAt],
+      ]),
+    );
+  });
+});
 
 describe('D01 diagnostic (§26)', () => {
   const PATH = ['L-walk', 'L-talk'];

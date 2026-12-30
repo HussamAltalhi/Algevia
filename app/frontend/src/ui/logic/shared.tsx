@@ -1,6 +1,6 @@
 // Helpers shared by the logic-puzzle players (Release F, D-68; Release L, D-74): the identity recorded with a result,
 // cell sizing and styling, and the active-time clock.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import type { LogicPuzzle } from '../../engines/logic/index.ts';
 import type { Say } from '../../engines/logic/hints.ts';
 import type { Translate } from '../../engines/logic/logicgrid-text.ts';
@@ -46,6 +46,15 @@ export const fmtTime = (ms: number) => {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+
+/** The keyboard goes along with the chosen cell of a board. In the same step as the change (a layout effect): an effect that
+ *  comes only after drawing can come late, and then takes the keyboard back from the cell that was tapped first (D-89). */
+export function useFocusOn(board: RefObject<HTMLElement | null>, cell: string) {
+  useLayoutEffect(() => {
+    const el = board.current?.querySelector<HTMLElement>(cell);
+    if (el && board.current?.contains(document.activeElement)) el.focus();
+  }, [board, cell]);
+}
 
 export function Clock({ ms }: { ms: () => number }) {
   const t = useT();

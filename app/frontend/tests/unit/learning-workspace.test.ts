@@ -22,14 +22,13 @@ import {
   createCollection,
   exportWorkspace,
   MAX_COLLECTION,
-  noteFor,
   removeFromCollection,
-  saveNote,
   saveTemplate,
   templateConfig,
   type Collection,
   type TestTemplate,
 } from '../../src/learning/workspace.ts';
+import { noteFor, saveNote } from '../../src/learning/notes.ts';
 import { getItem } from '../../src/learning/store.ts';
 
 const T0 = new Date(2026, 0, 5, 10, 0, 0).getTime();

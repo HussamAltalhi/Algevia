@@ -105,6 +105,17 @@ export function categoryNeed(
   return { weight, level: maxLevel, reason: { code: 'retention', level: maxLevel } };
 }
 
+/** The category that needs practice most: by weight, then the lower accuracy, then the order given (Home). */
+export const mostNeeded = (m: MasteryMap, categories: readonly string[]): { category: string; reason: Reason } =>
+  categories
+    .map((category, i) => ({
+      category,
+      i,
+      ...categoryNeed(m, category),
+      accuracy: masteryOf(m, category).accuracy ?? 101,
+    }))
+    .sort((a, b) => b.weight - a.weight || a.accuracy - b.accuracy || a.i - b.i)[0];
+
 /** Split n by weights: floor shares, then one each to the largest remainders (ties: earlier in `order`). */
 export function allocate(weights: number[], n: number): number[] {
   const total = weights.reduce((a, b) => a + b, 0);

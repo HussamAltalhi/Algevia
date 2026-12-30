@@ -76,7 +76,8 @@ only with the owner's go-ahead for this release. A change that needs a Worker or
 
 ### verify — live site
 
-1. `node app/frontend/scripts/verify-deployment.mjs https://hussamaltalhi.github.io/Algevia/ --all-chunks`.
+1. `node app/frontend/scripts/verify-deployment.mjs https://hussamaltalhi.github.io/Algevia/ --all-chunks`. It waits up to 12
+   minutes until the server delivers the files of one release; `--shell <version>` names the one that is expected.
 2. In a real browser (built-in browser pane): the dashboard shows the application version and the
    exercise totals printed by `node .claude/skills/regression-gate/scripts/project-facts.mjs`, Computer Science on its own card; open the Computer Science page; switch Arabic ↔ English
    (RTL/LTR, fonts); open a category, generate a batch, answers beside questions, show/hide answers and solutions,
@@ -90,8 +91,8 @@ only with the owner's go-ahead for this release. A change that needs a Worker or
 
 Pages serves the last successful deployment, so a failed run leaves the previous site online. To undo a bad release:
 `git revert <sha>` on `main` and push (a normal commit — no history rewrite), or re-run the last good
-"Deploy to GitHub Pages" run from the Actions page (it rebuilds that commit). The service worker activates the new
-shell on the next visit; users may need one reload. Never delete the `github-pages` environment or force-push.
+"Deploy to GitHub Pages" run from the Actions page (it rebuilds that commit). Devices get it like any release: with the
+notice "New version available" or at the next start. Never delete the `github-pages` environment or force-push.
 
 ## Validation
 

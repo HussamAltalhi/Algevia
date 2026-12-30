@@ -172,7 +172,11 @@ test('A02, A03, A08: steps on request, checks, finishing; the path moves on and 
   await expect(page.getByTestId('path-position')).toHaveText('0 of 5 lessons finished');
   const next = page.getByTestId('step').first();
   await expect(next).toHaveAttribute('data-step', 'lesson:les-linear-equation');
-  await expect(next.getByTestId('step-go')).toHaveAttribute('href', '#/learn?l=les-linear-equation');
+  // a lesson opened from its path is read as part of the path (Release Z, G04)
+  await expect(next.getByTestId('step-go')).toHaveAttribute(
+    'href',
+    '#/learn?l=les-linear-equation&p=pth-linear-algebra-start',
+  );
   await page.goto('./#/learn?l=les-linear-system');
   await expect(page.getByTestId('prerequisites').locator('[data-evidence=none]')).toHaveCount(1);
   await expect(page.getByTestId('study-first').getByRole('link')).toHaveAttribute(
@@ -202,7 +206,7 @@ test('A02, A03, A08: steps on request, checks, finishing; the path moves on and 
   await expect(page.locator('[data-step="lesson:les-linear-equation"]')).toHaveCount(0);
   await expect(page.locator('[data-step="lesson:les-linear-system"]').getByTestId('step-go')).toHaveAttribute(
     'href',
-    '#/learn?l=les-linear-system',
+    '#/learn?l=les-linear-system&p=pth-linear-algebra-start',
   );
   await page.goto('./#/learn?l=les-linear-system');
   await expect(page.getByTestId('prerequisites').locator('[data-evidence=read], [data-evidence=checked]')).toHaveCount(
@@ -398,9 +402,9 @@ test('offline: the index is there, a lesson that was read opens, an unread one s
   await page.goto('./#/learn?l=les-cramer');
   await expect(page.getByTestId('example')).toHaveCount(5);
   await page.goto('./#/learn');
-  const cs = page.getByTestId('keep').nth(1);
-  await cs.getByRole('button').click();
-  await expect(cs).toContainText('Stored on this device');
+  const cs = page.locator('[data-pack=dom-cs]');
+  await cs.getByRole('button', { name: 'Download' }).click();
+  await expect(cs).toContainText('Available offline', { timeout: 60_000 });
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.clearBrowserCache');
   await context.setOffline(true);

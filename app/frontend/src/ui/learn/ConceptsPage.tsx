@@ -2,11 +2,13 @@
 // shows the same facts as text. #/concepts?c=<concept> puts one concept in the middle.
 import { useMemo, useState } from 'react';
 import { findPlace, loadIndex, loadReferences, useLoaded } from '../../learn/content.ts';
-import { conceptMap, evidenceFor, layoutMap, prerequisitesOf } from '../../learn/graph.ts';
+import { conceptMap, evidenceFor, layoutMap, prerequisitesOf, type ConceptMap } from '../../learn/graph.ts';
 import type { DomainReference, LearnIndex, PubConcept } from '../../learn/types.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
 import { EmptyState, PageHeader, Tabs } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
+import { BookmarkButton } from './BookmarkButton.tsx';
+import { ContentNotes } from './ContentNotes.tsx';
 import { ReadingSelect, Say, Show, useWords } from './content.tsx';
 import { ConceptLine, EvidenceLabel, lessonHref, MissingNote, textLink, useRecords } from './shared.tsx';
 
@@ -24,7 +26,7 @@ function Drawing({
   chosen,
   onChoose,
 }: {
-  m: Map<string, PubConcept>;
+  m: ConceptMap<PubConcept>;
   ids: string[];
   /** prerequisites taught in another subject */
   other: ReadonlySet<string>;
@@ -207,7 +209,15 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
         />
       </div>
       {c && (
-        <Card title={<Say b={c.name} />}>
+        <Card
+          title={<Say b={c.name} />}
+          actions={
+            <span className="flex items-center gap-1">
+              <BookmarkButton of={{ type: 'concept', id: c.id, title: c.name }} />
+              <ContentNotes of={{ type: 'concept', id: c.id, title: c.name }} />
+            </span>
+          }
+        >
           <div className="flex flex-col gap-2 text-sm" data-testid="concept" data-id={c.id}>
             {records && <EvidenceLabel e={evidenceFor(c, records)} />}
             <p>

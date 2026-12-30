@@ -10,10 +10,7 @@ import type { Path } from '../../learn/types.ts';
 import { categoryNeed, reviewExercises } from '../../learning/adaptive.ts';
 import { masteryOf } from '../../learning/mastery.ts';
 import { dayOf } from '../../learning/metrics.ts';
-import type { NextStep } from '../../learning/nextsteps.ts';
-import { goalProgress, pathProgress } from '../../learning/pathprogress.ts';
 import {
-  buildQueue,
   CARD_MINUTES,
   categoryReached,
   categoryTurn,
@@ -36,15 +33,15 @@ import {
   type StudyPlan,
 } from '../../learning/plan.ts';
 import { dueEntries } from '../../learning/review.ts';
-import { putItem, useItems, type PersonalItem } from '../../learning/store.ts';
-import { clockNow } from '../../learning/timer.ts';
-import { isFinished } from '../knowledge.ts';
+import { useItems } from '../../learning/store.ts';
+import { useChoice } from '../choice.ts';
 import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
 import { useWords } from '../learn/content.tsx';
+import { GoalState, progressOf } from '../learn/goals.tsx';
 import { linkButton, textLink } from '../learn/shared.tsx';
 import {
   openPractice,
-  pathSteps,
+  planSteps,
   PracticeButton,
   StepRow,
   useStepText,
@@ -52,28 +49,10 @@ import {
   type WorldData,
 } from '../learn/world.tsx';
 import { catName, fmtDay, startPractice } from '../learning.tsx';
-import { FieldError, Loading, PageHeader, ProgressBar } from '../parts.tsx';
+import { FieldError, Loading, PageHeader } from '../parts.tsx';
 import { PathSelect } from './DiagnosticPage.tsx';
 
 type T = ReturnType<typeof useT>;
-/** A stored choice. What was just chosen stands until the store holds it, so that quick choices add up. */
-function useChoice<V>(
-  prefs: PersonalItem[] | null,
-  id: string,
-  read: (data: unknown) => V,
-  write: (v: V) => unknown,
-): [V | null, (v: V) => void] {
-  const [own, setOwn] = useState<{ at: number; v: V } | null>(null);
-  const item = prefs?.find((i) => i.id === id);
-  const stored = useMemo(() => read(item?.data), [read, item]);
-  const waiting = own && (item?.updatedAt ?? 0) < own.at;
-  const set = (v: V) => {
-    const at = Math.max(clockNow(), (own?.at ?? 0) + 1);
-    setOwn({ at, v });
-    void putItem({ id, kind: 'pref', updatedAt: at, data: write(v) });
-  };
-  return [prefs && (waiting ? own.v : stored), set];
-}
 const goalsData = (goals: LearningGoal[]) => ({ goals });
 const planData = (p: StudyPlan) => p;
 /** Questions of one turn of a category goal. */
@@ -82,31 +61,11 @@ const isCategory = (id: string) => ALL_CATEGORIES.some((c) => c.id === id);
 
 // ------------------------------------------------------------------ from the records to a schedule
 
-/** Finishing lessons needs only the path's own lessons, also those a diagnostic found known: the goal counts them. */
-function goalSteps(g: LearningGoal, p: Path, w: WorldData): NextStep[] {
-  const { steps } = pathSteps(p, w, g.kind === 'lessons');
-  return g.kind === 'lessons' ? steps.filter((s) => s.kind === 'lesson' && p.lessons.includes(s.lesson)) : steps;
-}
 function planInput(w: WorldData, plan: StudyPlan, goals: LearningGoal[]) {
   const { k, x, now } = w;
   const today = dayOf(now);
   const each = minutesPerQuestion(k.sessions);
-  const parts = goalOrder(goals).flatMap((g) => {
-    const p = g.kind === 'category' ? undefined : x.paths.find((q) => q.id === g.target);
-    return p ? [{ goal: g.id as string | null, path: p.id, steps: goalSteps(g, p, w) }] : [];
-  });
-  let proposed: Path | null = null;
-  if (!parts.length)
-    for (const { d, paths } of pathsByDomain(x)) {
-      if (proposed || (plan.domains.length && !plan.domains.includes(d.id))) continue;
-      for (const p of paths) {
-        const { steps } = pathSteps(p, w);
-        if (!steps.length) continue;
-        proposed = p;
-        parts.push({ goal: null, path: p.id, steps });
-        break;
-      }
-    }
+  const { queue, proposed } = planSteps(w, plan, goals);
   const works = goals.filter((g) => g.kind === 'category' && isCategory(g.target));
   const categories = works.flatMap((g): CategoryWork[] =>
     categoryReached(k.mastery, g)
@@ -134,7 +93,7 @@ function planInput(w: WorldData, plan: StudyPlan, goals: LearningGoal[]) {
     cards: [...k.cards.values()].flatMap((r) => cardState(r)?.due ?? []),
     minutesPerQuestion: each,
     categories,
-    queue: buildQueue(parts),
+    queue,
   };
   return { input, proposed };
 }
@@ -305,57 +264,16 @@ function GoalRow({
   onDelete: () => void;
 }) {
   const t = useT();
-  const say = useWords();
-  const p = w.x.paths.find((q) => q.id === g.target);
-  const path = p ? pathProgress(p.lessons, w.map, w.states, isFinished(w.k)) : null;
-  const s = goalProgress(g, w.k.mastery, path);
-  const known = g.kind === 'category' ? isCategory(g.target) : !!p;
-  const name = g.kind === 'category' ? catName(t, g.target) : p ? say(p.title) : g.target;
-  const line =
-    s &&
-    (s.unit === 'category'
-      ? t('goal.category', { level: t(`mastery.${g.level!}`), now: t(`mastery.${s.mastery.level}`) })
-      : t(`goal.${s.unit}`, { n: s.done, total: s.total }));
+  const reached = !!progressOf(g, w)?.reached;
   return (
     <li className="flex flex-wrap items-start gap-x-4 gap-y-1 py-3 first:pt-0" data-testid="goal" data-goal={g.id}>
       <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-        <span className="text-xs text-sub">{t(`goal.kind.${g.kind}`)}</span>
-        <span className="font-medium">
-          {p ? (
-            <a href={`#/paths?p=${p.id}`} className={textLink}>
-              {name}
-            </a>
-          ) : (
-            name
-          )}
-        </span>
-        {!known && (
-          <span className="text-sm text-sub">
-            {t(g.kind === 'category' ? 'goal.missing.category' : 'goal.missing')}
-          </span>
-        )}
-        {s && line && known && (
-          <>
-            <span className="text-sm" data-testid="goal-progress">
-              {line}
-            </span>
-            {s.unit !== 'category' && (
-              <span className="max-w-md">
-                <ProgressBar value={s.done} max={s.total} label={line} />
-              </span>
-            )}
-            {s.reached && (
-              <span className="text-sm font-medium text-success" data-testid="goal-reached">
-                {t('goal.reached')}
-              </span>
-            )}
-          </>
-        )}
-        {(g.date || (end !== undefined && !s?.reached)) && (
+        <GoalState g={g} w={w} />
+        {(g.date || (end !== undefined && !reached)) && (
           <span className="text-sm text-sub" data-testid="goal-dates">
             {[
               g.date ? t('goal.target', { d: fmtDay(t, dateOf(g.date)) }) : '',
-              s?.reached || end === undefined
+              reached || end === undefined
                 ? ''
                 : end === null
                   ? t('goal.far')
@@ -365,7 +283,7 @@ function GoalRow({
               .join(' · ')}
           </span>
         )}
-        {g.date && !s?.reached && end && end > dateOf(g.date) ? (
+        {g.date && !reached && end && end > dateOf(g.date) ? (
           <span className="text-sm text-sub" data-testid="goal-later">
             {t('goal.later')}
           </span>

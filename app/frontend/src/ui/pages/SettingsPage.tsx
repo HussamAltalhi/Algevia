@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import { FileDown, FileUp } from 'lucide-react';
 import {
   getSettings,
@@ -10,17 +10,10 @@ import {
   useSettings,
   type Settings,
 } from '../../settings/store.ts';
-import {
-  cacheCategory,
-  categoryCacheStatus,
-  loadAllRoots,
-  uncacheCategory,
-  type CacheStatus,
-  type RootManifest,
-} from '../../data/corpus.ts';
 import { download, readFileText, safeParse } from '../../data/io.ts';
-import { Btn, Card, Field, Select, Toggle, formatBytes, useT } from '../kit.tsx';
+import { Btn, Card, Field, Select, Toggle, useT } from '../kit.tsx';
 import { PageHeader } from '../parts.tsx';
+import { ShortcutList } from '../ShortcutList.tsx';
 import { askConfirm, notify } from '../overlay.tsx';
 import { API_ORIGIN } from '../../cloud/config.ts';
 // a constant: in a default build this is null and the cloud chunk is never emitted
@@ -34,28 +27,6 @@ export default function SettingsPage() {
   // AUD-024: a message is kept as a key and resolved when shown, so it follows a language change (an imported
   // settings file may switch the language); `text` carries a technical detail that has no translation
   const [msg, setMsg] = useState<{ key: string; params?: Record<string, string | number> } | null>(null);
-  const [root, setRoot] = useState<RootManifest | null>(null);
-  const [cached, setCached] = useState<Record<string, CacheStatus>>({});
-  const [progress, setProgress] = useState<Record<string, string>>({});
-  const [usage, setUsage] = useState<number | null>(null);
-  const refresh = async (r: RootManifest) => {
-    const res = await Promise.all(r.categories.map((c) => categoryCacheStatus(c.id)));
-    setCached(Object.fromEntries(r.categories.map((c, i) => [c.id, res[i]])));
-    try {
-      const est = await navigator.storage?.estimate?.();
-      setUsage(est?.usage ?? null);
-    } catch {
-      setUsage(null);
-    }
-  };
-  useEffect(() => {
-    // every published dataset: the baseline 2.1.0, then the extension 3.0.0 (Release C, D-65)
-    void loadAllRoots().then((rs) => {
-      const r = { ...rs[0], categories: rs.flatMap((x) => x.categories) };
-      setRoot(r);
-      void refresh(r);
-    });
-  }, []);
   const set = (p: Partial<Settings>) => setSettings(p);
   const exportAll = () =>
     download(
@@ -152,26 +123,10 @@ export default function SettingsPage() {
           </div>
         </div>
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-sub">{t('set.shortcuts')}</summary>
-          <ul className="mt-2 grid gap-1 sm:grid-cols-2" dir="ltr">
-            {[
-              ['Alt+A', 'shortcut.showAll'],
-              ['Alt+H', 'shortcut.hideAll'],
-              ['Alt+E', 'shortcut.expandAll'],
-              ['Alt+C', 'shortcut.collapseAll'],
-              ['Alt+N', 'shortcut.newBatch'],
-              ['Alt+→ / Alt+←', 'shortcut.next'],
-              ['Alt+S', 'shortcut.copySelected'],
-              ['/', 'shortcut.search'],
-              ['Alt+T', 'shortcut.typography'],
-              ['Ctrl+K', 'search.open'],
-            ].map(([k, l]) => (
-              <li key={k} className="flex gap-2">
-                <kbd className="code rounded border border-line px-1">{k}</kbd>
-                <span dir={t.lang === 'ar' ? 'rtl' : 'ltr'}>{t(l)}</span>
-              </li>
-            ))}
-          </ul>
+          <summary className="focus-ring w-fit cursor-pointer rounded text-sub">{t('sc.title')}</summary>
+          <div className="mt-2 max-w-3xl">
+            <ShortcutList />
+          </div>
         </details>
       </Card>
       <Card title={t('set.data')}>
@@ -213,68 +168,11 @@ export default function SettingsPage() {
             {t(msg.key, msg.params)}
           </p>
         )}
-        <h3 className="mt-4 font-semibold">{t('set.offline')}</h3>
-        <p className="text-sm text-sub">{t('set.offlineHelp')}</p>
-        {usage !== null && <p className="text-xs text-sub">{t('set.cacheSize', { size: formatBytes(usage) })}</p>}
-        {/* R-019: grid-cols-1 (minmax(0, 1fr)) lets rows shrink to the screen; a row is two groups that sit side by
-            side when they fit and wrap otherwise — the status and buttons then take their own line at the row's end */}
-        <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
-          {root?.categories.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-              <span className="flex min-w-0 flex-[1_1_9rem] items-center gap-2">
-                <code className="w-12 shrink-0">{c.id}</code>
-                <span className="min-w-0 flex-1 truncate">
-                  {t.lang === 'ar' ? c.nameAr : c.nameEn} <span className="text-sub">({formatBytes(c.bytes)})</span>
-                </span>
-              </span>
-              <span className="ms-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-                <span className="text-xs text-sub">
-                  {progress[c.id] ??
-                    t(
-                      cached[c.id] === 'current'
-                        ? 'set.cached'
-                        : cached[c.id] === 'outdated'
-                          ? 'set.cacheOutdated'
-                          : 'set.notCached',
-                    )}
-                </span>
-                {/* R-004: a download of an earlier dataset version is "outdated" and can be updated in place */}
-                {cached[c.id] !== 'current' && (
-                  <Btn
-                    variant="ghost"
-                    disabled={!('caches' in window) || !!progress[c.id]}
-                    onClick={async () => {
-                      try {
-                        await cacheCategory(c.id, (d, n) => setProgress((p) => ({ ...p, [c.id]: `${d}/${n}` })));
-                      } catch (e) {
-                        setMsg({ key: 'set.cacheFailed', params: { why: String(e) } });
-                      }
-                      setProgress((p) => {
-                        const n = { ...p };
-                        delete n[c.id];
-                        return n;
-                      });
-                      await refresh(root);
-                    }}
-                  >
-                    {t(cached[c.id] === 'outdated' ? 'set.cacheUpdate' : 'set.cacheDownload')}
-                  </Btn>
-                )}
-                {cached[c.id] && cached[c.id] !== 'none' && (
-                  <Btn
-                    variant="ghost"
-                    onClick={async () => {
-                      await uncacheCategory(c.id);
-                      await refresh(root);
-                    }}
-                  >
-                    {t('set.cacheRemove')}
-                  </Btn>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <p className="mt-3 text-sm">
+          <a href="#/offline" className="focus-ring rounded text-accent underline underline-offset-2">
+            {t('nav.offline')}
+          </a>
+        </p>
       </Card>
       {/* O-09 / CL-003: only in a build with ALGEVIA_API_ORIGIN; a default build contains none of it */}
       {CloudSection && (

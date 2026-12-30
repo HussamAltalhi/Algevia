@@ -1,6 +1,132 @@
 # Progress — Algevia V2.0
 
-Last update: 2026-12-29. Evidence links point to `reports/`.
+Last update: 2026-12-30. Evidence links point to `reports/`.
+
+## 2026-12-29 — Algevia 4.0 Release Z: workspace, search, offline content, several devices (D-89), on `release-z-workspace`
+
+- **Built (REAL):** G01–G10. One search in both languages over lessons, concepts, terms, formulas, exercises, laboratories, tools, puzzles and own
+  records; notes with formatting, formulas, tags, several links and an import with a preview; bookmarks; lessons and paths that go on where
+  reading stopped; focus mode; keyboard shortcuts with a list; the page *Offline content* (`#/offline`); a Home of parts that can be hidden,
+  moved and arranged in four ready-made ways; related topics; unfinished puzzles and lesson progress on several devices, each on a consent of its
+  own. Rules: `docs/ASSESSMENT.md` §17, §23, §37, §38, `docs/OFFLINE_OPERATION.md`, `docs/cloud/OFFLINE_SYNC.md` §4 and §15–§19. No exercise,
+  dataset or lesson changed; no new dependency; no limit of `budgets.json` raised.
+- **Cloud service:** migration `0008` adds two tables and changes none. It has to be applied, and the Worker deployed, before the site. On local D1 a state of an unfinished puzzle writes 3–4 rows; around the clock on two devices that is at most 4.3 % of the
+  rows a free plan may write in a day (`docs/cloud/COST_AND_CAPACITY.md` §8).
+- **Independent review:** three AI agents had the task to break it: synchronisation, downloads with Home, search with notebook. They reported 38
+  findings; all are corrected, each with a test where a test can show the fault. Among others:
+  - *Synchronisation:* a row counted as received although the page closed or the storage refused before it was written; the clock of one device
+    decided over answers it had never seen; a puzzle solved on one device could give way to an attempt only ended on another; one failed write
+    switched the whole tab to memory without a word; a deletion was lost when the page closed during a running cycle; a cycle that the owner
+    had paused still ended as "synchronised".
+  - *Downloads:* "Remove" was undone by a larger download that was still running; the search did not work offline after everything had been
+    removed and one subject downloaded again; sizes were not those of the files; "Stop" waited for a request that hangs.
+  - *Home:* two parts showed another number than the page behind them.
+  - *Notebook:* some mathematics typed as plain text was changed by the formatting; an edit could replace a newer version from another tab; one
+    damaged note took a page down.
+  - *Reading and search:* the reading place moved on without the reader; short Arabic nouns and plurals were not found.
+- **Several devices in one test:** `tests/unit/support/sync-lab.ts` runs the app's own synchronisation on two or three simulated devices against the
+  Worker's own code and SQL, with lost answers, closed pages, full storage, wrong clocks and an account restored from a backup. In random
+  histories no progress may be lost, all devices must end equal and nothing may be sent for ever.
+- **Are the tests good enough?** The rules of the storage and the synchronisation were broken on purpose, one at a time. The first run showed
+  that 65 of 115 such mistakes went unnoticed. `sync-rules.test.ts` and more cases in `results-store.test.ts` and `puzzle-sync.test.ts` close
+  the gap: of now 132 mistakes 127 are noticed; the other five change nothing that can be seen, because a second safeguard stands behind
+  them. The Worker's own tests notice all nine rules tried there, in the code and in the SQL guard that repeats them; the rule tests of
+  unfinished puzzles notice 31 of 31. Then 2,000 long random histories of devices and 20,000 of single puzzles passed.
+  Writing these tests showed five more faults, all corrected: a note that was deleted while its category was off did
+  not come back when an edit of it still waited; a note or result that had never been sent, deleted while its category was off, would have been sent
+  afterwards; after a restored backup every puzzle that had gone on was presented as a choice between two versions, and one that was discarded
+  shortly before came back; a deletion during a running cycle could remove a later edit of another device.
+- **Older faults found and fixed (in the published app until this release):** an exercise category downloaded alone could not always be opened
+  offline; favourites, history and imports did not recognise Computer Science exercises by their identifier; after an update the app could fail to
+  open without a connection; and in the synchronisation of results: rows that were never written, deleted results that
+  came back, a deletion that was lost when the page closed during a synchronisation, changes of a device with a slow clock that were ignored,
+  a solved puzzle that gave way to an attempt only ended elsewhere, a choice that did not stop a running upload.
+- **The update rehearsed (REAL, Edge):** the published version (`2ea881c`) was used with synthetic data of every kind, then the new version was delivered at
+  the same address to the same browser profile, once at the root and once under `/Algevia/`.
+  - The first run found a defect of every version since D-71: after the update the app did not open without a connection. The new shell held the start
+    page of the version before, from the browser's cache. Cause and correction: D-89, "A version is installed whole or not at all".
+  - After the correction nothing was lost or changed: 22 sessions, 10 personal items, 9 stored games, 5 settings. 20 unfinished puzzles were listed as
+    before, and one of each of 20 types was compared and continues exactly. Older downloads are recognised, and the app opens without a connection.
+  - The way back was rehearsed too: the published version opens with everything the new one had written (a formatted note with tags, a bookmark,
+    reading places, another Home), changes none of it and works without a connection; then the new version takes over again.
+  - Five browser tests repeat an update as GitHub Pages delivers it (renamed scripts, the old ones gone, old copies for ten minutes); all five fail on
+    the version before the correction. 20 unit tests cover the service worker; 22 of its rules were broken on purpose and each was noticed.
+- **Release workflow:** the check of the live site now waits until the server delivers exactly the release that was built. Before, it could have
+  confirmed the release before, or a mixture of the two.
+- **Continuous integration:** the cloud browser tests are a job of their own, because they take longer now and the web job has a time limit. On the first
+  commit (`8af7dd1`) seven of the eight checks passed; one of the two runs of the browser tests failed 1 of 326. The test ended a puzzle from a second
+  tab while the first tab was still storing its last state. The app was right; the test waits for that now.
+- **Browser tests that failed by chance:** on the second commit (`b6fa06b`) six of the eight checks passed. Both runs of the browser tests failed, in 1
+  and in 2 of 329, in three tests that had always passed here. Each read a page or left it before it was ready; the app was right. They are corrected,
+  and every other place that reads at once was read again in all browser tests. Since the publishing workflow runs these tests once more, chance must
+  not decide. The whole suite therefore also ran under a condition made to show such faults: a second connection kept the results database busy, and
+  the files of the app arrived 60 to 260 ms late. The test of the goals had failed 3 of 5 times under it; after the correction all 329 passed. How
+  to write such tests: `docs/TESTING_GUIDE.md`, "Browser tests that read too early".
+- **The third commit (`0b290e2`)** passed six of the eight checks. One of the two runs of the browser tests failed 1 of 329, one of the two runs of the
+  cloud browser tests 1 of 41. Both causes were found on this machine:
+  - *A message that vanished.* When the server had ended the session, the app said so for 0.4 s and then "Not signed in."; the test failed when it looked
+    later. The published version has the same fault. The reason now stays in every tab until the next sign-in. Two tests look twice; both
+    fail on the published version.
+  - *An app that did not open.* The update test closed the last page and opened the app again at once, while the new version was taking over. In that
+    moment Chromium can stop the version before although it still has to answer (known and open: Chromium issue 589233823, Playwright issue
+    44287); with a test tool attached the page then never opens (4 of about 250 runs here). The test now waits until the new version is in charge, as
+    in real use: 120 of 120 runs passed. Without any test tool, in an ordinary Edge on an overloaded computer, 2 of 300 updates left an
+    empty page when the app was opened again within 0.04 s, and 1 of 238 showed the error page when it was opened after 0.1 to 0.5 s. Loading the page
+    again opened the app every time.
+  - *What this search also showed:* "Try again" on the error page could not help when a file of the app had not arrived, and a missing file of the new
+    search or of the new list of shortcuts took the whole app with it. After an update both can happen in a second tab that is still open. "Try
+    again" loads the app again now, and the two dialogs are closed with a notice. Three tests; all three fail on the build before.
+- **Before the fourth commit** the first full gate passed 24 of 26 checks. On the computer under full load 2 of 332 browser tests and 1 of 150 Worker
+  tests failed, each for a reason of its own:
+  - *The caret came a frame late.* After "bold" in a note (new), and after a symbol button of the tutor (published since Release T), the caret was set
+    with the next drawn frame. What was typed before that replaced the marked word or stood at the end of the line. It is set at once now.
+  - *A key that nobody heard.* The keys of a lesson (N, P, B; new) were registered after the lesson had been drawn; a key pressed in between did nothing.
+    They are registered together with the lesson now. For the same reason the puzzle editor reads its address like the other pages and the daily
+    pack moves the focus to an opened puzzle at once.
+  - *A refused request.* The Worker refuses a body that is too large before it has read it. Under load the closed connection reached the test before the
+    answer did. Only the helper of the tests was changed: it sends such a request again.
+  - Two new tests make these moments happen every time: 12 of 12 runs failed on the build before, 12 of 12 passed after the correction.
+  - *The search for more of them:* on a trial build everything that React does "after drawing", and every drawn frame, comes 350 ms later. 333 of 334
+    browser tests and 42 of 42 cloud browser tests passed on it. The remaining one (R-017) reads more than a thousand drawn frames and only ran
+    out of time; in the ordinary gate it needs 32 of its 120 s.
+- **The fourth commit (`bb24ac3`)** passed all eight checks. With the owner's approval the test service (staging) was updated then: migration `0008`
+  applied, the row counts of all other tables unchanged, 18 of 18 health checks before and after, 15 of 15 checks of the new tables with made-up
+  rows (removed again). Two faults were found before the live service was touched, both older than this release:
+  - *Requests above the computing time of the free plan.* On Cloudflare a request filled to the limits took up to 13.8 ms (sending) and 12.5 ms
+    (receiving) of the 10 ms that the free plan allows. All were answered, but nothing promises that. A push now takes at most 64 KB instead of 200, a
+    page 8 unfinished puzzles and 8 sessions instead of 20 each. The second measurement, filled a little more than that, stayed at 4.6 to 8.7 ms, with one
+    push of 75 KB at 11.5 ms and two pages of 10 sessions just above 10 ms. A page of 8 states at the size limit took up to 16.6 ms; no puzzle type
+    comes near that size. Ordinary use needs 1 to 4 ms. In all 197 requests; numbers:
+    `docs/cloud/COST_AND_CAPACITY.md` §8. The made-up rows and the temporary copy of the service were removed.
+  - *The first tap on a puzzle board.* On a busy device a board could be tapped before it had finished what it does after drawing. The first tap was
+    then lost (number and word boards, chess), or, on a paused puzzle that had just come back, began a second unfinished attempt. The
+    trial build with late drawing had shown it as one failed chess test. Both are done together with the drawing now. Five new browser tests tap in the
+    very moment the board appears: 15 of 15 runs failed on the build before, 25 of 25 passed after the correction.
+  - Random histories of several devices: 1,000 passed with sizes close to the new ones, 500 with exactly these, and 500 with one record per page
+    and requests of 1.5 KB. The 34 cloud browser tests of the published version (`2ea881c`) passed against the new service, so its users notice
+    nothing between the two steps of the release (local D1).
+- **A write counts at once:** both databases now end a write explicitly (`commit`). When a tab was closed at once after a write, 6 of 15 were lost before
+  and 1 of 15 after the change (Edge). A unit test closes the page at every moment; 2,000 random histories of several devices passed again.
+- **Regression gate (REAL, local, Edge, `--full --run`):** before each of the five commits 26 of 26 checks passed and the working tree stayed clean; before
+  the fourth only after the corrections above. The last run (1,228 s): types, lint, format, unit 2,012, Python 216, all datasets with SymPy and step
+  verification, lessons, chess, schemas, content, build, audit, licences, skills, 339 browser tests, 42 cloud browser tests, 150 Worker tests. Sizes: first
+  load 216.1 of 230 KB, shell 6,136 of 6,200 KB. On the last local build the offline check passed 56 of 56, and the update from the published
+  version, the way back and forward again were rehearsed once more: no record was lost or changed.
+- **Not done here:** the owner's sign-in was not used, so no real unfinished puzzle has travelled through the deployed service; the tests cover it
+  on a local D1. No Safari, no screen reader, no real phone; the Arabic texts were reviewed by AI only.
+  A note edited on two devices while both were offline keeps the later edit; a puzzle open in two tabs of one device keeps the later save.
+
+## 2026-12-29 — Algevia 4.0 Release Y released (D-88)
+
+- **Cloud service first (REAL, with the owner's approval):** the Worker accepts the five new puzzle kinds. `npm run check` passed (121 tests).
+  Staging version `e49c8e49`: 18 of 18 smoke checks. Production version `1e28a815`: 23 of 23, health schema 7, no migration. The row
+  counts of every table were the same before and after (production: learning 2, puzzles 0, favourites 2).
+- **Released (REAL):** PR #40 merged with the owner's approval as `2ea881c` (tree identical to the tested `8651544`), after all six
+  CI checks had passed; Pages run 52462202787 passed. Live `verify-deployment --all-chunks` passed (every dataset chunk, 169
+  Learning Center files, content 1.4.0); the offline check passed 49 of 49, and the 37 tests of `puzzles.spec.ts` passed against the
+  live site (Edge, synthetic records). Rollback targets: site `12c2d14`, Worker `ec5ab148`.
+- **Not verified:** no result of a new puzzle kind has travelled through the live service yet, because that needs the owner's sign-in; the
+  tests cover it on a local D1.
 
 ## 2026-12-29 — Algevia 4.0 Release Y: puzzles (D-88), on `release-y-puzzles`
 

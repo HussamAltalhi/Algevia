@@ -30,6 +30,8 @@ import {
 import { discarded, leaveStatus, unfinishedSessions } from '../../src/learning/continuity.ts';
 import type { PlayRecord } from '../../src/learning/store.ts';
 import type { LearningSession, PuzzleItem } from '../../src/learning/types.ts';
+import { translate, type Lang } from '../../src/i18n/strings.ts';
+import { puzzleLabel } from '../../src/ui/resume.tsx';
 import { make } from './support/logic-context.ts';
 
 const dict = (l: 'ar' | 'en') =>
@@ -238,6 +240,17 @@ describe('play records (3.5.1, D-80)', () => {
     expect(of('mental', m, { answers: [0, 7] })).toBe(true);
     expect(of('mental', m, { answers: m.solution })).toBe(false); // a finished round is no paused one
   });
+  it('its line keeps the order when the language of the words is written in the other script', () => {
+    const s = sessionFor('wordsearch', { id: 'W', fingerprint: 'f' });
+    const line = (ui: Lang, words: Lang) => {
+      (s.items[0] as PuzzleItem).ref.language = words;
+      const t = Object.assign((k: string, p?: Record<string, string | number>) => translate(ui, k, p), { lang: ui });
+      return puzzleLabel(t, s);
+    };
+    expect(line('en', 'ar')).toContain(' · \u2068العربية\u2069 · 1 of 5 · ');
+    expect(line('ar', 'en')).toContain(' · \u2068English\u2069 · 1 من 5 · ');
+  });
+
   it('lifecycle: an unsolved puzzle stays paused on leaving; a discarded one is abandoned, never counted or listed', () => {
     const s = sessionFor('memory', memory);
     expect(leaveStatus(s)).toBe('active');

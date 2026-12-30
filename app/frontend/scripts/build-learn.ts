@@ -1,5 +1,7 @@
 // Algevia 4.0 Release T (D-83): publishes the validated educational content as static JSON under public/data/learn/:
 //   manifest.json            the index: domains, subjects, topics, lesson titles, paths (part of the offline shell)
+//   names.json               names of concepts, terms and formulas for the search
+//   graph.json               the concept graph without texts, for the calculations on Home
 //   <domain>/reference.json  concepts, terms, formulas and subject objectives
 //   <domain>/<lesson>.json   one lesson
 // What only the checks need (given, claims, values) stays in the source. Deterministic: the same source gives the same

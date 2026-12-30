@@ -37,7 +37,7 @@ import { GenOptionsPanel, applicable, useOptionSpace } from '../GenOptions.tsx';
 import { optionProblem, type GenConstraints } from '../../engines/math/options.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
 import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
-import { LabLink, LessonLink } from '../lessonLink.tsx';
+import { LabLink, LessonLink, RelatedLink } from '../lessonLink.tsx';
 import { EmptyState, PageHeader, Pager } from '../parts.tsx';
 import {
   practiceSession,
@@ -46,6 +46,7 @@ import {
   type PracticeMode as Mode,
   type PracticeSession,
 } from '../practiceSession.ts';
+import { useShortcuts } from '../shortcuts.ts';
 import { useHashChoice } from '../useHashParam.ts';
 import { useLaunch } from '../../learning/launch.ts';
 import { PracticeRunner, TestRunner } from './MathAssess.tsx';
@@ -288,37 +289,19 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
     setNotice(ok ? `${t('common.copied')} (${list.length})` : t('practice.clipboardUnavailable'));
   };
 
-  // keyboard shortcuts (disabled while typing)
-  useEffect(() => {
-    const on = (e: KeyboardEvent) => {
-      if (!s.shortcuts) return;
-      const el = e.target as HTMLElement;
-      const typing =
-        el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
-      if (e.key === '/' && !typing) {
-        e.preventDefault();
-        filterRef.current?.focus();
-        return;
-      }
-      if (!e.altKey || e.ctrlKey || e.metaKey || typing) return;
-      const map: Record<string, () => void> = {
-        KeyA: b.showAllAnswers,
-        KeyH: b.hideAllAnswers,
-        KeyE: b.expandAll,
-        KeyC: b.collapseAll,
-        KeyN: () => void newBatch(),
-        KeyS: () => void doCopy(true),
-        ArrowRight: () => setSingle((i) => Math.min(visible.length - 1, i + (document.dir === 'rtl' ? -1 : 1))),
-        ArrowLeft: () => setSingle((i) => Math.max(0, i + (document.dir === 'rtl' ? 1 : -1))),
-      };
-      const fn = map[e.code];
-      if (fn) {
-        e.preventDefault();
-        fn();
-      }
-    };
-    addEventListener('keydown', on);
-    return () => removeEventListener('keydown', on);
+  // the arrows follow the reading direction
+  const step = (d: number) =>
+    setSingle((i) => Math.max(0, Math.min(visible.length - 1, i + (document.dir === 'rtl' ? -d : d))));
+  useShortcuts('practice', {
+    showAll: b.showAllAnswers,
+    hideAll: b.hideAllAnswers,
+    expandAll: b.expandAll,
+    collapseAll: b.collapseAll,
+    newBatch: () => void newBatch(),
+    copySelected: () => void doCopy(true),
+    // elsewhere these keys keep their meaning in the browser: back and forward
+    ...(mode === 'single' ? { forward: () => step(1), back: () => step(-1) } : {}),
+    filter: () => filterRef.current?.focus(),
   });
 
   // AUD-012: a well-formed file is not trusted; every record is checked against the published corpus or its own
@@ -422,6 +405,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
       />
       {!mixed && <LessonLink covers={category} />}
       {!mixed && <LabLink category={category} />}
+      {!mixed && <RelatedLink covers={category} />}
       <Card>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {mixed ? (

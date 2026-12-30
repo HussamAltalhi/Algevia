@@ -84,8 +84,8 @@ test('search: Ctrl+K, by name in either language or by identifier, opens a categ
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'Computer Science' })).toBeVisible();
   await expect(page.locator('main select').first()).toHaveValue('CS02');
-  await find('الجبر الخطي');
-  await page.keyboard.press('Enter');
+  await find('الجبر الخطي'); // also the name of a subject and its study guide (Release Z)
+  await page.getByRole('option', { name: 'Graphing' }).first().click();
   await expect(page.getByRole('tab', { name: 'Linear algebra' })).toHaveAttribute('aria-selected', 'true');
   await find('sum grid');
   await page.getByRole('option').first().click();
@@ -99,28 +99,37 @@ test('search: Ctrl+K, by name in either language or by identifier, opens a categ
 test('Home: hide and move parts by keyboard, kept after a reload, back to the default', async ({ page }) => {
   await open(page, 'dashboard', { language: 'en' });
   const order = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('main [data-testid^="home-"]')]
-        .map((e) => e.getAttribute('data-testid')!)
-        .filter((x) => /^home-(today|sections|library|recent|datasets)$/.test(x))
-        .filter((x, i, a) => a.indexOf(x) === i),
-    );
+    page.evaluate(() => [...document.querySelectorAll('main [data-widget]')].map((e) => e.getAttribute('data-widget')));
   const all = await order();
-  expect(all).toHaveLength(5);
+  expect(all).toHaveLength(12);
   await page.getByTestId('home-arrange').click();
   await page.getByTestId('widget-datasets').getByRole('checkbox').uncheck();
-  await page.getByRole('button', { name: 'Move “Library” up' }).press('Enter');
-  await page.getByRole('button', { name: 'Move “Library” up' }).press('Enter');
-  await expect(page.getByRole('button', { name: 'Move “Library” up' })).toBeDisabled();
+  const up = page.getByRole('button', { name: 'Move “Library” up' });
+  for (let i = all.indexOf('library'); i > 0; i--) await up.press('Enter');
+  await expect(up).toBeDisabled();
+  await expect(page.getByTestId('home-preset-standard')).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('home-arrange')).toBeFocused();
-  const mine = ['home-library', 'home-today', 'home-sections', 'home-recent'];
+  const mine = ['library', ...all.filter((w) => w !== 'library' && w !== 'datasets')];
   expect(await order()).toEqual(mine);
   await page.reload();
   await page.getByTestId('home-arrange').waitFor();
   expect(await order()).toEqual(mine);
+  // a ready-made arrangement replaces the own one, which can be brought back until the dialog is closed
   await page.getByTestId('home-arrange').click();
-  await page.getByTestId('home-layout-reset').click();
+  await page.getByTestId('home-preset-puzzles').click();
+  expect((await order())[0]).toBe('puzzles');
+  await page.getByTestId('home-mine').click();
+  expect(await order()).toEqual(mine);
+  await expect(page.getByTestId('home-mine')).toHaveCount(0);
+  // also after the ready-made one was changed, and after another one
+  await page.getByTestId('home-preset-puzzles').click();
+  await page.getByTestId('widget-daily').getByRole('checkbox').uncheck();
+  await expect(page.getByTestId('home-mine')).toBeVisible();
+  await page.getByTestId('home-preset-short').click();
+  await page.getByTestId('home-mine').click();
+  expect(await order()).toEqual(mine);
+  await page.getByTestId('home-preset-standard').click();
   await page.keyboard.press('Escape');
   expect(await order()).toEqual(all);
 });

@@ -6,15 +6,8 @@ import type { Exercise } from '../core/types.ts';
 import { currentDatasetVersion, mathRef } from '../learning/record.ts';
 import { useItems, type PersonalItem } from '../learning/store.ts';
 import { CONFIDENCES, type Confidence } from '../learning/types.ts';
-import {
-  addToCollection,
-  COLLECTION_KIND,
-  createCollection,
-  MAX_NOTE,
-  noteFor,
-  saveNote,
-  type Collection,
-} from '../learning/workspace.ts';
+import { addToCollection, COLLECTION_KIND, createCollection, type Collection } from '../learning/workspace.ts';
+import { contentOf, MAX_NOTE, noteFor, saveEdited, saveNote, type NoteItem } from '../learning/notes.ts';
 import { Btn, useT } from './kit.tsx';
 
 /** "How sure are you?" — optional; choosing the same value again clears it. */
@@ -115,22 +108,39 @@ export function NoteButton({ ex }: { ex: Exercise }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
-  const [id, setId] = useState<string | undefined>();
-  const [saved, setSaved] = useState(false);
+  /** the stored note shown here, and its content when it was read */
+  const [note, setNote] = useState<{ id: string; title: string; base: string } | null>(null);
+  const [state, setState] = useState<'read' | 'typed' | 'saving' | 'saved' | 'savedCopy' | 'notSaved'>('read');
+  // what is typed and not saved is never replaced by what is stored
+  const mine = state === 'typed' || state === 'saving' || state === 'notSaved';
+  const show = (n: NoteItem | undefined) => {
+    if (!n) return;
+    setNote({ id: n.id, title: n.data.title, base: contentOf(n.data) });
+    setText(n.data.text);
+  };
   useEffect(() => {
-    if (!open) return;
+    if (!open || mine) return;
     let alive = true;
-    void currentDatasetVersion().then(async (d) => {
-      const n = await noteFor(mathRef(ex, d));
-      if (alive && n) {
-        setId(n.id);
-        setText(n.data.text);
-      }
-    });
+    void currentDatasetVersion()
+      .then((d) => noteFor(mathRef(ex, d)))
+      .then((n) => alive && show(n));
     return () => {
       alive = false;
     };
-  }, [open, ex]);
+  }, [open, mine, ex]);
+  const save = async () => {
+    setState('saving');
+    try {
+      const ref = mathRef(ex, await currentDatasetVersion());
+      const { copy } = note
+        ? await saveEdited({ title: note.title, text, ref }, note.id, note.base)
+        : { copy: !(await saveNote({ title: ex.id, text, ref })) };
+      show(await noteFor(ref));
+      setState(copy ? 'savedCopy' : 'saved');
+    } catch {
+      setState('notSaved');
+    }
+  };
   return (
     <span className="inline-flex flex-col gap-1 text-xs">
       <button
@@ -139,7 +149,7 @@ export function NoteButton({ ex }: { ex: Exercise }) {
         aria-expanded={open}
         onClick={() => {
           setOpen((o) => !o);
-          setSaved(false);
+          if (!mine) setState('read');
         }}
         data-testid="note-toggle"
       >
@@ -150,29 +160,22 @@ export function NoteButton({ ex }: { ex: Exercise }) {
           <textarea
             className="focus-ring min-h-20 w-full min-w-64 rounded-md border border-control bg-surface p-2 text-sm"
             value={text}
+            readOnly={state === 'saving'}
             maxLength={MAX_NOTE}
             aria-label={t('ws.note')}
             onChange={(e) => {
               setText(e.target.value);
-              setSaved(false);
+              setState('typed');
             }}
             data-testid="note-text"
           />
           <span className="flex items-center gap-2">
-            <Btn
-              onClick={() =>
-                void currentDatasetVersion().then(async (d) => {
-                  setId(await saveNote({ title: ex.id, text, ref: mathRef(ex, d) }, id));
-                  setSaved(true);
-                })
-              }
-              data-testid="note-save"
-            >
+            <Btn onClick={() => void save()} disabled={state === 'saving'} data-testid="note-save">
               {t('ws.save')}
             </Btn>
-            {saved && (
-              <span role="status" className="text-sub">
-                {t('ws.saved')}
+            {(state === 'saved' || state === 'savedCopy' || state === 'notSaved') && (
+              <span role="status" className={state === 'notSaved' ? 'text-danger' : 'text-sub'}>
+                {t(`ws.${state}`)}
               </span>
             )}
           </span>

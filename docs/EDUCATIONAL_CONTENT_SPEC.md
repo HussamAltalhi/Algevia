@@ -184,12 +184,15 @@ certification material.
 ## 8. Publication
 
 - `node scripts/build-learn.ts` writes `app/frontend/public/data/learn/`: `manifest.json` (the index: places, titles, paths,
-  size and SHA-256 prefix of every file), `<domain>/reference.json` (concepts, terms, formulas) and one file per lesson.
+  size and SHA-256 prefix of every file), `<domain>/reference.json` (concepts, terms, formulas) and one file per lesson. Since
+  Release Z also `names.json` (the names of all concepts, terms and formulas, for the search), `graph.json` (the concepts without their
+  texts: names, prerequisites, lesson and evidence, for Home) and, in the index, `needs`: the lessons that the concepts of a lesson
+  require. All three are derived; nobody writes them by hand.
   `given`, claims and values stay in the source. The same source gives the same bytes; `--check` (gate, CI) fails when the
   published files and the source differ. Published content is static files; it never enters D1.
 - Only the index is part of the offline shell (`learnPrecache` in `app/frontend/budgets.json`). A lesson or reference is
   fetched when it is opened, compared with its digest and kept in the cache `algevia-learn-v1`, so it can be read again
-  offline; "Keep offline" stores a whole domain. When only an earlier edition is stored, it is shown and marked as such.
+  offline; the page *Offline content* stores a whole domain or one subject. When only an earlier edition is stored, it is shown and marked as such.
 - Change a published lesson: raise `version` if its meaning changes, `contentVersion` in every release of content.
 - Lessons, examples and knowledge checks are never counted as published exercises.
 

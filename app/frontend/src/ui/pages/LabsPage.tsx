@@ -7,10 +7,12 @@ import { RotateCcw } from 'lucide-react';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
 import { labHref, labOf, LABS, type LabEntry, type LabKind } from '../../labs/registry.ts';
 import { findPlace, loadIndex, useLoaded } from '../../learn/content.ts';
+import { relatedTo } from '../../learn/related.ts';
 import { Btn, Card, useT } from '../kit.tsx';
 import { Alert, EmptyState, PageHeader, Tabs } from '../parts.tsx';
-import { textLink, tile } from '../learn/shared.tsx';
-import { lessonHref } from '../learn/shared.tsx';
+import { BookmarkButton } from '../learn/BookmarkButton.tsx';
+import { ContentNotes } from '../learn/ContentNotes.tsx';
+import { lessonHref, textLink, tile } from '../learn/shared.tsx';
 import { Show } from '../learn/content.tsx';
 import { Text, useBi, type Panel } from '../labs/kit.tsx';
 import { useHashValue } from '../useHashParam.ts';
@@ -45,9 +47,19 @@ function Links({ x }: { x: LabEntry }) {
     { key: 'labs.lessons', links: lessons },
     { key: 'labs.exercises', links: exercises },
     { key: 'labs.related', links: related },
+    // G10: the lessons that build on those of this laboratory or tool
+    {
+      key: 'learn.rel.after',
+      links:
+        index.state === 'ready'
+          ? relatedTo(index.value, x.lessons)
+              .after.slice(0, 6)
+              .map((p) => ({ href: lessonHref(p.entry.id), title: w(p.entry.title) }))
+          : [],
+    },
   ].filter((g) => g.links.length);
   return (
-    <div className="no-print grid gap-4 sm:grid-cols-3" data-testid="lab-links">
+    <div className="no-print grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="lab-links">
       {groups.map((g) => (
         <section key={g.key} aria-label={t(g.key)}>
           <h2 className="mb-1 text-sm font-semibold">{t(g.key)}</h2>
@@ -133,6 +145,12 @@ function Entry({ x }: { x: LabEntry }) {
         title={w(x.title)}
         intro={w(x.goal)}
         trail={[{ label: t(navKey(x.kind)), href: `#/${route(x.kind)}` }]}
+        actions={
+          <>
+            <BookmarkButton of={{ type: 'lab', id: x.id, title: x.title }} page />
+            <ContentNotes of={{ type: 'lab', id: x.id, title: x.title }} />
+          </>
+        }
       />
       <Show of={code}>
         {(panels) => {

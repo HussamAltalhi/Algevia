@@ -37,7 +37,7 @@ import {
   type CardReview,
 } from '../../src/learn/records.ts';
 import { readTool } from '../../src/learn/tools.ts';
-import type { DomainReference, LearnIndex, PubConcept, PubLesson } from '../../src/learn/types.ts';
+import type { DomainReference, Graph, GraphConcept, LearnIndex, PubConcept, PubLesson } from '../../src/learn/types.ts';
 import { dayOf } from '../../src/learning/metrics.ts';
 import { addDays } from '../../src/learning/review.ts';
 import { getItem, listItems, listSessions } from '../../src/learning/store.ts';
@@ -60,6 +60,8 @@ describe('published content', () => {
     expect(onDisk.length).toBe(files.size);
     for (const [f, s] of files) expect(readFileSync(join(DATA, f), 'utf8') === s, f).toBe(true);
     for (const [f, stamp] of [
+      ['names.json', index.names] as const,
+      ['graph.json', index.graph] as const,
       ...index.domains.map((d) => [`${d.id}/reference.json`, d.reference] as const),
       ...lessons.map(({ d, e }) => [`${d.id}/${e.id}.json`, e] as const),
     ]) {
@@ -68,6 +70,18 @@ describe('published content', () => {
       expect(stamp.h.length).toBeGreaterThanOrEqual(12);
       expect(buf.length).toBe(stamp.b);
     }
+  });
+  it('the concept graph for Home says the same as the reference files (Release Z, G09)', () => {
+    const graph = json<Graph>('graph.json');
+    const facts = ({ id, lesson, requires, tests, assumed }: GraphConcept) => ({
+      id,
+      lesson,
+      requires,
+      tests,
+      assumed,
+    });
+    expect(graph.concepts.map(facts)).toEqual(refs.flatMap((r) => r.concepts).map(facts));
+    expect(index.graph.b).toBeLessThan(40_000);
   });
   it('holds nothing that only the checks need', () => {
     for (const { d, e } of lessons)
@@ -113,7 +127,7 @@ describe('loading', () => {
         },
         put: async (k: string, r: Response) => void stored.set(k, await r.text()),
         keys: async () => [...stored.keys()].map((url) => ({ url })),
-        delete: async (k: { url: string }) => stored.delete(k.url),
+        delete: async (k: string | { url: string }) => stored.delete(typeof k === 'string' ? k : k.url),
       }),
     });
     vi.stubGlobal('fetch', async (u: string) => {
@@ -136,7 +150,9 @@ describe('loading', () => {
   });
   it('refuses a file that does not match its digest and stores nothing', async () => {
     const w = await world((p, b) => (p.endsWith('les-cramer.json') ? b.replace('"id"', '"ID"') : b));
-    await expect(w.api.loadLesson('les-cramer')).rejects.toBeInstanceOf(w.api.OfflineError);
+    const e = await w.api.loadLesson('les-cramer').catch((x: unknown) => x);
+    expect(String(e)).toMatch(/does not match/);
+    expect(e).not.toBeInstanceOf(w.api.OfflineError); // the connection is not the reason
     expect(w.stored.size).toBe(0);
   });
   it('shows the older edition, marked as such, when the new one cannot be loaded', async () => {
@@ -147,14 +163,17 @@ describe('loading', () => {
   it('keeps a whole domain on request, says so only when it is complete, and removes it', async () => {
     const w = await world();
     const d = (await w.api.loadIndex()).domains.find((x) => x.id === 'dom-cs')!;
-    const total = w.api.domainFiles(d).length;
-    expect(await w.api.storedCount(d)).toBe(0);
-    await w.api.storeDomain(d);
-    expect(await w.api.storedCount(d)).toBe(total);
-    await w.api.removeDomain(d);
-    expect(w.stored.size).toBe(0);
+    const x = await w.api.loadIndex();
+    const state = async () => (await w.api.learnStates(x))[d.id].status;
+    expect(await state()).toBe('none');
+    await w.api.storeLessons(d.id, null);
+    expect(await state()).toBe('current');
+    await w.api.removeLessons(d, null);
+    expect(await state()).toBe('none');
+    // only the names for the search and the concept graph stay; they belong to no domain
+    expect([...w.stored.keys()].map((k) => k.split('/').at(-1)!.split('?')[0]).sort()).toEqual(['graph.json', 'names.json']); // prettier-ignore
     w.offline();
-    await expect(w.api.storeDomain(d)).rejects.toBeInstanceOf(w.api.OfflineError);
+    await expect(w.api.storeLessons(d.id, null)).rejects.toBeInstanceOf(w.api.OfflineError);
   });
 });
 

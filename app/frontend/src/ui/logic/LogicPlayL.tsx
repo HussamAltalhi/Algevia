@@ -18,7 +18,7 @@ import { usePuzzleSession } from '../play.tsx';
 import type { MemoryState, NumSearchState, PuzzleResume, SlidingState } from '../../learning/puzzleplay.ts';
 import { GameFrame } from './frame.tsx';
 import { PATTERN_BLANK } from './model.ts';
-import { cellClass, cellSize, logicRef, type CellProps } from './shared.tsx';
+import { cellClass, cellSize, logicRef, useFocusOn, type CellProps } from './shared.tsx';
 
 interface BoardProps<P> {
   p: P;
@@ -320,15 +320,12 @@ export function NumberSearchPlay({
     else if (e.key === 'ArrowLeft') go(r, c - 1);
     else if (e.key === 'ArrowRight') go(r, c + 1);
     else if (e.key === 'Enter' || e.key === ' ') choose(cursor);
-    else if (e.key === 'Escape') setStart(null);
+    else if (e.key === 'Escape' && start !== null) setStart(null);
     else return;
     e.preventDefault();
   };
   const boardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = boardRef.current?.querySelector<HTMLElement>(`[data-cell="${cursor}"]`);
-    if (el && boardRef.current?.contains(document.activeElement)) el.focus();
-  }, [cursor]);
+  useFocusOn(boardRef, `[data-cell="${cursor}"]`);
   const hint = () => {
     const k = p.targets.findIndex((_, j) => !found.includes(j));
     if (k < 0) return;
@@ -362,6 +359,7 @@ export function NumberSearchPlay({
         role="grid"
         aria-label={t('logic.kind.numsearch')}
         onKeyDown={onKey}
+        data-keys
         className="inline-grid w-fit border border-ink font-mono"
         style={{ gridTemplateColumns: `repeat(${n}, ${size})` }}
         data-testid="numsearch-grid"
@@ -519,6 +517,7 @@ export function SlidingPlay({
       dir="ltr"
       tabIndex={0}
       onKeyDown={onKey}
+      data-keys
       aria-label={t('logic.sl.board')}
       className="focus-ring inline-grid w-fit gap-1 rounded-md border border-ink bg-muted p-1"
       style={{ gridTemplateColumns: `repeat(${n}, ${size})` }}

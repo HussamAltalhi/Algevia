@@ -196,9 +196,11 @@ describe('AUD-017 JSON Schema validation of the published data', () => {
     const dir = smallTree();
     cpSync(join(DATA, 'learn'), join(dir, 'learn'), { recursive: true });
     expect(validateData(dir).errors).toEqual([]);
+    mutate(dir, 'learn/graph.json', (d) => (d.concepts as Json[]).pop());
     mutate(dir, 'learn/dom-cs/reference.json', (d) => (d.terms = []));
     writeFileSync(join(dir, 'learn/dom-cs/les-stray.json'), '{}');
     expect(validateData(dir).errors).toEqual([
+      'learn/graph.json: size or digest differs from the index',
       'learn/dom-cs/reference.json: size or digest differs from the index',
       'learn/dom-cs/les-stray.json: not listed by any manifest, so no schema validates it',
     ]);

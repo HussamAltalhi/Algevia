@@ -54,6 +54,8 @@ const step = async (name, fn) => {
         .slice(0, 220),
     });
   }
+  const r = results.at(-1);
+  console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail !== undefined ? ' — ' + JSON.stringify(r.detail) : ''}`);
 };
 
 const browser = await chromium.launch({ channel: 'msedge', headless: flag !== '--headed' });
@@ -83,16 +85,32 @@ await step('app shell cached', async () =>
     return { keys, entries: (await (await caches.open(keys[0])).keys()).length };
   }),
 );
-const download = async (id) => {
-  await go('#/settings');
-  const row = page.locator('li', { hasText: id }).first();
-  await row.getByRole('button', { name: 'Make available offline' }).click();
-  await visible(row.getByRole('button', { name: 'Remove' }), 180000);
+await step('the stored start page names only stored files', async () =>
+  page.evaluate(async () => {
+    const [name] = (await caches.keys()).filter((k) => k.startsWith('algevia-shell-'));
+    const shell = await caches.open(name);
+    const files = (await (await shell.match('index.html')).text()).match(/assets\/[^"']+/g);
+    for (const f of files) if (!(await shell.match(f))) throw new Error(`${f} is not in ${name}`);
+    return files.length;
+  }),
+);
+/** Downloads one pack of the page "Offline content" (Release Z); `list` and `group` say where it stands. */
+const download = async (id, list, group) => {
+  await go('#/offline');
+  const pack = page.locator(`[data-pack="${id}"]`);
+  const open = page.getByTestId(list).getByRole('button', { name: group, exact: true });
+  await visible(open);
+  if (!(await pack.count())) await open.click();
+  await pack.getByRole('button', { name: /^Download/ }).click();
+  await visible(page.locator(`[data-pack="${id}"][data-status=current]`), 180000);
   return 'downloaded';
 };
-await step('download baseline C04 (2.1.0)', () => download('C04'));
-await step('download extension C15 (3.0.0)', () => download('C15'));
-await step('download Computer Science CS04', () => download('CS04'));
+await step('download baseline C04 (2.1.0)', () => download('C04', 'offline-exercises', 'Mathematics'));
+await step('download extension C15 (3.0.0)', () => download('C15', 'offline-exercises', 'Mathematics'));
+await step('download Computer Science CS04', () => download('CS04', 'offline-exercises', 'Computer Science'));
+await step('download the lessons of linear algebra', () =>
+  download('sub-linear-algebra', 'offline-lessons', 'Mathematics'),
+);
 await step('data cache entries', async () =>
   page.evaluate(async () => (await (await caches.open('algevia-data-v2')).keys()).length),
 );
@@ -122,6 +140,9 @@ await step('OFFLINE: reload shows the app', async () => {
   return page.getByRole('heading', { level: 1 }).first().innerText();
 });
 for (const r of [
+  'dashboard',
+  'offline',
+  'learn?l=les-det-2x2',
   'math',
   'cs',
   'smart',
@@ -163,6 +184,22 @@ const batch = async (route, cat) => {
   await visible(page.getByTestId('exercise'), 60000);
   return `${await page.getByTestId('exercise').count()} exercises`;
 };
+await step('OFFLINE: the search finds a downloaded lesson and opens it', async () => {
+  await go('#/dashboard');
+  await page.getByTestId('search-open').click();
+  await page.getByTestId('search-input').fill('determinant of a 2x2');
+  const hit = page.locator('[data-hit*="les-det-2x2"]');
+  await visible(hit);
+  await hit.first().click();
+  await visible(page.getByTestId('example'));
+  return page.getByRole('heading', { level: 1 }).first().innerText();
+});
+await step('OFFLINE: Home recommends lessons', async () => {
+  await go('#/dashboard');
+  const lessons = page.getByTestId('home-lessons').getByRole('listitem');
+  await visible(lessons);
+  return `${await lessons.count()} lessons`;
+});
 await step('OFFLINE: baseline C04 from downloaded data', () => batch('#/math', 'C04'));
 await step('OFFLINE: extension C15 from downloaded data', () => batch('#/math', 'C15'));
 await step('OFFLINE: CS04 from downloaded data', () => batch('#/cs', 'CS04'));
@@ -282,7 +319,5 @@ await step('OFFLINE: Mistake Bank lists the mistake', async () => {
 await context.setOffline(false);
 await browser.close();
 server?.close();
-for (const r of results)
-  console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail !== undefined ? ' — ' + JSON.stringify(r.detail) : ''}`);
 console.log(`\n${results.filter((r) => r.ok).length} passed, ${results.filter((r) => !r.ok).length} failed`);
 process.exitCode = results.some((r) => !r.ok) ? 1 : 0;

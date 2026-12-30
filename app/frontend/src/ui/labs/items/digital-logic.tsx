@@ -135,6 +135,7 @@ function KarnaughMap({ start }: { start: MapStart }) {
                         data-value={v}
                         onClick={() => set(x, NEXT.get(v)!)}
                         onKeyDown={(e) => key(e, row, col)}
+                        data-keys
                         aria-label={
                           w(bi('{p}: {v}', '{p}: {v}'), {
                             p: place(x),

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Play, Shuffle } from 'lucide-react';
 import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { SMART_ID } from '../../learning/workspace.ts';
 import {
   DEFAULT_SMART,
   MAX_SMART,
@@ -22,7 +23,6 @@ import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
 import { Loading, PageHeader, PageSkeleton, TableFrame } from '../parts.tsx';
 import { catName, MasteryLabel, ReasonChip, startPractice, useLearning } from '../learning.tsx';
 
-export const SMART_ID = 'smart';
 const ALL = ALL_CATEGORIES.map((c) => c.id);
 const LEVELS = [1, 2, 3, 4, 5];
 

@@ -1,5 +1,6 @@
 // Files of the PDF fonts (Fontsource, self-hosted). Kept apart from workbook.ts, so that a page can have them stored for
 // printing offline without loading the PDF library (Release Y, D-88).
+import type { PackState, Step } from '../data/packs.ts';
 import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS, pdfOutlineFont } from './fonts.ts';
 
 const FONT_FILES = import.meta.glob(
@@ -20,6 +21,45 @@ export async function fontFile(id: string, subset: 'arabic' | 'latin', weight = 
   const res = await fetch(await load()).catch(() => null);
   if (!res?.ok) throw new PdfFontError(id);
   return res.arrayBuffer();
+}
+
+// ------------------------------------------------------------------ all of them on the device (Release Z, G07)
+const FONT_CACHE = 'algevia-fonts'; // shared with the service worker (public/sw.js)
+/** size of all print fonts together; tests/unit/packs.test.ts compares it with the files */
+export const PRINT_FONT_BYTES = 951_000;
+const fontUrls = async () =>
+  (await Promise.all(Object.values(FONT_FILES).map((f) => f())))
+    .map((u) => new URL(u, location.href).href)
+    .filter((u) => !u.startsWith('data:'));
+
+export async function printFontState(): Promise<PackState> {
+  const cache = typeof caches === 'undefined' ? null : await caches.open(FONT_CACHE).catch(() => null);
+  const urls = await fontUrls();
+  const keys = new Set(((await cache?.keys()) ?? []).map((k) => k.url));
+  const stored = urls.filter((u) => keys.has(u)).length;
+  return {
+    status: !stored ? 'none' : stored === urls.length ? 'current' : 'part',
+    stored,
+    files: urls.length,
+    bytes: Math.round((PRINT_FONT_BYTES * stored) / urls.length),
+  };
+}
+export async function storePrintFonts(step: Step, signal: AbortSignal) {
+  const cache = await caches.open(FONT_CACHE);
+  const urls = await fontUrls();
+  for (const [i, u] of urls.entries()) {
+    signal.throwIfAborted();
+    if (!(await cache.match(u))) {
+      const res = await fetch(u, { signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await cache.put(u, res);
+    }
+    step(i + 1, urls.length);
+  }
+}
+export async function removePrintFonts() {
+  const cache = await caches.open(FONT_CACHE);
+  for (const u of await fontUrls()) await cache.delete(u);
 }
 
 export interface PrintFonts {

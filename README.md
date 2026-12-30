@@ -70,8 +70,8 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   dictionaries (version 3.0: 930 Arabic, 437 English entries); puzzles made before keep rebuilding from 2.0.
 - **Feedback notebook and navigation (Algevia 3.0 Release H):** a personal notebook for notes about the app (problem,
   idea, content, other; tied to a page), kept on the device only — never synchronised or sent — and exported as JSON
-  or Markdown. The menu is grouped (Learn, Practise smarter, Puzzles, Your progress, App) and Home lists every
-  section; every earlier page keeps its address. **Mixed Practice** draws one batch from several categories, and
+  or Markdown. The menu is grouped (Learn, Mathematics, Laboratories, Assessment, Performance, Puzzles, My
+  Workspace, Settings) and Home lists every section; every earlier page keeps its address. **Mixed Practice** draws one batch from several categories, and
   **Favorites** collects starred exercises.
 - **Learning Center (Algevia 4.0, in progress):** 162 bilingual lessons: one for every exercise category, a tutorial
   for each of the 22 puzzle types, and 72 lessons on data, artificial intelligence, research and professional technology.
@@ -79,6 +79,11 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
   a formula library, a glossary, flashcards, a concept map and a step tutor. Examples are original and recomputed by an
   independent check; they are not counted as exercises.
   Rules: [`docs/EDUCATIONAL_CONTENT_SPEC.md`](docs/EDUCATIONAL_CONTENT_SPEC.md).
+- **Search, notebook and offline content (Algevia 4.0 Release Z):** one search in Arabic and English over lessons, terms,
+  formulas, exercises, laboratories, tools, puzzles and own notes, on the device; notes with formatting, formulas, tags and
+  links to what they are about; bookmarks; lessons that go on where reading stopped; a focus mode and keyboard shortcuts; a
+  Home whose parts can be hidden and rearranged. *Offline content* downloads lessons, exercises and print fonts one by one and
+  removes them again without touching personal records.
 - **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker), with **generation
   options** for every category: subcategory, answer range, signs, zero, matrix size and number of unknowns.
 - **Browse, Practice and Test modes:** browse batches with answers and solutions shown or hidden; practise with exact
@@ -106,8 +111,9 @@ synchronises personal records. Open-source stack, zero running cost. Roadmap: Al
 - **Offline (PWA)** after the first visit; datasets are downloaded per category only on request. Learning results
   live in the browser (IndexedDB) first.
 - **Optional private sync** (owner only, off by default): a Cloudflare Worker + D1 (Free plan) with GitHub sign-in
-  holds favourites, settings and — each on a separate opt-in — learning and puzzle results and the workspace
-  (marks, goals, collections, notes, test templates). Feedback notes are never synchronised. Credentials stay in memory only; the
+  holds favourites, settings and — each on a separate opt-in — learning and puzzle results, the workspace
+  (marks, goals, collections, notes, test templates), lesson progress with bookmarks, and unfinished puzzles, which can then
+  be continued on another device; two diverging versions are shown, never overwritten. Feedback notes are never synchronised. Credentials stay in memory only; the
   exercise corpus never enters the database. Design: [`docs/cloud/`](docs/cloud/).
 
 ## Quick start
@@ -133,7 +139,7 @@ From `app/frontend`:
 | `npx vitest run` | unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts` | end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts academy.spec.ts` | end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/check-budgets.ts` | size limits of the build (`budgets.json`) |
 | `node scripts/validate-content.ts` | educational content source (from Algevia 4.0) |

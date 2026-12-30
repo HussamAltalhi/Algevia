@@ -1,10 +1,11 @@
 // Algevia 3.0 Release B (D-63): My Workspace — the owner's collections of exercises, notes and test templates, a
 // summary of goals, and an export of every personal item. Items live in algevia-results ("items" store) and sync
 // only when the owner chose "Also sync my workspace". Exercises are kept as references and re-read when practised.
-import { useState, type MouseEvent } from 'react';
-import { Download, Play, ClipboardList } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Download, Play, ClipboardList, Upload } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { download } from '../../data/io.ts';
+import { unfinishedSessions } from '../../learning/continuity.ts';
 import { setLaunch } from '../../learning/launch.ts';
 import { resolveRef } from '../../learning/record.ts';
 import { exerciseKey } from '../../learning/review.ts';
@@ -17,29 +18,31 @@ import {
   deleteWorkspaceItem,
   exportWorkspace,
   MAX_COLLECTION,
-  MAX_NOTE,
-  NOTE_KIND,
   removeFromCollection,
   renameCollection,
-  saveNote,
   TEMPLATE_KIND,
   templateConfig,
   type Collection,
-  type Note,
-  type NoteLink,
   type TestTemplate,
 } from '../../learning/workspace.ts';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { useNotes } from '../../learning/notes.ts';
 import { queueCounts } from '../../learning/review.ts';
 import { useFavorites } from '../../settings/store.ts';
-import { activityName, ContinueList, sessionLine } from '../continue.tsx';
+import { ContinueList, RecentActivity } from '../continue.tsx';
 import { UnfinishedPuzzles } from '../resume.tsx';
 import { useLearning } from '../learning.tsx';
 import { GOALS_ID, normalizeGoals, type Goals } from '../../learning/daily.ts';
 import { Btn, Card, DeleteButton, LevelBadge, useT } from '../kit.tsx';
-import { PageHeader } from '../parts.tsx';
-import { catName, fmtDay, startPractice } from '../learning.tsx';
-import { logicAddress } from '../nav.ts';
+import { Loading, PageHeader } from '../parts.tsx';
+import { catName, startPractice } from '../learning.tsx';
+import { Notebook } from '../notebook.tsx';
+import { readStored, savedPuzzles } from '../notelinks.tsx';
+import { notify } from '../overlay.tsx';
+import { useHashValue } from '../useHashParam.ts';
+
+const Transfer = lazy(() => import('../transfer.tsx'));
+
+const LEARNING = ['test', 'practice'] as const;
 
 /** Exercises of a list of references (those that cannot be read now are counted, not shown). */
 async function resolveAll(refs: MathRef[]): Promise<{ exercises: Exercise[]; missing: number }> {
@@ -69,10 +72,17 @@ function startTest(exercises: Exercise[]) {
   location.hash = '#/math';
 }
 
-function CollectionCard({ item }: { item: PersonalItem<Collection> }) {
+/** `asked`: the address names this collection. */
+function CollectionCard({ item, asked }: { item: PersonalItem<Collection>; asked: boolean }) {
   const t = useT();
   const c = item.data;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(asked);
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!asked) return;
+    row.current?.scrollIntoView({ block: 'center' });
+    row.current?.focus({ preventScroll: true });
+  }, [asked]);
   const [name, setName] = useState(c.name);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -87,7 +97,7 @@ function CollectionCard({ item }: { item: PersonalItem<Collection> }) {
     else startTest(exercises);
   };
   return (
-    <li className="rounded-md border border-line p-2" data-testid="collection">
+    <li ref={row} tabIndex={-1} className="focus-ring rounded-md border border-line p-2" data-testid="collection">
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -148,149 +158,6 @@ function CollectionCard({ item }: { item: PersonalItem<Collection> }) {
   );
 }
 
-/** Saved logic puzzle configurations and workbook templates live in LocalStorage (their pages own them). */
-function readStored(key: string): unknown[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(key) ?? '[]');
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-}
-type PuzzleConfig = Parameters<typeof logicAddress>[0];
-const savedPuzzles = () =>
-  readStored('algevia.logic.saved').filter(
-    (c): c is PuzzleConfig =>
-      !!c &&
-      typeof c === 'object' &&
-      typeof (c as PuzzleConfig).kind === 'string' &&
-      typeof (c as PuzzleConfig).seed === 'string',
-  );
-const LANGUAGE = { ar: 'العربية', en: 'English' } as const;
-/** What a puzzle is called in a note: type, level, the language of a puzzle with words, and seed. */
-const configText = (t: ReturnType<typeof useT>, c: PuzzleConfig) =>
-  [activityName(t, c.kind), `${t('common.level')} ${c.level}`, c.lang && LANGUAGE[c.lang], `\u2066${c.seed}\u2069`]
-    .filter(Boolean)
-    .join(' · ');
-
-function linkKey(l: NoteLink | null): string {
-  if (!l) return '';
-  return l.type === 'category' ? `c|${l.id}` : l.type === 'session' ? `s|${l.id}` : `p|${logicAddress(l)}`;
-}
-
-/** Release N (D-76): what a note refers to, shown on the note (a link where there is a page to open). */
-function LinkChip({ link }: { link: NoteLink }) {
-  const t = useT();
-  const cls = 'rounded bg-accent/10 px-1.5 py-0.5 text-xs text-accent';
-  if (link.type === 'category')
-    return (
-      <span className={cls} data-testid="note-link">
-        {`${link.id} · ${catName(t, link.id)}`}
-      </span>
-    );
-  if (link.type === 'session')
-    return (
-      <a href="#/history" className={`${cls} focus-ring underline`} data-testid="note-link">
-        {link.label}
-      </a>
-    );
-  return (
-    <a href={logicAddress(link)} className={`${cls} focus-ring underline`} data-testid="note-link">
-      {configText(t, link)}
-    </a>
-  );
-}
-
-function NoteEditor({ item, onDone }: { item?: PersonalItem<Note>; onDone: () => void }) {
-  const t = useT();
-  const data = useLearning();
-  const [title, setTitle] = useState(item?.data.title ?? '');
-  const [text, setText] = useState(item?.data.text ?? '');
-  const [link, setLink] = useState<NoteLink | null>(item?.data.link ?? null);
-  const [puzzles] = useState(savedPuzzles);
-  const recent = (data?.sessions ?? []).filter((s) => s.status !== 'abandoned').slice(0, 20);
-  const options: { key: string; label: string; link: NoteLink }[] = [
-    ...ALL_CATEGORIES.map((c) => ({
-      key: `c|${c.id}`,
-      label: `${t('common.category')}: ${c.id} · ${catName(t, c.id)}`,
-      link: { type: 'category' as const, id: c.id },
-    })),
-    ...recent.map((s) => {
-      const label = sessionLine(t, s);
-      return {
-        key: `s|${s.id}`,
-        label: `${t('ws.link.result')}: ${label}`,
-        link: { type: 'session' as const, id: s.id, label: label.slice(0, 120) },
-      };
-    }),
-    ...puzzles.map(({ kind, level, seed, lang, opts }) => {
-      const link: NoteLink = {
-        type: 'puzzle',
-        kind,
-        level: Number(level),
-        seed,
-        ...(lang ? { lang } : {}),
-        ...(opts ? { opts } : {}),
-      };
-      return { key: linkKey(link), label: `${t('ws.link.puzzle')}: ${configText(t, link)}`, link };
-    }),
-  ];
-  // a stored link that is no longer offered (an older result) stays selectable as it is
-  if (link && !options.some((o) => o.key === linkKey(link)))
-    options.unshift({ key: linkKey(link), label: `${t('ws.link.current')}`, link });
-  return (
-    <div className="flex flex-col gap-2" data-testid="note-editor">
-      <input
-        className="focus-ring h-8 rounded-md border border-control bg-surface px-2 text-sm"
-        value={title}
-        maxLength={80}
-        placeholder={t('ws.note.title')}
-        aria-label={t('ws.note.title')}
-        onChange={(e) => setTitle(e.target.value)}
-        data-testid="note-title"
-      />
-      <textarea
-        className="focus-ring min-h-28 rounded-md border border-control bg-surface p-2 text-sm"
-        value={text}
-        maxLength={MAX_NOTE}
-        aria-label={t('ws.note')}
-        onChange={(e) => setText(e.target.value)}
-        data-testid="note-body"
-      />
-      <label className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-sub">{t('ws.link')}</span>
-        <select
-          className="focus-ring h-8 max-w-full rounded-md border border-control bg-surface px-2 text-sm"
-          value={linkKey(link)}
-          onChange={(e) => setLink(options.find((o) => o.key === e.target.value)?.link ?? null)}
-          data-testid="note-link-select"
-        >
-          <option value="">{t('ws.link.none')}</option>
-          {options.map((o) => (
-            <option key={o.key} value={o.key}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="flex flex-wrap items-center gap-2">
-        <Btn
-          variant="primary"
-          disabled={!title.trim() && !text.trim()}
-          onClick={() => void saveNote({ title, text, link }, item?.id).then(onDone)}
-          data-testid="note-save-ws"
-        >
-          {t('ws.save')}
-        </Btn>
-        <Btn variant="ghost" onClick={onDone}>
-          {t('practice.cancel')}
-        </Btn>
-        <span className="text-xs text-sub" dir="ltr">{`${text.length} / ${MAX_NOTE}`}</span>
-      </div>
-    </div>
-  );
-}
-
 /** Release N (D-76): the hub — what is kept where, unfinished sessions and recent activity, each read from the
  *  store that owns it (nothing is copied). */
 function Overview({ cols, notes, templates }: { cols: number; notes: number; templates: number }) {
@@ -301,7 +168,6 @@ function Overview({ cols, notes, templates }: { cols: number; notes: number; tem
   const [puzzles] = useState(() => savedPuzzles().length);
   const [workbooks] = useState(() => readStored('algevia.workbook.templates').length);
   const counts = data ? queueCounts(data.bank, now) : null;
-  const recent = (data?.sessions ?? []).filter((s) => s.status !== 'abandoned').slice(0, 8);
   const tiles: { label: string; value: string; href: string; id: string }[] = [
     { id: 'favorites', label: t('nav.favorites'), value: String(favs.length), href: '#/favorites' },
     {
@@ -343,28 +209,21 @@ function Overview({ cols, notes, templates }: { cols: number; notes: number; tem
         </ul>
       </Card>
       <div className="grid gap-4 lg:grid-cols-2">
+        {/* tests and practice; the puzzles have the card below, with what can be done to them */}
         <Card title={t('home.continue')}>
-          {data && <ContinueList sessions={data.sessions} />}
-          {data && !data.sessions.some((s) => s.status === 'active') && (
+          {data && <ContinueList sessions={data.sessions} kinds={LEARNING} />}
+          {data && !unfinishedSessions(data.sessions, 1, undefined, LEARNING).length && (
             <p className="text-sm text-sub">{t('ws.continue.none')}</p>
           )}
         </Card>
-        <Card title={t('resume.title')} className="lg:col-span-2">
-          <UnfinishedPuzzles />
-        </Card>
         <Card title={t('ws.recent')}>
-          {recent.length === 0 ? (
-            <p className="text-sm text-sub">{t('ws.recent.none')}</p>
-          ) : (
-            <ul className="flex flex-col gap-1 text-sm" data-testid="ws-recent">
-              {recent.map((s) => (
-                <li key={s.id}>{sessionLine(t, s)}</li>
-              ))}
-            </ul>
-          )}
+          <RecentActivity sessions={data?.sessions ?? []} max={8} testId="ws-recent" />
           <a href="#/history" className="focus-ring mt-2 inline-block text-sm underline">
             {t('nav.history')}
           </a>
+        </Card>
+        <Card title={t('resume.title')} className="lg:col-span-2">
+          <UnfinishedPuzzles />
         </Card>
       </div>
     </>
@@ -376,7 +235,7 @@ export default function WorkspacePage() {
   const cols = ((useItems(COLLECTION_KIND) ?? []) as PersonalItem<Collection>[]).sort(
     (a, b) => b.updatedAt - a.updatedAt,
   );
-  const notes = ((useItems(NOTE_KIND) ?? []) as PersonalItem<Note>[]).sort((a, b) => b.updatedAt - a.updatedAt);
+  const notes = useNotes() ?? [];
   const tpls = ((useItems(TEMPLATE_KIND) ?? []) as PersonalItem<TestTemplate>[]).sort(
     (a, b) => b.updatedAt - a.updatedAt,
   );
@@ -384,8 +243,16 @@ export default function WorkspacePage() {
   const goalsItem = prefs?.find((p) => p.id === GOALS_ID) as PersonalItem<Goals> | undefined;
   const goals = goalsItem ? normalizeGoals(goalsItem.data) : null;
   const [newName, setNewName] = useState('');
-  const [editing, setEditing] = useState<string | 'new' | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  // #/workspace?k=<collection>, ?part=templates (the search; a note: notebook.tsx)
+  const collection = useHashValue('k');
+  const part = useHashValue('part');
+  const ready = !!prefs;
+  useEffect(() => {
+    if (ready && part) document.getElementById(`ws-${part}`)?.scrollIntoView({ block: 'start' });
+  }, [ready, part]);
 
   const startTemplate = async (tp: TestTemplate) => {
     setMsg(null);
@@ -426,56 +293,17 @@ export default function WorkspacePage() {
         ) : (
           <ul className="flex flex-col gap-2">
             {cols.map((c) => (
-              <CollectionCard key={c.id} item={c} />
+              <CollectionCard
+                key={`${c.id}|${c.id === `collection:${collection}`}`}
+                item={c}
+                asked={c.id === `collection:${collection}`}
+              />
             ))}
           </ul>
         )}
       </Card>
 
-      <Card title={t('ws.notes')} id="ws-notes">
-        {editing === 'new' ? (
-          <NoteEditor onDone={() => setEditing(null)} />
-        ) : (
-          <Btn onClick={() => setEditing('new')} data-testid="ws-new-note">
-            {t('ws.note.new')}
-          </Btn>
-        )}
-        {notes.length === 0 ? (
-          <p className="mt-2 text-sm text-sub">{t('ws.notes.none')}</p>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-2">
-            {notes.map((n) => (
-              <li key={n.id} className="rounded-md border border-line p-2" data-testid="note">
-                {editing === n.id ? (
-                  <NoteEditor item={n} onDone={() => setEditing(null)} />
-                ) : (
-                  <>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{n.data.title || '—'}</span>
-                      {n.data.ref && (
-                        <code className="text-xs text-sub" data-testid="note-ref">
-                          {n.data.ref.id}
-                        </code>
-                      )}
-                      {n.data.link && <LinkChip link={n.data.link} />}
-                      <span className="text-xs text-sub">{fmtDay(t, n.updatedAt)}</span>
-                      <span className="ms-auto flex gap-1">
-                        <Btn variant="ghost" onClick={() => setEditing(n.id)}>
-                          {t('ws.edit')}
-                        </Btn>
-                        <DeleteButton onDelete={() => void deleteWorkspaceItem(n.id)} testId="note-delete" />
-                      </span>
-                    </div>
-                    <p className="mt-1 whitespace-pre-wrap text-sm" dir="auto">
-                      {n.data.text}
-                    </p>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <Notebook />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={t('test.templates')} id="ws-templates">
@@ -518,19 +346,49 @@ export default function WorkspacePage() {
         </Card>
       </div>
 
-      <Card title={t('ws.export')}>
+      <Card title={t('tr.title')} id="ws-export">
         <p className="text-sm text-sub">{t('ws.exportNote')}</p>
-        <Btn
-          className="mt-2"
-          onClick={() =>
-            void exportWorkspace().then((x) =>
-              download(`algevia-workspace-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(x, null, 2)),
-            )
-          }
-          data-testid="ws-export"
-        >
-          <Download size={14} aria-hidden /> {t('ws.exportButton')}
-        </Btn>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Btn
+            onClick={() =>
+              void exportWorkspace().then((x) =>
+                download(`algevia-workspace-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(x, null, 2)),
+              )
+            }
+            data-testid="ws-export"
+          >
+            <Download size={14} aria-hidden /> {t('ws.exportButton')}
+          </Btn>
+          <Btn onClick={() => input.current?.click()} data-testid="ws-import">
+            <Upload size={14} aria-hidden /> {t('tr.import')}
+          </Btn>
+          <input
+            ref={input}
+            type="file"
+            accept="application/json,.json"
+            aria-label={t('tr.import')}
+            className="hidden"
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              e.target.value = ''; // the same file can be chosen again
+            }}
+            data-testid="ws-import-file"
+          />
+        </div>
+        {file && (
+          <div className="mt-3">
+            <Suspense fallback={<Loading lines={2} />}>
+              <Transfer
+                key={`${file.name}|${file.lastModified}|${file.size}`}
+                file={file}
+                onDone={(n) => {
+                  setFile(null);
+                  if (n !== null) notify(t('tr.done', { n }));
+                }}
+              />
+            </Suspense>
+          </div>
+        )}
       </Card>
     </div>
   );

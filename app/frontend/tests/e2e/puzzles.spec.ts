@@ -90,6 +90,67 @@ const finished = async (page: Page, n = 1) => {
   return sessions(page);
 };
 
+// ------------------------------------------------------------------------------- the first tap on a board (D-89)
+
+test.describe('a quick player on a slow device', () => {
+  const slow = async (page: Page) =>
+    (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  /** Taps the element in the very moment in which it appears: what the app does only after drawing has not happened yet. */
+  const tapAtOnce = (selector: string) => {
+    new MutationObserver((_, me) => {
+      const el = document.querySelector<HTMLElement>(selector);
+      if (!el) return;
+      me.disconnect();
+      const pointer = (type: string) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true }));
+      pointer('pointerdown');
+      el.focus();
+      pointer('pointerup');
+      el.click();
+      document.documentElement.dataset.tapped = 'yes';
+    }).observe(document, { subtree: true, childList: true });
+  };
+  const tapped = async (page: Page) => {
+    await expect(page.locator('html')).toHaveAttribute('data-tapped', 'yes');
+    await page.waitForTimeout(500); // whatever comes late has come
+  };
+
+  for (const [kind, cell] of [
+    ['chess', '[data-square=d2]'],
+    ['futoshiki', '[role=gridcell][data-cell="9"]'],
+    ['numsearch', '[data-cell="12"]'],
+    ['arithcross', '[role=gridcell][data-cell="18"]'],
+  ])
+    test(`${kind}: the first tap keeps its cell`, async ({ page }) => {
+      await slow(page);
+      await page.addInitScript(tapAtOnce, cell);
+      await open(page, `#/logic?k=${kind}&l=1&s=e2e`);
+      await tapped(page);
+      await expect(page.locator(cell)).toBeFocused();
+      if (kind === 'chess') await expect(page.locator(cell)).toHaveAttribute('aria-selected', 'true');
+    });
+
+  test('a tap in the moment in which a paused puzzle is back belongs to the same attempt', async ({ page }) => {
+    const cell = (i: number) => `[role=gridcell][data-cell="${i}"]`;
+    await open(page, '#/logic?k=mines&l=1&s=e2e'); // the cells 0, 2 and 5 hold no number
+    await page.locator(cell(0)).click();
+    await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+    const [before] = await sessions(page);
+    await page.goto('./#/dashboard');
+    const go = page.getByTestId('continue-item').getByTestId('continue-resume');
+    await expect(go).toBeVisible();
+    await slow(page);
+    await page.evaluate(tapAtOnce, cell(2));
+    await go.click();
+    await tapped(page);
+    await page.locator(cell(5)).click();
+    const marked = async () => {
+      const all = await stored<{ id: string; items: { progress?: string }[] }>(page, 'sessions');
+      return all.map((s) => [s.id, s.items[0].progress?.split(',').flatMap((v, i) => (v === '0' ? [] : [i]))]);
+    };
+    await expect.poll(marked).toEqual([[before.id, [0, 2, 5]]]);
+  });
+});
+
 // ------------------------------------------------------------------------------------------------ chess (F02)
 
 test.describe('chess', () => {
@@ -384,8 +445,8 @@ test.describe('arithmetic crossword and mental arithmetic', () => {
       await page.getByTestId('ws-new-note').click();
       await page.getByTestId('note-title').fill(title);
       await page.getByTestId('note-body').fill('Try again');
-      const option = page.getByTestId('note-link-select').locator('option', { hasText: name });
-      await page.getByTestId('note-link-select').selectOption((await option.getAttribute('value'))!);
+      await page.getByTestId('note-link-add').click();
+      await page.getByTestId('note-link-picker').getByRole('option', { name }).getByRole('button').click();
       await page.getByTestId('note-save-ws').click();
       await expect(page.getByTestId('note').filter({ hasText: title })).toHaveCount(1);
     }
@@ -428,8 +489,8 @@ test.describe('hints in stages', () => {
     const before = await values();
     for (let k = 1; k <= 3; k++) {
       await page.getByTestId('logic-hint').click();
-      texts.push((await page.getByTestId('logic-hint-text').textContent()) ?? '');
       await expect.poll(async () => (await sessions(page))[0]?.items[0].hints).toBe(k);
+      texts.push((await page.getByTestId('logic-hint-text').textContent()) ?? '');
     }
     expect(new Set(texts).size).toBe(3);
     expect(await values()).toBe(before + 1);

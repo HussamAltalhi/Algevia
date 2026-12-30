@@ -15,6 +15,7 @@
 // the previous refresh token is presented again (refresh-token reuse detection).
 import { API_ORIGIN, VERIFIER_KEY } from './config.ts';
 import { PERSONAL_STORES, deleteDatabase, hasDatabase, purgeLegacyCredentials, req, transact } from './idb.ts';
+import { withLock } from './lock.ts';
 
 // a device that ran a CL-003/CL-004 build may still hold a refresh token and key in IndexedDB: delete them now
 void purgeLegacyCredentials().catch(() => undefined);
@@ -118,6 +119,8 @@ interface Held {
 let held: Held | null = null;
 /** An access token borrowed from the tab that holds the session (never a refresh token). */
 let borrowed: { sessionId: string; label: string; token: string; expiresAt: number } | null = null;
+/** The server has ended the last session: said until the next sign-in or sign-out, in every tab. */
+let over = false;
 const FRESH_MS = 30_000;
 
 /** Test and diagnostics hook: whether an access token is held or borrowed (never the token itself). */
@@ -132,7 +135,7 @@ type Msg =
   | { type: 'grant'; id: string; sessionId: string; label: string; token: string; expiresAt: number }
   | { type: 'nogrant'; id: string }
   | { type: 'signed_in' }
-  | { type: 'ended'; sessionId: string };
+  | { type: 'ended'; sessionId: string; byServer?: boolean };
 
 const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('algevia-cloud-session');
 const listeners = new Set<() => void>();
@@ -170,8 +173,12 @@ channel?.addEventListener('message', (ev: MessageEvent) => {
   } else if (m.type === 'ended') {
     if (borrowed?.sessionId === m.sessionId) borrowed = null;
     if (held?.sessionId === m.sessionId) held = null; // signed out from another tab
+    over = m.byServer === true;
     changed();
-  } else if (m.type === 'signed_in') changed();
+  } else if (m.type === 'signed_in') {
+    over = false;
+    changed();
+  }
 });
 
 /** Asks the other tabs; resolves with the holder's answer: 'here' (label) and, if asked for, a 'grant'. */
@@ -239,6 +246,7 @@ export async function completeSignIn(code: string): Promise<Status> {
     refresh: t.refresh_token,
   };
   borrowed = null;
+  over = false;
   channel?.postMessage({ type: 'signed_in' } satisfies Msg);
   changed();
   return { state: 'signed_in', label, sessions: 1 };
@@ -258,11 +266,12 @@ let stale: string | undefined;
 /** A valid access token for the sync engine; null when this device has no session (signed out, ended, reloaded). */
 export const getAccessToken = (): Promise<string | null> => accessToken();
 
-function endHere(): void {
+function endHere(byServer: boolean): void {
   const id = held?.sessionId ?? borrowed?.sessionId;
   held = null;
   borrowed = null;
-  if (id) channel?.postMessage({ type: 'ended', sessionId: id } satisfies Msg);
+  over = byServer;
+  if (id) channel?.postMessage({ type: 'ended', sessionId: id, byServer } satisfies Msg);
   changed();
 }
 
@@ -279,7 +288,7 @@ function heldToken(): Promise<string | null> {
       body: JSON.stringify({ session_id: h.sessionId, refresh_token: h.refresh }),
     });
     if (res.status === 401) {
-      if (held?.sessionId === h.sessionId) endHere(); // the session is over on the server
+      if (held?.sessionId === h.sessionId) endHere(true); // the session is over on the server
       return null;
     }
     if (!res.ok) throw new CloudError('server');
@@ -313,7 +322,7 @@ async function accessToken(): Promise<string | null> {
 export async function status(): Promise<Status> {
   let label = held?.label ?? borrowed?.label ?? null;
   if (label === null) label = (await ask(false))?.label ?? null;
-  if (label === null) return { state: 'signed_out' };
+  if (label === null) return { state: over ? 'expired' : 'signed_out' };
   if (!navigator.onLine) return { state: 'offline', label };
   try {
     const token = await accessToken();
@@ -326,7 +335,7 @@ export async function status(): Promise<Status> {
       res = await api('/v1/sessions', { headers: { Authorization: `Bearer ${again}` } });
     }
     if (res.status === 401) {
-      endHere();
+      endHere(true);
       return { state: 'expired' };
     }
     if (!res.ok) return { state: 'unavailable', label }; // e.g. 503 (cloud off) or 5xx: keep the session
@@ -351,7 +360,7 @@ export async function signOut(): Promise<void> {
   } catch {
     /* offline or server down: forgotten here anyway; on the server it idles out after 4 hours at most */
   } finally {
-    endHere();
+    endHere(false);
   }
 }
 
@@ -373,15 +382,22 @@ export async function hasPersonalData(): Promise<boolean> {
 export async function forgetDevice(): Promise<{ kept: boolean }> {
   sessionStorage.removeItem(VERIFIER_KEY);
   await signOut();
-  if (!(await hasDatabase())) return { kept: false };
-  if (await hasPersonalData()) return { kept: true };
-  await deleteDatabase();
-  return { kept: false };
+  return withLock(async () => {
+    if (await hasPersonalData()) return { kept: true };
+    if (await hasDatabase()) await deleteDatabase();
+    return { kept: false };
+  });
 }
 
 /** Explicit, confirmed removal of everything this device holds for the cloud (the session and personal records). */
 export async function deleteDeviceData(): Promise<void> {
   await signOut();
   sessionStorage.removeItem(VERIFIER_KEY);
-  await deleteDatabase();
+  const { detachPuzzles } = await import('./puzzles.ts');
+  // not beside a running cycle, which would create the database again
+  await withLock(async () => {
+    // what the account knows of the unfinished puzzles stays with them; if that fails, the deletion still counts
+    if (await hasDatabase()) await detachPuzzles().catch(() => undefined);
+    await deleteDatabase();
+  });
 }

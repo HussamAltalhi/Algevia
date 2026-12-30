@@ -1,15 +1,20 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Menu, Search, Languages, Sun, Moon } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Focus, Menu, Minimize2, Search, Languages, Sun, Moon } from 'lucide-react';
 import { ROUTES, type Route } from './ui/nav.ts';
 import { SideNav } from './ui/SideNav.tsx';
-import { Dialog, Overlays } from './ui/overlay.tsx';
+import { Dialog, notify, Overlays } from './ui/overlay.tsx';
 import { useLayout } from './settings/layout.ts';
 import { API_ORIGIN, cloudEnabled } from './cloud/config.ts';
+import { REOPEN } from './learning/launch.ts';
+import { needsChoice, useOpenHere, usePuzzleSync } from './learning/puzzlesync.ts';
+import { saveAgain, useUnsaved } from './learning/store.ts';
 import { useSettings, setSettings } from './settings/store.ts';
+import { leaveOnEscape, setFocusMode, toggleFocusMode, useFocusMode } from './ui/focus.ts';
+import { onShortcut, SHORTCUTS, useShortcuts } from './ui/shortcuts.ts';
 import { familyStack, loadFont } from './typography/fonts.ts';
 import { useT } from './ui/i18n.ts';
 import { PageSkeleton } from './ui/parts.tsx';
-import { PageErrorBoundary } from './ui/PageErrorBoundary.tsx';
+import { DialogBoundary, PageErrorBoundary } from './ui/PageErrorBoundary.tsx';
 
 const loadDashboard = () => import('./ui/pages/Dashboard.tsx');
 const loadPractice = () => import('./ui/pages/Practice.tsx');
@@ -18,6 +23,7 @@ const loadCrosswordPage = () => import('./ui/pages/CrosswordPage.tsx');
 const loadWorkbook = () => import('./ui/pages/Workbook.tsx');
 const loadFavorites = () => import('./ui/pages/Favorites.tsx');
 const loadSettingsPage = () => import('./ui/pages/SettingsPage.tsx');
+const loadOfflinePage = () => import('./ui/pages/OfflinePage.tsx');
 const loadTypography = () => import('./ui/pages/Typography.tsx');
 const loadWordSearchPage = () => import('./ui/pages/WordSearchPage.tsx');
 const loadPerformancePage = () => import('./ui/pages/PerformancePage.tsx');
@@ -49,6 +55,7 @@ const CrosswordPage = lazy(loadCrosswordPage);
 const Workbook = lazy(loadWorkbook);
 const Favorites = lazy(loadFavorites);
 const SettingsPage = lazy(loadSettingsPage);
+const OfflinePage = lazy(loadOfflinePage);
 const Typography = lazy(loadTypography);
 const WordSearchPage = lazy(loadWordSearchPage);
 const PerformancePage = lazy(loadPerformancePage);
@@ -74,6 +81,8 @@ const CardsPage = lazy(loadCardsPage);
 const ConceptsPage = lazy(loadConceptsPage);
 const TutorPage = lazy(loadTutorPage);
 const SearchDialog = lazy(() => import('./ui/SearchDialog.tsx'));
+const ShortcutsDialog = lazy(() => import('./ui/ShortcutList.tsx'));
+const VersionBar = lazy(() => import('./ui/versions.tsx'));
 
 // O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
 // API origin contains it (API_ORIGIN is the constant "" otherwise, and the bundler drops this import).
@@ -124,6 +133,7 @@ const PAGE_CODE: Record<Route, () => Promise<unknown>> = {
   favorites: loadFavorites,
   feedback: loadFeedbackPage,
   settings: loadSettingsPage,
+  offline: loadOfflinePage,
   typography: loadTypography,
 };
 /** The code of the page to open first, requested before the first render (H12). A failed load is reported by the page. */
@@ -179,6 +189,20 @@ function useApplySettings(dark: boolean) {
   }, [s]);
 }
 
+/** The new version takes over first, then the page starts again with it: a page started before that would lose its files
+ *  while it loads. */
+function applyUpdate(sw: ServiceWorker) {
+  if (sw.state === 'activated') return location.reload(); // another tab has already let it take over
+  let begun = false;
+  const again = () => {
+    if (begun) return;
+    begun = true;
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', again, { once: true });
+  sw.postMessage('skipWaiting');
+  setTimeout(again, 5000);
+}
 function useServiceWorker() {
   const [update, setUpdate] = useState<ServiceWorker | null>(null);
   useEffect(() => {
@@ -200,6 +224,73 @@ function useServiceWorker() {
   return update;
 }
 
+/** Release Z: what the browser did not store is still in this tab (learning/store.ts). */
+function UnsavedNotice() {
+  const t = useT();
+  const n = useUnsaved();
+  const [busy, setBusy] = useState(false);
+  if (!n) return null;
+  return (
+    <div
+      role="status"
+      className="no-print flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-danger bg-surface px-3 py-1.5 text-sm"
+      data-testid="unsaved"
+    >
+      <span className="text-danger">{t('unsaved.text', { n })}</span>
+      <button
+        type="button"
+        className="focus-ring rounded px-1 underline"
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          void saveAgain().finally(() => setBusy(false));
+        }}
+        data-testid="unsaved-again"
+      >
+        {t('error.page.retry')}
+      </button>
+      <a href="#/offline" className="focus-ring rounded px-1 underline">
+        {t('unsaved.space')}
+      </a>
+    </div>
+  );
+}
+
+/** Release Z (G06): the puzzle on the page was continued on another device; the owner chooses above it. */
+function OpenPuzzleVersion() {
+  const sync = usePuzzleSync();
+  const id = useOpenHere().find((x) => needsChoice(sync?.info.get(x)));
+  return id ? (
+    <Suspense fallback={null}>
+      <VersionBar key={id} id={id} />
+    </Suspense>
+  ) : null;
+}
+
+const GO = Object.fromEntries(
+  (Object.keys(SHORTCUTS.go) as (keyof typeof SHORTCUTS.go)[]).map((r) => [r, () => navigate(r)]),
+);
+const ESC = 'Esc'; // as printed on the key, in both languages
+/** G05: header, menu and breadcrumbs go, the page and this button stay. */
+function LeaveFocus() {
+  const t = useT();
+  return (
+    <div className="no-print pointer-events-none sticky top-0 z-20 flex justify-end p-2">
+      <button
+        type="button"
+        onClick={() => setFocusMode(false)}
+        className="focus-ring pointer-events-auto inline-flex items-center gap-2 rounded-md border border-control bg-surface px-3 py-1.5 text-sm shadow-pop"
+        aria-keyshortcuts="Escape"
+        data-testid="focus-leave"
+      >
+        <Minimize2 size={14} aria-hidden />
+        {t('focus.leave')}
+        <kbd className="hidden text-xs text-sub sm:inline">{ESC}</kbd>
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
   const s = useSettings();
   // AUD-010: derived from the settings and the computer's setting, never read back from the page during render
@@ -209,41 +300,64 @@ export default function App() {
   useApplySettings(dark);
   const t = useT();
   const [route, setRoute] = useState<Route>(parseHash());
+  /** a new number starts the page again (learning/launch.ts, reopenPage) */
+  const [visit, setVisit] = useState(0);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
+  const [help, setHelp] = useState(false);
+  const failed = (set: (open: boolean) => void) => {
+    set(false);
+    notify(t('error.dialog'), 'danger');
+  };
+  const focus = useFocusMode();
   const { rail } = useLayout();
   const update = useServiceWorker();
   useEffect(() => {
     const on = () => {
       setRoute(parseHash());
+      // the Back button of a phone leaves no dialog standing over another page
       setMenu(false);
+      setSearch(false);
+      setHelp(false);
+    };
+    const again = () => {
+      on();
+      setVisit((n) => n + 1);
     };
     addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
+    addEventListener(REOPEN, again);
+    return () => {
+      removeEventListener('hashchange', on);
+      removeEventListener(REOPEN, again);
+    };
   }, []);
   useEffect(() => {
-    const on = (e: KeyboardEvent) => {
-      if (!s.shortcuts) return;
-      // H08: Ctrl+K (⌘K) opens the search from anywhere, also from a field
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK') {
-        e.preventDefault();
-        setSearch(true);
-        return;
-      }
-      if (!e.altKey || e.ctrlKey || e.metaKey) return;
-      const el = e.target as HTMLElement;
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
-      if (e.code === 'KeyT') {
-        e.preventDefault();
-        navigate('typography');
-      }
+    addEventListener('keydown', leaveOnEscape);
+    addEventListener('keydown', onShortcut);
+    return () => {
+      removeEventListener('keydown', leaveOnEscape);
+      removeEventListener('keydown', onShortcut);
     };
-    addEventListener('keydown', on);
-    return () => removeEventListener('keydown', on);
-  }, [s.shortcuts]);
+  }, []);
+  useShortcuts('app', {
+    search: () => setSearch(true),
+    help: () => setHelp(true),
+    focus: toggleFocusMode,
+    typography: () => navigate('typography'),
+  });
+  useShortcuts('go', GO);
+  // the button that was pressed is gone with the bar it stood on: the focus goes to its counterpart
+  const wasFocus = useRef(false);
+  useEffect(() => {
+    if (focus === wasFocus.current) return;
+    wasFocus.current = focus;
+    const at = document.activeElement;
+    if (!at || at === document.body || at.closest('.nav-part'))
+      document.querySelector<HTMLElement>(`[data-testid=${focus ? 'focus-leave' : 'focus-enter'}]`)?.focus();
+  }, [focus]);
 
   return (
-    <div className={`density-${s.density} min-h-screen`}>
+    <div className={`density-${s.density} min-h-screen ${focus ? 'focus-mode' : ''}`}>
       {/* AUD-022: the first stop of the keyboard skips the header and the menu. The hash router owns "#…" URLs, so
           the link moves the focus itself instead of navigating. */}
       <a
@@ -256,7 +370,8 @@ export default function App() {
       >
         {t('a11y.skip')}
       </a>
-      <header className="on-bar no-print sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-bar bg-bar px-3 text-bar-ink dark:border-line">
+      {focus && <LeaveFocus />}
+      <header className="on-bar nav-part no-print sticky top-0 z-20 flex h-12 items-center gap-1 border-b border-bar bg-bar px-2 text-bar-ink min-[320px]:gap-2 min-[320px]:px-3 dark:border-line">
         <button
           type="button"
           className="focus-ring rounded p-1 lg:hidden"
@@ -293,6 +408,16 @@ export default function App() {
             <span lang={s.language === 'ar' ? 'en' : 'ar'}>{s.language === 'ar' ? 'English' : 'العربية'}</span>
           </button>
           <button
+            type="button"
+            className="focus-ring rounded p-1.5 hover:bg-bar-ink/10"
+            aria-label={t('focus.enter')}
+            title={t('focus.enter')}
+            onClick={() => setFocusMode(true)}
+            data-testid="focus-enter"
+          >
+            <Focus size={16} aria-hidden />
+          </button>
+          <button
             className="focus-ring rounded p-1.5 hover:bg-bar-ink/10"
             aria-label={t('set.theme')}
             onClick={() => setSettings({ theme: dark ? 'light' : 'dark' })}
@@ -304,24 +429,19 @@ export default function App() {
       {update && (
         <div
           role="status"
-          className="no-print flex items-center justify-center gap-3 bg-accent px-3 py-1.5 text-sm text-accent-ink"
+          className="nav-part no-print flex items-center justify-center gap-3 bg-accent px-3 py-1.5 text-sm text-accent-ink"
         >
           {t('update.available')}
-          <button
-            className="underline"
-            onClick={() => {
-              update.postMessage('skipWaiting');
-              location.reload();
-            }}
-          >
+          <button className="underline" onClick={() => applyUpdate(update)}>
             {t('update.reload')}
           </button>
         </div>
       )}
+      <UnsavedNotice />
       <div className="flex">
         <nav
           aria-label={t('nav.menu')}
-          className={`no-print sticky top-12 hidden h-[calc(100vh-3rem)] shrink-0 overflow-y-auto border-e border-line bg-surface p-2 lg:block ${rail ? 'w-14' : 'w-60'}`}
+          className={`nav-part no-print sticky top-12 hidden h-[calc(100vh-3rem)] shrink-0 overflow-y-auto border-e border-line bg-surface p-2 lg:block ${rail ? 'w-14' : 'w-60'}`}
         >
           <SideNav route={route} rail={rail} railToggle />
         </nav>
@@ -332,9 +452,18 @@ export default function App() {
           </nav>
         </Dialog>
         {search && (
-          <Suspense fallback={null}>
-            <SearchDialog onClose={() => setSearch(false)} />
-          </Suspense>
+          <DialogBoundary onFail={() => failed(setSearch)}>
+            <Suspense fallback={null}>
+              <SearchDialog onClose={() => setSearch(false)} />
+            </Suspense>
+          </DialogBoundary>
+        )}
+        {help && (
+          <DialogBoundary onFail={() => failed(setHelp)}>
+            <Suspense fallback={null}>
+              <ShortcutsDialog onClose={() => setHelp(false)} />
+            </Suspense>
+          </DialogBoundary>
         )}
         <main
           id="main-content"
@@ -351,7 +480,8 @@ export default function App() {
               details: t('error.page.details'),
             }}
           >
-            <Suspense fallback={<PageSkeleton />}>
+            <OpenPuzzleVersion />
+            <Suspense key={visit} fallback={<PageSkeleton />}>
               {route === 'dashboard' && <Dashboard />}
               {route === 'learn' && <LearnPage />}
               {route === 'paths' && <PathsPage />}
@@ -386,6 +516,7 @@ export default function App() {
               {route === 'feedback' && <FeedbackPage />}
               {route === 'settings' && <SettingsPage />}
               {route === 'typography' && <Typography />}
+              {route === 'offline' && <OfflinePage />}
             </Suspense>
           </PageErrorBoundary>
         </main>

@@ -4,7 +4,7 @@
 //              test the concept, classified by the same rule as a category
 //   checks     the knowledge questions of its lesson: the first answer of a day counts, the latest such answer decides
 // Reading a lesson, opening it or seeing an answer is shown as reading, never as mastery.
-import type { ConceptTest, PubConcept } from '../learn/types.ts';
+import type { ConceptTest, GraphConcept } from '../learn/types.ts';
 import { CATEGORY_WINDOW, classify, evidence, type Mastery } from './mastery.ts';
 import { dayOf } from './metrics.ts';
 import type { ReviewEvent } from './review.ts';
@@ -86,7 +86,7 @@ export interface ConceptState {
 export const KNOWN: readonly string[] = ['strong', 'proficient'];
 
 /** The mastery of a concept from the exercises that test it; null when none does. */
-export function conceptMastery(events: ReviewEvent[]): (c: PubConcept) => ConceptState['exercises'] {
+export function conceptMastery(events: ReviewEvent[]): (c: GraphConcept) => ConceptState['exercises'] {
   // the position keeps the order of the history: the answers of one test share a time, and §12 cuts its window in that order
   const byCategory = new Map<string, { e: ReviewEvent; i: number }[]>();
   evidence(events).forEach((e, i) => {
@@ -109,7 +109,7 @@ export function conceptMastery(events: ReviewEvent[]): (c: PubConcept) => Concep
   };
 }
 export function conceptStates(
-  concepts: Iterable<PubConcept>,
+  concepts: Iterable<GraphConcept>,
   events: ReviewEvent[],
   checks: ReadonlyMap<string, CheckState>,
   read: (lesson: string) => boolean,
@@ -145,6 +145,20 @@ export function conceptStates(
 /** Exercises test it: proficient or strong. No exercise tests it: the questions of its lesson were all right. */
 export const shown = (s: ConceptState | undefined): boolean =>
   !!s && (s.exercises ? KNOWN.includes(s.status) : s.status === 'checked');
+/** The columns of the overview (Performance, Home): each concept stands in exactly one. */
+export const GROUPS = ['shown', 'weak', 'little', 'read', 'none'] as const;
+export type Group = (typeof GROUPS)[number];
+export function groupOf(s: ConceptState): Group {
+  if (shown(s)) return 'shown';
+  if (s.status === 'developing' || s.status === 'missed') return 'weak';
+  if (s.status === 'insufficient' || s.status === 'checked') return 'little';
+  return s.status === 'read' ? 'read' : 'none';
+}
+export function countGroups(ids: Iterable<string>, states: ReadonlyMap<string, ConceptState>): Record<Group, number> {
+  const n: Record<Group, number> = { shown: 0, weak: 0, little: 0, read: 0, none: 0 };
+  for (const id of ids) n[groupOf(states.get(id)!)]++;
+  return n;
+}
 /** A lesson counts as understood when every concept it teaches is shown. Finishing the reading does not count. */
 export const understood = (taught: readonly (ConceptState | undefined)[]): boolean =>
   taught.length > 0 && taught.every(shown);

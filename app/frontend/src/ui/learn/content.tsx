@@ -276,9 +276,14 @@ export function Show<T>({
   return (
     <Alert tone={of.offline ? 'warning' : 'danger'} testId="learn-failed">
       <p>{t(of.offline ? 'learn.offline' : 'learn.failed')}</p>
-      <Btn onClick={of.retry} className="mt-2">
-        {t('error.page.retry')}
-      </Btn>
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Btn onClick={of.retry}>{t('error.page.retry')}</Btn>
+        {of.offline && (
+          <a href="#/offline" className="focus-ring rounded text-accent underline underline-offset-2">
+            {t('nav.offline')}
+          </a>
+        )}
+      </p>
     </Alert>
   );
 }

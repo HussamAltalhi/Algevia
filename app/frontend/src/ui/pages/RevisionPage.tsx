@@ -23,7 +23,7 @@ import {
   type RevisionPart,
   type RevisionRun,
 } from '../../learning/revision.ts';
-import { getItem, getSession, putItem } from '../../learning/store.ts';
+import { changeItem, getSession, putItem } from '../../learning/store.ts';
 import { clockNow } from '../../learning/timer.ts';
 import type { LearningSession, SessionOrigin } from '../../learning/types.ts';
 import { weaknesses } from '../../learning/weakness.ts';
@@ -43,16 +43,12 @@ const MINUTES = [10, 15, 20, 30, 45, 60];
 /** A finished lesson is offered for a recap again after this many days. */
 const RECAP_AFTER = 14;
 
-// changes to one session follow each other, so that an answer given while another is saved is not lost
-let queue: Promise<unknown> = Promise.resolve();
-function change(id: string, f: (r: RevisionRun) => RevisionRun): Promise<void> {
-  const next = queue.then(async () => {
-    const r = readRevision((await getItem(id))?.data);
-    if (r) await putItem({ id, kind: REVISION_KIND, updatedAt: Date.now(), data: f(r) });
+// read and written in one transaction, so that an answer given while another is saved is not lost
+const change = (id: string, f: (r: RevisionRun) => RevisionRun): Promise<unknown> =>
+  changeItem(id, REVISION_KIND, (data) => {
+    const r = readRevision(data);
+    return r ? f(r) : undefined;
   });
-  queue = next.catch(() => {});
-  return next;
-}
 
 // ------------------------------------------------------------------ what is available
 

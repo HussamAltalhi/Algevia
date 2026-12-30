@@ -117,8 +117,15 @@ describe('push requests', () => {
   });
   const body = (mutations: unknown[]) => ({ device_id: DEVICE, epoch: 1, mutations });
 
-  it('enables favourites and preferences (CL-004), learning sessions (D-62) and personal items (D-63); every other entity is refused', () => {
-    expect([...ENABLED_ENTITIES].sort()).toEqual(['favorite', 'personal_item', 'practice_session', 'preference']);
+  it('enables favourites and preferences (CL-004), learning sessions (D-62), personal items (D-63), learning items and unfinished puzzles (D-89); every other entity is refused', () => {
+    expect([...ENABLED_ENTITIES].sort()).toEqual([
+      'favorite',
+      'learning_item',
+      'personal_item',
+      'practice_session',
+      'preference',
+      'puzzle_snapshot',
+    ]);
     expect(validatePushRequest(body([mutation()])).mutations).toHaveLength(1);
     for (const entity of ['attempt', 'review_flag', 'note', 'collection', 'collection_item', 'goal'])
       expect(errorOf(() => validatePushRequest(body([mutation({ entity })]))).message).toBe(
@@ -164,8 +171,18 @@ describe('push requests', () => {
       'mutations[1].id: duplicate in this request',
     );
     expect(errorOf(() => validatePushRequest(body([mutation({ base_rev: 3 })]))).message).toBe(
-      'mutations[0].base_rev: only for notes',
+      'mutations[0].base_rev: not for this entity',
     );
+    for (const entity of ['puzzle_snapshot', 'learning_item']) {
+      expect(errorOf(() => validatePushRequest(body([mutation({ entity })]))).message).toBe(
+        'mutations[0].base_rev: required',
+      );
+      expect(errorOf(() => validatePushRequest(body([mutation({ entity, base_rev: '3' })]))).message).toBe(
+        'mutations[0].base_rev: must be an integer',
+      );
+      const based = validatePushRequest(body([mutation({ entity, base_rev: 3 })]));
+      expect(based.mutations[0]).toMatchObject({ entity, base_rev: 3 });
+    }
     expect(errorOf(() => validatePushRequest(body([mutation({ changed_at: -1 })]))).message).toMatch(
       /^mutations\[0\]\.changed_at: must be between/,
     );
@@ -178,12 +195,21 @@ describe('push requests', () => {
 describe('change-feed query', () => {
   const q = (s: string) => validateChangesQuery(new URLSearchParams(s));
   it('defaults and bounds the page size', () => {
-    expect(q('since=0')).toEqual({ since: 0, limit: 200, snapshot: false });
-    expect(q('since=41&limit=500')).toEqual({ since: 41, limit: 500, snapshot: false });
-    expect(q('since=41&snapshot=1')).toEqual({ since: 41, limit: 200, snapshot: true });
+    const none = new Set();
+    expect(q('since=0')).toEqual({ since: 0, limit: 200, snapshot: false, with: none });
+    expect(q('since=41&limit=500')).toEqual({ since: 41, limit: 500, snapshot: false, with: none });
+    expect(q('since=41&snapshot=1')).toEqual({ since: 41, limit: 200, snapshot: true, with: none });
     expect(errorOf(() => q('since=0&snapshot=0')).message).toBe('snapshot: must be 1');
     expect(errorOf(() => q('since=0&limit=501')).message).toBe('limit: must be between 1 and 500');
     expect(errorOf(() => q('since=0&limit=0')).message).toBe('limit: must be between 1 and 500');
+  });
+  it('takes the entities that a device asks for by name, each once (D-89)', () => {
+    expect(q('since=0&with=puzzle_snapshot').with).toEqual(new Set(['puzzle_snapshot']));
+    expect(q('since=0&with=learning_item,puzzle_snapshot').with).toEqual(new Set(['learning_item', 'puzzle_snapshot']));
+    for (const w of ['', 'favorite', 'learning_item,', 'learning_item,learning_item', 'learning_item puzzle_snapshot'])
+      expect(errorOf(() => q(`since=0&with=${encodeURIComponent(w)}`)).message, w).toBe(
+        'with: unknown or repeated entity',
+      );
   });
   it('rejects missing, negative, non-integer, repeated or unknown parameters', () => {
     expect(errorOf(() => q('')).message).toBe('since: required');

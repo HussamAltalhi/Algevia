@@ -6,13 +6,49 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { download } from '../../data/io.ts';
 import { getFavorites, getSettings } from '../../settings/store.ts';
-import type { AttentionItem } from '../../cloud/local.ts';
+import type { AttentionItem, Category } from '../../cloud/local.ts';
 import type { Preview } from '../../cloud/sync.ts';
+import { needsChoice, usePuzzleSync } from '../../learning/puzzlesync.ts';
+import '../../i18n/versions.strings.ts';
 import { Btn, useT } from '../kit.tsx';
 
 const loadSync = () => import('../../cloud/sync.ts');
 const loadLocal = () => import('../../cloud/local.ts');
 type SyncModule = Awaited<ReturnType<typeof loadSync>>;
+
+/** The categories the owner chooses one by one; none of them is switched on by another (the order of this card). */
+const CHOICES: readonly Category[] = ['results', 'items', 'learning', 'puzzles'];
+function Choices({
+  legend,
+  value,
+  onChange,
+  label,
+  testId,
+}: {
+  legend: string;
+  value: Readonly<Record<Category, boolean>>;
+  onChange: (c: Category, on: boolean) => void;
+  label: (c: Category) => string;
+  testId: (c: Category) => string;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-1.5 text-sm">
+      <legend className="mb-1 text-sub">{legend}</legend>
+      {CHOICES.map((c) => (
+        <label key={c} className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={value[c]}
+            onChange={(e) => onChange(c, e.target.checked)}
+            data-testid={testId(c)}
+          />
+          <span>{label(c)}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
 
 /** The status store, once the module is loaded (null until then). */
 function useSyncModule(): SyncModule | null {
@@ -39,8 +75,16 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
   const [items, setItems] = useState<AttentionItem[]>([]);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [display, setDisplay] = useState(false);
-  const [results, setResults] = useState(false);
-  const [workspace, setWorkspace] = useState(false);
+  const [chosen, setChosen] = useState<Record<Category, boolean>>({
+    results: false,
+    items: false,
+    learning: false,
+    puzzles: false,
+  });
+  /** what the owner just ticked, until it is stored */
+  const [ticked, setTicked] = useState<Partial<Record<Category, boolean>>>({});
+  const puzzles = usePuzzleSync();
+  const undecided = [...(puzzles?.info.values() ?? [])].filter(needsChoice).length;
   const [keepAccount, setKeepAccount] = useState(true);
   const [consent, setConsent] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -128,7 +172,7 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
         {line}
       </p>
       {lastSync && (
-        <p className="text-xs text-sub" data-testid="sync-last">
+        <p className="text-xs text-sub" data-testid="sync-last" data-at={status.lastSyncAt}>
           {t('sync.last', { when: lastSync })}
         </p>
       )}
@@ -164,7 +208,12 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
               <li key={it.id} className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="min-w-0 flex-1 break-words">
                   {t(`sync.att.${it.kind}`, {
-                    what: it.entity === 'favorite' ? it.key : t(`sync.key.${it.key}`),
+                    what:
+                      it.entity === 'favorite'
+                        ? it.key
+                        : it.entity === 'preference'
+                          ? t(`sync.key.${it.key}`)
+                          : t(`sync.entity.${it.entity}`),
                     why: t(`sync.why.${it.reason}`),
                   })}
                 </span>
@@ -208,6 +257,33 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
         </div>
       )}
 
+      {undecided > 0 && (
+        <p className="text-sm" data-testid="sync-undecided">
+          <a href="#/workspace" className="focus-ring rounded text-accent underline">
+            {t('sync.puzzlesChoose', { n: undecided })}
+          </a>
+        </p>
+      )}
+
+      {adopted && !preview && (
+        <Choices
+          legend={t('sync.also')}
+          value={{ ...status, ...ticked }}
+          onChange={(c, on) => {
+            setTicked((x) => ({ ...x, [c]: on }));
+            void act(() => m.setCategory(c, on)).then(() =>
+              setTicked((x) => {
+                const rest = { ...x };
+                delete rest[c];
+                return rest;
+              }),
+            );
+          }}
+          label={(c) => t(`sync.what.${c}`)}
+          testId={(c) => `sync-${c}-toggle`}
+        />
+      )}
+
       {preview ? (
         <div className="flex flex-col gap-2 rounded-md border border-line px-3 py-3" data-testid="sync-preview">
           <p className="text-sm font-medium">{t('sync.preview.title')}</p>
@@ -233,6 +309,7 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
           <label className="flex items-start gap-2 text-sm">
             <input
               type="checkbox"
+              className="mt-1"
               checked={display}
               onChange={(e) => {
                 setDisplay(e.target.checked);
@@ -241,38 +318,40 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
             />
             <span>{t('sync.preview.display')}</span>
           </label>
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={results}
-              onChange={(e) => setResults(e.target.checked)}
-              data-testid="sync-results"
-            />
-            <span>{t('sync.preview.results', { n: preview.sessions })}</span>
-          </label>
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={workspace}
-              onChange={(e) => setWorkspace(e.target.checked)}
-              data-testid="sync-items"
-            />
-            <span>{t('sync.preview.items', { n: preview.items })}</span>
-          </label>
+          <Choices
+            legend={t('sync.also')}
+            value={chosen}
+            onChange={(c, on) => setChosen({ ...chosen, [c]: on })}
+            label={(c) => `${t(`sync.what.${c}`)} (${t('sync.here', { n: preview.has[c] })})`}
+            testId={(c) => `sync-${c}`}
+          />
           <fieldset className="flex flex-col gap-1 text-sm">
             <legend className="mb-1 text-sub">{t('sync.preview.policy')}</legend>
             <label className="flex items-start gap-2">
-              <input type="radio" name="sync-policy" checked={keepAccount} onChange={() => setKeepAccount(true)} />
+              <input
+                type="radio"
+                name="sync-policy"
+                className="mt-1"
+                checked={keepAccount}
+                onChange={() => setKeepAccount(true)}
+              />
               <span>{t('sync.preview.keepAccount')}</span>
             </label>
             <label className="flex items-start gap-2">
-              <input type="radio" name="sync-policy" checked={!keepAccount} onChange={() => setKeepAccount(false)} />
+              <input
+                type="radio"
+                name="sync-policy"
+                className="mt-1"
+                checked={!keepAccount}
+                onChange={() => setKeepAccount(false)}
+              />
               <span>{t('sync.preview.useDevice')}</span>
             </label>
           </fieldset>
           <label className="flex items-start gap-2 text-sm">
             <input
               type="checkbox"
+              className="mt-1"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
               data-testid="sync-consent"
@@ -299,7 +378,7 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
               disabled={busy || !consent || !signedIn}
               onClick={() =>
                 act(async () => {
-                  const plan = await m.adopt({ display, keepAccount, results, items: workspace });
+                  const plan = await m.adopt({ display, keepAccount, ...chosen });
                   setPreview(null);
                   setNote(plan.unresolved.length > 0 ? 'sync.startedUnresolved' : 'sync.started');
                 })
@@ -330,24 +409,6 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
             </Btn>
           )}
           {adopted && (
-            <Btn
-              disabled={busy}
-              data-testid="sync-results-toggle"
-              onClick={() => act(() => m.setResultsSync(!status.results))}
-            >
-              {t(status.results ? 'sync.results.off' : 'sync.results.on')}
-            </Btn>
-          )}
-          {adopted && (
-            <Btn
-              disabled={busy}
-              data-testid="sync-items-toggle"
-              onClick={() => act(() => m.setItemsSync(!status.items))}
-            >
-              {t(status.items ? 'sync.items.off' : 'sync.items.on')}
-            </Btn>
-          )}
-          {adopted && (
             <Btn disabled={busy} onClick={() => act(() => m.pause())}>
               {t('sync.pause')}
             </Btn>
@@ -369,13 +430,13 @@ export default function SyncPanel({ signedIn }: { signedIn: boolean }) {
             (confirmDelete ? (
               <span className="flex flex-wrap items-center gap-2 text-sm" data-testid="sync-delete-confirm">
                 {t('sync.deleteConfirm', { n: status.pending })}
+                {!!puzzles?.kept.length && ` ${t('sync.deleteKept', { n: puzzles.kept.length })}`}
                 <Btn
                   disabled={busy}
                   onClick={() =>
                     act(async () => {
-                      await (await import('../../cloud/session.ts')).deleteDeviceData();
+                      await m.deleteHere();
                       setConfirmDelete(false);
-                      await m.refreshCounts();
                       setNote('sync.deleted');
                     })
                   }

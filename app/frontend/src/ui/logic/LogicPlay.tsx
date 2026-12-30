@@ -3,14 +3,14 @@
 // checker), one board per kind, and the same input everywhere: pointer or touch on a cell, arrow keys between cells,
 // digits to fill, Backspace or Delete to clear, plus an on-screen pad. Results are recorded as puzzle sessions
 // (completion rates, never grades), with the active time shown while playing.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Eraser, Eye, Lightbulb, ListChecks, RotateCcw } from 'lucide-react';
 import { cellsToFill, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { nextHint, type Hint } from '../../engines/logic/hints.ts';
 import { letterOf } from '../../engines/logic/cryptarithm.ts';
 import { DIGIT, digitOf } from '../digits.ts';
 import { Btn, useT } from '../kit.tsx';
-import { usePuzzleSession } from '../play.tsx';
+import { SaveNote, usePuzzleSession } from '../play.tsx';
 import type { LearningSession } from '../../learning/types.ts';
 import type { PuzzleHandover } from '../../learning/launch.ts';
 import type { PuzzleResume } from '../../learning/puzzleplay.ts';
@@ -28,7 +28,7 @@ import { AnagramPlay, ArithCrossPlay, CryptogramPlay, MentalPlay } from './WordN
 import { itemLabel } from '../../engines/logic/logicgrid-text.ts';
 import { HintBox } from './frame.tsx';
 import { modelOf, type GridPuzzle } from './model.ts';
-import { Clock, cellClass, cellSize, logicRef, sayText, type CellProps } from './shared.tsx';
+import { Clock, cellClass, cellSize, logicRef, sayText, useFocusOn, type CellProps } from './shared.tsx';
 import '../../i18n/puzzles.strings.ts';
 
 export { logicRef } from './shared.tsx';
@@ -73,7 +73,7 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
     const v = it.progress.split(',').map(Number);
     return v.length === model.initial.length && v.every(Number.isFinite) ? { v, hints: it.hints } : null;
   });
-  const { update: record, clock } = usePuzzleSession(p.kind, ref, total, t.lang, saved ? resume : null);
+  const { update: record, clock, saveState } = usePuzzleSession(p.kind, ref, total, t.lang, saved ? resume : null);
   const [vals, setVals] = useState<number[]>(() => saved?.v ?? model.initial.slice());
   const [sel, setSel] = useState(() =>
     Math.max(
@@ -280,12 +280,8 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
     onPointerDown: (e: PointerEvent) => onCellDown(i, e),
     onFocus: () => setSel(i),
   });
-  // keep keyboard focus on the selected cell
   const boardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = boardRef.current?.querySelector<HTMLElement>(`[data-cell="${sel}"]`);
-    if (el && boardRef.current?.contains(document.activeElement)) el.focus();
-  }, [sel]);
+  useFocusOn(boardRef, `[data-cell="${sel}"]`);
 
   const board = (() => {
     const common = { p, vals, sel, wrong, cellProps } as const;
@@ -403,6 +399,7 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
         role={p.kind === 'pattern' ? 'group' : 'grid'}
         aria-label={`${t(`logic.kind.${p.kind}`)} ${p.id}`}
         onKeyDown={onKey}
+        data-keys
         onPointerMove={onBoardMove}
         onPointerUp={endPaint}
         onPointerLeave={endPaint}
@@ -424,6 +421,7 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
         </span>
         {checked && !solved && <span>{t('logic.wrongCount', { n: wrongCount })}</span>}
         <Clock ms={() => clock.ms()} />
+        <SaveNote state={saveState} />
       </div>
       {tip && !locked && (
         <HintBox>

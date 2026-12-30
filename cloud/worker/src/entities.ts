@@ -3,7 +3,7 @@
 //  - shape (validateEntityData): field names, types, sizes — a malformed payload rejects the whole push with 400;
 //  - value rules (preferenceValueProblem): a well-formed preference whose value is outside the app's allowed range is
 //    a per-mutation `rejected` result (reason `invalid_value`), so one odd value never blocks the rest of the outbox.
-import { MAX_ITEM_BYTES, MAX_SESSION_BYTES } from './config.ts';
+import { MAX_ITEM_BYTES, MAX_SESSION_BYTES, MAX_SNAPSHOT_BYTES } from './config.ts';
 import { ApiError } from './http.ts';
 import { isPlainObject, ULID, validateExerciseRef, type ExerciseRef } from './validate.ts';
 
@@ -165,11 +165,23 @@ export const sessionTable = (activity: string): 'learning_sessions' | 'puzzle_se
 export const SESSION_MODES = ['practice', 'test', 'play'] as const;
 export const SESSION_STATUSES = ['active', 'completed', 'abandoned'] as const;
 
+/** How far a session got (Release Z, D-89). An end is final, but it gives way to a better end of the same session: a puzzle
+ *  that was only closed on one device can have been solved on another one.
+ *  0 not completed · 1 completed; a puzzle that ended without a result · 2 its solution was shown, or a round was stopped ·
+ *  3 solved. The app has the same function (app/frontend/src/learning/types.ts, endRank). */
+export function endRank(status: unknown, mode: unknown, items: unknown): 0 | 1 | 2 | 3 {
+  if (status !== 'completed') return 0;
+  const it: unknown = mode === 'play' && Array.isArray(items) ? items[0] : null;
+  if (!isPlainObject(it)) return 1;
+  return it.completed === true ? 3 : it.revealed === true || typeof it.stopped === 'string' ? 2 : 1;
+}
+
 export interface SessionData {
   id: string;
   activity: (typeof SESSION_ACTIVITIES)[number];
   mode: (typeof SESSION_MODES)[number];
   status: (typeof SESSION_STATUSES)[number];
+  rank: number;
   started_at: number;
   /** JSON text of the whole document; '{}' for a deletion. */
   body: string;
@@ -196,6 +208,7 @@ export function validateSessionData(data: Record<string, unknown>, op: 'upsert' 
     activity: oneOf(s.activity, SESSION_ACTIVITIES, `${p}.activity`),
     mode: oneOf(s.mode, SESSION_MODES, `${p}.mode`),
     status: oneOf(s.status, SESSION_STATUSES, `${p}.status`),
+    rank: endRank(s.status, s.mode, s.items),
     started_at: startedAt,
     body: '{}',
     tooLarge: false,
@@ -216,25 +229,32 @@ export function validateSessionData(data: Record<string, unknown>, op: 'upsert' 
 // (the record key) and kind; it is stored verbatim as JSON text. Last writer wins; a deletion keeps only a tombstone.
 
 export const ITEM_KINDS = ['review', 'pref', 'collection', 'note', 'test-template'] as const;
+/** Algevia 4.0 Release Z (D-89): the same document under its own entity and consent, stored in learning_items (0008). */
+export const LEARNING_ITEM_KINDS = ['lesson', 'card', 'bookmark', 'diagnostic', 'revision'] as const;
 /** Item ids as the app makes them: "goals", "smart", "review:<exercise id>|<fingerprint>", "note:<ULID>", … */
 const ITEM_ID = /^[A-Za-z0-9:|._@-]{1,160}$/;
 
 export interface ItemData {
   id: string;
-  kind: (typeof ITEM_KINDS)[number];
+  kind: (typeof ITEM_KINDS)[number] | (typeof LEARNING_ITEM_KINDS)[number];
   /** JSON text of the whole document; '{}' for a deletion. */
   body: string;
   /** larger than MAX_ITEM_BYTES: refused per mutation (`too_large`), never stored */
   tooLarge: boolean;
 }
 
-export function validateItemData(data: Record<string, unknown>, op: 'upsert' | 'delete', path: string): ItemData {
+export function validateItemData(
+  data: Record<string, unknown>,
+  op: 'upsert' | 'delete',
+  path: string,
+  kinds: readonly ItemData['kind'][] = ITEM_KINDS,
+): ItemData {
   for (const k of Object.keys(data)) if (k !== 'item') bad(`${path}.${k}`, 'unknown field');
   const it = data.item;
   if (!isPlainObject(it)) return bad(`${path}.item`, 'must be an object');
   const p = `${path}.item`;
   if (typeof it.id !== 'string' || !ITEM_ID.test(it.id)) return bad(`${p}.id`, 'invalid format');
-  const out: ItemData = { id: it.id, kind: oneOf(it.kind, ITEM_KINDS, `${p}.kind`), body: '{}', tooLarge: false };
+  const out: ItemData = { id: it.id, kind: oneOf(it.kind, kinds, `${p}.kind`), body: '{}', tooLarge: false };
   if (op === 'delete') return out;
   const updatedAt = it.updatedAt;
   if (typeof updatedAt !== 'number' || !Number.isSafeInteger(updatedAt) || updatedAt < 0)
@@ -242,6 +262,81 @@ export function validateItemData(data: Record<string, unknown>, op: 'upsert' | '
   if (!('data' in it)) return bad(`${p}.data`, 'required');
   const body = JSON.stringify(it);
   out.tooLarge = new TextEncoder().encode(body).byteLength > MAX_ITEM_BYTES;
+  if (!out.tooLarge) out.body = body;
+  return out;
+}
+
+// ---------- unfinished puzzles (Algevia 4.0 Release Z, G06, D-89; migration 0008)
+//
+// The document ({id, activity, format, session, play, times}) is the app's own format. The server checks what it can enforce
+// without knowing the puzzles: the parts belong to one session and one puzzle type, the session is still active, the active
+// time is given by device, and the size. Whether the board is legal is checked by the device that takes it over (app: checkPlay).
+
+export const SNAPSHOT_ENDS = ['completed', 'abandoned', 'deleted'] as const;
+
+export interface SnapshotData {
+  id: string;
+  activity: string;
+  /** a deletion: how the puzzle ended */
+  ended: (typeof SNAPSHOT_ENDS)[number] | null;
+  /** JSON text of the whole document; '{}' for a deletion. */
+  body: string;
+  /** larger than MAX_SNAPSHOT_BYTES: refused per mutation (`too_large`), never stored */
+  tooLarge: boolean;
+  /** a puzzle of the owner's own (D-88): refused per mutation (`invalid_value`), it stays on its device */
+  custom: boolean;
+}
+
+const positive = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 1 && v <= 99;
+/** Devices that spent time on one unfinished puzzle. */
+const MAX_TIMES = 32;
+
+export function validateSnapshotData(
+  data: Record<string, unknown>,
+  op: 'upsert' | 'delete',
+  path: string,
+): SnapshotData {
+  for (const k of Object.keys(data)) if (k !== 'snapshot') bad(`${path}.${k}`, 'unknown field');
+  const s = data.snapshot;
+  if (!isPlainObject(s)) return bad(`${path}.snapshot`, 'must be an object');
+  const p = `${path}.snapshot`;
+  const fields =
+    op === 'upsert' ? ['id', 'activity', 'format', 'session', 'play', 'times'] : ['id', 'activity', 'ended'];
+  for (const k of Object.keys(s)) if (!fields.includes(k)) bad(`${p}.${k}`, 'unknown field');
+  for (const k of fields) if (!(k in s)) bad(`${p}.${k}`, 'required');
+  if (typeof s.id !== 'string' || !ULID.test(s.id)) return bad(`${p}.id`, 'invalid format');
+  const activity = oneOf(s.activity, SESSION_ACTIVITIES, `${p}.activity`);
+  if (activity === 'math') return bad(`${p}.activity`, 'must be a puzzle');
+  const out: SnapshotData = { id: s.id, activity, ended: null, body: '{}', tooLarge: false, custom: false };
+  if (op === 'delete') return { ...out, ended: oneOf(s.ended, SNAPSHOT_ENDS, `${p}.ended`) };
+  if (!positive(s.format)) bad(`${p}.format`, 'must be an integer from 1 to 99');
+  const e = s.session;
+  if (!isPlainObject(e)) return bad(`${p}.session`, 'must be an object');
+  if (e.id !== s.id || e.activity !== activity || e.mode !== 'play') bad(`${p}.session`, 'is not this puzzle');
+  if (e.status !== 'active') bad(`${p}.session.status`, 'must be active');
+  for (const k of ['startedAt', 'updatedAt', 'activeMs']) {
+    const v = e[k];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) bad(`${p}.session.${k}`, 'must be a time');
+  }
+  const item: unknown = Array.isArray(e.items) && e.items.length === 1 ? e.items[0] : null;
+  if (!isPlainObject(item) || item.kind !== activity || !isPlainObject(item.ref))
+    return bad(`${p}.session.items`, 'must hold this puzzle');
+  const play = s.play;
+  if (play !== null) {
+    if (!isPlainObject(play)) return bad(`${p}.play`, 'must be an object or null');
+    if (play.id !== s.id || play.kind !== activity) bad(`${p}.play`, 'is not this puzzle');
+    if (!positive(play.schema)) bad(`${p}.play.schema`, 'must be an integer from 1 to 99');
+    if (!isPlainObject(play.puzzle) || !isPlainObject(play.state)) bad(`${p}.play`, 'must hold a puzzle and a state');
+  }
+  const times = isPlainObject(s.times) ? Object.entries(s.times) : [];
+  if (times.length < 1 || times.length > MAX_TIMES) return bad(`${p}.times`, 'must hold the time of 1 to 32 devices');
+  for (const [device, ms] of times)
+    if (!ULID.test(device) || typeof ms !== 'number' || !Number.isSafeInteger(ms) || ms < 0)
+      bad(`${p}.times`, 'must give a time for a device');
+  const params = item.ref.params;
+  out.custom = isPlainObject(params) && params.custom != null;
+  const body = JSON.stringify(s);
+  out.tooLarge = new TextEncoder().encode(body).byteLength > MAX_SNAPSHOT_BYTES;
   if (!out.tooLarge) out.body = body;
   return out;
 }

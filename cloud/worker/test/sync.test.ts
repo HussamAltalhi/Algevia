@@ -5,10 +5,12 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   CHANGES_SESSION_LIMIT,
+  CHANGES_SNAPSHOT_LIMIT,
   MAX_BODY_BYTES,
   MAX_ITEM_BYTES,
   MAX_MUTATIONS,
   MAX_SESSION_BYTES,
+  MAX_SNAPSHOT_BYTES,
 } from '../src/config.ts';
 import { PUSH_SQL } from '../src/sync.ts';
 import { APP_ORIGIN, TEST_ACCESS_KEY, applyMigrations, startWorker, type Harness } from './support.ts';
@@ -113,6 +115,8 @@ async function reset() {
     'learning_sessions',
     'personal_items',
     'puzzle_sessions',
+    'puzzle_snapshots',
+    'learning_items',
   ])
     await w.db.prepare(`DELETE FROM ${t}`).run();
   await w.db.prepare("UPDATE meta SET value = 0 WHERE key IN ('rev', 'horizon_rev', 'horizon_time')").run();
@@ -451,6 +455,25 @@ describe('GET /v1/sync/changes', () => {
     expect(empty.body).toMatchObject({ changes: [], next: 5, more: false });
   });
 
+  it('names the newest revision, from which a device finds what was deleted while it read a snapshot', async () => {
+    expect((await feed('since=0')).body).toMatchObject({ rev: 0, changes: [], next: 0 });
+    await ok(DEVICE_A, [fav(ulid(), 'upsert', T0, ref(1)), pref(ulid(), 'theme', 'dark', T0)]);
+    await ok(DEVICE_A, [pref(ulid(), 'shortcuts', false, T0 + 1)]);
+    const p1 = await feed('since=0&limit=2');
+    expect(p1.body).toMatchObject({ rev: 3, next: 2, more: true });
+    await ok(DEVICE_B, [fav(ulid(), 'delete', T0 + 2, ref(1))]); // rev 4: it was on the first page
+    await ok(DEVICE_B, [pref(ulid(), 'density', 'compact', T0 + 3)]); // rev 5
+    const p2 = await feed('since=2&limit=2&snapshot=1');
+    expect(p2.body).toMatchObject({ rev: 5, next: 5, more: true });
+    expect((p2.body.changes as Json[]).map((c) => c.rev)).toEqual([3, 5]);
+    expect((await feed('since=5&snapshot=1')).body).toMatchObject({ changes: [], next: 5, more: false });
+    const missed = await feed(`since=${p1.body.rev as number}`);
+    expect((missed.body.changes as Json[]).map((c) => [c.rev, c.deleted])).toEqual([
+      [4, true],
+      [5, false],
+    ]);
+  });
+
   it('a checkpoint below the pruning horizon gets 410; a snapshot never does', async () => {
     await w.db.prepare("UPDATE meta SET value = 10 WHERE key = 'horizon_rev'").run();
     expect((await feed('since=5')).status).toBe(410);
@@ -469,6 +492,11 @@ describe('GET /v1/sync/changes', () => {
       'since=0&limit=501',
       'since=0&snapshot=yes',
       'since=0&user=1',
+      'since=0&with=',
+      'since=0&with=personal_item',
+      'since=0&with=learning_item,',
+      'since=0&with=learning_item,learning_item',
+      'since=0&with=puzzle_snapshot&with=learning_item',
     ])
       expect((await feed(q)).status, q).toBe(400);
   });
@@ -589,6 +617,19 @@ describe('learning sessions (D-62)', () => {
     expect(row).toEqual({ status: 'completed', device_id: DEVICE_A, changed_at: T0 });
   });
 
+  it('a finished session comes before an unfinished state of it, whatever the clocks say (Release Z, D-89)', async () => {
+    const sid = ulid();
+    await ok(DEVICE_A, [sess(ulid(), 'upsert', T0 + 50, session(sid, 'active'))]);
+    const r = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0, session(sid, 'completed'))]);
+    expect(r.results[0]).toMatchObject({ status: 'applied' });
+    expect(await rows('SELECT status, device_id FROM learning_sessions')).toEqual([
+      { status: 'completed', device_id: DEVICE_B },
+    ]);
+    // two completed copies of a test: the first one stays
+    const second = await ok(DEVICE_A, [sess(ulid(), 'upsert', T0 + 60, session(sid, 'completed', { activeMs: 7 }))]);
+    expect(second.results[0]).toMatchObject({ status: 'superseded' });
+  });
+
   it('a replayed push is a duplicate; an older write loses to a newer one (last writer wins)', async () => {
     const sid = ulid();
     const m = sess(ulid(), 'upsert', T0 + 5, session(sid, 'active', { activeMs: 2 }));
@@ -680,6 +721,99 @@ const puzzleSession = (sid: string, activity: string, status: 'active' | 'comple
   items: [{ kind: activity, ref: { id: 'KAK-L1-0123ABCD', seed: 's' }, total: 9, correct: 4, completed: false }],
   summary: { kind: 'puzzle', total: 9, correct: 4, completed: false, assisted: false, percent: 44.4 },
   ...over,
+});
+
+/** How a puzzle can end, from the weakest end to the best one. */
+const ENDS = [
+  ['active', {}],
+  ['completed', {}],
+  ['completed', { revealed: true }],
+  ['completed', { completed: true }],
+] as const;
+const endedPuzzle = (sid: string, activity: string, end: number, over: Json = {}) => {
+  const [status, how] = ENDS[end]!;
+  const s = puzzleSession(sid, activity, status, over);
+  return { ...s, items: [{ ...s.items[0], ...how }] };
+};
+
+describe('the better end of a puzzle stands (Release Z, D-89)', () => {
+  // sudoku lives in learning_sessions, chess in puzzle_sessions
+  for (const activity of ['sudoku', 'chess'])
+    it(`${activity}: solved > solution shown > only ended > unfinished, whatever arrives first and whatever the clocks say`, async () => {
+      const table = activity === 'sudoku' ? 'learning_sessions' : 'puzzle_sessions';
+      for (const [first, second] of [...ENDS.keys()].flatMap((a) => [...ENDS.keys()].map((b) => [a, b] as const)))
+        for (const clock of [-9, 9]) {
+          const sid = ulid();
+          await ok(DEVICE_A, [sess(ulid(), 'upsert', T0 + 10, endedPuzzle(sid, activity, first, { by: 'A' }))]);
+          const r = await ok(DEVICE_B, [
+            sess(ulid(), 'upsert', T0 + 10 + clock, endedPuzzle(sid, activity, second, { by: 'B' })),
+          ]);
+          // two unfinished states: the later one, as before; two equal ends: the first one
+          const wins = second > first || (first === 0 && second === 0 && clock > 0);
+          const label = `${first} then ${second}, ${clock}`;
+          expect(r.results[0]!.status, label).toBe(wins ? 'applied' : 'superseded');
+          const [row] = await rows(`SELECT body FROM ${table} WHERE id = '${sid}'`);
+          expect(JSON.parse(row!.body as string).by, label).toBe(wins ? 'B' : 'A');
+        }
+    });
+
+  it('a stopped round of mental arithmetic counts as an end with a result', async () => {
+    const sid = ulid();
+    const s = puzzleSession(sid, 'mental', 'completed');
+    await ok(DEVICE_A, [sess(ulid(), 'upsert', T0 + 5, s)]);
+    const stopped = { ...s, items: [{ ...s.items[0], stopped: 'time' }] };
+    const r = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0, stopped)]);
+    expect(r.results[0]).toMatchObject({ status: 'applied' });
+  });
+
+  it('within one push, and for a deletion', async () => {
+    const sid = ulid();
+    const r = await ok(DEVICE_A, [
+      sess(ulid(), 'upsert', T0 + 5, endedPuzzle(sid, 'chess', 1)),
+      sess(ulid(), 'upsert', T0, endedPuzzle(sid, 'chess', 3)),
+      sess(ulid(), 'upsert', T0 + 9, endedPuzzle(sid, 'chess', 2)),
+    ]);
+    // the first two were applied in order, and the row holds the second; the third one lost
+    expect(r.results.map((x) => x.status)).toEqual(['superseded', 'applied', 'superseded']);
+    const gone = { id: sid, activity: 'chess', mode: 'play', status: 'completed', startedAt: T0 };
+    await ok(DEVICE_A, [sess(ulid(), 'delete', T0 + 20, gone)]);
+    // a result does not bring a deleted session back, unless it is newer than the deletion
+    const late = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0 + 19, endedPuzzle(sid, 'chess', 3))]);
+    expect(late.results[0]).toMatchObject({ status: 'superseded', current: { deleted: true } });
+    const newer = await ok(DEVICE_B, [sess(ulid(), 'upsert', T0 + 21, endedPuzzle(sid, 'chess', 3))]);
+    expect(newer.results[0]).toMatchObject({ status: 'applied' });
+  });
+
+  it('the SQL guard alone decides the same (a write that was decided before a racing one)', async () => {
+    for (const activity of ['sudoku', 'chess'])
+      for (const [first, second] of [...ENDS.keys()].flatMap((a) => [...ENDS.keys()].map((b) => [a, b] as const)))
+        for (const clock of [-9, 9]) {
+          const sid = ulid();
+          await ok(DEVICE_A, [sess(ulid(), 'upsert', T0 + 10, endedPuzzle(sid, activity, first))]);
+          const doc = endedPuzzle(sid, activity, second);
+          const write = {
+            sid,
+            activity,
+            mode: 'play',
+            status: doc.status,
+            started_at: T0,
+            body: JSON.stringify(doc),
+            id: ulid(),
+            changed_at: T0 + 10 + clock,
+            deleted_at: null,
+            i: 1,
+          };
+          const sql = activity === 'sudoku' ? PUSH_SQL.UPSERT_SESSIONS : PUSH_SQL.UPSERT_PUZZLE_SESSIONS;
+          await w.db
+            .prepare(sql)
+            .bind(JSON.stringify([write]), DEVICE_B, 1)
+            .run();
+          const table = activity === 'sudoku' ? 'learning_sessions' : 'puzzle_sessions';
+          const [row] = await rows(`SELECT device_id FROM ${table} WHERE id = '${sid}'`);
+          const wins = second > first || (first === 0 && second === 0 && clock > 0);
+          expect(row!.device_id, `${activity} ${first} then ${second}, ${clock}`).toBe(wins ? DEVICE_B : DEVICE_A);
+        }
+  });
 });
 
 describe('logic-puzzle sessions (Release F, D-68)', () => {
@@ -860,5 +994,430 @@ describe('personal items (Release B, D-63)', () => {
       (r) => r.rev as number,
     );
     expect(seen).toEqual(live);
+  });
+});
+
+// ---------- learning items (Algevia 4.0 Release Z, D-89; migration 0008)
+
+const learn = (id: string, op: 'upsert' | 'delete', changed_at: number, it: Json, base_rev = 0) => ({
+  ...itm(id, op, changed_at, it),
+  entity: 'learning_item',
+  base_rev,
+});
+
+describe('learning items (Release Z, D-89)', () => {
+  it('lesson, card, bookmark, diagnostic and revision records are stored verbatim in their own table', async () => {
+    const docs = [
+      item('lesson:ls-sets', 'lesson', { openedAt: T0, checks: {} }),
+      item('card:tm-set', 'card', { reviews: [{ at: T0, g: 2 }] }),
+      item('bookmark:lesson:ls-sets', 'bookmark', { at: T0 }),
+      item('diagnostic:01JF5N7M3H0000000000000001', 'diagnostic', { a: 'سؤال' }),
+      item('revision:01JF5N7M3H0000000000000002', 'revision', {}),
+    ];
+    const r = await ok(
+      DEVICE_A,
+      docs.map((d, i) => learn(ulid(), 'upsert', T0 + i, d)),
+    );
+    expect(r.results.map((x) => x.status)).toEqual(docs.map(() => 'applied'));
+    expect(await rows('SELECT count(*) AS n FROM personal_items')).toEqual([{ n: 0 }]);
+    expect(
+      (await rows('SELECT body FROM learning_items ORDER BY rev')).map((x) => JSON.parse(x.body as string)),
+    ).toEqual(docs);
+    const f = (await feed('since=0&with=learning_item')).body as { changes: Json[] };
+    expect(f.changes.map((c) => [c.entity, c.key])).toEqual(docs.map((d) => ['learning_item', d.id]));
+    expect(JSON.parse((f.changes[3]!.data as { item_json: string }).item_json)).toEqual(docs[3]);
+  });
+
+  it('are sent only to a device that asks: an app without the consent, or an older one, never receives them', async () => {
+    await ok(DEVICE_A, [
+      learn(ulid(), 'upsert', T0, item('lesson:ls-sets', 'lesson', {})),
+      pref(ulid(), 'theme', 'dark', T0),
+    ]);
+    for (const q of ['since=0', 'since=0&with=puzzle_snapshot'])
+      expect(
+        ((await feed(q)).body.changes as Json[]).map((c) => c.entity),
+        q,
+      ).toEqual(['preference']);
+    // the checkpoint of such a device still passes the hidden row, so it is never asked for again and again
+    await ok(DEVICE_A, [learn(ulid(), 'upsert', T0, item('lesson:ls-maps', 'lesson', {}))]);
+    expect((await feed('since=2')).body).toMatchObject({ changes: [], next: 2, more: false });
+    expect(((await feed('since=2&with=learning_item')).body.changes as Json[]).map((c) => c.rev)).toEqual([3]);
+  });
+
+  it('a record is replaced only by one that was made from it; no clock is compared', async () => {
+    const doc = item('lesson:ls-sets', 'lesson', { v: 1 });
+    const m = learn(ulid(), 'upsert', T0 + 5, doc);
+    await ok(DEVICE_A, [m]);
+    expect((await ok(DEVICE_A, [m])).results[0]).toMatchObject({ status: 'duplicate' });
+    // a device that never saw it: refused although its clock is later, and it gets the record to join with its own
+    const unread = await ok(DEVICE_B, [learn(ulid(), 'upsert', T0 + 500, { ...doc, data: { v: 0 } })]);
+    expect(unread.results[0]).toMatchObject({
+      status: 'superseded',
+      rev: 1,
+      current: { entity: 'learning_item', key: doc.id, deleted: false, data: { item_json: JSON.stringify(doc) } },
+    });
+    // the joined record names that revision: applied although its clock is earlier
+    const joined = await ok(DEVICE_B, [learn(ulid(), 'upsert', T0, { ...doc, data: { v: 2 } }, 1)]);
+    expect(joined.results[0]).toMatchObject({ status: 'applied', rev: 2 });
+    // and now the first device is the one that has not seen the newest
+    const stale = await ok(DEVICE_A, [learn(ulid(), 'upsert', T0 + 900, { ...doc, data: { v: 3 } }, 1)]);
+    expect(stale.results[0]).toMatchObject({ status: 'superseded', rev: 2 });
+    expect(await rows('SELECT base_rev, rev, device_id FROM learning_items')).toEqual([
+      { base_rev: 1, rev: 2, device_id: DEVICE_B },
+    ]);
+  });
+
+  it('two changes of one record in one push: the second one is answered with the first', async () => {
+    const doc = item('card:tm-set', 'card', { v: 1 });
+    const r = await ok(DEVICE_A, [
+      learn(ulid(), 'upsert', T0, doc),
+      learn(ulid(), 'upsert', T0 + 1, { ...doc, data: { v: 2 } }),
+    ]);
+    expect(r.results.map((x) => x.status)).toEqual(['applied', 'superseded']);
+    expect(JSON.parse((r.results[1]!.current as { data: { item_json: string } }).data.item_json)).toEqual(doc);
+  });
+
+  it('a deletion that does not know the newest revision, and a change of a deleted record, are decided by time', async () => {
+    const doc = item('bookmark:lesson:ls-sets', 'bookmark', { v: 1 });
+    const gone = { id: doc.id, kind: 'bookmark' };
+    await ok(DEVICE_A, [learn(ulid(), 'upsert', T0 + 5, doc)]);
+    const early = await ok(DEVICE_B, [learn(ulid(), 'delete', T0, gone)]);
+    expect(early.results[0]).toMatchObject({ status: 'superseded', current: { deleted: false } });
+    // a deletion that knows it is applied, whatever its clock says
+    expect((await ok(DEVICE_B, [learn(ulid(), 'delete', T0, gone, 1)])).results[0]).toMatchObject({
+      status: 'applied',
+    });
+    expect(await rows('SELECT body, deleted_at FROM learning_items')).toEqual([{ body: '{}', deleted_at: T0 }]);
+    expect((await feed('since=0&with=learning_item')).body.changes).toEqual([]);
+    const before = await ok(DEVICE_A, [learn(ulid(), 'upsert', T0 - 1, doc)]);
+    expect(before.results[0]).toMatchObject({ status: 'superseded', current: { deleted: true } });
+    const after = await ok(DEVICE_A, [learn(ulid(), 'upsert', T0 + 1, doc)]);
+    expect(after.results[0]).toMatchObject({ status: 'applied' });
+    expect((await ok(DEVICE_B, [learn(ulid(), 'delete', T0 + 2, gone)])).results[0]).toMatchObject({
+      status: 'applied',
+    });
+  });
+
+  it('the SQL guard alone refuses what a racing write made stale', async () => {
+    const id = 'lesson:ls-sets';
+    await ok(DEVICE_A, [learn(ulid(), 'upsert', T0, item(id, 'lesson', { v: 1 }))]);
+    await ok(DEVICE_A, [learn(ulid(), 'upsert', T0 + 1, item(id, 'lesson', { v: 2 }), 1)]);
+    const write = async (over: Json) => {
+      const m = { iid: id, kind: 'lesson', base_rev: 1, body: '{}', id: ulid(), changed_at: T0 + 99, deleted_at: null };
+      const values = JSON.stringify([{ ...m, i: 1, ...over }]);
+      await w.db.prepare(PUSH_SQL.UPSERT_LEARNING).bind(values, DEVICE_B, 1).run();
+      return (await rows('SELECT device_id FROM learning_items'))[0]!.device_id;
+    };
+    expect(await write({})).toBe(DEVICE_A); // decided when revision 1 was current
+    expect(await write({ deleted_at: T0, changed_at: T0 })).toBe(DEVICE_A); // an earlier deletion that did not know it
+    expect(await write({ base_rev: 2, changed_at: 0 })).toBe(DEVICE_B);
+  });
+
+  it('a record over 32 KiB is refused alone', async () => {
+    const big = await ok(DEVICE_A, [
+      learn(ulid(), 'upsert', T0, item('card:big', 'card', { text: 'x'.repeat(MAX_ITEM_BYTES) })),
+    ]);
+    expect(big.results[0]).toMatchObject({ status: 'rejected', reason: 'too_large' });
+  });
+
+  it('each entity takes its own kinds only, in the API and in the table', async () => {
+    const wrong = [
+      { ...learn(ulid(), 'upsert', T0, item('n', 'note', {})) },
+      { ...itm(ulid(), 'upsert', T0, item('l', 'lesson', {})) },
+      { ...learn(ulid(), 'upsert', T0, item('l', 'lesson', {})), base_rev: undefined },
+      { ...itm(ulid(), 'upsert', T0, item('n', 'note', {})), base_rev: 0 },
+    ];
+    for (const m of wrong)
+      expect((await push({ device_id: DEVICE_A, epoch: 1, mutations: [m] })).status, JSON.stringify(m)).toBe(400);
+    const ins = (kind: string) =>
+      w.db
+        .prepare(
+          "INSERT INTO learning_items (id, kind, base_rev, body, device_id, mutation_id, changed_at, rev) VALUES (?1, ?2, 0, '{}', ?3, ?3, 1, 1)",
+        )
+        .bind(ulid(), kind, DEVICE_A)
+        .run();
+    for (const k of ['note', 'review', 'pref', 'collection', 'test-template', 'Lesson', 'a', "x'; --"])
+      await expect(ins(k), k).rejects.toThrow(/CHECK constraint failed/);
+    await expect(ins('lesson')).resolves.toBeDefined();
+  });
+});
+
+// ---------- unfinished puzzles (Algevia 4.0 Release Z, G06, D-89; migration 0008)
+
+const state = (sid: string, board: Json = {}, over: Json = {}) => ({
+  id: sid,
+  activity: 'sudoku',
+  format: 1,
+  session: {
+    ...session(sid, 'active'),
+    activity: 'sudoku',
+    mode: 'play',
+    items: [{ kind: 'sudoku', ref: { id: 'SUD-E-1', seed: 's' }, total: 51, correct: 0, completed: false }],
+  },
+  play: {
+    id: sid,
+    schema: 1,
+    kind: 'sudoku',
+    puzzleId: 'SUD-E-1',
+    updatedAt: T0,
+    puzzle: { givens: '1' },
+    state: board,
+  },
+  times: { [DEVICE_A]: 60_000 },
+  ...over,
+});
+const snap = (doc: Json, base_rev: number, changed_at = T0, id = ulid()) => ({
+  id,
+  entity: 'puzzle_snapshot',
+  op: 'upsert',
+  changed_at,
+  base_rev,
+  data: { snapshot: doc },
+});
+const end = (sid: string, ended: string, base_rev: number, changed_at = T0, id = ulid()) => ({
+  id,
+  entity: 'puzzle_snapshot',
+  op: 'delete',
+  changed_at,
+  base_rev,
+  data: { snapshot: { id: sid, activity: 'sudoku', ended } },
+});
+const snapshots = () => rows('SELECT id, ended, base_rev, device_id, rev, body FROM puzzle_snapshots ORDER BY rev');
+const one = async (device: string, m: Json) => (await ok(device, [m])).results[0]!;
+
+describe('unfinished puzzles (Release Z, G06, D-89)', () => {
+  it('a state is stored verbatim and reaches only a device that asks for it', async () => {
+    const sid = ulid();
+    const doc = state(sid, { cells: [1, 2, 3], note: "'; DROP TABLE x; -- نص" });
+    expect(await one(DEVICE_A, snap(doc, 0))).toMatchObject({ status: 'applied', rev: 1 });
+    expect(JSON.parse((await snapshots())[0]!.body as string)).toEqual(doc);
+    const f = (await feed('since=0&with=learning_item,puzzle_snapshot')).body as { changes: Json[] };
+    expect(f.changes).toHaveLength(1);
+    expect(f.changes[0]).toMatchObject({ entity: 'puzzle_snapshot', key: sid, deleted: false, device_id: DEVICE_A });
+    expect(JSON.parse((f.changes[0]!.data as { snapshot_json: string }).snapshot_json)).toEqual(doc);
+    for (const q of ['since=0', 'since=0&with=learning_item']) expect((await feed(q)).body.changes, q).toEqual([]);
+    // a board that resumes from its session alone has no play record
+    expect(await one(DEVICE_A, snap(state(ulid(), {}, { play: null }), 0))).toMatchObject({ status: 'applied' });
+  });
+
+  it('a state is applied only on the revision it continues; the clock decides nothing', async () => {
+    const sid = ulid();
+    await one(DEVICE_A, snap(state(sid, { n: 1 }), 0, T0));
+    // B continues revision 1 with a clock that is years behind: applied
+    expect(await one(DEVICE_B, snap(state(sid, { n: 2 }), 1, 1_600_000_000_000))).toMatchObject({
+      status: 'applied',
+      rev: 2,
+    });
+    // A still continues revision 1, with a clock far ahead: refused, with the current state, and nothing is written
+    const lost = await one(DEVICE_A, snap(state(sid, { n: 3 }), 1, Date.now() + 9e8));
+    expect(lost).toMatchObject({
+      status: 'conflict',
+      rev: 2,
+      current: { key: sid, device_id: DEVICE_B, deleted: false },
+    });
+    const current = (lost.current as { data: { snapshot_json: string } }).data;
+    expect((JSON.parse(current.snapshot_json) as { play: Json }).play.state).toEqual({ n: 2 });
+    expect((await snapshots()).map((r) => [r.rev, r.device_id])).toEqual([[2, DEVICE_B]]);
+    expect(await metaRev()).toBe(2);
+    // the same refusal for a second "first" upload, and for a revision the account does not know
+    expect(await one(DEVICE_A, snap(state(sid, { n: 3 }), 0))).toMatchObject({ status: 'conflict', rev: 2 });
+    expect(await one(DEVICE_A, snap(state(ulid()), 7))).toMatchObject({ status: 'rejected', reason: 'unknown_base' });
+    // after the owner's choice A continues revision 2
+    expect(await one(DEVICE_A, snap(state(sid, { n: 3 }), 2))).toMatchObject({ status: 'applied', rev: 3 });
+  });
+
+  it('a replay after a lost answer is a duplicate and writes nothing', async () => {
+    const sid = ulid();
+    const m = snap(state(sid, { n: 1 }), 0);
+    await one(DEVICE_A, m);
+    expect(await one(DEVICE_A, m)).toEqual({ id: m.id, status: 'duplicate', rev: 1 });
+    // a newer state of the same device whose base it never learned: it recognises its own row by the device id
+    expect(await one(DEVICE_A, snap(state(sid, { n: 2 }), 0))).toMatchObject({
+      status: 'conflict',
+      current: { device_id: DEVICE_A },
+    });
+    expect(await metaRev()).toBe(1);
+  });
+
+  it('a finished puzzle ends for every device, whatever they knew; nothing makes it active again', async () => {
+    const sid = ulid();
+    await one(DEVICE_A, snap(state(sid, { n: 1 }), 0));
+    await one(DEVICE_B, snap(state(sid, { n: 2 }), 1));
+    expect(await one(DEVICE_A, end(sid, 'completed', 1, T0 + 5))).toMatchObject({ status: 'applied', rev: 3 });
+    expect(await snapshots()).toEqual([
+      { id: sid, ended: 'completed', base_rev: 1, device_id: DEVICE_A, rev: 3, body: '{}' },
+    ]);
+    // base_rev 1 tells B that the ender did not know B's state (revision 2)
+    const f = (await feed('since=2&with=puzzle_snapshot')).body as { changes: Json[] };
+    expect(f.changes).toMatchObject([
+      { key: sid, deleted: true, device_id: DEVICE_A, data: { ended: 'completed', base_rev: 1 } },
+    ]);
+    for (const m of [snap(state(sid, { n: 9 }), 3, Date.now()), snap(state(sid), 0), end(sid, 'deleted', 3)])
+      expect(await one(DEVICE_B, m)).toMatchObject({
+        status: 'superseded',
+        current: { deleted: true, data: { ended: 'completed' } },
+      });
+    expect((await feed('since=0&with=puzzle_snapshot')).body.changes).toEqual([]);
+  });
+
+  it('discarding or deleting needs the current revision: newer progress of another device is never thrown away', async () => {
+    for (const how of ['abandoned', 'deleted']) {
+      const sid = ulid();
+      const first = await one(DEVICE_A, snap(state(sid, { n: 1 }), 0));
+      const second = await one(DEVICE_B, snap(state(sid, { n: 2 }), first.rev as number));
+      expect(await one(DEVICE_A, end(sid, how, first.rev as number)), how).toMatchObject({
+        status: 'conflict',
+        current: { device_id: DEVICE_B, deleted: false },
+      });
+      expect(await one(DEVICE_A, end(sid, how, second.rev as number)), how).toMatchObject({ status: 'applied' });
+    }
+    // an end without any stored state still leaves its mark, so a delayed upload cannot open the puzzle again
+    const never = ulid();
+    expect(await one(DEVICE_A, end(never, 'abandoned', 0))).toMatchObject({ status: 'applied' });
+    expect(await one(DEVICE_A, snap(state(never), 0))).toMatchObject({ status: 'superseded' });
+  });
+
+  it('an end names the revision its device really knew, even when that answer was lost', async () => {
+    const sid = ulid();
+    await one(DEVICE_A, snap(state(sid, { n: 1 }), 0)); // A never sees the answer (revision 1)
+    await one(DEVICE_A, end(sid, 'completed', 0));
+    expect(await snapshots()).toMatchObject([{ ended: 'completed', base_rev: 1 }]);
+  });
+
+  it('the SQL guard alone refuses what a racing write made stale', async () => {
+    const sid = ulid();
+    await one(DEVICE_A, snap(state(sid, { n: 1 }), 0));
+    await one(DEVICE_A, snap(state(sid, { n: 2 }), 1));
+    const write = (over: Json) =>
+      w.db
+        .prepare(PUSH_SQL.UPSERT_SNAPSHOTS)
+        .bind(
+          JSON.stringify([
+            {
+              zid: sid,
+              activity: 'sudoku',
+              ended: null,
+              base_rev: 1,
+              body: '{}',
+              id: ulid(),
+              changed_at: T0 + 99,
+              deleted_at: null,
+              i: 1,
+              ...over,
+            },
+          ]),
+          DEVICE_B,
+          1,
+        )
+        .run();
+    await write({}); // decided when revision 1 was current
+    await write({ ended: 'abandoned', deleted_at: T0 });
+    expect(await snapshots()).toMatchObject([{ ended: null, device_id: DEVICE_A, rev: 2 }]);
+    await write({ ended: 'completed', deleted_at: T0 });
+    expect(await snapshots()).toMatchObject([{ ended: 'completed', device_id: DEVICE_B, base_rev: 1 }]);
+    await write({ base_rev: 2 });
+    await write({ ended: 'deleted', deleted_at: T0, base_rev: 2 });
+    expect(await snapshots()).toMatchObject([{ ended: 'completed', device_id: DEVICE_B, base_rev: 1 }]);
+  });
+
+  it("a state over 48 KiB and a puzzle of one's own are refused alone; the rest of the push is applied", async () => {
+    const big = state(ulid(), { text: 'x'.repeat(MAX_SNAPSHOT_BYTES) });
+    const custom = state(ulid());
+    (custom.session.items[0]!.ref as Json).params = { custom: { title: 'mine' } };
+    const r = await ok(DEVICE_A, [snap(big, 0), snap(custom, 0), snap(state(ulid()), 0)]);
+    expect(r.results.map((x) => x.reason ?? x.status)).toEqual(['too_large', 'invalid_value', 'applied']);
+    expect(await snapshots()).toHaveLength(1);
+  });
+
+  it('malformed states are refused whole (400) and nothing is written', async () => {
+    const sid = ulid();
+    const good = state(sid);
+    const sessionWith = (over: Json) => ({ ...good, session: { ...good.session, ...over } });
+    const bad: Json[] = [
+      { ...snap(good, 0), base_rev: undefined },
+      { ...snap(good, 0), base_rev: -1 },
+      { ...snap(good, 0), base_rev: 1.5 },
+      snap({ ...good, id: 'short' }, 0),
+      snap({ ...good, id: ulid() }, 0),
+      snap({ ...good, activity: 'math' }, 0),
+      snap({ ...good, activity: 'poker' }, 0),
+      snap({ ...good, activity: 'chess' }, 0),
+      snap({ ...good, format: 0 }, 0),
+      snap({ ...good, times: undefined }, 0),
+      snap({ ...good, times: {} }, 0),
+      snap({ ...good, times: [1] }, 0),
+      snap({ ...good, times: { me: 5 } }, 0),
+      snap({ ...good, times: { [DEVICE_A]: -1 } }, 0),
+      snap({ ...good, times: { [DEVICE_A]: '5' } }, 0),
+      snap({ ...good, times: Object.fromEntries(Array.from({ length: 33 }, () => [ulid(), 1])) }, 0),
+      snap({ ...good, extra: 1 }, 0),
+      snap(sessionWith({ status: 'completed' }), 0),
+      snap(sessionWith({ mode: 'test' }), 0),
+      snap(sessionWith({ activeMs: -1 }), 0),
+      snap(sessionWith({ items: [] }), 0),
+      snap(sessionWith({ items: [{ kind: 'chess', ref: {} }] }), 0),
+      snap({ ...good, play: undefined }, 0),
+      snap({ ...good, play: { ...good.play, id: ulid() } }, 0),
+      snap({ ...good, play: { ...good.play, kind: 'chess' } }, 0),
+      snap({ ...good, play: { ...good.play, state: 'x' } }, 0),
+      { ...snap(good, 0), data: { snapshot: good, more: 1 } },
+      { ...end(sid, 'completed', 0), data: { snapshot: { id: sid, activity: 'sudoku' } } },
+      end(sid, 'paused', 0),
+    ];
+    for (const m of bad)
+      expect((await push({ device_id: DEVICE_A, epoch: 1, mutations: [m] })).status, JSON.stringify(m)).toBe(400);
+    // two changes of one puzzle in one request: the app joins them before it sends
+    const twice = await push({ device_id: DEVICE_A, epoch: 1, mutations: [snap(good, 0), end(sid, 'completed', 0)] });
+    expect(twice.status).toBe(400);
+    expect(await snapshots()).toEqual([]);
+  });
+
+  it('the feed pages states without skipping a change of another table', async () => {
+    const pushes = Math.floor(CHANGES_SNAPSHOT_LIMIT / 5) + 1; // of 5 states each: a few more than one page takes
+    for (let from = 0; from < pushes; from++)
+      await ok(DEVICE_A, [
+        ...Array.from({ length: 5 }, () => snap(state(ulid()), 0)),
+        learn(ulid(), 'upsert', T0, item(`lesson:ls-${from}`, 'lesson', {})),
+        fav(ulid(), 'upsert', T0, ref(from + 1)),
+      ]);
+    const seen: number[] = [];
+    let since = 0;
+    let pages = 0;
+    for (let guard = 0; guard < 20; guard++) {
+      const q = `since=${since}&with=puzzle_snapshot,learning_item${since > 0 ? '&snapshot=1' : ''}`;
+      const f = (await feed(q)).body as { changes: { rev: number; entity: string }[]; next: number; more: boolean };
+      expect(f.changes.filter((c) => c.entity === 'puzzle_snapshot').length).toBeLessThanOrEqual(
+        CHANGES_SNAPSHOT_LIMIT,
+      );
+      seen.push(...f.changes.map((c) => c.rev));
+      since = f.next;
+      pages++;
+      if (!f.more) break;
+    }
+    expect(seen).toEqual(Array.from({ length: pushes * 7 }, (_, i) => i + 1));
+    expect(pages).toBe(2);
+  });
+
+  it('the table itself refuses mathematics, unknown ends, a tombstone without its end and oversized text', async () => {
+    const ins = (activity: string, ended: string | null, deleted: number | null, body = '{}') =>
+      w.db
+        .prepare(
+          'INSERT INTO puzzle_snapshots (id, activity, ended, base_rev, body, device_id, mutation_id, changed_at, rev, deleted_at) VALUES (?1, ?2, ?3, 0, ?4, ?5, ?5, 1, 1, ?6)',
+        )
+        .bind(ulid(), activity, ended, body, DEVICE_A, deleted)
+        .run();
+    for (const [a, e, d] of [
+      ['math', null, null],
+      ['Sudoku', null, null],
+      ['sudoku', 'paused', 1],
+      ['sudoku', 'completed', null],
+      ['sudoku', null, 1],
+    ] as const)
+      await expect(ins(a, e, d), `${a} ${e} ${d}`).rejects.toThrow(/CHECK constraint failed/);
+    const huge = JSON.stringify({ t: 'x'.repeat(MAX_SNAPSHOT_BYTES) });
+    await expect(ins('sudoku', null, null, huge)).rejects.toThrow(/CHECK constraint failed/);
+    await expect(ins('sudoku', null, null, 'not json')).rejects.toThrow(/CHECK constraint failed|malformed JSON/);
+    await expect(ins('sudoku', null, null)).resolves.toBeDefined();
+    await expect(ins('chess', 'deleted', 5)).resolves.toBeDefined();
   });
 });

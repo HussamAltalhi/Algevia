@@ -6,6 +6,7 @@ import { Card, useT } from '../kit.tsx';
 import { EmptyState, PageHeader } from '../parts.tsx';
 import { normalizeText } from '../search.ts';
 import { useHashValue } from '../useHashParam.ts';
+import { BookmarkButton } from './BookmarkButton.tsx';
 import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
 import { lessonHref, MissingNote, SearchField, textLink } from './shared.tsx';
 import { inSubject, SubjectSelect } from './SubjectSelect.tsx';
@@ -62,10 +63,13 @@ export default function GlossaryPage() {
                   <dl className="flex flex-col divide-y divide-line">
                     {shown.map((r) => (
                       <div key={r.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0" data-term={r.id}>
-                        <dt className="flex flex-wrap items-baseline gap-x-3 font-semibold">
-                          <bdi lang={t.lang}>{r.term[t.lang]}</bdi>
-                          <bdi lang={other}>{r.term[other]}</bdi>
-                          {r.abbr && <span className="text-sm font-normal text-sub">{r.abbr}</span>}
+                        <dt className="flex items-start gap-2 font-semibold">
+                          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+                            <bdi lang={t.lang}>{r.term[t.lang]}</bdi>
+                            <bdi lang={other}>{r.term[other]}</bdi>
+                            {r.abbr && <span className="text-sm font-normal text-sub">{r.abbr}</span>}
+                          </span>
+                          <BookmarkButton of={{ type: 'term', id: r.id, title: r.term }} />
                         </dt>
                         <dd className="flex flex-col gap-1">
                           <Txt b={r.definition} as="div" />

@@ -873,6 +873,93 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *CI runs two browser tests at a time* instead of one, so that the longer suite stays within the time limit of the job.
   - No dataset change; no new dependency.
 
+- **D-89** 2026-12-29 · **Workspace, search, offline content and synchronisation** (Algevia 4.0 Release Z, brief §37–43, G01–G10;
+  rules in `docs/ASSESSMENT.md` §17, §23 and §37, `docs/OFFLINE_OPERATION.md`, `docs/cloud/OFFLINE_SYNC.md` §17–§19).
+  - *The search runs in the tab, over lists that are on the device* (`ui/search.ts` matches and ranks, `ui/searchIndex.ts` collects).
+    A query is not sent, not stored and not written into the address. Letter case, Arabic vowel marks, forms of alif, the article and
+    the digits of either script do not matter. A whole name comes first; one typing error is forgiven only when nothing else
+    matches, and the page says so. The names of concepts, terms and formulas are a file of 67 KB (`names.json`) that is
+    loaded with the first search and not precached.
+  - *The notebook is the old note with optional fields.* Tags, several links, pinning and formatting are stored only when used, so a note
+    written before stays byte for byte what it was. Formatted text is a small part of Markdown that is read into data and drawn as
+    elements: never HTML, a link leads only to a page of the app or an https address, a formula passes the limits of the LaTeX editor.
+    Known limit: an older app version that edits a note drops the new fields.
+  - *An import shows first what it will do.* It adds and updates, deletes nothing, and refuses what its reader does not understand.
+  - *Bookmarks and favourite exercises stay two things.* Favourites were not touched. A bookmark keeps the title in both languages, so a list needs
+    none of the content.
+  - *A reading place is a part of a lesson,* not a position in pixels, so it survives another width, language or edition. "I finished
+    reading" is a separate mark that can be taken back. Neither is evidence of mastery.
+  - *Focus mode lives in the memory of the tab,* so a reload always starts with the whole application; Escape or its button leaves it.
+  - *Unfinished puzzles travel as whole snapshots, never as moves* (G06). No clock decides which one is right: each state names the revision
+    it continues, and only when both devices progressed differently is the owner asked. The version not chosen is kept for 30 days. A
+    finished puzzle is final and has one result. Active time is kept per device and added once. A snapshot is queued on leaving and otherwise
+    at most every two minutes, which costs 4.3 % of the free rows written per day in heavy use (measured on local D1,
+    `docs/cloud/COST_AND_CAPACITY.md`).
+  - *Two new consents, both off.* "Unfinished puzzles" and "lesson progress and bookmarks" are choices of their own. Until now the twelve logic
+    boards without a play record travelled with the learning results; since Release Z the results choice carries only finished puzzles, so
+    there is one way and one consent. Rows of unfinished boards that older versions sent stay in the account and are ignored.
+  - *Records of two devices are joined, not overwritten* (`learning/itemmerge.ts`): answers, tries, card reviews, the later place. The function
+    gives the same result in any order and when repeated. The server decides by the revision that a change continues, not by the clocks, so a
+    device that has not seen the other one's answers gets them back and joins them before it sends.
+  - *A better end of a puzzle wins,* whatever the clocks say: solved, then solution shown, then ended without a result. Of two equal ends the
+    account's stands, so all devices show the same time.
+  - *What arrives is marked until it is stored.* Results live in one database, the synchronisation in another. A row of the account keeps a mark
+    until it is written among the results; a closed page or a full storage delays it and cannot lose it (`algevia-personal` version 4).
+  - *A deletion is remembered before it is carried out,* because the page can close while a synchronisation is running. It is then done everywhere
+    or nowhere. What had never been sent is forgotten with its waiting change when it is deleted while its choice is off.
+  - *Consent is read at the moment of sending,* not at the start of a cycle.
+  - *Storage that refuses is said, not hidden.* The records concerned stay in the tab, the app names their number on every page and tries again.
+    Before, one failed write switched the whole tab to memory without a word.
+  - *A write is ended explicitly* (`commit`), in both databases. Without it the browser ends a write a turn later, and a page that is closed
+    in that turn loses it: when a tab was closed at once after a write, 6 of 15 were lost without `commit` and 1 of 15 with it (Edge).
+  - *Migration `0008` only adds* two tables. The list of kinds in `personal_items` is a `CHECK` that SQLite cannot change without rebuilding the
+    table; that table was left alone. The Worker is updated before the site.
+  - *Downloads have a page of their own* (`#/offline`) with domains, subjects, exercise categories and the print fonts. A pack that was wanted
+    is marked in the cache, so that new lessons of a downloaded subject are offered as an update, and "partly downloaded" is a state of
+    its own. Removing a pack touches caches only. The list in Settings became a link.
+  - *A version is installed whole or not at all.* The update was rehearsed with the published and the new version in one browser profile, and
+    afterwards the app did not open without a connection: the start page in the new shell came from the browser's cache and named scripts of the
+    version before. GitHub Pages lets every copy live ten minutes, and its servers ignore a query string and `no-cache` (measured on the live site), so
+    an older file cannot be avoided, only recognised. The service worker therefore carries the list of its files, stores nothing that is not on it,
+    and asks no network when it takes over. The start page says when it was built; an older one never replaces the stored one. That time is not in
+    `sw.js`, so that a deployment without changes offers no update. Rules: `docs/OFFLINE_OPERATION.md`, "How a new version arrives".
+  - *One Home, not two.* G09 and H03 are one feature. The one part "today" became seven parts that can be hidden and moved, new
+    parts show recommended lessons, concepts and the last diagnostic, and four ready-made arrangements exist. An arrangement made before
+    keeps its order and its hidden parts; whoever never arranged anything gets the new standard. Every number comes from the function
+    of the page behind it. The concept graph without texts (`graph.json`, 36 KB) lets Home calculate without the reference files.
+  - *Related topics are calculated* from the concept graph and the published lessons, so a link cannot lead nowhere. Nothing is written by hand.
+  - *Shortcuts stand in one list* (`ui/shortcuts.ts`) that the listener, the help and the tests read. Single keys do nothing in fields, on boards
+    and under dialogs; all can be turned off.
+  - *Three reviews with the task to break it* read the synchronisation, the downloads with Home, and the search with the notebook. Every defect got a test that failed
+    before the correction. Several whole devices now run in one test process against the Worker's own code (`tests/unit/support/sync-lab.ts`).
+  - *Requests are as large as the computing time allows.* The measurement on Cloudflare (staging, synthetic data) showed what a proxy in Node had not: a
+    request filled to the limits took up to 13.8 ms (sending) and 12.5 ms (receiving) of the 10 ms that the free plan allows. All were answered, but
+    nothing promises that. A push now takes at most 64 KB instead of 200, a page 8 unfinished puzzles and 8 sessions instead of 20 each.
+    Ordinary use needs 1–4 ms and does not notice it; a device that fetches a long history asks more often. The limits for pushes and for
+    sessions date from D-62, so results were concerned as well. Numbers: `docs/cloud/COST_AND_CAPACITY.md` §8.
+  - *Older defects, in the published app until this release:*
+    - A category of an extension dataset (for example CS01) that was downloaded alone could not be opened offline, because the loader insisted
+      on the baseline manifest (since 3.0).
+    - Published Computer Science exercises were never found by their identifier, so their favourites, history reviews and imports were skipped
+      or refused (since Computer Science was added).
+    - A new version that was installed within ten minutes of the last visit could store the start page of the version before, and one that took
+      over without a connection deleted every stored app shell. After either, the app no longer opened offline (since D-71).
+    - Synchronisation of results and workspace: a row could be counted as received although the page closed or the storage refused before it was
+      written; results deleted on another device came back when the choice was switched on; changes of a device whose clock was behind
+      could be ignored for ever; a solved puzzle could give way to an attempt that was only ended on another device; a deletion of a note was
+      lost when the page was closed while a synchronisation was running; switching a choice off did not stop an upload that was running.
+    - When the server had ended a session, "Your session has expired or was ended" gave way to "Not signed in." after 0.4 s. The reason now stays, in every
+      tab, until the next sign-in.
+    - "Try again" on the error page could not help when a file of the app had not arrived. It loads the app again now, unless something is still only
+      in this tab.
+    - In the tutor the caret went to its place behind an inserted symbol only with the next drawn frame (since Release T). What was typed before that stood
+      at the end of the line.
+    - What a puzzle board did only after it was drawn could come after the first tap on a busy device. The first tap was then lost (number and
+      word boards, chess), and a first tap on a paused puzzle that had just come back began a second unfinished attempt beside it (since
+      3.5; boards that count a press at once, such as Minesweeper). Both are done together with the drawing now.
+  - *Known limits.* A note edited on two devices while both were offline keeps the later edit. A puzzle opened in two tabs of one device keeps the later save.
+  - No dataset change; no new dependency; no limit of `budgets.json` raised.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.

@@ -125,7 +125,7 @@ maximum 15.1 ms, 0 errors. The peaks fall in the minutes with sign-ins and first
 |---|---|---|---|
 | Weekly, with the backup | Rows read/written per day, storage | Dashboard → Storage & Databases → D1 → `algevia-personal` → Metrics; or `npx wrangler d1 info algevia-personal --config wrangler.deploy.jsonc --env production` | the 20 % / 60 % rows above |
 | Weekly | Requests, errors, CPU time per invocation | Dashboard → Workers & Pages → `algevia-personal-api-production` → Metrics | > 20,000 requests/day; any Error 1027 (daily limit) or 1102 (CPU) |
-| After each release | `node scripts/verify-worker.mjs <url> --mode on --schema 4` | owner's machine | any FAIL |
+| After each release | `node scripts/verify-worker.mjs <url> --mode on --schema <n>` | owner's machine | any FAIL |
 | Always | The app's sync card (queue length, last sync, "Cloud unavailable") | the app | queue not draining for a day |
 
 Usage e-mail notifications: the Workers pricing page mentions spending limits and e-mail alerts only for paid usage;
@@ -164,3 +164,54 @@ GitHub Pages traffic and Actions minutes (unchanged by this track); GitHub OAuth
   separate Free account for Algevia (`CL-005_RELEASE_GUIDE.md` §2).
 - CL-002 measured storage per attempt, rows written/read per attempt mutation, change-feed probes, batch size and
   validation time (above). The remaining [estimate] rows become measured values in CL-006 (first month of real use).
+
+## 8. Unfinished puzzles and learning progress (Algevia 4.0 Release Z, D-89)
+
+**Measured on local D1** (`design-schema.test.ts`, a 20 KB crossword state): the first state of a puzzle writes 4 rows, each
+later one and the end 3 (table row, `rev` index, revision counter); 6–10 rows are read.
+
+**Computing time, measured on Cloudflare** (staging, 2026-12-29, synthetic data, a temporary copy of the Worker, Cloudflare analytics; the
+Free plan allows 10 ms per request). All 197 requests were answered, also the ones above 10 ms; the analytics hold the time of 190.
+
+| Request | Requests | Median | Highest |
+|---|---|---|---|
+| *Usual use* | | | |
+| Push of one large crossword (16–20 KB) | 20 | 2.7 ms | 7.3 ms |
+| Pull with nothing new | 13 | 1.2 ms | 2.3 ms |
+| Pull with one large crossword | 10 | 1.3 ms | 1.8 ms |
+| Push of a finished puzzle's end | 5 | 1.5 ms | 2.5 ms |
+| Push of 50 flashcard records · pull of 200 | 8 · 7 | 3.0 · 1.8 ms | 3.7 · 2.4 ms |
+| *Filled to the limits before the measurement: 200 KB per push, 20 puzzles and 20 sessions per page* | | | |
+| Push of 147 KB, large crosswords | 10 | 10.0 ms | 13.8 ms |
+| Pull page, 20 large crosswords (441 KB) | 10 | 6.6 ms | 12.5 ms |
+| Pull page, 20 states near the size limit (989 KB), more than any puzzle type reaches | 10 | 14.1 ms | 21.7 ms |
+| *Filled a little more than the limits since then allow: 64 KB per push, 8 puzzles and 8 sessions per page* | | | |
+| Push of 60 KB, three of the largest crosswords | 10 | 6.2 ms | 8.7 ms |
+| Push of 75 KB, 15 ordinary puzzles | 9 | 6.7 ms | 11.5 ms |
+| Push of a session of 59 KB (200 questions) | 10 | 3.6 ms | 4.6 ms |
+| Pull page, 8 of the largest crosswords (216 KB) | 10 | 6.3 ms | 7.1 ms |
+| Pull page, 8 of the largest crosswords and 8 sessions of 20 KB (405 KB) | 5 | 5.6 ms | 7.1 ms |
+| Pull page, 10 sessions of 59 KB (699 KB) | 10 | 7.0 ms | 10.6 ms |
+| Pull page, 8 states at the size limit (504 KB), more than any puzzle type reaches | 8 | 11.6 ms | 16.6 ms |
+
+Size is what counts: roughly 0.06 ms per KB of a push; per KB of a page 0.013 ms for puzzles and 0.005 ms for sessions, and 0.003 ms
+per KB that the database reads for it. The limits are `PUSH_BYTES` in `app/frontend/src/cloud/protocol.ts` and `CHANGES_SNAPSHOT_LIMIT` and
+`CHANGES_SESSION_LIMIT` in `cloud/worker/src/config.ts`; each side works with any value of the other. A new puzzle type whose states are much larger
+than 20 KB needs this measurement again. The same work measured in Node on the development machine took 1.3 ms instead of 10: such a proxy says nothing
+about the limit.
+
+**Size.** A state takes 1.3–20.5 KB (measured per puzzle type), at most 48 KiB; the tombstone of an ended puzzle keeps no
+board. A hundred unfinished puzzles stay below 2.1 MB of the 500 MB.
+
+**Rate, per day.** A state is sent when a puzzle is left or hidden and otherwise at most every 2 minutes while it is played;
+unchanged states are never sent. One cycle is a push and a pull.
+
+| Use | States | Rows written | Requests | Rows read |
+|---|---|---|---|---|
+| Two hours of puzzles, 20 breaks | ~80 | ~240 (0.2 %) | ~160 (0.2 %) | ~2,000 (0.04 %) |
+| Twelve hours on two devices, 200 breaks | ~920 | ~2,800 (2.8 %) | ~1,850 (1.9 %) | ~23,000 (0.5 %) |
+| Around the clock on two devices (bound) | ~1,440 | ~4,300 (4.3 %) | ~2,900 (2.9 %) | ~36,000 (0.7 %) |
+
+The table is an **[estimate]** from the measured rows and the limits in the code. Every line stays below the 20 % at which §5
+asks for an investigation. Lesson and card records are written like other personal items (§2); a pull reads one more row
+for each of the two tables, only when the device asked for them.

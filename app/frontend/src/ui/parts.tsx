@@ -255,6 +255,7 @@ export function Popover({
     };
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      e.preventDefault();
       setOpen(false);
       root.current?.querySelector('button')?.focus();
     };
@@ -321,7 +322,7 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-1">
       {group?.title && (
-        <nav aria-label={t('crumbs')} className="no-print text-xs text-sub" data-testid="crumbs">
+        <nav aria-label={t('crumbs')} className="nav-part no-print text-xs text-sub" data-testid="crumbs">
           <ol className="flex flex-wrap items-center gap-1">
             <li>
               <a href="#/dashboard" className="focus-ring rounded hover:text-ink hover:underline">

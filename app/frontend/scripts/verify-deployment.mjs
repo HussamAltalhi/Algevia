@@ -1,8 +1,9 @@
 // Smoke-checks a deployed (or locally previewed) Algevia static site over HTTP. Read-only; writes nothing.
-// Usage: node scripts/verify-deployment.mjs <site-url> [--all-chunks]
+// Usage: node scripts/verify-deployment.mjs <site-url> [--all-chunks] [--shell <version>]
 //   e.g. node scripts/verify-deployment.mjs https://<user>.github.io/Algevia/
 //        node scripts/verify-deployment.mjs http://127.0.0.1:4173/
-// Checks: index.html (CSP, root element, asset URLs inside the base path), every precached shell file,
+// Checks: start page, service worker and file list are one release (with --shell: that one), index.html (CSP, root
+// element, asset URLs inside the base path), every precached shell file,
 // service worker, web manifest, root + category dataset manifests (counts vs targets, total 51,000),
 // one chunk per category (or every chunk with --all-chunks) against its SHA-256 and record count,
 // crossword dictionaries, the index of the Learning Center and its files (one per domain, or every one) against their
@@ -11,8 +12,9 @@ import { createHash } from 'node:crypto';
 
 const arg = process.argv[2];
 const ALL_CHUNKS = process.argv.includes('--all-chunks');
+const SHELL = process.argv[process.argv.indexOf('--shell') + 1 || Infinity];
 if (!arg) {
-  console.error('usage: node scripts/verify-deployment.mjs <site-url> [--all-chunks]');
+  console.error('usage: node scripts/verify-deployment.mjs <site-url> [--all-chunks] [--shell <version>]');
   process.exit(2);
 }
 const base = new URL(arg.endsWith('/') ? arg : `${arg}/`);
@@ -58,14 +60,38 @@ async function pool(items, size, fn) {
   return out;
 }
 
-// 1. index.html — retried longer because a fresh Pages deployment can take a moment to propagate.
-const index = await get('index.html', { attempts: 8 });
+// 0. One release. For ten minutes after a deployment GitHub Pages may still answer with files of the release before,
+// whatever a request says (max-age=600). The three files that name the others are read until they fit together.
+let index, sw, pre;
+const problem = () => {
+  const build = JSON.parse(/^const BUILD = (.*);$/m.exec(sw.body ?? '')?.[1] ?? '{}');
+  const { version, files = [] } = JSON.parse(pre.body ?? '{}');
+  const foreign = (index.body?.match(/assets\/[^"']+/g) ?? []).filter((f) => !files.includes(f));
+  if (SHELL && version !== SHELL) return `the server delivers ${version}, not ${SHELL}`;
+  if (JSON.stringify(build.files) !== JSON.stringify(files)) return 'sw.js and precache-manifest.json differ';
+  return foreign.length ? `index.html names ${foreign.join(', ')}` : '';
+};
+for (let round = 0; round < 36; round++) {
+  if (round) await new Promise((r) => setTimeout(r, 20_000));
+  // index.html is retried longer because a fresh Pages deployment can take a moment to propagate
+  [index, sw, pre] = await Promise.all([
+    get('index.html', { attempts: 8 }),
+    get('sw.js'),
+    get('precache-manifest.json'),
+  ]);
+  if (!index.body || !problem()) break;
+  if (!round) console.error(`Not one release yet (${problem()}). Waiting, 12 minutes at most.`);
+}
+
+// 1. index.html
 if (!index.body) {
   fail('index.html reachable', index.error);
   console.log(JSON.stringify({ site: base.href, passed: false, failures }, null, 1));
   process.exit(1);
 } else {
   ok('index.html reachable', index.url);
+  if (problem()) fail('start page, service worker and file list are one release', problem());
+  else ok('start page, service worker and file list are one release', JSON.parse(pre.body).version);
   if (/<meta http-equiv="Content-Security-Policy"/.test(index.body)) ok('CSP meta present');
   else fail('CSP meta present');
   if (/id="root"/.test(index.body)) ok('React root element present');
@@ -85,7 +111,6 @@ if (!index.body) {
 }
 
 // 2. Service worker and app shell precache list.
-const sw = await get('sw.js');
 if (sw.body && /javascript/.test(sw.type)) ok('service worker served as JavaScript');
 else fail('service worker served as JavaScript', sw.error ?? sw.type);
 const wm = await get('manifest.webmanifest');
@@ -109,7 +134,6 @@ if (wm.body) {
   else
     fail('brand icons and link-preview image', [...bad, ogAbsolute ? '' : `og:image not absolute: ${og}`].join('; '));
 }
-const pre = await get('precache-manifest.json');
 if (!pre.body) fail('precache-manifest.json reachable', pre.error);
 else {
   const { version, files } = JSON.parse(pre.body);

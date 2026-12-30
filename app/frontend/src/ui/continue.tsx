@@ -1,14 +1,16 @@
 // Release N (D-76): "Continue learning" — every unfinished session that can be resumed (tests, paused practice in
-// mathematics or Computer Science, paused logic boards), on Home and in My Workspace. Resuming hands the same session
-// over (learning/continuity.ts); "End" completes it with what it holds. Nothing here finalises a session by itself.
+// mathematics or Computer Science, paused puzzles), on Home and, without the puzzles, in My Workspace (these are listed
+// there by resume.tsx). Resuming hands the same session over (learning/continuity.ts); "End" completes it with what it
+// holds. Nothing here finalises a session by itself.
 import { useState } from 'react';
 import { Play } from 'lucide-react';
 import { ended, resolveBatch, unfinishedSessions, type Unfinished } from '../learning/continuity.ts';
 import { setLaunch } from '../learning/launch.ts';
-import { deletePlay, saveSession, useSessionsWithPlay } from '../learning/store.ts';
+import { openElsewhere } from '../learning/puzzlesync.ts';
+import { saveSession, useSessionsWithPlay } from '../learning/store.ts';
 import type { LearningSession } from '../learning/types.ts';
 import { Btn, useT } from './kit.tsx';
-import { openPuzzle, puzzleLabel, resumeOf } from './resume.tsx';
+import { openPuzzle, puzzleLabel, puzzleName, resumeOf } from './resume.tsx';
 
 type T = ReturnType<typeof useT>;
 
@@ -20,14 +22,9 @@ const isCs = (s: LearningSession) => {
 /** Navigation outside the component (a module function, as startPractice does). */
 const go = (hash: string) => void (location.hash = hash);
 
-/** The name of an activity: mathematics, a printable puzzle or a logic puzzle kind. */
-export function activityName(t: T, activity: string): string {
-  if (activity === 'math') return t('perf.activity.math');
-  if (activity === 'sudoku') return t('nav.sudoku');
-  if (activity === 'crossword') return t('nav.crosswords');
-  if (activity === 'wordsearch') return t('nav.wordsearch');
-  return t(`logic.kind.${activity}`);
-}
+/** The name of an activity: mathematics or a puzzle type. */
+export const activityName = (t: T, activity: string): string =>
+  activity === 'math' ? t('perf.activity.math') : puzzleName(t, activity);
 
 /** One line about a recorded session (My Workspace, recent activity). */
 export function sessionLine(t: T, s: LearningSession): string {
@@ -69,11 +66,44 @@ export function unfinishedLabel(t: T, u: Unfinished): string {
   return puzzleLabel(t, u.session);
 }
 
-export function ContinueList({ sessions, max }: { sessions: LearningSession[]; max?: number }) {
+/** The last sessions, each in one line. */
+export function RecentActivity({
+  sessions,
+  max,
+  testId,
+}: {
+  sessions: LearningSession[];
+  max: number;
+  testId: string;
+}) {
+  const t = useT();
+  const list = sessions.filter((s) => s.status !== 'abandoned').slice(0, max);
+  if (!list.length) return <p className="text-sm text-sub">{t('ws.recent.none')}</p>;
+  return (
+    <ul className="flex flex-col gap-1 text-sm" data-testid={testId}>
+      {list.map((s) => (
+        <li key={s.id} data-session={s.id}>
+          {sessionLine(t, s)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ContinueList({
+  sessions,
+  max,
+  kinds,
+}: {
+  sessions: LearningSession[];
+  max?: number;
+  /** only these; all when absent */
+  kinds?: readonly Unfinished['kind'][];
+}) {
   const t = useT();
   // 3.5.1: a paused Sudoku, crossword, word search, number search, sliding or memory puzzle needs its play record
   const play = useSessionsWithPlay()?.play;
-  const list = unfinishedSessions(sessions, max, play);
+  const list = unfinishedSessions(sessions, max, play, kinds);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   if (!list.length) return null;
@@ -105,6 +135,11 @@ export function ContinueList({ sessions, max }: { sessions: LearningSession[]; m
     setLaunch({ activity: 'practice', exercises: r.exercises, origin: s.origin, resumeSession: s });
     go(isCs(s) ? '#/cs' : '#/math');
   };
+  const end = async (u: Unfinished) => {
+    const elsewhere = u.kind === 'puzzle' && (await openElsewhere(u.session.id));
+    setNotice(elsewhere ? t('resume.problem.open') : null);
+    if (!elsewhere) await saveSession(ended(u.session));
+  };
 
   return (
     <div className="flex flex-col gap-2" data-testid="continue-list">
@@ -126,11 +161,7 @@ export function ContinueList({ sessions, max }: { sessions: LearningSession[]; m
               <Play size={14} aria-hidden /> {t(u.kind === 'test' ? 'home.resume' : 'cont.resume')}
             </Btn>
             {u.kind !== 'test' && (
-              <Btn
-                variant="ghost"
-                onClick={() => void saveSession(ended(u.session)).then(() => deletePlay(u.session.id))}
-                data-testid="continue-end"
-              >
+              <Btn variant="ghost" onClick={() => void end(u)} data-testid="continue-end">
                 {t('cont.end')}
               </Btn>
             )}
@@ -142,7 +173,7 @@ export function ContinueList({ sessions, max }: { sessions: LearningSession[]; m
           {notice}
         </p>
       )}
-      <p className="text-xs text-sub">{t('cont.note')}</p>
+      {list.some((u) => u.kind !== 'puzzle') && <p className="text-xs text-sub">{t('cont.note')}</p>}
     </div>
   );
 }

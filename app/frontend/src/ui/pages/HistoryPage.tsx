@@ -4,6 +4,7 @@
 import { practiceUnfinished, puzzleUnfinished } from '../../learning/continuity.ts';
 import type { Difficulty } from '../../core/types.ts';
 import { LOGIC_KINDS, type LogicKind } from '../../engines/logic/common.ts';
+import { activityName } from '../continue.tsx';
 import { openLogic } from '../logic/open.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Download, RotateCcw, Trash2 } from 'lucide-react';
@@ -20,9 +21,9 @@ import { setLaunch } from '../../learning/launch.ts';
 import { mentalAnswers, scoredOutcome, sessionMatches } from '../../learning/metrics.ts';
 import { resolveRef, type Resolved } from '../../learning/record.ts';
 import { CUSTOM_ITEM, isCustom, type CustomRecord } from '../../learning/custom.ts';
-import { deleteSession, getItem, resultsMemoryOnly, useSessions } from '../../learning/store.ts';
+import { deleteSession, getItem, useSessions } from '../../learning/store.ts';
 import { checkInWorker } from '../editor/check.ts';
-import type { LearningSession, MathItem, PuzzleItem } from '../../learning/types.ts';
+import { isPuzzleKind, type LearningSession, type MathItem, type PuzzleItem } from '../../learning/types.ts';
 import { AnswerText, OutcomeBadge } from '../assessment.tsx';
 import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
 import { EmptyState, Loading, PageHeader, Pager } from '../parts.tsx';
@@ -94,11 +95,14 @@ export default function HistoryPage() {
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const shown = list.slice(page * PAGE, (page + 1) * PAGE);
 
-  const exportJson = () =>
+  const exportJson = () => {
+    // what a device notes about the account's version of a puzzle (Release Z) is no result
+    const sessions = list.map((s) => ({ ...s, cloud: undefined }));
     download(
       `algevia-results-${new Date().toISOString().slice(0, 10)}.json`,
-      JSON.stringify({ format: 'algevia-results', version: 1, sessions: list }, null, 2),
+      JSON.stringify({ format: 'algevia-results', version: 1, sessions }, null, 2),
     );
+  };
   const exportCsv = () => {
     const rows = [
       [
@@ -169,7 +173,6 @@ export default function HistoryPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="history" title={t('nav.history')} intro={t('history.intro')} />
-      {resultsMemoryOnly() && <p className="text-sm text-sub">{t('results.memoryOnly')}</p>}
       <Card>
         <FilterBar f={f} />
         <div className="mt-3 flex flex-wrap items-end gap-3">
@@ -232,20 +235,10 @@ export default function HistoryPage() {
 }
 
 const isLogicKind = (k: string): k is LogicKind => (LOGIC_KINDS as readonly string[]).includes(k);
-/** A kind this version knows (Release M, D-75): results synced from a newer app version may name others. */
-const knownPuzzle = (k: string) => k === 'sudoku' || k === 'crossword' || k === 'wordsearch' || isLogicKind(k);
 
 function activityLabel(t: ReturnType<typeof useT>, s: LearningSession) {
-  const a =
-    s.activity === 'math'
-      ? t('perf.activity.math')
-      : s.activity === 'sudoku' || s.activity === 'crossword' || s.activity === 'wordsearch'
-        ? t(s.activity === 'sudoku' ? 'nav.sudoku' : s.activity === 'crossword' ? 'nav.crosswords' : 'nav.wordsearch')
-        : isLogicKind(s.activity)
-          ? t(`logic.kind.${s.activity}`)
-          : t('history.newerKind', { kind: s.activity });
   const m = s.mode === 'play' ? t('perf.mode.play') : t(`assess.activity.${s.mode}`);
-  return `${a} · ${m}`;
+  return `${activityName(t, s.activity)} · ${m}`;
 }
 
 function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolean; toggle: () => void; now: number }) {
@@ -574,7 +567,7 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
         {it.completed ? ` · ${t('perf.completed')}` : ''}
         {it.hints > 0 || it.revealed ? ` · ${t('history.assisted')}` : ''}
       </p>
-      {!knownPuzzle(it.kind) ? (
+      {!isPuzzleKind(it.kind) ? (
         <p className="text-sub" data-testid="rebuild-newer">
           {t('history.newerKindNote')}
         </p>

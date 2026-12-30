@@ -16,9 +16,10 @@ import {
 import { PRINTABLE_KINDS } from '../../engines/logic/common.ts';
 import '../../i18n/puzzles.strings.ts';
 import { keepPrintFonts, printFonts } from '../../pdf/font-files.ts';
+import { discarded } from '../../learning/continuity.ts';
 import { CUSTOM_ITEM, isCustom, MAX_CUSTOM, MAX_TITLE, type CustomRecord } from '../../learning/custom.ts';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
-import { deleteItem, listSessions, putItem, useItems, type PersonalItem } from '../../learning/store.ts';
+import { deleteItem, listSessions, putItem, saveSession, useItems, type PersonalItem } from '../../learning/store.ts';
 import { PUZZLE_KINDS, type LearningSession, type PuzzleItem } from '../../learning/types.ts';
 import { getSettings } from '../../settings/store.ts';
 import { checkInWorker, CHECK_SECONDS } from '../editor/check.ts';
@@ -28,7 +29,8 @@ import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
 import { sayText } from '../logic/shared.tsx';
 import { Alert, EmptyState, Loading, PageHeader, TableFrame } from '../parts.tsx';
 import { PuzzlePlayer } from '../player.tsx';
-import { ConfirmBtn, discardPuzzle, puzzleName, resumeOf } from '../resume.tsx';
+import { ConfirmBtn, puzzleName, resumeOf } from '../resume.tsx';
+import { useHashValue } from '../useHashParam.ts';
 
 type Stored = PersonalItem<CustomRecord>;
 const readable = (i: PersonalItem): i is Stored =>
@@ -47,8 +49,6 @@ interface Draft {
 /** What is being edited survives a visit to another page (until the app is closed). */
 let working: Draft | null = null;
 
-const current = () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('c');
-
 /** The draft holds something that is not in the list. */
 function unsaved(d: Draft, mine: readonly Stored[]): boolean {
   const of = mine.find((i) => i.id === d.id)?.data;
@@ -59,7 +59,8 @@ function unsaved(d: Draft, mine: readonly Stored[]): boolean {
 /** Deletes a puzzle. A paused attempt could no longer be continued without it and is set aside. */
 async function remove(i: Stored) {
   for (const s of await listSessions())
-    if (s.status === 'active' && isCustom(s) && itemOf(s).ref.params.custom === idOf(i)) await discardPuzzle(s);
+    if (s.status === 'active' && isCustom(s) && itemOf(s).ref.params.custom === idOf(i))
+      await saveSession(discarded(s));
   await deleteItem(i.id);
 }
 
@@ -72,14 +73,9 @@ export default function EditorPage() {
   );
   // "Continue" in the workspace names the puzzle in the address; the paused session is found from it
   usePuzzleResume(CUSTOM_KINDS);
-  const [playing, setPlaying] = useState<string | null>(current);
+  const playing = useHashValue('c');
   const [draft, setDraft] = useState<Draft | null>(() => working);
   useEffect(() => void (working = draft), [draft]);
-  useEffect(() => {
-    const on = () => setPlaying(current());
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
-  }, []);
   const open = playing ? mine?.find((i) => idOf(i) === playing) : undefined;
   const edit = (i: Stored) => {
     location.hash = '#/editor';
@@ -474,7 +470,7 @@ function PlayCustom({
             <Btn
               variant="ghost"
               onClick={() => {
-                void discardPuzzle(older);
+                void saveSession(discarded(older));
                 setOlder(null);
               }}
             >

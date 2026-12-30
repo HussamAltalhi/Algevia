@@ -1,9 +1,13 @@
 // The way from an exercise category or a puzzle to its explanation (4.0, A01): the published lessons of its topic, or
 // the subject when only its other topics have lessons yet. Shows nothing while there is nothing to read.
+import { lazy, Suspense, useState } from 'react';
 import { BookOpenText, FlaskConical } from 'lucide-react';
 import { labHref, LABS } from '../labs/registry.ts';
 import { loadIndex, useLoaded } from '../learn/content.ts';
 import { useT } from './kit.tsx';
+import { Loading } from './parts.tsx';
+
+const RelatedToCategory = lazy(() => import('./learn/RelatedTopics.tsx'));
 
 const linkCls = 'focus-ring rounded text-accent underline underline-offset-2 hover:no-underline';
 
@@ -22,6 +26,31 @@ export function LabLink({ category }: { category: string }) {
         </a>
       ))}
     </p>
+  );
+}
+
+/** G10: what the lessons of an exercise category build on and lead to, on request. */
+export function RelatedLink({ covers }: { covers: string }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      className="no-print text-sm"
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      data-testid="related-link"
+    >
+      <summary className="focus-ring w-fit cursor-pointer rounded text-sub hover:text-ink">
+        {t('learnlink.related')}
+      </summary>
+      {open && (
+        <div className="mt-2">
+          <Suspense fallback={<Loading lines={2} />}>
+            <RelatedToCategory key={covers} covers={covers} />
+          </Suspense>
+        </div>
+      )}
+    </details>
   );
 }
 

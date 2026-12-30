@@ -63,6 +63,19 @@ export function leaveStatus(s: LearningSession): 'active' | 'completed' {
   return practiceUnfinished(s) || puzzleUnfinished(s) ? 'active' : 'completed';
 }
 
+function unfinished(s: LearningSession, play: ReadonlySet<string>): Unfinished | null {
+  if (s.mode === 'test' && s.activity === 'math')
+    return {
+      kind: 'test',
+      session: s,
+      answered: s.items.filter((i) => i.kind === 'math' && i.final).length,
+      total: s.items.length,
+    };
+  if (practiceUnfinished(s)) return { kind: 'practice', session: s, tried: tried(s).size, total: s.batch!.length };
+  if (puzzleUnfinished(s) && (!isPlayKind(s.items[0].kind) || play.has(s.id)))
+    return { kind: 'puzzle', session: s, item: s.items[0] as PuzzleItem };
+  return null;
+}
 /** Every session that can be continued, newest activity first (at most `max`). `play`: the ids of the sessions with a
  *  play record on this device (a paused Sudoku, crossword, word search, number search, sliding or memory puzzle is
  *  listed only with one). */
@@ -70,23 +83,15 @@ export function unfinishedSessions(
   sessions: LearningSession[],
   max = MAX_CONTINUE,
   play: ReadonlySet<string> = new Set(),
+  kinds: readonly Unfinished['kind'][] = ['test', 'practice', 'puzzle'],
 ): Unfinished[] {
   const seen = new Set<string>();
   const out: Unfinished[] = [];
   for (const s of [...sessions].sort((a, b) => b.updatedAt - a.updatedAt)) {
     if (s.status !== 'active' || seen.has(s.id)) continue;
     seen.add(s.id);
-    if (s.mode === 'test' && s.activity === 'math')
-      out.push({
-        kind: 'test',
-        session: s,
-        answered: s.items.filter((i) => i.kind === 'math' && i.final).length,
-        total: s.items.length,
-      });
-    else if (practiceUnfinished(s))
-      out.push({ kind: 'practice', session: s, tried: tried(s).size, total: s.batch!.length });
-    else if (puzzleUnfinished(s) && (!isPlayKind(s.items[0].kind) || play.has(s.id)))
-      out.push({ kind: 'puzzle', session: s, item: s.items[0] as PuzzleItem });
+    const u = unfinished(s, play);
+    if (u && kinds.includes(u.kind)) out.push(u);
     if (out.length >= max) break;
   }
   return out;

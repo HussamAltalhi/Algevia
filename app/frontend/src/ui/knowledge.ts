@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { conceptMap, type ConceptMap } from '../learn/graph.ts';
 import { lessonAnswers, useCardRecords, useLessonRecords, type LessonRecords } from '../learn/records.ts';
-import type { DomainReference } from '../learn/types.ts';
+import type { GraphConcept } from '../learn/types.ts';
 import { checkStates, conceptStates, type CheckAnswer, type ConceptState } from '../learning/concepts.ts';
 import { DIAGNOSTIC_KIND, readRun, runAnswers, type DiagnosticRun } from '../learning/placement.ts';
 import { readRevision, REVISION_KIND, revisionAnswers, type RevisionRun } from '../learning/revision.ts';
@@ -60,10 +60,10 @@ export function useKnowledge() {
 export type Knowledge = NonNullable<ReturnType<typeof useKnowledge>>;
 export const isFinished = (k: Pick<Knowledge, 'lessons'>) => (lesson: string) => !!k.lessons.get(lesson)?.finishedAt;
 
-export function useConceptStates(
+export function useConceptStates<C extends GraphConcept>(
   k: Knowledge | null,
-  all: DomainReference[] | null,
-): { map: ConceptMap; states: Map<string, ConceptState> } | null {
+  all: { concepts: C[] }[] | null,
+): { map: ConceptMap<C>; states: Map<string, ConceptState> } | null {
   const map = useMemo(() => all && conceptMap(all), [all]);
   return useMemo(
     () => (k && map ? { map, states: conceptStates(map.values(), k.events, k.checks, isFinished(k)) } : null),

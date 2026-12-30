@@ -4,7 +4,7 @@ import { fromB64 } from './crypto.ts';
 /** Public API version (`/v1`); a breaking change gets `/v2` (docs/cloud/API_DESIGN.md §1). */
 export const API_VERSION = 1;
 /** Number of the newest migration this code expects; reported by /v1/health without a D1 query. */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 export const MAX_BODY_BYTES = 256 * 1024;
 /** Sign-in request bodies are small; a tighter cap keeps unauthenticated requests cheap. */
@@ -20,8 +20,15 @@ export const MAX_SESSION_BYTES = 60 * 1024;
 /** Release B (D-63): a personal item document is at most 32 KiB (the personal_items.body CHECK); the app keeps
  *  collections and notes well below it and keeps a larger item on the device. */
 export const MAX_ITEM_BYTES = 32 * 1024;
-/** Learning sessions per change-feed page (each up to MAX_SESSION_BYTES): bounds the response and its CPU. */
-export const CHANGES_SESSION_LIMIT = 20;
+/** Algevia 4.0 Release Z (D-89): an unfinished puzzle (session and play record) is at most 48 KiB (the
+ *  puzzle_snapshots.body CHECK); measured, the largest crossword takes 20.5 KB. */
+export const MAX_SNAPSHOT_BYTES = 48 * 1024;
+/** Unfinished puzzles per change-feed page. Measured on Cloudflare (D-89; Free limit 10 ms of CPU): a page of 8 of the largest
+ *  crosswords (20 KB each) took 5–7 ms, one of 20 took 6–13 ms. A puzzle type with much larger states needs another number. */
+export const CHANGES_SNAPSHOT_LIMIT = 8;
+/** Learning sessions per change-feed page (each up to MAX_SESSION_BYTES), for the same reason: a page of 10 of the largest took
+ *  6–11 ms. 20 before D-89. */
+export const CHANGES_SESSION_LIMIT = 8;
 /** A mutation stamped further than this ahead of the server clock is rejected (docs/cloud/OFFLINE_SYNC.md §4). */
 export const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
 

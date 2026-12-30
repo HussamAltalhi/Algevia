@@ -141,6 +141,7 @@ function Board({
                     onFocus={() => setSel(i)}
                     onClick={() => (max ? setSel(i) : onCell(i, v ? 0 : 1))}
                     onKeyDown={(e) => key(e, i)}
+                    data-keys
                     style={{
                       width: size,
                       height: size,

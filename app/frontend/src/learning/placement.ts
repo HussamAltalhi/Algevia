@@ -3,14 +3,14 @@
 // without exercises through the first knowledge question of their lesson. The placement is read from the answers alone:
 // the same answers give the same suggestion, and no answer gives "not enough evidence".
 import { conceptMap, prerequisitesOf, type ConceptMap } from '../learn/graph.ts';
-import type { DomainReference, LearnIndex } from '../learn/types.ts';
+import type { GraphConcept, LearnIndex } from '../learn/types.ts';
 import { allPlaces } from '../learn/places.ts';
 import { firstOfDay, type CheckAnswer } from './concepts.ts';
 import { diagnosticReport, kindOf } from './tests.ts';
 import type { LearningSession } from './types.ts';
 
 export const DIAGNOSTIC_KIND = 'diagnostic';
-/** The knowledge questions answered in a diagnostic (a personal item that stays on this device, like lesson records). */
+/** The knowledge questions answered in a diagnostic (a personal item, synchronised only with the lesson records). */
 export interface DiagnosticRun {
   path: string;
   at: number;
@@ -31,6 +31,18 @@ export function readRun(x: unknown): DiagnosticRun | null {
       (a.at === undefined || Number.isFinite(a.at)),
   );
   return { path: o.path, at: o.at!, answers };
+}
+/** When each path was last asked about by a diagnostic of its own. A question can belong to several paths, so an answer
+ *  given for one of them also places lessons of another, but that is no diagnostic of the other one. */
+export function askedPaths(
+  sessions: readonly LearningSession[],
+  runs: readonly DiagnosticRun[],
+): ReadonlyMap<string, number> {
+  const last = new Map<string, number>();
+  const at = (path: string, time: number) => last.set(path, Math.max(time, last.get(path) ?? 0));
+  for (const r of runs) for (const a of r.answers) at(r.path, a.at ?? r.at);
+  for (const s of sessions) if (s.status === 'completed' && s.config?.path) at(s.config.path, s.endedAt ?? s.updatedAt);
+  return last;
 }
 export const runAnswers = (runs: readonly DiagnosticRun[]): CheckAnswer[] =>
   runs.flatMap((r) => r.answers.map((a) => ({ ...a, at: a.at ?? r.at })));
@@ -60,7 +72,11 @@ export function lessonsBefore(path: readonly string[], m: ConceptMap): string[] 
   ).flatMap((c) => c.lesson ?? []);
   return [...new Set(order)].filter((l) => direct.has(l) && !own.has(l));
 }
-export function diagnosticPlan(path: readonly string[], x: LearnIndex, all: DomainReference[]): DiagnosticPlan {
+export function diagnosticPlan(
+  path: readonly string[],
+  x: LearnIndex,
+  all: readonly { concepts: GraphConcept[] }[],
+): DiagnosticPlan {
   const categories = lessonCategories(x);
   const before = lessonsBefore(path, conceptMap(all));
   const every = [...before, ...path];

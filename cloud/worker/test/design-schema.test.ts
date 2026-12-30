@@ -1,4 +1,4 @@
-// Checks the proposed schema of docs/cloud/DATABASE_DESIGN.md §5 (0001–0007 are implemented; the proposal_* blocks are not planned)
+// Checks the proposed schema of docs/cloud/DATABASE_DESIGN.md §5 (0001–0008 are implemented; the proposal_* blocks are not planned)
 // against local D1, and measures what CL-001 could only estimate: rows written/read per attempt, bytes per row, a
 // 100-mutation write batch, change-feed probe cost and validation CPU. Synthetic data only. Results:
 // reports/local/latest/data/worker-measurements.json (git-ignored). Local D1 is SQLite in workerd: row counts follow
@@ -9,6 +9,7 @@ import { performance } from 'node:perf_hooks';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MAX_MUTATIONS } from '../src/config.ts';
 import { ApiError } from '../src/http.ts';
+import { PUSH_SQL, parsePush } from '../src/sync.ts';
 import { validatePushRequest } from '../src/validate.ts';
 import { REPO_ROOT, splitSql, startWorker, writeResult, type Harness } from './support.ts';
 
@@ -20,6 +21,8 @@ const SYNCED = [
   'learning_sessions',
   'personal_items',
   'puzzle_sessions',
+  'puzzle_snapshots',
+  'learning_items',
   'practice_sessions',
   'attempts',
   'review_flags',
@@ -95,7 +98,7 @@ function attemptStatements(n: number, refN: number): D1PreparedStatement[] {
 const sum = (rs: D1Result[], k: 'rows_written' | 'rows_read') => rs.reduce((a, r) => a + (r.meta[k] ?? 0), 0);
 
 describe('proposed schema (DATABASE_DESIGN.md §5) on local D1', () => {
-  it('documents the implemented migrations exactly (0001–0007), comments and spacing aside', () => {
+  it('documents the implemented migrations exactly (0001–0008), comments and spacing aside', () => {
     const norm = (sql: string) =>
       splitSql(sql).map((s) => s.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')'));
     for (const [file, marker, next] of [
@@ -105,7 +108,8 @@ describe('proposed schema (DATABASE_DESIGN.md §5) on local D1', () => {
       ['0004_memory_sessions.sql', '-- 0004_memory_sessions.sql', '-- 0005_learning_results.sql'],
       ['0005_learning_results.sql', '-- 0005_learning_results.sql', '-- 0006_personal_items.sql'],
       ['0006_personal_items.sql', '-- 0006_personal_items.sql', '-- 0007_puzzle_sessions.sql'],
-      ['0007_puzzle_sessions.sql', '-- 0007_puzzle_sessions.sql', '-- proposal_history.sql'],
+      ['0007_puzzle_sessions.sql', '-- 0007_puzzle_sessions.sql', '-- 0008_learning_and_puzzles.sql'],
+      ['0008_learning_and_puzzles.sql', '-- 0008_learning_and_puzzles.sql', '-- proposal_history.sql'],
     ] as const) {
       const block = DESIGN_SQL.slice(DESIGN_SQL.indexOf(marker), DESIGN_SQL.indexOf(next));
       expect(norm(block), file).toEqual(
@@ -114,13 +118,13 @@ describe('proposed schema (DATABASE_DESIGN.md §5) on local D1', () => {
     }
   });
 
-  it('creates all 16 tables', async () => {
+  it('creates all 18 tables', async () => {
     const { results: t } = await w.db
       .prepare(
         "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name",
       )
       .all<{ name: string }>();
-    expect(t.map((x) => x.name)).toHaveLength(16);
+    expect(t.map((x) => x.name)).toHaveLength(18);
     results.tables = t.map((x) => x.name);
   });
 
@@ -157,6 +161,45 @@ describe('proposed schema (DATABASE_DESIGN.md §5) on local D1', () => {
       estimateInCostDoc: 'about 6 written (3 for the attempt and its 2 indexes, 1 meta, 1.2 new-ref share, 0.8 other)',
     };
     expect(sum(withExistingRef, 'rows_written')).toBeLessThanOrEqual(sum(withNewRef, 'rows_written'));
+  });
+
+  it('measures the rows of one unfinished puzzle (G06, D-89): first state, next state, end, and what a pull reads', async () => {
+    const sid = ulid(7_000_000);
+    let rev = (await w.db.prepare("SELECT value FROM meta WHERE key = 'rev'").first<number>('value'))!;
+    const write = async (over: Record<string, unknown>) => {
+      const row = {
+        zid: sid,
+        activity: 'crossword',
+        ended: null,
+        base_rev: rev,
+        id: ulid(7_000_000 + mutationCounter),
+      };
+      const body = JSON.stringify({ board: 'x'.repeat(20_000) });
+      const out = await w.db.batch([
+        w.db.prepare(PUSH_SQL.SELECT_SNAPSHOTS).bind(JSON.stringify([sid])),
+        w.db.prepare("UPDATE meta SET value = value + 1 WHERE key = 'rev'"),
+        w.db
+          .prepare(PUSH_SQL.UPSERT_SNAPSHOTS)
+          .bind(
+            JSON.stringify([{ ...row, body, changed_at: ++mutationCounter, deleted_at: null, i: 1, ...over }]),
+            DEVICE,
+            1,
+          ),
+      ]);
+      rev++;
+      return { rowsWritten: sum(out, 'rows_written'), rowsRead: sum(out, 'rows_read') };
+    };
+    const first = await write({ base_rev: 0 });
+    const next = await write({});
+    const end = await write({ ended: 'completed', body: '{}', deleted_at: 1 });
+    const kept = await w.db.prepare('SELECT ended, rev FROM puzzle_snapshots WHERE id = ?1').bind(sid).first();
+    expect(kept).toEqual({ ended: 'completed', rev });
+    results.unfinishedPuzzle = { first, next, end };
+    // COST_AND_CAPACITY.md §8 is written with these numbers
+    expect(first.rowsWritten).toBeLessThanOrEqual(4);
+    expect(next.rowsWritten).toBeLessThanOrEqual(4);
+    expect(end.rowsWritten).toBeLessThanOrEqual(4);
+    expect(next.rowsRead).toBeLessThanOrEqual(12);
   });
 
   it('applies a 100-mutation push (300 statements) in one batch inside workerd and measures bytes per row', async () => {
@@ -256,5 +299,55 @@ describe('validation CPU (Node V8, a proxy for the Worker isolate)', () => {
       workersFreeCpuLimitMillis: 10,
     };
     expect(runs[150]!).toBeLessThan(10);
+  });
+
+  it('parses and checks the largest unfinished puzzles that fit in one request (four of about 45 KiB)', () => {
+    const doc = (n: number) => {
+      const id = ulid(8_000_000 + n);
+      const cells = Array.from({ length: 2_200 }, (_, i) => ({ r: i % 21, l: 'س' }));
+      return {
+        id,
+        activity: 'crossword',
+        format: 1,
+        session: {
+          id,
+          activity: 'crossword',
+          mode: 'play',
+          status: 'active',
+          startedAt: 1,
+          updatedAt: 1,
+          activeMs: 1,
+          items: [{ kind: 'crossword', ref: { id: 'x' } }],
+        },
+        play: { id, schema: 1, kind: 'crossword', puzzle: { cells }, state: {} },
+        times: { [DEVICE]: 1 },
+      };
+    };
+    const body = JSON.stringify({
+      device_id: DEVICE,
+      epoch: 1,
+      mutations: Array.from({ length: 4 }, (_, n) => ({
+        id: ulid(9_000_000 + n),
+        entity: 'puzzle_snapshot',
+        op: 'upsert',
+        changed_at: 1_765_270_000_000,
+        base_rev: 0,
+        data: { snapshot: doc(n) },
+      })),
+    });
+    const runs: number[] = [];
+    for (let i = 0; i < 200; i++) {
+      const t0 = performance.now();
+      const parsed = parsePush(JSON.parse(body));
+      runs.push(performance.now() - t0);
+      expect(parsed.mutations.every((m) => m.entity === 'puzzle_snapshot' && !m.data.tooLarge)).toBe(true);
+    }
+    runs.sort((a, b) => a - b);
+    results.unfinishedPuzzleValidation = {
+      bodyBytes: new TextEncoder().encode(body).byteLength,
+      millisMedian: +runs[100]!.toFixed(3),
+      millisP99: +runs[197]!.toFixed(3),
+    };
+    expect(runs[100]!).toBeLessThan(10);
   });
 });

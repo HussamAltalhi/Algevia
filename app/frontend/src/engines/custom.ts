@@ -44,6 +44,8 @@ import {
   normalizeWord,
   WS_WORDS,
   type WordSearch,
+  WS_DIFFICULTIES,
+  WS_SIZES,
   type WsDifficulty,
   type WsSize,
 } from './puzzles/wordsearch.ts';
@@ -102,6 +104,65 @@ export type CustomPuzzle =
   | WordSearch
   | CryptogramPuzzle
   | AnagramPuzzle;
+
+const LEVELS = [1, 2, 3, 4, 5];
+/** An input from outside (an imported file) with the shape the forms and checks expect; null for anything else. Whether it
+ *  is a puzzle is decided by checkCustom. */
+export function readInput(x: unknown): CustomInput | null {
+  const o = x as Record<string, unknown> | null;
+  if (!o || typeof o !== 'object') return null;
+  const whole = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max;
+  const cells = (v: unknown, n: number, max: number): v is number[] =>
+    Array.isArray(v) && v.length === n && v.every((k) => whole(k, max));
+  const text = (v: unknown): v is string => typeof v === 'string' && v.length <= MAX_TEXT;
+  const list = <T>(v: unknown, fits: (k: unknown) => k is T): v is T[] =>
+    Array.isArray(v) && v.length <= 2 * MAX_WORDS && v.every(fits);
+  const clue = (v: unknown): v is WordClue =>
+    !!v && typeof v === 'object' && text((v as WordClue).word) && text((v as WordClue).clue);
+  const pairs = (v: unknown): WordClue[] | null =>
+    list(v, clue) ? v.map(({ word, clue: c }) => ({ word, clue: c })) : null;
+  const { kind, n, size, op, words, level } = o;
+  const language = o.language === 'ar' ? 'ar' : 'en';
+  switch (kind) {
+    case 'sudoku':
+      return (size === 4 || size === 6 || size === 9) && cells(o.givens, size * size, size)
+        ? { kind, size, givens: o.givens }
+        : null;
+    case 'nonogram':
+      return (NONOGRAM_SIZES as readonly unknown[]).includes(n) && cells(o.cells, (n as number) ** 2, 1)
+        ? { kind, n: n as number, cells: o.cells }
+        : null;
+    case 'futoshiki': {
+      if (!(FUTOSHIKI_SIZES as readonly unknown[]).includes(n)) return null;
+      const all = (n as number) ** 2;
+      const pair = (v: unknown): v is [number, number] => cells(v, 2, all - 1);
+      return cells(o.givens, all, n as number) && Array.isArray(o.rel) && o.rel.length <= 2 * all && o.rel.every(pair)
+        ? { kind, n: n as number, givens: o.givens, rel: o.rel }
+        : null;
+    }
+    case 'cryptarithm':
+      return (op === '+' || op === '-') && list(words, text) && text(o.known)
+        ? { kind, op, words, known: o.known }
+        : null;
+    case 'crossword':
+    case 'anagram': {
+      const list = pairs(words);
+      return list && { kind, language, words: list };
+    }
+    case 'wordsearch':
+      return (WS_SIZES as readonly unknown[]).includes(size) &&
+        (WS_DIFFICULTIES as readonly unknown[]).includes(o.difficulty) &&
+        list(words, text)
+        ? { kind, language, size: size as WsSize, difficulty: o.difficulty as WsDifficulty, words }
+        : null;
+    case 'cryptogram':
+      return LEVELS.includes(level as number) && text(o.text)
+        ? { kind, language, level: level as Difficulty, text: o.text }
+        : null;
+    default:
+      return null;
+  }
+}
 
 /** unique: exactly one solution, proved · checked: accepted by the rule of its type · several, none: solutions found ·
  *  input: something is missing or not allowed */

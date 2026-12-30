@@ -40,6 +40,21 @@ describe('AUD-012 re-verification of imported exercises', () => {
     expect(r.accepted.map((e) => e.provenance.importCheck)).toEqual(corpus.map(() => 'corpus'));
   });
 
+  it('knows Computer Science exercises like the others (Release Z: they were refused as unknown)', async () => {
+    const published = [
+      ...(await loadFromCorpus('CS01', 2, 2, 'z')),
+      ...(await loadFromCorpus('CS12', 1, 1, 'z')),
+      ...(await loadFromCorpus('CS29', 3, 1, 'z')),
+    ];
+    const made = generateBatch({ categoryId: 'CS04', difficulty: 2, quantity: 2, seed: 'z', idPrefix: 'G-' }).exercises;
+    const r = await reverifyImported(clone([...published, ...made]));
+    expect(r.rejected).toEqual([]);
+    expect(r.accepted.map((e) => e.provenance.importCheck)).toEqual([...published.map(() => 'corpus'), ...made.map(() => 'regenerated')]); // prettier-ignore
+    const edited = clone(published);
+    edited[0].answer.latex = '987654321';
+    expect((await reverifyImported(edited)).rejected).toMatchObject([{ index: 0, reason: 'modified' }]);
+  });
+
   it('accepts untouched generated exercises as identical to their regeneration', async () => {
     const r = await reverifyImported(clone(generated));
     expect(r.rejected).toEqual([]);

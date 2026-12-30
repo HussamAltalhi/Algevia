@@ -82,10 +82,10 @@ Not for: whether an exercise or its answer is right (`math-integrity`), whether 
     items, `activeMs`); never complete a session silently, never start a second one for a resume, never mark
     untried questions correct. A test distribution (`TestConfig.distribution`) must sum to the question count or it
     is ignored; scoring stays in `scoring.ts`.
-15. **Resumable puzzles (3.5.1, D-80).** Sudoku, crosswords, word search, number search, sliding and memory keep a
-    local-only play record (`store.ts` `savePlay`, IndexedDB `algevia-results` v3 store `play`, keyed by the session
+15. **Resumable puzzles (3.5.1, D-80).** Sudoku, crosswords, word search, number search, sliding, memory and the five types of
+    Release Y keep a play record on the device (written by `store.ts` `saveSession` in one transaction with the session, IndexedDB `algevia-results` v3 store `play`, keyed by the session
     id; shapes and `checkPlay` in `src/learning/puzzleplay.ts`, `PLAY_SCHEMA`). Never pass play records to the
-    results sync hook (cross-device resume, G06, is a separate opt-in of Release Z designed with `algevia-sync`); never repair or regenerate a record that fails `checkPlay` (explain, keep, offer discard); bump
+    results sync hook: they leave the device only as snapshots under the separate choice "unfinished puzzles" (G06, D-89, `algevia-sync`); never repair or regenerate a record that fails `checkPlay` (explain, keep, offer discard); bump
     `PLAY_SCHEMA` and keep old shapes readable when a state shape changes. A paused puzzle is listed only when its
     play record exists; discard = `abandoned`, restart = end the attempt and open a new one; completion keeps the
     session id (one result). Hidden Password scoring: total = words + 1, the password counts once; a shown password

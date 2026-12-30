@@ -60,6 +60,10 @@ export function takeRestarted(id: string): Restarted | null {
   restarted = null;
   return r?.id === id ? r : null;
 }
+/** Release Z: the page that is shown starts again (another version of the puzzle on it is continued, or it is over). */
+export const REOPEN = 'algevia:reopen';
+export const reopenPage = () => void dispatchEvent(new Event(REOPEN));
+
 let puzzle: PuzzleHandover | null = null;
 export const setPuzzleResume = (h: PuzzleHandover) => void (puzzle = h);
 /** The hand-over, if it is for one of `kinds`; otherwise it stays for the right page. */

@@ -9,6 +9,8 @@ import { dataUrl } from './corpus.ts';
 export const DICT_VERSIONS = ['2.0', '3.0'] as const;
 export type DictVersion = (typeof DICT_VERSIONS)[number];
 export const DICT_VERSION: DictVersion = '3.0';
+/** Entries of the current dictionaries, for Home: checked by a unit test instead of loading 120 KB to count them. */
+export const DICT_ENTRIES: Record<Lang, number> = { ar: 930, en: 437 };
 /** The version a stored puzzle was made from: its recorded `dict` param, or 2.0 for puzzles made before D-69. */
 export function dictVersionOf(v: unknown): DictVersion | null {
   if (v === undefined || v === null) return '2.0';

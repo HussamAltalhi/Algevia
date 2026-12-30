@@ -1,12 +1,22 @@
 // O-09 / CL-004: offline-first sync of favourites and settings, in a real browser (IndexedDB, Web Locks,
 // BroadcastChannel) against the REAL Worker on an in-memory local D1 (tests/cloud/real-worker.ts). Synthetic data only.
-import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { test, expect, type Browser, type Page } from '@playwright/test';
 import { API } from './cloud.config.ts';
+import {
+  APP,
+  expectState,
+  FAV_KEY,
+  openDevice,
+  prepare,
+  SET_KEY,
+  setUpSync,
+  signIn,
+  signInAgain,
+  state,
+  syncNow,
+  type Local,
+} from './device.ts';
 import { RealWorker } from './real-worker.ts';
-
-const APP = 'http://127.0.0.1:4174/';
-const FAV_KEY = 'algevia:v2:favorites';
-const SET_KEY = 'algevia:v2:settings';
 
 const fav = (n: number) => ({ id: `C01-A-L1-${String(n).padStart(6, '0')}`, category: 'C01-A', kind: 'math' });
 const GEN = { id: 'G-C04-L2-E2E0000001', category: 'C04', kind: 'math', seed: 'e2e-seed-1', difficulty: 2 };
@@ -20,57 +30,7 @@ test.afterEach(async () => {
   expect(w.problems).toEqual([]); // nothing reached the real GitHub
 });
 
-async function prepare(page: Page, local: { favorites?: unknown[]; settings?: Record<string, unknown> }) {
-  await page.goto('./#/dashboard');
-  await page.evaluate(
-    ([fk, sk, l]) => {
-      localStorage.setItem(sk, JSON.stringify({ language: 'en', ...(l.settings ?? {}) }));
-      if (l.favorites) localStorage.setItem(fk, JSON.stringify(l.favorites));
-    },
-    [FAV_KEY, SET_KEY, local] as const,
-  );
-  await page.reload(); // settings and favourites are read once at start-up
-}
-
-async function newDevice(browser: Browser, local: Parameters<typeof prepare>[1] = {}) {
-  const context = await browser.newContext({ baseURL: APP, viewport: { width: 1366, height: 900 } });
-  await w.install(context);
-  const page = await context.newPage();
-  await prepare(page, local);
-  return { context, page };
-}
-
-async function signIn(page: Page) {
-  await page.goto('./#/settings');
-  await page.getByRole('button', { name: 'Turn on cloud sign-in' }).click();
-  await signInAgain(page);
-}
-
-/** After a reload or restart the cloud is still on, but the session (memory only, D-56) is gone. */
-async function signInAgain(page: Page) {
-  await page.goto('./#/settings');
-  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
-  await expect(page.getByTestId('cloud-status')).toHaveText(/^Signed in as the owner/);
-}
-
-const state = (page: Page) => page.getByTestId('sync-status');
-async function expectState(page: Page, s: string) {
-  await expect(state(page)).toHaveAttribute('data-state', s);
-}
-
-async function setUpSync(page: Page, opts: { display?: boolean; useDevice?: boolean } = {}) {
-  await page.getByRole('button', { name: 'Set up sync…' }).click();
-  await expect(page.getByTestId('sync-preview')).toBeVisible();
-  if (opts.display) await page.getByLabel('Also sync display and font settings on this device').check();
-  if (opts.useDevice) await page.getByLabel('replace them with this device’s settings').check();
-  await page.getByTestId('sync-consent').check();
-  await page.getByRole('button', { name: 'Start syncing' }).click();
-  await expectState(page, 'synced');
-}
-
-async function syncNow(page: Page) {
-  await page.getByRole('button', { name: 'Sync now' }).click();
-}
+const newDevice = (browser: Browser, local: Local = {}) => openDevice(w, browser, local);
 
 const lsFavIds = (page: Page) =>
   page.evaluate((k) => (JSON.parse(localStorage.getItem(k) ?? '[]') as { id: string }[]).map((f) => f.id), FAV_KEY);
@@ -162,9 +122,9 @@ test('explicit migration: preview, export first, consent; LocalStorage untouched
   const pushes = w.calls.filter((c) => c.path === '/v1/sync/push');
   expect(pushes.length).toBeGreaterThan(0);
   for (const p of pushes) expect(p.body).not.toMatch(/latex|question|solutionSteps|answer"/);
-  // the database: version 3, four personal stores and no credential store (D-56)
+  // the database: version 4, four personal stores and no credential store (D-56)
   const db = await personal(page);
-  expect(db.version).toBe(3);
+  expect(db.version).toBe(4);
   expect(db.stores).toEqual(['attention', 'meta', 'outbox', 'records']);
   expect(db.outbox).toEqual([]);
   const text = JSON.stringify([db.records, db.outbox, db.attention, db.meta]);
@@ -505,14 +465,14 @@ test('server restored from an older backup (new epoch): the device sends everyth
   expect(epoch).toContain(2); // the device now follows the new epoch
 });
 
-test('security upgrade (version 2 → 3): the stored refresh token and key are deleted; queued changes survive and sync after sign-in', async ({
+test('upgrade of a version 2 database: the stored refresh token and key are deleted; queued changes survive and sync after sign-in; a note that arrived but was never stored is written', async ({
   page,
   context,
 }) => {
   await w.install(context);
   await prepare(page, { favorites: [fav(1)] });
   await signIn(page);
-  await setUpSync(page);
+  await setUpSync(page, { also: ['items'] });
   w.fault = 'down';
   await page.getByLabel('Default difficulty').selectOption('5');
   await expect.poll(async () => (await personal(page)).outbox.length).toBe(1);
@@ -541,6 +501,10 @@ test('security upgrade (version 2 → 3): the stored refresh token and key are d
     const data: Record<string, [IDBValidKey, unknown][]> = {};
     for (const s of ['records', 'outbox', 'attention', 'meta']) data[s] = await dump(old, s);
     old.close();
+    // up to 3.5.1 the page could be closed between recording a row of the account and writing it into algevia-results
+    const item = { id: 'note:lost', kind: 'note', updatedAt: 5, data: { title: 'Lost', text: 'x', createdAt: 5 } };
+    const row = { entity: 'personal_item', key: item.id, data: { item }, changed_at: 5, rev: 1, deleted: false };
+    data.records!.push(['', { ...row, id: 'personal_item:note:lost', device_id: '01JF5N7M3H8Q2R4T6V8X0Z2B4E' }]);
     await new Promise<void>((res, rej) => {
       const d = indexedDB.deleteDatabase('algevia-personal');
       d.onsuccess = () => res();
@@ -576,7 +540,7 @@ test('security upgrade (version 2 → 3): the stored refresh token and key are d
   await page.goto('./#/settings');
   await expectState(page, 'auth_required');
   const db = await personal(page);
-  expect(db.version).toBe(3);
+  expect(db.version).toBe(4);
   expect(db.stores).toEqual(['attention', 'meta', 'outbox', 'records']); // the credential store is gone
   expect(db.outbox).toHaveLength(1); // the queued change is intact
   expect(JSON.stringify(db)).not.toContain('SYNTHETIC-REFRESH');
@@ -584,6 +548,8 @@ test('security upgrade (version 2 → 3): the stored refresh token and key are d
   await signInAgain(page);
   await expectState(page, 'synced');
   expect(await w.rows("SELECT value FROM preferences WHERE key = 'defaultLevel'")).toEqual([{ value: '5' }]);
+  await page.goto('./#/workspace');
+  await expect(page.getByTestId('note')).toHaveText(/Lost/);
 });
 
 for (const [lang, width] of [
@@ -703,9 +669,6 @@ test('learning results: uploaded only on opt-in, shared with the owner’s other
   await a.context.close();
   await b.context.close();
 });
-
-/** Keeps the type import used (BrowserContext is the type of each device's context). */
-export type Device = { context: BrowserContext; page: Page };
 
 // Release B (D-63): personal items (review marks, goals, collections, notes, templates) sync only on their own
 // opt-in; a deletion propagates as a tombstone and is never undone by an older copy.

@@ -26,3 +26,23 @@ Personal items (Release B, D-64): entity `personal_item` (key = item id) mirrors
 never implied by favourites, settings or results. Items ≤ 32 KiB (`too_large` otherwise, kept local). No resurrection:
 a tombstoned item is uploaded again only if `updatedAt > changed_at` of the deletion. Remote effects are written with
 `remote: true` so they never re-queue. Rules: `docs/cloud/OFFLINE_SYNC.md` §16.
+
+Unfinished puzzles (4.0 Release Z, G06, D-89): entity `puzzle_snapshot` (key = session id), consent `SyncConfig.puzzles`. `puzzle-rules.ts` =
+pure decisions (what to send, what an arriving row means, time by device), `puzzles.ts` = the same against the two databases,
+`learning/puzzlesync.ts` = what a page may see and do, `lock.ts` = the Web Locks (one puzzle, one cycle), `ui/versions.tsx` = state and
+choice. The decisions have 27 deliberately broken copies and random histories behind them; keep `puzzle-rules.ts` free of I/O so that this
+stays possible. Lesson progress and bookmarks: entity `learning_item`, consent `SyncConfig.learning`, joined by
+`learning/itemmerge.ts`. Both entities are asked for with `with=` on the change feed. Rules: §18 and §19.
+
+One cycle since Release Z (`sync.ts` `cycle`): what the tab could not store (`saveAgain`) → rows that wait for `algevia-results` (`storeReceived`)
+→ comparison (`mirror`) → puzzles (`workPuzzles`) → push and pull → again while something newer turned up. `local.ts`: `takeBatch` (batch,
+epoch, consent and base revisions in one transaction), `applyPage` and `pullState` (listing rules, §7), `receivedRows`/`storedRows` (mark
+`todo`), `writeAgain` and `beginCategories` (the account's version is written here once more), `configure` (the owner's choices change in the
+transaction that reads them). `store.ts` `receive` writes rows of the account and reports whether something here was newer. Database version 4.
+A deletion: `store.ts` `announce` → `sync.ts` `deleting` (`meta.deletions`) → deleted in `algevia-results` → `deleted` → `queueDeletions`, which is
+also the first step of every cycle. Never delete a session or an item past `deleteSession`/`deleteItem`.
+
+Test bench: `tests/unit/support/sync-lab.ts` starts the app's modules once per tab with in-memory IndexedDB, Web Locks, clocks and a network that
+can lose requests or answers, against `cloud/worker/src/sync.ts` on `node:sqlite`. It needs no `node_modules` of the Worker. Shared steps
+(`write`, `start`, `move`, `finish`, `sync` …) stand in `tests/unit/support/devices.ts`. `device.full` and `device.broken` make the storage refuse,
+`account.backup()` returns a function that restores the account, `page.closeAfter(n)` closes the page after n steps.

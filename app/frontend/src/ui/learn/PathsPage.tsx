@@ -10,6 +10,8 @@ import { isFinished } from '../knowledge.ts';
 import { Btn, Card, useT } from '../kit.tsx';
 import { EmptyState, PageHeader, ProgressBar } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
+import { BookmarkButton } from './BookmarkButton.tsx';
+import { ContentNotes } from './ContentNotes.tsx';
 import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
 import { LessonRow, linkButton, tile } from './shared.tsx';
 import { pathSteps, StepRow, World, type WorldData } from './world.tsx';
@@ -32,7 +34,7 @@ function NextSteps({ p, w }: { p: Path; w: WorldData }) {
         <ol className="flex flex-col divide-y divide-line" data-testid="steps">
           {(all ? steps : steps.slice(0, SHOWN)).map((s, i) => (
             <li key={s.id} className="py-3 first:pt-0">
-              <StepRow s={s} w={w} first={i === 0} />
+              <StepRow s={s} w={w} path={p} first={i === 0} />
             </li>
           ))}
         </ol>
@@ -72,7 +74,13 @@ function PathView({ p, x }: { p: Path; x: LearnIndex }) {
         route="paths"
         title={w(p.title)}
         trail={[{ label: t('nav.paths'), href: '#/paths' }]}
-        actions={<ReadingSelect />}
+        actions={
+          <>
+            <ReadingSelect />
+            <BookmarkButton of={{ type: 'path', id: p.id, title: p.title }} page />
+            <ContentNotes of={{ type: 'path', id: p.id, title: p.title }} />
+          </>
+        }
       />
       <Txt b={p.summary} className="text-sub" />
       <div className="flex max-w-md flex-col gap-1 text-sm">
@@ -86,7 +94,7 @@ function PathView({ p, x }: { p: Path; x: LearnIndex }) {
       <ol className="flex flex-col gap-2">
         {places.map((q) => (
           <li key={q.entry.id}>
-            <LessonRow entry={q.entry} r={records?.get(q.entry.id)} />
+            <LessonRow entry={q.entry} r={records?.get(q.entry.id)} path={p.id} />
           </li>
         ))}
       </ol>

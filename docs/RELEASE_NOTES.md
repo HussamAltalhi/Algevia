@@ -1,5 +1,35 @@
 # Release notes
 
+## 2026-12-30 — Algevia 4.0 in progress: search, notebook, offline content, several devices (D-89)
+
+- **Search** (Ctrl+K) now finds lessons, concepts, terms, formulas, study guides and your own notes, collections and puzzles too, in Arabic and
+  English at once. It runs on your device; what you type is not sent.
+- **Notes** can be formatted (headings, lists, formulas), tagged, kept at the top and searched, and one note can refer to several lessons,
+  formulas, exercises, laboratories or puzzles. Your earlier notes are unchanged.
+- **Import:** the export file of My Workspace can be read back. You see first what would be added or updated; nothing is deleted.
+- **Bookmarks** for lessons, paths, concepts, terms, formulas, laboratories and tools. Favourite exercises stay as they are.
+- **Continue reading:** a lesson remembers where you stopped, and Home lists what you began. Reading does not change your mastery.
+- **Related topics** at the end of a lesson: what it builds on, what it leads to, and its exercises.
+- **Focus mode** hides the menus while you read or practise. The Escape key brings them back.
+- **Keyboard shortcuts** for the whole app; `?` lists them, and Settings can turn them off.
+- **Offline content** is a page of its own: lessons by domain or subject, exercises by category, and the fonts for printing puzzles, each with its
+  size and state. Downloads can be stopped and continued. Removing them never touches your notes, results or puzzles.
+- **Home** has more parts, among them recommended lessons, concept mastery and the last diagnostic, and four ready-made arrangements. If
+  you arranged Home before, your order stays.
+- **Puzzles on several devices** (optional, after signing in): go on with an unfinished puzzle on another device, with its board, hints and time. If you
+  played it on two devices, you choose the version; the other one is kept for 30 days. Lesson progress and bookmarks can be
+  synchronised too. Both choices are off until you turn them on.
+- **Changed:** the choice "Learning results" now covers finished puzzles only. To continue unfinished ones on another device, turn on "Unfinished
+  puzzles".
+- **When the browser has no space left,** the app says on every page how many entries exist only in the open tab, and stores them as soon as it can.
+- **Corrected:** an exercise category that was downloaded alone could not always be opened offline. Favourites, history and imports did not
+  recognise Computer Science exercises by their identifier. After an update the app could fail to open without a connection.
+- **Corrected in synchronisation:** results could be missing after the page was closed at the wrong moment; results deleted on one device could come back
+  from another; changes of a device with a slow clock could be ignored; a solved puzzle could be replaced by an attempt that was only
+  ended elsewhere; a deletion could be lost when the page was closed during a synchronisation. Switching a choice off now also stops an
+  upload that is running.
+- **Unchanged:** all 129,000 exercises, your results, settings, favourites and saved puzzles.
+
 ## 2026-12-29 — Algevia 4.0 in progress: puzzles (D-88)
 
 - **Chess puzzles:** 300 original positions in five levels: mate in one, two and three moves, and winning material. Move by

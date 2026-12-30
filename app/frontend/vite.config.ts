@@ -14,7 +14,7 @@ const base = process.env.ALGEVIA_BASE ?? './';
  * in the precache list, so `cache.addAll` failed on GitHub Pages (404) and the service worker never installed. */
 function precacheManifest(): Plugin {
   let outDir = 'dist';
-  let version = '';
+  let build: ShellBuild | undefined;
   return {
     name: 'algevia-precache-manifest',
     apply: 'build',
@@ -22,6 +22,8 @@ function precacheManifest(): Plugin {
     configResolved(c) {
       outDir = resolve(c.root, c.build.outDir);
     },
+    // Release Z (D-89): of two start pages the service worker uses the newer one (public/sw.js)
+    transformIndexHtml: (html) => html.replace('</head>', `  <meta name="built" content="${Date.now()}" />\n  </head>`),
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !/\.(woff2?|ttf|map)$/.test(f) && f !== 'index.html');
       // Release I (D-71): the current crossword/word-search dictionaries belong to the shell, so both puzzles work
@@ -31,17 +33,24 @@ function precacheManifest(): Plugin {
       // Release T (D-83): the index of the Learning Center (titles, places and digests; lessons are stored when read or
       // when a subject area is downloaded). Its content is part of the version, because its name never changes.
       const learn = 'data/learn/manifest.json';
-      const learnDigest = createHash('sha256')
-        .update(readFileSync(fileURLToPath(new URL(`./public/${learn}`, import.meta.url))))
-        .digest('hex');
-      version = createHash('sha256')
-        .update([...files.sort(), ...dictionaries, learnDigest].join('|'))
+      // Release Z (D-89): the same for the dictionaries; the service worker compares all three before it stores them
+      const sums = Object.fromEntries(
+        [...dictionaries, learn].map((f) => [
+          f,
+          createHash('sha256')
+            .update(readFileSync(fileURLToPath(new URL(`./public/${f}`, import.meta.url))))
+            .digest('hex'),
+        ]),
+      );
+      const version = createHash('sha256')
+        .update([...files.sort(), ...Object.entries(sums).flat()].join('|'))
         .digest('hex')
         .slice(0, 12);
+      build = { version, files: ['./', 'index.html', ...files, ...Object.keys(sums)], sums };
       this.emitFile({
         type: 'asset',
         fileName: 'precache-manifest.json',
-        source: JSON.stringify({ version, files: ['./', 'index.html', ...files, ...dictionaries, learn] }),
+        source: JSON.stringify({ version, files: build.files }),
       });
     },
     // Release I (D-71): a browser installs a new service worker only when sw.js itself changes byte for byte. sw.js
@@ -50,11 +59,24 @@ function precacheManifest(): Plugin {
     // service-worker update. `scripts/audit-public.ts` checks the stamp.
     closeBundle() {
       const sw = join(outDir, 'sw.js');
-      if (!version || !existsSync(sw)) return;
-      const src = readFileSync(sw, 'utf8').replace(/^\/\/ shell [0-9a-f]+\n/, '');
-      writeFileSync(sw, `// shell ${version}\n${src}`);
+      if (build && existsSync(sw)) writeFileSync(sw, stampWorker(readFileSync(sw, 'utf8'), build));
     },
   };
+}
+
+/** What the service worker must know about the build it belongs to. */
+export interface ShellBuild {
+  version: string;
+  files: string[];
+  /** SHA-256 of the files that have the same name in every version, except the start page */
+  sums: Record<string, string>;
+}
+/** Release Z (D-89): the worker carries its file list itself. A list in a file of its own could be one of another
+ * release for some minutes. */
+export function stampWorker(source: string, build: ShellBuild): string {
+  const empty = /^const BUILD = .*$/m;
+  if (!empty.test(source)) throw new Error('public/sw.js has no line "const BUILD = …"');
+  return `// shell ${build.version}\n${source.replace(empty, () => `const BUILD = ${JSON.stringify(build)};`)}`;
 }
 
 /** Files of the newest dictionary version, as data paths relative to the site root (public/data/dictionaries). */

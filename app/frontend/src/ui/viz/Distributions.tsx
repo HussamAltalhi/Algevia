@@ -445,6 +445,7 @@ export default function Distributions({ start }: { start?: DistributionStart }) 
                 aria-label={t(model ? 'viz.dist.chartDiscrete' : 'viz.dist.chartNormal')}
                 data-testid="dist-svg"
                 onKeyDown={onKey}
+                data-keys
                 onPointerMove={onMove}
                 onPointerLeave={() => setSel(null)}
                 onBlur={() => setSel(null)}
