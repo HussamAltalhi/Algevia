@@ -4,16 +4,27 @@ import '../../i18n/personal.strings.ts';
 import { PUZZLE_KINDS } from '../../learning/types.ts';
 import { LOGIC_KINDS } from '../../engines/logic/common.ts';
 
-import { lazy, Suspense, useMemo, useState } from 'react';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
-import { ALL_FILTERS, computeMetrics, dayOf, lastDays, type Bucket, type Filters } from '../../learning/metrics.ts';
+import { Suspense, useMemo, useState } from 'react';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
+import {
+  ALL_FILTERS,
+  computeMetrics,
+  dayOf,
+  lastDays,
+  MIN_EVIDENCE,
+  STRONG_PERCENT,
+  type Bucket,
+  type Filters,
+} from '../../learning/metrics.ts';
 import { useSessions } from '../../learning/store.ts';
+import { dirOf } from '../i18n.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
 import { ChartFrame, EmptyState, Loading, PageHeader, TableFrame, Tabs } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
 import { Stat, fmtDuration } from './MathAssess.tsx';
 import { LearningInsights } from './Insights.tsx';
 import { ProgressReport } from './Progress.tsx';
+import { later } from '../later.ts';
 
 /** Logic puzzles (Release F) get a row once one has been played; the three original kinds always have one. */
 const LOGIC: readonly string[] = LOGIC_KINDS;
@@ -90,7 +101,7 @@ export function FilterBar({
           data-testid="filter-activity"
         >
           <option value="all">{t('common.all')}</option>
-          <option value="math">{t('perf.activity.math')}</option>
+          <option value="math">{t('perf.activity.exercises')}</option>
           <option value="sudoku">{t('nav.sudoku')}</option>
           <option value="crossword">{t('nav.crosswords')}</option>
           <option value="wordsearch">{t('nav.wordsearch')}</option>
@@ -172,13 +183,13 @@ function Bars({ rows, label }: { rows: { name: string; b: Bucket }[]; label: str
         <tbody>
           {rows.map(({ name, b }) => (
             <tr key={b.key} title={`${name}: ${b.correct}/${b.answered} (${b.accuracy ?? 0}%)`}>
-              <td className="max-w-40 truncate py-1 pe-2">{name}</td>
-              <td className="w-1/2 py-1">
+              <td className="py-1 pe-2">{name}</td>
+              <td className="w-1/4 py-1 sm:w-2/5">
                 <div className="h-3 w-full rounded-sm bg-muted" aria-hidden="true">
                   <div className="h-3 rounded-e-[4px] bg-accent" style={{ width: `${b.accuracy ?? 0}%` }} />
                 </div>
               </td>
-              <td className="py-1 ps-2 text-end tabular-nums" dir="ltr">
+              <td className="py-1 ps-2 text-end whitespace-nowrap tabular-nums" dir="ltr">
                 {`${b.accuracy ?? 0}% · ${b.correct}/${b.answered}`}
               </td>
             </tr>
@@ -235,9 +246,9 @@ function Timeline({ days }: { days: { day: number; answered: number; correct: nu
   );
 }
 
-const KnowledgeView = lazy(() => import('./PerfKnowledge.tsx'));
-const ReportView = lazy(() => import('./PerfReport.tsx'));
-const AchievementsView = lazy(() => import('./PerfAchievements.tsx'));
+const KnowledgeView = later(() => import('./PerfKnowledge.tsx'));
+const ReportView = later(() => import('./PerfReport.tsx'));
+const AchievementsView = later(() => import('./PerfAchievements.tsx'));
 const VIEWS = ['overview', 'knowledge', 'report', 'achievements'] as const;
 type View = (typeof VIEWS)[number];
 
@@ -285,6 +296,13 @@ function Overview() {
     return c ? `${c.id} · ${t.lang === 'ar' ? c.nameAr : c.nameEn}` : id;
   };
   const pct = (v: number | null) => (v === null ? '—' : `${v}%`);
+  const rated = (b: Bucket) => (
+    <li key={b.key}>
+      <bdi dir={dirOf(t.lang, catName(b.key))}>{catName(b.key)}</bdi>
+      {' — '}
+      <bdi dir="ltr">{pct(b.accuracy)}</bdi>
+    </li>
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -317,7 +335,7 @@ function Overview() {
                   <Stat label={t('perf.testsCompleted')} value={String(mm!.testsCompleted)} testId="perf-tests" />
                   <Stat label={t('perf.averageScore')} value={pct(mm!.averageScore)} testId="perf-average" />
                   <Stat label={t('perf.bestScore')} value={pct(mm!.bestScore)} testId="perf-best" />
-                  <Stat label={t('perf.studyTime')} value={fmtDuration(mm!.studyMs)} testId="perf-time" />
+                  <Stat label={t('perf.studyTime')} value={fmtDuration(mm!.mathMs)} testId="perf-time" />
                   <Stat
                     label={t('perf.timePerQuestion')}
                     value={mm!.msPerQuestion === null ? '—' : fmtDuration(mm!.msPerQuestion)}
@@ -345,6 +363,7 @@ function Overview() {
                 <Stat label={t('perf.accuracy')} value={pct(mc.accuracy)} />
                 <Stat label={t('perf.testsCompleted')} value={String(mc.testsCompleted)} />
                 <Stat label={t('perf.averageScore')} value={pct(mc.averageScore)} />
+                <Stat label={t('perf.studyTime')} value={fmtDuration(mc.mathMs)} testId="perf-cs-time" />
                 <Stat
                   label={t('perf.timePerQuestion')}
                   value={mc.msPerQuestion === null ? '—' : fmtDuration(mc.msPerQuestion)}
@@ -369,28 +388,25 @@ function Overview() {
               <p className="mt-1 text-xs text-sub">{t('perf.overTimeNote')}</p>
             </Card>
             <Card title={t('perf.strengths')}>
-              {m.strongest.length === 0 ? (
-                <p className="text-sm text-sub">{t('perf.notEnough', { n: 5 })}</p>
+              {m.strongest.length + m.needsPractice.length === 0 ? (
+                <p className="text-sm text-sub">{t('perf.notEnough', { n: MIN_EVIDENCE })}</p>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <h3 className="mb-1 text-sm font-semibold">{t('perf.strongest')}</h3>
                     <ul className="text-sm" data-testid="perf-strongest">
-                      {m.strongest.map((b) => (
-                        <li key={b.key}>{`${catName(b.key)} — ${pct(b.accuracy)}`}</li>
-                      ))}
+                      {m.strongest.length ? m.strongest.map(rated) : <li className="text-sub">—</li>}
                     </ul>
                   </div>
                   <div>
                     <h3 className="mb-1 text-sm font-semibold">{t('perf.needsPractice')}</h3>
                     <ul className="text-sm" data-testid="perf-weakest">
-                      {m.needsPractice.length ? (
-                        m.needsPractice.map((b) => <li key={b.key}>{`${catName(b.key)} — ${pct(b.accuracy)}`}</li>)
-                      ) : (
-                        <li className="text-sub">—</li>
-                      )}
+                      {m.needsPractice.length ? m.needsPractice.map(rated) : <li className="text-sub">—</li>}
                     </ul>
                   </div>
+                  <p className="text-xs text-sub sm:col-span-2">
+                    {t('perf.strengthsNote', { n: MIN_EVIDENCE, p: STRONG_PERCENT })}
+                  </p>
                 </div>
               )}
             </Card>

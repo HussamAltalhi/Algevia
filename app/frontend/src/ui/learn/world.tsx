@@ -27,11 +27,12 @@ import {
 } from '../../learning/plan.ts';
 import type { Reason } from '../../learning/types.ts';
 import { isFinished, useConceptStates, useKnowledge, type Knowledge } from '../knowledge.ts';
+import { stillHere } from '../arrive.ts';
 import { Btn, useT } from '../kit.tsx';
 import { catName, fmtDay, startPractice } from '../learning.tsx';
-import { Loading } from '../parts.tsx';
-import { Show, useWords } from './content.tsx';
-import { lessonHref, linkButton, MissingNote, textLink } from './shared.tsx';
+import { Loading, linkButton } from '../parts.tsx';
+import { Show, useWords } from './names.tsx';
+import { lessonHref, MissingNote, textLink } from './shared.tsx';
 
 type T = ReturnType<typeof useT>;
 
@@ -200,8 +201,9 @@ export async function openPractice(
   k: Pick<Knowledge, 'events'>,
   now: number,
 ): Promise<boolean> {
+  const here = stillHere();
   const got = await practiceExercises(specs, `${dateKey(now)}|${k.events.length}`, recentIds(k.events, now));
-  startPractice(got.exercises, { kind: 'smart', reasons: got.reasons });
+  if (here()) startPractice(got.exercises, { kind: 'smart', reasons: got.reasons });
   return got.exercises.length > 0;
 }
 

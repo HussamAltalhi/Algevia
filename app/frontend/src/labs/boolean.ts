@@ -20,7 +20,7 @@ export const boolReader =
       if (!(e instanceof BoolError)) throw e;
       const c = [...s.slice(e.pos)][0];
       return c === undefined
-        ? say('The expression is not complete.', 'العبارة غير مكتملة.')
+        ? say('The expression is not complete.', 'التعبير غير مكتمل.')
         : say(
             `“${c}” does not fit at position ${e.pos + 1}.`,
             `الرمز «\u2068${c}\u2069» لا يصلح في الموضع ${e.pos + 1}.`,

@@ -182,7 +182,7 @@ examples:
   - id: ex-ctr-volume
     title: { en: 'Where did the orders go?', ar: 'أين ذهبت الطلبيات؟' }
     problem:
-      - p: { en: 'A shop writes its orders to a file inside the container. Then the container is replaced by one with a new version. The program is a simulation: `start` gives a new container its storage.', ar: 'يكتب متجر طلبياته في ملف داخل الحاوية. ثم تُستبدل بالحاوية حاوية فيها إصدار جديد. البرنامج محاكاة: تعطي الدالة `start` الحاوية الجديدة مكان تخزينها.' }
+      - p: { en: 'A shop writes its orders to a file inside the container. Then the container is replaced by one with a new version. The program is a simulation: `start` gives a new container its storage.', ar: 'يكتب متجر طلبياته في ملف داخل الحاوية. ثم توضع مكان الحاوية حاوية أخرى فيها إصدار جديد. البرنامج محاكاة: تعطي الدالة `start` الحاوية الجديدة مكان تخزينها.' }
       - code:
           lang: typescript
           src: |

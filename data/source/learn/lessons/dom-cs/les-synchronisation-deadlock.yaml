@@ -61,7 +61,7 @@ theory:
           rows:
             - [ { en: 'Mutual exclusion', ar: 'الاستبعاد المتبادل' }, { en: 'a resource is used by one process only', ar: 'لا تستعمل المورد إلا عملية واحدة' }, { en: 'share it, for example for reading only', ar: 'مشاركته، للقراءة فقط مثلًا' } ]
             - [ { en: 'Hold and wait', ar: 'الحجز مع الانتظار' }, { en: 'who holds something asks for more', ar: 'من يحجز شيئًا يطلب المزيد' }, { en: 'ask for everything at once', ar: 'طلب كل شيء دفعة واحدة' } ]
-            - [ { en: 'No preemption', ar: 'عدم السحب' }, { en: 'nothing can be taken away', ar: 'لا يمكن سحب شيء محجوز' }, { en: 'give everything back when a request fails', ar: 'إعادة كل شيء عند فشل الطلب' } ]
+            - [ { en: 'No preemption', ar: 'عدم الانتزاع (no preemption)' }, { en: 'nothing can be taken away', ar: 'لا يُنتزع المورد من العملية التي تحجزه' }, { en: 'give everything back when a request fails', ar: 'إعادة كل شيء عند فشل الطلب' } ]
             - [ { en: 'Circular wait', ar: 'الانتظار الدائري' }, { en: 'the waiting processes form a circle', ar: 'تشكّل العمليات المنتظرة دائرة' }, { en: 'number the resources and take them only in ascending order', ar: 'ترقيم الموارد وأخذها بالترتيب التصاعدي فقط' } ]
       - p:
           en: 'In a resource graph (resource-allocation graph), an arrow $P \to R$ means that $P$ asks for $R$, and $R \to P$ that $R$ is held by $P$. If there is only one instance of every resource, there is a deadlock exactly when the graph has a cycle. If there are several instances, a cycle is still necessary, but no longer sufficient: all four conditions can then hold without a deadlock.'

@@ -1,11 +1,12 @@
 // Algevia 4.0 Release U (F01): a puzzle board in a lesson (src/learn/board.ts), as a real table, so that a screen reader
 // reads it row by row. It keeps the reading direction of the puzzle itself, in both interface languages.
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import type { Board, Sign } from '../../learn/board.ts';
 import { key } from '../../learn/board.ts';
 import { useT } from '../kit.tsx';
+import { later } from '../later.ts';
 
-const ChessView = lazy(() => import('./ChessView.tsx'));
+const ChessView = later(() => import('./ChessView.tsx'));
 
 const SIGN: Record<Sign, string> = { '<': 'M8 1 2 5l6 4', '>': 'M2 1l6 4-6 4', '^': 'M1 8 5 2l4 6', v: 'M1 2l4 6 4-6' };
 /** a sign on the line between two cells; its point faces the smaller number */

@@ -40,7 +40,8 @@ import {
   type RelText,
 } from '../../../labs/er.ts';
 import type { Bi } from '../../../learn/types.ts';
-import { Btn, Field, IconBtn, MathTex, Select } from '../../kit.tsx';
+import { Btn, Field, IconBtn, Select } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { FieldError, TableFrame } from '../../parts.tsx';
 import { CodeNotes, Heading, Verdict, Ltr } from '../cs1.tsx';
 import {

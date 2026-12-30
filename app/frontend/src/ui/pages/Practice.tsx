@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SqlSandbox } from '../SqlSandbox.tsx';
 import {
   ChevronDown,
@@ -17,10 +17,10 @@ import {
   X,
 } from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
-import { ALL_CATEGORIES, CS_DOMAIN_CATEGORIES, MATH_CATEGORIES, generateBatch } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES, CS_DOMAIN_CATEGORIES, MATH_CATEGORIES } from '../../engines/catalog.ts';
+import { generators } from '../../engines/load.ts';
 import { Rng } from '../../core/rng.ts';
 import { loadById, loadFromCorpus } from '../../data/corpus.ts';
-import { reverifyImported, withCurrentVersions } from '../../data/importCheck.ts';
 import {
   download,
   exportBatch,
@@ -36,7 +36,8 @@ import { runInWorker } from '../../workers/client.ts';
 import { GenOptionsPanel, applicable, useOptionSpace } from '../GenOptions.tsx';
 import { optionProblem, type GenConstraints } from '../../engines/math/options.ts';
 import { pushRecent, toggleFavorite, useFavorites, useSettings } from '../../settings/store.ts';
-import { Btn, Card, Field, IconBtn, LevelBadge, MathTex, Select, Steps, copyText, useT } from '../kit.tsx';
+import { Btn, Card, Field, IconBtn, LevelBadge, NumInput, Select, copyText, useT } from '../kit.tsx';
+import { MathTex, Steps } from '../math.tsx';
 import { LabLink, LessonLink, RelatedLink } from '../lessonLink.tsx';
 import { EmptyState, PageHeader, Pager } from '../parts.tsx';
 import {
@@ -133,6 +134,8 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
   // FB-05: a hand-over from Results History (retry incorrect / repeat a test) opens the right activity
   const launch = useLaunch();
   const [activity, setActivity] = useState<Activity>(launch ? launch.activity : (saved?.activity ?? 'browse'));
+  /** a test is under way: the page shows it alone */
+  const [testing, setTesting] = useState(false);
   const [filter, setFilter] = useState(saved?.filter ?? '');
   const [levelFilter, setLevelFilter] = useState<number | 'all'>(saved?.levelFilter ?? 'all');
   const [page, setPage] = useState(saved?.page ?? 0);
@@ -140,7 +143,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
   const [single, setSingle] = useState(saved?.single ?? 0);
   const [selected, setSelected] = useState<Set<string>>(saved?.selected ?? new Set());
   const [busy, setBusy] = useState<{ n: number; cancel: () => void; label?: string } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<ReactNode>(null);
   // R-011: a refused file whose refused exercises all have a current version — the batch to load if the user accepts
   const [offer, setOffer] = useState<{ batch: Exercise[]; text: string; done: string } | null>(null);
   const [copyContent, setCopyContent] = useState<CopyContent>(saved?.copyContent ?? 'q');
@@ -184,6 +187,12 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
     });
   });
   const filterRef = useRef<HTMLInputElement>(null);
+  /** a new exercise is being made; the batch as it is now, for whatever waited for a script */
+  const making = useRef(false);
+  const latest = useRef(b.items);
+  useEffect(() => {
+    latest.current = b.items;
+  }, [b.items]);
   const fileRef = useRef<HTMLInputElement>(null);
   const quantity = Math.max(1, Math.min(5000, qtyChoice === 'custom' ? custom : qtyChoice));
 
@@ -201,6 +210,16 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
     [filter, levelFilter],
   );
   const visible = useMemo(() => b.items.filter(matches), [b.items, matches]);
+  const clearFilter = () => {
+    setFilter('');
+    setLevelFilter('all');
+    setPage(0);
+  };
+  const noMatch = (
+    <EmptyState action={<Btn onClick={clearFilter}>{t('practice.clearFilter')}</Btn>} testId="practice-no-match">
+      {t('practice.noMatch', { n: b.items.length })}
+    </EmptyState>
+  );
   const pages = Math.max(1, Math.ceil(visible.length / pageSize));
   const pageItems = visible.slice(page * pageSize, (page + 1) * pageSize);
 
@@ -275,12 +294,14 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
       }
     } catch (e) {
       if (String(e).includes('cancelled')) setNotice(null);
-      else
-        setNotice(isNetworkFailure(e) ? t('practice.offlineNotCached') : t('practice.batchFailed', { why: String(e) }));
+      else setNotice(isNetworkFailure(e) ? <NotStored /> : t('practice.batchFailed', { why: String(e) }));
     } finally {
       setBusy(null);
     }
   }, [mixed, cats, category, source, quantity, level, seed, constraints, space, b, t]);
+  // "New" and the check of an imported file need the generators. They are fetched once the page stands, so that both
+  // also work when the connection is lost during the first visit, before the app is stored on the device.
+  useEffect(() => void import('../../data/importCheck.ts').catch(() => undefined), []);
 
   const doCopy = async (onlySelected: boolean) => {
     const list = onlySelected ? b.items.filter((e) => selected.has(e.id)) : visible;
@@ -314,6 +335,9 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
     try {
       const list = importBatch(await readFileText(f));
       setBusy({ n: 0, label: 'practice.checking', cancel: () => (cancelled = true) });
+      const check = await import('../../data/importCheck.ts').catch(() => null);
+      if (!check) return setNotice(t('practice.checkFailed'));
+      const { reverifyImported, withCurrentVersions } = check;
       const { accepted, rejected } = await reverifyImported(list, loadById, (n) => {
         if (cancelled) throw new Error('cancelled');
         setBusy((x) => (x ? { ...x, n } : x));
@@ -403,10 +427,10 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
           </div>
         }
       />
-      {!mixed && <LessonLink covers={category} />}
-      {!mixed && <LabLink category={category} />}
-      {!mixed && <RelatedLink covers={category} />}
-      <Card>
+      {!mixed && !testing && <LessonLink covers={category} />}
+      {!mixed && !testing && <LabLink category={category} />}
+      {!mixed && !testing && <RelatedLink covers={category} />}
+      <Card className={testing ? 'hidden' : ''}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {mixed ? (
             <fieldset className="col-span-2 sm:col-span-3 lg:col-span-6">
@@ -458,14 +482,14 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
                 <option value="custom">{t('common.custom')}</option>
               </Select>
               {qtyChoice === 'custom' && (
-                <input
-                  type="number"
+                <NumInput
                   min={1}
                   max={5000}
                   value={custom}
-                  onChange={(e) => setCustom(Number(e.target.value))}
-                  className="focus-ring w-20 rounded-md border border-control bg-surface px-2 text-sm"
+                  onValue={setCustom}
+                  className="w-20 px-2"
                   aria-label={t('common.custom')}
+                  data-testid="practice-custom"
                 />
               )}
             </div>
@@ -561,7 +585,9 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
 
       {activity === 'practice' && (
         <PracticeRunner
-          items={visible}
+          items={b.items}
+          shows={matches}
+          noMatch={noMatch}
           single={mode === 'single'}
           language={t.lang}
           origin={launchedOrigin}
@@ -574,6 +600,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
           load={loadForTest}
           language={t.lang}
           launch={launch?.activity === 'test' ? launch : null}
+          onRunning={setTesting}
           onRetryIncorrect={(list) => {
             b.replace(list);
             setActivity('practice');
@@ -655,13 +682,7 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
               ))}
             </Select>
           </Field>
-          <Btn
-            variant="ghost"
-            onClick={() => {
-              setFilter('');
-              setLevelFilter('all');
-            }}
-          >
+          <Btn variant="ghost" onClick={clearFilter}>
             {t('practice.clearFilter')}
           </Btn>
           <Field label={t('practice.copyWhat')}>
@@ -690,6 +711,8 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
 
       {activity !== 'browse' ? null : b.items.length === 0 ? (
         <EmptyState>{t('practice.empty')}</EmptyState>
+      ) : !visible.length ? (
+        noMatch
       ) : mode === 'single' ? (
         <SingleView
           ex={visible[Math.min(single, visible.length - 1)]}
@@ -697,21 +720,30 @@ export default function Practice({ mixed, domain = 'math' }: { mixed: boolean; d
           total={visible.length}
           onPrev={() => setSingle((i) => Math.max(0, i - 1))}
           onNext={() => setSingle((i) => Math.min(visible.length - 1, i + 1))}
-          onNew={() => {
+          onNew={async () => {
             // AUD-019: `single` counts in the filtered list; the new exercise goes right after the current one in
             // the batch, and if it does not match the filter the filter is cleared so that it can be shown
+            if (making.current) return;
+            making.current = true;
             const cur = visible[Math.min(single, visible.length - 1)];
-            const created = generateBatch({
+            const slow = setTimeout(() => setNotice(t('common.loading')), 300); // only a first visit waits for them
+            const made = await generators().catch(() => null);
+            clearTimeout(slow);
+            making.current = false;
+            setNotice(made ? null : t('practice.newFailed'));
+            const now = latest.current;
+            const at = now.indexOf(cur) + 1;
+            if (!made || !at) return; // or another batch was made meanwhile
+            const created = made.generateBatch({
               categoryId: cur.category,
               difficulty: cur.difficulty,
               quantity: 1,
               seed: newSeed(),
               idPrefix: 'G-',
-              avoid: new Set(b.items.map((e) => e.fingerprint)),
+              avoid: new Set(now.map((e) => e.fingerprint)),
             }).exercises[0];
             if (!created) return;
-            const at = b.items.indexOf(cur) + 1;
-            const next = [...b.items.slice(0, at), created, ...b.items.slice(at)];
+            const next = [...now.slice(0, at), created, ...now.slice(at)];
             const keepFilter = matches(created);
             if (!keepFilter) {
               setFilter('');
@@ -783,6 +815,18 @@ interface RowProps {
   isFav: (id: string) => boolean;
 }
 
+/** Offline, and the exercises are not stored here: what still works, and the way to the downloads. */
+function NotStored() {
+  const t = useT();
+  return (
+    <>
+      {t('practice.offlineNotCached')}{' '}
+      <a href="#/offline" className="focus-ring rounded text-accent underline underline-offset-2">
+        {t('nav.offline')}
+      </a>
+    </>
+  );
+}
 function Instruction({ ex }: { ex: Exercise }) {
   const t = useT();
   return <p className="mb-1 text-xs text-sub">{t(ex.question.instructionKey)}</p>;
@@ -1072,7 +1116,7 @@ function SingleView(
         <code className="text-sub">{ex.id}</code>
         <LevelBadge level={ex.difficulty} />
         <ImportedBadge ex={ex} />
-        <span className="text-sub">{`${p.index + 1} / ${p.total}`}</span>
+        <span className="text-sub" dir="ltr">{`${p.index + 1} / ${p.total}`}</span>
         <IconBtn label={p.isFav(ex.id) ? t('practice.unfavorite') : t('practice.favorite')} onClick={() => p.fav(ex)}>
           <Star size={16} fill={p.isFav(ex.id) ? 'currentColor' : 'none'} />
         </IconBtn>

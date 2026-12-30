@@ -2,7 +2,7 @@
 import '../i18n/shortcuts.strings.ts';
 import { useSettings } from '../settings/store.ts';
 import { useT } from './i18n.ts';
-import { NAV_GROUPS } from './nav.ts';
+import { PAGES } from './nav.ts';
 import { Dialog } from './overlay.tsx';
 import { SHORTCUTS, type Group } from './shortcuts.ts';
 
@@ -10,14 +10,15 @@ const MAC = /mac|iphone|ipad/i.test(navigator.platform);
 const NAMES: Record<string, string> = {
   mod: MAC ? '⌘' : 'Ctrl',
   alt: MAC ? '⌥' : 'Alt',
-  arrowright: '→',
-  arrowleft: '←',
   escape: 'Esc',
 };
-const LABEL = Object.fromEntries(NAV_GROUPS.flatMap((g) => g.items.map((i) => [i.r, i.label])));
+const LABEL = Object.fromEntries(PAGES.map((i) => [i.r, i.label]));
 
 function Keys({ keys }: { keys: string }) {
   const t = useT();
+  // "next" is the way one reads: to the left in Arabic (pages/Practice.tsx)
+  const arrows: Record<string, string> =
+    t.lang === 'ar' ? { arrowright: '←', arrowleft: '→' } : { arrowright: '→', arrowleft: '←' };
   return (
     <span className="flex shrink-0 items-center gap-1" dir="ltr">
       {keys.split(/([+ ])/).map((k, i) =>
@@ -27,7 +28,7 @@ function Keys({ keys }: { keys: string }) {
           </span>
         ) : (
           <kbd key={i} className="code min-w-6 rounded border border-control px-1 text-center text-xs">
-            {NAMES[k] ?? k.toUpperCase()}
+            {NAMES[k] ?? arrows[k] ?? k.toUpperCase()}
           </kbd>
         ),
       )}

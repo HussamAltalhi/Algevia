@@ -4,7 +4,8 @@ import { tableParts } from '../../../learn/tutor.ts';
 import { evalBool, truthTable } from '../../../viz/models.ts';
 import { boolReader, tableText, writeBool } from '../../../labs/boolean.ts';
 import { latinDigits } from '../../../labs/read.ts';
-import { MathTex, useT } from '../../kit.tsx';
+import { useT } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { bi, CopyBtn, DataTable, FixInput, Note, panel, Result, Text, TextField, useBi, useField } from '../kit.tsx';
 
 const read = boolReader('ABCD');
@@ -41,7 +42,7 @@ function Table({ start }: { start: string }) {
             <MathTex tex={`F = ${writeBool(f.value!)}`} />
           </p>
           <DataTable
-            label={w(bi('Truth table of F', 'جدول الصواب للعبارة F'))}
+            label={w(bi('Truth table of F', 'جدول الصواب للتعبير F'))}
             testId="table"
             head={['#', ...r.table.vars, ...r.inner.map((p) => writeBool(p)), 'F'].map((h) => ({
               title: h === '#' ? h : <MathTex tex={h} />,
@@ -60,7 +61,7 @@ function Table({ start }: { start: string }) {
               <Text
                 b={bi(
                   'This expression has {n} inner parts. Columns for parts are shown for at most {m}, so only F has one here.',
-                  'في هذه العبارة {n} من الأجزاء الداخلية. وتظهر أعمدة الأجزاء إذا لم يزد عددها على {m}، فلا يظهر هنا إلا عمود F.',
+                  'في هذا التعبير {n} من الأجزاء الداخلية. وتظهر أعمدة الأجزاء إذا لم يزد عددها على {m}، فلا يظهر هنا إلا عمود F.',
                 )}
                 p={{ n: r.parts, m: MAX_PARTS }}
               />
@@ -115,7 +116,7 @@ export default [
     how: [
       bi(
         'Type an expression with the variables `A` to `D`. Every part gets a column of its own, inner parts first.',
-        'اكتب عبارة بالمتغيرات من `A` إلى `D`. لكل جزء عمود خاص به، والأجزاء الداخلية أولًا.',
+        'اكتب تعبيرًا بالمتغيرات من `A` إلى `D`. لكل جزء عمود خاص به، والأجزاء الداخلية أولًا.',
       ),
       bi(
         'Read a row from left to right: each column follows from the ones before it.',
@@ -132,6 +133,7 @@ export default [
     ),
     presets: [
       { title: bi('Exactly one of two', 'واحد فقط من اثنين'), start: "A'B + AB'" },
+      { title: bi('If … then', 'إذا … فإن'), start: 'A → B' },
       { title: bi('De Morgan', 'دي مورغان'), start: "(A + B)' ⊕ A'B'" },
       { title: bi('Majority of three', 'أغلبية من ثلاثة'), start: 'AB + BC + AC' },
       { title: bi('Four variables', 'أربعة متغيرات'), start: "(A ⊕ B)(C + D')" },

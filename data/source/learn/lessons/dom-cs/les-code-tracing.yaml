@@ -210,7 +210,7 @@ examples:
     steps:
       - text: { en: 'From 10 the values are 8, 6, 4, 2, 0. The goal is hit after 5 passes.', ar: 'ابتداءً من 10 تكون القيم 8 و6 و4 و2 و0. يُصاب الهدف بعد 5 مرات.' }
       - text: { en: 'With 0 the condition is false at once. The body does not run, and that is correct.', ar: 'مع 0 يكون الشرط خاطئًا منذ البداية. لا يُنفَّذ جسم الحلقة، وهذا صحيح.' }
-      - text: { en: 'From 7 the values are 5, 3, 1, -1, and so on. They are all odd, so none of them is 0.', ar: 'ابتداءً من 7 تكون القيم 5 و3 و1 و-1 وهكذا. كلها فردية، فلا يساوي أي منها 0.' }
+      - text: { en: 'From 7 the values are 5, 3, 1, $-1$, and so on. They are all odd, so none of them is 0.', ar: 'ابتداءً من 7 تكون القيم 5 و3 و1 و$-1$ وهكذا. كلها فردية، فلا يساوي أي منها 0.' }
         math: '7 - 100 \cdot 2 = -193'
       - text: { en: 'The condition `x > 0` is safer: it becomes false even if the goal is jumped over.', ar: 'الشرط `x > 0` أكثر أمانًا، لأنه يصبح خاطئًا حتى لو قفزت الحلقة فوق الهدف.' }
     result: { en: 'From $10$ the loop ends after $5$ passes, and from $0$ it does not run at all. From $7$ it would never end.', ar: 'ابتداءً من $10$ تنتهي الحلقة بعد $5$ مرات، وابتداءً من $0$ لا تعمل أصلًا. أما ابتداءً من $7$ فلا تنتهي أبدًا.' }
@@ -318,8 +318,8 @@ checks:
     correct: [2]
     given: { x: 9, options: ['while x > 0 do x ← x - 2', 'while x ≠ 0 do x ← x - 3', 'while x ≠ 0 do x ← x - 2', 'while x > 9 do x ← x + 1'] }
     explain:
-      en: 'In steps of 2 the odd number 9 goes from 1 to -1 and never meets 0. In steps of 3 it meets 0, and `x > 0` also becomes false below 0. The last loop does not even start, because 9 is not greater than 9.'
-      ar: 'بخطوات مقدارها 2 ينتقل العدد الفردي 9 من 1 إلى -1 ولا يمر بالقيمة 0. وبخطوات مقدارها 3 يبلغ 0، كما يصبح `x > 0` خاطئًا تحت 0. أما الحلقة الأخيرة فلا تبدأ أصلًا، لأن 9 ليس أكبر من 9.'
+      en: 'In steps of 2 the odd number 9 goes from 1 to $-1$ and never meets 0. In steps of 3 it meets 0, and `x > 0` also becomes false below 0. The last loop does not even start, because 9 is not greater than 9.'
+      ar: 'بخطوات مقدارها 2 ينتقل العدد الفردي 9 من 1 إلى $-1$ ولا يمر بالقيمة 0. وبخطوات مقدارها 3 يبلغ 0، كما يصبح `x > 0` خاطئًا تحت 0. أما الحلقة الأخيرة فلا تبدأ أصلًا، لأن 9 ليس أكبر من 9.'
     check: { by: script }
 practice: { categories: [CS09] }
 related: [les-programming-fundamentals, les-debugging, les-sorting-searching, les-complexity]

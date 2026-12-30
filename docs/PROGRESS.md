@@ -1,6 +1,66 @@
-# Progress — Algevia V2.0
+# Progress — Algevia
 
 Last update: 2026-12-30. Evidence links point to `reports/`.
+
+## 2026-12-30 — Algevia 4.0 Release AA: integration and completion (D-90), on `release-aa-integration`
+
+- **Read again:** the brief, line by line against the app, by two AI agents whose only task was to find what is missing. Personal learning, puzzles, workspace and
+  synchronisation: 226 demands, 200 met, 26 partly, none missing. Content, laboratories, tools and design: 23 points. Three more agents read the changed code and named 29 faults. All are
+  corrected, each with a test where a test can show it. Decisions: D-90. What a user notices: `docs/RELEASE_NOTES.md`. No requirement changed its status; the evidence in
+  `docs/ALGEVIA_4_REQUIREMENTS.md` names what was added.
+- **Built (REAL):** the lesson on evaluation methods, more theory in ten lessons, 25 terms and seven references (content 1.6.0); one Arabic word for one thing in the whole
+  app; pages that open at their top and are found again on "Back"; formulas that a screen reader can read; the laboratory *Functions and graphs* in place of the page with
+  the same drawings; page design 3 for workbooks; one rule for strong and weak categories; goals whose date can be changed; the register
+  `docs/CURRICULUM.md`. No exercise, dataset, generator version, Worker or migration changed.
+- **Every page looked at (REAL, Edge):** a program opened 3,285 views in seven combinations of language, theme and width (360 to 1920 px) and looked for sideways scrolling, clipped or
+  overlapping text, weak contrast, controls without a name, small targets and errors. Visual run of the final build: 35 pages in six combinations, no sideways scrolling, no weak contrast, no
+  error. All 23,749 different Arabic texts and the texts of 759,459 worked steps were drawn and measured for numbers and signs that stand the wrong way round. Keys were typed into 1,728
+  text fields on 503 pages: each keeps the cursor.
+- **Old data and old puzzles (REAL, one browser, artificial records):** the update from 3.5.1 (24 results, 6 items, 6 saved boards, 6 settings) and from Release Z (58, 22, 7, 7): nothing lost,
+  nothing changed. One unfinished puzzle of each of the 17 types of 3.5.1 went on, and so did the five newer types, an open test, a running exam, a lesson, a stored workbook and downloads,
+  also without a connection. The same seeds give the same 606 puzzles and 6,600 exercises as the original program of 3.5.1.
+- **Loading (REAL, processor slowed four times):** the first visit needs 532 KB in 91 requests (3.5.1: 718 KB, 103 requests; Release Z: 802 KB), and the heading of Home stands after 781 ms (874). The
+  start needs more calculation than in 3.5.1 (longest 118 ms, before 57). All numbers: `docs/ALGEVIA_4_FINAL_REPORT.md` §33.
+- **Found by the checks of this release itself:** faults that its own changes had brought, corrected before the first commit and each held by a test: the start page loaded every exercise
+  generator again through a helper; a file could not be imported when the connection was lost during the very first visit; an import said "not a valid batch" when the code that checks it had not
+  arrived; a digit could stand in a crossword; Escape did not close a question after a double click.
+- **Synchronisation (REAL, local D1):** unchanged in what it does; 1,000 long random histories of several devices passed, and all 42 cloud browser tests.
+- **Offline (REAL, Edge, final build):** 56 of 56 checks.
+- **Regression gate (REAL, local, Edge, `--full --run`):** 26 of 26, working tree clean: 2,106 unit tests, 412 browser tests, 42 cloud browser tests (real Worker on a local D1), 150 Worker
+  tests, 216 Python tests. All seven datasets verified again: 129,000 answers, 759,459 steps, no duplicate. Lessons: 1,855 examples and questions, 1,802 by a program and 53 by reading, 2,061
+  calculations, 253 programs, 300 chess positions. First load 220.3 of 230 KB, start page 298.1 of 320 (new limit), shell 6,118 of 6,200. Afterwards only its results were entered in documents.
+  Sub-path build: 35 of 35 checks with every data file.
+- **First round on GitHub (REAL), `6087c21`:** six of eight checks passed. Both runs of the app check failed in the same one of 412 browser tests: right after a click on a tab it typed a
+  function into the view that was just leaving. The app was right. In an older Chromium on this computer the test failed 7 of 16 times, in Edge never. With every change of the address
+  250 ms late, five more places like it showed up in seven tests. All are corrected; then 411 of 412 browser tests passed with late addresses, late files and a busy database at once (the
+  last one only knows its usual port), and all 42 cloud browser tests. The rule: `docs/TESTING_GUIDE.md`.
+- **A fault of the app, found by the gate for these corrections (REAL):** one of 412 browser tests pressed a key before the app listened for keys. The listeners for keys and for a new
+  address came only after the first picture had been drawn. A tap on the menu in that moment changed the address and not the page, and the same link did nothing afterwards; shown with
+  3.5.1, with Release Z and with this build. Now they are there with the picture (`App.tsx`). Two new tests tap and press in that very moment: both failed before the correction and
+  passed 12 of 12 times after it. With everything that React does after drawing 350 ms late, 412 of 414 browser tests pass; the other two cannot run in that set-up (one knows only its usual
+  port, one waits for more than a thousand frames).
+- **Full gate on the corrected state (REAL, `--full --run`):** 26 of 26, working tree clean, 414 browser tests; the other numbers as above. Afterwards only its results were entered in documents.
+- **Not verified:** Safari, Firefox, real phones, a printer and a screen reader; no expert of a subject, no lawyer and no native speaker has read all lessons. The list of
+  limits: `docs/ALGEVIA_4_FINAL_REPORT.md` §39.
+- **Next:** green checks on GitHub, then publishing, which the owner has approved. After that no new programme starts; development waits for the owner's feedback.
+
+## 2026-12-30 — Algevia 4.0 Release Z released (D-89)
+
+- **Cloud service first (REAL, with the owner's approval),** after all eight checks of the commit `51ef563` had passed.
+  - *Staging:* version `0881b50f`, 18 of 18 health checks with schema 8, no row changed (migration `0008` was applied there before the measurement).
+  - *Backup:* a private export of the production database, verified by its checksum and restored into an isolated local database.
+  - *Production:* 23 of 23 health checks before. Migration `0008` applied. The row counts of every table are the same before and after it, and again after
+    the release (results 2, puzzles 0, favourites 2, settings 7; the two new tables are empty). The Worker before passed 23 of 23 on the new database, too.
+    New version `ade68163`: 23 of 23, health schema 8.
+- **Released (REAL):** PR #41 merged as `9bf1515` (tree identical to the tested `51ef563`); Pages run 52645904284 passed, all seven jobs. Its last job confirmed for
+  the first time that the server delivers exactly the release that was built.
+- **Live checks (REAL, Edge, synthetic records):** `verify-deployment --all-chunks` 35 of 35 (every dataset chunk, 169 Learning Center files, content 1.4.0; shell
+  `c40e3aa6ab8d`), the offline check 56 of 56, and the 61 tests of `academy.spec.ts` and `puzzles.spec.ts`. The live page may connect to its own origin and to the
+  Worker only.
+- **Rollback targets:** site `2ea881c` first, then Worker `1e28a815`. The two new tables can stay; older versions ignore them.
+- **Requirements:** G06 was the last open one; all 99 are fully implemented. Release AA checks them once more.
+- **Not verified:** no unfinished puzzle and no lesson progress has travelled through the live service yet, because that needs the owner's sign-in; the tests
+  cover it on a local D1, and synthetic puzzles travelled through a copy of the service on staging.
 
 ## 2026-12-29 — Algevia 4.0 Release Z: workspace, search, offline content, several devices (D-89), on `release-z-workspace`
 

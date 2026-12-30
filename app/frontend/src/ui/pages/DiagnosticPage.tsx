@@ -10,22 +10,25 @@ import { setLaunch } from '../../learning/launch.ts';
 import {
   DIAGNOSTIC_KIND,
   diagnosticPlan,
+  nextCheck,
   placeLessons,
   startingPoint,
   type DiagnosticRun,
   type LessonPlacement,
 } from '../../learning/placement.ts';
+import type { CheckAnswer } from '../../learning/concepts.ts';
 import { putItem } from '../../learning/store.ts';
 import { loadTestExercises } from '../../learning/tests.ts';
 import { clockNow } from '../../learning/timer.ts';
 import type { LearningSession, TestConfig } from '../../learning/types.ts';
+import { stillHere } from '../arrive.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
-import { ReadingSelect, Say, Show, SomeMissing, useWords } from '../learn/content.tsx';
+import { Name, ReadingSelect, Show, SomeMissing, useWords } from '../learn/names.tsx';
 import { CheckView } from '../learn/LessonView.tsx';
-import { lessonHref, linkButton, textLink } from '../learn/shared.tsx';
+import { lessonHref, textLink } from '../learn/shared.tsx';
 import { PracticeButton, StartHere, World, type WorldData } from '../learn/world.tsx';
 import { fmtDay } from '../learning.tsx';
-import { Alert, PageHeader } from '../parts.tsx';
+import { Alert, PageHeader, linkButton } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
 
 const go = (hash: string) => void (location.hash = hash);
@@ -44,11 +47,12 @@ export function PathSelect({
   label: string;
   testId: string;
 }) {
+  const t = useT();
   const say = useWords();
   return (
     <Field label={label} className="min-w-0 max-w-full">
       <Select value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId} className="max-w-full">
-        <option value="">—</option>
+        <option value="">{t('dia.choose')}</option>
         {pathsByDomain(x).map(({ d, paths }) => (
           <optgroup key={d.id} label={say(d.title)}>
             {paths.map((p) => (
@@ -69,6 +73,7 @@ function Exercises({ path, categories, w }: { path: string; categories: string[]
   const mine = w.k.sessions.filter((s) => s.mode === 'test' && s.config?.path === path);
   const open = mine.find((s) => s.status === 'active');
   const start = async () => {
+    const here = stillHere();
     const cfg: TestConfig = {
       categories,
       level: 'mixed',
@@ -84,6 +89,7 @@ function Exercises({ path, categories, w }: { path: string; categories: string[]
       // offline without the datasets: the same generators make the questions here
       .catch(async () => ({ exercises: await loadTestExercises(generated), config: generated }));
     if (!got.exercises.length) return false;
+    if (!here()) return true;
     setLaunch({ activity: 'test', ...got, config: { ...got.config, quantity: got.exercises.length } });
     go(pageOf(categories));
     return true;
@@ -111,8 +117,10 @@ function Exercises({ path, categories, w }: { path: string; categories: string[]
   );
 }
 
-function Questions({ path, lessons }: { path: string; lessons: string[] }) {
+function Questions({ path, lessons, answers: all }: { path: string; lessons: string[]; answers: CheckAnswer[] }) {
   const got = useLoaded(`diag-${path}`, () => loadLessons(lessons));
+  // as it was when the questions were opened: an answer given here must not exchange the question under it
+  const [before] = useState(all);
   const [run] = useState(() => ({ id: `${DIAGNOSTIC_KIND}:${ulid()}`, at: Date.now() }));
   const answers = useRef<DiagnosticRun['answers']>([]);
   const answered = (lesson: string, check: string, ok: boolean) => {
@@ -127,14 +135,17 @@ function Questions({ path, lessons }: { path: string; lessons: string[] }) {
         <div className="flex flex-col gap-5" data-testid="diagnostic-checks">
           {list
             .filter((l) => l !== null)
-            .map((l, i) => (
-              <div key={l.id} className="flex flex-col gap-2">
-                <span className="text-xs text-sub">
-                  <Say b={l.title} />
-                </span>
-                <CheckView k={l.checks[0]} n={i + 1} onAnswer={(ok) => answered(l.id, l.checks[0].id, ok)} />
-              </div>
-            ))}
+            .map((l, i) => {
+              const k = nextCheck(l.id, l.checks, before);
+              return (
+                <div key={l.id} className="flex flex-col gap-2" data-check={k.id}>
+                  <span className="text-xs text-sub">
+                    <Name b={l.title} />
+                  </span>
+                  <CheckView k={k} n={i + 1} onAnswer={(ok) => answered(l.id, k.id, ok)} />
+                </div>
+              );
+            })}
           <SomeMissing list={list} />
         </div>
       )}
@@ -217,7 +228,7 @@ function Diagnostic({ p, w }: { p: Path; w: WorldData }) {
         <Card title={t('dia.checks')}>
           <p className="mb-3 text-sm text-sub">{t('dia.checks.note')}</p>
           {asking ? (
-            <Questions path={p.id} lessons={plan.checks} />
+            <Questions path={p.id} lessons={plan.checks} answers={w.k.answers} />
           ) : (
             <Btn
               variant={plan.categories.length ? 'default' : 'primary'}

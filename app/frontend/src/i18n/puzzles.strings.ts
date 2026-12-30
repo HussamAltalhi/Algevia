@@ -5,16 +5,16 @@ import { addStrings } from './strings.ts';
 const T: Record<string, [en: string, ar: string]> = {
   // ---------- rules
   'logic.rules.chess': [
-    'Find the move that solves the task: force mate in one, two or three moves (#1, #2 and #3 in the list of levels), or win a piece (+). Move by choosing a piece and then a square, with the arrow keys and Enter, or by typing the move. The opponent answers with the defence that lasts longest. Exactly one first move is right; from the second move on, every move that keeps the mate is accepted.',
-    'ابحث عن النقلة التي تحل المهمة: فرض كش مات في نقلة أو نقلتين أو ثلاث (في قائمة المستويات \u2066#1\u2069 و\u2066#2\u2069 و\u2066#3\u2069)، أو كسب قطعة (\u2066+\u2069). اختر قطعة ثم مربعًا، أو استعمل الأسهم ومفتاح الإدخال، أو اكتب النقلة. يرد الخصم بأطول دفاع. النقلة الأولى الصحيحة واحدة فقط؛ وابتداءً من النقلة الثانية تُقبل كل نقلة تُبقي كش مات محتومًا.',
+    'Find the move that solves the task: force mate in one, two or three moves, or win a piece. The opponent answers with the defence that lasts longest. Exactly one first move is right.',
+    'ابحث عن النقلة التي تحل المهمة: فرض كش مات في نقلة أو نقلتين أو ثلاث، أو كسب قطعة. يرد الخصم بأطول دفاع. النقلة الأولى الصحيحة واحدة فقط.',
   ],
   'logic.rules.cryptogram': [
-    'Every letter of a sentence is replaced by another letter: the same letter always by the same one, and never by itself. Find the sentence. The small letter is the printed one; put the true letter above it. It then appears everywhere at once.',
-    'استُبدل كل حرف في الجملة بحرف آخر: لكل حرف بديل واحد في الجملة كلها، ولا يبقى أي حرف على حاله. اكتشف الجملة. الحرف الصغير هو الحرف المطبوع، فضع الحرف الحقيقي فوقه، ويظهر عندئذ في كل مواضعه.',
+    'Every letter of a sentence is replaced by another letter: the same letter always by the same one, and never by itself. Find the sentence. The small letter is the printed one; put the true letter above it.',
+    'استُبدل كل حرف في الجملة بحرف آخر: لكل حرف بديل واحد في الجملة كلها، ولا يبقى أي حرف على حاله. اكتشف الجملة. الحرف الصغير هو الحرف المطبوع، فضع الحرف الحقيقي فوقه.',
   ],
   'logic.rules.anagram': [
     'Put the letters of each word back in order. Up to level 3 the clue helps; from level 4 only the theme is shown. If the letters allow several words of the word list, each of them counts.',
-    'أعد ترتيب حروف كل كلمة. حتى المستوى 3 يساعدك التعريف، ومن المستوى 4 يظهر الموضوع فقط. إذا سمحت الحروف بأكثر من كلمة من قائمة الكلمات فكل واحدة منها صحيحة.',
+    'أعد ترتيب حروف كل كلمة. حتى المستوى 3 يساعدك دليل الكلمة، ومن المستوى 4 يظهر الموضوع فقط. إذا سمحت الحروف بأكثر من كلمة من قائمة الكلمات فكل واحدة منها صحيحة.',
   ],
   'logic.rules.arithcross': [
     'Fill the empty cells so that every equation across and down is true. Each number below the board is used exactly once; one that is listed twice or marked ×2 is used twice. There is one solution.',
@@ -24,6 +24,25 @@ const T: Record<string, [en: string, ar: string]> = {
     'Calculate without paper: one try for each question, whole numbers only. How many answers are right and how much active time you needed are shown side by side and never combined into one number.',
     'احسب دون ورقة: محاولة واحدة لكل سؤال، والأعداد صحيحة فقط. يُعرض عدد الإجابات الصحيحة والوقت الفعلي الذي احتجته كل على حدة، ولا يُدمجان في رقم واحد.',
   ],
+  // ---------- every puzzle (Release AA, D-90)
+  'play.full': ['Everything is filled in, but not everything is right yet.', 'كل شيء مملوء، لكن ليس كله صحيحًا بعد.'],
+  'play.revealConfirm': [
+    'This ends the attempt: it counts as “solution shown”.',
+    'ينهي هذا المحاولة، وتُسجَّل على أن الحل عُرض.',
+  ],
+  'play.restartConfirm': [
+    'Everything you entered is cleared. Time and hints go on counting.',
+    'يُمحى كل ما أدخلته، ويستمر حساب الوقت والتلميحات.',
+  ],
+  'play.roundConfirm': ['This round ends here and is not counted as a result.', 'تنتهي هذه الجولة هنا ولا تُحسب نتيجة.'],
+  'cw.keys': [
+    'The arrow keys go from cell to cell. A letter goes on to the next cell of the word, Backspace in an empty cell goes back, and Space changes between across and down.',
+    'تنقلك الأسهم من خانة إلى خانة. بعد كتابة الحرف تنتقل إلى الخانة التالية في الكلمة، ومفتاح المسح في خانة فارغة يعيدك إلى السابقة، ومفتاح المسافة يبدّل بين الأفقي والعمودي.',
+  ],
+  'logic.type': ['Type of puzzle', 'نوع اللغز'],
+  'logic.filled': ['Filled in: {n} of {total}', 'المملوء: {n} من {total}'],
+  'logic.filled.nonogram': ['Cells shaded: {n} of {total}', 'الخانات المظللة: {n} من {total}'],
+  'logic.filled.mines': ['Cells marked: {n} of {total}', 'الخانات المعلَّمة: {n} من {total}'],
   'logic.language': ['Language of the puzzle', 'لغة اللغز'],
   'logic.lang.ar': ['Arabic', 'العربية'],
   'logic.lang.en': ['English', 'الإنجليزية'],
@@ -113,6 +132,47 @@ const T: Record<string, [en: string, ar: string]> = {
   'men.left': ['Time left', 'الوقت المتبقي'],
 
   // ---------- chess
+  // ---------- how it is entered on the screen; the rules above are also printed
+  'logic.play.magic': [
+    'The sums beside the grid turn green when a full line is right.',
+    'تصبح المجاميع بجانب الشبكة خضراء حين يكتمل خط صحيح.',
+  ],
+  'logic.play.digits': [
+    'Digits typed quickly in one cell make one number.',
+    'الأرقام المكتوبة بسرعة في الخانة نفسها تكوّن عددًا واحدًا.',
+  ],
+  'logic.play.numsearch': [
+    'Select the first digit of a number, then its last digit.',
+    'اختر أول أرقام العدد ثم آخرها.',
+  ],
+  'logic.play.logicgrid': ['Select a cell, then choose an item.', 'اختر خانة ثم اختر عنصرًا.'],
+  'logic.play.mines': [
+    'Choose Mine or Safe, then tap cells, or press Space for a mine and X for safe.',
+    'اختر «لغم» أو «آمنة» ثم اضغط على الخانات، أو اضغط المسافة للغم وX للآمنة.',
+  ],
+  'logic.play.chess': [
+    'Choose a piece and then a square, use the arrow keys and Enter, or type the move. From the second move on, every move that keeps the mate is accepted.',
+    'اختر قطعة ثم مربعًا، أو استعمل الأسهم ومفتاح الإدخال، أو اكتب النقلة. ابتداءً من النقلة الثانية تُقبل كل نقلة تُبقي كش مات محتومًا.',
+  ],
+  'logic.play.cryptogram': [
+    'A letter that you enter appears everywhere at once.',
+    'يظهر الحرف الذي تكتبه في كل مواضعه دفعة واحدة.',
+  ],
+  // ---------- what a level means
+  'chess.level.1': ['mate in 1', 'مات في نقلة'],
+  'chess.level.2': ['mate in 2, first a check', 'مات في نقلتين، أولاهما كش'],
+  'chess.level.3': ['win a piece', 'كسب قطعة'],
+  'chess.level.4': ['mate in 2, first a quiet move', 'مات في نقلتين، أولاهما هادئة'],
+  'chess.level.5': ['mate in 3', 'مات في ثلاث نقلات'],
+  'logic.size.cryptarithm': ['digits of the numbers', 'أرقام كل عدد'],
+  'logic.size.numsearch': ['board · hidden numbers', 'اللوحة · الأعداد المخفية'],
+  'logic.size.logicgrid': ['things in a group × groups', 'عناصر المجموعة × المجموعات'],
+  'logic.size.pattern': ['sequences', 'عدد المتتاليات'],
+  'logic.size.memory': ['pairs', 'عدد الأزواج'],
+  'logic.size.cryptogram': ['letters', 'عدد الحروف'],
+  'logic.size.anagram': ['letters in a word', 'حروف الكلمة'],
+  'logic.size.arithcross': ['calculations · largest number', 'المعادلات · أكبر عدد'],
+  'logic.size.mental': ['largest result', 'أكبر ناتج'],
   'chess.board': ['Chess board', 'رقعة الشطرنج'],
   'chess.p1': ['pawn', 'البيدق'],
   'chess.p2': ['knight', 'الحصان'],
@@ -375,13 +435,13 @@ const T: Record<string, [en: string, ar: string]> = {
   'sdk.path.board': ['Board after step {n}', 'اللوحة بعد الخطوة {n}'],
   'sdk.s.naked_single': ['Naked single', 'مفرد ظاهر'],
   'sdk.s.hidden_single': ['Hidden single', 'مفرد مخفي'],
-  'sdk.s.pointing': ['Pointing (locked candidates)', 'مرشّحات مقفلة في مربع'],
-  'sdk.s.claiming': ['Claiming (locked candidates)', 'مرشّحات مقفلة في صف أو عمود'],
+  'sdk.s.pointing': ['Pointing pair or triple (locked candidates)', 'زوج أو ثلاثي مشير (مرشّحات مقفلة)'],
+  'sdk.s.claiming': ['Box-line reduction (locked candidates)', 'اختزال المربع والخط (مرشّحات مقفلة)'],
   'sdk.s.naked_pair': ['Naked pair', 'زوج ظاهر'],
   'sdk.s.hidden_pair': ['Hidden pair', 'زوج مخفي'],
   'sdk.s.naked_triple': ['Naked triple', 'ثلاثي ظاهر'],
   'sdk.s.hidden_triple': ['Hidden triple', 'ثلاثي مخفي'],
-  'sdk.s.x_wing': ['X-Wing', 'إكس-وينغ'],
+  'sdk.s.x_wing': ['X-Wing', 'نمط X-Wing'],
   'sdk.s.swordfish': ['Swordfish', 'سمكة السيف'],
   'sdk.s.xy_wing': ['XY-Wing', 'جناح XY'],
   'sdk.s.xyz_wing': ['XYZ-Wing', 'جناح XYZ'],
@@ -487,7 +547,7 @@ const T: Record<string, [en: string, ar: string]> = {
     'Begun on another device; its board is not stored on this one.',
     'بدأ على جهاز آخر، ولوحته غير محفوظة على هذا الجهاز.',
   ],
-  'pack.done': ['Finished', 'منجز'],
+  'pack.alone': ['Solved without help: {n}', 'المحلول دون مساعدة: {n}'],
   'pack.hints': ['Hints: {n}', 'التلميحات: {n}'],
   'pack.complete': [
     'The pack is finished. Each puzzle is recorded once; you find them in',
@@ -570,8 +630,8 @@ const T: Record<string, [en: string, ar: string]> = {
   'ed.cry.less': ['Remove a number', 'احذف عددًا'],
   'ed.cry.known': ['Digits given in advance', 'أرقام معطاة مسبقًا'],
   'ed.word': ['Word', 'الكلمة'],
-  'ed.clue': ['Clue', 'التعريف'],
-  'ed.clueOptional': ['Clue (optional)', 'التعريف (اختياري)'],
+  'ed.clue': ['Clue', 'دليل الكلمة'],
+  'ed.clueOptional': ['Clue (optional)', 'دليل الكلمة (اختياري)'],
   'ed.addWord': ['Add a word', 'أضف كلمة'],
   'ed.removeWord': ['Remove word {n}', 'احذف الكلمة {n}'],
   'ed.wordLines': ['Words, one on each line', 'الكلمات، كلمة في كل سطر'],
@@ -612,8 +672,8 @@ const T: Record<string, [en: string, ar: string]> = {
     'لم يعد هذا اللغز يجتاز الفحص. افتحه للتعديل لترى السبب.',
   ],
   'ed.older': [
-    'You changed this puzzle after you started playing it. The unfinished game belongs to the earlier version.',
-    'عدّلت هذا اللغز بعد أن بدأت لعبه. اللعبة غير المكتملة تخص النسخة السابقة.',
+    'You changed this puzzle after you started playing it. The unfinished attempt belongs to the earlier version.',
+    'عدّلت هذا اللغز بعد أن بدأت حله. المحاولة غير المكتملة تخص النسخة السابقة.',
   ],
   'ed.timeout': [
     'The check did not finish within {n} seconds. Add more clues, then check again.',
@@ -638,7 +698,7 @@ const T: Record<string, [en: string, ar: string]> = {
   ],
   'ed.how.crossword': [
     'Enter words with clues; the app arranges them so that they cross. It checks the grid, but whether a clue fits its word is for you to decide.',
-    'أدخل كلمات مع تعريفاتها، فيرتبها التطبيق متقاطعة. يفحص التطبيق الشبكة، أما ملاءمة التعريف للكلمة فأنت من يقررها.',
+    'أدخل كلمات مع أدلتها، فيرتبها التطبيق متقاطعة. يفحص التطبيق الشبكة، أما ملاءمة الدليل للكلمة فأنت من يقررها.',
   ],
   'ed.how.wordsearch': [
     'Enter words; the app hides them among other letters and checks that each one appears exactly once.',
@@ -725,7 +785,7 @@ const T: Record<string, [en: string, ar: string]> = {
   ],
   'ed.no.twice': ['Entered twice: {s}.', 'أُدخلت مرتين: {s}.'],
   'ed.no.count': ['Enter {a} to {b} words.', 'عدد الكلمات المطلوب: من {a} إلى {b}.'],
-  'ed.no.clue': ['A clue is missing for: {s}.', 'ينقص التعريف لـ: {s}.'],
+  'ed.no.clue': ['A clue is missing for: {s}.', 'ينقص دليل لـ: {s}.'],
   'ed.no.cross': [
     'No arrangement was found in which these cross the others: {s}. Try words that share more letters.',
     'لم يُعثر على ترتيب تتقاطع فيه هذه مع البقية: {s}. جرّب كلمات فيها حروف مشتركة أكثر.',
@@ -767,7 +827,7 @@ const T: Record<string, [en: string, ar: string]> = {
   ],
   'ed.proof.layout': [
     'The structure of the grid is checked. Clues are not checked: that is up to you.',
-    'تُفحص بنية الشبكة. أما التعريفات فلا تُفحص، وهي مسؤوليتك.',
+    'تُفحص بنية الشبكة. أما الأدلة فلا تُفحص، وهي مسؤوليتك.',
   ],
   'ed.proof.placed': [
     'A search through the finished grid confirms that every word appears exactly once.',

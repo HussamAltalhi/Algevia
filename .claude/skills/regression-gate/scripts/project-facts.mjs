@@ -3,7 +3,7 @@
 // state the same ones (D-81: hand-written counts in skills had gone stale). Read-only.
 // Usage (repository root):
 //   node .claude/skills/regression-gate/scripts/project-facts.mjs                 # print the facts
-//   node .claude/skills/regression-gate/scripts/project-facts.mjs --check         # compare CLAUDE.md, README, skills
+//   node .claude/skills/regression-gate/scripts/project-facts.mjs --check         # compare CLAUDE.md, README, the guides, skills
 //   ... --check --files a.md,b.md                                                  # compare these files instead
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,6 +26,29 @@ const datasets = Object.entries(roots).map(([dir, domain]) => {
 const sum = (d, k) => datasets.filter((x) => !d || x.domain === d).reduce((s, x) => s + x[k], 0);
 const puzzles = list(`${SRC}/learning/types.ts`, 'PUZZLE_KINDS');
 const paper = list(`${SRC}/engines/logic/common.ts`, 'PRINTABLE_KINDS');
+// requirements B01–B15 and the page of D-67 are laboratories, E01–E12 are tools
+const labs = [...read(`${SRC}/labs/registry.ts`).matchAll(/^\s+'((?:B|E)\d\d|D-\d+)',$/gm)].map((m) => m[1]);
+// the published educational content (D-83): what the index names, counted in the files that readers get
+const index = json(join(DATA, 'learn/manifest.json'));
+const subjects = index.domains.flatMap((d) => d.subjects);
+const topics = subjects.flatMap((s) => s.topics);
+const refs = index.domains.map((d) => json(join(DATA, 'learn', d.id, 'reference.json')));
+const lessons = index.domains.flatMap((d) => d.subjects.flatMap((s) => s.topics.flatMap((q) => q.lessons.map((l) => json(join(DATA, 'learn', d.id, `${l.id}.json`))))));
+const count = (l, k) => l.reduce((n, x) => n + (x[k]?.length ?? 0), 0);
+const learn = {
+  version: index.contentVersion,
+  domains: index.domains.length,
+  subjects: subjects.length,
+  topics: topics.length,
+  lessons: lessons.length,
+  concepts: count(refs, 'concepts'),
+  terms: count(refs, 'terms'),
+  formulas: count(refs, 'formulas'),
+  paths: index.paths.length,
+  // each formula has one example of its own
+  examples: count(lessons, 'examples') + count(refs, 'formulas'),
+  knowledgeChecks: count(lessons, 'checks'),
+};
 const facts = {
   appVersion: json('app/frontend/package.json').version,
   exercises: sum(null, 'exercises'),
@@ -40,7 +63,11 @@ const facts = {
   screenOnlyPuzzleTypes: puzzles.filter((k) => !paper.includes(k) && !['sudoku', 'crossword', 'wordsearch'].includes(k)),
   syncedItemKinds: list(`${SRC}/cloud/protocol.ts`, 'ITEM_KINDS'),
   syncedLearningKinds: list(`${SRC}/cloud/protocol.ts`, 'LEARNING_ITEM_KINDS'),
-  routes: [...read(`${SRC}/ui/nav.ts`).matchAll(/\{ r: '([\w-]+)'/g)].length,
+  // an academy in the menu is the page "learn" opened at its domain, no route of its own
+  routes: new Set([...read(`${SRC}/ui/nav.ts`).matchAll(/\{ r: '([\w-]+)'/g)].map((m) => m[1])).size,
+  laboratories: labs.filter((r) => r[0] !== 'E').length,
+  tools: labs.filter((r) => r[0] === 'E').length,
+  learn,
   skills: readdirSync('.claude/skills').filter((d) => existsSync(join('.claude/skills', d, 'SKILL.md'))),
 };
 const args = process.argv.slice(2);
@@ -76,6 +103,22 @@ const RULES = [
   [/\b(\d+) mathematics categories/g, (v) => int(v) === facts.mathematicsCategories, 'mathematics categories'],
   [/\b(\d+) Computer Science categories/g, (v) => int(v) === facts.computerScienceCategories, 'Computer Science categories'],
   [/[Aa]pp version (\d+\.\d+\.\d+)/g, (v) => v === facts.appVersion, 'app version'],
+  // the user guide states the totals in Arabic too: "100,000 تمرين", "163 درسًا"
+  [new RegExp(`${NUM} تمرين`, 'g'), (v) => totals.has(int(v)), 'exercises (Arabic)'],
+  [/(\d+) (?:درسًا|دروس|درس)(?![\u0600-\u06ff])/g, (v) => int(v) === learn.lessons, 'lessons (Arabic)'],
+  ...[
+    ['(?:bilingual |published )*lessons', learn.lessons],
+    ['learning paths', learn.paths],
+    ['(?:glossary )?terms', learn.terms],
+    ['formulas', learn.formulas],
+    ['concepts', learn.concepts],
+    ['worked examples', learn.examples],
+    ['knowledge (?:checks|questions)', learn.knowledgeChecks],
+    ['laboratories', facts.laboratories],
+    ['tools', facts.tools],
+    ['routes', facts.routes],
+    // "§23 lessons" is a section, "A01–E12 tools" are requirements
+  ].map(([what, n]) => [new RegExp(`(?<![§\\w,.–-])(\\d{1,3}(?:,\\d{3})+|\\d+) ${what}\\b`, 'g'), (v) => int(v) === n, what.replace(/\(.*?\)[*?]?/, '')]),
   [/\b(\d+) project skills/g, (v) => int(v) === facts.skills.length, 'project skills'],
   // a test count is stale after the next test: results belong in docs/PROGRESS.md, with their date
   [/\b(\d+)(?:\+)? (?:unit|property|integrity|E2E|end-to-end|cloud E2E|Worker)\b[^|.]{0,60}?tests\b/g, () => false, 'test count (record results in docs/PROGRESS.md instead)'],
@@ -83,7 +126,9 @@ const RULES = [
   [/\b((?:the )?six logic[ -]puzzles?)/gi, () => false, 'outdated wording (see PRINTABLE_KINDS)'],
 ];
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
-const files = args.includes('--files') ? args[args.indexOf('--files') + 1].split(',') : ['CLAUDE.md', 'README.md', 'docs/SKILLS.md', ...walk('.claude/skills').filter((f) => f.endsWith('.md'))];
+// texts that describe the present state; reports, decisions and release notes keep the numbers of their date
+const PRESENT = ['CLAUDE.md', 'README.md', ...['SKILLS', 'USER_GUIDE', 'PROJECT_SCOPE', 'ARCHITECTURE', 'LABORATORIES', 'EDUCATIONAL_CONTENT_SPEC', 'OFFLINE_OPERATION', 'DESIGN_SYSTEM', 'PUZZLE_POLICY'].map((d) => `docs/${d}.md`)];
+const files = args.includes('--files') ? args[args.indexOf('--files') + 1].split(',') : [...PRESENT, ...walk('.claude/skills').filter((f) => f.endsWith('.md'))];
 let compared = 0;
 for (const f of files)
   read(f).split('\n').forEach((line, i) => {

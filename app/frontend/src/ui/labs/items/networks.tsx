@@ -27,7 +27,8 @@ import {
 } from '../../../labs/routes.ts';
 import { gbnTrace, transmissions, type GbnEvent, type GbnStep } from '../../../labs/window.ts';
 import type { Bi } from '../../../learn/types.ts';
-import { Btn, MathTex } from '../../kit.tsx';
+import { Btn } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { Alert, TableFrame } from '../../parts.tsx';
 import { BitParts, ltr, Messages, Mono, NetGraph, type Message } from '../cs3.tsx';
 import {
@@ -448,7 +449,7 @@ function LinkState({ net, s }: { net: Net; s: number }) {
             {i === settles.length && (
               <>
                 <DataTable
-                  label={w(bi('Forwarding table of {s}', 'جدول التوجيه في {s}'), { s: R(s) })}
+                  label={w(bi('Forwarding table of {s}', 'جدول التمرير في {s}'), { s: R(s) })}
                   testId="route-table"
                   head={[w(bi('Destination', 'الوجهة')), w(bi('Cost', 'التكلفة')), w(bi('Next hop', 'القفزة التالية'))]}
                   rows={others.map((v) => {
@@ -518,7 +519,7 @@ function DistanceVector({ net, s }: { net: Net; s: number }) {
             {k === rounds.length - 1 && (
               <>
                 <DataTable
-                  label={w(bi('Forwarding table of {s}', 'جدول التوجيه في {s}'), { s: R(s) })}
+                  label={w(bi('Forwarding table of {s}', 'جدول التمرير في {s}'), { s: R(s) })}
                   testId="route-table"
                   head={[w(bi('Destination', 'الوجهة')), w(bi('Cost', 'التكلفة')), w(bi('Next hop', 'القفزة التالية'))]}
                   rows={all
@@ -979,7 +980,7 @@ const OFFICE = 'R1-R2 4, R1-R3 1, R2-R3 2, R2-R4 5, R3-R4 8, R4-R5 3';
 export default [
   panel<CheckStart>({
     id: 'checksums',
-    title: bi('Checksums', 'كشف الأخطاء'),
+    title: bi('Error detection', 'كشف الأخطاء'),
     how: [
       bi('Choose a method and enter the data bits.', 'اختر طريقة وأدخل بتات البيانات.'),
       bi('Press bits on the line to flip them, as a fault would.', 'اضغط بتات على الخط لتقلبها كما يفعل خلل حقيقي.'),
@@ -1047,7 +1048,7 @@ export default [
     id: 'forwarding',
     title: bi('Longest prefix', 'أطول بادئة'),
     how: [
-      bi('Enter the destination of a packet and a forwarding table.', 'أدخل وجهة حزمة وجدول توجيه.'),
+      bi('Enter the destination of a packet and a forwarding table.', 'أدخل وجهة حزمة وجدول تمرير.'),
       bi(
         'Compare the underlined bits: which entries fit, and which one wins?',
         'قارن البتات المسطّرة: أي المدخلات تطابق، وأيها يفوز؟',

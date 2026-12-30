@@ -38,7 +38,10 @@ export interface LogicDrawOptions {
   magicLabel: (m: number) => string;
   /** the interface strings in the workbook's language (logic-grid clues, mine count) */
   t: Translate;
+  /** Design 3 (D-90): a clue or caption too small to read is left out of an answer key, which does not need it */
+  readable?: boolean;
 }
+export const MIN_CLUE_PT = 5;
 
 const BLACK = rgb(0, 0, 0);
 const blockFill = (o: LogicDrawOptions) => (o.inkSaving ? rgb(0.82, 0.82, 0.82) : rgb(0.2, 0.2, 0.2));
@@ -203,7 +206,7 @@ const minus = (v: number) => (v < 0 ? `−${-v}` : String(v));
  * each opened by its label (a clue number). The size shrinks until everything fits in `lines` lines, so the text never
  * leaves the box that logicDims reserved for it.
  */
-function flow(
+export function flow(
   page: PDFPage,
   ink: TextInk,
   paras: { label: string; text: string }[],
@@ -217,7 +220,8 @@ function flow(
   const rtl = paras.some((q) => /[\u0600-\u06FF]/.test(q.text));
   const layout = (sz: number) => {
     const space = ink.width(' ', sz) || sz * 0.3;
-    const indent = Math.max(...paras.map((q) => ink.width(q.label, sz))) + space;
+    const labels = Math.max(...paras.map((q) => ink.width(q.label, sz)));
+    const indent = labels && labels + space;
     const out: { label: string; words: string[] }[] = [];
     for (const q of paras) {
       let cur: string[] = [];
@@ -295,6 +299,7 @@ export function drawLogic(
   const t = o.gridLine;
   const digit = (v: number, cx: number, cy: number, given: boolean, scale = 0.55) =>
     centeredIn(page, ink, String(v), cx, cy, u * scale, given);
+  const shown = (size: number) => !(solution && o.readable) || size >= MIN_CLUE_PT;
   switch (p.kind) {
     case 'chess':
     case 'cryptogram':
@@ -314,14 +319,8 @@ export function drawLogic(
     }
     case 'mines': {
       const n = p.n;
-      ink.centered(
-        page,
-        o.t('wb.mines', { n: p.total }),
-        x + (n * u) / 2,
-        yTop - u * 0.5,
-        Math.min(u * 0.34, 14),
-        true,
-      );
+      const head = Math.min(u * 0.34, 14);
+      if (shown(head)) ink.centered(page, o.t('wb.mines', { n: p.total }), x + (n * u) / 2, yTop - u * 0.5, head, true);
       const gy = yTop - MINES_HEAD * u;
       for (let i = 0; i < n * n; i++) {
         const X = x + (i % n) * u;
@@ -450,9 +449,9 @@ export function drawLogic(
         const cy = yTop - r * u;
         if (p.block[i]) {
           rect(page, cx, cy, u, u, blockFill(o));
-          if (p.across[i] || p.down[i]) {
+          const sz = u * 0.3;
+          if ((p.across[i] || p.down[i]) && shown(sz)) {
             line(page, cx, cy, cx + u, cy - u, t * 0.8);
-            const sz = u * 0.3;
             const drawC = (s: string, tx: number, ty: number) =>
               ink.draw(page, s, tx - ink.width(s, sz, true) / 2, ty, sz, true, false, blockText(o));
             if (p.across[i]) drawC(String(p.across[i]), cx + u * 0.72, cy - u * 0.38);
@@ -506,6 +505,7 @@ export function drawLogic(
         if (solution) digit(p.solution[i], x + (c + 0.5) * u, yTop - (r + 0.6) * u, false);
       }
       p.cages.forEach((cg) => {
+        if (!shown(u * 0.24)) return;
         const i = Math.min(...cg.cells);
         const s = `${cg.target}${cg.op === '=' ? '' : cg.op === '-' ? '−' : cg.op}`;
         ink.draw(page, s, x + (i % n) * u + u * 0.06, yTop - Math.floor(i / n) * u - u * 0.28, u * 0.24, true);
@@ -563,9 +563,9 @@ export function drawLogic(
       // header: the magic sum, then the numbers to place (shrunk to the board width if needed)
       const sz = u * 0.26;
       const nums = p.values.join(' ');
-      ink.centered(page, o.magicLabel(p.magic), x + (n * u) / 2, yTop - u * 0.45, sz, true);
+      if (shown(sz)) ink.centered(page, o.magicLabel(p.magic), x + (n * u) / 2, yTop - u * 0.45, sz, true);
       const ns = Math.min(sz, (sz * n * u) / Math.max(1, ink.width(nums, sz)));
-      ink.draw(page, nums, x + (n * u - ink.width(nums, ns)) / 2, yTop - u * 1.05, ns);
+      if (shown(ns)) ink.draw(page, nums, x + (n * u - ink.width(nums, ns)) / 2, yTop - u * 1.05, ns);
       const gy = yTop - u * 1.6;
       for (let i = 0; i < n * n; i++) {
         const r = Math.floor(i / n);
@@ -604,7 +604,7 @@ export function drawLogic(
       if (parts.length) {
         const s = parts.join('  ');
         const fs = Math.min(u * 0.32, (u * 0.32 * (width + 1) * u) / Math.max(1, ink.width(s, u * 0.32)));
-        ink.draw(page, s, x, yTop - (p.terms.length + 1.1) * u, fs);
+        if (shown(fs)) ink.draw(page, s, x, yTop - (p.terms.length + 1.1) * u, fs);
       }
       return;
     }

@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { calculate, copyText, MAX_CALC, REMARKS, type Outcome, type Unit } from '../../../labs/calculator.ts';
 import { HOLE } from '../../../labs/insert.ts';
 import { ok, type Reader } from '../../../labs/read.ts';
-import { Btn, MathTex } from '../../kit.tsx';
+import { Btn } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { bi, Choice, CopyBtn, FixInput, Note, panel, Result, Text, TextField, useBi, useField } from '../kit.tsx';
 import { Key, Long, useInsert } from '../math2.tsx';
 
@@ -125,7 +126,7 @@ function Calculator({ start }: { start: Start }) {
       {r?.ok ? (
         <div className="flex min-w-0 flex-col gap-3" aria-live="polite" data-testid="calc-result">
           <div className="min-w-0 text-sm">
-            <span className="text-sub">{w(bi('Read as', 'قُرئت العبارة هكذا'))}</span>{' '}
+            <span className="text-sub">{w(bi('Read as', 'قُرئ التعبير هكذا'))}</span>{' '}
             <MathTex tex={`\\displaystyle ${r.value.tex}`} />
           </div>
           {r.value.exact ? (
@@ -171,7 +172,7 @@ function Calculator({ start }: { start: Start }) {
       {history.length > 0 && (
         <section className="flex flex-col gap-2" aria-label={w(bi('Kept calculations', 'الحسابات المحفوظة'))}>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold">{w(bi('Kept calculations', 'الحسابات المحفوظة'))}</h3>
+            <h2 className="text-sm font-semibold">{w(bi('Kept calculations', 'الحسابات المحفوظة'))}</h2>
             <Btn
               variant="ghost"
               data-testid="history-clear"
@@ -221,11 +222,11 @@ export default [
     how: [
       bi(
         `Type or use the keys, at most ${MAX_CALC} characters. $\\log(8, 2)$ is the logarithm of $8$ to base $2$.`,
-        `اكتب العبارة أو استعمل الأزرار، بحد أقصى ${MAX_CALC} حرف. وتعني $\\log(8, 2)$ لوغاريتم $8$ للأساس $2$.`,
+        `اكتب التعبير أو استعمل الأزرار، بحد أقصى ${MAX_CALC} حرف. وتعني $\\log(8, 2)$ لوغاريتم $8$ للأساس $2$.`,
       ),
       bi(
         'Check under the keys how your input was read. Choose degrees or radians before you use an angle.',
-        'راجع أسفل الأزرار كيف قُرئت عبارتك. واختر الدرجات أو الراديان قبل استعمال الزوايا.',
+        'راجع أسفل الأزرار كيف قُرئ ما كتبته. واختر الدرجات أو الراديان قبل استعمال الزوايا.',
       ),
     ],
     exact: bi(

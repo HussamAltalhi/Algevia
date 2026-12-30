@@ -17,6 +17,8 @@ const T: Record<string, [en: string, ar: string]> = {
   'home.preset.short': ['Short', 'المختصر'],
   'home.mine': ['Back to my arrangement', 'العودة إلى ترتيبي'],
   'home.empty': ['Every part of this page is hidden.', 'كل أجزاء هذه الصفحة مخفية.'],
+  'day.next': ['Next: {d}', 'التالية: {d}'],
+  'day.week': ['In the next 7 days: {n}', 'خلال الأيام السبعة القادمة: {n}'],
   'home.goalsNone': ['No goals are set.', 'لم تحدد أهدافًا بعد.'],
   'home.unread': [
     'Not every dataset could be read. The numbers appear when there is a connection.',

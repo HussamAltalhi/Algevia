@@ -6,9 +6,10 @@
     - { tex: 'N', means: { en: 'the number of entries in the index', ar: 'عدد المداخل في الفهرس' } }
     - { tex: 'f', means: { en: 'the number of entries in a page (fan-out)', ar: 'عدد المداخل في الصفحة الواحدة، وهو عدد تفرعاتها (fan-out)' } }
     - { tex: '\lceil x \rceil', means: { en: '$x$ rounded up to a whole number', ar: '$x$ مقرّبًا إلى الأعلى إلى عدد صحيح' } }
+  assumptions:
+    - { en: 'Model: every page, on every level, is filled with $f$ entries. Real pages are partly empty. So use the average number of entries for $f$; the result is then an estimate.', ar: 'نموذج مبسّط: كل صفحة في كل مستوى ممتلئة وفيها $f$ من المداخل. والصفحات الحقيقية فيها فراغ. لذلك ضع متوسط عدد المداخل مكان $f$، فتكون النتيجة تقديرًا.' }
   conditions:
     - { en: '$N \ge 2$ and $f \ge 2$. A single page needs one level even if it holds only one entry.', ar: '$N \ge 2$ و$f \ge 2$. فالصفحة الواحدة مستوى واحد حتى لو لم تضم إلا مدخلًا واحدًا.' }
-    - { en: 'Model: every page, on every level, is filled with $f$ entries. Real pages are partly empty. So use the average number of entries for $f$; the result is then an estimate.', ar: 'نموذج مبسّط: كل صفحة في كل مستوى ممتلئة وفيها $f$ من المداخل. والصفحات الحقيقية فيها فراغ. لذلك ضع متوسط عدد المداخل مكان $f$، فتكون النتيجة تقديرًا.' }
   example:
     id: ex-fml-btree-height
     title: { en: 'Ten million entries', ar: 'عشرة ملايين مدخل' }

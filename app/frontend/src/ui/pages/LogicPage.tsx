@@ -11,7 +11,6 @@ import {
   LANGUAGE_KINDS,
   LOGIC_GROUPS,
   LOGIC_KINDS,
-  levelSize,
   type LogicKind,
   type LogicPuzzle,
 } from '../../engines/logic/index.ts';
@@ -20,6 +19,7 @@ import '../../i18n/puzzles.strings.ts';
 import { openLogic } from '../logic/open.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
 import { LessonLink } from '../lessonLink.tsx';
+import { HOW, levelMeaning, levelUnit } from '../logicLevel.ts';
 import { PageHeader, Tabs } from '../parts.tsx';
 import { LogicPlay } from '../logic/LogicPlay.tsx';
 import { logicAddress } from '../nav.ts';
@@ -69,17 +69,18 @@ const tidy = (c: Config, ui: 'ar' | 'en'): Config => ({
   ...(c.kind === 'mental' ? { opts: mentalText(parseMental(c.opts)) } : {}),
 });
 
-/** The configuration named by the address (#/logic?k=&l=&s=, for some kinds &g=language or &o=options), if any. */
+/** The configuration named by the address (#/logic?k=&l=&s=, for some kinds &g=language or &o=options), if any. Without a
+ *  level it is the first one, and without a seed a new puzzle. */
 function fromHash(): Config | null {
   const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
   const c = {
     kind: q.get('k') as LogicKind,
-    level: Number(q.get('l')) as Difficulty,
-    seed: cleanSeed(q.get('s') ?? ''),
+    level: Number(q.get('l') ?? 1) as Difficulty,
+    seed: cleanSeed(q.get('s') ?? '') || newSeed(),
     ...(q.get('g') === 'ar' || q.get('g') === 'en' ? { lang: q.get('g') as 'ar' | 'en' } : {}),
     ...(q.get('o') ? { opts: mentalText(parseMental(q.get('o'))) } : {}),
   };
-  return valid(c) && c.seed ? c : null;
+  return valid(c) ? c : null;
 }
 const linkOf = (c: Config) => logicAddress(c);
 const sameConfig = (a: Config, b: Config) => linkOf(a) === linkOf(b);
@@ -119,7 +120,7 @@ export default function LogicPage() {
     setNote('');
     setCopied(false);
     write(LAST, { ...keep, kind: c.kind, level: c.level });
-    history.replaceState(null, '', linkOf(c));
+    history.replaceState(history.state, '', linkOf(c));
     const kept = h?.puzzle as LogicPuzzle | undefined;
     if (kept && kept.kind === c.kind && kept.seed === c.seed) {
       // the puzzle as it was played, never regenerated (3.5.1)
@@ -201,12 +202,32 @@ export default function LogicPage() {
   };
   const mental = parseMental(cfg.opts);
 
+  const how = HOW[cfg.kind];
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="logic" title={t('nav.logic')} />
       <LessonLink covers={cfg.kind} />
       <ResumeOffer kinds={LOGIC_KINDS} onResume={openHandover} hidden={!!resume?.session} />
-      <div className="flex flex-col gap-2" data-testid="logic-tabs">
+      {/* on a phone the types would fill the screen before the puzzle begins */}
+      <Field label={t('logic.type')} className="sm:hidden">
+        <Select
+          value={cfg.kind}
+          disabled={busy}
+          onChange={(e) => void generate({ ...cfg, kind: e.target.value as LogicKind, seed: newSeed() })}
+          data-testid="logic-type"
+        >
+          {LOGIC_GROUPS.map((g) => (
+            <optgroup key={g.id} label={t(`logic.group.${g.id}`)}>
+              {g.kinds.map((id) => (
+                <option key={id} value={id}>
+                  {t(`logic.kind.${id}`)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </Select>
+      </Field>
+      <div className="hidden flex-col gap-2 sm:flex" data-testid="logic-tabs">
         {LOGIC_GROUPS.map((g) => (
           <div key={g.id} className="flex flex-wrap items-center gap-x-1 gap-y-1">
             <span className="w-full text-xs font-semibold text-sub" id={`logic-group-${g.id}`}>
@@ -225,10 +246,10 @@ export default function LogicPage() {
       <Card>
         <div className="flex flex-col gap-3">
           <p className="text-sm" data-testid="logic-rules">
-            {t(`logic.rules.${cfg.kind}`)}
+            {t(`logic.rules.${cfg.kind}`)} {how && t(how)}
           </p>
           <div className="flex flex-wrap items-end gap-3">
-            <Field label={t('common.difficulty')}>
+            <Field label={[t('common.difficulty'), levelUnit(t, cfg.kind)].filter(Boolean).join(' · ')}>
               <Select
                 value={cfg.level}
                 disabled={busy}
@@ -239,8 +260,7 @@ export default function LogicPage() {
               >
                 {([1, 2, 3, 4, 5] as const).map((l) => (
                   <option key={l} value={l}>
-                    {/* isolated left to right: in Arabic text a sign such as ≤ would otherwise be mirrored */}
-                    {`${t('logic.level', { n: l })} · \u2066${levelSize(cfg.kind, l)}\u2069`}
+                    {`${t('logic.level', { n: l })} · ${levelMeaning(t, cfg.kind, l)}`}
                   </option>
                 ))}
               </Select>

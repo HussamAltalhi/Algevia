@@ -83,7 +83,7 @@ examples:
     problem:
       - p:
           en: 'In this plan 800 orders are joined with their customers. The customer table has 20000 rows, 50 per page. A colleague wants to replace the full scan with 800 index searches of 4 pages each. Does that help?'
-          ar: 'تُربط في هذه الخطة 800 طلب بعملائها. في جدول العملاء 20000 صف، في كل صفحة 50 منها. يريد زميل أن يستبدل بالمسح الكامل 800 عملية بحث في فهرس، تقرأ كل منها 4 صفحات. هل يفيد ذلك؟'
+          ar: 'تُربط في هذه الخطة 800 طلب بعملائها. في جدول العملاء 20000 صف، في كل صفحة 50 منها. يريد زميل أن يضع مكان المسح الكامل 800 عملية بحث في فهرس، تقرأ كل منها 4 صفحات. هل يفيد ذلك؟'
       - code:
           lang: text
           src: |
@@ -231,7 +231,7 @@ examples:
     steps:
       - text: { en: 'One trip for the list and one for each of the 4 orders:', ar: 'رحلة للقائمة ورحلة لكل طلب من الطلبات وعددها 4:' }
         math: '1 + 4 = 5'
-      - text: { en: 'With 200 orders and 4 milliseconds per trip, the page waits 804 milliseconds for the network alone.', ar: 'ومع 200 طلب و4 ملّي ثانية لكل رحلة تنتظر الصفحة 804 ملّي ثانية من أجل الشبكة وحدها.' }
+      - text: { en: 'With 200 orders and 4 milliseconds per trip, the page waits 804 milliseconds for the network alone.', ar: 'ومع 200 طلب و4 ميلي ثانية لكل رحلة تنتظر الصفحة 804 ميلي ثانية من أجل الشبكة وحدها.' }
         math: '(1 + 200) \cdot 4 = 804'
       - text: { en: 'No plan shows this, because each single plan is perfect. One has to count how often the queries are sent. The remedy is one query with a join.', ar: 'لا تُظهر أي خطة ذلك، لأن كل خطة على حدة ممتازة. يجب عدّ مرات إرسال الاستعلامات. والعلاج استعلام واحد فيه ربط.' }
     result: { en: '$5$ trips against $1$, with the same result.', ar: '$5$ رحلات مقابل $1$، والنتيجة نفسها.' }

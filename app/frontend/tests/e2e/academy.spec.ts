@@ -55,7 +55,7 @@ test('G01: one search finds lessons, terms, formulas, exercises, tools and own n
   page.on('request', (r) => sent.push(`${r.url()} ${r.postData() ?? ''}`));
   await open(page, 'workspace');
   await page.getByTestId('ws-new-note').click();
-  await page.getByTestId('note-title').fill('My zebra note');
+  await page.getByTestId('note-title').fill('My quokka note');
   await page.getByTestId('note-save-ws').click();
   await expect(page.getByTestId('note')).toHaveCount(1);
   const input = page.getByTestId('search-input');
@@ -64,7 +64,7 @@ test('G01: one search finds lessons, terms, formulas, exercises, tools and own n
     ['المحدد', 'trm-determinant'],
     ['bayes', 'fml-bayes'],
     ['C04', 'C04'],
-    ['zebra', 'note:'],
+    ['quokka', 'note:'],
     ['subnet', 'subnet'],
     ['kakuro', 'kakuro'],
     ['eigenvalus', 'eigenval'], // one typing error
@@ -81,17 +81,17 @@ test('G01: one search finds lessons, terms, formulas, exercises, tools and own n
   await page.goto('./#/math');
   await expect(input).toHaveCount(0);
   await page.keyboard.press('Control+k');
-  await input.fill('zebra');
+  await input.fill('quokka');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#\/workspace\?n=/);
   await expect(page.getByTestId('note')).toBeFocused();
   await page.keyboard.press('Control+k');
   await input.fill('qqqqqqqq');
   await expect(page.getByRole('status').filter({ hasText: 'Nothing found' })).toBeVisible();
-  expect(sent.filter((x) => /zebra|kakuro|eigenvalus|qqqq|bayes/i.test(decodeURIComponent(x)))).toEqual([]);
+  expect(sent.filter((x) => /quokka|kakuro|eigenvalus|qqqq|bayes/i.test(decodeURIComponent(x)))).toEqual([]);
   expect(
     await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage })),
-  ).not.toMatch(/zebra|qqqq/);
+  ).not.toMatch(/quokka|qqqq/);
 });
 
 // ------------------------------------------------------------------ G02
@@ -452,6 +452,23 @@ test('G05: focus mode shows the page alone; Escape and the button leave it; a re
   await expect(leave).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(leave).toHaveCount(0);
+  // on a phone, too, the button has a line of its own: no word of the page stands under it (D-90)
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('./#/learn?l=les-det-2x2');
+  await page.getByTestId('lesson').waitFor();
+  await page.getByTestId('focus-enter').click();
+  for (const y of [0, 700, 1900]) {
+    await page.evaluate((top) => scrollTo(0, top), y);
+    await expect(leave).toBeInViewport({ ratio: 1 });
+    const covered = await leave.evaluate((b) => {
+      const at = b.getBoundingClientRect().top + b.getBoundingClientRect().height / 2;
+      const bar = b.parentElement!;
+      return [8, innerWidth / 3, innerWidth / 2, innerWidth - 8].filter(
+        (x) => !bar.contains(document.elementFromPoint(x, at)),
+      );
+    });
+    expect(covered, `scrolled to ${y}`).toEqual([]);
+  }
 });
 
 test('G08: the list with "?", pages with G, lesson keys; nothing while typing, on a board, in a dialog or when turned off', async ({
@@ -632,7 +649,7 @@ test('a Computer Science exercise of the published set stays in the favourites a
   const code = first.locator('code').first();
   await expect(code).toHaveText(/^\s*CS01-L\d-\d{6}\s*$/);
   const id = (await code.textContent())!.trim();
-  await first.getByRole('button', { name: 'Favorite', exact: true }).click();
+  await first.getByRole('button', { name: 'Favourite', exact: true }).click();
   await page.goto('./#/favorites');
   await expect(page.locator('main').getByText(id)).toBeVisible();
 });
@@ -661,7 +678,11 @@ test('a puzzle that is open in another tab goes on there: it is not discarded, r
     await expect(other).toHaveURL(/#\/workspace/);
   }
   await other.goto('./#/dashboard');
-  await other.getByTestId('continue-end').click();
+  const end = async () => {
+    await other.getByTestId('continue-end').click();
+    await other.getByTestId('continue-end-confirm').click();
+  };
+  await end();
   await expect(other.getByTestId('continue-list').getByRole('status')).toHaveText(says);
   expect((await session()).map((s) => s.status)).toEqual(['active']);
 
@@ -671,8 +692,8 @@ test('a puzzle that is open in another tab goes on there: it is not discarded, r
   // (that is when its last state is stored, a moment after the board has gone)
   const held = () => other.evaluate(async () => (await navigator.locks.query()).held!.map((l) => l.name));
   await expect.poll(held).not.toContainEqual(expect.stringMatching(/^algevia-puzzle:/));
-  await other.getByTestId('continue-end').click();
-  await expect(other.getByTestId('continue-end')).toHaveCount(0);
+  await end();
+  await expect(other.getByTestId('continue-item')).toHaveCount(0);
   expect((await session()).map((s) => s.status)).toEqual(['completed']);
 });
 

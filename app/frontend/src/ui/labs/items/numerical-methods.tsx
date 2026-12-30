@@ -31,7 +31,8 @@ import {
 } from '../../../labs/root-finding.ts';
 import { compile, derivative, toTex, type Node } from '../../../viz/expr.ts';
 import { fmt, samplePieces } from '../../../viz/numeric.ts';
-import { Btn, MathTex } from '../../kit.tsx';
+import { Btn } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { DASHES, Legend, Plot, SERIES, type Curve } from '../../viz/Plot.tsx';
 import {
   bi,
@@ -248,12 +249,12 @@ function Roots({ start }: { start: RootStart }) {
         )}
         {zero !== null && (
           <section className="flex min-w-0 flex-col gap-2">
-            <h3 className="font-medium">
+            <h2 className="font-medium">
               <Text
                 b={bi('Error against the zero $x^* \\approx {z}$', 'الخطأ بالنسبة إلى الصفر $x^* \\approx {z}$')}
                 p={{ z: decTex(zero, 12) }}
               />
-            </h3>
+            </h2>
             <Plot
               view={{ x0: -0.5, x1: Math.max(4, rows - 0.5), y0: low - 1, y1: 3 }}
               curves={curves}
@@ -466,7 +467,7 @@ function Points({ start }: { start: PointsStart }) {
           <FixInput />
         )}
         <section className="flex min-w-0 flex-col gap-2">
-          <h3 className="font-medium">{w(bi('Divided differences', 'الفروق المقسومة'))}</h3>
+          <h2 className="font-medium">{w(bi('Divided differences', 'الفروق المقسومة'))}</h2>
           <DataTable
             label={w(bi('Divided differences', 'الفروق المقسومة'))}
             testId="differences"
@@ -495,9 +496,9 @@ function Points({ start }: { start: PointsStart }) {
         </section>
         {f && c.between.length > 0 && (
           <section className="flex min-w-0 flex-col gap-2">
-            <h3 className="font-medium">
+            <h2 className="font-medium">
               {w(bi('Error half-way between the nodes', 'الخطأ في منتصف المسافة بين العقد'))}
-            </h3>
+            </h2>
             <DataTable
               label={w(bi('Error of the interpolation', 'خطأ الاستيفاء'))}
               testId="points-errors"

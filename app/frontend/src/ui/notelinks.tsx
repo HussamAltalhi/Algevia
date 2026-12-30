@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { refHref } from '../learn/refs.ts';
 import { linkKey, type NoteLink } from '../learning/notes.ts';
-import { activityName, sessionLine } from './continue.tsx';
 import { useT } from './kit.tsx';
 import { Inline } from './learn/content.tsx';
 import { catName, useLearning } from './learning.tsx';
@@ -12,6 +11,7 @@ import { logicAddress } from './nav.ts';
 import type { SearchItem } from './search.ts';
 import { SearchBox } from './SearchBox.tsx';
 import { useSearchIndex } from './searchIndex.ts';
+import { puzzleName, sessionLine } from './sessionname.ts';
 
 /** Saved logic puzzle configurations and workbook templates live in LocalStorage (their pages own them). */
 export function readStored(key: string): unknown[] {
@@ -34,7 +34,7 @@ export const savedPuzzles = () =>
 const LANGUAGE = { ar: 'العربية', en: 'English' } as const;
 /** What a puzzle is called in a note: type, level, the language of a puzzle with words, and seed. */
 const configText = (t: ReturnType<typeof useT>, c: PuzzleConfig) =>
-  [activityName(t, c.kind), `${t('common.level')} ${c.level}`, c.lang && LANGUAGE[c.lang], `\u2066${c.seed}\u2069`]
+  [puzzleName(t, c.kind), `${t('common.level')} ${c.level}`, c.lang && LANGUAGE[c.lang], `\u2066${c.seed}\u2069`]
     .filter(Boolean)
     .join(' · ');
 
@@ -45,7 +45,7 @@ function linkText(t: ReturnType<typeof useT>, l: NoteLink): string {
 }
 function linkHref(l: NoteLink): string | null {
   if (l.type === 'category') return `#/${/^CS\d/.test(l.id) ? 'cs' : 'math'}?c=${l.id}`;
-  if (l.type === 'session') return '#/history';
+  if (l.type === 'session') return `#/history?s=${encodeURIComponent(l.id)}`;
   return l.type === 'puzzle' ? logicAddress(l) : refHref(l);
 }
 /** A link where there is a page to open; with `onRemove` also a button that takes it off the note. */
@@ -118,7 +118,11 @@ export function LinkPicker({ onPick, onClose }: { onPick: (l: NoteLink) => void;
       }),
     ];
   }, [data?.sessions, puzzles, t]);
-  const all = useMemo(() => [...items.filter((i) => i.link), ...recent], [items, recent]);
+  // every result is among the entries of the search already
+  const all = useMemo(
+    () => [...items.filter((i) => i.link), ...recent.filter((i) => i.link!.type !== 'session')],
+    [items, recent],
+  );
   return (
     <div className="rounded-md border border-line p-2" data-testid="note-link-picker">
       <SearchBox items={all} idle={recent} missing={missing} onPick={(i) => onPick(i.link!)} onEscape={onClose} />

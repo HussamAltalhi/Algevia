@@ -1,6 +1,6 @@
 // Home: the parts the learner chose, in the learner's order (H03; Algevia 4.0 Release Z, G09). What a part shows is in
 // src/ui/home/, the arrangement in src/settings/layout.ts.
-import { lazy, Suspense, useState, type ComponentType } from 'react';
+import { Suspense, useState, type ComponentType } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import { loadAllRoots } from '../../data/corpus.ts';
 import { useLoaded } from '../../learn/content.ts';
@@ -9,18 +9,19 @@ import { Continue, Puzzles, Recent, Results } from '../home/Activity.tsx';
 import { Daily, Goals, Practice, Reviews } from '../home/Day.tsx';
 import { datasetGroups, Datasets, Library, Sections } from '../home/Library.tsx';
 import { Waiting } from '../home/Part.tsx';
-import { useHome, WIDGET, type HomeData } from '../home/widgets.ts';
+import { sizeOf, useHome, type HomeData } from '../home/widgets.ts';
 import { Btn, useT } from '../kit.tsx';
 import { fmtDay } from '../learning.tsx';
 import { useOnline } from '../offlineShell.ts';
 import { EmptyState, PageHeader } from '../parts.tsx';
 import { HomeLayout } from './HomeLayout.tsx';
+import { later } from '../later.ts';
 
 // keep in step with package.json
-const APP_VERSION = '3.5.1';
+const APP_VERSION = '4.0.0';
 
 const learning = <K extends 'Lessons' | 'Concepts' | 'Diagnostic'>(name: K) =>
-  lazy(() => import('../home/Learning.tsx').then((m) => ({ default: m[name] })));
+  later(() => import('../home/Learning.tsx').then((m) => ({ default: m[name] })));
 
 /** The parts that show records of this device, and those that do not. */
 const PERSONAL: Partial<Record<Widget, ComponentType<{ h: HomeData }>>> = {
@@ -72,7 +73,7 @@ export default function Dashboard() {
     <div className="flex flex-col gap-4">
       <PageHeader
         route="dashboard"
-        title={t('dash.title')}
+        title={t('nav.home')}
         actions={
           <Btn onClick={() => setArranging(true)} data-testid="home-arrange">
             <LayoutGrid size={14} aria-hidden /> {t('home.arrange')}
@@ -83,7 +84,7 @@ export default function Dashboard() {
       {!shown.length && <EmptyState>{t('home.empty')}</EmptyState>}
       <div className="flex flex-wrap gap-4">
         {shown.map((w) => (
-          <div key={w} className={`min-w-0 ${WIDGET[w].size}`} data-widget={w}>
+          <div key={w} className={`min-w-0 ${sizeOf(w, h)}`} data-widget={w}>
             <Content w={w} h={h} />
           </div>
         ))}

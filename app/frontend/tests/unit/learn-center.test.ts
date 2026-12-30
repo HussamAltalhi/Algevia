@@ -160,6 +160,42 @@ describe('loading', () => {
     w.stored.set('https://example.test/data/learn/dom-math/les-cramer.json?v=old', '{"id":"les-cramer"}');
     expect(await w.api.loadLesson('les-cramer')).toEqual({ id: 'les-cramer', older: true });
   });
+  it('the names of an earlier edition hold domains only, so that the search goes on without a connection (D-90)', async () => {
+    const w = await world((p, b) => (p === 'names.json' ? null : b));
+    const body = readFileSync(join(DATA, 'names.json'), 'utf8');
+    w.stored.set('https://example.test/data/learn/names.json?v=old', body);
+    const [x, names] = [await w.api.loadIndex(), await w.api.loadNames()];
+    expect(Object.keys(names).sort()).toEqual(x.domains.map((d) => d.id).sort());
+    const { contentItems } = await import('../../src/ui/searchIndex.ts');
+    expect(contentItems('en', x, names).length).toBe(contentItems('en', x, JSON.parse(body) as typeof names).length);
+  });
+  it('a study guide brings every term and formula of its lessons, also those of another domain (D-90)', async () => {
+    const uses = (l: PubLesson) => [...(l.definitions ?? []), ...(l.formulas ?? [])];
+    const home = new Map(refs.flatMap((r, i) => [...r.terms, ...r.formulas].map((x) => [x.id, index.domains[i].id])));
+    const guides = async (api: Awaited<ReturnType<typeof world>>['api']) => {
+      let abroad = 0;
+      for (const d of index.domains)
+        for (const s of d.subjects) {
+          if (!s.topics.some((t) => t.lessons.length)) continue;
+          const g = await api.loadGuide(d, s);
+          const has = new Set(g.refs.flatMap((r) => [...r.terms, ...r.formulas]).map((q) => q.id));
+          const used = g.lessons.flatMap(uses);
+          expect(
+            used.filter((id) => !has.has(id)),
+            s.id,
+          ).toEqual([]);
+          if (used.some((id) => home.get(id) !== d.id)) abroad++;
+        }
+      return abroad;
+    };
+    expect(await guides((await world()).api)).toBeGreaterThan(5);
+    // names of an earlier edition may not know a term that a lesson uses now
+    const w = await world((p, b) => (p === 'names.json' ? null : b));
+    const names = json<Record<string, { terms: unknown[] }>>('names.json');
+    for (const d of Object.values(names)) d.terms = d.terms.slice(0, 3);
+    w.stored.set('https://example.test/data/learn/names.json?v=old', JSON.stringify(names));
+    expect(await guides(w.api)).toBeGreaterThan(5);
+  });
   it('keeps a whole domain on request, says so only when it is complete, and removes it', async () => {
     const w = await world();
     const d = (await w.api.loadIndex()).domains.find((x) => x.id === 'dom-cs')!;

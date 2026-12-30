@@ -19,7 +19,7 @@ theory:
     body:
       - p:
           en: 'A rented computer in another town is not yet a cloud. The definition used here comes from the US standards institute NIST (Special Publication 800-145, 2011). It names five essential characteristics:'
-          ar: 'الحاسوب المستأجر في مدينة أخرى ليس سحابة بعد. التعريف المستعمل هنا وضعه المعهد الأمريكي للمعايير NIST (المنشور الخاص 800-145، سنة 2011)، وهو يذكر خمس خصائص أساسية:'
+          ar: 'الحاسوب المستأجر في مدينة أخرى ليس سحابة بعد. التعريف المستعمل هنا وضعه المعهد الأمريكي للمعايير NIST (المنشور الخاص SP 800-145، سنة 2011)، وهو يذكر خمس خصائص أساسية:'
       - list:
           - { en: 'On-demand self-service: customers get resources themselves, without a person at the provider having to act.', ar: 'الخدمة الذاتية عند الطلب: يحصل العميل على الموارد بنفسه، دون أن يتدخل موظف لدى المزوّد.' }
           - { en: 'Broad network access: the service is reached over the network with common devices.', ar: 'الوصول الواسع عبر الشبكة: يمكن بلوغ الخدمة عبر الشبكة بالأجهزة الشائعة.' }

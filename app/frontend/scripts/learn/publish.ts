@@ -75,6 +75,10 @@ function lessonFile(l: Lesson, c: Content): PubLesson {
   });
 }
 
+/** The identifiers in published files. They are permanent: notes, bookmarks, cards and reading progress name them. */
+export const identifiers = (texts: Iterable<string>): Set<string> =>
+  new Set([...texts].flatMap((s) => [...s.matchAll(/"id":"([^"]+)"/g)].map((m) => m[1])));
+
 /** Every published file (path → text). `sha256` gives the hexadecimal digest of a text. */
 export function publish(c: Content, types: ExerciseTypes, sha256: (s: string) => string): Map<string, string> {
   const files = new Map<string, string>();

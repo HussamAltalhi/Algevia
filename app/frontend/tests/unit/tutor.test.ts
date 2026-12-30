@@ -198,6 +198,23 @@ describe('what it cannot decide is "not supported", never "wrong"', () => {
     expect(why('system', 'x + y = 1', '2x + 2y = 2')).toBe('noSingle');
     expect(why('boolean', 'prove that 1 = 1')).toBe('boolean');
   });
+  it('a statement that grows too long when → and ↔ are written out is refused at once, not at the first step (D-90)', () => {
+    const chain = (n: number, sign: string) => Array.from({ length: n }, (_, i) => 'ABCD'[i % 4]).join(sign);
+    const seen = new Set<string>();
+    for (const sign of ['->', '<->'])
+      for (let n = 2; n <= 30; n++) {
+        const p = ownProblem('boolean', [chain(n, sign)]);
+        if ('code' in p) {
+          expect(p.code, chain(n, sign)).toBe('long');
+          seen.add('refused');
+          continue;
+        }
+        seen.add('accepted');
+        // what is accepted can be read back from its own line, so every next step can be checked
+        expect(checkStep(p, p.lines, [p.lines[0]]).state, chain(n, sign)).toBe('same');
+      }
+    expect(seen).toEqual(new Set(['accepted', 'refused']));
+  });
   it('a formula of the learner has checked steps but no worked solution', () => {
     const p = own('boolean', 'A | B & !B');
     expect(nextStep(p, p.lines)).toBeNull();

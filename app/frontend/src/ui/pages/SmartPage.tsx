@@ -2,7 +2,7 @@
 // owner's own evidence (src/learning/adaptive.ts), and the mastery estimate it uses (src/learning/mastery.ts).
 import { useEffect, useMemo, useState } from 'react';
 import { Play, Shuffle } from 'lucide-react';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
 import { SMART_ID } from '../../learning/workspace.ts';
 import {
   DEFAULT_SMART,
@@ -19,12 +19,14 @@ import {
 import { dateKey } from '../../learning/daily.ts';
 import { masteryOf } from '../../learning/mastery.ts';
 import { getItem, putItem } from '../../learning/store.ts';
-import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
+import { stillHere } from '../arrive.ts';
+import { Btn, Card, Field, LevelBadge, NumInput, Select, useT } from '../kit.tsx';
 import { Loading, PageHeader, PageSkeleton, TableFrame } from '../parts.tsx';
 import { catName, MasteryLabel, ReasonChip, startPractice, useLearning } from '../learning.tsx';
 
 const ALL = ALL_CATEGORIES.map((c) => c.id);
 const LEVELS = [1, 2, 3, 4, 5];
+const store = (data: SmartConfig) => void putItem({ id: SMART_ID, kind: 'pref', updatedAt: Date.now(), data });
 
 export default function SmartPage() {
   const t = useT();
@@ -34,13 +36,16 @@ export default function SmartPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [now] = useState(() => Date.now());
+  /** the empty choice, which stands for every category, is shown with no box ticked instead of all */
+  const [none, setNone] = useState(false);
+  const [allRows, setAllRows] = useState(false);
   useEffect(() => {
     void getItem<Partial<SmartConfig>>(SMART_ID).then((i) => setCfg(normalizeConfig(i?.data ?? DEFAULT_SMART, ALL)));
   }, []);
   const change = (p: Partial<SmartConfig>) => {
     const next = normalizeConfig({ ...cfg, ...p }, ALL);
     setCfg(next);
-    void putItem({ id: SMART_ID, kind: 'pref', updatedAt: Date.now(), data: next });
+    store(next);
   };
   const plan = useMemo(
     () => (data && cfg ? planSmart(cfg, data.bank, data.mastery, ALL, seed, now) : null),
@@ -51,8 +56,10 @@ export default function SmartPage() {
     if (!plan || !data) return;
     setBusy(true);
     setNotice(null);
+    const here = stillHere();
     try {
       const m = await materialize(plan, seed, recentIds(data.events, now));
+      if (!here()) return;
       if (!m.exercises.length) throw new Error(t('smart.noneLoaded'));
       startPractice(m.exercises, {
         kind: 'smart',
@@ -66,7 +73,12 @@ export default function SmartPage() {
   };
 
   if (!data || !cfg || !plan) return <PageSkeleton />;
-  const chosen = cfg.categories.length ? cfg.categories : ALL;
+  const offered = ALL.filter((id) => inSmartDomain(cfg.domain, id));
+  const chosen = none ? [] : (cfg.categories.length ? cfg.categories : ALL).filter((id) => offered.includes(id));
+  const choose = (ids: readonly string[]) => {
+    setNone(!ids.length);
+    change({ categories: ids.length === offered.length ? [] : ALL.filter((id) => ids.includes(id)) });
+  };
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="smart" title={t('nav.smart')} intro={t('smart.intro')} />
@@ -75,7 +87,10 @@ export default function SmartPage() {
           <Field label={t('perf.domain')}>
             <Select
               value={cfg.domain}
-              onChange={(e) => change({ domain: e.target.value as SmartConfig['domain'] })}
+              onChange={(e) => {
+                setNone(false);
+                change({ domain: e.target.value as SmartConfig['domain'] }); // drops the categories of the other subject
+              }}
               data-testid="smart-domain"
             >
               <option value="all">{t('smart.domain.all')}</option>
@@ -97,13 +112,11 @@ export default function SmartPage() {
             </Select>
           </Field>
           <Field label={t('smart.count')}>
-            <input
-              type="number"
+            <NumInput
               min={1}
               max={MAX_SMART}
               value={cfg.count}
-              onChange={(e) => change({ count: Number(e.target.value) })}
-              className="focus-ring w-24 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+              onValue={(count) => change({ count })}
               data-testid="smart-count"
             />
           </Field>
@@ -162,17 +175,21 @@ export default function SmartPage() {
                 <input
                   type="checkbox"
                   checked={chosen.includes(c.id)}
-                  onChange={(e) => {
-                    const set = new Set(chosen);
-                    if (e.target.checked) set.add(c.id);
-                    else set.delete(c.id);
-                    // none or all ticked = every category
-                    change({ categories: set.size === ALL.length || !set.size ? [] : ALL.filter((x) => set.has(x)) });
-                  }}
+                  onChange={(e) => choose(e.target.checked ? [...chosen, c.id] : chosen.filter((x) => x !== c.id))}
+                  data-testid="smart-category"
+                  data-category={c.id}
                 />
                 {t.lang === 'ar' ? c.nameAr : c.nameEn}
               </label>
             ))}
+          </div>
+          <div className="mt-1 flex gap-2 text-sm">
+            <Btn variant="ghost" onClick={() => choose(offered)} data-testid="smart-all">
+              {t('tests.all')}
+            </Btn>
+            <Btn variant="ghost" onClick={() => choose([])} data-testid="smart-none">
+              {t('tests.none')}
+            </Btn>
           </div>
         </fieldset>
       </Card>
@@ -232,6 +249,15 @@ export default function SmartPage() {
       </Card>
       <Card title={t('mastery.title')}>
         <p className="mb-2 text-sm text-sub">{t('mastery.intro')}</p>
+        <label className="mb-2 inline-flex items-center gap-1.5 text-sm">
+          <input
+            type="checkbox"
+            checked={allRows}
+            onChange={(e) => setAllRows(e.target.checked)}
+            data-testid="mastery-all"
+          />
+          {t('dash.showAll', { n: ALL.length })}
+        </label>
         <TableFrame label={t('mastery.title')}>
           <table className="w-full min-w-[36rem] text-sm" data-testid="mastery-table">
             <thead>
@@ -244,7 +270,7 @@ export default function SmartPage() {
               </tr>
             </thead>
             <tbody>
-              {ALL_CATEGORIES.map((c) => (
+              {ALL_CATEGORIES.filter((c) => allRows || masteryOf(data.mastery, c.id).n > 0).map((c) => (
                 <tr
                   key={c.id}
                   className="border-t border-line align-top"

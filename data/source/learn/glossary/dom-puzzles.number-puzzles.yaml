@@ -7,6 +7,7 @@
     en: 'A $3 \times 3$ square with the numbers $1$ to $9$ has the magic constant $15$.'
     ar: 'الثابت السحري لمربع $3 \times 3$ بالأعداد من $1$ إلى $9$ هو $15$.'
   domains: [dom-puzzles]
+  related: [trm-latin-square]
 - id: trm-cryptarithm
   term: { en: 'cryptarithm', ar: 'لغز جمع الحروف' }
   definition:
@@ -16,6 +17,7 @@
     en: 'In $AB + AB = CA$ the letter $A$ has the same value in all three places.'
     ar: 'في $AB + AB = CA$ للحرف $A$ القيمة نفسها في المواضع الثلاثة.'
   domains: [dom-puzzles]
+  related: [trm-carry, trm-contradiction]
 - id: trm-neighbour-cell
   term: { en: 'neighbouring cell', ar: 'خانة مجاورة' }
   definition:
@@ -25,6 +27,7 @@
     en: 'If diagonals count, a corner cell has three neighbouring cells and a cell inside the grid has eight.'
     ar: 'إذا حُسبت الأقطار فلخانة الزاوية ثلاث خانات مجاورة، وللخانة الداخلية ثماني خانات.'
   domains: [dom-puzzles]
+  related: [trm-parity]
 - id: trm-parity
   term: { en: 'parity', ar: 'زوجية العدد' }
   definition:
@@ -34,6 +37,7 @@
     en: 'Adding $1$ always changes the parity; adding $2$ never does.'
     ar: 'إضافة $1$ تغيّر زوجية العدد دائمًا، وإضافة $2$ لا تغيّرها أبدًا.'
   domains: [dom-puzzles, dom-math]
+  related: [trm-neighbour-cell, trm-inversion]
 - id: trm-scanning
   term: { en: 'scanning', ar: 'مسح الشبكة' }
   definition:
@@ -43,6 +47,7 @@
     en: 'To find $4907$, scan row by row for the digit $9$ if it is rarer in the grid than the others.'
     ar: 'لإيجاد $4907$ امسح الشبكة صفًا بعد صف بحثًا عن الرقم $9$ إذا كان أندر من غيره فيها.'
   domains: [dom-puzzles]
+  related: [trm-chunking]
 - id: trm-difference-table
   term: { en: 'difference table', ar: 'جدول الفروق' }
   definition:
@@ -52,6 +57,7 @@
     en: 'Under $1, 4, 9, 16$ stand $3, 5, 7$, and under these $2, 2$.'
     ar: 'تحت $1, 4, 9, 16$ تقع $3, 5, 7$، وتحت هذه $2, 2$.'
   domains: [dom-puzzles, dom-math]
+  related: [trm-sequence]
 - id: trm-inverse-operation
   term: { en: 'inverse operation', ar: 'العملية العكسية' }
   definition:
@@ -61,6 +67,7 @@
     en: 'From $x + 7 = 12$ follows $x = 12 - 7 = 5$.'
     ar: 'من $x + 7 = 12$ ينتج $x = 12 - 7 = 5$.'
   domains: [dom-puzzles, dom-math]
+  related: [trm-compensation, trm-equation]
 - id: trm-compensation
   term: { en: 'compensation (arithmetic)', ar: 'التعويض في الحساب' }
   definition:

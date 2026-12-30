@@ -10,7 +10,6 @@ import {
   hasMateInOne,
   inCheck,
   KING,
-  KNIGHT,
   legalMoves,
   PAWN,
   play,
@@ -230,11 +229,3 @@ export function tacticOf(p: Position, m: Move): Tactic | null {
   }
   return null;
 }
-export const PIECE_NAMES = {
-  [PAWN]: 'pawn',
-  [KNIGHT]: 'knight',
-  [BISHOP]: 'bishop',
-  [ROOK]: 'rook',
-  [QUEEN]: 'queen',
-  [KING]: 'king',
-} as Record<number, string>;

@@ -18,6 +18,7 @@
     en: 'The last address of a subnet, with every host bit 1. It means all hosts of the subnet and is given to none of them.'
     ar: 'آخر عنوان في الشبكة الفرعية، وكل بتات المضيف فيه 1. يدل على جميع مضيفي الشبكة الفرعية، ولا يُعطى لأي منهم.'
   domains: [dom-cs]
+  related: [trm-ip-address, trm-subnet-mask]
 - id: trm-parity-bit
   term: { en: 'parity bit', ar: 'بت التكافؤ' }
   definition:
@@ -31,6 +32,7 @@
     en: 'The number of positions in which two words of equal length differ.'
     ar: 'عدد المواضع التي تختلف فيها كلمتان متساويتا الطول.'
   domains: [dom-cs]
+  related: [trm-parity-bit, trm-syndrome]
 - id: trm-checksum
   term: { en: 'checksum', ar: 'مجموع اختباري' }
   definition:
@@ -57,6 +59,9 @@
   definition:
     en: 'The table in which a router looks up where to send a packet. Each entry names a network with its prefix length and the next hop.'
     ar: 'الجدول الذي يبحث فيه الموجِّه عن الجهة التي يرسل إليها الحزمة. يذكر كل مدخل شبكة مع طول بادئتها والقفزة التالية.'
+  context:
+    en: 'The exercises also speak of the forwarding table. That is the extract a router consults for every single packet. It holds only the chosen route to each network.'
+    ar: 'تذكر التمارين أيضًا جدول التمرير (forwarding table). وهو المستخلص الذي يرجع إليه الموجِّه لكل حزمة، ولا يضم إلا المسار المختار إلى كل شبكة.'
   domains: [dom-cs]
   related: [trm-router, trm-next-hop]
 - id: trm-next-hop
@@ -65,12 +70,14 @@
     en: 'The neighbouring router to which a packet is handed over next.'
     ar: 'الموجِّه المجاور الذي تُسلَّم إليه الحزمة في الخطوة التالية.'
   domains: [dom-cs]
+  related: [trm-router, trm-routing-table]
 - id: trm-protocol
   term: { en: 'protocol', ar: 'بروتوكول' }
   definition:
     en: 'An agreement between programs or devices on the form, the order and the meaning of their messages.'
     ar: 'اتفاق بين البرامج أو الأجهزة على شكل الرسائل وترتيبها ومعناها.'
   domains: [dom-cs]
+  related: [trm-segment, trm-round-trip-time]
 - id: trm-segment
   term: { en: 'segment', ar: 'قطعة TCP' }
   definition:
@@ -91,6 +98,7 @@
     en: 'The amount of data that is really delivered per unit of time. It is never larger than the rate of the link.'
     ar: 'كمية البيانات التي تُنقل فعلًا في وحدة الزمن. ولا تزيد أبدًا على معدل الوصلة. وتُسمى أيضًا معدل النقل الفعلي.'
   domains: [dom-cs]
+  related: [trm-congestion-window, trm-round-trip-time]
 - id: trm-congestion-window
   term: { en: 'congestion window', ar: 'نافذة الازدحام' }
   definition:
@@ -98,3 +106,13 @@
     ar: 'الحد الذي يضعه مرسل TCP لنفسه للبيانات التي لم يصل إقرار استلامها، حتى لا يُثقل على الشبكة. يكبر مع النجاح ويصغر بعد الفقد.'
   domains: [dom-cs]
   related: [trm-segment]
+- id: trm-ipv6
+  term: { en: 'IPv6 address', ar: 'عنوان IPv6' }
+  definition:
+    en: 'An address of 128 bits for a device in a network, written as eight groups of four hexadecimal digits separated by colons.'
+    ar: 'عنوان من 128 بتًا لجهاز في شبكة، يُكتب على شكل ثماني مجموعات من أربعة أرقام ست عشرية تفصل بينها نقطتان رأسيتان.'
+  context:
+    en: 'Leading zeros of a group are left out, and one run of zero groups is written as `::`.'
+    ar: 'تُحذف الأصفار البادئة من كل مجموعة، ويُكتب تتابع واحد من المجموعات الصفرية على شكل `::`.'
+  domains: [dom-cs]
+  related: [trm-ip-address, trm-hexadecimal]

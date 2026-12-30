@@ -82,7 +82,7 @@ subjects:
         lessons:
           - { id: les-complexity, status: published }
       - id: top-graph-algorithms
-        title: { en: 'Graph algorithms', ar: 'خوارزميات الرسوم البيانية' }
+        title: { en: 'Graph algorithms', ar: 'خوارزميات المخططات' }
         covers: [CS20]
         lessons:
           - { id: les-graph-algorithms, status: published }

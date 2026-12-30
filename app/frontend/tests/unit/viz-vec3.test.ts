@@ -20,7 +20,7 @@ import {
   vec3Facts,
   type V3,
 } from '../../src/viz/vec3.ts';
-import { renderTex } from '../../src/ui/kit.tsx';
+import { renderTex } from '../../src/ui/math.tsx';
 
 const comp = fc.integer({ min: -9, max: 9 });
 const vec = fc.tuple(comp, comp, comp) as fc.Arbitrary<V3>;

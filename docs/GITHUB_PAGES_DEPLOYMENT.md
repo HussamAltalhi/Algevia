@@ -4,14 +4,13 @@ Repository: `https://github.com/HussamAltalhi/Algevia` (public, default branch `
 Site: `https://hussamaltalhi.github.io/Algevia/`
 Public deployment approved by the owner on 2026-11-30 (`docs/DECISION_LOG.md`, O-06).
 
-Last verified deployment: run [46415468000](https://github.com/HussamAltalhi/Algevia/actions/runs/46415468000)
-(commit `c53d9be`, 2026-11-30) — all jobs green; live checks in `docs/PROGRESS.md`.
+Every release with its commit, run and live checks: `docs/ROADMAP.md` and `docs/PROGRESS.md`.
 
 ## Pipeline
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `.github/workflows/ci.yml` | pull requests, pushes to non-`main` branches, manual, and reused by the deploy workflow | **web** job: `npm ci`, type check, Vitest, production build, public artifact audit, licence check, Playwright E2E in Chromium · **math** job: SymPy and step verification of all 51,000 exercises of dataset 2.1.0 and the 10,500 of extension dataset 3.0.0, Python tooling tests. Never deploys. |
+| `.github/workflows/ci.yml` | pull requests, pushes to non-`main` branches, manual, and reused by the deploy workflow | **web:** lint, format, types, unit tests, data schemas, educational content, skills and stated facts, build, artifact audit, size budgets, licences, browser tests in Chromium · **cloud-e2e:** sign-in and synchronisation against the real Worker code on a local database · **worker:** types, tests, hygiene, licences · **math:** the lessons' examples, the chess problems, SymPy and step verification of every exercise in all seven datasets, tooling tests. Never deploys. |
 | `.github/workflows/deploy-pages.yml` | push to `main`, manual | `validate` (calls `ci.yml`) → `build` (`actions/configure-pages` base path → `vite build` with `ALGEVIA_BASE=/<repo>/` and `ALGEVIA_SITE_URL=<site URL>/` (absolute link-preview URLs, AUD-028) → artifact audit → `actions/upload-pages-artifact`) → `deploy` (`actions/deploy-pages`, environment `github-pages`) → `smoke` (`app/frontend/scripts/verify-deployment.mjs` against the live URL) |
 
 Permissions are minimal per job: `contents: read` everywhere; `pages: read` only for `configure-pages`;
@@ -51,7 +50,7 @@ the last good *Deploy to GitHub Pages* run. Devices get it like any release (`do
 
 ## Limits and notes
 
-Site ≈ 99 MB (GitHub Pages limit 1 GB; soft bandwidth limit 100 GB/month). The site is public: all exercises,
+Site ≈ 232 MB (GitHub Pages limit 1 GB; soft bandwidth limit 100 GB/month). The site is public: all exercises,
 answers and solutions are readable by anyone — accepted by design. Private folders (`library/`, `catalog/`,
 `archive/`, `backups/`, `research/`, `runtime/`, `data/private/`, local audit evidence) are git-ignored and are
 never part of the build; `scripts/audit-public.ts` fails the build if private paths, secrets, local paths,

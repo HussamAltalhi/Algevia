@@ -7,7 +7,7 @@ teaches: [con-data-lifecycle, con-data-retention]
 intro:
   - p:
       en: 'A bicycle workshop writes down every repair: customer, phone number, bicycle, work done, price. On the day of the repair everybody needs this record. A year later it matters only if something breaks again. Ten years later nobody looks at it, but the phone number is still there for anyone who gets hold of the file. When should the record go, and who makes sure that it really does?'
-      ar: 'تسجّل ورشة دراجات كل عملية إصلاح: الزبون ورقم هاتفه والدراجة والعمل المنجز والسعر. في يوم الإصلاح يحتاج الجميع إلى هذا السجل. وبعد سنة لا يهم إلا إذا تكرر العطل. وبعد عشر سنوات لا ينظر إليه أحد، لكن رقم الهاتف ما زال متاحًا لكل من يصل إلى الملف. متى يجب أن يُحذف السجل، ومن يتأكد من حذفه فعلًا؟'
+      ar: 'تسجّل ورشة دراجات كل عملية إصلاح: العميل ورقم هاتفه والدراجة والعمل المنجز والسعر. في يوم الإصلاح يحتاج الجميع إلى هذا السجل. وبعد سنة لا يهم إلا إذا تكرر العطل. وبعد عشر سنوات لا ينظر إليه أحد، لكن رقم الهاتف ما زال متاحًا لكل من يصل إلى الملف. متى يجب أن يُحذف السجل، ومن يتأكد من حذفه فعلًا؟'
 objectives:
   - { en: 'Follow a record through the stages of its life and name what each stage needs.', ar: 'تتبع سجل عبر مراحل حياته وتسمية ما تحتاج إليه كل مرحلة.' }
   - { en: 'Calculate from a retention rule when a record may be deleted.', ar: 'حساب موعد جواز حذف السجل انطلاقًا من قاعدة الاحتفاظ.' }

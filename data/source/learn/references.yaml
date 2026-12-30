@@ -54,6 +54,38 @@
   version: 'December 2000'
   url: 'https://www.rfc-editor.org/rfc/rfc3021.txt'
   accessed: '2026-12-28'
+- id: ref-rfc-3629
+  kind: standard
+  title: 'RFC 3629: UTF-8, a transformation format of ISO 10646'
+  by: 'F. Yergeau, IETF'
+  year: 2003
+  version: 'November 2003'
+  url: 'https://www.rfc-editor.org/rfc/rfc3629.html'
+  accessed: '2026-12-30'
+- id: ref-rfc-3849
+  kind: standard
+  title: 'RFC 3849: IPv6 Address Prefix Reserved for Documentation'
+  by: 'G. Huston, A. Lord, P. Smith, IETF'
+  year: 2004
+  version: 'July 2004'
+  url: 'https://www.rfc-editor.org/rfc/rfc3849.html'
+  accessed: '2026-12-30'
+- id: ref-rfc-3986
+  kind: standard
+  title: 'RFC 3986: Uniform Resource Identifier (URI): Generic Syntax'
+  by: 'T. Berners-Lee, R. Fielding, L. Masinter, IETF'
+  year: 2005
+  version: 'January 2005'
+  url: 'https://www.rfc-editor.org/rfc/rfc3986.html'
+  accessed: '2026-12-30'
+- id: ref-rfc-4291
+  kind: standard
+  title: 'RFC 4291: IP Version 6 Addressing Architecture'
+  by: 'R. Hinden, S. Deering, IETF'
+  year: 2006
+  version: 'February 2006'
+  url: 'https://www.rfc-editor.org/rfc/rfc4291.html'
+  accessed: '2026-12-30'
 - id: ref-rfc-4632
   kind: standard
   title: 'RFC 4632: Classless Inter-domain Routing (CIDR)'
@@ -62,6 +94,14 @@
   version: 'August 2006'
   url: 'https://www.rfc-editor.org/rfc/rfc4632.txt'
   accessed: '2026-12-28'
+- id: ref-rfc-4648
+  kind: standard
+  title: 'RFC 4648: The Base16, Base32, and Base64 Data Encodings'
+  by: 'S. Josefsson, IETF'
+  year: 2006
+  version: 'October 2006'
+  url: 'https://www.rfc-editor.org/rfc/rfc4648.html'
+  accessed: '2026-12-30'
 - id: ref-rfc-5681
   kind: standard
   title: 'RFC 5681: TCP Congestion Control'
@@ -78,6 +118,14 @@
   version: 'January 2010'
   url: 'https://www.rfc-editor.org/rfc/rfc5737.txt'
   accessed: '2026-12-28'
+- id: ref-rfc-5952
+  kind: standard
+  title: 'RFC 5952: A Recommendation for IPv6 Address Text Representation'
+  by: 'S. Kawamura, M. Kawashima, IETF'
+  year: 2010
+  version: 'August 2010'
+  url: 'https://www.rfc-editor.org/rfc/rfc5952.html'
+  accessed: '2026-12-30'
 - id: ref-rfc-9110
   kind: standard
   title: 'RFC 9110: HTTP Semantics'
@@ -214,6 +262,62 @@
   version: 'last updated 2025-05-12'
   url: 'https://www.sqlite.org/lang_with.html'
   accessed: '2026-12-28'
+- id: ref-sqlite-upsert
+  kind: documentation
+  title: 'UPSERT'
+  by: 'SQLite project'
+  year: 2024
+  version: 'last updated 2024-04-11'
+  url: 'https://www.sqlite.org/lang_upsert.html'
+  accessed: '2026-12-30'
+- id: ref-sqlite-core-functions
+  kind: documentation
+  title: 'Built-In Scalar SQL Functions'
+  by: 'SQLite project'
+  year: 2026
+  version: 'last updated 2026-12-04'
+  url: 'https://www.sqlite.org/lang_corefunc.html'
+  accessed: '2026-12-30'
+- id: ref-sqlite-foreign-keys
+  kind: documentation
+  title: 'SQLite Foreign Key Support'
+  by: 'SQLite project'
+  year: 2026
+  version: 'last updated 2026-12-05'
+  url: 'https://www.sqlite.org/foreignkeys.html'
+  accessed: '2026-12-30'
+- id: ref-sqlite-expressions
+  kind: documentation
+  title: 'SQL Language Expressions'
+  by: 'SQLite project'
+  year: 2026
+  version: 'last updated 2026-08-14'
+  url: 'https://www.sqlite.org/lang_expr.html'
+  accessed: '2026-12-30'
+- id: ref-sqlite-pragma
+  kind: documentation
+  title: 'PRAGMA Statements'
+  by: 'SQLite project'
+  year: 2026
+  version: 'last updated 2026-12-29'
+  url: 'https://www.sqlite.org/pragma.html'
+  accessed: '2026-12-30'
+- id: ref-sqlite-dates
+  kind: documentation
+  title: 'Date And Time Functions'
+  by: 'SQLite project'
+  year: 2026
+  version: 'undated page, read on 2026-12-30'
+  url: 'https://www.sqlite.org/lang_datefunc.html'
+  accessed: '2026-12-30'
+- id: ref-sqlite-omitted
+  kind: documentation
+  title: 'SQL Features That SQLite Does Not Implement'
+  by: 'SQLite project'
+  year: 2022
+  version: 'last updated 2022-04-18'
+  url: 'https://www.sqlite.org/omitted.html'
+  accessed: '2026-12-30'
 - id: ref-nist-glossary-rpo
   kind: documentation
   title: 'Computer Security Resource Center Glossary: recovery point objective'

@@ -23,6 +23,9 @@
 - id: con-reproducibility
   name: { en: 'Reproducibility and replication', ar: 'إعادة الإنتاج وتكرار الدراسة' }
   requires: [con-validity-reliability]
+- id: con-evaluation
+  name: { en: 'Evaluation: criteria, comparison, outcome', ar: 'التقييم: المعايير والمقارنة والمحصلة' }
+  requires: [con-validity-reliability, con-probability]
 - id: con-research-ethics
   name: { en: 'Research ethics', ar: 'أخلاقيات البحث' }
   requires: [con-research-design]

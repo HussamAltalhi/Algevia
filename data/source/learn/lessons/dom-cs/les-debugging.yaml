@@ -6,8 +6,8 @@ title: { en: 'Debugging and control flow', ar: 'تصحيح الأخطاء وتد
 teaches: [con-debugging, con-cyclomatic-complexity]
 intro:
   - p:
-      en: 'A function should return the largest number of a list. For every list with a positive number it does. For the list -4, -9, -2 it returns 0, a number that is not even in the list. Changing lines until the result fits may hide the fault for this one list. Finding the cause repairs it for all lists.'
-      ar: 'يُفترض أن تعيد دالة أكبر عدد في قائمة. وهي تفعل ذلك مع كل قائمة فيها عدد موجب. لكنها مع القائمة -4، -9، -2 تعيد 0، وهو عدد غير موجود في القائمة أصلًا. من يعدّل الأسطر إلى أن تصح النتيجة قد يخفي الخطأ في هذه القائمة وحدها. أما من يجد السبب فيصلحه في كل القوائم.'
+      en: 'A function should return the largest number of a list. For every list with a positive number it does. For the list `[-4, -9, -2]` it returns 0, a number that is not even in the list. Changing lines until the result fits may hide the fault for this one list. Finding the cause repairs it for all lists.'
+      ar: 'يُفترض أن تعيد دالة أكبر عدد في قائمة. وهي تفعل ذلك مع كل قائمة فيها عدد موجب. لكنها مع القائمة `[-4, -9, -2]` تعيد 0، وهو عدد غير موجود في القائمة أصلًا. من يعدّل الأسطر إلى أن تصح النتيجة قد يخفي الخطأ في هذه القائمة وحدها. أما من يجد السبب فيصلحه في كل القوائم.'
 objectives:
   - { en: 'Lead a wrong result back to the first wrong state and to the line that produced it.', ar: 'إرجاع النتيجة الخاطئة إلى أول حالة خاطئة وإلى السطر الذي أنتجها.' }
   - { en: 'Find an input that exposes a given defect.', ar: 'إيجاد مُدخل يكشف خللًا معينًا.' }
@@ -38,7 +38,7 @@ theory:
     body:
       - p:
           en: 'Which ways lead through a function? To see them, draw one node for each statement or condition and an arrow to everything that can come next. This is the control-flow graph. A plain statement has one arrow leaving it, a condition has two, and the exit has none.'
-          ar: 'ما الطرق التي تمر عبر الدالة؟ لرؤيتها ارسم رأسًا لكل عبارة أو شرط، وسهمًا إلى كل ما يمكن أن يأتي بعده. فينشأ مخطط (ويُسمّى أيضًا الرسم البياني) هو مخطط تدفق التحكم (control-flow graph). يخرج من العبارة العادية سهم واحد، ومن الشرط سهمان، ولا يخرج من نقطة النهاية شيء.'
+          ar: 'ما الطرق التي تمر عبر الدالة؟ لرؤيتها ارسم رأسًا لكل تعليمة أو شرط، وسهمًا إلى كل ما يمكن أن يأتي بعده. فينشأ مخطط (ويُسمّى أيضًا الرسم البياني) هو مخطط تدفق التحكم (control-flow graph). يخرج من التعليمة العادية سهم واحد، ومن الشرط سهمان، ولا يخرج من نقطة النهاية شيء.'
       - p:
           en: 'If all $N$ nodes had exactly one arrow leaving them, there would be $N$ arrows. The exit has one less and each of the $D$ conditions one more, so $E = N - 1 + D$. Rearranged, $E - N + 2 = D + 1$. This number is the cyclomatic complexity $M$, and you can count it in the text without drawing: conditions plus one.'
           ar: 'لو خرج من كل رأس من الرؤوس $N$ سهم واحد بالضبط لكان عدد الأسهم $N$. لكن النهاية تنقص سهمًا، وكل شرط من الشروط $D$ يزيد سهمًا، إذن $E = N - 1 + D$. وبإعادة الترتيب $E - N + 2 = D + 1$. هذا العدد هو التعقيد الدوري (cyclomatic complexity)، ويُسمّى أيضًا التعقيد الحلقي، ورمزه $M$. ويمكنك عدّه من النص دون رسم: عدد الشروط زائد واحد.'
@@ -81,7 +81,7 @@ examples:
             0
     steps:
       - text: { en: 'Expected after the first pass: `m` is the largest number seen so far, that is $-4$. It is 0, so the state is wrong already in the first row.', ar: 'المتوقع بعد المرور الأول أن تكون `m` أكبر عدد ظهر حتى الآن، أي $-4$. لكنها 0، فالحالة خاطئة منذ الصف الأول.' }
-      - text: { en: 'The comparison did what it should: -4 is not greater than 0. The wrong value comes from the line before the loop, because 0 need not be in the list.', ar: 'أدّت المقارنة ما عليها، فالعدد -4 ليس أكبر من 0. جاءت القيمة الخاطئة من السطر الذي قبل الحلقة، لأن 0 قد لا يكون في القائمة.' }
+      - text: { en: 'The comparison did what it should: $-4$ is not greater than 0. The wrong value comes from the line before the loop, because 0 need not be in the list.', ar: 'أدّت المقارنة ما عليها، فالعدد $-4$ ليس أكبر من 0. جاءت القيمة الخاطئة من السطر الذي قبل الحلقة، لأن 0 قد لا يكون في القائمة.' }
       - text: { en: 'The correction starts with an element of the list. The list must not be empty; that has to be stated or checked.', ar: 'يبدأ الإصلاح بعنصر من القائمة. ويجب ألا تكون القائمة فارغة، وينبغي ذكر ذلك أو فحصه.' }
         code:
           lang: python

@@ -1,14 +1,12 @@
-# D1 database design (documentation only)
+# D1 database design
 
-Status: **design (CL-001, revised after the CL-001 review on 2026-12-09); migrations 0001–0003 implemented and run on
-local D1 only (CL-002–CL-004). Since D-61 the production database `algevia-personal` exists; later additive
-migrations (0005–0008) are recorded in `docs/PROGRESS.md`.** The SQL below is the starting point for
-`cloud/worker/migrations/`. Each table is created by the phase
-that first needs it (§6), not all at once.
+Status: **in production since 2026-12-10 (D-61) as the database `algevia-personal`, schema version 8 since 2026-12-30 (D-89).** Designed in CL-001 and
+revised after its review on 2026-12-09. The SQL in §5 is what the files in `cloud/worker/migrations/` contain; a test compares them. Each table was
+created by the phase that first needed it (§6). When a migration was applied is recorded in `docs/PROGRESS.md`.
 
 ## 1. Principles
 
-- **Private, mutable learning records only.** The published corpus (61,500 mathematics and 9,000 Computer Science exercises, questions, answers, steps) is
+- **Private, mutable learning records only.** The published corpus (129,000 exercises with questions, answers and steps) and the lessons are
   never stored in D1. A record points at an exercise by its natural key; the app shows the exercise from the public
   JSON or regenerates it.
 - **Minimal.** One row per fact; derived data (schedules, scores, exam results, dashboards) is computed in the browser,

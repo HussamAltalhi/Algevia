@@ -72,7 +72,7 @@ examples:
   - id: ex-memory-second
     title: { en: 'The second card', ar: 'البطاقة الثانية' }
     problem:
-      - p: { en: 'You have just turned the card 6×7 and do not know its partner. You also remember 36 and 45. Is a second new card worth it?', ar: 'كشفت الآن البطاقة 6×7 ولا تعرف شريكتها. وتتذكر أيضًا 36 و45. هل تستحق بطاقة جديدة ثانية المحاولة؟' }
+      - p: { en: 'You have just turned the card $6 \times 7$ and do not know its partner. You also remember 36 and 45. Is a second new card worth it?', ar: 'كشفت الآن البطاقة $6 \times 7$ ولا تعرف شريكتها. وتتذكر أيضًا 36 و45. هل تستحق بطاقة جديدة ثانية المحاولة؟' }
       - board: { rows: ['. 36 ? ?', '6×7 . ? .', '? 45 ? .'], mark: 'r2c1' }
     given: { turned: '6×7' }
     steps:
@@ -105,15 +105,15 @@ examples:
     given: { layout: [['7×8', '36', '24'], ['56', '4×9', '3×8']] }
     stated: [layout]
     steps:
-      - text: { en: 'Turn 1: two new cards, 7×8 and 36. The values are 56 and 36, so there is no pair.', ar: 'المحاولة 1: بطاقتان جديدتان، 7×8 و36. القيمتان 56 و36، فلا زوج.' }
+      - text: { en: 'Turn 1: two new cards, $7 \times 8$ and 36. The values are 56 and 36, so there is no pair.', ar: 'المحاولة 1: بطاقتان جديدتان، $7 \times 8$ و36. القيمتان 56 و36، فلا زوج.' }
         board: { rows: ['7×8 36 ?', '? ? ?'], mark: 'r1c1-r1c2' }
       - text: { en: 'Turn 2: the next card is 24. You do not know its partner, so a second new card follows: 56. It does not match 24, but it matches the first card.', ar: 'المحاولة 2: البطاقة التالية 24. لا تعرف شريكتها، فتكشف بطاقة جديدة ثانية: 56. لا تطابق 24، لكنها تطابق البطاقة الأولى.' }
         board: { rows: ['7×8 36 24', '56 ? ?'], mark: 'r1c3 r2c1' }
-      - text: { en: 'Turn 3: take the known pair 7×8 and 56.', ar: 'المحاولة 3: خذ الزوج المعروف 7×8 و56.' }
+      - text: { en: 'Turn 3: take the known pair $7 \times 8$ and 56.', ar: 'المحاولة 3: خذ الزوج المعروف $7 \times 8$ و56.' }
         board: { rows: ['. 36 24', '. ? ?'] }
-      - text: { en: 'Turn 4: the new card is 4×9, with the value 36. Its partner is remembered in the first row.', ar: 'المحاولة 4: البطاقة الجديدة 4×9 وقيمتها 36. وتتذكر شريكتها في الصف الأول.' }
+      - text: { en: 'Turn 4: the new card is $4 \times 9$, with the value 36. Its partner is remembered in the first row.', ar: 'المحاولة 4: البطاقة الجديدة $4 \times 9$ وقيمتها 36. وتتذكر شريكتها في الصف الأول.' }
         board: { rows: ['. . 24', '. . ?'] }
-      - text: { en: 'Turn 5: the last new card is 3×8, and 24 is its partner.', ar: 'المحاولة 5: البطاقة الجديدة الأخيرة 3×8، وشريكتها 24.' }
+      - text: { en: 'Turn 5: the last new card is $3 \times 8$, and 24 is its partner.', ar: 'المحاولة 5: البطاقة الجديدة الأخيرة $3 \times 8$، وشريكتها 24.' }
         board: { rows: ['. . .', '. . .'] }
     result: { en: 'The game takes $5$ turns. That is the highest number possible for three pairs with this method; other layouts can need fewer.', ar: 'تلزم $5$ محاولات. وهذا أكبر عدد ممكن لثلاثة أزواج بهذه الطريقة، وقد يكفي أقل منه في توزيعات أخرى.' }
     answer: 5
@@ -133,7 +133,7 @@ summary:
 checks:
   - id: chk-memory-partner
     ask:
-      - p: { en: 'You turn the card 6×9. Which remembered card do you turn next?', ar: 'تكشف البطاقة 6×9. أي بطاقة تتذكرها تكشف بعدها؟' }
+      - p: { en: 'You turn the card $6 \times 9$. Which remembered card do you turn next?', ar: 'تكشف البطاقة $6 \times 9$. أي بطاقة تتذكرها تكشف بعدها؟' }
     options:
       - { en: '56', ar: '56' }
       - { en: '54', ar: '54' }

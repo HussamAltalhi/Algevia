@@ -1,7 +1,7 @@
 id: les-subnetting
 version: 1
 level: beginner
-minutes: 30
+minutes: 35
 title: { en: 'IP addresses and subnets', ar: 'عناوين IP والشبكات الفرعية' }
 teaches: [con-ip-prefix, con-subnetting]
 intro:
@@ -12,7 +12,7 @@ objectives:
   - { en: 'Find the network address, the broadcast address and the number of hosts from an address and its prefix length.', ar: 'إيجاد عنوان الشبكة وعنوان البث وعدد المضيفين من العنوان وطول بادئته.' }
   - { en: 'Decide whether two addresses belong to the same network.', ar: 'الحكم على عنوانين: هل ينتميان إلى الشبكة نفسها؟' }
   - { en: 'Divide a network into subnets of equal or of suitable size.', ar: 'تقسيم شبكة إلى شبكات فرعية متساوية أو مناسبة الحجم.' }
-definitions: [trm-ip-address, trm-subnet-mask, trm-broadcast-address, trm-bit]
+definitions: [trm-ip-address, trm-subnet-mask, trm-broadcast-address, trm-bit, trm-ipv6]
 theory:
   - title: { en: 'One address, two parts', ar: 'عنوان واحد من جزأين' }
     body:
@@ -63,6 +63,14 @@ theory:
       - note:
           en: 'Three ranges are free for private networks and are not forwarded in the public Internet: `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` (RFC 1918). The blocks `192.0.2.0/24`, `198.51.100.0/24` and `203.0.113.0/24` are kept for documentation (RFC 5737). The examples use only addresses from these six.'
           ar: 'ثلاثة نطاقات متاحة للشبكات الخاصة ولا تُمرَّر في الإنترنت العام: `10.0.0.0/8` و`172.16.0.0/12` و`192.168.0.0/16` (RFC 1918). أما الكتل `192.0.2.0/24` و`198.51.100.0/24` و`203.0.113.0/24` فمخصصة للتوثيق (RFC 5737). لا تستعمل الأمثلة إلا عناوين من هذه النطاقات الستة.'
+  - title: { en: 'The same idea with 128 bits', ar: 'الفكرة نفسها مع 128 بتًا' }
+    body:
+      - p:
+          en: 'IPv4 has $2^{32}$ addresses, fewer than there are people. An IPv6 address has 128 bits and is written as eight groups of four hexadecimal digits: `2001:0db8:0000:0000:0000:0000:0000:0001`. Leading zeros of a group are left out, and one run of groups that are zero is replaced by `::`. What remains is `2001:db8::1`.'
+          ar: 'في IPv4 عدد العناوين $2^{32}$، وهو أقل من عدد الناس. أما عنوان IPv6 فطوله 128 بتًا، ويُكتب على شكل ثماني مجموعات من أربعة أرقام ست عشرية: `2001:0db8:0000:0000:0000:0000:0000:0001`. وتُحذف الأصفار البادئة من كل مجموعة، ويوضع `::` مكان تتابع واحد من المجموعات الصفرية. فلا يبقى إلا `2001:db8::1`.'
+      - p:
+          en: 'The prefix length works as before: `/64` means that the first 64 bits name the network, and this is the usual size of a subnet. There is no broadcast address; messages to several receivers go to groups instead. Addresses that begin with `2001:db8` are reserved for documentation (RFC 3849).'
+          ar: 'ويعمل طول البادئة كما سبق: `/64` يعني أن أول 64 بتًا تدل على الشبكة، وهذا هو الحجم المعتاد للشبكة الفرعية. ولا يوجد عنوان بث، بل تُرسل الرسائل الموجهة إلى عدة مستقبلين إلى مجموعات. والعناوين التي تبدأ بـ `2001:db8` مخصصة للتوثيق (RFC 3849).'
 formulas: [fml-usable-hosts]
 examples:
   - id: ex-ip-whole-bytes
@@ -245,5 +253,5 @@ checks:
     check: { by: script }
 practice: { categories: [CS07] }
 related: [les-number-bases, les-logic-circuits, les-routing]
-references: [ref-rfc-1122, ref-rfc-1918, ref-rfc-3021, ref-rfc-4632, ref-rfc-5737]
+references: [ref-rfc-1122, ref-rfc-1918, ref-rfc-3021, ref-rfc-3849, ref-rfc-4291, ref-rfc-4632, ref-rfc-5737, ref-rfc-5952]
 provenance: { text: original, data: synthetic }

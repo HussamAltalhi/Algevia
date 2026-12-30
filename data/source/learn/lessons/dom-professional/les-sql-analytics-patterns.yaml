@@ -56,7 +56,7 @@ theory:
     body:
       - p:
           en: 'Daily numbers jump up and down. A moving average replaces each value by the mean of the last few, here three:'
-          ar: 'تتقلب الأعداد اليومية صعودًا وهبوطًا. يستبدل المتوسط المتحرك (moving average) بكل قيمة متوسط القيم الأخيرة القليلة، وهي هنا ثلاث:'
+          ar: 'تتقلب الأعداد اليومية صعودًا وهبوطًا. يضع المتوسط المتحرك (moving average) مكان كل قيمة متوسط القيم الأخيرة القليلة، وهي هنا ثلاث:'
       - math: 'm_t = \frac{x_{t-2} + x_{t-1} + x_t}{3}'
       - p:
           en: 'Two points need a decision. On the first two days there are not yet three values; `AVG` then takes those that exist, without saying so. And `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` counts rows, not days. If a day is missing in the table, the window reaches further back than intended.'
@@ -387,4 +387,5 @@ checks:
     check: { by: script }
 practice: { categories: [CS10] }
 related: [les-sql-advanced, les-sql-recursive, les-descriptive-statistics, les-sql-writing-queries]
+references: [ref-sqlite-dates]
 provenance: { text: original, data: synthetic }

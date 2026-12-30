@@ -2,7 +2,7 @@ id: les-quality-metrics-observability
 version: 1
 level: intermediate
 minutes: 35
-title: { en: 'Measuring quality over time: metrics and observability', ar: 'قياس الجودة مع الزمن: المقاييس والمراقبة' }
+title: { en: 'Measuring quality over time: metrics and observability', ar: 'قياس الجودة مع الزمن: المقاييس وقابلية الملاحظة' }
 teaches: [con-quality-metric, con-data-observability]
 intro:
   - p:

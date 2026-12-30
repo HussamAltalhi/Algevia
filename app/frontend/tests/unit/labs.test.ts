@@ -22,6 +22,9 @@ import { LABS_STRINGS } from '../../src/i18n/labs.strings.ts';
 import { detFrom, eliminate, opTex, solutionOf, type RowOp } from '../../src/labs/elimination.ts';
 import { int, intList, latinDigits, rat, ratList, ratOf } from '../../src/labs/read.ts';
 import { labHref, labOf, LABS } from '../../src/labs/registry.ts';
+import { viewsOf } from '../../src/labs/views.ts';
+import { refHref } from '../../src/learn/refs.ts';
+import type { Panel } from '../../src/ui/labs/kit.tsx';
 import manifest from '../../public/data/learn/manifest.json' with { type: 'json' };
 
 const ARABIC = /[\u0600-\u06ff]/;
@@ -35,8 +38,9 @@ describe('registry of laboratories and tools', () => {
       ...Array.from({ length: 15 }, (_, i) => `B${String(i + 1).padStart(2, '0')}`),
       ...Array.from({ length: 12 }, (_, i) => `E${String(i + 1).padStart(2, '0')}`),
     ];
-    expect(LABS.map((x) => x.req)).toEqual(wanted);
-    expect(new Set(LABS.map((x) => x.id)).size).toBe(27);
+    // and the page "Graphing & Visualisation" (D-67), a laboratory since Release AA
+    expect(LABS.map((x) => x.req)).toEqual(['D-67', ...wanted]);
+    expect(new Set(LABS.map((x) => x.id)).size).toBe(28);
   });
   it.each(LABS)('$id: code, texts in both languages, links that exist', (x) => {
     expect(existsSync(`src/ui/labs/items/${x.id}.tsx`)).toBe(true);
@@ -48,7 +52,27 @@ describe('registry of laboratories and tools', () => {
     expect(x.lessons.filter((l) => !lessons.has(l))).toEqual([]);
     expect(x.categories.filter((c) => !ALL_CATEGORIES.some((q) => q.id === c))).toEqual([]);
     expect(x.related.filter((r) => !labOf(r) || r === x.id)).toEqual([]);
-    expect(labHref(x)).toBe(`#/${x.kind === 'lab' ? 'labs' : 'tools'}?l=${x.id}`);
+    expect(labHref(x)).toBe(`#/${x.page ?? (x.kind === 'lab' ? 'labs' : 'tools')}?l=${x.id}`);
+    // a lesson or a category opens the view that shows its subject, and the first view needs no name
+    for (const [who, view] of Object.entries(x.at)) {
+      expect([...x.lessons, ...x.categories], who).toContain(who);
+      expect(
+        viewsOf(x.id)
+          .map((v) => v.id)
+          .slice(1),
+        who,
+      ).toContain(view);
+      expect(labHref(x, view)).toBe(`${labHref(x)}&p=${view}`);
+    }
+  });
+  it('knows the views of every entry by the names their code gives them', async () => {
+    const code = import.meta.glob<{ default: Panel[] }>('../../src/ui/labs/items/*.tsx');
+    for (const x of LABS) {
+      const panels = (await code[`../../src/ui/labs/items/${x.id}.tsx`]!()).default;
+      expect(viewsOf(x.id), x.id).toEqual(panels.map((p) => ({ id: p.id, title: p.title })));
+      for (const p of panels)
+        expect(refHref({ type: 'lab', id: x.id, part: `${p.id}.2` })).toBe(`${labHref(x)}&p=${p.id}&x=2`);
+    }
   });
   it('has no code file without an entry', () => {
     const files = readdirSync('src/ui/labs/items').map((f) => f.replace(/\.tsx$/, ''));

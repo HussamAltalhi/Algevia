@@ -488,7 +488,9 @@ function Hash({ start }: { start: HashStart }) {
             mark={(i) => s.touched.includes(i)}
           />
           <Line b={bi('Keys / slots', 'المفاتيح / الخانات')} testId="struct-text">
-            {s.view.size} / {s.view.m}
+            <bdi dir="ltr">
+              {s.view.size} / {s.view.m}
+            </bdi>
           </Line>
           <span className="sr-only" data-testid="hash-keys">
             {listText(hashKeys(s.view))}

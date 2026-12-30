@@ -5,10 +5,10 @@
 //  - Restart (after confirmation): the paused session is ended with what it holds — it stays in the history as an
 //    unfinished attempt, never as solved — and the very same puzzle opens as a new attempt (the documented
 //    new-attempt rule: a result is never replaced). The new attempt at a puzzle of a daily pack belongs to that pack.
-//  - Discard (after confirmation): the session is kept in the history as abandoned (never counted) and its play record
+//  - Discard (after confirmation): the session is kept as abandoned (never listed or counted) and its play record
 //    is removed from this device.
 // A puzzle that is open in another tab goes on there: it is neither restarted nor discarded from here (Release Z).
-import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { Play, RotateCcw, Trash2 } from 'lucide-react';
 import type { PuzzleInfo } from '../cloud/puzzle-rules.ts';
 import { discarded, ended, unfinishedSessions } from '../learning/continuity.ts';
@@ -26,37 +26,20 @@ import {
   useSessionsWithPlay,
   type PlayRecord,
 } from '../learning/store.ts';
-import { isPuzzleKind, type LearningSession, type PuzzleItem } from '../learning/types.ts';
+import type { LearningSession, PuzzleItem } from '../learning/types.ts';
 import '../i18n/versions.strings.ts';
-import { Btn, Field, Select, useT } from './kit.tsx';
+import { Btn, ConfirmBtn, Field, Select, useT } from './kit.tsx';
 import { fmtTime } from './logic/shared.tsx';
 import { logicAddress } from './nav.ts';
+import { doneOf, levelText, puzzleName, type T } from './sessionname.ts';
+import { later } from './later.ts';
 
-const VersionChoice = lazy(() => import('./versions.tsx').then((m) => ({ default: m.VersionChoice })));
-const KeptVersions = lazy(() => import('./versions.tsx').then((m) => ({ default: m.KeptVersions })));
+const VersionChoice = later(() => import('./versions.tsx').then((m) => ({ default: m.VersionChoice })));
+const KeptVersions = later(() => import('./versions.tsx').then((m) => ({ default: m.KeptVersions })));
 
-type T = ReturnType<typeof useT>;
 export type ResumeProblem = PlayProblem | 'finished' | 'open';
 
 const itemOf = (s: LearningSession) => s.items[0] as PuzzleItem;
-
-/** The name of a puzzle type. */
-export function puzzleName(t: T, kind: string): string {
-  if (kind === 'sudoku') return t('nav.sudoku');
-  if (kind === 'crossword') return t('nav.crosswords');
-  if (kind === 'wordsearch') return t('nav.wordsearch');
-  return isPuzzleKind(kind) ? t(`logic.kind.${kind}`) : t('history.newerKind', { kind });
-}
-
-/** Difficulty as the puzzle's own page names it. */
-function levelText(t: T, it: PuzzleItem): string {
-  const p = it.ref.params;
-  if (it.kind === 'wordsearch')
-    return typeof p.difficulty === 'string' ? t(`ws.diff.${p.difficulty}`) : String(p.difficulty ?? '');
-  const n = Number(it.kind === 'sudoku' ? p.difficulty : p.level);
-  if (!Number.isInteger(n) || n < 1 || n > 5) return '';
-  return it.kind === 'sudoku' || it.kind === 'crossword' ? `L${n} · ${t(`level.${n}`)}` : t('logic.level', { n });
-}
 
 /** One line about an unfinished puzzle: type, difficulty, language, progress, active time and last played. */
 export function puzzleLabel(t: T, s: LearningSession): string {
@@ -77,7 +60,7 @@ export function puzzleLabel(t: T, s: LearningSession): string {
     kind,
     level: level ? ` · ${level}` : '',
     lang,
-    a: it.correct,
+    a: doneOf(s),
     n: it.total,
     time: fmtTime(s.activeMs),
     when,
@@ -148,7 +131,7 @@ export function openPuzzle(h: PuzzleHandover, it: PuzzleItem) {
   go(routeOf(it));
 }
 
-/** Discard: kept in the history as abandoned (never counted), play record removed from this device. */
+/** Discard: kept as abandoned (never listed or counted), play record removed from this device. */
 export async function discardPuzzle(s: LearningSession): Promise<ResumeProblem | null> {
   if (await openElsewhere(s.id)) return 'open';
   await saveSession(discarded(s));
@@ -174,45 +157,6 @@ export async function restartPuzzle(s: LearningSession): Promise<ResumeProblem |
   });
   openPuzzle({ kind: it.kind, ...(puzzle ? { puzzle } : {}) }, it);
   return null;
-}
-
-/** A button that asks once more before acting. */
-export function ConfirmBtn({
-  label,
-  confirm,
-  onConfirm,
-  icon,
-  testId,
-}: {
-  label: string;
-  confirm: string;
-  onConfirm: () => void;
-  icon?: ReactNode;
-  testId: string;
-}) {
-  const t = useT();
-  const [sure, setSure] = useState(false);
-  return sure ? (
-    <span className="inline-flex flex-wrap items-center gap-1" role="group" aria-label={confirm}>
-      <span className="text-xs text-sub">{confirm}</span>
-      <Btn
-        onClick={() => {
-          setSure(false);
-          onConfirm();
-        }}
-        data-testid={`${testId}-confirm`}
-      >
-        {label}
-      </Btn>
-      <Btn variant="ghost" onClick={() => setSure(false)}>
-        {t('practice.cancel')}
-      </Btn>
-    </span>
-  ) : (
-    <Btn variant="ghost" onClick={() => setSure(true)} data-testid={testId}>
-      {icon} {label}
-    </Btn>
-  );
 }
 
 function Problem({ problem, onDiscard }: { problem: ResumeProblem; onDiscard?: () => void }) {

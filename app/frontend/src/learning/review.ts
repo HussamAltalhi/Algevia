@@ -25,7 +25,8 @@
 import { addDays, DAY, dayOf } from './metrics.ts';
 import type { TypedAnswer } from './assess.ts';
 import type { Difficulty } from '../core/types.ts';
-import type { LearningSession, MathItem, MathRef, Mode, SessionOrigin } from './types.ts';
+import { isCustom } from './custom.ts';
+import type { LearningSession, MathItem, MathRef, Mode, PuzzleItem, SessionOrigin } from './types.ts';
 
 export { addDays, DAY };
 /** Interval in days after reaching box 1..6 (index = box). */
@@ -82,6 +83,20 @@ export function collectEvents(sessions: LearningSession[]): ReviewEvent[] {
     }
   }
   return out.sort((a, b) => a.at - b.at || (a.sessionId < b.sessionId ? -1 : a.sessionId > b.sessionId ? 1 : 0));
+}
+
+/** The days with at least one answered question or one completed puzzle (puzzles of the owner's own do not count). */
+export function studyDays(sessions: LearningSession[]): Set<number> {
+  const days = new Set(collectEvents(sessions).map((e) => dayOf(e.at)));
+  for (const s of sessions)
+    if (
+      s.activity !== 'math' &&
+      s.status !== 'abandoned' &&
+      !isCustom(s) &&
+      (s.items[0] as PuzzleItem | undefined)?.completed
+    )
+      days.add(dayOf(s.endedAt ?? s.updatedAt));
+  return days;
 }
 
 // ------------------------------------------------------------------------------------------------ owner marks
@@ -269,6 +284,13 @@ export function queueCounts(bank: ReviewEntry[], now = Date.now()): QueueCounts 
     if (e.status === 'mastered') c.mastered++;
   }
   return c;
+}
+
+/** The reviews that are not due yet: the first day with one, and how many come within the next `days` days. */
+export function comingReviews(bank: ReviewEntry[], now = Date.now(), days = 7): { next: number | null; week: number } {
+  const later = bank.filter((e) => !e.removed && dueState(e, now) === 'upcoming').map((e) => e.due);
+  const last = addDays(dayOf(now), days);
+  return { next: later.length ? Math.min(...later) : null, week: later.filter((d) => d <= last).length };
 }
 
 /** Reviews completed (events after an exercise entered the bank), newest first. */

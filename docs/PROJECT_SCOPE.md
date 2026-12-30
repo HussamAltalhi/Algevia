@@ -1,15 +1,31 @@
-# Project Scope — V2.0
+# Project scope
 
-**In scope and implemented:** 15-target mathematics corpus (51,000, dataset 2.1.0) + 6-category extension dataset 3.0.0 (10,500, D-65) + in-browser generators with generation options; Sudoku 4×4/6×6/9×9; Arabic and English crosswords; PDF workbooks for Sudoku/crosswords only; bilingual RTL/LTR UI; independent typography; offline PWA; JSON-only storage; private local library tooling; GitHub Pages readiness.
+State: 2026-12-30, app version 4.0.0. When and why something was decided: `docs/DECISION_LOG.md`.
 
-**Candidate categories (not approved, not implemented — assessment):**
-| Family | Examples | Overlap | Generation / validation feasibility | Handwriting | Suggested priority |
-|---|---|---|---|---|---|
-| Programming tracing | output prediction, loop/array/recursion tracing, stack/queue, postfix | none | High: run trusted templates in a sandboxed interpreter at build time; deterministic outputs | excellent | **1** |
-| Elementary math | order of operations, GCD/LCM, prime factorization, long division, sequences, inequalities, absolute value | C04 (linear) | High (exact arithmetic exists) | excellent | 2 |
-| Digital logic | base conversion, binary arithmetic, bitwise, truth tables, K-maps | none | High | good | 3 |
-| Number puzzles | magic squares, Futoshiki, Takuzu, KenKen, Kakuro, Killer Sudoku, Skyscrapers, Nonograms, cryptarithms | Sudoku solver reusable | Medium (uniqueness solvers per type) | good | 4 |
-| SQL reasoning | output prediction on fixed tables | none | Medium; must not embed a DB engine — precomputed results with explicit ORDER BY | fair | 5 |
-Representative examples and quotas require owner approval (no arbitrary targets added).
+## In scope and implemented
 
-**Legacy-only categories (in archive, owner decision):** inverse matrices, matrix add/sub/scalar/transpose, matrix multiplication, vector operations, polynomial algebra, Arabic word search, Arabic cryptograms.
+- **Learning Center:** 163 lessons in seven domains, both languages, with formulas, glossary, flashcards, paths, a tutor and a concept map
+  (`docs/CURRICULUM.md`, `docs/EDUCATIONAL_CONTENT_SPEC.md`).
+- **Exercises:** 129,000 published and verified (100,000 mathematics, 29,000 Computer Science) in seven versioned datasets, and generation in the
+  browser with options.
+- **Laboratories and tools:** 16 laboratories and 12 tools (`docs/LABORATORIES.md`).
+- **Learning from own results:** practice, tests, exam simulator, diagnostic, plan, Mistake Bank, Smart Practice, revision, performance, reports
+  (`docs/ASSESSMENT.md`).
+- **Puzzles:** 22 puzzle types, an editor for eight of them, a daily pack, and PDF workbooks of 19 printable types (`docs/PUZZLE_POLICY.md`).
+- **Workspace, search, offline downloads** and an optional private synchronisation for one owner (`docs/cloud/`).
+
+## Out of scope by decision of the owner
+
+| Not done | Decision |
+|---|---|
+| PDF of exercises or lessons: PDF exists for puzzles only | D-62, D-63 |
+| Exercises or lessons in a database; a server that computes what the browser can | O-01, O-09 |
+| Registration of other people, several users, advertising, subscriptions, paid services | O-09, D-61, brief of 4.0 §3 |
+| Artificial intelligence services at run time | brief of 4.0 §3 |
+| Running code that somebody typed (the SQL sandbox reads synthetic tables only) | D-73 |
+| Copied books, examination banks, newspaper puzzles or certification questions | brief of 4.0 §3, §23 |
+
+## Needs a decision first
+
+New exercises or categories (quotas), a new subject, higher size limits (`app/frontend/budgets.json`), and everything in
+`docs/NEXT_STEPS.md`. No programme after 4.0 has been approved.

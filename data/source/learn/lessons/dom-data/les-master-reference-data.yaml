@@ -274,11 +274,11 @@ checks:
       - { en: 'the list of age ratings with their meaning', ar: 'قائمة التصنيفات العمرية ومعانيها' }
       - { en: 'the halls with their number of seats', ar: 'القاعات وعدد مقاعد كل منها' }
       - { en: 'the tickets sold yesterday', ar: 'التذاكر المبيعة أمس' }
-      - { en: 'the regular customers with their addresses', ar: 'الزبائن الدائمون وعناوينهم' }
+      - { en: 'the regular customers with their addresses', ar: 'العملاء الدائمون وعناوينهم' }
     correct: [0]
     explain:
       en: 'Age ratings are agreed codes that classify films. Halls and customers are lasting things of the business and therefore master data; a ticket sold is an event.'
-      ar: 'التصنيفات العمرية رموز متفق عليها تُصنَّف بها الأفلام. أما القاعات والزبائن فأشياء دائمة في العمل، فهي بيانات رئيسية، والتذكرة المبيعة حدث.'
+      ar: 'التصنيفات العمرية رموز متفق عليها تُصنَّف بها الأفلام. أما القاعات والعملاء فأشياء دائمة في العمل، فهي بيانات رئيسية، والتذكرة المبيعة حدث.'
     check: { by: review, why: 'The task is to assign roles to described data; there is nothing to compute.' }
   - id: chk-match-pairs
     ask:

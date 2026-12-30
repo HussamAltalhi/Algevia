@@ -30,8 +30,10 @@
     - { tex: 'd_{\min}', means: { en: 'the smallest Hamming distance between two different words of the code', ar: 'أصغر مسافة هامنغ بين كلمتين مختلفتين من الشيفرة' } }
     - { tex: 'e', means: { en: 'the largest number of wrong bits that is certainly detected', ar: 'أكبر عدد من البتات الخاطئة يُكتشف حتمًا' } }
     - { tex: 't', means: { en: 'the largest number of wrong bits that is certainly corrected', ar: 'أكبر عدد من البتات الخاطئة يُصحَّح حتمًا' } }
+  assumptions:
+    - { en: 'Bits are flipped, not lost or added.', ar: 'تنقلب البتات ولا تضيع ولا تُضاف.' }
   conditions:
-    - { en: 'Bits are flipped, not lost or added, and the code has at least two words.', ar: 'تنقلب البتات ولا تضيع ولا تُضاف، وفي الشيفرة كلمتان على الأقل.' }
+    - { en: 'The code has at least two words.', ar: 'في الشيفرة كلمتان على الأقل.' }
     - { en: 'The two values are alternatives: a receiver that corrects $t$ errors no longer detects all patterns of $e$ errors.', ar: 'القيمتان بديلتان: المستقبل الذي يصحح $t$ من الأخطاء لا يعود يكتشف كل أنماط $e$ من الأخطاء.' }
   example:
     id: ex-fml-hamming-detect
@@ -91,8 +93,10 @@
     - { tex: 'L', means: { en: 'the length of a frame in bytes', ar: 'طول الإطار بالبايت' } }
     - { tex: 'R', means: { en: 'the rate of the link in bits per second', ar: 'معدل الوصلة بالبت في الثانية' } }
     - { tex: '\mathit{RTT}', means: { en: 'the round-trip time, in the same unit as $t$', ar: 'زمن الذهاب والإياب بوحدة $t$ نفسها' } }
+  assumptions:
+    - { en: 'Nothing is lost, and the time for sending the short acknowledgement is ignored.', ar: 'لا يضيع شيء، ويُهمل زمن إرسال الإقرار القصير.' }
   conditions:
-    - { en: 'Nothing is lost, and the time for sending the short acknowledgement is ignored.', ar: 'لا يضيع شيء، ويُهمل زمن إرسال الإشعار القصير.' }
+    - { en: 'The next frame is sent only after the acknowledgement of the previous one.', ar: 'لا يُرسل الإطار التالي إلا بعد وصول إقرار الإطار السابق.' }
   example:
     id: ex-fml-stop-and-wait
     title: { en: 'A slow line', ar: 'خط بطيء' }
@@ -116,11 +120,12 @@
   variables:
     - { tex: 'D', means: { en: 'the throughput, in the unit of $R$', ar: 'الإنتاجية بوحدة $R$' } }
     - { tex: 'R', means: { en: 'the rate of the link', ar: 'معدل الوصلة' } }
-    - { tex: 'W', means: { en: 'the window: how many frames may be on the way without acknowledgement', ar: 'النافذة: عدد الإطارات التي يجوز أن تكون في الطريق قبل وصول إشعار استلامها' } }
+    - { tex: 'W', means: { en: 'the window: how many frames may be on the way without acknowledgement', ar: 'النافذة: عدد الإطارات التي يجوز أن تكون في الطريق قبل وصول إقرار استلامها' } }
     - { tex: 't', means: { en: 'the transmission time of one frame', ar: 'زمن إرسال إطار واحد' } }
     - { tex: '\mathit{RTT}', means: { en: 'the round-trip time', ar: 'زمن الذهاب والإياب' } }
+  assumptions:
+    - { en: 'Nothing is lost; headers and the time for sending acknowledgements are ignored.', ar: 'لا يضيع شيء، وتُهمل الترويسات وزمن إرسال الإقرارات.' }
   conditions:
-    - { en: 'Nothing is lost; headers and the time for sending acknowledgements are ignored.', ar: 'لا يضيع شيء، وتُهمل الترويسات وزمن إرسال الإشعارات.' }
     - { en: 'With $W = 1$ this is stop-and-wait.', ar: 'عندما $W = 1$ تكون هذه طريقة التوقف والانتظار.' }
   example:
     id: ex-fml-window-throughput
@@ -129,7 +134,7 @@
       - p: { en: 'A link has the rate $8$ Mbit/s. A frame takes $1$ ms to send, the round-trip time is $9$ ms, and the window is $12$ frames. What is the throughput?', ar: 'معدل وصلة $8$ Mbit/s. يستغرق إرسال الإطار $1$ ms، وزمن الذهاب والإياب $9$ ms، والنافذة $12$ إطارًا. ما الإنتاجية؟' }
     given: { R: 8, t: 1, RTT: 9, W: 12 }
     steps:
-      - text: { en: 'The first acknowledgement arrives after', ar: 'يصل أول إشعار بعد' }
+      - text: { en: 'The first acknowledgement arrives after', ar: 'يصل أول إقرار بعد' }
         math: '1 + 9 = 10'
       - text: { en: 'Until then the window allows 12 ms of work. So the sender never has to stop.', ar: 'حتى ذلك الحين تسمح النافذة بعمل مدته 12 ms، فلا يضطر المرسل إلى التوقف أبدًا.' }
       - text: { en: 'The quotient $\frac{12}{10}$ is larger than 1. No sender can be busy for more than all the time, so 1 is used.', ar: 'خارج القسمة $\frac{12}{10}$ أكبر من 1. ولا يمكن أن ينشغل المرسل أكثر من الزمن كله، فيؤخذ 1.' }

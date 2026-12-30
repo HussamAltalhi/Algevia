@@ -279,6 +279,6 @@ checks:
       en: 'All three stay silent with probability $\left(\frac{9}{10}\right)^3 = \frac{729}{1000}$, so the answer is $\frac{271}{1000}$. The sum $\frac{3}{10}$ is only an upper bound, because it counts double alarms twice.'
       ar: 'لا يطلق أي من الاختبارات الثلاثة إنذارًا باحتمال $\left(\frac{9}{10}\right)^3 = \frac{729}{1000}$، فالجواب $\frac{271}{1000}$. أما المجموع $\frac{3}{10}$ فهو حد أعلى فقط، لأنه يحسب الإنذار المزدوج مرتين.'
     check: { by: claims, claims: ['sum(binomial(int(given.m), k) * given.alpha**k * (1 - given.alpha)**(int(given.m) - k) for k in range(1, int(given.m) + 1)) == answer'] }
-practice: { categories: [C23], tool: probability }
+practice: { categories: [C23] }
 related: [les-hypothesis-testing, les-confidence-intervals, les-correlation-regression, les-validity-reliability]
 provenance: { text: original, data: synthetic }

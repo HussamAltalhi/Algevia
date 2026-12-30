@@ -39,7 +39,7 @@ theory:
     body:
       - p:
           en: '`GROUP BY` replaces the rows of a group by a single row. A window function leaves all rows in place and lets each one look at related rows through a window. The brackets after `OVER` describe this window:'
-          ar: 'يستبدل `GROUP BY` بصفوف المجموعة صفًا واحدًا. أما دالة النافذة فتترك الصفوف كلها في مكانها، وتتيح لكل صف أن ينظر عبر نافذة إلى الصفوف المرتبطة به. يصف ما بين القوسين بعد `OVER` هذه النافذة:'
+          ar: 'يضع `GROUP BY` صفًا واحدًا مكان صفوف المجموعة. أما دالة النافذة فتترك الصفوف كلها في مكانها، وتتيح لكل صف أن ينظر عبر نافذة إلى الصفوف المرتبطة به. يصف ما بين القوسين بعد `OVER` هذه النافذة:'
       - table:
           caption: { en: 'Parts of a window', ar: 'أجزاء النافذة' }
           head:
@@ -371,8 +371,8 @@ checks:
   - id: chk-sqla-running
     ask:
       - p:
-          en: 'A table `till(day, amount)` has the rows (1, 10), (2, 5), (2, 7) and (3, 4). Which value does `SUM(amount) OVER (ORDER BY day)` show beside the amount 5?'
-          ar: 'في الجدول `till(day, amount)` الصفوف (1, 10) و(2, 5) و(2, 7) و(3, 4). ما القيمة التي يعرضها `SUM(amount) OVER (ORDER BY day)` بجانب المبلغ 5؟'
+          en: 'A table `till(day, amount)` has the rows $(1, 10)$, $(2, 5)$, $(2, 7)$ and $(3, 4)$. Which value does `SUM(amount) OVER (ORDER BY day)` show beside the amount 5?'
+          ar: 'في الجدول `till(day, amount)` الصفوف $(1, 10)$ و$(2, 5)$ و$(2, 7)$ و$(3, 4)$. ما القيمة التي يعرضها `SUM(amount) OVER (ORDER BY day)` بجانب المبلغ 5؟'
     form: { t: num, d: 1, c: ['22', '0', '0', '0'] }
     given: { rows: [[1, 10], [2, 5], [2, 7], [3, 4]], at: 5 }
     stated: [at]

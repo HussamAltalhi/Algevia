@@ -7,7 +7,7 @@
   offline too. On the very first visit that happens as soon as the service worker is installed. Without them the page says that a font is missing and a connection is needed once. They are not part of the shell (Release Y, D-88). All of them can be downloaded under *Offline content* (Release Z).
 - **Offline content** (`#/offline`, Release Z, G07, D-89) is the one place for downloads: lessons by domain or subject, exercises by category, and the print fonts,
   each with its size and state. Nothing is downloaded without a click. Corpus loading of a non-downloaded category offline shows a clear
-  message; **in-browser generation works fully offline**.
+  message that leads to the downloads; **in-browser generation works fully offline**.
   - *States:* not downloaded · partly downloaded (an interrupted download, or single lessons that were read) · available offline (every file is
     stored at its published edition) · update available (a download whose published files changed). Only the missing files are fetched.
   - *Marks:* the Cache API does not tell whether somebody wanted a domain or only read three lessons of it. A finished download therefore leaves an
@@ -19,7 +19,9 @@
 - **Search, Home and related topics offline:** the index of lessons belongs to the shell. The names of concepts, terms and formulas (67 KB) and the concept graph
   (36 KB) are stored when they are first used or with the first download of lessons; without them the search says that it is incomplete.
 - **How a new version arrives** (D-71, D-89): the build writes the version, the names of its files and the SHA-256 of the files whose name never changes
-  into `sw.js`, so every release is a new service worker.
+  into `sw.js`, so every release is a new service worker. Three kinds of files keep their name: the compact dictionaries, the index of lessons and
+  `first.js`, which sets the language, direction and theme before the first picture (Release AA, D-90). The build puts it behind the main script and the
+  style sheet, so that all three load side by side.
   - *Installing:* all files are stored before the version is offered. For ten minutes after a release GitHub Pages and the browser may still answer
     with files of the release before (`max-age=600`, whatever a request says). A file that does not belong to the version ends the installation:
     nothing is changed, the version in use stays, and the browser tries again at the next start.

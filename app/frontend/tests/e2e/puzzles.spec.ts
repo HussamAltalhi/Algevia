@@ -10,7 +10,9 @@ import { checkChessMove } from '../../src/engines/logic/chess-judge.ts';
 import type { ChessPuzzle } from '../../src/engines/logic/chess.ts';
 import { ALPHABET, type CryptogramPuzzle } from '../../src/engines/logic/cryptogram.ts';
 import type { MentalPuzzle } from '../../src/engines/logic/mental.ts';
-import { generateSudoku } from '../../src/engines/puzzles/sudoku.ts';
+import type { MinesPuzzle } from '../../src/engines/logic/mines.ts';
+import { generateCrossword, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
+import { generateSudoku, generateSudokuBatch } from '../../src/engines/puzzles/sudoku.ts';
 import type { CustomInput } from '../../src/engines/custom.ts';
 import type { FutoshikiPuzzle } from '../../src/engines/logic/futoshiki.ts';
 import type { NonogramPuzzle } from '../../src/engines/logic/nonogram.ts';
@@ -35,8 +37,11 @@ const id = (page: Page) => page.getByTestId('logic-id');
 /** A key with a letter of any language (Playwright's keyboard knows only a Latin one). */
 const pressLetter = (cell: Locator, key: string) =>
   cell.dispatchEvent('keydown', { key, bubbles: true, cancelable: true });
-/** The button that ends any puzzle: every player has one. */
-const REVEAL = /^(Reveal|Show solution|Solve)/;
+/** Shows the solution of the puzzle in this part of the page: every player has the button, and it asks first. */
+const reveal = async (area: Locator) => {
+  await area.getByRole('button', { name: 'Show solution' }).click();
+  await area.getByRole('group').getByRole('button', { name: 'Show solution' }).click();
+};
 interface Recorded {
   id: string;
   status: string;
@@ -151,6 +156,27 @@ test.describe('a quick player on a slow device', () => {
   });
 });
 
+test('mine detection: a tap on a number changes nothing, and the puzzle can still be solved', async ({ page }) => {
+  const p = make('mines', 1, 'e2e') as MinesPuzzle;
+  await open(page, '#/logic?k=mines&l=1&s=e2e');
+  await expect(id(page)).toHaveText(p.id);
+  const cell = (i: number) => page.locator(`[role=gridcell][data-cell="${i}"]`);
+  // a mark on a number could not be seen or taken away, and no solution holds one
+  const numbers = p.clues.flatMap((n, i) => (n < 0 ? [] : [i]));
+  for (const i of numbers) await cell(i).click();
+  await page.waitForTimeout(300);
+  expect(await sessions(page)).toEqual([]);
+  const tools = page.getByTestId('logic-play').locator('button[aria-pressed]');
+  for (const [i, mine] of p.solution.entries()) {
+    if (p.clues[i] >= 0) continue;
+    await tools.nth(mine ? 0 : 1).click();
+    await cell(i).click();
+  }
+  await expect(page.getByTestId('logic-status')).toContainText('Solved');
+  const [s] = await finished(page);
+  expect(s.items[0]).toMatchObject({ completed: true, hints: 0 });
+});
+
 // ------------------------------------------------------------------------------------------------ chess (F02)
 
 test.describe('chess', () => {
@@ -241,6 +267,7 @@ test.describe('chess', () => {
     await drag(page, wrongMove(p));
     await expect(status).toContainText('wrong tries: 1');
     await page.getByTestId('logic-restart').click();
+    await page.getByTestId('logic-restart-confirm').click();
     await expect(status).toContainText('wrong tries: 1');
     await solve();
     await page.getByTestId('logic-restart').click();
@@ -557,7 +584,7 @@ test.describe('daily pack', () => {
         await area.getByTestId('mental-answer').fill('1');
         await area.getByTestId('mental-answer').press('Enter');
         await area.getByTestId('mental-stop').click();
-      } else await area.getByRole('button', { name: REVEAL }).first().click();
+      } else await reveal(area);
       await expect.poll(async () => (await places(page))[n - 1][1]).toBe('done');
       // the choices of the day are fixed by the first puzzle
       await expect(page.getByTestId('pack-size')).toBeDisabled();
@@ -628,6 +655,7 @@ test.describe('daily pack', () => {
     // started again on the page itself: the same rule
     await answer(1);
     await page.getByTestId('logic-restart').click();
+    await page.getByTestId('logic-restart-confirm').click();
     await expect.poll(state).toBe('open');
     await page.getByTestId('mental-start').click();
     await answer(4);
@@ -651,6 +679,35 @@ test.describe('daily pack', () => {
     await expect.poll(async () => (await recorded()).map((s) => !!s.origin)).toEqual([true, true, true, false]);
   });
 
+  test('a round of mental arithmetic without a mistake is solved without help, one with a mistake is not', async ({
+    page,
+  }) => {
+    await open(page, '#/pack');
+    const days = page.getByTestId('pack-week').locator('button');
+    await expect(days).toHaveCount(7);
+    let done = 0;
+    for (let k = (await days.count()) - 1; k >= 0 && done < 2; k--) {
+      await days.nth(k).click();
+      const at = (await places(page)).findIndex((x) => x[0] === 'mental');
+      if (at < 0) continue;
+      const date = (await days.nth(k).getAttribute('data-date'))!;
+      // the puzzle of this place, as src/learning/pack.ts makes it (medium): that module needs a browser
+      const slot = { level: ([2, 3, 3, 2, 3] as const)[at], seed: `pack1-${date.replaceAll('-', '')}-${at + 1}` };
+      const p = make('mental', slot.level, slot.seed) as MentalPuzzle;
+      await page.getByTestId(`pack-open-${at + 1}`).click();
+      await page.getByTestId('mental-start').click();
+      for (const [i, v] of p.solution.entries()) {
+        await expect(page.getByTestId('mental-answer')).toHaveValue('');
+        await page.getByTestId('mental-answer').fill(String(done && !i ? v + 1 : v));
+        await page.getByTestId('mental-answer').press('Enter');
+      }
+      await expect.poll(async () => (await places(page))[at][1]).toBe('done');
+      await expect(page.getByText(/Solved without help: \d/)).toContainText(`Solved without help: ${done ? 0 : 1}`);
+      done++;
+    }
+    expect(done).toBe(2);
+  });
+
   test('a started puzzle waits and is continued as the same result', async ({ page }) => {
     await open(page, '#/pack');
     const date = await startSudoku(page);
@@ -660,9 +717,42 @@ test.describe('daily pack', () => {
     await expect.poll(async () => (await places(page))[0][1]).toBe('paused');
     await page.getByTestId('pack-open-1').click();
     await expect(page.getByTestId('pack-play').locator('input:not([readonly])').first()).toHaveValue('1');
-    await page.getByTestId('pack-play').getByRole('button', { name: REVEAL }).click();
+    await reveal(page.getByTestId('pack-play'));
     await expect.poll(async () => (await places(page))[0][1]).toBe('done');
     expect(await sessions(page)).toHaveLength(1);
+  });
+
+  test('a damaged puzzle of the pack is discarded only after a question; its place is open again', async ({ page }) => {
+    await open(page, '#/pack');
+    const date = await startSudoku(page);
+    await page.goto('./#/dashboard');
+    await page.evaluate(
+      () =>
+        new Promise<void>((ok) => {
+          const r = indexedDB.open('algevia-results');
+          r.onsuccess = () => {
+            const store = r.result.transaction('play', 'readwrite').objectStore('play');
+            store.getAll().onsuccess = (e) => {
+              const [play] = (e.target as IDBRequest<{ state: unknown }[]>).result;
+              store.put({ ...play, state: { vals: 'x' } }).onsuccess = () => {
+                r.result.close();
+                ok();
+              };
+            };
+          };
+        }),
+    );
+    await page.goto('./#/pack');
+    await page.reload();
+    await page.locator(`[data-testid="pack-week"] button[data-date="${date}"]`).click();
+    await page.getByTestId('pack-open-1').click();
+    await expect(page.getByTestId('pack-problem')).toContainText('damaged or incomplete');
+    await page.getByTestId('pack-discard').click();
+    await expect(page.getByTestId('pack-problem')).toContainText('Discard this unfinished puzzle?');
+    expect((await sessions(page)).map((s) => s.status)).toEqual(['active']);
+    await page.getByTestId('pack-discard-confirm').click();
+    await expect.poll(async () => (await places(page))[0][1]).toBe('open');
+    expect((await sessions(page)).map((s) => s.status)).toEqual(['abandoned']);
   });
 
   test('a puzzle begun on another device cannot be continued here: the page says so and offers a new start', async ({
@@ -693,12 +783,312 @@ test.describe('daily pack', () => {
     await expect(page.getByTestId('pack-open-1')).toHaveText('Start here');
     await page.getByTestId('pack-open-1').click();
     await expect(page.getByTestId('pack-play').locator('input:not([readonly])').first()).toHaveValue('');
-    await page.getByTestId('pack-play').getByRole('button', { name: REVEAL }).click();
+    await reveal(page.getByTestId('pack-play'));
     await expect.poll(async () => (await places(page))[0][1]).toBe('done');
     const all = await sessions(page);
     expect(all.map((s) => s.status).sort()).toEqual(['active', 'completed']);
     expect(all.every((s) => !!s.origin?.pack)).toBe(true);
   });
+});
+
+// ------------------------------------------------------------------- what a puzzle tells while it goes on (D-90)
+
+test.describe('a puzzle that goes on', () => {
+  const S4 = generateSudokuBatch(4, 2, 1, 'aa').puzzles[0];
+  const empty = S4.puzzle.flatMap((v, i) => (v ? [] : [i]));
+  const wrong = (i: number) => String((S4.solution[i] % 4) + 1);
+  const openSudoku = async (page: Page, play = true) => {
+    await open(page, '#/sudoku');
+    await page.locator('select').first().selectOption('4');
+    await page.locator('input[type=number]').fill('1');
+    await page.locator('input.code').fill('aa');
+    await page.getByRole('button', { name: 'Generate' }).click();
+    await expect(page.getByTestId('sudoku-grid')).toHaveCount(1);
+    if (play) await page.getByTestId('sudoku-solve').click();
+  };
+  const digit = (page: Page, i: number) => page.getByTestId('sudoku-play').locator(`[data-cell="${i}"]`);
+
+  test('Sudoku: says how much is filled in, never how much is right', async ({ page }) => {
+    await openSudoku(page);
+    const status = page.getByTestId('sudoku-progress');
+    await digit(page, empty[0]).fill(wrong(empty[0]));
+    await expect(status).toContainText(`Cells filled: 1 of ${empty.length}`);
+    await digit(page, empty[0]).fill(String(S4.solution[empty[0]]));
+    await expect(status).toContainText(`Cells filled: 1 of ${empty.length}`);
+    // a key that means nothing here leaves the digit as it is; a digit of the other script counts
+    await digit(page, empty[0]).focus();
+    for (const key of ['a', '7', '-', '٩']) await page.keyboard.insertText(key);
+    await expect(digit(page, empty[0])).toHaveValue(String(S4.solution[empty[0]]));
+    await page.keyboard.press('Backspace');
+    await expect(digit(page, empty[0])).toHaveValue('');
+    await page.keyboard.insertText('٠١٢٣٤'[S4.solution[empty[0]]]);
+    await expect(digit(page, empty[0])).toHaveValue(String(S4.solution[empty[0]]));
+    // on Home as well, while the result of an attempt that was ended counts the right ones
+    await digit(page, empty[1]).fill(wrong(empty[1]));
+    await page.goto('./#/dashboard');
+    await expect(page.getByTestId('continue-item')).toContainText(`2 of ${empty.length}`);
+    await page.getByTestId('continue-resume').click();
+    for (const i of empty) await digit(page, i).fill(i === empty[1] ? wrong(i) : String(S4.solution[i]));
+    await expect(status).toContainText('Everything is filled in, but not everything is right yet.');
+    await digit(page, empty[1]).fill(String(S4.solution[empty[1]]));
+    await expect(status).toContainText('Solved');
+    const [s] = await finished(page);
+    expect(s.items[0]).toMatchObject({ completed: true, hints: 0, correct: empty.length });
+  });
+
+  test('Sudoku: the arrow keys go from cell to cell, a new digit replaces the old one', async ({ page }) => {
+    await openSudoku(page);
+    const at = () => page.evaluate(() => Number((document.activeElement as HTMLElement).dataset.cell));
+    await digit(page, 5).focus();
+    for (const [key, cell] of [
+      ['ArrowRight', 6],
+      ['ArrowDown', 10],
+      ['ArrowLeft', 9],
+      ['ArrowUp', 5],
+      ['ArrowLeft', 4],
+      ['ArrowLeft', 4], // the end of the row
+    ] as const) {
+      await page.keyboard.press(key);
+      expect(await at(), key).toBe(cell);
+    }
+    const c = digit(page, empty[0]);
+    await c.focus();
+    await page.keyboard.press('1');
+    await page.keyboard.press('2');
+    await expect(c).toHaveValue('2');
+    await page.keyboard.press('Backspace');
+    await expect(c).toHaveValue('');
+  });
+
+  test('"Show solution" and "Restart" ask first; a restarted board stays empty', async ({ page }) => {
+    await openSudoku(page);
+    const restart = page.getByTestId('sudoku-restart');
+    await restart.click(); // nothing to lose: no question, and no attempt is recorded for it
+    await expect(page.getByTestId('sudoku-restart-confirm')).toHaveCount(0);
+    expect(await sessions(page)).toHaveLength(0);
+    await digit(page, empty[0]).fill('1');
+    await expect(page.getByTestId('save-state')).toContainText('Saved');
+
+    await page.getByTestId('sudoku-reveal').dblclick(); // the second click does not answer the question
+    await expect(page.getByTestId('sudoku-reveal-confirm')).toBeVisible();
+    await expect(digit(page, empty[0])).toHaveValue('1');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('sudoku-reveal').click();
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('sudoku-reveal')).toBeFocused();
+    await expect(digit(page, empty[0])).toHaveValue('1');
+
+    await restart.click();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(digit(page, empty[0])).toHaveValue('1');
+    await restart.click();
+    await page.getByTestId('sudoku-restart-confirm').click();
+    await expect(digit(page, empty[0])).toHaveValue('');
+    await page.goto('./#/dashboard');
+    await page.getByTestId('continue-resume').click();
+    await expect(digit(page, empty[0])).toBeVisible();
+    await expect(digit(page, empty[0])).toHaveValue('');
+    expect(await sessions(page)).toHaveLength(1);
+  });
+
+  test('a logic board that was restarted stays empty as well', async ({ page }) => {
+    const p = make('futoshiki', 1, 'aa') as FutoshikiPuzzle;
+    const i = p.givens.findIndex((v) => !v);
+    await open(page, '#/logic?k=futoshiki&l=1&s=aa');
+    const cell = page.getByTestId('logic-play').locator(`[data-cell="${i}"]`);
+    const value = p.solution[i] === 1 ? '2' : '1';
+    await cell.click();
+    await page.keyboard.press(value);
+    await expect(page.getByTestId('logic-status')).toContainText('Filled in: 1 of');
+    await page.getByTestId('logic-restart').click();
+    await page.getByTestId('logic-restart-confirm').click();
+    await expect(cell).toHaveText('');
+    await page.goto('./#/dashboard');
+    await page.getByTestId('continue-resume').click();
+    await expect(cell).toBeVisible();
+    await expect(cell).toHaveText('');
+  });
+
+  test('a solution that was on the page is known afterwards', async ({ page }) => {
+    await openSudoku(page, false);
+    await page.getByRole('button', { name: 'Show solution' }).click();
+    await page.getByRole('button', { name: 'Hide solution' }).click();
+    await page.getByTestId('sudoku-solve').click();
+    // while it is solved, the solution is not one tap away without a question
+    await expect(page.getByRole('button', { name: 'Show solution' })).toHaveCount(1);
+    for (const i of empty) await digit(page, i).fill(String(S4.solution[i]));
+    const [s] = await finished(page);
+    expect(s.items[0]).toMatchObject({ completed: true, hints: 0, again: true });
+    await page.goto('./#/history');
+    await expect(page.getByTestId('row-status')).toHaveText('Solved, its solution was known');
+  });
+
+  const solve = async (page: Page, from = 0) => {
+    for (const i of empty.slice(from)) await digit(page, i).fill(String(S4.solution[i]));
+  };
+  test('also when the puzzle was closed and opened again after its solution was shown', async ({ page }) => {
+    await openSudoku(page);
+    await digit(page, empty[0]).fill(String(S4.solution[empty[0]]));
+    await reveal(page.locator('main'));
+    await finished(page);
+    await page.getByTestId('sudoku-solve').click(); // closed
+    await page.getByTestId('sudoku-solve').click(); // and opened as a new attempt
+    await solve(page);
+    const all = (await finished(page, 2)).sort((a, b) => a.id.localeCompare(b.id));
+    expect(all.map((s) => [s.items[0].revealed, !!s.items[0].again])).toEqual([
+      [true, false],
+      [false, true],
+    ]);
+  });
+
+  test('also when a paused puzzle is continued after its solution was shown beside it', async ({ page }) => {
+    await openSudoku(page);
+    await digit(page, empty[0]).fill(String(S4.solution[empty[0]]));
+    await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+    await page.getByTestId('sudoku-solve').click();
+    await page.getByRole('button', { name: 'Show solution' }).click();
+    await page.goto('./#/dashboard');
+    await page.getByTestId('continue-resume').click();
+    await solve(page, 1);
+    const [s] = await finished(page);
+    expect(s.items[0]).toMatchObject({ completed: true, hints: 0, revealed: false, again: true });
+  });
+
+  test('a question that was left open is gone with what it asked about', async ({ page }) => {
+    await openSudoku(page);
+    await solve(page, 1);
+    const play = page.locator('main');
+    const question = play.getByRole('group').getByRole('button', { name: 'Show solution' });
+    await play.getByRole('button', { name: 'Show solution' }).click();
+    await expect(question).toBeVisible();
+    await digit(page, empty[0]).fill(String(S4.solution[empty[0]])); // solved: nothing is left to show
+    await expect(page.getByTestId('sudoku-progress')).toContainText('Solved');
+    await expect(question).toHaveCount(0);
+    await play.getByRole('button', { name: 'Restart' }).click();
+    await expect(play.getByRole('button', { name: 'Show solution' })).toBeEnabled();
+    await expect(question).toHaveCount(0);
+  });
+
+  for (const lang of ['en', 'ar'] as const)
+    test(`crossword, ${lang}: a word is typed letter by letter in its own direction`, async ({ page }) => {
+      const dict = JSON.parse(readFileSync(`public/data/dictionaries/${lang}-3.json`, 'utf8')).entries as DictEntry[];
+      const cw = generateCrossword(dict, lang, 1, 'aa')!;
+      await open(page, '#/crosswords', lang);
+      await page.locator('select').nth(1).selectOption('1');
+      await page.locator('input.code').fill('aa');
+      await page.getByRole('button', { name: lang === 'en' ? 'Generate' : 'توليد' }).click();
+      await page.getByTestId('cw-solve').click();
+      const cell = (r: number, c: number) => page.locator(`[data-rc="${r},${c}"]`);
+      const down = cw.words.find((w) => w.dir === 'D')!;
+      const across = cw.words.find((w) => w.dir === 'A')!;
+      const status = page.getByTestId('cw-progress');
+      const count = (n: number) =>
+        lang === 'en' ? `Words filled in: ${n} of ${cw.words.length}` : `الكلمات المملوءة: ${n} من ${cw.words.length}`;
+      const type = async (text: string) => {
+        for (const ch of text) await page.keyboard.insertText(ch);
+      };
+      // across: a click and the letters
+      await cell(across.r, across.c).click();
+      await type(across.norm);
+      for (const [k, ch] of [...across.norm].entries()) await expect(cell(across.r, across.c + k)).toHaveValue(ch);
+      await expect(status).toContainText(count(1));
+      // down: the arrow key chooses the direction, the letters follow
+      await cell(down.r, down.c).focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(cell(down.r + 1, down.c)).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await type(down.norm);
+      for (const [k, ch] of [...down.norm].entries()) await expect(cell(down.r + k, down.c)).toHaveValue(ch);
+      await expect(status).toContainText(count(2));
+      // the key that goes on along a word points where the language reads
+      await cell(across.r, across.c).focus();
+      await page.keyboard.press(lang === 'en' ? 'ArrowRight' : 'ArrowLeft');
+      await expect(cell(across.r, across.c + 1)).toBeFocused();
+      // Backspace clears, and in an empty cell goes back
+      await page.keyboard.press('Backspace');
+      await expect(cell(across.r, across.c + 1)).toHaveValue('');
+      await page.keyboard.press('Backspace');
+      await expect(cell(across.r, across.c)).toBeFocused();
+      // where two words cross, Space changes the direction
+      const both = [...across.norm].findIndex((_, k) =>
+        cw.words.some(
+          (w) => w.dir === 'D' && w.c === across.c + k && across.r >= w.r && across.r < w.r + [...w.norm].length - 1,
+        ),
+      );
+      await cell(across.r, across.c + both).focus();
+      await page.keyboard.press(' ');
+      await page.keyboard.insertText([...across.norm][both]);
+      await expect(cell(across.r + 1, across.c + both)).toBeFocused();
+      // a key that is no letter leaves the letter as it is
+      await cell(across.r, across.c + both).focus();
+      await page.keyboard.insertText('5');
+      await expect(cell(across.r, across.c + both)).toHaveValue([...across.norm][both]);
+      // a word that begins in a cell of its own is typed to its end, also where it runs through other words
+      const covers = (w: (typeof cw.words)[number], r: number, c: number) =>
+        w.dir === 'A'
+          ? w.r === r && c >= w.c && c < w.c + [...w.norm].length
+          : w.c === c && r >= w.r && r < w.r + [...w.norm].length;
+      const own = cw.words.filter((w) => !cw.words.some((x) => x !== w && covers(x, w.r, w.c)));
+      expect(own.some((w) => w.dir === 'D')).toBe(true);
+      for (const w of own) {
+        await cell(w.r, w.c).click();
+        await type(w.norm);
+        for (const [k, ch] of [...w.norm].entries())
+          await expect(w.dir === 'D' ? cell(w.r + k, w.c) : cell(w.r, w.c + k)).toHaveValue(ch);
+      }
+    });
+
+  test('on a phone the types of puzzles are one list, on a wide screen buttons', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await open(page, '#/logic?k=kakuro&l=1&s=aa');
+    await expect(id(page)).toHaveText(/^KAK-/);
+    await expect(page.getByTestId('logic-tabs')).toBeHidden();
+    await page.getByTestId('logic-type').selectOption('magic');
+    await expect(id(page)).toHaveText(/^MAG-/);
+    await noOverflow(page, 'logic page');
+    await page.setViewportSize({ width: 1024, height: 780 });
+    await expect(page.getByTestId('logic-type')).toBeHidden();
+    await expect(page.getByTestId('logic-tabs')).toBeVisible();
+  });
+
+  test('an address without a seed makes a new puzzle each time, one without a level the easiest', async ({ page }) => {
+    const seen = new Set<string>();
+    for (const [hash, level] of [
+      ['#/logic?k=futoshiki', '1'],
+      ['#/logic?k=futoshiki&l=3', '3'],
+      ['#/logic?k=futoshiki&l=3', '3'],
+    ]) {
+      await open(page, 'icon.svg');
+      await page.goto(`./${hash}`);
+      await expect(id(page)).toHaveText(new RegExp(`^FUT-L${level}-`));
+      await expect(page.getByTestId('logic-level')).toHaveValue(level);
+      seen.add(await id(page).innerText());
+    }
+    expect(seen.size).toBe(3);
+  });
+
+  for (const language of ['en', 'ar'] as const)
+    test(`every level of every type says what its number means (${language})`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 780 });
+      await open(page, '#/logic?k=kakuro&l=1&s=aa', language);
+      await expect(id(page)).toHaveText(/^KAK-/);
+      const types = await page
+        .getByTestId('logic-type')
+        .locator('option')
+        .evaluateAll((l) => l.map((o) => (o as HTMLOptionElement).value));
+      expect(types.length).toBeGreaterThan(17);
+      const levels = page.getByTestId('logic-level').locator('option');
+      for (const type of types) {
+        await page.getByTestId('logic-type').selectOption(type);
+        await expect(page.getByTestId('logic-type')).toHaveValue(type);
+        const texts = await levels.allInnerTexts();
+        expect(texts.length, type).toBeGreaterThan(2);
+        for (const x of texts) expect(x, type).toMatch(/^\S.* · .*\S/);
+        expect(texts.join(' '), type).not.toMatch(/undefined|NaN|\b(logic|chess)\.[a-z]/);
+        expect(new Set(texts).size, type).toBe(texts.length); // two levels may share a size and differ in the givens
+      }
+    });
 });
 
 // ------------------------------------------------------------------------------------------------ editor (F08)
@@ -1106,6 +1496,7 @@ test.describe('phone with a touch screen', () => {
       // the boards of the older pages: a touch screen used to stretch their cells to the size of a button
       for (const route of ['sudoku', 'crosswords']) {
         await page.goto(`./#/${route}`);
+        await expect(page.getByTestId('sudoku-play')).toHaveCount(0); // the address changes before the page
         if (route === 'crosswords') await page.locator('select').nth(1).selectOption('5'); // the widest board
         await page.getByRole('button', { name: lang === 'ar' ? 'توليد' : 'Generate', exact: true }).click();
         await page
@@ -1154,5 +1545,42 @@ test.describe('phone with a touch screen', () => {
             expect(w, kind).toBeGreaterThanOrEqual(24);
           }
         }
+    });
+  // Release AA: boards that are painted by dragging. The first finger may already have painted when the second one lands.
+  for (const board of ['nonogram', 'mines', 'wordsearch'] as const)
+    test(`two fingers enlarge the board and change nothing on it: ${board}`, async ({ page }) => {
+      await open(page, board === 'wordsearch' ? '#/wordsearch' : `#/logic?k=${board}&l=5&s=pinch`);
+      if (board === 'wordsearch') await page.getByTestId('ws-generate').click();
+      const cells = page.locator(board === 'wordsearch' ? '[data-testid=ws-grid] [data-r]' : '[data-cell]');
+      const cell = cells.nth(38); // no number in the minefield
+      await cell.waitFor();
+      await cell.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      // the frame of the selected cell may move, the marks may not
+      const state = () =>
+        cells.evaluateAll((x) => x.map((e) => `${e.ariaLabel}|${/bg-(?!surface)[\w/-]+/.exec(e.className)?.[0]}`));
+      const before = await state();
+      const { x, y, width, height } = (await cell.boundingBox())!;
+      const [a, b] = [x + width / 2, y + height / 2];
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: [number, number][]) =>
+        cdp.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: points.map(([px, py], n) => ({ x: px, y: py, id: n })),
+        });
+      await touch('touchStart', [a, b]);
+      await touch('touchStart', [a, b], [a + 40, b + 40]);
+      for (let k = 1; k <= 12; k++) {
+        await touch('touchMove', [a - 4 * k, b - 4 * k], [a + 40 + 4 * k, b + 40 + 4 * k]);
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+      }
+      await touch('touchEnd');
+      await expect.poll(() => page.evaluate(() => visualViewport!.scale)).toBeGreaterThan(1.5);
+      expect(await state()).toEqual(before);
+      // one finger still marks
+      if (board === 'wordsearch') return;
+      const box = (await cell.boundingBox())!;
+      await touch('touchStart', [box.x + box.width / 2, box.y + box.height / 2]);
+      await touch('touchEnd');
+      await expect.poll(state).not.toEqual(before);
     });
 });

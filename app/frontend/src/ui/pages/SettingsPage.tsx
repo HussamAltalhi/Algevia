@@ -1,4 +1,4 @@
-import { Suspense, lazy, useRef, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { FileDown, FileUp } from 'lucide-react';
 import {
   getSettings,
@@ -16,8 +16,9 @@ import { PageHeader } from '../parts.tsx';
 import { ShortcutList } from '../ShortcutList.tsx';
 import { askConfirm, notify } from '../overlay.tsx';
 import { API_ORIGIN } from '../../cloud/config.ts';
+import { later } from '../later.ts';
 // a constant: in a default build this is null and the cloud chunk is never emitted
-const CloudSection = API_ORIGIN ? lazy(() => import('./CloudSection.tsx')) : null;
+const CloudSection = API_ORIGIN ? later(() => import('./CloudSection.tsx')) : null;
 
 export default function SettingsPage() {
   const t = useT();

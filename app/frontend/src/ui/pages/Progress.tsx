@@ -5,7 +5,7 @@
 import { TableFrame } from '../parts.tsx';
 import { useMemo, useState } from 'react';
 import { parseMental } from '../../engines/logic/mental.ts';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
 import type { Filters } from '../../learning/metrics.ts';
 import {
   MIN_RATE,
@@ -23,6 +23,7 @@ import {
 } from '../../learning/progress.ts';
 import type { LearningSession } from '../../learning/types.ts';
 import { Card, Field, Select, useT } from '../kit.tsx';
+import { levelName, puzzleName } from '../sessionname.ts';
 import { Stat, fmtDuration } from './MathAssess.tsx';
 
 const num = (v: number) => v.toLocaleString('en');
@@ -53,14 +54,6 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
     const c = ALL_CATEGORIES.find((x) => x.id === id);
     return c ? `${c.id} · ${t.lang === 'ar' ? c.nameAr : c.nameEn}` : id;
   };
-  const kindName = (k: string) =>
-    k === 'sudoku'
-      ? t('nav.sudoku')
-      : k === 'crossword'
-        ? t('nav.crosswords')
-        : k === 'wordsearch'
-          ? t('nav.wordsearch')
-          : t(`logic.kind.${k}`);
   /** the options of a round of mental arithmetic; times are compared only within them */
   const roundText = (options: string) => {
     const o = parseMental(options);
@@ -101,7 +94,7 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
                 <tr>
                   <th className="py-1 text-start font-normal">{t('prog.col.period')}</th>
                   <th className="py-1 text-end font-normal">{t('perf.answered')}</th>
-                  <th className="w-1/4 py-1 text-start font-normal">{t('perf.accuracy')}</th>
+                  <th className="w-1/4 py-1 ps-4 text-start font-normal">{t('perf.accuracy')}</th>
                   <th className="py-1 text-end font-normal">{t('prog.col.answerTime')}</th>
                   <th className="py-1 text-end font-normal">{t('prog.col.meanLevel')}</th>
                   <th className="py-1 text-end font-normal">{t('perf.studyTime')}</th>
@@ -112,7 +105,7 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
                   <tr key={r.start} className="border-t border-line">
                     <td className="py-1 pe-2">{periodLabel(r.start)}</td>
                     <td className="py-1 text-end tabular-nums">{num(r.answered)}</td>
-                    <td className="py-1 ps-2">
+                    <td className="py-1 ps-4">
                       <div className="flex items-center gap-2">
                         <div className="h-2.5 w-full rounded-sm bg-muted" aria-hidden="true">
                           {r.accuracy.pct !== null && (
@@ -228,7 +221,10 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
               <ul className="text-sm" data-testid="prog-fastest">
                 {records.fastest.map((f) => (
                   <li key={f.key}>
-                    {`${kindName(f.kind)}${f.level ? ` · ${f.level}` : ''}${f.options ? ` · ${roundText(f.options)}` : ''} — ${fmtDuration(f.ms)} · ${date(f.at)}`}
+                    {[puzzleName(t, f.kind), levelName(t, f.kind, f.level), f.options && roundText(f.options)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    {` — ${fmtDuration(f.ms)} · ${date(f.at)}`}
                   </li>
                 ))}
               </ul>
@@ -278,6 +274,10 @@ export function ProgressReport({ sessions, filters }: { sessions: LearningSessio
   );
 }
 
+/** Where the calendar is wider than the page it opens at the newest weeks. */
+const toNewest = (el: HTMLDivElement | null) => {
+  if (el) el.scrollLeft = el.scrollWidth;
+};
 /** 26 weeks × 7 days, Monday at the top; cell shade by study time (four steps), each cell titled with its values. */
 function Calendar({ days }: { days: ReturnType<typeof learningCalendar> }) {
   const t = useT();
@@ -290,7 +290,7 @@ function Calendar({ days }: { days: ReturnType<typeof learningCalendar> }) {
     new Date(ms).toLocaleDateString(t.lang === 'ar' ? 'ar' : 'en', { day: 'numeric', month: 'short' });
   return (
     <div>
-      <div className="max-w-full overflow-x-auto" dir="ltr">
+      <div className="max-w-full overflow-x-auto" dir="ltr" ref={toNewest}>
         <div
           className="grid w-max grid-flow-col gap-[3px]"
           style={{ gridTemplateRows: 'repeat(7, 0.75rem)', gridTemplateColumns: `repeat(${weeks}, 0.75rem)` }}

@@ -1,6 +1,7 @@
 // Tangent, limit and integral of a typed function.
 import { useMemo, useState } from 'react';
-import { Field, MathTex, Select, useT } from '../kit.tsx';
+import { Field, Select, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { compile, derivative, toTex } from '../../viz/expr.ts';
 import {
   adaptiveSimpson,
@@ -19,7 +20,7 @@ import { ExprInput, Note, Num, NumInput, ViewControls, X_ONLY, useParsed } from 
 type CalcMode = 'tangent' | 'limit' | 'integral';
 const VIEW: View = { x0: -4, x1: 6, y0: -3, y1: 5 };
 export interface CalculusStart {
-  /** with a start the topic is fixed: a laboratory shows each topic in its own panel */
+  /** each topic is a view of the laboratory */
   mode: CalcMode;
   src: string;
   x0?: number;
@@ -30,17 +31,17 @@ export interface CalculusStart {
   rule?: Rule;
   view?: View;
 }
-export default function CalculusTool({ start }: { start?: CalculusStart }) {
+export default function CalculusTool({ start }: { start: CalculusStart }) {
   const t = useT();
-  const [mode, setMode] = useState<CalcMode>(start?.mode ?? 'tangent');
-  const [src, setSrc] = useState(start?.src ?? 'sin(x) + x/2');
-  const [x0, setX0] = useState(start?.x0 ?? 1);
-  const [h, setH] = useState(start?.h ?? 1);
-  const [a, setA] = useState(start?.a ?? 0);
-  const [b, setB] = useState(start?.b ?? 3);
-  const [n, setN] = useState(start?.n ?? 6);
-  const [rule, setRule] = useState<Rule>(start?.rule ?? 'mid');
-  const [view, setView] = useState<View>(start?.view ?? VIEW);
+  const { mode } = start;
+  const [src, setSrc] = useState(start.src);
+  const [x0, setX0] = useState(start.x0 ?? 1);
+  const [h, setH] = useState(start.h ?? 1);
+  const [a, setA] = useState(start.a ?? 0);
+  const [b, setB] = useState(start.b ?? 3);
+  const [n, setN] = useState(start.n ?? 6);
+  const [rule, setRule] = useState<Rule>(start.rule ?? 'mid');
+  const [view, setView] = useState<View>(start.view ?? VIEW);
   const p = useParsed(src, X_ONLY);
   const f = p.node ? compile(p.node) : null;
   const dNode = useMemo(() => (p.node ? derivative(p.node) : null), [p.node]);
@@ -185,21 +186,8 @@ export default function CalculusTool({ start }: { start?: CalculusStart }) {
   }
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-2 sm:grid-cols-3">
-        {!start && (
-          <Field label={t('viz.calc.mode')}>
-            <Select value={mode} onChange={(e) => setMode(e.target.value as CalcMode)} data-testid="calc-mode">
-              {(['tangent', 'limit', 'integral'] as const).map((m) => (
-                <option key={m} value={m}>
-                  {t(`viz.calc.${m}Mode`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        )}
-        <div className="sm:col-span-2">
-          <ExprInput label="f(x) =" value={src} onChange={setSrc} error={p.error} testid="calc-f" />
-        </div>
+      <div className="sm:w-2/3">
+        <ExprInput label="f(x) =" value={src} onChange={setSrc} error={p.error} testid="calc-f" />
       </div>
       {mode !== 'integral' ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -239,7 +227,7 @@ export default function CalculusTool({ start }: { start?: CalculusStart }) {
           </Field>
         </div>
       )}
-      <ViewControls view={view} setView={setView} reset={() => setView(start?.view ?? VIEW)} />
+      <ViewControls view={view} setView={setView} reset={() => setView(start.view ?? VIEW)} />
       <Plot
         view={view}
         curves={curves}

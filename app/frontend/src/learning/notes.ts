@@ -76,6 +76,8 @@ export const linkKey = (l: NoteLink): string =>
     : l.type === 'puzzle'
       ? ['puzzle', l.kind, l.level, l.seed, l.lang ?? '', l.opts ?? ''].join(':')
       : refKey(l);
+/** What a link belongs to: every view and example of a laboratory belongs to the laboratory. */
+export const thingKey = (l: NoteLink): string => (l.type === 'lab' ? refKey({ type: 'lab', id: l.id }) : linkKey(l));
 export const linksOf = (n: Pick<Note, 'link' | 'links'>): NoteLink[] => n.links ?? (n.link ? [n.link] : []);
 const cleanLinks = (list: readonly unknown[]): NoteLink[] =>
   [

@@ -1,8 +1,11 @@
 import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react';
 import { unsavedCount } from '../learning/store.ts';
+import { useHeading } from './arrive.ts';
 
 interface Labels {
   title: string;
+  /** the title of the browser's tab */
+  tab: string;
   body: string;
   retry: string;
   home: string;
@@ -23,6 +26,38 @@ interface State {
  *  replaced it. React keeps such a failure as long as the page is loaded. */
 const fileMissing = (e: Error) =>
   /dynamically imported module|importing a module script|unable to preload css/i.test(e.message);
+
+/** Stands in place of the page, so it has the page's heading: the tab and a screen reader say what happened. */
+function Failure({ l, error, retry }: { l: Labels; error: Error; retry: () => void }) {
+  const heading = useHeading(l.tab);
+  return (
+    <div role="alert" className="rounded-lg border border-line bg-surface p-4">
+      <h1 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
+        {l.title}
+      </h1>
+      <p className="mt-1 text-sm text-sub">{l.body}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={retry}
+          className="focus-ring rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink"
+        >
+          {l.retry}
+        </button>
+        <a
+          href="#/dashboard"
+          className="link-btn focus-ring inline-flex items-center rounded-md border border-control px-3 py-1.5 text-sm"
+        >
+          {l.home}
+        </a>
+      </div>
+      <details className="mt-3 text-xs text-sub">
+        <summary>{l.details}</summary>
+        <pre className="code mt-1 whitespace-pre-wrap">{String(error.message || error)}</pre>
+      </details>
+    </div>
+  );
+}
 
 /** Catches render errors of one page so the rest of Algevia (header, navigation, other pages) keeps working.
  * Before AUD-008 there was no boundary: one bad record turned the whole application into a blank page. */
@@ -50,29 +85,7 @@ export class PageErrorBoundary extends Component<Props, State> {
   render() {
     const { error, attempt } = this.state;
     if (!error) return <Fragment key={attempt}>{this.props.children}</Fragment>;
-    const l = this.props.labels;
-    return (
-      <div role="alert" className="rounded-lg border border-line bg-surface p-4">
-        <h2 className="text-lg font-semibold">{l.title}</h2>
-        <p className="mt-1 text-sm text-sub">{l.body}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={this.retry}
-            className="focus-ring rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink"
-          >
-            {l.retry}
-          </button>
-          <a href="#/dashboard" className="focus-ring rounded-md border border-control px-3 py-1.5 text-sm">
-            {l.home}
-          </a>
-        </div>
-        <details className="mt-3 text-xs text-sub">
-          <summary>{l.details}</summary>
-          <pre className="code mt-1 whitespace-pre-wrap">{String(error.message || error)}</pre>
-        </details>
-      </div>
-    );
+    return <Failure l={this.props.labels} error={error} retry={this.retry} />;
   }
 }
 

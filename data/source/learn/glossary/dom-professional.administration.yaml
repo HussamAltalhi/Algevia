@@ -112,7 +112,7 @@
   domains: [dom-professional]
   related: [trm-query-plan, trm-index, trm-selectivity]
 - id: trm-recursive-cte
-  term: { en: 'recursive common table expression', ar: 'تعبير جدول مشترك تكراري' }
+  term: { en: 'recursive common table expression', ar: 'تعبير جدول مشترك تعاودي' }
   definition:
     en: 'A common table expression that refers to itself. It starts with first rows and keeps adding rows calculated from the rows just found, until no new ones arise.'
     ar: 'تعبير جدول مشترك يشير إلى نفسه. يبدأ بصفوف أولى، ثم يضيف باستمرار صفوفًا محسوبة من الصفوف التي عُثر عليها للتو، إلى أن لا ينشأ أي صف جديد.'

@@ -2,58 +2,31 @@
 // HTML: a text becomes plain words, formulas (KaTeX) and code. In bilingual reading both languages stand side by side,
 // block by block, and one above the other on a phone; formulas, code and diagrams are shown once, left to right.
 import '../../i18n/learn.strings.ts';
-import { lazy, Suspense, type ReactNode } from 'react';
-import { segments } from '../../learn/inline.ts';
+import { Suspense } from 'react';
+import { plainText, segments } from '../../learn/inline.ts';
 import type { Bi, Block, Code } from '../../learn/types.ts';
 import { readDiagram } from '../../core/diagram.ts';
-import { READING, setLayout, useLayout, type Reading } from '../../settings/layout.ts';
-import type { Lang } from '../../i18n/strings.ts';
 import { readBoard } from '../../learn/board.ts';
 import { DiagramView } from '../Diagram.tsx';
 import { BoardView } from './BoardView.tsx';
-import { Btn, Field, MathTex, Select, useT } from '../kit.tsx';
+import { useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { Alert, CodeBlock, Loading, TableFrame } from '../parts.tsx';
-import type { Loaded } from '../../learn/content.ts';
+import { attrs, Name, useReading, words } from './names.tsx';
+import { later } from '../later.ts';
 
-const LessonTool = lazy(() => import('./LessonTool.tsx'));
-
-/** The languages the content is read in: one, or both with the language of the interface first. */
-export function useReading(): Lang[] {
-  const t = useT();
-  const { reading } = useLayout();
-  if (reading === 'both') return t.lang === 'ar' ? ['ar', 'en'] : ['en', 'ar'];
-  return [reading === 'app' ? t.lang : reading];
-}
-export function ReadingSelect() {
-  const t = useT();
-  const { reading } = useLayout();
-  return (
-    <Field label={t('learn.reading')} className="!flex-row items-center gap-2">
-      <Select
-        value={reading}
-        onChange={(e) => setLayout({ reading: e.target.value as Reading })}
-        data-testid="reading-mode"
-      >
-        {READING.map((r) => (
-          <option key={r} value={r}>
-            {t(`learn.reading.${r}`)}
-          </option>
-        ))}
-      </Select>
-    </Field>
-  );
-}
+const LessonTool = later(() => import('./LessonTool.tsx'));
 
 const MARKS = /^[.,;:!?)»”،؛؟]+/;
 export function Inline({ s }: { s: string }) {
   const all = segments(s) ?? [{ k: 'text' as const, s }];
   return all.map((x, i) => {
-    if (x.k === 'text') return <span key={i}>{i ? x.s.replace(MARKS, '') : x.s}</span>;
+    if (x.k === 'text') return <span key={i}>{words(i ? x.s.replace(MARKS, '') : x.s)}</span>;
     const body =
       x.k === 'math' ? (
         <MathTex tex={x.s} />
       ) : (
-        <code dir="ltr" className="rounded bg-muted px-1">
+        <code dir="ltr" className="break-words rounded bg-muted px-1">
           {x.s}
         </code>
       );
@@ -73,8 +46,6 @@ export function Inline({ s }: { s: string }) {
     );
   });
 }
-const attrs = (l: Lang) => ({ lang: l, dir: l === 'ar' ? 'rtl' : 'ltr' }) as const;
-
 /** A text on its own line: two columns in bilingual reading. */
 export function Txt({ b, as: Tag = 'p', className = '' }: { b: Bi; as?: 'p' | 'div'; className?: string }) {
   const langs = useReading();
@@ -95,27 +66,17 @@ export function Txt({ b, as: Tag = 'p', className = '' }: { b: Bi; as?: 'p' | 'd
   );
 }
 /** A text inside a line, a heading, a button or a table cell: the second language follows below, smaller. */
-export function Say({ b }: { b: Bi }) {
-  const [first, second] = useReading();
-  return (
-    <span className="inline-flex min-w-0 flex-col align-top">
-      <bdi {...attrs(first)}>
-        <Inline s={b[first]} />
-      </bdi>
-      {second && (
-        <bdi {...attrs(second)} className="text-[0.92em] font-normal text-sub">
-          <Inline s={b[second]} />
-        </bdi>
-      )}
-    </span>
-  );
-}
-/** Plain words in the language of the interface, for labels and lists outside the reading mode. */
-export const useWords = () => {
-  const t = useT();
-  return (b: Bi) => b[t.lang];
-};
+export const Say = ({ b }: { b: Bi }) => <Name b={b} text={(x) => <Inline s={x} />} />;
 
+/** A listing under its name: the language of a program, or "Output". */
+const Listing = ({ name, code }: { name: string; code: string }) => (
+  <div>
+    <p className="text-xs text-sub" aria-hidden>
+      <bdi>{name}</bdi>
+    </p>
+    <CodeBlock code={code} label={name} />
+  </div>
+);
 export function CodeView({ code }: { code: Code }) {
   const t = useT();
   return (
@@ -128,13 +89,8 @@ export function CodeView({ code }: { code: Code }) {
           <CodeBlock code={code.setup} label={t('learn.code.setup')} />
         </details>
       )}
-      <CodeBlock code={code.src} label={t(`learn.code.${code.lang}`)} />
-      {code.out !== undefined && (
-        <div>
-          <p className="text-xs text-sub">{t('learn.code.out')}</p>
-          <CodeBlock code={code.out} label={t('learn.code.out')} />
-        </div>
-      )}
+      <Listing name={t(`learn.code.${code.lang}`)} code={code.src} />
+      {code.out !== undefined && <Listing name={t('learn.code.out')} code={code.out} />}
     </div>
   );
 }
@@ -168,7 +124,7 @@ export function Blocks({ list }: { list: Block[] }) {
                   <Say b={caption} />
                 </figcaption>
               )}
-              <TableFrame label={caption ? caption[t.lang] : t('learn.table')}>
+              <TableFrame label={caption ? plainText(caption[t.lang]) : t('learn.table')}>
                 <table className="text-sm">
                   <thead>
                     <tr>
@@ -247,43 +203,5 @@ export function Blocks({ list }: { list: Block[] }) {
         return null;
       })}
     </div>
-  );
-}
-
-/** Shows what was loaded; while loading, or when it failed, says so and offers another try. */
-/** Says how many lessons of a list could not be read (learn/content.ts, loadLessons). */
-export function SomeMissing({ list }: { list: readonly unknown[] }) {
-  const t = useT();
-  const n = list.filter((l) => !l).length;
-  return n > 0 ? (
-    <Alert tone="warning" testId="lessons-missing">
-      {t('learn.someMissing', { n })}
-    </Alert>
-  ) : null;
-}
-export function Show<T>({
-  of,
-  children,
-  lines = 6,
-}: {
-  of: Loaded<T> & { retry: () => void };
-  children: (value: T) => ReactNode;
-  lines?: number;
-}) {
-  const t = useT();
-  if (of.state === 'loading') return <Loading lines={lines} />;
-  if (of.state === 'ready') return children(of.value);
-  return (
-    <Alert tone={of.offline ? 'warning' : 'danger'} testId="learn-failed">
-      <p>{t(of.offline ? 'learn.offline' : 'learn.failed')}</p>
-      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Btn onClick={of.retry}>{t('error.page.retry')}</Btn>
-        {of.offline && (
-          <a href="#/offline" className="focus-ring rounded text-accent underline underline-offset-2">
-            {t('nav.offline')}
-          </a>
-        )}
-      </p>
-    </Alert>
   );
 }

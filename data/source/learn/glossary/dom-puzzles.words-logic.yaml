@@ -7,6 +7,7 @@
     en: 'If one of the two words is certain, the crossing gives a letter of the other.'
     ar: 'إذا كانت إحدى الكلمتين مؤكدة، أعطت خانة التقاطع حرفًا من الأخرى.'
   domains: [dom-puzzles]
+  related: [trm-crossword-clue]
 - id: trm-crossword-clue
   term: { en: 'clue', ar: 'دليل الكلمة' }
   definition:
@@ -16,18 +17,21 @@
     en: 'The crossword page lists the clues of a grid with it, separately for across and down.'
     ar: 'تسمي صفحة الكلمات المتقاطعة الأدلة: التعريفات، وتعرضها مع الشبكة، الأفقية منها والعمودية كل على حدة.'
   domains: [dom-puzzles]
+  related: [trm-crossing]
 - id: trm-hidden-password
   term: { en: 'hidden password', ar: 'كلمة السر المخفية' }
   definition:
     en: 'In a word search without filler letters: the word formed by the letters that are left when every listed word has been crossed out.'
     ar: 'في شبكة بحث عن الكلمات بلا حروف حشو: الكلمة التي تكوّنها الحروف المتبقية بعد شطب كل كلمات القائمة.'
   domains: [dom-puzzles]
+  related: [trm-scanning]
 - id: trm-block
   term: { en: 'block of cells', ar: 'كتلة خانات' }
   definition:
     en: 'Shaded cells of a row or column that follow one another without a gap. In picture logic, each number beside a line is the length of one block.'
     ar: 'خانات مظللة متتالية بلا فجوة في صف أو عمود. وفي الصورة المنطقية يدل كل عدد بجانب السطر على طول كتلة واحدة.'
   domains: [dom-puzzles]
+  related: [trm-overlap]
 - id: trm-overlap
   term: { en: 'overlap', ar: 'تداخل الأوضاع' }
   definition:
@@ -41,12 +45,14 @@
     en: 'Two statements that cannot both be true. If an assumption leads to one, the assumption is false.'
     ar: 'عبارتان لا يمكن أن تصدقا معًا. وإذا أدى افتراض إلى تناقض فالافتراض خاطئ.'
   domains: [dom-puzzles, dom-math]
+  related: [trm-candidate, trm-safe-cell]
 - id: trm-safe-cell
   term: { en: 'safe cell', ar: 'خانة آمنة' }
   definition:
     en: 'A cell that certainly holds no mine: every cell with a number, and every cell for which this follows from the numbers.'
     ar: 'خانة لا لغم فيها على وجه اليقين: كل خانة فيها عدد، وكل خانة يُستنتج ذلك فيها من الأعداد.'
   domains: [dom-puzzles]
+  related: [trm-contradiction]
 - id: trm-inversion
   term: { en: 'inversion', ar: 'انقلاب في الترتيب' }
   definition:
@@ -56,6 +62,7 @@
     en: 'The list $2, 3, 1$ has two inversions: $2$ before $1$, and $3$ before $1$.'
     ar: 'في القائمة $2, 3, 1$ انقلابان: $2$ قبل $1$، و$3$ قبل $1$.'
   domains: [dom-puzzles, dom-math]
+  related: [trm-parity]
 - id: trm-chunking
   term: { en: 'chunking', ar: 'تجميع المعلومات' }
   definition:
@@ -65,3 +72,4 @@
     en: 'Three cards of a row become one short sequence of numbers.'
     ar: 'تصبح ثلاث بطاقات في صف واحد سلسلة قصيرة من الأعداد.'
   domains: [dom-puzzles]
+  related: [trm-scanning]

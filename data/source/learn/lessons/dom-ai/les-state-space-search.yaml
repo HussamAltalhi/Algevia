@@ -266,6 +266,6 @@ checks:
       en: 'Before BFS reaches depth 12, it holds all $4^{11} = 4194304$ nodes of the level above; with equal costs, cheapest first does the same. DFS needs little memory but can follow an endless branch. Iterative deepening keeps one branch and its neighbours, fewer than 50 nodes.'
       ar: 'قبل أن يصل BFS إلى العمق 12 يحتفظ بكل عقد المستوى السابق وعددها $4^{11} = 4194304$، ومع تساوي التكاليف يفعل «الأرخص أولًا» الشيء نفسه. ويحتاج DFS إلى ذاكرة قليلة، لكنه قد يتبع فرعًا لا نهاية له. أما التعميق المتدرج فيحتفظ بفرع واحد وجيرانه، أي أقل من 50 عقدة.'
     check: { by: claims, claims: ['[i for i, (nodes, sure) in enumerate([(given.b ** (given.d - 1), True), (0, False), (given.b * given.d + 1, True), (given.b ** (given.d - 1), True)]) if sure and nodes <= given.memory] == [answer]', 'given.b * given.d + 1 < 50'] }
-practice: { categories: [CS20], tool: discrete }
+practice: { categories: [CS20] }
 related: [les-ai-foundations, les-graph-algorithms, les-data-structures, les-heuristic-search]
 provenance: { text: original, data: synthetic }

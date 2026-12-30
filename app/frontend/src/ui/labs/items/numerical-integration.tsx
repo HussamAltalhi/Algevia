@@ -14,7 +14,8 @@ import {
 } from '../../../labs/quadrature.ts';
 import { compile, toTex } from '../../../viz/expr.ts';
 import { fmt, ruleShapes, samplePieces, type Rule } from '../../../viz/numeric.ts';
-import { MathTex, useT } from '../../kit.tsx';
+import { useT } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { Legend, Plot, SERIES } from '../../viz/Plot.tsx';
 import {
   bi,
@@ -196,9 +197,9 @@ function Integration({ start }: { start: Start }) {
             </Note>
           )}
           <section className="flex min-w-0 flex-col gap-2">
-            <h3 className="font-medium">
+            <h2 className="font-medium">
               <Text b={bi('All rules with $n = {n}$', 'كل القواعد عند $n = {n}$')} p={{ n }} />
-            </h3>
+            </h2>
             <DataTable
               label={w(bi('Comparison of the rules', 'مقارنة القواعد'))}
               testId="int-table"
@@ -231,9 +232,9 @@ function Integration({ start }: { start: Start }) {
           </section>
           {order.length > 0 && (
             <section className="flex min-w-0 flex-col gap-2">
-              <h3 className="font-medium">
+              <h2 className="font-medium">
                 <Text b={bi('Doubling $n$: {r}', 'مضاعفة $n$: {r}')} p={{ r: name(rule) }} />
-              </h3>
+              </h2>
               <DataTable
                 label={w(bi('Error when n doubles', 'الخطأ عند مضاعفة n'))}
                 testId="int-orders"

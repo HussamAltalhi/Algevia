@@ -6,9 +6,10 @@
     - { tex: 'a', means: { en: 'the number of characters (or words) to choose from at each place', ar: 'عدد الرموز (أو الكلمات) المتاحة في كل موضع' } }
     - { tex: 'L', means: { en: 'the number of places', ar: 'عدد المواضع' } }
     - { tex: '\log_2 N', means: { en: 'the same size expressed in bits', ar: 'الحجم نفسه معبّرًا عنه بالبتات' } }
+  assumptions:
+    - { en: 'As a measure of strength it holds only if every place is chosen at random, uniformly and independently of the others.', ar: 'لا يصلح هذا العدد مقياسًا للقوة إلا إذا اختير كل موضع عشوائيًا باحتمالات متساوية ومستقلًا عن المواضع الأخرى.' }
   conditions:
     - { en: '$a$ and $L$ are positive whole numbers, and all passwords have exactly the length $L$.', ar: 'العددان $a$ و$L$ صحيحان موجبان، ولكل كلمات المرور الطول $L$ نفسه تمامًا.' }
-    - { en: 'As a measure of strength it holds only if every place is chosen at random, uniformly and independently of the others.', ar: 'لا يصلح هذا العدد مقياسًا للقوة إلا إذا اختير كل موضع عشوائيًا باحتمالات متساوية ومستقلًا عن المواضع الأخرى.' }
   example:
     id: ex-fml-password-space
     title: { en: 'A code in hexadecimal digits', ar: 'رمز بأرقام ست عشرية' }

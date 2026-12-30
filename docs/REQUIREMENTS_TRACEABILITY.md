@@ -3,6 +3,10 @@
 Baseline: approved requirements (V2.0 specification `Prompt1.md`, owner decisions in `docs/DECISION_LOG.md`) as
 restated by the owner on 2026-11-30. Last verified: **2026-11-30** on commit `ca5dac6` + working-tree repairs.
 
+This is the matrix of version 2.0 and stays as it was written; tasks that it lists as open were finished later (`docs/ROADMAP.md`). Later programmes have
+their own: Algevia 3.0 in `docs/REQUIREMENTS_RECONCILIATION_3.md`, 3.5 in `docs/ALGEVIA_3_5_FINAL_REPORT.md`, 4.0 in
+`docs/ALGEVIA_4_REQUIREMENTS.md`.
+
 Evidence labels: **run** = executed on 2026-11-30 · **hist** = earlier report (2026-11-25/26), not repeated ·
 **code** = concluded from reading code. Gap IDs (AUD-xxx, R-xxx) are tracked in `docs/ROADMAP.md`.
 Priorities: P0 critical · P1 essential · P2 quality · P3 optional. A more detailed 88-row matrix from the 2026-11-26
@@ -13,7 +17,7 @@ audit is kept locally (git-ignored) because it contains machine-specific details
 | Requirement | Status | Evidence | Gap | Priority |
 |---|---|---|---|---|
 | ≈51,000 unique, verified exercises | Complete | run: corpus inventory 51,000 stored = target; SymPy 51,000 checked, 0 failed | — | — |
-| 14 categories / 15 tracked targets (2×2 and 3×3 determinants separate) | Complete | code: `app/frontend/src/engines/math/registry.ts` (15 entries, `TOTAL_TARGET` 51,000) | — | — |
+| 14 categories / 15 tracked targets (2×2 and 3×3 determinants separate) | Complete | code: `app/frontend/src/engines/catalog.ts` (15 entries, `TOTAL_TARGET` 51,000) | — | — |
 | Mathematically correct exercises, independent verification | Complete | run: vitest 132/132 (93 property tests over 15 engines); SymPy re-derives every answer from `data` | — | — |
 | Exact integer final answers (no rounding) | Complete | run: 158,514 answer leaves, 0 non-integer (C12 decimal approximation excluded by design; exact solution integer) | — | — |
 | Correct worked solutions (every step) | Complete | run: `verify_steps.py` re-derives all 406,094 steps of the 51,000 records from `data`, 0 failures (2026-12-01, after R-008: determinant equations now show ad − bc with x or the cofactor expansion along a line through x, and the verifier requires it — 2,996 failures on the earlier corpus); mutation-tested (67,475 single changes detected, 7 provably equivalent survivors); in CI | — | — |

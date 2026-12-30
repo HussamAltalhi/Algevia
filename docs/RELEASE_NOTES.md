@@ -1,5 +1,37 @@
 # Release notes
 
+## 2026-12-30 — Algevia 4.0.0: the academy is complete (D-90)
+
+- **Lessons:** a new lesson on evaluation methods; ten lessons explain more; 25 more terms, and every term names related ones; every formula states what it
+  assumes. Every lesson now belongs to a learning path, also those on puzzles, and a lesson opened from a path leads on within it.
+- **On a phone** the letters in drawings can be read. A finger on a drawing moves the page; two fingers enlarge a puzzle board.
+- **Graphing & Visualisation** is now the laboratory *Functions and graphs*. Its other drawings are in the laboratories they belong to, and earlier links lead there.
+- **Opening a page:** it starts at its top, the tab shows its name, and "Back" returns to the place you left. The page no longer flashes in the other
+  theme or direction when the app starts.
+- **Screen readers** can read the formulas, and learn which page was opened.
+- **Puzzles** show how much is filled in, no longer how much of it is right: that is what "Check" is for. "Show solution", "End" and "Restart" ask first. In Sudoku the
+  arrow keys move and a new digit replaces the old one; in a crossword the letters run on in the direction of the word. Every level says what it means.
+- **Printing:** the rules stand above each logic puzzle (you can switch them off), and small answer keys share a page. Workbooks you made before are rebuilt
+  exactly as they were.
+- **Plan and goals:** you can change the date and the level of a goal. Home says when the next reviews are due. A date is given only when it can be known.
+- **Diagnostic:** it asks another question of a lesson each time. **Tutor:** truth tables have hints and a worked solution, too.
+- **Results** say what was practised and how a puzzle ended, and each has an address of its own that a note can refer to.
+- **Performance** and Smart Practice list the categories you have answered, all of them on request; names are no longer cut on a phone.
+- **Search** also finds the parts of laboratories, topics and your goals.
+- **Numbers that are counted differently now:** strong and weak categories count answers without help only, from five answers on. Under a filter the study time is
+  that of the matching questions. Your records are the same; only the calculation changed.
+- **Wording:** one Arabic word for one thing in the whole app; English in British spelling.
+- **Starting the app** needs a third less data than before.
+- **Corrected: answers that are typed as text** (fractions, sets, expressions, tables). The field lost the cursor after every key, so that only one sign at a time could be
+  entered. This was so since version 3.1.
+- **Corrected in tests:** while a test was running, Results History showed how many of its answers were right. A database query typed for one question also stood at the
+  next one. An unfinished test was discarded without a question.
+- **Corrected in Arabic:** some numbers and signs were drawn the other way round, for example the size 2×3 as 3×2 or −7 as 7−.
+- **Corrected as well:** the choice of a subject in Results History did not hide the other results. A study guide left out terms and formulas that belong to another
+  domain. A link to a formula did not open it when another one was open. In a crossword a digit could stand in a cell. When a part of the app does not
+  arrive, the app asks for it once more by itself. A tap on the menu in the very moment in which the app appeared changed the address but not the page.
+- **Unchanged:** all 129,000 exercises, your results, settings, favourites, notes and saved puzzles, and everything about synchronisation.
+
 ## 2026-12-30 — Algevia 4.0 in progress: search, notebook, offline content, several devices (D-89)
 
 - **Search** (Ctrl+K) now finds lessons, concepts, terms, formulas, study guides and your own notes, collections and puzzles too, in Arabic and
@@ -24,6 +56,8 @@
 - **When the browser has no space left,** the app says on every page how many entries exist only in the open tab, and stores them as soon as it can.
 - **Corrected:** an exercise category that was downloaded alone could not always be opened offline. Favourites, history and imports did not
   recognise Computer Science exercises by their identifier. After an update the app could fail to open without a connection.
+- **Corrected as well:** on a busy device the first tap on a puzzle board could be lost, or begin a second attempt at a puzzle you had just continued.
+  The message that your session has expired disappeared at once; it stays now. "Try again" on the error page loads the app again.
 - **Corrected in synchronisation:** results could be missing after the page was closed at the wrong moment; results deleted on one device could come back
   from another; changes of a device with a slow clock could be ignored; a solved puzzle could be replaced by an attempt that was only
   ended elsewhere; a deletion could be lost when the page was closed during a synchronisation. Switching a choice off now also stops an

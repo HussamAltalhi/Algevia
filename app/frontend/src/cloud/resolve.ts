@@ -5,7 +5,8 @@
 //   - generated exercise: regenerated in the browser from its seed and level (always works offline).
 import type { Difficulty } from '../core/types.ts';
 import { loadById, loadRootManifest } from '../data/corpus.ts';
-import { extraDatasetOf, regenerate } from '../engines/math/registry.ts';
+import { extraDatasetOf } from '../engines/catalog.ts';
+import { generators } from '../engines/load.ts';
 import type { FavRef } from '../settings/store.ts';
 import type { ExerciseRef } from './protocol.ts';
 
@@ -22,6 +23,7 @@ export async function resolveFavorites(favs: FavRef[]): Promise<Resolution> {
   for (const fav of favs) {
     try {
       if (fav.seed && fav.difficulty) {
+        const { regenerate } = await generators();
         const ex = regenerate(fav.category, fav.seed, fav.difficulty as Difficulty);
         if (!ex) {
           out.unresolved.push({ id: fav.id, reason: 'regeneration' });

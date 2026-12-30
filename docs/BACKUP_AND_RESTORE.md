@@ -7,7 +7,9 @@ Existing backups (2026-11-25):
 
 Create a new backup: `scripts\windows\Backup-Algevia.ps1` (source, docs, reports, dataset, scripts → dated zip + SHA-256).
 
-**Important:** these backups are on the same physical disk (D:). Copy the zips to another device or cloud storage the owner controls; same-disk backups do not protect against disk failure.
+**Important:** these backups lie on the same disk as the project. Copy the zips to another device or to storage the owner controls; a copy on the same disk does not protect against its failure.
 
-Restore: verify hash (`Get-FileHash`), extract into `D:\Algevia` (or a new folder), run `Setup-Algevia.ps1`, then `Run-Tests.ps1`. The corpus can also be regenerated deterministically (`Generate-Exercises.ps1`); legacy imports require `archive/legacy-9999/14_Databases/exercises`.
+Exports of the private database made before a migration are in `backups/` too (git-ignored); how they are made and restored: `docs/cloud/BACKUP_AND_RESTORE.md`. Results and notes in a browser are not part of any of these backups: *My Workspace → Export and import* saves them.
+
+Restore: verify hash (`Get-FileHash`), extract into a new folder, run `Setup-Algevia.ps1`, then `Run-Tests.ps1`. The corpus can also be regenerated deterministically (`Generate-Exercises.ps1`); legacy imports require `archive/legacy-9999/14_Databases/exercises`.
 Restoration of representative exported records was tested: batch JSON export → import round-trip (unit test) and SQLite export round-trip (pytest).

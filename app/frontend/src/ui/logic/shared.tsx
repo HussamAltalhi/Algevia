@@ -60,7 +60,9 @@ export function Clock({ ms }: { ms: () => number }) {
   const t = useT();
   const [, tick] = useState(0);
   useEffect(() => {
-    const id = window.setInterval(() => tick((x) => x + 1), 1000);
+    const again = () => tick((x) => x + 1);
+    again(); // a resumed puzzle has its time by now, one step after it was drawn first
+    const id = window.setInterval(again, 1000);
     return () => window.clearInterval(id);
   }, []);
   return (

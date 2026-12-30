@@ -7,17 +7,17 @@
 //     of the 5 answered (checked) in practice sessions started from the challenge of that date.
 //   Goals (off by default): questions answered today (one per question per session, assisted included) and active
 //     study minutes over the last 7 days (all activities).
-//   Streak (off by default): consecutive days, ending today or yesterday, with at least one answered mathematics
-//     question or one completed puzzle.
+//   Streak (off by default): consecutive study days, ending today or yesterday. A study day has at least one answered
+//     question or one completed puzzle; the records of the Performance page use the same days.
 import type { Exercise } from '../core/types.ts';
-import { CATEGORIES } from '../engines/math/registry.ts';
+import { CATEGORIES } from '../engines/catalog.ts';
 // The Daily Challenge rotates over the 15 baseline categories only (Release C, D-65): adding the extension categories
 // would change the plan of every date already played.
 import { pickExercises } from './adaptive.ts';
 import { dayOf } from './metrics.ts';
-import { addDays, collectEvents, DAY } from './review.ts';
+import { addDays, collectEvents, DAY, studyDays } from './review.ts';
 import { isCustom } from './custom.ts';
-import type { LearningSession, PuzzleItem } from './types.ts';
+import type { LearningSession } from './types.ts';
 
 export const DAILY_LEVELS = [2, 3, 3, 4, 4] as const;
 export const DAILY_SIZE = DAILY_LEVELS.length;
@@ -93,21 +93,14 @@ export interface Progress {
 
 export function progress(sessions: LearningSession[], now = Date.now()): Progress {
   const today = dayOf(now);
-  const active = new Set<number>();
-  let questionsToday = 0;
-  for (const e of collectEvents(sessions)) {
-    const d = dayOf(e.at);
-    active.add(d);
-    if (d === today) questionsToday++;
-  }
+  const active = studyDays(sessions);
+  const questionsToday = collectEvents(sessions).filter((e) => dayOf(e.at) === today).length;
   let weekMs = 0;
   const seen = new Set<string>();
   for (const s of sessions) {
     if (seen.has(s.id) || s.status === 'abandoned' || isCustom(s)) continue;
     seen.add(s.id);
     if (s.startedAt >= addDays(today, -6)) weekMs += s.activeMs;
-    if (s.activity !== 'math' && (s.items[0] as PuzzleItem | undefined)?.completed)
-      active.add(dayOf(s.endedAt ?? s.updatedAt));
   }
   const activeToday = active.has(today);
   let streak = 0;

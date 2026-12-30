@@ -314,4 +314,5 @@ checks:
     check: { by: script }
 practice: { categories: [CS20] }
 related: [les-etl-elt, les-graph-algorithms, les-integration-lineage, les-data-warehouse]
+references: [ref-sqlite-upsert]
 provenance: { text: original, data: synthetic }

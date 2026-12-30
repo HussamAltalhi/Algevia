@@ -77,7 +77,7 @@ theory:
     body:
       - p:
           en: 'Suppose a table with the attribute set $S$ violates BCNF through $X \to Y$. Then replace it by two tables:'
-          ar: 'إذا خالف جدول مجموعة سماته $S$ الصيغة BCNF بسبب $X \to Y$ فاستبدل به جدولين:'
+          ar: 'إذا خالف جدول مجموعة سماته $S$ الصيغة BCNF بسبب $X \to Y$ فضع مكانه جدولين:'
       - math: 'S_1 = X^{+} \cap S, \qquad S_2 = X \cup (S - X^{+})'
       - p:
           en: '$S_1$ takes everything that $X$ determines, and there $X$ is a superkey. $S_2$ keeps $X$ as a reference, together with the rest. The common part is $X$, and it determines $S_1$ completely, so the split is lossless. Repeat for each part that still violates BCNF.'

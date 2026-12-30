@@ -4,17 +4,19 @@
 import '../../i18n/labs.strings.ts';
 import { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
 import { labHref, labOf, LABS, type LabEntry, type LabKind } from '../../labs/registry.ts';
 import { findPlace, loadIndex, useLoaded } from '../../learn/content.ts';
+import { refHref } from '../../learn/refs.ts';
 import { relatedTo } from '../../learn/related.ts';
 import { Btn, Card, useT } from '../kit.tsx';
-import { Alert, EmptyState, PageHeader, Tabs } from '../parts.tsx';
+import { Alert, PageHeader, Tabs } from '../parts.tsx';
 import { BookmarkButton } from '../learn/BookmarkButton.tsx';
 import { ContentNotes } from '../learn/ContentNotes.tsx';
 import { lessonHref, textLink, tile } from '../learn/shared.tsx';
-import { Show } from '../learn/content.tsx';
+import { Show } from '../learn/names.tsx';
 import { Text, useBi, type Panel } from '../labs/kit.tsx';
+import { twice } from '../later.ts';
 import { useHashValue } from '../useHashParam.ts';
 
 const CODE = import.meta.glob<{ default: Panel[] }>('../labs/items/*.tsx');
@@ -78,13 +80,20 @@ function Links({ x }: { x: LabEntry }) {
   );
 }
 
-function PanelView({ p }: { p: Panel }) {
+/** The example the address names (#/labs?l=…&p=…&x=3), else the first. */
+function useExample(p: Panel | undefined): number {
+  const at = Number(useHashValue('x')) - 1;
+  return p?.presets[at] ? at : 0;
+}
+function PanelView({ x, p }: { x: LabEntry; p: Panel }) {
   const t = useT();
   const w = useBi();
-  const [at, setAt] = useState(0);
+  const at = useExample(p);
   const [round, setRound] = useState(0); // "Reset" mounts the view again
   const choose = (i: number) => {
-    setAt(i);
+    // the address keeps the example, for a reload, a link or a note, and stays one step of "Back"
+    history.replaceState(history.state, '', refHref({ type: 'lab', id: x.id, part: `${p.id}.${i + 1}` }));
+    dispatchEvent(new HashChangeEvent('hashchange'));
     setRound(round + 1);
   };
   const View = p.View;
@@ -133,22 +142,35 @@ function PanelView({ p }: { p: Panel }) {
   );
 }
 
-function Entry({ x }: { x: LabEntry }) {
+export function Entry({ x }: { x: LabEntry }) {
   const t = useT();
   const w = useBi();
-  const code = useLoaded(`lab-${x.id}`, () => codeOf(x.id)!().then((m) => m.default));
+  const code = useLoaded(`lab-${x.id}`, () => twice(codeOf(x.id)!)().then((m) => m.default));
   const wanted = useHashValue('p');
+  const panels = code.state === 'ready' ? code.value : [];
+  const now = panels.find((q) => q.id === wanted) ?? panels[0];
+  const at = useExample(now);
+  // a note taken here refers to the view and the example that are open
+  const many = panels.length > 1;
+  const name = (l: 'en' | 'ar') =>
+    [x.title[l], many && now?.title[l], at > 0 && now?.presets[at]?.title[l]].filter(Boolean).join(' · ');
+  const here = {
+    type: 'lab' as const,
+    id: x.id,
+    title: { en: name('en'), ar: name('ar') },
+    ...(now && (many || at > 0) ? { part: `${now.id}${at > 0 ? `.${at + 1}` : ''}` } : {}),
+  };
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        route={route(x.kind)}
+        route={x.page ?? route(x.kind)}
         title={w(x.title)}
         intro={w(x.goal)}
-        trail={[{ label: t(navKey(x.kind)), href: `#/${route(x.kind)}` }]}
+        trail={x.page ? undefined : [{ label: t(navKey(x.kind)), href: `#/${route(x.kind)}` }]}
         actions={
           <>
             <BookmarkButton of={{ type: 'lab', id: x.id, title: x.title }} page />
-            <ContentNotes of={{ type: 'lab', id: x.id, title: x.title }} />
+            <ContentNotes of={here} />
           </>
         }
       />
@@ -162,11 +184,11 @@ function Entry({ x }: { x: LabEntry }) {
                   label={t('labs.views')}
                   testId="lab-tabs"
                   value={p.id}
-                  onChange={(id) => (location.hash = `${labHref(x)}&p=${id}`)}
+                  onChange={(id) => (location.hash = labHref(x, id))}
                   items={panels.map((q) => ({ id: q.id, label: w(q.title) }))}
                 />
               )}
-              <PanelView key={p.id} p={p} />
+              <PanelView key={p.id} x={x} p={p} />
             </>
           );
         }}
@@ -191,7 +213,6 @@ export default function LabsPage({ kind }: { kind: LabKind }) {
         intro={t(kind === 'lab' ? 'labs.intro' : 'tools.intro')}
       />
       {id && <Alert tone="warning">{t('labs.unknown')}</Alert>}
-      {!mine.length && <EmptyState>{t('labs.unknown')}</EmptyState>}
       {(['math', 'cs'] as const).map((area) => {
         const list = mine.filter((q) => q.area === area);
         if (!list.length) return null;

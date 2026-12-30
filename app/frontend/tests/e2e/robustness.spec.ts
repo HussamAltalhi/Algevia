@@ -22,6 +22,11 @@ async function batch(page: Page, cat: string, level: string, quantity = '10', se
   await expect(page.locator('[data-testid=exercise]').first()).toBeVisible();
 }
 
+const batchFile = (exercises: unknown[]) =>
+  Buffer.from(
+    JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises }),
+  );
+
 test.describe('AUD-008 robustness', () => {
   test('a batch file whose records lack "verification" is rejected with a message and the app keeps working', async ({
     page,
@@ -96,22 +101,111 @@ test.describe('a file of the app that did not arrive', () => {
     page,
   }) => {
     await useSettings(page, { language: 'en' });
-    const file = /\/assets\/LabsPage-/;
+    const file = /\/assets\/(?!index-)[^/]+\.js$/; // everything but the main script
     await page.route(file, (r) => r.abort());
     await page.goto('./#/tools');
     const alert = page.getByRole('alert').filter({ hasText: 'Something went wrong on this page' });
     await expect(alert).toBeVisible();
+    // the message is the page now: the tab and a screen reader say so (D-90)
+    await expect(page).toHaveTitle('Something went wrong on this page · Algevia');
+    await expect(alert.getByRole('heading', { level: 1 })).toBeFocused();
     await page.unroute(file);
     await alert.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Tools' })).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+  test('Release AA: a file that fails once is asked for again, and the page opens without a message (D-90)', async ({
+    page,
+  }) => {
+    await useSettings(page, { language: 'en' });
+    for (const [route, name, heading] of [
+      ['learn?l=les-det-2x2', 'LearnPage', 'The 2×2 determinant'],
+      ['labs?l=algorithms', 'algorithms', 'Algorithms step by step'],
+    ] as const) {
+      const file = new RegExp(`/assets/${name}-[^/]+\\.js$`);
+      const asked = new Map<string, number>();
+      await page.route(file, (r) => {
+        const url = r.request().url();
+        asked.set(url, (asked.get(url) ?? 0) + 1);
+        return asked.get(url)! > 1 ? r.continue() : r.abort();
+      });
+      await page.goto(`./#/${route}`);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await expect(page.getByTestId(name === 'algorithms' ? 'lab-view' : 'lesson').first()).toBeVisible();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      expect(Math.max(...asked.values())).toBe(2);
+    }
+  });
+  test('Release AA: while the generators are on their way one press makes one exercise, for the batch it was asked for', async ({
+    page,
+  }) => {
+    await useSettings(page, { language: 'en' });
+    let go = () => {};
+    const wait = new Promise<void>((ok) => (go = ok));
+    await page.route(/\/assets\/registry-/, async (r) => {
+      await wait;
+      await r.continue();
+    });
+    await page.goto('./#/math');
+    await page.locator('select').first().selectOption('C04');
+    await page.locator('select').nth(2).selectOption('10');
+    await page.getByRole('button', { name: 'New batch' }).click();
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(10);
+    await page.getByTestId('mode').selectOption('single');
+    const place = page.getByText(/^\d+ \/ \d+$/);
+    await expect(place).toHaveText('1 / 10');
+    const make = page.getByRole('button', { name: 'Generate new exercise' });
+    await make.click();
+    await expect(page.getByText('Loading…')).toBeVisible();
+    await make.click();
+    go();
+    await expect(place).toHaveText('2 / 11');
+    await page.waitForTimeout(500);
+    await expect(place).toHaveText('2 / 11');
+    await expect(page.getByText('Loading…')).toHaveCount(0);
+  });
+  test('Release AA: without the generators "Generate new exercise" and an import say so and work at the next try (D-90)', async ({
+    page,
+  }) => {
+    await useSettings(page, { language: 'en' });
+    const chunk = await (await page.request.get('./data/mathematics/cramers-rule/level-3/part-001.json')).json();
+    const importFile = () =>
+      page.locator('input[type=file]').setInputFiles({
+        name: 'two.json',
+        mimeType: 'application/json',
+        buffer: batchFile(chunk.exercises.slice(0, 2)),
+      });
+    let refused = 0;
+    const file = /\/assets\/(registry|importCheck)-/;
+    await page.route(file, (r) => {
+      refused++;
+      return r.abort();
+    });
+    await page.goto('./#/math'); // the page itself does not need them
+    await page.getByRole('button', { name: 'New batch' }).click();
+    await expect(page.locator('[data-testid=exercise]')).toHaveCount(50);
+    await page.getByTestId('mode').selectOption('single');
+    await expect.poll(() => refused).toBeGreaterThan(0);
+    const press = () => page.getByRole('button', { name: 'Generate new exercise' }).click();
+    await press();
+    const said = page.getByText('A new exercise could not be prepared. Check the connection and try again.');
+    await expect(said).toBeVisible();
+    await importFile();
+    await expect(page.getByText('The file could not be checked. Check the connection and try again.')).toBeVisible();
+    await expect(said).toHaveCount(0);
+    await page.unroute(file);
+    await press();
+    await expect(page.getByRole('main')).toContainText(/G-C04-L3-[0-9A-F]{10}/);
+    await expect(page.getByText('Check the connection and try again.')).toHaveCount(0);
+    await importFile();
+    await expect(page.getByText('Imported 2 exercises; each one was checked again')).toBeVisible();
   });
   for (const [what, file, key] of [
     ['search', /\/assets\/SearchDialog-/, 'Control+k'],
     ['list of shortcuts', /\/assets\/ShortcutList-/, '?'],
   ] as const)
     test(`Release Z: when the ${what} did not arrive the app stays and says so`, async ({ page }) => {
-      const runs = () => expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+      const runs = () => expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
       await useSettings(page, { language: 'en' });
       await runs();
       await page.route(file, (r) => r.abort());
@@ -126,12 +220,27 @@ test.describe('a file of the app that did not arrive', () => {
     });
 });
 
-test.describe('AUD-012 imported exercises are re-checked', () => {
-  const batchFile = (exercises: unknown[]) =>
-    Buffer.from(
-      JSON.stringify({ format: 'algevia-batch', schemaVersion: '2.0', exported: '2026-11-30T00:00:00Z', exercises }),
-    );
+// The listeners for a new address and for keys came only after the page had been drawn (at least since 3.5.1). A tap on a link before
+// that changed the address and not the page, and tapping the same link again did nothing.
+for (const early of ['tap on a link', 'key'] as const)
+  test(`the first ${early} counts, however early it comes (D-90)`, async ({ page }) => {
+    await page.addInitScript((what) => {
+      localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' }));
+      // the moment in which the menu appears: what the app does after drawing has not happened yet
+      new MutationObserver((_, me) => {
+        const link = document.querySelector<HTMLAnchorElement>('nav a[href="#/math"]');
+        if (!link) return;
+        me.disconnect();
+        if (what === 'key') document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }));
+        else link.click();
+      }).observe(document, { subtree: true, childList: true });
+    }, early);
+    await page.goto('./#/dashboard');
+    if (early === 'key') await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
+    else await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mathematics');
+  });
 
+test.describe('AUD-012 imported exercises are re-checked', () => {
   test('a published exercise whose answer was edited is rejected; an untouched one is shown as "imported"', async ({
     page,
   }) => {
@@ -166,6 +275,7 @@ test.describe('AUD-012 imported exercises are re-checked', () => {
     const chunk = await (await page.request.get('./data/mathematics/cramers-rule/level-3/part-001.json')).json();
     await page.goto('./#/math');
     await page.locator('select').first().waitFor();
+    await page.waitForLoadState('networkidle'); // what the check needs is fetched as soon as the page stands
     await context.setOffline(true);
     await page.locator('input[type=file]').setInputFiles({
       name: 'offline.json',

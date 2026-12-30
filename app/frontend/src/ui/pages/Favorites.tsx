@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Star } from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
 import { loadById } from '../../data/corpus.ts';
-import { regenerate } from '../../engines/math/registry.ts';
+import { generators } from '../../engines/load.ts';
 import { toggleFavorite, useFavorites } from '../../settings/store.ts';
-import { Card, IconBtn, LevelBadge, MathTex, Steps, useT } from '../kit.tsx';
+import { Card, IconBtn, LevelBadge, useT } from '../kit.tsx';
+import { MathTex, Steps } from '../math.tsx';
 import { EmptyState, Loading, PageHeader } from '../parts.tsx';
 import { Bookmarks } from '../learn/Bookmarks.tsx';
 import { QuestionTex } from '../Diagram.tsx';
@@ -18,12 +19,15 @@ export default function Favorites() {
     let alive = true;
     Promise.all(
       favs.map(async (f) => {
-        if (f.seed && f.difficulty) {
+        try {
+          if (!f.seed || !f.difficulty) return await loadById(f.id);
+          const { regenerate } = await generators();
           const ex = regenerate(f.category, f.seed, f.difficulty as Difficulty);
           if (ex) ex.id = f.id;
           return ex;
+        } catch {
+          return null;
         }
-        return loadById(f.id).catch(() => null);
       }),
     ).then((x) => alive && setItems(x));
     return () => {

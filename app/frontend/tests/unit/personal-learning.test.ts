@@ -21,6 +21,7 @@ import { goalProgress, pathProgress } from '../../src/learning/pathprogress.ts';
 import {
   askedPaths,
   diagnosticPlan,
+  nextCheck,
   placeLessons,
   readRun,
   runAnswers,
@@ -265,6 +266,30 @@ describe('D01 diagnostic (§26)', () => {
     // a topic without any right answer comes before one that was solved at level 2
     expect(startingPoint(got)).toEqual({ lesson: 'L-walk', why: 'start' });
     expect(placeLessons(plan, INDEX, s, runs)).toEqual(got);
+  });
+  it('asks a lesson without exercises another question each time: one never answered, else the oldest (D-90)', () => {
+    const checks = [{ id: 'k1' }, { id: 'k2' }, { id: 'k3' }];
+    const a = (check: string, n: number, lesson = 'L-talk') => ({ lesson, check, ok: true, at: day(n) });
+    const ask = (...answers: ReturnType<typeof a>[]) => nextCheck('L-talk', checks, freeze(answers)).id;
+    expect(ask()).toBe('k1');
+    expect(ask(a('k1', 1))).toBe('k2');
+    expect(ask(a('k1', 1), a('k2', 1), a('k3', 9, 'L-walk'))).toBe('k3'); // another lesson has questions of the same name
+    expect(ask(a('k1', 1), a('k2', 3), a('k3', 2))).toBe('k1');
+    expect(ask(a('k1', 1), a('k2', 3), a('k3', 2), a('k1', 8))).toBe('k3');
+    // the last answer places the lesson, whichever question it was
+    const run = (check: string, ok: boolean, n: number): DiagnosticRun => ({
+      path: 'p',
+      at: day(n),
+      answers: [{ lesson: 'L-talk', check, ok }],
+    });
+    const placed = (...runs: DiagnosticRun[]) => placeLessons(plan, INDEX, [], runs).at(-1)!.placement;
+    expect(placed(run('k1', false, 1), run('k2', true, 5))).toBe('known');
+    expect(placed(run('k1', true, 1), run('k2', false, 5))).toBe('start');
+    // but on the same day the first answer counts, also when the second one is to another question
+    const later = { ...run('k2', true, 1), at: day(1) + 3_600_000 };
+    expect(placed(run('k1', false, 1), later)).toBe('start');
+    expect(placed(later, run('k1', false, 1))).toBe('start');
+    expect(placed(run('k1', false, 1), later, run('k3', true, 2))).toBe('known');
   });
   it('says "not enough evidence" when nothing was asked or answered, and counts only submitted diagnostics', () => {
     const open = { ...asked('ok', 'ok', 'C04'), status: 'active' as const };
@@ -566,7 +591,8 @@ describe('D02 and D09 plan and goals (§28)', () => {
     expect(schedule(roomy, 1)[0].items.map((i) => i.kind)).toEqual(['category', 'step', 'step']);
   });
   it('has no date when no study day is chosen, or when a year is not enough', () => {
-    expect([...forecast({ ...base, plan: { ...base.plan, days: [] } }).values()]).toEqual([null, null]);
+    // without a study day nothing is said, not "more than a year"
+    expect(forecast({ ...base, plan: { ...base.plan, days: [] } }).size).toBe(0);
     const long = buildQueue([{ goal: 'g', path: 'p', steps: [step('X', 30 * 200)] }]);
     expect([...forecast({ ...base, queue: long }).values()]).toEqual([null]);
   });
@@ -583,6 +609,9 @@ describe('D02 and D09 plan and goals (§28)', () => {
     // 5 minutes of exercises + a lesson of 20 + 4 cards of half a minute
     expect(usedToday([...s, s[0]], [20], 4, day(0, 20))).toBe(27);
     expect(usedToday(s, [], 0, day(1))).toBe(0);
+    // half an hour of Sudoku leaves the plan of the day as it was
+    const sudoku = { ...s[0], id: 'puzzle', activity: 'sudoku', activeMs: 30 * 60_000 } as LearningSession;
+    expect(usedToday([...s, sudoku], [20], 4, day(0, 20))).toBe(27);
   });
   it('reads stored settings and goals defensively', () => {
     expect(

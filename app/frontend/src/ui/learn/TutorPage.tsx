@@ -2,7 +2,7 @@
 // whether it is equivalent to the line before, and says so when it cannot decide. Nothing is recorded: the tutor is a
 // place to try, and hints or a shown solution would make its results no evidence of mastery.
 import '../../i18n/learn.strings.ts';
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { CircleCheck, Lightbulb } from 'lucide-react';
 import {
@@ -21,7 +21,9 @@ import {
   type TutorProblem,
   type Verdict,
 } from '../../learn/tutor.ts';
-import { Btn, Card, Field, MathTex, Select, useT } from '../kit.tsx';
+import { evalBool } from '../../viz/models.ts';
+import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { Alert, FieldError, PageHeader, TableFrame, Tabs } from '../parts.tsx';
 import { useHashChoice } from '../useHashParam.ts';
 
@@ -226,13 +228,74 @@ function StepsTutor({ pb }: { pb: TutorProblem }) {
   );
 }
 
+/** A truth table with one column for every part of the formula; `cell` draws what stands in column i and row k. */
+function BoolTable({
+  of: { vars, rows, parts },
+  label,
+  testId,
+  cell,
+  marked,
+}: {
+  of: ReturnType<typeof tableParts>;
+  label: string;
+  testId: string;
+  cell: (i: number, k: number) => ReactNode;
+  marked?: (i: number, k: number) => boolean;
+}) {
+  const box = 'border border-line px-2 py-1 text-center';
+  return (
+    <TableFrame label={label}>
+      <table dir="ltr" className="text-sm tabular-nums" data-testid={testId}>
+        <thead className="bg-muted">
+          <tr>
+            {[...vars, ...parts.map((p) => boolText(p))].map((h) => (
+              <th key={h} scope="col" className={`${box} code`}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, k) => (
+            <tr key={k}>
+              {vars.map((v) => (
+                <td key={v} className={box}>
+                  {r[v]}
+                </td>
+              ))}
+              {parts.map((_, i) => (
+                <td key={i} className={`${box} ${marked?.(i, k) ? 'bg-danger-soft' : ''}`}>
+                  {cell(i, k)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableFrame>
+  );
+}
 /** Truth tables: the learner fills one column after another; inner parts come first. */
 function TableTutor({ pb }: { pb: TutorProblem }) {
   const t = useT();
   const say = useSay();
-  const { vars, rows, parts } = useMemo(() => tableParts(pb.lines[0]), [pb]);
+  const table = useMemo(() => tableParts(pb.lines[0]), [pb]);
+  const { rows, parts } = table;
   const [bits, setBits] = useState<(0 | 1 | null)[][]>(() => parts.map(() => rows.map(() => null)));
   const [checked, setChecked] = useState(false);
+  const [solution, setSolution] = useState(false);
+  // help with one column: which one, its rule, and at last the column itself
+  const [help, setHelp] = useState<{ i: number; n: number } | null>(null);
+  const open = (i: number) => bits[i].includes(null) || !!wrongRow(parts[i], rows, bits[i] as (0 | 1)[]);
+  const left = parts.findIndex((_, i) => open(i));
+  const going = !!help && open(help.i);
+  const hint = () => {
+    const now = going ? { i: help.i, n: help.n + 1 } : { i: left, n: 1 };
+    setHelp(now);
+    if (now.n < 3) return;
+    setChecked(false);
+    setBits(bits.map((c, j) => (j === now.i ? rows.map((r) => evalBool(parts[j], r) as 0 | 1) : c)));
+  };
   const wrong = checked
     ? parts.map((p, i) => (bits[i].includes(null) ? null : wrongRow(p, rows, bits[i] as (0 | 1)[])))
     : [];
@@ -243,57 +306,40 @@ function TableTutor({ pb }: { pb: TutorProblem }) {
     setBits(bits.map((c, j) => (j === i ? c.map((b, k) => (k === r ? (b === 1 ? 0 : b === 0 ? 1 : 0) : b)) : c)));
   };
   const first = wrong.findIndex(Boolean);
-  const cell = 'border border-line px-2 py-1 text-center';
+  const name = (i: number) => `\u2066${boolText(parts[i])}\u2069`;
   return (
     <div className="flex flex-col gap-4">
       <Lines kind="table" lines={pb.lines} />
       <p className="text-sm text-sub">{t('tutor.goal.table')}</p>
-      <TableFrame label={t('learn.tool.truth')}>
-        <table dir="ltr" className="text-sm tabular-nums" data-testid="tutor-table">
-          <thead className="bg-muted">
-            <tr>
-              {vars.map((v) => (
-                <th key={v} scope="col" className={`${cell} code`}>
-                  {v}
-                </th>
-              ))}
-              {parts.map((p) => (
-                <th key={boolText(p)} scope="col" className={`${cell} code`}>
-                  {boolText(p)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, k) => (
-              <tr key={k}>
-                {vars.map((v) => (
-                  <td key={v} className={cell}>
-                    {r[v]}
-                  </td>
-                ))}
-                {parts.map((p, i) => (
-                  <td key={i} className={`${cell} ${wrong[i]?.row === k ? 'bg-danger-soft' : ''}`}>
-                    <button
-                      type="button"
-                      onClick={() => flip(i, k)}
-                      data-testid={`cell-${i}-${k}`}
-                      aria-label={t('tutor.cell', { f: boolText(p), n: k + 1, v: bits[i][k] ?? '–' })}
-                      className="focus-ring code h-8 w-10 rounded-md border border-control bg-surface"
-                    >
-                      {bits[i][k] ?? ''}
-                    </button>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableFrame>
-      <Btn variant="primary" className="w-fit" onClick={() => setChecked(true)} data-testid="tutor-check">
-        {t('tutor.check')}
-      </Btn>
-      <div role="status">
+      <BoolTable
+        of={table}
+        label={t('learn.tool.truth')}
+        testId="tutor-table"
+        marked={(i, k) => wrong[i]?.row === k}
+        cell={(i, k) => (
+          <button
+            type="button"
+            onClick={() => flip(i, k)}
+            data-testid={`cell-${i}-${k}`}
+            aria-label={t('tutor.cell', { f: boolText(parts[i]), n: k + 1, v: bits[i][k] ?? '–' })}
+            className="focus-ring code h-8 w-10 rounded-md border border-control bg-surface"
+          >
+            {bits[i][k] ?? ''}
+          </button>
+        )}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Btn variant="primary" onClick={() => setChecked(true)} data-testid="tutor-check">
+          {t('tutor.check')}
+        </Btn>
+        <Btn onClick={hint} disabled={left < 0} data-testid="tutor-hint">
+          <Lightbulb size={14} aria-hidden /> {t(going ? 'tutor.moreHint' : 'tutor.hintBtn')}
+        </Btn>
+        <Btn onClick={() => setSolution(!solution)} aria-expanded={solution} data-testid="tutor-solution">
+          {t('tutor.solution')}
+        </Btn>
+      </div>
+      <div role="status" className="flex flex-col gap-3 empty:hidden">
         {right ? (
           <Alert still tone="success" testId="tutor-done">
             {t('tutor.done')}
@@ -307,7 +353,30 @@ function TableTutor({ pb }: { pb: TutorProblem }) {
             {t(bits.some((c) => !c.includes(null)) ? 'tutor.columnsRight' : 'tutor.unsupported.empty')}
           </Alert>
         ) : null}
+        {help && !right && (
+          <Alert still testId="tutor-hints">
+            <p>{t(help.n > 2 ? 'tutor.hint.filled' : 'tutor.hint.column', { f: name(help.i) })}</p>
+            {help.n > 1 && <p>{t(`tutor.rule.${parts[help.i].t}`)}</p>}
+          </Alert>
+        )}
       </div>
+      {solution && (
+        <div className="flex flex-col gap-3 rounded-md border border-line p-3" data-testid="tutor-worked">
+          <BoolTable
+            of={table}
+            label={t('tutor.solution')}
+            testId="tutor-worked-table"
+            cell={(i, k) => evalBool(parts[i], rows[k])}
+          />
+          <ol className="flex list-decimal flex-col gap-1 ps-5 text-sm">
+            {parts.map((p, i) => (
+              <li key={i}>
+                <bdi className="code">{boolText(p)}</bdi>: {t(`tutor.rule.${p.t}`)}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   );
 }

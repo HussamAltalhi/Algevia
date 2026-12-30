@@ -158,6 +158,6 @@ checks:
     check:
       by: claims
       claims: ['answer == (0 if given.D != 0 else 1 if given.Dx != 0 else 2)']
-practice: { categories: [C02], tool: linear }
+practice: { categories: [C02] }
 related: [les-det-2x2, les-linear-system]
 provenance: { text: original, data: synthetic }

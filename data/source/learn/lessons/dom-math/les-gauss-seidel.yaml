@@ -250,6 +250,6 @@ checks:
       claims:
         - 'max(abs(a - b) for a, b in zip(given.old, given.new)) == given.change'
         - '(1 if given.change >= given.tol else 0) == answer'
-practice: { categories: [C12], tool: linear }
+practice: { categories: [C12] }
 related: [les-linear-system, les-gaussian-elimination, les-numerical-methods]
 provenance: { text: original, data: synthetic }

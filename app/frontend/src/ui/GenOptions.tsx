@@ -1,18 +1,16 @@
 // AUD-014 (Release C, D-65): the generation options panel of Practice (source "Generate new", one category). It
 // offers only what the chosen category and level can produce, and the options only choose among verified exercises
 // (src/engines/math/options.ts) — verification is never relaxed. Release M (D-75): what can be produced comes from
-// the table measured on many draws (option-table.ts), so rare subcategories are offered and marked; a category whose
-// engine changed since the table was built falls back to a sample of 60. Algevia 3.5 Release O (D-77, O6): the
-// options are shown in two groups — the question (input constraints) and the answer (filters on its real numbers) —
-// and options that cannot all hold are named before anything is generated.
+// the table measured on many draws (option-table.ts), so rare subcategories are offered and marked; a test refuses a
+// table that was not measured on the engine in use. Algevia 3.5 Release O (D-77, O6): the options are shown in two
+// groups — the question (input constraints) and the answer (filters on its real numbers) — and options that cannot
+// all hold are named before anything is generated.
 import { FieldError } from './parts.tsx';
 import { useMemo } from 'react';
 import type { Difficulty } from '../core/types.ts';
-import { byId, generateBatch } from '../engines/math/registry.ts';
 import {
   hasConstraints,
   optionProblem,
-  optionSpace,
   tableSpace,
   type GenConstraints,
   type OptionSpace,
@@ -20,13 +18,9 @@ import {
 import { OPTION_TABLE } from '../engines/math/option-table.ts';
 import { Btn, Field, Select, useT } from './kit.tsx';
 
-/** What the options can choose from for a category and level: the measured table, or a deterministic sample of 60
- * when the category's engine is newer than its table entry. */
-export function spaceOf(categoryId: string, level: Difficulty | 'mixed'): OptionSpace {
-  const entry = OPTION_TABLE[categoryId];
-  if (entry && entry.version === byId(categoryId).engine.version) return tableSpace(entry, level);
-  return optionSpace(generateBatch({ categoryId, difficulty: level, quantity: 60, seed: 'options-probe' }).exercises);
-}
+/** What the options can choose from for a category and level. */
+export const spaceOf = (categoryId: string, level: Difficulty | 'mixed'): OptionSpace =>
+  tableSpace(OPTION_TABLE[categoryId], level);
 
 export function useOptionSpace(categoryId: string, level: Difficulty | 'mixed'): OptionSpace {
   return useMemo(() => spaceOf(categoryId, level), [categoryId, level]);

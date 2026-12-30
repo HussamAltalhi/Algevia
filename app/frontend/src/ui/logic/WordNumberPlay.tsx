@@ -16,7 +16,7 @@ import type {
   PuzzleResume,
 } from '../../learning/puzzleplay.ts';
 import { Btn, useT } from '../kit.tsx';
-import { SaveNote, usePuzzleSession } from '../play.tsx';
+import { FilledText, RestartBtn, SaveNote, usePuzzleSession } from '../play.tsx';
 import { GameFrame } from './frame.tsx';
 import { cellSize, fmtTime, logicRef, useFocusOn } from './shared.tsx';
 
@@ -39,6 +39,7 @@ export function CryptogramPlay({
     update: record,
     clock,
     saveState,
+    running,
   } = usePuzzleSession<CryptogramState>('cryptogram', ref, open, t.lang, resume?.session, p);
   const [vals, setVals] = useState<number[]>(() => resume?.state.vals.slice() ?? p.givens.slice());
   const [hints, setHints] = useState(resume?.state.hints ?? 0);
@@ -56,6 +57,7 @@ export function CryptogramPlay({
   const solved = checkCryptogram(p, vals);
   const locked = solved || revealed;
   const correct = (v: number[]) => v.filter((x, i) => !p.givens[i] && x === p.solution[i]).length;
+  const filled = (v: number[]) => v.filter((x, i) => !p.givens[i] && x > 0).length;
   const counts = useMemo(() => {
     const n = new Array<number>(p.givens.length).fill(0);
     for (const w of p.words) for (const id of w) n[id]++;
@@ -63,10 +65,8 @@ export function CryptogramPlay({
   }, [p]);
   const save = (v: number[], h: number, rev = false) => {
     const done = checkCryptogram(p, v);
-    record({ correct: correct(v), completed: done, hints: h, revealed: rev, progress: v.join(',') }, done || rev, {
-      vals: v,
-      hints: h,
-    });
+    const result = { correct: correct(v), filled: filled(v), completed: done, hints: h, revealed: rev };
+    record({ ...result, progress: v.join(',') }, done || rev, { vals: v, hints: h });
   };
   const put = (id: number, v: number, h = hints) => {
     if (locked || p.givens[id] || vals[id] === v) return;
@@ -146,7 +146,7 @@ export function CryptogramPlay({
     setVals(p.givens.slice());
     setChecked(false);
     setTip(null);
-    if (!locked) return save(p.givens.slice(), hints);
+    if (!locked) return void (running() && save(p.givens.slice(), hints));
     setHints(0);
     setRevealed(false);
     clock.reset();
@@ -222,7 +222,7 @@ export function CryptogramPlay({
               type="button"
               disabled={locked || !!p.givens[sel]}
               onClick={() => put(sel, i + 1)}
-              className={`focus-ring h-10 min-w-9 rounded-md border border-control px-1.5 text-base ${used ? 'text-sub opacity-60' : 'bg-surface'}`}
+              className={`focus-ring h-10 min-w-9 rounded-md border border-control px-1.5 text-base ${used ? 'border-dashed bg-muted text-sub' : 'bg-surface'}`}
             >
               {c}
             </button>
@@ -280,6 +280,7 @@ export function CryptogramPlay({
       onHint={hint}
       onReveal={reveal}
       onRestart={restart}
+      running={running}
       extra={
         <Btn onClick={check} disabled={locked} data-testid="logic-check">
           <ListChecks size={14} /> {t('assess.check')}
@@ -288,11 +289,13 @@ export function CryptogramPlay({
       status={
         <>
           <span>
-            {revealed
-              ? t('logic.revealedNote')
-              : solved
-                ? t('crypt.solved')
-                : t('crypt.progress', { n: vals.filter((v, i) => v > 0 && !p.givens[i]).length, total: open })}
+            {revealed ? (
+              t('logic.revealedNote')
+            ) : solved ? (
+              t('crypt.solved')
+            ) : (
+              <FilledText k="crypt.progress" n={filled(vals)} total={open} />
+            )}
           </span>
           {checked && !solved && <span>{t('logic.wrongCount', { n: bad })}</span>}
         </>
@@ -316,6 +319,7 @@ export function AnagramPlay({
     update: record,
     clock,
     saveState,
+    running,
   } = usePuzzleSession<AnagramState>('anagram', ref, p.words.length, t.lang, resume?.session, p);
   const [answers, setAnswers] = useState<string[]>(() => resume?.state.answers.slice() ?? p.words.map(() => ''));
   /** hint stage per word: 1 = clue (or first letter), 2 = first letters */
@@ -375,7 +379,7 @@ export function AnagramPlay({
     setAnswers(none);
     setTyped(none);
     setVerdict(p.words.map(() => null));
-    if (!locked) return save(none, hints);
+    if (!locked) return void (running() && save(none, hints));
     setHints(0);
     setHelp(p.words.map(() => 0));
     setRevealed(false);
@@ -474,6 +478,7 @@ export function AnagramPlay({
       onHint={hint}
       onReveal={reveal}
       onRestart={restart}
+      running={running}
       status={
         <span>
           {revealed
@@ -503,6 +508,7 @@ export function ArithCrossPlay({
     update: record,
     clock,
     saveState,
+    running,
   } = usePuzzleSession<ArithCrossState>('arithcross', ref, total, t.lang, resume?.session, p);
   const [vals, setVals] = useState<number[]>(() => resume?.state.vals.slice() ?? p.givens.slice());
   const [hints, setHints] = useState(resume?.state.hints ?? 0);
@@ -526,6 +532,7 @@ export function ArithCrossPlay({
   const solved = checkArithCross(p, vals);
   const locked = solved || revealed;
   const correct = (v: number[]) => v.filter((x, i) => isNum.has(i) && !p.givens[i] && x === p.solution[i]).length;
+  const filled = (v: number[]) => v.filter((x, i) => x > 0 && !p.givens[i]).length;
   /** how often each number of the bank is still free */
   const left = useMemo(() => {
     const m = new Map<number, number>();
@@ -537,10 +544,8 @@ export function ArithCrossPlay({
   }, [p, vals]);
   const save = (v: number[], h: number, rev = false) => {
     const done = checkArithCross(p, v);
-    record({ correct: correct(v), completed: done, hints: h, revealed: rev, progress: v.join(',') }, done || rev, {
-      vals: v,
-      hints: h,
-    });
+    const result = { correct: correct(v), filled: filled(v), completed: done, hints: h, revealed: rev };
+    record({ ...result, progress: v.join(',') }, done || rev, { vals: v, hints: h });
   };
   const put = (i: number, v: number, h = hints) => {
     if (locked || p.givens[i] || !isNum.has(i) || vals[i] === v) return;
@@ -617,7 +622,7 @@ export function ArithCrossPlay({
     setVals(p.givens.slice());
     setChecked(false);
     setTip(null);
-    if (!locked) return save(p.givens.slice(), hints);
+    if (!locked) return void (running() && save(p.givens.slice(), hints));
     setHints(0);
     setRevealed(false);
     clock.reset();
@@ -752,6 +757,7 @@ export function ArithCrossPlay({
       onHint={hint}
       onReveal={reveal}
       onRestart={restart}
+      running={running}
       extra={
         <Btn onClick={check} disabled={locked} data-testid="logic-check">
           <ListChecks size={14} /> {t('assess.check')}
@@ -760,11 +766,13 @@ export function ArithCrossPlay({
       status={
         <>
           <span>
-            {revealed
-              ? t('logic.revealedNote')
-              : solved
-                ? t('arc.solved')
-                : t('arc.progress', { n: vals.filter((v, i) => v > 0 && !p.givens[i]).length, total })}
+            {revealed ? (
+              t('logic.revealedNote')
+            ) : solved ? (
+              t('arc.solved')
+            ) : (
+              <FilledText k="arc.progress" n={filled(vals)} total={total} />
+            )}
           </span>
           {checked && !solved && <span>{t('logic.wrongCount', { n: vals.filter((_, i) => wrong(i)).length })}</span>}
         </>
@@ -791,6 +799,7 @@ export function MentalPlay({
     update: record,
     clock,
     saveState,
+    running,
   } = usePuzzleSession<MentalState>('mental', ref, total, t.lang, resume?.session, p);
   const [answers, setAnswers] = useState<number[]>(() => resume?.state.answers.slice() ?? []);
   const [started, setStarted] = useState(!!resume);
@@ -965,9 +974,7 @@ export function MentalPlay({
       </div>
       {started && (
         <div>
-          <Btn onClick={restart} data-testid="logic-restart">
-            {t('logic.restart')}
-          </Btn>
+          <RestartBtn onRestart={restart} running={() => !over && running()} ends />
         </div>
       )}
     </div>

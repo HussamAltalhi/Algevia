@@ -160,7 +160,7 @@ WHERE wage IS NOT NULL
 ORDER BY team, place`,
   },
   {
-    title: { en: 'Recursive query', ar: 'استعلام تكراري' },
+    title: { en: 'Recursive query', ar: 'استعلام تعاودي' },
     db: 'workshop',
     sql: `WITH RECURSIVE below(id, name, depth) AS (
   SELECT id, name, 0 FROM staff WHERE boss IS NULL
@@ -372,7 +372,7 @@ const PLAN: [RegExp, Bi][] = [
     { en: 'A part of several queries that are combined.', ar: 'جزء من عدة استعلامات تُضم معًا.' },
   ],
   [/SUBQUERY/, { en: 'A subquery that is calculated once.', ar: 'استعلام فرعي يُحسب مرة واحدة.' }],
-  [/^SETUP/, { en: 'The first rows of the recursion.', ar: 'الصفوف التي يبدأ منها التكرار.' }],
+  [/^SETUP/, { en: 'The first rows of the recursion.', ar: 'الصفوف التي يبدأ منها التعاود.' }],
   [/^RECURSIVE STEP/, { en: 'Repeated until no new rows appear.', ar: 'يتكرر حتى لا تظهر صفوف جديدة.' }],
 ];
 export const planMeaning = (detail: string): Bi =>

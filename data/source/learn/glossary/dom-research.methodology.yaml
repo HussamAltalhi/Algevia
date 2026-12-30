@@ -190,3 +190,74 @@
     ar: 'وقد يقع بسبب الإهمال أيضًا، ويشمل المقاطع المترجمة.'
   domains: [dom-research]
   related: [trm-literature-review]
+- id: trm-evaluation
+  term: { en: 'evaluation', ar: 'التقييم' }
+  definition:
+    en: 'A judgement of how good something is for a stated purpose, reached by comparing evidence with criteria.'
+    ar: 'حكم على مدى جودة شيء لغرض محدد، يُبنى على مقارنة الأدلة بالمعايير.'
+  context:
+    en: 'It uses the methods of research and ends in a decision.'
+    ar: 'يستعمل طرق البحث وينتهي بقرار.'
+  domains: [dom-research]
+  related: [trm-formative-evaluation, trm-summative-evaluation, trm-baseline]
+- id: trm-formative-evaluation
+  term: { en: 'formative evaluation', ar: 'تقييم تكويني' }
+  definition:
+    en: 'An evaluation during development whose aim is to improve the thing evaluated.'
+    ar: 'تقييم يجري أثناء التطوير وهدفه تحسين الشيء المقيَّم.'
+  domains: [dom-research]
+  related: [trm-evaluation, trm-summative-evaluation, trm-usability-test]
+- id: trm-summative-evaluation
+  term: { en: 'summative evaluation', ar: 'تقييم ختامي' }
+  definition:
+    en: 'An evaluation at the end that judges whether the goal was reached or which alternative is better.'
+    ar: 'تقييم يجري في النهاية ويحكم هل تحقق الهدف، أو أي البدائل أفضل.'
+  domains: [dom-research]
+  related: [trm-evaluation, trm-formative-evaluation, trm-outcome]
+- id: trm-outcome
+  term: { en: 'outcome', ar: 'محصلة' }
+  definition:
+    en: 'The change that an activity is meant to bring about for people. What the activity delivers directly, such as lessons or certificates, is its output.'
+    ar: 'التغير الذي يُراد من نشاط ما أن يُحدثه لدى الناس. أما ما يقدمه النشاط مباشرةً، مثل الدروس والشهادات، فهو مخرجاته.'
+  context:
+    en: 'In probability, the possible results of a random experiment are called outcomes as well.'
+    ar: 'أما في الاحتمالات فتُسمّى النتائج الممكنة للتجربة العشوائية نواتج.'
+  domains: [dom-research]
+  related: [trm-evaluation, trm-baseline]
+- id: trm-baseline
+  term: { en: 'baseline', ar: 'خط الأساس' }
+  definition:
+    en: 'The state or value before, or without, the thing evaluated. The result is compared with it.'
+    ar: 'الحال أو القيمة قبل الشيء المقيَّم أو من دونه، وبها تُقارن النتيجة.'
+  context:
+    en: 'In machine learning, a very simple model plays this part, for example one that always predicts the mean.'
+    ar: 'وفي تعلم الآلة يؤدي هذا الدور نموذج مرجعي بسيط جدًا، مثل نموذج يتنبأ دائمًا بالمتوسط.'
+  domains: [dom-research, dom-ai]
+  related: [trm-evaluation, trm-outcome, trm-experiment]
+- id: trm-regression-to-the-mean
+  term: { en: 'regression to the mean', ar: 'الانحدار نحو المتوسط' }
+  definition:
+    en: 'After an unusually high or low value, the next one is usually closer to the average, because part of the extreme value was chance.'
+    ar: 'بعد قيمة عالية أو منخفضة على غير العادة تكون القيمة التالية عادةً أقرب إلى المتوسط، لأن جزءًا من القيمة المتطرفة كان مصادفة.'
+  context:
+    en: 'It can look like the effect of a measure that was taken after the extreme value.'
+    ar: 'وقد يبدو كأنه أثر إجراء اتُّخذ بعد القيمة المتطرفة.'
+  domains: [dom-research]
+  related: [trm-outlier, trm-baseline, trm-randomisation]
+- id: trm-usability-test
+  term: { en: 'usability test', ar: 'اختبار سهولة الاستخدام' }
+  definition:
+    en: 'People like the later users solve given tasks with a product, while somebody observes where they have difficulties.'
+    ar: 'يحل أشخاص يشبهون المستخدمين الفعليين مهام محددة بالمنتج، ويلاحظ شخص أين تواجههم صعوبات.'
+  domains: [dom-research]
+  related: [trm-formative-evaluation, trm-benchmark]
+- id: trm-benchmark
+  term: { en: 'benchmark', ar: 'اختبار معياري' }
+  definition:
+    en: 'A fixed set of tasks under fixed conditions, with which programs, devices or models are compared.'
+    ar: 'مجموعة ثابتة من المهام في ظروف ثابتة، تُقارن بها البرامج أو الأجهزة أو النماذج.'
+  context:
+    en: 'Its result holds for these tasks, not for every use.'
+    ar: 'تصح نتيجته لهذه المهام، لا لكل استعمال.'
+  domains: [dom-research]
+  related: [trm-evaluation, trm-baseline, trm-usability-test]

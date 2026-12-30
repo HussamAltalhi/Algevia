@@ -237,7 +237,7 @@ checks:
     check: { by: claims, claims: ['max(k for k in range(100) if k * given.requests <= given.capacity) == answer'] }
   - id: chk-gov-model
     ask:
-      - p: { en: 'A chain of bakeries has one common article list and common rules for customer data, decided by a council in which all branches sit. Each branch designs its own reports and its own shift lists. Which model is this?', ar: 'لدى سلسلة مخابز قائمة أصناف مشتركة وقواعد مشتركة لبيانات الزبائن، يقررها مجلس تشارك فيه كل الفروع. ويصمم كل فرع تقاريره وجداول مناوباته بنفسه. ما هذا النموذج؟' }
+      - p: { en: 'A chain of bakeries has one common article list and common rules for customer data, decided by a council in which all branches sit. Each branch designs its own reports and its own shift lists. Which model is this?', ar: 'لدى سلسلة مخابز قائمة أصناف مشتركة وقواعد مشتركة لبيانات العملاء، يقررها مجلس تشارك فيه كل الفروع. ويصمم كل فرع تقاريره وجداول مناوباته بنفسه. ما هذا النموذج؟' }
     options:
       - { en: 'centralised, because there are common rules', ar: 'مركزي، لأن هناك قواعد مشتركة' }
       - { en: 'decentralised, because the branches decide for themselves', ar: 'لامركزي، لأن الفروع تقرر بنفسها' }

@@ -7,7 +7,7 @@ teaches: [con-er-model, con-er-mapping]
 intro:
   - p:
       en: 'A small zoo wants to replace its notebooks by a database. Who looks after which animal? Which habitat does an animal live in? Where do the phone numbers go? Before the first table is created, a drawing or a short list of things and connections helps. It shows gaps in the rules while they are still cheap to correct.'
-      ar: 'تريد حديقة حيوان صغيرة أن تستبدل بدفاترها قاعدة بيانات. من يعتني بأي حيوان؟ وفي أي مسكن يعيش كل حيوان؟ وأين تُكتب أرقام الهواتف؟ قبل إنشاء أول جدول يفيد رسم أو قائمة قصيرة بالأشياء والصلات بينها، فهي تكشف نقص القواعد حين يكون إصلاحه سهلًا.'
+      ar: 'تريد حديقة حيوان صغيرة أن تنتقل من الدفاتر إلى قاعدة بيانات. من يعتني بأي حيوان؟ وفي أي مسكن يعيش كل حيوان؟ وأين تُكتب أرقام الهواتف؟ قبل إنشاء أول جدول يفيد رسم أو قائمة قصيرة بالأشياء والصلات بينها، فهي تكشف نقص القواعد حين يكون إصلاحه سهلًا.'
 objectives:
   - { en: 'Find entity types, attributes, keys and relationships in a description.', ar: 'استخراج أنواع الكيانات والسمات والمفاتيح والارتباطات من وصف.' }
   - { en: 'Read the cardinality ratio from the maxima and the participation from the minima.', ar: 'قراءة نسبة التعدد من الحدود العليا، ونوع المشاركة من الحدود الدنيا.' }

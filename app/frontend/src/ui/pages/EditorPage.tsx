@@ -25,11 +25,12 @@ import { getSettings } from '../../settings/store.ts';
 import { checkInWorker, CHECK_SECONDS } from '../editor/check.ts';
 import { blank, EditorForm } from '../editor/forms.tsx';
 import { Preview } from '../editor/Preview.tsx';
-import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
+import { Btn, Card, ConfirmBtn, DeleteButton, Field, Select, useT } from '../kit.tsx';
 import { sayText } from '../logic/shared.tsx';
-import { Alert, EmptyState, Loading, PageHeader, TableFrame } from '../parts.tsx';
+import { Alert, EmptyState, Loading, PageHeader, TableFrame, linkButton } from '../parts.tsx';
 import { PuzzlePlayer } from '../player.tsx';
-import { ConfirmBtn, puzzleName, resumeOf } from '../resume.tsx';
+import { resumeOf } from '../resume.tsx';
+import { puzzleName } from '../sessionname.ts';
 import { useHashValue } from '../useHashParam.ts';
 
 type Stored = PersonalItem<CustomRecord>;
@@ -173,11 +174,7 @@ function Library({ mine, onEdit }: { mine: Stored[]; onEdit: (i: Stored) => void
                 </span>
               </span>
               {i.data.ready && (
-                <a
-                  href={`#/editor?c=${idOf(i)}`}
-                  className="focus-ring inline-flex items-center gap-1.5 rounded-md border border-control bg-surface px-2.5 py-1.5 text-sm font-medium hover:bg-muted"
-                  data-testid="editor-play"
-                >
+                <a href={`#/editor?c=${idOf(i)}`} className={linkButton()} data-testid="editor-play">
                   <Play size={14} aria-hidden /> {t('ed.play')}
                 </a>
               )}
@@ -467,15 +464,15 @@ function PlayCustom({
         {older && (
           <Alert tone="info" testId="editor-older">
             {t('ed.older')}{' '}
-            <Btn
-              variant="ghost"
-              onClick={() => {
+            <ConfirmBtn
+              label={t('resume.discard')}
+              confirm={t('resume.discardConfirm')}
+              onConfirm={() => {
                 void saveSession(discarded(older));
                 setOlder(null);
               }}
-            >
-              {t('resume.discard')}
-            </Btn>
+              testId="editor-older-discard"
+            />
           </Alert>
         )}
         {!state ? (

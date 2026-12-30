@@ -255,6 +255,6 @@ checks:
     check:
       by: claims
       claims: ['[i for i, m in enumerate(given.options) if 0 in Matrix(m).eigenvals()] == [answer]']
-practice: { categories: [C19], tool: linear }
+practice: { categories: [C19] }
 related: [les-det-2x2, les-quadratic-equation, les-matrix-polynomial, les-rank-basis-orthogonality]
 provenance: { text: original, data: synthetic }

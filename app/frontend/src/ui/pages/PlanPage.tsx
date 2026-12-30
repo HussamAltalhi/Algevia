@@ -3,7 +3,7 @@
 // here is ever overdue: a missed day only changes the next schedule.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { ulid } from '../../cloud/ulid.ts';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
 import { cardState } from '../../learn/records.ts';
 import { allPlaces, pathsByDomain } from '../../learn/places.ts';
 import type { Path } from '../../learn/types.ts';
@@ -35,10 +35,11 @@ import {
 import { dueEntries } from '../../learning/review.ts';
 import { useItems } from '../../learning/store.ts';
 import { useChoice } from '../choice.ts';
+import { stillHere } from '../arrive.ts';
 import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
-import { useWords } from '../learn/content.tsx';
-import { GoalState, progressOf } from '../learn/goals.tsx';
-import { linkButton, textLink } from '../learn/shared.tsx';
+import { useWords } from '../learn/names.tsx';
+import { dateOf, GoalState, progressOf, targetText } from '../learn/goals.tsx';
+import { textLink } from '../learn/shared.tsx';
 import {
   openPractice,
   planSteps,
@@ -49,7 +50,7 @@ import {
   type WorldData,
 } from '../learn/world.tsx';
 import { catName, fmtDay, startPractice } from '../learning.tsx';
-import { FieldError, Loading, PageHeader } from '../parts.tsx';
+import { FieldError, Loading, PageHeader, linkButton } from '../parts.tsx';
 import { PathSelect } from './DiagnosticPage.tsx';
 
 type T = ReturnType<typeof useT>;
@@ -122,8 +123,9 @@ function TodayItem({ i, w, first }: { i: PlanItem; w: WorldData; first: boolean 
   const text = useItemText(w)(i);
   if (i.kind === 'step') return <StepRow s={i.step} w={w} note={minutesText(t, i)} first={first} />;
   const review = async (n: number) => {
+    const here = stillHere();
     const got = await reviewExercises(dueEntries(w.k.bank, w.now).slice(0, n), w.now);
-    startPractice(got.exercises, { kind: 'review', reasons: got.reasons });
+    if (here()) startPractice(got.exercises, { kind: 'review', reasons: got.reasons });
     return got.exercises.length > 0;
   };
   const practise = (c: CategoryWork, n: number) => {
@@ -250,20 +252,87 @@ function Ahead({ input, w }: { input: ScheduleInput; w: WorldData }) {
 
 // ------------------------------------------------------------------ goals
 
-const dateOf = (iso: string) => new Date(`${iso}T00:00:00`).getTime();
+type Level = NonNullable<LearningGoal['level']>;
+const LevelField = ({ value, onChange }: { value: Level; onChange: (v: Level) => void }) => {
+  const t = useT();
+  return (
+    <Field label={t('goal.level')}>
+      <Select value={value} onChange={(e) => onChange(e.target.value as Level)} data-testid="goal-level">
+        <option value="proficient">{t('mastery.proficient')}</option>
+        <option value="strong">{t('mastery.strong')}</option>
+      </Select>
+    </Field>
+  );
+};
+const DateField = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => {
+  const t = useT();
+  return (
+    <Field label={t('goal.date')}>
+      <input
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        data-testid="goal-date"
+        className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+      />
+    </Field>
+  );
+};
+const sameGoal = (a: Pick<LearningGoal, 'kind' | 'target' | 'level'>, b: LearningGoal) =>
+  a.kind === b.kind && a.target === b.target && (a.kind !== 'category' || a.level === b.level);
+
+/** The date and, for a category, the level. What a goal is about stays: another subject is another goal. */
+function EditGoal({
+  g,
+  others,
+  onSave,
+}: {
+  g: LearningGoal;
+  others: LearningGoal[];
+  onSave: (g: LearningGoal) => void;
+}) {
+  const t = useT();
+  const [level, setLevel] = useState<Level>(g.level ?? 'proficient');
+  const [date, setDate] = useState(g.date ?? '');
+  const next: LearningGoal = {
+    id: g.id,
+    kind: g.kind,
+    target: g.target,
+    ...(g.kind === 'category' ? { level } : {}),
+    ...(date ? { date } : {}),
+    createdAt: g.createdAt,
+  };
+  const exists = others.some((o) => sameGoal(next, o));
+  return (
+    <div className="flex w-full flex-wrap items-end gap-3" data-testid="goal-edit-form">
+      {g.kind === 'category' && <LevelField value={level} onChange={setLevel} />}
+      <DateField value={date} onChange={setDate} />
+      <Btn variant="primary" onClick={() => onSave(next)} disabled={exists} data-testid="goal-edit-save">
+        {t('goal.change.save')}
+      </Btn>
+      {exists && <FieldError>{t('goal.exists')}</FieldError>}
+    </div>
+  );
+}
 function GoalRow({
   g,
   w,
   end,
+  others,
+  onChange,
   onDelete,
 }: {
   g: LearningGoal;
   w: WorldData;
-  /** the estimated last day; undefined: nothing left to plan */
+  /** the estimated last day; undefined: nothing left to plan, or no study day */
   end: number | null | undefined;
+  others: LearningGoal[];
+  onChange: (g: LearningGoal) => void;
   onDelete: () => void;
 }) {
   const t = useT();
+  const [editing, setEditing] = useState(false);
+  const opener = useRef<HTMLSpanElement>(null);
   const reached = !!progressOf(g, w)?.reached;
   return (
     <li className="flex flex-wrap items-start gap-x-4 gap-y-1 py-3 first:pt-0" data-testid="goal" data-goal={g.id}>
@@ -272,7 +341,7 @@ function GoalRow({
         {(g.date || (end !== undefined && !reached)) && (
           <span className="text-sm text-sub" data-testid="goal-dates">
             {[
-              g.date ? t('goal.target', { d: fmtDay(t, dateOf(g.date)) }) : '',
+              targetText(t, g),
               reached || end === undefined
                 ? ''
                 : end === null
@@ -289,7 +358,23 @@ function GoalRow({
           </span>
         ) : null}
       </div>
-      <DeleteButton onDelete={onDelete} testId="goal-delete" />
+      <span ref={opener} className="flex gap-1">
+        <Btn variant="ghost" onClick={() => setEditing(!editing)} aria-expanded={editing} data-testid="goal-edit">
+          {t('goal.change')}
+        </Btn>
+        <DeleteButton onDelete={onDelete} testId="goal-delete" />
+      </span>
+      {editing && (
+        <EditGoal
+          g={g}
+          others={others}
+          onSave={(next) => {
+            onChange(next);
+            setEditing(false);
+            opener.current?.querySelector('button')?.focus();
+          }}
+        />
+      )}
     </li>
   );
 }
@@ -299,12 +384,10 @@ function NewGoal({ w, goals, onAdd }: { w: WorldData; goals: LearningGoal[]; onA
   const [kind, setKind] = useState<GoalKind>('understanding');
   const [path, setPath] = useState('');
   const [category, setCategory] = useState('');
-  const [level, setLevel] = useState<'proficient' | 'strong'>('proficient');
+  const [level, setLevel] = useState<Level>('proficient');
   const [date, setDate] = useState('');
   const target = kind === 'category' ? category : path;
-  const exists = goals.some(
-    (g) => g.kind === kind && g.target === target && (kind !== 'category' || g.level === level),
-  );
+  const exists = goals.some((g) => sameGoal({ kind, target, level }, g));
   const add = () =>
     onAdd({
       id: ulid(),
@@ -335,31 +418,18 @@ function NewGoal({ w, goals, onAdd }: { w: WorldData; goals: LearningGoal[]; onA
                 data-testid="goal-category"
                 className="max-w-full"
               >
-                <option value="">—</option>
+                <option value="">{t('goal.category.choose')}</option>
                 {ALL_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>{`${c.id} · ${catName(t, c.id)}`}</option>
                 ))}
               </Select>
             </Field>
-            <Field label={t('goal.level')}>
-              <Select value={level} onChange={(e) => setLevel(e.target.value as typeof level)} data-testid="goal-level">
-                <option value="proficient">{t('mastery.proficient')}</option>
-                <option value="strong">{t('mastery.strong')}</option>
-              </Select>
-            </Field>
+            <LevelField value={level} onChange={setLevel} />
           </>
         ) : (
           <PathSelect x={w.x} value={path} onChange={setPath} label={t('dia.path')} testId="goal-path" />
         )}
-        <Field label={t('goal.date')}>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            data-testid="goal-date"
-            className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
-          />
-        </Field>
+        <DateField value={date} onChange={setDate} />
         <Btn variant="primary" onClick={add} disabled={!target || exists} data-testid="goal-save">
           {t('goal.save')}
         </Btn>
@@ -403,6 +473,8 @@ function Goals({
               g={g}
               w={w}
               end={ends.get(g.id)}
+              others={goals.filter((q) => q.id !== g.id)}
+              onChange={(next) => onChange(goals.map((q) => (q.id === g.id ? next : q)))}
               onDelete={() => onChange(goals.filter((q) => q.id !== g.id))}
             />
           ))}

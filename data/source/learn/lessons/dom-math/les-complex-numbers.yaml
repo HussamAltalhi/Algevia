@@ -247,6 +247,6 @@ checks:
     check:
       by: claims
       claims: ['[k for k, (a, b) in enumerate(given.options) if im(expand((given.z[0] + given.z[1]*I) * (a + b*I))) == 0] == [answer]']
-practice: { categories: [C22], tool: vectors }
+practice: { categories: [C22] }
 related: [les-quadratic-equation, les-trigonometry]
 provenance: { text: original, data: synthetic }

@@ -235,6 +235,6 @@ checks:
       en: '$2 \cdot 4 + (-1) \cdot 5 + 3 \cdot 2 = 9$. The signs of the places are already contained in the cofactors and must not be applied again.'
       ar: '$2 \cdot 4 + (-1) \cdot 5 + 3 \cdot 2 = 9$. إشارات المواضع داخلة في العوامل المرافقة، فلا تُطبَّق مرة أخرى.'
     check: { by: claims, claims: ['sum(a * c for a, c in zip(given.row, given.cofactors)) == answer'] }
-practice: { categories: [C10], tool: linear }
+practice: { categories: [C10] }
 related: [les-det-3x3, les-gauss-jordan, les-matrix-equation]
 provenance: { text: original, data: synthetic }

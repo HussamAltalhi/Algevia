@@ -1,7 +1,7 @@
 id: les-derivative
 version: 1
 level: intermediate
-minutes: 40
+minutes: 45
 title: { en: 'The derivative and its rules', ar: 'المشتقة وقواعدها' }
 teaches: [con-derivative, con-differentiation-rules]
 intro:
@@ -13,7 +13,7 @@ objectives:
   - { en: 'Differentiate powers, products, quotients and nested functions.', ar: 'اشتقاق القوى وحواصل الضرب والقسمة والدوال المركبة.' }
   - { en: 'Write the equation of the tangent line at a point.', ar: 'كتابة معادلة المماس عند نقطة.' }
   - { en: 'Recognise a point where a function has no derivative.', ar: 'تمييز نقطة لا مشتقة للدالة عندها.' }
-definitions: [trm-derivative, trm-tangent-line]
+definitions: [trm-derivative, trm-tangent-line, trm-taylor-polynomial]
 theory:
   - title: { en: 'From the average to the moment', ar: 'من المتوسط إلى اللحظة' }
     body:
@@ -46,6 +46,15 @@ theory:
       - p:
           en: 'For a nested function such as $(x^2 + 1)^5$ the rates multiply. If $u$ changes $3$ times as fast as $x$, and $y$ changes $5$ times as fast as $u$, then $y$ changes $15$ times as fast as $x$. This is the chain rule: the derivative of the outer function at the inner value, times the derivative of the inner function.'
           ar: 'في الدالة المركبة مثل $(x^2 + 1)^5$ تُضرب المعدلات. إذا كانت سرعة تغيّر $u$ تساوي $3$ أمثال سرعة تغيّر $x$، وسرعة تغيّر $y$ تساوي $5$ أمثال سرعة تغيّر $u$، فإن سرعة تغيّر $y$ تساوي سرعة تغيّر $x$ مضروبة في $15$. هذه قاعدة السلسلة: مشتقة الدالة الخارجية عند القيمة الداخلية مضروبة في مشتقة الدالة الداخلية.'
+  - title: { en: 'Closer than a straight line', ar: 'أقرب من المستقيم' }
+    body:
+      - p:
+          en: 'At its point of contact the tangent line has the same value and the same slope as the function. If the second derivative is to agree too, one more term is needed, and so on. This leads to the Taylor polynomial of degree $n$, here at the point $0$:'
+          ar: 'للمماس عند نقطة التماس قيمة الدالة نفسها وميلها نفسه. وإذا أردنا أن تتفق المشتقة الثانية أيضًا احتجنا إلى حد آخر، وهكذا. فنصل إلى كثيرة حدود تايلور (Taylor polynomial) من الدرجة $n$، وهي هنا عند النقطة $0$:'
+      - math: 'T_n(x) = f(0) + f''(0)\,x + \frac{f''''(0)}{2!}\,x^2 + \dots + \frac{f^{(n)}(0)}{n!}\,x^n'
+      - p:
+          en: 'Differentiating $x^k$ again and again brings the factors $k, k - 1, \dots, 1$ to the front; the factorial cancels them. All derivatives of $e^x$ are $1$ at $0$, so its polynomial of degree $3$ is $1 + x + \frac{x^2}{2} + \frac{x^3}{6}$. Near $0$ it follows the curve closely. Far away the error can become as large as you like.'
+          ar: 'اشتقاق $x^k$ مرة بعد مرة يُنزل العوامل $k, k - 1, \dots, 1$ إلى الأمام، والمضروب يختصرها. وكل مشتقات $e^x$ عند $0$ تساوي $1$، فكثيرة حدودها من الدرجة $3$ هي $1 + x + \frac{x^2}{2} + \frac{x^3}{6}$. وهي تتبع المنحنى بدقة قرب $0$، أما بعيدًا عنه فقد يكبر الخطأ بلا حد.'
 formulas: [fml-power-rule, fml-product-rule, fml-quotient-rule, fml-chain-rule, fml-tangent-line]
 examples:
   - id: ex-deriv-polynomial
@@ -253,6 +262,6 @@ checks:
       by: claims
       claims:
         - '[i for i, a in enumerate([all((given.x0 + d)**given.n >= given.x0**given.n for d in (-1, 1)), all((given.x0 + d)**given.n <= given.x0**given.n for d in (-1, 1)), diff(symbols("x")**given.n, symbols("x")).subs(symbols("x"), given.x0) != 0, (given.x0 - 1)**given.n < given.x0**given.n < (given.x0 + 1)**given.n]) if a] == [answer]'
-practice: { categories: [C27], tool: calculus }
+practice: { categories: [C27] }
 related: [les-exponents-logarithms, les-integral, les-linear-programming, les-numerical-methods]
 provenance: { text: original, data: synthetic }

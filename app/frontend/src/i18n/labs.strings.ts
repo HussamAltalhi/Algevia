@@ -3,6 +3,7 @@
 import { addStrings } from './strings.ts';
 
 const T: Record<string, [en: string, ar: string]> = {
+  'labs.drawings': ['More drawings', 'رسوم أخرى'],
   'labs.intro': [
     'Change something and see at once what follows. Everything runs on this device, also offline.',
     'غيّر شيئًا وانظر أثره فورًا. كل شيء يعمل على هذا الجهاز، وكذلك دون اتصال.',
@@ -13,7 +14,7 @@ const T: Record<string, [en: string, ar: string]> = {
   ],
   'labs.area.math': ['Mathematics', 'الرياضيات'],
   'labs.area.cs': ['Computer Science', 'علوم الحاسوب'],
-  'labs.unknown': ['This laboratory does not exist.', 'هذا المختبر غير موجود.'],
+  'labs.unknown': ['There is no laboratory or tool at this address.', 'لا يوجد مختبر ولا أداة بهذا العنوان.'],
   'labs.views': ['Views', 'العروض'],
   'labs.how': ['How to use it', 'طريقة الاستعمال'],
   'labs.examples': ['Examples', 'أمثلة جاهزة'],
@@ -48,6 +49,7 @@ const T: Record<string, [en: string, ar: string]> = {
   'labs.err.item': ['“{x}” is not a number.', '«{x}» ليس عددًا.'],
   'labs.err.long': ['The input is too long (at most {n} characters).', 'المدخل أطول من المسموح (الحد {n} حرفًا).'],
   'labs.err.kept': ['The result below still uses {v}.', 'ما زالت النتيجة أدناه تستعمل القيمة {v}.'],
+  'labs.vec3.w': ['with the third vector w', 'ومعها المتجه الثالث w'],
   'labs.fix': ['Correct the input to see the result.', 'صحّح المدخل لتظهر النتيجة.'],
 };
 

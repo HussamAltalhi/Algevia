@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readBookmarks, setBookmark } from '../../src/learn/bookmarks.ts';
-import { openLessons, openPaths } from '../../src/learn/reading.ts';
+import { openLessons, openPaths, pathRead } from '../../src/learn/reading.ts';
 import { finishLesson, lessonRecords, openedLesson, readingAt, readLessonRecord } from '../../src/learn/records.ts';
-import { readRef, REF_TYPES, refHref } from '../../src/learn/refs.ts';
+import { readRef, REF_TYPES, refHref, refKey } from '../../src/learn/refs.ts';
 import type { LearnIndex } from '../../src/learn/types.ts';
 import { listItems, listSessions } from '../../src/learning/store.ts';
 import { bookmarkItem } from './support/items.ts';
@@ -53,6 +53,18 @@ describe('bookmarks', () => {
       expect(refHref({ type, id: 'x-y' })).toMatch(/^#\/[a-z]+\?[a-z]=x-y$/);
     expect(refHref({ type: 'lab', id: 'not-here' })).toBeNull();
   });
+  it('a reference to a laboratory may name a view and an example; anything else there is left out (D-90)', () => {
+    const lab = { type: 'lab', id: 'digital-logic', title: { en: 'A', ar: 'أ' } };
+    for (const part of ['karnaugh', 'karnaugh.3', 'k-map.12'])
+      expect(readRef({ ...lab, part })).toEqual({ ...lab, part });
+    for (const part of ['', 'x y', 'karnaugh.0', 'karnaugh.123', '../x', 'karnaugh&p=x', 7, null])
+      expect(readRef({ ...lab, part })).toEqual(lab);
+    expect(readRef({ ...lab, type: 'lesson', part: 'karnaugh' })).toEqual({ ...lab, type: 'lesson' });
+    expect(refHref({ type: 'lab', id: 'digital-logic', part: 'karnaugh.3' })).toBe(
+      '#/labs?l=digital-logic&p=karnaugh&x=3',
+    );
+    expect(refKey({ type: 'lab', id: 'digital-logic' })).toBe('lab:digital-logic'); // bookmarks made before keep their key
+  });
 });
 
 describe('reading', () => {
@@ -67,6 +79,11 @@ describe('reading', () => {
     r = (await records()).get(first)!;
     expect([r.place!.part, r.path!.id]).toEqual(['s2', path.id]); // opened from elsewhere: still a lesson of that path
     expect(openLessons(x, await records()).map((p) => p.entry.id)).toEqual([first]);
+    // "Continue" opens it in that path, as long as the path still has it (D-90)
+    expect(pathRead(x, await records(), first)).toBe(path.id);
+    expect(pathRead(x, await records(), second)).toBeUndefined();
+    const without = { ...x, paths: x.paths.map((p) => ({ ...p, lessons: p.lessons.filter((l) => l !== first) })) };
+    expect(pathRead(without, await records(), first)).toBeUndefined();
     await finishLesson(first, 1, T0 + 10);
     expect(openLessons(x, await records())).toEqual([]);
     expect(await listSessions()).toEqual([]);

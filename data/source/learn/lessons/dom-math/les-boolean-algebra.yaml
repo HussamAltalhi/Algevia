@@ -1,7 +1,7 @@
 id: les-boolean-algebra
 version: 1
 level: intermediate
-minutes: 35
+minutes: 40
 title: { en: 'Boolean algebra', ar: 'الجبر البولياني' }
 teaches: [con-boolean-simplification, con-minterm]
 intro:
@@ -13,7 +13,7 @@ objectives:
   - { en: 'List the minterms of a sum of products and the maxterms of a product of sums.', ar: 'كتابة الحدود الأصغرية لمجموع حواصل ضرب والحدود الأعظمية لحاصل ضرب مجاميع.' }
   - { en: 'Count the rows with the value 1 without writing the whole table.', ar: 'عدّ الصفوف التي قيمتها 1 دون كتابة الجدول كله.' }
   - { en: 'Compare two functions through their minterms.', ar: 'مقارنة دالتين بواسطة حدودهما الأصغرية.' }
-definitions: [trm-boolean-expression, trm-minterm, trm-maxterm, trm-truth-table, trm-logical-equivalence]
+definitions: [trm-boolean-expression, trm-minterm, trm-maxterm, trm-truth-table, trm-logical-equivalence, trm-karnaugh-map]
 theory:
   - title: { en: 'Logic written like arithmetic', ar: 'منطق يُكتب مثل الحساب' }
     body:
@@ -54,7 +54,7 @@ theory:
           ar: 'رقّم الصفوف بقراءة قيم المتغيرات عددًا ثنائيًا رقمه في أقصى اليسار هو $A$. فالصف $A = 1$ و$B = 0$ و$C = 1$ هو $(101)_2 = 5$. وفي هذا الدرس وفي التمارين يكون $A$ دائمًا في أعلى منزلة.'
       - p:
           en: 'A minterm is a product that is $1$ in one row only: write a variable plain where the row has a $1$ and complemented where it has a $0$. A maxterm is a sum that is $0$ in one row only, so the rule is reversed: plain for $0$, complemented for $1$.'
-          ar: 'الحد الأصغري (minterm) حاصل ضرب قيمته $1$ في صف واحد فقط: اكتب المتغير كما هو حيث في الصف $1$، ومتممًا حيث فيه $0$. والحد الأعظمي (maxterm) مجموع قيمته $0$ في صف واحد فقط، ولذلك تنعكس القاعدة: المتغير كما هو عند $0$، ومتممًا عند $1$. وتسمّيهما التمارين الحد الأدنى والحد الأعلى.'
+          ar: 'الحد الأصغري (minterm) حاصل ضرب قيمته $1$ في صف واحد فقط: اكتب المتغير كما هو حيث في الصف $1$، ومتممًا حيث فيه $0$. والحد الأعظمي (maxterm) مجموع قيمته $0$ في صف واحد فقط، ولذلك تنعكس القاعدة: المتغير كما هو عند $0$، ومتممًا عند $1$. ويُسمّيان أيضًا الحد الأدنى والحد الأعلى.'
       - table:
           caption: { en: 'Some rows for three variables', ar: 'بعض الصفوف لثلاثة متغيرات' }
           head:
@@ -82,6 +82,14 @@ theory:
       - p:
           en: 'To count the rows of a sum, add the counts of its products and subtract the rows that were counted twice. Two products overlap where both are $1$, that is where their product is $1$. If one contains a variable and the other its complement, they never overlap. With three products, subtract the overlaps of all pairs and then add the rows in which all three are $1$, because these were subtracted once too often.'
           ar: 'ولعدّ صفوف مجموعٍ اجمع أعداد صفوف حدوده ثم اطرح الصفوف التي عُدّت مرتين. يتداخل حدّا ضرب حيث تكون قيمة كليهما $1$، أي حيث حاصل ضربهما $1$. وإذا احتوى أحدهما متغيرًا والآخر متممه فلا تداخل بينهما أبدًا. ومع ثلاثة حدود ضرب اطرح تداخل كل حدين، ثم أضف الصفوف التي تكون فيها قيمة الحدود الثلاثة كلها $1$، لأنها طُرحت مرة زائدة.'
+  - title: { en: 'Merging seen as a picture', ar: 'الدمج على شكل صورة' }
+    body:
+      - p:
+          en: 'A Karnaugh map is the truth table written as a rectangle. Its rows and columns are labelled $00, 01, 11, 10$, so neighbouring cells differ in one variable only. Two neighbouring cells with a $1$ therefore stand for two products such as $AB$ and $A\overline{B}$, which merge into $A$. A group of four neighbours removes two variables, a group of eight removes three. Opposite edges are neighbours too.'
+          ar: 'مخطط كارنوف (Karnaugh map) هو جدول الصواب مكتوبًا على شكل مستطيل. تُرقَّم صفوفه وأعمدته $00, 01, 11, 10$، فلا تختلف الخلايا المتجاورة إلا في متغير واحد. ولذلك تمثل خليتان متجاورتان في كل منهما $1$ حاصلَي ضرب مثل $AB$ و$A\overline{B}$ يندمجان في $A$. ومجموعة من أربع خلايا متجاورة تحذف متغيرين، ومجموعة من ثمانٍ تحذف ثلاثة. والحافتان المتقابلتان متجاورتان أيضًا.'
+      - p:
+          en: 'Make the groups as large as possible, and take only as many as are needed to cover every $1$. A cell may belong to several groups. With more than four variables the picture becomes hard to read, and programs use other methods.'
+          ar: 'اجعل المجموعات أكبر ما يمكن، ولا تأخذ منها إلا ما يلزم لتغطية كل $1$. ويجوز أن تنتمي الخلية إلى أكثر من مجموعة. ومع أكثر من أربعة متغيرات تصعب قراءة الصورة، وتستعمل البرامج طرقًا أخرى.'
 formulas: [fml-boolean-laws, fml-de-morgan]
 examples:
   - id: ex-boolalg-simplify
@@ -292,6 +300,6 @@ checks:
     check:
       by: claims
       claims: ['sum([1 for a in (0, 1) for b in (0, 1) for c in (0, 1) for d in (0, 1) if a or (b and c)]) == answer and given.rows == 16']
-practice: { categories: [C33], tool: discrete, tutor: boolean }
+practice: { categories: [C33], tutor: boolean }
 related: [les-propositional-logic, les-logic-circuits, les-set-operations, les-inclusion-exclusion]
 provenance: { text: original, data: synthetic }

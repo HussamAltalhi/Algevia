@@ -52,7 +52,7 @@ test('A01: menu → Learning Center → subject → lesson; each step loads only
   await page.reload();
   await expect(page.getByTestId('example')).toHaveCount(5);
   await page.goto('./#/learn?l=les-no-such');
-  await expect(page.getByText('This lesson does not exist.')).toBeVisible();
+  await expect(page.getByText('There is no lesson or subject at this address.')).toBeVisible();
 });
 
 test('A01: a category leads to its lesson', async ({ page }) => {
@@ -84,7 +84,10 @@ test('F01: every puzzle type leads to its tutorial, and the tutorial back to the
       if (kind !== 'mental' && kind !== 'anagram') await expect(page.getByTestId('board').first()).toBeVisible();
       await expect(page.getByTestId('lesson-practice').getByRole('link')).toHaveAttribute(
         'href',
-        new RegExp(own[kind] ? `#/${own[kind]}$` : `k=${kind}&`),
+        // a lesson for a level opens that level
+        own[kind]
+          ? `#/${own[kind]}${lesson.id === 'les-puzzle-sudoku-advanced' ? '?l=5' : ''}`
+          : new RegExp(`k=${kind}&`),
       );
       await page.goBack();
     }
@@ -129,9 +132,11 @@ for (const [language, theme, width] of [
           while (await page.getByTestId('example-all').count()) await page.getByTestId('example-all').first().click();
           const r = await page.evaluate(() => {
             const main = document.querySelector('main')!;
-            const text = [...main.querySelectorAll('p,div,span,li,td,th')]
-              .filter((e) => !e.closest('.katex,pre,code') && !e.children.length)
-              .map((e) => e.textContent ?? '');
+            // every text of the page, also in titles and buttons (Release AA: titles of examples were left out here)
+            const text: string[] = [];
+            const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode())
+              if (!walk.currentNode.parentElement!.closest('.katex,pre,code')) text.push(walk.currentNode.nodeValue!);
             return {
               over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
               katex: main.querySelectorAll('.katex-error').length,
@@ -184,6 +189,8 @@ test('A02, A03, A08: steps on request, checks, finishing; the path moves on and 
     '#/learn?l=les-linear-equation',
   );
   await page.getByTestId('study-first').getByRole('link').click();
+  // until then the examples are those of the lesson before
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('First-degree equations');
   const example = page.getByTestId('example').first();
   await expect(example.getByRole('listitem')).toHaveCount(0);
   await example.getByTestId('example-next').click();
@@ -272,6 +279,15 @@ test('A04, A05: formulas and terms are found in both languages', async ({ page }
   await expect(page.locator('[data-term=trm-determinant]')).toBeVisible();
   await page.getByRole('searchbox').fill('determinant');
   await expect(page.locator('[data-term=trm-determinant]')).toBeVisible();
+  // like the search of the whole app (D-90): with the article, in the plural, by its other name, and nearly right
+  for (const q of ['المحدد', 'determinants', 'مححدد مصفوفة']) {
+    await page.getByRole('searchbox').fill(q);
+    await expect(page.locator('[data-term=trm-determinant]'), q).toBeVisible();
+    expect(await page.locator('[data-term]').count(), q).toBeLessThan(40);
+  }
+  // the lessons of a term stand under the subject whose meaning they use
+  const cards = page.locator('[data-term=trm-determinant] [data-subject=sub-linear-algebra] a');
+  expect(await cards.count()).toBeGreaterThan(2);
   await page.goto('./#/glossary?t=trm-join');
   await expect(page.locator('[data-term]')).toHaveCount(1);
 });
@@ -387,6 +403,8 @@ test('A12: the study guide is made of the lessons, formulas and terms of a subje
   for (const name of ["Cramer's rule", 'determinant', 'augmented matrix'])
     await expect(guide.getByText(name).first()).toBeVisible();
   await expect(guide.locator('.katex').first()).toBeVisible();
+  await expect(guide.getByTestId('guide-assessment')).toContainText('How to check yourself:'); // and with what (§9)
+  expect((await guide.getByTestId('guide-assessment').textContent())!.length).toBeGreaterThan(60);
 });
 
 test('offline: the index is there, a lesson that was read opens, an unread one says so, a kept domain is complete', async ({
@@ -417,5 +435,313 @@ test('offline: the index is there, a lesson that was read opens, an unread one s
   await page.goto('./#/learn?l=les-det-2x2');
   await expect(page.getByTestId('learn-failed')).toContainText('not stored on this device');
   await expect(page.getByTestId('example')).toHaveCount(0);
+  // the page says which lesson it is, where it belongs and how to get it (D-90)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/determinant/i);
+  await expect(page.getByTestId('crumbs').getByRole('link', { name: 'Linear algebra' })).toBeVisible();
+  await expect(page.getByTestId('learn-failed').getByRole('link')).toHaveAttribute('href', '#/offline');
+  // the references of one domain are here, and the lists say which are not
+  for (const [hash, item, whole] of [
+    ['glossary', '[data-term=trm-join]'],
+    ['formulas', '[data-testid=formula]'],
+    ['concepts', '[data-testid=concept-map]', 'names and links of all concepts are stored with every domain'],
+  ]) {
+    await page.goto(`./#/${hash}`);
+    await expect(page.locator(item).first(), hash).toBeVisible();
+    if (whole) await expect(page.getByTestId('learn-missing'), whole).toHaveCount(0);
+    if (whole) continue;
+    await expect(page.getByTestId('learn-missing'), hash).toContainText('Artificial Intelligence');
+    await expect(page.getByTestId('learn-missing').getByRole('link')).toHaveAttribute('href', '#/offline');
+  }
   await context.setOffline(false);
+});
+
+// Algevia 4.0 Release AA (D-90): found by the review of all pages, kept by these tests
+
+/** The signs of `text`, where it stands among other words, are drawn from left to right. */
+async function drawnFromLeft(page: Page, text: string) {
+  const edges = await page.locator('main').evaluate((main, text) => {
+    const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const i = n.textContent!.indexOf(text);
+      if (i < 0 || !n.parentElement!.checkVisibility() || n.parentElement!.closest('.katex, code, pre')) continue;
+      return [...text].map((_, k) => {
+        const r = document.createRange();
+        r.setStart(n, i + k);
+        r.setEnd(n, i + k + 1);
+        return r.getBoundingClientRect().left;
+      });
+    }
+    return [];
+  }, text);
+  expect(edges.length, `${text} stands on the page`).toBe(text.length);
+  expect(edges, text).toEqual([...edges].sort((a, b) => a - b));
+}
+test('sizes, dates and C# keep their order among Arabic words', async ({ page }) => {
+  await open(page, 'learn?l=les-programming-fundamentals', { language: 'ar' });
+  await page.getByTestId('lesson').waitFor();
+  await drawnFromLeft(page, 'C#');
+  await page.goto('./#/learn?l=les-cofactor-matrix');
+  await expect(page.locator('[data-lesson=les-cofactor-matrix]')).toBeVisible();
+  await drawnFromLeft(page, '3×3');
+  await page.goto('./#/learn?l=les-subnetting');
+  await expect(page.locator('[data-lesson=les-subnetting]')).toBeVisible();
+  const day = /\d{4}-\d\d-\d\d/.exec((await page.locator('main').textContent())!)![0];
+  await drawnFromLeft(page, day);
+});
+
+test('a drawing runs from the left in Arabic, too: a negative cost has its sign in front (D-90)', async ({ page }) => {
+  await open(page, 'learn?l=les-graph-algorithms', { language: 'ar' });
+  const label = page.getByTestId('diagram-label').filter({ hasText: '-4' });
+  await expect(label).toHaveCount(1);
+  const [sign, digit] = await label.evaluate((e: SVGTextElement) => [0, 1].map((i) => e.getExtentOfChar(i).x));
+  expect(sign).toBeLessThan(digit); // before: "4-"
+});
+
+test('formulas are in the page as MathML for screen readers, without the source in LaTeX', async ({ page }) => {
+  await open(page, 'learn?l=les-det-2x2');
+  for (const hash of ['learn?l=les-det-2x2', 'formulas', 'tutor?k=equation']) {
+    await page.goto(`./#/${hash}`);
+    await expect(page.locator('main .katex').first()).toBeVisible();
+    // added when the browser has nothing else to do, so that a page of formulas is not slower to draw
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => [...document.querySelectorAll('main .katex')].filter((k) => !k.querySelector('math')).length,
+        ),
+      )
+      .toBe(0);
+    await expect(page.locator('main .katex annotation')).toHaveCount(0);
+    expect(await page.locator('main .katex-html:not([aria-hidden=true])').count()).toBe(0);
+  }
+});
+
+test('A10: truth tables: a hint names the column, then its rule, then fills it; the worked table solves the rest', async ({
+  page,
+}) => {
+  await open(page, 'tutor?k=table');
+  const cells = page.getByTestId('tutor-table').locator('tbody button');
+  const hint = page.getByTestId('tutor-hint');
+  const said = page.getByTestId('tutor-hints').getByRole('paragraph');
+  await expect(cells.first()).toHaveText('');
+  await hint.click();
+  await expect(said).toHaveCount(1);
+  await hint.click();
+  await expect(said).toHaveCount(2);
+  expect((await cells.allTextContents()).join('')).toBe(''); // the first two stages give no value away
+  await hint.click();
+  const first = page.getByTestId('tutor-table').locator('[data-testid^=cell-0-]');
+  for (const v of await first.allTextContents()) expect(v).toMatch(/^[01]$/);
+  await page.getByTestId('tutor-solution').click();
+  const worked = await page
+    .getByTestId('tutor-worked-table')
+    .locator('tbody tr')
+    .evaluateAll((l) => l.map((r) => [...r.querySelectorAll('td')].map((d) => d.textContent!.trim())));
+  const own = page.getByTestId('tutor-table').locator('tbody tr');
+  for (const [k, row] of worked.entries()) {
+    const buttons = own.nth(k).getByRole('button');
+    const n = await buttons.count();
+    for (let i = 0; i < n; i++)
+      for (let tries = 0; tries < 2 && (await buttons.nth(i).textContent()) !== row[row.length - n + i]; tries++)
+        await buttons.nth(i).click();
+  }
+  await page.getByTestId('tutor-check').click();
+  await expect(page.getByTestId('tutor-done')).toBeVisible();
+  await expect(hint).toBeDisabled();
+});
+
+test('a lesson: new steps are announced, programs name their language, a drawing returns to its start', async ({
+  page,
+}) => {
+  await open(page, 'learn?l=les-sorting-searching');
+  const example = page.getByTestId('example').first();
+  const live = example.locator('[aria-live=polite]');
+  await expect(live).toBeAttached(); // there before anything is in it: only then a change is read out
+  await expect(live.getByRole('listitem')).toHaveCount(0);
+  await example.getByTestId('example-next').click();
+  await expect(live.getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByText('Pseudocode', { exact: true }).first()).toBeVisible();
+  await page.goto('./#/learn?l=les-gradient-descent');
+  const knob = page.getByTestId('lesson-tool').locator('input[type=range]').first();
+  const start = await knob.inputValue();
+  await knob.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(knob).not.toHaveValue(start);
+  await page.getByTestId('plot-reset').first().click();
+  await expect(knob).toHaveValue(start);
+});
+
+test('A07: on a phone the map shows the concept that was chosen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  for (const language of ['en', 'ar']) {
+    await page.goto('./#/typography');
+    await page.evaluate((s) => localStorage.setItem('algevia:v2:settings', JSON.stringify(s)), { language });
+    for (const id of ['con-eigenvalue', 'con-det-2x2']) {
+      await page.goto(`./?${language}${id}#/concepts?c=${id}`);
+      const chosen = page.locator(`[data-concept=${id}]`);
+      await expect(chosen).toHaveAttribute('aria-pressed', 'true');
+      const [map, item] = [(await page.getByTestId('concept-map').boundingBox())!, (await chosen.boundingBox())!];
+      expect(item.x, id).toBeGreaterThanOrEqual(map.x);
+      expect(item.x + item.width, id).toBeLessThanOrEqual(map.x + map.width);
+    }
+  }
+});
+
+test.describe('while a lesson is still on its way', () => {
+  test.use({ serviceWorkers: 'block' }); // so that the test decides when it arrives
+  test('it has its name and place, "next" leads on, and it asks only for the references that it uses', async ({
+    page,
+  }) => {
+    const asked = learnRequests(page);
+    await open(page, 'learn?l=les-det-2x2');
+    await expect(page.getByTestId('example')).toHaveCount(5);
+    expect(asked.filter((f) => f.endsWith('reference.json'))).toEqual(['dom-math/reference.json']);
+    let arrive = () => {};
+    const gate = new Promise<void>((f) => (arrive = f));
+    await page.route(/\/data\/learn\/dom-math\/les-/, async (r) => {
+      await gate;
+      await r.continue();
+    });
+    const order = index.domains
+      .flatMap((d) => d.subjects)
+      .find((s) => s.topics.some((q) => q.lessons.some((l) => l.id === 'les-det-2x2')))!
+      .topics.flatMap((q) => q.lessons);
+    const i = order.findIndex((l) => l.id === 'les-det-2x2');
+    for (const d of [1, 2]) {
+      await page.keyboard.press('n');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(order[i + d].title.en);
+      await expect(page).toHaveTitle(`${order[i + d].title.en} · Algevia`);
+      await expect(page.getByTestId('lesson')).toHaveCount(0);
+    }
+    await page.keyboard.press('p');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(order[i + 1].title.en);
+    arrive();
+    await expect(page.locator(`[data-lesson=${order[i + 1].id}]`)).toBeVisible();
+  });
+});
+
+test('offline on a device that opened nothing before: every page of the Learning Center says what is missing', async ({
+  page,
+  context,
+}) => {
+  await open(page, 'dashboard');
+  await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).active, null, { timeout: 30_000 });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  for (const [hash, name] of [
+    ['learn', 'Learning Center'],
+    ['learn?s=sub-linear-algebra', 'Linear algebra'],
+    [
+      'learn?l=les-det-2x2',
+      index.domains[0].subjects.flatMap((s) => s.topics.flatMap((q) => q.lessons)).find((l) => l.id === 'les-det-2x2')!
+        .title.en,
+    ],
+    ['paths', 'Learning paths'],
+    ['concepts', 'Concept map'],
+    ['glossary', 'Glossary'],
+    ['formulas', 'Formula library'],
+    ['cards', 'Flashcards'],
+  ]) {
+    await page.goto(`./#/${hash}`);
+    await expect(page.getByRole('heading', { level: 1 }), hash).toHaveText(name);
+    await expect(page.locator('main [aria-busy=true]'), hash).toHaveCount(0);
+    if (!['learn', 'learn?s=sub-linear-algebra', 'paths'].includes(hash))
+      await expect(page.locator('main').locator('a[href="#/offline"]').first(), hash).toBeVisible();
+  }
+  await context.setOffline(false);
+});
+
+test('drawings of lessons are laid out for a phone: no letter below 9.5 px, and a finger moves the page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await open(page, 'learn', { language: 'ar' });
+  for (const id of ['les-gradient-descent', 'les-det-2x2', 'les-graph-theory', 'les-finite-automata']) {
+    await page.goto(`./#/learn?l=${id}`);
+    await expect(page.locator(`[data-lesson=${id}]`)).toBeVisible();
+    const all = page.getByTestId('example-all');
+    while (await all.count()) await all.first().click(); // a button leaves when its example is open
+    const seen = await page.locator('main').evaluate((main) =>
+      [...main.querySelectorAll('svg')]
+        .filter((s) => s.querySelector('text'))
+        .map((s) => ({
+          least: Math.min(
+            ...[...s.querySelectorAll('text')].map(
+              (t) => parseFloat(getComputedStyle(t).fontSize) * (s.getScreenCTM()?.a ?? 1),
+            ),
+          ),
+          touch: getComputedStyle(s).touchAction,
+        })),
+    );
+    expect(seen.length, id).toBeGreaterThan(0);
+    for (const s of seen) {
+      expect(s.least, id).toBeGreaterThan(9.5);
+      expect(s.touch, id).not.toBe('none');
+    }
+  }
+});
+
+test('glossary: "See also" shows its term, also when the address names it already (D-90)', async ({ page }) => {
+  await open(page, 'glossary?t=trm-matrix');
+  const shown = page.locator('[data-term]');
+  await expect(shown).toHaveCount(1);
+  await page.getByTestId('term-search').fill('matrix');
+  await expect.poll(() => shown.count()).toBeGreaterThan(3);
+  await shown.locator('a[href="#/glossary?t=trm-matrix"]').first().click();
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toHaveAttribute('data-term', 'trm-matrix');
+  await expect(page.getByTestId('term-search')).toHaveValue('');
+});
+
+test('formula library: a link to a formula opens it, whatever was opened by hand before (D-90)', async ({ page }) => {
+  await open(page, `formulas?f=${formulas[0].id}`);
+  const toggle = page.getByTestId('formula-toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.goto(`./#/formulas?f=${formulas[1].id}`);
+  await expect(page.locator(`[data-formula="${formulas[1].id}"]`)).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('concept map: a concept of another domain brings its own subject (D-90)', async ({ page }) => {
+  await open(page, 'concepts');
+  const [domain, subject] = [page.getByTestId('concepts-domain'), page.getByTestId('concepts-subject')];
+  await domain.selectOption('dom-math');
+  await subject.selectOption({ index: 2 });
+  const concept = references[index.domains.findIndex((d) => d.id === 'dom-cs')].concepts[0].id;
+  await page.goto(`./#/concepts?c=${concept}`);
+  await expect(domain).toHaveValue('dom-cs');
+  await expect(subject).toHaveValue(/^sub-/);
+  await expect(page.locator(`[data-concept="${concept}"]`)).toBeVisible();
+});
+
+test('a study guide holds every term and formula its lessons use, whatever domain they belong to (D-90)', async ({
+  page,
+}) => {
+  type Uses = { definitions?: string[]; formulas?: string[] };
+  const guides = index.domains.flatMap((d, i) =>
+    d.subjects.map((s) => {
+      const lessons = s.topics.flatMap((t) =>
+        t.lessons.map(
+          (l) =>
+            JSON.parse(
+              readFileSync(
+                fileURLToPath(new URL(`../../public/data/learn/${d.id}/${l.id}.json`, import.meta.url)),
+                'utf8',
+              ),
+            ) as Uses,
+        ),
+      );
+      const used = [...new Set(lessons.flatMap((l) => l.definitions ?? []))];
+      const other = used.filter((t) => !references[i].terms.some((q) => q.id === t));
+      return { id: s.id, terms: used.length, other: other.length, formulas: lessons.flatMap((l) => l.formulas ?? []) };
+    }),
+  );
+  const g = guides.sort((a, b) => b.other - a.other)[0];
+  expect(g.other).toBeGreaterThan(1); // before, just these were missing without a word
+  await open(page, `learn?s=${g.id}&g=1`);
+  await expect(page.getByTestId('guide').locator('dt')).toHaveCount(g.terms);
+  await expect(page.getByTestId('guide').locator('.katex-display')).toHaveCount(g.formulas.length);
 });

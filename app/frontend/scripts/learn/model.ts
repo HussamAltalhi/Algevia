@@ -17,7 +17,6 @@ import { readBoard } from '../../src/learn/board.ts';
 import { segments } from '../../src/learn/inline.ts';
 import { TOOL_NAMES, readTool } from '../../src/learn/tools.ts';
 import { TUTOR_KINDS } from '../../src/learn/tutor.ts';
-import { VIZ_TOOLS } from '../../src/ui/viz/tools.ts';
 import type {
   Bi,
   Code,
@@ -242,6 +241,31 @@ function texProblem(tex: string): string | null {
   }
 }
 
+const NUMBER = String.raw`[-−]?\d+(?:[.,]\d+)*`;
+const TURNED = new RegExp(
+  [
+    `(?<a>${NUMBER})(?: ?[×+−*^=<>≤≥≠≈] ?| / )(?<b>${NUMBER})`,
+    `[(\\[]${NUMBER}(?:, ${NUMBER})+[)\\]]`,
+    String.raw`(?<![\d\p{L}])[-−]\d`,
+    '<?[-=]>',
+    String.raw`\d!`,
+    String.raw`(?<prime>[A-Za-z][′’']|(?<!\p{L})[A-Za-z]!)(?=[^\p{L}\d]*(?:$|[\u0600-\u06FF]))`,
+  ].join('|'),
+  'gu',
+);
+/** The parts of an Arabic text that a browser draws in another order than they are written, because the text around them
+ *  runs from the right: "2×3" as "3×2", "(1, 10)" as "(10, 1)", "-7" as "7-", "->" as "<-", "f′" as "′f", "n!" as "!n".
+ *  In lessons such a part is a formula or code; in the interface it stands between U+2066 and U+2069. After a Latin word it
+ *  is safe. Dates and C# are isolated by the page itself (`words` in src/ui/learn/names.tsx). */
+export const turned = (text: string): string[] =>
+  ARABIC.test(text)
+    ? [...text.matchAll(TURNED)].flatMap((m) => {
+        const { a, b, prime } = m.groups!;
+        const afterLatin = /[A-Za-z][^\p{L}]*$/u.test(text.slice(0, m.index));
+        return (a && a === b) || (afterLatin && !prime) ? [] : m[0];
+      })
+    : [];
+
 /** The problems of one bilingual text. */
 export function biProblems({ en, ar }: Bi): string[] {
   const out: string[] = [];
@@ -251,6 +275,8 @@ export function biProblems({ en, ar }: Bi): string[] {
   if (ARABIC.test(e.plain)) out.push('Arabic letters in the English text');
   // a text that is only a formula, a number or a name (SQL, Python) needs no Arabic letters
   if (/[a-z]{4,}.*\s.*[a-z]{4,}/i.test(e.plain) && !ARABIC.test(a.plain)) out.push('the Arabic text is not Arabic');
+  for (const x of turned(a.plain))
+    out.push(`"${x}" is drawn the other way round in the Arabic text (write $…$ in both)`);
   if (EASTERN_DIGITS.test(ar)) out.push('Eastern Arabic digits (the app writes 0–9 in both languages)');
   for (const s of [e.plain, a.plain]) {
     if (/<\/?[a-z][^>]*>/i.test(s)) out.push('HTML in a text');
@@ -436,11 +462,10 @@ export function validateContent(c: Content): ContentReport {
       else if (!placed.has(x)) err(l.id, `related lesson ${x} does not exist`);
     }
     for (const x of l.practice?.categories ?? []) category(l.id, x);
-    const lab = l.practice?.tool;
-    if (lab && !(VIZ_TOOLS as readonly string[]).includes(lab)) err(l.id, `${lab} is no laboratory`);
     const tutor = l.practice?.tutor;
     if (tutor && !(TUTOR_KINDS as readonly string[]).includes(tutor)) err(l.id, `${tutor} is no kind of the tutor`);
     if (l.practice?.puzzle && !kinds.has(l.practice.puzzle)) err(l.id, `${l.practice.puzzle} is no puzzle kind`);
+    if (l.practice?.level && !l.practice.puzzle) err(l.id, 'practice names a level without a puzzle');
     if (l.provenance.data === 'referenced' && !l.references?.length)
       err(l.id, 'uses referenced data without a reference');
     for (const k of l.checks) {

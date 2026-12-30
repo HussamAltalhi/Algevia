@@ -3,7 +3,7 @@
 // (docs/ASSESSMENT.md §16). The period filter applies to calibration, tests and retention; the mastery map and the
 // workload describe the present.
 import { TableFrame } from '../parts.tsx';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { calibration } from '../../learning/tests.ts';
 import { masteryMap, reviewInsight, testBreakdown } from '../../learning/insights.ts';
 import { sessionMatches, type Filters } from '../../learning/metrics.ts';
@@ -16,6 +16,7 @@ const pct = (v: number | null) => (v === null ? '—' : `${v}%`);
 export function LearningInsights({ filters }: { filters: Filters }) {
   const t = useT();
   const data = useLearning();
+  const [all, setAll] = useState(false);
   const view = useMemo(() => {
     if (!data) return null;
     const inPeriod = data.sessions.filter((s) => sessionMatches(s, filters));
@@ -28,6 +29,8 @@ export function LearningInsights({ filters }: { filters: Filters }) {
   }, [data, filters]);
   if (!view) return null;
   const { map, review, calib, tests } = view;
+  // a category nobody has answered yet says nothing: its row is shown on request
+  const rows = all ? map : map.filter((r) => r.cells.some((c) => c.n));
   return (
     <section className="flex flex-col gap-4" data-testid="insights">
       <h2 className="text-lg font-semibold">{t('ins.title')}</h2>
@@ -109,6 +112,10 @@ export function LearningInsights({ filters }: { filters: Filters }) {
         <p className="mt-2 text-xs text-sub">{t('ins.testsNote')}</p>
       </Card>
       <Card title={t('ins.map')}>
+        <label className="mb-2 inline-flex items-center gap-1.5 text-sm">
+          <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} data-testid="ins-map-all" />
+          {t('dash.showAll', { n: map.length })}
+        </label>
         <TableFrame label={t('ins.map')}>
           <table className="w-full min-w-[28rem] text-xs" data-testid="ins-map">
             <thead className="text-sub">
@@ -121,7 +128,7 @@ export function LearningInsights({ filters }: { filters: Filters }) {
               </tr>
             </thead>
             <tbody>
-              {map.map((row) => (
+              {rows.map((row) => (
                 <tr key={row.category} className="border-t border-line" data-testid="ins-map-row">
                   <td className="py-1">{catName(t, row.category)}</td>
                   {row.cells.map((c) => (

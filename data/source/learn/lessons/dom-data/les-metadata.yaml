@@ -272,4 +272,5 @@ checks:
       ar: 'تخبر البيانات الوصفية التشغيلية بما جرى أثناء المعالجة. أما معنى `hum` فبيانات وصفية متعلقة بالعمل، ونوع تخزين `temp` بيانات وصفية تقنية.'
     check: { by: review, why: 'The task is to sort statements by their meaning; there is nothing to compute.' }
 related: [les-data-lifecycle, les-data-stewardship, les-quality-dimensions, les-sql-select]
+references: [ref-sqlite-pragma]
 provenance: { text: original, data: synthetic }

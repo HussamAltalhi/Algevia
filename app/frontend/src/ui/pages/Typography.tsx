@@ -10,7 +10,8 @@ import {
 } from '../../typography/fonts.ts';
 import { resetSettings, setSettings, useSettings, type Settings, type TypoBlock } from '../../settings/store.ts';
 import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS, pdfFontSubstituted } from '../../pdf/fonts.ts';
-import { Btn, Card, Field, MathTex, Select, Toggle, useT } from '../kit.tsx';
+import { Btn, Card, Field, NumInput, Select, Toggle, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { CodeBlock, PageHeader } from '../parts.tsx';
 
 const SIZES = [12, 14, 16, 18, 20, 22, 24];
@@ -121,13 +122,12 @@ function FontBlock({
               ))}
               <option value="c">{t('common.custom')}</option>
             </Select>
-            <input
-              type="number"
+            <NumInput
               min={10}
               max={40}
               value={block.size}
-              onChange={(e) => upd({ size: Number(e.target.value) })}
-              className="focus-ring w-16 rounded-md border border-control bg-surface px-2 text-sm"
+              onValue={(size) => upd({ size })}
+              className="w-16 px-2"
               aria-label={t('common.custom')}
             />
           </div>

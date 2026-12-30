@@ -103,9 +103,6 @@ export function expand(x: Rat, base: number, limit = MAX_OUT): Expansion {
 }
 export const expansionText = (e: Expansion) =>
   `${e.neg ? '-' : ''}${e.int}${e.pre || e.rep ? '.' : ''}${e.pre}${e.rep ? `(${e.rep})` : ''}${e.cut ? '…' : ''}`;
-/** "(1A.8)_{16}" with a line over repeating digits. */
-export const expansionTex = (e: Expansion, base: number) =>
-  `${e.neg ? '-' : ''}(\\mathtt{${e.int}${e.pre || e.rep ? '.' : ''}${e.pre}}${e.rep ? `\\overline{\\mathtt{${e.rep}}}` : ''}${e.cut ? '\\ldots' : ''})_{${base}}`;
 
 // ---------------------------------------------------------------- two's complement
 export const range = (w: number): [bigint, bigint] => [-(1n << BigInt(w - 1)), (1n << BigInt(w - 1)) - 1n];

@@ -70,7 +70,7 @@ theory:
     body:
       - p:
           en: 'A context switch can come between any two machine instructions. The steps of two threads are therefore mixed like two packs of cards: each pack keeps its order, but the mixture is open. The statement `x = x + 1` is not one step. It loads the value into a register, adds, and stores the result. If another thread stores a value in between, that value is overwritten.'
-          ar: 'قد يقع تبديل السياق (context switch) بين أي تعليمتين من تعليمات الآلة. لذلك تختلط خطوات خيطين كما تختلط رزمتان من البطاقات: تحافظ كل رزمة على ترتيبها، أما الخليط فمفتوح. والعبارة `x = x + 1` ليست خطوة واحدة، فهي تحمّل القيمة إلى سجل ثم تجمع ثم تخزّن الناتج. وإذا خزّن خيط آخر قيمة في هذه الأثناء ضاعت.'
+          ar: 'قد يقع تبديل السياق (context switch) بين أي تعليمتين من تعليمات الآلة. لذلك تختلط خطوات خيطين كما تختلط رزمتان من البطاقات: تحافظ كل رزمة على ترتيبها، أما الخليط فمفتوح. والتعليمة البرمجية `x = x + 1` ليست خطوة واحدة، فهي تحمّل القيمة إلى سجل ثم تجمع ثم تخزّن الناتج. وإذا خزّن خيط آخر قيمة في هذه الأثناء ضاعت.'
       - p:
           en: 'If the result depends on the mixture, there is a race condition. Testing rarely finds it, because the harmful order may appear once in a million runs. It has to be excluded by the structure of the program.'
           ar: 'إذا توقفت النتيجة على طريقة الاختلاط فهناك حالة تسابق (race condition). ونادرًا ما يكشفها الاختبار، لأن الترتيب الضار قد يظهر مرة في مليون تنفيذ. لذلك يجب استبعادها ببنية البرنامج.'
@@ -213,7 +213,7 @@ examples:
     problem:
       - p:
           en: 'The variable $x$ is $0$, and two threads each carry out `x = x + 1` $2$ times in a row, each time as load, add and store. What are the smallest and the largest possible final value?'
-          ar: 'قيمة المتغير $x$ هي $0$، وينفّذ كل من خيطين العبارة `x = x + 1` عدد $2$ من المرات على التوالي، وكل مرة تحميل ثم جمع ثم تخزين. ما أصغر قيمة نهائية ممكنة وما أكبرها؟'
+          ar: 'قيمة المتغير $x$ هي $0$، وينفّذ كل من خيطين التعليمة `x = x + 1` عدد $2$ من المرات على التوالي، وكل مرة تحميل ثم جمع ثم تخزين. ما أصغر قيمة نهائية ممكنة وما أكبرها؟'
     given: { x: 0, times: 2, order: [1, 2, 2, 2, 1, 1, 2, 1, 1, 1, 2, 2] }
     stated: [order]
     steps:

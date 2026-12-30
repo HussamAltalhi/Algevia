@@ -2,14 +2,14 @@ id: les-sql-recursive
 version: 1
 level: advanced
 minutes: 45
-title: { en: 'Recursive queries for hierarchies', ar: 'الاستعلامات التكرارية للتسلسلات الهرمية' }
+title: { en: 'Recursive queries for hierarchies', ar: 'الاستعلامات التعاودية للتسلسلات الهرمية' }
 teaches: [con-sql-recursion]
 intro:
   - p:
       en: 'A library sorts its books into areas: Science contains Physics, Physics contains Optics. Which areas lie under Science? One join finds the children, a second one the grandchildren. But how many joins are needed if nobody knows how deep the tree is? A query that refers to itself goes on until nothing is left to find.'
       ar: 'تصنف مكتبة كتبها في مجالات: يضم مجال العلوم Science مجال الفيزياء Physics، ويضم هذا مجال البصريات Optics. ما المجالات التي تقع تحت Science؟ يجد ربط واحد الأبناء، ويجد ربط ثانٍ الأحفاد. لكن كم ربطًا يلزم إذا لم يعرف أحد عمق الشجرة؟ إن استعلامًا يشير إلى نفسه يتابع حتى لا يبقى شيء يجده.'
 objectives:
-  - { en: 'Write a recursive query that follows a hierarchy downwards or upwards.', ar: 'كتابة استعلام تكراري يتتبع تسلسلًا هرميًا نزولًا أو صعودًا.' }
+  - { en: 'Write a recursive query that follows a hierarchy downwards or upwards.', ar: 'كتابة استعلام تعاودي يتتبع تسلسلًا هرميًا نزولًا أو صعودًا.' }
   - { en: 'State which rows arise in each step and when the recursion ends.', ar: 'تحديد الصفوف التي تنشأ في كل خطوة ومتى ينتهي التكرار.' }
   - { en: 'Carry level, path and quantity along and evaluate them afterwards.', ar: 'حمل المستوى والمسار والكمية مع الصفوف وتقييمها بعد ذلك.' }
   - { en: 'Make sure that a query also ends on data with cycles.', ar: 'ضمان انتهاء الاستعلام حتى مع بيانات فيها دورات.' }
@@ -40,7 +40,7 @@ theory:
     body:
       - p:
           en: 'A recursive common table expression consists of two queries with `UNION ALL` or `UNION` between them:'
-          ar: 'يتكون تعبير الجدول المشترك التكراري (recursive common table expression) من استعلامين بينهما `UNION ALL` أو `UNION`:'
+          ar: 'يتكون تعبير الجدول المشترك التعاودي (recursive common table expression) من استعلامين بينهما `UNION ALL` أو `UNION`:'
       - code:
           lang: sql
           src: |
@@ -354,7 +354,7 @@ checks:
     ask:
       - p:
           en: 'In a network the edges are $a \to b$, $a \to c$, $b \to d$ and $c \to d$. A recursive query with only the column `node` starts at $a$ and follows the arrows. How many rows does it return with `UNION ALL`, and how many with `UNION`, in this order?'
-          ar: 'حواف شبكة هي $a \to b$ و$a \to c$ و$b \to d$ و$c \to d$. يبدأ استعلام تكراري فيه العمود `node` وحده من $a$ ويتبع الأسهم. كم صفًا يعيد مع `UNION ALL`؟ وكم مع `UNION`؟ اكتبهما بهذا الترتيب.'
+          ar: 'حواف شبكة هي $a \to b$ و$a \to c$ و$b \to d$ و$c \to d$. يبدأ استعلام تعاودي فيه العمود `node` وحده من $a$ ويتبع الأسهم. كم صفًا يعيد مع `UNION ALL`؟ وكم مع `UNION`؟ اكتبهما بهذا الترتيب.'
     form: { t: tuple, items: [ { t: num, d: 1, c: ['5', '0', '0', '0'] }, { t: num, d: 1, c: ['4', '0', '0', '0'] } ] }
     given: { edges: [[a, b], [a, c], [b, d], [c, d]] }
     explain:

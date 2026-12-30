@@ -44,6 +44,7 @@
   variables:
     - { tex: 'a, b, c, d', means: { en: 'the coefficients in $ax + by = p$ and $cx + dy = q$', ar: 'المعاملات في $ax + by = p$ و$cx + dy = q$' } }
     - { tex: 'p,\; q', means: { en: 'the right-hand sides', ar: 'الطرفان الأيمنان' } }
+    - { tex: 'x,\; y', means: { en: 'the two unknowns', ar: 'المجهولان' } }
   conditions:
     - { en: 'The determinant $ad - bc$ is not $0$.', ar: 'المحدد $ad - bc$ لا يساوي $0$.' }
   example:

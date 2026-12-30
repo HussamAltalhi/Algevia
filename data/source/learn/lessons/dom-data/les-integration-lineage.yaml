@@ -120,7 +120,7 @@ examples:
             paid | 3
     steps:
       - text: { en: 'The source belongs to the key of the mapping: the same code may mean something else elsewhere.', ar: 'المصدر جزء من مفتاح المطابقة، فقد يعني الرمز نفسه شيئًا آخر في مصدر آخر.' }
-      - text: { en: '`LEFT JOIN` keeps the order with code 9, and `COALESCE` replaces the missing value by a visible word.', ar: 'يُبقي `LEFT JOIN` الطلب ذا الرمز 9، وتستبدل `COALESCE` بالقيمة المفقودة كلمة ظاهرة.' }
+      - text: { en: '`LEFT JOIN` keeps the order with code 9, and `COALESCE` replaces the missing value by a visible word.', ar: 'يُبقي `LEFT JOIN` الطلب ذا الرمز 9، وتضع `COALESCE` كلمة ظاهرة مكان القيمة المفقودة.' }
       - text: { en: 'With `JOIN` the report would show 4 orders, and nobody would ask about the fifth.', ar: 'مع `JOIN` يعرض التقرير 4 طلبات، ولا يسأل أحد عن الخامس.' }
     result: { en: 'There are $3$ paid orders, $1$ cancelled, and $1$ whose code must be clarified with the source.', ar: 'هناك $3$ طلبات مدفوعة، و$1$ ملغى، و$1$ يجب توضيح رمزه مع أصحاب المصدر.' }
     check: { by: code }
@@ -315,4 +315,5 @@ checks:
     check: { by: script }
 practice: { categories: [CS20] }
 related: [les-master-reference-data, les-data-pipelines, les-graph-algorithms, les-sql-advanced, les-etl-elt]
+references: [ref-sqlite-expressions]
 provenance: { text: original, data: synthetic }

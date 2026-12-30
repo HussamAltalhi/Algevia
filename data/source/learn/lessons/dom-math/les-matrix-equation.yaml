@@ -25,7 +25,7 @@ theory:
           - { en: 'Collect the multiples of $X$: $5X - 2X = 3X$.', ar: 'جمع مضاعفات $X$: $5X - 2X = 3X$.' }
       - p:
           en: 'If the multiples of $X$ cancel completely, only known matrices remain. Then either the statement is false and there is no solution, or it is true and every matrix of the right size is a solution.'
-          ar: 'إذا اختُصرت مضاعفات $X$ كلها لم يبقَ إلا مصفوفات معلومة. عندئذ إما أن تكون العبارة خاطئة فلا حل، وإما أن تكون صائبة فتكون كل مصفوفة لها الرتبة المناسبة حلًا.'
+          ar: 'إذا اختُصرت مضاعفات $X$ كلها لم يبقَ إلا مصفوفات معلومة. عندئذ إما أن تكون العبارة خاطئة فلا حل، وإما أن تكون صائبة فتكون كل مصفوفة لها الأبعاد المناسبة حلًا.'
   - title: { en: 'Turning a matrix over', ar: 'قلب المصفوفة' }
     body:
       - p:
@@ -78,7 +78,7 @@ examples:
       - math: 'A = \begin{bmatrix} 1 & 0 \\ 2 & 5 \\ -3 & 4 \end{bmatrix}, \quad B = \begin{bmatrix} 7 & 0 & 1 \\ -4 & 9 & 2 \end{bmatrix}'
     given: { k: 2, A: [[1, 0], [2, 5], [-3, 4]], B: [[7, 0, 1], [-4, 9, 2]] }
     steps:
-      - text: { en: 'Write the rows of $A$ as columns. Only now do the sizes agree: $A^{T}$ is a $2 \times 3$ matrix like $B$.', ar: 'اكتب صفوف $A$ أعمدة. الآن فقط تتوافق الرتبتان: $A^{T}$ مصفوفة $2 \times 3$ مثل $B$.' }
+      - text: { en: 'Write the rows of $A$ as columns. Only now do the sizes agree: $A^{T}$ is a $2 \times 3$ matrix like $B$.', ar: 'اكتب صفوف $A$ أعمدة. الآن فقط تتوافق الأبعاد: $A^{T}$ مصفوفة $2 \times 3$ مثل $B$.' }
         math: 'A^{T} = \begin{bmatrix} 1 & 2 & -3 \\ 0 & 5 & 4 \end{bmatrix}'
       - text: { en: 'Subtract it on both sides.', ar: 'اطرحه من الطرفين.' }
         math: '2X = B - A^{T} = \begin{bmatrix} 6 & -2 & 4 \\ -4 & 4 & -2 \end{bmatrix}'
@@ -202,7 +202,7 @@ mistakes:
     right: { en: 'There is no division by a matrix. Multiply by the inverse, on the side where $A$ stands.', ar: 'لا توجد قسمة على مصفوفة. اضرب في المعكوس من الجهة التي تقف فيها $A$.' }
   - wrong: { en: 'Dividing the known matrix by the coefficient before the other matrices are moved.', ar: 'قسمة إحدى المصفوفات المعلومة على المعامل قبل نقل المصفوفات الأخرى.' }
     right: { en: 'In $3X - A = B$ add $A$ first. Whoever divides first must divide $A$ as well.', ar: 'في $3X - A = B$ أضف $A$ أولًا. ومن يقسم أولًا يجب أن يقسم $A$ أيضًا.' }
-  - wrong: { en: 'Forgetting to turn $A$ over, because its size fits anyway when it is square.', ar: 'نسيان قلب $A$ لأن رتبتها مناسبة على كل حال إذا كانت مربعة.' }
+  - wrong: { en: 'Forgetting to turn $A$ over, because its size fits anyway when it is square.', ar: 'نسيان قلب $A$ لأن أبعادها مناسبة على كل حال إذا كانت مربعة.' }
     right: { en: 'Write down $A^{T}$ as a matrix of its own before you calculate.', ar: 'اكتب $A^{T}$ مصفوفةً مستقلة قبل أن تبدأ الحساب.' }
 summary:
   - { en: 'With sums and multiples, isolate $X$ exactly like an unknown number.', ar: 'مع المجاميع والمضاعفات اعزل $X$ كما تعزل عددًا مجهولًا تمامًا.' }
@@ -254,7 +254,7 @@ checks:
       claims: ['[i for i, m in enumerate([Matrix(given.A).inv() * Matrix(given.B), Matrix(given.B) * Matrix(given.A).inv(), Matrix(given.B) - Matrix(given.A)]) if m * Matrix(given.A) == Matrix(given.B)] == [answer]']
   - id: chk-matrix-equation-size
     ask:
-      - p: { en: 'In $X + A^{T} = B$ the matrix $A$ has 2 rows and 5 columns. What size does $X$ have?', ar: 'في $X + A^{T} = B$ عدد صفوف المصفوفة $A$ هو 2 وعدد أعمدتها 5. ما رتبة $X$؟' }
+      - p: { en: 'In $X + A^{T} = B$ the matrix $A$ has 2 rows and 5 columns. What size does $X$ have?', ar: 'في $X + A^{T} = B$ عدد صفوف المصفوفة $A$ هو 2 وعدد أعمدتها 5. ما أبعاد $X$؟' }
     options:
       - { en: '$5 \times 2$', ar: '$5 \times 2$' }
       - { en: '$2 \times 5$', ar: '$2 \times 5$' }
@@ -263,7 +263,7 @@ checks:
     given: { rows: 2, columns: 5, options: [[5, 2], [2, 5], [5, 5]] }
     explain:
       en: 'The transpose has 5 rows and 2 columns. A sum needs equal sizes, so $X$ and $B$ are $5 \times 2$ matrices as well.'
-      ar: 'عدد صفوف المنقول 5 وعدد أعمدته 2. ويشترط الجمع تساوي الرتبتين، إذن $X$ و$B$ مصفوفتان $5 \times 2$ أيضًا.'
+      ar: 'عدد صفوف المنقول 5 وعدد أعمدته 2. ويشترط الجمع تساوي الأبعاد، إذن $X$ و$B$ مصفوفتان $5 \times 2$ أيضًا.'
     check: { by: claims, claims: ['given.options[int(answer)] == [given.columns, given.rows]'] }
 practice: { categories: [C13] }
 related: [les-matrix-equality, les-cofactor-matrix, les-matrix-polynomial]

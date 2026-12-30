@@ -14,7 +14,7 @@ import { useDownloads, type PackStatus } from '../../data/packs.ts';
 import { LOGIC_KINDS } from '../../engines/logic/common.ts';
 import { useLoaded } from '../../learn/content.ts';
 import { Card, useT } from '../kit.tsx';
-import { NAV_GROUPS, plainLink, type NavItem } from '../nav.ts';
+import { NAV_GROUPS, navHref, plainLink, type NavItem } from '../nav.ts';
 import { SHELL_TEXT, useOfflineShell, useOnline } from '../offlineShell.ts';
 import { Alert, TableFrame } from '../parts.tsx';
 import { LINK, Part, Waiting } from './Part.tsx';
@@ -26,12 +26,12 @@ const fmt = (t: T, n: number) => n.toLocaleString(t.lang === 'ar' ? 'ar-SA-u-nu-
 export function Sections() {
   const t = useT();
   const groups = NAV_GROUPS.filter((g) => g.title);
-  const link = ({ r, icon: Icon, label }: NavItem, strong = false) => (
+  const link = (i: NavItem, strong = false) => (
     <a
-      href={`#/${r}`}
+      href={navHref(i)}
       className={`focus-ring -mx-1 flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted ${strong ? 'font-semibold' : ''}`}
     >
-      <Icon size={15} aria-hidden className="shrink-0 text-accent" /> {t(label)}
+      <i.icon size={15} aria-hidden className="shrink-0 text-accent" /> {t(i.label)}
     </a>
   );
   const tile = 'rounded-lg border border-line bg-surface p-3 shadow-card';
@@ -45,7 +45,7 @@ export function Sections() {
               <h2 className="mb-1 text-sm font-semibold">{t(g.title!)}</h2>
               <ul className="flex flex-col gap-0.5">
                 {g.items.map((i) => (
-                  <li key={i.r}>{link(i)}</li>
+                  <li key={navHref(i)}>{link(i)}</li>
                 ))}
               </ul>
             </li>
@@ -193,52 +193,62 @@ export function Datasets() {
   const number = 'p-1.5 text-end tabular-nums';
   return (
     <Card title={t('dash.statusTable')}>
-      <TableFrame label={t('dash.statusTable')}>
-        <table className="w-full text-sm">
-          <thead className="text-sub">
-            <tr className="border-b border-line text-start">
-              <th className="p-1.5 text-start">{t('common.id')}</th>
-              <th className="p-1.5 text-start">{t('common.category')}</th>
-              <th className="p-1.5 text-end">{t('dash.target')}</th>
-              <th className="p-1.5 text-end">{t('dash.col.generated')}</th>
-              <th className="p-1.5 text-end">{t('dash.col.validated')}</th>
-              <th className="p-1.5 text-end">{t('dash.col.published')}</th>
-              <th className="p-1.5 text-center">{t('dash.col.offline')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {roots.flatMap((r) =>
-              r.categories.map((c) => {
-                const m = manifests.get(c.id);
-                const [mark, label] = KEPT[kept[c.id]?.status ?? 'none'];
-                return (
-                  <tr key={c.id} className="border-b border-line/60">
-                    <td className="whitespace-nowrap p-1.5">
-                      <code>{c.id}</code>
-                    </td>
-                    <td className="p-1.5">
-                      {t.lang === 'ar' ? c.nameAr : c.nameEn}
-                      {r.kind === 'extension' &&
-                        badge(r.datasetVersion, t('dash.newDataset', { v: r.datasetVersion }), 'dataset-badge')}
-                      {r.kind === 'domain' &&
-                        badge(t('nav.cs'), t('dash.csDataset', { v: r.datasetVersion }), 'cs-badge')}
-                    </td>
-                    <td className={number}>{fmt(t, c.target)}</td>
-                    <td className={number}>{m ? fmt(t, m.exerciseCount) : '—'}</td>
-                    <td className={number}>{m ? fmt(t, validated(m)) : '—'}</td>
-                    <td className={number}>{fmt(t, c.count)}</td>
-                    <td className="p-1.5 text-center">
-                      <span title={t(label)} aria-label={t(label)}>
-                        {mark}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              }),
-            )}
-          </tbody>
-        </table>
-      </TableFrame>
+      <details>
+        <summary className="focus-ring w-fit cursor-pointer rounded text-sm" data-testid="datasets-open">
+          {t('dash.showAll', {
+            n: fmt(
+              t,
+              roots.reduce((n, r) => n + r.categories.length, 0),
+            ),
+          })}
+        </summary>
+        <TableFrame label={t('dash.statusTable')}>
+          <table className="w-full text-sm">
+            <thead className="text-sub">
+              <tr className="border-b border-line text-start">
+                <th className="p-1.5 text-start">{t('common.id')}</th>
+                <th className="p-1.5 text-start">{t('common.category')}</th>
+                <th className="p-1.5 text-end">{t('dash.target')}</th>
+                <th className="p-1.5 text-end">{t('dash.col.generated')}</th>
+                <th className="p-1.5 text-end">{t('dash.col.validated')}</th>
+                <th className="p-1.5 text-end">{t('dash.col.published')}</th>
+                <th className="p-1.5 text-center">{t('dash.col.offline')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {roots.flatMap((r) =>
+                r.categories.map((c) => {
+                  const m = manifests.get(c.id);
+                  const [mark, label] = KEPT[kept[c.id]?.status ?? 'none'];
+                  return (
+                    <tr key={c.id} className="border-b border-line/60">
+                      <td className="whitespace-nowrap p-1.5">
+                        <code>{c.id}</code>
+                      </td>
+                      <td className="p-1.5">
+                        {t.lang === 'ar' ? c.nameAr : c.nameEn}
+                        {r.kind === 'extension' &&
+                          badge(r.datasetVersion, t('dash.newDataset', { v: r.datasetVersion }), 'dataset-badge')}
+                        {r.kind === 'domain' &&
+                          badge(t('nav.cs'), t('dash.csDataset', { v: r.datasetVersion }), 'cs-badge')}
+                      </td>
+                      <td className={number}>{fmt(t, c.target)}</td>
+                      <td className={number}>{m ? fmt(t, m.exerciseCount) : '—'}</td>
+                      <td className={number}>{m ? fmt(t, validated(m)) : '—'}</td>
+                      <td className={number}>{fmt(t, c.count)}</td>
+                      <td className="p-1.5 text-center">
+                        <span title={t(label)} aria-label={t(label)}>
+                          {mark}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                }),
+              )}
+            </tbody>
+          </table>
+        </TableFrame>
+      </details>
       {!whole && <p className="mt-2 text-sm text-sub">{t('home.unread')}</p>}
       <a href="#/offline" className={`${LINK} mt-3 inline-block`}>
         {t('nav.offline')}

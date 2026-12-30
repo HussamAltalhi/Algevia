@@ -86,7 +86,7 @@ theory:
     body:
       - p:
           en: 'Now all vertices of a connected undirected graph are to be joined as cheaply as possible. A spanning tree joins all $n$ vertices without a cycle; it always has $n - 1$ edges. If the sum of its weights is as small as possible, it is a minimum spanning tree. Kruskal''s rule: go through the edges from the smallest weight to the largest, and take each edge unless it closes a cycle with those already taken. Stop after $n - 1$ edges.'
-          ar: 'نريد الآن وصل كل رؤوس مخطط متصل غير موجَّه بأقل تكلفة ممكنة. تصل شجرة الامتداد (spanning tree) كل الرؤوس وعددها $n$ بلا دورة، وفيها دائمًا $n - 1$ من الحواف. وإذا كان مجموع أوزانها أصغر ما يمكن فهي شجرة امتداد صغرى (minimum spanning tree). قاعدة كروسكال: مُرّ على الحواف من أصغر وزن إلى أكبره، وخذ كل حافة إلا إذا أغلقت دورة مع الحواف المأخوذة من قبل. وتوقف بعد $n - 1$ من الحواف.'
+          ar: 'نريد الآن وصل كل رؤوس مخطط مترابط غير موجَّه بأقل تكلفة ممكنة. تصل شجرة الامتداد (spanning tree) كل الرؤوس وعددها $n$ بلا دورة، وفيها دائمًا $n - 1$ من الحواف. وإذا كان مجموع أوزانها أصغر ما يمكن فهي شجرة امتداد صغرى (minimum spanning tree). قاعدة كروسكال: مُرّ على الحواف من أصغر وزن إلى أكبره، وخذ كل حافة إلا إذا أغلقت دورة مع الحواف المأخوذة من قبل. وتوقف بعد $n - 1$ من الحواف.'
       - p:
           en: 'Why is this safe? Split the vertices into two parts so that no edge taken so far runs between them, and let $e$ be a cheapest edge between the parts. Suppose a minimum spanning tree contains the edges taken so far, but not $e$. Adding $e$ to it closes a cycle, and this cycle must cross between the parts a second time, over an edge $f$ that costs at least as much as $e$. Replace $f$ by $e$: the result is again a spanning tree, and it is not more expensive. Each edge that Kruskal takes is such an $e$: let one part be everything that is already joined to one of its ends; a cheaper edge leading out of this part would have been taken earlier.'
           ar: 'لماذا هذا آمن؟ قسّم الرؤوس إلى جزأين بحيث لا تمر بينهما أي حافة مأخوذة حتى الآن، ولتكن $e$ أرخص حافة بين الجزأين أو إحدى أرخصها. لنفترض أن شجرة امتداد صغرى تحوي الحواف المأخوذة حتى الآن ولا تحوي $e$. إضافة $e$ إليها تُغلق دورة، ولا بد أن تعبر هذه الدورة بين الجزأين مرة ثانية عبر حافة $f$ لا تقل تكلفتها عن تكلفة $e$. ضع $e$ مكان $f$: الناتج شجرة امتداد أيضًا، وليست أغلى. وكل حافة تأخذها خوارزمية كروسكال هي حافة $e$ كهذه: اجعل أحد الجزأين كل ما هو موصول من قبل بأحد طرفيها، فلو وُجدت حافة أرخص تخرج من هذا الجزء لأُخذت قبلها.'
@@ -367,6 +367,6 @@ checks:
       en: 'Take A–C and B–C, skip A–B because it closes a cycle, take C–D: $2 + 3 + 5 = 10$. The first option takes the three cheapest edges, but leaves D out. The second is made of the shortest paths from A; it joins everything, but costs $2 + 4 + 5 = 11$.'
       ar: 'خذ A–C وB–C، وتجاوز A–B لأنها تُغلق دورة، ثم خذ C–D: $2 + 3 + 5 = 10$. يأخذ الخيار الأول أرخص ثلاث حواف، لكنه يترك D خارجًا. ويتكوّن الثاني من أقصر المسارات من A، وهو يصل كل الرؤوس، لكن تكلفته $2 + 4 + 5 = 11$.'
     check: { by: script }
-practice: { categories: [CS20], tool: discrete }
+practice: { categories: [CS20] }
 related: [les-graph-theory, les-data-structures, les-complexity, les-routing]
 provenance: { text: original, data: synthetic }

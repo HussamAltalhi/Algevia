@@ -61,7 +61,7 @@ export default function Circuit({ expr }: { expr: BExpr }) {
   const drawn = net.gates <= MAX_GATES;
   return (
     <section className="flex flex-col gap-2" data-testid="circuit">
-      <h3 className="text-sm font-semibold">{t('viz.circuit.title')}</h3>
+      <h2 className="text-sm font-semibold">{t('viz.circuit.title')}</h2>
       {vars.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('viz.circuit.inputs')}>
           <span className="text-sm text-sub">{t('viz.circuit.inputs')}</span>

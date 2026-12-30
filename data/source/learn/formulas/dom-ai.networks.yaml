@@ -7,6 +7,7 @@
     - { tex: 'b', means: { en: 'the bias, a constant', ar: 'حد الانحياز، وهو ثابت' } }
     - { tex: 'g', means: { en: 'the activation function', ar: 'دالة التنشيط' } }
     - { tex: 'a', means: { en: 'the output, passed on to the next layer', ar: 'الناتج الذي ينتقل إلى الطبقة التالية' } }
+    - { tex: 'z', means: { en: 'the weighted sum of the inputs plus the bias', ar: 'المجموع المرجّح للمدخلات مضافًا إليه حد الانحياز' } }
   conditions:
     - { en: 'The bias is added before the activation function is applied.', ar: 'يُضاف حد الانحياز قبل تطبيق دالة التنشيط.' }
   example:
@@ -62,8 +63,9 @@
     - { tex: 'p_i', means: { en: 'the predicted probability of class $i$', ar: 'الاحتمال المتنبأ به للفئة $i$' } }
     - { tex: 'c', means: { en: 'the number of the true class', ar: 'رقم الفئة الصحيحة' } }
     - { tex: 'L', means: { en: 'the loss for one example, with the natural logarithm', ar: 'الخسارة لمثال واحد، باللوغاريتم الطبيعي' } }
-  conditions:
+  assumptions:
     - { en: 'Each example belongs to exactly one of the classes.', ar: 'ينتمي كل مثال إلى فئة واحدة فقط من الفئات.' }
+  conditions:
     - { en: 'Adding the same number to all scores changes nothing.', ar: 'إضافة العدد نفسه إلى كل الدرجات لا تغيّر شيئًا.' }
   example:
     id: ex-fml-softmax

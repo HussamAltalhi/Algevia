@@ -253,6 +253,6 @@ checks:
     check:
       by: claims
       claims: ['answer != given.r and answer**2 - given.b * answer == given.r**2 - given.b * given.r']
-practice: { categories: [C21], tool: functions }
+practice: { categories: [C21] }
 related: [les-linear-equation-brackets, les-complex-numbers, les-exponents-logarithms]
 provenance: { text: original, data: synthetic }

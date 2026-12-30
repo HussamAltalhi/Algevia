@@ -19,7 +19,9 @@ import {
   type ReviewEvent,
 } from '../../learning/review.ts';
 import { AnswerText, OutcomeBadge } from '../assessment.tsx';
-import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
+import { stillHere } from '../arrive.ts';
+import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
+import { MathTex, Steps } from '../math.tsx';
 import { Loading, PageHeader, Pager } from '../parts.tsx';
 import { catName, fmtDay, startPractice, useLearning } from '../learning.tsx';
 import { Stat } from './MathAssess.tsx';
@@ -92,8 +94,10 @@ export default function ReviewPage() {
     if (!entries.length) return;
     setBusy(true);
     setNotice(null);
+    const here = stillHere();
     const m = await reviewExercises(entries, now);
     setBusy(false);
+    if (!here()) return;
     if (!m.exercises.length) {
       setNotice(t('review.noneLoaded'));
       return;

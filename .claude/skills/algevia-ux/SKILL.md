@@ -30,8 +30,8 @@ Not for: what a number means (`algevia-learning`), chart mathematics (`algevia-v
 
 - The component, its strings in `app/frontend/src/i18n/strings.ts`, and the views, languages and themes it appears in.
 - Tokens in `app/frontend/src/index.css` and `app/frontend/tailwind.config.js`; components in
-  `app/frontend/src/ui/kit.tsx`, `app/frontend/src/ui/parts.tsx` (page header, tabs, pager, tables, charts, code, states)
-  and `app/frontend/src/ui/overlay.tsx` (dialog, drawer, confirm, notice); routes and groups in
+  `app/frontend/src/ui/kit.tsx`, `app/frontend/src/ui/parts.tsx` (page header, tabs, pager, tables, charts, code, states),
+  `app/frontend/src/ui/overlay.tsx` (dialog, drawer, confirm, notice) and `app/frontend/src/ui/math.tsx` (formulas, steps); routes and groups in
   `app/frontend/src/ui/nav.ts`. Catalogue: `docs/DESIGN_SYSTEM.md`.
 - [references/visual-verification.md](references/visual-verification.md) for CSS, `MathTex` or practice-view changes.
 - For 4.0 work, rows H01–H12 of `docs/ALGEVIA_4_REQUIREMENTS.md`.
@@ -71,6 +71,8 @@ detailed-solutions mode (`app/frontend/src/ui/pages/Practice.tsx`). A screen-rea
   icons flip in Arabic.
 - **Routes are permanent.** The menu may be regrouped; an existing hash route, link or bookmark never breaks, and one
   function never gets two pages.
+- **Formulas on demand (D-90):** only what draws a formula imports `math.tsx` (KaTeX, 77 KB compressed). Titles and names hold none and are
+  drawn by `Name` (`app/frontend/src/ui/learn/names.tsx`); Home loads neither KaTeX nor the exercise generators (`catalog.test.ts`).
 - **Quiet pages:** no decorative label, badge or explanatory sentence that does not help the next action.
 - **Staged migration:** page by page behind the same behaviour, with before and after evidence; no rewrite.
 - Motion respects `prefers-reduced-motion`; loading states keep the layout stable.

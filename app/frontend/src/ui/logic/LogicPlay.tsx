@@ -4,13 +4,13 @@
 // digits to fill, Backspace or Delete to clear, plus an on-screen pad. Results are recorded as puzzle sessions
 // (completion rates, never grades), with the active time shown while playing.
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { Eraser, Eye, Lightbulb, ListChecks, RotateCcw } from 'lucide-react';
+import { Eraser, Lightbulb, ListChecks } from 'lucide-react';
 import { cellsToFill, type LogicPuzzle } from '../../engines/logic/index.ts';
 import { nextHint, type Hint } from '../../engines/logic/hints.ts';
 import { letterOf } from '../../engines/logic/cryptarithm.ts';
 import { DIGIT, digitOf } from '../digits.ts';
 import { Btn, useT } from '../kit.tsx';
-import { SaveNote, usePuzzleSession } from '../play.tsx';
+import { FilledText, RestartBtn, RevealBtn, SaveNote, usePuzzleSession } from '../play.tsx';
 import type { LearningSession } from '../../learning/types.ts';
 import type { PuzzleHandover } from '../../learning/launch.ts';
 import type { PuzzleResume } from '../../learning/puzzleplay.ts';
@@ -73,7 +73,7 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
     const v = it.progress.split(',').map(Number);
     return v.length === model.initial.length && v.every(Number.isFinite) ? { v, hints: it.hints } : null;
   });
-  const { update: record, clock, saveState } = usePuzzleSession(p.kind, ref, total, t.lang, saved ? resume : null);
+  const { update, clock, saveState, running } = usePuzzleSession(p.kind, ref, total, t.lang, saved ? resume : null);
   const [vals, setVals] = useState<number[]>(() => saved?.v ?? model.initial.slice());
   const [sel, setSel] = useState(() =>
     Math.max(
@@ -105,12 +105,23 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
   }
   const solved = model.solved(vals);
   const locked = revealed || solved;
+  const record = (v: readonly number[], h: number, done = false, shown = false) =>
+    update(
+      {
+        correct: model.correct(v),
+        filled: model.filled(v),
+        completed: done,
+        hints: h,
+        revealed: shown,
+        progress: v.join(','),
+      },
+      done || shown,
+    );
   const commit = (next: number[], h = hints) => {
     setVals(next);
     setChecked(false);
     setTip(null); // the board has changed: the next hint starts again with where to look
-    const done = model.solved(next);
-    record({ correct: model.correct(next), completed: done, hints: h, revealed, progress: next.join(',') }, done);
+    record(next, h, model.solved(next));
   };
   const setCell = (i: number, v: number) => {
     if (locked || !model.editable(i) || vals[i] === v) return;
@@ -128,7 +139,7 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
       const stage = now ? 2 : 1;
       if (stage === 2 && !h.hidden) setSel(h.target);
       setTip({ h, stage });
-      record({ correct: model.correct(vals), completed: false, hints: hints + 1, revealed, progress: vals.join(',') });
+      record(vals, hints + 1);
       return;
     }
     const next = vals.slice();
@@ -140,20 +151,24 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
   const check = () => {
     setChecked(true);
     setHints(hints + 1);
-    record({ correct: model.correct(vals), completed: solved, hints: hints + 1, revealed, progress: vals.join(',') });
+    record(vals, hints + 1);
   };
   const reveal = () => {
     setTip(null);
     const next = vals.map((v, i) => (model.editable(i) ? model.expected(i) : v));
     setRevealed(true);
     setVals(next);
-    record({ correct: model.correct(vals), completed: false, hints, revealed: true, progress: vals.join(',') }, true);
+    record(vals, hints, false, true);
   };
   const restart = () => {
     setTip(null);
     setVals(model.initial.slice());
     setChecked(false);
-    if (!locked) return;
+    if (!locked) {
+      // the attempt goes on with an empty board; its hints and time stay counted
+      if (running()) record(model.initial, hints);
+      return;
+    }
     // a new attempt at a finished puzzle has its own hints and time (Release Y)
     setHints(0);
     setRevealed(false);
@@ -229,16 +244,18 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
   };
   // nonogram painting: the first cell decides the value; dragging paints the straight line (along the first cell's
   // row or column) from it to the cell under the pointer, so fast drags never skip cells
-  const paint = useRef<{ value: number; start: number; base: number[] } | null>(null);
+  const paint = useRef<{ value: number; start: number; base: number[]; now: number[] } | null>(null);
   const onCellDown = (i: number, e: PointerEvent) => {
+    // a second finger zooms the page; what the first one did so far is taken back (onPointerCancel)
+    if (paint.current && !e.isPrimary) return;
     setSel(i);
-    if (p.kind === 'mines' && !locked) return setCell(i, vals[i] === tool ? 0 : tool);
-    if (p.kind !== 'nonogram' || locked) return;
+    if ((p.kind !== 'nonogram' && p.kind !== 'mines') || locked || !model.editable(i)) return;
     const value = vals[i] === tool ? 0 : tool;
-    (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+    const cell = e.currentTarget as HTMLElement;
+    if (cell.hasPointerCapture(e.pointerId)) cell.releasePointerCapture(e.pointerId); // a touch holds on to its cell
     const next = vals.slice();
     next[i] = value;
-    paint.current = { value, start: i, base: vals.slice() };
+    paint.current = { value, start: i, base: vals, now: next };
     setVals(next);
   };
   const onBoardMove = (e: PointerEvent) => {
@@ -255,12 +272,20 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
     else return;
     const next = pt.base.slice();
     for (const k of line) next[k] = pt.value;
+    pt.now = next;
     setVals(next);
   };
   const endPaint = () => {
-    if (paint.current === null) return;
+    const pt = paint.current;
+    if (pt === null) return;
     paint.current = null;
-    commit(vals);
+    commit(pt.now); // not `vals`: a quick tap ends before the board is drawn again
+  };
+  /** The browser took the gesture for itself: it scrolls or zooms the page. Nothing was marked. */
+  const cancelPaint = () => {
+    if (paint.current === null) return;
+    setVals(paint.current.base);
+    paint.current = null;
   };
 
   // stage 1 marks the place (and the cell itself where there is no reason to give), stage 2 also the cell it is about
@@ -373,7 +398,7 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
               type="button"
               disabled={locked || !model.editable(sel)}
               onClick={() => (p.kind === 'numberpath' || p.kind === 'consecutive' ? typeDigit(d) : setCell(sel, d))}
-              className={`focus-ring h-10 min-w-10 rounded-md border border-control px-2 text-base tabular-nums ${used ? 'text-sub opacity-60' : 'bg-surface'}`}
+              className={`focus-ring h-10 min-w-10 rounded-md border border-control px-2 text-base tabular-nums ${used ? 'border-dashed bg-muted text-sub' : 'bg-surface'}`}
             >
               {d}
             </button>
@@ -396,16 +421,16 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
       <div
         ref={boardRef}
         dir={p.kind === 'logicgrid' ? undefined : 'ltr'}
-        role={p.kind === 'pattern' ? 'group' : 'grid'}
+        role={p.kind === 'pattern' || p.kind === 'logicgrid' ? 'group' : 'grid'}
         aria-label={`${t(`logic.kind.${p.kind}`)} ${p.id}`}
         onKeyDown={onKey}
         data-keys
         onPointerMove={onBoardMove}
         onPointerUp={endPaint}
         onPointerLeave={endPaint}
-        onPointerCancel={endPaint}
+        onPointerCancel={cancelPaint}
         className="w-fit max-w-full overflow-x-auto pb-1"
-        style={p.kind === 'nonogram' ? { touchAction: 'none' } : undefined}
+        style={p.kind === 'nonogram' ? { touchAction: 'pinch-zoom' } : undefined}
         data-testid="logic-board"
       >
         {board}
@@ -413,11 +438,17 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
       {pad}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" role="status" data-testid="logic-status">
         <span>
-          {revealed
-            ? t('logic.revealedNote')
-            : solved
-              ? t('logic.solved')
-              : t('logic.progress', { n: model.correct(vals), total })}
+          {revealed ? (
+            t('logic.revealedNote')
+          ) : solved ? (
+            t('logic.solved')
+          ) : (
+            <FilledText
+              k={p.kind === 'nonogram' || p.kind === 'mines' ? `logic.filled.${p.kind}` : 'logic.filled'}
+              n={model.filled(vals)}
+              total={total}
+            />
+          )}
         </span>
         {checked && !solved && <span>{t('logic.wrongCount', { n: wrongCount })}</span>}
         <Clock ms={() => clock.ms()} />
@@ -445,12 +476,8 @@ function GridPlay({ p, resume }: { p: GridPuzzle; resume?: LearningSession | nul
         <Btn onClick={hint} disabled={locked} data-testid="logic-hint">
           <Lightbulb size={14} /> {t('logic.hint')}
         </Btn>
-        <Btn onClick={reveal} disabled={locked} data-testid="logic-reveal">
-          <Eye size={14} /> {t('logic.reveal')}
-        </Btn>
-        <Btn onClick={restart} data-testid="logic-restart">
-          <RotateCcw size={14} /> {t('logic.restart')}
-        </Btn>
+        <RevealBtn onReveal={reveal} disabled={locked} testId="logic-reveal" />
+        <RestartBtn onRestart={restart} running={running} />
       </div>
     </div>
   );

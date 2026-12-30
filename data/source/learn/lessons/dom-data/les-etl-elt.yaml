@@ -352,4 +352,5 @@ checks:
       ar: 'يحتفظ كلاهما بأحدث الأيام، فأيام المصدر وعددها 30 واقعة ضمن أيام منطقة التجهيز وعددها 60. ولا يجوز جمعهما. وتبقى أقدم 30 يومًا خاطئة، وينبغي تمييزها بذلك.'
     check: { by: claims, claims: ['len([d for d in range(1, int(given.wrong) + 1) if d <= given.source or d <= given.staging]) == answer'] }
 related: [les-data-architecture, les-data-pipelines, les-data-profiling-rules, les-sql-select]
+references: [ref-sqlite-expressions]
 provenance: { text: original, data: synthetic }

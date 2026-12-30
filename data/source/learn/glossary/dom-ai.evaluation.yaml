@@ -83,6 +83,7 @@
     en: 'An explanation describes the model. It does not prove what causes what in the world.'
     ar: 'يصف التفسير النموذج، ولا يثبت ما الذي يسبّب ماذا في الواقع.'
   domains: [dom-ai]
+  related: [trm-decision-tree, trm-algorithmic-bias]
 - id: trm-data-drift
   term: { en: 'data drift', ar: 'انزياح البيانات' }
   definition:
@@ -92,3 +93,4 @@
     en: 'If the relationship between input and correct answer changes instead, one speaks of concept drift. It can happen while the inputs look the same.'
     ar: 'أما إذا تغيرت العلاقة بين المدخلات والجواب الصحيح فيُسمّى ذلك انزياح المفهوم (concept drift). وقد يحدث والمدخلات تبدو كما هي.'
   domains: [dom-ai]
+  related: [trm-classification-accuracy, trm-data-observability]

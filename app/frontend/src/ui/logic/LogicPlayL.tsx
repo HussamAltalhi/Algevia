@@ -13,7 +13,8 @@ import type { PathPuzzle } from '../../engines/logic/numberpath.ts';
 import type { NumberSearchPuzzle } from '../../engines/logic/numsearch.ts';
 import type { PatternPuzzle } from '../../engines/logic/pattern.ts';
 import { bestMove, goalOf, isGoal, movable, slide, type SlidingPuzzle } from '../../engines/logic/sliding.ts';
-import { MathTex, useT } from '../kit.tsx';
+import { useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { usePuzzleSession } from '../play.tsx';
 import type { MemoryState, NumSearchState, PuzzleResume, SlidingState } from '../../learning/puzzleplay.ts';
 import { GameFrame } from './frame.tsx';
@@ -111,7 +112,7 @@ export function LogicGridBoard({ p, vals, sel, wrong, cellProps }: BoardProps<Lo
   const [struck, setStruck] = useState<Set<number>>(() => new Set());
   return (
     <div className="flex flex-col gap-3">
-      <table className="border-collapse text-sm" data-testid="logicgrid">
+      <table role="grid" className="border-collapse text-sm" data-testid="logicgrid">
         <thead>
           <tr>
             <th className="pe-2 text-start text-xs font-normal text-sub">{t('logic.lg.seatHead')}</th>
@@ -155,7 +156,7 @@ export function LogicGridBoard({ p, vals, sel, wrong, cellProps }: BoardProps<Lo
           <li key={k}>
             <button
               type="button"
-              className={`focus-ring text-start ${struck.has(k) ? 'text-sub line-through' : ''}`}
+              className={`focus-ring text-start [@media(pointer:coarse)]:min-h-8 ${struck.has(k) ? 'text-sub line-through' : ''}`}
               aria-pressed={struck.has(k)}
               onClick={() => {
                 const next = new Set(struck);
@@ -263,6 +264,7 @@ export function NumberSearchPlay({
     update: record,
     clock,
     saveState,
+    running,
   } = usePuzzleSession<NumSearchState>('numsearch', ref, total, t.lang, saved?.session, p);
   const [found, setFound] = useState<number[]>(() => saved?.state.found.slice() ?? []);
   const [start, setStart] = useState<number | null>(null);
@@ -343,7 +345,7 @@ export function NumberSearchPlay({
     setStart(null);
     setHintAt(null);
     setMiss(false);
-    if (!locked) return save([], hints, false);
+    if (!locked) return void (running() && save([], hints, false));
     // a new attempt at a finished puzzle has its own hints and time (Release Y)
     setHints(0);
     setRevealed(false);
@@ -412,6 +414,7 @@ export function NumberSearchPlay({
       onHint={hint}
       onReveal={reveal}
       onRestart={restart}
+      running={running}
       status={
         <span>
           {revealed
@@ -443,6 +446,7 @@ export function SlidingPlay({
     update: record,
     clock,
     saveState,
+    running,
   } = usePuzzleSession<SlidingState>('sliding', ref, total, t.lang, saved?.session, p);
   const [board, setBoard] = useState(() => saved?.state.board.slice() ?? p.start.slice());
   const [moves, setMoves] = useState(() => saved?.state.moves ?? 0);
@@ -505,7 +509,7 @@ export function SlidingPlay({
     setMoves(0);
     setHintTile(null);
     setNoHint(false);
-    if (!locked) return save(p.start.slice(), hints, false, 0);
+    if (!locked) return void (running() && save(p.start.slice(), hints, false, 0));
     setHints(0);
     setRevealed(false);
     clock.reset();
@@ -558,6 +562,7 @@ export function SlidingPlay({
       onHint={hint}
       onReveal={reveal}
       onRestart={restart}
+      running={running}
       status={
         <span data-testid="sliding-moves">
           {revealed
@@ -593,6 +598,7 @@ export function MemoryPlay({
     update: record,
     clock,
     saveState,
+    running,
   } = usePuzzleSession<MemoryState>('memory', ref, total, t.lang, saved?.session, p);
   // a resumed table shows only the matched pairs: a card that was turned over when the puzzle was left is face down
   // again (an interrupted turn is not restored, and the cards are never shuffled)
@@ -660,7 +666,7 @@ export function MemoryPlay({
     setMatched([]);
     setMoves(0);
     setPeek([]);
-    if (!locked) return save([], hints, false, 0);
+    if (!locked) return void (running() && save([], hints, false, 0));
     setHints(0);
     setRevealed(false);
     clock.reset();
@@ -715,6 +721,7 @@ export function MemoryPlay({
       onHint={hint}
       onReveal={reveal}
       onRestart={restart}
+      running={running}
       status={
         <span data-testid="memory-moves">
           {revealed ? t('logic.revealedNote') : done ? t('logic.solved') : t('logic.mem.pairs', { n: pairs, total })}

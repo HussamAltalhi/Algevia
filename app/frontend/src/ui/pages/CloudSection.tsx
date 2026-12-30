@@ -1,15 +1,16 @@
 // O-09 / CL-003: the optional owner sign-in card in Settings. Rendered only by a build with an API origin
 // (SettingsPage drops it otherwise). The sign-in code (src/cloud/session.ts) is loaded only after the owner turns cloud
 // sign-in on (GitHub's redirect returns to a tab that already has it on). Nothing here gates the exercise library or practice.
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Cloud, LogIn, LogOut } from 'lucide-react';
 import { cloudEnabled, setCloudEnabled, signInStartedHere } from '../../cloud/config.ts';
 import type { Status } from '../../cloud/session.ts';
 import { Btn, Card, useT } from '../kit.tsx';
+import { later } from '../later.ts';
 
 const loadSession = () => import('../../cloud/session.ts');
 // CL-004: favourites and settings sync (own chunk; loaded only while cloud sign-in is on)
-const SyncPanel = lazy(() => import('./SyncPanel.tsx'));
+const SyncPanel = later(() => import('./SyncPanel.tsx'));
 const ERRORS = ['not_owner', 'denied', 'state', 'provider', 'code', 'server', 'network'];
 
 /** Reads and removes the sign-in result from "#/settings?login=…" or "#/settings?cloud_error=…". */
@@ -17,7 +18,8 @@ function takeRedirectResult(): { login?: string; error?: string } {
   const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
   const login = q.get('login') ?? undefined;
   const error = q.get('cloud_error') ?? undefined;
-  if (login !== undefined || error !== undefined) history.replaceState(null, '', `${location.pathname}#/settings`);
+  if (login !== undefined || error !== undefined)
+    history.replaceState(history.state, '', `${location.pathname}#/settings`);
   return { login, error: error && ERRORS.includes(error) ? error : error ? 'state' : undefined };
 }
 

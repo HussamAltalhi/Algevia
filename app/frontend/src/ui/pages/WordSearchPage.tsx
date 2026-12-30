@@ -24,7 +24,7 @@ import { runInWorker } from '../../workers/client.ts';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import { puzzleAddress } from '../nav.ts';
 import type { PuzzleResume, WordSearchState } from '../../learning/puzzleplay.ts';
-import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { Btn, Card, Field, NumInput, Select, useT } from '../kit.tsx';
 import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader } from '../parts.tsx';
 import { WordSearchPlay } from '../play.tsx';
@@ -177,13 +177,12 @@ export default function WordSearchPage() {
           </Field>
           {mode === 'classic' && (
             <Field label={t('ws.wordCount')}>
-              <input
-                type="number"
+              <NumInput
                 min={3}
                 max={WS_WORDS[size].max}
                 value={words}
-                onChange={(e) => setWords(Math.max(3, Math.min(WS_WORDS[size].max, Number(e.target.value) || 3)))}
-                className="focus-ring w-20 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+                onValue={setWords}
+                className="w-20 px-2 py-1.5"
               />
             </Field>
           )}

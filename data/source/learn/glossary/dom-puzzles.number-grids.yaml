@@ -7,34 +7,32 @@
     en: 'The point of the sign faces the smaller number: $2 < 5$.'
     ar: 'رأس الإشارة يتجه نحو العدد الأصغر: $2 < 5$.'
   domains: [dom-puzzles, dom-math]
+  related: [trm-candidate, trm-latin-square]
 - id: trm-candidate
-  term: { en: 'candidate', ar: 'رقم ممكن' }
+  term: { en: 'candidate', ar: 'مرشّح' }
   definition:
     en: 'A digit that an empty cell can still hold, because nothing known so far rules it out.'
     ar: 'رقم ما زال يمكن أن يوضع في خانة فارغة، لأن ما نعرفه حتى الآن لا يستبعده.'
   context:
-    en: 'Candidates are written small in the cell as pencil marks. The Sudoku page uses the same name.'
-    ar: 'تُكتب الأرقام الممكنة صغيرة في الخانة على شكل علامات قلم. وتسميها صفحة السودوكو: المرشّحات.'
+    en: 'Candidates are written small in the cell as pencil marks. The lessons also say possible digits.'
+    ar: 'تُكتب المرشّحات صغيرة في الخانة على شكل علامات قلم. وتسميها الدروس أيضًا الأرقام الممكنة.'
   domains: [dom-puzzles]
   related: [trm-naked-single, trm-hidden-single]
 - id: trm-naked-single
-  term: { en: 'naked single', ar: 'خانة وحيدة الاحتمال' }
+  term: { en: 'naked single', ar: 'مفرد ظاهر' }
   definition:
     en: 'An empty cell with exactly one candidate left.'
-    ar: 'خانة فارغة لم يبق فيها إلا رقم ممكن واحد.'
-  context:
-    en: 'The Sudoku page uses the same name for the step of its hints.'
-    ar: 'تسميه صفحة السودوكو في تلميحاتها: مفرد ظاهر.'
+    ar: 'خانة فارغة لم يبق فيها إلا مرشّح واحد، أي رقم ممكن واحد.'
   domains: [dom-puzzles]
   related: [trm-candidate, trm-hidden-single]
 - id: trm-hidden-single
-  term: { en: 'hidden single', ar: 'موضع وحيد' }
+  term: { en: 'hidden single', ar: 'مفرد مخفي' }
   definition:
     en: 'The only cell of a row, column or box that can hold a certain digit, whatever other candidates it has.'
     ar: 'الخانة الوحيدة في صف أو عمود أو مربع التي يمكن أن تحمل رقمًا معينًا، مهما كانت الأرقام الممكنة الأخرى فيها.'
   context:
-    en: 'The Sudoku page uses the same name for the step of its hints.'
-    ar: 'تسميه صفحة السودوكو في تلميحاتها: مفرد مخفي.'
+    en: 'It is called hidden because the cell may still show other candidates.'
+    ar: 'سُمّي مخفيًا لأن الخانة قد تظهر فيها مرشّحات أخرى.'
   domains: [dom-puzzles]
   related: [trm-candidate, trm-naked-single]
 - id: trm-naked-pair

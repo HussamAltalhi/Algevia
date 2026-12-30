@@ -7,8 +7,10 @@
     - { tex: 'C', means: { en: 'the completion time', ar: 'وقت الاكتمال' } }
     - { tex: 'T', means: { en: 'the turnaround time', ar: 'الزمن الكلي للعملية' } }
     - { tex: 'W', means: { en: 'the waiting time', ar: 'زمن الانتظار' } }
-  conditions:
+  assumptions:
     - { en: 'From its arrival to its completion the process is either running or ready; it never waits for a device.', ar: 'العملية من وصولها إلى اكتمالها إما قيد التنفيذ وإما جاهزة، ولا تنتظر أي جهاز.' }
+  conditions:
+    - { en: 'All times are read from the same clock.', ar: 'تُقرأ كل الأوقات من الساعة نفسها.' }
   example:
     id: ex-fml-waiting-time
     title: { en: 'A process that was interrupted', ar: 'عملية قوطعت' }
@@ -57,9 +59,11 @@
   variables:
     - { tex: 'n', means: { en: 'the number of calls of `fork()` that stand one after the other', ar: 'عدد استدعاءات `fork()` المتتالية' } }
     - { tex: 'N', means: { en: 'the number of processes, the first one included', ar: 'عدد العمليات ومنها العملية الأولى' } }
-  conditions:
+  assumptions:
     - { en: 'Every process carries out all calls that follow its creation. A condition or an early end changes the number.', ar: 'تنفّذ كل عملية جميع الاستدعاءات التي تلي إنشاءها. وأي شرط أو إنهاء مبكر يغيّر العدد.' }
     - { en: 'Every call succeeds.', ar: 'كل استدعاء ينجح.' }
+  conditions:
+    - { en: '$n$ is a whole number, at least $0$. Without any call there is only the first process.', ar: '$n$ عدد صحيح لا يقل عن $0$. ودون أي استدعاء لا توجد إلا العملية الأولى.' }
   example:
     id: ex-fml-fork-count
     title: { en: 'Five calls in a row', ar: 'خمسة استدعاءات متتالية' }
@@ -80,9 +84,11 @@
   tex: '\binom{m + n}{m} = \frac{(m + n)!}{m!\, n!}'
   variables:
     - { tex: 'm,\; n', means: { en: 'the numbers of steps of the two threads', ar: 'عددا خطوات الخيطين' } }
-  conditions:
+  assumptions:
     - { en: 'Each step is indivisible, and each thread keeps the order of its own steps.', ar: 'كل خطوة غير قابلة للتجزئة، ويحافظ كل خيط على ترتيب خطواته.' }
     - { en: 'No thread ever has to wait for the other.', ar: 'لا يضطر أي خيط إلى انتظار الآخر.' }
+  conditions:
+    - { en: '$m$ and $n$ are whole numbers, at least $0$.', ar: '$m$ و$n$ عددان صحيحان لا يقل أي منهما عن $0$.' }
   example:
     id: ex-fml-interleavings
     title: { en: 'Four steps and three steps', ar: 'أربع خطوات وثلاث خطوات' }
@@ -105,9 +111,10 @@
     - { tex: '\mathrm{Max}', means: { en: 'the largest amount a process has announced', ar: 'أكبر كمية أعلنت عنها العملية' } }
     - { tex: '\mathrm{Allocation}', means: { en: 'the amount the process holds now', ar: 'الكمية التي تحجزها العملية الآن' } }
     - { tex: '\mathrm{Need}', means: { en: 'the amount the process may still ask for', ar: 'الكمية التي يجوز للعملية أن تطلبها بعد' } }
+  assumptions:
+    - { en: 'Every process announces its maximum before it starts and never asks for more.', ar: 'تعلن كل عملية حدّها الأقصى قبل أن تبدأ ولا تطلب أكثر منه أبدًا.' }
   conditions:
     - { en: 'Calculated for each process and each resource type separately.', ar: 'تُحسب لكل عملية ولكل نوع من الموارد على حدة.' }
-    - { en: 'Every process announces its maximum before it starts and never asks for more.', ar: 'تعلن كل عملية حدّها الأقصى قبل أن تبدأ ولا تطلب أكثر منه أبدًا.' }
   example:
     id: ex-fml-banker-need
     title: { en: 'Two resource types', ar: 'نوعان من الموارد' }
@@ -155,9 +162,10 @@
     - { tex: 'a,\; b', means: { en: 'the secret numbers of the two sides', ar: 'العددان السريان للطرفين' } }
     - { tex: 'A = g^a \bmod p,\; B = g^b \bmod p', means: { en: 'the values they send to each other', ar: 'القيمتان اللتان يرسلهما كل منهما إلى الآخر' } }
     - { tex: 's', means: { en: 'the shared secret', ar: 'السر المشترك' } }
+  assumptions:
+    - { en: 'Both sides must be sure who sent $A$ and $B$; the calculation does not check that.', ar: 'يجب أن يتأكد الطرفان ممن أرسل $A$ و$B$، فالحساب لا يتحقق من ذلك.' }
   conditions:
     - { en: '$p$ is prime, and the powers of $g$ run through all remainders from $1$ to $p - 1$.', ar: '$p$ عدد أولي، وتمرّ قوى $g$ بكل البواقي من $1$ إلى $p - 1$.' }
-    - { en: 'Both sides must be sure who sent $A$ and $B$; the calculation does not check that.', ar: 'يجب أن يتأكد الطرفان ممن أرسل $A$ و$B$، فالحساب لا يتحقق من ذلك.' }
   example:
     id: ex-fml-diffie-hellman
     title: { en: 'Both sides', ar: 'الطرفان' }

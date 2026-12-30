@@ -14,14 +14,24 @@ import type { Difficulty } from '../../src/core/types.ts';
 import { normalizeWord } from '../../src/engines/puzzles/wordsearch.ts';
 import { translate } from '../../src/i18n/strings.ts';
 import { checkCustom } from '../../src/engines/custom.ts';
-import { GAP_PT, LABEL_PT, MIN_CELL_PT, contentBox, type WorkbookOptions } from '../../src/pdf/layout.ts';
+import {
+  GAP_PT,
+  KEY_CELL,
+  LABEL_PT,
+  MIN_CELL_PT,
+  MIN_KEY_CELL_PT,
+  contentBox,
+  type WorkbookOptions,
+} from '../../src/pdf/layout.ts';
 import { newSectionDims } from '../../src/pdf/logic-y.ts';
 import { logicLayoutFits, logicPerPage } from '../../src/pdf/workbook.ts';
 import {
   LOGIC_PER_PAGE,
+  MIN_CLUE_PT,
   drawLogic,
   logicArrangement,
   logicDims,
+  logicKeyMinUnit,
   type LogicDrawOptions,
   type TextInk,
 } from '../../src/pdf/logic.ts';
@@ -271,6 +281,60 @@ describe('logic puzzles in PDF workbooks (Release G, D-69)', () => {
         expect((await texts(cry, true)).length).toBe(2 * cells.length);
         expect((await texts(cry, false)).length).toBe(cells.length + cells.filter((id) => cry.givens[id]).length);
       }
+  });
+
+  it('design 3 (D-90): a small key has no text below 5 points and still every answer; designs 1 and 2 are unchanged', async () => {
+    let left = 0;
+    for (const kind of LOGIC_KINDS)
+      for (const level of [1, 3, 5] as Difficulty[]) {
+        const p = make(kind, level, 'small', 'en') as PrintableLogic;
+        const u = Math.max(MIN_KEY_CELL_PT * 0.75, logicKeyMinUnit(p), KEY_CELL.compact);
+        const texts = async (readable: boolean, unit = u, solution = true) => {
+          const r = await recorder();
+          const out: { s: string; size: number }[] = [];
+          const { draw, centered } = r.ink;
+          r.ink.draw = (...a) => (out.push({ s: a[1], size: a[4] }), draw(...a));
+          r.ink.centered = (...a) => (out.push({ s: a[1], size: a[4] }), centered(...a));
+          drawLogic(r.page, r.ink, p, 0, 700, unit, { ...opts(), readable }, solution);
+          return out;
+        };
+        const [before, now] = [await texts(false), await texts(true)];
+        expect(Math.min(9, ...now.map((x) => x.size)), p.id).toBeGreaterThanOrEqual(MIN_CLUE_PT);
+        expect(now, p.id).toEqual(before.filter((x) => x.size >= MIN_CLUE_PT));
+        left += before.length - now.length;
+        // the puzzle itself keeps everything at every size
+        expect(await texts(true, 12, false), p.id).toEqual(await texts(false, 12, false));
+      }
+    expect(left).toBeGreaterThan(50);
+  });
+
+  it('design 3 (D-90): the rules take room from the boards, never their legibility', () => {
+    const o = {
+      pageSize: 'A4',
+      orientation: 'landscape',
+      marginMm: 15,
+      titleSize: 16,
+      gridLine: 0.8,
+      pageNumbers: true,
+      answerKey: 'none',
+      language: 'ar',
+      design: 3,
+      rules: true,
+    } as WorkbookOptions;
+    let fewer = 0;
+    for (const kind of LOGIC_KINDS)
+      for (const wanted of LOGIC_PER_PAGE) {
+        const list = [make(kind, 5, 'rules', 'ar') as PrintableLogic];
+        const text = translate('ar', `logic.rules.${kind}`);
+        const n = logicPerPage(list, wanted, o);
+        expect(n === 1 || logicLayoutFits(list, n, o, false, text), `${kind} ${wanted}`).toBe(true);
+        if (n < logicPerPage(list, wanted, { ...o, rules: false })) fewer++;
+        // designs before 3 have no rules, whatever else is stored
+        expect(logicPerPage(list, wanted, { ...o, design: 2 })).toBe(
+          logicPerPage(list, wanted, { ...o, rules: false }),
+        );
+      }
+    expect(fewer).toBeGreaterThan(0);
   });
 
   it('ink saving: Kakuro clue numbers are drawn in an explicit colour on the block fill', async () => {

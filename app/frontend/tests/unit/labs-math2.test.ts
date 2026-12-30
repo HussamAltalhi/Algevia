@@ -16,7 +16,7 @@ import { binSums, dataList, drawSamples, measures, pointList, regression } from 
 import { HOLE, insertAt } from '../../src/labs/insert.ts';
 import { MAX_HTML, MAX_NESTING, MAX_TEX, readTex, SNIPPETS } from '../../src/labs/latex.ts';
 import { setSettings } from '../../src/settings/store.ts';
-import { renderTex } from '../../src/ui/kit.tsx';
+import { renderTex } from '../../src/ui/math.tsx';
 import type { Panel } from '../../src/ui/labs/kit.tsx';
 import latex, { inspect } from '../../src/ui/labs/items/latex-editor.tsx';
 import probability from '../../src/ui/labs/items/probability.tsx';

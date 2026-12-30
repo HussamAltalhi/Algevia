@@ -282,6 +282,6 @@ checks:
       by: claims
       claims:
         - '[i for i, v in enumerate(given.entries) if v == (Matrix([[0] + [1] * int(given.deg)] + [[1] + [0] * int(given.deg) for i in range(int(given.deg))]) ** 2)[0, 0]] == [answer]'
-practice: { categories: [C35], tool: discrete }
+practice: { categories: [C35] }
 related: [les-graph-algorithms, les-routing, les-matrix-equation, les-det-3x3, les-combinatorics]
 provenance: { text: original, data: synthetic }

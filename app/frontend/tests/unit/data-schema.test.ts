@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { validateData } from '../../scripts/validate-data.ts';
+import { ALL_CATEGORIES } from '../../src/engines/math/registry.ts';
 
 const FRONT = resolve(import.meta.dirname, '../..');
 const DATA = join(FRONT, 'public/data');
@@ -42,6 +43,20 @@ function mutate(dir: string, file: string, edit: (doc: Json) => void) {
   edit(doc);
   writeFileSync(join(dir, file), JSON.stringify(doc));
 }
+
+// A name may be corrected in the app while published files stay byte-identical; then the app records what they say (D-90)
+it('the published names of the categories are those of the app, or the ones it records as published', () => {
+  const roots = readdirSync(DATA, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !['mathematics', 'dictionaries', 'learn'].includes(e.name))
+    .map((e) => join(DATA, e.name, 'manifest.json'));
+  const published = [join(DATA, 'manifest.json'), ...roots].flatMap((f) => readJson(f).categories as Json[]);
+  expect(published.map((c) => c.id).sort()).toEqual(ALL_CATEGORIES.map((c) => c.id).sort());
+  for (const c of published) {
+    const own = ALL_CATEGORIES.find((x) => x.id === c.id)!;
+    expect([c.nameEn, c.nameAr], c.id).toEqual([own.nameEn, own.publishedAr ?? own.nameAr]);
+  }
+  expect(ALL_CATEGORIES.filter((c) => c.publishedAr).map((c) => c.id)).toEqual(['CS20']);
+});
 
 beforeAll(() => {
   base = mkdtempSync(join(tmpdir(), 'algevia-schema-'));

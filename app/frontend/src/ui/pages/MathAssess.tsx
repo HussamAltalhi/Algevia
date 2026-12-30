@@ -1,6 +1,16 @@
 // FB-05/FB-06 (owner feedback, D-62): Practice and Test modes on the Mathematics and Mixed Practice pages. Browse
 // mode (the existing page) never records anything; these two record learning sessions (src/learning).
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { ChevronLeft, ChevronRight, Flag, FlagOff, Lightbulb, ListChecks, RotateCcw, Send } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { answerSpec, emptyAnswer, isBlank, type Assessment, assess, type TypedAnswer } from '../../learning/assess.ts';
@@ -47,8 +57,9 @@ import { getSession } from '../../learning/store.ts';
 import { ReasonChip } from '../learning.tsx';
 import { leaveStatus, MAX_RESUME } from '../../learning/continuity.ts';
 import { AnswerForm, AnswerText, OutcomeBadge } from '../assessment.tsx';
-import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
-import { Loading, Pager, TableFrame } from '../parts.tsx';
+import { Btn, Card, ConfirmBtn, Field, LevelBadge, NumInput, Select, useT } from '../kit.tsx';
+import { MathTex, Steps } from '../math.tsx';
+import { Loading, Pager, TableFrame, linkButton } from '../parts.tsx';
 import { catName } from '../learning.tsx';
 import { QuestionTex } from '../Diagram.tsx';
 import { examOf, examPhase, sectionRanges } from '../../learning/exam.ts';
@@ -90,7 +101,9 @@ interface PracticeState {
  * and completed when the batch changes or the owner leaves the mode.
  */
 export function PracticeRunner({
-  items,
+  items: batch,
+  shows,
+  noMatch,
   single,
   language,
   origin,
@@ -99,6 +112,10 @@ export function PracticeRunner({
   onSession,
 }: {
   items: Exercise[];
+  /** the page's filter: it chooses what is shown, the batch and the session stay the same */
+  shows?: (ex: Exercise) => boolean;
+  /** what stands there when the filter leaves nothing */
+  noMatch?: ReactNode;
   single: boolean;
   language: 'ar' | 'en';
   /** Release A: Smart Practice, review or Daily Challenge batch (recorded in the session; reasons shown) */
@@ -119,11 +136,12 @@ export function PracticeRunner({
   const [page, setPage] = useState(0);
   const session = useRef<LearningSession | null>(null);
   const PAGE = 10;
+  const items = useMemo(() => (shows ? batch.filter(shows) : batch), [batch, shows]);
 
   // a new batch starts from blank answers (state adjusted while rendering, as React recommends)
-  const [shownItems, setShownItems] = useState(items);
-  if (shownItems !== items) {
-    setShownItems(items);
+  const [shownBatch, setShownBatch] = useState(batch);
+  if (shownBatch !== batch) {
+    setShownBatch(batch);
     setState({});
     setIndex(0);
     setPage(0);
@@ -147,12 +165,12 @@ export function PracticeRunner({
         });
       }
     };
-  }, [items, clock, complete]);
+  }, [batch, clock, complete]);
   // Release N: continue a paused practice — the same session (id, items, answers, active time) for the same batch
   const resumed = useRef(false);
   useEffect(() => {
     if (!resume || resumed.current || session.current || resume.status !== 'active') return;
-    const ids = items.map((e) => e.id).join(',');
+    const ids = batch.map((e) => e.id).join(',');
     if (!resume.batch || resume.batch.map((r) => r.id).join(',') !== ids) return;
     resumed.current = true;
     session.current = resume;
@@ -160,7 +178,7 @@ export function PracticeRunner({
     const restored: Record<string, PracticeState> = {};
     for (const it of resume.items) {
       if (it.kind !== 'math') continue;
-      const ex = items.find((e) => e.id === it.ref.id);
+      const ex = batch.find((e) => e.id === it.ref.id);
       if (!ex) continue;
       const lastAttempt = it.attempts[it.attempts.length - 1];
       restored[ex.id] = {
@@ -173,7 +191,7 @@ export function PracticeRunner({
     }
     // after this commit (the batch reset above runs while rendering)
     queueMicrotask(() => setState(restored));
-  }, [resume, items, clock]);
+  }, [resume, batch, clock]);
   // Release N: Smart Practice may plan a length; it is a guide shown beside the batch and never ends the session
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -190,7 +208,7 @@ export function PracticeRunner({
         clock.reset();
         s = newSession('math', 'practice', language, [], origin ? { origin } : {});
         // Release N: the batch is kept (up to MAX_RESUME exercises) so an unfinished practice can be resumed
-        if (items.length <= MAX_RESUME) s = { ...s, batch: items.map((e) => mathRef(e, dataset)) };
+        if (batch.length <= MAX_RESUME) s = { ...s, batch: batch.map((e) => mathRef(e, dataset)) };
         onSession?.(s.id);
       }
       const at = s.items.findIndex((i) => i.kind === 'math' && i.ref.id === ex.id);
@@ -203,7 +221,7 @@ export function PracticeRunner({
       session.current = s;
       session.current = await saveSession(s);
     },
-    [clock, language, origin, items, onSession],
+    [clock, language, origin, batch, onSession],
   );
 
   const st = (id: string, ex: Exercise): PracticeState =>
@@ -330,9 +348,9 @@ export function PracticeRunner({
     );
   };
 
-  if (!items.length) return <p className="text-sub">{t('practice.empty')}</p>;
+  if (!items.length) return batch.length ? noMatch : <p className="text-sub">{t('practice.empty')}</p>;
   // D-72: answers typed as expressions (roots, i, √) get their own note; each field also shows its accepted notation
-  const practiceNote = items.some(
+  const practiceNote = batch.some(
     (e) => e.answer.value && typeof e.answer.value === 'object' && 'form' in e.answer.value,
   )
     ? 'assess.practiceNoteForms'
@@ -343,7 +361,7 @@ export function PracticeRunner({
       {t(usedMin >= origin.minutes ? 'practice.planReached' : 'practice.plan', { m: origin.minutes, u: usedMin })}
     </p>
   ) : null;
-  const pauseNote = items.length <= MAX_RESUME ? <p className="text-xs text-sub">{t('practice.pauseNote')}</p> : null;
+  const pauseNote = batch.length <= MAX_RESUME ? <p className="text-xs text-sub">{t('practice.pauseNote')}</p> : null;
   if (single) {
     const i = Math.min(index, items.length - 1);
     return (
@@ -356,7 +374,7 @@ export function PracticeRunner({
           <Btn onClick={() => setIndex(Math.max(0, i - 1))} disabled={i === 0}>
             {t.lang === 'ar' ? <ChevronRight size={14} /> : <ChevronLeft size={14} />} {t('practice.prevEx')}
           </Btn>
-          <span className="text-sm text-sub">{`${i + 1} / ${items.length}`}</span>
+          <span className="text-sm text-sub" dir="ltr">{`${i + 1} / ${items.length}`}</span>
           <Btn onClick={() => setIndex(Math.min(items.length - 1, i + 1))} disabled={i >= items.length - 1}>
             {t('practice.nextEx')} {t.lang === 'ar' ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
           </Btn>
@@ -365,13 +383,14 @@ export function PracticeRunner({
     );
   }
   const pages = Math.max(1, Math.ceil(items.length / PAGE));
+  const at = Math.min(page, pages - 1);
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-sub">{t(practiceNote)}</p>
       {planLine}
       {pauseNote}
-      {items.slice(page * PAGE, (page + 1) * PAGE).map((ex, k) => card(ex, page * PAGE + k + 1))}
-      <Pager page={page} pages={pages} onPage={(p) => setPage(p)} />
+      {items.slice(at * PAGE, (at + 1) * PAGE).map((ex, k) => card(ex, at * PAGE + k + 1))}
+      <Pager page={at} pages={pages} onPage={(p) => setPage(p)} />
     </div>
   );
 }
@@ -409,6 +428,7 @@ export function TestRunner({
   load,
   language,
   launch,
+  onRunning,
   onRetryIncorrect,
 }: {
   /** the page's current selection, used for a new test */
@@ -424,6 +444,8 @@ export function TestRunner({
     counts?: number[];
     resume?: string;
   } | null;
+  /** from the instructions of a test to its submission: the page shows nothing else then */
+  onRunning: (running: boolean) => void;
   onRetryIncorrect: (exercises: Exercise[]) => void;
 }) {
   const t = useT();
@@ -434,10 +456,16 @@ export function TestRunner({
     return counts && { exercises: launch.exercises, config: cfg, counts, repeatOf: launch.repeatOf };
   });
   const [phase, setPhase] = useState<Phase>(ready ? 'ready' : 'setup');
+  const underWay = phase === 'ready' || phase === 'running' || phase === 'review';
+  useLayoutEffect(() => {
+    onRunning(underWay);
+    return () => onRunning(false);
+  }, [underWay, onRunning]);
   const [session, setSession] = useState<LearningSession | null>(null);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<string, TypedAnswer>>({});
+  const [drafts, setDrafts] = useState<Record<string, string>>({}); // SQL that was typed, run or not
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [resumable, setResumable] = useState<LearningSession | null>(null);
@@ -469,6 +497,7 @@ export function TestRunner({
     pausedAt.current = null;
     touched.current.clear();
     typed.current = false;
+    setDrafts({});
   };
 
   /** The configuration of a new test from the page's selection and the choices above. */
@@ -841,15 +870,7 @@ export function TestRunner({
           </Field>
           {kind === 'speed' && (
             <Field label={t('test.speedQty')}>
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={speedQty}
-                onChange={(e) => setSpeedQty(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
-                className="focus-ring w-24 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
-                data-testid="speed-qty"
-              />
+              <NumInput min={1} max={100} value={speedQty} onValue={setSpeedQty} data-testid="speed-qty" />
             </Field>
           )}
         </div>
@@ -869,9 +890,14 @@ export function TestRunner({
                   when: new Date(resumable.startedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en'),
                 })}
               </Btn>
-              <Btn variant="ghost" onClick={() => void discard(resumable)} disabled={busy}>
-                {t('assess.test.discard')}
-              </Btn>
+              <ConfirmBtn
+                label={t('assess.test.discard')}
+                yes={t('resume.discard')}
+                confirm={t('test.discardConfirm')}
+                onConfirm={() => void discard(resumable)}
+                disabled={busy}
+                testId="discard-test"
+              />
             </>
           )}
         </div>
@@ -995,7 +1021,7 @@ export function TestRunner({
             </p>
           )}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="test-summary">
-            <Stat label={t('assess.score')} value={`${sum.earned} / ${sum.possible}`} />
+            <Stat label={t('assess.score')} value={`\u2066${sum.earned} / ${sum.possible}\u2069`} />
             <Stat
               label={t('assess.percent')}
               value={sum.percent === null ? '—' : `${sum.percent}%`}
@@ -1008,7 +1034,7 @@ export function TestRunner({
             {deadlineOf(session) !== null && <Stat label={t('test.timeUsed')} value={fmtDuration(p.usedMs)} />}
             <Stat
               label={t('test.secondsPerAnswer')}
-              value={p.secondsPerAnswer === null ? '—' : `${p.secondsPerAnswer} s`}
+              value={p.secondsPerAnswer === null ? '—' : t('perf.mental.seconds', { n: p.secondsPerAnswer })}
             />
             {tk === 'speed' && (
               <Stat
@@ -1056,7 +1082,7 @@ export function TestRunner({
             {session.config?.path && (
               <a
                 href={`#/diagnostic?p=${session.config.path}`}
-                className="focus-ring inline-flex items-center rounded-md border border-transparent bg-accent px-2.5 py-1.5 text-sm font-medium text-accent-ink hover:opacity-90"
+                className={linkButton(true)}
                 data-testid="diagnostic-back"
               >
                 {t('dia.back')}
@@ -1208,7 +1234,7 @@ export function TestRunner({
     // a new section is a new card: what is typed cannot run on into its first question, and its heading gets the focus
     <Card
       key={exam && stage?.phase === 'section' ? `section-${stage.section}` : 'test'}
-      title={`${t('assess.test.question')} ${at + 1} / ${exercises.length}`}
+      title={`${t('assess.test.question')} \u2066${at + 1} / ${exercises.length}\u2069`}
       arrive={!!exam}
     >
       {exam && stage?.phase === 'section' && (
@@ -1233,11 +1259,14 @@ export function TestRunner({
         </div>
         {spec.assessable ? (
           <AnswerForm
+            key={ex.id}
             spec={spec}
             value={answers[ex.id] ?? emptyAnswer(spec)}
             onChange={change}
             idPrefix={ex.id}
             onSubmit={() => go(at + 1)}
+            draft={drafts[ex.id]}
+            onDraft={(sql) => setDrafts((d) => ({ ...d, [ex.id]: sql }))}
           />
         ) : (
           <p className="text-sm text-sub">{t('assess.unassessable')}</p>

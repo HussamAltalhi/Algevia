@@ -5,7 +5,7 @@ import { Rng } from '../core/rng.ts';
 import type { Difficulty, Exercise } from '../core/types.ts';
 import { loadFromCorpus } from '../data/corpus.ts';
 import { runInWorker } from '../workers/client.ts';
-import { ALL_CATEGORIES } from '../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../engines/catalog.ts';
 import { examUsedMs, readExam } from './exam.ts';
 import { finalOutcome } from './scoring.ts';
 import type { Confidence, LearningSession, MathItem, TestConfig, TestKind } from './types.ts';

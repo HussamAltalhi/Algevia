@@ -166,6 +166,6 @@ checks:
     check:
       by: claims
       claims: ['[i for i, (a, b, c, d) in enumerate(given.options) if a == c and b == d] == [answer]']
-practice: { categories: [C04], tool: functions, tutor: equation }
+practice: { categories: [C04], tutor: equation }
 related: [les-linear-system]
 provenance: { text: original, data: synthetic }

@@ -539,10 +539,10 @@ function parseProblem(e: ParseError): Read<never> {
       'Put the number of a function in brackets: sin(30).',
       'اكتب ما تُحسب له الدالة بين قوسين: \u2066sin(30)\u2069.',
     );
-  if (m === 'unexpected end') return say('Something is missing at the end.', 'ينقص شيء في نهاية العبارة.');
+  if (m === 'unexpected end') return say('Something is missing at the end.', 'ينقص شيء في نهاية التعبير.');
   return say(
     'This cannot be read. Check the signs and brackets; the decimal sign is a point, and a comma only separates two numbers of a function.',
-    'لا تمكن قراءة العبارة. راجع الإشارات والأقواس. الفاصلة العشرية نقطة، أما الفاصلة العادية فتفصل بين عددي دالة فقط.',
+    'لا تمكن قراءة التعبير. راجع الإشارات والأقواس. الفاصلة العشرية نقطة، أما الفاصلة العادية فتفصل بين عددي دالة فقط.',
   );
 }
 

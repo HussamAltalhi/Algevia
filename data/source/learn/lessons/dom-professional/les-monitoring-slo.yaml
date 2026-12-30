@@ -22,7 +22,7 @@ theory:
           ar: 'تجمع المراقبة (monitoring) ثلاثة أنواع من البيانات. المقاييس (metrics) أعداد تتغير مع الزمن، مثل الطلبات في الدقيقة. والسجلات النصية (logs) تصف أحداثًا مفردة. والتتبعات (traces) تتبع طلبًا واحدًا عبر كل أجزاء النظام. تبيّن المقاييس أن هناك مشكلة، وتساعد التتبعات والسجلات النصية على معرفة مكانها وسببها.'
       - p:
           en: 'A busy processor is not a problem as long as the answers come in time. The measure of the quality of a service is therefore taken where the user stands: the share of good requests among all requests. "Good" has to be defined, for example: answered without an error within 300 ms.'
-          ar: 'المعالج المشغول ليس مشكلة ما دامت الأجوبة تصل في وقتها. لذلك يؤخذ مقياس جودة الخدمة من موقع المستخدم: نسبة الطلبات الجيدة من بين كل الطلبات. ويجب تعريف كلمة «جيد»، مثل: أُجيب عن الطلب دون خطأ خلال 300 ملّي ثانية.'
+          ar: 'المعالج المشغول ليس مشكلة ما دامت الأجوبة تصل في وقتها. لذلك يؤخذ مقياس جودة الخدمة من موقع المستخدم: نسبة الطلبات الجيدة من بين كل الطلبات. ويجب تعريف كلمة «جيد»، مثل: أُجيب عن الطلب دون خطأ خلال 300 ميلي ثانية.'
   - title: { en: 'The mean hides the slow ones', ar: 'المتوسط يخفي الطلبات البطيئة' }
     body:
       - p:
@@ -54,7 +54,7 @@ examples:
   - id: ex-mon-percentiles
     title: { en: 'Ten response times', ar: 'عشرة أزمنة استجابة' }
     problem:
-      - p: { en: 'Ten requests took these times in ms (made-up data): $120, 95, 110, 2400, 105, 130, 100, 115, 125, 90$. Find the mean, $p_{50}$, $p_{90}$ and $p_{99}$.', ar: 'استغرقت عشرة طلبات هذه الأزمنة بالملّي ثانية (بيانات مصطنعة لغرض التعليم): $120, 95, 110, 2400, 105, 130, 100, 115, 125, 90$. أوجد المتوسط و$p_{50}$ و$p_{90}$ و$p_{99}$.' }
+      - p: { en: 'Ten requests took these times in ms (made-up data): $120, 95, 110, 2400, 105, 130, 100, 115, 125, 90$. Find the mean, $p_{50}$, $p_{90}$ and $p_{99}$.', ar: 'استغرقت عشرة طلبات هذه الأزمنة بالميلي ثانية (بيانات مصطنعة لغرض التعليم): $120, 95, 110, 2400, 105, 130, 100, 115, 125, 90$. أوجد المتوسط و$p_{50}$ و$p_{90}$ و$p_{99}$.' }
     given: { t: [120, 95, 110, 2400, 105, 130, 100, 115, 125, 90] }
     steps:
       - text: { en: 'The sum is $3390$.', ar: 'المجموع $3390$.' }
@@ -181,8 +181,8 @@ applications:
       en: 'The same numbers serve a canary release: the new version may use only a small part of the budget before it is rolled back. A monthly look at what used most of the budget shows which cause deserves the next repair. That is a better guide than the memory of the worst night.'
       ar: 'تفيد الأعداد نفسها في الإصدار التجريبي المحدود: لا يجوز للإصدار الجديد أن يستهلك إلا جزءًا صغيرًا من الميزانية قبل التراجع عنه. والنظر كل شهر في أكبر ما استهلك الميزانية يبيّن أي سبب يستحق الإصلاح التالي، وهو أصدق من ذكرى أصعب ليلة.'
 mistakes:
-  - wrong: { en: 'Reading $p_{95} = 400$ ms as "95 % of the requests take 400 ms".', ar: 'قراءة $p_{95} = 400$ ملّي ثانية على أنها «95 % من الطلبات تستغرق 400 ملّي ثانية».' }
-    right: { en: 'At least 95 % take at most 400 ms. How slow the rest is, this number does not say.', ar: '95 % على الأقل تستغرق 400 ملّي ثانية على الأكثر. ولا يقول هذا العدد كم تبلغ بقية الأزمنة.' }
+  - wrong: { en: 'Reading $p_{95} = 400$ ms as "95 % of the requests take 400 ms".', ar: 'قراءة $p_{95} = 400$ ميلي ثانية على أنها «95 % من الطلبات تستغرق 400 ميلي ثانية».' }
+    right: { en: 'At least 95 % take at most 400 ms. How slow the rest is, this number does not say.', ar: '95 % على الأقل تستغرق 400 ميلي ثانية على الأكثر. ولا يقول هذا العدد كم تبلغ بقية الأزمنة.' }
   - wrong: { en: 'Setting an objective without a period.', ar: 'وضع هدف بلا مدة.' }
     right: { en: 'The budget exists only for a period. Say "in 30 days".', ar: 'لا توجد ميزانية إلا لمدة محددة. قل «خلال 30 يومًا».' }
   - wrong: { en: 'Regarding an unused budget as the best result.', ar: 'اعتبار الميزانية التي لم تُستهلك أفضل نتيجة.' }
@@ -227,11 +227,11 @@ checks:
     check: { by: claims, claims: ['given.options[int(answer)] * given.r == given.days'] }
   - id: chk-mon-meaning
     ask:
-      - p: { en: 'The mean response time is 200 ms, and $p_{95}$ is 3000 ms. What follows?', ar: 'متوسط زمن الاستجابة 200 ملّي ثانية، و$p_{95}$ هو 3000 ملّي ثانية. ماذا يُستنتج من ذلك؟' }
+      - p: { en: 'The mean response time is 200 ms, and $p_{95}$ is 3000 ms. What follows?', ar: 'متوسط زمن الاستجابة 200 ميلي ثانية، و$p_{95}$ هو 3000 ميلي ثانية. ماذا يُستنتج من ذلك؟' }
     options:
-      - { en: 'Almost all requests take 3000 ms.', ar: 'تستغرق كل الطلبات تقريبًا 3000 ملّي ثانية.' }
-      - { en: 'At least 5 % of the requests take 3000 ms or longer.', ar: 'تستغرق 5 % من الطلبات على الأقل 3000 ملّي ثانية أو أكثر.' }
-      - { en: 'The slowest request took 3000 ms.', ar: 'استغرق أبطأ طلب 3000 ملّي ثانية.' }
+      - { en: 'Almost all requests take 3000 ms.', ar: 'تستغرق كل الطلبات تقريبًا 3000 ميلي ثانية.' }
+      - { en: 'At least 5 % of the requests take 3000 ms or longer.', ar: 'تستغرق 5 % من الطلبات على الأقل 3000 ميلي ثانية أو أكثر.' }
+      - { en: 'The slowest request took 3000 ms.', ar: 'استغرق أبطأ طلب 3000 ميلي ثانية.' }
       - { en: 'The service is fast for everybody, because the mean is small.', ar: 'الخدمة سريعة للجميع، لأن المتوسط صغير.' }
     correct: [1]
     explain:

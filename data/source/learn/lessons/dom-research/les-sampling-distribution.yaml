@@ -279,6 +279,6 @@ checks:
       en: 'The chart shows single results, and all faces stay equally likely: $\frac{6000}{6} = 1000$ each. A bell would appear if one took the mean of many rolls, again and again, and drew these means.'
       ar: 'يعرض المخطط نتائج مفردة، وتبقى الأوجه كلها متساوية الاحتمال: $\frac{6000}{6} = 1000$ لكل منها. ويظهر الجرس لو أُخذ متوسط رميات كثيرة مرة بعد مرة ثم رُسمت هذه المتوسطات.'
     check: { by: claims, claims: ['given.options[int(answer)] * given.faces == given.rolls[0]'] }
-practice: { categories: [C23, C24], tool: probability }
+practice: { categories: [C23, C24] }
 related: [les-descriptive-statistics, les-probability, les-sampling-methods, les-confidence-intervals]
 provenance: { text: original, data: synthetic }

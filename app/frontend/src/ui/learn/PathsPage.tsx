@@ -8,12 +8,13 @@ import type { LearnIndex, Path } from '../../learn/types.ts';
 import { pathProgress } from '../../learning/pathprogress.ts';
 import { isFinished } from '../knowledge.ts';
 import { Btn, Card, useT } from '../kit.tsx';
-import { EmptyState, PageHeader, ProgressBar } from '../parts.tsx';
+import { EmptyState, PageHeader, ProgressBar, linkButton } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
 import { BookmarkButton } from './BookmarkButton.tsx';
 import { ContentNotes } from './ContentNotes.tsx';
-import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
-import { LessonRow, linkButton, tile } from './shared.tsx';
+import { Say, Txt } from './content.tsx';
+import { Name, ReadingSelect, Show, useWords } from './names.tsx';
+import { LessonRow, tile } from './shared.tsx';
 import { pathSteps, StepRow, World, type WorldData } from './world.tsx';
 
 const SHOWN = 3;
@@ -118,14 +119,14 @@ export default function PathsPage() {
             pathsByDomain(x).map(({ d, paths }) => (
               <section key={d.id} aria-labelledby={`paths-${d.id}`} className="flex flex-col gap-3">
                 <h2 id={`paths-${d.id}`} className="text-lg font-semibold">
-                  <Say b={d.title} />
+                  <Name b={d.title} />
                 </h2>
                 <ul className="grid gap-3 md:grid-cols-2">
                   {paths.map((q) => (
                     <li key={q.id}>
                       <a href={`#/paths?p=${q.id}`} className={`${tile} h-full`} data-path={q.id}>
                         <span className="font-medium">
-                          <Say b={q.title} />
+                          <Name b={q.title} />
                         </span>
                         <span className="mt-1 block text-sm text-sub">
                           <Say b={q.summary} />

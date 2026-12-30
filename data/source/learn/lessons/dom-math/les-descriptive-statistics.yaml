@@ -267,6 +267,6 @@ checks:
       en: 'The five screws are a sample, and the question is about the delivery. So divide by $5 - 1$: $\frac{12}{4} = 3$. Dividing by $5$ would describe only these five screws.'
       ar: 'البراغي الخمسة عينة والسؤال عن الشحنة. فاقسم على $5 - 1$: $\frac{12}{4} = 3$. أما القسمة على $5$ فتصف هذه البراغي الخمسة وحدها.'
     check: { by: claims, claims: ['given.options[int(answer)] * (given.n - 1) == given.ss'] }
-practice: { categories: [C24], tool: probability }
+practice: { categories: [C24] }
 related: [les-probability, les-integral, les-linear-equation-fractions]
 provenance: { text: original, data: synthetic }

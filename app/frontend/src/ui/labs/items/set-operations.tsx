@@ -21,7 +21,7 @@ import {
   type SetExpr,
 } from '../../../labs/sets.ts';
 import type { Bi } from '../../../learn/types.ts';
-import { MathTex } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { Alert } from '../../parts.tsx';
 import { SERIES } from '../../viz/Plot.tsx';
 import {
@@ -72,7 +72,7 @@ function ExprField({ label, f, testId }: { label: Bi; f: FieldState<SetExpr>; te
         className="flex flex-wrap gap-1"
         dir="ltr"
         role="group"
-        aria-label={w(bi('Insert into the expression', 'أدرج في العبارة'))}
+        aria-label={w(bi('Insert into the expression', 'أدرج في التعبير'))}
       >
         {KEYS.map((k) => (
           <Key key={k.put} label={k.name && w(k.name)} onClick={() => insert(k.put)} testId={`${testId}-${k.put}`}>
@@ -275,7 +275,7 @@ function Calculate({ start }: { start: CalcStart }) {
           testId="set-U"
         />
       </div>
-      <ExprField label={bi('Expression', 'العبارة')} f={e} testId="set-expr" />
+      <ExprField label={bi('Expression', 'التعبير')} f={e} testId="set-expr" />
       {!g ? (
         <FixInput />
       ) : lost.length ? (
@@ -302,7 +302,7 @@ function Solution({ e, g }: { e: SetExpr; g: Given }) {
   return (
     <>
       <div className="min-w-0 text-sm">
-        <span className="text-sub">{w(bi('Read as', 'قُرئت العبارة هكذا'))}</span> <MathTex tex={exprTex(e)} />
+        <span className="text-sub">{w(bi('Read as', 'قُرئ التعبير هكذا'))}</span> <MathTex tex={exprTex(e)} />
       </div>
       <Item title={bi('Result', 'النتيجة')} testId="set-result">
         <SetText xs={result} /> <CopyBtn text={result.length ? `{${result.join(', ')}}` : '∅'} testId="set-copy" />
@@ -349,7 +349,7 @@ function Solution({ e, g }: { e: SetExpr; g: Given }) {
         <Text
           b={bi(
             'The hatched part belongs to the expression. The numbers count the elements in each region.',
-            'الجزء المخطط هو ما تعنيه العبارة، والأعداد هي عدد العناصر في كل منطقة.',
+            'الجزء المخطط هو ما يعنيه التعبير، والأعداد هي عدد العناصر في كل منطقة.',
           )}
         />
       </Note>
@@ -375,8 +375,8 @@ function Equal({ start }: { start: { l: string; r: string } }) {
   const r = useField(start.r, setExpr);
   return (
     <div className="flex flex-col gap-4">
-      <ExprField label={bi('First expression', 'العبارة الأولى')} f={l} testId="eq-left" />
-      <ExprField label={bi('Second expression', 'العبارة الثانية')} f={r} testId="eq-right" />
+      <ExprField label={bi('First expression', 'التعبير الأول')} f={l} testId="eq-left" />
+      <ExprField label={bi('Second expression', 'التعبير الثاني')} f={r} testId="eq-right" />
       {l.value && r.value ? <Verdict l={l.value} r={r.value} /> : <FixInput />}
     </div>
   );
@@ -424,7 +424,7 @@ function Verdict({ l, r }: { l: SetExpr; r: SetExpr }) {
         ))}
       </div>
       <DataTable
-        label={w(bi('Regions of both expressions', 'مناطق العبارتين'))}
+        label={w(bi('Regions of both expressions', 'مناطق التعبيرين'))}
         testId="eq-regions"
         ltr={false}
         mark={(k) => apart.includes(all[k])}
@@ -445,7 +445,7 @@ function Verdict({ l, r }: { l: SetExpr; r: SetExpr }) {
           <Text
             b={bi(
               'An example with $U = \\{1\\}$ in which they differ:',
-              'مثال تختلف فيه العبارتان، وفيه $U = \\{1\\}$:',
+              'مثال يختلف فيه التعبيران، وفيه $U = \\{1\\}$:',
             )}
           />{' '}
           {shown.map((n) => (
@@ -471,8 +471,8 @@ export default [
         `اكتب العناصر وبينها فواصل أو مسافات: أعداد أو كلمات قصيرة، وبحد أقصى ${MAX_ELEMENTS} عنصرًا في المجموعة.`,
       ),
       bi(
-        "Use the buttons or type words: union, intersect, minus, xor, not. $A'$ comes first, then $\\cap$, then the others from left to right; brackets change the order.",
-        "استعمل الأزرار أو اكتب الكلمات: اتحاد، تقاطع، فرق، متممة. تُحسب $A'$ أولًا ثم $\\cap$ ثم بقية العمليات من اليسار إلى اليمين، وتغيّر الأقواس هذا الترتيب.",
+        "Use the buttons or type words: union, intersect, minus, xor, not. $A'$ comes first, then $\\cap$, then the others from left to right; brackets change the order. This order is the rule of this tool; the lessons always write the brackets.",
+        "استعمل الأزرار أو اكتب الكلمات: اتحاد، تقاطع، فرق، متممة. وللفرق التماثلي استعمل الزر △ أو الكلمة xor. تُحسب $A'$ أولًا ثم $\\cap$ ثم بقية العمليات من اليسار إلى اليمين، وتغيّر الأقواس هذا الترتيب. وهذا الترتيب قاعدة هذه الأداة، أما الدروس فتكتب الأقواس دائمًا.",
       ),
     ],
     exact: bi(
@@ -507,11 +507,11 @@ export default [
   }),
   panel<{ l: string; r: string }>({
     id: 'equal',
-    title: bi('Compare', 'مقارنة عبارتين'),
+    title: bi('Compare', 'مقارنة تعبيرين'),
     how: [
       bi(
         'Two expressions are equal for all sets exactly when they cover the same regions of the diagram.',
-        'تتساوى عبارتان مهما كانت المجموعات إذا غطتا المناطق نفسها من المخطط، وفي هذه الحالة فقط.',
+        'يتساوى تعبيران مهما كانت المجموعات إذا غطّيا المناطق نفسها من المخطط، وفي هذه الحالة فقط.',
       ),
       bi('Where they differ, a small example shows it.', 'وعند الاختلاف يبيّنه مثال صغير.'),
     ],

@@ -48,6 +48,7 @@
   variables:
     - { tex: 'a,\; b,\; c', means: { en: 'the coefficients in $ax^2 + bx + c = 0$, with their signs', ar: 'المعاملات في $ax^2 + bx + c = 0$ مع إشاراتها' } }
     - { tex: '\Delta', means: { en: 'the discriminant', ar: 'المميز' } }
+    - { tex: 'x', means: { en: 'the unknown; the sign $\pm$ gives its two values', ar: 'المجهول، وتعطي الإشارة $\pm$ قيمتيه' } }
   assumptions:
     - { en: 'All terms stand on one side and $0$ on the other.', ar: 'كل الحدود في طرف واحد، وفي الطرف الآخر $0$.' }
   conditions:
@@ -216,6 +217,7 @@
     - { tex: 'a_1,\; a_n', means: { en: 'the first and the last term of the sum', ar: 'الحد الأول والحد الأخير في المجموع' } }
     - { tex: 'd', means: { en: 'the common difference of neighbouring terms', ar: 'الفرق المشترك بين كل حدين متتاليين' } }
     - { tex: 'n', means: { en: 'the number of terms', ar: 'عدد الحدود' } }
+    - { tex: 'S_n', means: { en: 'the sum of the first $n$ terms', ar: 'مجموع أول $n$ من الحدود' } }
   conditions:
     - { en: '$n$ is a positive whole number, and the difference $d$ is the same everywhere. It may be negative or $0$.', ar: '$n$ عدد صحيح موجب، والفرق $d$ ثابت في المتتالية كلها، ويجوز أن يكون سالبًا أو $0$.' }
   example:
@@ -240,6 +242,7 @@
     - { tex: 'a_1', means: { en: 'the first term', ar: 'الحد الأول' } }
     - { tex: 'r', means: { en: 'the common ratio: each term divided by the one before it', ar: 'النسبة المشتركة: ناتج قسمة كل حد على الحد الذي قبله' } }
     - { tex: 'n', means: { en: 'the number of terms', ar: 'عدد الحدود' } }
+    - { tex: 'S_n', means: { en: 'the sum of the first $n$ terms', ar: 'مجموع أول $n$ من الحدود' } }
   conditions:
     - { en: 'The formula for the sum needs $r \neq 1$. For $r = 1$ all terms are equal and $S_n = n \cdot a_1$.', ar: 'يشترط قانون المجموع أن $r \neq 1$. وعندما $r = 1$ تتساوى كل الحدود ويكون $S_n = n \cdot a_1$.' }
     - { en: '$n$ is a positive whole number.', ar: '$n$ عدد صحيح موجب.' }

@@ -12,6 +12,7 @@ import type { Exercise, ImportCheck } from '../core/types.ts';
 import { byId, regenerate } from '../engines/math/registry.ts';
 import { loadById } from './corpus.ts';
 import { GENERATED_ID, PUBLISHED_ID } from './ids.ts';
+import { withoutImportMark } from './io.ts';
 
 export type RejectReason = 'modified' | 'regeneration' | 'unknown' | 'verifier';
 export interface Rejected {
@@ -37,14 +38,6 @@ function canonical(v: unknown): string {
         )
       : x,
   );
-}
-
-/** The record without the in-app import marker (it is never part of the trusted content). */
-export function withoutImportMark(e: Exercise): Exercise {
-  if (!e.provenance || !('importCheck' in e.provenance)) return e;
-  const provenance = { ...e.provenance };
-  delete provenance.importCheck;
-  return { ...e, provenance };
 }
 
 const mark = (e: Exercise, check: ImportCheck): Exercise => ({

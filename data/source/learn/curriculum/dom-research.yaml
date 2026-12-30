@@ -7,6 +7,7 @@ subjects:
     objectives:
       - { en: 'Turn a problem into a question, objectives and a testable hypothesis.', ar: 'تحويل المشكلة إلى سؤال وأهداف وفرضية قابلة للاختبار.' }
       - { en: 'Choose a design and a sample that can answer the question.', ar: 'اختيار تصميم وعينة يمكنهما الإجابة عن السؤال.' }
+      - { en: 'Evaluate a course, a product or a system against criteria fixed beforehand.', ar: 'تقييم دورة أو منتج أو نظام بمعايير حُددت مسبقًا.' }
       - { en: 'Report a study so that others can check it.', ar: 'كتابة تقرير عن الدراسة بحيث يستطيع الآخرون فحصها.' }
     assessment:
       - { en: 'Knowledge checks and worked examples of the lessons; there are no separate exercises.', ar: 'أسئلة الفهم والأمثلة المحلولة في الدروس؛ ولا توجد تمارين مستقلة.' }
@@ -31,6 +32,10 @@ subjects:
         title: { en: 'Validity, reliability and reproducibility', ar: 'الصدق والثبات وقابلية إعادة الإنتاج' }
         lessons:
           - { id: les-validity-reliability, status: published }
+      - id: top-evaluation-methods
+        title: { en: 'Evaluation: how good is it, for whom?', ar: 'التقييم: إلى أي حد هو جيد، ولمن؟' }
+        lessons:
+          - { id: les-evaluation-methods, status: published }
       - id: top-research-ethics-writing
         title: { en: 'Research ethics and scientific writing', ar: 'أخلاقيات البحث والكتابة العلمية' }
         lessons:

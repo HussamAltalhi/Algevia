@@ -30,7 +30,7 @@ Not for: the wording of a lesson (`algevia-lesson-authoring`), whether an exampl
 - `docs/EDUCATIONAL_CONTENT_SPEC.md` (files, identifiers, rules) and `app/frontend/schemas/learn/source.schema.json`.
 - The current structure in `data/source/learn/` (`curriculum/`, `concepts/`, `paths.yaml`) once content exists; the
   example course in `app/frontend/tests/fixtures/learn/`.
-- The exercise registry (`app/frontend/src/engines/math/registry.ts`) and puzzle kinds
+- The exercise categories (`app/frontend/src/engines/catalog.ts`) and puzzle kinds
   (`app/frontend/src/learning/types.ts`): read them, never a remembered count.
 - For 4.0 work, rows A03, A07, A08, C01–C18, D01, D03, G10 of `docs/ALGEVIA_4_REQUIREMENTS.md`
   (there C01–C18 are requirements; everywhere else C01 … C36 are exercise categories).

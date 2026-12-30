@@ -6,7 +6,7 @@ import { MAX_DEGREE, SERIES_OF, taylor, taylorBound, taylorError, type Series } 
 import { texNum } from '../../../core/tex.ts';
 import { peval, polyTex } from '../../../engines/math/m32/poly.ts';
 import { fmt, samplePieces } from '../../../viz/numeric.ts';
-import { MathTex } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import CalculusTool, { type CalculusStart } from '../../viz/CalculusTool.tsx';
 import { DASHES, Legend, Plot, SERIES } from '../../viz/Plot.tsx';
 import { bi, Choice, DataTable, FixInput, IntField, panel, Result, Text, TextField, useBi, useField } from '../kit.tsx';

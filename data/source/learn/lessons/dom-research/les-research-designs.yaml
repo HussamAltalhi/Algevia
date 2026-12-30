@@ -273,11 +273,11 @@ checks:
     ask:
       - p:
           en: 'In a qualitative study, 10 former customers are asked why they cancelled their subscription; 7 of them mention the price. Which sentence is justified?'
-          ar: 'سُئل 10 زبائن سابقين في دراسة نوعية لماذا ألغوا اشتراكهم، فذكر 7 منهم السعر. أي جملة لها ما يبررها؟'
+          ar: 'سُئل 10 عملاء سابقين في دراسة نوعية لماذا ألغوا اشتراكهم، فذكر 7 منهم السعر. أي جملة لها ما يبررها؟'
     options:
-      - { en: 'About 70 % of all customers who cancel do so because of the price.', ar: 'نحو 70 % من كل الزبائن الذين يلغون اشتراكهم يفعلون ذلك بسبب السعر.' }
+      - { en: 'About 70 % of all customers who cancel do so because of the price.', ar: 'نحو 70 % من كل العملاء الذين يلغون اشتراكهم يفعلون ذلك بسبب السعر.' }
       - { en: 'The study is worthless, because ten people are too few.', ar: 'الدراسة بلا قيمة، لأن عشرة أشخاص عدد قليل جدًا.' }
-      - { en: 'The price is one of the reasons, and the interviews can show how customers weigh it against others.', ar: 'السعر أحد الأسباب، ويمكن أن تبيّن المقابلات كيف يوازن الزبائن بينه وبين أسباب أخرى.' }
+      - { en: 'The price is one of the reasons, and the interviews can show how customers weigh it against others.', ar: 'السعر أحد الأسباب، ويمكن أن تبيّن المقابلات كيف يوازن العملاء بينه وبين أسباب أخرى.' }
     correct: [2]
     explain:
       en: 'The interviews were made to find and understand reasons. An estimated share needs a random sample of all customers who cancelled, and "too few" applies a quantitative standard to a study with another aim.'

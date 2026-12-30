@@ -89,7 +89,7 @@
   term: { en: 'decomposition', ar: 'تفكيك' }
   definition:
     en: 'Replacing a table by several tables with fewer columns that together contain all its columns.'
-    ar: 'استبدال عدة جداول أقل أعمدة بجدول واحد، على أن تضم معًا كل أعمدته.'
+    ar: 'وضع عدة جداول أقل أعمدة مكان جدول واحد، على أن تضم معًا كل أعمدته.'
   context:
     en: 'It is lossless if joining the parts always gives back exactly the original table.'
     ar: 'يكون التفكيك غير فاقد (ويقال أيضًا: تقسيم دون فقد) إذا أعاد ربط الأجزاء الجدول الأصلي تمامًا في كل الأحوال.'
@@ -113,7 +113,7 @@
   term: { en: 'prime attribute', ar: 'سمة أولية' }
   definition:
     en: 'An attribute that belongs to at least one candidate key. (An attribute is a column of the table.)'
-    ar: 'سمة تنتمي إلى مفتاح مرشح واحد على الأقل. (تسمّي بعض التمارين السمة «خاصية».)'
+    ar: 'سمة تنتمي إلى مفتاح مرشح واحد على الأقل. (السمة عمود في الجدول.)'
   domains: [dom-cs]
   related: [trm-candidate-key]
 - id: trm-normal-form

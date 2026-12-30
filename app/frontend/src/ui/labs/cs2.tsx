@@ -5,7 +5,8 @@ import { EPS, fsmOf, isDeterministic, MAX_DRAWN, stateSet, type Nfa } from '../.
 import { writeBool } from '../../labs/boolean.ts';
 import type { Diagram } from '../../core/diagram.ts';
 import { DiagramView } from '../Diagram.tsx';
-import { Btn, MathTex } from '../kit.tsx';
+import { Btn } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { bi, DataTable, Note, Text, useBi } from './kit.tsx';
 
 /** "F = …" in pieces, so that a long sum or product continues on the next line. */

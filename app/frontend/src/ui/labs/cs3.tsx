@@ -212,6 +212,7 @@ export function NetGraph({
       viewBox={`${x} ${y} ${wide} ${high}`}
       width={wide * 1.1}
       className="h-auto max-w-full text-ink"
+      direction="ltr"
       role="img"
       aria-label={label}
     >

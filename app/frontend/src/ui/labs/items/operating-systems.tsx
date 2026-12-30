@@ -7,7 +7,8 @@ import { anomalies, faultCount, pageSteps, POLICIES, translate, type Policy } fr
 import { bad, int, intList, latinDigits, ok, say, type Reader } from '../../../labs/read.ts';
 import { decisions, measures, METHODS, timeline, type Job, type Method, type Seg } from '../../../labs/schedule.ts';
 import type { Bi } from '../../../learn/types.ts';
-import { Btn, MathTex, useT } from '../../kit.tsx';
+import { Btn, useT } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { Alert, ChartFrame } from '../../parts.tsx';
 import { BitParts, Current, GridField, ltr, Mono, useFollow, useGrid, type GridColumn } from '../cs3.tsx';
 import {
@@ -278,9 +279,9 @@ function Scheduling({ start }: { start: SchedStart }) {
               )}
             />
           </Note>
-          <h3 className="text-sm font-semibold">
+          <h2 className="text-sm font-semibold">
             {w(bi('The methods compared (averages)', 'مقارنة الاستراتيجيات (متوسطات)'))}
-          </h3>
+          </h2>
           <DataTable
             label={w(bi('The methods compared (averages)', 'مقارنة الاستراتيجيات (متوسطات)'))}
             testId="sched-compare"
@@ -440,9 +441,9 @@ function Paging({ start }: { start: PageStart }) {
           <Result label={w(bi('Page faults', 'أخطاء الصفحات'))} kind="exact" testId="page-faults">
             <MathTex tex={String(r.steps.filter((s) => s.fault).length)} />
           </Result>
-          <h3 className="text-sm font-semibold">
+          <h2 className="text-sm font-semibold">
             {w(bi('Page faults by number of frames', 'أخطاء الصفحات بحسب عدد الإطارات'))}
-          </h3>
+          </h2>
           <DataTable
             label={w(bi('Page faults by number of frames', 'أخطاء الصفحات بحسب عدد الإطارات'))}
             testId="page-compare"

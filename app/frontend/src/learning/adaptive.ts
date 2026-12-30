@@ -14,7 +14,7 @@
 import type { Difficulty, Exercise } from '../core/types.ts';
 import { Rng } from '../core/rng.ts';
 import { loadFromCorpus } from '../data/corpus.ts';
-import { generateBatch } from '../engines/math/registry.ts';
+import { generators } from '../engines/load.ts';
 import { masteryOf, type MasteryLevel, type MasteryMap } from './mastery.ts';
 import type { PracticeSpec } from './nextsteps.ts';
 import { resolveRef } from './record.ts';
@@ -58,14 +58,17 @@ export function normalizeConfig(c: Partial<SmartConfig>, known: string[]): Smart
   const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : d);
   const lo = Math.min(5, Math.max(1, num(c.minLevel, 1)));
   const hi = Math.min(5, Math.max(1, num(c.maxLevel, 5)));
+  const domain = c.domain === 'math' || c.domain === 'cs' ? c.domain : 'all';
   return {
     count: Math.min(MAX_SMART, Math.max(1, num(c.count, DEFAULT_SMART.count))),
-    categories: Array.isArray(c.categories) ? c.categories.filter((x) => known.includes(x)) : [],
+    categories: Array.isArray(c.categories)
+      ? c.categories.filter((x) => known.includes(x) && inSmartDomain(domain, x))
+      : [],
     minLevel: Math.min(lo, hi),
     maxLevel: Math.max(lo, hi),
     reviewShare: Math.min(100, Math.max(0, num(c.reviewShare, DEFAULT_SMART.reviewShare))),
     adaptive: c.adaptive !== false,
-    domain: c.domain === 'math' || c.domain === 'cs' ? c.domain : 'all',
+    domain,
     minutes: (SMART_MINUTES as readonly number[]).includes(num(c.minutes, 0)) ? num(c.minutes, 0) : 0,
   };
 }
@@ -224,14 +227,18 @@ export async function pickExercises(
   } catch {
     /* offline and not downloaded: generate */
   }
-  return generateBatch({
-    categoryId: category,
-    difficulty: level as Difficulty,
-    // one type among several: make enough to choose from
-    quantity: types ? Math.min(100, n * 12) : n,
-    seed: `${seed}|gen`,
-    idPrefix: 'G-',
-  })
+  // before the app is stored on the device a lost connection can take the generators too: then there is no exercise
+  const made = await generators().catch(() => null);
+  if (!made) return [];
+  return made
+    .generateBatch({
+      categoryId: category,
+      difficulty: level as Difficulty,
+      // one type among several: make enough to choose from
+      quantity: types ? Math.min(100, n * 12) : n,
+      seed: `${seed}|gen`,
+      idPrefix: 'G-',
+    })
     .exercises.filter((e) => !avoid.has(e.id) && (!types || types.includes(e.subcategory)))
     .slice(0, n);
 }

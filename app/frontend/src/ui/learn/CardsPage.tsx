@@ -5,10 +5,12 @@ import { loadIndex, loadReferences, useLoaded } from '../../learn/content.ts';
 import { cardsOf, DECK_KINDS, type DeckKind, type Flashcard } from '../../learn/decks.ts';
 import { cardQueue, cardState, GRADES, reviewCard, useCardRecords, type Grade } from '../../learn/records.ts';
 import type { LearnIndex } from '../../learn/types.ts';
-import { Btn, Card, Field, MathTex, Select, useT } from '../kit.tsx';
+import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { fmtDay } from '../learning.tsx';
 import { EmptyState, PageHeader, ProgressBar } from '../parts.tsx';
-import { ReadingSelect, Say, Show, Txt } from './content.tsx';
+import { Say, Txt } from './content.tsx';
+import { ReadingSelect, Show } from './names.tsx';
 import { lessonHref, MissingNote, textLink } from './shared.tsx';
 import { inSubject, SubjectSelect } from './SubjectSelect.tsx';
 

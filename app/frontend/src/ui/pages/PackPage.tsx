@@ -22,17 +22,19 @@ import {
 } from '../../learning/pack.ts';
 import { getItem, putItem, useSessionsWithPlay } from '../../learning/store.ts';
 import type { PuzzleHandover } from '../../learning/launch.ts';
+import { solvedAlone } from '../../learning/progress.ts';
 import { clockNow, useToday } from '../../learning/timer.ts';
 import type { PuzzleItem, SessionOrigin } from '../../learning/types.ts';
 import { isNetworkFailure } from '../../data/io.ts';
 import '../../i18n/puzzles.strings.ts';
-import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { Btn, Card, ConfirmBtn, Field, Select, useT } from '../kit.tsx';
 import { LessonLink } from '../lessonLink.tsx';
 import { fmtTime } from '../logic/shared.tsx';
 import { Alert, Loading, PageHeader, ProgressBar } from '../parts.tsx';
 import { PlayOrigin } from '../play.tsx';
 import { makePuzzle, PuzzlePlayer, type AnyPuzzle } from '../player.tsx';
-import { discardPuzzle, puzzleName, resumeOf } from '../resume.tsx';
+import { discardPuzzle, resumeOf } from '../resume.tsx';
+import { puzzleEnd, puzzleName } from '../sessionname.ts';
 
 const DAYS = 7;
 
@@ -159,7 +161,9 @@ export default function PackPage() {
         <Loading lines={6} />
       </div>
     );
-  const done = places.filter((p) => p.state === 'done').length;
+  const finished = places.filter((p) => p.state === 'done');
+  const done = finished.length;
+  const alone = finished.filter((p) => solvedAlone(p.item!)).length;
   const advice = packAdvice(places);
   const today = date === dateKey(now);
   const played = open && places.find((p) => p.slot.seed === open.slot.seed);
@@ -219,6 +223,7 @@ export default function PackPage() {
           <div className="max-w-md">
             <p className="mb-1 text-sm" data-testid="pack-progress">
               {t('pack.progress', { n: done, total: places.length })}
+              {done > 0 && ` · ${t('pack.alone', { n: alone })}`}
             </p>
             <ProgressBar value={done} max={places.length} label={t('nav.pack')} />
           </div>
@@ -237,8 +242,8 @@ export default function PackPage() {
                 </span>
                 {p.state === 'done' ? (
                   <span className="flex flex-wrap items-center gap-x-3 text-sm" data-testid="pack-result">
-                    <span className="flex items-center gap-1">
-                      <Check size={14} aria-hidden /> {t('pack.done')}
+                    <span className="flex items-center gap-1" data-end={puzzleEnd(p.session!)}>
+                      {p.item!.completed && <Check size={14} aria-hidden />} {t(`session.end.${puzzleEnd(p.session!)}`)}
                     </span>
                     <span>
                       {t('history.completion')}: <bdi dir="ltr">{`${p.item!.correct}/${p.item!.total}`}</bdi>
@@ -279,9 +284,12 @@ export default function PackPage() {
                   <span className="flex flex-wrap items-center gap-2 text-sm" role="status" data-testid="pack-problem">
                     {problem.text}
                     {problem.discard && (
-                      <Btn variant="ghost" onClick={problem.discard}>
-                        {t('resume.discard')}
-                      </Btn>
+                      <ConfirmBtn
+                        label={t('resume.discard')}
+                        confirm={t('resume.discardConfirm')}
+                        onConfirm={problem.discard}
+                        testId="pack-discard"
+                      />
                     )}
                   </span>
                 )}

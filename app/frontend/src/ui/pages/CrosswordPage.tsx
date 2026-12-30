@@ -8,7 +8,7 @@ import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
 import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader } from '../parts.tsx';
 import { CrosswordView } from '../puzzles.tsx';
-import { CrosswordPlay } from '../play.tsx';
+import { CrosswordPlay, solutionShown } from '../play.tsx';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import { puzzleAddress } from '../nav.ts';
 import type { CrosswordState, PuzzleResume } from '../../learning/puzzleplay.ts';
@@ -136,7 +136,13 @@ export default function CrosswordPage() {
             </Btn>
           )}
           {cw && !play && (
-            <Btn aria-pressed={show} onClick={() => setShow((s) => !s)}>
+            <Btn
+              aria-pressed={show}
+              onClick={() => {
+                setShow(!show);
+                solutionShown([cw.id]);
+              }}
+            >
               {show ? <EyeOff size={14} /> : <Eye size={14} />}{' '}
               {show ? t('sudoku.hideSolution') : t('sudoku.showSolution')}
             </Btn>

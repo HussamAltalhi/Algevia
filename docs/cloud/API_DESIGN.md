@@ -1,12 +1,11 @@
 # Worker API design (`/v1`)
 
-Status: **CL-002 implemented the foundation locally (2026-12-09)**: `cloud/worker/` with routing, configuration,
-CORS, security headers, the error format, `/v1/health`, strict validation and default-deny for every private route
-(401 until CL-003). **CL-003 implemented owner sign-in locally (2026-12-09)**: the `/v1/auth/*` and `/v1/sessions`
-routes below, tested with a fake GitHub and synthetic credentials only. **CL-004 implemented sync locally
-(2026-12-09)**: `POST /v1/sync/push` and `GET /v1/sync/changes` for the entities `favorite` and `preference` (§4–5;
-any other entity is a `400`), schema version 3. Nothing is deployed and no OAuth App exists. TypeScript on Cloudflare Workers, no framework, no ORM: a small router (method
-+ path patterns), one validator module, prepared D1 statements. No runtime dependency; development tools only.
+Status: **in production since 2026-12-10 (D-61), schema version 8 since 2026-12-30 (D-89).** `cloud/worker/` holds routing, configuration, CORS,
+security headers, the error format, `/v1/health`, strict validation and default-deny for every private route (CL-002); owner sign-in with the
+`/v1/auth/*` and `/v1/sessions` routes (CL-003, D-54, D-56); and synchronisation with `POST /v1/sync/push` and `GET /v1/sync/changes`
+(CL-004). §4 lists the entities; any other entity is a `400`. The tests use a fake GitHub, a local D1 and synthetic data only. TypeScript on
+Cloudflare Workers, no framework, no ORM: a small router (method + path patterns), one validator module, prepared D1 statements. No runtime
+dependency; development tools only.
 
 ## 1. Conventions
 

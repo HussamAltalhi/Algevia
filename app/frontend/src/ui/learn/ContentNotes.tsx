@@ -1,21 +1,22 @@
 // The notes that refer to this lesson, path, concept, formula, laboratory or tool (Algevia 4.0 Release Z, G02): a button with
 // their number; the notebook itself is loaded when it is opened.
 import '../../i18n/notes.strings.ts';
-import { lazy, Suspense, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { NotebookPen } from 'lucide-react';
 import { plainText } from '../../learn/inline.ts';
 import type { ContentRef } from '../../learn/refs.ts';
-import { linkKey, linksOf, useNotes } from '../../learning/notes.ts';
+import { linksOf, thingKey, useNotes } from '../../learning/notes.ts';
 import { IconBtn, useT } from '../kit.tsx';
 import { Dialog } from '../overlay.tsx';
 import { Loading } from '../parts.tsx';
+import { later } from '../later.ts';
 
-const NotesAbout = lazy(() => import('../notebook.tsx'));
+const NotesAbout = later(() => import('../notebook.tsx'));
 
 export function ContentNotes({ of }: { of: ContentRef }) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const n = (useNotes() ?? []).filter((i) => linksOf(i.data).some((l) => linkKey(l) === linkKey(of))).length;
+  const n = (useNotes() ?? []).filter((i) => linksOf(i.data).some((l) => thingKey(l) === thingKey(of))).length;
   const label = t('note.about', { name: plainText(of.title[t.lang]) });
   return (
     <>

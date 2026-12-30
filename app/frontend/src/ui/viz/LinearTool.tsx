@@ -1,17 +1,18 @@
 // Matrices as maps of the plane; two vectors.
 import { useState } from 'react';
-import { Card, MathTex, useT } from '../kit.tsx';
+import { Card, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { eqTex, fmt } from '../../viz/numeric.ts';
 import { angleDeg, apply, cross, det2, dot, eigen2, mul2, norm, type M2, type V2 } from '../../viz/models.ts';
 import { DASHES, Plot, SERIES, type Arrow, type Curve } from './Plot.tsx';
 import { Cells, Note, Num } from './controls.tsx';
 
-export default function LinearTool({ start }: { start?: { A: M2; B: M2; u: V2; v: V2 } }) {
+export default function LinearTool({ start }: { start: { A: M2; B: M2; u: V2; v: V2 } }) {
   const t = useT();
-  const [A, setA] = useState<M2>(start?.A ?? [2, 1, 1, 2]);
-  const [B, setB] = useState<M2>(start?.B ?? [0, -1, 1, 0]);
-  const [u, setU] = useState<V2>(start?.u ?? [-2, 1]);
-  const [v, setV] = useState<V2>(start?.v ?? [1, -3]);
+  const [A, setA] = useState<M2>(start.A);
+  const [B, setB] = useState<M2>(start.B);
+  const [u, setU] = useState<V2>(start.u);
+  const [v, setV] = useState<V2>(start.v);
   const e = eigen2(A);
   const AB = mul2(A, B);
   const grid: Curve[] = [];

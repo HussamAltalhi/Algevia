@@ -103,7 +103,7 @@ theory:
             - [ 3, { en: '$A \to \mathtt{a}B$ or $A \to \mathtt{a}$', ar: '$A \to \mathtt{a}B$ أو $A \to \mathtt{a}$' }, { en: 'regular', ar: 'منتظمة' }, { en: 'finite automaton', ar: 'أوتوماتا منتهٍ' } ]
             - [ 2, { en: 'left side: one nonterminal', ar: 'الطرف الأيسر: رمز غير طرفي واحد' }, { en: 'context-free', ar: 'خالية من السياق' }, { en: 'pushdown automaton (nondeterministic)', ar: 'أوتوماتا المكدس (غير حتمي)' } ]
             - [ 1, { en: 'left side not longer than the right side', ar: 'الطرف الأيسر ليس أطول من الأيمن' }, { en: 'context-sensitive', ar: 'حساسة للسياق' }, { en: 'Turing machine (nondeterministic) that uses only the cells of the input', ar: 'آلة تورنغ (غير حتمية) لا تستعمل إلا خانات المدخل' } ]
-            - [ 0, { en: 'no restriction', ar: 'دون قيد' }, { en: 'recursively enumerable', ar: 'قابلة للتعداد عوديًا' }, { en: 'Turing machine', ar: 'آلة تورنغ' } ]
+            - [ 0, { en: 'no restriction', ar: 'دون قيد' }, { en: 'recursively enumerable', ar: 'قابلة للتعداد تعاوديًا' }, { en: 'Turing machine', ar: 'آلة تورنغ' } ]
       - p:
           en: 'Pushdown automata and Turing machines have a lesson of their own. A Turing machine for a language of type 0 stops and accepts every word of the language, but on other words it may run forever.'
           ar: 'لأوتوماتا المكدس وآلات تورنغ درس خاص بها. تتوقف آلة تورنغ التي تخص لغة من النوع 0 وتقبل كل كلمة من هذه اللغة، أما مع الكلمات الأخرى فقد تعمل إلى الأبد.'
@@ -203,7 +203,7 @@ examples:
       - math: 'S \to TU, \quad U \to SU, \quad T \to \mathtt{a}, \quad U \to \mathtt{b}'
     given: { words: [aabb, abab], rules: [[S, TU], [U, SU], [T, a], [U, b]] }
     steps:
-      - text: { en: 'Every rule yields two nonterminals or one terminal (Chomsky normal form). So a longer piece always splits into two shorter ones. For every piece, note the nonterminals that generate it, short pieces first.', ar: 'تعطي كل قاعدة رمزين غير طرفيين أو رمزًا طرفيًا واحدًا (صيغة تشومسكي الطبيعية). فتنقسم كل قطعة طويلة دائمًا إلى قطعتين أقصر. سجّل لكل قطعة الرموز غير الطرفية التي تولّدها، والقطع القصيرة أولًا.' }
+      - text: { en: 'Every rule yields two nonterminals or one terminal (Chomsky normal form). So a longer piece always splits into two shorter ones. For every piece, note the nonterminals that generate it, short pieces first.', ar: 'تعطي كل قاعدة رمزين غير طرفيين أو رمزًا طرفيًا واحدًا (صيغة تشومسكي المعيارية). فتنقسم كل قطعة طويلة دائمًا إلى قطعتين أقصر. سجّل لكل قطعة الرموز غير الطرفية التي تولّدها، والقطع القصيرة أولًا.' }
         math: '\mathtt{a}: \{T\}, \quad \mathtt{b}: \{U\}, \quad \mathtt{ab}: \{S\}, \quad \mathtt{aa}, \mathtt{ba}, \mathtt{bb}: \varnothing'
       - text: { en: 'In `aabb`, the piece `abb` is `ab` and `b`, that is $SU$, so $U$ generates it. The piece `aab` has no split that fits a rule. The whole word is `a` and `abb`, that is $TU$.', ar: 'في `aabb` تتكون القطعة `abb` من `ab` و`b`، أي $SU$، فيولّدها $U$. أما القطعة `aab` فلا يوافق أي تقسيم لها قاعدة. والكلمة كلها `a` و`abb`، أي $TU$.' }
         math: '\mathtt{abb}: \{U\}, \quad \mathtt{aab}: \varnothing, \quad \mathtt{aabb}: \{S\}'

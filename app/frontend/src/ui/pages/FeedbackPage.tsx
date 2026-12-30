@@ -25,7 +25,7 @@ import {
   type FeedbackStatus,
   type FeedbackType,
 } from '../../learning/feedback.ts';
-import { NAV_GROUPS } from '../nav.ts';
+import { PAGES } from '../nav.ts';
 import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
 import { Loading, PageHeader } from '../parts.tsx';
 
@@ -158,10 +158,9 @@ export default function FeedbackPage() {
   const [saved, setSaved] = useState(false);
   // the note being edited and its unsaved fields
   const [editing, setEditing] = useState<{ id: string; d: Draft } | null>(null);
-  const items = NAV_GROUPS.flatMap((g) => g.items);
-  const routes = items.map((i) => i.r);
+  const routes = PAGES.map((i) => i.r);
   const areaName = (a: string) => {
-    const key = items.find((i) => i.r === a)?.label;
+    const key = PAGES.find((i) => i.r === a)?.label;
     return key ? t(key) : a || t('fb.areaAll');
   };
   const typeName = (x: FeedbackType) => t(`fb.type.${x}`);
@@ -207,7 +206,7 @@ export default function FeedbackPage() {
             <Btn variant="primary" disabled={!draft.text.trim()} onClick={() => void save()} data-testid="fb-save">
               {t('fb.save')}
             </Btn>
-            <span className="text-xs text-sub">
+            <span className="text-xs text-sub" dir="ltr">
               {draft.text.length} / {FEEDBACK_MAX_TEXT}
             </span>
             {saved && (
@@ -346,7 +345,7 @@ export default function FeedbackPage() {
                 <li
                   key={n.id}
                   className={`rounded-md border border-line p-3 ${
-                    n.data.status === 'done' || n.data.status === 'deferred' ? 'opacity-70' : ''
+                    n.data.status === 'done' || n.data.status === 'deferred' ? 'border-dashed bg-bg' : ''
                   }`}
                   data-testid="fb-note"
                 >

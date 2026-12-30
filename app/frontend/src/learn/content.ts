@@ -118,6 +118,36 @@ async function load<T>(path: string, f: FileStamp): Promise<T & { older?: boolea
 
 export { allPlaces, findPlace, type Place };
 
+/** The references of a domain and of the domains whose terms or formulas these lessons use. The others, some 600 KB, are
+ *  not fetched for them: their concepts are known by name. */
+async function referencesFor(domain: string | undefined, lessons: readonly PubLesson[]): Promise<DomainReference[]> {
+  const names = await loadNames().catch(() => null);
+  const used = new Set(lessons.flatMap((l) => [...(l.definitions ?? []), ...(l.formulas ?? [])]));
+  const holds = Object.entries(names ?? {}).map(([d, n]) => ({
+    d,
+    ids: [...n.terms, ...n.formulas].flatMap(([id]) => (used.has(id) ? [id] : [])),
+  }));
+  // names of an earlier edition may not know what a lesson uses now: then every domain is asked
+  const known = new Set(holds.flatMap((h) => h.ids));
+  const only = names && [...used].every((id) => known.has(id));
+  const wanted = holds.flatMap((h) => (h.d === domain || h.ids.length ? h.d : []));
+  return (await loadReferences(only ? new Set(wanted) : undefined)).all;
+}
+/** A lesson with the references it needs. */
+export async function loadLessonPage(
+  id: string,
+): Promise<{ l: PubLesson & { older?: boolean }; refs: DomainReference[] }> {
+  const place = findPlace(await loadIndex(), id);
+  const early = place && loadReference(place.domain).catch(() => null);
+  const [l] = await Promise.all([loadLesson(id), loadNames().catch(() => null), early]);
+  return { l, refs: await referencesFor(place?.domain.id, [l]) };
+}
+/** The study guide of a subject: all its lessons, with the terms and formulas they use. */
+export async function loadGuide(d: IndexDomain, s: Subject) {
+  const ids = s.topics.flatMap((t) => t.lessons.map((l) => l.id));
+  const [own, ...lessons] = await Promise.all([loadReference(d), ...ids.map(loadLesson)]);
+  return { own, lessons, refs: await referencesFor(d.id, lessons) };
+}
 export const loadLesson = (id: string): Promise<PubLesson & { older?: boolean }> =>
   loadIndex().then((x) => {
     const p = findPlace(x, id);
@@ -142,19 +172,31 @@ export const loadReference = (d: IndexDomain): Promise<DomainReference & { older
   once(`${d.id}@${d.reference.h}`, () => load<DomainReference>(`${d.id}/reference.json`, d.reference));
 /** What the search finds besides the index. Kept on the device once it was loaded, and with every stored domain. */
 export const loadNames = (): Promise<Names> =>
-  loadIndex().then((x) => once(`names@${x.names.h}`, () => load<Names>('names.json', x.names)));
+  loadIndex().then((x) =>
+    once(`names@${x.names.h}`, async () => {
+      const names: Record<string, unknown> = await load<Names>('names.json', x.names);
+      delete names.older; // every other key names a domain
+      return names as Names;
+    }),
+  );
 export const loadGraph = (): Promise<Graph> =>
   loadIndex().then((x) => once(`graph@${x.graph.h}`, () => load<Graph>('graph.json', x.graph)));
 /** The references of all domains, and the ids of those that cannot be read now. Of these the concepts are known by their
  *  names and prerequisites as far as names.json and graph.json are on the device: Home computes with the same graph, so
- *  no page shows other numbers, or a goal that is reached only because half of its path is missing. */
-export async function loadReferences(): Promise<{ all: DomainReference[]; missing: string[] }> {
+ *  no page shows other numbers, or a goal that is reached only because half of its path is missing. With `only`, the
+ *  other domains are given in this short form without being asked for. */
+export async function loadReferences(
+  only?: ReadonlySet<string>,
+): Promise<{ all: DomainReference[]; missing: string[] }> {
   const { domains } = await loadIndex();
-  const got = await Promise.all(domains.map((d) => loadReference(d).catch(() => null)));
-  const missing = domains.filter((_, i) => !got[i]).map((d) => d.id);
-  const [names, graph] = missing.length
-    ? await Promise.all([loadNames().catch(() => null), loadGraph().catch(() => null)])
-    : [null, null];
+  const wanted = (d: IndexDomain) => !only || only.has(d.id);
+  const got = await Promise.all(domains.map((d) => (wanted(d) ? loadReference(d).catch(() => null) : null)));
+  const missing = domains.filter((d, i) => wanted(d) && !got[i]).map((d) => d.id);
+  const [names, graph] = got.every(Boolean)
+    ? [null, null]
+    : await Promise.all([loadNames().catch(() => null), loadGraph().catch(() => null)]);
+  // stored before Release Z, without these two files: what is here are the references themselves
+  if (only && !(names && graph)) return loadReferences();
   const known = new Map(graph?.concepts.map((c) => [c.id, c]));
   const outline = (id: string): DomainReference[] => {
     const concepts = (names?.[id]?.concepts ?? []).flatMap(([c, en, ar]) => {

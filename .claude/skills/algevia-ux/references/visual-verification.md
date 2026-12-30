@@ -8,7 +8,7 @@ Chromium in CI). Paths are relative to `app/frontend`.
 | Probe | What it proves | Notes |
 |---|---|---|
 | `platformFontsIn(page, selector)` | which fonts the browser **actually used** to draw every glyph inside `.katex` (CDP `CSS.getPlatformFontsForNode`) | Chromium only. Every family must start with `KaTeX_`; anything else is a UI font leaking in or a missing glyph falling back (the `\neq` slash is the private-use glyph U+E020 — only KaTeX_Main has it). Computed `font-family` alone is not enough: it shows the declared stack, not the fallback used. |
-| `injectFixture(page)` | renders the symbol fixture (≠ = ≤ ≥ ± − × ÷ √ ∑ ∫ π ∞, fractions, powers, indices, matrices, determinants, augmented arrays, brackets) exactly like `MathTex` | uses the same KaTeX options as `src/ui/kit.tsx` |
+| `injectFixture(page)` | renders the symbol fixture (≠ = ≤ ≥ ± − × ÷ √ ∑ ∫ π ∞, fractions, powers, indices, matrices, determinants, augmented arrays, brackets) exactly like `MathTex` | uses the same KaTeX options as `src/ui/math.tsx` |
 | `measureFormulas(page)` + `summarize()` | per formula: `overflow = scrollWidth − clientWidth`, the widest space the layout could give it (`avail`, margin-aware) | `hiddenButFits` (overflowing although it would fit) must be 0; remaining overflow is genuine and must be scrollable (`notScrollable` 0); `pageOverflow` must be ≤ 0 |
 | `inkOutside(page, selector)` | pixel comparison of thin bands around each formula with normal vs `overflow: visible` — any difference = visible ink cut off | the only reliable clipping test: `scrollHeight` and text-range boxes include KaTeX's invisible struts and font boxes and overstate |
 

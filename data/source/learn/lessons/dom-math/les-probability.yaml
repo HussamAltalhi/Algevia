@@ -1,7 +1,7 @@
 id: les-probability
 version: 1
 level: beginner
-minutes: 40
+minutes: 45
 title: { en: 'Probability: events, conditions, repeated trials', ar: 'الاحتمالات: الأحداث والشروط والتجارب المكررة' }
 teaches: [con-probability, con-conditional-probability, con-binomial-distribution]
 intro:
@@ -13,7 +13,7 @@ objectives:
   - { en: 'Use the complement, and decide whether two events are independent.', ar: 'استعمال الحدث المتمم وتحديد استقلال حدثين.' }
   - { en: 'Compute conditional probabilities, also in the reverse direction.', ar: 'حساب الاحتمالات الشرطية، وفي الاتجاه المعاكس أيضًا.' }
   - { en: 'Recognise a binomial distribution and compute with it.', ar: 'تمييز توزيع ذي الحدين والحساب به.' }
-definitions: [trm-sample-space, trm-event, trm-conditional-probability, trm-independent-events]
+definitions: [trm-sample-space, trm-event, trm-conditional-probability, trm-independent-events, trm-geometric-distribution, trm-poisson-distribution]
 theory:
   - title: { en: 'Counting outcomes', ar: 'عدّ النواتج' }
     body:
@@ -54,6 +54,14 @@ theory:
       - p:
           en: 'Repeat an experiment $n$ times independently. Each time it succeeds with the same probability $p$. How likely are exactly $k$ successes? One fixed order, for example first all successes and then all failures, has the probability $p^k(1 - p)^{n-k}$. Every other order has the same one, and there are $\binom{n}{k}$ orders. The number of successes has a binomial distribution.'
           ar: 'كرّر تجربة $n$ مرة بصورة مستقلة، وفي كل مرة تنجح بالاحتمال نفسه $p$. ما احتمال $k$ نجاحًا بالضبط؟ احتمال ترتيب واحد محدد، كأن تأتي النجاحات أولًا ثم الإخفاقات، هو $p^k(1 - p)^{n-k}$. ولكل ترتيب آخر الاحتمال نفسه، وعدد الترتيبات $\binom{n}{k}$. ويتبع عدد النجاحات توزيع ذي الحدين (binomial distribution).'
+  - title: { en: 'How long until it happens, and how often?', ar: 'كم ننتظر حتى يقع، وكم مرة يقع؟' }
+    body:
+      - p:
+          en: 'The number of successes is not the only count of interest. How many trials pass until the first success? For it to come exactly at trial $k$, there must be $k - 1$ failures and then a success: $P(X = k) = (1 - p)^{k-1}\,p$. This is the geometric distribution. Its mean is $\frac{1}{p}$, so on average the first six comes after $6$ rolls of a die.'
+          ar: 'ليس عدد النجاحات هو العدد الوحيد المهم. كم محاولة تمر حتى أول نجاح؟ حتى يأتي عند المحاولة $k$ بالضبط يجب أن تقع $k - 1$ من الإخفاقات ثم نجاح: $P(X = k) = (1 - p)^{k-1}\,p$. هذا هو التوزيع الهندسي (geometric distribution). ومتوسطه $\frac{1}{p}$، فيظهر أول رقم ستة على حجر النرد بعد $6$ رميات في المتوسط.'
+      - p:
+          en: 'Other events have no single trials, such as the calls that arrive in one hour. If they occur independently of each other and at a constant average rate, only the mean number $\lambda$ matters: $P(X = k) = \frac{\lambda^k}{k!}\,e^{-\lambda}$. This is the Poisson distribution. It is also a good approximation of the binomial distribution when $n$ is large and $p$ is small, with $\lambda = np$.'
+          ar: 'وهناك أحداث ليس فيها محاولات منفردة، مثل المكالمات التي ترد خلال ساعة. فإذا وقعت مستقلة بعضها عن بعض وبمعدل وسطي ثابت لم يعد يهم إلا متوسط عددها $\lambda$: $P(X = k) = \frac{\lambda^k}{k!}\,e^{-\lambda}$. هذا هو توزيع بواسون (Poisson distribution). وهو أيضًا تقريب جيد لتوزيع ذي الحدين عندما يكون $n$ كبيرًا و$p$ صغيرًا، مع $\lambda = np$.'
 formulas: [fml-complement-rule, fml-conditional-probability, fml-bayes, fml-binomial]
 examples:
   - id: ex-prob-dice
@@ -270,6 +278,6 @@ checks:
       en: 'There are $6$ orders with two heads among $16$ equally likely ones: $\frac{6}{16} = \frac{3}{8}$. Two heads are the most likely result, but not one half.'
       ar: 'هناك $6$ ترتيبات فيها صورتان من بين $16$ ترتيبًا متساوي الاحتمال: $\frac{6}{16} = \frac{3}{8}$. الصورتان هما النتيجة الأرجح، لكن احتمالها ليس النصف.'
     check: { by: claims, claims: ['Rational(len([m for m in range(2**int(given.n)) if sum((m // 2**j) % 2 for j in range(int(given.n))) == given.k]), 16) == answer'] }
-practice: { categories: [C23], tool: probability }
+practice: { categories: [C23] }
 related: [les-combinatorics, les-set-operations, les-descriptive-statistics]
 provenance: { text: original, data: synthetic }

@@ -5,6 +5,7 @@
     - { tex: 'i', means: { en: 'the row of $A$', ar: 'رقم الصف في $A$' } }
     - { tex: 'j', means: { en: 'the column of $B$', ar: 'رقم العمود في $B$' } }
     - { tex: 'n', means: { en: 'the number of columns of $A$ and of rows of $B$', ar: 'عدد أعمدة $A$ وهو أيضًا عدد صفوف $B$' } }
+    - { tex: 'a_{ij},\; b_{ij}', means: { en: 'the entries of $A$ and of $B$ in row $i$ and column $j$', ar: 'عنصر $A$ وعنصر $B$ في الصف $i$ والعمود $j$' } }
   conditions:
     - { en: '$A$ has as many columns as $B$ has rows.', ar: 'عدد أعمدة $A$ يساوي عدد صفوف $B$.' }
   example:
@@ -27,6 +28,7 @@
     - { tex: 'T', means: { en: 'the sum of the two entries on the main diagonal', ar: 'مجموع عنصري القطر الرئيس' } }
     - { tex: 'D', means: { en: 'the determinant of $A$', ar: 'محدد $A$' } }
     - { tex: '0', means: { en: 'the zero matrix', ar: 'المصفوفة الصفرية' } }
+    - { tex: 'I', means: { en: 'the 2×2 identity matrix', ar: 'مصفوفة الوحدة 2×2' } }
   conditions:
     - { en: 'Holds for every 2×2 matrix.', ar: 'تصحّ لكل مصفوفة 2×2.' }
   example:
@@ -52,6 +54,7 @@
     - { tex: 'a, b, c, d', means: { en: 'the entries of $A$, row by row', ar: 'عناصر $A$ صفًا بعد صف' } }
     - { tex: 'T', means: { en: 'the trace of $A$', ar: 'أثر $A$' } }
     - { tex: 'D', means: { en: 'the determinant of $A$', ar: 'محدد $A$' } }
+    - { tex: 'I', means: { en: 'the 2×2 identity matrix', ar: 'مصفوفة الوحدة 2×2' } }
   conditions:
     - { en: 'The matrix has two rows and two columns. Real eigenvalues exist exactly when $T^2 - 4D \geq 0$.', ar: 'للمصفوفة صفان وعمودان. وتوجد قيم ذاتية حقيقية إذا كان $T^2 - 4D \geq 0$، وفي هذه الحالة فقط.' }
   example:
@@ -78,8 +81,10 @@
     - { tex: '\mathbf{a},\; \mathbf{b}', means: { en: 'two vectors with components $a_i$ and $b_i$', ar: 'متجهان مركّباتهما $a_i$ و$b_i$' } }
     - { tex: '|\mathbf{a}|', means: { en: 'the length of $\mathbf{a}$, the square root of $\mathbf{a}\cdot\mathbf{a}$', ar: 'طول $\mathbf{a}$، وهو الجذر التربيعي للمقدار $\mathbf{a}\cdot\mathbf{a}$' } }
     - { tex: '\theta', means: { en: 'the angle between the vectors, from 0° to 180°', ar: 'الزاوية بين المتجهين، من 0° إلى 180°' } }
+  assumptions:
+    - { en: 'The axes are perpendicular and have the same unit.', ar: 'المحاور متعامدة ولها الوحدة نفسها.' }
   conditions:
-    - { en: 'The axes are perpendicular and have the same unit. The angle is defined only if neither vector is the zero vector.', ar: 'المحاور متعامدة ولها الوحدة نفسها. ولا تُعرَّف الزاوية إلا إذا لم يكن أي من المتجهين صفريًا.' }
+    - { en: 'The angle is defined only if neither vector is the zero vector.', ar: 'لا تُعرَّف الزاوية إلا إذا لم يكن أي من المتجهين صفريًا.' }
   example:
     id: ex-fml-dot-product
     title: { en: 'The cosine of an angle', ar: 'جيب تمام زاوية' }
@@ -104,8 +109,10 @@
   tex: '\mathbf{a}\times\mathbf{b} = \langle a_2 b_3 - a_3 b_2,\; a_3 b_1 - a_1 b_3,\; a_1 b_2 - a_2 b_1 \rangle'
   variables:
     - { tex: '\mathbf{a},\; \mathbf{b}', means: { en: 'two vectors in space, in this order', ar: 'متجهان في الفضاء بهذا الترتيب' } }
+  assumptions:
+    - { en: 'The axes are perpendicular, have the same unit and are arranged as a right-handed system.', ar: 'المحاور متعامدة ولها الوحدة نفسها ومرتبة وفق قاعدة اليد اليمنى.' }
   conditions:
-    - { en: 'Both vectors have three components. The axes are perpendicular, have the same unit and are arranged as a right-handed system.', ar: 'لكل متجه ثلاث مركّبات. والمحاور متعامدة ولها الوحدة نفسها ومرتبة وفق قاعدة اليد اليمنى.' }
+    - { en: 'Both vectors have three components.', ar: 'لكل متجه ثلاث مركّبات.' }
   example:
     id: ex-fml-cross-product
     title: { en: 'Two short vectors', ar: 'متجهان قصيران' }
@@ -216,6 +223,8 @@
     - { tex: 'n', means: { en: 'the number of equal parts, at least 1', ar: 'عدد الأجزاء المتساوية، ولا يقل عن 1' } }
     - { tex: 'h', means: { en: 'the width of one part', ar: 'عرض الجزء الواحد' } }
     - { tex: 'x_i', means: { en: 'the division point $a + ih$', ar: 'نقطة التقسيم $a + ih$' } }
+    - { tex: 'a,\; b', means: { en: 'the lower and the upper limit', ar: 'الحد الأدنى والحد الأعلى' } }
+    - { tex: 'f', means: { en: 'the function to integrate', ar: 'الدالة المراد مكاملتها' } }
   conditions:
     - { en: '$f$ is continuous on $[a, b]$. The rule is exact when $f$ is a straight line; otherwise it generally has an error.', ar: '$f$ متصلة على $[a, b]$. القاعدة دقيقة إذا كان منحنى $f$ مستقيمًا، وفيما عدا ذلك يكون لها خطأ في العادة.' }
   example:
@@ -241,6 +250,8 @@
     - { tex: 'n', means: { en: 'the number of equal parts, an even number', ar: 'عدد الأجزاء المتساوية، وهو عدد زوجي' } }
     - { tex: 'h', means: { en: 'the width of one part', ar: 'عرض الجزء الواحد' } }
     - { tex: 'x_i', means: { en: 'the division point $a + ih$; inner points have the weight 4 for odd $i$ and 2 for even $i$', ar: 'نقطة التقسيم $a + ih$، ووزن النقاط الداخلية 4 إذا كان $i$ فرديًا و2 إذا كان $i$ زوجيًا' } }
+    - { tex: 'a,\; b', means: { en: 'the lower and the upper limit', ar: 'الحد الأدنى والحد الأعلى' } }
+    - { tex: 'f', means: { en: 'the function to integrate', ar: 'الدالة المراد مكاملتها' } }
   conditions:
     - { en: '$n$ is even and $f$ is continuous on $[a, b]$. The rule is exact for polynomials up to degree 3.', ar: '$n$ زوجي و$f$ متصلة على $[a, b]$. القاعدة دقيقة لكثيرات الحدود حتى الدرجة 3.' }
   example:

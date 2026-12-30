@@ -1,7 +1,7 @@
 id: les-number-bases
 version: 1
 level: beginner
-minutes: 18
+minutes: 24
 title: { en: 'Number bases', ar: 'أنظمة العد' }
 teaches: [con-place-value, con-base-conversion]
 intro:
@@ -12,7 +12,7 @@ objectives:
   - { en: 'Find the decimal value of a number written in any base.', ar: 'إيجاد القيمة العشرية لعدد مكتوب في أي أساس.' }
   - { en: 'Write a decimal number in another base.', ar: 'كتابة عدد عشري في أساس آخر.' }
   - { en: 'Change between binary and hexadecimal by grouping.', ar: 'التحويل بين الثنائي والست عشري بالتجميع.' }
-definitions: [trm-base, trm-hexadecimal, trm-bit]
+definitions: [trm-base, trm-hexadecimal, trm-bit, trm-utf-8, trm-base64, trm-percent-encoding]
 theory:
   - title: { en: 'Places are powers of the base', ar: 'المنازل قوى للأساس' }
     body:
@@ -42,6 +42,14 @@ theory:
       - p:
           en: 'Because $16 = 2^4$, every group of four binary digits is exactly one hexadecimal digit. Start grouping at the right and fill the last group on the left with zeros.'
           ar: 'بما أن $16 = 2^4$ فكل مجموعة من أربعة أرقام ثنائية هي رقم ست عشري واحد تمامًا. ابدأ التجميع من اليمين وأكمل المجموعة الأخيرة في اليسار بأصفار.'
+  - title: { en: 'Text consists of numbers too', ar: 'النصوص أيضًا أعداد' }
+    body:
+      - p:
+          en: 'Unicode gives every character a number, its code point: `A` has 65 and the Arabic letter beh has 1576. UTF-8 says which bytes stand for this number. One byte is enough up to 127, that is for unaccented Latin letters and digits. Arabic letters need two bytes, many other characters three or four. The length of a text in bytes can therefore be larger than its number of characters.'
+          ar: 'يعطي يونيكود (Unicode) كل محرف عددًا هو نقطة ترميزه: للحرف `A` العدد 65 ولحرف الباء العدد 1576. ويحدد ترميز UTF-8 البايتات التي تمثل هذا العدد. يكفي بايت واحد حتى العدد 127، أي للحروف اللاتينية بلا علامات إضافية وللأرقام. وتحتاج الحروف العربية إلى بايتين، ومحارف كثيرة أخرى إلى ثلاثة أو أربعة. ولذلك قد يزيد طول النص بالبايتات عن عدد محارفه.'
+      - p:
+          en: 'Some places accept only ordinary characters. Base64 therefore cuts the bytes into groups of 6 bits and writes each group as one of 64 characters, so 3 bytes become 4 characters. In a web address, percent-encoding writes a byte as a percent sign with its two hexadecimal digits: `%20` is the space. Anybody can reverse both. They hide nothing.'
+          ar: 'وهناك مواضع لا تقبل إلا المحارف العادية. لذلك يقطّع Base64 البايتات إلى مجموعات من 6 بتات ويكتب كل مجموعة بمحرف واحد من 64 محرفًا، فتصبح 3 بايتات 4 محارف. وفي عنوان الويب يكتب ترميز النسبة المئوية (percent-encoding) البايت بعلامة النسبة المئوية ورقميه الست عشريين: `%20` هو الفراغ. ويستطيع أي شخص عكس الاثنين، فهما لا يخفيان شيئًا.'
 formulas: [fml-place-value]
 examples:
   - id: ex-bases-binary-decimal
@@ -148,4 +156,5 @@ checks:
       claims: ['[i for i, o in enumerate(given.options) if int(str(o), 16) == int(str(given.digits), 2)] == [answer]']
 practice: { categories: [C15] }
 related: [les-binary-arithmetic]
+references: [ref-rfc-3629, ref-rfc-3986, ref-rfc-4648]
 provenance: { text: original, data: none }

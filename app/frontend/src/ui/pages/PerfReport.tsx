@@ -19,7 +19,7 @@ import {
 import { addDays } from '../../learning/review.ts';
 import { useKnowledge } from '../knowledge.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
-import { useWords } from '../learn/content.tsx';
+import { useWords } from '../learn/names.tsx';
 import { useReferences } from '../learn/world.tsx';
 import { catName, fmtDay } from '../learning.tsx';
 import { EmptyState, Loading, TableFrame } from '../parts.tsx';

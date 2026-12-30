@@ -1,7 +1,9 @@
 // Building and resolving learning records (FB-05–FB-09).
 import type { Difficulty, Exercise } from '../core/types.ts';
 import { loadById, loadRootManifest } from '../data/corpus.ts';
-import { extraDatasetOf, regenerate } from '../engines/math/registry.ts';
+import { isNetworkFailure } from '../data/network.ts';
+import { extraDatasetOf } from '../engines/catalog.ts';
+import { generators } from '../engines/load.ts';
 import { ulid } from '../cloud/ulid.ts';
 import { answerSpec, assess, type TypedAnswer } from './assess.ts';
 import { summarize } from './scoring.ts';
@@ -14,7 +16,6 @@ import {
   type MathItem,
   type MathRef,
   type Mode,
-  type PuzzleItem,
 } from './types.ts';
 
 let datasetVersion: string | null = null;
@@ -127,13 +128,11 @@ export async function resolveRef(ref: MathRef): Promise<Resolved> {
   try {
     const ex =
       ref.source === 'generated' && ref.seed
-        ? regenerate(ref.category, ref.seed, ref.difficulty as Difficulty)
+        ? (await generators()).regenerate(ref.category, ref.seed, ref.difficulty as Difficulty)
         : await loadById(ref.id);
     if (!ex) return { ex: null, reason: 'missing' };
     return { ex, changed: ex.fingerprint !== ref.fingerprint };
-  } catch {
-    return { ex: null, reason: navigator.onLine ? 'missing' : 'offline' };
+  } catch (e) {
+    return { ex: null, reason: isNetworkFailure(e) ? 'offline' : 'missing' };
   }
 }
-
-export const isPuzzleItem = (i: LearningSession['items'][number]): i is PuzzleItem => i.kind !== 'math';

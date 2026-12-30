@@ -23,8 +23,14 @@ const assets = readdirSync(join(DIST, 'assets'));
 const size = (f: string) => statSync(join(DIST, f)).size;
 const js = assets.filter((f) => f.endsWith('.js')).map((f) => ({ f, b: size(`assets/${f}`) }));
 const largest = js.reduce((a, b) => (b.b > a.b ? b : a));
+// what Home needs beyond that is one file (divide() in vite.config.ts, D-90)
+const home = assets.filter((f) => /^home-[\w-]+\.js$/.test(f));
+if (home.length !== 1)
+  throw new Error(`Home should be one script beyond the main one, not ${home.length} (vite.config.ts)`);
+const firstLoad = gz('index.html') + first.reduce((n, f) => n + gz(f), 0);
 const measured: Record<string, number> = {
-  firstLoadGzip: gz('index.html') + first.reduce((n, f) => n + gz(f), 0),
+  firstLoadGzip: firstLoad,
+  startPageGzip: firstLoad + gz(`assets/${home[0]}`),
   largestScript: largest.b,
   shellPrecache: shell.reduce((n, f) => n + size(f), 0),
   learnPrecache: shell.filter((f) => f.startsWith('data/learn/')).reduce((n, f) => n + size(f), 0),

@@ -20,7 +20,8 @@ import {
 } from '../../../labs/linear-programme.ts';
 import { evaluate, toTex, type Node } from '../../../viz/expr.ts';
 import { samplePieces } from '../../../viz/numeric.ts';
-import { Field, MathTex } from '../../kit.tsx';
+import { Field } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { DASHES, Legend, Plot, SERIES, type Curve, type Dot, type View } from '../../viz/Plot.tsx';
 import {
   bi,

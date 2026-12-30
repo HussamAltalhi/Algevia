@@ -1,9 +1,10 @@
 // Algevia 3.0 Release E (D-67): one SVG coordinate plane for every graphing tool. Mathematical coordinates are
-// mapped to a fixed viewBox, so the drawing scales with the page; the plane is always left-to-right (also in Arabic).
+// mapped to the width the drawing has on the page; the plane is always left-to-right (also in Arabic).
 import { ChartFrame } from '../parts.tsx';
-import { useRef, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { Pt } from '../../viz/numeric.ts';
 import { fmt, ticks, withinBand } from '../../viz/numeric.ts';
+import { FINGERS, useDrawnWidth } from './drawn.ts';
 
 export interface View {
   x0: number;
@@ -43,8 +44,6 @@ export interface HoverRow {
   value: string;
 }
 
-const W = 640;
-const H = 400;
 const PAD = 4;
 
 export function Plot({
@@ -56,7 +55,6 @@ export function Plot({
   hover,
   label,
   equal = false,
-  children,
 }: {
   view: View;
   curves?: Curve[];
@@ -68,8 +66,9 @@ export function Plot({
   label: string;
   /** keep one unit the same length on both axes (vectors, transformations) */
   equal?: boolean;
-  children?: ReactNode;
 }) {
+  const [box, W] = useDrawnWidth();
+  const H = W * (W < 480 ? 0.8 : 0.625);
   let { x0, x1, y0, y1 } = view;
   if (equal) {
     // widen the shorter side so that a unit has the same length horizontally and vertically
@@ -97,31 +96,36 @@ export function Plot({
     )
       .map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`)
       .join('');
-  const xt = ticks(x0, x1, 8);
-  const yt = ticks(y0, y1, 6);
-  const ref = useRef<SVGSVGElement>(null);
+  const xt = ticks(x0, x1, Math.max(4, Math.round(W / 80)));
+  const yt = ticks(y0, y1, Math.max(4, Math.round(H / 67)));
   const [hx, setHx] = useState<number | null>(null);
   const move = (e: React.PointerEvent) => {
-    const r = ref.current!.getBoundingClientRect();
+    const r = e.currentTarget.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * W;
     setHx(x0 + ((px - PAD) / (W - 2 * PAD)) * (x1 - x0));
   };
-  const rows = hover && hx !== null ? hover(hx) : [];
+  // the pointer may stand beside the grid, and the view may change under a finger that has gone
+  const at = hx !== null && hx >= x0 && hx <= x1 ? hx : null;
+  const rows = hover && at !== null ? hover(at) : [];
   const axisX = y0 <= 0 && y1 >= 0 ? Y(0) : null;
   const axisY = x0 <= 0 && x1 >= 0 ? X(0) : null;
-  const id = `clip-${label.replace(/\W/g, '')}`;
+  const id = `clip-${useId().replace(/\W/g, '')}`;
+  // the numbers of the outermost grid lines stay inside the frame
+  const side = (at: number) => (at < PAD + 12 ? 'start' : at > W - PAD - 12 ? 'end' : 'middle');
+  const yLeft = axisY === null || axisY < W - PAD - 32; // beside the axis, on its right where there is room
+  const yLabel = (at: number) => (at < PAD + 12 ? at + 11 : axisX === null && at > H - PAD - 12 ? at - 16 : at - 3);
   const plot = (
     <div className="relative" dir="ltr">
       <svg
-        ref={ref}
+        ref={box}
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full touch-none select-none rounded-md border border-line bg-surface"
+        className={`h-auto w-full select-none rounded-md border border-line bg-surface ${FINGERS}`}
         role="img"
         aria-label={label}
         data-testid="plot"
         onPointerMove={hover ? move : undefined}
         onPointerDown={hover ? move : undefined}
-        onPointerLeave={() => setHx(null)}
+        onPointerLeave={(e) => e.pointerType !== 'touch' && setHx(null)}
       >
         <defs>
           <clipPath id={id}>
@@ -155,14 +159,19 @@ export function Plot({
         <g fill="rgb(var(--sub))" fontSize={11} className="tabular-nums">
           {xt.map((t) =>
             t === 0 && axisY !== null ? null : (
-              <text key={`tx${t}`} x={X(t)} y={Math.min(H - PAD - 3, (axisX ?? H - PAD) + 13)} textAnchor="middle">
+              <text key={`tx${t}`} x={X(t)} y={Math.min(H - PAD - 3, (axisX ?? H - PAD) + 13)} textAnchor={side(X(t))}>
                 {fmt(t, 4)}
               </text>
             ),
           )}
           {yt.map((t) =>
             t === 0 && axisX !== null ? null : (
-              <text key={`ty${t}`} x={Math.max(PAD + 3, (axisY ?? PAD) + 4)} y={Y(t) - 3}>
+              <text
+                key={`ty${t}`}
+                x={Math.max(PAD + 3, (axisY ?? PAD) + (yLeft ? 4 : -4))}
+                y={yLabel(Y(t))}
+                textAnchor={yLeft ? 'start' : 'end'}
+              >
                 {fmt(t, 4)}
               </text>
             ),
@@ -246,18 +255,17 @@ export function Plot({
               )}
             </g>
           ))}
-          {hx !== null && hx >= x0 && hx <= x1 && (
-            <line x1={X(hx)} x2={X(hx)} y1={PAD} y2={H - PAD} stroke="rgb(var(--sub))" strokeDasharray="3 3" />
+          {at !== null && (
+            <line x1={X(at)} x2={X(at)} y1={PAD} y2={H - PAD} stroke="rgb(var(--sub))" strokeDasharray="3 3" />
           )}
         </g>
-        {children}
       </svg>
-      {rows.length > 0 && hx !== null && (
+      {rows.length > 0 && at !== null && (
         <div
           className="pointer-events-none absolute end-2 top-2 rounded-md border border-line bg-surface/95 px-2 py-1 text-xs shadow-sm tabular-nums"
           data-testid="plot-hover"
         >
-          <div className="text-sub">x = {fmt(hx, 5)}</div>
+          <div className="text-sub">x = {fmt(at, 5)}</div>
           {rows.map((r) => (
             <div key={r.label} className="flex items-center gap-1.5">
               <span className="inline-block h-0.5 w-3" style={{ background: r.color }} />
@@ -276,7 +284,7 @@ export function Plot({
     <ChartFrame
       label={label}
       table={() => {
-        const at = xt.map((x) => ({ x, rows: hover(x) }));
+        const at = ticks(x0, x1).map((x) => ({ x, rows: hover(x) }));
         const names = [...new Set(at.flatMap((a) => a.rows.map((r) => r.label)))];
         return {
           head: ['x', ...names],

@@ -51,7 +51,7 @@ theory:
           ar: 'في طريقة ديفي-هيلمان يعرف الطرفان عددًا أوليًا $p$ وعددًا $g$ تمرّ قواه بكل البواقي من 1 إلى $p - 1$، ويُسمّى المولّد. تُبقي أليس $a$ سرًا وترسل $A = g^a \bmod p$. ويُبقي بوب $b$ سرًا ويرسل $B = g^b \bmod p$. تحسب أليس $B^a$ ويحسب بوب $A^b$، ويحصل كلاهما على باقي $g^{ab}$. من يتنصت يعرف $A$ و$B$، لكنه لا يعرف أيًا من الأسين. ومع أعداد أولية كبيرة مختارة بعناية لا تُعرف علنًا طريقة فعّالة يستخرج بها حاسوب عادي السر منهما.'
       - p:
           en: 'The method does not show who is at the other end. Someone in the middle could agree on one secret with each side. That is why the values sent must be authenticated in addition, for example by a signature.'
-          ar: 'لا تبيّن الطريقة من يوجد في الطرف الآخر. فقد يتفق شخص في الوسط مع كل طرف على سر. لذلك يجب إضافةً إلى ذلك توثيق القيم المرسلة، بتوقيع رقمي مثلًا.'
+          ar: 'لا تبيّن الطريقة من يوجد في الطرف الآخر. فقد يتفق شخص في الوسط مع كل طرف على سر. لذلك يجب أيضًا إثبات مصدر القيم المرسلة (المصادقة)، بتوقيع رقمي مثلًا.'
   - title: { en: 'What these numbers cannot do', ar: 'ما لا تستطيعه هذه الأعداد' }
     body:
       - note:
@@ -227,7 +227,7 @@ examples:
 applications:
   - p:
       en: 'Methods of this kind stand at the beginning of a secure connection: the two sides agree on a common key, and the actual data are then encrypted with a faster method that uses this one key. Many systems today replace the powers modulo $p$ by calculations on elliptic curves, but the idea of the exchange stays the same.'
-      ar: 'تأتي طرق من هذا النوع في بداية الاتصال الآمن: يتفق الطرفان على مفتاح مشترك، ثم تُشفَّر البيانات نفسها بطريقة أسرع تستعمل هذا المفتاح الواحد. وتستبدل أنظمة كثيرة اليوم بالقوى بمقياس $p$ حسابات على المنحنيات الإهليلجية، لكن فكرة التبادل تبقى نفسها.'
+      ar: 'تأتي طرق من هذا النوع في بداية الاتصال الآمن: يتفق الطرفان على مفتاح مشترك، ثم تُشفَّر البيانات نفسها بطريقة أسرع تستعمل هذا المفتاح الواحد. وتضع أنظمة كثيرة اليوم مكان القوى بمقياس $p$ حسابات على المنحنيات الإهليلجية، لكن فكرة التبادل تبقى نفسها.'
 mistakes:
   - wrong: { en: 'Looking for the inverse of $e$ modulo $n$.', ar: 'البحث عن معكوس $e$ بمقياس $n$.' }
     right: { en: 'The exponents are calculated modulo $(p - 1)(q - 1)$, the messages modulo $n$.', ar: 'تُحسب الأسس بمقياس $(p - 1)(q - 1)$، وتُحسب الرسائل بمقياس $n$.' }

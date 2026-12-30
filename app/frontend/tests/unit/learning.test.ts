@@ -2,7 +2,7 @@
 // definitions and the active-time clock.
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import type { Exercise } from '../../src/core/types.ts';
+import type { Difficulty, Exercise } from '../../src/core/types.ts';
 import { Rat } from '../../src/core/rational.ts';
 import {
   answerSpec,
@@ -17,7 +17,7 @@ import {
 } from '../../src/learning/assess.ts';
 import { addAttempt, newMathItem, setFinal } from '../../src/learning/record.ts';
 import { finalOutcome, mathSummary, puzzleSummary, summarize } from '../../src/learning/scoring.ts';
-import { ALL_FILTERS, computeMetrics, mentalAnswers, scoredOutcome } from '../../src/learning/metrics.ts';
+import { ALL_FILTERS, computeMetrics, mentalAnswers, scoredOutcome, type Filters } from '../../src/learning/metrics.ts';
 import { ActiveClock, IDLE_MS } from '../../src/learning/timer.ts';
 import type { LearningSession, MathItem, PuzzleItem } from '../../src/learning/types.ts';
 
@@ -308,6 +308,18 @@ describe('dashboard metrics (FB-08)', () => {
     expect(computeMetrics(all, { ...ALL_FILTERS, from: Date.UTC(2027, 0, 1), to: null }).sessions).toBe(0);
     expect(computeMetrics(all, { ...ALL_FILTERS, language: 'en' }).puzzles.wordsearch.played).toBe(0);
     expect(computeMetrics(all, { ...ALL_FILTERS, language: 'ar' }).puzzles.wordsearch.played).toBe(1);
+  });
+
+  it('a test counts under a filter only when all its questions match it (Release AA, D-90)', () => {
+    const about = (category: string, difficulty: Difficulty) => {
+      const it = setFinal(item(), ex0, RIGHT);
+      return { ...it, ref: { ...it.ref, category, difficulty } };
+    };
+    const whole = session({ mode: 'test', items: [about('C04', 1), about('C04', 1)] });
+    const mixed = session({ mode: 'test', items: [about('C04', 1), about('C05', 2)] });
+    const tests = (f: Partial<Filters>) => computeMetrics([whole, mixed], { ...ALL_FILTERS, ...f }).testsCompleted;
+    expect([tests({}), tests({ category: 'C04' }), tests({ category: 'C05' })]).toEqual([2, 1, 0]);
+    expect([tests({ difficulty: 1 }), tests({ difficulty: 2 }), tests({ domain: 'math' })]).toEqual([1, 0, 2]);
   });
 
   it('a test still in progress is not graded: its answers count only after submission', () => {

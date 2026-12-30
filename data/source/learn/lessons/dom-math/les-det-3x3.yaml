@@ -210,7 +210,7 @@ checks:
     check: { by: claims, claims: ['Matrix([[answer, *given.row], *given.rest]).det() == 0'] }
   - id: chk-det-3x3-scale
     ask:
-      - p: { en: 'A 3×3 matrix $A$ has $\det A = 5$. Every entry is doubled. What is the determinant now?', ar: 'محدد المصفوفة $A$ ذات الرتبة 3×3 هو $\det A = 5$. ضاعفنا كل عناصرها. كم أصبح المحدد؟' }
+      - p: { en: 'A 3×3 matrix $A$ has $\det A = 5$. Every entry is doubled. What is the determinant now?', ar: 'محدد المصفوفة $A$ ذات الأبعاد 3×3 هو $\det A = 5$. ضاعفنا كل عناصرها. كم أصبح المحدد؟' }
     options:
       - { en: '$10$', ar: '$10$' }
       - { en: '$40$', ar: '$40$' }
@@ -224,6 +224,6 @@ checks:
     check:
       by: claims
       claims: ['given.options[int(answer)] == (given.factor * Matrix([[given.det, 0, 0], [0, 1, 0], [0, 0, 1]])).det()']
-practice: { categories: [C01-B], tool: vectors }
+practice: { categories: [C01-B] }
 related: [les-det-2x2, les-cofactor-matrix, les-gaussian-elimination]
 provenance: { text: original, data: synthetic }

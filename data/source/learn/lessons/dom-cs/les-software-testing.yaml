@@ -10,7 +10,7 @@ intro:
       ar: 'لدالة مُدخلها عدد صحيح واحد من 32 بتًا $2^{32} = 4294967296$ مُدخلًا ممكنًا، ولعددين مربع هذا العدد. لا أحد يختبرها كلها. لذلك يحدد سؤالان جودة الاختبار: أي المدخلات القليلة تنوب عن البقية كلها، وكيف تلاحظ أن شيئًا ما لم يُختبر؟'
 objectives:
   - { en: 'Split the inputs of a specification into equivalence classes and list the boundary values.', ar: 'تقسيم مدخلات مواصفة إلى فئات تكافؤ وذكر القيم الحدية.' }
-  - { en: 'Compute statement and branch coverage and find the missing test.', ar: 'حساب تغطية العبارات وتغطية الفروع وإيجاد الاختبار الناقص.' }
+  - { en: 'Compute statement and branch coverage and find the missing test.', ar: 'حساب تغطية التعليمات وتغطية الفروع وإيجاد الاختبار الناقص.' }
   - { en: 'Judge a set of tests with mutants.', ar: 'الحكم على مجموعة اختبارات باستعمال الطافرات.' }
 definitions: [trm-test-case, trm-equivalence-class, trm-boundary-value, trm-coverage, trm-defect]
 theory:
@@ -38,11 +38,11 @@ theory:
           en: 'So far the tests came from the specification. Coverage looks at the code instead and measures which part of it the tests have carried out.'
           ar: 'جاءت الاختبارات حتى الآن من المواصفة. أما التغطية (coverage) فتنظر إلى الشيفرة، وتقيس الجزء الذي نفّذته الاختبارات منها.'
       - list:
-          - { en: 'Statement coverage: carried-out statements divided by all statements. The function header and `else` are not counted.', ar: 'تغطية العبارات: عدد العبارات المنفَّذة مقسومًا على عدد كل العبارات. ولا يُعدّ رأس الدالة ولا `else`.' }
+          - { en: 'Statement coverage: carried-out statements divided by all statements. The function header and `else` are not counted.', ar: 'تغطية التعليمات (statement coverage): عدد التعليمات المنفَّذة مقسومًا على عدد كل التعليمات. ولا يُعدّ رأس الدالة ولا `else`.' }
           - { en: 'Branch coverage: outcomes taken divided by all outcomes. Every `if` and `while` has two, true and false, even if there is no `else`.', ar: 'تغطية الفروع: عدد النتائج التي حدثت مقسومًا على عدد كل النتائج. ولكل `if` و`while` نتيجتان، صائبة وخاطئة، حتى إن لم توجد `else`.' }
       - p:
           en: 'Full branch coverage includes full statement coverage as long as no line is unreachable. The reverse is false: an `if` without `else` can have all its lines carried out although its condition was never false.'
-          ar: 'تغطية الفروع الكاملة تتضمن تغطية العبارات الكاملة ما دام كل سطر قابلًا للبلوغ. والعكس غير صحيح: قد تُنفَّذ كل أسطر `if` لا `else` لها مع أن شرطها لم يكن خاطئًا ولو مرة.'
+          ar: 'تغطية الفروع الكاملة تتضمن تغطية التعليمات الكاملة ما دام كل سطر قابلًا للبلوغ. والعكس غير صحيح: قد تُنفَّذ كل أسطر `if` لا `else` لها مع أن شرطها لم يكن خاطئًا ولو مرة.'
       - note:
           en: 'Coverage of 100 % does not prove that a program is correct. It says nothing about a requirement that nobody programmed, nor about inputs for which a carried-out line gives a wrong value.'
           ar: 'لا تثبت تغطية 100 % أن البرنامج صحيح. فهي لا تقول شيئًا عن متطلب لم يبرمجه أحد، ولا عن مدخلات يعطي عندها سطر منفَّذ قيمة خاطئة.'
@@ -73,7 +73,7 @@ examples:
       - text: { en: 'Each of the four ranges is a valid class.', ar: 'كل مدى من المديات الأربعة فئة صالحة.' }
       - text: { en: 'The ranges join without a gap. Invalid values lie only below 0 and above 120: two more classes.', ar: 'تتصل المديات بلا فجوة. وتقع القيم غير الصالحة تحت 0 وفوق 120 فقط، فهاتان فئتان أخريان.' }
         math: '4 + 2 = 6'
-      - text: { en: 'Six test cases are enough for one per class, for example -3, 2, 10, 40, 70 and 130, each with its expected result.', ar: 'تكفي ست حالات اختبار، واحدة لكل فئة، مثل -3 و2 و10 و40 و70 و130، ومع كل منها النتيجة المتوقعة.' }
+      - text: { en: 'Six test cases are enough for one per class, for example $-3$, 2, 10, 40, 70 and 130, each with its expected result.', ar: 'تكفي ست حالات اختبار، واحدة لكل فئة، مثل $-3$ و2 و10 و40 و70 و130، ومع كل منها النتيجة المتوقعة.' }
     result: { en: 'There are $6$ equivalence classes.', ar: 'توجد $6$ فئات تكافؤ.' }
     answer: 6
     check:
@@ -169,7 +169,7 @@ examples:
             2.0
             no result
     steps:
-      - text: { en: 'The call with 6 and 3 reaches all three statements: statement coverage is complete.', ar: 'يبلغ الاستدعاء بالعددين 6 و3 العبارات الثلاث كلها، فتغطية العبارات كاملة.' }
+      - text: { en: 'The call with 6 and 3 reaches all three statements: statement coverage is complete.', ar: 'يبلغ الاستدعاء بالعددين 6 و3 التعليمات الثلاث كلها، فتغطية التعليمات كاملة.' }
         math: '\frac{3}{3} \cdot 100 = 100'
       - text: { en: 'The condition was only true, never false: one of two outcomes.', ar: 'كان الشرط صائبًا فقط ولم يكن خاطئًا قط: نتيجة واحدة من اثنتين.' }
         math: '\frac{1}{2} \cdot 100 = 50'
@@ -179,7 +179,7 @@ examples:
   - id: ex-test-percentages
     title: { en: 'Computing both kinds of coverage', ar: 'حساب نوعي التغطية' }
     problem:
-      - p: { en: 'Tests are `f(6, 1)` and `f(2, 9)`. How large are statement and branch coverage in percent, and how many tests are needed at least for full branch coverage?', ar: 'الاختباران هما `f(6, 1)` و`f(2, 9)`. كم تبلغ تغطية العبارات وتغطية الفروع بالنسبة المئوية، وكم اختبارًا يلزم على الأقل لتغطية الفروع كاملة؟' }
+      - p: { en: 'Tests are `f(6, 1)` and `f(2, 9)`. How large are statement and branch coverage in percent, and how many tests are needed at least for full branch coverage?', ar: 'الاختباران هما `f(6, 1)` و`f(2, 9)`. كم تبلغ تغطية التعليمات وتغطية الفروع بالنسبة المئوية، وكم اختبارًا يلزم على الأقل لتغطية الفروع كاملة؟' }
       - code:
           lang: python
           src: &covSrc |
@@ -200,7 +200,7 @@ examples:
         math: '\frac{5}{6} \cdot 100 = \frac{250}{3}'
       - text: { en: 'As a decimal this is about 83.3. Line 4 must still become true, for instance with `f(5, 0)`.', ar: 'وهذا يساوي 83.3 تقريبًا. بقي أن يصبح شرط السطر 4 صائبًا، مثلًا بالاستدعاء `f(5, 0)`.' }
       - text: { en: 'Two tests can never be enough: one is needed with 2 false, and two more with 2 true, because 4 has to come out both ways.', ar: 'لا يمكن أن يكفي اختباران أبدًا: يلزم اختبار يكون فيه 2 خاطئًا، واختباران آخران يكون فيهما 2 صائبًا، لأن 4 يجب أن يخرج بالنتيجتين.' }
-    result: { en: 'Statements $\frac{175}{2}$ percent, branches $\frac{250}{3}$ percent; at least $3$ tests are needed.', ar: 'العبارات $\frac{175}{2}$ بالمئة، والفروع $\frac{250}{3}$ بالمئة، ويلزم $3$ اختبارات على الأقل.' }
+    result: { en: 'Statements $\frac{175}{2}$ percent, branches $\frac{250}{3}$ percent; at least $3$ tests are needed.', ar: 'التعليمات $\frac{175}{2}$ بالمئة، والفروع $\frac{250}{3}$ بالمئة، ويلزم $3$ اختبارات على الأقل.' }
     answer: ['175/2', '250/3', 3]
     check: { by: script }
   - id: ex-test-coverage-limit
@@ -221,7 +221,7 @@ examples:
             False True
             True True
     steps:
-      - text: { en: '2023 makes the condition false, 2024 makes it true. Every statement and every branch has been covered.', ar: 'تجعل السنة 2023 الشرط خاطئًا وتجعله 2024 صائبًا. فقد غُطيت كل العبارات وكل الفروع.' }
+      - text: { en: '2023 makes the condition false, 2024 makes it true. Every statement and every branch has been covered.', ar: 'تجعل السنة 2023 الشرط خاطئًا وتجعله 2024 صائبًا. فقد غُطيت كل التعليمات وكل الفروع.' }
       - text: { en: 'The rule about 100 is missing in the code. Coverage cannot point to a line that does not exist.', ar: 'القاعدة الخاصة بالعدد 100 غائبة عن الشيفرة، ولا تستطيع التغطية الإشارة إلى سطر غير موجود.' }
       - text: { en: 'The classes of the specification lead to it: divisible by 100 but not by 400 is a class of its own.', ar: 'تقود إليها فئات المواصفة: ما يقبل القسمة على 100 دون 400 فئة مستقلة.' }
     result: { en: 'No. For 1900 the function returns `True`, although 400 does not divide this number.', ar: 'لا. تعيد الدالة `True` للسنة 1900 مع أنها لا تقبل القسمة على 400.' }
@@ -280,14 +280,14 @@ applications:
 mistakes:
   - wrong: { en: 'Testing only valid inputs.', ar: 'اختبار المدخلات الصالحة فقط.' }
     right: { en: 'Each run of invalid values is a class of its own and needs a test with the expected error.', ar: 'كل تتابع من القيم غير الصالحة فئة مستقلة تحتاج إلى اختبار فيه الخطأ المتوقع.' }
-  - wrong: { en: 'Forgetting the false outcome of an `if` without `else`.', ar: 'نسيان النتيجة الخاطئة لعبارة `if` بلا `else`.' }
+  - wrong: { en: 'Forgetting the false outcome of an `if` without `else`.', ar: 'نسيان النتيجة الخاطئة لتعليمة `if` بلا `else`.' }
     right: { en: 'It counts as a branch, although it has no line of its own.', ar: 'إنها فرع يُحسب مع أنها لا تملك سطرًا خاصًا.' }
   - wrong: { en: 'Dividing by all mutants for the score.', ar: 'القسمة على عدد كل الطافرات لحساب الدرجة.' }
     right: { en: 'Subtract the equivalent ones first, since no test could kill them.', ar: 'اطرح المكافئة أولًا، إذ لا يستطيع أي اختبار قتلها.' }
 summary:
   - { en: 'One test for each equivalence class, both neighbours at each boundary.', ar: 'اختبار لكل فئة تكافؤ، والجاران كلاهما عند كل حد.' }
   - { en: 'A decision table with $2^n$ rules shows combinations that are easily overlooked.', ar: 'جدول قرار فيه $2^n$ قاعدة يُظهر التركيبات التي يسهل إغفالها.' }
-  - { en: 'Branch coverage is stricter than statement coverage.', ar: 'تغطية الفروع أشد صرامة من تغطية العبارات.' }
+  - { en: 'Branch coverage is stricter than statement coverage.', ar: 'تغطية الفروع أشد صرامة من تغطية التعليمات.' }
   - { en: 'Full coverage does not prove correctness; expected results come from the specification.', ar: 'لا تثبت التغطية الكاملة صحة البرنامج، والنتائج المتوقعة تأتي من المواصفة.' }
   - { en: 'A surviving mutant that is not equivalent shows a gap in the tests.', ar: 'الطافرة الناجية غير المكافئة تكشف ثغرة في الاختبارات.' }
 checks:

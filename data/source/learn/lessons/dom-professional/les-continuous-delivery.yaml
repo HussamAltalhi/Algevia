@@ -1,7 +1,7 @@
 id: les-continuous-delivery
 version: 1
 level: intermediate
-minutes: 35
+minutes: 38
 title: { en: 'Delivery: releasing in small steps', ar: 'التسليم المستمر: الإصدار بخطوات صغيرة' }
 teaches: [con-continuous-delivery]
 intro:
@@ -13,7 +13,7 @@ objectives:
   - { en: 'Plan a canary release with a rule for stopping.', ar: 'التخطيط لإصدار تجريبي محدود مع قاعدة للتوقف.' }
   - { en: 'Order a database change so that going back stays possible.', ar: 'ترتيب تغيير قاعدة البيانات بحيث يبقى التراجع ممكنًا.' }
   - { en: 'Keep configuration apart from the code and secrets out of version control.', ar: 'فصل الإعدادات عن الشيفرة وإبقاء الأسرار خارج إدارة الإصدارات.' }
-definitions: [trm-continuous-delivery, trm-canary-release, trm-infrastructure-as-code, trm-continuous-integration]
+definitions: [trm-continuous-delivery, trm-canary-release, trm-infrastructure-as-code, trm-continuous-integration, trm-devops]
 theory:
   - title: { en: 'A pipeline from the change to the users', ar: 'خط من التغيير إلى المستخدمين' }
     body:
@@ -48,6 +48,14 @@ theory:
       - p:
           en: 'Whoever sets up servers by hand soon has servers that all differ a little. With infrastructure as code, files describe the wanted state: three web servers, one database. A tool compares it with the real state, shows the difference as a plan and carries it out. The files are under version control and are reviewed like a program. Applying the same description a second time changes nothing; such an operation is called idempotent.'
           ar: 'من يُعدّ الخوادم يدويًا يجد بعد مدة أن كل خادم يختلف قليلًا عن غيره. وفي البنية التحتية بوصفها شيفرة (infrastructure as code) تصف ملفات الحالة المطلوبة: ثلاثة خوادم ويب وقاعدة بيانات واحدة. تقارنها أداة بالحالة الفعلية، وتعرض الفرق على شكل خطة، ثم تنفّذه. وتخضع الملفات لإدارة الإصدارات وتُراجع كما يُراجع البرنامج. ولا يغيّر تطبيق الوصف نفسه مرة ثانية شيئًا، وتُسمّى عملية كهذه متساوية الأثر عند التكرار (idempotent).'
+  - title: { en: 'One team for the whole way', ar: 'فريق واحد للطريق كله' }
+    body:
+      - p:
+          en: 'In many organisations one department writes the software and another one runs it. The first is praised for new functions, the second for calm, so every release becomes a dispute. DevOps, from development and operations, is the name of a way of working that removes this border: the same team develops the program, delivers it, watches it in operation and repairs it.'
+          ar: 'في كثير من المؤسسات يكتب قسمٌ البرنامج ويشغّله قسم آخر. ويُمدح الأول على الوظائف الجديدة، والثاني على الهدوء، فيصير كل إصدار موضع خلاف. وديف أوبس (DevOps)، من development أي التطوير وoperations أي التشغيل، اسم لأسلوب عمل يزيل هذا الحد: يطوّر الفريق نفسه البرنامج ويسلّمه ويراقبه أثناء التشغيل ويصلحه.'
+      - p:
+          en: 'Version control, automatic tests, the pipeline of this lesson and monitoring are its tools. Buying the tools alone changes nothing if the responsibilities stay as they were.'
+          ar: 'وأدواته هي إدارة الإصدارات والاختبارات الآلية وخط النشر في هذا الدرس والمراقبة. أما شراء الأدوات وحده فلا يغيّر شيئًا إذا بقيت المسؤوليات كما كانت.'
 examples:
   - id: ex-cd-pipeline
     title: { en: 'How long does a change take?', ar: 'كم يستغرق التغيير؟' }

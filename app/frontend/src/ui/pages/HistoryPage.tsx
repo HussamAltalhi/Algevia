@@ -4,12 +4,13 @@
 import { practiceUnfinished, puzzleUnfinished } from '../../learning/continuity.ts';
 import type { Difficulty } from '../../core/types.ts';
 import { LOGIC_KINDS, type LogicKind } from '../../engines/logic/common.ts';
-import { activityName } from '../continue.tsx';
+import { doneOf, isCs, isRunningTest, levelText, puzzleEnd, sessionName, topicOf } from '../sessionname.ts';
+import { useHashValue } from '../useHashParam.ts';
 import { openLogic } from '../logic/open.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Download, RotateCcw, Trash2 } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
 import { CROSSWORD_LEGACY_VERSION, generateCrossword } from '../../engines/puzzles/crossword.ts';
 import { generateWordSearch, type WsDifficulty, type WsSize } from '../../engines/puzzles/wordsearch.ts';
 import { generatePasswordWordSearch } from '../../engines/puzzles/wordsearch-password.ts';
@@ -18,14 +19,21 @@ import { dictVersionOf, loadDictionary } from '../../data/dictionaries.ts';
 import { download } from '../../data/io.ts';
 import { answerSpec } from '../../learning/assess.ts';
 import { setLaunch } from '../../learning/launch.ts';
-import { mentalAnswers, scoredOutcome, sessionMatches } from '../../learning/metrics.ts';
+import { itemMatches, mentalAnswers, scoredOutcome, sessionMatches } from '../../learning/metrics.ts';
 import { resolveRef, type Resolved } from '../../learning/record.ts';
 import { CUSTOM_ITEM, isCustom, type CustomRecord } from '../../learning/custom.ts';
 import { deleteSession, getItem, useSessions } from '../../learning/store.ts';
 import { checkInWorker } from '../editor/check.ts';
-import { isPuzzleKind, type LearningSession, type MathItem, type PuzzleItem } from '../../learning/types.ts';
+import {
+  isPuzzleKind,
+  type LearningSession,
+  type MathItem,
+  type MathSummary,
+  type PuzzleItem,
+} from '../../learning/types.ts';
 import { AnswerText, OutcomeBadge } from '../assessment.tsx';
-import { Btn, Card, Field, LevelBadge, MathTex, Select, Steps, useT } from '../kit.tsx';
+import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
+import { MathTex, Steps } from '../math.tsx';
 import { EmptyState, Loading, PageHeader, Pager } from '../parts.tsx';
 import { PuzzlePlayer, type AnyPuzzle } from '../player.tsx';
 import { FilterBar, useHistoryFilters } from './PerformancePage.tsx';
@@ -36,7 +44,7 @@ import { QuestionTex } from '../Diagram.tsx';
 type Sort = 'new' | 'old' | 'best' | 'worst' | 'long';
 const PAGE = 20;
 
-const pctOf = (s: LearningSession) => (s.summary.percent === null ? -1 : s.summary.percent);
+const pctOf = (s: LearningSession) => (s.summary.percent === null || isRunningTest(s) ? -1 : s.summary.percent);
 
 export default function HistoryPage() {
   const t = useT();
@@ -46,6 +54,9 @@ export default function HistoryPage() {
   const [sort, setSort] = useState<Sort>('new');
   const [paging, setPaging] = useState({ key: '', page: 0 });
   const [open, setOpen] = useState<string | null>(null);
+  // a link to one result (from a note, the search, Home) shows that one, whatever the filters say
+  const asked = useHashValue('s');
+  const [folded, setFolded] = useState<string | null>(null);
   const catName = (id: string) => {
     const c = ALL_CATEGORIES.find((x) => x.id === id);
     return c ? (t.lang === 'ar' ? c.nameAr : c.nameEn) : id;
@@ -58,7 +69,8 @@ export default function HistoryPage() {
       if (!sessionMatches(s, { ...f.filters, mode: f.filters.mode })) return false;
       if (s.status === 'abandoned') return false;
       const math = s.items.filter((i): i is MathItem => i.kind === 'math');
-      if (f.filters.category !== 'all' && !math.some((i) => i.ref.category === f.filters.category)) return false;
+      if ((f.filters.domain || f.filters.category !== 'all') && !math.some((i) => itemMatches(i, f.filters)))
+        return false;
       if (f.filters.difficulty !== 'all') {
         const lv = f.filters.difficulty;
         const ok = math.length
@@ -127,7 +139,7 @@ export default function HistoryPage() {
     for (const s of list)
       for (const i of s.items) {
         if (i.kind === 'math') {
-          const o = scoredOutcome(i, s.mode);
+          const o = isRunningTest(s) ? '' : scoredOutcome(i, s.mode);
           rows.push([
             s.id,
             new Date(s.startedAt).toISOString(),
@@ -140,7 +152,7 @@ export default function HistoryPage() {
             o,
             String(i.attempts.length + (i.moreAttempts ?? 0) + (s.mode === 'test' && i.final ? 1 : 0)),
             String(i.hints > 0 || i.revealed),
-            String(o === 'correct' ? i.points : 0),
+            o && String(o === 'correct' ? i.points : 0),
             String(o === 'unassessable' ? 0 : i.points),
             String(Math.round(i.activeMs / 1000)),
             '',
@@ -170,6 +182,37 @@ export default function HistoryPage() {
     download(`algevia-results-${new Date().toISOString().slice(0, 10)}.csv`, `\uFEFF${csv}`, 'text/csv');
   };
 
+  if (asked) {
+    const one = sessions?.find((s) => s.id === asked);
+    const all = { href: '#/history', label: t('history.all') };
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader route="history" title={t('nav.history')} />
+        {!sessions ? (
+          <Loading lines={4} />
+        ) : !one ? (
+          <EmptyState testId="history-gone" action={all}>
+            {t('history.gone')}
+          </EmptyState>
+        ) : (
+          <>
+            <a href={all.href} className="focus-ring w-fit rounded text-accent underline" data-testid="history-all">
+              {all.label}
+            </a>
+            <ol data-testid="history-list">
+              <SessionRow
+                key={one.id}
+                s={one}
+                now={now}
+                open={folded !== one.id}
+                toggle={() => setFolded((x) => (x === one.id ? null : one.id))}
+              />
+            </ol>
+          </>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
       <PageHeader route="history" title={t('nav.history')} intro={t('history.intro')} />
@@ -236,11 +279,6 @@ export default function HistoryPage() {
 
 const isLogicKind = (k: string): k is LogicKind => (LOGIC_KINDS as readonly string[]).includes(k);
 
-function activityLabel(t: ReturnType<typeof useT>, s: LearningSession) {
-  const m = s.mode === 'play' ? t('perf.mode.play') : t(`assess.activity.${s.mode}`);
-  return `${activityName(t, s.activity)} · ${m}`;
-}
-
 function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolean; toggle: () => void; now: number }) {
   const t = useT();
   const when = new Date(s.startedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en');
@@ -255,6 +293,8 @@ function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolea
         ? 'paused'
         : 'ended'
       : s.status;
+  const end = sum.kind === 'math' ? null : (puzzleEnd(s) ?? (status === 'ended' ? 'ended' : null));
+  const topic = topicOf(t, s);
   return (
     <li className="rounded-lg border border-line bg-surface" data-testid="history-row" data-session={s.id}>
       <button
@@ -263,15 +303,20 @@ function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolea
         aria-expanded={open}
         className="focus-ring flex w-full flex-wrap items-center gap-x-4 gap-y-1 p-3 text-start text-sm"
       >
-        <span className="font-semibold">{activityLabel(t, s)}</span>
+        <span className="font-semibold">{sessionName(t, s)}</span>
+        {topic && <span data-testid="row-topic">{topic}</span>}
         <span className="text-sub">{when}</span>
-        {sum.kind === 'math' ? (
+        {isRunningTest(s) ? (
+          <span data-testid="row-score">
+            {t('cont.answered', { a: (sum as MathSummary).answered, n: s.items.length })}
+          </span>
+        ) : sum.kind === 'math' ? (
           <span data-testid="row-score" dir="ltr" className="tabular-nums">
             {`${sum.earned}/${sum.possible}${sum.percent === null ? '' : ` · ${sum.percent}%`}`}
           </span>
         ) : (
           <span data-testid="row-score" className="tabular-nums">
-            {`${t('history.completion')}: ${sum.correct}/${sum.total}${sum.completed ? ` · ${t('perf.completed')}` : ''}`}
+            {t('history.completion')}: <bdi dir="ltr">{`${doneOf(s)}/${sum.total}`}</bdi>
           </span>
         )}
         {given > 0 && (
@@ -282,13 +327,15 @@ function SessionRow({ s, open, toggle, now }: { s: LearningSession; open: boolea
             </bdi>
           </span>
         )}
-        {sum.kind === 'math' && (
+        {sum.kind === 'math' && !isRunningTest(s) && (
           <span className="text-sub">
             {t('history.counts', { c: sum.correct, i: sum.incorrect, u: sum.unanswered, a: sum.assisted })}
           </span>
         )}
         <span className="text-sub">{fmtDuration(s.activeMs)}</span>
-        <span className="text-xs text-sub">{t(`history.status.${status}`)}</span>
+        <span className="text-xs text-sub" data-testid="row-status">
+          {t(end ? `session.end.${end}` : `history.status.${status}`)}
+        </span>
         {s.repeatOf && <span className="text-xs text-sub">{t('history.repeat')}</span>}
         {isCustom(s) && (
           <span className="text-xs text-sub" data-testid="row-custom">
@@ -312,7 +359,8 @@ function SessionDetails({ s }: { s: LearningSession }) {
   const [resolved, setResolved] = useState<Resolved[] | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [onlyWrong, setOnlyWrong] = useState(false);
-  const math = s.items.filter((i): i is MathItem => i.kind === 'math');
+  const running = isRunningTest(s);
+  const math = running ? [] : s.items.filter((i): i is MathItem => i.kind === 'math');
   useEffect(() => {
     let alive = true;
     if (math.length)
@@ -331,7 +379,7 @@ function SessionDetails({ s }: { s: LearningSession }) {
     scoredOutcome(i, s.mode) !== 'correct' || (s.mode !== 'test' && !i.attempts.some((a) => a.outcome === 'correct'));
   const go = (activity: 'practice' | 'test', list: Exercise[]) => {
     setLaunch({ activity, exercises: list, repeatOf: s.id, config: s.config, counts: s.exam?.counts });
-    location.hash = '#/math';
+    location.hash = isCs(s) ? '#/cs' : '#/math';
   };
 
   return (
@@ -366,6 +414,18 @@ function SessionDetails({ s }: { s: LearningSession }) {
             </label>
           </>
         )}
+        {running && (
+          <Btn
+            variant="primary"
+            onClick={() => {
+              setLaunch({ activity: 'test', exercises: [], resume: s.id });
+              location.hash = isCs(s) ? '#/cs' : '#/math';
+            }}
+            data-testid="history-resume"
+          >
+            {t('home.resume')}
+          </Btn>
+        )}
         <span className="ms-auto" />
         {confirmDelete ? (
           <>
@@ -383,8 +443,10 @@ function SessionDetails({ s }: { s: LearningSession }) {
           </Btn>
         )}
       </div>
-      <SectionTable s={s} />
-      {math.length > 0 ? (
+      {!running && <SectionTable s={s} />}
+      {running ? (
+        <p className="text-sm text-sub">{t('history.running')}</p>
+      ) : math.length > 0 ? (
         !resolved ? (
           <Loading lines={2} />
         ) : (
@@ -397,7 +459,7 @@ function SessionDetails({ s }: { s: LearningSession }) {
           </ol>
         )
       ) : (
-        <PuzzleReview it={s.items[0] as PuzzleItem} />
+        <PuzzleReview s={s} />
       )}
     </div>
   );
@@ -463,8 +525,10 @@ function MathItemReview({ n, it, r, mode }: { n: number; it: MathItem; r: Resolv
 
 /** Rebuilds a puzzle from its record: Sudoku from the snapshot, crosswords and word searches from their seed and
  * parameters (checked against the recorded fingerprint). Playing it again starts a new session. */
-function PuzzleReview({ it }: { it: PuzzleItem }) {
+function PuzzleReview({ s }: { s: LearningSession }) {
   const t = useT();
+  const it = s.items[0] as PuzzleItem;
+  const end = puzzleEnd(s);
   const [puzzle, setPuzzle] = useState<AnyPuzzle | null | 'failed'>(null);
   // the generator version this app has, when it differs from the one the result names (Release M, D-75)
   const [current, setCurrent] = useState<string | null>(null);
@@ -563,9 +627,11 @@ function PuzzleReview({ it }: { it: PuzzleItem }) {
   return (
     <div className="flex flex-col gap-2 text-sm">
       <p>
-        <code className="text-sub">{it.ref.id}</code> · {t('history.completion')}: {it.correct}/{it.total}
-        {it.completed ? ` · ${t('perf.completed')}` : ''}
-        {it.hints > 0 || it.revealed ? ` · ${t('history.assisted')}` : ''}
+        <code className="text-sub">{it.ref.id}</code>
+        {levelText(t, it) && ` · ${levelText(t, it)}`} · {t('history.completion')}:{' '}
+        <bdi dir="ltr">{`${doneOf(s)}/${it.total}`}</bdi>
+        {end && ` · ${t(`session.end.${end}`)}`}
+        {it.hints > 0 && ` · ${t('session.hints', { n: it.hints })}`}
       </p>
       {!isPuzzleKind(it.kind) ? (
         <p className="text-sub" data-testid="rebuild-newer">

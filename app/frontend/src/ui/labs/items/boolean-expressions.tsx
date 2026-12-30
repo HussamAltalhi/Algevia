@@ -18,7 +18,7 @@ import {
   type Minimal,
 } from '../../../labs/boolean.ts';
 import { boolVars, type BExpr } from '../../../viz/models.ts';
-import { MathTex } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import {
   bi,
   Choice,
@@ -38,8 +38,8 @@ import { BoolTex, Tall } from '../cs2.tsx';
 
 const read = boolReader();
 const SYNTAX = bi(
-  "Variables `A` to `F`. NOT: `A'` or `!A`; AND: `AB` or `A & B`; OR: `A + B`; XOR: `A ^ B`; also `0`, `1` and brackets.",
-  "المتغيرات من `A` إلى `F`. النفي: `A'` أو `!A`؛ و: `AB` أو `A & B`؛ أو: `A + B`؛ أو الحصرية: `A ^ B`؛ وكذلك `0` و`1` والأقواس.",
+  "Variables `A` to `F`. NOT: `A'` or `!A`; AND: `AB` or `A & B`; OR: `A + B`; XOR: `A ^ B`; if … then: `A -> B`; if and only if: `A <-> B`; also `0`, `1` and brackets.",
+  "المتغيرات من `A` إلى `F`. النفي: `A'` أو `!A`؛ و: `AB` أو `A & B`؛ أو: `A + B`؛ أو الحصرية: `A ^ B`؛ إذا … فإن: `A -> B`؛ إذا وفقط إذا: `A <-> B`؛ وكذلك `0` و`1` والأقواس.",
 );
 const Syntax = () => (
   <Note>
@@ -419,7 +419,7 @@ export default [
     id: 'simplify',
     title: bi('Simplify', 'التبسيط'),
     how: [
-      bi('Type an expression and read its shortest forms.', 'اكتب عبارة واقرأ أقصر صيغها.'),
+      bi('Type an expression and read its shortest forms.', 'اكتب تعبيرًا واقرأ أقصر صيغه.'),
       bi(
         'Go through the steps: rows that differ in one variable are combined until nothing more fits together.',
         'تابع الخطوات: تُدمج الصفوف التي تختلف في متغير واحد حتى لا يبقى ما يمكن دمجه.',
@@ -459,7 +459,7 @@ export default [
     presets: [
       { title: bi('Two terms', 'حدّان'), start: "AB' + C" },
       { title: bi('Exclusive or', 'أو الحصرية'), start: 'A ⊕ B' },
-      { title: bi('Always true', 'صحيحة دائمًا'), start: "A + A'B + B'" },
+      { title: bi('Always true', 'صائب دائمًا'), start: "A + A'B + B'" },
     ],
     View: NormalForms,
   }),
@@ -467,7 +467,7 @@ export default [
     id: 'equivalence',
     title: bi('Equivalence', 'التكافؤ'),
     how: [
-      bi('Type two expressions. They may use different variables.', 'اكتب عبارتين. يجوز أن تختلف متغيراتهما.'),
+      bi('Type two expressions. They may use different variables.', 'اكتب تعبيرين. يجوز أن تختلف متغيراتهما.'),
       bi(
         'One row with different values is enough to refute the equivalence; the table shows all of them.',
         'يكفي صف واحد تختلف فيه القيمتان لنفي التكافؤ، ويعرض الجدول كل هذه الصفوف.',
@@ -477,6 +477,7 @@ export default [
     presets: [
       { title: bi('A distributive law', 'قانون التوزيع'), start: { f: 'A + BC', g: '(A + B)(A + C)' } },
       { title: bi('A common mistake', 'خطأ شائع'), start: { f: "(AB)'", g: "A'B'" } },
+      { title: bi('Contrapositive', 'المعاكس الإيجابي'), start: { f: 'A -> B', g: "B' -> A'" } },
       { title: bi('An extra variable', 'متغير زائد'), start: { f: 'AB', g: "ABC + ABC'" } },
       {
         title: bi('The consensus term', 'حد زائد عن الحاجة (consensus)'),

@@ -9,14 +9,14 @@ import { puzzleSync, useOpenHere, usePuzzleSync, type KeptPuzzle } from '../lear
 import { getSession } from '../learning/store.ts';
 import { isOpenPuzzle, type LearningSession, type PuzzleItem } from '../learning/types.ts';
 import '../i18n/versions.strings.ts';
-import { Btn, useT } from './kit.tsx';
+import { Btn, ConfirmBtn, useT } from './kit.tsx';
 import { fmtTime } from './logic/shared.tsx';
 import { notify } from './overlay.tsx';
 import { FieldError, TableFrame } from './parts.tsx';
-import { ConfirmBtn, openPuzzle, puzzleLabel, resumeOf } from './resume.tsx';
+import { openPuzzle, puzzleLabel, resumeOf } from './resume.tsx';
 
 const ROWS: readonly [string, (v: VersionFacts, lang: 'ar' | 'en') => string][] = [
-  ['version.progress', (v) => `${v.correct} / ${v.total}`],
+  ['version.progress', (v) => `${v.done} / ${v.total}`],
   ['version.time', (v) => fmtTime(v.activeMs)],
   ['version.hints', (v) => String(v.hints)],
   [
