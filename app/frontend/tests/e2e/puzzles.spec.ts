@@ -1496,6 +1496,7 @@ test.describe('phone with a touch screen', () => {
       // the boards of the older pages: a touch screen used to stretch their cells to the size of a button
       for (const route of ['sudoku', 'crosswords']) {
         await page.goto(`./#/${route}`);
+        await expect(page.getByTestId('sudoku-play')).toHaveCount(0); // the address changes before the page
         if (route === 'crosswords') await page.locator('select').nth(1).selectOption('5'); // the widest board
         await page.getByRole('button', { name: lang === 'ar' ? 'توليد' : 'Generate', exact: true }).click();
         await page

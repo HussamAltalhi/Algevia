@@ -980,6 +980,8 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *The groups of the menu are the domains of the Learning Center.* Data & AI Academy, Research and Professional open their domain there; no page exists twice.
   - *A page opens at its top, with its title in the tab and the focus on its heading;* "Back" returns to the place that was left (`ui/arrive.ts`). Before, a new
     page kept the scroll position of the last one, and a screen reader was not told about the change.
+  - *The first tap counts.* The app listens for a new address and for keys from the moment its first picture stands (layout effects in `App.tsx`). Before, at least since
+    3.5.1, a tap on the menu in the first milliseconds changed the address and not the page, and the same link did nothing afterwards.
   - *Formulas have a readable form* (MathML) for screen readers. It is added when the browser is idle, because writing it with the formula made large
     pages about 45 % slower.
   - *Language, direction and theme are set before the first picture* by a file of its own (`first.js`), since the content policy allows no script in the page.

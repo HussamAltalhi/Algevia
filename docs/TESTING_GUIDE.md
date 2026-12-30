@@ -83,9 +83,12 @@ worker and use `context.setOffline()`.
 ## Browser tests that read too early
 
 The publishing workflow runs the browser tests again, so a test that fails by chance also stops a release. In Release Z three tests passed
-many times on this machine and failed on GitHub, because they read a page or left it before it was ready. The app was right each time.
-What to write instead:
+many times on this machine and failed on GitHub, because they read a page or left it before it was ready; in Release AA one test did. The app was
+right each time. What to write instead:
 
+- The address changes before the page does. After a click on a tab or a link, and after `page.goto('./#/…')` from another page of the app, the view
+  before is still there for some milliseconds. If both have a field or a button of the same name, the test uses the old one and what it typed is lost.
+  First wait for the new view: its tab (`aria-selected`), its heading, or the end of something that only the old one has. No person is that fast.
 - `innerText()`, `allInnerTexts()`, `allTextContents()`, `evaluateAll()`, `count()` and `all()` do not wait. First wait with
   `await expect(…)` for what is read: the number of rows, the text, the last part to arrive. Several parts of one page load on their own.
 - A row far down a long list is laid out late (`content-visibility`). Until then it counts as visible and `innerText()` is empty; use
@@ -99,14 +102,16 @@ What to write instead:
 - A message is not proof that it stays. "Your session has expired" was replaced after 0.4 s, and the test passed whenever it looked in time. Do
   what follows (here: a second look at the server) and expect the message again.
 - What React does after drawing (`useEffect`) and the next drawn frame (`requestAnimationFrame`) come late on a busy computer. What a person can do
-  at once must not wait for them. Such a failure is a fault of the app: register keys in a layout effect (`useShortcuts`), and set the caret or
-  the focus right after `flushSync`. The same goes for what a first tap relies on: the session of a resumed puzzle, the focus of a board. To test
+  at once must not wait for them. Such a failure is a fault of the app: register keys and the listener for a new address in a layout effect
+  (`useShortcuts`, `App.tsx`), and set the caret or the focus right after `flushSync`. The same goes for what a first tap relies on: the session of a resumed puzzle, the focus of a board. To test
   it, slow the processor down and tap from a `MutationObserver` in the moment in which the element appears ("a quick player on a slow
-  device" in `puzzles.spec.ts`).
+  device" in `puzzles.spec.ts`, "the first tap on a link counts" in `robustness.spec.ts`).
 
 To find such tests, run the suite while a second connection keeps the results database busy (transactions of 100 to 250 ms, one after the
 other) and the files of the app arrive 60 to 260 ms late. Under that condition the goal test of Release X failed 3 of 5 times before its correction and
 0 of 8 times after it. More load does not show them: with slowed processors and eight browsers at once all three passed.
+For a view that is about to change, let the app hear of every new address 250 ms late: an init script wraps the listeners of `hashchange`. In Release AA this
+showed five more places in seven tests. After their correction the suite passed with all three delays at once, and so did the cloud browser tests.
 Late effects need a build of their own: a temporary Vite configuration replaces `scheduler` by a copy that delays every task that is not a bound
 function (React's rendering is one, its late effects are not) and every drawn frame by 350 ms. R-017 in `math-layout.spec.ts` runs out of time there, because
 it reads more than a thousand frames.

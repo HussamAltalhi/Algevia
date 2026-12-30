@@ -1700,7 +1700,9 @@ test.describe('graphing and visualisation (Release E, D-67)', () => {
     await page.getByTestId('calc-f').fill('x^3');
     await page.getByTestId('calc-x0').fill('2');
     await expect(page.getByTestId('calc-slope')).toContainText('12');
-    await page.getByRole('tab', { name: 'Definite integral' }).click();
+    const integral = page.getByRole('tab', { name: 'Definite integral' });
+    await integral.click();
+    await expect(integral).toHaveAttribute('aria-selected', 'true'); // until then the field is that of the tangent
     await page.getByTestId('calc-f').fill('x^2');
     await page.getByTestId('int-a').fill('0');
     await page.getByTestId('int-b').fill('3');
@@ -2846,6 +2848,7 @@ const RESUME_CASES: ResumeCase[] = [
     kind: 'crossword',
     open: async (page) => {
       await page.goto('./#/crosswords');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crosswords'); // the page before has the same fields
       await page.locator('select').nth(1).selectOption('1');
       await page.locator('input.code').fill('r1');
       await page.getByRole('button', { name: 'Generate' }).click();

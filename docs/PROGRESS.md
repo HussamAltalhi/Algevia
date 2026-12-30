@@ -30,9 +30,19 @@ Last update: 2026-12-30. Evidence links point to `reports/`.
   tests, 216 Python tests. All seven datasets verified again: 129,000 answers, 759,459 steps, no duplicate. Lessons: 1,855 examples and questions, 1,802 by a program and 53 by reading, 2,061
   calculations, 253 programs, 300 chess positions. First load 220.3 of 230 KB, start page 298.1 of 320 (new limit), shell 6,118 of 6,200. Afterwards only its results were entered in documents.
   Sub-path build: 35 of 35 checks with every data file.
+- **First round on GitHub (REAL), `6087c21`:** six of eight checks passed. Both runs of the app check failed in the same one of 412 browser tests: right after a click on a tab it typed a
+  function into the view that was just leaving. The app was right. In an older Chromium on this computer the test failed 7 of 16 times, in Edge never. With every change of the address
+  250 ms late, five more places like it showed up in seven tests. All are corrected; then 411 of 412 browser tests passed with late addresses, late files and a busy database at once (the
+  last one only knows its usual port), and all 42 cloud browser tests. The rule: `docs/TESTING_GUIDE.md`.
+- **A fault of the app, found by the gate for these corrections (REAL):** one of 412 browser tests pressed a key before the app listened for keys. The listeners for keys and for a new
+  address came only after the first picture had been drawn. A tap on the menu in that moment changed the address and not the page, and the same link did nothing afterwards; shown with
+  3.5.1, with Release Z and with this build. Now they are there with the picture (`App.tsx`). Two new tests tap and press in that very moment: both failed before the correction and
+  passed 12 of 12 times after it. With everything that React does after drawing 350 ms late, 412 of 414 browser tests pass; the other two cannot run in that set-up (one knows only its usual
+  port, one waits for more than a thousand frames).
+- **Full gate on the corrected state (REAL, `--full --run`):** 26 of 26, working tree clean, 414 browser tests; the other numbers as above. Afterwards only its results were entered in documents.
 - **Not verified:** Safari, Firefox, real phones, a printer and a screen reader; no expert of a subject, no lawyer and no native speaker has read all lessons. The list of
   limits: `docs/ALGEVIA_4_FINAL_REPORT.md` §39.
-- **Next:** pull request, green checks on GitHub, then the owner's approval to publish. After that no new programme starts; development waits for the owner's feedback.
+- **Next:** green checks on GitHub, then publishing, which the owner has approved. After that no new programme starts; development waits for the owner's feedback.
 
 ## 2026-12-30 — Algevia 4.0 Release Z released (D-89)
 

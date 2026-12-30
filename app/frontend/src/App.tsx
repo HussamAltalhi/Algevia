@@ -313,7 +313,9 @@ export default function App() {
   const focus = useFocusMode();
   const { rail } = useLayout();
   const update = useServiceWorker();
-  useEffect(() => {
+  // layout effects: a tap on a link and a key count from the moment in which the page appears. After a late effect such a tap
+  // had changed the address and not the page, and tapping the same link again did nothing.
+  useLayoutEffect(() => {
     const on = () => {
       setRoute(parseHash());
       // the Back button of a phone leaves no dialog standing over another page
@@ -332,7 +334,7 @@ export default function App() {
       removeEventListener(REOPEN, again);
     };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     addEventListener('keydown', leaveOnEscape);
     addEventListener('keydown', onShortcut);
     return () => {

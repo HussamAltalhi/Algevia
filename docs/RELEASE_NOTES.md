@@ -29,7 +29,7 @@
 - **Corrected in Arabic:** some numbers and signs were drawn the other way round, for example the size 2×3 as 3×2 or −7 as 7−.
 - **Corrected as well:** the choice of a subject in Results History did not hide the other results. A study guide left out terms and formulas that belong to another
   domain. A link to a formula did not open it when another one was open. In a crossword a digit could stand in a cell. When a part of the app does not
-  arrive, the app asks for it once more by itself.
+  arrive, the app asks for it once more by itself. A tap on the menu in the very moment in which the app appeared changed the address but not the page.
 - **Unchanged:** all 129,000 exercises, your results, settings, favourites, notes and saved puzzles, and everything about synchronisation.
 
 ## 2026-12-30 — Algevia 4.0 in progress: search, notebook, offline content, several devices (D-89)

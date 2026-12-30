@@ -160,7 +160,8 @@ sections on personal learning, puzzles, workspace and synchronisation they took 
 content, laboratories, tools and design they named 23 points. All of them were corrected in this release, each with a test where a test can show it.
 
 Three more agents then read the program code. They found 29 faults, among them one that was as old as version 3.1: an answer in words, fractions or sets could be typed only one
-key at a time. All 29 are corrected, each with a test that fails without the correction.
+key at a time. All 29 are corrected, each with a test that fails without the correction. The last checks before publishing showed one more, at least as old as 3.5.1: a tap on the menu in the
+very moment in which the app appeared changed the address but not the page. It is corrected, too.
 
 ## 7. Interface and design system
 
@@ -382,7 +383,7 @@ Full regression gate of 2026-12-30, 26 of 26 checks, no file changed by them:
 | Tests | Passed |
 |---|---|
 | Unit, property and integrity tests of the app | 2,106 of 2,106 |
-| Browser tests | 412 of 412 |
+| Browser tests | 414 of 414 |
 | Browser tests with the cloud service (the real Worker on a local database) | 42 of 42 |
 | Worker tests | 150 of 150 |
 | Tests of the verifying programs (Python) | 216 of 216 |

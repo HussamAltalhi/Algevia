@@ -189,6 +189,8 @@ test('A02, A03, A08: steps on request, checks, finishing; the path moves on and 
     '#/learn?l=les-linear-equation',
   );
   await page.getByTestId('study-first').getByRole('link').click();
+  // until then the examples are those of the lesson before
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('First-degree equations');
   const example = page.getByTestId('example').first();
   await expect(example.getByRole('listitem')).toHaveCount(0);
   await example.getByTestId('example-next').click();

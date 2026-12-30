@@ -220,6 +220,26 @@ test.describe('a file of the app that did not arrive', () => {
     });
 });
 
+// The listeners for a new address and for keys came only after the page had been drawn (at least since 3.5.1). A tap on a link before
+// that changed the address and not the page, and tapping the same link again did nothing.
+for (const early of ['tap on a link', 'key'] as const)
+  test(`the first ${early} counts, however early it comes (D-90)`, async ({ page }) => {
+    await page.addInitScript((what) => {
+      localStorage.setItem('algevia:v2:settings', JSON.stringify({ language: 'en' }));
+      // the moment in which the menu appears: what the app does after drawing has not happened yet
+      new MutationObserver((_, me) => {
+        const link = document.querySelector<HTMLAnchorElement>('nav a[href="#/math"]');
+        if (!link) return;
+        me.disconnect();
+        if (what === 'key') document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }));
+        else link.click();
+      }).observe(document, { subtree: true, childList: true });
+    }, early);
+    await page.goto('./#/dashboard');
+    if (early === 'key') await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
+    else await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mathematics');
+  });
+
 test.describe('AUD-012 imported exercises are re-checked', () => {
   test('a published exercise whose answer was edited is rejected; an untouched one is shown as "imported"', async ({
     page,

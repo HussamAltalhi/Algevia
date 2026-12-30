@@ -18,6 +18,12 @@ async function useSettings(page: Page, s: Record<string, unknown>) {
   await page.locator('main').waitFor();
 }
 
+/** The practice page. The style sheet of the formulas comes with it: on Home a formula has no KaTeX font yet. */
+async function openMath(page: Page) {
+  await page.goto('./#/math');
+  await page.locator('select').first().waitFor();
+}
+
 async function batch(page: Page, cat: string, level: string, quantity = '10') {
   // a fresh page: the practice page now keeps its batch when the user comes back (AUD-013), and a batch still on
   // screen would satisfy the wait below before the new one arrives
@@ -49,7 +55,7 @@ test.describe('AUD-005 mathematical typography', () => {
       const problems: string[] = [];
       for (const font of fonts) {
         await useSettings(page, { language: lang, [key]: { family: font } });
-        await page.goto('./#/math');
+        await openMath(page);
         await injectFixture(page);
         for (const f of await platformFontsIn(page, '#math-fixture'))
           if (!f.family.startsWith('KaTeX_'))
@@ -66,7 +72,7 @@ test.describe('AUD-005 mathematical typography', () => {
       ['en', 'english', 'merriweather'],
     ] as const) {
       await useSettings(page, { language: lang, [key]: { family: font } });
-      await page.goto('./#/math');
+      await openMath(page);
       await injectFixture(page);
       const res = await page.evaluate(() => {
         const katex = [...document.querySelectorAll('#math-fixture .katex-html *')].filter((e) =>
