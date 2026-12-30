@@ -2,6 +2,17 @@
 
 Last update: 2026-12-30. Evidence links point to `reports/`.
 
+## 2026-12-30 — Algevia 4.0.0 released (Release AA, D-90)
+
+- **Released (REAL, with the owner's approval):** PR #42 merged as `8820596` (tree identical to the tested `c26b370`), after all eight checks on GitHub; Pages run 52817357509 passed, all seven
+  jobs. The Worker and the database were not touched.
+- **Live checks (REAL, Edge, synthetic records):** 35 of 35 checks of the deployment with every data file (shell `ea771e74a0cb`); 56 of 56 without a connection; 188 browser tests on the site itself (puzzles and
+  workspace 81, laboratories and tools 64, the others of this release 18, a choice of the general ones 25); 23 of 23 read-only checks of the cloud service. One laboratory test failed there
+  at first, because it takes every address but that of the test computer for a foreign one; as a copy that names the site it passed with the other 63.
+- **Rollback target:** site `9bf1515` (Release Z). The way back was tried in one browser with artificial records before the release (REAL): 59 results, 24 items, 5 saved boards and 7 settings
+  unchanged; the results, eight unfinished puzzles, a goal with its new date and three workbooks open there. A workbook of page design 3 is then built with the design that Release Z knows.
+- **The programme ends here.** No new one starts by itself; development waits for the owner's feedback (`docs/NEXT_STEPS.md`).
+
 ## 2026-12-30 — Algevia 4.0 Release AA: integration and completion (D-90), on `release-aa-integration`
 
 - **Read again:** the brief, line by line against the app, by two AI agents whose only task was to find what is missing. Personal learning, puzzles, workspace and

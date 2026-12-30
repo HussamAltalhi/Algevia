@@ -59,7 +59,7 @@ npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.s
 | `app.spec.ts` | exercises: batch, single, questions only, solutions, copying, generating, filters, rare options; checking answers, tests, Mistake Bank, Smart Practice, workspace, History; fonts; the calculations of the drawings; every puzzle type of 3.0 to 3.5.1 with pausing, continuing, damaged and full storage; workbooks and templates; feedback notes; touch targets, skip link, contrast of borders; cloud features off by default |
 | `offline.spec.ts` | the shell without a connection, updates of datasets, a new version while the app is open, laboratories offline, the page *Offline content* |
 | `math-layout.spec.ts` | fonts inside formulas (AUD-005), rows of a batch without hidden or cut ink (AUD-006), wide formulas on phones (R-010, R-017), large pages (R-013) |
-| `robustness.spec.ts` | damaged batch files, an error inside a page, a file of the app that did not arrive, imported exercises compared with the published ones |
+| `robustness.spec.ts` | damaged batch files, an error inside a page, a file of the app that did not arrive, the first tap and the first key after the start, imported exercises compared with the published ones |
 | `practice-mixed.spec.ts` | a batch of mixed difficulty draws from every level |
 | `design-system.spec.ts` | menu, drawer, search, dialogs, arrangement of Home, the frame of all pages at four widths, names and sizes of controls, how a page opens, reduced motion |
 | `workbook-design.spec.ts` | workbooks stored with page designs 1 and 2 give the same pages; design 3 |
@@ -79,6 +79,10 @@ E2E tests that fake a failure of the app's own requests with `page.route()` must
 (`test.use({ serviceWorkers: 'block' })`): the app's worker answers font and data requests itself, out of the route's
 sight, so the fake failure would apply only when the worker had not yet taken control (D-30). Offline tests keep the
 worker and use `context.setOffline()`.
+
+After a release some of the files run against the published site, with a temporary Playwright configuration: `baseURL` = its address, no `webServer`, four
+workers. Two places know only the address of the test computer and fail there although the app is right: `watch` in `labs.spec.ts` (run a copy
+that names the site) and the typography test in `app.spec.ts`.
 
 ## Browser tests that read too early
 
