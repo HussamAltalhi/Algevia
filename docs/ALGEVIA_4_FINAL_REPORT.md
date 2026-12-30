@@ -3,8 +3,7 @@
 Releases R to AA, decisions D-81 to D-90. Written 2026-12-30 for section 50 of the brief "Algevia 4.0 — Personal Learning Academy". The numbers of the
 sections are those of the brief. A result is stated only when the check was run; what was not checked is named in section 39.
 
-**Verdict: PASS WITH CONDITIONS.** All 99 requirements are implemented and every check on the owner's computer passed. Three conditions are still open: green checks on GitHub (section 30), the
-owner's approval to publish, and the check of the published site (section 31).
+**Verdict: PASS.** All 99 requirements are implemented, every required check passed, and version 4.0.0 is published and was checked on its site. What was not checked is named in section 39.
 
 ## 1. Executive summary
 
@@ -397,20 +396,26 @@ section 36.
 Every pull request of the releases R to Z was merged only after all its checks had passed: app, Worker and mathematics, since Release Z also the cloud browser tests on their own, each for the branch
 and for the pull request (six checks, now eight). Browser tests run there in Chromium.
 
-Release AA: open until its pull request has been checked.
+Release AA: the first round, on `6087c21`, failed in one of 412 browser tests, in both runs: right after a click on a tab the test typed into the view that was just leaving. The app was right; this
+test and seven more like it were corrected. The gate for that change showed the lost first tap named in section 6, which was corrected as well. On `c26b370` all eight checks passed, and
+the publishing run repeated them.
 
 ## 31. Check of the published site
 
-Published until now is Release Z: 35 of 35 checks of the deployment with every data file, 56 of 56 without a connection, and 61 browser tests on the site itself.
+Version 4.0.0, published 2026-12-30 with the owner's approval (merge `8820596`, run 52817357509):
 
-Release AA: open until it is published.
+- 35 of 35 checks of the deployment with every data file (shell `ea771e74a0cb`), and all seven jobs of the publishing run.
+- 188 browser tests on the site itself, in Edge with artificial records: puzzles and workspace (81), all laboratories and tools (64), the other tests written for this release (18) and a
+  choice of the general ones (25), among them batches, printing, Computer Science and every page on a phone in both languages and themes. The laboratory tests ran as a copy that names the
+  site; the original knows only the address of the test computer.
+- 23 of 23 read-only checks of the cloud service, which this release does not change.
 
 ## 32. Offline check
 
 - *This build on the computer, before the release:* `live-offline-check.mjs` with real Edge, 56 of 56. Without a connection: 28 pages, the search, lessons and exercises
   from a download, new puzzles, an exam, saved results and the Mistake Bank.
 - *Downloads made by 3.5.1 and by Release Z* still open without a connection after the update; one that is out of date says so and can be updated.
-- *The published site:* section 31.
+- *The published site:* the same program, 56 of 56.
 
 ## 33. Speed and size
 
@@ -437,10 +442,13 @@ Edge on the owner's computer, both versions turn by turn over HTTP/2 with 10 Mbi
 
 - **Slower than before,** on the slowed processor: the start needs more calculation, and a page opened again takes 26 ms more. Without slowing, no calculation of the start lasts 50 ms in either
   version, the largest part of Home is drawn after 728 ms (3.5.1: 788), and a page opened again stands after 17 ms (3.5.1: 9).
+- **A page opened directly at the first visit** needs 556 KB on average of 19 pages (3.5.1: 630). Mathematics and Computer Science need 748 KB (618), because they bring along what Home uses and the
+  list of the lessons.
 - **New in 4.0, same conditions:** search opened and answered for the first time in 1.1 s, then 16 ms after a key (90 % within 24 ms); a lesson opened for the first time in 162 ms (90 % within 315), one
   of the 82 views of laboratories and tools in 95 ms (90 % within 161), their longest calculation 161 ms; all lessons of Mathematics downloaded in 3.6 s (359 KB).
 - **Size limits,** checked at every build: main script and style 220 of 230 KB (compressed), start page 298 of 320, largest script 719 of 760, files stored at the first visit 6,118 of 6,200, list of
-  the lessons 84 of 90. One limit was raised in 4.0: the list of the lessons from 64 to 90 KB in Release V (D-85), since it grows with their number. The one for the start page is new.
+  the lessons 84 of 90. One limit was raised in 4.0: the list of the lessons from 64 to 90 KB in Release V (D-85), since it grows with their number. The one for the start page is new. The
+  published build also holds the sign-in; there the files stored at the first visit stand at 6,198 of 6,200 KB, so the next addition needs a saving first or a decision on the limit.
 - **Cloud service:** Release Z measured its rows and computing time (`docs/cloud/COST_AND_CAPACITY.md` §8). Release AA does not change it.
 
 ## 34. The original exercises
@@ -523,6 +531,6 @@ Base: version 3.5.1, `8230ea6` (2026-12-20). All pull requests: https://github.c
 | X | Personal learning | 39 | `12c2d14` | 52379779849 |
 | Y | Puzzles | 40 | `2ea881c` | 52462202787, Worker `1e28a815` |
 | Z | Workspace, search, offline, several devices | 41 | `9bf1515` | 52645904284, Worker `ade68163`, migration 0008 |
-| AA | Integration and completion | open | open | open |
+| AA | Integration and completion, version 4.0.0 | 42 | `8820596` | 52817357509 |
 
 The address of a deployment run is `https://github.com/HussamAltalhi/Algevia/actions/runs/<number>`. Decisions: D-81 to D-90 in `docs/DECISION_LOG.md`.

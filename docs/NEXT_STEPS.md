@@ -29,6 +29,8 @@ Not reopened, because the owner waived them: tests on physical devices, a second
 
 ## Things to know before changing something
 
+- The files that a browser stores at the first visit stand at 6,198 of 6,200 KB in the published build, which also holds the sign-in. An addition needs a saving first, or a decision on the limit.
+  Check it with `AUDIT_DIST=dist-cloud node scripts/check-budgets.ts` after the cloud browser tests.
 - The table of combinations that Hidden Password offers belongs to dictionary 3.0: run `scripts/sweep-wordsearch-password.ts` after a change of the dictionary.
 - A new kind of puzzle or personal record reaches the Worker before the site (`docs/cloud/OFFLINE_SYNC.md`).
 - A changed rule of a number needs an entry in the decision log and a new text in `docs/ASSESSMENT.md` in the same change.

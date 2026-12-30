@@ -222,7 +222,7 @@ Requirements, acceptance criteria, statuses and evidence: `docs/ALGEVIA_4_REQUIR
 | X | Personal learning | D01–D10 | **released** 2026-12-28 (PR #39 → `12c2d14`, deploy run 52379779849, live and offline checks passed) |
 | Y | Puzzles | F02–F10 | **released** 2026-12-29 (Worker `1e28a815` first; PR #40 → `2ea881c`, deploy run 52462202787, live and offline checks passed) |
 | Z | Workspace, search, offline packs, synchronisation | G01–G10 | **released** 2026-12-30 (migration `0008` and Worker `ade68163` first; PR #41 → `9bf1515`, deploy run 52645904284, live and offline checks passed) |
-| AA | Integration, regression, final report; then stop and wait for the owner | brief §44–50 | complete, version 4.0.0 (D-90, `docs/ALGEVIA_4_FINAL_REPORT.md`); not published yet |
+| AA | Integration, regression, final report; then stop and wait for the owner | brief §44–50 | **released** 2026-12-30 as version 4.0.0 (PR #42 → `8820596`, deploy run 52817357509, live and offline checks passed; D-90, `docs/ALGEVIA_4_FINAL_REPORT.md`) |
 
 ## Recommended next task
 
