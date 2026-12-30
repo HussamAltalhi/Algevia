@@ -1,6 +1,6 @@
 // AUD-008: a batch file is only accepted when every field the views read is present and well-typed — unit level.
 import { macroIn } from '../../src/core/tex.ts';
-import { renderTex } from '../../src/ui/kit.tsx';
+import { renderTex } from '../../src/ui/math.tsx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { servePublicData } from '../helpers/publicData.ts';
 import { loadFromCorpus } from '../../src/data/corpus.ts';

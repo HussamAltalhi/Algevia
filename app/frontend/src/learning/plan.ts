@@ -129,7 +129,8 @@ export function measuredPace(sessions: readonly LearningSession[]): number | nul
 }
 export const minutesPerQuestion = (sessions: readonly LearningSession[]) =>
   measuredPace(sessions) ?? DEFAULT_QUESTION_MINUTES;
-/** Minutes already used today: active time of sessions, finished lessons and cards at their estimated length. */
+/** Minutes already used today: active time of practice and tests, finished lessons and cards at their estimated length.
+ *  Puzzles are no part of the plan, so they use none of it. */
 export function usedToday(
   sessions: readonly LearningSession[],
   lessonsToday: readonly number[],
@@ -140,7 +141,7 @@ export function usedToday(
   const seen = new Set<string>();
   let ms = 0;
   for (const s of sessions) {
-    if (seen.has(s.id) || s.status === 'abandoned' || dayOf(s.startedAt) !== today) continue;
+    if (seen.has(s.id) || s.activity !== 'math' || s.status === 'abandoned' || dayOf(s.startedAt) !== today) continue;
     seen.add(s.id);
     ms += s.activeMs;
   }
@@ -278,9 +279,10 @@ export const schedule = (x: ScheduleInput, days = 14): PlanDay[] => [...walk(x, 
 export function forecast(x: ScheduleInput): Map<string, number | null> {
   const last = new Map<string, string>();
   for (const s of x.queue) for (const g of s.goals) last.set(g, s.id);
+  // without a study day there is no pace, so nothing is said about a date
+  if (!x.plan.days.length) return new Map();
   const out = new Map<string, number | null>([...last.keys()].map((g) => [g, null]));
   let open = last.size;
-  if (!x.plan.days.length) return out;
   for (const d of walk(x, HORIZON)) {
     for (const it of d.items)
       if (it.kind === 'step' && it.rest <= 0)

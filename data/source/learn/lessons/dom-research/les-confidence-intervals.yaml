@@ -313,6 +313,6 @@ checks:
       en: 'The survey reaches only the first group, whose mean is $6$. For the whole town, $\frac{3}{4} \cdot 6 + \frac{1}{4} \cdot 2 = 5$. A narrow interval around $6$ is precise and wrong.'
       ar: 'لا يصل الاستطلاع إلا إلى المجموعة الأولى ومتوسطها $6$. أما المدينة كلها فمتوسطها $\frac{3}{4} \cdot 6 + \frac{1}{4} \cdot 2 = 5$. فالفترة الضيقة حول $6$ دقيقة وخاطئة.'
     check: { by: claims, claims: ['given.options[int(answer)] == given.hours[0] and sum(p * h for p, h in zip(given.share, given.hours)) == 5'] }
-practice: { categories: [C24], tool: probability }
+practice: { categories: [C24] }
 related: [les-sampling-distribution, les-hypothesis-testing, les-sampling-methods, les-descriptive-statistics]
 provenance: { text: original, data: synthetic }

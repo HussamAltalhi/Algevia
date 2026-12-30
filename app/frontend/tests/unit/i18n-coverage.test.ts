@@ -6,6 +6,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { ImportError, importBatch } from '../../src/data/io.ts';
 import { STRINGS } from '../../src/i18n/strings.ts';
+import { turned } from '../../scripts/learn/model.ts';
 import { DEFAULTS, getSettings, resetSettings, setSettings } from '../../src/settings/store.ts';
 
 const FRONT = resolve(import.meta.dirname, '../..');
@@ -59,6 +60,33 @@ describe('AUD-024 bilingual interface text', () => {
               if ((ts.isStringLiteral(l) || ts.isNoSubstitutionTemplateLiteral(l)) && /[A-Za-z]{2,}/.test(l.text))
                 found.push(`${at(n)} message "${l.text}"`);
           }
+        ts.forEachChild(n, visit);
+      };
+      visit(sf);
+    }
+    expect(found).toEqual([]);
+  });
+
+  it('numbers and formulas inside an Arabic text run from the left', () => {
+    const found: string[] = [];
+    for (const file of walk(SRC).filter((f) => /\.tsx?$/.test(f))) {
+      const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+      const sf = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, kind);
+      const visit = (n: ts.Node) => {
+        const text = ts.isStringLiteralLike(n)
+          ? n.text
+          : ts.isTemplateExpression(n)
+            ? n.head.text + n.templateSpans.map((s, i) => `{${i}}${s.literal.text}`).join('')
+            : '';
+        if (/[\u0600-\u06FF]/.test(text)) {
+          // what is isolated, marked, a formula or code has its own direction; every value inserted may be a number
+          let i = 10;
+          const plain = text
+            .replace(/\u2066[^\u2069]*\u2069|\u200E[^\u200E]*\u200E|\$[^$]*\$|`[^`]*`/g, ' ')
+            .replace(/\{\w+\}/g, () => String(++i));
+          const line = sf.getLineAndCharacterOfPosition(n.getStart()).line + 1;
+          found.push(...turned(plain).map((x) => `${rel(file)}:${line} "${x}" in ${text}`));
+        }
         ts.forEachChild(n, visit);
       };
       visit(sf);

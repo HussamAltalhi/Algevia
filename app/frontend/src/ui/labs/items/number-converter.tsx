@@ -23,7 +23,7 @@ import {
 } from '../../../labs/bases.ts';
 import { bitReader } from '../../../labs/checks.ts';
 import type { Bi } from '../../../learn/types.ts';
-import { MathTex } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { Alert, TableFrame } from '../../parts.tsx';
 import { BitParts, ltr, Mono } from '../cs3.tsx';
 import {
@@ -70,7 +70,7 @@ function Steps({ e, base }: { e: Expansion; base: number }) {
     <>
       {e.divisions.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold">{w(bi('Whole part: divide', 'الجزء الصحيح: اقسم'))}</h3>
+          <h2 className="text-sm font-semibold">{w(bi('Whole part: divide', 'الجزء الصحيح: اقسم'))}</h2>
           <Note>
             <Text
               b={bi(
@@ -98,7 +98,7 @@ function Steps({ e, base }: { e: Expansion; base: number }) {
       )}
       {e.products.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold">{w(bi('Fraction: multiply', 'الجزء الكسري: اضرب'))}</h3>
+          <h2 className="text-sm font-semibold">{w(bi('Fraction: multiply', 'الجزء الكسري: اضرب'))}</h2>
           <Note>
             <Text
               b={bi(

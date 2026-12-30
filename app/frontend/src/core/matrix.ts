@@ -155,21 +155,8 @@ export function matVec(a: Mat, x: Rat[]): Rat[] {
   return a.map((r) => r.reduce((s, v, j) => s.add(v.mul(x[j])), Rat.ZERO));
 }
 
-/** Kronecker product (used to vectorize linear matrix operators). */
-export function kron(a: Mat, b: Mat): Mat {
-  const [ar, ac] = dims(a);
-  const [br, bc] = dims(b);
-  const out = zeros(ar * br, ac * bc);
-  for (let i = 0; i < ar; i++)
-    for (let j = 0; j < ac; j++)
-      for (let k = 0; k < br; k++) for (let l = 0; l < bc; l++) out[i * br + k][j * bc + l] = a[i][j].mul(b[k][l]);
-  return out;
-}
-
 /** Row-major vectorization. */
 export const vec = (a: Mat): Rat[] => a.flat();
-export const unvec = (v: Rat[], r: number, c: number): Mat =>
-  Array.from({ length: r }, (_, i) => v.slice(i * c, i * c + c));
 
 function sameDims(a: Mat, b: Mat, op: string) {
   const [ar, ac] = dims(a);

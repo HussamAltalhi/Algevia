@@ -30,12 +30,13 @@ import { weaknesses } from '../../learning/weakness.ts';
 import { deleteWorkspaceItem } from '../../learning/workspace.ts';
 import { Btn, Card, DeleteButton, Field, focusIt, Select, useT } from '../kit.tsx';
 import { Round } from '../learn/CardsPage.tsx';
-import { ReadingSelect, Say, Show, SomeMissing, Txt } from '../learn/content.tsx';
+import { Txt } from '../learn/content.tsx';
+import { Name, ReadingSelect, Show, SomeMissing } from '../learn/names.tsx';
 import { CheckView } from '../learn/LessonView.tsx';
-import { lessonHref, linkButton, textLink } from '../learn/shared.tsx';
+import { lessonHref, textLink } from '../learn/shared.tsx';
 import { World, type WorldData } from '../learn/world.tsx';
 import { fmtDay } from '../learning.tsx';
-import { Alert, PageHeader } from '../parts.tsx';
+import { Alert, PageHeader, linkButton } from '../parts.tsx';
 import { PracticeRunner } from './MathAssess.tsx';
 
 type Run = RevisionRun & { id: string };
@@ -263,7 +264,7 @@ function Checks({ run }: { run: Run }) {
                 k && (
                   <div key={`${c.lesson}|${c.check}`} className="flex flex-col gap-2">
                     <a href={lessonHref(l.id)} className={`${textLink} w-fit text-xs`}>
-                      <Say b={l.title} />
+                      <Name b={l.title} />
                     </a>
                     <CheckView k={k} n={i + 1} onAnswer={(ok) => answered(l.id, k.id, ok)} />
                   </div>
@@ -297,7 +298,7 @@ function Recap({ run, w }: { run: Run; w: WorldData }) {
         const entry = findPlace(w.x, id)?.entry;
         return (
           entry && (
-            <Card key={id} title={<Say b={entry.title} />}>
+            <Card key={id} title={<Name b={entry.title} />}>
               <ul className="flex list-disc flex-col gap-1.5 ps-5" data-testid="recap">
                 {(recall.get(id) ?? []).map((b, i) => (
                   <li key={i}>

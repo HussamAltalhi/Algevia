@@ -124,7 +124,7 @@ examples:
   - id: ex-profiling-patterns
     title: { en: 'Patterns instead of values', ar: 'أنماط بدل القيم' }
     problem:
-      - p: { en: 'Article codes are almost all different, so counting values does not help. Replace each digit by 9, each capital letter by A and each small letter by a, and count the patterns.', ar: 'رموز الأصناف كلها تقريبًا مختلفة، فلا يفيد عدّ القيم. استبدل بكل رقم 9، وبكل حرف كبير A، وبكل حرف صغير a، ثم عُدّ الأنماط.' }
+      - p: { en: 'Article codes are almost all different, so counting values does not help. Replace each digit by 9, each capital letter by A and each small letter by a, and count the patterns.', ar: 'رموز الأصناف كلها تقريبًا مختلفة، فلا يفيد عدّ القيم. ضع 9 مكان كل رقم، وA مكان كل حرف كبير، وa مكان كل حرف صغير، ثم عُدّ الأنماط.' }
       - code:
           lang: python
           src: |
@@ -386,4 +386,5 @@ checks:
     check: { by: claims, claims: ['given.options[int(answer)] == len([a for a in given.amounts if a is not None and a > given.limit])'] }
 practice: { categories: [CS03] }
 related: [les-quality-dimensions, les-sql-select, les-propositional-logic, les-descriptive-statistics, les-quality-metrics-observability, les-preprocessing-features]
+references: [ref-sqlite-core-functions, ref-sqlite-foreign-keys]
 provenance: { text: original, data: synthetic }

@@ -132,6 +132,9 @@ export interface PuzzleItem {
   /** Sudoku: filled cells; crossword: words; word search: target words */
   total: number;
   correct: number;
+  /** Release AA (D-90): how much of `total` is filled in, right or not. Shown while the puzzle can go on, because `correct`
+   *  would tell what only "Check" may tell. Absent where every step is judged at once, and in older results */
+  filled?: number;
   completed: boolean;
   hints: number;
   revealed: boolean;

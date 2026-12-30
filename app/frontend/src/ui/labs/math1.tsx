@@ -5,7 +5,7 @@ import { texNum } from '../../core/tex.ts';
 import { opTex, type ElimStep } from '../../labs/elimination.ts';
 import type { F } from '../../viz/numeric.ts';
 import type { View } from '../viz/Plot.tsx';
-import { MathTex } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { bi, StepPlayer, Text } from './kit.tsx';
 
 /** The matrix with the pivot framed and, when given, a line before column `split`. */

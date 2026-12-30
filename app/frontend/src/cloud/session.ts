@@ -123,10 +123,6 @@ let borrowed: { sessionId: string; label: string; token: string; expiresAt: numb
 let over = false;
 const FRESH_MS = 30_000;
 
-/** Test and diagnostics hook: whether an access token is held or borrowed (never the token itself). */
-export const hasAccessToken = () =>
-  (held !== null && held.access.expiresAt > Date.now()) || (borrowed !== null && borrowed.expiresAt > Date.now());
-
 // ---------- sharing between this app's tabs (same origin, memory to memory)
 
 type Msg =

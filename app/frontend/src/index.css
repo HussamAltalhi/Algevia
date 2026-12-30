@@ -183,6 +183,10 @@ pre,
 .math .katex {
   font-size: calc(1em * var(--math-scale) * var(--fit, 1));
 }
+/* what screen readers read of a formula (mathRead.ts): not part of a text that is copied from the page */
+.math .katex-mathml {
+  user-select: none;
+}
 .math-block {
   display: block;
   margin: calc(var(--eq-spacing) - 0.5em) -2px;
@@ -280,8 +284,40 @@ pre,
 .batch-s {
   flex: 0 0 7rem;
 }
+/* Algevia 4.0 Release AA: beside a very short formula the answer left the id line only 60 px on a phone, so the id broke
+   into three lines and the answer lay over the favourite button. A narrow screen gives the question its own line. */
+.batch-meta .batch-fav {
+  position: relative; /* above the invisible margin of the formula below it */
+  z-index: 1;
+}
+@media (max-width: 679px) {
+  .batch-q {
+    flex-basis: 100%;
+  }
+  .batch-a {
+    border-inline-start-width: 0;
+  }
+}
 .focus-ring {
   @apply outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 ring-offset-bg;
+}
+/* a wide table or program that scrolls sideways: a shadow at the edge behind which it goes on (D-90). The first two layers
+   have the colour of the ground (`--under`, a card unless set) and move with the content, so that they cover the shadow at
+   the first and last column. */
+.x-scroll {
+  background-image:
+    linear-gradient(to right, rgb(var(--under, var(--surface))) 40%, rgb(var(--under, var(--surface)) / 0)),
+    linear-gradient(to left, rgb(var(--under, var(--surface))) 40%, rgb(var(--under, var(--surface)) / 0)),
+    linear-gradient(to right, rgb(var(--ink) / 0.3), rgb(var(--ink) / 0)),
+    linear-gradient(to left, rgb(var(--ink) / 0.3), rgb(var(--ink) / 0));
+  background-position: left, right, left, right;
+  background-repeat: no-repeat;
+  background-size:
+    2.5rem 100%,
+    2.5rem 100%,
+    0.875rem 100%,
+    0.875rem 100%;
+  background-attachment: local, local, scroll, scroll;
 }
 .on-bar .focus-ring {
   @apply focus-visible:ring-bar-ink ring-offset-bar;
@@ -307,6 +343,11 @@ pre,
 .skip-link:focus {
   top: 0.5rem;
 }
+/* Algevia 4.0 Release AA: a choice is as high as a field or button beside it. The browser takes the height of the lines from the
+   font there, and Arabic fonts have high ones: with a padding of its own every choice was 11 px higher in Arabic. */
+select {
+  min-height: 2.125rem;
+}
 /* AUD-022: on touch screens, buttons, menus, fields and menu links are at least 44 px (WCAG 2.5.5 target size) */
 @media (pointer: coarse) {
   button,
@@ -321,6 +362,24 @@ pre,
   nav a {
     display: flex;
     align-items: center;
+  }
+  /* Algevia 4.0 Release AA: a link drawn as a button is as tall as one, a line that opens more is a button, and a line
+     with a box is tapped as a whole */
+  .link-btn,
+  button:is(.min-h-9, .min-h-10) {
+    min-height: 44px;
+  }
+  button:is(.min-w-9, .min-w-10) {
+    min-width: 44px;
+  }
+  summary {
+    padding-block: 0.875rem;
+  }
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+    min-height: 44px;
+  }
+  input[type='range'] {
+    min-height: 44px;
   }
   /* Release Y: the cells of a board have the size of the board (at least 24 px), or its rows and columns no longer
      line up; before, Sudoku and crossword cells were stretched on a touch screen */

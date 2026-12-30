@@ -6,6 +6,7 @@
     - { tex: '\mathrm{TP}', means: { en: 'true positives: predicted positive, really positive', ar: 'إيجابي صحيح: تنبؤ إيجابي والسجل إيجابي فعلًا' } }
     - { tex: '\mathrm{FP}', means: { en: 'false positives: predicted positive, really negative', ar: 'إيجابي كاذب: تنبؤ إيجابي والسجل سلبي فعلًا' } }
     - { tex: '\mathrm{FN}', means: { en: 'false negatives: predicted negative, really positive', ar: 'سلبي كاذب: تنبؤ سلبي والسجل إيجابي فعلًا' } }
+    - { tex: 'F_1', means: { en: 'the harmonic mean of $P$ and $R$', ar: 'المتوسط التوافقي للعددين $P$ و$R$' } }
   conditions:
     - { en: '$P$ needs at least one positive prediction, $R$ at least one actual positive record. Otherwise the value is undefined, not $0$.', ar: 'تحتاج $P$ إلى تنبؤ إيجابي واحد على الأقل، ويحتاج $R$ إلى سجل إيجابي فعلي واحد على الأقل. وإلا فالقيمة غير معرَّفة، وليست $0$.' }
     - { en: 'The first form of $F_1$ needs $P$ and $R$ defined and not both $0$. The form with counts only needs $\mathrm{TP} + \mathrm{FP} + \mathrm{FN} > 0$.', ar: 'تحتاج الصورة الأولى من $F_1$ إلى أن تكون $P$ و$R$ معرَّفتين وألا تكونا معًا $0$. أما الصورة المكتوبة بالأعداد فلا تحتاج إلا إلى $\mathrm{TP} + \mathrm{FP} + \mathrm{FN} > 0$.' }
@@ -64,8 +65,10 @@
     - { tex: 'W', means: { en: 'number of pairs (positive, negative) in which the positive record has the higher score', ar: 'عدد الأزواج (إيجابي، سلبي) التي ينال فيها السجل الإيجابي الدرجة الأعلى' } }
     - { tex: 'T', means: { en: 'number of such pairs with equal scores', ar: 'عدد الأزواج المتعادلة الدرجة' } }
     - { tex: 'n_{+},\ n_{-}', means: { en: 'number of positive and of negative records', ar: 'عدد السجلات الإيجابية وعدد السجلات السلبية' } }
+  assumptions:
+    - { en: 'A higher score means "more likely positive".', ar: 'الدرجة الأعلى تعني «أرجح أن يكون إيجابيًا».' }
   conditions:
-    - { en: 'Both classes occur, and a higher score means "more likely positive".', ar: 'توجد الفئتان كلتاهما، وتعني الدرجة الأعلى «أرجح أن يكون إيجابيًا».' }
+    - { en: 'Both classes occur.', ar: 'توجد الفئتان كلتاهما.' }
   example:
     id: ex-fml-auc-pairs
     title: { en: 'Six pairs', ar: 'ستة أزواج' }

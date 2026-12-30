@@ -260,6 +260,6 @@ checks:
       claims:
         - 'answer == (1 if given.ci[0] <= 0 <= given.ci[1] and given.ci[0] <= given.saving <= given.ci[1] else 0)'
         - 'abs(1 - erf(given.mean / ((given.ci[1] - given.ci[0]) / 2 / Rational(196, 100)) / sqrt(2)) - given.p) < Rational(1, 200)'
-practice: { categories: [C23], tool: probability }
+practice: { categories: [C23] }
 related: [les-sampling-distribution, les-confidence-intervals, les-probability, les-research-questions, les-interpreting-results]
 provenance: { text: original, data: synthetic }

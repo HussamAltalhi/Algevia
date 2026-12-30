@@ -1,4 +1,5 @@
 // Algevia 4.0 Release S: the menu groups (H02), the arrangement of Home (H03), the search entry (H08), tabs and notices (H10).
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STRINGS } from '../../src/i18n/strings.ts';
 import { ALL_CATEGORIES } from '../../src/engines/math/registry.ts';
@@ -13,11 +14,43 @@ import {
   WIDGETS,
   type Layout,
 } from '../../src/settings/layout.ts';
+import { pageOf } from '../../src/ui/arrive.ts';
 import { WIDGET } from '../../src/ui/home/widgets.ts';
-import { groupOf, NAV_GROUPS, plainLink, ROUTES } from '../../src/ui/nav.ts';
+import { groupOf, isHere, NAV_GROUPS, navHref, PAGES, plainLink, ROUTES } from '../../src/ui/nav.ts';
 import { currentNotices, dismissNotice, notify } from '../../src/ui/overlay.tsx';
 import { tabAfterKey } from '../../src/ui/parts.tsx';
 import { normalizeText, searchItems, type SearchItem } from '../../src/ui/search.ts';
+
+// Release AA (D-90): a link to another page opens it at its top with the focus on its heading; a choice on a page does not
+describe('which page an address names', () => {
+  it('a lesson, a path, a laboratory, a term, a formula and a result are pages of their own', () => {
+    expect(pageOf('')).toBe('dashboard');
+    expect(pageOf('#/')).toBe('dashboard');
+    for (const [a, b] of [
+      ['#/learn', '#/learn?d=dom-math'],
+      ['#/learn?s=sub-linear-algebra', '#/learn?l=les-det-2x2'],
+      ['#/learn?l=les-det-2x2', '#/learn?l=les-det-3x3'],
+      ['#/paths', '#/paths?p=pth-calculus'],
+      ['#/labs?l=calculus', '#/labs?l=statistics'],
+      ['#/labs', '#/tools'],
+      ['#/glossary', '#/glossary?t=trm-join'],
+      ['#/formulas', '#/formulas?f=frm-x'],
+      ['#/history', '#/history?s=abc'],
+    ])
+      expect(pageOf(a!), `${a} and ${b}`).not.toBe(pageOf(b!));
+  });
+  it('a view, an example, a filter or a seed is a choice on the same page', () => {
+    for (const [a, b] of [
+      ['#/labs?l=calculus', '#/labs?l=calculus&p=integral&x=3'],
+      ['#/learn?l=les-det-2x2', '#/learn?l=les-det-2x2&at=examples&p=pth-calculus'],
+      ['#/math', '#/math?c=C07'],
+      ['#/logic?k=kakuro', '#/logic?k=kakuro&l=2&s=1'],
+      ['#/performance', '#/performance?v=report'],
+      ['#/tests', '#/tests?v=exam'],
+    ])
+      expect(pageOf(a!), `${a} and ${b}`).toBe(pageOf(b!));
+  });
+});
 
 describe('menu groups', () => {
   // the 20 routes of version 3.5.1: links and bookmarks to them are permanent
@@ -36,6 +69,8 @@ describe('menu groups', () => {
       'Learn',
       'Mathematics',
       'Computer Science',
+      'Data & AI Academy',
+      'Research & Professional Knowledge',
       'Laboratories',
       'Assessment',
       'Performance',
@@ -47,6 +82,38 @@ describe('menu groups', () => {
     ]);
     for (const g of NAV_GROUPS) expect(g.items.length).toBeGreaterThan(0);
     expect(NAV_GROUPS.filter(plainLink).map((g) => g.items[0].r)).toEqual(['dashboard', 'cs', 'workbook', 'feedback']);
+  });
+  it('the two academies open domains of the Learning Center: no address twice, no page of their own', () => {
+    const items = NAV_GROUPS.flatMap((g) => g.items);
+    expect(new Set(items.map(navHref)).size).toBe(items.length);
+    const domains = items.filter((i) => i.domain);
+    expect(domains.map(navHref)).toEqual(
+      ['dom-data', 'dom-ai', 'dom-research', 'dom-professional'].map((d) => `#/learn?d=${d}`),
+    );
+    expect(PAGES).toHaveLength(items.length - domains.length);
+    // the names in the menu are the names of the published domains
+    const index = JSON.parse(
+      readFileSync(new URL('../../public/data/learn/manifest.json', import.meta.url), 'utf8'),
+    ) as {
+      domains: { id: string; title: Record<'en' | 'ar', string> }[];
+    };
+    for (const i of domains)
+      for (const lang of ['en', 'ar'] as const)
+        expect(STRINGS[lang][i.label as 'nav.cs'], i.domain).toBe(
+          index.domains.find((d) => d.id === i.domain)!.title[lang],
+        );
+  });
+  it('exactly one entry is marked, and its group is the group of the breadcrumbs', () => {
+    const items = NAV_GROUPS.flatMap((g) => g.items);
+    const marked = (r: (typeof ROUTES)[number], domain: string | null) =>
+      items.filter((i) => isHere(i, r, domain)).map(navHref);
+    for (const r of ROUTES) for (const d of [null, 'dom-ai', 'dom-math']) expect(marked(r, d), r).toHaveLength(1);
+    expect(marked('learn', null)).toEqual(['#/learn']);
+    expect(marked('learn', 'dom-math')).toEqual(['#/learn']); // no entry of its own
+    expect(marked('learn', 'dom-ai')).toEqual(['#/learn?d=dom-ai']);
+    expect(marked('math', 'dom-ai')).toEqual(['#/math']);
+    expect(groupOf('learn', 'dom-professional')?.title).toBe('navg.research');
+    expect(groupOf('learn', 'dom-cs')?.title).toBe('navg.learn');
   });
 });
 

@@ -3,9 +3,9 @@ import { useMemo } from 'react';
 import { det, type Mat } from '../../../core/matrix.ts';
 import { texNum } from '../../../core/tex.ts';
 import { detFrom, eliminate, solutionOf } from '../../../labs/elimination.ts';
-import { MathTex } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import LinearTool from '../../viz/LinearTool.tsx';
-import Vectors3D from '../../viz/Vectors3D.tsx';
+import Vectors3D, { type VectorsStart } from '../../viz/Vectors3D.tsx';
 import type { M2, V2 } from '../../../viz/models.ts';
 import { bi, FixInput, MatrixField, Note, panel, Result, Text, useBi, useMatrix } from '../kit.tsx';
 import { RowSteps } from '../math1.tsx';
@@ -182,7 +182,7 @@ export default [
     ],
     View: LinearTool,
   }),
-  panel<object>({
+  panel<VectorsStart>({
     id: 'space',
     title: bi('Vectors in space', 'المتجهات في الفضاء'),
     how: [
@@ -192,11 +192,21 @@ export default [
       ),
       bi(
         'The cross product is perpendicular to both vectors; its length is the area between them.',
-        'حاصل الضرب المتجهي عمودي على المتجهين، وطوله مساحة متوازي الأضلاع بينهما.',
+        'حاصل الضرب الاتجاهي عمودي على المتجهين، وطوله مساحة متوازي الأضلاع بينهما.',
+      ),
+      bi(
+        'Add $w$: the triple product gives the volume of the box between the three, and $0$ when they lie in one plane.',
+        'أضف $w$: يعطي الضرب الثلاثي حجم متوازي السطوح بين المتجهات الثلاثة، ويساوي $0$ حين تقع في مستوى واحد.',
       ),
     ],
     exact: bi('Lengths and areas are exact roots; angles are rounded.', 'الأطوال والمساحات جذور تامة، والزوايا مقرّبة.'),
-    presets: [{ title: bi('Two vectors', 'متجهان'), start: {} }],
+    presets: [
+      { title: bi('Two vectors', 'متجهان'), start: { u: [1, 2, 0], v: [0, 1, 3] } },
+      { title: bi('Perpendicular', 'متعامدان'), start: { u: [1, 2, 2], v: [2, 1, -2] } },
+      { title: bi('Parallel', 'متوازيان'), start: { u: [1, -2, 1], v: [-2, 4, -2] } },
+      { title: bi('Three and their volume', 'ثلاثة وحجمها'), start: { u: [1, 2, 0], v: [0, 1, 3], w: [1, 0, 1] } },
+      { title: bi('Three in one plane', 'ثلاثة في مستوى واحد'), start: { u: [1, 0, 1], v: [0, 1, 1], w: [1, 1, 2] } },
+    ],
     View: Vectors3D,
   }),
 ];

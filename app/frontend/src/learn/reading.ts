@@ -10,6 +10,12 @@ export const openLessons = (x: LearnIndex, r: LessonRecords): Place[] =>
     .filter((p) => r.has(p.entry.id) && !r.get(p.entry.id)!.finishedAt)
     .sort((a, b) => r.get(b.entry.id)!.lastAt - r.get(a.entry.id)!.lastAt);
 
+/** The path a lesson was last read in, as long as the lesson still belongs to it. */
+export const pathRead = (x: LearnIndex, r: LessonRecords, lesson: string): string | undefined => {
+  const id = r.get(lesson)?.path?.id;
+  return x.paths.some((p) => p.id === id && p.lessons.includes(lesson)) ? id : undefined;
+};
+
 export interface OpenPath {
   path: Path;
   /** lessons of it that are finished */

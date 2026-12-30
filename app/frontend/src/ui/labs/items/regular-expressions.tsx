@@ -138,7 +138,7 @@ function MatchView({ start }: { start: MatchStart }) {
       <TextField label={w(bi('Pattern', 'النمط'))} f={p} testId="regex" />
       <Help />
       <section className="flex flex-col gap-3">
-        <h3 className="font-semibold">{w(bi('Whole words', 'كلمات كاملة'))}</h3>
+        <h2 className="font-semibold">{w(bi('Whole words', 'كلمات كاملة'))}</h2>
         <TextField
           label={w(bi('One word per line; ε is the empty word', 'كلمة في كل سطر، وتعني ε الكلمة الخالية'))}
           f={words}
@@ -168,7 +168,7 @@ function MatchView({ start }: { start: MatchStart }) {
               <Text
                 b={bi(
                   'A step enters one state of the automaton, which has {n} states here. For a word of length $n$ there are at most {n} · ($n$ + 1) steps.',
-                  'الخطوة دخول حالة واحدة من الأوتوماتا، وعدد حالاته هنا {n}. ولا يزيد عدد الخطوات لكلمة طولها $n$ على {n} · ($n$ + 1).',
+                  'الخطوة دخول حالة واحدة من الأوتوماتا، وعدد حالاته هنا {n}. ولا يزيد عدد الخطوات لكلمة طولها $n$ على \u2066{n} · ($n$ + 1)\u2069.',
                 )}
                 p={{ n: p.value.program.nodes.length }}
               />
@@ -179,7 +179,7 @@ function MatchView({ start }: { start: MatchStart }) {
         )}
       </section>
       <section className="flex flex-col gap-3">
-        <h3 className="font-semibold">{w(bi('Search in a text', 'بحث في نص'))}</h3>
+        <h2 className="font-semibold">{w(bi('Search in a text', 'بحث في نص'))}</h2>
         <TextField label={w(bi('Text', 'النص'))} f={text} testId="regex-text" multiline dir="auto" />
         {p.value && found ? (
           <>

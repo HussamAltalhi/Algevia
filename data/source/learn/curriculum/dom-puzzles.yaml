@@ -95,7 +95,7 @@ subjects:
   - id: sub-logic-puzzles
     title: { en: 'Logic puzzles', ar: 'ألغاز المنطق' }
     objectives:
-      - { en: 'Combine clues and state what follows from them.', ar: 'الجمع بين القرائن وبيان ما ينتج عنها.' }
+      - { en: 'Combine clues and state what follows from them.', ar: 'الجمع بين الأدلة وبيان ما ينتج عنها.' }
     assessment:
       - { en: 'Playing the puzzles without hints, and the knowledge checks of the lessons.', ar: 'حل الألغاز دون تلميحات وأسئلة الفهم في الدروس.' }
     topics:

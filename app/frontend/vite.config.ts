@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type Rollup } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,8 +22,16 @@ function precacheManifest(): Plugin {
     configResolved(c) {
       outDir = resolve(c.root, c.build.outDir);
     },
-    // Release Z (D-89): of two start pages the service worker uses the newer one (public/sw.js)
-    transformIndexHtml: (html) => html.replace('</head>', `  <meta name="built" content="${Date.now()}" />\n  </head>`),
+    transformIndexHtml(html) {
+      // Release Z (D-89): of two start pages the service worker uses the newer one (public/sw.js)
+      const built = `  <meta name="built" content="${Date.now()}" />`;
+      // Release AA (D-90): behind the main script and the style sheet, so that all three load together: as long as a
+      // browser waits for a script it loads nothing ahead in a page that carries its own content policy
+      const tag = /\n *<script src="[^"]*first\.js"><\/script>/;
+      const [first] = tag.exec(html) ?? [];
+      if (!first) throw new Error('index.html does not load first.js');
+      return html.replace(tag, '').replace('</head>', () => `${built}${first}\n  </head>`);
+    },
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !/\.(woff2?|ttf|map)$/.test(f) && f !== 'index.html');
       // Release I (D-71): the current crossword/word-search dictionaries belong to the shell, so both puzzles work
@@ -33,9 +41,10 @@ function precacheManifest(): Plugin {
       // Release T (D-83): the index of the Learning Center (titles, places and digests; lessons are stored when read or
       // when a subject area is downloaded). Its content is part of the version, because its name never changes.
       const learn = 'data/learn/manifest.json';
-      // Release Z (D-89): the same for the dictionaries; the service worker compares all three before it stores them
+      // Release Z (D-89): the same for the dictionaries; the service worker compares all of them before it stores them
+      const first = 'first.js'; // Release AA (D-90): language and theme before the first picture
       const sums = Object.fromEntries(
-        [...dictionaries, learn].map((f) => [
+        [...dictionaries, learn, first].map((f) => [
           f,
           createHash('sha256')
             .update(readFileSync(fileURLToPath(new URL(`./public/${f}`, import.meta.url))))
@@ -133,12 +142,45 @@ function siteUrl(): Plugin {
   return { name: 'algevia-site-url', transformIndexHtml: (html) => html.replaceAll('%SITE%', site || './') };
 }
 
+/** What the start page needs beyond the main script is one file (D-90). Left to itself, Rollup makes many small files of the
+ * modules that pages share and joins them by their size only: Home then loaded 26 files, a third of it drawing code and puzzle
+ * generators that it never runs, and any new import dealt the files anew. The other pages take what they share from here. */
+function divide(): Rollup.GetManualChunk {
+  let graph: unknown;
+  let main = new Set<string>();
+  let home = new Set<string>();
+  return (id, { getModuleIds, getModuleInfo }) => {
+    if (graph !== getModuleInfo) {
+      graph = getModuleInfo;
+      const needs = (start: string) => {
+        const all = new Set<string>();
+        const open = [...getModuleIds()].filter((m) => m.replaceAll('\\', '/').endsWith(start));
+        for (let m = open.pop(); m; m = open.pop())
+          if (!all.has(m)) {
+            all.add(m);
+            open.push(...(getModuleInfo(m)?.importedIds ?? []));
+          }
+        return all;
+      };
+      main = needs('/index.html');
+      home = needs('/src/ui/pages/Dashboard.tsx');
+    }
+    return main.has(id) ? 'index' : home.has(id) ? 'home' : undefined;
+  };
+}
+
 export default defineConfig({
   base,
   plugins: [react(), precacheManifest(), cspMeta(), siteUrl()],
   // a constant: in a default build every `if (API_ORIGIN)` branch, and the cloud module it imports, is removed
   define: { __ALGEVIA_API_ORIGIN__: JSON.stringify(API_ORIGIN) },
-  build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 900 },
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    chunkSizeWarningLimit: 900,
+    // of the other scripts the small ones join one that is loaded under similar conditions; the size counts before minifying
+    rollupOptions: { output: { manualChunks: divide(), experimentalMinChunkSize: 12000 } },
+  },
   worker: { format: 'es' },
   server: { port: 5173, strictPort: false },
   preview: { port: 4173 },

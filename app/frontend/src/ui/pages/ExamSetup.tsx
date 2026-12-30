@@ -3,7 +3,7 @@
 import '../../i18n/exam.strings.ts';
 import { Play, Plus, Save, X } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
 import {
   BREAK_MINUTES,
   examError,

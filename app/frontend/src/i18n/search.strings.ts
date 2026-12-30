@@ -3,8 +3,8 @@ import { addStrings } from './strings.ts';
 
 const T: Record<string, [en: string, ar: string]> = {
   'search.hint': [
-    'Lesson, concept, formula, exercise, tool, puzzle or note',
-    'درس أو مفهوم أو قانون أو تمرين أو أداة أو لغز أو ملاحظة',
+    'Lesson, concept, formula, exercise, tool, puzzle, note or result',
+    'درس أو مفهوم أو قانون أو تمرين أو أداة أو لغز أو ملاحظة أو نتيجة',
   ],
   'search.results': ['Results', 'النتائج'],
   'search.count': ['Results: {n}', 'النتائج: {n}'],
@@ -33,6 +33,9 @@ const T: Record<string, [en: string, ar: string]> = {
   'search.kind.note': ['My note', 'ملاحظة لي'],
   'search.kind.collection': ['My collection', 'مجموعة لي'],
   'search.kind.template': ['My test template', 'قالب اختبار لي'],
+  'search.kind.goal': ['My goal', 'هدف لي'],
+  'search.kind.favorite': ['Favourite exercise', 'تمرين مفضل'],
+  'search.kind.result': ['My result', 'نتيجة لي'],
 };
 addStrings({
   en: Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v[0]])),

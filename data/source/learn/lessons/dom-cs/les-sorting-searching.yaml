@@ -105,7 +105,7 @@ examples:
   - id: ex-search-unsorted
     title: { en: 'Searching an unsorted array', ar: 'البحث في مصفوفة غير مرتبة' }
     problem:
-      - p: { en: 'The program searches for 3, first in the original array, then in the sorted one. The function returns the position, or -1 for "not found".', ar: 'يبحث البرنامج عن 3 في المصفوفة الأصلية أولًا، ثم في المصفوفة المرتبة. تعيد الدالة الموضع، أو -1 بمعنى «غير موجود».' }
+      - p: { en: 'The program searches for 3, first in the original array, then in the sorted one. The function returns the position, or $-1$ for "not found".', ar: 'يبحث البرنامج عن 3 في المصفوفة الأصلية أولًا، ثم في المصفوفة المرتبة. تعيد الدالة الموضع، أو $-1$ بمعنى «غير موجود».' }
       - code:
           lang: python
           src: |

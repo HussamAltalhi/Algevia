@@ -48,7 +48,7 @@ examples:
   - id: ex-sudoku-naked-triple
     title: { en: 'Naked triple', ar: 'ثلاثي ظاهر' }
     problem:
-      - p: { en: 'No single, no pair and no digit confined to a line or box helps here. Look at the candidates of the last box, bottom right.', ar: 'لا تفيد هنا خانة وحيدة الاحتمال ولا موضع وحيد ولا زوج ولا رقم محصور في خط أو مربع. انظر إلى الأرقام الممكنة في المربع الأخير، أسفل اليمين.' }
+      - p: { en: 'No single, no pair and no digit confined to a line or box helps here. Look at the candidates of the last box, bottom right.', ar: 'لا يفيد هنا مفرد ظاهر ولا مفرد مخفي ولا زوج ولا رقم محصور في خط أو مربع. انظر إلى الأرقام الممكنة في المربع الأخير، أسفل اليمين.' }
       - board:
           rows:
             - '849732...'
@@ -628,6 +628,6 @@ checks:
       en: 'Along the chain the first, third and last cell of the list have one colour. The cells in row $7$ and in row $9$, column $9$ share the last box, so this colour is wrong. The other colour is right.'
       ar: 'على طول السلسلة للخانة الأولى والثالثة والأخيرة من القائمة لون واحد. والخانة التي في الصف $7$ والخانة التي في الصف $9$ والعمود $9$ في المربع الأخير معًا، فهذا اللون خاطئ. إذن اللون الآخر هو الصحيح.'
     check: { by: script }
-practice: { puzzle: sudoku }
+practice: { puzzle: sudoku, level: 5 }
 related: [les-puzzle-sudoku, les-puzzle-logicgrid]
 provenance: { text: original, data: none }

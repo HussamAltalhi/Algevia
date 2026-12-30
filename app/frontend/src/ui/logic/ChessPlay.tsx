@@ -86,6 +86,7 @@ export function ChessPlay({ p, resume }: { p: ChessPuzzle; resume?: PuzzleResume
     update: record,
     clock,
     saveState,
+    running,
   } = usePuzzleSession<ChessState>('chess', ref, total, t.lang, resume?.session, p);
   const { ask, stop } = useChessWorker();
   const [moves, setMoves] = useState<string[]>(() => resume?.state.moves.slice() ?? []);
@@ -281,7 +282,7 @@ export function ChessPlay({ p, resume }: { p: ChessPuzzle; resume?: PuzzleResume
     setPromo(null);
     setWhy(null);
     // an attempt that goes on keeps its wrong tries and hints; after a finished one a new attempt begins
-    if (!locked) return save([], tries, missed, hints, false);
+    if (!locked) return void (running() && save([], tries, missed, hints, false));
     setMissed([]);
     setTries(0);
     setHints(0);
@@ -484,6 +485,7 @@ export function ChessPlay({ p, resume }: { p: ChessPuzzle; resume?: PuzzleResume
       onHint={() => void hint()}
       onReveal={reveal}
       onRestart={restart}
+      running={running}
       status={
         <span>
           {revealed

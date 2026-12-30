@@ -285,6 +285,5 @@ checks:
       en: 'Somebody who sometimes cycles and sometimes takes the bus is counted twice. A pie would shrink the $60$ percent to less than half of the circle. Three bars, each compared with $100$ percent, show it correctly.'
       ar: 'من يركب الدراجة أحيانًا والحافلة أحيانًا يُحسب مرتين. والرسم الدائري يقلص $60$ بالمئة إلى أقل من نصف الدائرة. أما ثلاثة أعمدة يُقارن كل منها بنسبة $100$ بالمئة فتبيّن ذلك بصورة صحيحة.'
     check: { by: claims, claims: ['given.shares[0] + given.shares[1] + given.shares[2] == given.sum', '[i for i, whole in enumerate([True, False, True]) if whole == (sum(given.shares) == 100)] == [answer]'] }
-practice: { tool: probability }
 related: [les-analytics-questions, les-exploratory-analysis, les-descriptive-statistics, les-correlation-regression]
 provenance: { text: original, data: synthetic }

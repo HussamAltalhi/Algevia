@@ -9,7 +9,7 @@ intro:
       en: 'When you solve a linear system, the letters are only copied from line to line. All the work happens with the numbers. A matrix keeps just the numbers, each in a fixed place, so that the place says what the number means.'
       ar: 'عند حل نظام خطي تُنسخ الحروف من سطر إلى سطر فقط، أما العمل كله فيجري على الأعداد. تحتفظ المصفوفة بالأعداد وحدها، كل عدد في مكان ثابت، فيدل المكان على معنى العدد.'
 objectives:
-  - { en: 'State the size of a matrix and name any entry.', ar: 'ذكر رتبة المصفوفة وتسمية أي عنصر فيها.' }
+  - { en: 'State the size of a matrix and name any entry.', ar: 'ذكر أبعاد المصفوفة وتسمية أي عنصر فيها.' }
   - { en: 'Write a linear system as an augmented matrix, and read it back.', ar: 'كتابة نظام خطي بمصفوفة موسعة وقراءته منها.' }
 definitions: [trm-matrix, trm-matrix-entry, trm-square-matrix, trm-augmented-matrix]
 theory:
@@ -17,7 +17,7 @@ theory:
     body:
       - p:
           en: 'A matrix with $m$ rows and $n$ columns has size $m \times n$. The entry $a_{ij}$ stands in row $i$ and column $j$. Both the size and the index name the row first.'
-          ar: 'للمصفوفة ذات $m$ من الصفوف و$n$ من الأعمدة الرتبة $m \times n$. يقع العنصر $a_{ij}$ في الصف $i$ والعمود $j$. في الرتبة وفي الدليل يأتي الصف أولًا.'
+          ar: 'أبعاد المصفوفة ذات $m$ من الصفوف و$n$ من الأعمدة هي $m \times n$. يقع العنصر $a_{ij}$ في الصف $i$ والعمود $j$. في الأبعاد وفي الدليل يأتي الصف أولًا.'
       - math: 'A = \begin{bmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{bmatrix}'
       - note:
           en: 'Matrices are written from left to right in Arabic texts too: column 1 is the leftmost column.'
@@ -29,18 +29,18 @@ theory:
           ar: 'رتّب أولًا المجاهيل بالترتيب نفسه في كل معادلة، واجعل العدد الثابت في الطرف الأيمن. عندئذ تصبح كل معادلة صفًا وكل مجهول عمودًا، وتكوّن الأطراف اليمنى العمود الأخير. معامل المجهول الغائب هو $0$.'
 examples:
   - id: ex-matrix-entry
-    title: { en: 'Size and one entry', ar: 'الرتبة وعنصر واحد' }
+    title: { en: 'Size and one entry', ar: 'الأبعاد وعنصر واحد' }
     problem:
-      - p: { en: 'Give the size of the matrix and the entry $a_{23}$.', ar: 'أوجد رتبة المصفوفة والعنصر $a_{23}$.' }
+      - p: { en: 'Give the size of the matrix and the entry $a_{23}$.', ar: 'أوجد أبعاد المصفوفة والعنصر $a_{23}$.' }
       - math: 'A = \begin{bmatrix} 4 & 1 & 7 \\ 2 & 3 & 5 \end{bmatrix}'
     given: { A: [[4, 1, 7], [2, 3, 5]], row: 2, column: 3 }
     stated: [row, column]
     steps:
-      - text: { en: 'Count the rows, then the columns: the size is $2 \times 3$.', ar: 'عُدّ الصفوف ثم الأعمدة: الرتبة $2 \times 3$.' }
+      - text: { en: 'Count the rows, then the columns: the size is $2 \times 3$.', ar: 'عُدّ الصفوف ثم الأعمدة: الأبعاد $2 \times 3$.' }
       - text: { en: 'The first index is the row: go to the second row.', ar: 'الدليل الأول هو الصف: انتقل إلى الصف الثاني.' }
       - text: { en: 'The second index is the column: take its third number.', ar: 'الدليل الثاني هو العمود: خذ العدد الثالث فيه.' }
         math: 'a_{23} = 5'
-    result: { en: 'The matrix has size $2 \times 3$, and the entry is $5$.', ar: 'رتبة المصفوفة $2 \times 3$، والعنصر هو $5$.' }
+    result: { en: 'The matrix has size $2 \times 3$, and the entry is $5$.', ar: 'أبعاد المصفوفة $2 \times 3$، والعنصر هو $5$.' }
     answer: [2, 3, 5]
     check:
       by: claims
@@ -130,7 +130,7 @@ examples:
     steps:
       - text: { en: 'Row 1 has the index 0, and column 2 has the index 1. So $a_{12}$ is `A[0][1]`.', ar: 'للصف 1 الدليل 0، وللعمود 2 الدليل 1. إذن $a_{12}$ هو `A[0][1]`.' }
       - text: { en: 'The number of rows is `len(A)`, the number of columns `len(A[0])`.', ar: 'عدد الصفوف هو `len(A)`، وعدد الأعمدة `len(A[0])`.' }
-    result: { en: 'The program prints the entry $1$ and then the size: 2 rows, 3 columns.', ar: 'يطبع البرنامج العنصر $1$ ثم الرتبة: 2 صفوف و3 أعمدة.' }
+    result: { en: 'The program prints the entry $1$ and then the size: 2 rows, 3 columns.', ar: 'يطبع البرنامج العنصر $1$ ثم الأبعاد: عدد الصفوف 2 وعدد الأعمدة 3.' }
     check: { by: code }
 applications:
   - p:
@@ -142,7 +142,7 @@ mistakes:
   - wrong: { en: 'Copying the coefficients before the equations are arranged.', ar: 'نقل المعاملات قبل ترتيب المعادلات.' }
     right: { en: 'Arrange first. One column may hold only one unknown.', ar: 'رتّب أولًا. لا يحتوي العمود الواحد إلا على مجهول واحد.' }
 summary:
-  - { en: 'Size $m \times n$ and entry $a_{ij}$: the row is always named first.', ar: 'الرتبة $m \times n$ والعنصر $a_{ij}$: يُذكر الصف أولًا دائمًا.' }
+  - { en: 'Size $m \times n$ and entry $a_{ij}$: the row is always named first.', ar: 'الأبعاد $m \times n$ والعنصر $a_{ij}$: يُذكر الصف أولًا دائمًا.' }
   - { en: 'In an augmented matrix each row is an equation and each column an unknown; the last column holds the right-hand sides.', ar: 'في المصفوفة الموسعة كل صف معادلة وكل عمود مجهول، والعمود الأخير للأطراف اليمنى.' }
   - { en: 'A missing unknown is written as $0$.', ar: 'يُكتب معامل المجهول الغائب $0$.' }
 checks:

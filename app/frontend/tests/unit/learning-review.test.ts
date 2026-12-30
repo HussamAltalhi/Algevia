@@ -18,6 +18,7 @@ import {
   addDays,
   buildBank,
   collectEvents,
+  comingReviews,
   dueEntries,
   dueState,
   exerciseKey,
@@ -150,6 +151,29 @@ describe('spaced-repetition schedule (Release A)', () => {
     expect([1, 2, 3, 4, 5, 6].map((b) => intervalFor(b, 0, 2))).toEqual([1, 3, 7, 14, 30, 60]);
     expect([1, 2, 3, 4, 5, 6].map((b) => intervalFor(b, 0, 5))).toEqual([1, 2, 5, 11, 23, 45]);
     expect([1, 2, 3, 4, 5, 6].map((b) => intervalFor(b, 3, 2))).toEqual([1, 2, 4, 7, 15, 30]);
+  });
+
+  it('names the first day with a review that is not due yet, and how many come within a week (D-90)', () => {
+    const bank = buildBank(
+      [
+        practice('A', ['bad'], 0), // due day 1
+        practice('B', ['bad'], 2), // due day 3
+        practice('C', ['bad'], 2),
+        practice('E', ['bad'], 0),
+        ...[1, 2, 5].map((n) => practice('E', ['ok'], n)), // box 3: due day 12
+      ],
+      [],
+    );
+    expect(comingReviews(bank, day(2))).toEqual({ next: D(3), week: 2 });
+    expect(comingReviews(bank, day(5))).toEqual({ next: D(12), week: 1 }); // B and C are due now, E comes on the 7th day
+    expect(comingReviews(bank, day(4))).toEqual({ next: D(12), week: 0 });
+    expect(comingReviews(bank, day(30))).toEqual({ next: null, week: 0 });
+    expect(
+      comingReviews(
+        bank.map((e) => ({ ...e, removed: true })),
+        day(2),
+      ),
+    ).toEqual({ next: null, week: 0 });
   });
 
   it('replays the history: mistake → tomorrow; correct on time → next box; too early → unchanged', () => {
@@ -343,6 +367,14 @@ describe('Smart Practice selection (Release A)', () => {
     // Release N: subject and planned length — only the listed values are kept
     expect(normalizeConfig({ domain: 'cs', minutes: 15 }, ALL)).toMatchObject({ domain: 'cs', minutes: 15 });
     expect(normalizeConfig({ domain: 'x' as never, minutes: 7 }, ALL)).toMatchObject({ domain: 'all', minutes: 0 });
+    // categories of the other subject would leave nothing to choose from
+    const both = [...ALL, 'CS01', 'CS02'];
+    const mixed = { categories: ['C04', 'CS02', 'C07'] };
+    expect(normalizeConfig({ ...mixed, domain: 'math' }, both).categories).toEqual(['C04', 'C07']);
+    expect(normalizeConfig({ ...mixed, domain: 'cs' }, both).categories).toEqual(['CS02']);
+    expect(normalizeConfig(mixed, both).categories).toEqual(['C04', 'CS02', 'C07']);
+    const foreign = normalizeConfig({ domain: 'cs', categories: ['C04'], count: 5 }, both);
+    expect(planSmart(foreign, [], computeMastery([]), both, 's', day(0)).slots).toHaveLength(5);
   });
 
   it('recently answered exercises are excluded from new questions', () => {

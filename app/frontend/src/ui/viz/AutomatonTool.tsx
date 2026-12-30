@@ -2,19 +2,25 @@
 import { useState } from 'react';
 import { Field, Select, useT } from '../kit.tsx';
 import { DFAS, runDfa } from '../../viz/models.ts';
+import { useDrawnWidth } from './drawn.ts';
 import { SERIES } from './Plot.tsx';
 import { ExprInput, Note } from './controls.tsx';
 
-export default function AutomatonTool({ start }: { start?: { id: string; w: string } }) {
+export default function AutomatonTool({ start }: { start: { id: string; w: string } }) {
   const t = useT();
-  const [id, setId] = useState(start?.id ?? DFAS[0].id);
-  const [w, setW] = useState(start?.w ?? 'abab');
+  const [id, setId] = useState(start.id);
+  const [w, setW] = useState(start.w);
   const [step, setStep] = useState<number | null>(null);
   const d = DFAS.find((x) => x.id === id)!;
   const run = runDfa(d, w);
   const k = step === null || !run ? (run ? run.length - 1 : 0) : Math.min(step, run.length - 1);
   const cur = run ? run[k] : 0;
-  const pos = Array.from({ length: d.states }, (_, i) => ({ x: 70 + (i * 360) / Math.max(1, d.states - 1), y: 110 }));
+  const [box, W] = useDrawnWidth(500);
+  const left = W < 420 ? 54 : 70;
+  const pos = Array.from({ length: d.states }, (_, i) => ({
+    x: left + (i * (W - 2 * left)) / Math.max(1, d.states - 1),
+    y: 110,
+  }));
   const edges: { from: number; to: number; label: string }[] = [];
   d.delta.forEach(([na, nb], q) => {
     if (na === nb) edges.push({ from: q, to: na, label: 'a, b' });
@@ -67,7 +73,8 @@ export default function AutomatonTool({ start }: { start?: { id: string; w: stri
         )}
       </div>
       <svg
-        viewBox="0 0 500 220"
+        ref={box}
+        viewBox={`0 0 ${W} 220`}
         className="h-auto w-full max-w-2xl rounded-md border border-line bg-surface"
         style={{ direction: 'ltr' }}
         role="img"
@@ -79,7 +86,7 @@ export default function AutomatonTool({ start }: { start?: { id: string; w: stri
             <path d="M0,0 L10,5 L0,10 z" fill="rgb(var(--sub))" />
           </marker>
         </defs>
-        <line x1={20} y1={110} x2={70 - 24} y2={110} stroke="rgb(var(--sub))" markerEnd="url(#d-arrow)" />
+        <line x1={left - 50} y1={110} x2={left - 24} y2={110} stroke="rgb(var(--sub))" markerEnd="url(#d-arrow)" />
         {edges.map((e, i) => {
           const a = pos[e.from];
           const b = pos[e.to];

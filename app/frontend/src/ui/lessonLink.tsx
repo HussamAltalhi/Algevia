@@ -1,13 +1,15 @@
 // The way from an exercise category or a puzzle to its explanation (4.0, A01): the published lessons of its topic, or
 // the subject when only its other topics have lessons yet. Shows nothing while there is nothing to read.
-import { lazy, Suspense, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { BookOpenText, FlaskConical } from 'lucide-react';
 import { labHref, LABS } from '../labs/registry.ts';
+import { viewTitle } from '../labs/views.ts';
 import { loadIndex, useLoaded } from '../learn/content.ts';
 import { useT } from './kit.tsx';
 import { Loading } from './parts.tsx';
+import { later } from './later.ts';
 
-const RelatedToCategory = lazy(() => import('./learn/RelatedTopics.tsx'));
+const RelatedToCategory = later(() => import('./learn/RelatedTopics.tsx'));
 
 const linkCls = 'focus-ring rounded text-accent underline underline-offset-2 hover:no-underline';
 
@@ -21,8 +23,8 @@ export function LabLink({ category }: { category: string }) {
       <FlaskConical size={16} className="text-accent" aria-hidden />
       <span className="text-sub">{t('learnlink.lab')}</span>
       {labs.map((x) => (
-        <a key={x.id} href={labHref(x)} className={linkCls}>
-          {x.title[t.lang]}
+        <a key={x.id} href={labHref(x, x.at[category])} className={linkCls}>
+          {viewTitle(x, x.at[category])[t.lang]}
         </a>
       ))}
     </p>

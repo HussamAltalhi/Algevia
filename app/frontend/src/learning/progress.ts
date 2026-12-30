@@ -19,7 +19,8 @@
 //   puzzle records  = completed puzzles with no hint or reveal; times are compared only within one kind and level
 //                     (puzzle scores of different kinds are never averaged together).
 import { finalOutcome } from './scoring.ts';
-import { addDays, DAY, dayOf, itemMatches, scoredOutcome, sessionMatches, type Filters } from './metrics.ts';
+import { addDays, DAY, dayOf, itemMatches, scoredOutcome, sessionMatches, timeOf, type Filters } from './metrics.ts';
+import { studyDays } from './review.ts';
 import { isCustom } from './custom.ts';
 import type { LearningSession, MathItem, PuzzleItem, TestConfig } from './types.ts';
 
@@ -51,13 +52,23 @@ export interface QuestionRecord {
 
 const isCs = (category: string) => /^CS\d/.test(category);
 
-/** De-duplicated, matching sessions (abandoned ones never count). */
+/** De-duplicated, matching sessions (abandoned ones never count). Under a filter for a subject, a category or a level a
+ *  session counts with its matching questions and their share of its time; a test that holds other questions too is no
+ *  test of that area, and puzzles do not count. */
 export function matchedSessions(all: LearningSession[], f: Filters): LearningSession[] {
   const seen = new Set<string>();
-  return all.filter((s) => {
+  const list = all.filter((s) => {
     if (seen.has(s.id)) return false;
     seen.add(s.id);
     return !isCustom(s) && sessionMatches(s, f);
+  });
+  if (f.category === 'all' && f.difficulty === 'all' && !f.domain) return list;
+  return list.flatMap((s) => {
+    const items = s.items.filter((i): i is MathItem => i.kind === 'math' && itemMatches(i, f));
+    if (!items.length) return [];
+    if (items.length === s.items.length) return [s];
+    const summary = s.summary.kind === 'math' ? { ...s.summary, percent: null } : s.summary;
+    return [{ ...s, items, activeMs: timeOf(s, items), summary }];
   });
 }
 
@@ -207,7 +218,7 @@ export interface StudySplit {
   puzzles: number;
   byMode: { practice: number; test: number; play: number };
 }
-/** Active time by domain (a mixed session's time is split by its questions' own active time) and by mode. */
+/** Active time by domain (a mixed session's time is split as in `timeOf`) and by mode. */
 export function studySplit(sessions: LearningSession[]): StudySplit {
   const out: StudySplit = { math: 0, cs: 0, puzzles: 0, byMode: { practice: 0, test: 0, play: 0 } };
   for (const s of sessions) {
@@ -216,13 +227,10 @@ export function studySplit(sessions: LearningSession[]): StudySplit {
       out.puzzles += s.activeMs;
       continue;
     }
-    const items = s.items.filter((i): i is MathItem => i.kind === 'math');
-    const cs = items.filter((i) => isCs(i.ref.category)).reduce((a, i) => a + i.activeMs, 0);
-    const all = items.reduce((a, i) => a + i.activeMs, 0);
-    // the session's time follows its questions' share; with no per-question time it goes to the majority domain
-    const share = all > 0 ? cs / all : items.filter((i) => isCs(i.ref.category)).length > items.length / 2 ? 1 : 0;
-    out.cs += Math.round(s.activeMs * share);
-    out.math += s.activeMs - Math.round(s.activeMs * share);
+    const cs = s.items.filter((i): i is MathItem => i.kind === 'math' && isCs(i.ref.category));
+    const ms = cs.length ? timeOf(s, cs) : 0;
+    out.cs += ms;
+    out.math += s.activeMs - ms;
   }
   return out;
 }
@@ -283,8 +291,8 @@ export function personalRecords(sessions: LearningSession[], recs: QuestionRecor
   for (const q of recs) perDay.set(dayOf(q.session.startedAt), (perDay.get(dayOf(q.session.startedAt)) ?? 0) + 1);
   let bestDay: Records['bestDay'] = null;
   for (const [day, answered] of perDay) if (!bestDay || answered > bestDay.answered) bestDay = { day, answered };
-  // study streaks: consecutive calendar days with any session
-  const active = [...new Set(sessions.map((s) => dayOf(s.startedAt)))].sort((a, b) => a - b);
+  // study streaks: consecutive study days, the same days as on Home (docs/ASSESSMENT.md §14)
+  const active = [...studyDays(sessions)].sort((a, b) => a - b);
   let longestStreak = 0;
   let run = 0;
   let prev: number | null = null;

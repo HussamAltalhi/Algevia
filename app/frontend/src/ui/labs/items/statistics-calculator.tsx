@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { Rat } from '../../../core/rational.ts';
 import { rootOf } from '../../../labs/numbers.ts';
 import { dataList, MAX_TOTAL, MAX_VALUES, measures, type Measures } from '../../../labs/stats.ts';
-import { MathTex } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { FieldError } from '../../parts.tsx';
 import { bi, CopyBtn, DataTable, FixInput, Note, panel, Text, TextField, useBi, useField } from '../kit.tsx';
 import { Exactly, Item, RootOf } from '../math2.tsx';

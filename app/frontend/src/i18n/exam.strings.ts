@@ -3,7 +3,12 @@ import { addStrings } from './strings.ts';
 
 const T: Record<string, [en: string, ar: string]> = {
   'exam.tab.test': ['Tests', 'الاختبارات'],
+  'tests.open': ['Unfinished tests', 'اختبارات غير مكتملة'],
   'exam.tab.exam': ['Exam simulator', 'محاكي الامتحان'],
+  'test.discardConfirm': [
+    'Discard this test? Its answers are not scored, and it is not listed in Results History.',
+    'أتتجاهل هذا الاختبار؟ لا تُقيَّم إجاباته ولا يظهر في سجل النتائج.',
+  ],
   'exam.build': ['Build an exam', 'أنشئ امتحانًا'],
   'exam.intro': [
     'A test in sections, with instructions, breaks and a time for each section. It is scored like every other test.',
@@ -13,8 +18,8 @@ const T: Record<string, [en: string, ar: string]> = {
   'exam.instructions': ['Instructions shown before the start', 'التعليمات التي تظهر قبل البدء'],
   'exam.section': ['Section {n}', 'القسم {n}'],
   'exam.section.title': ['Section title', 'عنوان القسم'],
-  'exam.categories': ['Categories', 'الفئات'],
-  'exam.categories.add': ['Add a category…', 'أضف فئة…'],
+  'exam.categories': ['Categories', 'التصنيفات'],
+  'exam.categories.add': ['Add a category…', 'أضف تصنيفًا…'],
   'exam.categories.remove': ['Remove', 'احذف'],
   'exam.timeLeft': ['Time left in this section: {time}', 'الوقت المتبقي لهذا القسم: {time}'],
   'exam.nSections': ['sections: {n}', 'الأقسام: {n}'],
@@ -38,7 +43,7 @@ const T: Record<string, [en: string, ar: string]> = {
     'يبدأ الامتحان عند الضغط على الزر. ولا حد لوقت أي قسم.',
   ],
   'exam.error.sections': ['An exam has 1 to 6 sections.', 'للامتحان من قسم واحد إلى ستة أقسام.'],
-  'exam.error.categories': ['Choose at least one category in every section.', 'اختر فئة واحدة على الأقل في كل قسم.'],
+  'exam.error.categories': ['Choose at least one category in every section.', 'اختر تصنيفًا واحدًا على الأقل في كل قسم.'],
   'exam.error.quantity': ['Every section needs at least one question.', 'يحتاج كل قسم إلى سؤال واحد على الأقل.'],
   'exam.error.total': ['An exam has at most 100 questions.', 'للامتحان 100 سؤال على الأكثر.'],
   'exam.now': ['Section {i} of {n}: {title}', 'القسم {i} من {n}: {title}'],

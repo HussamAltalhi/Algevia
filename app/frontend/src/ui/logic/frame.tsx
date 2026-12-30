@@ -1,9 +1,9 @@
 // The frame shared by the puzzles with their own player (Release L games, Release Y puzzles): the board, a status line
 // with the active time and the state of the last save, the staged hint, and the buttons hint, solution, restart.
 import type { ReactNode } from 'react';
-import { Eye, Lightbulb, RotateCcw } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 import { Btn, useT } from '../kit.tsx';
-import { SaveNote, type SaveState } from '../play.tsx';
+import { RestartBtn, RevealBtn, SaveNote, type SaveState } from '../play.tsx';
 import { Clock } from './shared.tsx';
 
 export function GameFrame({
@@ -19,6 +19,7 @@ export function GameFrame({
   onHint,
   onReveal,
   onRestart,
+  running,
   extra,
 }: {
   kind: string;
@@ -36,6 +37,8 @@ export function GameFrame({
   onHint?: () => void;
   onReveal: () => void;
   onRestart: () => void;
+  /** an attempt is recorded and goes on (usePuzzleSession) */
+  running: () => boolean;
   extra?: ReactNode;
 }) {
   const t = useT();
@@ -61,12 +64,8 @@ export function GameFrame({
             <Lightbulb size={14} /> {t('logic.hint')}
           </Btn>
         )}
-        <Btn onClick={onReveal} disabled={locked} data-testid="logic-reveal">
-          <Eye size={14} /> {t('logic.reveal')}
-        </Btn>
-        <Btn onClick={onRestart} data-testid="logic-restart">
-          <RotateCcw size={14} /> {t('logic.restart')}
-        </Btn>
+        <RevealBtn onReveal={onReveal} disabled={locked} testId="logic-reveal" />
+        <RestartBtn onRestart={onRestart} running={running} />
       </div>
     </div>
   );

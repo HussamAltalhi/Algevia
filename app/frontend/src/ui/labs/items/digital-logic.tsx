@@ -15,7 +15,8 @@ import {
   type CellValue,
 } from '../../../labs/boolean.ts';
 import { boolVars } from '../../../viz/models.ts';
-import { Btn, MathTex, useT } from '../../kit.tsx';
+import { Btn, useT } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { TableFrame } from '../../parts.tsx';
 import Circuit from '../../viz/Circuit.tsx';
 import TruthTool from '../../viz/TruthTool.tsx';
@@ -203,7 +204,7 @@ function KarnaughMap({ start }: { start: MapStart }) {
           />
         </Note>
       )}
-      <Result label={w(bi('Expression', 'العبارة'))} kind="exact" testId="map-result">
+      <Result label={w(bi('Expression', 'التعبير'))} kind="exact" testId="map-result">
         <BoolTex e={r.e} testId="map-expr" />
         {r.checked && (
           <Text
@@ -225,7 +226,7 @@ function KarnaughMap({ start }: { start: MapStart }) {
       </Result>
       <details>
         <summary className="focus-ring w-fit cursor-pointer rounded text-sm font-medium" data-testid="map-circuit">
-          {w(bi('Circuit of this expression', 'دائرة هذه العبارة'))}
+          {w(bi('Circuit of this expression', 'دائرة هذا التعبير'))}
         </summary>
         <div className="mt-2">
           <Circuit expr={r.e} />
@@ -233,7 +234,7 @@ function KarnaughMap({ start }: { start: MapStart }) {
       </details>
       <div className="flex flex-wrap items-end gap-2">
         <TextField
-          label={w(bi('Fill the map from an expression', 'املأ المخطط من عبارة'))}
+          label={w(bi('Fill the map from an expression', 'املأ المخطط من تعبير'))}
           f={from}
           testId="map-from"
           className="w-64"
@@ -476,7 +477,7 @@ export default [
     id: 'circuit',
     title: bi('Circuit', 'الدائرة'),
     how: [
-      bi('Type an expression: its truth table and its circuit follow.', 'اكتب عبارة: يتبعها جدول صوابها ودائرتها.'),
+      bi('Type an expression: its truth table and its circuit follow.', 'اكتب تعبيرًا: يتبعه جدول صوابه ودائرته.'),
       bi(
         'Switch the inputs and follow the wires that carry 1. The output must equal the row of the table.',
         'بدّل المداخل وتابع الأسلاك التي تحمل 1. يجب أن يساوي المخرج قيمة الصف في الجدول.',

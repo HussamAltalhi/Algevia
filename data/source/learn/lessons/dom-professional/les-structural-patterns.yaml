@@ -51,7 +51,7 @@ theory:
     body:
       - p:
           en: 'The composite pattern, a tree of parts and wholes, gives single parts (the leaves) and groups the same interface. A group answers a question by asking its parts and combining their answers. A part of a group may itself be a group, so the depth does not matter to the caller. This is recursion spread over objects. It ends because leaves answer by themselves, provided that no group contains itself, neither directly nor through other groups.'
-          ar: 'يعطي نمط المركّب (composite)، وهو شجرة الجزء والكل، الأجزاءَ المفردة، أي الأوراق، والمجموعات واجهة واحدة. تجيب المجموعة عن السؤال بأن تسأل أجزاءها وتجمع أجوبتها. وقد يكون جزء المجموعة مجموعة أيضًا، فلا يهم المستدعي عمق الشجرة. هذا استدعاء ذاتي (recursion) موزع على كائنات. وهو ينتهي لأن الأوراق تجيب بنفسها، بشرط ألا تحوي أي مجموعة نفسها، لا مباشرةً ولا عبر مجموعات أخرى.'
+          ar: 'يعطي نمط المركّب (composite)، وهو شجرة الجزء والكل، الأجزاءَ المفردة، أي الأوراق، والمجموعات واجهة واحدة. تجيب المجموعة عن السؤال بأن تسأل أجزاءها وتجمع أجوبتها. وقد يكون جزء المجموعة مجموعة أيضًا، فلا يهم المستدعي عمق الشجرة. هذا تعاود (recursion) موزع على كائنات. وهو ينتهي لأن الأوراق تجيب بنفسها، بشرط ألا تحوي أي مجموعة نفسها، لا مباشرةً ولا عبر مجموعات أخرى.'
       - p:
           en: 'The pattern suits questions that make sense for a part and for the whole: how long, how heavy, how expensive. If most methods are meaningless for a leaf, such as "add a part", the common interface promises too much.'
           ar: 'يناسب النمط الأسئلة التي لها معنى للجزء وللكل: كم المدة، وكم الوزن، وكم الثمن. أما إذا كانت معظم الدوال بلا معنى للورقة، مثل «أضف جزءًا»، فالواجهة المشتركة تعد بأكثر مما ينبغي.'
@@ -337,7 +337,7 @@ examples:
             55 90 0
       - text: { en: 'The day asks two parts and does not know that one of them is a block:', ar: 'يسأل اليوم جزأين ولا يعرف أن أحدهما كتلة:' }
         math: '(25 + 25 + 5) + 30 + 5 = 90'
-      - text: { en: 'The empty block is the exceptional case. Without `Math.max` it would last −5 minutes.', ar: 'الكتلة الفارغة هي الحالة الخاصة. فدون `Math.max` كانت ستستغرق −5 دقائق.' }
+      - text: { en: 'The empty block is the exceptional case. Without `Math.max` it would last $-5$ minutes.', ar: 'الكتلة الفارغة هي الحالة الخاصة. فدون `Math.max` كانت ستستغرق $-5$ دقائق.' }
     result: { en: 'The morning takes $55$ minutes, the whole day $90$, the empty block $0$.', ar: 'يستغرق الصباح $55$ دقيقة، واليوم كله $90$، والكتلة الفارغة $0$.' }
     check: { by: code }
   - id: ex-struct-cycle

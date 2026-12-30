@@ -7,8 +7,9 @@
     - { tex: 'A_{\text{parallel}}', means: { en: 'the availability when one component is enough', ar: 'التوافر عندما يكفي مكوّن واحد' } }
   assumptions:
     - { en: 'The components fail independently of each other.', ar: 'تتعطّل المكونات مستقلًا بعضها عن بعض.' }
+    - { en: 'In parallel, each component alone can carry the whole load, and switching to it always works.', ar: 'على التوازي يستطيع كل مكوّن وحده أن يتحمل الحمل كله، وينجح التحويل إليه دائمًا.' }
   conditions:
-    - { en: 'In parallel, each component alone can carry the whole load, and switching to it always works.', ar: 'على التوازي يستطيع كل مكوّن وحده أن يحمل العبء كله، وينجح التحويل إليه دائمًا.' }
+    - { en: 'All availabilities refer to the same period.', ar: 'تتعلق كل قيم التوافر بالمدة نفسها.' }
   example:
     id: ex-fml-availability-series
     title: { en: 'The same two parts, arranged twice', ar: 'الجزآن أنفسهما في ترتيبين' }

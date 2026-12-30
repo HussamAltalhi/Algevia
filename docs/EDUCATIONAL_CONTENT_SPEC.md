@@ -47,7 +47,9 @@ Inside `{ en: …, ar: … }` an unquoted comma ends the text.
 
 Lower-case letters, digits and hyphens; unique over the whole content **[checked]**; independent of the place in the
 curriculum, so moving a lesson changes no identifier. Bookmarks, notes, progress and synchronised records refer to
-them: a published identifier is never changed or reused.
+them: a published identifier is never changed, reused or removed. `build-learn.ts` compares the new content with the published one and
+writes nothing when an identifier is missing **[checked]**. Personal records therefore never need a migration when the
+content changes. (`--drop <id,id>` is for an identifier that was published on this computer only and never released.)
 
 ## 3. Curriculum and prerequisites
 
@@ -83,13 +85,17 @@ The 18 parts of the owner's brief and where they come from:
 | 11 Common mistakes | `mistakes` (`wrong`, `right`) | where typical ones exist |
 | 12 Summary | `summary` | yes |
 | 13 Knowledge check | `checks` | yes |
-| 14–16 Exercises, laboratory, test | `practice` | where they exist |
+| 14–16 Exercises, laboratory, test | `practice`; laboratories come from their own registry | where they exist |
 | 17 Related lessons | `related` | where useful |
 | 18 References and provenance | `references`, `provenance` | provenance always |
 
 An optional part with nothing to say is left out. Target for a major subject or classification: at least five worked
 examples with different purposes, where that is educationally meaningful; the number is never reached with near copies.
-`version` rises when the meaning of a lesson changes, not for a corrected typing error.
+`version` rises when the meaning of a lesson changes, not for a corrected typing error. A new section goes to the end of `theory`: the place where a
+reader stopped is stored as the number of its section.
+
+The titles of domains, subjects, topics, lessons and paths and the names of concepts are plain words, without `$…$` and `` `…` ``: menus, lists and
+Home show them without loading KaTeX (D-90; `app/frontend/tests/unit/catalog.test.ts`).
 
 **Blocks** (used by introduction, theory, problems, questions, applications): `p`, `list` (`ordered`), `math`, `code`
 (`lang`, `src`, `out`, for SQL `setup`), `table`, `note` (`tone`), `diagram` with `alt` (shapes: `app/frontend/src/core/diagram.ts`), `board`, `tool` with `preset`.
@@ -123,11 +129,23 @@ A board is written once: the verifier gives a check the boards of the problem as
 and those of the steps as `given.stepBoards`; `rows` and `regions` are lists of cells there. A puzzle example is checked by a
 script that solves the shown board completely and compares every step board with the solutions.
 
-`practice` names exercise `categories`, a laboratory `tool` (a page of Visualisation), a `tutor` kind (`arithmetic`,
-`equation`, `system`, `boolean`, `table`) and a `puzzle` kind; names that do not exist are refused **[checked]**.
+`practice` names exercise `categories`, a `tutor` kind (`arithmetic`, `equation`, `system`, `boolean`, `table`) and a `puzzle` kind, with the
+`level` (1 to 5) to open when the lesson is about one; names that do not exist are refused **[checked]**. Laboratories are not named
+here: `app/frontend/src/labs/registry.ts` lists the lessons of each laboratory and the view a lesson opens (`eigenvalues@plane`).
+
+**A formula** has a name, the expression, its variables, the conditions of use and a checked example **[checked]**, and assumptions
+where it has any. Assumptions are what it takes for granted about the situation; conditions are what the quantities must satisfy, and
+are never empty. A pure identity has no assumptions. Every symbol except the named quantity itself is explained.
+**A term** has the English word, its Arabic equivalent, a definition, the context in which it is used and related terms; the lessons that
+define it are derived.
+
 Inline markup is `$formula$` and `` `code` `` only; `\$` is a dollar sign. No HTML and no web address in text **[checked]**.
 
 ## 5. Two languages
+
+In an Arabic line the browser draws numbers with a sign between them from the right: `2×3` would stand as "3×2", `-7` as "7-", `f′` as "′f" and `(1, 10)` as
+"(10, 1)". Such parts are formulas (`$2\times 3$`) or code in **both** languages. Plain numbers, fractions and dates without spaces (3/4) and everything after a Latin
+letter are drawn as written **[checked]** (D-90; the same check reads the Arabic texts of the interface, where the marks U+2066 and U+2069 hold such a part together).
 
 Every text has `en` and `ar`. **[checked]**: both present; balanced markup; the same formulas (words inside `\text{}` may
 differ), code and numbers in both; no Arabic letters in English plain text; digits 0–9 only; TeX renders with the app's
@@ -186,12 +204,13 @@ certification material.
 - `node scripts/build-learn.ts` writes `app/frontend/public/data/learn/`: `manifest.json` (the index: places, titles, paths,
   size and SHA-256 prefix of every file), `<domain>/reference.json` (concepts, terms, formulas) and one file per lesson. Since
   Release Z also `names.json` (the names of all concepts, terms and formulas, for the search), `graph.json` (the concepts without their
-  texts: names, prerequisites, lesson and evidence, for Home) and, in the index, `needs`: the lessons that the concepts of a lesson
-  require. All three are derived; nobody writes them by hand.
+  texts: prerequisites, lesson and evidence, for Home) and, in the index, `needs`: the lessons that the concepts of a lesson
+  require. All three are derived; nobody writes them by hand. The same run writes `docs/CURRICULUM.md`, the register of domains, subjects,
+  lessons and paths for readers.
   `given`, claims and values stay in the source. The same source gives the same bytes; `--check` (gate, CI) fails when the
   published files and the source differ. Published content is static files; it never enters D1.
 - Only the index is part of the offline shell (`learnPrecache` in `app/frontend/budgets.json`). A lesson or reference is
-  fetched when it is opened, compared with its digest and kept in the cache `algevia-learn-v1`, so it can be read again
+  fetched when it is opened (a lesson with the reference file of its own domain, no other), compared with its digest and kept in the cache `algevia-learn-v1`, so it can be read again
   offline; the page *Offline content* stores a whole domain or one subject. When only an earlier edition is stored, it is shown and marked as such.
 - Change a published lesson: raise `version` if its meaning changes, `contentVersion` in every release of content.
 - Lessons, examples and knowledge checks are never counted as published exercises.

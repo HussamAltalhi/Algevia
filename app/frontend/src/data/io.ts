@@ -1,8 +1,7 @@
 // Portable JSON import/export with defensive validation (size limits, schema checks, prototype-pollution guard).
 import type { Exercise } from '../core/types.ts';
 import { SCHEMA_VERSION } from '../core/types.ts';
-import { ALL_CATEGORIES } from '../engines/math/registry.ts';
-import { withoutImportMark } from './importCheck.ts';
+import { ALL_CATEGORIES } from '../engines/catalog.ts';
 
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
 export const MAX_BATCH = 5000;
@@ -46,6 +45,15 @@ export async function readFileText(file: File): Promise<string> {
 
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** The record without the in-app import marker (it is never part of the trusted content). */
+export function withoutImportMark(e: Exercise): Exercise {
+  if (!e.provenance || !('importCheck' in e.provenance)) return e;
+  const provenance = { ...e.provenance };
+  delete provenance.importCheck;
+  return { ...e, provenance };
+}
+
 const CAT_IDS = new Set(ALL_CATEGORIES.map((c) => c.id));
 const HANDWRITING = new Set(['light', 'moderate', 'heavy', 'very_heavy']);
 const SOURCES = new Set(['generated', 'legacy-import']);

@@ -3,8 +3,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { servePublicData } from '../helpers/publicData.ts';
 import { loadById, loadFromCorpus } from '../../src/data/corpus.ts';
-import { exportBatch, importBatch } from '../../src/data/io.ts';
-import { reverifyImported, withCurrentVersions, withoutImportMark } from '../../src/data/importCheck.ts';
+import { exportBatch, importBatch, withoutImportMark } from '../../src/data/io.ts';
+import { reverifyImported, withCurrentVersions } from '../../src/data/importCheck.ts';
 import { generateBatch } from '../../src/engines/math/registry.ts';
 import type { Exercise } from '../../src/core/types.ts';
 

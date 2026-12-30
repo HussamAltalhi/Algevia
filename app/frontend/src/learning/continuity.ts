@@ -115,18 +115,11 @@ export async function resolveBatch(
   return { exercises, missing, offline };
 }
 
-/** The last answer given to each exercise of a resumed practice (to show it again). */
-export function lastAnswers(s: LearningSession): Map<string, MathItem> {
-  const m = new Map<string, MathItem>();
-  for (const it of s.items) if (it.kind === 'math') m.set(it.ref.id, it);
-  return m;
-}
-
 /** Release Y: an attempt with a result: solved, given up by showing the solution, or a round of mental arithmetic that the
  *  player stopped or whose time ran out. An attempt that was only ended ("End", "Restart") stands in the history without. */
 export const hasResult = (it: PuzzleItem): boolean => it.completed || it.revealed || !!it.stopped;
 
-/** "Discard" (3.5.1): an unfinished puzzle set aside — kept in the history as abandoned, never counted. */
+/** "Discard" (3.5.1): an unfinished puzzle set aside — its record stays as abandoned, is not listed and never counted. */
 export const discarded = (s: LearningSession, now = Date.now()): LearningSession => ({
   ...s,
   status: 'abandoned',

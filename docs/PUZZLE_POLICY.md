@@ -1,6 +1,6 @@
 # Puzzle generation and validation policy
 
-What Algevia promises about a puzzle, how it is proved, and what each type can do. Decisions: D-68, D-74, D-80, D-88.
+What Algevia promises about a puzzle, how it is proved, and what each type can do. Decisions: D-68, D-74, D-80, D-88, D-90.
 Results, timers and resuming are in `docs/ASSESSMENT.md`, Sudoku and crosswords in detail in `docs/SUDOKU_SPECIFICATION.md`
 and `docs/CROSSWORD_SPECIFICATION.md`, printing in `docs/PDF_GENERATION_POLICY.md`.
 
@@ -16,7 +16,8 @@ and `docs/CROSSWORD_SPECIFICATION.md`, printing in `docs/PDF_GENERATION_POLICY.m
    mate, every way to order the sliding tiles.
 5. **Seeded and bounded.** No clock and no unseeded random numbers. Long work runs in a worker, so the page stays usable.
 6. **A level is measurable:** the size, the technique needed, the number of givens or the task. It is not a rating of
-   how hard people find a puzzle.
+   how hard people find a puzzle. The page says beside the number what it is: the size of the board, or what the number counts
+   (`src/ui/logicLevel.ts`).
 7. **Original content.** Boards are generated, words and clues come from Algevia's own dictionaries, sentences and chess
    positions were made for Algevia. Nothing is taken from newspapers, books, apps or game databases.
 8. **The sentences and positions of a bank are final.** They are found by their place in the list, so none is changed, removed or
@@ -99,6 +100,9 @@ This table is compared with the code by `tests/unit/puzzle-policy.test.ts`.
 *Reading*: letters are given until the word list and the text's own words allow one reading. *Layout*: the
 grid is built and its structure checked; whether a clue fits its word is the author's responsibility. *Placed*: every word
 stands in the grid exactly once. *Letters*: other listed words with the same letters are accepted too.
+
+**Rules of a type** stand once, in `logic.rules.<kind>`: above the board on the screen and, in the present page design, above the printed
+puzzle. What concerns only the screen (how to choose, mark or type) is a second text, `logic.play.<kind>`, and is not printed.
 
 **Screen-only types.** Sliding tiles and memory pairs are moves, not a board to fill. Mental arithmetic is a mathematics
 exercise, and those are never exported as PDF (D-62).

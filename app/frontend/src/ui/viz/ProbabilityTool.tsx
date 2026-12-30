@@ -1,6 +1,7 @@
 // Dice and coins: exact fractions beside a seeded simulation.
 import { useMemo, useState } from 'react';
-import { Btn, Card, Field, MathTex, Select, useT } from '../kit.tsx';
+import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { ChartFrame } from '../parts.tsx';
 import { fmt } from '../../viz/numeric.ts';
 import {
@@ -12,6 +13,7 @@ import {
   simulateTrials,
   type Experiment,
 } from '../../viz/models.ts';
+import { useDrawnWidth } from './drawn.ts';
 import { Legend, SERIES } from './Plot.tsx';
 import { Note, Num, NumInput } from './controls.tsx';
 
@@ -25,15 +27,15 @@ export interface ProbabilityStart {
   k: number;
   given?: number;
 }
-export default function ProbabilityTool({ start }: { start?: ProbabilityStart }) {
+export default function ProbabilityTool({ start }: { start: ProbabilityStart }) {
   const t = useT();
-  const [kind, setKind] = useState<'dice' | 'coins'>(start?.kind ?? 'dice');
-  const [count, setCount] = useState(start?.count ?? 2);
-  const [sides, setSides] = useState(start?.sides ?? 6);
+  const [kind, setKind] = useState<'dice' | 'coins'>(start.kind);
+  const [count, setCount] = useState(start.count);
+  const [sides, setSides] = useState(start.sides ?? 6);
   const [trials, setTrials] = useState(1000);
   const [seed, setSeed] = useState('algevia');
-  const [k, setK] = useState(start?.k ?? 9);
-  const [given, setGiven] = useState<number | null>(start?.given ?? null);
+  const [k, setK] = useState(start.k);
+  const [given, setGiven] = useState<number | null>(start.given ?? null);
   const e: Experiment = kind === 'dice' ? { kind, count, sides } : { kind, count };
   const dist = useMemo(() => distribution(e), [kind, count, sides]); // eslint-disable-line react-hooks/exhaustive-deps
   const sim = useMemo(() => simulateTrials(e, trials, seed), [kind, count, sides, trials, seed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -41,15 +43,17 @@ export default function ProbabilityTool({ start }: { start?: ProbabilityStart })
   const mom = exactMoments(e);
   const observed = dist.values.map((v) => sim.sums.filter((s) => s === v).length);
   const maxP = Math.max(...dist.counts.map((c) => c / dist.total), ...observed.map((o) => o / trials));
-  const [hover, setHover] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  const hover = over !== null && over < dist.values.length ? over : null; // fewer dice may be left than a finger touched
   const firstVals = kind === 'dice' ? Array.from({ length: sides }, (_, i) => i + 1) : [0, 1];
   const inCond = sim.sums.map((_, i) => given === null || sim.firsts[i] === given);
   const nCond = inCond.filter(Boolean).length;
   const hits = sim.sums.filter((s, i) => inCond[i] && s >= k).length;
   const exactP = exactEvent(e, k, given);
-  const W = 640;
-  const H = 260;
+  const [box, W] = useDrawnWidth();
+  const H = W < 480 ? 180 : 260;
   const bw = (W - 40) / dist.values.length;
+  const every = Math.ceil(20 / bw); // room for a label of two digits
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -119,6 +123,7 @@ export default function ProbabilityTool({ start }: { start?: ProbabilityStart })
       >
         <div dir="ltr" className="relative">
           <svg
+            ref={box}
             viewBox={`0 0 ${W} ${H + 24}`}
             className="h-auto w-full rounded-md border border-line bg-surface"
             role="img"
@@ -131,7 +136,11 @@ export default function ProbabilityTool({ start }: { start?: ProbabilityStart })
               const ph = (observed[i] / trials / maxP) * (H - 20);
               const ex = (dist.counts[i] / dist.total / maxP) * (H - 20);
               return (
-                <g key={v} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
+                <g
+                  key={v}
+                  onPointerEnter={() => setOver(i)}
+                  onPointerLeave={(ev) => ev.pointerType !== 'touch' && setOver(null)}
+                >
                   <rect x={x} y={0} width={bw} height={H} fill="transparent" />
                   <rect
                     x={x + 1}
@@ -143,7 +152,7 @@ export default function ProbabilityTool({ start }: { start?: ProbabilityStart })
                     opacity={hover === null || hover === i ? 0.85 : 0.45}
                   />
                   <line x1={x + 2} x2={x + bw - 2} y1={H - ex} y2={H - ex} stroke={SERIES[1]} strokeWidth={2.5} />
-                  {(dist.values.length <= 25 || i % Math.ceil(dist.values.length / 20) === 0) && (
+                  {i % every === 0 && (
                     <text x={x + bw / 2} y={H + 16} textAnchor="middle" fontSize={11} fill="rgb(var(--sub))">
                       {v}
                     </text>

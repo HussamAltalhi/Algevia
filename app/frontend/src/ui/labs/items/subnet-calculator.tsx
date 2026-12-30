@@ -20,7 +20,7 @@ import {
   type Kind6,
 } from '../../../labs/ip.ts';
 import type { Bi } from '../../../learn/types.ts';
-import { MathTex } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { Alert } from '../../parts.tsx';
 import { BitParts, Facts, ltr, Mono } from '../cs3.tsx';
 import {
@@ -358,7 +358,7 @@ function Six({ start }: { start: string }) {
                   shortText6(x.ip).includes('::')
                     ? bi(
                         'Replace the longest run of zero groups by `::`. This is allowed once, and among equal runs the first one is taken.',
-                        'استبدل بأطول تتابع من المجموعات الصفرية `::`. يجوز ذلك مرة واحدة، وعند تساوي التتابعات يُؤخذ أولها.',
+                        'ضع `::` مكان أطول تتابع من المجموعات الصفرية. يجوز ذلك مرة واحدة، وعند تساوي التتابعات يُؤخذ أولها.',
                       )
                     : bi(
                         'There are no two zero groups side by side, so `::` is not used.',

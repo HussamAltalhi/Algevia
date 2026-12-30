@@ -403,8 +403,8 @@ describe('an unfinished puzzle on several devices (G06)', () => {
       await b.sync();
       expect(b.state(key)).toBe('conflict');
       expect(infoOf(b.puzzles.get(key)!, b.id, b.recs.get(key), null)).toMatchObject({
-        mine: { correct: 2, activeMs: 31_000 },
-        theirs: { correct: 2, activeMs: 61_000 },
+        mine: { done: 2, activeMs: 31_000 },
+        theirs: { done: 2, activeMs: 61_000 },
       });
       // it waits: nothing is sent and nothing is replaced, however often it syncs
       await b.sync();
@@ -530,7 +530,7 @@ describe('an unfinished puzzle on several devices (G06)', () => {
     await a.sync();
     expect(a.state(key)).toBe('conflict');
     const theirs = infoOf(a.puzzles.get(key)!, a.id, a.recs.get(key), null)!.theirs!;
-    expect(theirs.correct).toBe(2);
+    expect(theirs.done).toBe(2);
     await a.choose(key, 'theirs');
     expect(tokens(a, key)).toEqual(['a1', 'b1']);
   });

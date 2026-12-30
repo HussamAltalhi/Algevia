@@ -27,8 +27,8 @@ theory:
           en: 'Counting independent columns gives the same number. Hence the rank is at most the number of rows and at most the number of columns.'
           ar: 'وعدّ الأعمدة المستقلة يعطي العدد نفسه. لذلك لا تتجاوز الرتبة عدد الصفوف ولا عدد الأعمدة.'
       - note:
-          en: 'Some Arabic texts use one word for the rank and for the size $m \times n$ of a matrix. In this lesson it always means the number of pivots.'
-          ar: 'تستعمل بعض النصوص العربية كلمة «الرتبة» لأبعاد المصفوفة $m \times n$ أيضًا. أما في هذا الدرس فهي دائمًا عدد المحاور.'
+          en: 'Some Arabic texts use one word for the rank and for the size $m \times n$ of a matrix. Here the two have different names, and the rank is always the number of pivots.'
+          ar: 'تستعمل بعض النصوص العربية كلمة «الرتبة» لأبعاد المصفوفة $m \times n$ أيضًا. أما هنا فلكل منهما اسم: «الأبعاد» للحجم، و«الرتبة» لعدد المحاور دائمًا.'
   - title: { en: 'Basis: enough, and nothing superfluous', ar: 'القاعدة: ما يكفي دون زيادة' }
     body:
       - p:
@@ -303,6 +303,6 @@ checks:
       by: claims
       claims:
         - 'answer == dict(t="tuple", items=[dict(t="num", d=1, c=[x, 0, 0, 0]) for x in Matrix(given.u).project(Matrix(given.v))])'
-practice: { categories: [C36], tool: vectors }
+practice: { categories: [C36] }
 related: [les-gauss-jordan, les-eigenvalues, les-vector-triple-product, les-cofactor-matrix]
 provenance: { text: original, data: synthetic }

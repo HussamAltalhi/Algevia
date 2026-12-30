@@ -20,11 +20,8 @@ import {
   DFAS,
   angleDeg,
   apply,
-  bfs,
   cross,
   det2,
-  dfs,
-  dijkstra,
   distribution,
   describe as describeSample,
   eigen2,
@@ -36,7 +33,7 @@ import {
   truthTable,
   type M2,
 } from '../../src/viz/models.ts';
-import { renderTex } from '../../src/ui/kit.tsx';
+import { renderTex } from '../../src/ui/math.tsx';
 
 const f = (src: string) => compile(parse(src));
 
@@ -272,68 +269,22 @@ describe('discrete mathematics', () => {
     expect(c.minterms).toEqual(a.minterms);
     expect(truthTable(parseBool('A ⊕ B ⊕ C')).minterms).toEqual([1, 2, 4, 7]);
     expect(truthTable(parseBool('AB + C')).rows.map((r) => r.f)).toEqual([0, 1, 0, 1, 0, 1, 1, 1]);
+    // implication and equivalence: the arrows bind weakest, ↔ after →, and → is read from the right
+    const f = (s: string) => truthTable(parseBool(s)).rows.map((r) => r.f);
+    for (const arrow of ['->', '=>', '→', '⇒']) expect(f(`A ${arrow} B`)).toEqual([1, 1, 0, 1]);
+    for (const arrow of ['<->', '<=>', '↔', '⇔']) expect(f(`A ${arrow} B`)).toEqual([1, 0, 0, 1]);
+    expect(f('A → B → C')).toEqual(f('A → (B → C)'));
+    expect(f('A → B → C')).not.toEqual(f('(A → B) → C'));
+    expect(f('A ↔ B → C')).toEqual(f('A ↔ (B → C)'));
+    expect(f('A → B ↔ C')).toEqual(f('(A → B) ↔ C'));
+    expect(f('A + B → C D')).toEqual(f('(A + B) → (CD)'));
+    expect(f("A → B ↔ B' → A'")).toEqual([1, 1, 1, 1]);
+    for (const bad of ['A →', '→ A', 'A - B', 'A < B', 'A <- B', 'A ↔ ↔ B'])
+      expect(() => parseBool(bad), bad).toThrow();
     for (const bad of ['A +', 'E', '(A', 'A & & B', 'x'.repeat(121), 'alert(1)'])
       expect(() => parseBool(bad)).toThrow();
   });
-  it('graph search and Dijkstra agree with brute force (Floyd–Warshall) on random graphs', () => {
-    const names = 'ABCDEFG'.split('');
-    fc.assert(
-      fc.property(
-        fc.array(
-          fc.tuple(fc.integer({ min: 0, max: 6 }), fc.integer({ min: 0, max: 6 }), fc.integer({ min: 1, max: 20 })),
-          {
-            minLength: 1,
-            maxLength: 15,
-          },
-        ),
-        fc.boolean(),
-        (raw, directed) => {
-          const items = raw
-            .filter(([u, v]) => u !== v)
-            .map(([u, v, w]) => `${names[u]}${directed ? '>' : '-'}${names[v]} ${w}`);
-          if (!items.length) return;
-          const g = parseGraph(items.join(', '));
-          const s = g.nodes[0];
-          const idx = new Map(g.nodes.map((n, i) => [n, i]));
-          const n = g.nodes.length;
-          const D = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
-          for (const e of g.edges) {
-            const [i, j] = [idx.get(e.u)!, idx.get(e.v)!];
-            D[i][j] = Math.min(D[i][j], e.w);
-            if (!g.directed) D[j][i] = Math.min(D[j][i], e.w);
-          }
-          for (let k = 0; k < n; k++)
-            for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]);
-          const r = dijkstra(g, s);
-          for (const t of g.nodes) {
-            expect(r.dist.get(t)).toBe(D[0][idx.get(t)!]);
-            const p = r.path(t);
-            if (p) {
-              // the path is real and has the reported length
-              let len = 0;
-              for (let k = 1; k < p.length; k++) {
-                const ws = g.edges
-                  .filter(
-                    (e) => (e.u === p[k - 1] && e.v === p[k]) || (!g.directed && e.v === p[k - 1] && e.u === p[k]),
-                  )
-                  .map((e) => e.w);
-                len += Math.min(...ws);
-              }
-              expect(len).toBe(r.dist.get(t));
-            }
-          }
-          // BFS and DFS visit exactly the reachable nodes, each once, starting at s
-          const reach = g.nodes.filter((t) => D[0][idx.get(t)!] < Infinity).sort();
-          for (const order of [bfs(g, s), dfs(g, s)]) {
-            expect(order[0]).toBe(s);
-            expect([...order].sort()).toEqual(reach);
-          }
-        },
-      ),
-      { numRuns: 300 },
-    );
-    expect(bfs(parseGraph('A-B, A-C, B-D, C-D'), 'A')).toEqual(['A', 'B', 'C', 'D']);
-    expect(dfs(parseGraph('A-B, A-C, B-D, C-D'), 'A')).toEqual(['A', 'B', 'D', 'C']);
+  it('refuses edges that are none', () => {
     for (const bad of ['A-A 3', 'A-B, B>C', 'a-b', 'A-B 0', 'A-B 1000']) expect(() => parseGraph(bad)).toThrow();
   });
   it('each automaton accepts exactly its language (every string up to length 8)', () => {

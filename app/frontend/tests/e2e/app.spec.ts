@@ -6,6 +6,7 @@ import { PDFDocument } from 'pdf-lib';
 import { outputDir } from '../../scripts/evidence.ts';
 import { generateCrossword, type DictEntry } from '../../src/engines/puzzles/crossword.ts';
 import { ROUTES } from '../../src/ui/nav.ts';
+import { STRINGS } from '../../src/i18n/strings.ts';
 import { generateMemory } from '../../src/engines/logic/memory.ts';
 import { generateNumberSearch } from '../../src/engines/logic/numsearch.ts';
 import { generateSliding } from '../../src/engines/logic/sliding.ts';
@@ -394,6 +395,8 @@ test.describe('interface polish (AUD-022, AUD-024, AUD-025, AUD-026)', () => {
   test('no English label or message in the Arabic interface (AUD-024)', async ({ page }) => {
     await setLocal(page, { language: 'ar', theme: 'light' });
     await page.goto('./#/dashboard');
+    await expect(page.locator('main th').first()).toBeHidden(); // the table of all categories opens on request (D-90)
+    await page.getByTestId('datasets-open').click();
     await expect(page.locator('main th').first()).toBeVisible();
     expect(await page.locator('main th').allTextContents()).not.toContain('ID');
     await page.goto('./#/math');
@@ -457,6 +460,7 @@ test.describe('interface polish (AUD-022, AUD-024, AUD-025, AUD-026)', () => {
     await expect(page.getByTestId('offline-status')).toHaveText('Ready for offline use', { timeout: 20_000 });
     expect(seen.filter((s) => /not installed|production build/.test(s))).toEqual([]);
     // a category that is not downloaded says so instead of showing a bare dash
+    await page.getByTestId('datasets-open').click();
     await expect(page.locator('main table').getByLabel('Not downloaded', { exact: true }).first()).toBeVisible();
   });
 });
@@ -676,8 +680,8 @@ test('workbook with Sudoku, crossword and word-search sections, reordered, with 
   await page.getByRole('checkbox', { name: 'Cover page with contents' }).check();
   const bytes = await buildPdf(page, 'workbook-mixed-cover');
   const { count } = await renderPdf(page, bytes, 'workbook-mixed-cover', [1, 4, 6]);
-  // cover + 2 crosswords (1 per page) + 3 word searches (1 per page) + compact keys (≥ 1 page each section)
-  expect(count).toBeGreaterThanOrEqual(1 + 2 + 3 + 2);
+  // cover + 2 crosswords (1 per page) + 3 word searches (1 per page) + the compact keys of both on one page (D-90)
+  expect(count).toBe(1 + 2 + 3 + 1);
 });
 
 test('responsive layouts (tablet and mobile)', async ({ page }) => {
@@ -875,7 +879,7 @@ test.describe('practice view defects (AUD-019, AUD-010, AUD-013)', () => {
     await expect(page.getByText('Page 2 of 2')).toBeVisible();
     const before = await ids(page);
     await page.getByRole('button', { name: `Show answer ${before[0]}` }).click();
-    await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Dashboard' }).click();
+    await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Home' }).click();
     await expect(page.getByTestId('verified-count')).toBeVisible();
     // the mixed-practice page has its own batch
     await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Mixed Practice' }).click();
@@ -1085,6 +1089,19 @@ test.describe('intelligent learning (Release A, D-63)', () => {
     await page.getByTestId('smart-count').fill('6');
     await expect(page.getByTestId('smart-slot')).toHaveCount(6);
     await expect(page.getByTestId('smart-plan').getByTestId('reason').first()).toHaveText('Balanced selection');
+    // D-90: one category is chosen with two clicks, not by unticking sixty-five; nothing ticked stands for all
+    const box = page.getByTestId('smart-category');
+    await expect(box.and(page.locator(':checked'))).toHaveCount(66);
+    await page.getByTestId('smart-none').click();
+    await expect(box.and(page.locator(':checked'))).toHaveCount(0);
+    await expect(page.getByTestId('smart-slot')).toHaveCount(6);
+    await page.locator('[data-testid=smart-category][data-category=C04]').check();
+    const kinds = () => page.getByTestId('smart-slot').allInnerTexts();
+    await expect.poll(async () => (await kinds()).every((x) => x.includes('First-Degree Equations'))).toBe(true);
+    await page.getByTestId('smart-all').click();
+    await expect(box.and(page.locator(':checked'))).toHaveCount(66);
+    await expect(page.getByTestId('mastery-row')).toHaveCount(0); // nothing answered; all of them on request
+    await page.getByTestId('mastery-all').check();
     await expect(page.getByTestId('mastery-row')).toHaveCount(66); // 37 mathematics + 29 computer science
     await expect(page.getByTestId('mastery-overall').first()).toHaveAttribute('data-level', 'none');
     await page.getByTestId('smart-start').click();
@@ -1159,6 +1176,8 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await page.goto('./#/performance');
     await expect(page.getByTestId('ins-tests')).toContainText('Speed drill');
     await expect(page.getByTestId('calib-sure')).toContainText('0%');
+    await expect(page.getByTestId('ins-map-row')).toHaveCount(1); // only the category that was answered
+    await page.getByTestId('ins-map-all').check();
     await expect(page.getByTestId('ins-map-row')).toHaveCount(66); // 37 mathematics + 29 computer science
   });
 
@@ -1205,7 +1224,10 @@ test.describe('tests, confidence, workspace and insights (Release B, D-63)', () 
     await expect(col).toContainText('Drill');
     await expect(col).toContainText('1 / 150 exercises');
     await expect(page.getByTestId('note')).toContainText('Check the sign first');
-    await expect(page.getByTestId('note-ref')).toHaveText(id!);
+    // the note is named after its exercise; the reference beside it says the category and opens the exercise
+    await expect(page.getByTestId('note').getByRole('heading')).toHaveText(id!);
+    await expect(page.getByTestId('note-ref')).toHaveText('First-Degree Equations');
+    await expect(page.getByTestId('note-ref')).toHaveAccessibleName(new RegExp(id!));
     await col.getByTestId('collection-practice').click();
     await expect(page).toHaveURL(/#\/math/);
     await expect(page.getByTestId('practice-item')).toHaveCount(1);
@@ -1396,7 +1418,7 @@ test.describe('Computer Science (Release D, D-66)', () => {
     await setLocal(page, { language: 'ar' });
     await loadCs(page, 'CS07');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('علوم الحاسب');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('علوم الحاسوب');
     await page.getByRole('radio', { name: 'تدريب' }).click();
     const item = page.getByTestId('practice-item').first();
     const ans = await publishedCsAnswer(page, (await item.getAttribute('data-id'))!);
@@ -1651,14 +1673,34 @@ test.describe('graphing and visualisation (Release E, D-67)', () => {
     await expect(page.getByTestId('fn-facts')).toContainText('Intersections of f and g');
   });
 
-  test('calculus: Simpson is exact for x², the tangent slope is the symbolic derivative', async ({ page }) => {
+  test('functions: a rounded value is marked, an exact one is not; examples open their own window', async ({
+    page,
+  }) => {
     await setLocal(page, { language: 'en' });
     await page.goto('./#/viz');
-    await page.getByRole('tab', { name: 'Calculus' }).click();
+    const facts = page.getByTestId('fn-facts');
+    await expect(facts).toContainText('Roots of f: ≈ −1.41421;  ≈ 1.41421'); // x² − 2
+    await expect(facts).toContainText('y-intercept of f: (0, −2)');
+    await page.getByRole('button', { name: 'Two lines' }).click();
+    await expect(facts).toContainText('Intersections of f and g: (2, 1)'); // 2x − 3 = −x/2 + 2
+    await page.getByRole('button', { name: 'Which grows fastest?' }).click();
+    await expect(facts).toContainText('Intersections of g and h: (2, 4);  (4, 16)'); // x² = 2^x
+    await expect(page.getByLabel('y to')).toHaveValue('70');
+    await expect(page.getByTestId('plot')).toHaveAttribute(
+      'aria-label',
+      /^Graphs: f\(x\) = x\*ln\(x\)\/ln\(2\); g\(x\) = x\^2/,
+    );
+    await page.reload(); // the address names the example
+    await expect(page.getByLabel('y to')).toHaveValue('70');
+  });
+
+  test('calculus: Simpson is exact for x², the tangent slope is the symbolic derivative', async ({ page }) => {
+    await setLocal(page, { language: 'en' });
+    await page.goto('./#/labs?l=calculus');
     await page.getByTestId('calc-f').fill('x^3');
     await page.getByTestId('calc-x0').fill('2');
     await expect(page.getByTestId('calc-slope')).toContainText('12');
-    await page.getByTestId('calc-mode').selectOption('integral');
+    await page.getByRole('tab', { name: 'Definite integral' }).click();
     await page.getByTestId('calc-f').fill('x^2');
     await page.getByTestId('int-a').fill('0');
     await page.getByTestId('int-b').fill('3');
@@ -1670,35 +1712,46 @@ test.describe('graphing and visualisation (Release E, D-67)', () => {
 
   test('probability, linear algebra and discrete tools give exact results', async ({ page }) => {
     await setLocal(page, { language: 'en' });
-    await page.goto('./#/viz');
-    await page.getByRole('tab', { name: 'Probability' }).click();
+    await page.goto('./#/labs?l=probability');
     await expect(page.getByTestId('prob-event')).toContainText('≈0.27778'); // P(two dice ≥ 9) = 5/18
-    await page.getByRole('tab', { name: 'Linear algebra' }).click();
+    await page.goto('./#/labs?l=linear-algebra&p=plane');
     await expect(page.getByTestId('lin-eigen')).toContainText('λ1=3');
-    await page.getByRole('tab', { name: 'Discrete mathematics' }).click();
+    await page.goto('./#/labs?l=digital-logic');
     await expect(page.getByTestId('minterms')).toContainText('F = 1 in 2 of 4 rows');
-    await page.getByTestId('disc-mode').selectOption('graph');
-    await expect(page.getByTestId('graph-result')).toContainText('A → C → B → D → E → F (12)');
-    await page.getByTestId('disc-mode').selectOption('automaton');
+    await page.goto('./#/labs?l=automata');
     await expect(page.getByTestId('dfa-result')).toContainText('Accepted');
     await page.getByTestId('dfa-w').fill('abba');
     await expect(page.getByTestId('dfa-result')).toContainText('Rejected');
   });
 
-  test('Arabic: every tool is translated, the plane stays left-to-right and nothing overflows a phone', async ({
+  test('Arabic: the old addresses lead to the laboratories, the plane stays left-to-right, nothing overflows a phone', async ({
     page,
   }) => {
     await setLocal(page, { language: 'ar' });
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('./#/viz');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('الرسوم البيانية والتمثيل');
-    for (const name of ['الدوال', 'التفاضل والتكامل', 'الجبر الخطي', 'الاحتمالات', 'الرياضيات المتقطعة']) {
-      await page.getByRole('tab', { name }).click();
-      await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0);
-    }
-    await page.getByRole('tab', { name: 'الدوال' }).click();
+    await page.goto('./#/viz?t=functions');
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('الرسوم البيانية والتمثيل');
     await expect(page.getByTestId('plot').locator('..')).toHaveAttribute('dir', 'ltr');
+    await expect(page.getByTestId('drawings').getByRole('link')).toHaveCount(13);
+    for (const [old, name, now] of [
+      ['calculus', 'التفاضل والتكامل', '#/labs?l=calculus&p=derivative'],
+      ['linear', 'الجبر الخطي', '#/labs?l=linear-algebra&p=plane'],
+      ['vectors', 'الجبر الخطي', '#/labs?l=linear-algebra&p=space'],
+      ['probability', 'الاحتمالات', '#/labs?l=probability&p=dice'],
+      ['discrete', 'المنطق الرقمي', '#/labs?l=digital-logic&p=circuit'],
+    ]) {
+      await page.goto('./#/typography');
+      await expect(page.getByTestId('plot')).toHaveCount(0);
+      await page.goto(`./#/viz?t=${old}`);
+      await expect(page.getByTestId('lab-view'), old).toBeVisible();
+      await expect(heading).toHaveText(name);
+      expect(await page.evaluate(() => location.hash)).toBe(now);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), old).toBeLessThanOrEqual(0);
+      await page.goBack(); // the old address is no step of its own
+      await expect(page.getByTestId('lab-view')).toHaveCount(0);
+      expect(await page.evaluate(() => location.hash)).toBe('#/typography');
+    }
   });
 });
 
@@ -1732,9 +1785,10 @@ test.describe('logic puzzles (Release F, D-68)', () => {
     await expect(page.getByTestId('logic-status')).toContainText('Solved — every rule holds.');
     await expect(page.getByTestId('logic-hint')).toBeDisabled();
     await page.goto('./#/history');
-    const row = page.getByText('Inequality grid · Puzzle play').first();
-    await expect(row).toBeVisible();
-    await row.click();
+    const row = page.getByTestId('history-row').first();
+    await expect(row).toContainText('Inequality grid');
+    await expect(row.getByTestId('row-status')).toHaveText('Solved with help');
+    await row.getByRole('button').first().click();
     await page.getByTestId('rebuild-puzzle').click();
     await page.getByRole('button', { name: /Play again/ }).click();
     await expect(page.getByTestId('logic-play')).toHaveAttribute('data-kind', 'futoshiki');
@@ -1754,6 +1808,7 @@ test.describe('logic puzzles (Release F, D-68)', () => {
     await page.keyboard.press(' ');
     await expect(cells.nth(2)).toHaveAttribute('aria-label', /Shade$/);
     await page.getByTestId('logic-reveal').click();
+    await page.getByTestId('logic-reveal-confirm').click();
     await expect(page.getByTestId('logic-status')).toContainText('Solution revealed');
     await page.goto('./#/performance');
     await expect(page.getByTestId('perf-puzzles')).toContainText('Picture logic');
@@ -1799,7 +1854,7 @@ test.describe('logic puzzles (Release F, D-68)', () => {
       'المربع السحري',
       'جمع الحروف',
     ]) {
-      await page.getByRole('tab', { name }).click();
+      await page.getByTestId('logic-type').selectOption({ label: name }); // one list on a phone, tabs on a wider screen
       await expect(page.getByTestId('logic-play')).toBeVisible();
       await page.getByTestId('logic-level').selectOption('5');
       await expect(page.getByTestId('logic-level')).toBeEnabled(); // the new puzzle is there
@@ -1855,6 +1910,7 @@ test.describe('puzzle groups B and C (Release L, D-74)', () => {
     await expect(page.getByTestId('logic-status')).toContainText(`1 of ${p.targets.length} correct`);
     await expect(page.getByTestId('numsearch-list').locator('li').first()).toHaveClass(/line-through/);
     await page.getByTestId('logic-reveal').click();
+    await page.getByTestId('logic-reveal-confirm').click();
     await expect(page.getByTestId('logic-status')).toContainText('Solution revealed');
   });
 
@@ -1929,6 +1985,7 @@ test.describe('refinements (Release M, D-75)', () => {
     await page.goto('./#/logic?k=magic&l=1&s=newer');
     await expect(page.getByTestId('logic-id')).toHaveText(/^MAG-L1-/);
     await page.getByTestId('logic-reveal').click();
+    await page.getByTestId('logic-reveal-confirm').click();
     const copied = () =>
       page.evaluate(
         () =>
@@ -2172,7 +2229,7 @@ test.describe('workbook and dictionaries (Release G, D-69)', () => {
     await page.goto('./#/history');
     await page.reload();
     await page
-      .getByRole('button', { name: /^Crosswords · Puzzle play/ })
+      .getByRole('button', { name: /^Crosswords/ })
       .first()
       .click();
     await page.getByTestId('rebuild-puzzle').click();
@@ -2405,6 +2462,11 @@ test.describe('personal learning experience (Algevia 3.5 Release N, D-76)', () =
     const paused = page.getByTestId('continue-item');
     await expect(paused).toContainText('2 of 10 tried');
     await paused.getByTestId('continue-end').click();
+    await expect(paused.getByRole('button', { name: 'Cancel' })).toBeFocused(); // it cannot be undone, so it asks
+    await page.keyboard.press('Escape');
+    await expect(paused.getByTestId('continue-end')).toBeFocused();
+    await paused.getByTestId('continue-end').click();
+    await paused.getByTestId('continue-end-confirm').click();
     await expect(page.getByTestId('continue-item')).toHaveCount(0);
     await expect(page.getByTestId('ws-recent').locator('li')).toHaveCount(1);
   });
@@ -2643,8 +2705,7 @@ test.describe('visualisation completion (Release Q1, D-79)', () => {
 
   test('3D vectors: exact cross product, perpendicularity and the triple product', async ({ page }) => {
     await setLocal(page, { language: 'en' });
-    await page.goto('./#/viz');
-    await page.getByRole('tab', { name: '3D vectors' }).click();
+    await page.goto('./#/labs?l=linear-algebra&p=space');
     await expect(page.getByTestId('vec3-cross')).toHaveAttribute('data-value', '6,-3,1'); // (1,2,0) × (0,1,3)
     await expect(page.getByTestId('vec3-svg')).toBeVisible();
     await page.getByTestId('vec3-v-0').fill('-2');
@@ -2654,12 +2715,20 @@ test.describe('visualisation completion (Release Q1, D-79)', () => {
     await page.getByTestId('vec3-w-toggle').check();
     await expect(page.getByTestId('vec3-triple')).toBeVisible();
     await expect(page.getByTestId('vec3-results').locator('.katex-error')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Parallel' }).click();
+    await expect(page.getByTestId('vec3-parallel')).toHaveAttribute('data-value', 'true');
+    await expect(page.getByTestId('vec3-triple')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Three in one plane' }).click();
+    await expect(page.getByTestId('vec3-coplanar')).toHaveAttribute('data-value', 'true');
   });
 
   test('distributions: exact binomial and uniform probabilities, the normal approximately', async ({ page }) => {
     await setLocal(page, { language: 'en' });
-    await page.goto('./#/viz');
-    await page.getByRole('tab', { name: 'Probability' }).click();
+    await page.goto('./#/labs?l=probability&p=distributions');
+    await page.getByTestId('dist-n').fill('10');
+    await page.getByTestId('dist-pden').fill('2');
+    await page.getByTestId('dist-b').fill('7');
+    await page.getByTestId('dist-a').fill('3');
     await expect(page.getByTestId('dist-prob')).toContainText('0.890625'); // B(10, 1/2): P(3 ≤ X ≤ 7) = 57/64
     await expect(page.getByTestId('dist-svg').locator('[data-inside="1"]')).toHaveCount(5);
     await page.getByTestId('dist-kind').selectOption('uniform');
@@ -2680,9 +2749,7 @@ test.describe('visualisation completion (Release Q1, D-79)', () => {
   test('logic circuit: drawn from the truth-table expression; the output follows the inputs', async ({ page }) => {
     await setLocal(page, { language: 'ar' });
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('./#/viz');
-    await page.getByRole('tab', { name: 'الرياضيات المتقطعة' }).click();
-    await page.getByTestId('disc-mode').selectOption('truth');
+    await page.goto('./#/labs?l=digital-logic');
     await page.getByTestId('bool-f').fill("A'B + AB'");
     await expect(page.getByTestId('circuit-gates')).toHaveText('5');
     await expect(page.getByTestId('circuit-out')).toHaveText('0');
@@ -2883,7 +2950,7 @@ const RESUME_CASES: ResumeCase[] = [
         await page
           .getByTestId('memory-board')
           .locator('[data-card]')
-          .evaluateAll((l) => l.map((e) => (e.className.includes('emerald') ? 'M' : '-')))
+          .evaluateAll((l) => l.map((e) => (e.className.includes('success') ? 'M' : '-')))
       ).join('') + (await page.getByTestId('memory-moves').innerText()),
     finish: async (page) => {
       const card = (i: number) => page.getByTestId('memory-board').locator(`[data-card="${i}"]`);
@@ -3091,9 +3158,9 @@ test.describe('resumable puzzles (3.5.1, D-80)', () => {
     await RESUME_CASES[0].progress(page);
     await expect(page.getByTestId('save-state')).toHaveText('محفوظ على هذا الجهاز');
     await page.reload();
-    await expect(page.getByTestId('resume-offer')).toContainText('استئناف اللعبة');
-    await expect(page.getByTestId('resume-offer')).toContainText('بدء لعبة جديدة');
-    await expect(page.getByTestId('resume-offer')).toContainText('إدارة الألعاب غير المكتملة');
+    await expect(page.getByTestId('resume-offer')).toContainText('استئناف اللغز');
+    await expect(page.getByTestId('resume-offer')).toContainText('بدء لغز جديد');
+    await expect(page.getByTestId('resume-offer')).toContainText('إدارة الألغاز غير المكتملة');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.getByTestId('resume-go').click();
     await expect(page.locator('[data-notes="1,3"]')).toHaveCount(1);
@@ -3208,4 +3275,183 @@ test('Hidden Password workbook: Arabic and English question pages with empty box
   expect(sizes.length).toBeGreaterThanOrEqual(4 + 1); // 4 puzzle pages and at least one key page
   const { count } = await renderPdf(page, bytes, 'workbook-hidden-password', [1, 3, sizes.length]);
   expect(count).toBe(sizes.length);
+});
+
+// Algevia 4.0 Release AA (D-90): found by the review of all pages, kept by these tests
+for (const language of ['en', 'ar'] as const)
+  test(`the filter chooses what is shown and changes nothing else, also while practising (${language})`, async ({
+    page,
+  }) => {
+    const s = STRINGS[language];
+    await setLocal(page, { language });
+    await loadBatch(page, { category: 'C04', level: '1', quantity: '10' });
+    const none = page.getByTestId('practice-no-match');
+    const filter = page.getByLabel(s['practice.filter']);
+    const level = page.getByRole('combobox', { name: s['common.level'], exact: true });
+    const clear = () =>
+      none.locator('..').getByRole('button', { name: s['practice.clearFilter'], exact: true }).click(); // beside the sentence
+    for (const view of ['single', 'batch']) {
+      await page.getByRole('combobox', { name: s['practice.mode'], exact: true }).selectOption(view);
+      // the batch lists ten exercises; the single view counts them beside the one that it shows
+      const shown = () =>
+        view === 'batch'
+          ? expect(page.getByTestId('exercise')).toHaveCount(10)
+          : expect(page.getByText('1 / 10', { exact: true })).toBeVisible();
+      await shown();
+      for (const narrow of [() => filter.fill('zzz'), () => level.selectOption('5')]) {
+        await narrow();
+        await expect(none).toContainText('10');
+        await expect(page.getByRole('button', { name: s['practice.nextEx'] })).toHaveCount(0);
+        await expect(page.getByTestId('exercise')).toHaveCount(0);
+        await clear();
+        await shown();
+        await expect(filter).toHaveValue('');
+        await expect(level).toHaveValue('all');
+      }
+    }
+    // one practice, whatever the filter does in between: before, its answers were lost and a second one began
+    await page.getByRole('radio', { name: s['assess.activity.practice'] }).click();
+    const items = page.getByTestId('practice-item');
+    const answer = async (k: number) => {
+      for (const input of await items.nth(k).locator('input').all()) await input.fill('999999');
+      await items.nth(k).getByTestId('check').click();
+      await expect(items.nth(k).getByTestId('outcome')).toBeVisible();
+    };
+    const id = await items.first().getAttribute('data-id');
+    await answer(0);
+    await filter.fill('zzz');
+    await expect(none).toBeVisible();
+    await clear();
+    await expect(items.first()).toHaveAttribute('data-id', id!);
+    await expect(items.first().getByTestId('outcome')).toBeVisible();
+    await answer(1);
+    await page.goto('./#/history');
+    await expect(page.getByTestId('history-row')).toHaveCount(1);
+    await expect(page.getByTestId('row-score')).toContainText('0/2');
+  });
+
+test('a number field can be emptied and typed again; what does not fit is corrected on leaving it', async ({
+  page,
+}) => {
+  await setLocal(page, { language: 'en' });
+  await page.goto('./#/tests');
+  const field = page.getByTestId('tests-quantity');
+  const start = await field.inputValue();
+  await field.fill('');
+  await expect(field).toHaveValue(''); // before, "1" stood here at once and "25" became "125"
+  await field.blur();
+  await expect(field).toHaveValue(start);
+  await field.fill('');
+  await field.pressSequentially('25');
+  await expect(field).toHaveValue('25');
+  await field.fill('500');
+  await field.blur();
+  await expect(field).toHaveValue('100');
+});
+
+test('an answer without a name is shown without one: practice, history, Mistake Bank', async ({ page }) => {
+  await setLocal(page, { language: 'en' });
+  for (const category of ['C15', 'C19']) {
+    await loadBatch(page, { category, level: '1', quantity: '10' });
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const item = typedItem(page);
+    await answerWrong(item);
+    await expect(item).not.toContainText('null');
+  }
+  for (const [hash, id] of [
+    ['history', 'history-row'],
+    ['review', 'review-entry'],
+  ]) {
+    await page.goto(`./#/${hash}`);
+    await expect(page.getByTestId(id)).toHaveCount(2);
+    for (const entry of await page.getByTestId(id).all()) {
+      await entry.getByRole('button', { expanded: false }).first().click();
+      await expect(entry).toContainText('999999');
+      await expect(entry, hash).not.toContainText('null');
+    }
+  }
+});
+
+// ---------------------------------------------------------------- Algevia 4.0 Release AA (D-90): answer fields
+
+test.describe('answer fields (Release AA, D-90)', () => {
+  test.beforeEach(({ page }) => setLocal(page, { language: 'en' }));
+  /** Ten exercises to answer; returns the fields of the first one that has such a field. */
+  const practise = async (page: Page, category: string, level: string, selector: string) => {
+    await page.goto(`./#/${category.startsWith('CS') ? 'cs' : 'math'}`);
+    await page.reload();
+    await page.locator('select').first().selectOption(category);
+    await page.locator('select').nth(1).selectOption(level);
+    await page.locator('select').nth(2).selectOption('10');
+    await page.locator('input.code').first().fill('typing');
+    await page.getByRole('button', { name: 'New batch' }).click();
+    await expect(page.getByTestId('exercise')).toHaveCount(10);
+    await page.getByRole('radio', { name: 'Practice' }).click();
+    const form = page
+      .getByTestId('answer-form')
+      .filter({ has: page.locator(selector) })
+      .first();
+    await expect(form).toBeVisible();
+    return form.locator(selector);
+  };
+
+  // the older tests put a whole answer into a field at once; a reader types one letter after the other
+  test('every kind keeps the focus while it is filled in, key by key', async ({ page }) => {
+    test.slow();
+    const typed = 'input[type=text], input:not([type])';
+    for (const [category, level, selector, text] of [
+      ['C04', '1', typed, '-12'],
+      ['C22', '1', typed, '3/4'],
+      ['CS25', '3', '[data-testid$="-table"] input', 'ab1'],
+    ] as const) {
+      const field = (await practise(page, category, level, selector)).first();
+      await field.click();
+      await page.keyboard.type(text);
+      await expect(field, category).toHaveValue(text);
+      await expect(field).toBeFocused();
+    }
+    const radio = await practise(page, 'CS28', '5', 'input[type=radio]');
+    await radio.first().focus();
+    for (const i of [1, 2]) {
+      await page.keyboard.press('ArrowDown');
+      await expect(radio.nth(i)).toBeChecked();
+      await expect(radio.nth(i)).toBeFocused();
+    }
+    const items = await practise(page, 'CS24', '1', '[data-testid$="-order-item"]');
+    const moved = (await items.first().getAttribute('data-item'))!;
+    await items.first().getByRole('button').last().focus();
+    for (const i of [1, 2]) {
+      await page.keyboard.press('Enter');
+      await expect(items.nth(i)).toHaveAttribute('data-item', moved);
+    }
+    const held = () => document.activeElement?.closest('[data-item]')?.getAttribute('data-item');
+    expect(await page.evaluate(held)).toBe(moved);
+  });
+
+  test('a query typed for one question of a test stays with it, also when it was not run', async ({ page }) => {
+    await page.goto('./#/cs?c=CS19');
+    await page.locator('select').nth(2).selectOption('10');
+    await page.getByRole('radio', { name: 'Test' }).click();
+    await page.getByTestId('start-test').click();
+    const sql = page.locator('[data-testid$="-sql-query"]');
+    const before = await sql.inputValue();
+    await sql.fill('SELECT 1');
+    await page.getByTestId('test-next').click();
+    await expect(sql).toHaveValue(before);
+    await sql.fill('SELECT 2');
+    await page.getByTestId('test-nav').getByRole('button').first().click();
+    await expect(sql).toHaveValue('SELECT 1');
+  });
+
+  test('a number above the limit counts as the limit while the field still has the focus', async ({ page }) => {
+    await page.goto('./#/tests');
+    await page.getByTestId('tests-level-mode').selectOption('counts');
+    const field = page.getByTestId('tests-dist-1');
+    await field.click();
+    await page.keyboard.press('Control+a');
+    await page.keyboard.type('5000');
+    await expect(page.getByTestId('tests-dist-result')).toContainText('100');
+    await page.keyboard.press('Tab');
+    await expect(field).toHaveValue('100');
+  });
 });

@@ -1,7 +1,7 @@
 // The search field with its list (Algevia 4.0 Release Z, G01, G02): used by the search dialog and by the choice of what a note
 // refers to. Arrow keys move, Enter takes, and the query stays in this component.
 import { useId, useState } from 'react';
-import { useT } from './i18n.ts';
+import { dirOf, useT } from './i18n.ts';
 import { search, type SearchItem } from './search.ts';
 
 const FIRST = 12;
@@ -36,8 +36,12 @@ export function SearchBox({
   const row = (i: SearchItem) => (
     <>
       <span className="flex min-w-0 flex-col">
-        <bdi>{i.title}</bdi>
-        {i.note && <bdi className="truncate text-xs text-sub">{i.note}</bdi>}
+        <bdi dir={dirOf(t.lang, i.title)}>{i.title}</bdi>
+        {i.note && (
+          <bdi className="truncate text-xs text-sub" dir={dirOf(t.lang, i.note)}>
+            {i.note}
+          </bdi>
+        )}
       </span>
       <span className="shrink-0 text-xs text-sub">{i.group}</span>
     </>

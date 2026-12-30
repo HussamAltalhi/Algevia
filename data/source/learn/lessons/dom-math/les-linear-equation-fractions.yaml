@@ -228,6 +228,6 @@ checks:
       en: 'The whole denominator $x + 4$ must not be $0$, and it is $0$ for $x = -4$. The value $x = 0$ is allowed: the denominator is then $4$.'
       ar: 'يجب ألا يساوي المقام كله $x + 4$ العدد $0$، وهو يساوي $0$ عندما $x = -4$. أما $x = 0$ فقيمة مسموح بها: يساوي المقام عندها $4$.'
     check: { by: claims, claims: ['[i for i, v in enumerate(given.options) if v + given.d == 0] == [answer]'] }
-practice: { categories: [C05], tool: functions, tutor: equation }
+practice: { categories: [C05], tutor: equation }
 related: [les-linear-equation, les-linear-equation-brackets, les-euclid-gcd-lcm]
 provenance: { text: original, data: synthetic }

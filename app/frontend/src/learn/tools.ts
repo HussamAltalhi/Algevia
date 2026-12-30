@@ -4,7 +4,6 @@ import { ExprError, parse, type Node } from '../viz/expr.ts';
 import { BoolError, parseBool, type BExpr } from '../viz/models.ts';
 
 export const TOOL_NAMES = ['matrix2', 'plot', 'truth'] as const;
-export type ToolName = (typeof TOOL_NAMES)[number];
 
 export interface PlotPreset {
   src: string;

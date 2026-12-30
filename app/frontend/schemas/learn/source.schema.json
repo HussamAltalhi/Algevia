@@ -471,9 +471,9 @@
           "additionalProperties": false,
           "properties": {
             "categories": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-            "tool": { "type": "string" },
             "tutor": { "type": "string" },
-            "puzzle": { "type": "string" }
+            "puzzle": { "type": "string" },
+            "level": { "type": "integer", "minimum": 1, "maximum": 5 }
           }
         },
         "related": { "type": "array", "items": { "$ref": "#/$defs/lesId" } },

@@ -1,6 +1,6 @@
 // The parts of Home about what was begun and done: unfinished learning, unfinished puzzles, the last results, and the
 // categories used last.
-import { lazy, Suspense, useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import { unfinishedSessions } from '../../learning/continuity.ts';
 import { useSessionsWithPlay } from '../../learning/store.ts';
 import { getRecent, useFavorites } from '../../settings/store.ts';
@@ -10,8 +10,9 @@ import { catName } from '../learning.tsx';
 import { EmptyState, Loading } from '../parts.tsx';
 import { LINK, Part, Waiting } from './Part.tsx';
 import type { HomeData } from './widgets.ts';
+import { later } from '../later.ts';
 
-const Reading = lazy(() => import('./Learning.tsx').then((m) => ({ default: m.Reading })));
+const Reading = later(() => import('./Learning.tsx').then((m) => ({ default: m.Reading })));
 
 const SHOWN = 3;
 const LEARNING = ['test', 'practice'] as const;

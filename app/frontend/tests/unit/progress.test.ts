@@ -28,6 +28,8 @@ import {
 } from '../../src/learning/continuity.ts';
 import { resolveDistribution, validDistribution } from '../../src/learning/tests.ts';
 import { testGroups, testSignature } from '../../src/learning/progress.ts';
+import { progress } from '../../src/learning/daily.ts';
+import { computeMetrics } from '../../src/learning/metrics.ts';
 import { cleanLink } from '../../src/learning/notes.ts';
 import { inSmartDomain } from '../../src/learning/adaptive.ts';
 import type { TestConfig } from '../../src/learning/types.ts';
@@ -61,20 +63,24 @@ const item = (category: string, level: number, attempts: MathAttempt[], extra: P
   activeMs: 30_000,
   ...extra,
 });
-const session = (over: Partial<LearningSession> & Pick<LearningSession, 'items' | 'startedAt'>): LearningSession => ({
-  schema: 1,
-  id: `S-${n++}`,
-  activity: 'math',
-  mode: 'practice',
-  status: 'completed',
-  updatedAt: over.startedAt,
-  endedAt: over.startedAt,
-  activeMs: 60_000,
-  language: 'en',
-  summary: { kind: 'math', percent: null, questions: over.items.length } as LearningSession['summary'],
-  app: { datasetVersion: null, build: 't' },
-  ...over,
-});
+const session = (over: Partial<LearningSession> & Pick<LearningSession, 'items' | 'startedAt'>): LearningSession => {
+  // an answer is given during its session
+  for (const i of over.items) if (i.kind === 'math') i.attempts = i.attempts.map((a) => ({ ...a, at: over.startedAt }));
+  return {
+    schema: 1,
+    id: `S-${n++}`,
+    activity: 'math',
+    mode: 'practice',
+    status: 'completed',
+    updatedAt: over.startedAt,
+    endedAt: over.startedAt,
+    activeMs: 60_000,
+    language: 'en',
+    summary: { kind: 'math', percent: null, questions: over.items.length } as LearningSession['summary'],
+    app: { datasetVersion: null, build: 't' },
+    ...over,
+  };
+};
 
 // practice day 1 (Mon 2026-11-02): C02 L1 first correct; C02 L2 wrong then right (retry); C02 L3 correct after a hint;
 // CS03 L1 wrong; one unanswered question (no attempt)
@@ -224,13 +230,87 @@ describe('Performance Dashboard 3.0 (Release N, D-76)', () => {
     expect(cov[1]).toMatchObject({ domain: 'cs', practised: 1, total: 2 });
   });
 
+  it('under a filter: matching questions with their share of the time, whole tests only, no puzzles', () => {
+    const under = (f: Partial<typeof ALL_FILTERS>) => {
+      const filters = { ...ALL_FILTERS, ...f };
+      const list = matchedSessions(ALL, filters);
+      return { list, recs: answeredRecords(list, filters), metrics: computeMetrics(ALL, filters) };
+    };
+    // CS03 is one of five questions of p1 (each 30 s of 150 s): 12 of its 60 seconds
+    const cs = under({ category: 'CS03' });
+    expect(cs.list.map((s) => [s.id, s.items.length, s.activeMs])).toEqual([[p1.id, 1, 12_000]]);
+    expect(studySplit(cs.list)).toMatchObject({ math: 0, cs: 12_000, puzzles: 0 });
+    expect(cs.metrics).toMatchObject({ mathMs: 12_000, answered: 1, msPerQuestion: 12_000 });
+    // level 2: one question of p1 and both tests whole
+    const l2 = under({ difficulty: 2 });
+    expect(l2.list.map((s) => s.activeMs)).toEqual([12_000, 60_000, 60_000]);
+    expect(testTrend(l2.list).map((x) => x.pct)).toEqual([50, 100]);
+    expect(l2.metrics.mathMs).toBe(132_000);
+    // a category that was never practised has no time, no test and no record
+    const none = under({ category: 'C04' });
+    expect(none.list).toEqual([]);
+    expect(none.metrics.mathMs).toBe(0);
+    // a test with a question of another category is no test of this one
+    const mixed = session({
+      startedAt: D(2026, 11, 13),
+      mode: 'test',
+      items: [item('C02', 2, [], { final: att('correct') }), item('C04', 2, [], { final: att('correct') })],
+      summary: { kind: 'math', percent: 100, questions: 2 } as LearningSession['summary'],
+    });
+    const part = matchedSessions([mixed], { ...ALL_FILTERS, category: 'C02' });
+    expect(part.map((s) => [s.items.length, s.activeMs])).toEqual([[1, 30_000]]);
+    expect(testTrend(part)).toEqual([]);
+    expect(personalRecords(part, answeredRecords(part, ALL_FILTERS)).bestTest).toBeNull();
+    expect(mixed.items).toHaveLength(2); // the stored session is untouched
+    // practice records no time per question: the questions share it by their number
+    const even = session({
+      startedAt: D(2026, 11, 13),
+      items: ['C02', 'C02', 'C02', 'CS03'].map((c) => item(c, 1, [att('correct')], { activeMs: 0 })),
+    });
+    expect(studySplit([even])).toMatchObject({ math: 45_000, cs: 15_000 });
+    expect(computeMetrics([even], { ...ALL_FILTERS, domain: 'cs' }).mathMs).toBe(15_000);
+  });
+
+  it('strongest and needs practice: five answers without help or more, 70 % is the limit', () => {
+    const answers = (category: string, right: number, wrong: number, hints = 0) => [
+      ...Array.from({ length: right }, () => item(category, 1, [att('correct', hints)])),
+      ...Array.from({ length: wrong }, () => item(category, 1, [att('incorrect', hints)])),
+    ];
+    const of = (...items: MathItem[][]) => {
+      const m = computeMetrics([session({ startedAt: D(2026, 11, 2), items: items.flat() })], ALL_FILTERS);
+      return [m.strongest, m.needsPractice].map((l) => l.map((b) => `${b.key} ${b.correct}/${b.answered}`));
+    };
+    // a single weak category was named "strongest"
+    expect(of(answers('C07', 2, 5))).toEqual([[], ['C07 2/7']]);
+    // six right answers, each typed after its solution was shown, prove nothing
+    expect(of(answers('C04', 6, 0, 1))).toEqual([[], []]);
+    expect(of(answers('C04', 6, 0, 1), answers('C04', 1, 4))).toEqual([[], ['C04 1/5']]);
+    // two good categories are both strong: neither of them needs practice
+    expect(of(answers('C02', 5, 0), answers('C04', 7, 3), answers('C05', 6, 4), answers('C06', 4, 0))).toEqual([
+      ['C02 5/5', 'C04 7/10'],
+      ['C05 6/10'],
+    ]);
+    const many = ['C01', 'C02', 'C03', 'C04'].flatMap((c, i) => answers(c, 10 - i, i));
+    expect(of(many)[0]).toEqual(['C01 10/10', 'C02 9/10', 'C03 8/10']);
+  });
+
   it('personal records: best submitted test, best day, streaks, run, fastest unassisted puzzle per kind and level', () => {
     const r = personalRecords(matched, recs, D(2026, 11, 12));
     expect(r.bestTest).toMatchObject({ pct: 100, questions: 2 });
     expect(r.bestDay).toMatchObject({ answered: 4 });
-    // days with a session: 2, 3, 4, 5, 6, 11 and 12 (a running test is study time too; the abandoned one is not)
+    // days with an answered question or a completed puzzle: 2, 3, 4, 5, 6 and 11 (a running test gives nothing yet)
     expect(r.longestStreak).toBe(5);
-    expect(r.currentStreak).toBe(2);
+    expect(r.currentStreak).toBe(1);
+    expect(personalRecords(matched, recs, D(2026, 11, 13)).currentStreak).toBe(0);
+    // Home counts the same days (it said 0 where this page said 1)
+    for (let d = 1; d <= 14; d++) {
+      const now = D(2026, 11, d, 20);
+      const until = ALL.filter((s) => s.startedAt <= now);
+      const here = matchedSessions(until, ALL_FILTERS);
+      expect(personalRecords(here, answeredRecords(here, ALL_FILTERS), now).currentStreak).toBe(
+        progress(until, now).streak,
+      );
+    }
     expect(r.fastest).toEqual([expect.objectContaining({ kind: 'kakuro', level: '2', ms: 70_000 })]);
     expect(r.longestRun).toBe(2);
   });

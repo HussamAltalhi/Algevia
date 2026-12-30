@@ -29,6 +29,8 @@ export interface Model {
   blank: number;
   solved: (vals: readonly number[]) => boolean;
   correct: (vals: readonly number[]) => number;
+  /** how much of the board is filled in, right or not */
+  filled: (vals: readonly number[]) => number;
 }
 
 /** The player's model of a cell puzzle: what a cell starts with, what may be entered and what is right. */
@@ -42,6 +44,7 @@ export function modelOf(p: GridPuzzle): Model {
     blank,
     solved,
     correct: (vals) => vals.filter((v, i) => editable(i) && v === p.solution[i]).length,
+    filled: (vals) => vals.filter((v, i) => editable(i) && v !== blank).length,
   });
   switch (p.kind) {
     case 'kakuro':
@@ -107,6 +110,7 @@ export function modelOf(p: GridPuzzle): Model {
         blank: 0,
         solved: (v) => checkMines(p, v),
         correct: (v) => v.filter((x, i) => p.clues[i] < 0 && x !== 0 && (x === 1) === (p.solution[i] === 1)).length,
+        filled: (v) => v.filter((x, i) => p.clues[i] < 0 && x !== 0).length,
       };
     case 'nonogram':
       // 0 = not decided, 1 = shaded, 2 = marked empty
@@ -119,6 +123,7 @@ export function modelOf(p: GridPuzzle): Model {
         blank: 0,
         solved: (v) => checkNonogram(p, v),
         correct: (v) => v.filter((x, i) => x === 1 && p.solution[i] === 1).length,
+        filled: (v) => v.filter((x) => x === 1).length,
       };
   }
 }

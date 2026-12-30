@@ -1,6 +1,6 @@
 // Algevia 4.0 Release T (A07): the concept map, drawn from the same prerequisite graph the validator checks. The list
 // shows the same facts as text. #/concepts?c=<concept> puts one concept in the middle.
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { findPlace, loadIndex, loadReferences, useLoaded } from '../../learn/content.ts';
 import { conceptMap, evidenceFor, layoutMap, prerequisitesOf, type ConceptMap } from '../../learn/graph.ts';
 import type { DomainReference, LearnIndex, PubConcept } from '../../learn/types.ts';
@@ -9,7 +9,7 @@ import { EmptyState, PageHeader, Tabs } from '../parts.tsx';
 import { useHashValue } from '../useHashParam.ts';
 import { BookmarkButton } from './BookmarkButton.tsx';
 import { ContentNotes } from './ContentNotes.tsx';
-import { ReadingSelect, Say, Show, useWords } from './content.tsx';
+import { Name, ReadingSelect, Show, useWords } from './names.tsx';
 import { ConceptLine, EvidenceLabel, lessonHref, MissingNote, textLink, useRecords } from './shared.tsx';
 
 const W = 168;
@@ -39,11 +39,21 @@ function Drawing({
   const width = map.width + 8;
   const height = map.layers * (H + GAP_Y) - GAP_Y + 8;
   const place = new Map(nodes.map((n) => [n.id, { x: 4 + n.x, y: 4 + n.layer * (H + GAP_Y) }]));
+  const frame = useRef<HTMLDivElement>(null);
+  // a map wider than its frame shows the chosen concept in the middle, unless it can be seen already
+  useLayoutEffect(() => {
+    const el = frame.current;
+    const n = nodes.find((q) => q.id === chosen);
+    if (!el || !n) return;
+    const x = 4 + n.x;
+    if (x < el.scrollLeft || x + W > el.scrollLeft + el.clientWidth) el.scrollLeft = x + (W - el.clientWidth) / 2;
+  }, [chosen, nodes]);
   const near = chosen
     ? new Set([chosen, ...(m.get(chosen)?.requires ?? []), ...ids.filter((i) => m.get(i)?.requires.includes(chosen))])
     : null;
   return (
     <div
+      ref={frame}
       className="focus-ring overflow-auto rounded-md border border-line"
       dir="ltr"
       tabIndex={0}
@@ -131,7 +141,8 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
   const [view, setView] = useState<'map' | 'list'>('map');
   const here = (wanted && home(wanted)) || domain;
   // one subject at a time, unless the whole domain is asked for: a map of a hundred boxes shows nothing
-  const subject = part ?? (wanted && subjectOf(wanted)) ?? subjects(here)[0]?.id ?? ALL;
+  const asked = part === ALL || subjects(here).some((s) => s.id === part) ? part : null;
+  const subject = asked ?? (wanted && subjectOf(wanted)) ?? subjects(here)[0]?.id ?? ALL;
   const { ids, other } = useMemo(() => {
     const taught = all.find((r) => r.id === here)?.concepts.map((c) => c.id) ?? [];
     const own = subject === ALL ? taught : taught.filter((id) => subjectOf(id) === subject);
@@ -156,7 +167,6 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
         </a>
       </span>
     ));
-  if (!ids.length) return <EmptyState>{t('learn.nothing')}</EmptyState>;
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -210,7 +220,7 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
       </div>
       {c && (
         <Card
-          title={<Say b={c.name} />}
+          title={<Name b={c.name} />}
           actions={
             <span className="flex items-center gap-1">
               <BookmarkButton of={{ type: 'concept', id: c.id, title: c.name }} />
@@ -237,7 +247,9 @@ function Concepts({ x, all }: { x: LearnIndex; all: DomainReference[] }) {
           </div>
         </Card>
       )}
-      {view === 'map' ? (
+      {!ids.length ? (
+        <EmptyState>{t('learn.nothing')}</EmptyState>
+      ) : view === 'map' ? (
         <>
           <Drawing m={m} ids={ids} other={other} chosen={c?.id ?? null} onChoose={choose} />
           <p className="text-sm text-sub">{t('concepts.legend')}</p>
@@ -275,8 +287,9 @@ export default function ConceptsPage() {
       <Show of={got}>
         {({ x, all, missing }) => (
           <>
-            <MissingNote x={x} missing={missing} />
-            <Concepts x={x} all={all.filter((r) => r.concepts.length)} />
+            {/* names and prerequisites are all that the map needs (learn/content.ts, loadReferences) */}
+            <MissingNote x={x} missing={missing.filter((id) => !all.some((r) => r.id === id))} />
+            {all.some((r) => r.concepts.length) && <Concepts x={x} all={all.filter((r) => r.concepts.length)} />}
           </>
         )}
       </Show>

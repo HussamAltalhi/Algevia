@@ -248,6 +248,6 @@ checks:
       by: claims
       claims:
         - 'answer == (0 if len([c for c in given.corners if c[0]*given.obj[0] + c[1]*given.obj[1] == max(d[0]*given.obj[0] + d[1]*given.obj[1] for d in given.corners)]) == 1 else 2)'
-practice: { categories: [C30], tool: calculus }
+practice: { categories: [C30] }
 related: [les-linear-system, les-derivative, les-quadratic-equation]
 provenance: { text: original, data: synthetic }

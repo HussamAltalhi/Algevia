@@ -1,6 +1,7 @@
 // Algevia 4.0 Release R (D-81): the educational content validator. A small valid course (tests/fixtures/learn) passes;
 // each mutation breaks exactly one rule and must be reported, so no rule can pass vacuously.
-import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -128,6 +129,33 @@ describe('educational content validator', () => {
     expect(biProblems({ en: 'It has 3 rows.', ar: 'لها ٣ صفوف.' }).join()).toMatch(/Eastern Arabic digits/);
   });
 
+  it('refuses numbers and signs that an Arabic line would draw from the right', () => {
+    const problems = (ar: string) => biProblems({ en: ar.replace(/[\u0600-\u06FF]+/g, 'word'), ar }).join();
+    for (const [ar, part] of [
+      ['مصفوفة 2×3 هنا.', '2×3'],
+      ['مصفوفة 2 × 3', '2 × 3'],
+      ['بلغ 3 / 10 من الهدف', '3 / 10'],
+      ['الصفان (1, 10) و(2, 5).', '(1, 10)'],
+      ['الفترة [0, 5]', '[0, 5]'],
+      ['من 1 إلى -7 فقط', '-7'],
+      ['اكتب -> بين الرمزين', '->'],
+      ['المشتقة f′ هي الميل', 'f′'],
+      ['ويُكتب n! هنا', 'n!'],
+      ['واصطلاحًا 0! = 1.', '0!'],
+    ])
+      expect(problems(ar), ar).toContain(`"${part}" is drawn the other way round`);
+    for (const ar of [
+      'مصفوفة $2 \\times 3$ من $-7$ إلى `-1`', // a formula and code run from the left by themselves
+      'شبكة 9×9', // reads the same from both sides
+      'السعر 3.5 و1,000 و3/4', // one number for the browser
+      'في 2026-12-30', // isolated by the page (words, learn/names.tsx)
+      'أهلًا بك في Algevia!',
+      'النقطة A (4, 2, 5) وقيمة x = -3', // after a Latin word
+      'المشتقة f′(x) والقائمة 5، 3، 1',
+    ])
+      expect(problems(ar), ar).toBe('');
+  });
+
   it('derives lesson prerequisites from concepts', () => {
     expect(lessonPrerequisites(base.content).get('les-det-2x2')).toEqual(['les-matrix-notation']);
     expect(lessonPrerequisites(base.content).get('les-matrix-notation')).toEqual([]);
@@ -237,3 +265,50 @@ describe('educational content validator', () => {
     }
   });
 });
+
+// Brief §10 (content migration): notes, bookmarks, cards and reading progress name a term, a lesson or a concept by its
+// identifier, so an identifier that was published once stays, and personal records never need a migration (D-90)
+describe('publishing', () => {
+  it('refuses to drop an identifier that was published before, and then writes nothing', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'algevia-publish-'));
+    const [source, out] = [join(dir, 'source'), join(dir, 'out')];
+    const build = (...more: string[]) =>
+      spawnSync(process.execPath, ['scripts/build-learn.ts', '--source', source, '--out', out, ...more], {
+        cwd: join(REPO_ROOT, 'app/frontend'),
+        encoding: 'utf8',
+      });
+    const files = () =>
+      readdirSync(out, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile())
+        .map((e) => readFileSync(join(e.parentPath, e.name), 'utf8'))
+        .join('\n');
+    try {
+      cpSync(FIXTURE, source, { recursive: true });
+      const first = build();
+      expect(first.stderr + first.stdout).toContain('Published');
+      expect(first.status).toBe(0);
+      const before = files();
+      const glossary = join(source, 'glossary', readdirSync(join(source, 'glossary'))[0]!);
+      writeFileSync(glossary, readFileSync(glossary, 'utf8') + EXTRA_TERM);
+      expect(build().status).toBe(0);
+      expect(files()).not.toBe(before);
+      writeFileSync(glossary, readFileSync(glossary, 'utf8').replace(EXTRA_TERM, ''));
+      const now = files();
+      const refused = build();
+      expect(refused.status).toBe(1);
+      expect(refused.stderr).toContain('published before and missing now, so nothing was written: trm-extra');
+      expect(files()).toBe(now);
+      expect(build('--drop', 'trm-extra').status).toBe(0); // for one that never left this computer
+      expect(files()).toBe(before);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+const EXTRA_TERM = `- id: trm-extra
+  term: { en: row vector, ar: متجه صف }
+  definition:
+    en: A matrix with a single row.
+    ar: مصفوفة لها صف واحد.
+  domains: [dom-math]
+`;

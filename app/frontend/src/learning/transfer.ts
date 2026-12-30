@@ -5,7 +5,7 @@
 import { canonical } from '../cloud/protocol.ts';
 import { ImportError, safeParse } from '../data/io.ts';
 import { readInput } from '../engines/custom.ts';
-import { ALL_CATEGORIES } from '../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../engines/catalog.ts';
 import { BOOKMARK_KIND } from '../learn/bookmarks.ts';
 import { CARD_KIND, LESSON_KIND, readCardReviews, readLessonRecord } from '../learn/records.ts';
 import { readRef, refKey } from '../learn/refs.ts';

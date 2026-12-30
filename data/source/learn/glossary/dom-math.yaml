@@ -11,6 +11,7 @@
     en: 'A letter that stands for a number to be found.'
     ar: 'حرف يمثّل عددًا نبحث عنه.'
   domains: [dom-math]
+  related: [trm-equation, trm-coefficient]
 - id: trm-solution
   term: { en: 'solution', ar: 'حل' }
   definition:
@@ -27,6 +28,7 @@
     en: 'In $-3x + 5$ the coefficient of $x$ is $-3$: the sign belongs to it.'
     ar: 'في $-3x + 5$ معامل $x$ هو $-3$: الإشارة جزء منه.'
   domains: [dom-math]
+  related: [trm-constant-term, trm-unknown]
 - id: trm-constant-term
   term: { en: 'constant term', ar: 'حد ثابت' }
   definition:
@@ -61,12 +63,14 @@
     en: 'One number of a matrix, named by its row and its column.'
     ar: 'عدد واحد من المصفوفة يُسمّى برقم صفه ورقم عموده.'
   domains: [dom-math]
+  related: [trm-matrix, trm-square-matrix]
 - id: trm-square-matrix
   term: { en: 'square matrix', ar: 'مصفوفة مربعة' }
   definition:
     en: 'A matrix with as many rows as columns.'
     ar: 'مصفوفة عدد صفوفها يساوي عدد أعمدتها.'
   domains: [dom-math]
+  related: [trm-identity-matrix, trm-determinant]
 - id: trm-augmented-matrix
   term: { en: 'augmented matrix', ar: 'مصفوفة موسعة' }
   definition:
@@ -88,6 +92,7 @@
     en: 'The matrix that undoes the multiplication by a square matrix. Not every square matrix has one.'
     ar: 'المصفوفة التي تلغي أثر الضرب في مصفوفة مربعة. ليس لكل مصفوفة مربعة معكوس.'
   domains: [dom-math]
+  related: [trm-identity-matrix, trm-determinant, trm-adjugate]
 - id: trm-proposition
   term: { en: 'proposition', ar: 'قضية' }
   definition:
@@ -101,6 +106,7 @@
     en: 'A table with one row for every combination of truth values of the variables.'
     ar: 'جدول فيه صف لكل تركيبة من قيم صواب المتغيرات.'
   domains: [dom-math]
+  related: [trm-proposition, trm-boolean-expression, trm-logical-equivalence]
 - id: trm-implication
   term: { en: 'implication', ar: 'استلزام' }
   definition:
@@ -114,18 +120,21 @@
     en: 'The statement "if not q, then not p". It always has the same truth value as "if p, then q".'
     ar: 'العبارة «إذا لم تكن q فلا تكون p». لها دائمًا قيمة صواب العبارة «إذا p فإن q».'
   domains: [dom-math]
+  related: [trm-implication, trm-logical-equivalence]
 - id: trm-tautology
   term: { en: 'tautology', ar: 'تحصيل حاصل' }
   definition:
     en: 'A compound statement that is true in every row of its truth table.'
     ar: 'عبارة مركبة صائبة في كل صف من جدول صوابها.'
   domains: [dom-math]
+  related: [trm-truth-table, trm-logical-equivalence]
 - id: trm-logical-equivalence
   term: { en: 'logical equivalence', ar: 'تكافؤ منطقي' }
   definition:
     en: 'Two statements are equivalent when their columns in the truth table are identical.'
     ar: 'تتكافأ عبارتان عندما يتطابق عموداهما في جدول الصواب.'
   domains: [dom-math]
+  related: [trm-truth-table, trm-contrapositive]
 - id: trm-base
   term: { en: 'base', ar: 'أساس نظام العد' }
   definition:
@@ -140,3 +149,4 @@
     en: 'The number system with base 16. The digits after 9 are written A to F.'
     ar: 'نظام العد ذو الأساس 16. تُكتب الأرقام بعد 9 بالحروف من A إلى F.'
   domains: [dom-math]
+  related: [trm-base, trm-byte]

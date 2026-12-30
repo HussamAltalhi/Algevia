@@ -24,7 +24,7 @@ theory:
     body:
       - p:
           en: 'What can stand in the cell in row $5$, column $2$ below? Everything that its row, its column and its box do not hold yet. These digits are the candidates of the cell. All strategies do one of two things: they write a digit, or they remove a candidate.'
-          ar: 'ماذا يمكن أن يوضع في الخانة الواقعة في الصف $5$ والعمود $2$ أدناه؟ كل رقم لم يظهر بعد في صفها ولا في عمودها ولا في مربعها. هذه هي الأرقام الممكنة (candidates) في الخانة، وتسميها صفحة سودوكو «المرشّحات». وكل استراتيجية تفعل أحد أمرين: تكتب رقمًا، أو تحذف رقمًا ممكنًا.'
+          ar: 'ماذا يمكن أن يوضع في الخانة الواقعة في الصف $5$ والعمود $2$ أدناه؟ كل رقم لم يظهر بعد في صفها ولا في عمودها ولا في مربعها. هذه هي الأرقام الممكنة في الخانة، وتُسمّى المرشّحات (candidates). وكل استراتيجية تفعل أحد أمرين: تكتب رقمًا، أو تحذف رقمًا ممكنًا.'
       - board:
           rows:
             - '....4.8..'
@@ -46,8 +46,8 @@ theory:
   - title: { en: 'Two ways to a certain digit', ar: 'طريقان إلى رقم مؤكد' }
     body:
       - list:
-          - { en: 'Ask the cell: which digits can you hold? If only one is left, it is a naked single.', ar: 'انظر من جهة الخانة: أي الأرقام ممكن فيها؟ إذا بقي رقم واحد فهي خانة وحيدة الاحتمال (naked single).' }
-          - { en: 'Ask the digit: where can you stand in this row, column or box? If only one cell is left, it is a hidden single, even when that cell still has other candidates.', ar: 'انظر من جهة الرقم: أين يمكن أن يقع في هذا الصف أو العمود أو المربع؟ إذا بقيت خانة واحدة فهذا موضع وحيد (hidden single)، حتى لو كانت في تلك الخانة أرقام ممكنة أخرى.' }
+          - { en: 'Ask the cell: which digits can you hold? If only one is left, it is a naked single.', ar: 'انظر من جهة الخانة: أي الأرقام ممكن فيها؟ إذا بقي رقم واحد فهذا مفرد ظاهر (naked single).' }
+          - { en: 'Ask the digit: where can you stand in this row, column or box? If only one cell is left, it is a hidden single, even when that cell still has other candidates.', ar: 'انظر من جهة الرقم: أين يمكن أن يقع في هذا الصف أو العمود أو المربع؟ إذا بقيت خانة واحدة فهذا مفرد مخفي (hidden single)، حتى لو كانت في تلك الخانة أرقام ممكنة أخرى.' }
   - title: { en: 'When a digit is confined to a line or a box', ar: 'حين ينحصر رقم في خط أو مربع' }
     body:
       - p:
@@ -70,15 +70,15 @@ theory:
     body:
       - p:
           en: 'A 4×4 grid with exactly one solution can always be finished with naked singles; checking all sets of given digits proves it. The Sudoku page sorts its 9×9 grids by the hardest strategy they need, always trying the easier ones first:'
-          ar: 'الشبكة 4×4 التي لها حل واحد فقط يمكن إكمالها دائمًا بالخانات الوحيدة الاحتمال، ويثبت ذلك فحص كل مجموعات الأرقام المعطاة. أما الشبكات 9×9 فترتبها صفحة سودوكو حسب أصعب استراتيجية تحتاج إليها، مع تجربة الأسهل أولًا دائمًا:'
+          ar: 'الشبكة 4×4 التي لها حل واحد فقط يمكن إكمالها دائمًا بالمفردات الظاهرة، ويثبت ذلك فحص كل مجموعات الأرقام المعطاة. أما الشبكات 9×9 فترتبها صفحة سودوكو حسب أصعب استراتيجية تحتاج إليها، مع تجربة الأسهل أولًا دائمًا:'
       - table:
           head:
             - { en: 'Level', ar: 'المستوى' }
             - { en: 'What you need', ar: 'ما تحتاج إليه' }
             - { en: 'Name on the Sudoku page', ar: 'الاسم في صفحة سودوكو' }
           rows:
-            - [1, { en: 'naked singles', ar: 'الخانات الوحيدة الاحتمال' }, { en: 'Naked single', ar: 'مفرد ظاهر' }]
-            - [2, { en: 'also hidden singles', ar: 'ومعها المواضع الوحيدة' }, { en: 'Hidden single', ar: 'مفرد مخفي' }]
+            - [1, { en: 'naked singles', ar: 'المفردات الظاهرة' }, { en: 'Naked single', ar: 'مفرد ظاهر' }]
+            - [2, { en: 'also hidden singles', ar: 'ومعها المفردات المخفية' }, { en: 'Hidden single', ar: 'مفرد مخفي' }]
             - [3, { en: 'also pointing pairs and box-line reduction', ar: 'ومعها الأزواج المشيرة واختزال المربع والخط' }, { en: 'Locked candidates', ar: 'مرشحات مقفلة' }]
             - [4, { en: 'also naked and hidden pairs', ar: 'ومعها الأزواج الظاهرة والمخفية' }, { en: 'Naked pair, Hidden pair', ar: 'زوج ظاهر، زوج مخفي' }]
             - [5, { en: 'X-Wing or the strategies of the second Sudoku tutorial', ar: 'نمط X-Wing أو استراتيجيات درس السودوكو الثاني' }, { en: 'X-Wing, Trial or an advanced strategy', ar: 'إكس-وينغ، تجربة أو استراتيجية متقدمة' }]
@@ -124,7 +124,7 @@ examples:
     answer: [2, 9]
     check: { by: script }
   - id: ex-sudoku-naked-single
-    title: { en: 'Naked single', ar: 'خانة وحيدة الاحتمال' }
+    title: { en: 'Naked single', ar: 'مفرد ظاهر' }
     problem:
       - p: { en: 'One cell of this grid has a single candidate: row $8$, column $6$. Which digit is it?', ar: 'في هذه الشبكة خانة لها رقم ممكن واحد: الصف $8$ والعمود $6$. ما هو؟' }
       - board:
@@ -164,7 +164,7 @@ examples:
     answer: 5
     check: { by: script }
   - id: ex-sudoku-hidden-single
-    title: { en: 'Hidden single', ar: 'موضع وحيد' }
+    title: { en: 'Hidden single', ar: 'مفرد مخفي' }
     problem:
       - p: { en: 'No cell of this grid has only one candidate. Where does the $6$ stand in the top right box?', ar: 'لا توجد في هذه الشبكة خانة لها رقم ممكن واحد. أين يقع الرقم $6$ في المربع العلوي الأيمن؟' }
       - board:
@@ -240,7 +240,7 @@ examples:
   - id: ex-sudoku-pointing-pair
     title: { en: 'Pointing pair', ar: 'زوج مشير' }
     problem:
-      - p: { en: 'This grid contains no single. The digit $8$ in the top left box helps. Which cell can be solved?', ar: 'لا توجد في هذه الشبكة خانة وحيدة الاحتمال ولا موضع وحيد. يساعد الرقم $8$ في المربع العلوي الأيسر. أي خانة يمكن حلها؟' }
+      - p: { en: 'This grid contains no single. The digit $8$ in the top left box helps. Which cell can be solved?', ar: 'لا يوجد في هذه الشبكة مفرد ظاهر ولا مفرد مخفي. يساعد الرقم $8$ في المربع العلوي الأيسر. أي خانة يمكن حلها؟' }
       - board:
           rows:
             - '421...7.6'
@@ -306,7 +306,7 @@ examples:
   - id: ex-sudoku-box-line
     title: { en: 'Box-line reduction', ar: 'اختزال المربع والخط' }
     problem:
-      - p: { en: 'Again there is no single, and no pointing pair either. Follow the digit $7$ in the last column.', ar: 'هنا أيضًا لا خانة وحيدة الاحتمال ولا موضع وحيد، ولا زوج مشير كذلك. تتبّع الرقم $7$ في العمود الأخير.' }
+      - p: { en: 'Again there is no single, and no pointing pair either. Follow the digit $7$ in the last column.', ar: 'هنا أيضًا لا يوجد مفرد ظاهر ولا مفرد مخفي، ولا زوج مشير كذلك. تتبّع الرقم $7$ في العمود الأخير.' }
       - board:
           rows:
             - '.95246.8.'
@@ -372,7 +372,7 @@ examples:
   - id: ex-sudoku-naked-pair
     title: { en: 'Naked pair', ar: 'زوج ظاهر' }
     problem:
-      - p: { en: 'Neither a single nor a digit confined to a line or box helps here. Look at the candidates of the last row.', ar: 'لا تفيد هنا الخانات الوحيدة الاحتمال ولا المواضع الوحيدة ولا رقم محصور في خط أو مربع. انظر إلى الأرقام الممكنة في الصف الأخير.' }
+      - p: { en: 'Neither a single nor a digit confined to a line or box helps here. Look at the candidates of the last row.', ar: 'لا يفيد هنا مفرد ظاهر ولا مفرد مخفي ولا رقم محصور في خط أو مربع. انظر إلى الأرقام الممكنة في الصف الأخير.' }
       - board:
           rows:
             - '...562874'
@@ -576,10 +576,10 @@ mistakes:
     right: { en: 'Update the marks after every digit you write. Old marks still show digits that are used already: they hide singles and pairs, and a digit taken from them may be wrong.', ar: 'حدّث العلامات بعد كل رقم تكتبه. فالعلامات القديمة ما زالت تعرض أرقامًا استُعملت من قبل: تُخفي الأرقام المؤكدة والأزواج، وقد يكون الرقم المأخوذ منها خاطئًا.' }
 summary:
   - { en: 'Candidates are what the row, the column and the box leave over.', ar: 'الأرقام الممكنة هي ما يتركه الصف والعمود والمربع.' }
-  - { en: 'Naked single: one digit for the cell. Hidden single: one cell for the digit.', ar: 'الخانة الوحيدة الاحتمال: رقم واحد للخانة. الموضع الوحيد: خانة واحدة للرقم.' }
+  - { en: 'Naked single: one digit for the cell. Hidden single: one cell for the digit.', ar: 'المفرد الظاهر: رقم واحد للخانة. المفرد المخفي: خانة واحدة للرقم.' }
   - { en: 'If all places of a digit in a box lie on one line, the rest of the line loses it. If all its places in a line lie in one box, the rest of the box loses it.', ar: 'إذا وقعت كل مواضع رقم في المربع على خط واحد حُذف من بقية الخط، وإذا وقعت كل مواضعه في الخط داخل مربع واحد حُذف من بقية المربع.' }
   - { en: 'A naked pair removes its two digits from the other cells; a hidden pair removes all other digits from its two cells.', ar: 'الزوج الظاهر يحذف رقميه من الخانات الأخرى، والزوج المخفي يحذف كل رقم آخر من خانتيه.' }
-  - { en: 'After each removal go back to the singles first.', ar: 'بعد كل حذف عُد أولًا إلى الخانات الوحيدة الاحتمال والمواضع الوحيدة.' }
+  - { en: 'After each removal go back to the singles first.', ar: 'بعد كل حذف عُد أولًا إلى المفردات الظاهرة والمخفية.' }
 checks:
   - id: chk-sudoku-row
     ask:
@@ -602,7 +602,7 @@ checks:
     given: { number: 8, row: 2 }
     explain:
       en: 'Columns $1$ and $3$ have their $8$ further down, and the top right box has one in row $3$. Of the empty cells of the row only the one in column $4$ remains: a hidden single.'
-      ar: 'في العمودين $1$ و$3$ رقم $8$ في الأسفل، وفي المربع العلوي الأيمن واحد في الصف $3$. فلا يبقى من الخانات الفارغة في الصف إلا خانة العمود $4$: موضع وحيد.'
+      ar: 'في العمودين $1$ و$3$ رقم $8$ في الأسفل، وفي المربع العلوي الأيمن واحد في الصف $3$. فلا يبقى من الخانات الفارغة في الصف إلا خانة العمود $4$: وهذا مفرد مخفي.'
     check: { by: script }
   - id: chk-sudoku-pair
     ask:

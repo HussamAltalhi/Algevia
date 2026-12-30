@@ -87,8 +87,8 @@ const SIGNED_IN = /^Signed in as the owner \(.+\)\. Active sessions: \d+\.$/;
 
 /** Leaves the settings page and comes back (same document: the in-memory session is kept; the card checks again). */
 async function revisit(page: Page) {
-  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Dashboard' }).click();
-  await expect(page.locator('h1')).toHaveText('Overview');
+  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Home' }).click();
+  await expect(page.locator('h1')).toHaveText('Home');
   await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Settings' }).click();
 }
 
@@ -375,8 +375,8 @@ test('offline: the device stays signed in locally, no request is attempted; back
   const offline = /^Offline — signed in on this device \(.+\)\. Sign-in is checked again when you are back online\.$/;
   await context.setOffline(true); // the "offline" event updates the card
   await expect(page.getByTestId('cloud-status')).toHaveText(offline);
-  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Dashboard' }).click(); // leave and come back: still offline, from local data
-  await expect(page.locator('h1')).toHaveText('Overview');
+  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Home' }).click(); // leave and come back: still offline, from local data
+  await expect(page.locator('h1')).toHaveText('Home');
   await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Settings' }).click();
   await expect(page.getByTestId('cloud-status')).toHaveText(offline);
   expect(mock.calls.length).toBe(before); // nothing was attempted while offline

@@ -284,6 +284,6 @@ checks:
     check:
       by: claims
       claims: ['[i for i, o in enumerate(given.options) if o[0] + 2 * o[1] == 2 * given.input] == [answer]']
-practice: { categories: [CS02], tool: discrete, tutor: table }
+practice: { categories: [CS02], tutor: table }
 related: [les-propositional-logic, les-boolean-algebra, les-binary-arithmetic]
 provenance: { text: original, data: none }

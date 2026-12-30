@@ -24,7 +24,8 @@ import {
 import { bad, int, ok, rat, say, type Reader } from '../../../labs/read.ts';
 import type { Rat } from '../../../core/rational.ts';
 import type { Bi } from '../../../learn/types.ts';
-import { Btn, MathTex } from '../../kit.tsx';
+import { Btn } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { Alert } from '../../parts.tsx';
 import { Heading, Pseudo } from '../cs1.tsx';
 import {
@@ -393,9 +394,9 @@ function Solved({ r }: { r: Recurrence }) {
       />
       {tree ? (
         <div className="flex flex-col gap-2">
-          <Heading b={bi('Recursion tree for one n', 'شجرة التكرار لقيمة واحدة من n')} />
+          <Heading b={bi('Recursion tree for one n', 'شجرة التعاود لقيمة واحدة من n')} />
           <DataTable
-            label={w(bi('Levels of the recursion tree', 'مستويات شجرة التكرار'))}
+            label={w(bi('Levels of the recursion tree', 'مستويات شجرة التعاود'))}
             testId="rec-tree"
             head={[
               { title: w(bi('Level', 'المستوى')), num: true },
@@ -554,7 +555,7 @@ export default [
     ],
     exact: with_(
       '$\\Theta$ follows from the rules; the counts come from running the loops (at most 200,000 steps per row). The quotient is rounded.',
-      'تنتج $\\Theta$ من القواعد، وتأتي الأعداد من تنفيذ الحلقات (200000 خطوة على الأكثر لكل صف). وناتج القسمة مقرّب.',
+      'تنتج $\\Theta$ من القواعد، وتأتي الأعداد من تنفيذ الحلقات (200,000 خطوة على الأكثر لكل صف). وناتج القسمة مقرّب.',
     ),
     presets: [
       { title: bi('Every pair', 'كل زوج'), start: [L('n'), L('outer')] },

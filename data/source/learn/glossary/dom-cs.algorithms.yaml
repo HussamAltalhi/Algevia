@@ -18,6 +18,7 @@
     en: 'A finite list of exact instructions that solves every problem of a certain kind and comes to an end.'
     ar: 'قائمة منتهية من التعليمات الدقيقة تحل كل مسألة من نوع معيّن وتصل إلى نهاية.'
   domains: [dom-cs]
+  related: [trm-worst-case, trm-invariant]
 - id: trm-binary-search
   term: { en: 'binary search', ar: 'بحث ثنائي' }
   definition:
@@ -102,3 +103,40 @@
     ar: 'مخطط لحوافه اتجاه، ولا يعود فيه أي مسار يتبع الأسهم إلى الرأس الذي بدأ منه.'
   domains: [dom-cs]
   related: [trm-depth-first-search]
+- id: trm-master-theorem
+  term: { en: 'Master theorem', ar: 'المبرهنة الرئيسية' }
+  definition:
+    en: 'A rule that gives the order of growth of many recurrences $T(n) = a\,T(n/b) + f(n)$ by comparing $f(n)$ with $n^{\log_b a}$.'
+    ar: 'قاعدة تعطي رتبة نمو كثير من العلاقات التكرارية $T(n) = a\,T(n/b) + f(n)$ بمقارنة $f(n)$ بالمقدار $n^{\log_b a}$.'
+  context:
+    en: 'It does not cover every case, for example not $T(n) = T(n - 1) + n$.'
+    ar: 'وهي لا تشمل كل الحالات، فلا تشمل مثلًا $T(n) = T(n - 1) + n$.'
+  domains: [dom-cs]
+  related: [trm-recurrence, trm-big-o]
+- id: trm-linked-list
+  term: { en: 'linked list', ar: 'قائمة مترابطة' }
+  definition:
+    en: 'A sequence in which every element stores its value and a pointer to the next element.'
+    ar: 'سلسلة من العناصر يخزّن كل عنصر منها قيمته ومؤشرًا إلى العنصر التالي.'
+  context:
+    en: 'Inserting after a known element is cheap, but an element in the middle is reached only by way of those before it.'
+    ar: 'الإدراج بعد عنصر معروف قليل التكلفة، لكن الوصول إلى عنصر في الوسط لا يتم إلا عبر ما قبله.'
+  domains: [dom-cs]
+  related: [trm-stack, trm-queue, trm-reference]
+- id: trm-hash-table
+  term: { en: 'hash table', ar: 'جدول تجزئة' }
+  definition:
+    en: 'A store for pairs of key and value in which a function calculates the place in an array from the key.'
+    ar: 'مخزن لأزواج من مفتاح وقيمة، تحسب فيه دالة الموضع في مصفوفة من المفتاح.'
+  context:
+    en: 'If two keys get the same place, one speaks of a collision. As long as the array is not too full, a search usually needs only a few steps.'
+    ar: 'إذا حصل مفتاحان على الموضع نفسه سُمّي ذلك تصادمًا. وما دامت المصفوفة غير ممتلئة كثيرًا لا يحتاج البحث عادةً إلا إلى خطوات قليلة.'
+  domains: [dom-cs]
+  related: [trm-binary-search-tree, trm-hash-function]
+- id: trm-avl-tree
+  term: { en: 'AVL tree', ar: 'شجرة AVL' }
+  definition:
+    en: 'A binary search tree in which the heights of the two subtrees of every node differ by at most 1. Rotations restore this rule after insertions and deletions.'
+    ar: 'شجرة بحث ثنائية لا يزيد فيها الفرق بين ارتفاعي الشجرتين الفرعيتين لكل عقدة عن 1. وتعيد الدورانات هذه القاعدة بعد الإدراج والحذف.'
+  domains: [dom-cs]
+  related: [trm-binary-search-tree, trm-big-o]

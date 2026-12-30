@@ -44,7 +44,7 @@
     ar: 'للعدد a والمقياس n: عدد حاصل ضربه في a له الباقي 1 عند القسمة على n. ويوجد إذا كان a وn أوليين فيما بينهما، وفي هذه الحالة فقط.'
   context:
     en: 'It is also called the multiplicative inverse modulo n; the exercises use this name.'
-    ar: 'يُسمّى أيضًا المعكوس المعياري، وتسميه التمارين النظير الضربي بمقياس n.'
+    ar: 'يُسمّى أيضًا المعكوس المعياري، وتسميه بعض الكتب النظير الضربي. وتستعمل التمارين اسم المعكوس الضربي بمقياس n.'
   domains: [dom-math]
   related: [trm-congruence, trm-coprime]
 - id: trm-boolean-expression
@@ -61,7 +61,7 @@
     ar: 'حاصل ضرب يحتوي كل متغير مرة واحدة، كما هو أو متممًا. قيمته 1 في صف واحد فقط من جدول الصواب.'
   context:
     en: 'With the variables $A, B, C$ the minterm $m_5 = A\overline{B}C$ belongs to the row $101$. The exercises also speak of minterms of a function: the rows in which it has the value $1$.'
-    ar: 'مع المتغيرات $A, B, C$ يعود الحد الأصغري $m_5 = A\overline{B}C$ إلى الصف $101$. وتسميه التمارين الحد الأدنى، وتقصد بالحدود الدنيا للدالة الصفوف التي قيمتها فيها $1$.'
+    ar: 'مع المتغيرات $A, B, C$ يعود الحد الأصغري $m_5 = A\overline{B}C$ إلى الصف $101$. ويُسمّى أيضًا الحد الأدنى. وتقصد التمارين بالحدود الأصغرية للدالة الصفوف التي قيمتها فيها $1$.'
   domains: [dom-math, dom-cs]
   related: [trm-maxterm, trm-truth-table]
 - id: trm-maxterm
@@ -71,7 +71,7 @@
     ar: 'مجموع يحتوي كل متغير مرة واحدة، كما هو أو متممًا. قيمته 0 في صف واحد فقط من جدول الصواب.'
   context:
     en: 'With the variables $A, B, C$ the maxterm $M_2 = A + \overline{B} + C$ belongs to the row $010$. The maxterms of a function are the rows in which it has the value $0$.'
-    ar: 'مع المتغيرات $A, B, C$ يعود الحد الأعظمي $M_2 = A + \overline{B} + C$ إلى الصف $010$. وتسميه التمارين الحد الأعلى، والحدود العليا للدالة هي الصفوف التي قيمتها فيها $0$.'
+    ar: 'مع المتغيرات $A, B, C$ يعود الحد الأعظمي $M_2 = A + \overline{B} + C$ إلى الصف $010$. ويُسمّى أيضًا الحد الأعلى. والحدود الأعظمية للدالة هي الصفوف التي قيمتها فيها $0$.'
   domains: [dom-math, dom-cs]
   related: [trm-minterm, trm-truth-table]
 - id: trm-set
@@ -122,8 +122,8 @@
 - id: trm-factorial
   term: { en: 'factorial', ar: 'مضروب العدد' }
   definition:
-    en: 'The product of all whole numbers from 1 to n, written n!. By convention 0! = 1.'
-    ar: 'حاصل ضرب كل الأعداد الصحيحة من 1 إلى n، ويُكتب n!. واصطلاحًا 0! = 1.'
+    en: 'The product of all whole numbers from $1$ to $n$, written $n!$. By convention $0! = 1$.'
+    ar: 'حاصل ضرب كل الأعداد الصحيحة من $1$ إلى $n$، ويُكتب $n!$. واصطلاحًا $0! = 1$.'
   domains: [dom-math]
   related: [trm-permutation, trm-combination]
 - id: trm-permutation
@@ -147,7 +147,7 @@
     ar: 'مجموعة من الرؤوس مع حواف تصل كل منها بين رأسين. في المخطط البسيط لا توجد عروات، وتصل بين كل رأسين حافة واحدة على الأكثر.'
   context:
     en: 'The word also names the curve of a function. Here it always means vertices and edges.'
-    ar: 'يُسمّى في مواضع أخرى من التطبيق الرسم البياني، وهو اسم يُطلق أيضًا على منحنى الدالة. أما هنا فالمقصود دائمًا رؤوس وحواف.'
+    ar: 'يُسمّى أيضًا الرسم البياني، وهو اسم يُطلق كذلك على منحنى الدالة. أما هنا فالمقصود دائمًا رؤوس وحواف.'
   domains: [dom-math, dom-cs]
   related: [trm-vertex, trm-edge]
 - id: trm-vertex
@@ -184,3 +184,33 @@
     ar: 'إذا كان مجموع أوزان حوافها أصغر ما يمكن فهي شجرة امتداد صغرى. وتُسمّى شجرة الامتداد أيضًا الشجرة الممتدة.'
   domains: [dom-math, dom-cs]
   related: [trm-graph, trm-edge]
+- id: trm-karnaugh-map
+  term: { en: 'Karnaugh map', ar: 'مخطط كارنوف' }
+  definition:
+    en: 'A truth table written as a rectangle in which neighbouring cells differ in exactly one variable. Groups of 1, 2, 4 or 8 neighbouring cells with the value 1 give the products of a short expression.'
+    ar: 'جدول صواب مكتوب على شكل مستطيل لا تختلف فيه الخلايا المتجاورة إلا في متغير واحد. وتعطي مجموعات من 1 أو 2 أو 4 أو 8 من الخلايا المتجاورة التي قيمتها 1 حواصل الضرب في تعبير قصير.'
+  context:
+    en: 'Opposite edges count as neighbours.'
+    ar: 'تُعد الحافتان المتقابلتان متجاورتين.'
+  domains: [dom-math, dom-cs]
+  related: [trm-minterm, trm-truth-table, trm-boolean-expression]
+- id: trm-induction
+  term: { en: 'mathematical induction', ar: 'استقراء رياضي' }
+  definition:
+    en: 'A proof for all natural numbers from a first one on: the statement is shown for the first number, and it is shown that it passes from every number $n$ to $n + 1$.'
+    ar: 'برهان يشمل كل الأعداد الطبيعية ابتداءً من عدد أول: تُبرهن العبارة للعدد الأول، ويُبرهن أنها تنتقل من كل عدد $n$ إلى $n + 1$.'
+  context:
+    en: 'It is a complete proof. Concluding from many observed cases, which is also called induction, is not.'
+    ar: 'وهو برهان تام. أما الاستنتاج من حالات كثيرة لوحظت، ويُسمّى استقراءً أيضًا، فليس برهانًا.'
+  domains: [dom-math]
+  related: [trm-recurrence, trm-sequence, trm-proposition]
+- id: trm-recurrence
+  term: { en: 'recurrence', ar: 'علاقة تكرارية' }
+  definition:
+    en: 'An equation that gives each term of a sequence by earlier terms. Together with the first terms it determines the whole sequence.'
+    ar: 'معادلة تعطي كل حد من متتالية بدلالة حدود سابقة. وهي مع الحدود الأولى تحدد المتتالية كلها.'
+  context:
+    en: 'The number of steps of a recursive program is described in this way, for example $T(n) = 2T(n/2) + n$.'
+    ar: 'ويوصف بها عدد خطوات البرنامج التعاودي، مثل $T(n) = 2T(n/2) + n$.'
+  domains: [dom-math, dom-cs]
+  related: [trm-sequence, trm-master-theorem, trm-induction]

@@ -73,7 +73,8 @@ export interface Lesson {
   mistakes?: { wrong: Bi; right: Bi }[];
   summary: Bi[];
   checks: KnowledgeCheck[];
-  practice?: { categories?: string[]; tool?: string; tutor?: string; puzzle?: string };
+  /** `level`: the puzzle level at which what the lesson teaches is needed (1 when absent) */
+  practice?: { categories?: string[]; tutor?: string; puzzle?: string; level?: 1 | 2 | 3 | 4 | 5 };
   related?: string[];
   references?: string[];
   provenance: { text: 'original'; data: 'none' | 'synthetic' | 'referenced' };

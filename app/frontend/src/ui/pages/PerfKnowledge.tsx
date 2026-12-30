@@ -10,8 +10,8 @@ import { addDays, reviewCompletion } from '../../learning/review.ts';
 import { missedConcepts, weaknesses, type Weakness } from '../../learning/weakness.ts';
 import { isFinished } from '../knowledge.ts';
 import { Btn, Card, Field, Select, useT } from '../kit.tsx';
-import { useWords } from '../learn/content.tsx';
-import { lessonHref, linkButton, textLink } from '../learn/shared.tsx';
+import { useWords } from '../learn/names.tsx';
+import { lessonHref, textLink } from '../learn/shared.tsx';
 import {
   ConceptLink,
   diagnosed,
@@ -24,7 +24,7 @@ import {
   type WorldData,
 } from '../learn/world.tsx';
 import { fmtDay } from '../learning.tsx';
-import { Pager, TableFrame } from '../parts.tsx';
+import { Pager, TableFrame, linkButton } from '../parts.tsx';
 
 const th = 'py-1 pe-3 font-normal';
 const Head = ({ cols }: { cols: [string, boolean][] }) => (

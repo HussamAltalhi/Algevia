@@ -38,7 +38,8 @@ Read before changing anything:
 
 | What | Where |
 |---|---|
-| Category registry: 15 targets, total 51,000, level distributions; `EXT_CATEGORIES` (3.0.0), `M31_CATEGORIES` (3.1.0), `M32_CATEGORIES` (3.2.0, engines in `m32/index.ts`), `CS_CATEGORIES` | `app/frontend/src/engines/math/registry.ts` |
+| Catalogue: 15 targets, total 51,000, level distributions; `EXT_CATEGORIES` (3.0.0), `M31_CATEGORIES` (3.1.0), `M32_CATEGORIES` (3.2.0), `CS_CATEGORIES` | `app/frontend/src/engines/catalog.ts` |
+| Registry: the catalogue with the generator of each category (3.2.0 in `m32/index.ts`), `generateBatch`, `regenerate`; a page loads it through `engines/load.ts` when an exercise is made or checked (D-90) | `app/frontend/src/engines/math/registry.ts` |
 | Answer forms: exact Q(i, √d), safe parser, comparison (D-72) | `app/frontend/src/core/qfield.ts`, `app/frontend/src/core/expr.ts`, `app/frontend/src/learning/forms.ts`, `docs/ANSWER_FORMS.md` |
 | Engine contract (`generate`, independent `verify`, `version`) | `app/frontend/src/engines/math/common.ts` |
 | Exact arithmetic (BigInt rationals — no floats), matrices, seeded RNG | `app/frontend/src/core/rational.ts`, `app/frontend/src/core/matrix.ts`, `app/frontend/src/core/rng.ts` |

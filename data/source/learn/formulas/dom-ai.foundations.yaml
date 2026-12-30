@@ -5,8 +5,9 @@
     - { tex: 'N', means: { en: 'the number of nodes from the root down to depth $d$', ar: 'عدد العقد من الجذر حتى العمق $d$' } }
     - { tex: 'b', means: { en: 'the branching factor: children per node', ar: 'معامل التفرع: عدد الأبناء لكل عقدة' } }
     - { tex: 'd', means: { en: 'the depth of the last level; the root has depth 0', ar: 'عمق المستوى الأخير، وعمق الجذر 0' } }
-  conditions:
+  assumptions:
     - { en: 'Every node above depth $d$ has exactly $b$ children. If $b$ is only the largest number of children, $N$ is an upper bound.', ar: 'لكل عقدة عمقها أقل من $d$ عدد من الأبناء يساوي $b$ بالضبط. وإذا كان $b$ أكبر عدد للأبناء فقط فإن $N$ حد أعلى.' }
+  conditions:
     - { en: 'The fraction needs $b \ne 1$. For $b = 1$ the tree is a single path with $d + 1$ nodes.', ar: 'يتطلب الكسر أن يكون $b \ne 1$. وعندما $b = 1$ تكون الشجرة طريقًا واحدًا عدد عقده $d + 1$.' }
   example:
     id: ex-fml-search-tree-size

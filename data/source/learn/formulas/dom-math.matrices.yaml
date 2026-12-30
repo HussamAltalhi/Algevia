@@ -70,10 +70,10 @@
   name: { en: 'Rules of the transpose', ar: 'قواعد منقول المصفوفة' }
   tex: '(A^{T})^{T} = A, \quad (A + B)^{T} = A^{T} + B^{T}, \quad (kA)^{T} = kA^{T}'
   variables:
-    - { tex: 'A,\; B', means: { en: 'matrices of the same size', ar: 'مصفوفتان لهما الرتبة نفسها' } }
+    - { tex: 'A,\; B', means: { en: 'matrices of the same size', ar: 'مصفوفتان لهما الأبعاد نفسها' } }
     - { tex: 'k', means: { en: 'any number', ar: 'أي عدد' } }
   conditions:
-    - { en: 'The matrices need not be square, but a sum needs equal sizes.', ar: 'لا يُشترط أن تكون المصفوفات مربعة، لكن الجمع يشترط تساوي الرتبتين.' }
+    - { en: 'The matrices need not be square, but a sum needs equal sizes.', ar: 'لا يُشترط أن تكون المصفوفات مربعة، لكن الجمع يشترط تساوي الأبعاد.' }
     - { en: 'For a product of two matrices the order is reversed: $(AB)^{T} = B^{T}A^{T}$.', ar: 'في حاصل ضرب مصفوفتين ينعكس الترتيب: $(AB)^{T} = B^{T}A^{T}$.' }
   example:
     id: ex-fml-transpose-rules

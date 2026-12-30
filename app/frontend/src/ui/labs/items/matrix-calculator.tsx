@@ -4,7 +4,7 @@ import { add, det, dims, identity, inverse, mul, scale, sub, transpose, type Mat
 import { texMatrix, texNum, texParen } from '../../../core/tex.ts';
 import { eliminate } from '../../../labs/elimination.ts';
 import { rat } from '../../../labs/read.ts';
-import { MathTex } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import {
   bi,
   Choice,
@@ -100,7 +100,7 @@ function Two({ start }: { start: TwoStart }) {
             <Text
               b={bi(
                 'Only matrices of the same size can be added or subtracted: $A$ is ${ar} \\times {ac}$ and $B$ is ${br} \\times {bc}$.',
-                'لا تُجمع المصفوفتان ولا تُطرحان إلا إذا كان لهما القياس نفسه: قياس $A$ هو ${ar} \\times {ac}$ وقياس $B$ هو ${br} \\times {bc}$.',
+                'لا تُجمع المصفوفتان ولا تُطرحان إلا إذا كانت لهما الأبعاد نفسها: أبعاد $A$ هي ${ar} \\times {ac}$ وأبعاد $B$ هي ${br} \\times {bc}$.',
               )}
               p={p}
             />
@@ -215,7 +215,7 @@ function One({ start }: { start: OneStart }) {
               <Text
                 b={bi(
                   '$A$ is ${n} \\times {c}$. Only a square matrix has a determinant, an inverse and powers.',
-                  'قياس $A$ هو ${n} \\times {c}$. ولا محدد ولا معكوس ولا قوى إلا لمصفوفة مربعة.',
+                  'أبعاد $A$ هي ${n} \\times {c}$. ولا محدد ولا معكوس ولا قوى إلا لمصفوفة مربعة.',
                 )}
                 p={{ n: r.n, c: r.c }}
               />
@@ -224,9 +224,9 @@ function One({ start }: { start: OneStart }) {
           {r.square && (
             <>
               <section className="flex min-w-0 flex-col gap-3">
-                <h3 className="font-medium">
+                <h2 className="font-medium">
                   <Text b={bi('Inverse from $[A \\mid I]$', 'المعكوس من $[A \\mid I]$')} />
-                </h3>
+                </h2>
                 <RowSteps steps={r.square.steps} split={r.n} />
                 {r.square.inv ? (
                   <Result label={w(bi('Inverse', 'المعكوس'))} kind="exact" testId="inverse">
@@ -245,7 +245,7 @@ function One({ start }: { start: OneStart }) {
                 )}
               </section>
               <section className="flex min-w-0 flex-col gap-3">
-                <h3 className="font-medium">{w(bi('Power', 'القوة'))}</h3>
+                <h2 className="font-medium">{w(bi('Power', 'القوة'))}</h2>
                 <IntField label="k" value={k} onChange={setK} lo={0} hi={MAX_POWER} testId="power-k" />
                 {power ? (
                   <Result label={w(bi('Power', 'القوة'))} kind="exact" testId="power">
@@ -283,7 +283,7 @@ export default [
     how: [
       bi(
         'Choose an operation and the sizes, then type whole numbers, fractions or decimals.',
-        'اختر العملية والقياس، ثم اكتب أعدادًا صحيحة أو كسورًا أو أعدادًا عشرية.',
+        'اختر العملية والأبعاد، ثم اكتب أعدادًا صحيحة أو كسورًا أو أعدادًا عشرية.',
       ),
       bi(
         'For a product, move through the entries: each one is a row times a column.',
@@ -295,11 +295,11 @@ export default [
     presets: [
       { title: bi('Product', 'حاصل ضرب'), start: { op: 'mul', A: A1, B: B1, k: '2' } },
       {
-        title: bi('Different sizes', 'قياسان مختلفان'),
+        title: bi('Different sizes', 'أبعاد مختلفة'),
         start: { op: 'mul', A: m('2 0 1; 1 -1 3'), B: m('1 4; 0 2; 5 -1'), k: '2' },
       },
       {
-        title: bi('A size that does not fit', 'قياس غير مناسب'),
+        title: bi('A size that does not fit', 'أبعاد غير مناسبة'),
         start: { op: 'add', A: m('1 2 3; 4 5 6'), B: B1, k: '2' },
       },
       {

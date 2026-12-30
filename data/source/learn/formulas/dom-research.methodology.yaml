@@ -6,8 +6,9 @@
     - { tex: 'n', means: { en: 'the size of the whole sample', ar: 'حجم العينة كلها' } }
     - { tex: 'N_h', means: { en: 'the size of stratum h in the population', ar: 'حجم الطبقة h في مجتمع الدراسة' } }
     - { tex: 'N', means: { en: 'the size of the population', ar: 'حجم مجتمع الدراسة' } }
-  conditions:
+  assumptions:
     - { en: 'Every member of the population belongs to exactly one stratum, and the sizes of the strata are known.', ar: 'ينتمي كل فرد من مجتمع الدراسة إلى طبقة واحدة فقط، وأحجام الطبقات معروفة.' }
+  conditions:
     - { en: 'The results are often not whole numbers. Round them so that their sum is still $n$.', ar: 'كثيرًا ما تكون النتائج أعدادًا غير صحيحة. قرّبها بحيث يبقى مجموعها $n$.' }
   example:
     id: ex-fml-proportional-allocation
@@ -27,8 +28,9 @@
   variables:
     - { tex: 'p_o', means: { en: 'the observed share of items on which both raters agree', ar: 'النسبة الملاحظة للعناصر التي اتفق عليها المقيّمان' } }
     - { tex: 'p_e', means: { en: 'the share of agreement expected by chance: for each category, multiply the shares with which the two raters use it, then add the products', ar: 'نسبة الاتفاق المتوقعة بالمصادفة: لكل فئة اضرب نسبتي استعمال المقيّمَين لها، ثم اجمع حواصل الضرب' } }
-  conditions:
+  assumptions:
     - { en: 'Exactly two raters judge the same items independently of each other, with categories that have no order.', ar: 'مقيّمان اثنان بالضبط يحكمان على العناصر نفسها دون أن يتأثر أحدهما بالآخر، وبفئات لا ترتيب بينها.' }
+  conditions:
     - { en: 'Only for $p_e \neq 1$. When both raters use one single category for everything, kappa is not defined.', ar: 'فقط عندما $p_e \neq 1$. فإذا استعمل المقيّمان فئة واحدة لكل العناصر فلا يُعرَّف معامل كابا.' }
   example:
     id: ex-fml-cohens-kappa

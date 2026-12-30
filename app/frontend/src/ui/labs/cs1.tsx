@@ -82,9 +82,9 @@ export function CodeNotes({
 }
 
 export const Heading = ({ b }: { b: Bi }) => (
-  <h3 className="text-sm font-semibold">
+  <h2 className="text-sm font-semibold">
     <Text b={b} />
-  </h3>
+  </h2>
 );
 
 const [DX, DY, R] = [38, 52, 16];

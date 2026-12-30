@@ -51,7 +51,7 @@ export const opsReader = (id: StructId): Reader<Op[]> => {
         return OPS[id][name]
           ? say(
               `Operation ${i + 1} needs a whole number from -999 to 999.`,
-              `تحتاج العملية رقم ${i + 1} إلى عدد صحيح بين -999 و999.`,
+              `تحتاج العملية رقم ${i + 1} إلى عدد صحيح بين \u2066-999\u2069 و999.`,
             )
           : say(`Operation ${i + 1} takes no number.`, `لا تأخذ العملية رقم ${i + 1} عددًا.`);
       out.push({ name, v: m[2] === undefined ? null : Number(m[2]) + 0 });

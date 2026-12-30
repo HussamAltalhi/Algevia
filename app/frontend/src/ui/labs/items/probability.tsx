@@ -374,6 +374,7 @@ function Tree({ counts, n, replace, event }: { counts: number[]; n: number; repl
           width={16 + n * COL + 60}
           height={H}
           viewBox={`0 0 ${16 + n * COL + 60} ${H}`}
+          direction="ltr"
           role="img"
           aria-label={label}
           data-testid="urn-tree"

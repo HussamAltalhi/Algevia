@@ -1,10 +1,10 @@
 # Single-owner authentication
 
-Status: **implemented locally in CL-003 (2026-12-09; owner chose GitHub OAuth, D-54); browser credentials moved to
-memory only in the CL-004 security closure (2026-12-09, owner: "Move them out", D-56).** Worker: `cloud/worker/src/signin.ts`,
+Status: **in production since 2026-12-10 (D-61).** Built in CL-003 (2026-12-09; owner chose GitHub OAuth, D-54); browser credentials moved to
+memory only in the CL-004 security closure (2026-12-09, owner: "Move them out", D-56). Worker: `cloud/worker/src/signin.ts`,
 `auth.ts`, `github.ts`, migrations `0002_auth.sql` and `0004_memory_sessions.sql`; browser: `app/frontend/src/cloud/session.ts`
-and the Settings card. Tested with a fake GitHub, a mocked Worker and the real Worker on local D1. **No OAuth App is
-registered and no real credential exists**; the owner's manual steps are in `GITHUB_OAUTH_SETUP.md` and
+and the Settings card. Tested with a fake GitHub, a mocked Worker and the real Worker on local D1. Two OAuth
+Apps are registered, one for staging and one for production; the owner's manual steps are in `GITHUB_OAUTH_SETUP.md` and
 `CL-005_RELEASE_GUIDE.md`. Differences from the CL-001 design are marked "CL-003"; from CL-003, "D-56". The assessment
 that led to D-56 is §8.
 

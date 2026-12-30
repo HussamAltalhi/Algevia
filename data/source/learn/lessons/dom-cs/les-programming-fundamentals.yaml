@@ -68,8 +68,8 @@ theory:
             - { en: 'JavaScript', ar: 'JavaScript' }
           rows:
             - [ { en: 'whole quotient of 7 and 2', ar: 'خارج القسمة الصحيح للعدد 7 على 2' }, '`7 // 2` → 3', '`7 / 2` → 3', '`Math.trunc(7 / 2)` → 3' ]
-            - [ { en: 'whole quotient of -7 and 2', ar: 'خارج القسمة الصحيح للعدد -7 على 2' }, '`-7 // 2` → -4', '`-7 / 2` → -3', '`Math.trunc(-7 / 2)` → -3' ]
-            - [ { en: 'remainder of -7 and 2', ar: 'باقي قسمة -7 على 2' }, '`-7 % 2` → 1', '`-7 % 2` → -1', '`-7 % 2` → -1' ]
+            - [ { en: 'whole quotient of $-7$ and 2', ar: 'خارج القسمة الصحيح للعدد $-7$ على 2' }, '`-7 // 2` → -4', '`-7 / 2` → -3', '`Math.trunc(-7 / 2)` → -3' ]
+            - [ { en: 'remainder of $-7$ and 2', ar: 'باقي قسمة $-7$ على 2' }, '`-7 % 2` → 1', '`-7 % 2` → -1', '`-7 % 2` → -1' ]
   - title: { en: 'Where a name is valid', ar: 'أين يكون الاسم صالحًا' }
     body:
       - p:

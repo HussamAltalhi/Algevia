@@ -22,12 +22,12 @@
   title: { en: 'Linear algebra: systems, inverses, eigenvalues', ar: 'الجبر الخطي: الأنظمة والمعكوسات والقيم الذاتية' }
   summary: { en: 'Row operations, determinants and inverses, then matrix equations, eigenvalues and rank.', ar: 'عمليات الصفوف والمحددات والمعكوسات، ثم المعادلات المصفوفية والقيم الذاتية والرتبة.' }
   level: intermediate
-  lessons: [les-linear-equation, les-linear-system, les-matrix-notation, les-matrix-equality, les-gaussian-elimination, les-gauss-jordan, les-det-2x2, les-det-3x3, les-cofactor-matrix, les-matrix-polynomial, les-matrix-equation, les-quadratic-equation, les-eigenvalues, les-vector-triple-product, les-rank-basis-orthogonality]
+  lessons: [les-linear-equation, les-linear-system, les-matrix-notation, les-matrix-equality, les-gaussian-elimination, les-gauss-jordan, les-gauss-seidel, les-det-2x2, les-det-3x3, les-cofactor-matrix, les-matrix-polynomial, les-matrix-equation, les-quadratic-equation, les-eigenvalues, les-vector-triple-product, les-rank-basis-orthogonality]
 - id: pth-calculus
   title: { en: 'From functions to areas', ar: 'من الدوال إلى المساحات' }
   summary: { en: 'Powers, logarithms and trigonometric functions first, then derivatives, integrals and methods that approximate them.', ar: 'القوى واللوغاريتمات والدوال المثلثية أولًا، ثم المشتقات والتكاملات والطرق التي تقرّبها.' }
   level: intermediate
-  lessons: [les-linear-equation, les-exponents-logarithms, les-quadratic-equation, les-trigonometry, les-derivative, les-integral, les-numerical-methods]
+  lessons: [les-linear-equation, les-exponents-logarithms, les-sequences-series, les-quadratic-equation, les-trigonometry, les-derivative, les-linear-programming, les-integral, les-numerical-methods]
 - id: pth-counting-probability
   title: { en: 'Counting, chance and data', ar: 'العد والاحتمال والبيانات' }
   summary: { en: 'Count without listing, turn counts into probabilities, then describe data.', ar: 'عُدّ من غير سرد، وحوّل العدد إلى احتمال، ثم صف البيانات.' }
@@ -47,7 +47,7 @@
   title: { en: 'Programs and algorithms', ar: 'البرامج والخوارزميات' }
   summary: { en: 'Read and trace programs, count their steps, then choose a data structure and a graph algorithm.', ar: 'اقرأ البرامج وتتبعها، وعُدّ خطواتها، ثم اختر بنية بيانات وخوارزمية مخططات.' }
   level: intermediate
-  lessons: [les-programming-fundamentals, les-code-tracing, les-sorting-searching, les-data-structures, les-complexity, les-graph-algorithms]
+  lessons: [les-programming-fundamentals, les-code-tracing, les-sorting-searching, les-data-structures, les-complexity, les-graph-theory, les-graph-algorithms]
 - id: pth-inside-computer
   title: { en: 'Inside the computer', ar: 'داخل الحاسوب' }
   summary: { en: 'Bits, gates and memory, then how an operating system shares the processor.', ar: 'البتات والبوابات والذاكرة، ثم كيف يوزّع نظام التشغيل المعالج.' }
@@ -72,12 +72,27 @@
   title: { en: 'Number puzzles by reasoning', ar: 'ألغاز الأعداد بالاستدلال' }
   summary: { en: 'Learn to work with candidates in Sudoku, then use the same reasoning in four other grids.', ar: 'تعلّم التعامل مع المرشحات في السودوكو، ثم استعمل الاستدلال نفسه في أربع شبكات أخرى.' }
   level: beginner
-  lessons: [les-puzzle-sudoku, les-puzzle-futoshiki, les-puzzle-kakuro, les-puzzle-cages, les-puzzle-magic]
+  lessons: [les-puzzle-sudoku, les-puzzle-sudoku-advanced, les-puzzle-futoshiki, les-puzzle-kakuro, les-puzzle-cages, les-puzzle-magic]
 - id: pth-word-puzzles
   title: { en: 'Words and letters', ar: 'الكلمات والحروف' }
   summary: { en: 'From the parts of a single word to crossing words, hidden words and a sentence in which every letter is replaced.', ar: 'من أجزاء الكلمة الواحدة إلى الكلمات المتقاطعة والكلمات المخفية، ثم جملة استُبدل كل حرف فيها.' }
   level: beginner
   lessons: [les-puzzle-anagram, les-puzzle-crossword, les-puzzle-wordsearch, les-puzzle-cryptogram]
+- id: pth-puzzle-arithmetic
+  title: { en: 'Calculating with a goal', ar: 'الحساب لهدف' }
+  summary: { en: 'Quick calculation first, then sums and rules that have to be found.', ar: 'الحساب السريع أولًا، ثم مجاميع وقواعد يجب اكتشافها.' }
+  level: beginner
+  lessons: [les-puzzle-mental, les-puzzle-arithcross, les-puzzle-pattern, les-puzzle-cryptarithm]
+- id: pth-puzzle-deduction
+  title: { en: 'Excluding what cannot be', ar: 'استبعاد المستحيل' }
+  summary: { en: 'Mines, pictures, paths and logic grids: every step follows from what is already known.', ar: 'ألغام وصور ومسارات وشبكات استنتاج: كل خطوة تنتج مما هو معلوم.' }
+  level: beginner
+  lessons: [les-puzzle-mines, les-puzzle-nonogram, les-puzzle-numberpath, les-puzzle-consecutive, les-puzzle-logicgrid]
+- id: pth-puzzle-planning
+  title: { en: 'Looking, remembering, planning ahead', ar: 'النظر والتذكر والتخطيط' }
+  summary: { en: 'Search a grid in order, keep positions in mind, then plan several moves ahead.', ar: 'ابحث في الشبكة بنظام، وتذكّر المواضع، ثم خطط لعدة نقلات مسبقًا.' }
+  level: beginner
+  lessons: [les-puzzle-numsearch, les-puzzle-memory, les-puzzle-sliding, les-puzzle-chess]
 - id: pth-data-governance
   title: { en: 'Data you can trust', ar: 'بيانات يمكن الوثوق بها' }
   summary: { en: 'Know what data you hold, who decides about it, and measure whether it is good enough.', ar: 'اعرف ما لديك من بيانات ومن يقرر بشأنها، ثم قِس هل جودتها كافية.' }
@@ -112,7 +127,7 @@
   title: { en: 'Planning a study', ar: 'التخطيط لدراسة' }
   summary: { en: 'From a problem to a question, a design, a sample and a report that others can check.', ar: 'من مشكلة إلى سؤال وتصميم وعينة وتقرير يستطيع الآخرون فحصه.' }
   level: intermediate
-  lessons: [les-research-questions, les-literature-review, les-research-designs, les-sampling-methods, les-validity-reliability, les-research-ethics-writing]
+  lessons: [les-research-questions, les-literature-review, les-research-designs, les-sampling-methods, les-validity-reliability, les-evaluation-methods, les-research-ethics-writing]
 - id: pth-statistical-inference
   title: { en: 'What a sample can say', ar: 'ماذا تقول العينة' }
   summary: { en: 'Uncertainty of a mean, intervals, tests, correlation and what a result does not show.', ar: 'عدم اليقين في المتوسط والفترات والاختبارات والارتباط، وما لا تثبته النتيجة.' }

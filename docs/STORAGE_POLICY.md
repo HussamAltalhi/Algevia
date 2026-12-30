@@ -1,8 +1,12 @@
-# Storage Policy
+# Storage policy
 
-- All project-controlled files on D: (`D:\Algevia`). Free space at last check: 842 GB of 932 GB.
-- Caches on D: `cache\npm`, `cache\pip`; Python runtime `runtime\python312`; Playwright uses the installed Edge (no browser binaries downloaded).
-- Version-controlled: source, tests, docs, reports, approved dataset (`public/data`, 92 MB, separate commit).
-- Never committed: `node_modules`, `dist`, `archive`, `backups`, `runtime`, `temp`, `cache`, `logs`, `library`, `catalog`, `research`, `indexes`, `exports`, `imports`, `data/private`, `*.sqlite`, secrets, browser profiles.
-- Current sizes: archive 610 MB, runtime 41 MB, temp 33 MB (download leftovers — deletable with approval), node_modules (not measured — size scan timed out), dataset 92 MB, build 99 MB.
-- No file > 50 MB in the repository or build (largest build file 1.16 MB).
+- Everything that belongs to the project lies inside the project folder; nothing is installed system-wide. Caches of the package managers are in
+  `cache/`, the Python interpreter in `runtime/`, and Playwright uses the installed Edge.
+- **In Git:** source, tests, documents, reports, the published data (`app/frontend/public/data`).
+- **Never in Git:** `node_modules`, `dist*`, `archive`, `backups`, `runtime`, `temp`, `cache`, `logs`, `library`, `catalog`, `research`,
+  `indexes`, `exports`, `imports`, `data/private`, `reports/local`, `*.sqlite`, exports of the private database, secrets and browser profiles.
+- **Sizes on 2026-12-30:** published data 219 MB in 834 files (lessons: 5.7 MB in 173 files), the built site 232 MB in 1,359 files, largest single file
+  1.1 MB. GitHub Pages allows 1 GB for a site.
+- Size limits of what a visitor loads are checked on every build: `app/frontend/budgets.json`, `node scripts/check-budgets.ts`.
+- Current sizes of the local folders: `scripts\windows\Check-Storage.ps1`. Deleting anything outside `dist*` and `reports/local` needs the owner's
+  approval; `archive/legacy-9999` is the only copy of the earlier work and is never changed.

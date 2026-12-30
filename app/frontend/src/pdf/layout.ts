@@ -5,8 +5,8 @@ export type Orientation = 'portrait' | 'landscape';
 /** Answer-key size: compact (recommended, many small grids per page), standard (medium) or full (puzzle size). */
 export type KeyLayout = 'compact' | 'standard' | 'full';
 
-export type PrintDesign = 1 | 2;
-export const PRINT_DESIGN: PrintDesign = 2;
+export type PrintDesign = 1 | 2 | 3;
+export const PRINT_DESIGN: PrintDesign = 3;
 
 export interface WorkbookOptions {
   pageSize: 'A4' | 'Letter';
@@ -32,9 +32,12 @@ export interface WorkbookOptions {
   inkSaving?: boolean;
   /** Release G (D-69): space between puzzles on a page, pt (Sudoku and logic sections); default GAP_PT */
   gapPt?: number;
-  /** Page design (H11): 1 = up to version 3.5.1, 2 = refined header, labels and cover. Absent = 1, because a workbook
-   * stored before design 2 existed must rebuild exactly. */
+  /** Page design (H11): 1 = up to version 3.5.1, 2 = refined header, labels and cover, 3 (D-90) = 2 with the small answer
+   * keys of all sections one after another, clues left out of a key where they would be too small to read, and the rules of
+   * logic puzzles. Absent = 1. A stored workbook keeps its design, so that it rebuilds exactly. */
   design?: PrintDesign;
+  /** Design 3: the rules of a logic section above its puzzles, on every page */
+  rules?: boolean;
   labels: {
     title: string;
     answers: string;
@@ -175,6 +178,62 @@ export function packShelves(items: { w: number; h: number }[], box: Box, rtl: bo
   }
   return out;
 }
+
+/** Height of a section's name above its answer keys (design 3). */
+export const KEY_HEAD_PT = 20;
+/**
+ * Design 3 (D-90): the small answer keys of all sections one after another, so that a short section does not take a page of
+ * its own. A row goes to the next page as a whole. With several sections, a section's name stands above its first row,
+ * never alone at the foot of a page, and again on every page on which the section goes on.
+ */
+export function flowKeys(sections: readonly { w: number; h: number }[][], box: Box, rtl: boolean, gap = GAP_PT) {
+  const width = box.x1 - box.x0 + 1e-6;
+  const heads: { section: number; page: number; yTop: number }[] = [];
+  let page = 0;
+  let y = box.y1;
+  const places = sections.map((items, section) => {
+    const out: Placement[] = [];
+    let named = sections.length < 2;
+    for (let i = 0; i < items.length;) {
+      const row = [items[i]];
+      for (let used = items[i].w; i + row.length < items.length;) {
+        const next = items[i + row.length];
+        used += gap + next.w;
+        if (used > width) break;
+        row.push(next);
+      }
+      const h = Math.max(...row.map((it) => it.h));
+      if (y < box.y1 && y - h - (named ? 0 : KEY_HEAD_PT) < box.y0 - 1e-6) {
+        page++;
+        y = box.y1;
+        named = sections.length < 2;
+      }
+      if (!named) {
+        heads.push({ section, page, yTop: y });
+        y -= KEY_HEAD_PT;
+        named = true;
+      }
+      let offset = 0;
+      for (const it of row) {
+        out.push({ page, x: rtl ? box.x1 - offset - it.w : box.x0 + offset, yTop: y });
+        offset += it.w + gap;
+      }
+      y -= h + gap;
+      i += row.length;
+    }
+    return out;
+  });
+  return { heads, places };
+}
+
+/** The rules above logic puzzles (design 3): their size, and the lines they need at most on this width. A text that is
+ *  wider in the chosen font is set a little smaller. */
+export const RULES_PT = 9;
+export const RULES_LINE = 12;
+export const rulesLines = (text: string, box: Box) =>
+  Math.ceil((text.length * RULES_PT * (/[\u0600-\u06FF]/.test(text) ? 0.46 : 0.54)) / (box.x1 - box.x0));
+export const belowRules = (box: Box, text: string): Box =>
+  text ? { ...box, y1: box.y1 - rulesLines(text, box) * RULES_LINE - 8 } : box;
 
 export const WS_LIST_COL = 104; // pt per word-list column
 export function wsListLayout(ws: { words: unknown[] }, width: number, sz: number) {

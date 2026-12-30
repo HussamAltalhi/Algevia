@@ -6,7 +6,8 @@ import { compile, toTex } from '../../viz/expr.ts';
 import { det2, evalBool, type BExpr, type M2 } from '../../viz/models.ts';
 import { fmt, samplePieces } from '../../viz/numeric.ts';
 import { boolVars } from '../../viz/models.ts';
-import { Btn, Field, MathTex, useT } from '../kit.tsx';
+import { Btn, Field, NumInput, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { TableFrame } from '../parts.tsx';
 import { Plot, SERIES } from '../viz/Plot.tsx';
 
@@ -23,20 +24,15 @@ function Matrix2({ m }: { m: M2 }) {
       <div className="flex flex-col gap-3">
         <div className="grid w-fit grid-cols-2 gap-2" dir="ltr" role="group" aria-label={t('learn.tool.matrix')}>
           {v.map((x, i) => (
-            <input
+            <NumInput
               key={i}
-              type="number"
               min={-9}
               max={9}
-              step={1}
               value={x}
+              onValue={(n) => setV(v.map((y, j) => (j === i ? n : y)) as M2)}
               aria-label={'abcd'[i]}
               data-testid={`m2-${'abcd'[i]}`}
-              onChange={(e) => {
-                const n = Math.trunc(Number(e.target.value));
-                if (Number.isFinite(n) && Math.abs(n) <= 9) setV(v.map((y, j) => (j === i ? n : y)) as M2);
-              }}
-              className="focus-ring w-16 rounded-md border border-control bg-surface px-2 py-1.5 text-center tabular-nums"
+              className="w-16 px-2 py-1.5 text-center tabular-nums"
             />
           ))}
         </div>
@@ -79,7 +75,8 @@ function Matrix2({ m }: { m: M2 }) {
 
 function PlotTool({ p }: { p: PlotPreset }) {
   const t = useT();
-  const [env, setEnv] = useState(() => Object.fromEntries(p.params.map((q) => [q.name, q.value])));
+  const start = () => Object.fromEntries(p.params.map((q) => [q.name, q.value]));
+  const [env, setEnv] = useState(start);
   const f = useMemo(() => compile(p.node), [p.node]);
   const at = (x: number) => f(x, env);
   const pieces = samplePieces((x) => at(x), p.x[0], p.x[1], 400, p.y[1] - p.y[0]);
@@ -101,12 +98,17 @@ function PlotTool({ p }: { p: PlotPreset }) {
             />
           </Field>
         ))}
+        {p.params.length > 0 && (
+          <Btn variant="ghost" onClick={() => setEnv(start())} data-testid="plot-reset">
+            {t('learn.tool.reset')}
+          </Btn>
+        )}
       </div>
       <Plot
         view={{ x0: p.x[0], x1: p.x[1], y0: p.y[0], y1: p.y[1] }}
         curves={[{ pieces, color: SERIES[0], width: 2 }]}
         hover={(x) => [{ label: 'y', color: SERIES[0], value: fmt(at(x)) }]}
-        label={t('learn.tool.curve')}
+        label={t('learn.tool.curve', { f: `y = ${p.src}` })}
       />
     </div>
   );

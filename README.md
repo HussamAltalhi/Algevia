@@ -1,120 +1,64 @@
 # Algevia · ألجيفيا
 
-**Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning platform for
-mathematics, Computer Science, graphing and puzzles (app version 3.5.1). A static web app on GitHub Pages; an optional private cloud layer (one owner, free tier)
-synchronises personal records. Open-source stack, zero running cost. Roadmap: Algevia 3.0 (`docs/ROADMAP.md`, D-63).
+**Generate · Solve · Practice · Master** — a bilingual (Arabic/English), offline-first personal learning academy for
+mathematics, computer science, data, artificial intelligence, research, professional technology and puzzles (app version 4.0.0).
+A static web app on GitHub Pages, usable without an account; an optional private cloud layer (one owner, free tier)
+synchronises personal records. Open-source stack, zero running cost.
 
 **Live site:** https://hussamaltalhi.github.io/Algevia/
 
 ## What it does
 
-- **51,000 verified mathematics exercises** in 15 tracked categories (2×2 and 3×3 determinants, Cramer's rule,
-  linear systems, first-degree equations, fraction equations, nested parentheses, Gauss-Jordan, Gaussian
-  elimination, matrix polynomials, cofactor matrix, vector triple product, Gauss-Seidel, matrix equations, matrix
-  equality), dataset 2.1.0. Each one is checked twice — by an independent TypeScript verifier and by SymPy — with
-  exact integer final answers and step-by-step worked solutions, every step re-derived.
-- **10,500 more in six new categories** (Algevia 3.0, dataset 3.0.0, published beside 2.1.0 without changing it):
-  number bases, modular arithmetic, GCD/LCM by Euclid, combinatorics, eigenvalues and inclusion–exclusion — verified
-  the same way, by different methods.
-- **6,000 more with exact non-integer answers** (Algevia 3.1, dataset 3.1.0): quadratic equations (roots with square
-  roots or complex numbers), complex numbers and probability (exact fractions). Answers are typed as expressions —
-  `(1 + √5)/2`, `3 - 2i`, `5/12` — read by a safe parser and compared exactly (`docs/ANSWER_FORMS.md`).
-- **32,500 more in thirteen subjects** (Algevia 3.5, dataset 3.2.0, `docs/MATH_DATASET_32.md`): statistics, exponents
-  and logarithms, sequences and series, differential and integral calculus, trigonometry, optimisation and linear
-  programming, numerical methods, propositional logic, Boolean algebra, set operations, graph theory and further
-  linear algebra — exact answers (fractions, surds, sets, tuples), every step re-derived and every answer checked
-  again by SymPy. **100,000 verified exercises** in all.
-- **Computer Science (علوم الحاسب), 29,000 verified exercises** in three datasets of its own (`algevia-cs` 1.0.0,
-  Release D, 1.1.0, Release K, and 1.2.0, Algevia 3.5 Release P) and on its own page: binary arithmetic, logic circuits, SQL queries, sorting and
-  searching, data structures, CPU scheduling, IP subnetting, finite automata, code tracing, advanced SQL (joins,
-  HAVING, CTEs, window functions), complexity and Big-O, normalisation and keys, memory management, cryptographic
-  mathematics, networking and error detection, software engineering and debugging; and (1.2.0) ER modelling,
-  functional dependencies, writing SQL, graph algorithms, processes and threads, synchronisation and deadlock,
-  routing, network protocols, NFAs, pushdown and Turing machines, formal languages, programming fundamentals,
-  design principles and software testing — with typed, multiple-choice, multiple-selection, matching, ordering and
-  table answers, and graph and state-machine diagrams. Never counted as mathematics. A local **SQL sandbox** runs one read-only SELECT on an exercise's synthetic
-  tables in a throw-away in-memory SQLite database (sql.js in a Web Worker, 3 s limit); it never touches results, the
-  cloud or the network; the **SQL lab** (CS19) assesses a written query by comparing its result with the expected rows
-  (NULLs, duplicates, row and column order, numbers and text; `docs/ANSWER_FORMS.md` §6). No other code runs in the app.
-- **Graphing & Visualisation (Algevia 3.0 Release E):** a function plotter with parameters, roots and
-  intersections; calculus (symbolic derivative, tangent and secant, limit tables, Riemann sums, trapezoid and Simpson
-  with a reference value); 2×2 linear transformations with determinant and eigenvectors; dice and coin simulations
-  beside exact probabilities; truth tables, BFS/DFS/Dijkstra and finite automata. Release Q (D-79) adds the domain
-  and vertical asymptotes of a function, 3D vectors with the cross and triple products, named distributions
-  (binomial, geometric, uniform exact; Poisson, normal approximate) and logic circuits drawn from the truth-table
-  expression. Expressions are read by Algevia's own bounded parser — never run as code — and everything works offline.
-- **Laboratories and tools (Algevia 4.0 Release W, `docs/LABORATORIES.md`):** fifteen interactive laboratories with steps,
-  examples and links to lessons and exercises, and twelve tools (exact scientific and matrix calculators, number systems,
-  statistics, subnets, Boolean expressions, truth tables, sets, text encodings, LaTeX, integration, complexity). Results are
-  marked exact, rounded or simulated. Everything runs on the device; the SQL laboratory uses the same isolated sandbox.
-- **Logic Puzzles (Algevia 3.0 Release F):** six original puzzle types in five levels — sum grids (Kakuro-style),
-  picture logic (nonograms), arithmetic cages, inequality grids (Futoshiki), magic squares and letter sums
-  (cryptarithms). Each is generated from a seed on the device, proved to have exactly one solution and checked by its
-  own rules; play with mouse, touch or keyboard, with hints, reveal and a timer; links and saved puzzles reopen the
-  same puzzle; results go to History and Performance as completion rates, apart from mathematics scores.
-- **Puzzle groups B and C (Algevia 3.1 Release L):** eight more original puzzles in the same five levels — number
-  paths with and without diagonals (Hidato- and Numbrix-style), number search (calculations from level 4), a logic grid
-  with seats and clues, number patterns, mine detection (no guessing needed), sliding tiles (exact fewest moves on 3×3)
-  and memory pairs (a calculation and its value). Same checks, hints, reveal, restart, timer, links and results.
-- **Chess, words and mental arithmetic (Algevia 4.0 Release Y, [`docs/PUZZLE_POLICY.md`](docs/PUZZLE_POLICY.md)):** 300 original chess
-  puzzles (mates in one to three and tactics, each with exactly one key move, proved by two programs), cryptograms and
-  anagrams in Arabic and English, arithmetic crosswords with exactly one solution, and mental arithmetic with accuracy and time
-  as separate figures. Hints come in stages (where, why, value); a solved Sudoku explains every step with its strategy, up to
-  X-Wing, swordfish and colouring.
-- **Daily puzzle pack and puzzle editor (Algevia 4.0 Release Y):** three or five puzzles a day of different types, the same on every
-  device without a download; and an editor for eight types that lets a puzzle be played only when its check accepts it. Own
-  puzzles stay on the device and count in no statistic.
-- **Workbook Builder (Algevia 3.0 Release G):** PDF workbooks of Sudoku, crosswords, word search and sixteen logic
-  puzzle types, in mixed sections with a cover and contents, answer keys, ink saving, spacing, named templates and a
-  build history whose *Rebuild* reproduces a workbook from its seed. Crosswords and word search draw on reviewed
-  dictionaries (version 3.0: 930 Arabic, 437 English entries); puzzles made before keep rebuilding from 2.0.
-- **Feedback notebook and navigation (Algevia 3.0 Release H):** a personal notebook for notes about the app (problem,
-  idea, content, other; tied to a page), kept on the device only — never synchronised or sent — and exported as JSON
-  or Markdown. The menu is grouped (Learn, Mathematics, Laboratories, Assessment, Performance, Puzzles, My
-  Workspace, Settings) and Home lists every section; every earlier page keeps its address. **Mixed Practice** draws one batch from several categories, and
-  **Favorites** collects starred exercises.
-- **Learning Center (Algevia 4.0, in progress):** 162 bilingual lessons: one for every exercise category, a tutorial
-  for each of the 22 puzzle types, and 72 lessons on data, artificial intelligence, research and professional technology.
-  They come with worked examples that open step by step, short knowledge checks, learning paths,
-  a formula library, a glossary, flashcards, a concept map and a step tutor. Examples are original and recomputed by an
-  independent check; they are not counted as exercises.
-  Rules: [`docs/EDUCATIONAL_CONTENT_SPEC.md`](docs/EDUCATIONAL_CONTENT_SPEC.md).
-- **Search, notebook and offline content (Algevia 4.0 Release Z):** one search in Arabic and English over lessons, terms,
-  formulas, exercises, laboratories, tools, puzzles and own notes, on the device; notes with formatting, formulas, tags and
-  links to what they are about; bookmarks; lessons that go on where reading stopped; a focus mode and keyboard shortcuts; a
-  Home whose parts can be hidden and rearranged. *Offline content* downloads lessons, exercises and print fonts one by one and
-  removes them again without touching personal records.
-- **On-demand generation** in the browser (seeded, reproducible, deduplicated, in a Web Worker), with **generation
-  options** for every category: subcategory, answer range, signs, zero, matrix size and number of unknowns.
-- **Browse, Practice and Test modes:** browse batches with answers and solutions shown or hidden; practise with exact
-  answer checking (rational comparison, no expression evaluation), hints and retries; untimed tests that are
-  scored only after submission and can be resumed. Rules: [`docs/ASSESSMENT.md`](docs/ASSESSMENT.md).
-- **Intelligent learning (Algevia 3.0 Release A):** a **Mistake Bank** with a deterministic **spaced-repetition**
-  schedule, **Smart Practice** that picks due reviews and new questions from your own results and explains each
-  choice, a **mastery estimate** per category and level (assisted answers never count), and a **Daily Challenge** with
-  optional goals and streak on Home.
-- **Tests and workspace (Algevia 3.0 Release B):** timed or untimed tests submitted by the clock at the deadline,
-  **diagnostic** tests that suggest a level per category, **speed drills** with pace, *mark for review*, reusable
-  **test templates**, optional **confidence** (never scored); **My Workspace** with collections of exercises, notes,
-  goals and a JSON export.
-- **Results History and Performance Dashboard:** every session kept on the device, searchable, exportable as CSV/JSON;
-  documented metrics with valid denominators, plus learning insights (retention, review workload, mastery map, tests
-  by type, confidence calibration).
-- **Puzzles:** **Sudoku** (4×4, 6×6, 9×9; uniqueness proven by two solvers), **crosswords** and **word search** in
-  Arabic (RTL) and English, playable on screen and printable as **PDF workbooks** (1–9 Sudoku per page, 0–30 mm
-  margins, compact/standard/full answer keys, cover page). PDF is offered for puzzles only.
-  Word search has two games: **Hidden Password** (no filler letters — the letters left after crossing out every word
-  spell a secret word) and the classic one (3.5.1). Every puzzle (all 22 types) **resumes** where it was left, also
-  after closing the browser or offline; unfinished puzzles are managed in My Workspace.
-- **Typography:** independent Arabic, English, code and math settings; Aref Ruqaa, Aref Ruqaa Ink and Baloo
-  Bhaijaan 2 included; every font is self-hosted.
-- **Offline (PWA)** after the first visit; datasets are downloaded per category only on request. Learning results
-  live in the browser (IndexedDB) first.
-- **Optional private sync** (owner only, off by default): a Cloudflare Worker + D1 (Free plan) with GitHub sign-in
-  holds favourites, settings and — each on a separate opt-in — learning and puzzle results, the workspace
-  (marks, goals, collections, notes, test templates), lesson progress with bookmarks, and unfinished puzzles, which can then
-  be continued on another device; two diverging versions are shown, never overwritten. Feedback notes are never synchronised. Credentials stay in memory only; the
-  exercise corpus never enters the database. Design: [`docs/cloud/`](docs/cloud/).
+**Learn.** 163 bilingual lessons in seven domains, written for Algevia: every exercise category and every puzzle type has one.
+A lesson leads from a question to theory, definitions, worked examples that open step by step, common mistakes, knowledge
+checks, and the exercises and laboratories that belong to it. Around the lessons: 31 learning paths, a formula library (116 formulas), a
+glossary (495 terms), flashcards, study guides, a concept map (259 concepts) and a step-by-step tutor. The answers of examples are
+recomputed by an independent check wherever they can be calculated. Rules:
+[`docs/EDUCATIONAL_CONTENT_SPEC.md`](docs/EDUCATIONAL_CONTENT_SPEC.md) · contents: [`docs/CURRICULUM.md`](docs/CURRICULUM.md).
+
+**Practise.** 129,000 verified exercises, each with an exact answer and worked steps, plus seeded generation in the browser with
+options for subcategory, answer range, signs, matrix size and more. Lessons are never counted as exercises.
+
+| Dataset | Exercises | Content |
+|---|---|---|
+| mathematics 2.1.0 | 51,000 | determinants, Cramer's rule, linear systems and equations, Gauss-Jordan, Gaussian elimination, Gauss-Seidel, matrix polynomials and equations, cofactors, triple products (15 categories) |
+| mathematics 3.0.0 | 10,500 | number bases, modular arithmetic, GCD/LCM, combinatorics, eigenvalues, inclusion–exclusion |
+| mathematics 3.1.0 | 6,000 | quadratic equations, complex numbers, probability |
+| mathematics 3.2.0 | 32,500 | statistics, exponents and logarithms, sequences, calculus, trigonometry, optimisation, numerical methods, logic, Boolean algebra, sets, graphs, linear algebra ([`docs/MATH_DATASET_32.md`](docs/MATH_DATASET_32.md)) |
+| Computer Science 1.0.0, 1.1.0, 1.2.0 | 29,000 | 29 categories from binary arithmetic and SQL to automata, networks, cryptographic mathematics and software testing ([`docs/CS_DATASET_12.md`](docs/CS_DATASET_12.md)); never counted as mathematics |
+
+Every answer is checked twice, by an independent TypeScript verifier and in Python (SymPy or a second method), and every worked
+step is derived again. Answers may be fractions, roots, complex numbers, sets, choices, tables or a query result, and are compared
+exactly ([`docs/ANSWER_FORMS.md`](docs/ANSWER_FORMS.md)).
+
+**Experiment.** 16 laboratories (functions, linear algebra, calculus, statistics, probability, algorithms, data structures, database design, SQL,
+digital logic, operating systems, networks, optimisation, automata, numerical methods, regular expressions) and 12 tools, from an
+exact scientific calculator to a subnet calculator. Steps, examples and limits are shown; results are marked exact, rounded or
+simulated. SQL runs in a throw-away in-memory database on the device; nothing else that is typed is run as code
+([`docs/LABORATORIES.md`](docs/LABORATORIES.md)).
+
+**Assess and plan.** Practice with hints, timed and untimed tests, an exam simulator with sections and breaks, a diagnostic, a study plan from
+goals and free time, a Mistake Bank with spaced repetition, Smart Practice, revision sessions, performance by concept, reports and
+achievements. Every figure comes from recorded results by a written rule, and reading never counts as mastery
+([`docs/ASSESSMENT.md`](docs/ASSESSMENT.md)).
+
+**Puzzles.** 22 puzzle types: Sudoku (uniqueness proven by two solvers), crosswords, word search with a hidden password, and nineteen logic
+puzzles from sum grids to original chess problems, cryptograms and mental arithmetic. Staged hints, a daily pack, a puzzle editor, and every unfinished puzzle goes on where
+it was left ([`docs/PUZZLE_POLICY.md`](docs/PUZZLE_POLICY.md)). The Workbook Builder prints 19 printable types as PDF, with answer keys, templates and
+exact rebuild. PDF is offered for puzzles only.
+
+**My Workspace.** Notes with formatting, formulas, tags and links to what they are about; bookmarks, collections, favourites and goals; one search in
+Arabic and English over everything, on the device; focus mode, keyboard shortcuts, a Home whose parts can be arranged, and a
+feedback notebook that never leaves the device.
+
+**Languages and type.** Arabic (right to left) and English, light and dark, with independent Arabic, English, code and mathematics settings; Aref Ruqaa,
+Aref Ruqaa Ink and Baloo Bhaijaan 2 included. Every font is self-hosted.
+
+**Offline and private.** The app works offline after the first visit; lessons, exercises and print fonts are downloaded one by one, only on request
+([`docs/OFFLINE_OPERATION.md`](docs/OFFLINE_OPERATION.md)). Results stay in the browser. An optional sync for the owner (Cloudflare Worker and D1,
+Free plan, GitHub sign-in) has a separate consent for favourites and settings, results, workspace, lesson progress and unfinished
+puzzles; it is off by default, credentials stay in memory, and exercises and lessons never enter the database
+([`docs/cloud/`](docs/cloud/)).
 
 ## Quick start
 
@@ -125,7 +69,7 @@ npx vite                 # http://localhost:5173/
 ```
 Windows helper scripts: `scripts\windows\Setup-Algevia.ps1`, `Start-Algevia.cmd`, `Run-Tests.ps1` (and others in
 `scripts/windows/`). Full instructions: [`docs/INSTALLATION_GUIDE.md`](docs/INSTALLATION_GUIDE.md) ·
-Arabic user guide: [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
+user guide (Arabic and English): [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
 
 ## Tests and builds
 
@@ -139,17 +83,19 @@ From `app/frontend`:
 | `npx vitest run` | unit, property (fast-check) and data-integrity tests |
 | `node scripts/validate-data.ts` | every published data file against its JSON Schema (`schemas/`) |
 | `npx vite build` | production build (relative base); `ALGEVIA_BASE=/Algevia/` for GitHub Pages |
-| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts academy.spec.ts` | end-to-end tests (Arabic RTL, fonts, visibility, routing, PDFs, offline incl. dataset updates, math typography, batch layout, error recovery, import re-verification, mixed difficulty, practice/test/history, Mistake Bank, Smart Practice, Computer Science, Graphing & Visualisation, Logic Puzzles (groups A, B, C), logic-puzzle workbooks, templates and rebuild, dictionary versions, grouped menu and Home, feedback notebook) — needs a build |
+| `npx playwright test app.spec.ts offline.spec.ts math-layout.spec.ts robustness.spec.ts practice-mixed.spec.ts design-system.spec.ts workbook-design.spec.ts learn.spec.ts labs.spec.ts personal.spec.ts puzzles.spec.ts academy.spec.ts` | end-to-end tests in a real browser, both languages (what each file covers: [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md)) — needs a build |
 | `node scripts/audit-public.ts` | public artifact allow-list audit of `dist/` |
 | `node scripts/check-budgets.ts` | size limits of the build (`budgets.json`) |
-| `node scripts/validate-content.ts` | educational content source (from Algevia 4.0) |
+| `node scripts/validate-content.ts --coverage` | educational content: structure, links, prerequisites, both languages, a lesson for every category and puzzle type |
+| `node scripts/build-learn.ts --check` | the published lessons and `docs/CURRICULUM.md` equal their source |
 | `node scripts/license-report.mjs` | dependency licence check |
 | `npx playwright test --config tests/cloud/cloud.config.ts` | cloud E2E tests (sign-in with a mock Worker; sync with the real Worker on local D1) |
 | `cd cloud/worker && npm run check` | Worker typecheck, format, tests on local D1, hygiene, licences |
 
 From the repository root: `python -I scripts/verify/verify_corpus_sympy.py` (SymPy verification of all 51,000
 exercises of dataset 2.1.0; add `--root mathematics-ext/manifest.json` for the 10,500 of dataset 3.0.0, `--root mathematics-31/manifest.json` and `--root mathematics-32/manifest.json` for 3.1.0 and 3.2.0, `--root cs/manifest.json` for the 9,000 Computer Science exercises of 1.0.0, `--root cs-11/manifest.json` for the 7,000 of 1.1.0 and `--root cs-12/manifest.json` for the 13,000 of 1.2.0) and `python -m pytest -q tests/python`. To run exactly the checks a change needs:
-`node .claude/skills/regression-gate/scripts/affected-checks.mjs --run`.
+`node .claude/skills/regression-gate/scripts/affected-checks.mjs --run`. The examples of the lessons are recomputed by
+`python -I -B scripts/verify/verify_lessons.py`.
 Details: [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 
 ## Deployment
@@ -162,26 +108,28 @@ validated but never deployed. See [`docs/GITHUB_PAGES_DEPLOYMENT.md`](docs/GITHU
 ```
 app/frontend/            React + TypeScript + Vite static app
   src/core               exact rational arithmetic (BigInt), matrices, seeded RNG, schema types
-  src/engines/math       21 category generators + independent verifiers (15 baseline, 6 extension), generation options
-  src/engines/cs         Computer Science generators + independent verifiers (CS01–CS09)
+  src/engines/catalog.ts names, targets and datasets of all 66 categories; the generators load when an exercise is made
+  src/engines/math       generators and independent verifiers of the 37 mathematics categories, generation options
+  src/engines/cs         generators and independent verifiers of the 29 Computer Science categories
   src/engines/puzzles    Sudoku, crossword, word search, Arabic normalisation
   src/engines/logic      nineteen logic puzzles: generators, rule checkers, uniqueness solvers, staged hints
   src/engines/custom.ts  puzzles made in the editor: checks and verdicts (docs/PUZZLE_POLICY.md)
   src/labs               laboratories and tools: registry and calculations (docs/LABORATORIES.md)
-  src/viz                Graphing & Visualisation: bounded expression parser, numerics, models
-  src/learning           answer checking, scoring, results store, metrics, Mistake Bank, schedule, mastery, Smart Practice, tests, workspace, insights, feedback notebook
-  src/learn, src/ui/learn  Learning Center: content loading, tools, boards, tutor, pages (source: data/source/learn)
+  src/viz                plots and drawings: bounded expression parser, numerics, models
+  src/learning           answer checking, scoring, results store, metrics, mastery, schedules, diagnostic, plan, exams, workspace
+  src/learn, src/ui/learn  Learning Center: content loading, search terms, boards, tutor, pages
   src/cloud              optional owner sign-in and offline-first sync (IndexedDB outbox)
   src/pdf                puzzle PDF workbooks (pdf-lib + fontkit)
   src/ui (nav.ts: routes and menu groups), src/i18n, src/typography, src/settings, src/data, src/workers
-  public/data            published dataset (manifests + 250-record JSON chunks + dictionaries)
-  scripts                corpus build, benchmarks, public audit, licence report, deployment smoke test
+  public/data            published datasets (manifests + 250-record JSON chunks), lessons (learn/), dictionaries
+  scripts                corpus and lesson builds, benchmarks, public audit, licence report, deployment smoke test
   tests/unit, tests/e2e  Vitest and Playwright suites
 cloud/worker             optional private Cloudflare Worker API + D1 migrations (O-09)
-scripts/verify           independent SymPy verifier (Python)
+data/source/learn        source of the lessons, glossary, formulas and paths (YAML)
+scripts/verify           independent verifiers in Python: exercises, worked steps, lesson examples, chess problems
 scripts/migrate          legacy SQLite → JSON exporter (historical, read-only)
 scripts/windows          PowerShell maintenance scripts
-docs/                    specifications, guides, roadmap, traceability
+docs/                    specifications, guides, decisions, roadmap, traceability; CURRICULUM.md is generated
 reports/                 validation reports, screenshots and sample PDFs
 .claude/skills/          Claude Code project skills (see docs/SKILLS.md)
 .github/workflows/       CI and GitHub Pages deployment
@@ -189,9 +137,11 @@ reports/                 validation reports, screenshots and sample PDFs
 
 ## Project status
 
-Status and evidence: [`docs/PROGRESS.md`](docs/PROGRESS.md) · requirements coverage:
-[`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md) · prioritised work:
-[`docs/ROADMAP.md`](docs/ROADMAP.md) · decisions: [`docs/DECISION_LOG.md`](docs/DECISION_LOG.md).
+Algevia 4.0: final report [`docs/ALGEVIA_4_FINAL_REPORT.md`](docs/ALGEVIA_4_FINAL_REPORT.md) · its requirements:
+[`docs/ALGEVIA_4_REQUIREMENTS.md`](docs/ALGEVIA_4_REQUIREMENTS.md) · test results by date: [`docs/PROGRESS.md`](docs/PROGRESS.md) · releases:
+[`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md) · roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md) · decisions:
+[`docs/DECISION_LOG.md`](docs/DECISION_LOG.md) · requirements of the first version:
+[`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md).
 
 ## Licence
 

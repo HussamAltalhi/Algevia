@@ -60,4 +60,8 @@ CS04 `{ kind, a, … }`; CS05 `{ kind, ops | keys }`; CS06 `{ kind, procs, q? }`
 CS08 `{ kind, delta, accept, w | len }`; CS09 `{ kind, prog, out }` (statement tree). Step kinds `bits.*`, `logic.*`,
 `sql.*`, `algo.*`, `ds.*`, `sched.*`, `net.*`, `dfa.*`, `trace.*` are re-derived by `scripts/verify/steps_cs.py`.
 
+Later datasets use the same envelope. Mathematics 3.1.0 and 3.2.0 (C21–C36) and Computer Science 1.1.0 and 1.2.0 (CS10–CS29) may carry an
+answer form in `answer.value`; the forms, how they are typed and how they are compared: `docs/ANSWER_FORMS.md`. Data and steps of each category:
+`docs/MATH_DATASET_32.md`, `docs/CS_DATASET_12.md` and the JSON Schemas in `app/frontend/schemas/`.
+
 Batch export format: `{ "format": "algevia-batch", "schemaVersion": "2.0", "exported": ISO, "exercises": [...] }` (≤ 5,000 items, ≤ 25 MB).

@@ -1,7 +1,7 @@
 // Algevia 3.0 Release B (D-63): My Workspace — the owner's collections of exercises, notes and test templates, a
 // summary of goals, and an export of every personal item. Items live in algevia-results ("items" store) and sync
 // only when the owner chose "Also sync my workspace". Exercises are kept as references and re-read when practised.
-import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Download, Play, ClipboardList, Upload } from 'lucide-react';
 import type { Exercise } from '../../core/types.ts';
 import { download } from '../../data/io.ts';
@@ -32,6 +32,8 @@ import { ContinueList, RecentActivity } from '../continue.tsx';
 import { UnfinishedPuzzles } from '../resume.tsx';
 import { useLearning } from '../learning.tsx';
 import { GOALS_ID, normalizeGoals, type Goals } from '../../learning/daily.ts';
+import { LEARNING_GOALS_ID, normalizeLearningGoals } from '../../learning/plan.ts';
+import { stillHere } from '../arrive.ts';
 import { Btn, Card, DeleteButton, LevelBadge, useT } from '../kit.tsx';
 import { Loading, PageHeader } from '../parts.tsx';
 import { catName, startPractice } from '../learning.tsx';
@@ -39,8 +41,9 @@ import { Notebook } from '../notebook.tsx';
 import { readStored, savedPuzzles } from '../notelinks.tsx';
 import { notify } from '../overlay.tsx';
 import { useHashValue } from '../useHashParam.ts';
+import { later } from '../later.ts';
 
-const Transfer = lazy(() => import('../transfer.tsx'));
+const Transfer = later(() => import('../transfer.tsx'));
 
 const LEARNING = ['test', 'practice'] as const;
 
@@ -89,8 +92,10 @@ function CollectionCard({ item, asked }: { item: PersonalItem<Collection>; asked
   const run = async (how: 'practice' | 'test') => {
     setBusy(true);
     setMsg(null);
+    const here = stillHere();
     const { exercises, missing } = await resolveAll(c.refs);
     setBusy(false);
+    if (!here()) return;
     if (missing) setMsg(t('ws.missing', { n: missing }));
     if (!exercises.length) return;
     if (how === 'practice') startPractice(exercises, { kind: 'collection' });
@@ -242,6 +247,7 @@ export default function WorkspacePage() {
   const prefs = useItems('pref');
   const goalsItem = prefs?.find((p) => p.id === GOALS_ID) as PersonalItem<Goals> | undefined;
   const goals = goalsItem ? normalizeGoals(goalsItem.data) : null;
+  const learning = normalizeLearningGoals(prefs?.find((p) => p.id === LEARNING_GOALS_ID)?.data).length;
   const [newName, setNewName] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -256,8 +262,10 @@ export default function WorkspacePage() {
 
   const startTemplate = async (tp: TestTemplate) => {
     setMsg(null);
+    const here = stillHere();
     try {
       const { exercises, counts, config } = await loadTest(templateConfig(tp));
+      if (!here()) return;
       if (!exercises.length) throw new Error(t('practice.empty'));
       openTest(exercises, config, counts);
     } catch (e) {
@@ -340,8 +348,14 @@ export default function WorkspacePage() {
               ? t('ws.goalsOn', { daily: goals.dailyQuestions, weekly: goals.weeklyMinutes })
               : t('ws.goalsOff')}
           </p>
-          <a href="#/dashboard" className="focus-ring mt-2 inline-block text-sm underline">
+          <a href="#/dashboard" className="focus-ring mt-1 inline-block text-sm underline">
             {t('ws.goalsEdit')}
+          </a>
+          <p className="mt-3 text-sm" data-testid="ws-learning-goals">
+            {t('ws.goalsLearning', { n: learning })}
+          </p>
+          <a href="#/plan" className="focus-ring mt-1 inline-block text-sm underline">
+            {t('plan.home')}
           </a>
         </Card>
       </div>

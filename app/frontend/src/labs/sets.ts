@@ -141,7 +141,7 @@ export const setExpr: Reader<SetExpr> = (text) => {
   const read = tokens(text);
   if (!read.ok) return read;
   const ts = read.value;
-  if (!ts.length) return say('Write an expression such as A ∪ B.', 'اكتب عبارة مثل \u2066A ∪ B\u2069.');
+  if (!ts.length) return say('Write an expression such as A ∪ B.', 'اكتب تعبيرًا مثل \u2066A ∪ B\u2069.');
   let p = 0;
   let depth = 0;
   const op = () => {
@@ -174,11 +174,11 @@ export const setExpr: Reader<SetExpr> = (text) => {
       p++;
     }
     const t = ts[p++];
-    if (!t) throw new Wrong('A set is missing at the end.', 'تنقص مجموعة في نهاية العبارة.');
+    if (!t) throw new Wrong('A set is missing at the end.', 'تنقص مجموعة في نهاية التعبير.');
     if (t.t !== 'set' && t.t !== 'open')
       throw new Wrong(
         `A set is expected at part ${p} of the expression.`,
-        `يجب أن يكون الجزء رقم ${p} من العبارة مجموعة.`,
+        `يجب أن يكون الجزء رقم ${p} من التعبير مجموعة.`,
       );
     let a = t.t === 'set' ? leaf(t.v) : expr();
     if (t.t === 'open') {
@@ -199,7 +199,7 @@ export const setExpr: Reader<SetExpr> = (text) => {
         ts[p].t === 'close'
           ? 'There is a closing bracket too many.'
           : `An operation is missing before part ${p + 1} of the expression.`,
-        ts[p].t === 'close' ? 'يوجد قوس إغلاق زائد.' : `تنقص عملية قبل الجزء رقم ${p + 1} من العبارة.`,
+        ts[p].t === 'close' ? 'يوجد قوس إغلاق زائد.' : `تنقص عملية قبل الجزء رقم ${p + 1} من التعبير.`,
       );
     return ok(e);
   } catch (e) {

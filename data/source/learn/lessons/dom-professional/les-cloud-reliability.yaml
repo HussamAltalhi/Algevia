@@ -69,7 +69,7 @@ examples:
   - id: ex-rel-parallel
     title: { en: 'A second server', ar: 'خادم ثانٍ' }
     problem:
-      - p: { en: 'A web server has the availability $0.95$. A second one of the same kind, independent of the first, is added, and each can carry the whole load. By which factor does the unavailability shrink?', ar: 'توافر خادم ويب $0.95$. نضيف خادمًا ثانيًا من النوع نفسه، مستقلًا عن الأول، ويستطيع كل منهما أن يحمل العبء كله. بأي معامل يصغر عدم التوافر؟' }
+      - p: { en: 'A web server has the availability $0.95$. A second one of the same kind, independent of the first, is added, and each can carry the whole load. By which factor does the unavailability shrink?', ar: 'توافر خادم ويب $0.95$. نضيف خادمًا ثانيًا من النوع نفسه، مستقلًا عن الأول، ويستطيع كل منهما أن يتحمل الحمل كله. بأي معامل يصغر عدم التوافر؟' }
     given: { a: '0.95' }
     steps:
       - text: { en: 'Both must be down together.', ar: 'لا يتوقف النظام إلا إذا تعطّل الاثنان معًا.' }
@@ -91,7 +91,7 @@ examples:
         alt: { en: 'Requests go from LB to S1 or S2 and from both to DB.', ar: 'تنتقل الطلبات من LB إلى S1 أو S2، ومن كليهما إلى DB.' }
     given: { L: '0.999', S: '0.98', D: '0.99' }
     steps:
-      - text: { en: 'Replace the group in parallel by one component first.', ar: 'استبدل أولًا بالمجموعة التي على التوازي مكوّنًا واحدًا.' }
+      - text: { en: 'Replace the group in parallel by one component first.', ar: 'ضع أولًا مكوّنًا واحدًا مكان المجموعة التي على التوازي.' }
         math: '1 - 0.02 \cdot 0.02 = 0.9996'
       - text: { en: 'Now three components stand in series.', ar: 'الآن بقيت ثلاثة مكونات على التوالي.' }
         math: '0.999 \cdot 0.9996 \cdot 0.99 = 0.988614396'
@@ -184,8 +184,8 @@ mistakes:
     right: { en: 'All components are needed at once: multiply. Two components with $0.9$ give $0.81$, not $0.9$.', ar: 'المكونات لازمة كلها في الوقت نفسه: اضرب. مكوّنان توافر كل منهما $0.9$ يعطيان $0.81$، لا $0.9$.' }
   - wrong: { en: 'Adding availabilities in parallel.', ar: 'جمع قيم التوافر على التوازي.' }
     right: { en: 'Two components with $0.9$ would give $1.8$, and no availability exceeds $1$. Multiply the unavailabilities.', ar: 'مكوّنان توافر كل منهما $0.9$ سيعطيان $1.8$، ولا يتجاوز أي توافر $1$. اضرب قيم عدم التوافر.' }
-  - wrong: { en: 'Counting two servers as a reserve although each one alone is overloaded.', ar: 'اعتبار خادمين احتياطًا مع أن أحدهما وحده لا يتحمل العبء.' }
-    right: { en: 'If the load needs both, they stand in series. The pair is then less available than a single server, not more.', ar: 'إذا كان العبء يحتاج إلى الاثنين معًا فهما على التوالي. وعندئذ يكون توافرهما معًا أقل من توافر خادم واحد، لا أكثر.' }
+  - wrong: { en: 'Counting two servers as a reserve although each one alone is overloaded.', ar: 'اعتبار خادمين احتياطًا مع أن أحدهما وحده لا يتحمل الحمل.' }
+    right: { en: 'If the load needs both, they stand in series. The pair is then less available than a single server, not more.', ar: 'إذا كان الحمل يحتاج إلى الاثنين معًا فهما على التوالي. وعندئذ يكون توافرهما معًا أقل من توافر خادم واحد، لا أكثر.' }
 summary:
   - { en: 'In series all components are needed: multiply the availabilities.', ar: 'على التوالي تلزم كل المكونات: اضرب قيم التوافر.' }
   - { en: 'In parallel one is enough: multiply the unavailabilities and subtract from $1$.', ar: 'على التوازي يكفي واحد: اضرب قيم عدم التوافر واطرح من $1$.' }

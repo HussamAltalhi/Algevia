@@ -5,9 +5,11 @@
     - { tex: 'x', means: { en: 'the value', ar: 'القيمة' } }
     - { tex: '\mu', means: { en: 'the mean of the distribution', ar: 'متوسط التوزيع' } }
     - { tex: '\sigma', means: { en: 'its standard deviation', ar: 'انحرافه المعياري' } }
+  assumptions:
+    - { en: 'For the areas from the table of the normal distribution, the quantity is at least approximately normally distributed. The z-value itself does not need this.', ar: 'لاستعمال مساحات جدول التوزيع الطبيعي يكون المقدار موزعًا توزيعًا طبيعيًا ولو تقريبًا. أما القيمة المعيارية نفسها فلا تحتاج إلى ذلك.' }
   conditions:
     - { en: '$\sigma > 0$.', ar: 'الشرط $\sigma > 0$.' }
-    - { en: 'The z-value can be calculated in every distribution that has a mean and a standard deviation. The areas from the table of the normal distribution may be used only when the quantity is at least approximately normally distributed.', ar: 'يمكن حساب القيمة المعيارية في كل توزيع له متوسط وانحراف معياري. أما مساحات جدول التوزيع الطبيعي فلا تُستعمل إلا إذا كان توزيع المقدار طبيعيًا ولو تقريبًا.' }
+    - { en: 'The distribution has a mean and a standard deviation.', ar: 'للتوزيع متوسط وانحراف معياري.' }
   example:
     id: ex-fml-z-value
     title: { en: 'Back from z to the value', ar: 'العودة من القيمة المعيارية إلى القيمة' }
@@ -26,8 +28,9 @@
   variables:
     - { tex: '\sigma', means: { en: 'the standard deviation of the population', ar: 'الانحراف المعياري للمجتمع' } }
     - { tex: 'n', means: { en: 'the number of values in the sample', ar: 'عدد القيم في العينة' } }
-  conditions:
+  assumptions:
     - { en: 'The values are drawn at random and independently of each other. This holds approximately without replacement when the sample is a small part of the population.', ar: 'تُسحب القيم عشوائيًا ومستقلة بعضها عن بعض. ويصح ذلك تقريبًا عند السحب دون إرجاع إذا كانت العينة جزءًا صغيرًا من المجتمع.' }
+  conditions:
     - { en: 'If $\sigma$ is unknown, it is replaced by the standard deviation $s$ of the sample (divide by $n - 1$); the result is then an estimate itself.', ar: 'إذا كان $\sigma$ مجهولًا وُضع مكانه الانحراف المعياري للعينة $s$ (بالقسمة على $n - 1$)، وتكون النتيجة عندئذ تقديرًا أيضًا.' }
   example:
     id: ex-fml-standard-error
@@ -49,8 +52,9 @@
     - { tex: '\bar{x}', means: { en: 'the mean of the sample', ar: 'متوسط العينة' } }
     - { tex: 'z^{*}', means: { en: 'the critical value of the confidence level: about $1.645$ for 90 %, $1.96$ for 95 %, $2.576$ for 99 %', ar: 'القيمة الحرجة لمستوى الثقة: نحو $1.645$ عند 90 % و$1.96$ عند 95 % و$2.576$ عند 99 %' } }
     - { tex: '\frac{\sigma}{\sqrt{n}}', means: { en: 'the standard error', ar: 'الخطأ المعياري' } }
-  conditions:
+  assumptions:
     - { en: 'The values are drawn at random and independently, and their distribution is normal or $n$ is large.', ar: 'تُسحب القيم عشوائيًا ومستقلة بعضها عن بعض، ويكون توزيعها طبيعيًا أو يكون $n$ كبيرًا.' }
+  conditions:
     - { en: 'If $\sigma$ is unknown, use the sample value $s$ and, instead of $z^{*}$, the critical value of the t distribution with $n - 1$ degrees of freedom. For large $n$ the two critical values are almost equal.', ar: 'إذا كان $\sigma$ مجهولًا فاستعمل قيمة العينة $s$، واستعمل بدل $z^{*}$ القيمة الحرجة لتوزيع t بدرجات حرية عددها $n - 1$. وعندما يكون $n$ كبيرًا تتساوى القيمتان الحرجتان تقريبًا.' }
   example:
     id: ex-fml-confidence-interval
@@ -76,8 +80,11 @@
     - { tex: 'E', means: { en: 'the largest margin of error that is acceptable', ar: 'أكبر هامش خطأ مقبول' } }
     - { tex: 'z^{*}', means: { en: 'the critical value of the confidence level', ar: 'القيمة الحرجة لمستوى الثقة' } }
     - { tex: '\sigma', means: { en: 'the standard deviation of the population, known or estimated in advance', ar: 'الانحراف المعياري للمجتمع، معلومًا أو مقدّرًا مسبقًا' } }
+    - { tex: 'n', means: { en: 'the number of values needed', ar: 'عدد القيم اللازمة' } }
+  assumptions:
+    - { en: 'The values will be drawn at random and independently of each other.', ar: 'ستُسحب القيم عشوائيًا ومستقلة بعضها عن بعض.' }
   conditions:
-    - { en: 'Independent random draws. The result is rounded up to the next whole number, never down.', ar: 'سحوبات عشوائية مستقلة. وتُقرَّب النتيجة إلى العدد الصحيح الأكبر التالي، لا إلى الأصغر أبدًا.' }
+    - { en: 'The result is rounded up to the next whole number, never down.', ar: 'تُقرَّب النتيجة إلى العدد الصحيح الأكبر التالي، لا إلى الأصغر أبدًا.' }
     - { en: 'With an estimated $\sigma$ the number is a plan, not a guarantee.', ar: 'إذا كان $\sigma$ مقدّرًا فالعدد خطة لا ضمان.' }
   example:
     id: ex-fml-sample-size
@@ -97,9 +104,12 @@
   variables:
     - { tex: 'S_{xy}', means: { en: 'the sum of the products of the deviations', ar: 'مجموع حواصل ضرب الانحرافات' } }
     - { tex: 'S_{xx},\; S_{yy}', means: { en: 'the sums of the squared deviations of $x$ and of $y$', ar: 'مجموعا مربعات انحرافات $x$ وانحرافات $y$' } }
+    - { tex: 'n', means: { en: 'the number of pairs $(x_i, y_i)$', ar: 'عدد الأزواج $(x_i, y_i)$' } }
+    - { tex: '\bar{x},\; \bar{y}', means: { en: 'the two means', ar: 'المتوسطان' } }
+  assumptions:
+    - { en: 'The relationship is roughly linear. The coefficient describes no other kind, so look at the points first.', ar: 'العلاقة خطية تقريبًا. فالمعامل لا يصف غيرها، ولذلك انظر إلى النقاط أولًا.' }
   conditions:
     - { en: 'Neither quantity is constant, so $S_{xx} > 0$ and $S_{yy} > 0$.', ar: 'ليس أي من المقدارين ثابتًا، أي $S_{xx} > 0$ و$S_{yy} > 0$.' }
-    - { en: 'The coefficient describes a linear relationship. Look at the points before you interpret it.', ar: 'يصف المعامل علاقة خطية. فانظر إلى النقاط قبل تفسيره.' }
   example:
     id: ex-fml-correlation
     title: { en: 'Three points', ar: 'ثلاث نقاط' }
@@ -130,6 +140,9 @@
     - { tex: 'w', means: { en: 'the slope: change of the prediction when $x$ grows by $1$', ar: 'الميل: مقدار تغيّر التنبؤ عندما يزداد $x$ بمقدار $1$' } }
     - { tex: 'b', means: { en: 'the prediction for $x = 0$', ar: 'التنبؤ عند $x = 0$' } }
     - { tex: 'S_{xy},\; S_{xx}', means: { en: 'the sum of the products of the deviations and the sum of the squared deviations of $x$', ar: 'مجموع حواصل ضرب الانحرافات ومجموع مربعات انحرافات $x$' } }
+    - { tex: '\bar{x},\; \bar{y}', means: { en: 'the two means', ar: 'المتوسطان' } }
+  assumptions:
+    - { en: 'Within the range of the data the relationship is roughly linear.', ar: 'العلاقة خطية تقريبًا ضمن مجال البيانات.' }
   conditions:
     - { en: '$S_{xx} > 0$: the values of $x$ are not all equal.', ar: 'الشرط $S_{xx} > 0$، أي أن قيم $x$ ليست كلها متساوية.' }
     - { en: 'The line minimises the squared vertical distances and serves to predict $y$ from $x$, within the range of the data.', ar: 'يجعل هذا الخط مجموع مربعات المسافات الرأسية أصغر ما يمكن، ويفيد في التنبؤ بالمقدار $y$ من $x$ ضمن مجال البيانات.' }
@@ -156,8 +169,9 @@
     - { tex: 's_1^2,\; s_2^2', means: { en: 'the sample variances (dividing by one less than the group size)', ar: 'تباينا العينتين (بالقسمة على حجم المجموعة ناقص واحد)' } }
     - { tex: 'n_1,\; n_2', means: { en: 'the group sizes', ar: 'حجما المجموعتين' } }
     - { tex: 's_p', means: { en: 'the pooled standard deviation', ar: 'الانحراف المعياري المشترك' } }
-  conditions:
+  assumptions:
     - { en: 'Two separate groups whose spreads are similar. For very different spreads, say which standard deviation is used.', ar: 'مجموعتان منفصلتان تشتتهما متقارب. وإذا اختلف التشتت كثيرًا فاذكر أي انحراف معياري استعملت.' }
+  conditions:
     - { en: '$s_p > 0$.', ar: 'الشرط $s_p > 0$.' }
   example:
     id: ex-fml-cohens-d
@@ -185,8 +199,9 @@
     - { tex: 'X', means: { en: 'the number of false alarms', ar: 'عدد الإنذارات الكاذبة' } }
     - { tex: 'm', means: { en: 'the number of tests', ar: 'عدد الاختبارات' } }
     - { tex: '\alpha', means: { en: 'the significance level of each test', ar: 'مستوى الدلالة لكل اختبار' } }
-  conditions:
+  assumptions:
     - { en: 'All $m$ null hypotheses are true, the tests are independent, and each one rejects with probability $\alpha$.', ar: 'كل الفرضيات الصفرية وعددها $m$ صحيحة، والاختبارات مستقلة، وكل منها يرفض باحتمال $\alpha$.' }
+  conditions:
     - { en: 'Without independence the equation may fail, but the probability is still at most $m\alpha$. Testing each hypothesis at $\frac{\alpha}{m}$ therefore keeps it at or below $\alpha$ (Bonferroni correction).', ar: 'دون الاستقلال قد لا تصح المساواة، لكن الاحتمال يبقى غير زائد على $m\alpha$. ولذلك فإن اختبار كل فرضية عند $\frac{\alpha}{m}$ يبقيه غير زائد على $\alpha$ (تصحيح بونفيروني).' }
   example:
     id: ex-fml-familywise-error

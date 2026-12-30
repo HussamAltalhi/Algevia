@@ -6,7 +6,7 @@ import { MAX_INPUT, ParseError, evalExact, parse, type Node } from '../core/expr
 import { Rat, lcmBig } from '../core/rational.ts';
 import { Rng } from '../core/rng.ts';
 import { exprTex } from '../learning/forms.ts';
-import { BoolError, boolVars, evalBool, parseBool, type BExpr } from '../viz/models.ts';
+import { BoolError, boolVars, evalBool, MAX_BOOL, parseBool, type BExpr } from '../viz/models.ts';
 
 export const TUTOR_KINDS = ['arithmetic', 'equation', 'system', 'boolean', 'table'] as const;
 export type TutorKind = (typeof TUTOR_KINDS)[number];
@@ -636,7 +636,8 @@ export function ownProblem(kind: TutorKind, lines: string[]): TutorProblem | { c
   }
   const e = src.length === 1 ? tryBool(src[0]) : null;
   if (!e || !boolVars(e).length) return { code: 'boolean' };
-  return { kind, lines: [boolText(e)] };
+  const text = boolText(e); // ↔ and → are written out, so that a short line can become a long one
+  return text.length > MAX_BOOL ? { code: 'long' } : { kind, lines: [text] };
 }
 
 // ------------------------------------------------------------------ checking a step

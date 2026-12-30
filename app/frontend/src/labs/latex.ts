@@ -1,5 +1,5 @@
 // LaTeX equation editor (E10): what may be typed, and what the renderer objected to. The rendering itself, its trust and
-// its limits are those of the app (renderTex in ui/kit.tsx); this module never renders.
+// its limits are those of the app (renderTex in ui/math.tsx); this module never renders.
 import { macroIn } from '../core/tex.ts';
 import { ok, say, bad, type Read, type Reader } from './read.ts';
 

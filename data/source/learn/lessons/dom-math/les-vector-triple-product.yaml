@@ -238,7 +238,7 @@ checks:
     ask:
       - p:
           en: 'You know $\mathbf{a}\cdot\mathbf{b} = 3$ and $\mathbf{a}\cdot\mathbf{c} = -2$. Which expression equals $\mathbf{a}\times(\mathbf{b}\times\mathbf{c})$?'
-          ar: 'تعرف أن $\mathbf{a}\cdot\mathbf{b} = 3$ و$\mathbf{a}\cdot\mathbf{c} = -2$. أي عبارة تساوي $\mathbf{a}\times(\mathbf{b}\times\mathbf{c})$؟'
+          ar: 'تعرف أن $\mathbf{a}\cdot\mathbf{b} = 3$ و$\mathbf{a}\cdot\mathbf{c} = -2$. أي تعبير يساوي $\mathbf{a}\times(\mathbf{b}\times\mathbf{c})$؟'
     options:
       - { en: '$3\mathbf{b} + 2\mathbf{c}$', ar: '$3\mathbf{b} + 2\mathbf{c}$' }
       - { en: '$-2\mathbf{b} + 3\mathbf{c}$', ar: '$-2\mathbf{b} + 3\mathbf{c}$' }
@@ -252,6 +252,6 @@ checks:
       by: claims
       claims:
         - '[i for i, o in enumerate(given.options) if Matrix([given.ab, given.ac, 5]).cross(Matrix([1, 0, 0]).cross(Matrix([0, 1, 0]))) == o[0] * Matrix([1, 0, 0]) + o[1] * Matrix([0, 1, 0])] == [answer]'
-practice: { categories: [C11], tool: vectors }
+practice: { categories: [C11] }
 related: [les-det-2x2, les-det-3x3, les-rank-basis-orthogonality]
 provenance: { text: original, data: synthetic }

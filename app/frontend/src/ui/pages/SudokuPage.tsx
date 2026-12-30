@@ -3,11 +3,11 @@ import { Eye, EyeOff, PencilLine, Printer, X } from 'lucide-react';
 import type { Difficulty } from '../../core/types.ts';
 import type { SudokuPuzzle, SudokuSize } from '../../engines/puzzles/sudoku.ts';
 import { runInWorker } from '../../workers/client.ts';
-import { Btn, Card, Field, LevelBadge, Select, useT } from '../kit.tsx';
+import { Btn, Card, Field, LevelBadge, NumInput, Select, useT } from '../kit.tsx';
 import { LessonLink } from '../lessonLink.tsx';
 import { PageHeader } from '../parts.tsx';
 import { SudokuGrid } from '../puzzles.tsx';
-import { SudokuPlay } from '../play.tsx';
+import { solutionShown, SudokuPlay } from '../play.tsx';
 import { usePuzzleResume, type PuzzleHandover } from '../../learning/launch.ts';
 import { puzzleAddress } from '../nav.ts';
 import type { PuzzleResume, SudokuState } from '../../learning/puzzleplay.ts';
@@ -29,6 +29,10 @@ export default function SudokuPage() {
   const [seed, setSeed] = useState(() => Math.random().toString(36).slice(2, 8));
   const [list, setList] = useState<SudokuPuzzle[]>(() => (initP ? [initP] : []));
   const [shown, setShown] = useState<Set<string>>(new Set());
+  const show = (ids: string[]) => {
+    setShown(new Set(ids));
+    solutionShown(ids);
+  };
   // FB-06: the puzzle being solved on screen (one at a time; its result is recorded)
   const [playing, setPlaying] = useState<string | null>(() => initP?.id ?? null);
   const [busy, setBusy] = useState<{ n: number; cancel: () => void } | null>(null);
@@ -113,14 +117,7 @@ export default function SudokuPage() {
             </Select>
           </Field>
           <Field label={t('common.quantity')}>
-            <input
-              type="number"
-              min={1}
-              max={200}
-              value={qty}
-              onChange={(e) => setQty(Math.max(1, Math.min(200, Number(e.target.value))))}
-              className="focus-ring w-20 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
-            />
+            <NumInput min={1} max={200} value={qty} onValue={setQty} className="w-20 px-2 py-1.5" />
           </Field>
           <Field label={t('common.seed')}>
             <input
@@ -146,7 +143,7 @@ export default function SudokuPage() {
           </a>
           {list.length > 0 && (
             <>
-              <Btn onClick={() => setShown(new Set(list.map((p) => p.id)))}>
+              <Btn onClick={() => show(list.map((p) => p.id).filter((id) => id !== playing))}>
                 <Eye size={14} /> {t('practice.showAllAnswers')}
               </Btn>
               <Btn onClick={() => setShown(new Set())}>
@@ -202,21 +199,17 @@ export default function SudokuPage() {
               >
                 <PencilLine size={14} /> {playing === p.id ? t('play.stop') : t('play.solveHere')}
               </Btn>
-              <Btn
-                variant="ghost"
-                className="mt-1"
-                aria-pressed={s}
-                onClick={() =>
-                  setShown((x) => {
-                    const n = new Set(x);
-                    if (n.has(p.id)) n.delete(p.id);
-                    else n.add(p.id);
-                    return n;
-                  })
-                }
-              >
-                {s ? <EyeOff size={14} /> : <Eye size={14} />} {s ? t('sudoku.hideSolution') : t('sudoku.showSolution')}
-              </Btn>
+              {playing !== p.id && (
+                <Btn
+                  variant="ghost"
+                  className="mt-1"
+                  aria-pressed={s}
+                  onClick={() => show(s ? [...shown].filter((id) => id !== p.id) : [...shown, p.id])}
+                >
+                  {s ? <EyeOff size={14} /> : <Eye size={14} />}{' '}
+                  {s ? t('sudoku.hideSolution') : t('sudoku.showSolution')}
+                </Btn>
+              )}
             </Card>
           );
         })}

@@ -54,6 +54,7 @@ export async function printCustom(
     ...fonts,
     gapPt: GAP_PT,
     design: PRINT_DESIGN,
+    rules: true,
     labels: {
       title,
       answers: L('wb.title.answers'),

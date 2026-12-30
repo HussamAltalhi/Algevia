@@ -1,7 +1,8 @@
 // Algevia 3.5 Release Q: 3D vectors and the cross product. Integer vectors u, v (and optionally w) in −9…9; every
 // result except the angle in degrees is exact (src/viz/vec3.ts). The drawing is a rotatable orthographic projection.
 import { useState } from 'react';
-import { Btn, Card, Field, MathTex, useT } from '../kit.tsx';
+import { Btn, Card, Field, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { Legend, SERIES } from './Plot.tsx';
 import {
   crossTex,
@@ -164,12 +165,18 @@ function Arrow({ tip, d }: { tip: { x: number; y: number }; d: Drawn }) {
   );
 }
 
-export default function Vectors3D() {
+export interface VectorsStart {
+  u: V3;
+  v: V3;
+  /** the third vector, for the triple product */
+  w?: V3;
+}
+export default function Vectors3D({ start }: { start: VectorsStart }) {
   const t = useT();
-  const [u, setU] = useState<V3>([1, 2, 0]);
-  const [v, setV] = useState<V3>([0, 1, 3]);
-  const [w, setW] = useState<V3>([1, 0, 1]);
-  const [useW, setUseW] = useState(false);
+  const [u, setU] = useState<V3>(start.u);
+  const [v, setV] = useState<V3>(start.v);
+  const [w, setW] = useState<V3>(start.w ?? [1, 0, 1]);
+  const [useW, setUseW] = useState(!!start.w);
   const [az, setAz] = useState(AZ0);
   const [el, setEl] = useState(EL0);
 
@@ -238,7 +245,7 @@ export default function Vectors3D() {
             width="100%"
             className="mx-auto block max-w-[440px] rounded-md border border-line bg-surface"
             role="img"
-            aria-label={t('viz.vec3.svgLabel')}
+            aria-label={useW ? `${t('viz.vec3.svgLabel')} · ${t('labs.vec3.w')}` : t('viz.vec3.svgLabel')}
             data-testid="vec3-svg"
             direction="ltr"
           >

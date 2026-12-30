@@ -1,9 +1,10 @@
 // Functions and equations: curves, zeros and domains from the parsed expression.
 import { useMemo, useState } from 'react';
-import { Card, Field, MathTex, useT } from '../kit.tsx';
+import { Card, Field, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { compile, toTex } from '../../viz/expr.ts';
-import { fmt, roots, domainOver, samplePieces, type DomainPiece, type Pt } from '../../viz/numeric.ts';
-import { DASHES, Legend, Plot, SERIES, type Curve, type Dot } from './Plot.tsx';
+import { eqTex, fmt, roots, domainOver, samplePieces, type DomainPiece, type Pt } from '../../viz/numeric.ts';
+import { DASHES, Legend, Plot, SERIES, type Curve, type Dot, type View } from './Plot.tsx';
 import { DEFAULT_VIEW, ExprInput, Note, PARAMS, ViewControls, useParsed } from './controls.tsx';
 
 // ------------------------------------------------------------------ functions and equations
@@ -11,12 +12,30 @@ import { DEFAULT_VIEW, ExprInput, Note, PARAMS, ViewControls, useParsed } from '
 const intervalText = (p: DomainPiece) =>
   `${p.closedLo ? '[' : '('}${p.edgeLo ? '⋯' : ''}${fmt(p.lo)}, ${fmt(p.hi)}${p.edgeHi ? '⋯' : ''}${p.closedHi ? ']' : ')'}`;
 
-export default function FunctionsTool() {
+/** A point as text; ≈ unless the shown digits are the whole value (`sure`: they were put in and fit). */
+const pointText = (p: Pt, onAxis: boolean, sure: boolean) => {
+  const shown = onAxis ? fmt(p.x) : `(${fmt(p.x)}, ${fmt(p.y)})`;
+  return sure && eqTex(p.x) === '=' && eqTex(p.y) === '=' ? shown : `≈ ${shown}`;
+};
+/** A zero of `f` as it is shown: the rounded x when that is exactly a zero (`sure`). The search may end just beside 0. */
+const zeroAt = (f: (x: number) => number, x: number) => {
+  const shown = Math.abs(x) < 1e-9 ? 0 : +x.toPrecision(6);
+  return f(shown) === 0 ? { x: shown, sure: true } : { x, sure: false };
+};
+
+export interface FunctionsStart {
+  /** one to three expressions */
+  src: string[];
+  params?: { a: number; b: number; c: number };
+  view?: View;
+}
+export default function FunctionsTool({ start }: { start: FunctionsStart }) {
   const t = useT();
   const vars = useMemo(() => ['x', ...PARAMS], []);
-  const [srcs, setSrcs] = useState(['x^2 - 2', 'sin(x)', '']);
-  const [params, setParams] = useState<Record<string, number>>({ a: 1, b: 0, c: 0 });
-  const [view, setView] = useState(DEFAULT_VIEW);
+  const window = start.view ?? DEFAULT_VIEW;
+  const [srcs, setSrcs] = useState([0, 1, 2].map((i) => start.src[i] ?? ''));
+  const [params, setParams] = useState<Record<string, number>>(start.params ?? { a: 1, b: 0, c: 0 });
+  const [view, setView] = useState(window);
   const p0 = useParsed(srcs[0], vars);
   const p1 = useParsed(srcs[1], vars);
   const p2 = useParsed(srcs[2], vars);
@@ -29,17 +48,17 @@ export default function FunctionsTool() {
     f ? [{ pieces: samplePieces(f, view.x0, view.x1, 800, jump), color: SERIES[i], dash: DASHES[i] }] : [],
   );
   const facts = useMemo(() => {
-    const out: { key: string; label: string; pts: Pt[] }[] = [];
+    const out: { key: string; label: string; pts: (Pt & { sure: boolean })[] }[] = [];
     fns.forEach((f, i) => {
       if (!f) return;
       out.push({
         key: `r${i}`,
         label: t('viz.fn.roots', { f: names[i] }),
-        pts: roots(f, view.x0, view.x1).map((x) => ({ x, y: 0 })),
+        pts: roots(f, view.x0, view.x1).map((x) => ({ ...zeroAt(f, x), y: 0 })),
       });
       const y = f(0);
       if (Number.isFinite(y) && view.x0 <= 0 && view.x1 >= 0)
-        out.push({ key: `y${i}`, label: t('viz.fn.yint', { f: names[i] }), pts: [{ x: 0, y }] });
+        out.push({ key: `y${i}`, label: t('viz.fn.yint', { f: names[i] }), pts: [{ x: 0, y, sure: true }] });
     });
     for (let i = 0; i < 3; i++)
       for (let j = i + 1; j < 3; j++) {
@@ -49,7 +68,10 @@ export default function FunctionsTool() {
         out.push({
           key: `i${i}${j}`,
           label: t('viz.fn.meet', { f: names[i], g: names[j] }),
-          pts: roots((x) => f(x) - g(x), view.x0, view.x1).map((x) => ({ x, y: f(x) })),
+          pts: roots((x) => f(x) - g(x), view.x0, view.x1).map((x) => {
+            const at = zeroAt((v) => f(v) - g(v), x);
+            return { ...at, y: f(at.x) };
+          }),
         });
       }
     return out;
@@ -108,12 +130,14 @@ export default function FunctionsTool() {
           ))}
         </div>
       )}
-      <ViewControls view={view} setView={setView} reset={() => setView(DEFAULT_VIEW)} />
+      <ViewControls view={view} setView={setView} reset={() => setView(window)} />
       <Plot
         view={view}
         curves={curves}
         dots={dots}
-        label={t('viz.tool.functions')}
+        label={t('viz.fn.graph', {
+          list: srcs.flatMap((s, i) => (fns[i] ? [`${names[i]}(x) = ${s}`] : [])).join('; '),
+        })}
         hover={(x) =>
           fns.flatMap((f, i) => (f ? [{ label: `${names[i]}(x)`, color: SERIES[i], value: fmt(f(x), 5) }] : []))
         }
@@ -133,7 +157,7 @@ export default function FunctionsTool() {
                 <span className="text-sub">{f.label}: </span>
                 {f.pts.length ? (
                   <span dir="ltr" className="tabular-nums">
-                    {f.pts.map((p) => (f.key.startsWith('r') ? fmt(p.x) : `(${fmt(p.x)}, ${fmt(p.y)})`)).join(';  ')}
+                    {f.pts.map((p) => pointText(p, f.key.startsWith('r'), p.sure)).join(';  ')}
                   </span>
                 ) : (
                   t('viz.none')
@@ -167,7 +191,7 @@ export default function FunctionsTool() {
                     </span>
                     {Number.isFinite(r.lo) ? (
                       <span dir="ltr" className="tabular-nums">
-                        [{fmt(r.lo)}, {fmt(r.hi)}]
+                        ≈ [{fmt(r.lo)}, {fmt(r.hi)}]
                       </span>
                     ) : (
                       t('viz.none')

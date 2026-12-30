@@ -6,7 +6,7 @@ import type { Bi } from '../learn/types.ts';
 export type LabKind = 'lab' | 'tool';
 export interface LabEntry {
   id: string;
-  /** requirement of docs/ALGEVIA_4_REQUIREMENTS.md */
+  /** requirement of docs/ALGEVIA_4_REQUIREMENTS.md, or the decision an older one comes from */
   req: string;
   kind: LabKind;
   area: 'math' | 'cs';
@@ -16,6 +16,10 @@ export interface LabEntry {
   lessons: string[];
   categories: string[];
   related: string[];
+  /** the view that belongs to a lesson or a category, when it is not the first one */
+  at: Record<string, string>;
+  /** the page of the menu it has for itself; the others open on the pages of the laboratories and the tools */
+  page?: 'viz';
 }
 
 const e = (
@@ -27,19 +31,49 @@ const e = (
   lessons: string,
   categories: string,
   related = '',
-): LabEntry => ({
-  id,
-  req,
-  kind: req[0] === 'B' ? 'lab' : 'tool',
-  area,
-  title: { en: title[0], ar: title[1] },
-  goal: { en: goal[0], ar: goal[1] },
-  lessons: lessons.split(' ').map((l) => `les-${l}`),
-  categories: categories.split(' ').filter(Boolean),
-  related: related.split(' ').filter(Boolean),
-});
+): LabEntry => {
+  const at: Record<string, string> = {};
+  // "eigenvalues@plane": the lesson opens this view
+  const read = (list: string, start = '') =>
+    list
+      .split(' ')
+      .filter(Boolean)
+      .map((x) => {
+        const [name, view] = x.split('@') as [string, string?];
+        if (view) at[start + name] = view;
+        return start + name;
+      });
+  return {
+    id,
+    req,
+    kind: req[0] === 'E' ? 'tool' : 'lab',
+    area,
+    title: { en: title[0], ar: title[1] },
+    goal: { en: goal[0], ar: goal[1] },
+    lessons: read(lessons, 'les-'),
+    categories: read(categories),
+    related: read(related),
+    at,
+  };
+};
 
 export const LABS: LabEntry[] = [
+  {
+    ...e(
+      'D-67',
+      'functions',
+      'math',
+      ['Graphing & Visualisation', 'الرسوم البيانية والتمثيل'],
+      [
+        'Draw up to three functions, change their parameters and read roots, intersections and domains.',
+        'ارسم حتى ثلاث دوال، وغيّر معاملاتها، واقرأ جذورها ونقاط تقاطعها ومجالاتها.',
+      ],
+      'linear-equation linear-equation-fractions linear-equation-brackets quadratic-equation exponents-logarithms trigonometry sequences-series complexity',
+      'C04 C05 C06 C21 C25 C26 C29',
+      'calculus numerical-methods',
+    ),
+    page: 'viz',
+  },
   e(
     'B01',
     'linear-algebra',
@@ -49,8 +83,8 @@ export const LABS: LabEntry[] = [
       'Follow every row operation of an elimination and see what a matrix does to the plane.',
       'تابع كل عملية صفية في الحذف، وانظر ماذا تفعل المصفوفة بالمستوى.',
     ],
-    'gaussian-elimination gauss-jordan det-2x2 det-3x3 eigenvalues rank-basis-orthogonality',
-    'C08 C07 C01-A C01-B C19 C36',
+    'gaussian-elimination gauss-jordan linear-system cramer@determinant det-2x2@determinant det-3x3@determinant eigenvalues@plane vector-triple-product@space rank-basis-orthogonality@space',
+    'C08 C07 C03 C02@determinant C01-A@determinant C01-B@determinant C19@plane C11@space C36@space',
     'matrix-calculator',
   ),
   e(
@@ -62,9 +96,9 @@ export const LABS: LabEntry[] = [
       'Move a point, a step or a limit and watch the tangent, the sum and the polynomial follow.',
       'حرّك نقطة أو خطوة أو حدًا، وراقب كيف يتبعها المماس والمجموع وكثيرة الحدود.',
     ],
-    'derivative integral trigonometry gradient-descent',
-    'C27 C28 C29',
-    'numerical-integration numerical-methods',
+    'derivative integral@integral trigonometry gradient-descent',
+    'C27 C28@integral C29',
+    'functions numerical-integration numerical-methods',
   ),
   e(
     'B03',
@@ -75,7 +109,7 @@ export const LABS: LabEntry[] = [
       'Change one value and see which measures move; draw samples and see how far their means spread.',
       'غيّر قيمة واحدة وانظر أي المقاييس يتحرك، واسحب عينات وانظر كم تتباعد متوسطاتها.',
     ],
-    'descriptive-statistics correlation-regression sampling-distribution confidence-intervals',
+    'descriptive-statistics correlation-regression@regression regression-models@regression sampling-methods@sampling sampling-distribution@sampling confidence-intervals@sampling',
     'C24',
     'statistics-calculator probability',
   ),
@@ -88,7 +122,7 @@ export const LABS: LabEntry[] = [
       'Compare exact probabilities with what a simulation gives, and see how evidence changes a probability.',
       'قارن الاحتمالات التامة بنتائج المحاكاة، وانظر كيف يغيّر الدليل الاحتمال.',
     ],
-    'probability combinatorics classification-metrics',
+    'probability combinatorics hypothesis-testing@distributions interpreting-results@bayes classification-metrics@bayes',
     'C23 C18',
     'statistics',
   ),
@@ -101,8 +135,8 @@ export const LABS: LabEntry[] = [
       'Watch sorting, searching and graph algorithms work on your own input and count their steps.',
       'شاهد خوارزميات الفرز والبحث والمخططات تعمل على مدخلاتك، وعُدّ خطواتها.',
     ],
-    'sorting-searching graph-algorithms complexity state-space-search heuristic-search',
-    'CS04 CS20 CS11',
+    'sorting-searching graph-algorithms@graph graph-theory@graph complexity state-space-search@graph heuristic-search@graph',
+    'CS04 CS20@graph CS11 C35@graph',
     'data-structures complexity-analyzer',
   ),
   e(
@@ -114,7 +148,7 @@ export const LABS: LabEntry[] = [
       'Insert and remove values and see the rule each structure keeps after every operation.',
       'أدخل القيم واحذفها، وانظر القاعدة التي تحافظ عليها كل بنية بعد كل عملية.',
     ],
-    'data-structures indexing',
+    'data-structures indexing@avl',
     'CS05',
     'algorithms',
   ),
@@ -127,7 +161,7 @@ export const LABS: LabEntry[] = [
       'Give functional dependencies and see closures, keys, the normal form and a decomposition that loses nothing.',
       'اكتب الاعتماديات الوظيفية وانظر الانغلاقات والمفاتيح والصيغة المعيارية وتفكيكًا لا يفقد شيئًا.',
     ],
-    'functional-dependencies normalisation er-model',
+    'functional-dependencies normalisation@decomposition er-model@er',
     'CS12 CS17 CS18',
     'sql',
   ),
@@ -151,10 +185,10 @@ export const LABS: LabEntry[] = [
     ['Digital logic', 'المنطق الرقمي'],
     [
       'Build a circuit from an expression, simplify it on a Karnaugh map and add numbers with gates.',
-      'ابنِ دائرة من عبارة، وبسّطها بمخطط كارنوف، واجمع الأعداد بالبوابات.',
+      'ابنِ دائرة من تعبير، وبسّطه بمخطط كارنوف، واجمع الأعداد بالبوابات.',
     ],
-    'logic-circuits boolean-algebra binary-arithmetic',
-    'CS02 C33 CS01',
+    'logic-circuits boolean-algebra@karnaugh binary-arithmetic@adders',
+    'CS02 C33@karnaugh CS01@adders',
     'boolean-expressions truth-table',
   ),
   e(
@@ -166,7 +200,7 @@ export const LABS: LabEntry[] = [
       'Schedule processes, replace pages and check whether a state is safe, one decision at a time.',
       'جدول العمليات، واستبدل الصفحات، وافحص هل الحالة آمنة، قرارًا بعد قرار.',
     ],
-    'cpu-scheduling memory-management synchronisation-deadlock processes-threads',
+    'cpu-scheduling memory-management@page-replacement synchronisation-deadlock@bankers processes-threads',
     'CS06 CS13 CS21 CS22',
   ),
   e(
@@ -176,9 +210,9 @@ export const LABS: LabEntry[] = [
     ['Networks', 'الشبكات'],
     [
       'Protect a message with a checksum, damage it, and follow a packet through routing tables.',
-      'احمِ رسالة بمجموع تحقق، ثم أفسدها، وتابع حزمة عبر جداول التوجيه.',
+      'احمِ رسالة بمجموع اختباري، ثم أفسدها، وتابع حزمة عبر جداول التوجيه.',
     ],
-    'error-detection routing network-protocols subnetting',
+    'error-detection routing@routing network-protocols@tcp subnetting@forwarding',
     'CS07 CS15 CS23 CS24',
     'subnet-calculator',
   ),
@@ -191,7 +225,7 @@ export const LABS: LabEntry[] = [
       'See why a linear programme has its best value in a corner, and how a step size decides about descent.',
       'انظر لماذا تقع القيمة المثلى للبرنامج الخطي في رأس من رؤوس منطقته، وكيف يحسم حجم الخطوة مصير الانحدار.',
     ],
-    'linear-programming gradient-descent',
+    'linear-programming gradient-descent@descent',
     'C30',
     'numerical-methods',
   ),
@@ -204,7 +238,7 @@ export const LABS: LabEntry[] = [
       'Edit an automaton, run words through it, make it deterministic and as small as possible.',
       'حرّر أوتوماتا، ومرّر فيه كلمات، واجعله حتميًا وبأقل عدد من الحالات.',
     ],
-    'finite-automata formal-languages pushdown-turing',
+    'finite-automata formal-languages pushdown-turing@pushdown',
     'CS08 CS25 CS26',
     'regular-expressions',
   ),
@@ -217,8 +251,8 @@ export const LABS: LabEntry[] = [
       'Compare how fast methods approach a zero, and when they fail.',
       'قارن سرعة اقتراب الطرق من صفر الدالة، ومتى تفشل.',
     ],
-    'numerical-methods gauss-seidel derivative',
-    'C31 C12',
+    'numerical-methods gauss-seidel@gauss-seidel derivative',
+    'C31 C12@gauss-seidel',
     'numerical-integration calculus',
   ),
   e(
@@ -230,8 +264,8 @@ export const LABS: LabEntry[] = [
       'Write a pattern, see which words it accepts and which automaton stands behind it.',
       'اكتب نمطًا، وانظر أي الكلمات يقبلها وأي أوتوماتا يقف وراءه.',
     ],
-    'formal-languages finite-automata',
-    'CS26 CS08',
+    'formal-languages finite-automata@automaton',
+    'CS26 CS08@automaton',
     'automata',
   ),
   e(
@@ -256,8 +290,8 @@ export const LABS: LabEntry[] = [
       'Add, multiply and invert matrices of fractions, with exact results.',
       'اجمع مصفوفات الكسور واضربها واحسب معكوسها بنتائج تامة.',
     ],
-    'matrix-notation matrix-equation cofactor-matrix matrix-polynomial det-3x3',
-    'C09 C10 C13 C14',
+    'matrix-notation matrix-equality matrix-equation cofactor-matrix@one matrix-polynomial det-3x3@one',
+    'C09 C10@one C13 C14',
     'linear-algebra',
   ),
   e(
@@ -269,7 +303,7 @@ export const LABS: LabEntry[] = [
       'Convert whole numbers and fractions between bases 2 to 36 and see each division.',
       'حوّل الأعداد الصحيحة والكسور بين الأساسات من 2 إلى 36، وانظر كل قسمة.',
     ],
-    'number-bases binary-arithmetic',
+    'number-bases binary-arithmetic@twos-complement',
     'C15 CS01',
     'text-encoding',
   ),
@@ -282,7 +316,7 @@ export const LABS: LabEntry[] = [
       'Get the measures of your own data as exact fractions, each with its formula.',
       'احصل على مقاييس بياناتك كسورًا تامة، ومع كل مقياس قانونه.',
     ],
-    'descriptive-statistics exploratory-analysis',
+    'descriptive-statistics exploratory-analysis chart-communication@frequencies',
     'C24',
     'statistics',
   ),
@@ -303,13 +337,13 @@ export const LABS: LabEntry[] = [
     'E06',
     'boolean-expressions',
     'cs',
-    ['Boolean expressions', 'العبارات المنطقية'],
+    ['Boolean expressions', 'التعابير البوليانية'],
     [
       'Simplify an expression, write its normal forms and test whether two expressions are equal.',
-      'بسّط عبارة، واكتب صيغها القياسية، واختبر هل العبارتان متكافئتان.',
+      'بسّط تعبيرًا، واكتب صيغه القياسية، واختبر هل التعبيران متكافئان.',
     ],
-    'boolean-algebra propositional-logic logic-circuits',
-    'C33 C32 CS02',
+    'boolean-algebra propositional-logic@equivalence logic-circuits@normal-forms',
+    'C33 C32@equivalence CS02',
     'truth-table digital-logic',
   ),
   e(
@@ -319,7 +353,7 @@ export const LABS: LabEntry[] = [
     ['Truth-table generator', 'مولّد جداول الصواب'],
     [
       'See an expression for every combination of its variables and take the table with you.',
-      'انظر قيمة العبارة عند كل تركيبة من متغيراتها، وانسخ الجدول.',
+      'انظر قيمة التعبير عند كل تركيبة من متغيراته، وانسخ الجدول.',
     ],
     'propositional-logic boolean-algebra',
     'C32 C33 CS02',
@@ -389,4 +423,5 @@ export const LABS: LabEntry[] = [
   ),
 ];
 export const labOf = (id: string | null): LabEntry | undefined => LABS.find((x) => x.id === id);
-export const labHref = (x: LabEntry) => `#/${x.kind === 'lab' ? 'labs' : 'tools'}?l=${x.id}`;
+export const labHref = (x: LabEntry, view?: string) =>
+  `#/${x.page ?? (x.kind === 'lab' ? 'labs' : 'tools')}?l=${x.id}${view ? `&p=${view}` : ''}`;

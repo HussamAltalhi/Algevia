@@ -1,17 +1,20 @@
 // Algevia 4.0 Release T (A01, A12): the Learning Center. The address says what is open, so every place can be linked:
 // #/learn · #/learn?d=<domain> · #/learn?s=<subject> (lessons, or its study guide with &g=1) · #/learn?l=<lesson>.
-import { findPlace, loadIndex, loadLesson, loadReference, useLoaded } from '../../learn/content.ts';
+import { findPlace, loadGuide, loadIndex, useLoaded } from '../../learn/content.ts';
 import { useLessonRecords, type LessonRecords } from '../../learn/records.ts';
 import type { IndexDomain, LearnIndex } from '../../learn/types.ts';
-import { Card, MathTex, useT } from '../kit.tsx';
+import { Card, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { catName } from '../learning.tsx';
 import { domainPack, PackControls, useLearnStates } from '../offline.tsx';
 import { EmptyState, PageHeader, ProgressBar, Tabs } from '../parts.tsx';
+import { useShowDomain } from '../place.ts';
 import { useHashValue } from '../useHashParam.ts';
-import { ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
+import { Say, Txt } from './content.tsx';
+import { Name, ReadingSelect, Show, useWords } from './names.tsx';
 import { continueReading } from './ContinueReading.tsx';
 import LessonView, { puzzleHref } from './LessonView.tsx';
-import { LessonRow, lessonHref, subjectHref, textLink, tile } from './shared.tsx';
+import { LessonRow, lessonHref, subjectHref, textLink, tile, useTrail } from './shared.tsx';
 
 type Subject = IndexDomain['subjects'][number];
 const lessonsOf = (s: Subject) => s.topics.flatMap((t) => t.lessons);
@@ -40,7 +43,7 @@ function Subjects({ d, records }: { d: IndexDomain; records: LessonRecords | nul
               <li key={s.id}>
                 <a href={subjectHref(s.id)} className={`${tile} h-full`} data-subject={s.id}>
                   <span className="font-medium">
-                    <Say b={s.title} />
+                    <Name b={s.title} />
                   </span>
                   <span className="mb-1.5 mt-1 block text-xs text-sub">{label}</span>
                   <ProgressBar value={f} max={n} label={label} />
@@ -53,18 +56,12 @@ function Subjects({ d, records }: { d: IndexDomain; records: LessonRecords | nul
   );
 }
 function DomainView({ x, d }: { x: LearnIndex; d: IndexDomain }) {
-  const t = useT();
   const states = useLearnStates(x);
   const w = useWords();
   const records = useLessonRecords();
   return (
     <div className="flex flex-col gap-4" data-testid="domain" data-domain={d.id}>
-      <PageHeader
-        route="learn"
-        title={w(d.title)}
-        trail={[{ label: t('nav.learn'), href: '#/learn' }]}
-        actions={<Keep x={x} d={d} states={states} />}
-      />
+      <PageHeader route="learn" title={w(d.title)} trail={useTrail(d)} actions={<Keep x={x} d={d} states={states} />} />
       <Card>
         <Subjects d={d} records={records} />
       </Card>
@@ -83,7 +80,7 @@ function Center({ x }: { x: LearnIndex }) {
       {x.domains
         .filter((d) => d.subjects.some((s) => lessonsOf(s).length))
         .map((d) => (
-          <Card key={d.id} title={<Say b={d.title} />} actions={<Keep x={x} d={d} states={states} />}>
+          <Card key={d.id} title={<Name b={d.title} />} actions={<Keep x={x} d={d} states={states} />}>
             <Subjects d={d} records={records} />
           </Card>
         ))}
@@ -98,12 +95,7 @@ function SubjectView({ d, s }: { d: IndexDomain; s: Subject }) {
   const guide = useHashValue('g') === '1';
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader
-        route="learn"
-        title={w(s.title)}
-        trail={[{ label: t('nav.learn'), href: '#/learn' }]}
-        actions={<ReadingSelect />}
-      />
+      <PageHeader route="learn" title={w(s.title)} trail={useTrail(d, { domain: true })} actions={<ReadingSelect />} />
       <Tabs
         label={w(s.title)}
         testId="subject-tabs"
@@ -117,32 +109,35 @@ function SubjectView({ d, s }: { d: IndexDomain; s: Subject }) {
       {guide ? (
         <Guide d={d} s={s} />
       ) : (
-        s.topics
-          .filter((p) => p.lessons.length)
-          .map((p) => (
-            <Card key={p.id} title={<Say b={p.title} />}>
-              <div className="flex flex-col gap-2">
-                {p.lessons.map((l) => (
-                  <LessonRow key={l.id} entry={l} r={records?.get(l.id)} />
-                ))}
-                {p.covers && (
-                  <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                    {p.covers.map((c) =>
-                      /^CS?\d/.test(c) ? (
-                        <a key={c} href={`#/${c.startsWith('CS') ? 'cs' : 'math'}?c=${c}`} className={textLink}>
-                          {t('learn.go.exercises', { name: catName(t, c) })}
-                        </a>
-                      ) : (
-                        <a key={c} href={puzzleHref(c)} className={textLink}>
-                          {t('learn.go.puzzle')}
-                        </a>
-                      ),
-                    )}
-                  </p>
-                )}
-              </div>
-            </Card>
-          ))
+        <Card>
+          {/* by topic, without headings: nearly every topic is one lesson of the same name, and a lesson says its topic */}
+          <ul className="flex flex-col gap-3" data-testid="subject-lessons">
+            {s.topics
+              .filter((p) => p.lessons.length)
+              .map((p) => (
+                <li key={p.id} className="flex flex-col gap-1.5">
+                  {p.lessons.map((l) => (
+                    <LessonRow key={l.id} entry={l} r={records?.get(l.id)} />
+                  ))}
+                  {p.covers && (
+                    <p className="flex flex-wrap gap-x-4 gap-y-1 px-3 text-sm">
+                      {p.covers.map((c) =>
+                        /^CS?\d/.test(c) ? (
+                          <a key={c} href={`#/${c.startsWith('CS') ? 'cs' : 'math'}?c=${c}`} className={textLink}>
+                            {t('learn.go.exercises', { name: catName(t, c) })}
+                          </a>
+                        ) : (
+                          <a key={c} href={puzzleHref(c)} className={textLink}>
+                            {t('learn.go.puzzle')}
+                          </a>
+                        ),
+                      )}
+                    </p>
+                  )}
+                </li>
+              ))}
+          </ul>
+        </Card>
       )}
     </div>
   );
@@ -152,17 +147,13 @@ function SubjectView({ d, s }: { d: IndexDomain; s: Subject }) {
 function Guide({ d, s }: { d: IndexDomain; s: Subject }) {
   const t = useT();
   const other = t.lang === 'ar' ? 'en' : 'ar';
-  const got = useLoaded(`guide-${s.id}`, () =>
-    Promise.all([Promise.all(lessonsOf(s).map((l) => loadLesson(l.id))), loadReference(d)]).then(([lessons, ref]) => ({
-      lessons,
-      ref,
-    })),
-  );
+  const got = useLoaded(`guide-${s.id}`, () => loadGuide(d, s));
   return (
     <Show of={got} lines={8}>
-      {({ lessons, ref }) => {
-        const info = ref.subjects.find((q) => q.id === s.id);
-        const terms = ref.terms.filter((q) => lessons.some((l) => l.definitions?.includes(q.id)));
+      {({ own, lessons, refs }) => {
+        const info = own.subjects.find((q) => q.id === s.id);
+        const formulas = refs.flatMap((r) => r.formulas);
+        const terms = refs.flatMap((r) => r.terms).filter((q) => lessons.some((l) => l.definitions?.includes(q.id)));
         return (
           <div className="flex flex-col gap-4" data-testid="guide">
             {info && (
@@ -174,6 +165,12 @@ function Guide({ d, s }: { d: IndexDomain; s: Subject }) {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-3 text-sm" data-testid="guide-assessment">
+                  <span className="text-sub">{t('learn.part.assessment')}:</span>{' '}
+                  {info.assessment.map((a, i) => (
+                    <Say key={i} b={a} />
+                  ))}
+                </p>
               </Card>
             )}
             {lessons.map((l) => (
@@ -181,7 +178,7 @@ function Guide({ d, s }: { d: IndexDomain; s: Subject }) {
                 key={l.id}
                 title={
                   <a href={lessonHref(l.id)} className={textLink}>
-                    <Say b={l.title} />
+                    <Name b={l.title} />
                   </a>
                 }
               >
@@ -192,7 +189,7 @@ function Guide({ d, s }: { d: IndexDomain; s: Subject }) {
                     </li>
                   ))}
                 </ul>
-                {ref.formulas
+                {formulas
                   .filter((f) => l.formulas?.includes(f.id))
                   .map((f) => (
                     <MathTex key={f.id} tex={f.tex} display />
@@ -228,18 +225,20 @@ export default function LearnPage() {
   const lesson = useHashValue('l');
   const subject = useHashValue('s');
   const domain = useHashValue('d');
-  if (index.state !== 'ready')
+  const x = index.state === 'ready' ? index.value : null;
+  const place = x && lesson ? findPlace(x, lesson) : undefined;
+  const d = x?.domains.find((q) => q.subjects.some((s) => s.id === subject));
+  const whole = x?.domains.find((q) => q.id === domain);
+  useShowDomain((place?.domain ?? d ?? whole)?.id ?? null);
+  if (!x)
     return (
       <div className="flex flex-col gap-4">
         <PageHeader route="learn" title={t('nav.learn')} />
         <Show of={index}>{() => null}</Show>
       </div>
     );
-  const x = index.value;
-  if (lesson && findPlace(x, lesson)) return <LessonView id={lesson} x={x} />;
-  const d = x.domains.find((q) => q.subjects.some((s) => s.id === subject));
+  if (lesson && place) return <LessonView key={lesson} id={lesson} x={x} />;
   if (d) return <SubjectView d={d} s={d.subjects.find((s) => s.id === subject)!} />;
-  const whole = x.domains.find((q) => q.id === domain);
   if (whole) return <DomainView x={x} d={whole} />;
   if (lesson || subject || domain)
     return (

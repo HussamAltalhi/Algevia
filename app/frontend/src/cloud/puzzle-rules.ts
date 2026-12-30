@@ -165,6 +165,7 @@ export function progressKey(d: Pick<SnapshotDoc, 'session' | 'play'>): string {
   const item: Partial<PuzzleItem> = { ...itemOf(d.session) };
   delete item.activeMs;
   delete item.ref;
+  delete item.filled; // follows from the board, and older versions of the app do not record it
   const state = d.play ? { ...(d.play.state as Record<string, unknown>) } : null;
   delete state?.sel;
   delete state?.checked;
@@ -175,7 +176,8 @@ const sameProgress = (a: SnapshotDoc, b: SnapshotDoc) => progressKey(a) === prog
 export const stateName = (d: SnapshotDoc) => fnv1a64(progressKey(d));
 
 export interface VersionFacts {
-  correct: number;
+  /** filled in, or solved where every step is judged at once; whether the entries are right is not told here */
+  done: number;
   total: number;
   hints: number;
   activeMs: number;
@@ -184,7 +186,13 @@ export interface VersionFacts {
 /** What the owner sees of a version when two of them stand side by side. */
 export const factsOf = (s: LearningSession): VersionFacts => {
   const it = itemOf(s);
-  return { correct: it.correct, total: it.total, hints: it.hints, activeMs: s.activeMs, updatedAt: s.updatedAt };
+  return {
+    done: it.filled ?? it.correct,
+    total: it.total,
+    hints: it.hints,
+    activeMs: s.activeMs,
+    updatedAt: s.updatedAt,
+  };
 };
 
 /** A kept version, opened as a new and separate attempt at the same puzzle (its place in a daily pack stays with the

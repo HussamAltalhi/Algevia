@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Focus, Menu, Minimize2, Search, Languages, Sun, Moon } from 'lucide-react';
 import { ROUTES, type Route } from './ui/nav.ts';
 import { SideNav } from './ui/SideNav.tsx';
@@ -15,6 +15,7 @@ import { familyStack, loadFont } from './typography/fonts.ts';
 import { useT } from './ui/i18n.ts';
 import { PageSkeleton } from './ui/parts.tsx';
 import { DialogBoundary, PageErrorBoundary } from './ui/PageErrorBoundary.tsx';
+import { later } from './ui/later.ts';
 
 const loadDashboard = () => import('./ui/pages/Dashboard.tsx');
 const loadPractice = () => import('./ui/pages/Practice.tsx');
@@ -48,41 +49,41 @@ const loadGlossaryPage = () => import('./ui/learn/GlossaryPage.tsx');
 const loadCardsPage = () => import('./ui/learn/CardsPage.tsx');
 const loadConceptsPage = () => import('./ui/learn/ConceptsPage.tsx');
 const loadTutorPage = () => import('./ui/learn/TutorPage.tsx');
-const Dashboard = lazy(loadDashboard);
-const Practice = lazy(loadPractice);
-const SudokuPage = lazy(loadSudokuPage);
-const CrosswordPage = lazy(loadCrosswordPage);
-const Workbook = lazy(loadWorkbook);
-const Favorites = lazy(loadFavorites);
-const SettingsPage = lazy(loadSettingsPage);
-const OfflinePage = lazy(loadOfflinePage);
-const Typography = lazy(loadTypography);
-const WordSearchPage = lazy(loadWordSearchPage);
-const PerformancePage = lazy(loadPerformancePage);
-const VizPage = lazy(loadVizPage);
-const LabsPage = lazy(loadLabsPage);
-const LogicPage = lazy(loadLogicPage);
-const PackPage = lazy(loadPackPage);
-const EditorPage = lazy(loadEditorPage);
-const HistoryPage = lazy(loadHistoryPage);
-const ReviewPage = lazy(loadReviewPage);
-const SmartPage = lazy(loadSmartPage);
-const TestsPage = lazy(loadTestsPage);
-const PlanPage = lazy(loadPlanPage);
-const DiagnosticPage = lazy(loadDiagnosticPage);
-const RevisionPage = lazy(loadRevisionPage);
-const WorkspacePage = lazy(loadWorkspacePage);
-const FeedbackPage = lazy(loadFeedbackPage);
-const LearnPage = lazy(loadLearnPage);
-const PathsPage = lazy(loadPathsPage);
-const FormulasPage = lazy(loadFormulasPage);
-const GlossaryPage = lazy(loadGlossaryPage);
-const CardsPage = lazy(loadCardsPage);
-const ConceptsPage = lazy(loadConceptsPage);
-const TutorPage = lazy(loadTutorPage);
-const SearchDialog = lazy(() => import('./ui/SearchDialog.tsx'));
-const ShortcutsDialog = lazy(() => import('./ui/ShortcutList.tsx'));
-const VersionBar = lazy(() => import('./ui/versions.tsx'));
+const Dashboard = later(loadDashboard);
+const Practice = later(loadPractice);
+const SudokuPage = later(loadSudokuPage);
+const CrosswordPage = later(loadCrosswordPage);
+const Workbook = later(loadWorkbook);
+const Favorites = later(loadFavorites);
+const SettingsPage = later(loadSettingsPage);
+const OfflinePage = later(loadOfflinePage);
+const Typography = later(loadTypography);
+const WordSearchPage = later(loadWordSearchPage);
+const PerformancePage = later(loadPerformancePage);
+const VizPage = later(loadVizPage);
+const LabsPage = later(loadLabsPage);
+const LogicPage = later(loadLogicPage);
+const PackPage = later(loadPackPage);
+const EditorPage = later(loadEditorPage);
+const HistoryPage = later(loadHistoryPage);
+const ReviewPage = later(loadReviewPage);
+const SmartPage = later(loadSmartPage);
+const TestsPage = later(loadTestsPage);
+const PlanPage = later(loadPlanPage);
+const DiagnosticPage = later(loadDiagnosticPage);
+const RevisionPage = later(loadRevisionPage);
+const WorkspacePage = later(loadWorkspacePage);
+const FeedbackPage = later(loadFeedbackPage);
+const LearnPage = later(loadLearnPage);
+const PathsPage = later(loadPathsPage);
+const FormulasPage = later(loadFormulasPage);
+const GlossaryPage = later(loadGlossaryPage);
+const CardsPage = later(loadCardsPage);
+const ConceptsPage = later(loadConceptsPage);
+const TutorPage = later(loadTutorPage);
+const SearchDialog = later(() => import('./ui/SearchDialog.tsx'));
+const ShortcutsDialog = later(() => import('./ui/ShortcutList.tsx'));
+const VersionBar = later(() => import('./ui/versions.tsx'));
 
 // O-09 / CL-004: favourites/settings sync runs app-wide once the owner turned cloud sign-in on. Only a build with an
 // API origin contains it (API_ORIGIN is the constant "" otherwise, and the bundler drops this import).
@@ -155,13 +156,13 @@ function useSystemDark() {
   return dark;
 }
 
-/** Apply theme, language, direction, density and independent typography variables. */
+/** Apply theme, language, direction, density and independent typography variables, before the page is drawn with them. */
 function useApplySettings(dark: boolean) {
   const s = useSettings();
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.lang = s.language;
     root.dir = s.language === 'ar' ? 'rtl' : 'ltr';
@@ -181,7 +182,6 @@ function useApplySettings(dark: boolean) {
     root.style.setProperty('--eq-spacing', `${s.math.spacing}rem`);
     root.style.setProperty('--code-liga', s.code.ligatures ? 'normal' : 'none');
     root.style.setProperty('--code-feat', s.code.ligatures ? "'liga' 1, 'calt' 1" : "'liga' 0, 'calt' 0");
-    document.title = s.language === 'ar' ? 'ألجيفيا · Algevia' : 'Algevia · ألجيفيا';
     // Only the selected faces are loaded (lazy); failures fall back to the CSS stack.
     void loadFont(s.arabic.family, s.arabic.weight);
     void loadFont(s.english.family, s.english.weight);
@@ -275,11 +275,12 @@ const ESC = 'Esc'; // as printed on the key, in both languages
 function LeaveFocus() {
   const t = useT();
   return (
-    <div className="no-print pointer-events-none sticky top-0 z-20 flex justify-end p-2">
+    // a bar of its own, so that the button never lies on the text below it
+    <div className="no-print sticky top-0 z-20 flex justify-end border-b border-line bg-bg px-2 py-1">
       <button
         type="button"
         onClick={() => setFocusMode(false)}
-        className="focus-ring pointer-events-auto inline-flex items-center gap-2 rounded-md border border-control bg-surface px-3 py-1.5 text-sm shadow-pop"
+        className="focus-ring inline-flex items-center gap-2 rounded-md px-3 py-1 text-sm hover:bg-muted"
         aria-keyshortcuts="Escape"
         data-testid="focus-leave"
       >
@@ -371,7 +372,7 @@ export default function App() {
         {t('a11y.skip')}
       </a>
       {focus && <LeaveFocus />}
-      <header className="on-bar nav-part no-print sticky top-0 z-20 flex h-12 items-center gap-1 border-b border-bar bg-bar px-2 text-bar-ink min-[320px]:gap-2 min-[320px]:px-3 dark:border-line">
+      <header className="on-bar nav-part no-print sticky top-0 z-20 flex h-12 items-center gap-1 border-b border-bar bg-bar px-2 text-bar-ink min-[360px]:gap-2 min-[360px]:px-3 dark:border-line">
         <button
           type="button"
           className="focus-ring rounded p-1 lg:hidden"
@@ -384,10 +385,11 @@ export default function App() {
         </button>
         <a href="#/dashboard" className="focus-ring flex items-center gap-2 rounded font-semibold">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-6 w-6" />
-          <span>{t('app.name')}</span>
+          {/* a narrow phone has room for the sign and the five buttons (44 px each on a touch screen), not for the word */}
+          <span className="sr-only min-[400px]:not-sr-only">{t('app.name')}</span>
           <span className="hidden text-xs font-normal text-bar-sub sm:inline">{t('app.tagline')}</span>
         </a>
-        <div className="ms-auto flex items-center gap-1">
+        <div className="ms-auto flex items-center min-[360px]:gap-1">
           <button
             type="button"
             className="focus-ring inline-flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-bar-ink/10 md:border md:border-bar-sub/60"
@@ -441,7 +443,7 @@ export default function App() {
       <div className="flex">
         <nav
           aria-label={t('nav.menu')}
-          className={`nav-part no-print sticky top-12 hidden h-[calc(100vh-3rem)] shrink-0 overflow-y-auto border-e border-line bg-surface p-2 lg:block ${rail ? 'w-14' : 'w-60'}`}
+          className={`nav-part no-print sticky top-12 hidden h-[calc(100vh-3rem)] shrink-0 scroll-py-12 overflow-y-auto border-e border-line bg-surface px-2 pt-2 lg:block ${rail ? 'w-14' : 'w-60'}`}
         >
           <SideNav route={route} rail={rail} railToggle />
         </nav>
@@ -474,6 +476,7 @@ export default function App() {
             resetKey={route}
             labels={{
               title: t('error.page.title'),
+              tab: `${t('error.page.title')} · ${t('app.name')}`,
               body: t('error.page.body'),
               retry: t('error.page.retry'),
               home: t('error.page.home'),

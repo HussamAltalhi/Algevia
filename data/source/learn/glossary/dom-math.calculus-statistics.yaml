@@ -167,3 +167,30 @@
     ar: 'مجموعة كل النقاط التي تحقق القيود جميعها. وقد تكون خالية أو غير محدودة.'
   domains: [dom-math]
   related: [trm-constraint]
+- id: trm-taylor-polynomial
+  term: { en: 'Taylor polynomial', ar: 'كثيرة حدود تايلور' }
+  definition:
+    en: 'The polynomial of degree at most $n$ that has the same value and the same first $n$ derivatives as a function at one point.'
+    ar: 'كثيرة الحدود التي لا تزيد درجتها عن $n$ ولها عند نقطة واحدة قيمة الدالة نفسها ومشتقاتها الأولى نفسها وعددها $n$.'
+  context:
+    en: 'Near this point it approximates the function; farther away the error can become very large.'
+    ar: 'وهي تقرّب الدالة قرب هذه النقطة، أما بعيدًا عنها فقد يصبح الخطأ كبيرًا جدًا.'
+  domains: [dom-math]
+  related: [trm-derivative, trm-tangent-line, trm-approximation]
+- id: trm-geometric-distribution
+  term: { en: 'geometric distribution', ar: 'توزيع هندسي' }
+  definition:
+    en: 'The distribution of the number of independent trials up to and including the first success, when every trial succeeds with the same probability $p$.'
+    ar: 'توزيع عدد المحاولات المستقلة حتى أول نجاح، ومنها المحاولة الناجحة، عندما تنجح كل محاولة بالاحتمال نفسه $p$.'
+  context:
+    en: 'Some books count only the failures before the success. The mean is then smaller by $1$.'
+    ar: 'وتعدّ بعض الكتب الإخفاقات التي تسبق النجاح فقط، فينقص المتوسط بمقدار $1$.'
+  domains: [dom-math]
+  related: [trm-independent-events, trm-poisson-distribution]
+- id: trm-poisson-distribution
+  term: { en: 'Poisson distribution', ar: 'توزيع بواسون' }
+  definition:
+    en: 'The distribution of the number of events in a fixed period when they occur independently of each other and at a constant average rate. Its mean and its variance are both $\lambda$.'
+    ar: 'توزيع عدد الأحداث في مدة محددة عندما تقع مستقلة بعضها عن بعض وبمعدل وسطي ثابت. ومتوسطه وتباينه كلاهما $\lambda$.'
+  domains: [dom-math]
+  related: [trm-geometric-distribution, trm-mean, trm-variance]

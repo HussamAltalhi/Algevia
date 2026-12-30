@@ -35,7 +35,8 @@ Every `SKILL.md` has these sections, in this order: Purpose, When to use, Inputs
 Output, Failure conditions, Examples (at least one **Right** and one **Wrong** execution). "When to use" also names the
 neighbouring skill for what does not belong here. Long background goes into `references/`. Numbers that change (test
 counts, totals) are not written into skills; `project-facts.mjs` prints them, and `project-facts.mjs --check` fails when
-a stated number is no longer true.
+a stated number is no longer true, in the skills and in the documents that describe the present state (since D-90 also lessons, paths, terms, formulas,
+examples, laboratories, tools and routes).
 
 ## Who owns what (where two skills meet)
 

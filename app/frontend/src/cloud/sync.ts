@@ -1047,5 +1047,4 @@ export function onBroadcast(f: () => void): () => void {
   return () => channel.removeEventListener('message', h);
 }
 
-export const _test = { resetFailures: () => (failures = 0) };
 export type { Effects };

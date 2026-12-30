@@ -2,6 +2,7 @@
 // left-to-right inside Arabic pages (dir="ltr" on the form), like every formula in Algevia.
 import { FieldError } from './parts.tsx';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowDown, ArrowUp, CheckCircle2, CircleHelp, XCircle } from 'lucide-react';
 import type { AnswerPart, AnswerSpec, FieldResult, Outcome, TypedAnswer } from '../learning/assess.ts';
 import { parse } from '../core/expr.ts';
@@ -9,7 +10,8 @@ import { CHOICE_LETTERS, LIST_LETTERS, exprTex, splitList, typedText, type Form 
 import { compareRows, readTypedRows } from '../sandbox/compare.ts';
 import { runSandbox } from '../sandbox/client.ts';
 import { MAX_ROWS, TIME_LIMIT_MS, type SqlValue } from '../sandbox/sql.ts';
-import { MathTex, useT } from './kit.tsx';
+import { useT } from './kit.tsx';
+import { MathTex } from './math.tsx';
 
 const formOf = (p: AnswerPart): Form | null => (p.expected[0]?.kind === 'form' ? p.expected[0].form : null);
 /** the forms whose typed text the expression parser reads (a preview is shown for these) */
@@ -83,6 +85,8 @@ export function AnswerForm({
   results,
   idPrefix,
   onSubmit,
+  draft,
+  onDraft,
 }: {
   spec: AnswerSpec;
   value: TypedAnswer;
@@ -92,6 +96,9 @@ export function AnswerForm({
   idPrefix: string;
   /** Enter in any field */
   onSubmit?: () => void;
+  /** a query that was typed and perhaps not run yet, for a form that goes away and comes back */
+  draft?: string;
+  onDraft?: (sql: string) => void;
 }) {
   const t = useT();
   const set = (part: string, i: number, v: string, max: number) => {
@@ -125,8 +132,10 @@ export function AnswerForm({
       />
     );
   };
+  // The fields below are functions, not components: a component made here would be a new one at every key, and the field would
+  // lose the focus with it (D-90).
   // D-72: one wide field for an answer form, with what it was read as and the accepted notation
-  const TextField = ({ part: p }: { part: AnswerPart }) => {
+  const textField = (p: AnswerPart) => {
     const raw = value[p.id]?.[0] ?? '';
     const tex = previewTex(p, raw);
     const e = p.expected[0];
@@ -154,7 +163,7 @@ export function AnswerForm({
     );
   };
   // Release K (D-73): one option of several; the typed value is the option's index
-  const ChoiceField = ({ part: p }: { part: AnswerPart }) => {
+  const choiceField = (p: AnswerPart) => {
     const e = p.expected[0];
     if (e?.kind !== 'form' || e.form.t !== 'choice') return null;
     const cur = value[p.id]?.[0] ?? '';
@@ -198,7 +207,7 @@ export function AnswerForm({
   };
   const box = (r: FieldResult | undefined) => `rounded-md border p-2 ${RESULT_CLASS[r ?? 'empty']}`;
   // Release P (D-78): every correct option (checkboxes); the typed value lists the chosen indices ascending
-  const MultiField = ({ part: p }: { part: AnswerPart }) => {
+  const multiField = (p: AnswerPart) => {
     const f = formOf(p);
     if (f?.t !== 'multi') return null;
     const cur = (value[p.id]?.[0] ?? '')
@@ -238,7 +247,7 @@ export function AnswerForm({
     );
   };
   // each left item gets one right item (a select per left item; one field each)
-  const MatchField = ({ part: p }: { part: AnswerPart }) => {
+  const matchField = (p: AnswerPart) => {
     const f = formOf(p);
     if (f?.t !== 'match') return null;
     return (
@@ -284,15 +293,19 @@ export function AnswerForm({
     );
   };
   // the items in the learner's order (up/down); untouched, the field stays empty
-  const OrderField = ({ part: p }: { part: AnswerPart }) => {
+  const orderField = (p: AnswerPart) => {
     const f = formOf(p);
     if (f?.t !== 'order') return null;
     const raw = value[p.id]?.[0] ?? '';
     const shown = raw ? raw.split(',').map(Number) : f.items.map((_, i) => i);
-    const move = (j: number, d: number) => {
+    const move = (list: Element | null, j: number, d: 1 | -1) => {
       const next = [...shown];
       [next[j], next[j + d]] = [next[j + d], next[j]];
-      set(p.id, 0, next.join(','), 40);
+      flushSync(() => set(p.id, 0, next.join(','), 40));
+      // the keyboard stays with the item that moved; at an end only the way back is left
+      const both = [...(list?.querySelectorAll<HTMLButtonElement>(`[data-item="${shown[j]}"] button`) ?? [])];
+      if (d > 0) both.reverse();
+      both.find((b) => !b.disabled)?.focus();
     };
     return (
       <div className="flex w-full flex-col gap-1">
@@ -314,7 +327,7 @@ export function AnswerForm({
                   type="button"
                   className="focus-ring rounded border border-control p-0.5 disabled:opacity-40"
                   disabled={disabled || j === 0}
-                  onClick={() => move(j, -1)}
+                  onClick={(e) => move(e.currentTarget.closest('ol'), j, -1)}
                   aria-label={t('assess.orderUp', { item: f.items[i].text })}
                   data-testid={`ans-${idPrefix}-order-up-${j}`}
                 >
@@ -324,7 +337,7 @@ export function AnswerForm({
                   type="button"
                   className="focus-ring rounded border border-control p-0.5 disabled:opacity-40"
                   disabled={disabled || j === shown.length - 1}
-                  onClick={() => move(j, 1)}
+                  onClick={(e) => move(e.currentTarget.closest('ol'), j, 1)}
                   aria-label={t('assess.orderDown', { item: f.items[i].text })}
                   data-testid={`ans-${idPrefix}-order-down-${j}`}
                 >
@@ -348,7 +361,7 @@ export function AnswerForm({
     );
   };
   // given cells shown, asked cells typed (one field each, row-major)
-  const TableField = ({ part: p }: { part: AnswerPart }) => {
+  const tableField = (p: AnswerPart) => {
     const f = formOf(p);
     if (f?.t !== 'table') return null;
     let j = 0;
@@ -405,12 +418,12 @@ export function AnswerForm({
                 {caption}
               </span>
             )}
-            {p.layout === 'text' && <TextField part={p} />}
-            {p.layout === 'choice' && <ChoiceField part={p} />}
-            {p.layout === 'multi' && <MultiField part={p} />}
-            {p.layout === 'match' && <MatchField part={p} />}
-            {p.layout === 'order' && <OrderField part={p} />}
-            {p.layout === 'table' && <TableField part={p} />}
+            {p.layout === 'text' && textField(p)}
+            {p.layout === 'choice' && choiceField(p)}
+            {p.layout === 'multi' && multiField(p)}
+            {p.layout === 'match' && matchField(p)}
+            {p.layout === 'order' && orderField(p)}
+            {p.layout === 'table' && tableField(p)}
             {p.layout === 'sql' && (
               <SqlField
                 part={p}
@@ -419,13 +432,15 @@ export function AnswerForm({
                 disabled={disabled}
                 result={results?.[p.id]?.[0]}
                 idPrefix={idPrefix}
+                draft={draft}
+                onDraft={onDraft}
               />
             )}
             {p.layout === 'fields' && (
               <div className="flex flex-wrap items-center gap-3">
                 {p.names.map((n, i) => (
                   <label key={i} className="inline-flex items-center gap-1 text-sm">
-                    {p.names.length > 1 || p.id !== 'det' ? <span className="code">{n} =</span> : null}
+                    {n !== null && p.id !== 'det' && <span className="code">{n} =</span>}
                     {input(p.id, i, n ?? `${caption ?? ''} ${i + 1}`)}
                   </label>
                 ))}
@@ -500,6 +515,8 @@ function SqlField({
   disabled,
   result,
   idPrefix,
+  draft,
+  onDraft,
 }: {
   part: AnswerPart;
   raw: string;
@@ -507,11 +524,13 @@ function SqlField({
   disabled: boolean;
   result: FieldResult | undefined;
   idPrefix: string;
+  draft: string | undefined;
+  onDraft: ((sql: string) => void) | undefined;
 }) {
   const t = useT();
   const f = formOf(part);
   const typed = raw ? readTypedRows(raw) : null;
-  const [sql, setSql] = useState(typed?.sql ?? '');
+  const [sql, setSql] = useState(draft ?? typed?.sql ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (f?.t !== 'rows') return null;
@@ -545,7 +564,10 @@ function SqlField({
         spellCheck={false}
         value={sql}
         disabled={disabled}
-        onChange={(e) => setSql(e.target.value)}
+        onChange={(e) => {
+          setSql(e.target.value);
+          onDraft?.(e.target.value);
+        }}
         aria-label={t('sandbox.query')}
         data-testid={`ans-${idPrefix}-sql-query`}
       />
@@ -595,7 +617,8 @@ export function AnswerText({ spec, value }: { spec: AnswerSpec; value: TypedAnsw
     <span className="code text-sm" dir="ltr">
       {spec.parts
         .map((p) => {
-          const vals = (value[p.id] ?? []).map((x) => x.trim() || '·');
+          // one entry for every field, also when the record has fewer (an exercise that had another form then)
+          const vals = p.names.map((_, i) => value[p.id]?.[i]?.trim() || '·');
           const body =
             p.layout === 'matrix'
               ? `[${Array.from({ length: p.rows }, (_, r) => vals.slice(r * p.cols, (r + 1) * p.cols).join(' ')).join('; ')}]`
@@ -610,7 +633,7 @@ export function AnswerText({ spec, value }: { spec: AnswerSpec; value: TypedAnsw
                       : p.layout === 'table'
                         ? vals.join(' | ')
                         : p.names
-                            .map((n, i) => (p.names.length > 1 || p.id !== 'det' ? `${n} = ${vals[i]}` : vals[i]))
+                            .map((n, i) => (n !== null && p.id !== 'det' ? `${n} = ${vals[i]}` : vals[i]))
                             .join(', ');
           const cap = p.labelKey ? `${t(p.labelKey, p.labelParams)} ` : '';
           return `${cap}${body}`;

@@ -87,7 +87,7 @@ the reference implementation. Each rule below names the module that holds it; th
 
 | Metric | Definition |
 |---|---|
-| Question | A mathematics item of a practice session or of a **submitted** test. A test still in progress is not graded, so it shows nothing before submission |
+| Question | A mathematics item of a practice session or of a **submitted** test. A test still in progress is not graded: until it is submitted every page, the search, notes and the export say how many of its questions are answered, never how many are right (D-90) |
 | Scored outcome | Test: the submitted answer. Practice: the first check |
 | Attempts | Every practice check plus every answered test question |
 | Answered | Scored outcome correct or incorrect |
@@ -95,12 +95,12 @@ the reference implementation. Each rule below names the module that holds it; th
 | Accuracy | correct ÷ answered. Shown as "—" when nothing is answered: missing evidence is not reported as 0 % |
 | Corrected after retry | Practice questions whose first check was wrong and a later one right |
 | Unique exercises solved | Distinct exercise id + fingerprint with a correct scored outcome |
-| Tests completed / average / best score | Submitted tests and the mean and maximum of their percentages |
-| Study time | Active time of every session (all activities) |
-| Time per question | Active time of mathematics sessions ÷ answered questions |
+| Tests completed / average / best score | Submitted tests and the mean and maximum of their percentages. Under a filter for a subject, a category or a level a test counts only when all its questions match, as in §18 (D-90; before, a filter for a category or a level showed none) |
+| Study time | Active time of the matching questions. A session that holds other questions too gives the share of the matching ones: by the questions' own time, or by their number where none was recorded (practice). Mathematics and Computer Science each show their own (D-90; before, the mathematics card showed the time of every activity) |
+| Time per question | That study time ÷ answered questions |
 | With help | Answered questions where a hint or the solution was shown before the scored answer |
 | By category / by level | Accuracy per group. A group with fewer than 5 answers is marked as little evidence |
-| Strongest / needs practice | Groups ranked by accuracy (at most 3 each, never the same group twice) |
+| Strongest / needs practice | Categories with at least 5 answers **without help**: 70 % or more (the limit of *proficient*, §12) is strong, best first; below that it needs practice, weakest first; at most 3 each (D-90; before, the better half was strong, whatever its accuracy) |
 | Puzzles | Per kind: played, completed, assisted, average completion |
 
 - **Filters:**
@@ -165,6 +165,17 @@ the reference implementation. Each rule below names the module that holds it; th
   - The dashboard's filters apply here too.
   - 20 sessions per page.
 - **Each row** shows the activity, mode, date, duration (active time), score or completion, and assistance.
+- **One name for a result (D-90, `src/ui/sessionname.ts`).** History, Home, My Workspace, the daily pack, the search and the links of
+  notes name a session in the same way: subject and activity ("Mathematics · Practice", "Computer Science · Test", "Sudoku"), what it
+  practised (the title of an exam, two categories and how many more there are, the level of a puzzle), how it went, and when.
+- **How a puzzle ended:** *solved without help* · *solved, its solution was known* (`again`, §33) · *solved after wrong tries* (a chess
+  task with a wrong try, §33) · *solved with help* (a hint, a check or a shown password) · *finished* (a round of mental arithmetic) ·
+  *solution shown* · *time was up* · *ended early* · *ended unsolved*. The first counts as solved alone, and so does a finished round of
+  mental arithmetic in which every answer was right (§33).
+- **A test that is still running** stands with the number of its answered questions and a button that continues it. Its answers, marks and
+  solutions are neither shown nor exported before it is submitted (D-90).
+- **A link to one result.** `#/history?s=<session id>` shows this result alone and opened, whatever the filters say. A result that is not
+  on this device is named as such.
 - **Details.**
   - The submitted answer next to the correct answer.
   - Every practice attempt, in order.
@@ -277,6 +288,11 @@ the reference implementation. Each rule below names the module that holds it; th
   - *Full* repeats the puzzle layout.
   - Every key is labelled with its puzzle number and id. Keys carry no clue text.
   - Minimum cell size is 12 pt. Arabic keys run right to left.
+  - Since page design 3 (D-90) small keys that follow each other share pages, also across sections, and a clue that would be printed below 5 pt is left
+    out of a small key.
+- **Rules on paper** (D-90): the rules of a logic puzzle stand above it. *Rules above logic puzzles* switches them off. A layout that has no room for them
+  is not offered.
+- **Page designs:** a stored workbook is rebuilt in the design it was made with (`docs/PDF_GENERATION_POLICY.md`, rule 6).
 - **Workbook Builder.**
   - Sections of Sudoku, crossword or word search, each with its own parameters.
   - Sections can be added, removed and moved up or down.
@@ -375,8 +391,9 @@ A personal learning estimate per category and per category × level; it is not a
 Deterministic: the same history, settings, seed and day give the same plan. The default seed is the date; *Another
 selection* draws a new seed. Every question carries its reason, shown on the plan and beside the question.
 
-- **Settings** (stored on the device): number of questions (1–50), categories (none ticked = all), lowest and highest
-  level, share of reviews (0–100 %), adapt to my results (on/off). Invalid values are clamped, never rejected.
+- **Settings** (stored on the device): number of questions (1–50), domain and categories (all are ticked at first; none ticked means all, too), lowest and highest
+  level, share of reviews (0–100 %), adapt to my results (on/off). Invalid values are clamped, never rejected. A change of the domain keeps the chosen categories that belong to
+  it.
 - **1. Reviews:** due bank entries in the chosen categories and levels, most overdue first (then flagged, then the
   most lapses), up to *share × count*. With fewer due reviews the rest are new questions.
 - **2. New questions, adaptive:** each chosen category gets a weight from its mastery: no evidence 3, developing 3,
@@ -390,6 +407,7 @@ selection* draws a new seed. Every question carries its reason, shown on the pla
   twice. New questions come from the published corpus, or are generated in the browser when the corpus cannot be read
   (offline and not downloaded).
 - The session records `origin.kind = "smart"` and the reason of each exercise. History shows the origin.
+- Below the plan stands the estimate of §12 it was made from: the categories with an answer, all of them on request (D-90).
 
 ## 14. Daily learning (Release A, D-63) — `src/learning/daily.ts`, `src/ui/home/Day.tsx`
 
@@ -400,8 +418,8 @@ selection* draws a new seed. Every question carries its reason, shown on the pla
   in practice sessions started from that day's challenge (`origin.kind = "daily"`).
 - **Goals** (off by default; stored on the device): questions answered today (one per question per session,
   assisted included) and active study minutes over the last 7 days (all activities).
-- **Streak** (off by default): consecutive days, ending today or yesterday, with at least one answered mathematics
-  question or one completed puzzle.
+- **Streak** (off by default, also without the goals): consecutive study days, ending today or yesterday. A study day has at
+  least one answered question or one completed puzzle (`studyDays` in `review.ts`); §18 counts the same days.
 
 Tests: `app/frontend/tests/unit/learning-review.test.ts` (§11–§14) and the E2E block "intelligent learning
 (Release A, D-63)" in `tests/e2e/app.spec.ts`.
@@ -441,8 +459,8 @@ Below the FB-08 metrics (§ unchanged), *Learning insights*:
 - **Confidence and accuracy** — the calibration above, for sessions in the selected period.
 - **Tests by type** — completed tests grouped by type and timed/untimed: count, mean of the tests' percentages,
   answers per minute (all answered questions ÷ all minutes used) and how many were submitted by the clock.
-- **Mastery map** — every tracked category × levels 1–5 with the §12 rules: the share of recent independent answers
-  correct; a dot means no answers; the colour repeats the mastery level, which is also given as text (title and
+- **Mastery map** — the categories with an answer (all of them on request, D-90) × levels 1–5 with the §12 rules: the share of recent
+  independent answers correct; a dot means no answers; the colour repeats the mastery level, which is also given as text (title and
   accessible label) and in the *Overall* column, so it is never colour alone.
 The period filter applies to retention, calibration and tests; the queue and the mastery map describe the present.
 
@@ -465,7 +483,9 @@ Tests: `tests/unit/learning-workspace.test.ts` (§15–§17), the E2E block "tes
 ## 18. Performance Dashboard 3.0 (Algevia 3.5 Release N, D-76) — `src/learning/progress.ts`, `src/ui/pages/Progress.tsx`
 
 Added below the FB-08 counts on the existing Performance page (no second dashboard). Every section follows the page's
-filters (period, subject, activity, mode, category, level, language). Sessions are de-duplicated by id, so a
+filters (period, subject, activity, mode, category, level, language). Under a filter for a subject, a category or a level, a
+session counts with its matching questions and their share of its time (§4), a test only when all its questions match, and a puzzle
+not at all. Sessions are de-duplicated by id, so a
 synchronised copy is never counted twice; abandoned sessions never count.
 
 | Metric | Calculation | Denominator / rule |
@@ -478,10 +498,10 @@ synchronised copy is never counted twice; abandoned sessions never count.
 | Accuracy with help | correct among the other answered questions | assisted answered |
 | Rate display | a percentage is shown only when its denominator reaches `MIN_RATE` = 5; below that only "correct/answered" | — |
 | Trends (day, week, month) | per period: answered, first-attempt accuracy, active time of answered questions ÷ answered, mean difficulty of answered questions, study time | the last 12 periods with activity; weeks start on Monday |
-| Learning calendar | study time and answered questions per day, 26 weeks | days without a session are empty |
-| Study time | active time of sessions (ActiveClock: idle and hidden time excluded), by mathematics, Computer Science, puzzles and by mode | a session mixing mathematics and CS questions is split by the questions' own active time |
-| Coverage | categories with at least one answered question | categories published in that subject (mathematics 24, CS 16); the levels practised are listed |
-| Personal records | best submitted test score; most answers in a day; longest and current streak of study days; longest run of independent correct answers in time order; fastest puzzle solved alone (§33) | puzzle times only within one kind and level, in mental arithmetic also within the same options; puzzle completion rates are never averaged with mathematics or across kinds |
+| Learning calendar | study time and answered questions per day, 26 weeks; where the screen is narrower it opens at the newest | days without a session are empty |
+| Study time | active time of sessions (ActiveClock: idle and hidden time excluded), by mathematics, Computer Science, puzzles and by mode | a session mixing mathematics and CS questions is split as in §4 |
+| Coverage | categories with at least one answered question | categories published in that subject; the levels practised are listed |
+| Personal records | best submitted test score; most answers in a day; longest and current streak of study days (§14); longest run of independent correct answers in time order; fastest puzzle solved alone (§33) | puzzle times only within one kind and level, named as on the page of the puzzle; in mental arithmetic also within the same options; puzzle completion rates are never averaged with mathematics or across kinds |
 | Test history | submitted tests, score as `scoring.ts`, change in percentage points against the previous run of the same repeat chain | timed tests are marked |
 
 Charts are inline CSS bars and a CSS grid (no chart library), each with a table or text equivalent and an accessible
@@ -517,6 +537,7 @@ a phone.
 
 - A dedicated route `#/tests` under "Practise smarter". The test still runs in the existing runner on the
   Mathematics/CS page; scoring (`scoring.ts`) is unchanged; all routes and templates of earlier releases still work.
+- *Unfinished tests* stand first, exams included, with the answers given so far and the time until which they are open (§19). (D-90)
 - Kinds: standard, diagnostic (two questions per category, levels 2 and 4), speed drill (timed, 5 minutes by
   default). Difficulty: one level ("fixed"), mixed levels, or a custom distribution.
 - **Distribution.** Exact counts per level (1–100 questions in total) or whole percentages that must add up to exactly
@@ -564,6 +585,15 @@ a phone.
   tab becoming hidden save the active time as well. The puzzle shows "Saving…", "Saved on this device" or "Unable to
   save on this device — progress is kept only while this page is open" (storage disabled or full); progress is never
   dropped silently.
+- **What a puzzle tells while it goes on (D-90).** The progress line, the card on Home, the list in the workspace, two versions
+  side by side and Results History show how much is *filled in*, right or not (`filled` of the session item: cells, letters, whole words of
+  a crossword, shaded cells of a nonogram, decided cells of a minefield). Up to Release Z they showed how many entries were *right*:
+  with every digit typed one could read off whether it was right, while "Check" counts as help for the same answer. Where every step
+  is judged at once (word search, number search, memory, chess, anagram) and in older results nothing changes. When everything is filled in and something is wrong, the
+  page says so without saying where. `correct` is recorded as before.
+- **Ending an attempt asks first (D-90).** "Show solution" ends the attempt, "End" on Home makes it impossible to continue, "Restart"
+  clears the board: each asks once in its place; the keyboard goes to "Cancel", Escape closes. "Restart" does not ask on an untouched
+  or finished board. It saves the empty board at once: before, a page that was left after "Restart" came back with the old entries.
 - **Validation on resume** (`checkPlay`): the play record must have a known schema, belong to the session's puzzle
   (id and fingerprint) and fit the puzzle — Sudoku givens unchanged and digits in range, the crossword shape
   unchanged, word-search paths spelling their words, password attempts only on a Hidden Password puzzle, number-search
@@ -582,7 +612,7 @@ a phone.
   puzzles with type, difficulty, language, progress, active time and last played. My Workspace → "Unfinished puzzles"
   lists them all, filtered by type and sorted by last played, with Resume, Restart (confirmation; ends the attempt with
   what it holds and opens the same puzzle as a new attempt — the existing new-attempt semantics) and Discard
-  (confirmation; the session becomes `abandoned`, kept in history but not counted; its play record is deleted). Each
+  (confirmation; the session becomes `abandoned`: its record stays, is listed nowhere and never counted; its play record is deleted). Each
   puzzle page offers "Resume puzzle / Start a new puzzle / Manage unfinished puzzles" when it has paused puzzles, and
   lets the owner choose when there are several. Generating a puzzle that is already paused continues it.
 - **Local and cloud.** Every move is saved on this device first, with or without the cloud. Since Release Z (G06, D-89) the owner can
@@ -622,7 +652,8 @@ lesson progress and bookmarks" (Release Z, D-89): records of two devices are joi
   question of its lesson was right, §24) → *read* → *assumed* (school knowledge without a lesson) → *none*,
   shown as "No evidence yet". Nothing is estimated.
 - **"Start with"** lists the lessons of required concepts whose evidence is *none*, prerequisites first. Nothing is locked.
-- **Learning paths:** the position is the number of finished lessons, the next lesson is the first unfinished one. The
+- **Learning paths:** the position is the number of finished lessons, the next lesson is the first unfinished one. A lesson opened from a path leads on to the
+  next lesson of this path (`&p=` in its address), any other to the next one of its subject. The
   diagnostic of a path is described in §26 (since Release X), the next steps in §27.
 - **Flashcards:** one card per term, formula and explained concept (`decks.ts`, no separate text). The learner judges the
   recall: *not known* = incorrect, *with effort* = assisted, *known* = correct, on the schedule of §11 at level 1. The state
@@ -639,9 +670,10 @@ lesson progress and bookmarks" (Release Z, D-89): records of two devices are joi
 | Boolean algebra | its truth table is the same | more than the variables A–D, other symbols |
 | Truth table | every value of a column is right (columns of parts first) | — |
 
-An unchanged line is neither right nor wrong. A wrong line is explained by what can be computed (its value, the solution
+A Boolean statement of one's own that grows beyond 120 characters when → and ↔ are written out is refused at once (D-90). An unchanged line is neither right nor wrong. A wrong line is explained by what can be computed (its value, the solution
 it would have, a row of the truth table, a frequent mistake that gives exactly this line). Whatever cannot be read is *not
-supported*, never *wrong*. Hints come in three steps: the idea, the operation, the line. The tutor judges only these
+supported*, never *wrong*. Hints come in three steps: the idea, the operation, the line; in a truth table they name the column to fill, say how its value
+follows, and fill it. *Worked solution* shows every line of the problem, or the whole table. The tutor judges only these
 kinds; it does not judge proofs.
 
 Tests: `tests/unit/tutor.test.ts`, `tests/unit/learn-center.test.ts`, `tests/e2e/learn.spec.ts`.
@@ -683,8 +715,10 @@ first, that is itself weak or missed. Order: concepts that other weak concepts r
 
 A diagnostic belongs to a learning path and also covers what the path builds on directly. Topics with exercises are asked by
 the diagnostic test of §15 (two questions per category, levels 2 and 4; same runner and scoring); lessons without
-exercises by their first knowledge question, stored with its time as a personal item of the kind `diagnostic` (it leaves the device only as
-in §23). As in §24, the first answer of a day counts and the latest day decides. A question can belong to several paths; the date that Home and
+exercises by one of their knowledge questions, stored with its time as a personal item of the kind `diagnostic` (it leaves the device only as
+in §23). Asked is the first question that has no answer yet, neither in the lesson nor in a diagnostic; when all have one, the question answered longest
+ago (`nextCheck`, D-90: before, it was always the first, which a reader of the lesson had seen by then). The latest day decides, and on it the first answer,
+whichever question was asked. A question can belong to several paths; the date that Home and
 Performance show for a path is the last time a diagnostic of *this* path was answered (`askedPaths`, Release Z).
 
 | Placement of a lesson | Answers |
@@ -724,6 +758,7 @@ workspace consent): domains, study days, minutes a day, review preferences, goal
 
 **Goals:** *finish the lessons* of a path (finished, or understood; labelled as reading) · *show understanding* of a path (concepts
 shown / concepts) · reach *proficient* or *strong* in a category (§12). The goals of §14 are unchanged.
+The date and the level of a goal can be changed later; the same goal cannot be set twice (D-90).
 
 **Schedule** of 14 days, recomputed on every visit. A study day is filled in this order:
 1. Reviews due by that day, first mistakes, then cards, up to their share of the day's minutes, but at least one. Reviews
@@ -735,11 +770,13 @@ shown / concepts) · reach *proficient* or *strong* in a category (§12). The go
 
 A goal to finish the lessons asks only for the path's own lessons that are neither finished nor understood, also those a
 diagnostic found known, because the goal counts them. Without a path goal, the first unfinished path of the chosen domains is proposed. Today's minutes are reduced by the active
-time of today's sessions, by lessons finished and cards judged today.
+time of today's practice and tests, by lessons finished and cards judged today. Puzzles are no part of the plan and use none of
+its time (D-90).
 
 **Estimates:** lessons as published; a question takes the owner's mean time (five answers or more), else 2 minutes; a card 0.5; the
 questions of a lesson 3. **Date:** the day on which the last step would end at this pace, at most a year ahead; answers that
-turn out wrong add steps, so it moves. A later date than the target is stated neutrally; nothing is ever overdue.
+turn out wrong add steps, so it moves. No date is given without a study day, because then there is no pace, nor for a goal of a category, whose level
+depends on answers that nobody can foresee (D-90). A later date than the target is stated neutrally; nothing is ever overdue.
 
 *Case:* Monday and Wednesday, 30 minutes, lessons of 20, 25 and 10 minutes: Monday 20 + 10, Wednesday 15 + 10.
 
@@ -766,6 +803,8 @@ scoring are those of §3 and §15. `examPhase` derives the open section from the
 - What is typed is stored within half a second and when the page is hidden or left (also in ordinary tests). Two tabs with
   the same test are joined (`mergeTest`): the last change of a question wins, an untouched question never erases an answer, and
   a section ended in one tab is ended in both.
+
+While a test or an exam runs, the page shows nothing else: no links to lessons, laboratories or settings (D-90).
 
 The report adds one row per section with the same outcomes and denominator as the total. Working time excludes breaks; when a
 section has no limit, the active time is shown. Earlier
@@ -843,6 +882,8 @@ clock, one result per attempt and resuming are the same as for every other puzzl
 - **A second attempt right after the end.** A solved or revealed board takes no more input. "Restart" then begins a new attempt with its own
   hints and time. The solution was just seen, so the session is marked (`again: true`): it stands in the history, and is neither a
   personal record nor "solved alone". Before Release Y a changed cell of a finished board was recorded as another quick result.
+  The same holds for a puzzle whose solution was on the screen before, on whichever page and also by "Show solution" and "Show all answers"
+  beside the puzzles: it counts as known until the app is loaded again (D-90).
 - **Continuing.** `checkPlay` accepts a stored board only if it could have been reached: letters of the alphabet, listed anagram answers, numbers of
   the list in number cells, answers of the round. For chess the moves are replayed by the rules. Anything else is explained and never repaired (§22).
 - Mental arithmetic counts as a puzzle and never as mathematics evidence: it changes no accuracy, mastery, Mistake Bank or
@@ -860,7 +901,8 @@ clock, one result per attempt and resuming are the same as for every other puzzl
 - **One result per puzzle.** The state of a place is read from the sessions of that day. *Finished*: the puzzle was solved, its solution was
   shown, or a round of mental arithmetic was stopped or ran out of time. *Paused*: the board is on this device and continues as the same session. *Away*: it was begun
   on another device and only its result was synchronised; the page says so and offers a new start here. A finished place is
-  not offered again; if two devices finished it, the first result is shown. "End" and "Restart" in the workspace, and "Restart" in the middle of
+  not offered again; if two devices finished it, the first result is shown. The page says of each finished place how it ended (§6) and how many
+  of them were solved without help, so a pack of shown solutions does not read like a solved one (D-90). "End" and "Restart" in the workspace, and "Restart" in the middle of
   a round of mental arithmetic, end an attempt without a result; the new attempt belongs to the pack again. A puzzle played again after it was finished is ordinary practice without the origin.
 - **The choices of a day are fixed by its first puzzle.** Until then they can be changed. They are a personal setting (item `pref`, id
   `pack`) and synchronise with the other settings under the existing consent.
@@ -909,15 +951,15 @@ Home calculates nothing of its own. Each part calls the function of the page it 
 |---|---|---|---|
 | Continue | unfinished tests and practices, lessons and paths being read | `unfinishedSessions` (§19), `openLessons`, `openPaths` (§23) | the activity itself |
 | Lessons for you | the next 3 lessons with their reason | `nextLessons` | Learn |
-| Reviews | mistakes due today and overdue | `queueCounts` (§11) | Mistake Bank |
+| Reviews | mistakes due today and overdue; when the next ones are due and how many come within seven days (D-90) | `queueCounts`, `comingReviews` (§11) | Mistake Bank |
 | Daily Challenge | state of today's 5 exercises and of the puzzle pack | `dailyStatus` (§14), `packStatus` (§34) | Mathematics, Daily puzzles |
 | Practice | the category that needs practice most, with its reason | `mostNeeded` (§13) | Smart Practice |
-| Goals | today's questions and minutes, streak, learning goals | §14, §28 | Study plan |
+| Goals | today's questions and minutes, streak, the first two learning goals and a link to the others; with learning goals it has a row of its own | §14, §28 | Study plan |
 | Puzzles | unfinished puzzles | `unfinishedSessions` with the play records (§22) | My Workspace |
 | Results | the last 5 *completed* sessions | the session list of §6 | Results History |
 | Concepts | taught concepts by level of evidence | `countGroups` (§24) | Performance |
 | Diagnostic | the newest result and where to start | `diagnosed`, `placementText` (§26) | Diagnostic |
-| Library, Recent, Sections, Datasets | published numbers, last pages, links, downloads | manifests, `#/offline` | — |
+| Library, Recent, Sections, Datasets | published numbers, last pages, links, downloads (the table of all categories opens on request) | manifests, `#/offline` | — |
 
 - **Arrangement.** Every part can be hidden and moved, also with the keyboard. Four ready-made arrangements exist: standard, learning,
   puzzles, short. The arrangement describes one screen: it stays on the device and is not part of the exported settings.

@@ -166,15 +166,23 @@ export class BoolError extends Error {
 }
 /**
  * Variables A–D; NOT: ! ¬ ~ not (prefix) or ' (postfix); AND: & ∧ · * and; OR: | ∨ + or; XOR: ^ ⊕ xor; 0 and 1;
- * parentheses. Precedence NOT > AND > XOR > OR. At most 120 characters. `letters` names other variables (capitals).
+ * parentheses; → -> ⇒ => and ↔ <-> ⇔ <=>, read as a' + b and (a ⊕ b)'. Precedence NOT > AND > XOR > OR > → > ↔, and
+ * a → b → c is a → (b → c). At most 120 characters. `letters` names other variables (capitals).
  */
+export const MAX_BOOL = 120;
 export function parseBool(src: string, letters = 'ABCD'): BExpr {
-  if (src.length > 120) throw new BoolError(120);
+  if (src.length > MAX_BOOL) throw new BoolError(MAX_BOOL);
   const toks: { v: string; p: number }[] = [];
   for (let i = 0; i < src.length;) {
     const c = src[i];
     if (/\s/.test(c)) {
       i++;
+      continue;
+    }
+    const arrow = /^(?:(<->|<=>|↔|⇔)|->|=>|→|⇒)/.exec(src.slice(i));
+    if (arrow) {
+      toks.push({ v: arrow[1] ? 'iff' : 'if', p: i });
+      i += arrow[0].length;
       continue;
     }
     const w = /^[A-Za-z]+/.exec(src.slice(i));
@@ -216,6 +224,20 @@ export function parseBool(src: string, letters = 'ABCD'): BExpr {
   const at = () => toks[i]?.v;
   const fail = (): never => {
     throw new BoolError(toks[i]?.p ?? src.length);
+  };
+  const iff = (): BExpr => {
+    let a = imp();
+    while (at() === 'iff') {
+      i++;
+      a = { t: 'not', a: { t: 'xor', a, b: imp() } };
+    }
+    return a;
+  };
+  const imp = (): BExpr => {
+    const a = or();
+    if (at() !== 'if') return a;
+    i++;
+    return { t: 'or', a: { t: 'not', a }, b: imp() };
   };
   const or = (): BExpr => {
     let a = xor();
@@ -262,7 +284,7 @@ export function parseBool(src: string, letters = 'ABCD'): BExpr {
     if (v === '(') {
       if (++depth > 30) fail();
       i++;
-      const a = or();
+      const a = iff();
       if (at() !== ')') fail();
       i++;
       depth--;
@@ -279,7 +301,7 @@ export function parseBool(src: string, letters = 'ABCD'): BExpr {
     return fail();
   };
   if (!toks.length) throw new BoolError(0);
-  const e = or();
+  const e = iff();
   if (i < toks.length) fail();
   return e;
 }
@@ -366,67 +388,6 @@ export const adjacency = (g: Graph) => {
   for (const l of adj.values()) l.sort((a, b) => (a.to < b.to ? -1 : a.to > b.to ? 1 : a.w - b.w));
   return adj;
 };
-/** Visit order of breadth-first search (neighbours in alphabetical order). */
-export function bfs(g: Graph, start: string): string[] {
-  const adj = adjacency(g);
-  const seen = new Set([start]);
-  const q = [start];
-  const order: string[] = [];
-  while (q.length) {
-    const u = q.shift()!;
-    order.push(u);
-    for (const { to } of adj.get(u) ?? [])
-      if (!seen.has(to)) {
-        seen.add(to);
-        q.push(to);
-      }
-  }
-  return order;
-}
-/** Visit order of depth-first search (recursive order, neighbours alphabetical). */
-export function dfs(g: Graph, start: string): string[] {
-  const adj = adjacency(g);
-  const seen = new Set<string>();
-  const order: string[] = [];
-  const visit = (u: string) => {
-    seen.add(u);
-    order.push(u);
-    for (const { to } of adj.get(u) ?? []) if (!seen.has(to)) visit(to);
-  };
-  visit(start);
-  return order;
-}
-/** Dijkstra from `start`: final distances, predecessors, and the order nodes were settled (ties alphabetical). */
-export function dijkstra(g: Graph, start: string) {
-  const adj = adjacency(g);
-  const dist = new Map(g.nodes.map((n) => [n, Infinity]));
-  const prev = new Map<string, string | null>(g.nodes.map((n) => [n, null]));
-  dist.set(start, 0);
-  const done = new Set<string>();
-  const settled: { node: string; dist: number }[] = [];
-  for (;;) {
-    let u: string | null = null;
-    for (const n of g.nodes)
-      if (!done.has(n) && dist.get(n)! < Infinity && (u === null || dist.get(n)! < dist.get(u)!)) u = n;
-    if (u === null) break;
-    done.add(u);
-    settled.push({ node: u, dist: dist.get(u)! });
-    for (const { to, w } of adj.get(u)!) {
-      const nd = dist.get(u)! + w;
-      if (nd < dist.get(to)!) {
-        dist.set(to, nd);
-        prev.set(to, u);
-      }
-    }
-  }
-  const path = (target: string): string[] | null => {
-    if (dist.get(target) === Infinity) return null;
-    const p: string[] = [];
-    for (let c: string | null = target; c; c = prev.get(c) ?? null) p.unshift(c);
-    return p;
-  };
-  return { dist, prev, settled, path };
-}
 
 // ------------------------------------------------------------------ deterministic finite automata over {a, b}
 export interface Dfa {

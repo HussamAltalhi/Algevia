@@ -1,9 +1,15 @@
 // Design System 2.0 (H01, H04, H07, H08, H12; docs/DESIGN_SYSTEM.md): shared parts without KaTeX, so that the
 // application shell can use them without a larger first load. Formula parts and buttons live in kit.tsx.
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
+import { useHeading } from './arrive.ts';
 import { useT } from './i18n.ts';
-import { groupOf, type Route } from './nav.ts';
+import { groupOf, isHere, navHref, type Route } from './nav.ts';
+import { useDomainOnScreen } from './place.ts';
+
+/** A link that looks like a button (kit.tsx Btn). */
+export const linkButton = (primary = false) =>
+  `link-btn focus-ring inline-flex w-fit items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium ${primary ? 'border-transparent bg-accent text-accent-ink hover:opacity-90' : 'border-control bg-surface hover:bg-muted'}`;
 
 // ---------------------------------------------------------------- messages
 export type Tone = 'info' | 'success' | 'warning' | 'danger';
@@ -59,7 +65,8 @@ export function EmptyState({
   testId,
 }: {
   children: ReactNode;
-  action?: { href: string; label: string };
+  /** a link to the page that helps, or a button */
+  action?: { href: string; label: string } | ReactElement;
   testId?: string;
 }) {
   return (
@@ -67,14 +74,14 @@ export function EmptyState({
       <p className="max-w-prose text-sub" data-testid={testId}>
         {children}
       </p>
-      {action && (
-        <a
-          href={action.href}
-          className="focus-ring rounded-md border border-control bg-surface px-3 py-1.5 text-sm font-medium hover:bg-muted"
-        >
-          {action.label}
-        </a>
-      )}
+      {action &&
+        ('href' in action ? (
+          <a href={action.href} className={linkButton()}>
+            {action.label}
+          </a>
+        ) : (
+          action
+        ))}
     </div>
   );
 }
@@ -315,7 +322,9 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   const t = useT();
-  const group = groupOf(route);
+  const heading = useHeading(route === 'dashboard' ? t('app.title') : `${title} · ${t('app.name')}`);
+  const domain = useDomainOnScreen();
+  const group = groupOf(route, domain);
   const Sep = t.lang === 'ar' ? ChevronLeft : ChevronRight;
   // a page named like its group ("Performance") is one crumb, not two
   const same = !!group?.title && t(group.title) === title;
@@ -335,17 +344,20 @@ export function PageHeader({
                 {group.items.length > 1 ? (
                   <Popover button={t(group.title)}>
                     <ul className="flex flex-col">
-                      {group.items.map(({ r, icon: Icon, label }) => (
-                        <li key={r}>
-                          <a
-                            href={`#/${r}`}
-                            aria-current={r === route ? 'page' : undefined}
-                            className={`focus-ring flex items-center gap-2 rounded-md px-2.5 py-1.5 hover:bg-muted ${r === route ? 'font-semibold text-accent' : ''}`}
-                          >
-                            <Icon size={14} aria-hidden /> {t(label)}
-                          </a>
-                        </li>
-                      ))}
+                      {group.items.map((i) => {
+                        const here = isHere(i, route, domain);
+                        return (
+                          <li key={navHref(i)}>
+                            <a
+                              href={navHref(i)}
+                              aria-current={here ? 'page' : undefined}
+                              className={`focus-ring flex items-center gap-2 rounded-md px-2.5 py-1.5 hover:bg-muted ${here ? 'font-semibold text-accent' : ''}`}
+                            >
+                              <i.icon size={14} aria-hidden /> {t(i.label)}
+                            </a>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </Popover>
                 ) : (
@@ -371,7 +383,9 @@ export function PageHeader({
         </nav>
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-title font-semibold">{title}</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-title font-semibold outline-none">
+          {title}
+        </h1>
         {actions && <div className="no-print ms-auto flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {intro && <p className="max-w-prose text-sm text-sub">{intro}</p>}
@@ -387,7 +401,7 @@ export function TableFrame({ label, children }: { label: string; children: React
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="focus-ring relative overflow-x-auto overflow-y-hidden rounded"
+      className="x-scroll focus-ring relative overflow-x-auto overflow-y-hidden rounded"
     >
       {children}
     </div>
@@ -463,7 +477,7 @@ export function CodeBlock({ code, label, testId }: { code: string; label: string
       tabIndex={0}
       aria-label={label}
       data-testid={testId}
-      className="focus-ring overflow-x-auto rounded-md border border-line bg-muted p-3"
+      className="x-scroll focus-ring overflow-x-auto rounded-md border border-line bg-muted p-3 [--under:var(--muted)]"
     >
       <code>{code}</code>
     </pre>

@@ -263,6 +263,6 @@ checks:
       en: 'The integral is $\frac{27}{3} = 9$; divided by the length $3$ this gives $3$. The value $\frac{9}{2}$ is the average of the two ends, and $\frac{9}{4}$ is the value in the middle.'
       ar: 'التكامل $\frac{27}{3} = 9$، وبقسمته على الطول $3$ نحصل على $3$. أما $\frac{9}{2}$ فهو متوسط الطرفين، و$\frac{9}{4}$ هو القيمة في المنتصف.'
     check: { by: claims, claims: ['given.options[int(answer)] == integrate(symbols("x")**2, (symbols("x"), given.a, given.b)) / (given.b - given.a)'] }
-practice: { categories: [C28], tool: calculus }
+practice: { categories: [C28] }
 related: [les-derivative, les-numerical-methods, les-probability]
 provenance: { text: original, data: synthetic }

@@ -60,6 +60,11 @@ test('PWA: shell works offline; only explicitly downloaded datasets are availabl
   await page.locator('select').first().selectOption('C13');
   await page.getByRole('button', { name: 'New batch' }).click();
   await expect(page.getByText(/You are offline/)).toBeVisible();
+  // with the way to the downloads beside it (D-90)
+  await expect(page.locator('main').getByRole('link', { name: 'Offline content' })).toHaveAttribute(
+    'href',
+    '#/offline',
+  );
   log.offlineCorpusC13 = await page.getByText(/You are offline/).innerText();
   // in-browser generation still works offline
   await page.locator('select').nth(3).selectOption('generate');
@@ -167,8 +172,9 @@ async function twoReleases() {
   let late = false;
   /** Scripts and styles are named by their content: in the second release all of them have another name. */
   const renamed = (s: string) =>
-    s.replace(/([\w.-]+-[\w-]{8})(\.\w+)/g, (all, name: string, ext: string) =>
-      scripts.has(all) ? name + '_2' + ext : all,
+    s.replace(
+      /([\w.-]+-[\w-]{8})(\.\w+)/g,
+      (all, name: string, ext: string) => (scripts.has(all) ? name + '~2' + ext : all), // (a sign that no name of a build contains)
     );
   const second = (path: string, s: string) => {
     const t = renamed(s).replaceAll(shell.version, '000000000002');
@@ -180,7 +186,7 @@ async function twoReleases() {
   const server = createServer((req, res) => {
     const path = new URL(req.url!, 'http://x').pathname.replace(/^\/$/, '/index.html');
     const two = release === 2 && !(late && path === '/index.html');
-    const name = path.replace(/_2(\.\w+)$/, '$1');
+    const name = path.replace(/~2(\.\w+)$/, '$1');
     const file = join(dist, name);
     const gone = scripts.has(name.replace('/assets/', '')) && two !== (name !== path);
     if (!file.startsWith(dist) || !existsSync(file) || gone) return void res.writeHead(404).end();

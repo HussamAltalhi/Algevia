@@ -782,7 +782,7 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *One frame, one registry.* Two menu entries (`#/labs`, `#/tools`) share one page. An entry names its lessons and exercise
     categories, and lessons and exercise pages find their laboratories there; published lessons are unchanged.
   - *Extended, not copied.* The tools of Graphing & Visualisation became components that the laboratories show as views. `#/viz`
-    and all its addresses stay. Exercise engines are called for their algorithms; they only gained `export` keywords, so every
+    and all its addresses stay (since D-90 it opens the entry "Functions and graphs", and earlier addresses lead to the view that shows the drawing). Exercise engines are called for their algorithms; they only gained `export` keywords, so every
     dataset stays byte-identical.
   - *Exactness is part of the result:* `=` exact, `≈` rounded, `~` simulated. The calculus tool in `#/viz` now also marks its
     rounded values.
@@ -960,11 +960,67 @@ Format: ID · date · decision · reason · status. Superseded decisions are kep
   - *Known limits.* A note edited on two devices while both were offline keeps the later edit. A puzzle opened in two tabs of one device keeps the later save.
   - No dataset change; no new dependency; no limit of `budgets.json` raised.
 
+- **D-90** 2026-12-30 · **Integration and completion** (Algevia 4.0 Release AA, brief §44–§50; version 4.0.0). The brief was read again line by line against
+  the finished app, by two AI agents with the task to find what is missing and by measurements on every page. What follows was decided while correcting
+  what they found; rules of numbers stand in `docs/ASSESSMENT.md`.
+  - *One rule for a number, wherever it appears.* Strong and weak categories count answers **without help** only, at least five, with the limit of
+    *proficient* (70 %); before, a category practised with hints could be called strong. Under a filter the study time is the share of the matching questions. Study
+    days are the same days in the streak, the records and the plan. (§4, §14, §18, §28)
+  - *A puzzle shows how much is filled in, not how much is right.* With every digit one could read off whether it was right, while "Check" counts as help for
+    the same answer. The recorded result is unchanged. (§22)
+  - *Whatever ends an attempt asks once:* "Show solution", "End" on Home, "Restart". One tap used to be enough to lose a game.
+  - *One name for a result,* and an address that opens it alone (`#/history?s=`). A puzzle says how it ended; only "solved without help" counts as solved alone.
+  - *Plans say only what they can know.* No date without a study day, none for a goal of a category. Date and level of a goal can be changed. The diagnostic asks
+    another question of a lesson each time, because the first is known to whoever read the lesson. In Smart Practice all categories are ticked at
+    first; none ticked still means all, as in stored settings.
+  - *Print design 3.* The rules stand above a logic puzzle (paper has no help page), small answer keys share pages, and a clue too small to read is
+    left out of a small key. Designs 1 and 2 stay for stored workbooks; hashes of their pages are tests.
+  - *`#/viz` is the laboratory "Functions and graphs".* Its other drawings had become views of laboratories in D-86, so the page showed them a second time;
+    the brief wants no two pages for one function. The address and every earlier link to a drawing stay valid and lead to the one view.
+  - *The groups of the menu are the domains of the Learning Center.* Data & AI Academy, Research and Professional open their domain there; no page exists twice.
+  - *A page opens at its top, with its title in the tab and the focus on its heading;* "Back" returns to the place that was left (`ui/arrive.ts`). Before, a new
+    page kept the scroll position of the last one, and a screen reader was not told about the change.
+  - *Formulas have a readable form* (MathML) for screen readers. It is added when the browser is idle, because writing it with the formula made large
+    pages about 45 % slower.
+  - *Language, direction and theme are set before the first picture* by a file of its own (`first.js`), since the content policy allows no script in the page.
+  - *A page loads what it uses.* The names of the categories stand in a catalogue (`engines/catalog.ts`); the generators (170 KB compressed) load when an exercise is
+    made or checked, and KaTeX only where a formula is drawn. What Home needs beyond the main script is one file (`divide()` in `vite.config.ts`); the build
+    tool alone had made 26 of it and filled a third of them with drawing code and puzzle generators. Home needs 532 KB in 91 requests instead of 802 KB (3.5.1:
+    718 KB, 103 requests), and its main script, style sheet and `first.js` load side by side. The registry exports what it did before; `catalog.test.ts` keeps
+    generators and KaTeX away from Home.
+  - *Identifiers of published content are permanent, and a tool guards them:* `build-learn.ts` refuses to publish when one that was published is missing;
+    `--drop` names the exceptions. Every lesson belongs to a learning path. Every formula states its variables, conditions and an example.
+  - *Content 1.6.0:* the lesson on evaluation methods, which the brief names and nobody had written; a further part of theory in ten lessons; 25 terms; the assumptions of
+    29 formulas; seven pages of the SQLite documentation as references.
+  - *One Arabic word for one thing* in the whole app: «علوم الحاسوب», «تصنيف», «لغز» and others (list in `bilingual-terminology.md` of the skill
+    `algevia-lesson-authoring`). The app writes British English. The published name of category CS20 stays in its manifest (`publishedAr`), because datasets are not
+    rewritten for a word.
+  - *The code was read once more by three AI agents,* each a part of it: pages and boards; rules of learning, synchronisation and shared parts; laboratories, drawings
+    and Learning Center. They reported 29 faults. All are corrected, each with a test that fails without the correction. What was decided on the way:
+    - *A solution that was on the screen is known.* The puzzle counts as solved after its solution was shown, on whichever page it is opened, until the app is loaded
+      again. (§33)
+    - *A test that is running says nothing about its answers:* pages, search, notes and export name only how many are answered. (§4, §6)
+    - *What is typed stays.* The gravest fault of the review was as old as the answer forms (3.1, D-72): a text answer could be typed only one key at a time, because
+      its field was a component made anew at every drawing and lost the focus. The browser tests had put whole answers into the fields. They type key by key now, and a unit
+      test refuses a component that is defined inside another one (`components.test.ts`; the lint rule for it did not see the case). A query that was typed but not
+      run stays with its question.
+    - *A part of the app that does not arrive is asked for once more* by itself (`ui/later.ts`), and only then the page offers "Try again". Under heavy load Edge breaks off
+      the reading of a stored script about once in 300 to 600 openings, with 3.5.1 as well.
+    - *A press that loads something opens its page only when the reader is still there* (`stillHere` in `ui/arrive.ts`).
+    - *An index of an earlier edition,* still held by an open page or a device without a connection, may lack a name: the page shows what it knows instead of failing.
+    - *Signs and numbers in an Arabic text.* A browser draws `2×3`, `−7`, `(1, 10)` and `f′` the other way round among Arabic words. The validator refuses such parts in
+      lessons and a unit test in the texts of the interface (`turned`, content specification §5). In the worked steps of the 129,000 exercises one text of 360 was concerned.
+    - *A study guide holds every term and formula its lessons use,* also those that belong to another domain.
+  - *The check of stated numbers* (`project-facts.mjs --check`) now also reads lessons, paths, terms, formulas, examples, laboratories, tools and routes, in more documents.
+  - *A development tool was updated* (`minimatch` 11.0.31, used by the lint programs only) because of an advisory of moderate severity. The app contains nothing of it.
+  - *Unchanged:* all seven datasets, the generators and their versions, the chess bank, the sentences, the Worker, D1 and what is synchronised. No limit of
+    `budgets.json` was raised, one was added (start page 320 KB, measured 298), and no check was weakened.
+
 ## Open — require owner approval
 1. ~~Public deployment to GitHub Pages~~ — approved 2026-11-30 (O-06).
 2. Deleting `archive/legacy-9999/18_Temporary/browser_profile` (Edge profile; may contain cookies), `00_Runtime/npm-cache`, `00_Runtime/venv`, `temp/dl-*`.
 3. Confirming the five batch-quantity values (D-15).
-4. Whether to adopt legacy-only categories (inverse matrices, matrix add/sub/scalar/transpose, multiplication, vector operations, polynomial algebra, word search, Arabic cryptograms) — 5,000 legacy records exist for them.
-5. Crossword language priorities, quantity targets, English dictionary growth.
-6. Priorities among candidate categories (programming tracing, SQL output, digital logic, KenKen/Kakuro, …).
+4. Whether to adopt legacy-only categories (inverse matrices, matrix add/sub/scalar/transpose, multiplication, vector operations, polynomial algebra) — 5,000 legacy records exist for them. Word search and Arabic cryptograms exist since D-62 and D-88.
+5. ~~Crossword language priorities, quantity targets, English dictionary growth~~ — settled by dictionary 3.0 (D-69).
+6. ~~Priorities among candidate categories (programming tracing, SQL output, digital logic, KenKen/Kakuro, …)~~ — settled by D-63 (Computer Science D-66, D-73, D-78; cages and Kakuro D-68).
 7. Resuming legal book acquisition toward the 600-title bibliography target and storage budget.

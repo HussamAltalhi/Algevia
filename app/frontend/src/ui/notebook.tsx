@@ -18,14 +18,19 @@ import {
   saveEdited,
   saveNote,
   splitTags,
+  thingKey,
   useNotes,
   type Note,
   type NoteItem,
   type NoteLink,
 } from '../learning/notes.ts';
+import { setLaunch } from '../learning/launch.ts';
+import { resolveRef } from '../learning/record.ts';
 import { deleteItem } from '../learning/store.ts';
+import type { MathRef } from '../learning/types.ts';
+import { stillHere } from './arrive.ts';
 import { Btn, Card, DeleteButton, Field, focusIt, IconBtn, Select, Toggle, useT } from './kit.tsx';
-import { fmtDay } from './learning.tsx';
+import { catName, fmtDay } from './learning.tsx';
 import { LinkChip, LinkPicker } from './notelinks.tsx';
 import { NoteText } from './NoteText.tsx';
 import { notify } from './overlay.tsx';
@@ -254,6 +259,44 @@ function NoteEditor({
 
 // ------------------------------------------------------------------ reading
 
+/** The exercise a note is about, by its category and identifier. A press opens the exercise itself. */
+function AboutExercise({ r, named }: { r: MathRef; named: boolean }) {
+  const t = useT();
+  const [problem, setProblem] = useState<string | null>(null);
+  const open = async () => {
+    const here = stillHere();
+    const got = await resolveRef(r);
+    if (!here()) return;
+    if (!got.ex) return setProblem(got.reason === 'offline' ? 'history.offline' : 'history.missing');
+    setLaunch({ activity: 'practice', exercises: [got.ex] });
+    location.hash = /^CS\d/.test(r.category) ? '#/cs' : '#/math';
+  };
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => void open()}
+        aria-label={t('note.exercise', { name: `${catName(t, r.category)}, ${r.id}` })}
+        className="focus-ring rounded text-xs underline"
+        data-testid="note-ref"
+      >
+        {catName(t, r.category)}
+        {!named && (
+          <>
+            {' · '}
+            <code>{r.id}</code>
+          </>
+        )}
+      </button>
+      {problem && (
+        <span role="status" className="text-xs text-sub">
+          {t(problem)}
+        </span>
+      )}
+    </>
+  );
+}
+
 const long = (n: Note) => n.text.length > 700 || n.text.split('\n').length > 14;
 /** One note as it is read. `open`: shown in full from the start. */
 function NoteView({
@@ -280,11 +323,7 @@ function NoteView({
         <h3 className="min-w-0 font-semibold [overflow-wrap:anywhere]" dir="auto">
           {n.title || '—'}
         </h3>
-        {n.ref && (
-          <code className="text-xs text-sub" data-testid="note-ref">
-            {n.ref.id}
-          </code>
-        )}
+        {n.ref && <AboutExercise r={n.ref} named={n.title === n.ref.id} />}
         <span className="text-xs text-sub">{fmtDay(t, item.updatedAt)}</span>
         <span className="ms-auto flex flex-wrap items-center gap-1">
           {drafts.has(item.id) && (
@@ -375,8 +414,9 @@ function Notes({ all, asked }: { all: NoteItem[]; asked: string | null }) {
       })),
     [all],
   );
+  const result = useMemo(() => (normalizeText(q) ? search(entries, q) : null), [entries, q]);
   const list = useMemo(() => {
-    const found = normalizeText(q) ? new Set(search(entries, q).hits.map((h) => h.id)) : null;
+    const found = result && new Set(result.hits.map((h) => h.id));
     const names = new Intl.Collator(t.lang);
     return all
       .filter((n) => (!found || found.has(n.id)) && (!chosen || n.data.tags?.some((x) => sameTag(x, chosen))))
@@ -389,7 +429,7 @@ function Notes({ all, asked }: { all: NoteItem[]; asked: string | null }) {
               ? b.data.createdAt - a.data.createdAt
               : b.updatedAt - a.updatedAt),
       );
-  }, [all, entries, q, chosen, order, t.lang]);
+  }, [all, result, chosen, order, t.lang]);
   // what was being written for a note that was deleted elsewhere
   const lost = [...drafts.keys()].filter((k) => k.startsWith(`${NOTE_KIND}:`) && !all.some((n) => n.id === k));
   const place = list.findIndex((n) => n.id === asked);
@@ -465,6 +505,11 @@ function Notes({ all, asked }: { all: NoteItem[]; asked: string | null }) {
               </Field>
             </div>
           )}
+          {result?.near && list.length > 0 && (
+            <p role="status" className="mt-2 text-sm text-sub">
+              {t('search.near')}
+            </p>
+          )}
           {list.length === 0 && (
             <p role="status" className="mt-2 text-sm text-sub">
               {t('note.noMatch')}
@@ -534,7 +579,7 @@ export function Notebook() {
 /** The notes that refer to one thing, and a new one that does. */
 export default function NotesAbout({ link }: { link: NoteLink }) {
   const t = useT();
-  const mine = useNotes()?.filter((n) => linksOf(n.data).some((l) => linkKey(l) === linkKey(link)));
+  const mine = useNotes()?.filter((n) => linksOf(n.data).some((l) => thingKey(l) === thingKey(link)));
   const [chosen, setEditing] = useState<string | null>();
   if (!mine) return null;
   const sorted = mine.sort((a, b) => b.updatedAt - a.updatedAt);

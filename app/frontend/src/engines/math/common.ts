@@ -114,10 +114,6 @@ export function unimodular(rng: Rng, n: number, ops: number, maxEntry: number): 
   return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
 }
 
-export function intVec(rng: Rng, n: number, range: number, allowZero = true): number[] {
-  return Array.from({ length: n }, () => (allowZero ? rng.int(-range, range) : rng.nonzero(-range, range)));
-}
-
 export const ok = (verifier: string, checks: string[]): Verification => ({ checks, passed: true, verifier });
 export const fail = (verifier: string, checks: string[], why: string): Verification => ({
   checks: [...checks, `FAILED:${why}`],
@@ -146,5 +142,4 @@ export const VARS2 = ['x', 'y'];
 export const VARS4 = ['x', 'y', 'z', 'w'];
 export const varsFor = (n: number) => (n === 2 ? VARS2 : n === 3 ? VARS3 : VARS4);
 
-export const allInts = (v: Rat[]) => v.every((x) => x.isInt());
 export const ints = (v: Rat[]) => v.map((x) => x.toInt());

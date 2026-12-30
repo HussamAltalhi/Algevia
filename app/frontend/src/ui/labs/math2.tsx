@@ -6,7 +6,7 @@ import { insertAt } from '../../labs/insert.ts';
 import { decimalOf, surdDecimal } from '../../labs/numbers.ts';
 import { Rat as R } from '../../core/rational.ts';
 import { ratDigits, surdTex, type Surd } from '../../viz/distributions.ts';
-import { MathTex } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { Result, useBi, type FieldState } from './kit.tsx';
 
 /** Up to this many digits a fraction is set as a formula; a longer one is text that wraps. */

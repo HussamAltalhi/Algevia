@@ -1,5 +1,6 @@
-// Algevia 4.0 Release S (H11): a workbook stored before the refined page design rebuilds exactly as it was. The page
-// contents of both entries were hashed on version 3.5.1 (`main` b21298e); creation dates are not part of a page.
+// Algevia 4.0 (H11): a workbook stored with an earlier page design rebuilds exactly as it was. The page contents of both
+// entries were hashed on version 3.5.1 (`main` b21298e) for design 1 and on the last release before design 3 (D-90,
+// `main` 9bf1515) for design 2; creation dates are not part of a page.
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
@@ -66,6 +67,10 @@ const PINNED = {
   en: '2216b60ac18d3d08d5f6aaf965a02d2a2ad814898948f9fcac5c190d42d37952',
   ar: '545e8f40e9ce6585b61aa4674920e2ae4435f83f2336dbda8ce9c991a6b153f8',
 };
+const PINNED_2 = {
+  en: 'e9fd52b7c6e5dde640d6a8ee2db95da273961dfbb1969e6449f24b2e891b0be0',
+  ar: '3a806aabcd9d27221488562b1b378ce1bbdaede9075954b0295f3d42194e4a89',
+};
 
 /** One hash over the drawing commands of every page, in order. */
 async function pageHash(bytes: Buffer): Promise<{ hash: string; pages: number }> {
@@ -122,9 +127,31 @@ for (const lang of ['en', 'ar'] as const)
     writeFileSync(outputPath(`pdf-samples/workbook-classic-${lang}.pdf`), classic);
     const [a, b] = [await pageHash(classic), await pageHash(refined)];
     expect(b.pages).toBe(a.pages);
-    expect(b.hash).not.toBe(a.hash);
+    expect(b.hash).toBe(PINNED_2[lang]);
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('algevia.workbook.history')!));
     expect(stored[0].config.design).toBe(2);
     // the same entry again gives the same pages
     expect((await pageHash(await rebuilt(page, lang, { design: 2 }))).hash).toBe(b.hash);
   });
+
+test('design 3: rules above logic puzzles and shared key pages, both remembered (D-90)', async ({ page }) => {
+  const second = await pageHash(await rebuilt(page, 'en', { design: 2 }));
+  const file = await rebuilt(page, 'en', { design: 3, rules: true });
+  writeFileSync(outputPath('pdf-samples/workbook-design-3-en.pdf'), file);
+  const third = await pageHash(file);
+  // four sections with compact keys: one page of answers instead of four
+  expect(second.pages - third.pages).toBe(3);
+  await expect(page.getByTestId('wb-design')).toHaveValue('3');
+  // a stored workbook of design 2 stays selectable; a new one is offered design 3 or the classic one
+  await expect(page.getByTestId('wb-design').locator('option')).toHaveCount(2);
+  const rules = page.getByRole('checkbox', { name: 'Rules above logic puzzles' });
+  await expect(rules).toBeChecked();
+  expect((await pageHash(await rebuilt(page, 'en', { design: 3, rules: true }))).hash).toBe(third.hash);
+  const bare = await pageHash(await rebuilt(page, 'en', { design: 3, rules: false }));
+  await expect(rules).not.toBeChecked();
+  expect(bare.pages).toBe(third.pages);
+  expect(bare.hash).not.toBe(third.hash);
+  await rebuilt(page, 'en', { design: 2 });
+  await expect(page.getByTestId('wb-design').locator('option')).toHaveCount(3);
+  await expect(rules).toHaveCount(0);
+});

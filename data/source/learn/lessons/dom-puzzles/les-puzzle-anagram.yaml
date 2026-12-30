@@ -18,8 +18,8 @@ theory:
     body:
       - list:
           - { en: 'A round has six words. Every letter shown is used exactly once.', ar: 'في الجولة ست كلمات. ويُستعمل كل حرف معروض مرة واحدة بالضبط.' }
-          - { en: 'Up to level $3$ you see a clue. From level $4$ you see only the theme, and the clue is a hint.', ar: 'حتى المستوى $3$ ترى تعريف الكلمة. ومن المستوى $4$ ترى الموضوع فقط، ويصير التعريف تلميحًا.' }
-          - { en: 'If the word list holds several words with these letters, each of them counts, also when the clue describes another one.', ar: 'إذا كان في قائمة الكلمات أكثر من كلمة بهذه الحروف فكل منها صحيحة، حتى لو كان التعريف لغيرها.' }
+          - { en: 'Up to level $3$ you see a clue. From level $4$ you see only the theme, and the clue is a hint.', ar: 'حتى المستوى $3$ ترى دليل الكلمة. ومن المستوى $4$ ترى الموضوع فقط، ويصير الدليل تلميحًا.' }
+          - { en: 'If the word list holds several words with these letters, each of them counts, also when the clue describes another one.', ar: 'إذا كان في قائمة الكلمات أكثر من كلمة بهذه الحروف فكل منها صحيحة، حتى لو كان الدليل لغيرها.' }
           - { en: 'An answer with the right letters that is not in the list is neither right nor wrong: the app says that it does not know the word.', ar: 'الإجابة التي حروفها صحيحة وليست في القائمة لا تُعد صحيحة ولا خاطئة، بل يقول التطبيق إنه لا يعرف الكلمة.' }
       - table:
           head: [{ en: 'Level', ar: 'المستوى' }, { en: 'Letters in a word', ar: 'عدد حروف الكلمة' }]
@@ -46,11 +46,11 @@ examples:
   - id: ex-anagram-vowel
     title: { en: 'Begin with the vowel', ar: 'ابدأ بالحرف المتحرك' }
     problem:
-      - p: { en: 'Letters: `G O R F`. Clue: an animal that hatches in water and later lives on land too.', ar: 'الحروف: `G O R F`. التعريف: حيوان يفقس في الماء ثم يعيش على اليابسة أيضًا.' }
+      - p: { en: 'Letters: `G O R F`. Clue: an animal that hatches in water and later lives on land too.', ar: 'الحروف: `G O R F`. الدليل: حيوان يفقس في الماء ثم يعيش على اليابسة أيضًا.' }
     given: { language: en, letters: GORF }
     steps:
       - text: { en: 'There is one vowel, the `O`. It hardly stands first or last here, so three consonants have to be spread over both sides of it.', ar: 'فيها حرف متحرك واحد هو `O`. ومن المستبعد أن يقع هنا في الأول أو في الآخر، فتتوزع ثلاثة أحرف ساكنة على جانبيه.' }
-      - text: { en: 'Which two can begin a word together? `GR` gives `GROF`, `FR` gives `FROG`. Only the second is a word, and it fits the clue.', ar: 'أي حرفين يمكن أن يبدآ كلمة معًا؟ يعطي `GR` الترتيب `GROF`، ويعطي `FR` الترتيب `FROG`. والثاني وحده كلمة، وهو يوافق التعريف.' }
+      - text: { en: 'Which two can begin a word together? `GR` gives `GROF`, `FR` gives `FROG`. Only the second is a word, and it fits the clue.', ar: 'أي حرفين يمكن أن يبدآ كلمة معًا؟ يعطي `GR` الترتيب `GROF`، ويعطي `FR` الترتيب `FROG`. والثاني وحده كلمة، وهو يوافق الدليل.' }
     result: { en: 'The word is `FROG`.', ar: 'الكلمة هي `FROG`.' }
     answer: [FROG]
     check: { by: script }
@@ -68,7 +68,7 @@ examples:
   - id: ex-anagram-ending
     title: { en: 'Set a long ending aside', ar: 'اعزل النهاية الطويلة' }
     problem:
-      - p: { en: 'Letters: `A C F I N O R T`. Clue: it has a numerator and a denominator.', ar: 'الحروف: `A C F I N O R T`. التعريف: لها بسط ومقام.' }
+      - p: { en: 'Letters: `A C F I N O R T`. Clue: it has a numerator and a denominator.', ar: 'الحروف: `A C F I N O R T`. الدليل: لها بسط ومقام.' }
     given: { language: en, letters: ACFINORT, ending: TION }
     steps:
       - text: { en: '`T`, `I`, `O` and `N` are all there. Set `TION` aside as the ending. The letters `A`, `C`, `F` and `R` are left.', ar: 'الحروف `T` و`I` و`O` و`N` موجودة كلها. اعزل `TION` نهايةً للكلمة. وتبقى الحروف `A` و`C` و`F` و`R`.' }
@@ -79,10 +79,10 @@ examples:
   - id: ex-anagram-arabic
     title: { en: 'An Arabic pattern', ar: 'وزن عربي' }
     problem:
-      - p: { en: 'Letters: `د ة س م ر`. Clue: a place where children learn.', ar: 'الحروف: `د ة س م ر`. التعريف: مكان يتعلم فيه الأطفال.' }
+      - p: { en: 'Letters: `د ة س م ر`. Clue: a place where children learn.', ar: 'الحروف: `د ة س م ر`. الدليل: مكان يتعلم فيه الأطفال.' }
     given: { language: ar, letters: 'دةسمر', first: 'م', last: 'ة' }
     steps:
-      - text: { en: '`ة` can only stand at the end. The clue names a place, and nouns of place often begin with `م`.', ar: 'لا يقع `ة` إلا في آخر الكلمة. والتعريف يذكر مكانًا، وأسماء المكان كثيرًا ما تبدأ بالحرف `م`.' }
+      - text: { en: '`ة` can only stand at the end. The clue names a place, and nouns of place often begin with `م`.', ar: 'لا يقع `ة` إلا في آخر الكلمة. والدليل يذكر مكانًا، وأسماء المكان كثيرًا ما تبدأ بالحرف `م`.' }
       - text: { en: '`د`, `س` and `ر` are left as the root. Its order is `درس`, as in the word for studying. So the word has the same form as `مكتبة`.', ar: 'تبقى `د` و`س` و`ر` حروف الجذر. وترتيبها `درس` كما في الدراسة. فالكلمة على وزن `مكتبة`.' }
     result: { en: 'The word is `مدرسة`.', ar: 'الكلمة هي `مدرسة`.' }
     answer: ['مدرسة']
@@ -151,17 +151,17 @@ checks:
     check: { by: script }
   - id: chk-anagram-accepted
     ask:
-      - p: { en: 'Letters: `A C E N O`. Clue: a very large body of salt water. A player answers `CANOE`. What does the app say?', ar: 'الحروف: `A C E N O`. التعريف: مسطح شاسع من الماء المالح. أجاب لاعب `CANOE`. ماذا يقول التطبيق؟' }
+      - p: { en: 'Letters: `A C E N O`. Clue: a very large body of salt water. A player answers `CANOE`. What does the app say?', ar: 'الحروف: `A C E N O`. الدليل: مسطح شاسع من الماء المالح. أجاب لاعب `CANOE`. ماذا يقول التطبيق؟' }
     options:
       - { en: 'Right: the word is in the list and has exactly these letters.', ar: 'صحيحة: الكلمة في القائمة وحروفها هي هذه الحروف بالضبط.' }
-      - { en: 'Wrong, because the clue describes another word.', ar: 'خاطئة، لأن التعريف لكلمة أخرى.' }
+      - { en: 'Wrong, because the clue describes another word.', ar: 'خاطئة، لأن الدليل لكلمة أخرى.' }
       - { en: 'The letters are not the ones shown.', ar: 'الحروف ليست هي المعروضة.' }
       - { en: 'The letters are right, but the word is not in the list.', ar: 'الحروف صحيحة، لكن الكلمة ليست في القائمة.' }
     correct: [0]
     given: { language: en, letters: ACENO, answers: [CANOE] }
     explain:
       en: 'The clue helps you to find a word, but it does not judge the answer. `OCEAN` would be right as well.'
-      ar: 'يساعدك التعريف على إيجاد كلمة، لكنه لا يحكم على الإجابة. و`OCEAN` صحيحة أيضًا.'
+      ar: 'يساعدك الدليل على إيجاد كلمة، لكنه لا يحكم على الإجابة. و`OCEAN` صحيحة أيضًا.'
     check: { by: script }
 practice: { puzzle: anagram }
 related: [les-puzzle-cryptogram, les-puzzle-wordsearch, les-combinatorics]

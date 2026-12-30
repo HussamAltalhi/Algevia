@@ -252,6 +252,6 @@ checks:
     check:
       by: claims
       claims: ['[i for i, o in enumerate(given.options) if o == [v for v in range(-40, 60) if v > 0 and v > given.s and v * (v - given.s) == given.b**given.k]] == [answer]']
-practice: { categories: [C25], tool: functions }
+practice: { categories: [C25] }
 related: [les-quadratic-equation, les-sequences-series, les-derivative]
 provenance: { text: original, data: synthetic }

@@ -1,13 +1,14 @@
 // Truth table and circuit of a Boolean expression.
 import { useMemo, useState } from 'react';
-import { MathTex, useT } from '../kit.tsx';
+import { useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { BoolError, parseBool, truthTable } from '../../viz/models.ts';
 import Circuit from './Circuit.tsx';
 import { ExprInput, Note } from './controls.tsx';
 
-export default function TruthTool({ start }: { start?: { src: string } }) {
+export default function TruthTool({ start }: { start: { src: string } }) {
   const t = useT();
-  const [src, setSrc] = useState(start?.src ?? "A'B + AB'");
+  const [src, setSrc] = useState(start.src);
   const res = useMemo(() => {
     try {
       const expr = parseBool(src);

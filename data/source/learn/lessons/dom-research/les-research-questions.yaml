@@ -195,7 +195,7 @@ examples:
 applications:
   - p:
       en: 'The same steps help outside universities. A shop that changes its prices and its window display in the same week will not learn which of the two brought customers. A team that notes beforehand which number should change, and by how much, is less tempted to choose a flattering number afterwards.'
-      ar: 'تفيد هذه الخطوات خارج الجامعات أيضًا. فالمتجر الذي يغيّر أسعاره وواجهة العرض في الأسبوع نفسه لن يعرف أيهما جلب الزبائن. والفريق الذي يدوّن مسبقًا أي عدد يُفترض أن يتغير وبأي مقدار، يقل لديه إغراء اختيار عدد يجمّل النتيجة فيما بعد.'
+      ar: 'تفيد هذه الخطوات خارج الجامعات أيضًا. فالمتجر الذي يغيّر أسعاره وواجهة العرض في الأسبوع نفسه لن يعرف أيهما جلب العملاء. والفريق الذي يدوّن مسبقًا أي عدد يُفترض أن يتغير وبأي مقدار، يقل لديه إغراء اختيار عدد يجمّل النتيجة فيما بعد.'
 mistakes:
   - wrong: { en: 'Asking two questions in one: "Does the course improve marks and motivation?"', ar: 'طرح سؤالين في سؤال واحد: «هل تحسّن الدورة الدرجات والدافعية؟»' }
     right: { en: 'The answers can differ. Write one question for each outcome and say which one is the main question.', ar: 'قد تختلف الإجابتان. اكتب سؤالًا لكل نتيجة وحدد أيهما السؤال الرئيس.' }
@@ -266,7 +266,7 @@ checks:
     ask:
       - p:
           en: 'A shop plays slow music on some days and fast music on others, always with the same prices and staff. It records how long customers stay. What is the dependent variable?'
-          ar: 'يشغّل متجر موسيقى بطيئة في بعض الأيام وسريعة في أيام أخرى، مع الأسعار نفسها والعاملين أنفسهم دائمًا. ويسجل مدة بقاء الزبائن. ما المتغير التابع؟'
+          ar: 'يشغّل متجر موسيقى بطيئة في بعض الأيام وسريعة في أيام أخرى، مع الأسعار نفسها والعاملين أنفسهم دائمًا. ويسجل مدة بقاء العملاء. ما المتغير التابع؟'
     options:
       - { en: 'the speed of the music', ar: 'سرعة الموسيقى' }
       - { en: 'the prices', ar: 'الأسعار' }

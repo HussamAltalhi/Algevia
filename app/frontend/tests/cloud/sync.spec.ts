@@ -162,7 +162,7 @@ test('two isolated browsers: concurrent offline edits converge, deletions propag
   // both offline (API unreachable): A removes favourite 1 and sets level 2; B, later, sets level 3
   w.fault = 'down';
   await a.page.goto('./#/favorites');
-  await a.page.getByRole('button', { name: 'Remove favorite' }).first().click();
+  await a.page.getByRole('button', { name: 'Remove favourite' }).first().click();
   await a.page.goto('./#/settings');
   await a.page.getByLabel('Default difficulty').selectOption('2');
   await syncNow(a.page);
@@ -382,7 +382,7 @@ test('turning the cloud off or signing out keeps unsynchronised changes and Loca
   w.fault = null;
   const sent = w.calls.length;
   await page.goto('./#/favorites');
-  await page.getByRole('button', { name: 'Remove favorite' }).first().click();
+  await page.getByRole('button', { name: 'Remove favourite' }).first().click();
   await page.goto('./#/settings');
   await page.waitForTimeout(1000);
   expect(w.calls.length).toBe(sent);
@@ -607,6 +607,7 @@ async function practiseOnce(page: Page) {
   // "End" on Home completes it as it is (the test below needs a completed session)
   await page.goto('./#/dashboard');
   await page.getByTestId('continue-end').click();
+  await page.getByTestId('continue-end-confirm').click();
   await expect(page.getByTestId('continue-item')).toHaveCount(0);
 }
 const historyRows = async (page: Page) => {

@@ -48,11 +48,12 @@
     en: 'It helps only as far as the components do not fail for the same reason. The repetition of data in tables is something else.'
     ar: 'لا يفيد إلا بقدر ما تتعطّل المكونات لأسباب مختلفة. وتكرار البيانات في الجداول أمر آخر.'
   domains: [dom-professional]
+  related: [trm-availability, trm-horizontal-scaling]
 - id: trm-horizontal-scaling
   term: { en: 'horizontal scaling', ar: 'توسع أفقي' }
   definition:
     en: 'Raising the capacity of a system with more computers of the same kind. Vertical scaling replaces a computer by a stronger one instead.'
-    ar: 'رفع سعة النظام بزيادة عدد الحواسيب من النوع نفسه. أما التوسع الرأسي فيستبدل بالحاسوب حاسوبًا أقوى.'
+    ar: 'رفع سعة النظام بزيادة عدد الحواسيب من النوع نفسه. أما التوسع الرأسي فيضع مكان الحاسوب حاسوبًا أقوى.'
   domains: [dom-professional]
   related: [trm-elasticity]
 - id: trm-elasticity
@@ -68,6 +69,7 @@
     en: 'The amount of use at which two price models cost the same. Below it one of them is cheaper, above it the other.'
     ar: 'مقدار الاستعمال الذي تتساوى عنده التكلفة في نموذجي تسعير. يكون أحدهما أرخص تحته، والآخر أرخص فوقه.'
   domains: [dom-professional]
+  related: [trm-elasticity, trm-cloud-computing]
 - id: trm-version-control
   term: { en: 'version control', ar: 'إدارة الإصدارات' }
   definition:
@@ -177,3 +179,13 @@
     ar: 'نسبة سرعة استهلاك ميزانية الخطأ إلى السرعة المسموح بها. وعند المعدل $1$ تكفي الميزانية المدة بالضبط.'
   domains: [dom-professional]
   related: [trm-error-budget]
+- id: trm-devops
+  term: { en: 'DevOps', ar: 'ديف أوبس' }
+  definition:
+    en: 'A way of working in which the same team develops a program and is responsible for its operation, supported by automatic building, testing, delivery and monitoring.'
+    ar: 'أسلوب عمل يطوّر فيه الفريق نفسه البرنامج ويتولى مسؤولية تشغيله، وتدعمه أتمتة البناء والاختبار والتسليم والمراقبة.'
+  context:
+    en: 'The name joins development and operations. It stands for neither a product nor a tool.'
+    ar: 'يجمع الاسم بين development أي التطوير وoperations أي التشغيل. وهو لا يدل على منتج ولا على أداة.'
+  domains: [dom-professional]
+  related: [trm-continuous-delivery, trm-continuous-integration, trm-slo]

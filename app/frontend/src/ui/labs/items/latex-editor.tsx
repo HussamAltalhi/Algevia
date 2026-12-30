@@ -2,7 +2,8 @@
 import { useDeferredValue, useState } from 'react';
 import { MAX_HTML, MAX_TEX, readTex, SNIPPETS, texProblem } from '../../../labs/latex.ts';
 import { say, type Problem, type Read } from '../../../labs/read.ts';
-import { Btn, MathTex, renderTex } from '../../kit.tsx';
+import { Btn } from '../../kit.tsx';
+import { MathTex, renderTex } from '../../math.tsx';
 import { FieldError } from '../../parts.tsx';
 import { bi, Choice, CopyBtn, Note, panel, Text, TextField, useBi, useField } from '../kit.tsx';
 import { Key, useInsert } from '../math2.tsx';
@@ -88,7 +89,7 @@ function Editor({ start }: { start: Start }) {
         </Btn>
       </div>
       <section className="flex min-w-0 flex-col gap-2" aria-label={w(bi('Preview', 'المعاينة'))}>
-        <h3 className="text-sm text-sub">{w(bi('Preview', 'المعاينة'))}</h3>
+        <h2 className="text-sm text-sub">{w(bi('Preview', 'المعاينة'))}</h2>
         {tex === null ? (
           <Note testId="tex-none">
             <Text

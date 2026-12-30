@@ -12,7 +12,7 @@
 //   the solution was shown is "assisted". Retries never replace earlier attempts — every check is kept in order.
 // Puzzles are not graded like exams: their percentage is a completion rate (cells, words or target words correct
 // out of the total) and is always labelled as such.
-import type { LearningSession, MathItem, MathSummary, PuzzleItem, PuzzleSummary, SessionItem } from './types.ts';
+import type { LearningSession, MathItem, MathSummary, PuzzleItem, PuzzleSummary } from './types.ts';
 
 export type FinalOutcome = 'correct' | 'incorrect' | 'unanswered' | 'unassessable';
 
@@ -89,5 +89,3 @@ export function summarize(session: Pick<LearningSession, 'mode' | 'items'>): Mat
   if (math.length || !session.items.length) return mathSummary(math, session.mode);
   return puzzleSummary(session.items[0] as PuzzleItem);
 }
-
-export const isMathItem = (i: SessionItem): i is MathItem => i.kind === 'math';

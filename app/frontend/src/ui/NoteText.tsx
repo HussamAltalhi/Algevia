@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { MAX_HTML } from '../labs/latex.ts';
 import { noteBlocks, type NoteBlock, type Span } from '../learning/notetext.ts';
-import { MathTex, renderTex } from './kit.tsx';
+import { MathTex, renderTex } from './math.tsx';
 
 const link = 'focus-ring rounded text-accent underline underline-offset-2 hover:no-underline';
 /** A formula that would draw too much is shown as it was typed. */

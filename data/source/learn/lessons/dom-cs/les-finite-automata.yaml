@@ -295,6 +295,6 @@ checks:
       en: 'Only here an unlimited number must be remembered. Four words can be spelled out in states, a remainder on division by 7 needs seven states, and a pattern needs one state per matched symbol and a start.'
       ar: 'هنا وحده يجب تذكر عدد لا حد له. أما الكلمات الأربع فيمكن تمثيلها بالحالات حرفًا حرفًا، وباقي القسمة على 7 يحتاج إلى سبع حالات، والنمط يحتاج إلى حالة لكل رمز مطابق وحالة بداية.'
     check: { by: script }
-practice: { categories: [CS08], tool: discrete }
+practice: { categories: [CS08] }
 related: [les-set-operations, les-formal-languages, les-pushdown-turing]
 provenance: { text: original, data: synthetic }

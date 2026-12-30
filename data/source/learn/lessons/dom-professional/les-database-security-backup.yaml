@@ -325,5 +325,5 @@ checks:
       ar: 'كررت النسخة المتماثلة الحذف منذ وقت طويل، ويكرره السجل كاملًا أيضًا. ودون السجل تنقص كل الطلبات منذ 02:00. أما الطلبات القليلة بعد 10:42 فيجب نقلها على حدة.'
     check: { by: script }
 related: [les-access-control, les-transactions, les-sql-select, les-security-foundations, les-cloud-reliability]
-references: [ref-postgresql-grant, ref-owasp-query-parameters, ref-nist-glossary-rpo, ref-nist-glossary-rto]
+references: [ref-postgresql-grant, ref-sqlite-omitted, ref-owasp-query-parameters, ref-nist-glossary-rpo, ref-nist-glossary-rto]
 provenance: { text: original, data: synthetic }

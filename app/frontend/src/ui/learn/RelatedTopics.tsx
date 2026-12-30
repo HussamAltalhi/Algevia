@@ -6,7 +6,7 @@ import { lessonsFor, relatedTo } from '../../learn/related.ts';
 import type { LearnIndex } from '../../learn/types.ts';
 import { useT } from '../kit.tsx';
 import { catName } from '../learning.tsx';
-import { Say } from './content.tsx';
+import { Name } from './names.tsx';
 import { lessonHref, textLink } from './shared.tsx';
 
 const FIRST = 6;
@@ -36,7 +36,7 @@ function Group<T>({ id, list, row }: { id: string; list: T[]; row: (x: T) => Rea
 }
 export const lessonRow = (p: Place) => (
   <a href={lessonHref(p.entry.id)} className={textLink} data-lesson={p.entry.id}>
-    <Say b={p.entry.title} />
+    <Name b={p.entry.title} />
   </a>
 );
 /** Null when nothing is related. */

@@ -18,7 +18,7 @@ theory:
     body:
       - p:
           en: '$A = B$ means: both have the same size, and $a_{ij} = b_{ij}$ holds for every row $i$ and every column $j$. An equation between two 2×2 matrices is therefore a list of four equations, and between two 3×3 matrices a list of nine.'
-          ar: 'تعني $A = B$ أن للمصفوفتين الرتبة نفسها، وأن $a_{ij} = b_{ij}$ لكل صف $i$ ولكل عمود $j$. فالمعادلة بين مصفوفتين 2×2 هي قائمة من أربع معادلات، وبين مصفوفتين 3×3 قائمة من تسع.'
+          ar: 'تعني $A = B$ أن للمصفوفتين الأبعاد نفسها، وأن $a_{ij} = b_{ij}$ لكل صف $i$ ولكل عمود $j$. فالمعادلة بين مصفوفتين 2×2 هي قائمة من أربع معادلات، وبين مصفوفتين 3×3 قائمة من تسع.'
       - math: '\begin{bmatrix} x & 4 \\ 7 & y \end{bmatrix} = \begin{bmatrix} 3 & 4 \\ 7 & -1 \end{bmatrix} \quad \Longleftrightarrow \quad x = 3, \; 4 = 4, \; 7 = 7, \; y = -1'
       - p:
           en: 'Entries without an unknown belong to the list as well. If such a place holds different numbers, for example 4 on the left and 5 on the right, no choice of the unknowns can repair the equation.'
@@ -27,7 +27,7 @@ theory:
     body:
       - p:
           en: 'Add two stock tables, and pens must be added to pens and not to notebooks. So matrices are added place by place, and only when they have the same size. Doubling every stock doubles every entry. A number that multiplies a whole matrix is called a scalar.'
-          ar: 'عند جمع جدولَي مخزون تُجمع الأقلام مع الأقلام لا مع الدفاتر. لذلك تُجمع المصفوفات موضعًا بموضع، ولا تُجمع إلا إذا كانت لها الرتبة نفسها. ومضاعفة المخزون كله تضاعف كل عنصر. يُسمى العدد الذي يُضرب في مصفوفة كاملة عددًا قياسيًا (scalar).'
+          ar: 'عند جمع جدولَي مخزون تُجمع الأقلام مع الأقلام لا مع الدفاتر. لذلك تُجمع المصفوفات موضعًا بموضع، ولا تُجمع إلا إذا كانت لها الأبعاد نفسها. ومضاعفة المخزون كله تضاعف كل عنصر. يُسمى العدد الذي يُضرب في مصفوفة كاملة عددًا قياسيًا (scalar).'
       - math: '\begin{bmatrix} a & b \\ c & d \end{bmatrix} + \begin{bmatrix} e & f \\ g & h \end{bmatrix} = \begin{bmatrix} a + e & b + f \\ c + g & d + h \end{bmatrix}, \qquad k\begin{bmatrix} a & b \\ c & d \end{bmatrix} = \begin{bmatrix} ka & kb \\ kc & kd \end{bmatrix}'
       - p:
           en: 'Because everything happens inside the places, the familiar rules of numbers carry over: $A + B = B + A$ and $k(A + B) = kA + kB$. As with numbers, multiplication comes before addition. Subtraction is the addition of $(-1)B$.'
@@ -158,9 +158,9 @@ mistakes:
   - wrong: { en: 'Multiplying only the first row or the main diagonal by the scalar.', ar: 'ضرب الصف الأول أو القطر الرئيس وحده في العدد القياسي.' }
     right: { en: 'A scalar multiplies every entry. Multiplying one row alone is a different step, used when a system of equations is solved.', ar: 'يُضرب العدد القياسي في كل عنصر. أما ضرب صف واحد وحده فخطوة أخرى تُستعمل عند حل نظام من المعادلات.' }
   - wrong: { en: 'Adding a number to a matrix, as in $A + 2$.', ar: 'إضافة عدد إلى مصفوفة كما في $A + 2$.' }
-    right: { en: 'Only matrices of the same size can be added.', ar: 'لا تُجمع إلا المصفوفات التي لها الرتبة نفسها.' }
+    right: { en: 'Only matrices of the same size can be added.', ar: 'لا تُجمع إلا المصفوفات التي لها الأبعاد نفسها.' }
 summary:
-  - { en: 'Equal means: same size and the same entry in every place.', ar: 'التساوي يعني الرتبة نفسها والعنصر نفسه في كل موضع.' }
+  - { en: 'Equal means: same size and the same entry in every place.', ar: 'التساوي يعني الأبعاد نفسها والعنصر نفسه في كل موضع.' }
   - { en: 'Sums, differences and multiples by a scalar are calculated place by place.', ar: 'يُحسب الجمع والطرح والضرب في عدد قياسي موضعًا بموضع.' }
   - { en: 'An equation between matrices is a list of equations between numbers.', ar: 'المعادلة بين مصفوفتين قائمة من المعادلات بين أعداد.' }
   - { en: 'Check all entries: a single contradiction means that there is no solution.', ar: 'تحقّق من كل العناصر: تناقض واحد يعني أنه لا حل.' }

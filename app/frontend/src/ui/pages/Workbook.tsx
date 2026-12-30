@@ -30,6 +30,7 @@ import {
   MARGIN_RANGE,
   PRINT_DESIGN,
   SUDOKU_PER_PAGE,
+  belowRules,
   clampMargin,
   contentBox,
   sudokuLayoutFits,
@@ -40,7 +41,8 @@ import {
   type WorkbookOptions,
 } from '../../pdf/layout.ts';
 import type { WorkbookSection } from '../../pdf/workbook.ts';
-import { Btn, Card, Field, IconBtn, Select, Toggle, formatBytes, useT } from '../kit.tsx';
+import { Btn, Card, Field, IconBtn, NumInput, Select, Toggle, formatBytes, useT } from '../kit.tsx';
+import { levelMeaning } from '../logicLevel.ts';
 import { Alert, PageHeader } from '../parts.tsx';
 import { SUDOKU_LEVELS } from './SudokuPage.tsx';
 import {
@@ -48,7 +50,6 @@ import {
   LOGIC_KINDS,
   PRINTABLE_KINDS,
   generateLogic,
-  levelSize,
   sameAs,
   type PrintableKind as LogicKind,
   type PrintableLogic as LogicPuzzle,
@@ -124,6 +125,8 @@ interface WorkbookConfig {
   spacing: Spacing;
   /** page design; absent in a configuration stored before design 2 (H11) */
   design?: PrintDesign;
+  /** the rules above logic puzzles (design 3) */
+  rules?: boolean;
 }
 interface HistoryEntry {
   at: number;
@@ -294,6 +297,7 @@ export default function Workbook() {
   const [inkSaving, setInkSaving] = useState(false);
   const [spacing, setSpacing] = useState<Spacing>('standard');
   const [design, setDesign] = useState<PrintDesign>(PRINT_DESIGN);
+  const [rules, setRules] = useState(true);
   const [templates, setTemplates] = useState(() =>
     readList<{ name: string; config: WorkbookConfig }>(TEMPLATES).filter(
       (x) => typeof x.name === 'string' && validConfig(x.config),
@@ -324,10 +328,13 @@ export default function Workbook() {
     inkSaving,
     spacing,
     design,
+    rules,
   });
-  /** `stored`: a workbook to rebuild keeps the design it was built with; a template is for new workbooks. */
+  /** `stored`: a workbook to rebuild keeps the design it was built with. A template is for new workbooks: the newest design,
+   *  unless it asks for the classic one. */
   const apply = (c: WorkbookConfig, stored = false) => {
-    setDesign(c.design === 1 || c.design === 2 ? c.design : stored ? 1 : PRINT_DESIGN);
+    setDesign(stored ? (c.design ?? 1) : c.design === 1 ? 1 : PRINT_DESIGN);
+    setRules(c.rules ?? !stored);
     setSections(c.sections.map((x) => ({ ...x, key: `s${nextKey++}` }) as SectionCfg));
     setPageSize(c.pageSize);
     setOrientation(c.orientation);
@@ -388,7 +395,7 @@ export default function Workbook() {
     if (sec.type === 'crossword') return [...CROSSWORD_LAYOUTS];
     if (sec.type === 'logic') {
       const d = logicSectionDims(sec.kind, sec.level, langOf(sec) ?? t.lang);
-      const box = contentBox(geometry);
+      const box = belowRules(contentBox(geometry), rules && design === 3 ? L(`logic.rules.${sec.kind}`) : '');
       return LOGIC_PER_PAGE.filter((n) => logicArrangement(n, box, d.w, d.h, geometry.gapPt, 12).unit >= MIN_CELL_PT);
     }
     const box = contentBox(geometry);
@@ -446,6 +453,7 @@ export default function Workbook() {
       inkSaving,
       gapPt: SPACING[spacing],
       design,
+      rules,
       labels: {
         title: `Algevia — ${L(TYPE_LABEL[sections[0]?.type ?? 'sudoku'])}`,
         answers: `${design === 1 ? 'Algevia — ' : ''}${L('wb.title.answers')}`,
@@ -618,7 +626,6 @@ export default function Workbook() {
     setTimeout(() => URL.revokeObjectURL(u), 2000);
   };
   const fname = (k: string) => fontById(k)?.family ?? k;
-  const numInput = 'focus-ring w-20 rounded-md border border-control bg-surface px-2 py-1.5 text-sm';
 
   return (
     <div className="flex flex-col gap-4">
@@ -656,7 +663,7 @@ export default function Workbook() {
                     </IconBtn>
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                   <Field label={t('wb.type')}>
                     <Select
                       value={sec.type}
@@ -788,7 +795,7 @@ export default function Workbook() {
                             disabled={sec.type === 'sudoku' && !SUDOKU_LEVELS[sec.size].includes(l as Difficulty)}
                           >
                             {sec.type === 'logic'
-                              ? `L${l} · \u2066${levelSize(sec.kind, l as Difficulty)}\u2069`
+                              ? `L${l} · ${levelMeaning(t, sec.kind, l as Difficulty)}`
                               : `L${l} · ${t(`level.${l}`)}`}
                           </option>
                         ))}
@@ -813,17 +820,12 @@ export default function Workbook() {
                   )}
                   {sec.type === 'wordsearch' && sec.mode !== 'password' && (
                     <Field label={t('ws.wordCount')}>
-                      <input
-                        type="number"
+                      <NumInput
                         min={3}
                         max={WS_WORDS[sec.size].max}
                         value={sec.words}
-                        onChange={(e) =>
-                          update(sec.key, {
-                            words: Math.max(3, Math.min(WS_WORDS[sec.size].max, Number(e.target.value) || 3)),
-                          })
-                        }
-                        className={numInput}
+                        onValue={(words) => update(sec.key, { words })}
+                        className="w-20 px-2 py-1.5"
                       />
                     </Field>
                   )}
@@ -833,6 +835,7 @@ export default function Workbook() {
                         value={QUANTITIES.includes(sec.qty) ? sec.qty : 'c'}
                         onChange={(e) => e.target.value !== 'c' && update(sec.key, { qty: Number(e.target.value) })}
                         aria-label={t('common.quantity')}
+                        className="min-w-0 flex-1"
                       >
                         {QUANTITIES.map((q) => (
                           <option key={q} value={q}>
@@ -841,16 +844,14 @@ export default function Workbook() {
                         ))}
                         <option value="c">{t('common.custom')}</option>
                       </Select>
-                      <input
-                        type="number"
+                      <NumInput
                         min={1}
                         max={300}
                         value={sec.qty}
-                        onChange={(e) =>
-                          update(sec.key, { qty: Math.max(1, Math.min(300, Number(e.target.value) || 1)) })
-                        }
+                        onValue={(qty) => update(sec.key, { qty })}
                         aria-label={t('common.custom')}
-                        className="focus-ring w-16 rounded-md border border-control bg-surface px-2 text-sm"
+                        className="w-14 shrink-0 px-2"
+                        data-testid="wb-qty"
                       />
                     </div>
                   </Field>
@@ -917,27 +918,26 @@ export default function Workbook() {
                 aria-label={t('wb.margins')}
                 className="min-w-0 flex-1"
               />
-              <input
-                type="number"
+              <NumInput
                 min={MARGIN_RANGE.min}
                 max={MARGIN_RANGE.max}
                 step={MARGIN_RANGE.step}
                 value={margin}
-                onChange={(e) => setMargin(clampMargin(Number(e.target.value)))}
-                className={numInput}
+                onValue={(n) => setMargin(clampMargin(n))}
+                className="w-20 px-2 py-1.5"
+                aria-label={t('wb.margins')}
                 data-testid="wb-margin"
               />
             </div>
           </Field>
           <Field label={t('wb.gridLine')}>
-            <input
-              type="number"
+            <NumInput
               step={0.1}
               min={0.3}
               max={2}
               value={gridLine}
-              onChange={(e) => setGridLine(Math.max(0.3, Math.min(2, Number(e.target.value))))}
-              className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+              onValue={setGridLine}
+              className="min-w-0 px-2 py-1.5"
             />
           </Field>
           <Field label={t('wb.fontSize')}>
@@ -1016,10 +1016,14 @@ export default function Workbook() {
               onChange={(e) => setDesign(Number(e.target.value) as PrintDesign)}
               data-testid="wb-design"
             >
-              <option value={2}>{t('wb.design.2')}</option>
+              <option value={3}>{t('wb.design.3')}</option>
+              {design === 2 && <option value={2}>{t('wb.design.2')}</option>}
               <option value={1}>{t('wb.design.1')}</option>
             </Select>
           </label>
+          {design === 3 && sections.some((x) => x.type === 'logic') && (
+            <Toggle checked={rules} onChange={setRules} label={t('wb.rules')} />
+          )}
           <Toggle checked={cover} onChange={setCover} label={t('wb.cover')} />
           {cover && (
             <input
@@ -1060,7 +1064,7 @@ export default function Workbook() {
             onKeyDown={(e) => e.key === 'Enter' && saveTemplate()}
             placeholder={t('wb.templateName')}
             aria-label={t('wb.templateName')}
-            className="focus-ring rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+            className="focus-ring min-w-0 max-w-full rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
             data-testid="wb-template-name"
           />
           <Btn onClick={saveTemplate} disabled={!templateName.trim()} data-testid="wb-template-save">

@@ -1,94 +1,16 @@
 import {
-  memo,
-  useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
-import katex from 'katex';
+import { flushSync } from 'react-dom';
 import { Trash2 } from 'lucide-react';
-import 'katex/dist/katex.min.css';
-import { macroIn } from '../core/tex.ts';
-import type { Step } from '../core/types.ts';
-import { SYSTEM_CLASS, markSystems, splitTex } from './mathSplit.ts';
-import { observeFit } from './mathFit.ts';
 
 export { useT } from './i18n.ts';
 import { useT } from './i18n.ts';
-
-const KATEX_OPTS = {
-  throwOnError: false,
-  // never allow \href, \includegraphics, \htmlId, \htmlData, \htmlStyle … (untrusted data safe); the one exception is
-  // \htmlClass with the single class that marks a system of equations (R-010), which only selects a CSS rule
-  trust: (c: { command: string; class?: string }) => c.command === '\\htmlClass' && c.class === SYSTEM_CLASS,
-  strict: 'ignore' as const,
-  maxSize: 50,
-  maxExpand: 500,
-  output: 'html' as const,
-};
-/**
- * Release M (D-75): KaTeX typesets ' and ` in text as curly quotes ’ and ‘ — also inside \texttt, where every dataset
- * writes code and SQL (CS03 and CS10 strings such as 'ops'), so a query read off the screen had quotes no database
- * accepts. Inside KaTeX's texttt spans the straight characters are restored; the stored data is not changed, and text
- * outside \texttt keeps its typographic quotes.
- */
-export const straightenCode = (html: string): string =>
-  html.replace(
-    /(<span class="[^"]*\btexttt\b[^"]*"[^>]*>)([^<]*)/g,
-    (_, open: string, text: string) => open + text.replace(/\u2019/g, "'").replace(/\u2018/g, '`'),
-  );
-
-const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const texCache = new Map<string, string>();
-export function renderTex(tex: string, display = false): string {
-  const key = (display ? 'D' : 'I') + tex;
-  let html = texCache.get(key);
-  if (html === undefined) {
-    html = macroIn(tex)
-      ? `<span class="katex-error" title="Macro definitions are not rendered">${escapeHtml(tex)}</span>`
-      : straightenCode(katex.renderToString(tex, { ...KATEX_OPTS, displayMode: display }));
-    if (texCache.size > 4000) texCache.clear();
-    texCache.set(key, html);
-  }
-  return html;
-}
-
-/** Mathematics is always rendered LTR and direction-isolated, with KaTeX fonts (never the UI font). */
-export const MathTex = memo(function MathTex({
-  tex,
-  display = false,
-  className = '',
-}: {
-  tex: string;
-  display?: boolean;
-  className?: string;
-}) {
-  const { parts: pieces, gaps } = splitTex(tex);
-  const parts = pieces.map(markSystems); // systems of equations get a class for their narrow-screen spacing (R-010)
-  // R-010: side-by-side pieces (a system and its augmented matrix, a matrix equation and its matrices) wrap on a
-  // narrow line instead of scrolling; the joining space has the width of the \qquad / \quad it replaces.
-  const html =
-    parts.length === 1
-      ? renderTex(parts[0], display)
-      : parts
-          .map(
-            (p, i) => (i ? `<span class="math-gap" style="--gap:${gaps[i - 1]}"> </span>` : '') + renderTex(p, display),
-          )
-          .join('');
-  // R-017: a slightly too wide formula is drawn smaller on a narrow screen (≥ 81 %); refitted when the content changes
-  const ref = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => observeFit(ref.current), [html]);
-  return (
-    <span
-      ref={ref}
-      dir="ltr"
-      className={`math ${display ? 'math-block' : ''} ${parts.length > 1 ? 'math-split' : ''} ${className}`}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-});
 
 export function Btn({
   variant = 'default',
@@ -129,12 +51,63 @@ export function IconBtn({
   );
 }
 
+const ARABIC = /[\u0600-\u06ff]/;
 export function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
     <label className={`flex max-w-full min-w-0 flex-col gap-1 text-sm ${className}`}>
-      <span className="text-sub">{label}</span>
+      {/* "f(x) =" and "a = 2" are read from the left, also on an Arabic page */}
+      <span className="text-sub">{ARABIC.test(label) ? label : <bdi dir="ltr">{label}</bdi>}</span>
       {children}
     </label>
+  );
+}
+
+/**
+ * A number the learner types. The text stays as typed and the value follows as soon as it is allowed; leaving the field
+ * corrects it. (A field that corrects every key cannot be cleared: 20 typed over 1 became 120.)
+ */
+export function NumInput({
+  value,
+  onValue,
+  min,
+  max,
+  step = 1,
+  empty,
+  className = 'w-24 px-2 py-1.5',
+  ...p
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'onBlur' | 'type'> & {
+  value: number;
+  onValue: (n: number) => void;
+  min: number;
+  max: number;
+  step?: number;
+  /** what an empty field means; without it the last value comes back */
+  empty?: number;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const read = (s: string) => (s.trim() === '' ? (empty ?? NaN) : Number(s));
+  return (
+    <input
+      {...p}
+      type="number"
+      min={min}
+      max={max}
+      step={step}
+      value={text ?? value}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = read(e.target.value);
+        if (n > max)
+          onValue(max); // a button can be pressed while the field still has the focus (phones)
+        else if (n >= min && (step < 1 || Number.isInteger(n))) onValue(n);
+      }}
+      onBlur={() => {
+        const n = read(text ?? '');
+        if (text !== null && Number.isFinite(n)) onValue(Math.max(min, Math.min(max, step < 1 ? n : Math.round(n))));
+        setText(null);
+      }}
+      className={`focus-ring rounded-md border border-control bg-surface text-sm ${className}`}
+    />
   );
 }
 
@@ -142,7 +115,7 @@ export function Select({ className = '', ...p }: SelectHTMLAttributes<HTMLSelect
   return (
     <select
       {...p}
-      className={`focus-ring max-w-full rounded-md border border-control bg-surface px-2 py-1.5 text-sm ${className}`}
+      className={`focus-ring max-w-full rounded-md border border-control bg-surface px-2 text-sm ${className}`}
     />
   );
 }
@@ -205,20 +178,6 @@ export function Card({
   );
 }
 
-export function Steps({ steps }: { steps: Step[] }) {
-  const t = useT();
-  return (
-    <ol className="flex flex-col gap-1.5">
-      {steps.map((s, i) => (
-        <li key={i} className="flex flex-col gap-0.5 border-s-2 border-line ps-3">
-          <span className="text-xs font-medium text-sub">{t(`step.${s.k}`, s.p)}</span>
-          {s.tex && <MathTex tex={s.tex} />}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 export const LevelBadge = ({ level }: { level: number }) => {
   const t = useT();
   return (
@@ -248,22 +207,95 @@ export async function copyText(s: string) {
   }
 }
 
+/** A button that asks once more, in its place, before something that cannot be undone. The keyboard goes to "Cancel" and
+ *  from there back to the button. */
+export function ConfirmBtn({
+  label,
+  yes = label,
+  confirm,
+  onConfirm,
+  icon,
+  testId,
+  variant = 'ghost',
+  disabled = false,
+  ask,
+}: {
+  label: string;
+  /** the button that does it, when it is named differently */
+  yes?: string;
+  /** what will happen */
+  confirm?: string;
+  onConfirm: () => void;
+  icon?: ReactNode;
+  testId?: string;
+  variant?: 'default' | 'ghost';
+  disabled?: boolean;
+  /** asked at the click: is there anything to lose? Without it always */
+  ask?: () => boolean;
+}) {
+  const t = useT();
+  const box = useRef<HTMLSpanElement>(null);
+  const [sure, setSure] = useState(false);
+  if (sure && disabled) setSure(false); // there is nothing to ask about any more
+  const show = (v: boolean) => {
+    flushSync(() => setSure(v));
+    box.current?.querySelector<HTMLElement>('[data-safe]')?.focus();
+  };
+  return (
+    <span ref={box} className="contents">
+      {sure ? (
+        <span
+          className="inline-flex flex-wrap items-center gap-1 outline-none"
+          role="group"
+          aria-label={confirm ?? label}
+          tabIndex={-1} // a click on its text keeps the focus here, so Escape still closes it
+          data-keys
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return;
+            e.stopPropagation();
+            show(false);
+          }}
+        >
+          {confirm && <span className="text-xs text-sub">{confirm}</span>}
+          <Btn
+            onClick={(e) => {
+              if (e.detail > 1) return; // the second half of a double click has not read the question
+              setSure(false);
+              onConfirm();
+            }}
+            data-testid={testId && `${testId}-confirm`}
+          >
+            {yes}
+          </Btn>
+          <Btn variant="ghost" onClick={() => show(false)} data-safe>
+            {t('practice.cancel')}
+          </Btn>
+        </span>
+      ) : (
+        <Btn
+          variant={variant}
+          disabled={disabled}
+          onClick={() => (!ask || ask() ? show(true) : onConfirm())}
+          data-testid={testId}
+          data-safe
+        >
+          {icon} {label}
+        </Btn>
+      )}
+    </span>
+  );
+}
+
 /** A delete button that asks once more before deleting. */
 export function DeleteButton({ onDelete, testId }: { onDelete: () => void; testId?: string }) {
   const t = useT();
-  const [sure, setSure] = useState(false);
-  return sure ? (
-    <span className="inline-flex gap-1">
-      <Btn onClick={onDelete} data-testid={testId ? `${testId}-confirm` : undefined}>
-        {t('ws.confirmDelete')}
-      </Btn>
-      <Btn variant="ghost" onClick={() => setSure(false)}>
-        {t('practice.cancel')}
-      </Btn>
-    </span>
-  ) : (
-    <Btn variant="ghost" onClick={() => setSure(true)} data-testid={testId}>
-      <Trash2 size={14} aria-hidden /> {t('ws.delete')}
-    </Btn>
+  return (
+    <ConfirmBtn
+      label={t('ws.delete')}
+      yes={t('ws.confirmDelete')}
+      onConfirm={onDelete}
+      icon={<Trash2 size={14} aria-hidden />}
+      testId={testId}
+    />
   );
 }

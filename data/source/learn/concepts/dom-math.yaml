@@ -19,7 +19,7 @@
   name: { en: 'Number of solutions of a linear system', ar: 'عدد حلول النظام الخطي' }
   requires: [con-linear-equation]
 - id: con-matrix-entry
-  name: { en: 'Entries and size of a matrix', ar: 'عناصر المصفوفة ورتبتها' }
+  name: { en: 'Entries and size of a matrix', ar: 'عناصر المصفوفة وأبعادها' }
   requires: [con-integer-arithmetic]
 - id: con-augmented-matrix
   name: { en: 'Augmented matrix of a system', ar: 'المصفوفة الموسعة لنظام' }
@@ -235,7 +235,7 @@
   requires: [con-permutation]
   evidence: [C18/combinations, C18/atLeastOne]
 - id: con-graph
-  name: { en: 'Vertices, edges and degrees', ar: 'الرؤوس والأضلاع والدرجات' }
+  name: { en: 'Vertices, edges and degrees', ar: 'الرؤوس والحواف والدرجات' }
   requires: [con-integer-arithmetic]
   evidence: [C35/handshake]
 - id: con-shortest-path
@@ -243,7 +243,7 @@
   requires: [con-graph]
   evidence: [C35/dijkstra, C35/mst, CS20/mstEdges]
 - id: con-adjacency-matrix
-  name: { en: 'Adjacency matrix and counting walks', ar: 'مصفوفة التجاور وعدّ المسارات' }
+  name: { en: 'Adjacency matrix and counting walks', ar: 'مصفوفة التجاور وعدّ الممرات' }
   requires: [con-graph, con-matrix-product]
   evidence: [C35/spanningTrees, C35/walks]
 - id: con-trig-ratios

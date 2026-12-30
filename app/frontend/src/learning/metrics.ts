@@ -101,8 +101,10 @@ export interface Metrics {
 /** The questions answered in a round of mental arithmetic, right or wrong: its answers stand in `progress`. */
 export const mentalAnswers = (it: Pick<PuzzleItem, 'progress'>) => (it.progress ? it.progress.split(',').length : 0);
 
-/** Minimum answered questions before a category is called strong or weak. */
+/** Minimum answers without help before a category is called strong or weak. */
 export const MIN_EVIDENCE = 5;
+/** From here a category can be among the strongest, below it needs practice: the limit of "proficient" (mastery.ts). */
+export const STRONG_PERCENT = 70;
 const rate = (c: number, n: number) => (n > 0 ? Math.round((c / n) * 1000) / 10 : null);
 
 export function sessionMatches(s: LearningSession, f: Filters): boolean {
@@ -135,6 +137,16 @@ export const dayOf = (ms: number) => {
 export const DAY = 86_400_000;
 /** Local midnight `n` calendar days after the day of `at` — any time of that day (safe across daylight-saving changes). */
 export const addDays = (at: number, n: number) => dayOf(dayOf(at) + n * DAY + DAY / 2);
+
+/** The part of a session's active time that belongs to some of its questions: by the questions' own time, or by their
+ *  number where none was recorded (practice). */
+export function timeOf(s: LearningSession, items: readonly MathItem[]): number {
+  const all = s.items.filter((i): i is MathItem => i.kind === 'math');
+  if (items.length === all.length) return s.activeMs;
+  const sum = (xs: readonly MathItem[]) => xs.reduce((a, i) => a + i.activeMs, 0);
+  const total = sum(all);
+  return Math.round((s.activeMs * (total ? sum(items) : items.length)) / (total || all.length));
+}
 
 export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
   const seen = new Set<string>();
@@ -174,6 +186,7 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
     needsPractice: [],
   };
   const cats = new Map<string, Bucket>();
+  const alone = new Map<string, Bucket>(); // by category, only answers without help
   const levels = new Map<string, Bucket>();
   const days = new Map<number, Bucket & { day: number }>();
   const solved = new Set<string>();
@@ -191,16 +204,9 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
     if (s.activity === 'math') {
       const items = s.items.filter((i): i is MathItem => i.kind === 'math' && itemMatches(i, f));
       if (!items.length && (f.category !== 'all' || f.difficulty !== 'all' || f.domain)) continue;
-      m.mathMs += s.activeMs;
-      // a test counts for a domain only when every question is in it (a mixed test counts only without a domain)
-      const wholeTest = !f.domain || s.items.every((i) => i.kind === 'math' && inDomain(i, f));
-      if (
-        s.mode === 'test' &&
-        s.status === 'completed' &&
-        f.category === 'all' &&
-        f.difficulty === 'all' &&
-        wholeTest
-      ) {
+      m.mathMs += timeOf(s, items);
+      // a test counts under a filter only when all its questions match, as in progress.ts
+      if (s.mode === 'test' && s.status === 'completed' && items.length === s.items.length) {
         m.testsCompleted++;
         if (s.summary.kind === 'math' && s.summary.percent !== null) testScores.push(s.summary.percent);
       }
@@ -232,7 +238,10 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
           if (s.mode !== 'test' && it.attempts.some((a) => a.outcome === 'correct')) m.correctedAfterRetry++;
         }
         if (assistedBeforeScore(it, s.mode)) m.assisted++;
-        else m.unassisted++;
+        else {
+          m.unassisted++;
+          bump(alone, it.ref.category, ok);
+        }
         bump(cats, it.ref.category, ok);
         bump(levels, String(it.ref.difficulty), ok);
         const d = dayOf(s.startedAt);
@@ -274,11 +283,16 @@ export function computeMetrics(all: LearningSession[], f: Filters): Metrics {
   m.byCategory = [...cats.values()].map(fin).sort((a, b) => a.key.localeCompare(b.key));
   m.byDifficulty = [...levels.values()].map(fin).sort((a, b) => a.key.localeCompare(b.key));
   m.byDay = [...days.values()].map((b) => ({ ...fin(b), day: b.day })).sort((a, b) => a.day - b.day);
-  const enough = m.byCategory.filter((b) => b.answered >= MIN_EVIDENCE);
-  const byAcc = [...enough].sort((a, b) => (b.accuracy ?? 0) - (a.accuracy ?? 0) || b.answered - a.answered);
-  // the better half (at most 3) is strongest; the rest, weakest first (at most 3), needs practice — never both
-  m.strongest = byAcc.slice(0, Math.min(3, Math.ceil(byAcc.length / 2)));
-  m.needsPractice = byAcc.slice(m.strongest.length).reverse().slice(0, 3);
+  // from answers without help: an answer typed after its solution was shown says nothing about strength
+  const byAcc = [...alone.values()]
+    .map(fin)
+    .filter((b) => b.answered >= MIN_EVIDENCE)
+    .sort((a, b) => b.accuracy! - a.accuracy! || b.answered - a.answered || a.key.localeCompare(b.key));
+  m.strongest = byAcc.filter((b) => b.accuracy! >= STRONG_PERCENT).slice(0, 3);
+  m.needsPractice = byAcc
+    .filter((b) => b.accuracy! < STRONG_PERCENT)
+    .reverse()
+    .slice(0, 3);
   return m;
 }
 

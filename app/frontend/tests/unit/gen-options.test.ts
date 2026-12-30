@@ -134,7 +134,7 @@ describe('generation-options table (D-75)', () => {
     for (const c of ALL_CATEGORIES) {
       const e = OPTION_TABLE[c.id];
       expect(e, c.id).toBeDefined();
-      // an engine change makes the entry stale: rebuild the table (the panel falls back to a sample meanwhile)
+      // an engine change makes the entry stale, and the panel would offer what the older engine could produce
       expect(e.version, `${c.id}: rebuild the option table`).toBe(c.engine.version);
       const seen = new Set(Object.values(e.levels).flatMap((l) => Object.keys(l.subs)));
       expect([...seen].sort(), c.id).toEqual([...new Set(c.engine.subcategories)].sort());

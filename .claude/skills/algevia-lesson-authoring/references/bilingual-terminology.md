@@ -6,7 +6,7 @@
    equivalent per meaning. A different equivalent in another domain needs `variantOf` with the reason.
 2. Order of preference for an Arabic equivalent: the term used in Arabic university teaching of the subject; then a
    clear descriptive term; then the English term kept in Latin letters. Do not coin a word when an accepted one exists.
-   If two are common, take the one already used by the app's category names (`app/frontend/src/engines/math/registry.ts`) and strings.
+   If two are common, take the one already used by the app's category names (`app/frontend/src/engines/catalog.ts`) and strings.
 3. At first use in a lesson write the Arabic term with the English one in brackets: التعلم الموجَّه (supervised
    learning). Afterwards use the Arabic term alone. Abbreviations stay in Latin letters: SQL, ROC, F1, CI/CD.
 4. Names of products, commands, keywords, functions and files are never translated and are written as code.
@@ -32,7 +32,25 @@ first mention.
 | back substitution, (reduced) row echelon form, pivot | التعويض الخلفي، الصيغة الدرجية الصفية (المختزلة)، المحور | |
 | modular inverse | المعكوس الضربي بمقياس n | النظير الضربي |
 | inclusion–exclusion | الاحتواء والاستبعاد | التضمين والاستبعاد |
-| minterm, maxterm | حد أصغري، حد أعظمي | |
+| minterm, maxterm | حد أصغري، حد أعظمي | الحد الأدنى، الحد الأعلى |
+| size of a matrix; rank | أبعاد المصفوفة؛ الرتبة (number of pivots only) | رتبة or قياس for the size |
+| statement (of a program, of SQL); expression | تعليمة؛ تعبير (plural تعابير) | عبارة (a statement of logic or in words) |
+| recursion, recursive; recurrence; iteration | تعاود، تعاودي؛ علاقة تكرارية؛ تكرار | عودية، تكراري for recursive |
+| operand; parameter, argument | طرف العملية؛ معامل | معامل for an operand |
+| routing table; forwarding table (its extract, used for each packet) | جدول التوجيه؛ جدول التمرير | one word for both |
+| checksum | مجموع اختباري | مجموع تحقق |
+| connected graph | مخطط مترابط | متصل |
+| load of a system | الحمل | العبء |
+| Chomsky normal form | صيغة تشومسكي المعيارية | الطبيعية |
+| millisecond; completion time | ميلي ثانية؛ زمن الاكتمال | مللي، ملّي؛ الانتهاء |
+| to replace A by B | وضع B مكان A | استبدل بـ (readers take it in both directions) |
+| category (of exercises) | تصنيف | فئة (a class or group: machine learning, logic grid) |
+| mean | المتوسط الحسابي (named once: الوسط الحسابي) | المعدل |
+| graph algorithms (category CS20) | خوارزميات المخططات | خوارزميات الرسوم البيانية (only in the published manifest, which never changes) |
+| linked list; hash table; AVL tree | قائمة مترابطة؛ جدول تجزئة؛ شجرة AVL | قائمة متصلة؛ جدول هاش |
+| Master theorem; induction; recurrence | المبرهنة الرئيسية؛ استقراء رياضي؛ علاقة تكرارية | |
+| interpolation; fixed point; Taylor polynomial | استيفاء؛ نقطة ثابتة؛ كثيرة حدود تايلور | |
+| percent-encoding; Karnaugh map | ترميز النسبة المئوية؛ مخطط كارنوف | |
 
 ### Data, AI, research and professional domains (D-85)
 
@@ -67,6 +85,10 @@ first mention.
 | synthetic (made-up) data | بيانات مصطنعة لغرض التعليم | |
 | data controller / data processor | جهة التحكم / جهة المعالجة (words of the Saudi law) | مراقب البيانات / معالج البيانات |
 | cost | تكلفة، تكاليف | كلفة، كلف |
+| evaluation; formative, summative | التقييم؛ تكويني، ختامي | التقويم |
+| output; outcome | مخرجات؛ محصلة | نتيجة for either of them |
+| baseline; benchmark; usability test | خط الأساس؛ اختبار معياري؛ اختبار سهولة الاستخدام | |
+| regression to the mean | الانحدار نحو المتوسط | |
 
 ### Puzzles (D-88)
 
@@ -79,7 +101,10 @@ first mention.
 | cryptogram / pattern of a word | نص مشفر / نمط الكلمة | شيفرة |
 | anagram (the puzzle) | ترتيب الحروف | |
 | inverse operation / compensation | العملية العكسية / التعويض في الحساب | |
-| naked, hidden triple / colouring (Sudoku) | ثلاثي ظاهر، مخفي / التلوين | |
+| naked, hidden single, pair, triple / colouring (Sudoku) | مفرد، زوج، ثلاثي + ظاهر، مخفي / التلوين | خانة وحيدة الاحتمال، موضع وحيد |
+| candidate (Sudoku) | مرشّح (in sentences also رقم ممكن) | |
+| clue; combination of a cage | دليل (plural أدلة)؛ تركيبة | قرينة؛ توليفة؛ تعريف for a crossword clue |
+| pointing pair or triple; box-line reduction | زوج أو ثلاثي مشير؛ اختزال المربع والخط | مرشّحات مقفلة (locked candidates: both together) |
 
 ## Sentences
 

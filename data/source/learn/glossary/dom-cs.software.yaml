@@ -11,6 +11,7 @@
     en: 'A set of values together with the operations allowed on them, such as whole numbers, texts or truth values.'
     ar: 'مجموعة قيم مع العمليات المسموحة عليها، كالأعداد الصحيحة أو النصوص أو قيم الصواب.'
   domains: [dom-cs]
+  related: [trm-variable, trm-overflow]
 - id: trm-scope
   term: { en: 'scope', ar: 'نطاق المتغير' }
   definition:
@@ -45,12 +46,14 @@
     en: 'A place in a program that is wrong. It causes a failure only when it is carried out and its effect reaches the result.'
     ar: 'موضع خاطئ في البرنامج. لا يسبب عطلًا إلا إذا نُفِّذ ووصل أثره إلى النتيجة.'
   domains: [dom-cs]
+  related: [trm-test-case, trm-trace-table]
 - id: trm-control-flow-graph
   term: { en: 'control-flow graph', ar: 'مخطط تدفق التحكم' }
   definition:
     en: 'A directed graph of a program: the nodes are statements and conditions, the arrows lead to what can be carried out next.'
-    ar: 'مخطط موجَّه للبرنامج: رؤوسه العبارات والشروط، وتقود أسهمه إلى ما يمكن تنفيذه بعدها.'
+    ar: 'مخطط موجَّه للبرنامج: رؤوسه التعليمات والشروط، وتقود أسهمه إلى ما يمكن تنفيذه بعدها.'
   domains: [dom-cs]
+  related: [trm-coverage, trm-loop]
 - id: trm-coupling
   term: { en: 'coupling', ar: 'اقتران' }
   definition:
@@ -71,12 +74,14 @@
     en: 'A list of the operations an object offers, without saying how they are carried out.'
     ar: 'قائمة بالعمليات التي يقدمها كائن، دون بيان كيفية تنفيذها.'
   domains: [dom-cs]
+  related: [trm-coupling, trm-design-pattern]
 - id: trm-refactoring
   term: { en: 'refactoring', ar: 'إعادة هيكلة الشيفرة' }
   definition:
     en: 'A change to the structure of code that leaves its observable behaviour as it was.'
     ar: 'تغيير في بنية الشيفرة يُبقي سلوكها الظاهر كما كان.'
   domains: [dom-cs]
+  related: [trm-technical-debt, trm-coupling]
 - id: trm-design-pattern
   term: { en: 'design pattern', ar: 'نمط تصميم' }
   definition:
@@ -90,6 +95,7 @@
     en: 'An input together with the result that the specification demands for it.'
     ar: 'مُدخل مع النتيجة التي تطلبها المواصفة له.'
   domains: [dom-cs]
+  related: [trm-equivalence-class, trm-boundary-value, trm-coverage]
 - id: trm-equivalence-class
   term: { en: 'equivalence class of inputs', ar: 'فئة تكافؤ للمدخلات' }
   definition:
@@ -108,6 +114,6 @@
   term: { en: 'test coverage', ar: 'تغطية الاختبار' }
   definition:
     en: 'The share of the statements or of the decision outcomes of a program that a set of tests has carried out.'
-    ar: 'نسبة ما نفّذته مجموعة اختبارات من عبارات البرنامج أو من نتائج قراراته.'
+    ar: 'نسبة ما نفّذته مجموعة اختبارات من تعليمات البرنامج أو من نتائج قراراته.'
   domains: [dom-cs]
   related: [trm-test-case]

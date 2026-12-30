@@ -3,7 +3,7 @@
   name: { en: 'Candidates of a cell', ar: 'الأرقام الممكنة في خانة' }
   requires: []
 - id: con-sudoku-singles
-  name: { en: 'Naked and hidden singles', ar: 'الخانة الوحيدة والموضع الوحيد' }
+  name: { en: 'Naked and hidden singles', ar: 'المفرد الظاهر والمفرد المخفي' }
   requires: [con-candidates]
 - id: con-sudoku-pairs
   name: { en: 'Pairs, pointing pairs and box-line reduction', ar: 'الأزواج والأزواج المشيرة واختزال المربع والخط' }
@@ -27,7 +27,7 @@
   name: { en: 'Sums with few possible digit sets', ar: 'المجاميع ذات المجموعات القليلة' }
   requires: [con-candidates, con-integer-arithmetic]
 - id: con-cage-combinations
-  name: { en: 'Combinations of a cage', ar: 'توليفات القفص' }
+  name: { en: 'Combinations of a cage', ar: 'تركيبات القفص' }
   requires: [con-candidates, con-integer-arithmetic]
 - id: con-inequality-chain
   name: { en: 'Chains of inequality signs', ar: 'سلاسل المتباينات' }

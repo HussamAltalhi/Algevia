@@ -25,6 +25,7 @@ const T: Record<string, [en: string, ar: string]> = {
   'note.f.code': ['Code', 'شيفرة'],
   'note.f.math': ['Formula', 'صيغة رياضية'],
   'note.f.link': ['Web address', 'عنوان ويب'],
+  'note.exercise': ['Open the exercise: {name}', 'افتح التمرين: {name}'],
   'note.link.add': ['Add', 'أضف'],
   'note.link.close': ['Close the list', 'أغلق القائمة'],
   'note.link.remove': ['Remove: {name}', 'أزل: {name}'],

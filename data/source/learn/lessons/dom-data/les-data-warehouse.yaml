@@ -389,4 +389,5 @@ checks:
     check: { by: script }
 practice: { categories: [CS10] }
 related: [les-dimensional-modelling, les-sql-advanced, les-data-pipelines, les-integration-lineage]
+references: [ref-sqlite-expressions]
 provenance: { text: original, data: synthetic }

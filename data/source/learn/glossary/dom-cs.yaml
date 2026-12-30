@@ -11,12 +11,14 @@
     en: 'A group of 8 bits.'
     ar: 'مجموعة من 8 بتات.'
   domains: [dom-cs]
+  related: [trm-bit, trm-hexadecimal]
 - id: trm-carry
   term: { en: 'carry', ar: 'حمل' }
   definition:
     en: 'What an addition passes on to the next place to the left.'
     ar: 'ما ينقله الجمع إلى المنزلة التالية على اليسار.'
   domains: [dom-cs]
+  related: [trm-overflow, trm-half-adder]
 - id: trm-twos-complement
   term: { en: "two's complement", ar: 'المتمم الثنائي' }
   definition:
@@ -30,24 +32,28 @@
     en: 'A result that lies outside the range of the available bits.'
     ar: 'نتيجة تقع خارج المدى الذي تسمح به البتات المتاحة.'
   domains: [dom-cs]
+  related: [trm-twos-complement, trm-carry]
 - id: trm-query
   term: { en: 'query', ar: 'استعلام' }
   definition:
     en: 'A request to a database that describes the wanted rows, not the way to find them.'
     ar: 'طلب إلى قاعدة بيانات يصف الصفوف المطلوبة، لا طريقة الوصول إليها.'
   domains: [dom-cs]
+  related: [trm-join, trm-aggregate-function]
 - id: trm-null
   term: { en: 'null value', ar: 'قيمة NULL' }
   definition:
     en: 'The mark for a missing or unknown value. It is neither 0 nor an empty text.'
     ar: 'علامة لقيمة مفقودة أو غير معروفة. ليست 0 وليست نصًا فارغًا.'
   domains: [dom-cs]
+  related: [trm-outer-join, trm-completeness]
 - id: trm-aggregate-function
   term: { en: 'aggregate function', ar: 'دالة تجميعية' }
   definition:
     en: 'A function that turns the values of many rows into one value, such as a count or a sum.'
     ar: 'دالة تحوّل قيم صفوف كثيرة إلى قيمة واحدة، كالعدد أو المجموع.'
   domains: [dom-cs]
+  related: [trm-window-function, trm-query]
 - id: trm-join
   term: { en: 'join', ar: 'ربط الجداول' }
   definition:
@@ -61,3 +67,31 @@
     en: 'A column whose values point to the key of a row in another table.'
     ar: 'عمود تشير قيمه إلى مفتاح صف في جدول آخر.'
   domains: [dom-cs]
+  related: [trm-primary-key, trm-join]
+- id: trm-utf-8
+  term: { en: 'UTF-8', ar: 'ترميز UTF-8' }
+  definition:
+    en: 'A way of storing the characters of Unicode in bytes. The 128 characters of ASCII need one byte, all others two to four.'
+    ar: 'طريقة لتخزين محارف يونيكود في بايتات. تحتاج محارف ASCII وعددها 128 إلى بايت واحد، وكل ما عداها إلى بايتين أو ثلاثة أو أربعة.'
+  context:
+    en: 'The letters of the Arabic alphabet need two bytes each.'
+    ar: 'يحتاج كل حرف من حروف الهجاء العربية إلى بايتين.'
+  domains: [dom-cs]
+  related: [trm-byte, trm-base64, trm-percent-encoding]
+- id: trm-base64
+  term: { en: 'Base64', ar: 'ترميز Base64' }
+  definition:
+    en: 'A way of writing any bytes with 64 ordinary characters. Every 3 bytes become 4 characters.'
+    ar: 'طريقة لكتابة أي بايتات باستعمال 64 محرفًا عاديًا. ويصبح كل 3 بايتات 4 محارف.'
+  context:
+    en: 'It is no encryption: anybody can turn it back without a key.'
+    ar: 'وهو ليس تشفيرًا: يستطيع أي شخص عكسه دون مفتاح.'
+  domains: [dom-cs]
+  related: [trm-byte, trm-utf-8, trm-encryption]
+- id: trm-percent-encoding
+  term: { en: 'percent-encoding', ar: 'ترميز النسبة المئوية' }
+  definition:
+    en: 'The notation for bytes that may not stand as they are in a web address: a percent sign and two hexadecimal digits, such as `%20` for the space.'
+    ar: 'طريقة كتابة البايتات التي لا يجوز أن تظهر كما هي في عنوان الويب: علامة النسبة المئوية ورقمان ست عشريان، مثل `%20` للفراغ.'
+  domains: [dom-cs]
+  related: [trm-utf-8, trm-hexadecimal]

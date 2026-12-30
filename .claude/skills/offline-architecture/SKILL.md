@@ -38,6 +38,7 @@ How it works today:
 | Data loading | `app/frontend/src/data/corpus.ts` (`dataUrl`, `loadFromCorpus`, `cacheCategory`, `categoryStates`) | chunks of 250 records, SHA-256 per file in manifests; a chunk is used only if its SHA-256 equals the manifest's; downloads are `none` / `part` / `current` / `outdated` (the page `#/offline` offers "Update") |
 | Downloads (4.0 Z, G07, D-89) | `app/frontend/src/data/packs.ts` (states, running downloads), `src/ui/pages/OfflinePage.tsx`; lessons `src/learn/content.ts` (`storeLessons`, `removeLessons`, `learnStates`), exercises `corpus.ts`, print fonts `src/pdf/font-files.ts` | the one place that downloads or removes; a finished download of lessons leaves a mark `kept/<id>` so that new lessons count as an update; `names.json` and `graph.json` are stored on first use or with a download |
 | Import/export | `app/frontend/src/data/io.ts` | JSON files; size limits and prototype-pollution guard; `validateExercise` requires **every field a view reads** — when a view starts reading a new field, require it there and add a case to `app/frontend/tests/unit/import-validation.test.ts` (AUD-008). Well-formed is not trusted: `app/frontend/src/data/importCheck.ts` compares every record with the published record or its regeneration and refuses the file on any difference; offline it falls back to the verifier and flags the record (AUD-012, `app/frontend/tests/unit/import-reverify.test.ts`) |
+| Scripts | `app/frontend/vite.config.ts`, `app/frontend/src/engines/load.ts` | one lazy script per page; what Home needs beyond the main script is one file (`divide()`), the other small ones join another (`experimentalMinChunkSize`); the exercise generators and KaTeX load only where they are used (`app/frontend/tests/unit/catalog.test.ts`); `first.js` stands behind the main script and the style sheet, because the content policy in the page stops a browser from loading ahead while it waits for a script (D-90) |
 | Generation | `app/frontend/src/workers/gen.worker.ts` | seeded, deterministic, off the main thread (incl. the Hidden Password word search, job `wspassword`) |
 | Puzzle play state | `app/frontend/src/learning/store.ts` (`algevia-results` version 3, store `play`; additive upgrade) | exact puzzle snapshot + play state of unfinished puzzles (3.5.1, D-80); leaves the device only under the owner's separate choice (G06, `algevia-sync`); what the browser does not store stays in the tab, one record at a time, and the app says so |
 
@@ -96,11 +97,12 @@ stop and present options instead of implementing it.
 
 ### Budgets and content packs (4.0, D-81)
 
-- `app/frontend/budgets.json` limits the first load, the largest script, the shell precache and the precached part of
-  the educational content. A limit is raised only by a decision with its reason, never to make a check pass.
+- `app/frontend/budgets.json` limits the first load, the start page, the largest script, the shell precache and the
+  precached part of the educational content. A limit is raised only by a decision with its reason, never to make a check pass.
 - Educational content lives in its own versioned folder with its own manifest and checksums, like a dataset. Only its
   small index may be precached; lessons load on demand and are stored only by an explicit download of a pack.
-- A new page or laboratory is a lazy chunk; a heavy library is imported by the one page that needs it.
+- A new page or laboratory is a lazy chunk, loaded with `later()` of `app/frontend/src/ui/later.ts` (it asks once more for a file
+  that did not arrive); a heavy library is imported by the one page that needs it.
 - Removing a download deletes cached content only. Notes, results, puzzle progress and settings are never in a
   cache that a download or its removal touches.
 - Search runs in the browser over local indexes; a query is never sent anywhere or written to a URL that leaves it.
@@ -166,7 +168,7 @@ Reply to the owner in the language they use (identifiers in English).
 
 ## Examples
 
-- **Right:** "Publish 60 lessons" → packs per subject with checksums, index precached, lessons on demand, a download
+- **Right:** "Publish a new set of lessons" → packs per subject with checksums, index precached, lessons on demand, a download
   button per pack, `check-budgets.ts` and `offline.spec.ts` green.
 - **Right:** "Can we store practice history in IndexedDB?" → name the approved database that already holds it.
 - **Wrong:** adding all lessons to the precache list "so that they work offline".

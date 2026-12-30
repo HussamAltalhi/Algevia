@@ -293,6 +293,46 @@ test.describe('R-010 systems on phones', () => {
   });
 });
 
+// Algevia 4.0 Release AA: beside a very short formula the answer had room next to the id line, which broke into pieces
+// under it, and the answer lay over the favourite button (3.5.1 as well: 293 px for a row that needs 222)
+for (const [language, width] of [
+  ['ar', 360],
+  ['en', 414],
+  ['en', 600],
+] as const)
+  test(`short exercises on a narrow screen keep their id on one line, nothing lies over a button: ${language}, ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await useSettings(page, { language });
+    for (const cat of ['C15', 'C18', 'C22']) {
+      await batch(page, cat, '3');
+      const faults = await page.locator('[data-testid=exercise]').evaluateAll(async (rows) => {
+        const out: string[] = [];
+        for (const row of rows) {
+          row.scrollIntoView({ block: 'center' });
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+          const id = row.querySelector('.batch-meta code')!;
+          if (id.getBoundingClientRect().height > 24) out.push(`${id.textContent} is broken into lines`);
+          for (const b of row.querySelectorAll('button')) {
+            const { left, top, width: w, height: h } = b.getBoundingClientRect();
+            for (const [x, y] of [
+              [0.5, 0.5],
+              [0.15, 0.5],
+              [0.85, 0.5],
+              [0.5, 0.15],
+              [0.5, 0.85],
+            ])
+              if (!b.contains(document.elementFromPoint(left + w * x, top + h * y)))
+                out.push(`${id.textContent}: ${b.ariaLabel ?? b.textContent} is covered at ${x}, ${y}`);
+          }
+        }
+        return out;
+      });
+      expect(faults, cat).toEqual([]);
+    }
+  });
+
 // R-017: on phones the row number moves into the id line (the formula gets the row's width) and a formula still
 // slightly too wide is drawn smaller, never below 81 %; matrix-equality questions scrolled sideways before (29–33 of
 // 50 at 360 px, up to 113 px). Wide screens keep the number column and full-size formulas.

@@ -17,8 +17,8 @@ const MAX_DENOMINATOR = 10n ** 9n;
 const SPLIT = /[\s,;،؛]+/;
 const tooMixed = () =>
   say(
-    'These fractions have a common denominator above 1 000 000 000. Use simpler fractions or fewer decimal places.',
-    'المقام المشترك لهذه الكسور أكبر من 1000000000. استعمل كسورًا أبسط أو منازل عشرية أقل.',
+    'These fractions have a common denominator above 1,000,000,000. Use simpler fractions or fewer decimal places.',
+    'المقام المشترك لهذه الكسور أكبر من 1,000,000,000. استعمل كسورًا أبسط أو منازل عشرية أقل.',
   );
 function numbers(parts: string[]): Read<Rat[]> {
   const out: Rat[] = [];

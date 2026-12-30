@@ -204,7 +204,7 @@ examples:
     answer: 3
     check: { by: claims, claims: ['given.a ** given.k % given.p == answer and isprime(given.p)'] }
   - id: ex-modular-program
-    title: { en: 'The remainder operator of a program', ar: 'عامل الباقي في البرامج' }
+    title: { en: 'The remainder operator of a program', ar: 'عملية الباقي في البرامج' }
     problem:
       - p:
           en: 'A calendar program stores the weekday as a number from $0$ (Monday) to $6$ (Sunday). Today is Tuesday. Which day was it $10$ days ago? In JavaScript, `%` keeps the sign of the first number.'

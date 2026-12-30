@@ -59,7 +59,7 @@ subjects:
         lessons:
           - { id: les-data-profiling-rules, status: published }
       - id: top-quality-metrics-observability
-        title: { en: 'Measuring quality over time: metrics and observability', ar: 'قياس الجودة مع الزمن: المقاييس والمراقبة' }
+        title: { en: 'Measuring quality over time: metrics and observability', ar: 'قياس الجودة مع الزمن: المقاييس وقابلية الملاحظة' }
         lessons:
           - { id: les-quality-metrics-observability, status: published }
       - id: top-root-cause-analysis

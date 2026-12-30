@@ -157,13 +157,13 @@ subjects:
   - id: sub-advanced-sql
     title: { en: 'Advanced SQL in practice', ar: 'SQL المتقدم في التطبيق' }
     objectives:
-      - { en: 'Write recursive queries over hierarchies.', ar: 'كتابة استعلامات تكرارية على التسلسلات الهرمية.' }
+      - { en: 'Write recursive queries over hierarchies.', ar: 'كتابة استعلامات تعاودية على التسلسلات الهرمية.' }
       - { en: 'Solve typical analysis tasks with window functions.', ar: 'حل مهام تحليل شائعة بدوال النافذة.' }
     assessment:
       - { en: 'Knowledge checks of the lessons, and the verified exercises on advanced SQL.', ar: 'أسئلة الفهم في الدروس، والتمارين المتحقق منها في SQL المتقدم.' }
     topics:
       - id: top-sql-recursive
-        title: { en: 'Recursive queries for hierarchies', ar: 'الاستعلامات التكرارية للتسلسلات الهرمية' }
+        title: { en: 'Recursive queries for hierarchies', ar: 'الاستعلامات التعاودية للتسلسلات الهرمية' }
         lessons:
           - { id: les-sql-recursive, status: published }
       - id: top-sql-analytics-patterns

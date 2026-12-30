@@ -1,11 +1,12 @@
 // Algevia 4.0 Release X (D01, D-87): the diagnostic of a learning path (docs/ASSESSMENT.md §26). Topics with exercises are
 // asked through the diagnostic test of §15 (two questions per category, levels 2 and 4: same runner, same scoring); topics
-// without exercises through the first knowledge question of their lesson. The placement is read from the answers alone:
+// without exercises through a knowledge question of their lesson, another one each time. The placement is read from the answers alone:
 // the same answers give the same suggestion, and no answer gives "not enough evidence".
 import { conceptMap, prerequisitesOf, type ConceptMap } from '../learn/graph.ts';
 import type { GraphConcept, LearnIndex } from '../learn/types.ts';
 import { allPlaces } from '../learn/places.ts';
-import { firstOfDay, type CheckAnswer } from './concepts.ts';
+import type { CheckAnswer } from './concepts.ts';
+import { dayOf } from './metrics.ts';
 import { diagnosticReport, kindOf } from './tests.ts';
 import type { LearningSession } from './types.ts';
 
@@ -88,6 +89,18 @@ export function diagnosticPlan(
   };
 }
 
+/** The question a diagnostic asks of a lesson: the first one not answered yet, wherever; when all were, the one answered
+ *  longest ago (D-90: before, it was always the first question, which the learner had seen by then). */
+export function nextCheck<C extends { id: string }>(
+  lesson: string,
+  checks: readonly C[],
+  answers: readonly CheckAnswer[],
+): C {
+  const last = (c: C) =>
+    Math.max(0, ...answers.filter((a) => a.lesson === lesson && a.check === c.id).map((a) => a.at));
+  return checks.reduce((best, c) => (last(c) < last(best) ? c : best));
+}
+
 /**
  * known       the question of level 4, or the lesson's question, was answered correctly
  * partly      only the question of level 2 was
@@ -128,14 +141,15 @@ export function placeLessons(
   runs: readonly DiagnosticRun[],
 ): LessonPlacement[] {
   const categories = lessonCategories(x);
-  // the first answer of a day counts, the latest day decides (§24)
-  const answers = firstOfDay(runAnswers(runs));
+  const answers = runAnswers(runs).sort((a, b) => a.at - b.at);
   return [...plan.before, ...plan.lessons].map((lesson): LessonPlacement => {
     const before = plan.before.includes(lesson);
     const none: LessonPlacement = { lesson, before, placement: 'notAsked', asked: [], level: null, at: null };
     const category = categories.get(lesson)?.[0];
     if (!category) {
-      const a = answers.filter((q) => q.lesson === lesson).at(-1);
+      // the latest day decides, and on it the first answer, whichever question was asked (§26)
+      const own = answers.filter((q) => q.lesson === lesson);
+      const a = own.find((q) => dayOf(q.at) === dayOf(own.at(-1)!.at));
       return a
         ? {
             lesson,

@@ -16,9 +16,10 @@ import { graphTrace, GRAPH_PSEUDO, type GraphAlgo, type GraphStep } from '../../
 import { int, intList, latinDigits, ok, say, type Reader } from '../../../labs/read.ts';
 import type { Bi } from '../../../learn/types.ts';
 import { GraphError, parseGraph, type Graph } from '../../../viz/models.ts';
-import { Btn, Field, MathTex, Select } from '../../kit.tsx';
+import { Btn, Field, Select } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { Alert } from '../../parts.tsx';
-import { GraphDrawing } from '../../viz/GraphTool.tsx';
+import { GraphDrawing } from '../../viz/GraphDrawing.tsx';
 import { Pseudo, Verdict } from '../cs1.tsx';
 import {
   bi,
@@ -462,7 +463,7 @@ const G_END: Partial<Record<GraphAlgo, { end: Bi; unreached: Bi }>> = {
     ),
     unreached: bi(
       'Finished. The graph is not connected: these vertices cannot be reached from `{s}`: `{vs}`. The tree covers only the part of `{s}`. Total: ${sum}$.',
-      'انتهى العمل. المخطط غير متصل: لا يمكن بلوغ هذه الرؤوس من `{s}`: `{vs}`. وتغطي الشجرة الجزء الذي فيه `{s}` فقط. المجموع: ${sum}$.',
+      'انتهى العمل. المخطط غير مترابط: لا يمكن بلوغ هذه الرؤوس من `{s}`: `{vs}`. وتغطي الشجرة الجزء الذي فيه `{s}` فقط. المجموع: ${sum}$.',
     ),
   },
   kruskal: {
@@ -472,7 +473,7 @@ const G_END: Partial<Record<GraphAlgo, { end: Bi; unreached: Bi }>> = {
     ),
     unreached: bi(
       'Finished. The graph is not connected: it falls into ${parts}$ parts, each with its own tree (a forest). Total: ${sum}$.',
-      'انتهى العمل. المخطط غير متصل: عدد أجزائه ${parts}$، ولكل جزء شجرته (غابة). المجموع: ${sum}$.',
+      'انتهى العمل. المخطط غير مترابط: عدد أجزائه ${parts}$، ولكل جزء شجرته (غابة). المجموع: ${sum}$.',
     ),
   },
 };

@@ -4,6 +4,7 @@
     en: 'The first move that solves a chess puzzle. A sound puzzle has exactly one.'
     ar: 'النقلة الأولى التي تحل لغز الشطرنج. وللغز السليم نقلة مفتاحية واحدة فقط.'
   domains: [dom-puzzles]
+  related: [trm-checkmate, trm-discovered-attack]
 - id: trm-checkmate
   term: { en: 'checkmate', ar: 'كش مات' }
   definition:

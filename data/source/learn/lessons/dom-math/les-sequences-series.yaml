@@ -1,7 +1,7 @@
 id: les-sequences-series
 version: 1
 level: intermediate
-minutes: 40
+minutes: 45
 title: { en: 'Sequences and series', ar: 'المتتاليات والمتسلسلات' }
 teaches: [con-arithmetic-sequence, con-geometric-series]
 intro:
@@ -12,7 +12,7 @@ objectives:
   - { en: 'Find any term and any partial sum of an arithmetic or a geometric sequence.', ar: 'إيجاد أي حد وأي مجموع جزئي لمتتالية حسابية أو هندسية.' }
   - { en: 'Decide whether an infinite geometric series has a sum, and calculate it.', ar: 'الحكم على وجود مجموع لمتسلسلة هندسية غير منتهية وحسابه.' }
   - { en: 'Write a repeating decimal as a fraction.', ar: 'كتابة عدد عشري دوري على صورة كسر.' }
-definitions: [trm-sequence, trm-series, trm-convergence]
+definitions: [trm-sequence, trm-series, trm-convergence, trm-induction]
 theory:
   - title: { en: 'Two simple patterns', ar: 'نمطان بسيطان' }
     body:
@@ -68,6 +68,15 @@ theory:
       - note:
           en: 'Terms that shrink towards $0$ are necessary for a sum, but in general not sufficient: the partial sums of $1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \cdots$ exceed every bound. This series is not geometric.'
           ar: 'اقتراب الحدود من $0$ شرط لازم لوجود المجموع، لكنه لا يكفي عمومًا: المجاميع الجزئية للمتسلسلة $1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \cdots$ تتجاوز كل حد. وهذه المتسلسلة ليست هندسية.'
+  - title: { en: 'A proof for every n', ar: 'برهان يصح لكل n' }
+    body:
+      - p:
+          en: 'Testing a formula from $n = 1$ to $n = 100$ says nothing certain about $n = 101$. Mathematical induction covers all numbers in two steps. Take the claim that the first $n$ odd numbers add up to $n^2$. The start: $1 = 1^2$. The step: suppose the claim holds for some $n$. The next odd number is $2n + 1$, and'
+          ar: 'تجربة قانون من $n = 1$ إلى $n = 100$ لا تقول شيئًا مؤكدًا عن $n = 101$. أما الاستقراء الرياضي (mathematical induction) فيشمل كل الأعداد بخطوتين. خذ الدعوى أن مجموع أول $n$ من الأعداد الفردية هو $n^2$. البداية: $1 = 1^2$. الخطوة: لنفترض أن الدعوى صحيحة لعدد ما $n$. العدد الفردي التالي هو $2n + 1$، و'
+      - math: 'n^2 + (2n + 1) = (n + 1)^2'
+      - p:
+          en: 'So the claim passes from each $n$ to $n + 1$. Together with the start, it holds for every $n$, like a row of dominoes in which the first one falls. Both parts are needed: the false claim $n = n + 1$ also passes from each number to the next, but it has no start.'
+          ar: 'فتنتقل الدعوى من كل عدد $n$ إلى $n + 1$. ومع البداية تصح لكل $n$، مثل صف من قطع الدومينو سقطت أولاها. والجزآن لازمان كلاهما: فالدعوى الخاطئة $n = n + 1$ تنتقل أيضًا من كل عدد إلى الذي يليه، لكن لا بداية لها.'
 formulas: [fml-arithmetic-sum, fml-geometric-sum, fml-geometric-infinite]
 examples:
   - id: ex-sequences-arithmetic-term
@@ -274,6 +283,6 @@ checks:
       en: 'The first term is $\frac{45}{100}$ and the ratio $\frac{1}{100}$, which gives $\frac{45}{99} = \frac{5}{11}$. The first answer is only $0.45$, the third is $\frac{45}{90}$.'
       ar: 'الحد الأول $\frac{45}{100}$ والنسبة المشتركة $\frac{1}{100}$، وهذا يعطي $\frac{45}{99} = \frac{5}{11}$. الإجابة الأولى هي $0.45$ فقط، والثالثة هي $\frac{45}{90}$.'
     check: { by: claims, claims: ['[i for i, v in enumerate(given.options) if 100 * v - v == given.block] == [answer]'] }
-practice: { categories: [C26], tool: functions }
+practice: { categories: [C26] }
 related: [les-exponents-logarithms, les-quadratic-equation, les-numerical-methods]
 provenance: { text: original, data: synthetic }

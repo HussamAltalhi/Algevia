@@ -1,6 +1,6 @@
 # Laboratories and tools
 
-Algevia 4.0 Release W, decision D-86, requirements B01–B15 (laboratories) and E01–E12 (tools). A laboratory lets the
+Algevia 4.0, decisions D-86 and D-90, requirements B01–B15 (laboratories) and E01–E12 (tools). A laboratory lets the
 learner change something and see what follows, step by step. A tool computes something for the learner's own values. Both use
 the same frame and the same calculations as the exercises.
 
@@ -8,15 +8,20 @@ the same frame and the same calculations as the exercises.
 
 | Part | File | What it does |
 |---|---|---|
-| Registry | `src/labs/registry.ts` | Every entry: permanent id, requirement, title and goal in both languages, lessons, exercise categories, related entries. Lists, search, lessons and exercise pages read it. |
-| Page | `src/ui/pages/LabsPage.tsx` | `#/labs?l=<id>&p=<view>` and `#/tools?l=<id>&p=<view>`: list, or one entry in the common frame |
+| Registry | `src/labs/registry.ts` | Every entry: permanent id, requirement, title and goal in both languages, lessons, exercise categories, related entries. `eigenvalues@plane` in a list says which view this lesson or category opens. Lists, search, lessons and exercise pages read it. |
+| Views | `src/labs/views.ts` | The names of all views, so that the search and the links of notes need not load a laboratory. A test compares them with the code. |
+| Page | `src/ui/pages/LabsPage.tsx` | `#/labs?l=<id>&p=<view>&x=<example>` and `#/tools?…`: list, or one entry in the common frame |
 | Entry | `src/ui/labs/items/<id>.tsx` | Its views (`Panel[]`): instructions, exactness, examples, component. Loaded when it is opened. |
-| Shared parts | `src/ui/labs/kit.tsx` | Checked input fields, matrix input, step player, tables, cells, results with their exactness, copying |
+| Shared parts | `src/ui/labs/kit.tsx` | Checked input fields, matrix input, step player, tables, cells, results with their exactness, copying. `Field` and `Inline` keep sizes, dates and labels such as `f(x) =` in order in Arabic. |
+| Drawings | `src/ui/viz/*` | One component per kind of drawing. `drawn.ts` tells a drawing the width it gets, so that its letters never fall below 9.5 px, and lets a finger move the page over it. |
 | Input | `src/labs/read.ts` | Bounded readers for numbers and lists; also digits typed with an Arabic keyboard |
 | Calculation | `src/labs/*.ts` | Pure modules without React. They call `src/core/`, `src/engines/` and `src/viz/`; nothing is computed twice in different ways. |
 
-`#/viz` (Graphing & Visualisation) keeps its page and all its addresses. Its tools are separate components
-(`src/ui/viz/*Tool.tsx`), and the laboratories show the same components as views.
+**Graphing & Visualisation** (`#/viz`, D-67) is the laboratory `functions` in the same frame, followed by links to the other drawings. The
+drawings it once held as tabs are views of their laboratories; an address of before, such as `#/viz?t=linear`, leads there.
+
+**Addresses are permanent.** Identifiers of entries and views never change. `x` is the place of an example in its view: new examples
+are added at the end, and none is moved or removed, because notes and links name them.
 
 ## Rules
 

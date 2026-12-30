@@ -1,34 +1,28 @@
 // Algevia 4.0 Release T (A02, A08, A09): one lesson. The parts follow docs/EDUCATIONAL_CONTENT_SPEC.md §4; a part without
 // content does not appear. Opening, the place where reading stopped and finishing are recorded as reading, never as mastery.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BookOpenCheck, ChevronDown } from 'lucide-react';
-import { findPlace, loadLesson, loadReferences, useLoaded, type Place } from '../../learn/content.ts';
+import { findPlace, loadLessonPage, useLoaded, type Place } from '../../learn/content.ts';
 import { conceptMap, prerequisitesOf, studyFirst } from '../../learn/graph.ts';
 import { plainText } from '../../learn/inline.ts';
 import { answeredCheck, finishLesson, openedLesson, useLessonRecords } from '../../learn/records.ts';
 import { labHref, LABS } from '../../labs/registry.ts';
-import type { DomainReference, LearnIndex, PubCheck, PubExample, PubLesson } from '../../learn/types.ts';
+import { viewTitle } from '../../labs/views.ts';
+import type { DomainReference, LearnIndex, Path, PubCheck, PubExample, PubLesson } from '../../learn/types.ts';
 import { answerSpec, assess, emptyAnswer, type Assessment, type TypedAnswer } from '../../learning/assess.ts';
 import { AnswerForm, OutcomeBadge } from '../assessment.tsx';
-import { Btn, Card, MathTex, useT } from '../kit.tsx';
+import { Btn, Card, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { catName } from '../learning.tsx';
-import { Alert, PageHeader } from '../parts.tsx';
+import { Alert, linkButton, PageHeader } from '../parts.tsx';
 import { useShortcuts } from '../shortcuts.ts';
 import { useHashValue } from '../useHashParam.ts';
 import { BookmarkButton } from './BookmarkButton.tsx';
 import { ContentNotes } from './ContentNotes.tsx';
 import { relatedGroups } from './RelatedTopics.tsx';
-import { Blocks, CodeView, ReadingSelect, Say, Show, Txt, useWords } from './content.tsx';
-import {
-  ConceptLine,
-  LessonStatus,
-  lessonHref,
-  linkButton,
-  partName,
-  subjectHref,
-  textLink,
-  useRecords,
-} from './shared.tsx';
+import { Blocks, CodeView, Say, Txt } from './content.tsx';
+import { ReadingSelect, Show, useWords } from './names.tsx';
+import { ConceptLine, LessonStatus, lessonHref, partName, textLink, useTrail, useRecords } from './shared.tsx';
 import { useReadingPlace } from './useReadingPlace.ts';
 
 /** A part reading can stop at. Its name stands in the address (&at=…) and in the record of the lesson. */
@@ -50,23 +44,29 @@ export function ExampleView({ e, n, open = false }: { e: PubExample; n?: number;
         <Say b={e.title} />
       </h3>
       <Blocks list={e.problem} />
-      {shown > 0 && (
-        <ol className="flex flex-col gap-2.5" aria-label={t('learn.example.solution')}>
-          {e.steps.slice(0, shown).map((s, i) => (
-            <li key={i} className="flex min-w-0 flex-col gap-1 border-s-2 border-line ps-3">
-              <Txt b={s.text} as="div" />
-              {s.math && <MathTex tex={s.math} display />}
-              {s.code && <CodeView code={s.code} />}
-              {s.board && <Blocks list={[{ board: s.board }]} />}
-            </li>
-          ))}
-          {shown >= all && (
-            <li className="rounded-md border border-success/40 bg-success-soft px-3 py-2" data-testid="example-result">
-              <Txt b={e.result} as="div" />
-            </li>
-          )}
-        </ol>
-      )}
+      {/* always there, so that a new step is announced */}
+      <div aria-live="polite" className="empty:hidden">
+        {shown > 0 && (
+          <ol className="flex flex-col gap-2.5" aria-label={t('learn.example.solution')}>
+            {e.steps.slice(0, shown).map((s, i) => (
+              <li key={i} className="flex min-w-0 flex-col gap-1 border-s-2 border-line ps-3">
+                <Txt b={s.text} as="div" />
+                {s.math && <MathTex tex={s.math} display />}
+                {s.code && <CodeView code={s.code} />}
+                {s.board && <Blocks list={[{ board: s.board }]} />}
+              </li>
+            ))}
+            {shown >= all && (
+              <li
+                className="rounded-md border border-success/40 bg-success-soft px-3 py-2"
+                data-testid="example-result"
+              >
+                <Txt b={e.result} as="div" />
+              </li>
+            )}
+          </ol>
+        )}
+      </div>
       {shown < all && (
         <div className="no-print flex flex-wrap gap-2">
           <Btn onClick={() => setShown(shown + 1)} data-testid="example-next">
@@ -230,7 +230,7 @@ function Before({ l, refs, x }: { l: PubLesson; refs: DomainReference[]; x: Lear
             </details>
           )}
           {first.length > 0 && (
-            <p className="text-sm" data-testid="study-first">
+            <p className="text-sm leading-7" data-testid="study-first">
               {t('learn.before.first')}{' '}
               {first.map((p, i) => (
                 <span key={p.entry.id}>
@@ -249,8 +249,9 @@ function Before({ l, refs, x }: { l: PubLesson; refs: DomainReference[]; x: Lear
 }
 
 const PUZZLE_PAGE: Record<string, string> = { sudoku: 'sudoku', crossword: 'crosswords', wordsearch: 'wordsearch' };
-export const puzzleHref = (kind: string) =>
-  PUZZLE_PAGE[kind] ? `#/${PUZZLE_PAGE[kind]}` : `#/logic?k=${kind}&l=1&s=lesson`;
+/** A page with its level chosen, or a new puzzle of a logic type. */
+export const puzzleHref = (kind: string, level?: number) =>
+  PUZZLE_PAGE[kind] ? `#/${PUZZLE_PAGE[kind]}${level ? `?l=${level}` : ''}` : `#/logic?k=${kind}&l=${level ?? 1}`;
 const isCs = (c: string) => c.startsWith('CS');
 
 function Practise({ l }: { l: PubLesson }) {
@@ -262,17 +263,14 @@ function Practise({ l }: { l: PubLesson }) {
       [`#/${isCs(c) ? 'cs' : 'math'}?c=${c}`, t('learn.go.exercises', { name: catName(t, c) })],
       [`#/tests?c=${c}`, t('learn.go.test', { name: catName(t, c) })],
     ]),
-    ...(p.tool
-      ? [[`#/viz?t=${p.tool}`, t('learn.go.viz', { name: t(`viz.tool.${p.tool}`) })] as [string, string]]
-      : []),
     ...(p.tutor
       ? [[`#/tutor?k=${p.tutor}`, t('learn.go.tutor', { name: t(`tutor.kind.${p.tutor}`) })] as [string, string]]
       : []),
-    ...(p.puzzle ? [[puzzleHref(p.puzzle), t('learn.go.puzzle')] as [string, string]] : []),
+    ...(p.puzzle ? [[puzzleHref(p.puzzle, p.level), t('learn.go.puzzle')] as [string, string]] : []),
     // the laboratories and tools name their lessons themselves (labs/registry.ts), so lessons need no change
     ...LABS.filter((x) => x.lessons.includes(l.id)).map((x): [string, string] => [
-      labHref(x),
-      t(x.kind === 'lab' ? 'learn.go.lab' : 'learn.go.tool', { name: w(x.title) }),
+      labHref(x, x.at[l.id]),
+      t(x.kind === 'lab' ? 'learn.go.lab' : 'learn.go.tool', { name: w(viewTitle(x, x.at[l.id])) }),
     ]),
   ];
   if (!links.length) return null;
@@ -281,10 +279,7 @@ function Practise({ l }: { l: PubLesson }) {
       <ul className="flex flex-wrap gap-2" data-testid="lesson-practice">
         {links.map(([href, label]) => (
           <li key={href}>
-            <a
-              href={href}
-              className="focus-ring inline-block rounded-md border border-control bg-surface px-3 py-1.5 text-sm font-medium hover:bg-muted"
-            >
+            <a href={href} className={linkButton()}>
               {label}
             </a>
           </li>
@@ -297,11 +292,16 @@ function Practise({ l }: { l: PubLesson }) {
 function Lesson({
   l,
   place,
+  next,
+  path,
   x,
   refs,
 }: {
   l: PubLesson & { older?: boolean };
   place: Place;
+  next: Place['entry'] | undefined;
+  /** the learning path it is read in, which then decides what comes next */
+  path: Path | undefined;
   x: LearnIndex;
   refs: DomainReference[];
 }) {
@@ -312,23 +312,9 @@ function Lesson({
   // "Go on at …" names the place of the last visit for as long as the lesson is open; this visit stores its own
   const [last, setLast] = useState<{ part?: string } | null>(null);
   if (records && !last) setLast({ part: record?.place?.part });
-  // #/learn?l=…&p=<path>: read as a lesson of a learning path, which then decides what comes next
-  const asked = useHashValue('p');
-  const path = x.paths.find((p) => p.id === asked && p.lessons.includes(l.id));
   useEffect(() => void openedLesson(l.id, undefined, path?.id), [l.id, path?.id]);
   const terms = (l.definitions ?? []).flatMap((id) => refs.flatMap((r) => r.terms).find((q) => q.id === id) ?? []);
   const formulas = (l.formulas ?? []).flatMap((id) => refs.flatMap((r) => r.formulas).find((q) => q.id === id) ?? []);
-  const order = path?.lessons ?? place.subject.topics.flatMap((q) => q.lessons.map((e) => e.id));
-  const near = (d: number) => {
-    const id = order[order.indexOf(l.id) + d];
-    return id ? findPlace(x, id)?.entry : undefined;
-  };
-  const next = near(1);
-  const go = (d: number) => {
-    const e = near(d);
-    if (e) location.hash = lessonHref(e.id, { path: path?.id });
-  };
-  useShortcuts('reading', { next: () => go(1), previous: () => go(-1) });
   const related = relatedGroups(x, [l.id], l.related);
   const card = (key: string, body: ReactNode) => <Card title={t(`learn.part.${key}`)}>{body}</Card>;
   const part = (key: string, body: ReactNode) => <Part at={key}>{card(key, body)}</Part>;
@@ -363,30 +349,8 @@ function Lesson({
   );
   return (
     <div ref={root} className="flex flex-col gap-4" data-testid="lesson" data-lesson={l.id}>
-      <PageHeader
-        route="learn"
-        title={w(l.title)}
-        trail={
-          path
-            ? [
-                { label: t('nav.paths'), href: '#/paths' },
-                { label: w(path.title), href: `#/paths?p=${path.id}` },
-              ]
-            : [
-                { label: t('nav.learn'), href: '#/learn' },
-                { label: w(place.subject.title), href: subjectHref(place.subject.id) },
-              ]
-        }
-        actions={
-          <>
-            <ReadingSelect />
-            <BookmarkButton of={{ type: 'lesson', id: l.id, title: l.title }} page />
-            <ContentNotes of={{ type: 'lesson', id: l.id, title: l.title }} />
-          </>
-        }
-      />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sub">
-        <span>{w(place.topic.title)}</span>
+        {w(place.topic.title) !== w(l.title) && <span>{w(place.topic.title)}</span>}
         <span>{t(`learn.level.${l.level}`)}</span>
         <span>{t('learn.minutes', { n: l.minutes })}</span>
         <LessonStatus r={record} />
@@ -490,7 +454,7 @@ function Lesson({
           <BookOpenCheck size={15} aria-hidden /> {t(record?.finishedAt ? 'learn.unfinish' : 'learn.finish')}
         </Btn>
         {next && (
-          <a href={lessonHref(next.id, { path: path?.id })} className={`${textLink} text-sm`} data-testid="lesson-next">
+          <a href={lessonHref(next.id, { path: path?.id })} className={linkButton()} data-testid="lesson-next">
             {t('learn.next', { name: w(next.title) })}
           </a>
         )}
@@ -523,14 +487,51 @@ function Lesson({
   );
 }
 
+/** The index knows the name and the place of a lesson, so its heading is there before the lesson, or without it. */
 export default function LessonView({ id, x }: { id: string; x: LearnIndex }) {
+  const t = useT();
+  const w = useWords();
   const place = findPlace(x, id)!;
-  const got = useLoaded(`lesson-${id}`, () =>
-    Promise.all([loadLesson(id), loadReferences()]).then(([l, r]) => ({ l, refs: r.all })),
+  const got = useLoaded(`lesson-${id}`, () => loadLessonPage(id));
+  const asked = useHashValue('p'); // #/learn?l=…&p=<path>
+  const path = x.paths.find((p) => p.id === asked && p.lessons.includes(id));
+  const trail = useTrail(place.domain, { domain: true, subject: place.subject });
+  const of = { type: 'lesson' as const, id, title: place.entry.title };
+  // the lessons before and after this one, also while it loads or when it is not on the device
+  const order = path?.lessons ?? place.subject.topics.flatMap((q) => q.lessons.map((e) => e.id));
+  const near = (d: number) => {
+    const to = order[order.indexOf(id) + d];
+    return to ? findPlace(x, to)?.entry : undefined;
+  };
+  const go = (d: number) => {
+    const e = near(d);
+    if (e) location.assign(lessonHref(e.id, { path: path?.id }));
+  };
+  useShortcuts('reading', { next: () => go(1), previous: () => go(-1) });
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        route="learn"
+        title={w(place.entry.title)}
+        trail={
+          path
+            ? [
+                { label: t('nav.paths'), href: '#/paths' },
+                { label: w(path.title), href: `#/paths?p=${path.id}` },
+              ]
+            : trail
+        }
+        actions={
+          <>
+            <ReadingSelect />
+            <BookmarkButton of={of} page />
+            <ContentNotes of={of} />
+          </>
+        }
+      />
+      <Show of={got}>
+        {({ l, refs }) => <Lesson l={l} place={place} next={near(1)} path={path} x={x} refs={refs} />}
+      </Show>
+    </div>
   );
-  // before the effects of the lesson itself, which may go on to a part of it
-  useLayoutEffect(() => {
-    scrollTo(0, 0); // in braces: newer browsers return a promise here, which React would call as the clean-up
-  }, [id]);
-  return <Show of={got}>{({ l, refs }) => <Lesson key={l.id} l={l} place={place} x={x} refs={refs} />}</Show>;
 }

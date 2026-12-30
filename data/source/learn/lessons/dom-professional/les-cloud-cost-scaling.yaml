@@ -10,7 +10,7 @@ intro:
       ar: 'يمر على متجر تذاكر أسابيع هادئة. ثم يبدأ بيع تذاكر حفل، فيبلغ عدد الزوار خلال دقيقة اثني عشر ضعفًا للعدد المعتاد. إذا اشترى المتجر حواسيب تكفي لتلك الدقيقة بقيت بلا عمل بقية السنة. وإذا لم يشترها توقفت الصفحة في اللحظة التي تكسب فيها المال بالذات. فما السعة المناسبة، وما طريقة الدفع المناسبة لها؟'
 objectives:
   - { en: 'Compare vertical and horizontal scaling and name their limits.', ar: 'المقارنة بين التوسع الرأسي والتوسع الأفقي وبيان حدود كل منهما.' }
-  - { en: 'Calculate the number of servers for a load, with a reserve.', ar: 'حساب عدد الخوادم اللازم لعبء معيّن مع سعة احتياطية.' }
+  - { en: 'Calculate the number of servers for a load, with a reserve.', ar: 'حساب عدد الخوادم اللازم لحمل معيّن مع سعة احتياطية.' }
   - { en: 'Find the break-even point between a fixed price and payment by use.', ar: 'إيجاد نقطة التعادل بين السعر الثابت والدفع بقدر الاستعمال.' }
   - { en: 'Compare the cost of a fixed and an elastic capacity for a day.', ar: 'المقارنة بين تكلفة السعة الثابتة وتكلفة السعة المرنة خلال يوم.' }
 definitions: [trm-horizontal-scaling, trm-elasticity, trm-break-even]
@@ -36,7 +36,7 @@ theory:
     body:
       - p:
           en: 'Let $L$ be the load in requests per second, $c$ what one server can do, and $u$ the utilisation you allow, for example $0.7$. The number of servers is the quotient, rounded up:'
-          ar: 'ليكن $L$ العبء بالطلبات في الثانية، و$c$ ما يستطيعه خادم واحد، و$u$ نسبة الإشغال التي تسمح بها، مثل $0.7$. عدد الخوادم هو ناتج القسمة مقرَّبًا إلى أعلى:'
+          ar: 'ليكن $L$ الحمل بالطلبات في الثانية، و$c$ ما يستطيعه خادم واحد، و$u$ نسبة الإشغال التي تسمح بها، مثل $0.7$. عدد الخوادم هو ناتج القسمة مقرَّبًا إلى أعلى:'
       - math: 'n = \left\lceil \frac{L}{u \cdot c} \right\rceil'
       - p:
           en: 'Why not plan with $u = 1$? Requests do not arrive evenly. A server that is fully busy on average has no room for a small rush, and the waiting line grows. If one server may fail, add one more.'
@@ -85,7 +85,7 @@ examples:
   - id: ex-scale-large-small
     title: { en: 'One large or many small computers', ar: 'حاسوب كبير أم حواسيب صغيرة كثيرة' }
     problem:
-      - p: { en: 'The load is $750$ requests per second. What does the cheapest solution of each kind cost per month, first without a reserve, then if one computer may fail?', ar: 'العبء $750$ طلبًا في الثانية. ما التكلفة الشهرية لأرخص حل من كل نوع، أولًا دون احتياط، ثم إذا أردنا تحمّل تعطّل حاسوب واحد؟' }
+      - p: { en: 'The load is $750$ requests per second. What does the cheapest solution of each kind cost per month, first without a reserve, then if one computer may fail?', ar: 'الحمل $750$ طلبًا في الثانية. ما التكلفة الشهرية لأرخص حل من كل نوع، أولًا دون احتياط، ثم إذا أردنا تحمّل تعطّل حاسوب واحد؟' }
       - table:
           head:
             - { en: 'Kind', ar: 'النوع' }
@@ -198,7 +198,7 @@ examples:
       - text: { en: 'The database sets a limit that does not depend on the number of servers.', ar: 'تفرض قاعدة البيانات حدًا لا يتوقف على عدد الخوادم.' }
         math: '\frac{5000}{2} = 2500'
       - text: { en: 'The servers alone could do $6 \cdot 400 = 2400$, $7 \cdot 400 = 2800$ and $10 \cdot 400 = 4000$. The smaller value counts each time.', ar: 'تستطيع الخوادم وحدها $6 \cdot 400 = 2400$ و$7 \cdot 400 = 2800$ و$10 \cdot 400 = 4000$. والمعتبر في كل مرة هو القيمة الأصغر.' }
-      - text: { en: 'After the seventh server, further ones cost money and change nothing. Now the database has to be relieved, for example with fewer queries per request.', ar: 'بعد الخادم السابع تكلّف الخوادم الإضافية مالًا ولا تغيّر شيئًا. والمطلوب الآن تخفيف العبء عن قاعدة البيانات، كأن يقلّ عدد الاستعلامات في كل طلب.' }
+      - text: { en: 'After the seventh server, further ones cost money and change nothing. Now the database has to be relieved, for example with fewer queries per request.', ar: 'بعد الخادم السابع تكلّف الخوادم الإضافية مالًا ولا تغيّر شيئًا. والمطلوب الآن تخفيف الحمل عن قاعدة البيانات، كأن يقلّ عدد الاستعلامات في كل طلب.' }
     result: { en: '$2400$, $2500$ and $2500$ requests per second.', ar: '$2400$ و$2500$ و$2500$ طلب في الثانية.' }
     answer: [2400, 2500, 2500]
     check: { by: claims, claims: ['all(r == given.c * n and r * given.q <= given.db or r * given.q == given.db and r < given.c * n for r, n in zip(answer, given.n))'] }
@@ -207,10 +207,10 @@ examples:
     problem:
       - p:
           en: 'A system runs $5$ servers with $400$ requests per second each and is exactly full. The load now grows evenly, by $300$ requests per second every minute. A new server needs $4$ minutes until it can work. How many servers should have been running in reserve? Without a reserve, how many requests stay unanswered in these $4$ minutes?'
-          ar: 'يشغّل نظام $5$ خوادم يعالج كل منها $400$ طلب في الثانية، وهي مشغولة كليًا. يزداد العبء الآن بانتظام، كل دقيقة بمقدار $300$ طلب في الثانية. ويحتاج الخادم الجديد إلى $4$ دقائق حتى يستطيع العمل. كم خادمًا كان ينبغي أن يكون عاملًا على سبيل الاحتياط؟ وإذا لم يوجد احتياط فكم طلبًا يبقى بلا جواب في هذه الدقائق وعددها $4$؟'
+          ar: 'يشغّل نظام $5$ خوادم يعالج كل منها $400$ طلب في الثانية، وهي مشغولة كليًا. يزداد الحمل الآن بانتظام، كل دقيقة بمقدار $300$ طلب في الثانية. ويحتاج الخادم الجديد إلى $4$ دقائق حتى يستطيع العمل. كم خادمًا كان ينبغي أن يكون عاملًا على سبيل الاحتياط؟ وإذا لم يوجد احتياط فكم طلبًا يبقى بلا جواب في هذه الدقائق وعددها $4$؟'
     given: { running: 5, c: 400, growth: 300, start: 4 }
     steps:
-      - text: { en: 'While the new servers start, the load grows by', ar: 'في أثناء بدء تشغيل الخوادم الجديدة يزداد العبء بمقدار' }
+      - text: { en: 'While the new servers start, the load grows by', ar: 'في أثناء بدء تشغيل الخوادم الجديدة يزداد الحمل بمقدار' }
         math: '4 \cdot 300 = 1200'
       - text: { en: 'That is the work of $\frac{1200}{400} = 3$ servers.', ar: 'وهذا عمل $\frac{1200}{400} = 3$ خوادم.' }
       - text: { en: 'Without them, the excess rises evenly from $0$ to $1200$ requests per second, on average $600$, during $4 \cdot 60 = 240$ seconds.', ar: 'ومن دونها يرتفع الفائض بانتظام من $0$ إلى $1200$ طلب في الثانية، أي $600$ في المتوسط، خلال $4 \cdot 60 = 240$ ثانية.' }
@@ -231,11 +231,11 @@ mistakes:
     right: { en: 'Always round up: $9.29$ means $10$ servers, because $9$ are not enough.', ar: 'قرّب إلى أعلى دائمًا: $9.29$ تعني $10$ خوادم، لأن $9$ لا تكفي.' }
   - wrong: { en: '"Payment by use is always cheaper, because we pay only for what we use."', ar: '«الدفع بقدر الاستعمال أرخص دائمًا، لأننا لا ندفع إلا ثمن ما نستعمله.»' }
     right: { en: 'Above the break-even point the fixed price is cheaper. A server that never stops usually lies above it.', ar: 'فوق نقطة التعادل يكون السعر الثابت أرخص. والخادم الذي لا يتوقف أبدًا يقع فوقها عادةً.' }
-  - wrong: { en: 'Planning with the average load.', ar: 'التخطيط بمتوسط العبء.' }
+  - wrong: { en: 'Planning with the average load.', ar: 'التخطيط بمتوسط الحمل.' }
     right: { en: 'Visitors arrive at the peak, and there the capacity must be enough.', ar: 'يأتي الزوار وقت الذروة، وعندها يجب أن تكفي السعة.' }
 summary:
   - { en: 'Vertical means stronger, horizontal means more; the second needs servers that keep no data for themselves.', ar: 'الرأسي يعني أقوى، والأفقي يعني أكثر، ويحتاج الأفقي إلى خوادم لا تحتفظ ببيانات لنفسها.' }
-  - { en: 'Servers = load divided by planned capacity, rounded up, plus a reserve.', ar: 'عدد الخوادم = العبء مقسومًا على السعة المخططة، مقرَّبًا إلى أعلى، مع إضافة احتياط.' }
+  - { en: 'Servers = load divided by planned capacity, rounded up, plus a reserve.', ar: 'عدد الخوادم = الحمل مقسومًا على السعة المخططة، مقرَّبًا إلى أعلى، مع إضافة احتياط.' }
   - { en: 'Elastic capacity pays when peak and average lie far apart.', ar: 'السعة المرنة مجدية عندما تبتعد الذروة كثيرًا عن المتوسط.' }
   - { en: 'Break-even: fixed price divided by the price per hour.', ar: 'نقطة التعادل: السعر الثابت مقسومًا على سعر الساعة.' }
 checks:
@@ -252,7 +252,7 @@ checks:
     check: { by: claims, claims: ['given.A[0] + given.A[1] * answer == given.B[0] + given.B[1] * answer'] }
   - id: chk-scale-servers
     ask:
-      - p: { en: 'The load is $900$ requests per second, a server handles $250$ and should be used to at most $0.8$. How many servers are needed (without a reserve for failures)?', ar: 'العبء $900$ طلب في الثانية، ويعالج الخادم $250$ وينبغي ألا يُستعمل منه أكثر من $0.8$. كم خادمًا يلزم (دون احتياط للأعطال)؟' }
+      - p: { en: 'The load is $900$ requests per second, a server handles $250$ and should be used to at most $0.8$. How many servers are needed (without a reserve for failures)?', ar: 'الحمل $900$ طلب في الثانية، ويعالج الخادم $250$ وينبغي ألا يُستعمل منه أكثر من $0.8$. كم خادمًا يلزم (دون احتياط للأعطال)؟' }
     form: { t: num, d: 1, c: ['5', '0', '0', '0'] }
     given: { L: 900, c: 250, u: '0.8' }
     explain:

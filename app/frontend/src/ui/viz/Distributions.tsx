@@ -3,7 +3,9 @@
 // binomial, geometric and uniform, decimals marked "≈" for Poisson and normal. Model: src/viz/distributions.ts.
 import { FieldError } from '../parts.tsx';
 import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { Btn, Card, Field, MathTex, Select, useT } from '../kit.tsx';
+import { Btn, Card, Field, Select, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
+import { FINGERS, useDrawnWidth } from './drawn.ts';
 import { SERIES } from './Plot.tsx';
 import { fmt } from '../../viz/numeric.ts';
 import type { Rat } from '../../core/rational.ts';
@@ -28,8 +30,6 @@ import {
   type DistParams,
 } from '../../viz/distributions.ts';
 
-const W = 640;
-const H = 280; // plot height; labels below
 const L = 46; // left margin (y labels)
 const R = 10;
 const TOP = 12;
@@ -113,19 +113,19 @@ export interface DistributionStart {
   /** the interval a ≤ X ≤ b */
   range?: [number, number];
 }
-export default function Distributions({ start }: { start?: DistributionStart }) {
+export default function Distributions({ start }: { start: DistributionStart }) {
   const t = useT();
-  const [kind, setKind] = useState<DistKind>(start?.kind ?? 'binomial');
-  const [n, setN] = useState(start?.n ?? 10);
-  const [pNum, setPNum] = useState(start?.p?.[0] ?? 1);
-  const [pDen, setPDen] = useState(start?.p?.[1] ?? 2);
+  const [kind, setKind] = useState<DistKind>(start.kind);
+  const [n, setN] = useState(start.n ?? 10);
+  const [pNum, setPNum] = useState(start.p?.[0] ?? 1);
+  const [pDen, setPDen] = useState(start.p?.[1] ?? 2);
   const [ua, setUa] = useState(1);
   const [ub, setUb] = useState(6);
-  const [lambda, setLambda] = useState(start?.lambda ?? 3);
-  const [mu, setMu] = useState(start?.mu ?? 0);
-  const [sigma, setSigma] = useState(start?.sigma ?? 1);
-  const [a, setA] = useState(start?.range?.[0] ?? DEFAULT_RANGE[start?.kind ?? 'binomial'][0]);
-  const [b, setB] = useState(start?.range?.[1] ?? DEFAULT_RANGE[start?.kind ?? 'binomial'][1]);
+  const [lambda, setLambda] = useState(start.lambda ?? 3);
+  const [mu, setMu] = useState(start.mu ?? 0);
+  const [sigma, setSigma] = useState(start.sigma ?? 1);
+  const [a, setA] = useState(start.range?.[0] ?? DEFAULT_RANGE[start.kind][0]);
+  const [b, setB] = useState(start.range?.[1] ?? DEFAULT_RANGE[start.kind][1]);
   const [sel, setSel] = useState<number | null>(null);
   const [table, setTable] = useState(false);
 
@@ -168,6 +168,8 @@ export default function Distributions({ start }: { start?: DistributionStart }) 
   const places = 4;
 
   // ---------------------------------------------------------------- chart geometry
+  const [box, W] = useDrawnWidth();
+  const H = W < 480 ? 180 : 280; // height of the plot; labels below
   const plotW = W - L - R;
   const chart = (() => {
     if (!ok) return null;
@@ -176,13 +178,13 @@ export default function Distributions({ start }: { start?: DistributionStart }) 
       const bw = plotW / model.xs.length;
       const lo = Math.ceil(a);
       const hi = Math.floor(b);
-      const every = Math.ceil(model.xs.length / 20);
+      const every = Math.ceil((model.xs.length * 29) / plotW);
       return (
         <>
           {[0.25, 0.5, 0.75, 1].map((f) => (
             <g key={f}>
               <line x1={L} x2={W - R} y1={TOP + (1 - f) * H} y2={TOP + (1 - f) * H} stroke="rgb(var(--line))" />
-              <text x={L - 4} y={TOP + (1 - f) * H + 4} textAnchor="end" fontSize={10} fill="rgb(var(--sub))">
+              <text x={L - 4} y={TOP + (1 - f) * H + 4} textAnchor="end" fontSize={11} fill="rgb(var(--sub))">
                 {fmt(f * maxP, 3)}
               </text>
             </g>
@@ -254,7 +256,7 @@ export default function Distributions({ start }: { start?: DistributionStart }) 
     const selX = sel === null ? null : x0 + (sel * (x1 - x0)) / NORMAL_STEPS;
     return (
       <>
-        {[-3, -2, -1, 0, 1, 2, 3].map((k) => (
+        {(W < 480 ? [-3, 0, 3] : [-3, -2, -1, 0, 1, 2, 3]).map((k) => (
           <g key={k}>
             <line
               x1={sx(ok.mu + k * ok.sigma)}
@@ -438,16 +440,18 @@ export default function Distributions({ start }: { start?: DistributionStart }) 
           <>
             <div dir="ltr">
               <svg
+                ref={box}
                 viewBox={`0 0 ${W} ${TOP + H + 26}`}
-                className="focus-ring h-auto w-full rounded-md border border-line bg-surface"
+                className={`focus-ring h-auto w-full rounded-md border border-line bg-surface ${FINGERS}`}
                 role="img"
                 tabIndex={0}
                 aria-label={t(model ? 'viz.dist.chartDiscrete' : 'viz.dist.chartNormal')}
                 data-testid="dist-svg"
                 onKeyDown={onKey}
                 data-keys
+                onPointerDown={onMove}
                 onPointerMove={onMove}
-                onPointerLeave={() => setSel(null)}
+                onPointerLeave={(e) => e.pointerType !== 'touch' && setSel(null)}
                 onBlur={() => setSel(null)}
               >
                 <line x1={L} x2={W - R} y1={TOP + H} y2={TOP + H} stroke="rgb(var(--sub))" />

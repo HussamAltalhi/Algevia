@@ -12,10 +12,6 @@ export const texParen = (x: Num): string => {
   const r = toRat(x);
   return r.sign() < 0 || !r.isInt() ? `\\left(${r.tex()}\\right)` : r.tex();
 };
-export const plainParen = (x: Num): string => {
-  const r = toRat(x);
-  return r.sign() < 0 || !r.isInt() ? `(${r})` : r.toString();
-};
 
 export function texMatrix(m: Mat | Num[][], env: 'bmatrix' | 'vmatrix' | 'pmatrix' = 'bmatrix'): string {
   const rows = m.map((r) => r.map((x) => texNum(x as Num)).join(' & ')).join(' \\\\ ');

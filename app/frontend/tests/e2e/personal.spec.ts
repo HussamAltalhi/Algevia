@@ -202,6 +202,19 @@ test('D01: a lesson without exercises is placed by one question, which is no exe
   );
   await expect.poll(async () => ((await stored(page, 'items')) as Item[]).map((i) => i.kind)).toEqual(['diagnostic']);
   expect(await sessionsOf(page)).toEqual([]);
+  // the next diagnostic asks that lesson something else; the question answered here did not change under the answer
+  const ids = () =>
+    page
+      .getByTestId('diagnostic-checks')
+      .locator('[data-check]')
+      .evaluateAll((els) => els.map((e) => e.getAttribute('data-check')!));
+  const before = await ids();
+  await page.reload();
+  await page.getByTestId('diagnostic-questions').click();
+  await expect(checks.first()).toBeVisible();
+  const after = await ids();
+  expect(after.length).toBe(before.length);
+  expect(after.filter((c, i) => c !== before[i])).toHaveLength(1);
 });
 
 // ------------------------------------------------------------------ D02, D09
@@ -236,12 +249,44 @@ test('D02, D09: goals and free time become a plan that explains itself and force
   await page.getByTestId('goal-category').selectOption('C04');
   await page.getByTestId('goal-save').click();
   await expect(goal).toHaveCount(2);
+  // the same goal twice would be counted twice: the form says so
+  await page.getByTestId('goal-add').click();
+  await page.getByTestId('goal-kind').selectOption('category');
+  await page.getByTestId('goal-category').selectOption('C04');
+  await expect(page.getByTestId('goal-form')).toContainText('You already have this goal.');
+  await expect(page.getByTestId('goal-save')).toBeDisabled();
+  await page.getByTestId('goal-category').selectOption('C05');
+  await expect(page.getByTestId('goal-save')).toBeEnabled();
+  await page.getByTestId('goal-add').click();
+  await expect(page.getByTestId('goal-form')).toHaveCount(0);
   await expect.poll(async () => (await kept<{ goals: [] }>(page, 'learning-goals'))?.goals.length).toBe(2);
   await page.reload();
   await expect(goal).toHaveCount(2);
   await expect(page.getByTestId('plan-minutes')).toHaveValue('45');
 
+  // D-90: the date can move and the level of a category goal can change; what the goal is about stays
+  await expect(goal.nth(0)).toHaveAttribute('data-goal', /./);
+  await goal.nth(0).getByTestId('goal-edit').click();
+  await goal.nth(0).getByTestId('goal-date').fill('2099-05-31');
+  await goal.nth(0).getByTestId('goal-edit-save').click();
+  await expect(page.getByTestId('goal-later')).toHaveCount(0);
+  await expect(goal.nth(0).getByTestId('goal-dates')).toContainText('2099');
+  await expect(goal.nth(0).getByTestId('goal-edit')).toBeFocused();
+  await goal.nth(1).getByTestId('goal-edit').click();
+  await expect(goal.nth(1).getByTestId('goal-level')).toHaveValue('proficient');
+  await goal.nth(1).getByTestId('goal-level').selectOption('strong');
+  await goal.nth(1).getByTestId('goal-edit-save').click();
+  await expect(goal.nth(1).getByTestId('goal-progress')).toContainText('Strong mastery needed');
+  await expect
+    .poll(async () => (await kept<{ goals: { date?: string; level?: string }[] }>(page, 'learning-goals'))?.goals)
+    .toEqual([
+      expect.objectContaining({ target: 'pth-computer-numbers', date: '2099-05-31' }),
+      expect.objectContaining({ target: 'C04', level: 'strong' }),
+    ]);
+
   for (const d of [0, 1, 2, 3, 4, 5, 6]) await page.getByTestId(`plan-day-${d}`).uncheck();
+  // without a study day there is no pace, so no date is estimated
+  await expect(goal.nth(0).getByTestId('goal-dates')).toHaveText(/^Target: [^·]*2099$/);
   await expect(page.getByTestId('plan-note')).toBeVisible();
   await expect(page.getByTestId('plan-today').getByRole('listitem')).toHaveCount(0);
   await goal.first().getByTestId('goal-delete').click();
@@ -313,7 +358,19 @@ test('D04, D06: concepts show their evidence; reading is none, and few answers g
 test('G09: every part of Home shows what the page behind it shows', async ({ page }) => {
   const { sessions, items } = MIXED();
   const pref = (id: string, data: unknown): Item => ({ id, kind: 'pref', updatedAt: ago(1), data });
-  const goal = { id: 'g1', kind: 'understanding', target: 'pth-linear-algebra-start', createdAt: ago(1) };
+  const goal = {
+    id: 'g1',
+    kind: 'understanding',
+    target: 'pth-linear-algebra-start',
+    date: '2099-05-31',
+    createdAt: ago(1),
+  };
+  const later = ['pth-computer-numbers', 'pth-calculus'].map((target, i) => ({
+    ...goal,
+    id: `g${i + 2}`,
+    target,
+    date: undefined,
+  }));
   // a diagnostic of a path: number bases on level 2 right and on level 4 wrong, binary arithmetic wrong
   const asked = real(
     exam(
@@ -327,7 +384,7 @@ test('G09: every part of Home shows what the page behind it shows', async ({ pag
   );
   await open(page, 'dashboard', {
     sessions: [...sessions, asked],
-    items: [...items, pref('learning-goals', { goals: [goal] })],
+    items: [...items, pref('learning-goals', { goals: [goal, ...later] })],
   });
   await page.getByTestId('home-arrange').click();
   await page.getByTestId('home-preset-learning').click();
@@ -344,7 +401,16 @@ test('G09: every part of Home shows what the page behind it shows', async ({ pag
   const attr = (l: Locator, name: string) => l.evaluateAll((els, n) => els.map((e) => e.getAttribute(n)!), name);
   const numbers = async (l: Locator) => (await l.allInnerTexts()).map(Number);
   const next = await lessons.getByRole('link').allInnerTexts();
-  const reached = await page.getByTestId('home-learning-goals').getByTestId('goal-progress').innerText();
+  // the nearest goals with their dates, and how many there are
+  // beside small parts they would make a high row: with goals of one's own the part has a row to itself
+  const goalsPart = page.locator('[data-widget=goals]');
+  const small = page.locator('[data-widget=reviews]');
+  const goals = page.getByTestId('home-learning-goals');
+  await expect(goals.getByTestId('goal-progress')).toHaveCount(2);
+  await expect(goals.getByRole('listitem').first()).toContainText(/Target: .*2099/);
+  await expect(page.getByTestId('home-all-goals')).toHaveText('All goals (3)');
+  expect((await goalsPart.boundingBox())!.width).toBeGreaterThan(1.9 * (await small.boundingBox())!.width);
+  const reached = await goals.getByTestId('goal-progress').first().innerText();
   const concepts = await numbers(groups);
   const start = await attr(diagnosed, 'href');
   const results = await attr(recent, 'data-session');
@@ -353,7 +419,7 @@ test('G09: every part of Home shows what the page behind it shows', async ({ pag
 
   // the study plan has the same lessons in the same order, and the same progress of the goal
   await page.goto('./#/plan');
-  await expect(page.getByTestId('goal-progress')).toHaveText(reached);
+  await expect(page.getByTestId('goal-progress').first()).toHaveText(reached);
   await expect(page.getByTestId('plan-day').first()).toBeVisible();
   const days = page.getByTestId('plan-today').or(page.getByTestId('plan-day'));
   const planned = (await days.allInnerTexts()).join('\n');
@@ -368,6 +434,9 @@ test('G09: every part of Home shows what the page behind it shows', async ({ pag
   const sums = concepts.map(() => 0);
   for (const row of rows) (await numbers(row.locator('td'))).slice(1).forEach((n, i) => (sums[i] += n));
   expect(sums).toEqual(concepts);
+  // My Workspace counts the same goals
+  await page.goto('./#/workspace');
+  await expect(page.getByTestId('ws-learning-goals')).toContainText('3');
   // the diagnostic suggests the same lesson
   await page.goto('./#/diagnostic?p=pth-computer-numbers');
   // a lesson without a right answer comes before one that is partly known
@@ -377,6 +446,85 @@ test('G09: every part of Home shows what the page behind it shows', async ({ pag
   await page.goto('./#/history');
   await expect(page.getByTestId('history-row').first()).toBeVisible();
   expect((await attr(page.getByTestId('history-row'), 'data-session')).slice(0, 5)).toEqual(results);
+});
+
+test('Home says when the next reviews are due, and how many this week', async ({ page }) => {
+  await open(page, 'dashboard', { sessions: [real(practice(many('w', 'C04', 'x', 1, 3, 0), ago(0)))] });
+  await expect(page.getByTestId('home-due')).toHaveText('0');
+  await expect(page.getByTestId('home-coming')).toContainText(/^Next: .+ · .*3/);
+  await page.goto('./#/review');
+  await expect(page.getByTestId('rv-upcoming')).toHaveText('3');
+});
+
+test('Results History shows the results of the chosen subject only (D-90)', async ({ page }) => {
+  const cs = real(practice(many('s', 'CS01', 'x', 1, 2, 1), ago(1)));
+  await open(page, 'history', { sessions: [...MIXED().sessions, cs] });
+  const row = page.getByTestId('history-row');
+  await expect(row).toHaveCount(6);
+  await page.getByTestId('filter-domain').selectOption('cs');
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute('data-session', cs.id);
+  await page.getByTestId('filter-domain').selectOption('math');
+  await expect(row).toHaveCount(5);
+});
+
+test('an unfinished test is discarded only after a question, and is not listed afterwards (D-90)', async ({ page }) => {
+  await open(page, 'math');
+  await page.locator('select').first().selectOption('C04');
+  await page.locator('select').nth(2).selectOption('10');
+  await page.getByRole('radio', { name: 'Test' }).click();
+  await page.getByTestId('start-test').click();
+  await expect(page.getByTestId('test-question')).toBeVisible();
+  await page.goto('./#/tests');
+  await expect(page.getByTestId('test-question')).toHaveCount(0);
+  await page.goto('./#/math');
+  await page.getByRole('radio', { name: 'Test' }).click();
+  await page.getByTestId('discard-test').click();
+  await expect(page.getByText('Discard this test? Its answers are not scored')).toBeVisible();
+  expect((await sessionsOf(page)).map((s) => s.status)).toEqual(['active']);
+  await page.getByTestId('discard-test-confirm').click();
+  await expect(page.getByTestId('resume-test')).toHaveCount(0);
+  expect((await sessionsOf(page)).map((s) => s.status)).toEqual(['abandoned']);
+  await page.goto('./#/history');
+  await expect(page.getByRole('heading', { level: 1, name: 'Results History' })).toBeVisible();
+  await expect(page.getByTestId('history-row')).toHaveCount(0);
+});
+
+test('a running test says how much is answered, never how much is right (D-90)', async ({ page }) => {
+  await open(page, 'math?c=C04');
+  await page.locator('select').nth(2).selectOption('10');
+  await page.getByRole('radio', { name: 'Test' }).click();
+  await page.getByTestId('start-test').click();
+  const question = page.getByTestId('test-question');
+  await question.locator('input').first().fill('987654');
+  await page.getByTestId('test-next').click();
+  await expect(question.locator('input').first()).toHaveValue('');
+  await page.goto('./#/history');
+  const row = page.getByTestId('history-row');
+  await expect(row).toHaveCount(1);
+  await expect(row.getByTestId('row-score')).toContainText('1 of 10');
+  await expect(row).not.toContainText(/correct/i);
+  await row.getByRole('button').first().click();
+  await expect(page.getByTestId('history-details')).toBeVisible();
+  await expect(page.getByTestId('history-details')).not.toContainText(/incorrect|987654/i);
+  await page.getByTestId('history-resume').click();
+  await expect(question).toBeVisible();
+});
+
+test('a result has an address of its own; one that is not on this device is explained', async ({ page }) => {
+  const { sessions } = MIXED();
+  await open(page, `history?s=${sessions[2].id}`, { sessions });
+  const row = page.getByTestId('history-row');
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute('data-session', sessions[2].id);
+  await expect(row.getByRole('button').first()).toHaveAttribute('aria-expanded', 'true');
+  await page.getByTestId('history-all').click();
+  await expect(row).toHaveCount(5);
+  await page.goto('./#/history?s=not-here');
+  await expect(page.getByTestId('history-gone')).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await page.getByRole('link', { name: 'Show all results' }).click();
+  await expect(row).toHaveCount(5);
 });
 
 for (const language of ['en', 'ar'])
@@ -531,8 +679,16 @@ test('D07: sections, a break, moving within a section only, one result like ever
   await expect(page.getByTestId('exam-open')).toContainText('1');
   await page.getByTestId('exam-end-sure').click();
   await expect(page.getByTestId('exam-break')).toBeVisible();
-  // closed and opened again: the exam goes on where it stands
+  // the page shows the exam alone: the choices of a new batch come back after it
+  await expect(page.getByTestId('mode')).toBeHidden();
+  await expect(page.getByLabel('Seed', { exact: true })).toBeHidden();
+  // closed and opened again: the exam goes on where it stands, and every place names it
+  await page.goto('./#/tests?v=exam');
+  await expect(page.getByTestId('continue-item')).toContainText(
+    /^Unfinished exam: Midterm · answered 2 of 5 · break until /,
+  );
   await page.goto('./#/dashboard');
+  await expect(page.getByTestId('continue-item')).toContainText('Unfinished exam: Midterm');
   await page.getByTestId('home-resume').click();
   await expect(page.getByTestId('exam-break')).toBeVisible();
   await page.getByTestId('exam-skip-break').click();
@@ -545,6 +701,7 @@ test('D07: sections, a break, moving within a section only, one result like ever
   await page.getByTestId('exam-end-sure').click();
   const rows = page.getByTestId('exam-section-row');
   await expect(rows).toHaveCount(2);
+  await expect(page.getByLabel('Seed', { exact: true })).toBeVisible();
   await expect(rows.nth(0)).toContainText('2/3');
   await expect(rows.nth(1)).toContainText('1/2 · 50%');
   const [s] = await sessionsOf(page);
@@ -735,6 +892,79 @@ test('D08: a revision session joins its sources and keeps every result on its ow
   expect(all).toHaveLength(2); // a part that was skipped leaves no session
   await page.getByTestId('revision-again').click();
   await expect(page.getByTestId('revision-start')).toBeVisible();
+});
+
+// ------------------------------------------------------------------ Release AA: Performance with real amounts of data
+
+test('Performance in Arabic on a phone: whole names in their order, named levels, the newest weeks in sight', async ({
+  page,
+}) => {
+  const solved = (kind: 'wordsearch' | 'sudoku', difficulty: string | number, days: number): LearningSession => ({
+    ...practice([], ago(days)),
+    activity: kind,
+    mode: 'play',
+    activeMs: 300_000,
+    items: [
+      {
+        kind,
+        ref: {
+          id: `${kind}-1`,
+          fingerprint: '1',
+          generatorVersion: `${kind}@1`,
+          seed: '1',
+          params: { size: 9, difficulty },
+        },
+        total: 10,
+        correct: 10,
+        completed: true,
+        hints: 0,
+        revealed: false,
+        activeMs: 300_000,
+      },
+    ],
+    summary: { kind: 'puzzle', total: 10, correct: 10, completed: true, assisted: false, percent: 100 },
+  });
+  const sql = real(practice(many('s', 'CS03', 'x', 2, 8, 3), ago(2)));
+  const algebra = real(practice(many('a', 'C04', 'x', 1, 8, 8), ago(3)));
+  await page.setViewportSize({ width: 375, height: 800 });
+  await open(
+    page,
+    'performance',
+    { sessions: [sql, algebra, solved('wordsearch', 'medium', 1), solved('sudoku', 3, 1)] },
+    { language: 'ar' },
+  );
+  // "CS03 · استعلامات SQL — 37.5%": a name that begins or ends with Latin letters keeps its place in the line
+  const weak = page.getByTestId('perf-weakest').getByRole('listitem').first();
+  await expect(weak).toHaveText('CS03 · استعلامات SQL — 37.5%');
+  const [name, share] = await weak
+    .locator('bdi')
+    .evaluateAll((els) => els.map((e) => ({ x: e.getBoundingClientRect().x, dir: getComputedStyle(e).direction })));
+  expect(name.dir).toBe('rtl');
+  expect(share.x).toBeLessThan(name.x);
+  // the levels have the names of the puzzle pages
+  await expect(page.getByTestId('prog-fastest')).toContainText('البحث عن الكلمات · متوسط — 5:00');
+  await expect(page.getByTestId('prog-fastest')).toContainText('سودوكو · L3 · متوسط — 5:00');
+  // the calendar is wider than the phone and shows the end of the 26 weeks
+  const calendar = page.getByTestId('prog-calendar');
+  const box = await calendar
+    .locator('..')
+    .evaluate((e) => ({ left: e.scrollLeft, end: e.scrollWidth - e.clientWidth }));
+  expect(box.end).toBeGreaterThan(0);
+  expect(Math.abs(box.left - box.end)).toBeLessThan(2);
+  // the bars: the name is whole and the numbers stand on one line
+  const row = page.getByRole('row', { name: /C04 · معادلات الدرجة الأولى/ });
+  await expect(row.first()).toBeVisible();
+  const cells = await row
+    .first()
+    .getByRole('cell')
+    .evaluateAll((els) => els.map((e) => e.scrollWidth > e.clientWidth + 1));
+  expect(cells).toEqual([false, false, false]);
+  await expect(row.first().getByRole('cell').last()).toHaveCSS('white-space', 'nowrap');
+  // the mastery map lists what was answered, and everything on request
+  await expect(page.getByTestId('ins-map-row')).toHaveCount(2);
+  await page.getByTestId('ins-map-all').check();
+  await expect(page.getByTestId('ins-map-row')).toHaveCount(66);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 // ------------------------------------------------------------------ both languages, small screens

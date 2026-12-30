@@ -3,23 +3,32 @@ import { useMemo } from 'react';
 import { BookOpenCheck, CircleCheck, CircleDashed } from 'lucide-react';
 import { evidenceFor, type Evidence, type Records } from '../../learn/graph.ts';
 import { useLessonRecords, type LessonRecord } from '../../learn/records.ts';
-import type { LearnIndex, LessonEntry, PubConcept } from '../../learn/types.ts';
+import type { Bi, IndexDomain, LearnIndex, LessonEntry, PubConcept } from '../../learn/types.ts';
 import { checkStates, conceptMastery } from '../../learning/concepts.ts';
 import { collectEvents } from '../../learning/review.ts';
 import { useSessions } from '../../learning/store.ts';
 import { Field, useT } from '../kit.tsx';
 import { useCheckAnswers } from '../knowledge.ts';
+import { groupOf } from '../nav.ts';
 import { Alert } from '../parts.tsx';
-import { Say } from './content.tsx';
+import { Name, useWords } from './names.tsx';
 
 /** `at`: the part to open it at; `path`: the learning path it is read in. */
 export const lessonHref = (id: string, to: { at?: string; path?: string } = {}) =>
   `#/learn?l=${id}${to.path ? `&p=${to.path}` : ''}${to.at ? `&at=${to.at}` : ''}`;
 export const subjectHref = (id: string) => `#/learn?s=${id}`;
+/** The places above a domain, a subject (with its domain) or a lesson (with both). A domain with an entry in the menu stands
+ *  under its own group, not under the Learning Center. */
+export function useTrail(domain: IndexDomain, below: { domain?: boolean; subject?: { id: string; title: Bi } } = {}) {
+  const t = useT();
+  const w = useWords();
+  return [
+    ...(groupOf('learn', domain.id) === groupOf('learn') ? [{ label: t('nav.learn'), href: '#/learn' }] : []),
+    ...(below.domain ? [{ label: w(domain.title), href: `#/learn?d=${domain.id}` }] : []),
+    ...(below.subject ? [{ label: w(below.subject.title), href: subjectHref(below.subject.id) }] : []),
+  ];
+}
 export const textLink = 'focus-ring rounded text-accent underline underline-offset-2 hover:no-underline';
-/** A link that looks like a button (kit.tsx Btn). */
-export const linkButton = (primary = false) =>
-  `focus-ring inline-flex w-fit items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium ${primary ? 'border-transparent bg-accent text-accent-ink hover:opacity-90' : 'border-control bg-surface hover:bg-muted'}`;
 export const tile = 'focus-ring block rounded-lg border border-line bg-surface p-3 hover:border-accent';
 
 /** What the concept evidence is read from (null while loading). */
@@ -83,7 +92,7 @@ export function LessonRow({
       data-lesson={entry.id}
     >
       <span className="font-medium">
-        <Say b={entry.title} />
+        <Name b={entry.title} />
       </span>
       <span className="ms-auto flex flex-wrap items-center gap-x-3 text-xs text-sub">
         <LessonStatus r={r} />
@@ -115,10 +124,10 @@ export function ConceptLine({ c, records }: { c: PubConcept; records: Records | 
     <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
       {c.lesson ? (
         <a href={lessonHref(c.lesson)} className={textLink}>
-          <Say b={c.name} />
+          <Name b={c.name} />
         </a>
       ) : (
-        <Say b={c.name} />
+        <Name b={c.name} />
       )}
       {records && <EvidenceLabel e={evidenceFor(c, records)} />}
     </span>
@@ -130,7 +139,14 @@ export function MissingNote({ x, missing }: { x: LearnIndex; missing: string[] }
   const t = useT();
   if (!missing.length) return null;
   const names = missing.map((id) => x.domains.find((d) => d.id === id)!.title[t.lang]);
-  return <Alert tone="warning">{t('learn.missing', { list: names.join(t.lang === 'ar' ? '، ' : ', ') })}</Alert>;
+  return (
+    <Alert tone="warning" testId="learn-missing">
+      {t('learn.missing', { list: names.join(t.lang === 'ar' ? '، ' : ', ') })}{' '}
+      <a href="#/offline" className={textLink}>
+        {t('nav.offline')}
+      </a>
+    </Alert>
+  );
 }
 export function SearchField({
   value,

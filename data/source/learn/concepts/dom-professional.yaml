@@ -87,7 +87,7 @@
   name: { en: 'Query plans and cost', ar: 'خطط الاستعلام وتكلفتها' }
   requires: [con-index, con-sql-join]
 - id: con-sql-recursion
-  name: { en: 'Recursive common table expressions', ar: 'تعبيرات الجدول المشتركة التكرارية' }
+  name: { en: 'Recursive common table expressions', ar: 'تعابير الجداول المشتركة التعاودية' }
   requires: [con-sql-cte, con-graph-traversal]
 - id: con-sql-patterns
   name: { en: 'Analytical patterns with window functions', ar: 'قوالب تحليلية بدوال النافذة' }

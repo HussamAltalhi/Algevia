@@ -2,7 +2,7 @@
 import { findPlace } from '../../learn/content.ts';
 import type { LearnIndex } from '../../learn/types.ts';
 import { Field, Select, useT } from '../kit.tsx';
-import { useWords } from './content.tsx';
+import { useWords } from './names.tsx';
 
 /** What a filter needs to know of an entry: its domain and the lessons that use it. */
 export interface Placed {

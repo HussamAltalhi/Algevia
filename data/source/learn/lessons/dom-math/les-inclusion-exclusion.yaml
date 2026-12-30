@@ -190,7 +190,7 @@ examples:
 applications:
   - p:
       en: 'Every report that adds overlapping groups needs this correction: visitors of several pages, customers of several shops, patients with several symptoms. In probability the same formula reads $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. In Boolean algebra it counts the inputs for which a sum of products is $1$.'
-      ar: 'كل تقرير يجمع فئات متداخلة يحتاج إلى هذا التصحيح: زوار عدة صفحات، وزبائن عدة متاجر، ومرضى لديهم عدة أعراض. وفي الاحتمالات يصبح القانون نفسه $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. وفي الجبر البولياني يعدّ المدخلات التي يساوي عندها مجموع حواصل الضرب $1$.'
+      ar: 'كل تقرير يجمع فئات متداخلة يحتاج إلى هذا التصحيح: زوار عدة صفحات، وعملاء عدة متاجر، ومرضى لديهم عدة أعراض. وفي الاحتمالات يصبح القانون نفسه $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. وفي الجبر البولياني يعدّ المدخلات التي يساوي عندها مجموع حواصل الضرب $1$.'
 mistakes:
   - wrong: { en: 'Leaving out the last term for three sets.', ar: 'إغفال الحد الأخير في حالة ثلاث مجموعات.' }
     right: { en: 'Elements of all three sets were added three times and subtracted three times. They must be added once more.', ar: 'عناصر المجموعات الثلاث أُضيفت ثلاث مرات وطُرحت ثلاث مرات. فيجب أن تُضاف مرة أخرى.' }

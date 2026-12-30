@@ -1,15 +1,20 @@
 // Algevia 4.0 (D09, G09): one learning goal and how far it is, in the study plan and on Home (docs/ASSESSMENT.md §28).
 import '../../i18n/personal.strings.ts';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
 import { goalProgress, pathProgress, type GoalProgress } from '../../learning/pathprogress.ts';
 import type { LearningGoal } from '../../learning/plan.ts';
 import { isFinished } from '../knowledge.ts';
 import { useT } from '../kit.tsx';
-import { catName } from '../learning.tsx';
+import { catName, fmtDay } from '../learning.tsx';
 import { ProgressBar } from '../parts.tsx';
-import { useWords } from './content.tsx';
+import { useWords } from './names.tsx';
 import { textLink } from './shared.tsx';
 import type { Rules } from './world.tsx';
+
+export const dateOf = (iso: string) => new Date(`${iso}T00:00:00`).getTime();
+/** "Target: 30 Dec 2026"; empty without a target date. */
+export const targetText = (t: ReturnType<typeof useT>, g: LearningGoal) =>
+  g.date ? t('goal.target', { d: fmtDay(t, dateOf(g.date)) }) : '';
 
 const pathOf = (g: LearningGoal, w: Rules) => w.x.paths.find((q) => q.id === g.target);
 /** Null when the path no longer exists. */

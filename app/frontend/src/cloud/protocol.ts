@@ -2,7 +2,7 @@
 // Pure functions and types only — no storage, no network — so they are unit-tested directly.
 import type { PlayRecord } from '../learning/store.ts';
 import type { LearningSession } from '../learning/types.ts';
-import type { FavRef, Settings } from '../settings/store.ts';
+import type { FavRef } from '../settings/store.ts';
 
 export const PUSH_LIMIT = 50; // mutations per push (the server's cap since D-59, for the 10 ms CPU limit)
 /** D-62: a push stays under this many bytes of mutations (the server accepts 256 KiB per request). 64 KiB since D-89: of the
@@ -150,8 +150,6 @@ export function canonical(v: unknown): string {
       .join(',')}}`;
   return JSON.stringify(v) ?? 'null';
 }
-
-export const prefValue = (s: Settings, k: PrefKey): unknown => s[k];
 
 // ---------- favourites
 

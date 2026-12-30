@@ -76,7 +76,7 @@ import complexityAnalyzer from '../../src/ui/labs/items/complexity-analyzer.tsx'
 import dataStructures from '../../src/ui/labs/items/data-structures.tsx';
 import databaseDesign from '../../src/ui/labs/items/database-design.tsx';
 import sqlLab from '../../src/ui/labs/items/sql.tsx';
-import { dijkstra, parseGraph, type Graph } from '../../src/viz/models.ts';
+import { parseGraph, type Graph } from '../../src/viz/models.ts';
 
 // the settings store has no state for rendering without a browser
 vi.mock('../../src/settings/store.ts', async (original) => {
@@ -320,7 +320,6 @@ describe('graph algorithms', () => {
           if (!directed) d[e.u] = Math.min(d[e.u], d[e.v] + e.w);
         }
       expect(dist).toEqual(d);
-      expect(dist).toEqual(Object.fromEntries(dijkstra(g, s).dist));
       if (directed || g.edges.length > 14) continue;
       const best = lightest(g);
       const [prim, kruskal] = [last(stepsOf(g, 'prim', s)), last(stepsOf(g, 'kruskal'))];
@@ -1192,7 +1191,7 @@ describe('SQL practice', () => {
     },
     shortest: () => {
       const text = table('railway', 'track').map((t) => `${LET[t.a - 1]}>${LET[t.b - 1]} ${t.minutes}`);
-      return [[dijkstra(parseGraph(text.join(', ')), 'A').dist.get('E')!]];
+      return [[last(stepsOf(parseGraph(text.join(', ')), 'dijkstra', 'A')).value.E!]];
     },
   };
   it('has tasks whose reference query gives the right rows', async () => {

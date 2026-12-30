@@ -294,7 +294,7 @@ checks:
       en: 'R2 costs $3$, R3 costs $3 + 1 = 4$ instead of 5, and R4 costs $4 + 2 = 6$ instead of $3 + 4 = 7$. Three links are enough to reach three routers.'
       ar: 'تكلفة R2 هي $3$، وتكلفة R3 هي $3 + 1 = 4$ بدل 5، وتكلفة R4 هي $4 + 2 = 6$ بدل $3 + 4 = 7$. تكفي ثلاث وصلات لبلوغ ثلاثة موجِّهات.'
     check: { by: script }
-practice: { categories: [CS23], tool: discrete }
+practice: { categories: [CS23] }
 related: [les-subnetting, les-graph-algorithms, les-graph-theory, les-network-protocols]
 references: [ref-rfc-2328, ref-rfc-2453, ref-rfc-4632]
 provenance: { text: original, data: synthetic }

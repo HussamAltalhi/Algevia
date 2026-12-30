@@ -1,7 +1,7 @@
 id: les-data-structures
 version: 1
 level: beginner
-minutes: 40
+minutes: 45
 title: { en: 'Stack, queue, search tree and heap', ar: 'المكدس والطابور وشجرة البحث والكومة' }
 teaches: [con-stack-queue, con-binary-tree]
 intro:
@@ -13,7 +13,7 @@ objectives:
   - { en: 'Insert keys into a binary search tree and write its preorder and postorder.', ar: 'إدراج مفاتيح في شجرة بحث ثنائية وكتابة مرورها القبلي ومرورها البعدي.' }
   - { en: 'Insert into a min-heap that is stored in an array.', ar: 'الإدراج في كومة صغرى مخزّنة في مصفوفة.' }
   - { en: 'Choose the structure that fits a task.', ar: 'اختيار الهيكل المناسب لمهمة.' }
-definitions: [trm-stack, trm-queue, trm-binary-search-tree, trm-heap]
+definitions: [trm-stack, trm-queue, trm-binary-search-tree, trm-heap, trm-linked-list, trm-hash-table, trm-avl-tree]
 theory:
   - title: { en: 'Stack and queue', ar: 'المكدس والطابور' }
     body:
@@ -86,6 +86,12 @@ theory:
       - p:
           en: 'Here positions start at 0, as in most programming languages and in the exercises. Some books start at 1; then the children of $i$ stand at $2i$ and $2i + 1$.'
           ar: 'تبدأ المواضع هنا من 0، كما في معظم لغات البرمجة وفي التمارين. وتبدأ بعض الكتب من 1، وعندئذ يقع ابنا $i$ في الموضعين $2i$ و$2i + 1$.'
+  - title: { en: 'Three more ways to store data', ar: 'ثلاث طرق أخرى لتخزين البيانات' }
+    body:
+      - list:
+          - { en: 'Linked list: every element stores its value and a pointer to the next one. To insert after a known element, only two pointers have to be set. But the fifth element is reached only by way of the first four.', ar: 'القائمة المترابطة (linked list): يخزّن كل عنصر قيمته ومؤشرًا إلى العنصر التالي. ولا يحتاج الإدراج بعد عنصر معروف إلا إلى ضبط مؤشرين. لكن لا يمكن الوصول إلى العنصر الخامس إلا عبر العناصر الأربعة الأولى.' }
+          - { en: 'Hash table: a function calculates the place in an array from the key. As long as the array does not get too full, a search usually needs only a few steps, however many keys there are. Two keys can get the same place. Such a collision is solved by a list at this place or by moving on to the next free one. The keys are not in order.', ar: 'جدول التجزئة (hash table): تحسب دالة الموضع في مصفوفة من المفتاح. وما دامت المصفوفة غير ممتلئة كثيرًا لا يحتاج البحث عادةً إلا إلى خطوات قليلة مهما كان عدد المفاتيح. وقد يحصل مفتاحان على الموضع نفسه. ويُحل هذا التصادم بقائمة في ذلك الموضع أو بالانتقال إلى الموضع الخالي التالي. والمفاتيح فيه غير مرتبة.' }
+          - { en: 'AVL tree: a binary search tree that keeps its height small. At every node the heights of the two subtrees differ by at most $1$. If an insertion breaks this rule, one or two rotations restore it. The height therefore grows only like $\log_2 n$, whatever the order of insertion.', ar: 'شجرة AVL: شجرة بحث ثنائية تُبقي ارتفاعها صغيرًا. عند كل عقدة لا يزيد الفرق بين ارتفاعي الشجرتين الفرعيتين عن $1$. وإذا أخلّ إدراج بهذه القاعدة أعادها دوران واحد أو دورانان. لذلك لا ينمو الارتفاع إلا مثل $\log_2 n$ مهما كان ترتيب الإدراج.' }
 formulas: [fml-heap-index]
 examples:
   - id: ex-ds-stack

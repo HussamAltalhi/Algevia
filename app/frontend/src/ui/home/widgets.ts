@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Brain, CalendarClock, Flame, Target, type LucideIcon } from 'lucide-react';
 import '../../i18n/home.strings.ts';
 import { dateKey } from '../../learning/daily.ts';
+import { goalOrder, LEARNING_GOALS_ID, normalizeLearningGoals } from '../../learning/plan.ts';
 import { useItems, type PersonalItem } from '../../learning/store.ts';
 import { useToday } from '../../learning/timer.ts';
 import type { Widget } from '../../settings/layout.ts';
@@ -44,6 +45,13 @@ export function useHome(): HomeData | null {
   const now = useToday();
   return useMemo(() => k && prefs && { k, prefs, now, today: dateKey(now) }, [k, prefs, now]);
 }
+
+/** The learner's goals, the nearest first. */
+export const learningGoals = (h: HomeData) =>
+  goalOrder(normalizeLearningGoals(h.prefs.find((i) => i.id === LEARNING_GOALS_ID)?.data));
+/** Beside three small parts a list of goals would make the whole row high: it is a middle part then. */
+export const sizeOf = (w: Widget, h: HomeData | null): string =>
+  w === 'goals' && h && learningGoals(h).length ? MIDDLE : WIDGET[w].size;
 
 /** Preparing exercises takes a moment and can fail: one action at a time, and a reason when nothing opens. */
 export function useAction() {

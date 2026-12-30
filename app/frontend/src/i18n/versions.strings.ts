@@ -8,12 +8,12 @@ const T: Record<string, [en: string, ar: string]> = {
   'version.state.synced': ['synchronised', 'تمت المزامنة'],
   'version.state.newer': ['newer on another device', 'أحدث على جهاز آخر'],
   'version.state.conflict': ['two versions: choose one', 'نسختان: اختر واحدة'],
-  'version.state.ended': ['ended on another device', 'انتهت على جهاز آخر'],
-  'version.state.failed': ['cannot be synchronised', 'لا يمكن مزامنتها'],
+  'version.state.ended': ['ended on another device', 'انتهى على جهاز آخر'],
+  'version.state.failed': ['cannot be synchronised', 'لا يمكن مزامنته'],
   // ---------- the choice
-  'version.title.newer': ['You continued this puzzle on another device', 'تابعتَ هذه اللعبة على جهاز آخر'],
-  'version.title.conflict': ['You continued this puzzle on two devices', 'تابعتَ هذه اللعبة على جهازين'],
-  'version.title.ended': ['This puzzle ended on another device', 'انتهت هذه اللعبة على جهاز آخر'],
+  'version.title.newer': ['You continued this puzzle on another device', 'تابعتَ هذا اللغز على جهاز آخر'],
+  'version.title.conflict': ['You continued this puzzle on two devices', 'تابعتَ هذا اللغز على جهازين'],
+  'version.title.ended': ['This puzzle ended on another device', 'انتهى هذا اللغز على جهاز آخر'],
   'version.text.newer': [
     'Go on from there, or stay with this version: the other one is then kept for 30 days in My Workspace.',
     'تابع من هناك، أو ابقَ مع هذه النسخة: تُحفظ الأخرى عندئذ 30 يومًا في مساحة عملي.',
@@ -24,7 +24,7 @@ const T: Record<string, [en: string, ar: string]> = {
   ],
   'version.text.ended': [
     'It cannot go on here. Progress that only this device has is kept for 30 days in My Workspace.',
-    'لا يمكن متابعتها هنا. يُحفظ التقدم الموجود على هذا الجهاز وحده 30 يومًا في مساحة عملي.',
+    'لا يمكن متابعته هنا. يُحفظ التقدم الموجود على هذا الجهاز وحده 30 يومًا في مساحة عملي.',
   ],
   'version.mine': ['This device', 'هذا الجهاز'],
   'version.theirs': ['Other device', 'الجهاز الآخر'],
@@ -36,10 +36,10 @@ const T: Record<string, [en: string, ar: string]> = {
   'version.stay': ['Stay with this version', 'ابقَ مع هذه النسخة'],
   'version.keepMine': ['Go on with this device’s version', 'تابع نسخة هذا الجهاز'],
   'version.keepTheirs': ['Go on with the other version', 'تابع النسخة الأخرى'],
-  'version.close': ['Close this puzzle', 'أغلق هذه اللعبة'],
+  'version.close': ['Close this puzzle', 'أغلق هذا اللغز'],
   'resume.problem.open': [
     'This puzzle is open in another tab. Close it there first.',
-    'هذه اللعبة مفتوحة في علامة تبويب أخرى. أغلقها هناك أولًا.',
+    'هذا اللغز مفتوح في علامة تبويب أخرى. أغلقه هناك أولًا.',
   ],
   'version.error': [
     'This did not work and nothing was changed. Please try again.',
@@ -47,29 +47,29 @@ const T: Record<string, [en: string, ar: string]> = {
   ],
   // ---------- My Workspace
   'version.discardConfirm': [
-    'Discard this unfinished puzzle? Its saved progress is removed from this device and from your account, and your other devices no longer offer it. Your history keeps it as abandoned.',
-    'تجاهل هذه اللعبة غير المكتملة؟ يُحذف تقدمها المحفوظ من هذا الجهاز ومن حسابك، ولا تعرضها أجهزتك الأخرى بعد ذلك. ويحتفظ سجلك بها متروكة.',
+    'Discard this unfinished puzzle? Its saved progress is removed from this device and from your account, and your other devices no longer offer it. It is not listed in Results History.',
+    'أتتجاهل هذا اللغز غير المكتمل؟ يُحذف تقدمه المحفوظ من هذا الجهاز ومن حسابك، ولا تعرضه أجهزتك الأخرى بعد ذلك. ولا يظهر في سجل النتائج.',
   ],
   'version.kept': ['Versions you did not continue', 'نسخ لم تتابعها'],
   'version.keptNote': [
     'They are kept on this device for 30 days. Opening one starts a new attempt at the same puzzle.',
-    'تُحفظ على هذا الجهاز 30 يومًا. فتح إحداها يبدأ محاولة جديدة للعبة نفسها.',
+    'تُحفظ على هذا الجهاز 30 يومًا. فتح إحداها يبدأ محاولة جديدة في اللغز نفسه.',
   ],
   'version.why.choice': ['you chose the other version', 'اخترتَ النسخة الأخرى'],
-  'version.why.ended': ['the puzzle ended on another device', 'انتهت اللعبة على جهاز آخر'],
-  'version.why.restart': ['this device had already closed the puzzle', 'كانت اللعبة قد أُغلقت على هذا الجهاز'],
+  'version.why.ended': ['the puzzle ended on another device', 'انتهى اللغز على جهاز آخر'],
+  'version.why.restart': ['this device had already closed the puzzle', 'كان اللغز قد أُغلق على هذا الجهاز'],
   'version.openKept': ['Open as a new attempt', 'افتحها محاولةً جديدة'],
   'version.delete': ['Delete', 'احذف'],
   'version.deleteConfirm': ['Delete this version for good?', 'أتحذف هذه النسخة نهائيًا؟'],
   'version.unreadable': [
     'Unfinished puzzles in your account that a newer version of Algevia saved: {n}. Reload the page to update.',
-    'ألعاب غير مكتملة في حسابك حفظها إصدار أحدث من Algevia: {n}. أعد تحميل الصفحة للتحديث.',
+    'ألغاز غير مكتملة في حسابك حفظها إصدار أحدث من Algevia: {n}. أعد تحميل الصفحة للتحديث.',
   ],
   // ---------- the sync card
   'sync.also': ['Also synchronised, if you choose it', 'يُزامَن أيضًا إن اخترته'],
   'sync.what.results': [
     'Learning results: practice, tests and finished puzzles',
-    'نتائج التعلّم: التدريب والاختبارات والألعاب المنتهية',
+    'نتائج التعلّم: التدريب والاختبارات والألغاز المنتهية',
   ],
   'sync.what.items': [
     'My workspace: review marks, goals and study plan, settings of Smart Practice and tests, collections, notes and test templates',
@@ -77,7 +77,7 @@ const T: Record<string, [en: string, ar: string]> = {
   ],
   'sync.what.puzzles': [
     'Unfinished puzzles, to continue them on your other devices',
-    'الألعاب غير المكتملة، لمتابعتها على أجهزتك الأخرى',
+    'الألغاز غير المكتملة، لمتابعتها على أجهزتك الأخرى',
   ],
   'sync.what.learning': [
     'Learning progress: lessons, flashcards, diagnostics, revision sessions and bookmarks',
@@ -86,11 +86,11 @@ const T: Record<string, [en: string, ar: string]> = {
   'sync.here': ['on this device: {n}', 'على هذا الجهاز: {n}'],
   'sync.deleteKept': [
     'Puzzle versions you did not continue are deleted with it: {n}.',
-    'وتُحذف معها نسخ الألعاب التي لم تتابعها: {n}.',
+    'وتُحذف معها نسخ الألغاز التي لم تتابعها: {n}.',
   ],
   'sync.puzzlesChoose': [
     'Unfinished puzzles with two versions: {n}. Choose in My Workspace.',
-    'ألعاب غير مكتملة لها نسختان: {n}. اختر في مساحة عملي.',
+    'ألغاز غير مكتملة لها نسختان: {n}. اختر في مساحة عملي.',
   ],
   'sync.entity.practice_session': ['A learning result', 'نتيجة تعلّم'],
   'sync.entity.personal_item': ['An item of my workspace', 'عنصر من مساحة عملي'],

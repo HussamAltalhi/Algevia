@@ -6,7 +6,8 @@ import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Copy, Pause, Play
 import type { Rat } from '../../core/rational.ts';
 import type { Bi } from '../../learn/types.ts';
 import { int, ratOf, type Problem, type Reader } from '../../labs/read.ts';
-import { Btn, copyText, Field, IconBtn, MathTex, Select, useT } from '../kit.tsx';
+import { Btn, copyText, Field, IconBtn, Select, useT } from '../kit.tsx';
+import { MathTex } from '../math.tsx';
 import { FieldError, TableFrame } from '../parts.tsx';
 import { Inline } from '../learn/content.tsx';
 

@@ -63,6 +63,11 @@ const FACTS = [
   ['a wrong number of puzzle types', 'all 9 types of puzzles; 9 puzzle types'],
   ['outdated wording', 'the six logic puzzles'],
   ['a test count', 'npx vitest run  # 992 unit/property tests'],
+  ['an old number of lessons', 'The Learning Center has 87 bilingual lessons.'],
+  ['an old number of lessons in Arabic', 'في مركز التعلم 87 درسًا.'],
+  ['an old Arabic total', 'المجموعة المتحقق منها (61,500 تمرين متحقق منه)'],
+  ['an old number of worked examples', 'with 1,001 worked examples'],
+  ['a wrong number of laboratories', 'and 9 laboratories'],
 ];
 const factTests = FACTS.map(async ([what, text], i) => {
   const f = join(tmp, `facts-${i}.md`);

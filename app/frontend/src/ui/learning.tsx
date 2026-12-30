@@ -1,7 +1,7 @@
 // Release A (D-63): shared pieces of the Mistake Bank, Smart Practice and Home learning cards.
 import { useMemo } from 'react';
 import type { Exercise } from '../core/types.ts';
-import { ALL_CATEGORIES } from '../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../engines/catalog.ts';
 import { setLaunch } from '../learning/launch.ts';
 import { computeMastery, type Mastery } from '../learning/mastery.ts';
 import { useMarks } from '../learning/marks.ts';

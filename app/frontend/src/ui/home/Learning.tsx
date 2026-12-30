@@ -14,9 +14,9 @@ import {
 } from '../../learning/plan.ts';
 import { isFinished } from '../knowledge.ts';
 import { useT } from '../kit.tsx';
-import { Show, useWords } from '../learn/content.tsx';
+import { Show, useWords } from '../learn/names.tsx';
 import { continueReading } from '../learn/ContinueReading.tsx';
-import { GoalState } from '../learn/goals.tsx';
+import { GoalState, targetText } from '../learn/goals.tsx';
 import { lessonHref } from '../learn/shared.tsx';
 import { diagnosed, nextLessons, placementText, StartHere, whyText, type Rules } from '../learn/world.tsx';
 import { EmptyState } from '../parts.tsx';
@@ -181,18 +181,29 @@ export function Diagnostic({ h }: { h: HomeData }) {
   );
 }
 
+const GOALS_SHOWN = 2;
+/** The nearest goals; the study plan has them all. */
 export function LearningGoals({ h, goals }: { h: HomeData; goals: LearningGoal[] }) {
+  const t = useT();
   return (
-    <WithRules h={h}>
-      {(w) => (
-        <ul className="flex flex-col divide-y divide-line" data-testid="home-learning-goals">
-          {goals.map((g) => (
-            <li key={g.id} className="flex flex-col gap-1 py-2">
-              <GoalState g={g} w={w} />
-            </li>
-          ))}
-        </ul>
+    <div className="flex min-w-0 grow-[2] basis-56 flex-col gap-2">
+      <WithRules h={h}>
+        {(w) => (
+          <ul className="flex flex-wrap gap-x-8 gap-y-3" data-testid="home-learning-goals">
+            {goals.slice(0, GOALS_SHOWN).map((g) => (
+              <li key={g.id} className="flex min-w-0 grow basis-56 flex-col gap-1">
+                <GoalState g={g} w={w} />
+                {g.date && <span className="text-sm text-sub">{targetText(t, g)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </WithRules>
+      {goals.length > GOALS_SHOWN && (
+        <a href="#/plan" className={`${LINK} text-sm`} data-testid="home-all-goals">
+          {t('goal.all', { n: goals.length })}
+        </a>
       )}
-    </WithRules>
+    </div>
   );
 }

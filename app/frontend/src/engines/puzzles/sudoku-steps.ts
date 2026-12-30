@@ -5,7 +5,6 @@
 // existing puzzle changes its level. Strategies beyond the grader's are listed in ADVANCED.
 import { geometry, type SudokuSize } from './sudoku.ts';
 
-export const STRATEGIES_VERSION = 'sudoku-strategies@1.0.0';
 /** From the simplest to the most demanding: a step uses the first strategy that makes progress. */
 export const STRATEGIES = [
   'naked_single',

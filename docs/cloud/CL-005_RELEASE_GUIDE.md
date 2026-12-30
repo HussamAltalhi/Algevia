@@ -1,8 +1,8 @@
 # CL-005 release guide — staging and production (owner procedures)
 
-Status: **prepared locally 2026-12-09; nothing below has been done.** No Cloudflare account was touched, no D1
-database or Worker exists, no OAuth App is registered and no credential is configured. Every step that creates,
-deploys or changes something remote is the owner's, with approval at the time. Commands run from `cloud/worker` in
+Status: **followed for staging (D-58) and production (D-61) on 2026-12-09 and 2026-12-10.** It stays the guide for a rebuild and for later versions of the
+Worker; what was done for each of them is in `docs/PROGRESS.md`. Every step that creates, deploys or changes something remote needs the owner's
+approval at the time. Commands run from `cloud/worker` in
 PowerShell unless noted. Background: `AUTHENTICATION.md`, `BACKUP_AND_RESTORE.md`, `COST_AND_CAPACITY.md`,
 `GITHUB_OAUTH_SETUP.md`, `SECURITY_AND_PRIVACY.md`.
 

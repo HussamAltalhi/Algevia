@@ -300,6 +300,6 @@ checks:
       claims:
         - 'given.sides[0] + given.sides[1] > given.sides[2]'
         - '[i for i, a in enumerate([given.sides[0]**2 + given.sides[1]**2 > given.sides[2]**2, given.sides[0]**2 + given.sides[1]**2 == given.sides[2]**2, given.sides[0]**2 + given.sides[1]**2 < given.sides[2]**2, given.sides[0] + given.sides[1] <= given.sides[2]]) if a] == [answer]'
-practice: { categories: [C29], tool: functions }
+practice: { categories: [C29] }
 related: [les-quadratic-equation, les-derivative, les-complex-numbers]
 provenance: { text: original, data: synthetic }

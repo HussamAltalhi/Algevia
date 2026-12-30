@@ -7,10 +7,10 @@ teaches: [con-cage-combinations]
 intro:
   - p:
       en: 'At the start hardly any number is known here, only the results and signs of small calculations. Because every calculation allows few combinations, and rows and columns forbid repetition, that is enough.'
-      ar: 'في البداية لا يُعرف هنا أي عدد تقريبًا، بل عمليات حسابية صغيرة لا نرى منها إلا الناتج والإشارة. ولأن كل عملية لا تسمح إلا بتوليفات قليلة، والصفوف والأعمدة تمنع التكرار، فإن ذلك يكفي.'
+      ar: 'في البداية لا يُعرف هنا أي عدد تقريبًا، بل عمليات حسابية صغيرة لا نرى منها إلا الناتج والإشارة. ولأن كل عملية لا تسمح إلا بتركيبات قليلة، والصفوف والأعمدة تمنع التكرار، فإن ذلك يكفي.'
 objectives:
-  - { en: 'List the combinations of a cage for each of the four operations.', ar: 'سرد توليفات القفص لكل من العمليات الأربع.' }
-  - { en: 'Remove combinations that contradict a row, a column or another cage.', ar: 'استبعاد التوليفات التي تتعارض مع صف أو عمود أو قفص آخر.' }
+  - { en: 'List the combinations of a cage for each of the four operations.', ar: 'سرد تركيبات القفص لكل من العمليات الأربع.' }
+  - { en: 'Remove combinations that contradict a row, a column or another cage.', ar: 'استبعاد التركيبات التي تتعارض مع صف أو عمود أو قفص آخر.' }
   - { en: 'Use the sum of a complete row to find a single cell.', ar: 'استعمال مجموع صف كامل لإيجاد خانة واحدة.' }
 definitions: [trm-cage, trm-latin-square, trm-candidate]
 theory:
@@ -27,11 +27,11 @@ theory:
           corner: { r1c1: '5+', r1c3: '12×', r2c1: '3÷', r2c4: '12×', r3c1: '7+', r3c2: '4÷', r4c3: '3−' }
           axes: true
         caption: { en: 'A 4×4 grid with seven cages. It is solved completely below. Column 1 is the one on the left.', ar: 'شبكة 4×4 فيها سبعة أقفاص. ستُحل كاملة أدناه. العمود 1 هو الأيسر.' }
-  - title: { en: 'From target to combinations', ar: 'من الهدف إلى التوليفات' }
+  - title: { en: 'From target to combinations', ar: 'من الهدف إلى التركيبات' }
     body:
       - p:
           en: 'Write down which numbers can form the target. In a 4×4 grid, $3-$ is possible only with $1$ and $4$. For $2\div$ there are two combinations, $1$ with $2$ and $2$ with $4$. The size of the grid matters: in a 6×6 grid $3$ with $6$ is added.'
-          ar: 'اكتب الأعداد التي يمكن أن تعطي الهدف. في شبكة 4×4 لا يتحقق $3-$ إلا بالعددين $1$ و$4$. وللهدف $2\div$ توليفتان: $1$ مع $2$، و$2$ مع $4$. ولحجم الشبكة أثر: ففي شبكة 6×6 تضاف التوليفة $3$ مع $6$.'
+          ar: 'اكتب الأعداد التي يمكن أن تعطي الهدف. في شبكة 4×4 لا يتحقق $3-$ إلا بالعددين $1$ و$4$. وللهدف $2\div$ تركيبتان: $1$ مع $2$، و$2$ مع $4$. ولحجم الشبكة أثر: ففي شبكة 6×6 تضاف التركيبة $3$ مع $6$.'
       - p:
           en: 'For a product, split the target into factors. In grids up to 6×6 the only multiple of $5$ is $5$ itself, so a product divisible by $5$ contains a $5$, and any other product contains none.'
           ar: 'في الضرب حلّل الهدف إلى عوامل. في الشبكات حتى 6×6 لا مضاعف للعدد $5$ إلا $5$ نفسه، إذن حاصل الضرب الذي يقبل القسمة على $5$ يحتوي على $5$، وأي حاصل آخر لا يحتوي عليه.'
@@ -47,7 +47,7 @@ theory:
           ar: 'يحتوي كل صف وكل عمود على الأعداد نفسها، فمجموعه معروف مسبقًا: $1 + 2 + 3 + 4 = 10$ في شبكة 4×4، و$15$ في شبكة 5×5، و$21$ في شبكة 6×6. فإذا وقعت أقفاص جمع كلها داخل الصف ولم تترك منه إلا خانة واحدة، كانت قيمة هذه الخانة هي الفرق.'
 examples:
   - id: ex-cages-pair
-    title: { en: 'One combination, two cells', ar: 'توليفة واحدة في خانتين' }
+    title: { en: 'One combination, two cells', ar: 'تركيبة واحدة في خانتين' }
     problem:
       - p: { en: 'This is one row of a 4×4 grid. Which numbers are in the cage, and which in the other two cells?', ar: 'هذا صف من شبكة 4×4. ما العددان في القفص، وما العددان في الخانتين الأخريين؟' }
       - board: { rows: ['....'], regions: ['AA..'], corner: { r1c1: '3−' } }
@@ -60,13 +60,13 @@ examples:
     answer: [1, 4, 2, 3]
     check: { by: script }
   - id: ex-cages-certain
-    title: { en: 'Two combinations, one certain number', ar: 'توليفتان وعدد مؤكد' }
+    title: { en: 'Two combinations, one certain number', ar: 'تركيبتان وعدد مؤكد' }
     problem:
       - p: { en: 'Which number is certainly in this cage? The row belongs to a 4×4 grid.', ar: 'أي عدد موجود في هذا القفص بالتأكيد؟ الصف من شبكة 4×4.' }
       - board: { rows: ['....'], regions: ['AA..'], corner: { r1c1: '2÷' } }
     steps:
       - text: { en: 'The quotient $2$ comes from $2 \div 1$ or from $4 \div 2$. A $3$ would need its double or its half, and this grid has neither.', ar: 'ينتج خارج القسمة $2$ من $2 \div 1$ أو من $4 \div 2$. أما $3$ فيحتاج إلى ضعفه أو نصفه، وكلاهما غير موجود في هذه الشبكة.' }
-      - text: { en: 'Both combinations contain the $2$. So it can be removed from the other cells of the row, although the cage is not solved.', ar: 'في كلتا التوليفتين العدد $2$. لذلك يُحذف من الخانات الأخرى في الصف، مع أن القفص لم يُحل.' }
+      - text: { en: 'Both combinations contain the $2$. So it can be removed from the other cells of the row, although the cage is not solved.', ar: 'في كلتا التركيبتين العدد $2$. لذلك يُحذف من الخانات الأخرى في الصف، مع أن القفص لم يُحل.' }
         board: { rows: [':124 :124 :134 :134'], regions: ['AA..'], corner: { r1c1: '2÷' }, mark: 'r1c3-r1c4' }
     result: { en: 'The number $2$.', ar: 'العدد $2$.' }
     answer: 2
@@ -122,7 +122,7 @@ examples:
     given: { cell: [1, 6] }
     stated: [cell]
     steps:
-      - text: { en: 'Listing combinations would take long. The whole row has a fixed sum.', ar: 'سرد التوليفات يطول هنا. لكن مجموع الصف كله ثابت.' }
+      - text: { en: 'Listing combinations would take long. The whole row has a fixed sum.', ar: 'سرد التركيبات يطول هنا. لكن مجموع الصف كله ثابت.' }
         math: '1 + 2 + 3 + 4 + 5 + 6 = 21'
       - text: { en: 'Take away both cages.', ar: 'اطرح القفصين.' }
         math: '21 - 9 - 8 = 4'
@@ -156,7 +156,7 @@ examples:
           corner: { r1c1: '5+', r1c3: '12×', r2c1: '3÷', r2c4: '12×', r3c1: '7+', r3c2: '4÷', r4c3: '3−' }
           axes: true
     steps:
-      - text: { en: 'Three cages have one combination each: $3\div$ needs $1$ and $3$, while $4\div$ and $3-$ both need $1$ and $4$. Note them.', ar: 'لثلاثة أقفاص توليفة واحدة لكل منها: $3\div$ يحتاج إلى $1$ و$3$، أما $4\div$ و$3-$ فيحتاج كل منهما إلى $1$ و$4$. دوّن ذلك.' }
+      - text: { en: 'Three cages have one combination each: $3\div$ needs $1$ and $3$, while $4\div$ and $3-$ both need $1$ and $4$. Note them.', ar: 'لثلاثة أقفاص تركيبة واحدة لكل منها: $3\div$ يحتاج إلى $1$ و$3$، أما $4\div$ و$3-$ فيحتاج كل منهما إلى $1$ و$4$. دوّن ذلك.' }
         board:
           rows: ['. . . .', ':13 :13 . .', '. :14 :14 .', '. . :14 :14']
           regions: ['AABB', 'CCBD', 'EFFD', 'EEGG']
@@ -207,22 +207,22 @@ mistakes:
     right: { en: 'The larger number comes first in the calculation only. In the grid both orders are possible.', ar: 'يأتي العدد الأكبر أولًا في الحساب فقط. أما في الشبكة فالترتيبان ممكنان.' }
   - wrong: { en: 'Excluding equal numbers in every cage.', ar: 'استبعاد الأعداد المتساوية في كل قفص.' }
     right: { en: 'Only rows and columns forbid repetition. Look at the shape of the cage first.', ar: 'لا يمنع التكرار إلا الصفوف والأعمدة. انظر إلى شكل القفص أولًا.' }
-  - wrong: { en: 'Listing combinations with numbers that are larger than the grid.', ar: 'سرد توليفات فيها أعداد أكبر من حجم الشبكة.' }
-    right: { en: 'In a 4×4 grid the largest number is $4$, so $6+$ in two cells is only $2$ with $4$.', ar: 'في شبكة 4×4 أكبر عدد هو $4$، فلا يتحقق $6+$ في خانتين إلا بتوليفة $2$ مع $4$.' }
+  - wrong: { en: 'Listing combinations with numbers that are larger than the grid.', ar: 'سرد تركيبات فيها أعداد أكبر من حجم الشبكة.' }
+    right: { en: 'In a 4×4 grid the largest number is $4$, so $6+$ in two cells is only $2$ with $4$.', ar: 'في شبكة 4×4 أكبر عدد هو $4$، فلا يتحقق $6+$ في خانتين إلا بتركيبة $2$ مع $4$.' }
 summary:
-  - { en: 'Begin with the cages that have a single combination.', ar: 'ابدأ بالأقفاص التي لها توليفة واحدة.' }
+  - { en: 'Begin with the cages that have a single combination.', ar: 'ابدأ بالأقفاص التي لها تركيبة واحدة.' }
   - { en: 'A straight cage uses up its numbers in its row or column, even when their order is open.', ar: 'القفص المستقيم يستنفد أعداده في صفه أو عموده، حتى لو كان ترتيبها مجهولًا.' }
   - { en: 'Numbers may repeat only between cells that share neither row nor column.', ar: 'لا يتكرر العدد إلا بين خانتين لا يجمعهما صف ولا عمود.' }
   - { en: 'The sum of a complete row or column is fixed; subtract the cages from it.', ar: 'مجموع الصف الكامل أو العمود الكامل ثابت؛ اطرح منه الأقفاص.' }
 checks:
   - id: chk-cages-count
     ask:
-      - p: { en: 'A cage of two cells in a 5×5 grid shows $1-$. How many combinations are there, if the order does not count?', ar: 'في شبكة 5×5 قفص من خانتين كُتب فيه $1-$. كم توليفة له إذا لم نحسب الترتيب؟' }
+      - p: { en: 'A cage of two cells in a 5×5 grid shows $1-$. How many combinations are there, if the order does not count?', ar: 'في شبكة 5×5 قفص من خانتين كُتب فيه $1-$. كم تركيبة له إذا لم نحسب الترتيب؟' }
     form: { t: num, d: 1, c: ['4', '0', '0', '0'] }
     given: { n: 5, difference: 1 }
     explain:
       en: 'Neighbouring numbers differ by $1$: $1$ and $2$, $2$ and $3$, $3$ and $4$, $4$ and $5$. A cage with so many combinations is a poor place to start.'
-      ar: 'العددان المتتاليان فرقهما $1$: $1$ و$2$، $2$ و$3$، $3$ و$4$، $4$ و$5$. والقفص الذي له توليفات بهذه الكثرة ليس بداية جيدة.'
+      ar: 'العددان المتتاليان فرقهما $1$: $1$ و$2$، $2$ و$3$، $3$ و$4$، $4$ و$5$. والقفص الذي له تركيبات بهذه الكثرة ليس بداية جيدة.'
     check:
       by: claims
       claims: ['len([a for a in range(1, given.n + 1) for b in range(1, given.n + 1) if a - b == given.difference]) == answer']

@@ -4,7 +4,8 @@
 import { useId } from 'react';
 import type { Exercise } from '../core/types.ts';
 import { circleLayout, readDiagram, type Diagram } from '../core/diagram.ts';
-import { MathTex, useT } from './kit.tsx';
+import { useT } from './kit.tsx';
+import { MathTex } from './math.tsx';
 
 const R = 17; // vertex radius
 const SIZE = 300;
@@ -110,7 +111,8 @@ export function drawnEdges(edges: Diagram['edges'], pos: [number, number][], dir
   });
 }
 
-export function DiagramView({ d }: { d: Diagram }) {
+/** `note` ends the name of the picture: where else its content stands. */
+export function DiagramView({ d, note }: { d: Diagram; note?: string }) {
   const t = useT();
   const arrow = `dg-${useId().replace(/:/g, '')}`;
   const names = d.kind === 'graph' ? d.nodes : d.states;
@@ -138,8 +140,9 @@ export function DiagramView({ d }: { d: Diagram }) {
     <svg
       viewBox={`${box.x0} ${box.y0} ${box.x1 - box.x0} ${box.y1 - box.y0}`}
       className="mt-2 w-full max-w-xs text-ink"
+      direction="ltr"
       role="img"
-      aria-label={label}
+      aria-label={note ? `${label} ${note}` : label}
       data-testid="question-diagram"
       data-kind={d.kind}
     >
@@ -204,11 +207,12 @@ export function DiagramView({ d }: { d: Diagram }) {
 
 /** A question's formula and, when its data carries one, its diagram. */
 export function QuestionTex({ ex, display = false }: { ex: Pick<Exercise, 'question' | 'data'>; display?: boolean }) {
+  const t = useT();
   const d = readDiagram(ex.data);
   return (
     <>
       <MathTex tex={ex.question.latex} display={display} />
-      {d && <DiagramView d={d} />}
+      {d && <DiagramView d={d} note={t('diagram.listed')} />}
     </>
   );
 }

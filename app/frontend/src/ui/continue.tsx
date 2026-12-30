@@ -9,53 +9,17 @@ import { setLaunch } from '../learning/launch.ts';
 import { openElsewhere } from '../learning/puzzlesync.ts';
 import { saveSession, useSessionsWithPlay } from '../learning/store.ts';
 import type { LearningSession } from '../learning/types.ts';
-import { Btn, useT } from './kit.tsx';
-import { openPuzzle, puzzleLabel, puzzleName, resumeOf } from './resume.tsx';
-
-type T = ReturnType<typeof useT>;
-
-const isCs = (s: LearningSession) => {
-  const cats = (s.batch ?? s.items.flatMap((i) => (i.kind === 'math' ? [i.ref] : []))).map((r) => r.category);
-  return cats.length > 0 && cats.every((c) => /^CS\d/.test(c));
-};
+import { stillHere } from './arrive.ts';
+import { Btn, ConfirmBtn, useT } from './kit.tsx';
+import { openPuzzle, puzzleLabel, resumeOf } from './resume.tsx';
+import { isCs, sessionLine, stamp, testLine, type T } from './sessionname.ts';
 
 /** Navigation outside the component (a module function, as startPractice does). */
 const go = (hash: string) => void (location.hash = hash);
 
-/** The name of an activity: mathematics or a puzzle type. */
-export const activityName = (t: T, activity: string): string =>
-  activity === 'math' ? t('perf.activity.math') : puzzleName(t, activity);
-
-/** One line about a recorded session (My Workspace, recent activity). */
-export function sessionLine(t: T, s: LearningSession): string {
-  const when = new Date(s.startedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const sum = s.summary;
-  const what =
-    s.activity === 'math'
-      ? `${t(isCs(s) ? 'nav.cs' : 'perf.activity.math')} · ${t(s.mode === 'test' ? 'prog.mode.test' : 'prog.mode.practice')}`
-      : activityName(t, s.activity);
-  const result =
-    sum.kind === 'math'
-      ? t('ws.recent.math', { a: sum.answered, c: sum.correct })
-      : sum.completed
-        ? t('ws.recent.solved')
-        : t('ws.recent.progress', { a: sum.correct, n: sum.total });
-  return `${what} · ${result} · ${when}`;
-}
-
 export function unfinishedLabel(t: T, u: Unfinished): string {
-  const when = new Date(u.session.updatedAt).toLocaleString(t.lang === 'ar' ? 'ar' : 'en', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  if (u.kind === 'test') return t('cont.test', { a: u.answered, n: u.total, when });
+  if (u.kind === 'test') return testLine(t, u.session, u.answered, Date.now());
+  const when = stamp(t, u.session.updatedAt);
   if (u.kind === 'practice')
     return t(isCs(u.session) ? 'cont.practiceCs' : 'cont.practice', {
       a: u.tried,
@@ -66,7 +30,7 @@ export function unfinishedLabel(t: T, u: Unfinished): string {
   return puzzleLabel(t, u.session);
 }
 
-/** The last sessions, each in one line. */
+/** The last sessions, each in one line that opens its result. */
 export function RecentActivity({
   sessions,
   max,
@@ -83,7 +47,9 @@ export function RecentActivity({
     <ul className="flex flex-col gap-1 text-sm" data-testid={testId}>
       {list.map((s) => (
         <li key={s.id} data-session={s.id}>
-          {sessionLine(t, s)}
+          <a href={`#/history?s=${s.id}`} className="focus-ring rounded hover:underline">
+            {sessionLine(t, s)}
+          </a>
         </li>
       ))}
     </ul>
@@ -126,8 +92,10 @@ export function ContinueList({
       return;
     }
     setBusy(s.id);
+    const here = stillHere();
     const r = await resolveBatch(s.batch ?? []);
     setBusy(null);
+    if (!here()) return;
     if (r.missing) {
       setNotice(t(r.offline ? 'assess.resumeOffline' : 'assess.resumeMissing'));
       return;
@@ -161,9 +129,12 @@ export function ContinueList({
               <Play size={14} aria-hidden /> {t(u.kind === 'test' ? 'home.resume' : 'cont.resume')}
             </Btn>
             {u.kind !== 'test' && (
-              <Btn variant="ghost" onClick={() => void end(u)} data-testid="continue-end">
-                {t('cont.end')}
-              </Btn>
+              <ConfirmBtn
+                label={t('cont.end')}
+                confirm={t('cont.endConfirm')}
+                onConfirm={() => void end(u)}
+                testId="continue-end"
+              />
             )}
           </li>
         ))}
@@ -173,7 +144,7 @@ export function ContinueList({
           {notice}
         </p>
       )}
-      {list.some((u) => u.kind !== 'puzzle') && <p className="text-xs text-sub">{t('cont.note')}</p>}
+      {list.some((u) => u.kind === 'practice') && <p className="text-xs text-sub">{t('cont.note')}</p>}
     </div>
   );
 }

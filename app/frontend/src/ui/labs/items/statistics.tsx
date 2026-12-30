@@ -16,8 +16,10 @@ import {
 } from '../../../labs/stats.ts';
 import { normalCdf, ratToNumber, surdToNumber } from '../../../viz/distributions.ts';
 import { fmt, ticks } from '../../../viz/numeric.ts';
-import { Btn, Field, MathTex, Select } from '../../kit.tsx';
+import { Btn, Field, Select } from '../../kit.tsx';
+import { MathTex } from '../../math.tsx';
 import { ChartFrame } from '../../parts.tsx';
+import { useDrawnWidth } from '../../viz/drawn.ts';
 import { Legend, Plot, SERIES } from '../../viz/Plot.tsx';
 import {
   bi,
@@ -37,7 +39,6 @@ import { Exactly, Item, RootOf } from '../math2.tsx';
 
 const INK = 'rgb(var(--ink))';
 const SUB = 'rgb(var(--sub))';
-const W = 480;
 
 // ---------------------------------------------------------------- one value moves
 const DATA = intList(3, 40, -100, 100);
@@ -54,6 +55,7 @@ const ROWS: { title: ReturnType<typeof bi>; of: (m: Measures) => string }[] = [
 ];
 function DotBox({ a, b, xs, moved }: { a: Measures; b: Measures; xs: number[]; moved: number }) {
   const w = useBi();
+  const [box, W] = useDrawnWidth();
   const lo = Math.min(ratToNumber(a.min), ratToNumber(b.min));
   const hi = Math.max(ratToNumber(a.max), ratToNumber(b.max));
   const pad = Math.max(1, (hi - lo) * 0.05);
@@ -68,7 +70,7 @@ function DotBox({ a, b, xs, moved }: { a: Measures; b: Measures; xs: number[]; m
     seen.set(x, k + 1);
     return { x: X(x), y: base - 8 - k * gap, on: i === moved };
   });
-  const box = (m: Measures, y: number, dash?: string) => (
+  const plotOf = (m: Measures, y: number, dash?: string) => (
     <g stroke={dash ? SUB : INK} strokeWidth={1.75} fill="none" strokeDasharray={dash}>
       <line x1={of(m.min)} x2={of(m.q1)} y1={y} y2={y} />
       <line x1={of(m.q3)} x2={of(m.max)} y1={y} y2={y} />
@@ -88,17 +90,18 @@ function DotBox({ a, b, xs, moved }: { a: Measures; b: Measures; xs: number[]; m
   return (
     <div dir="ltr">
       <svg
-        viewBox={`0 0 ${W} ${base + 140}`}
+        ref={box}
+        viewBox={`0 0 ${W} ${base + 126}`}
         className="h-auto w-full max-w-2xl"
         role="img"
         aria-label={label}
         data-testid="dot-box"
       >
         <line x1={8} x2={W - 8} y1={base} y2={base} stroke={SUB} />
-        {ticks(lo - pad, hi + pad, 6).map((v) => (
+        {ticks(lo - pad, hi + pad, Math.max(4, Math.round(W / 90))).map((v) => (
           <g key={v}>
             <line x1={X(v)} x2={X(v)} y1={base} y2={base + 5} stroke={SUB} />
-            <text x={X(v)} y={base + 32} fontSize={15} textAnchor="middle" fill={SUB}>
+            <text x={X(v)} y={base + 30} fontSize={12} textAnchor="middle" fill={SUB}>
               {fmt(v)}
             </text>
           </g>
@@ -115,8 +118,8 @@ function DotBox({ a, b, xs, moved }: { a: Measures; b: Measures; xs: number[]; m
           />
         ))}
         <path d={`M${of(b.mean)},${base + 2} l-7,12 h14 z`} fill={INK} />
-        {box(b, base + 60)}
-        {box(a, base + 104, '4 3')}
+        {plotOf(b, base + 60)}
+        {plotOf(a, base + 104, '4 3')}
       </svg>
     </div>
   );
@@ -421,8 +424,9 @@ function Means({
     dev ? count * (normalCdf((b.hi + step / 2) / n, mu, dev) - normalCdf((b.lo - step / 2) / n, mu, dev)) : 0,
   );
   const top = Math.max(...bins.map((b) => b.count), ...normal);
+  const [box, W] = useDrawnWidth();
   const bw = (W - 20) / bins.length;
-  const H = 180;
+  const H = W < 480 ? 150 : 220;
   const name = (b: { lo: number; hi: number }) =>
     b.lo === b.hi ? fmt(b.lo / n, 4) : `${fmt(b.lo / n, 4)} … ${fmt(b.hi / n, 4)}`;
   const some = s.sums.slice(0, 20).map((x) => x / n);
@@ -463,6 +467,7 @@ function Means({
       >
         <div dir="ltr">
           <svg
+            ref={box}
             viewBox={`0 0 ${W} ${H + 28}`}
             className="h-auto w-full max-w-2xl"
             role="img"
@@ -495,7 +500,7 @@ function Means({
             <line x1={10} x2={W - 10} y1={H} y2={H} stroke={SUB} />
             {bins.map((b, i) =>
               i % Math.ceil(bins.length / 5) === 0 ? (
-                <text key={i} x={10 + (i + 0.5) * bw} y={H + 20} fontSize={16} textAnchor="middle" fill={SUB}>
+                <text key={i} x={10 + (i + 0.5) * bw} y={H + 18} fontSize={12} textAnchor="middle" fill={SUB}>
                   {fmt((b.lo + b.hi) / 2 / n, 3)}
                 </text>
               ) : null,

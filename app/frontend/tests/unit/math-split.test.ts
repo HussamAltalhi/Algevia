@@ -4,11 +4,12 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import katex from 'katex';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { addReadable } from '../../src/ui/mathRead.ts';
 import { SYSTEM_CLASS, markSystems, splitTex } from '../../src/ui/mathSplit.ts';
 
 const DATA = resolve(import.meta.dirname, '../../public/data/mathematics');
-// the same rule as KATEX_OPTS.trust in src/ui/kit.tsx
+// the same rule as KATEX_OPTS.trust in src/ui/math.tsx
 const TRUST = (c: { command: string; class?: string }) => c.command === '\\htmlClass' && c.class === SYSTEM_CLASS;
 
 describe('splitTex', () => {
@@ -101,6 +102,21 @@ describe('splitTex', () => {
     expect(split).toBeGreaterThanOrEqual(9000); // gauss-jordan, gaussian-elimination, matrix-equations questions
     expect(systems).toBe(38666); // questions and steps of 5 categories (survey 2026-12-02)
     expect(rendered).toBeGreaterThan(1000);
+  });
+});
+
+describe('the form for screen readers (Release AA, D-90)', () => {
+  it('stands with its own part, also when the part before it has an error', async () => {
+    const got: string[] = [];
+    const parts = ['katex', 'katex-error', 'katex'].map((cls, i) => ({
+      matches: (s: string) => s === `.${cls}`,
+      querySelector: () => null,
+      insertAdjacentHTML: (_: string, html: string) => got.push(`${i} ${/<mi>(\w)<\/mi>/.exec(html)?.[1]}`),
+    }));
+    const el = { querySelectorAll: (s: string) => parts.filter((p) => s.split(', ').some(p.matches)) };
+    addReadable(el as unknown as HTMLElement, 'a \\qquad \\unknown{b} \\qquad c', false);
+    await vi.waitFor(() => expect(got).toHaveLength(2));
+    expect(got).toEqual(['0 a', '2 c']);
   });
 });
 

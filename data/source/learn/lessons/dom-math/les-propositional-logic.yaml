@@ -7,7 +7,7 @@ teaches: [con-truth-table, con-logical-equivalence]
 intro:
   - p:
       en: '"Entry is allowed with a ticket, or with a badge if a guard is present." Such rules are easy to say and easy to misread. Logic replaces the sentence by a few symbols whose value can be calculated.'
-      ar: '«يُسمح بالدخول بتذكرة، أو ببطاقة إذا كان الحارس موجودًا.» مثل هذه القواعد سهلة القول وسهلة الفهم الخاطئ. يستبدل المنطق بالجملة رموزًا قليلة يمكن حساب قيمتها.'
+      ar: '«يُسمح بالدخول بتذكرة، أو ببطاقة إذا كان الحارس موجودًا.» مثل هذه القواعد سهلة القول وسهلة الفهم الخاطئ. يضع المنطق مكان الجملة رموزًا قليلة يمكن حساب قيمتها.'
 objectives:
   - { en: 'Work out the truth value of a compound statement step by step.', ar: 'حساب قيمة الصواب لعبارة مركبة خطوة خطوة.' }
   - { en: 'Build a truth table and classify a statement.', ar: 'بناء جدول الصواب وتصنيف العبارة.' }
@@ -184,6 +184,6 @@ checks:
     check:
       by: claims
       claims: ['[i for i in range(3) if all([not o and not e, (not o) or (not e), (not o) or e == 1][i] == (not (o and e)) for o, e in given.rows)] == [answer]']
-practice: { categories: [C32], tool: discrete, tutor: table }
+practice: { categories: [C32], tutor: table }
 related: [les-sql-select]
 provenance: { text: original, data: none }

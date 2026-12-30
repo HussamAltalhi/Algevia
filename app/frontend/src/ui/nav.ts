@@ -4,6 +4,8 @@ import {
   BookA,
   BookOpen,
   Brain,
+  BrainCircuit,
+  Briefcase,
   Calculator,
   CalendarClock,
   CalendarDays,
@@ -13,6 +15,7 @@ import {
   CloudDownload,
   Compass,
   Cpu,
+  Database,
   FlaskConical,
   FolderOpen,
   GraduationCap,
@@ -22,6 +25,7 @@ import {
   LayoutDashboard,
   ListChecks,
   MessageSquareText,
+  Microscope,
   PackageOpen,
   PencilRuler,
   Printer,
@@ -81,6 +85,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** i18n key of the item's label */
   label: string;
+  /** a domain of the Learning Center: the item opens that part of the page */
+  domain?: string;
 }
 export interface NavGroup {
   /** i18n key of the group's name (null: Home, which stands alone) */
@@ -88,11 +94,11 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-// Algevia 4.0 Release S (H02): the owner's groups, in the owner's order. A group appears once it has a page: Data &
-// AI Academy and Research & Professional Knowledge follow with their content. A group whose only page has the
-// group's own name is a plain link.
+// Algevia 4.0 (H02): the owner's groups, in the owner's order. Data & AI Academy and Research & Professional Knowledge
+// are parts of the Learning Center, not pages of their own. A group whose only page has the group's own name is a
+// plain link.
 export const NAV_GROUPS: NavGroup[] = [
-  { title: null, items: [{ r: 'dashboard', icon: LayoutDashboard, label: 'nav.dashboard' }] },
+  { title: null, items: [{ r: 'dashboard', icon: LayoutDashboard, label: 'nav.home' }] },
   {
     title: 'navg.learn',
     items: [
@@ -114,6 +120,20 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { title: 'nav.cs', items: [{ r: 'cs', icon: Cpu, label: 'nav.cs' }] },
+  {
+    title: 'navg.data',
+    items: [
+      { r: 'learn', domain: 'dom-data', icon: Database, label: 'nav.dom-data' },
+      { r: 'learn', domain: 'dom-ai', icon: BrainCircuit, label: 'nav.dom-ai' },
+    ],
+  },
+  {
+    title: 'navg.research',
+    items: [
+      { r: 'learn', domain: 'dom-research', icon: Microscope, label: 'nav.dom-research' },
+      { r: 'learn', domain: 'dom-professional', icon: Briefcase, label: 'nav.dom-professional' },
+    ],
+  },
   {
     title: 'navg.labs',
     items: [
@@ -172,7 +192,11 @@ export const NAV_GROUPS: NavGroup[] = [
 export const plainLink = (g: NavGroup): NavItem | null =>
   g.items.length === 1 && (g.title === null || g.title === g.items[0].label) ? g.items[0] : null;
 
-export const ROUTES: Route[] = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.r));
+const ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+/** One entry for each page: the menu without the parts of the Learning Center. */
+export const PAGES: NavItem[] = ITEMS.filter((i) => !i.domain);
+export const ROUTES: Route[] = PAGES.map((i) => i.r);
+export const navHref = (i: NavItem): string => `#/${i.r}${i.domain ? `?d=${i.domain}` : ''}`;
 
 /** The level and language a link to a puzzle page names (#/sudoku?l=3, #/crosswords?l=2&g=ar). */
 export function puzzleAddress(): { level?: 1 | 2 | 3 | 4 | 5; lang?: 'ar' | 'en' } {
@@ -193,5 +217,9 @@ export const logicAddress = (c: {
 }): string =>
   `#/logic?k=${c.kind}&l=${c.level}&s=${encodeURIComponent(c.seed)}${c.lang ? `&g=${c.lang}` : ''}${c.opts ? `&o=${c.opts}` : ''}`;
 
-/** The group a route belongs to (for the menu's open section). */
-export const groupOf = (r: Route): NavGroup | undefined => NAV_GROUPS.find((g) => g.items.some((i) => i.r === r));
+/** Whether an entry of the menu is the place on screen: the domain where it has an entry of its own, else the page. */
+export const isHere = (i: NavItem, r: Route, domain: string | null): boolean =>
+  i.r === r && i.domain === ITEMS.find((x) => x.r === r && x.domain === domain)?.domain;
+/** The group the place on screen belongs to (the open section of the menu, the first breadcrumb). */
+export const groupOf = (r: Route, domain: string | null = null): NavGroup | undefined =>
+  NAV_GROUPS.find((g) => g.items.some((i) => isHere(i, r, domain)));

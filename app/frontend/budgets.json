@@ -1,6 +1,7 @@
 {
   "limitsKB": {
     "firstLoadGzip": 230,
+    "startPageGzip": 320,
     "largestScript": 760,
     "shellPrecache": 6200,
     "learnPrecache": 90

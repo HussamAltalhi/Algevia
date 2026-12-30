@@ -6,8 +6,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { useHashChoice, useHashValue } from '../useHashParam.ts';
 import { Play, Save } from 'lucide-react';
 import type { Difficulty, Exercise } from '../../core/types.ts';
-import { ALL_CATEGORIES } from '../../engines/math/registry.ts';
+import { ALL_CATEGORIES } from '../../engines/catalog.ts';
 import { setLaunch } from '../../learning/launch.ts';
+import { unfinishedSessions } from '../../learning/continuity.ts';
 import { testGroups } from '../../learning/progress.ts';
 import { readExam } from '../../learning/exam.ts';
 import { useItems, useSessions, type PersonalItem } from '../../learning/store.ts';
@@ -28,7 +29,9 @@ import {
   templateConfig,
   type TestTemplate,
 } from '../../learning/workspace.ts';
-import { Btn, Card, DeleteButton, Field, Select, useT } from '../kit.tsx';
+import { ContinueList } from '../continue.tsx';
+import { stillHere } from '../arrive.ts';
+import { Btn, Card, DeleteButton, Field, NumInput, Select, useT } from '../kit.tsx';
 import { Loading, PageHeader, TableFrame, Tabs } from '../parts.tsx';
 import { catName } from '../learning.tsx';
 import { ExamSetup, newExam } from './ExamSetup.tsx';
@@ -36,6 +39,7 @@ import { fmtDuration } from './MathAssess.tsx';
 
 type Domain = 'math' | 'cs';
 type LevelMode = 'fixed' | 'mixed' | 'counts' | 'percent';
+const TEST = ['test'] as const;
 const CATEGORY_IDS = ALL_CATEGORIES.map((c) => c.id);
 const isCs = (id: string) => /^CS\d/.test(id);
 const LEVELS = [1, 2, 3, 4, 5] as const;
@@ -106,8 +110,10 @@ export default function TestsPage() {
   const start = async (c: TestConfig) => {
     setBusy(true);
     setMsg(null);
+    const here = stillHere();
     try {
       const got = await loadTest(c);
+      if (!here()) return;
       const n = got.exercises.length;
       if (!n) throw new Error(t('practice.empty'));
       if (n < questionCount(c)) setMsg(t('tests.fewer', { n, q: questionCount(c) }));
@@ -118,6 +124,7 @@ export default function TestsPage() {
     }
   };
 
+  const open = !!sessions && unfinishedSessions(sessions, 1, undefined, TEST).length > 0;
   const groups = useMemo(() => (sessions ? testGroups(sessions) : []), [sessions]);
   const repeated = groups.filter((g) => g.runs.length > 1);
   const chosen = repeated.find((g) => g.key === group) ?? repeated[0];
@@ -170,6 +177,11 @@ export default function TestsPage() {
         ]}
       />
 
+      {open && (
+        <Card title={t('tests.open')}>
+          <ContinueList sessions={sessions!} kinds={TEST} />
+        </Card>
+      )}
       {view === 'exam' && (
         <ExamSetup
           draft={draft}
@@ -233,15 +245,7 @@ export default function TestsPage() {
             )}
             {kind !== 'diagnostic' && levelMode !== 'counts' && (
               <Field label={t('tests.quantity')}>
-                <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1))))}
-                  className="focus-ring w-24 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
-                  data-testid="tests-quantity"
-                />
+                <NumInput min={1} max={100} value={quantity} onValue={setQuantity} data-testid="tests-quantity" />
               </Field>
             )}
             <Field label={t('tests.source')}>
@@ -269,17 +273,13 @@ export default function TestsPage() {
               <div className="mt-1 flex flex-wrap items-end gap-3">
                 {LEVELS.map((l, i) => (
                   <Field key={l} label={`${t('common.level')} ${l}`}>
-                    <input
-                      type="number"
+                    <NumInput
                       min={0}
                       max={100}
+                      empty={0}
                       value={values[i]}
-                      onChange={(e) => {
-                        const v = values.slice();
-                        v[i] = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
-                        setValues(v);
-                      }}
-                      className="focus-ring w-20 rounded-md border border-control bg-surface px-2 py-1.5 text-sm"
+                      onValue={(n) => setValues(values.map((v, j) => (j === i ? n : v)))}
+                      className="w-20 px-2 py-1.5"
                       data-testid={`tests-dist-${l}`}
                     />
                   </Field>

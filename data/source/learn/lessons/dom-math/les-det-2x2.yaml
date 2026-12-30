@@ -140,6 +140,6 @@ checks:
     check:
       by: claims
       claims: ['[i for i, m in enumerate(given.options) if Matrix(m).det() == 0] == [answer]']
-practice: { categories: [C01-A], tool: linear }
+practice: { categories: [C01-A] }
 related: [les-matrix-notation, les-cramer]
 provenance: { text: original, data: synthetic }

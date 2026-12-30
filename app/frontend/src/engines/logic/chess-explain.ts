@@ -14,7 +14,7 @@ import {
   san,
   type Position,
 } from './chess-board.ts';
-import { canMate, matingMoves, tacticOf, VALUE, type Tactic } from './chess-solve.ts';
+import { canMate, matingMoves, tacticOf, type Tactic } from './chess-solve.ts';
 import type { ChessPuzzle } from './chess.ts';
 
 export interface Escape {
@@ -107,4 +107,3 @@ export function explainChess(p: Pick<ChessPuzzle, 'fen' | 'goal' | 'moves' | 'li
     board: [...(p.goal === 'mate' ? q : first).board],
   };
 }
-export const pieceValue = (v: number) => VALUE[Math.abs(v)];

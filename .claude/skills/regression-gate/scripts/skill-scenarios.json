@@ -31,6 +31,8 @@
     { "what": "a lesson file", "files": ["data/source/learn/lessons/dom-math/les-x.yaml"], "checks": ["content", "lessons", "unit"], "skills": ["algevia-lesson-authoring", "algevia-content-verification", "algevia-curriculum"] },
     { "what": "a Sudoku generator", "files": ["app/frontend/src/engines/puzzles/sudoku.ts"], "checks": ["typecheck", "lint", "format", "unit", "build", "e2e", "budgets"], "skills": ["algevia-puzzle-integrity"], "not": ["sympy"] },
     { "what": "a mathematics engine", "files": ["app/frontend/src/engines/math/registry.ts"], "checks": ["inventory", "sympy", "steps", "unit", "e2e"], "skills": ["math-integrity"] },
+    { "what": "the name of an exercise category", "files": ["app/frontend/src/engines/catalog.ts"], "checks": ["content", "inventory", "sympy", "unit", "e2e"], "skills": ["math-integrity"] },
+    { "what": "the rules of the puzzle editor", "files": ["app/frontend/src/engines/custom.ts"], "checks": ["typecheck", "unit", "build", "e2e"], "skills": ["algevia-puzzle-integrity"], "not": ["sympy"] },
     { "what": "a published chunk", "files": ["app/frontend/public/data/manifest.json"], "checks": ["schema", "inventory", "sympy", "steps"], "skills": [] },
     { "what": "a plotting module", "files": ["app/frontend/src/viz/expr.ts"], "checks": ["unit", "e2e"], "skills": ["algevia-visualization"] },
     { "what": "a colour token", "files": ["app/frontend/tailwind.config.js"], "checks": ["lint", "format", "build", "e2e"], "skills": ["algevia-ux"] },

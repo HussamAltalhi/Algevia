@@ -1,7 +1,7 @@
 id: les-complexity
 version: 1
 level: intermediate
-minutes: 40
+minutes: 45
 title: { en: 'Complexity and big-O', ar: 'التعقيد ورمز O الكبير' }
 teaches: [con-operation-count, con-big-o]
 intro:
@@ -12,7 +12,7 @@ objectives:
   - { en: 'Calculate exactly how often a statement inside loops runs.', ar: 'حساب عدد مرات تنفيذ تعليمة داخل الحلقات بدقة.' }
   - { en: 'Explain what $f(n) \in O(g(n))$ says and what it does not say.', ar: 'شرح ما تقوله العبارة $f(n) \in O(g(n))$ وما لا تقوله.' }
   - { en: 'Find the smallest class from $O(1)$ to $O(n^3)$ for a piece of code.', ar: 'إيجاد أصغر رتبة من $O(1)$ إلى $O(n^3)$ لقطعة من الشيفرة.' }
-definitions: [trm-big-o, trm-worst-case]
+definitions: [trm-big-o, trm-worst-case, trm-recurrence, trm-master-theorem]
 theory:
   - title: { en: 'Counting single loops', ar: 'عدّ الحلقات المفردة' }
     body:
@@ -70,6 +70,14 @@ theory:
       - p:
           en: 'Searching a list from the front may end at the first element or at the last. The size $n$ is the same, the input is not. "Worst case" chooses the most expensive input of each size: $n$ looks. Only then does big-O describe how this number grows. The best case is a function as well, here $1$, and lies in $O(1)$.'
           ar: 'البحث في قائمة من أولها قد ينتهي عند العنصر الأول أو عند الأخير. الحجم $n$ واحد، لكن المدخلات مختلفة. تختار «أسوأ حالة» أغلى مدخلات لكل حجم: $n$ من النظرات. وبعد ذلك فقط يصف رمز O الكبير كيف ينمو هذا العدد. وأفضل حالة دالة أيضًا، وهي هنا $1$، وتقع في $O(1)$.'
+  - title: { en: 'Programs that call themselves', ar: 'برامج تستدعي نفسها' }
+    body:
+      - p:
+          en: 'A recursive program has no loop whose passes could be counted. Write down a recurrence instead: an equation that traces the number of steps $T(n)$ back to smaller sizes. Merge sort divides a list into two halves, sorts both and merges them in about $n$ steps, so $T(n) = 2T(n/2) + n$. All parts of one size together cost about $n$ steps, and halving gives $\log_2 n$ sizes. Hence $T(n) \in O(n \log n)$.'
+          ar: 'ليس في البرنامج التعاودي حلقة يمكن عدّ مروراتها. اكتب بدلًا من ذلك علاقة تكرارية (recurrence)، وهي معادلة تُرجع عدد الخطوات $T(n)$ إلى أحجام أصغر. يقسم الترتيب بالدمج القائمة إلى نصفين، ويرتب كلًا منهما، ثم يدمجهما في $n$ خطوة تقريبًا، إذن $T(n) = 2T(n/2) + n$. وتكلّف كل الأجزاء ذات الحجم الواحد معًا $n$ خطوة تقريبًا، والتنصيف يعطي $\log_2 n$ من الأحجام. ومن ثم $T(n) \in O(n \log n)$.'
+      - p:
+          en: 'The Master theorem gives the order for many recurrences of the form $T(n) = a\,T(n/b) + f(n)$. It compares $f(n)$ with $n^{\log_b a}$, the number of smallest parts. If one of the two is larger by a power of $n$, it decides; when this is $f(n)$, a further condition must hold. If both grow alike, a factor $\log n$ is added, as in merge sort.'
+          ar: 'تعطي المبرهنة الرئيسية (Master theorem) الرتبة لكثير من العلاقات التكرارية ذات الصورة $T(n) = a\,T(n/b) + f(n)$. وهي تقارن $f(n)$ بالمقدار $n^{\log_b a}$، وهو عدد أصغر الأجزاء. فإذا زاد أحدهما على الآخر بقوة من قوى $n$ كان هو الحاسم، وإذا كان هو $f(n)$ وجب تحقق شرط إضافي. وإذا تساوت سرعة نموهما أُضيف العامل $\log n$، كما في الترتيب بالدمج.'
 formulas: [fml-big-o]
 examples:
   - id: ex-cplx-step
@@ -351,6 +359,6 @@ checks:
     check:
       by: claims
       claims: ['[i for i, f in enumerate([2, 4, 1]) if abs(sum(range(given.m)) / sum(range(given.n)) - f) < Rational(1, 100)] == [answer]']
-practice: { categories: [CS11], tool: functions }
+practice: { categories: [CS11] }
 related: [les-sorting-searching, les-sequences-series, les-exponents-logarithms, les-data-structures]
 provenance: { text: original, data: none }

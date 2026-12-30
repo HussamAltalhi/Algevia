@@ -203,6 +203,7 @@
   variables:
     - { tex: '\bar{f}', means: { en: 'the mean value: the height of a rectangle over the interval with the same integral', ar: 'القيمة المتوسطة: ارتفاع مستطيل على الفترة له التكامل نفسه' } }
     - { tex: 'b - a', means: { en: 'the length of the interval', ar: 'طول الفترة' } }
+    - { tex: 'f', means: { en: 'the function whose mean value is wanted', ar: 'الدالة المطلوب متوسط قيمها' } }
   conditions:
     - { en: '$a < b$, and $f$ is continuous on the interval.', ar: 'الشرط $a < b$، وأن تكون $f$ متصلة على الفترة.' }
   example:
@@ -291,8 +292,10 @@
     - { tex: 'k', means: { en: 'the number of successes, a whole number from $0$ to $n$', ar: 'عدد النجاحات، وهو عدد صحيح من $0$ إلى $n$' } }
     - { tex: 'p', means: { en: 'the probability of success in one trial', ar: 'احتمال النجاح في تجربة واحدة' } }
     - { tex: '\binom{n}{k}', means: { en: 'the number of orders with exactly $k$ successes', ar: 'عدد الترتيبات التي فيها $k$ نجاحًا بالضبط' } }
-  conditions:
+  assumptions:
     - { en: 'The number of trials is fixed, the trials are independent, and $p$ is the same in all of them.', ar: 'عدد التجارب ثابت، والتجارب مستقلة، و$p$ نفسه فيها جميعًا.' }
+  conditions:
+    - { en: '$0 \le p \le 1$, and $k$ is a whole number with $0 \le k \le n$.', ar: 'الشرط $0 \le p \le 1$، و$k$ عدد صحيح يحقق $0 \le k \le n$.' }
   example:
     id: ex-fml-binomial
     title: { en: 'One success in four trials', ar: 'نجاح واحد في أربع تجارب' }
@@ -352,8 +355,11 @@
     - { tex: '\mu', means: { en: 'the mean of the population', ar: 'متوسط المجتمع' } }
     - { tex: 'n', means: { en: 'the number of all its values', ar: 'عدد قيمه كلها' } }
     - { tex: '\sigma', means: { en: 'the standard deviation, the root of the variance', ar: 'الانحراف المعياري، وهو جذر التباين' } }
-  conditions:
+    - { tex: 'x_i', means: { en: 'the values of the population', ar: 'قيم المجتمع' } }
+  assumptions:
     - { en: 'The data are the whole population that is described.', ar: 'البيانات هي المجتمع الموصوف كله.' }
+  conditions:
+    - { en: 'There is at least one value.', ar: 'توجد قيمة واحدة على الأقل.' }
   example:
     id: ex-fml-population-variance
     title: { en: 'Four values', ar: 'أربع قيم' }
@@ -372,9 +378,12 @@
   variables:
     - { tex: '\bar{x}', means: { en: 'the mean of the sample', ar: 'متوسط العينة' } }
     - { tex: 'n', means: { en: 'the number of values in the sample', ar: 'عدد القيم في العينة' } }
+    - { tex: 'x_i', means: { en: 'the values of the sample', ar: 'قيم العينة' } }
+    - { tex: 's', means: { en: 'the standard deviation of the sample, the root of the variance', ar: 'الانحراف المعياري للعينة، وهو جذر التباين' } }
+  assumptions:
+    - { en: 'The sample is used to estimate the variance of a larger population, and the values were drawn independently of each other.', ar: 'تُستعمل العينة لتقدير تباين مجتمع أكبر، وقد سُحبت القيم مستقلة بعضها عن بعض.' }
   conditions:
     - { en: '$n \ge 2$.', ar: 'الشرط $n \ge 2$.' }
-    - { en: 'The sample is used to estimate the variance of a larger population, and the values were drawn independently of each other.', ar: 'تُستعمل العينة لتقدير تباين مجتمع أكبر، وقد سُحبت القيم مستقلة بعضها عن بعض.' }
   example:
     id: ex-fml-sample-variance
     title: { en: 'Three values', ar: 'ثلاث قيم' }

@@ -1,6 +1,7 @@
 # Mathematical Category Registry (approved corpus)
 
-Source of truth: `app/frontend/src/engines/math/registry.ts`.
+Source of truth: `app/frontend/src/engines/catalog.ts` (names, targets, levels, datasets); `app/frontend/src/engines/math/registry.ts`
+adds the generator of each category.
 
 | ID | Category | Target | L1 | L2 | L3 | L4 | L5 |
 |---|---|---:|---|---|---|---|---|
@@ -26,7 +27,7 @@ Distributions: C13/C14 5/15/30/35/15 % (approved); others 20 % per level. C13/C1
 
 Published apart from dataset 2.1.0 (`public/data/mathematics-ext/`, own root manifest
 `mathematics-ext/manifest.json`); the 15 targets and 51,000 above are unchanged. Every answer is one exact integer
-(`{value}`) or, for eigenvalues, integers in ascending order (`{values}`). Source: `EXT_CATEGORIES` in `registry.ts`,
+(`{value}`) or, for eigenvalues, integers in ascending order (`{values}`). Source: `EXT_CATEGORIES` in `catalog.ts`,
 engines `numbers.ts` (C15–C17) and `discrete.ts` (C18–C20).
 
 | ID | Category | Target | L1 | L2 | L3 | L4 | L5 |
@@ -46,7 +47,7 @@ Total 10,500; with the baseline, 61,500 published verified exercises.
 
 Published in `public/data/cs/` (root `cs/manifest.json`, `kind: "domain"`), shown on its own page and never added to
 the mathematics totals above. 1,000 per category, 200 per level, 9,000 in all. Answers are one exact integer
-(`{value}`) or integers in the order asked (`{sequence}`). Source: `CS_CATEGORIES` in `registry.ts`, engines in
+(`{value}`) or integers in the order asked (`{sequence}`). Source: `CS_CATEGORIES` in `catalog.ts`, engines in
 `src/engines/cs/`.
 
 | ID | Category | L1 | L2 | L3 | L4 | L5 |
@@ -61,5 +62,13 @@ the mathematics totals above. 1,000 per category, 200 per level, 9,000 in all. A
 | CS08 | Finite Automata | final state, 3 states | final state, 4 states | accepted prefixes | accepted strings, length 3–5 | accepted strings, length 6–8 |
 | CS09 | Code Tracing | assignments | for loop | while loop | loop with if | nested loops |
 
-Big-O complexity is not included: its answers are not exact integers.
-Candidate (not approved, not implemented) categories are listed in `docs/PROJECT_SCOPE.md`.
+## Later datasets
+
+| Dataset | Categories | Described in |
+|---|---|---|
+| mathematics 3.1.0 (6,000) | C21 quadratic equations, C22 complex numbers, C23 probability | `docs/ANSWER_FORMS.md`, D-72 |
+| mathematics 3.2.0 (32,500) | C24–C36: statistics to linear algebra | `docs/MATH_DATASET_32.md` |
+| Computer Science 1.1.0 (7,000) | CS10–CS16: advanced SQL to software testing, with algorithm complexity as multiple choice | D-73 |
+| Computer Science 1.2.0 (13,000) | CS17–CS29 | `docs/CS_DATASET_12.md` |
+
+Further categories need an owner decision (`docs/PROJECT_SCOPE.md`).

@@ -6,15 +6,20 @@ import { resolve } from 'node:path';
 import fontkit from '@pdf-lib/fontkit';
 import { describe, expect, it } from 'vitest';
 import { guardNullAnchors } from '../../src/pdf/fontkitFix.ts';
-import { PDF_ARABIC_FONTS, pdfOutlineFont } from '../../src/pdf/fonts.ts';
+import { PRINTABLE_KINDS } from '../../src/engines/logic/index.ts';
+import { translate } from '../../src/i18n/strings.ts';
+import '../../src/i18n/puzzles.strings.ts';
+import { PDF_ARABIC_FONTS, PDF_LATIN_FONTS, pdfOutlineFont } from '../../src/pdf/fonts.ts';
+import { RULES_PT, mm, pageDims, rulesLines, wrapWords } from '../../src/pdf/layout.ts';
 
 const FRONT = resolve(import.meta.dirname, '../..');
 type Font = {
+  unitsPerEm: number;
   layout: (s: string) => { glyphs: { path: { toSVG: () => string } }[]; positions: { xAdvance: number }[] };
 };
-const load = (id: string) => {
+const load = (id: string, script = 'arabic') => {
   const f = fontkit.create(
-    readFileSync(resolve(FRONT, `node_modules/@fontsource/${id}/files/${id}-arabic-400-normal.woff`)),
+    readFileSync(resolve(FRONT, `node_modules/@fontsource/${id}/files/${id}-${script}-400-normal.woff`)),
   );
   guardNullAnchors(f);
   return f as unknown as Font;
@@ -57,4 +62,39 @@ describe('PDF Arabic fonts draw visible letters (R-016)', () => {
     it(`${id}: every answer, letter, clue word and label has outlines`, () => {
       expect(invisible(load(pdfOutlineFont(id)))).toEqual([]);
     });
+});
+
+// Design 3 (D-90): the lines above logic puzzles are planned from the length of the text, before a font is known.
+describe('the printed rules of logic puzzles keep a readable size', () => {
+  for (const [lang, fonts] of [
+    ['en', PDF_LATIN_FONTS],
+    ['ar', PDF_ARABIC_FONTS],
+  ] as const)
+    for (const id of new Set(fonts.map(pdfOutlineFont)))
+      it(`${lang}, ${id}: at least 8 of ${RULES_PT} points on every page format`, () => {
+        const f = load(id, lang === 'ar' ? 'arabic' : 'latin');
+        const latin = load('noto-sans', 'latin');
+        const known = new Map<string, number>();
+        const em = (w: string) => {
+          if (!known.has(w)) {
+            const by = lang === 'ar' && !/[؀-ۿ]/.test(w) ? latin : f;
+            known.set(w, by.layout(w).positions.reduce((a, p) => a + p.xAdvance, 0) / by.unitsPerEm);
+          }
+          return known.get(w)!;
+        };
+        for (const [orientation, margin] of [
+          ['portrait', 15],
+          ['landscape', 15],
+          ['portrait', 30],
+        ] as const) {
+          const x1 = pageDims({ pageSize: 'A4', orientation })[0] - 2 * mm(margin);
+          for (const kind of PRINTABLE_KINDS) {
+            const text = translate(lang, `logic.rules.${kind}`);
+            const planned = rulesLines(text, { x0: 0, x1, y0: 0, y1: 700 });
+            const lines = wrapWords(text, x1, (w) => em(w) * 8, em(' ') * 8).length;
+            // smaller letters also stand on closer lines
+            expect(lines * (8 / RULES_PT), `${kind} ${orientation} ${margin}`).toBeLessThanOrEqual(planned);
+          }
+        }
+      });
 });
